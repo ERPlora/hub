@@ -52,9 +52,11 @@ Corren todas, y cualquier rojo hace fallar el comando; su salida dice qué fiche
 (la suite entera, el build y el humo de navegador) la hace la CI.
 
 El gancho `.githooks/pre-push` corre primero el `pre-push` global de la máquina, con los mismos argumentos y la misma
-entrada, y después `scripts/checks.sh fast` sobre cada commit que se sube, sacado en un worktree temporal con el
-entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`), que además le presta todo lo que tiene
-un checkout y git no sigue: cada submódulo en el commit que registra lo que se sube (un clon que lee los objetos del de
+entrada, y después `scripts/checks.sh fast` sobre cada commit que se sube, sacado en un worktree temporal en la carpeta
+de caché del usuario (`${XDG_CACHE_HOME:-~/.cache}/hub-pre-push`), nunca en `TMPDIR`: pnpm guarda un almacén por disco,
+y en un `/tmp` de otro disco, como el tmpfs de Linux, usaría uno que el sistema limpia a medias; dentro de `.git` Vite
+no carga los ficheros. Corre con el entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`),
+que además le presta todo lo que tiene un checkout y git no sigue: cada submódulo en el commit que registra lo que se sube (un clon que lee los objetos del de
 este checkout), su `node_modules` y el de los submódulos, y la librería de imágenes de al lado (`CATALOG_DIR`, si la
 subida no nombra otra). `uv run` usa ese entorno tal cual, sin sincronizarlo con la copia. Se comprueba lo que se sube,
 nunca el árbol de trabajo, y `tests/test_checks.py` comprueba en una copia como la del gancho que cada pieza está. Un
