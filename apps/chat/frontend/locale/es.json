@@ -1,0 +1,55 @@
+{
+  "chat": {
+    "settings": {
+      "title": "Chat",
+      "loading": "Cargando los ajustes…",
+      "loadError": "No se han podido cargar los ajustes",
+      "retry": "Reintentar",
+      "forbidden": "No tienes permiso",
+      "appInactive": "Esta app no está activa en este negocio",
+      "save": "Guardar",
+      "saved": "Ajustes guardados.",
+      "saveError": "No se han podido guardar los ajustes"
+    },
+    "account": {
+      "title": "Cuenta del chat",
+      "none": "No hay ninguna cuenta en la Bandeja de correo",
+      "connect": "Conectar cuenta"
+    },
+    "page": {
+      "title": "Página del chat",
+      "open": "Abierta",
+      "closed": "Cerrada",
+      "scan": "Escanea para escribirnos",
+      "qrAlt": "Código QR de la página del chat"
+    },
+    "website": {
+      "title": "Botón del chat en la web",
+      "visible": "Visible",
+      "hidden": "Oculto"
+    },
+    "door": {
+      "title": "Chat",
+      "loading": "Cargando el chat…",
+      "loadError": "No se ha podido cargar el chat",
+      "retry": "Reintentar",
+      "closed": "El chat de {business} no está disponible",
+      "toWebsite": "Ir a la web",
+      "conversation": "Chat con {business}",
+      "emptyHeading": "¿En qué podemos ayudarte?",
+      "businessFallback": "este negocio"
+    },
+    "start": {
+      "heading": "Escríbenos",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "begin": "Empezar",
+      "privacy": "Tus datos los usará {business} para contestarte, y ERPlora los tratará por encargo de {business}. Lee la",
+      "privacyLink": "política de privacidad",
+      "website": "Sitio web",
+      "nameRequired": "Escribe tu nombre.",
+      "emailRequired": "Escribe tu correo.",
+      "emailInvalid": "Escribe una dirección de correo válida."
+    }
+  }
+}

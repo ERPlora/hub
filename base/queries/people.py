@@ -297,6 +297,17 @@ def team_name_at(row: Any, field: str) -> str:
     return team_name(getattr(row, field), getattr(row, f"{field}_own_name", None))
 
 
+def team_roles(ctx: OperationContext) -> dict[str, str]:
+    """``{username: role}`` of the team of this business: control's memberships of the scope's host, read first (a
+    query never joins two databases)."""
+    return dict(Membership.objects.team(ctx.scope.key).values_list("user__username", "role"))
+
+
+def team(ctx: OperationContext, roles: dict[str, str] | None = None) -> QuerySet[HubUser]:
+    """The people of this business in its own database (``base.HubUser``) who are still in it and have access to it."""
+    return HubUser.objects.filter(username__in=list(team_roles(ctx) if roles is None else roles), is_active=True)
+
+
 def by_shown_name(people: QuerySet[HubUser]) -> QuerySet[HubUser]:
     """``people`` with their «My profile» name (``own_name``, for :func:`team_name`), sorted by it, else by their
     account's name, else by their address: the order of the names a colleague reads."""

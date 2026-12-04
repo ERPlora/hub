@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
+import { sheetProposals } from '../__tests__/proposals';
 import { plain } from '../lib/format';
 import { sheetFigures } from '../lib/sheetFigures';
 import type { DraftLine } from './lines';
@@ -15,8 +16,10 @@ const ROWS: DraftLine[] = [
   { uid: 4, kind: 'item', description: 'Server', quantity: '6', price: '45', taxRate: '21' },
 ];
 
-async function setup(extra: Record<string, unknown> = {}) {
+async function setup(extra: Record<string, unknown> = {}, proposed?: Record<string, unknown>) {
   const lines = ref<DraftLine[]>(ROWS.map((row) => ({ ...row })));
+  const { proposals, propose } = sheetProposals(lines);
+  if (proposed) propose(proposed);
   const Host = defineComponent(() => () =>
     h(SheetLinesEditor, {
       lines: lines.value,
@@ -26,6 +29,7 @@ async function setup(extra: Record<string, unknown> = {}) {
       rateLabel: 'VAT %',
       defaultRate: '21',
       errors: {},
+      proposals,
       ...extra,
     }),
   );
@@ -87,5 +91,27 @@ describe('SheetLinesEditor', () => {
     expect(s.text('sheet-row-2')).toContain('Analysis');
     expect(s.find('sheet-row-2-handle').exists()).toBe(false);
     expect(s.find('sheet-add-item').exists()).toBe(false);
+  });
+
+  it('paints the rows the assistant proposes at the end of their section, out of its subtotal, until accepted', async () => {
+    const s = await setup({}, { section: 'Migration', rows: [{ description: 'Backup', quantity: 2, price: 45 }] });
+    const painted = s.wrapper.findAll('[data-testid]').map((node) => node.attributes('data-testid')).filter((id) => /^sheet-(row-\d+|subtotal-\d+|proposal-\d+)$/.test(id ?? ''));
+    expect(painted).toEqual(['sheet-row-1', 'sheet-row-2', 'sheet-row-3', 'sheet-row-4', 'sheet-proposal-1', 'sheet-subtotal-1']);
+    expect(s.text('sheet-proposal-1-row-1')).toMatch(/^Backup\s*2\s*€45\.00\s*21 %\s*€90\.00$/);
+    expect(s.text('sheet-subtotal-1')).toMatch(/€450\.00$/);
+    await click(s.find('sheet-proposal-1-accept').element);
+    await flush();
+    expect(s.lines.value.map((line) => line.description)).toEqual(['Migration', 'Analysis', 'Ask for root access', 'Server', 'Backup']);
+    expect(s.find('sheet-proposal-1').exists()).toBe(false);
+    expect(s.text('sheet-subtotal-1')).toMatch(/€540\.00$/);
+  });
+
+  it('«Undo» takes the proposed rows away and leaves the table as it was', async () => {
+    const s = await setup({}, { rows: [{ kind: 'section', description: 'Upkeep' }, { description: 'Visit', price: 30 }] });
+    expect(s.text('sheet-proposal-1-row-1')).toBe('Upkeep');
+    await click(s.find('sheet-proposal-1-undo').element);
+    await flush();
+    expect(s.lines.value).toEqual(ROWS);
+    expect(s.find('sheet-proposal-1').exists()).toBe(false);
   });
 });

@@ -1186,21 +1186,23 @@ employee, is not downloaded, through the API or with the assistant either: "Invo
 Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:e553a520d47c -->
+<!-- from WORKBOOK.md sha256:1c6970e61333 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice and tap "Send by email".
 2. The window proposes the email on the customer's card. Leave it or write another one: what you write is for this email
-   and does not change the card.
+   and does not change the card. If whoever sends has access to some account of the Email inbox, the window offers
+   **Send from**: "ERPlora, on the business's behalf", as until now, or one of their accounts; with an account, the
+   invoice goes out from it as a new email of the inbox and the customer's reply lands in its conversation.
 3. Tap "Send". The window closes and the detail says "Sending to …" until it leaves; then it says "Sent to …" with the day
    and the time, with nothing else to do.
 4. The customer gets an email in the business's language (the invoice's, if it keeps one) with the number, the date, the
    due date, the payment method and the IBAN if it carries them, and the total, or the "Amount due" if it carries a
    withholding, and with the invoice attached as a PDF: the same file as "Download PDF", with the QR of its VeriFactu record.
-5. ERPlora sends it (noreply@erplora.com) on the business's behalf. If the customer answers, their reply reaches the email
-   of the owner's account.
+5. ERPlora sends it (noreply@erplora.com) on the business's behalf, unless an account is chosen. If the customer answers,
+   their reply reaches the email of the owner's account.
 6. It can be sent again as many times as needed, to the same address or to another: the detail keeps each one, the last
    on top.
 7. The same can be asked of the assistant ("email FACT-2026-000003 to Ana"), which shows which address it goes to and asks
@@ -1216,7 +1218,11 @@ again with the same button; it is never repeated on its own. If the customer's m
 here. If the owner's account has no email, it is not sent and it says so; a demo sends no emails. A business sends at
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
-sent: "Invoice not found.". The accountancy firm sees the emails and sends none.
+sent: "Invoice not found.". The accountancy firm sees the emails and sends none. An account of the inbox that has stopped
+accepting its password does not send: "The address it was going to be sent from has stopped accepting its password.
+Correct it in the Email inbox's Settings and send it again."; an address it can no longer be sent from shows under its
+field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
+an hour nor needs the owner's email.
 Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20
 
@@ -1393,7 +1399,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:cbb8a67a676e -->
+<!-- from WORKBOOK.md sha256:768ec54507bd -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1403,13 +1409,14 @@ Steps:
    window opens.
 2. The window proposes the email on the card of the quote's customer. Leave it or type another: the one you type is for
    this sending and does not change the card. The assistant shows first which address it goes to and asks for
-   confirmation.
+   confirmation. With some account of the Email inbox that whoever sends has access to, the window offers **Send
+   from**, as with an invoice.
 3. Press "Send". The window closes and the sheet says "Sending to …" until it leaves; then it says "Sent to …" with the
    day and the time, without anything else to do. A draft quote becomes "Pending": the customer has it now.
 4. The customer gets an email in the business's language with "Quote", its number, its date, "Valid until" and the total,
    and with the quote attached as a PDF: the same file as "Download PDF".
-5. ERPlora (noreply@erplora.com) sends it on behalf of the business, and if the customer replies, their answer reaches the
-   email of the owner's account, as with an invoice.
+5. ERPlora (noreply@erplora.com) sends it on behalf of the business, unless an account is chosen, and if the customer
+   replies, their answer reaches the email of the owner's account, as with an invoice.
 6. It is sent as many times as needed, to the same address or to another, and in any status: the sheet shows each
    sending, the last one on top. The assistant answers about it too ("did quote PRE-2026-000001 reach Reformas Lema?").
 In: the quote and the address (without it, the one on the customer's card).
@@ -1423,7 +1430,7 @@ If what was written on the sheet cannot be saved, the window does not open and t
 leave, the sheet does not say it was sent: it says "Not sent to …" and, on top, "The quote was not sent by email" with
 the reason, as with an invoice. It is sent again with the same button. An owner's account without an email and a demo do
 not send, and the business's 50 emails an hour count those of invoices and those of quotes together. One that does not
-exist, "Quote not found.".
+exist, "Quote not found.". From an account of the inbox, the same as with an invoice.
 Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39,
 EMAIL_INBOX-F20
 
@@ -1621,24 +1628,27 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:f37c9dac414a -->
-Status: not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing
+<!-- from WORKBOOK.md sha256:19c06c660683 -->
+Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
 Steps:
 1. With the sheet of a quote or a manual invoice open, open the assistant: its panel docks at the side and the sheet
-   switches to its narrow view; on a phone, the assistant takes the whole screen.
+   switches to its narrow view, with narrow margins so that no figure is cut; on a phone, the assistant takes the whole
+   screen.
 2. Ask it for what you want to add: "add a line of 4 h of training at €45", "add a maintenance section with 10 hours at
    €45", "add a payment terms block", "put a note: hourly rate, €45".
 3. What it proposes appears on the sheet highlighted, in its place, with "Accept" and "Undo", and the assistant says what
-   it added and where. What is proposed does not count in the total until it is accepted.
-4. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice").
+   it added and where. Rows go at the end of the table or of the section you name; a block, above the table, under the
+   totals or, if it is an annex, at the end. What is proposed does not count in the total until it is accepted.
+4. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice"),
+   and what is still proposed then is not saved.
 In: what the person asks, with the sheet open.
 Out: the rows and the blocks proposed on the sheet, with their amounts worked out by the app. The assistant saves nothing
 and asks for no confirmation in its panel: what is proposed is accepted on the sheet.
-If it fails: without the sheet open, the assistant makes or changes a saved quote as always, with its card (INVOICE-F28,
-INVOICE-F29). On an accepted, rejected or invoiced quote, or on an issued invoice, the sheet takes no proposals and the
-assistant says so. If it does not understand a price or a rate, it asks before proposing.
+If it fails: without the sheet open, the assistant makes or changes a saved quote as always, with its card. On an
+accepted, rejected or invoiced quote, for whoever only looks and on an issued invoice, the sheet takes no proposals. On the invoice of an accepted quote it takes blocks only: its rows are the quote's. If it does not
+understand a price, a rate or the section where it goes, it asks before proposing.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
@@ -1716,11 +1726,11 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:fee70f234873 -->
+<!-- from WORKBOOK.md sha256:f16c41fabac5 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39 | `invoice.invoice.create` |
+| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39, F40 | `invoice.invoice.create` |
 | Issues the invoice of a charged sale (also the reaction to its charge) | issue | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Replaces a ticket by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
 | Issues, with the ticket's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |
@@ -1732,13 +1742,13 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Changes a series | keep the series | F13 | `invoice.series.update` |
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
 | Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
-| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39 | `invoice.quote.create` |
-| Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39 | `invoice.quote.update` |
+| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39, F40 | `invoice.quote.create` |
+| Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39, F40 | `invoice.quote.update` |
 | Marks a draft or pending quote as accepted | make quotes | F30 | `invoice.quote.accept` |
 | Marks a draft or pending quote as rejected | make quotes | F30 | `invoice.quote.reject` |
 | Marks a draft quote as sent, which makes it pending | make quotes | F37 | `invoice.quote.mark_sent` |
 | Emails a quote with its PDF (only once per request key); a draft becomes pending | make quotes | F34, F37 | `invoice.quote_email.send` |
-| Issues by hand the invoice of an accepted quote, with its lines and its template, and leaves it invoiced | make quotes and issue | F35, F39 | `invoice.quote.convert` |
+| Issues by hand the invoice of an accepted quote, with its lines and its template, and leaves it invoiced | make quotes and issue | F35, F39, F40 | `invoice.quote.convert` |
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
 | Creates a template with its name and, if said, its colour, its blocks, its footer note and whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.create` |
 | Changes a template (only what is sent), also whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.update` |

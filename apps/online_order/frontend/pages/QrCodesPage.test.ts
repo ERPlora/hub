@@ -13,7 +13,7 @@ import QrCodesPage from './QrCodesPage.vue';
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(), print: vi.fn() }));
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm')).componentsConfirmingWith(original, mocks.confirm));
 vi.mock('../../../../base/frontend/lib/print', () => ({ printPaper: mocks.print }));
-vi.mock('../composables/useQrImages', async () => {
+vi.mock('../../../../base/frontend/lib/qr-images', async () => {
   const { computed, toValue } = await import('vue');
   return {
     useQrImages: (urls: () => string[]) => ({

@@ -32,7 +32,7 @@ import TemplateFormModal from './TemplateFormModal.vue';
 
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { nearCap, noAllowance } from '../lib/plan';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
 

@@ -200,11 +200,7 @@
     "share": {
       "title": "Order-ahead address",
       "hint": "Put it on your website, on social media or in the shop window: it never changes.",
-      "alt": "QR code of the order-ahead address",
-      "print": "Print QR",
-      "download": "Download QR",
-      "drawFailed": "The QR could not be drawn.",
-      "printFailed": "The QR could not be printed."
+      "alt": "QR code of the order-ahead address"
     },
     "zones": {
       "title": "Delivery zones",

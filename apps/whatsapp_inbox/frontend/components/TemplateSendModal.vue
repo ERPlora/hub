@@ -14,7 +14,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { acceptsSample, fileToBase64, formatSize, SAMPLE_RULES } from '../lib/files';
 import { renderTemplate } from '../lib/thread';
 import type { FileHeaderFormat, TemplateSampleOut } from '../operations/template_samples';

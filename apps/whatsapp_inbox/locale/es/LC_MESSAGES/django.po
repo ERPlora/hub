@@ -462,27 +462,6 @@ msgstr "Rellena todas las variables de la plantilla (%(count)d)."
 msgid "This customer has not agreed to receive marketing by WhatsApp."
 msgstr "Esta clienta no ha dado su consentimiento para recibir publicidad por WhatsApp."
 
-#, python-format
-msgid "This conversation is already with %(name)s."
-msgstr "Esta conversación ya la lleva %(name)s."
-
-msgid "You may only assign conversations to yourself."
-msgstr "Solo puedes asignarte conversaciones a ti."
-
-#, python-format
-msgid "Nobody in this business is called “%(reference)s”."
-msgstr "Nadie en este negocio se llama «%(reference)s»."
-
-#, python-format
-msgid "Several people match “%(reference)s”: choose one from the list."
-msgstr "Varias personas coinciden con «%(reference)s»: elige una de la lista."
-
-msgid "That person does not work in this business."
-msgstr "Esa persona no trabaja en este negocio."
-
-msgid "Only a person can be assigned a conversation."
-msgstr "Solo se puede asignar una conversación a una persona."
-
 msgid "That note no longer exists."
 msgstr "Esa nota ya no existe."
 

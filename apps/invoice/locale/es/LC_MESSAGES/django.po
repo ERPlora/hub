@@ -1288,6 +1288,23 @@ msgstr "No hemos podido confirmar que el correo se haya enviado. Pregunta al cli
 msgid "The owner's account has no email to receive the customer's replies. Add one on erplora.com to send invoices."
 msgstr "La cuenta del propietario no tiene un correo que reciba las respuestas del cliente. Añádelo en erplora.com para enviar facturas."
 
+#: queries/emails.py
+msgid "The address it was to be sent from no longer accepts its password. Correct it in the email inbox's Settings and send it again."
+msgstr "La dirección desde la que se iba a enviar ha dejado de aceptar su contraseña. Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo."
+
+#: services/emails.py
+msgid "You cannot send from that address."
+msgstr "No puedes enviar desde esa dirección."
+
+#: schemas/emails.py
+msgid "Send from"
+msgstr "Enviar desde"
+
+#: models_email.py
+msgctxt "invoice email"
+msgid "sent from"
+msgstr "enviado desde"
+
 #: services/emails.py
 msgid "Enter the email to send it to."
 msgstr "Escribe el correo al que enviarla."

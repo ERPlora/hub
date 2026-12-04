@@ -55,15 +55,31 @@ ADDRESS_MISSING = _("Enter the email to send it to.")
 QUOTE_ADDRESS_MISSING = _("Enter the email to send the quote to.")
 DEMO = _("A demo does not send emails.")
 KEY_REUSED = _("That request key already belongs to another email.")
+NOT_A_SENDER = _("You cannot send from that address.")
 TOO_MANY = _("This business has sent all the emails it can send in an hour. Try again later.")
 
 
-def _refuse_unless_it_may_send(ctx: OperationContext) -> None:
+def _refuse_unless_it_may_send(ctx: OperationContext, send_from: str | None) -> str:
+    """The business's own address it leaves from (empty: ERPlora's), once it may leave from there."""
     with translation.override(ctx.language):
         if is_demo_hub(ctx.scope):
             raise Conflict(str(DEMO), code="invoice.email_demo")
+        if send_from:
+            return _sender(ctx, send_from)
         if not business_mail.reply_address(ctx.scope):
             raise Conflict(str(REASONS[NO_REPLY]), code=NO_REPLY)
+    return ""
+
+
+def _sender(ctx: OperationContext, send_from: str) -> str:
+    """``send_from`` as the business's mail knows it, when ``ctx`` may send from it now (EMAIL_INBOX-F20)."""
+    sender = business_mail.sender_of(ctx, send_from)
+    if sender is None:
+        raise InvalidPayload(str(NOT_A_SENDER), fields={"send_from": str(NOT_A_SENDER)})
+    if sender.refusal:
+        code = f"invoice.email_{sender.refusal}"
+        raise Conflict(str(REASONS[code]), code=code)
+    return sender.address
 
 
 def _count_one_more(ctx: OperationContext) -> None:
@@ -107,8 +123,13 @@ def _tell(ctx: OperationContext, step: str, email: InvoiceEmail) -> None:
 def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
     """Keep the request of the email of ``document`` (``invoice=`` or ``quote=``) and deliver it after the COMMIT."""
     [(field, owner)] = document.items()
-    _refuse_unless_it_may_send(ctx)
-    wanted = {"to_address": _address(ctx, data, owner, field), "requested_by": actor(ctx), field: owner}
+    send_from = _refuse_unless_it_may_send(ctx, data.send_from)
+    wanted = {
+        "to_address": _address(ctx, data, owner, field),
+        "requested_by": actor(ctx),
+        "send_from": send_from,
+        field: owner,
+    }
     if data.attempt_key is None:
         email, created = InvoiceEmail.objects.create(**wanted), True
     else:
@@ -118,7 +139,8 @@ def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
             with translation.override(ctx.language):
                 raise Conflict(str(KEY_REUSED), code="invoice.email_key_reused")
         return _said(ctx, email)
-    _count_one_more(ctx)
+    if not send_from:  # the business's own address does not spend ERPlora's mailbox
+        _count_one_more(ctx)
     _tell(ctx, "requested", email)
     outbound.after_commit(deliver, ctx.scope, email.id)
     return _said(ctx, email)
@@ -206,8 +228,8 @@ def deliver(scope: Scope, email_id: UUID) -> None:
 
 def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) -> str:
     """Empty once the mail server took it; else why not."""
-    reply_to = business_mail.reply_address(ctx.scope)
-    if not reply_to:
+    reply_to = "" if claimed.send_from else business_mail.reply_address(ctx.scope)
+    if not reply_to and not claimed.send_from:
         return NO_REPLY
     try:
         if claimed.quote_id is not None:
@@ -228,7 +250,10 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) 
     )
     outbound.release()  # the mail server is waited for with no connection held
     try:
-        business_mail.send(letter)
+        if claimed.send_from:
+            business_mail.send_from(ctx.scope, claimed.send_from, letter, claimed.requested_by)
+        else:
+            business_mail.send(letter)
     except business_mail.NotSent as failure:
         return f"invoice.email_{failure.code}"
     return ""
@@ -255,7 +280,14 @@ def claim_email(ctx: OperationContext, data: EmailRefIn) -> dict:
         return {"claimed": False}
     email.status, email.status_at = InvoiceEmail.Status.SENDING, _now()
     email.save(update_fields=["status", "status_at"])
-    return {"claimed": True, "invoice_id": email.invoice_id, "quote_id": email.quote_id, "to": email.to_address}
+    return {
+        "claimed": True,
+        "invoice_id": email.invoice_id,
+        "quote_id": email.quote_id,
+        "to": email.to_address,
+        "send_from": email.send_from,
+        "requested_by": email.requested_by,
+    }
 
 
 @operation(
