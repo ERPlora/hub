@@ -164,7 +164,7 @@ pago** con el importe y su estado:
 | REDSYS-F11 | Resolver una devolución que Redsys no ha hecho | no hecho | restaurante |
 
 ### REDSYS-F01 Poner los datos del TPV virtual del banco
-Estado: no hecho — falta su pantalla
+Estado: no hecho — falta el pago de prueba desde el QR de una mesa (paso 4)
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla, todo menos la clave secreta
 Pantalla: Ajustes
@@ -186,7 +186,7 @@ guarde la clave, contesta que se escribe en **Ajustes**.
 Implicados: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Encender el pago de la cuenta desde la mesa
-Estado: no hecho — faltan su pantalla y su efecto en la página de la mesa
+Estado: no hecho — falta su efecto en la página de la mesa
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes

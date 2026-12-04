@@ -234,8 +234,9 @@ describe('runCli', () => {
     return { envFile, env: {} };
   }
 
-  /** A checkout whose .env already has both its keys. */
-  const keyed = () => checkout(`DEBUG=True\nFISCAL_CERTIFICATE_KEY=${newFernetKey()}\nFLOW_SECRETS_KEY=${newFernetKey()}\n`);
+  /** A checkout whose .env already has all its keys. */
+  const keyed = () =>
+    checkout(`DEBUG=True\nFISCAL_CERTIFICATE_KEY=${newFernetKey()}\nFLOW_SECRETS_KEY=${newFernetKey()}\nREDSYS_CREDENTIALS_KEY=${newFernetKey()}\n`);
 
   /** The value the .env `content` gives `name`, if a line sets it. */
   function keyIn(content: string, name: string): string | undefined {
@@ -264,19 +265,20 @@ describe('runCli', () => {
     ]);
   });
 
-  it("leaves the checkout's .env the certificates' key and the secrets' key once the database is ready, and never prints them", () => {
+  it("leaves the checkout's .env the certificates', the secrets' and the Redsys key once the database is ready, and never prints them", () => {
     const stack = checkout('DEBUG=True\n');
     const prepared = io();
 
     expect(runCli([], { database: 'hub_e2e_8030', sql: fakePostgres([]).sql, manage: fakeManage().manage, ...stack, ...prepared })).toBe(0);
 
     const given = readFileSync(stack.envFile, 'utf8');
-    const keys = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY'].map((name) => keyIn(given, name) ?? '');
-    expect(keys).toEqual([expect.stringMatching(/^[A-Za-z0-9_-]{43}=$/), expect.stringMatching(/^[A-Za-z0-9_-]{43}=$/)]);
-    expect(keys[0]).not.toBe(keys[1]);
-    expect(prepared.out).toHaveLength(3);
+    const keys = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY', 'REDSYS_CREDENTIALS_KEY'].map((name) => keyIn(given, name) ?? '');
+    for (const key of keys) expect(key).toMatch(/^[A-Za-z0-9_-]{43}=$/);
+    expect(new Set(keys).size).toBe(3);
+    expect(prepared.out).toHaveLength(4);
     expect(prepared.out[1]).toMatch(/^database\.ts: FISCAL_CERTIFICATE_KEY generated in /);
     expect(prepared.out[2]).toMatch(/^database\.ts: FLOW_SECRETS_KEY generated in /);
+    expect(prepared.out[3]).toMatch(/^database\.ts: REDSYS_CREDENTIALS_KEY generated in /);
     for (const key of keys) expect(prepared.out.join('\n')).not.toContain(key);
 
     // Again on the same checkout: the keys it gave are the ones the run keeps.
@@ -285,17 +287,19 @@ describe('runCli', () => {
     expect(kept.out.slice(1)).toEqual([
       expect.stringMatching(/^database\.ts: FISCAL_CERTIFICATE_KEY kept from /),
       expect.stringMatching(/^database\.ts: FLOW_SECRETS_KEY kept from /),
+      expect.stringMatching(/^database\.ts: REDSYS_CREDENTIALS_KEY kept from /),
     ]);
     expect(readFileSync(stack.envFile, 'utf8')).toBe(given);
 
     // From the environment: said as such, and nothing written.
     const exported = checkout('DEBUG=True\n');
     const fromEnvironment = io();
-    const env = { FISCAL_CERTIFICATE_KEY: newFernetKey(), FLOW_SECRETS_KEY: newFernetKey() };
+    const env = { FISCAL_CERTIFICATE_KEY: newFernetKey(), FLOW_SECRETS_KEY: newFernetKey(), REDSYS_CREDENTIALS_KEY: newFernetKey() };
     expect(runCli([], { database: 'hub_e2e_8030', sql: fakePostgres([]).sql, manage: fakeManage().manage, ...exported, env, ...fromEnvironment })).toBe(0);
     expect(fromEnvironment.out.slice(1)).toEqual([
       expect.stringMatching(/^database\.ts: FISCAL_CERTIFICATE_KEY taken from the environment/),
       expect.stringMatching(/^database\.ts: FLOW_SECRETS_KEY taken from the environment/),
+      expect.stringMatching(/^database\.ts: REDSYS_CREDENTIALS_KEY taken from the environment/),
     ]);
     expect(readFileSync(exported.envFile, 'utf8')).toBe('DEBUG=True\n');
   });
