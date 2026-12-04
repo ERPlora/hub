@@ -26,8 +26,6 @@ def sealed(key: str) -> str:
 
 def of(settings: Settings) -> SecretStr | None:
     """The business's key; none when it saved none or this server can no longer open it."""
-    if not settings.key_token:
-        return None
     try:
         return SecretStr(sealing.open_value(settings.key_token, key_name=KEY_NAME))
     except sealing.Unavailable, sealing.Unreadable:
