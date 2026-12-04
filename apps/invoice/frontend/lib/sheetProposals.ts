@@ -55,50 +55,53 @@ export interface ProposalSheet {
   takesCustomer?: boolean;
 }
 
-type Args = Record<string, unknown>;
+export type Args = Record<string, unknown>;
 const ROW_KINDS: readonly string[] = ['item', 'section', 'note'];
 const BLOCK_KINDS: readonly string[] = ['text', 'payment', 'annex'];
 
-const words = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+export const words = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 const given = (value: unknown): value is number | string => typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
 
-function listOf(args: Args, key: string): unknown[] {
+export function listOf(args: Args, key: string): unknown[] {
   const value = args[key] ?? [];
   if (!Array.isArray(value)) throw new Error(`${key} is not a list.`);
   return value;
 }
 
-function objectAt(list: unknown[], index: number, what: string): Args {
+export function objectAt(list: unknown[], index: number, what: string): Args {
   const value = list[index];
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${what} ${index + 1} is not an object.`);
   return value as Args;
 }
 
-function quantityOf(row: Args, n: number, locale: string): string {
+/** An item's quantity as the sheet types it; `at` names the row in what the model hears. */
+export function quantityOf(row: Args, at: string, locale: string): string {
   const text = String(row.quantity ?? 1).trim();
   const value = Number(text.replace(',', '.'));
-  if (!QUANTITY.test(text) || value <= 0) throw new Error(`Row ${n}: the quantity «${text}» is not a number above zero with up to three decimals: ask the person.`);
+  if (!QUANTITY.test(text) || value <= 0) throw new Error(`${at}: the quantity «${text}» is not a number above zero with up to three decimals: ask the person.`);
   return typed(value, locale, 3);
 }
 
-function priceOf(row: Args, n: number, sheet: ProposalSheet): string {
+/** An item's unit price as the sheet types it, in the business's money. */
+export function priceOf(row: Args, at: string, sheet: ProposalSheet): string {
   const money = sheet.money;
   if (!money) throw new Error('The business’s currency is not known yet: try again in a moment.');
-  if (!given(row.price)) throw new Error(`Row ${n} has no price: ask the person how much it costs.`);
+  if (!given(row.price)) throw new Error(`${at} has no price: ask the person how much it costs.`);
   const cents = centsFromAmount(String(row.price).trim(), money);
   if (cents === undefined) {
-    throw new Error(`Row ${n}: the price «${row.price}» is not an amount in ${money.currency} with up to ${money.decimals} decimals: ask the person.`);
+    throw new Error(`${at}: the price «${row.price}» is not an amount in ${money.currency} with up to ${money.decimals} decimals: ask the person.`);
   }
   return typed(cents / 10 ** money.decimals, sheet.locale, money.decimals);
 }
 
-function rateOf(row: Args, n: number, sheet: ProposalSheet): string {
+/** An item's tax rate as the sheet types it: the business's general rate when not said. */
+export function rateOf(row: Args, at: string, sheet: ProposalSheet): string {
   if (!given(row.tax_rate)) {
     if (sheet.defaultRate) return sheet.defaultRate;
-    throw new Error(`Row ${n} has no tax rate and the business’s general rate is not known: ask the person which rate applies.`);
+    throw new Error(`${at} has no tax rate and the business’s general rate is not known: ask the person which rate applies.`);
   }
   const text = String(row.tax_rate).trim();
-  if (!RATE.test(text)) throw new Error(`Row ${n}: the tax rate «${text}» is not a percentage with up to two decimals: ask the person.`);
+  if (!RATE.test(text)) throw new Error(`${at}: the tax rate «${text}» is not a percentage with up to two decimals: ask the person.`);
   return typedRate(text.replace(',', '.'), sheet.locale);
 }
 
@@ -109,7 +112,8 @@ function rowOf(row: Args, n: number, sheet: ProposalSheet): DraftLine {
   if (!description) throw new Error(`Row ${n} has no description: ask the person what it says.`);
   const line = { uid: n, kind: kind as DraftLine['kind'], description, quantity: '', price: '', taxRate: '' };
   if (kind !== 'item') return line;
-  return { ...line, quantity: quantityOf(row, n, sheet.locale), price: priceOf(row, n, sheet), taxRate: rateOf(row, n, sheet) };
+  const at = `Row ${n}`;
+  return { ...line, quantity: quantityOf(row, at, sheet.locale), price: priceOf(row, at, sheet), taxRate: rateOf(row, at, sheet) };
 }
 
 function sectionNamed(name: string, lines: readonly DraftLine[]): number {
@@ -175,7 +179,7 @@ export function readProposal(args: Args, sheet: ProposalSheet): { rows: Proposed
   const rows = rowsOf(args, sheet);
   const list = listOf(args, 'blocks');
   const blocks = list.map((_, index) => blockOf(objectAt(list, index, 'Block'), index + 1, sheet));
-  if (!rows && !blocks.length && !customer) throw new Error('Nothing to propose: give rows, blocks or the customer.');
+  if (!rows && !blocks.length && !customer && !listOf(args, 'change').length) throw new Error('Nothing to propose: give rows, blocks, the customer or changes.');
   return { rows, blocks, customer };
 }
 

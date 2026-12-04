@@ -2,7 +2,7 @@
 bank."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig
+from live.meta import Category, LiveAppConfig, Nav
 
 VIEW_PAYMENT = "redsys.view_payment"
 CHANGE_PAYMENT = "redsys.change_payment"
@@ -47,6 +47,7 @@ class RedsysConfig(LiveAppConfig):
         PAY: _("Start a payment from a table's page"),
         NOTIFY: _("Receive Redsys's payment notices"),
     }
+    navigation = [Nav("settings", _("Settings"), "ion:settings-outline", "/redsys/settings", permission="redsys.manage_settings")]
     role_permissions = {
         "hub_owner": [VIEW_PAYMENT, CHANGE_PAYMENT, MANAGE_SETTINGS],
         "hub_admin": [VIEW_PAYMENT, CHANGE_PAYMENT, MANAGE_SETTINGS],
