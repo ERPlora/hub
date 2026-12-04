@@ -776,9 +776,10 @@ más.
   `online_order.public.send` dan el 409 `online_order.pickup_off` antes de mirar nada más, así que no se crea ninguna
   ficha de cliente. `online_order.public.orders` sigue leyendo los encargos que el móvil ya envió. La página de una mesa
   no lo mira. `online_order.settings.get` da la dirección (`pickup_url`, `/p/<negocio>/order` sobre la dirección pública
-  del negocio, la de `base.qr.public_url`), que no lleva código y no cambia. Su QR se dibuja en el navegador, como los de
-  las mesas (`useQrImages`), y se imprime en la misma tarjeta de la hoja de las mesas (`QrSheet` con `printPaper`); la
-  dirección se copia con `CopyField` de `@erplora/ui`, como la de Página web.
+  del negocio, la de `base.qr.public_url`), que no lleva código y no cambia. La pinta `QrShare` de la plataforma
+  (`base/frontend/components/QrShare.vue`): su QR se dibuja en el navegador, como los de las mesas (`useQrImages`), y se
+  imprime en la misma tarjeta de la hoja de las mesas (`QrSheet` con `printPaper`); la dirección se copia con
+  `CopyField` de `@erplora/ui`, como la de Página web.
 - **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el
   nombre, el pedido mínimo `min_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
   código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas/`, hasta 10 caracteres) y

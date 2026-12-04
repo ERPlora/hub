@@ -35,7 +35,7 @@ def _too_large(limit: int) -> JsonResponse:
     return _refusal(413, "payload_too_large", message)
 
 
-def _take_body(request: HttpRequest, limit: int) -> JsonResponse | None:
+def take_body(request: HttpRequest, limit: int) -> JsonResponse | None:
     """Read the body into the request, or the refusal when it is no length or beyond ``limit``."""
     if hasattr(request, "_body"):
         return None
@@ -63,7 +63,7 @@ def accept_body_up_to(limit: int) -> Callable:
 
             @wraps(view)
             async def guarded_async(request: HttpRequest, *args, **kwargs):
-                refused = _take_body(request, limit)
+                refused = take_body(request, limit)
                 if refused is not None:
                     return refused
                 return await view(request, *args, **kwargs)
@@ -72,7 +72,7 @@ def accept_body_up_to(limit: int) -> Callable:
 
         @wraps(view)
         def guarded(request: HttpRequest, *args, **kwargs):
-            refused = _take_body(request, limit)
+            refused = take_body(request, limit)
             if refused is not None:
                 return refused
             return view(request, *args, **kwargs)

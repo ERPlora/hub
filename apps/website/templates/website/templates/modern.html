@@ -41,5 +41,6 @@ own classes only; the ws-* hooks are in apps/website/frontend/public/site.css.{%
   {% endfor %}
 </main>
 {% include "website/_footer.html" with content=content body=body site_name=site_name login_url=login_url footer_class="bg-body-tertiary border-top pt-5 pb-4" name_column="col-md-6 col-lg-5" name_class="d-inline-block fs-5 fw-bold text-reset text-decoration-none ws-display" menu_column="col-6 col-md-3 col-lg-4" menu_class="small" login_class="btn btn-sm btn-primary rounded-pill px-3" only %}
-</body>
+{% if chat %}{% include "website/_chat_button.html" with chat=chat only %}
+{% endif %}</body>
 {% endblock %}

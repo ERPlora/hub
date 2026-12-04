@@ -1,0 +1,55 @@
+{
+  "chat": {
+    "settings": {
+      "title": "Chat",
+      "loading": "Loading the settings…",
+      "loadError": "The settings could not be loaded",
+      "retry": "Try again",
+      "forbidden": "You do not have permission",
+      "appInactive": "This app is not active in this business",
+      "save": "Save",
+      "saved": "Settings saved.",
+      "saveError": "The settings could not be saved"
+    },
+    "account": {
+      "title": "Chat account",
+      "none": "There is no account in the Email inbox",
+      "connect": "Connect account"
+    },
+    "page": {
+      "title": "Chat page",
+      "open": "Open",
+      "closed": "Closed",
+      "scan": "Scan to write to us",
+      "qrAlt": "QR code of the chat page"
+    },
+    "website": {
+      "title": "Chat button on the website",
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "door": {
+      "title": "Chat",
+      "loading": "Loading the chat…",
+      "loadError": "The chat could not be loaded",
+      "retry": "Try again",
+      "closed": "{business}'s chat is not available",
+      "toWebsite": "Go to the website",
+      "conversation": "Chat with {business}",
+      "emptyHeading": "How can we help you?",
+      "businessFallback": "this business"
+    },
+    "start": {
+      "heading": "Write to us",
+      "name": "Name",
+      "email": "Email",
+      "begin": "Start",
+      "privacy": "Your details will be used by {business} to answer you, and ERPlora will process them on behalf of {business}. Read the",
+      "privacyLink": "privacy policy",
+      "website": "Website",
+      "nameRequired": "Enter your name.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email address."
+    }
+  }
+}

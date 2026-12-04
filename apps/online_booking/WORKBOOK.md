@@ -574,7 +574,7 @@ Cómo las expone la plataforma (la puerta pública `/p/` de `base`):
   sin sesión) y `PreviewPage.vue`: el recorrido de la clienta, que es la vista previa del equipo (solo en desarrollo)
   y, con la puerta de `PublicBookingPage.vue` (`PUBLIC_DOOR`, `frontend/lib/door.ts`: llamadas, dinero y textos de la
   clienta), la página de reservas. `PersonalBooking.vue` carga y anula la reserva del enlace personal;
-  `PublicBookingHeader.vue` pinta la identidad del negocio, `PublicBookingSubmit.vue` el aviso de privacidad, el campo
+  `PublicHeader.vue` de la plataforma (`base/frontend/components/`) pinta la identidad del negocio, `PublicBookingSubmit.vue` el aviso de privacidad, el campo
   trampa y el envío, `BookingResult.vue` la confirmación y los datos de la reserva, y `CancelDialog.vue` la
   confirmación de anular, tanto en la bandeja como en el enlace. La de la clienta la abre `BookingResult.vue`, la
   misma justo después de reservar y desde su enlace, y la anulación por el enlace es `composables/useCancelByLink.ts`

@@ -144,7 +144,10 @@ entero al pasar el ratón), y debajo «Valoración y reseñas de Google Maps. La
 Google.»; el contacto en fichas con icono (teléfono, correo), WhatsApp como botón y las redes como píldoras; el horario
 en una lista con **hoy** resaltado (el día del negocio, en la zona horaria del hub; sin zona, la del despliegue); la
 dirección en una tarjeta con **Abrir el mapa**. Pie en columnas: nombre y la línea del pie, enlaces a las secciones y
-**Entrar**, y al final la firma «© <año> ERPlora» (se abre aparte). Solo hay transiciones al pasar el ratón (y ninguna
+**Entrar**, y al final la firma «© <año> ERPlora» (se abre aparte). Con el **Chat** del negocio abierto y su botón
+visible (CHAT-F05), abajo a la derecha flota un botón redondo con el icono del chat, sin texto («Escribir a <negocio>»
+como etiqueta y título; sin nombre, «Escríbenos»), que abre la página del chat del negocio; el pie deja sitio debajo
+para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
 si el sistema pide menos movimiento). La pestaña del navegador lleva el logotipo o, sin él, la inicial del nombre en
 el color principal. Se adapta a móvil, tableta y ordenador (Bootstrap 5.3) sin desplazamiento lateral, con la paleta
 elegida en claro o en oscuro; en automático, sigue el dispositivo del visitante y cambia si este cambia con la página
@@ -365,17 +368,22 @@ Pasos:
    cual; en el catálogo, cada producto con su foto, su descripción y sus alérgenos en ese idioma.
 3. **Entrar** lleva al acceso de ERPlora y, al entrar, a la app; con la sesión abierta, la dirección abre la app como
    siempre.
+4. Si el Chat del negocio está abierto y con su botón visible, el botón redondo del chat de abajo a la derecha abre la
+   página del chat.
 Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. El
 nombre de la barra, de la cabecera sin título, del pie y de la pestaña es el que escribió el propietario o, vacío, el
 del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se ve en la siguiente visita. La
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
-también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta.
+también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
+botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
+Chat (más el minuto que el navegador puede guardar la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar** lleva a su dirección de erplora.com y, sin página que enseñar, el dominio dice que no hay nada ahí.
-Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, BASE-F110, HUBS-F17
+misma página: **Entrar** y el botón del chat llevan a su dirección de erplora.com y, sin página que enseñar, el dominio
+dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón, nunca con un error.
+Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, BASE-F110, HUBS-F17, CHAT-F05
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)
@@ -500,6 +508,12 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   `allergens_label` («Alérgenos: Gluten, Leche», con los nombres de `base.allergens` en el idioma del visitante). Una
   copia publicada antes de las fotos se pinta sin ellas hasta la siguiente lectura en vivo. La foto propia de un
   producto la sirve `/p/media/` a cualquiera (`public_media` de Inventario).
+- **Chat**, solo si está activo en el negocio: la página pública le pregunta por el nombre de su consulta
+  `chat.public.page` (CHAT-F05), con un contexto que solo puede leerla (`chat.public`), si quiere su botón
+  (`website_button`: abierto y con el interruptor encendido), y guarda la respuesta un minuto (`chat_button`), así que
+  una visita servida de la página guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay
+  botón, nunca un error. El botón lleva a `/p/<slug>/chat` en la dirección del negocio y, por su dominio propio, a la
+  misma página en su dirección de erplora.com.
 - De la plataforma: el registro del hub (su id, para el almacén de ficheros; `base.operations.hub_id`), el almacén
   `storages["hub_files"]` y la vista `/p/media/…` (`base.storage`, `base.media`), el límite por visitante
   (`base.throttle`) y la entrada `/` (`base.public_home`, que llama al proveedor de la app).
@@ -529,13 +543,18 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   (`base.custom_domains.served_on`: el de la fila del negocio, si el mapa se lo da a él; uno que nombran dos negocios no
   es de nadie), y si no a `https://<slug>.<dominio del Hub>/`. Sin redirección, como el dominio integrado de Squarespace:
   la dirección de erplora.com sigue siendo la entrada del equipo. La página se guarda con la dirección que nombra y el
-  nombre que enseña (`{"marks": {"main": …, "name": …}, "html": …}`) y se vuelve a pintar si alguna ya no es la de
+  nombre que enseña (`{"marks": {"main": …, "name": …, "chat": …}, "html": …}`) y se vuelve a pintar si alguna ya no es la de
   ahora, así que un cambio de dominio o de nombre no espera a que caduque; las claves y `forget_cached` no cambian. La
   vista previa no nombra ninguna (`render_site(canonical="")`).
 - **El nombre de la página** (hub#2084, `render_site(name=…)`): el de la barra superior o, vacío, el del negocio tal
   como lo registró erplora.com (`Hub.name`, el de Ajustes › Negocio), y sin él (una demo) el slug de su dirección. La
   página pública lo lee de la fila del registro que ya cargó el host (ninguna operación por visita, como la moneda) y
   la vista previa, de `base.operations.business_name` (`base.business.get` leído como la plataforma).
+- **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): `public_home._chat` pregunta en cada
+  visita a `chat_button.shown`, que guarda la respuesta de `chat.public.page` un minuto (`website:chat:<slug>`), y la
+  dirección del botón (o nada) va en las marcas de la página guardada (`"chat"`), así que un cambio del Chat la vuelve a
+  pintar sin tocar las claves. Es un enlace, sin script: también sale en la página del dominio propio. La vista previa no
+  lo lleva. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no pinta el trazo de `chatbubbles-outline`.
 - **La barra y el pie de las cuatro plantillas** son componentes (`templates/website/_topbar.html`, `_footer.html`, y sus
   piezas `_footer_columns.html` y `_credit.html`, que usa también `minimal`, con otro marco): cada plantilla dice sus clases en
   una línea y el enlace **Entrar** (`login_url`) se escribe en dos sitios, la barra y el pie, nunca en cuatro ficheros.
