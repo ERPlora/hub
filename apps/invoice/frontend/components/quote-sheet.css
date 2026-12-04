@@ -68,6 +68,8 @@
     padding: 12px 0 24px;
   }
   .sheet-paper {
+    --sheet-pad: 16px;
+    padding: 24px var(--sheet-pad);
     border-inline: 0;
     border-radius: 0;
     box-shadow: none;

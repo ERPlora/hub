@@ -2,7 +2,8 @@
 // answer stream the Hub sends, so the page's tool runs as in a real turn), at three sizes: asked «añade una partida de
 // pintura de 45 €», the item waits on the sheet marked as proposed, with Accept and Undo, and the total changes only
 // once it is accepted; another one undone leaves the sheet as it was, and proposing saves nothing. With the panel open
-// the sheet takes its narrow view by its own width, so no figure of a row is cut. «Stop» while the round after the
+// the sheet takes its narrow view by its own width, so no figure of a row is cut; on a window narrower than a tablet's
+// the paper keeps its narrow margins whatever its desk measures. «Stop» while the round after the
 // page's call, with a read of the Hub asked at once, is on its way leaves what the page did and lets the person ask
 // again. Through the stack's SaaS and its e2e provider (README «El asistente»), the page's call goes through the real
 // gateway, the round after it spends no message, and a price it cannot read proposes nothing.
@@ -144,6 +145,12 @@ for (const size of SIZES) {
     expect(saves).toEqual([]);
   });
 }
+
+test('on a window between a phone’s and a tablet’s the paper keeps its narrow margins', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await newQuote(page);
+  expect(await sheet(page).evaluate((paper) => getComputedStyle(paper).paddingLeft)).toBe('16px');
+});
 
 test('«Stop» while the round after the page’s call, with a read of the Hub, is on its way keeps what the page did', async ({ page }) => {
   const turn = playedTurn(page);

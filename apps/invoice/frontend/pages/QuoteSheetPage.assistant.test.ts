@@ -81,8 +81,12 @@ describe('QuoteSheetPage and the assistant', () => {
   it('offers nothing to whoever only looks, on an answered quote, or before the sheet is painted', async () => {
     await setup(undefined, { session: LOOKER, templates: false });
     expect(offered()).toEqual([]);
-    await setup('q1', { quote: { ...QUOTE, status: 'accepted', customer_id: null, decided_at: '2026-11-25T09:30:00Z' } });
-    expect(offered()).toEqual([]);
+    for (const status of ['accepted', 'rejected', 'invoiced'] as const) {
+      forgetPageTools();
+      await setup('q1', { quote: { ...QUOTE, status, customer_id: null, decided_at: '2026-11-25T09:30:00Z' } });
+      expect(offered(), status).toEqual([]);
+    }
+    forgetPageTools();
     await setup(undefined, { templates: false });
     expect(offered()).toEqual([]);
   });

@@ -13,7 +13,7 @@ beforeEach(forgetPageTools);
 
 
 describe('InvoiceSheetPage and the assistant', () => {
-  it('offers its tool; what it proposes waits out of the total, and «Issue invoice» takes only what was accepted', async () => {
+  it('offers its tool; what it proposes waits out of the total, «Issue invoice» takes only what was accepted, and once issued it offers nothing', async () => {
     const s = await readySheet();
     expect(offered()).toEqual(['invoice_sheet_propose']);
     proposeOnPage({ rows: [{ description: 'Paint', price: 45 }] });
@@ -26,6 +26,7 @@ describe('InvoiceSheetPage and the assistant', () => {
     expect(s.issuedBodies()).toEqual([]);
     await s.issue();
     expect((s.issuedBodies()[0].lines as { description: string }[]).map((line) => line.description)).toEqual(['Course', 'Paint']);
+    expect(offered()).toEqual([]);
   });
 
   it('has no payment terms block to propose: an invoice says its payment in its head', async () => {
@@ -39,6 +40,11 @@ describe('InvoiceSheetPage and the assistant', () => {
     proposeOnPage({ blocks: [{ title: 'Thanks', body: 'For your trust' }] });
     await flush();
     expect(s.text('sheet-proposal-1-block-text')).toBe('For your trust');
+  });
+
+  it('offers nothing before the sheet is painted', async () => {
+    await setupQuoteSheet({ quote: false });
+    expect(offered()).toEqual([]);
   });
 
   it('offers nothing to whoever cannot issue invoices', async () => {
