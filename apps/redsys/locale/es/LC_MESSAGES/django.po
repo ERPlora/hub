@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:36+0100\n"
+"POT-Creation-Date: 2026-12-04 17:40+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -284,6 +284,14 @@ msgstr "contadores de pedidos"
 msgid "That payment does not exist."
 msgstr "Ese pago no existe."
 
+#: queries/receipts.py:16
+msgid "This payment has no sale, so it has no receipt."
+msgstr "Este pago no tiene venta, así que no tiene tique."
+
+#: schemas/receipts.py:24
+msgid "Printed on this device"
+msgstr "Impreso en este dispositivo"
+
 #: schemas/settings.py:14
 msgid "Enter the secret key."
 msgstr "Escribe la clave secreta."
@@ -291,6 +299,10 @@ msgstr "Escribe la clave secreta."
 #: schemas/settings.py:50
 msgid "Secret key"
 msgstr "Clave secreta"
+
+#: services/decisions.py:22
+msgid "This payment is already decided."
+msgstr "Este pago ya está decidido."
 
 #: services/notices.py:24
 msgid "This notice is not about a payment of this business."
