@@ -261,6 +261,7 @@ function invoiceIt(): void {
           :readonly="readonly"
           :customer-error="actions.problems.value.customer_name"
           :contact-error="actions.problems.value.customer_contact"
+          :proposals="proposals"
           @pick="draft.pick"
         />
         <SheetBody

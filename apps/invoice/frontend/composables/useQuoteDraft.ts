@@ -15,6 +15,7 @@ import type { QuoteCreateIn, QuoteOut } from '../operations/quotes';
 import type { TemplateOut } from '../operations/templates';
 import { useDocumentLines } from './useDocumentLines';
 import { useChanges } from './useSheetChanges';
+import type { TakenCustomer } from './useSheetProposals';
 import { useSheetTexts } from './useSheetTexts';
 import { useLocale, useT } from './useT';
 
@@ -32,12 +33,33 @@ function sheetProblems(sheet: { customerName: string; lines: readonly DraftLine[
   return sheet.customerName.trim() ? found : { customer_name: t('invoice.sheet.problems.customer'), ...found };
 }
 
+/** Who the quote is for: a card of Customers fills the name, which is what the quote keeps, and «Attention of». */
+function useQuoteCustomer() {
+  const card = shallowRef<CustomerSnapshot | null>(null);
+  const [customerName, contact] = [shallowRef(''), shallowRef('')];
+
+  /** A card chosen in Customers puts its name; none leaves the name as it is, unlinked. */
+  function pick(picked: CustomerSnapshot | null): void {
+    card.value = picked;
+    if (picked) customerName.value = picked.customer_name;
+  }
+
+  /** The customer the assistant proposed, accepted: their card with its name, or only a name, unlinked. */
+  function takeCustomer(taken: TakenCustomer): void {
+    card.value = taken.card;
+    customerName.value = taken.card?.customer_name ?? taken.name;
+    if (taken.attention) contact.value = taken.attention;
+  }
+
+  return { card, customerName, contact, pick, takeCustomer };
+}
+
 export function useQuoteDraft() {
   const t = useT();
   const locale = useLocale();
   const lines = useDocumentLines();
-  const card = shallowRef<CustomerSnapshot | null>(null);
-  const [customerName, contact, date, validUntil] = [shallowRef(''), shallowRef(''), shallowRef(''), shallowRef('')];
+  const { card, customerName, contact, pick, takeCustomer } = useQuoteCustomer();
+  const [date, validUntil] = [shallowRef(''), shallowRef('')];
   const texts = useSheetTexts();
   const { templateId, notes, noteShown, blocks } = texts;
   const fields = () =>
@@ -62,12 +84,6 @@ export function useQuoteDraft() {
     take();
   }
 
-  /** A card chosen in Customers puts its name; none leaves the name as it is, unlinked. */
-  function pick(picked: CustomerSnapshot | null): void {
-    card.value = picked;
-    if (picked) customerName.value = picked.customer_name;
-  }
-
   const problems = () => sheetProblems({ customerName: customerName.value, lines: lines.lines.value, blocks: blocks.value }, t);
 
   /** The command's body (a change always sends its card: an empty one unlinks it); `null` while a price is no amount
@@ -87,7 +103,7 @@ export function useQuoteDraft() {
     };
   }
 
-  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, load, start, pick, problems, payload };
+  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, load, start, pick, takeCustomer, problems, payload };
 }
 
 export type QuoteDraft = ReturnType<typeof useQuoteDraft>;

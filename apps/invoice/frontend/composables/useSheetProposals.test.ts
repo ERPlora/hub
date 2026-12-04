@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
+
+import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 
 import { EUR, PAINTING } from '../__tests__/proposals';
 import { say as t } from '../__tests__/sheet';
@@ -14,16 +16,24 @@ const BLOCKS: SheetBlock[] = [{ uid: 1, kind: 'lines' }, { uid: 2, kind: 'text',
 const PAINT = { rows: [{ description: 'Paint', price: 45 }], section: 'Painting' };
 const signal = new AbortController().signal;
 
-function setup(options: { fixedRows?: boolean; payment?: string } = {}) {
+const CARD: CustomerSnapshot = { customer_id: 'c1', customer_name: 'Bodas Mar SL', display_name: 'Marta Ríos', customer_tax_id: 'B12345678', customer_address: 'Calle Mayor 1, Vigo', customer_country: 'ES' };
+const WEDDINGS = { name: 'Bodas Mar, S.L.', tax_id: 'B-12345678', attention: 'Marta Ríos' };
+
+/** A quote's customer: looked up in Customers by `find`, put on the sheet by `take`. */
+function quoteCustomer(find: () => Promise<CustomerSnapshot | null> = async () => CARD) {
+  return { find: vi.fn(find), take: vi.fn() };
+}
+
+function setup(options: { fixedRows?: boolean; payment?: string; customer?: ReturnType<typeof quoteCustomer> } = {}) {
   const lines = ref<DraftLine[]>(ROWS.map((row) => ({ ...row })));
   const money = ref<Money | undefined>(EUR);
   const blocks = ref<SheetBlock[]>([...BLOCKS]);
   const payment = options.payment;
   const proposals = useSheetProposals(
-    { lines: { lines, money, defaultRate: ref('21') }, blocks },
+    { lines: { lines, money, defaultRate: ref('21') }, blocks, ...(options.customer ? { customer: options.customer } : {}) },
     { t, locale: () => 'en', fixedRows: () => !!options.fixedRows, ...(payment === undefined ? {} : { payment: () => payment }) },
   );
-  const run = (args: Record<string, unknown>) => proposals.tool.run(args, signal);
+  const run = (args: Record<string, unknown>, stop = signal) => proposals.tool.run(args, stop);
   const total = () => sheetFigures(lines.value, money.value).total;
   return { lines, blocks, proposals, run, total };
 }
@@ -95,5 +105,51 @@ describe('useSheetProposals', () => {
     const s = setup();
     s.run({ ...PAINT, blocks: [{ body: 'Half now\nthe rest on delivery' }] });
     expect([s.proposals.nameOf(s.proposals.rows.value[0]), s.proposals.nameOf(s.proposals.blocks.value[0])]).toEqual(['Paint', 'Half now']);
+  });
+
+  it('a customer proposed waits with the card of Customers that is them, and «Accept» puts both on the sheet', async () => {
+    const customer = quoteCustomer();
+    const s = setup({ customer });
+    const said = await s.run({ customer: WEDDINGS, rows: [{ description: 'Paint', price: 45 }] });
+    expect(customer.find).toHaveBeenCalledWith({ name: 'Bodas Mar, S.L.', taxId: 'B-12345678' });
+    expect(said).toMatchObject({ proposed: [{ rows: [{ description: 'Paint' }] }, { customer: { name: 'Bodas Mar SL', from_customers: true } }], proposals_waiting: 2 });
+    expect(s.proposals.customer.value).toMatchObject({ customer: { name: 'Bodas Mar, S.L.', attention: 'Marta Ríos' }, card: CARD });
+    expect(customer.take).not.toHaveBeenCalled();
+    s.proposals.accept(s.proposals.customer.value!.id);
+    expect(customer.take).toHaveBeenCalledWith({ card: CARD, name: 'Bodas Mar, S.L.', attention: 'Marta Ríos' });
+    expect([s.proposals.customer.value, s.proposals.count.value]).toEqual([null, 1]);
+  });
+
+  it('a customer no card is waits with the document’s name, and «Undo» leaves the sheet’s', async () => {
+    const customer = quoteCustomer(async () => null);
+    const s = setup({ customer });
+    await s.run({ customer: { name: 'Bodas Mar SL' } });
+    expect(s.proposals.customer.value).toMatchObject({ customer: { name: 'Bodas Mar SL' }, card: null });
+    expect(s.proposals.nameOf(s.proposals.customer.value!)).toBe('Bodas Mar SL');
+    s.proposals.undo(s.proposals.customer.value!.id);
+    expect([s.proposals.customer.value, s.proposals.count.value, customer.take.mock.calls.length]).toEqual([null, 0, 0]);
+  });
+
+  it('a customer proposed again takes the place of the one waiting, named after its card', async () => {
+    const s = setup({ customer: quoteCustomer() });
+    await s.run({ customer: { name: 'Bodas' } });
+    await s.run({ customer: WEDDINGS });
+    expect(s.proposals.count.value).toBe(1);
+    expect(s.proposals.nameOf(s.proposals.customer.value!)).toBe('Bodas Mar SL');
+  });
+
+  it('stopped while Customers is searched, the customer and what came with it do not wait', async () => {
+    let found!: (card: CustomerSnapshot | null) => void;
+    const s = setup({ customer: quoteCustomer(() => new Promise((resolve) => (found = resolve))) });
+    const stop = new AbortController();
+    const asked = s.run({ customer: WEDDINGS, blocks: [{ body: 'Thanks' }] }, stop.signal);
+    stop.abort();
+    found(CARD);
+    await asked;
+    expect(s.proposals.count.value).toBe(0);
+  });
+
+  it('an invoice’s sheet takes no customer', () => {
+    expect(() => setup().run({ customer: WEDDINGS })).toThrowError('only a quote’s customer can be proposed');
   });
 });

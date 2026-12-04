@@ -185,3 +185,17 @@ describe('useQuoteDraft: its template', () => {
     expect([d.dirty.value, d.templateId.value]).toEqual([false, '']);
   });
 });
+
+describe('useQuoteDraft: the customer the assistant proposes', () => {
+  it('takes the customer the assistant proposed: their card with its name, or only a name, and the person it is for', async () => {
+    const s = await setup();
+    s.draft().load({ ...SECTIONED, customer_id: 'c1' });
+    const d = s.draft();
+    d.takeCustomer({ card: CARD, name: 'Foster Food, S.L.', attention: 'Rita Mar' });
+    expect([d.card.value, d.customerName.value, d.contact.value]).toEqual([CARD, 'Foster Food SL', 'Rita Mar']);
+    d.takeCustomer({ card: null, name: 'Bodas Mar SL', attention: '' });
+    expect([d.card.value, d.customerName.value, d.contact.value]).toEqual([null, 'Bodas Mar SL', 'Rita Mar']);
+    expect(d.payload(true)).toMatchObject({ customer_id: '', customer_name: 'Bodas Mar SL', customer_contact: 'Rita Mar' });
+    expect(d.dirty.value).toBe(true);
+  });
+});
