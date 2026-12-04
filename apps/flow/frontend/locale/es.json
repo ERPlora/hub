@@ -923,7 +923,8 @@
       "whatsapp_inbox__template_sample__uploaded": "se sube el archivo de la cabecera de una plantilla de WhatsApp",
       "chat__settings__updated": "cambian los ajustes del chat",
       "chat__conversation__started": "un cliente empieza un chat",
-      "redsys__settings__updated": "cambian los ajustes de Redsys"
+      "redsys__settings__updated": "cambian los ajustes de Redsys",
+      "redsys__payment__started": "un cliente va a pagar su cuenta con tarjeta"
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
@@ -1585,7 +1586,10 @@
       "chat__public__send": "Enviar un mensaje desde la página del chat",
       "chat__public__attachment": "Traer un archivo de una conversación del chat",
       "redsys__settings__get": "Leer los ajustes de Redsys",
-      "redsys__settings__update": "Cambiar los ajustes de Redsys"
+      "redsys__settings__update": "Cambiar los ajustes de Redsys",
+      "redsys__payment__offer": "Leer si la cuenta de una mesa se puede pagar con tarjeta",
+      "redsys__payment__start": "Empezar a pagar con tarjeta la cuenta de una mesa",
+      "redsys__payment__status": "Leer cómo va un pago con tarjeta desde una mesa"
     },
     "facts": {
       "created": "alta",
@@ -3075,7 +3079,12 @@
       "live_allowed": "Entorno real permitido",
       "test_payments_charge": "Un pago de prueba cobra",
       "table_payments": "Pagar la cuenta desde la mesa",
-      "key_storage_available": "Se pueden guardar claves"
+      "key_storage_available": "Se pueden guardar claves",
+      "payable": "Se puede pagar",
+      "return_path": "Página a la que se vuelve",
+      "Ds_SignatureVersion": "Versión de la firma",
+      "Ds_MerchantParameters": "Datos firmados",
+      "Ds_Signature": "Firma"
     },
     "choices": {
       "action": {

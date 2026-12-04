@@ -30,6 +30,7 @@ dependencies = [
     "imapclient>=4.3",
     "quotequail>=0.5.4",
     "inscriptis>=2.7",
+    "python-redsys>=2.2.1",
 ]
 
 [dependency-groups]

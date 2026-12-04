@@ -50,6 +50,7 @@ def test_its_permissions_and_what_each_role_gets():
 
 def test_its_operations_are_its_reads_and_its_writes():
     assert sorted(name for name in registry if name.startswith("redsys.")) == [
+        "redsys.payment.offer", "redsys.payment.start", "redsys.payment.status",
         "redsys.settings.get", "redsys.settings.set_key", "redsys.settings.update",
     ]  # fmt: skip
 

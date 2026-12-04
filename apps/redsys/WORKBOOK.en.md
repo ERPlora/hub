@@ -208,8 +208,8 @@ saved, but no table can pay until it is turned on.
 Involved: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 The customer pays their table's check by card
-<!-- from WORKBOOK.md sha256:4a5ca2277810 -->
-Status: not done — the check on the table's page, the payment attempt and the step to Redsys's page are missing
+<!-- from WORKBOOK.md sha256:4bd1ac822e50 -->
+Status: not done — the check on the table's page and the step to Redsys's page are missing
 Vertical: restaurant
 Actor: customer (no session)
 Screen: Table page

@@ -34,7 +34,10 @@ SECURE_CSP = with_frames(debug_policy(VITE_DEV_SERVER) if DEBUG else base_policy
 # form-action filters the whole redirect chain of a form post: the SPA's logout POSTs to /auth/logout,
 # which answers 302 to the SaaS's logout (one hop, no page of our own in between).
 saas_origin = "{0.scheme}://{0.netloc}".format(urlsplit(SAAS_URL))
-SECURE_CSP["form-action"] = [*SECURE_CSP["form-action"], saas_origin]
+# A table's customer posts the signed form of their payment to Redsys's live or test environment; Redsys is let in
+# for that form alone, never for a script nor a connection of the page.
+REDSYS_PAYMENT_PAGES = ["https://sis.redsys.es", "https://sis-t.redsys.es:25443"]
+SECURE_CSP["form-action"] = [*SECURE_CSP["form-action"], saas_origin, *REDSYS_PAYMENT_PAGES]
 # The SaaS serves a WhatsApp conversation's photos and voice notes (/whatsapp/media/<id>): the inbox's thread
 # shows and plays them from its origin, and from no other (never Meta's CDN). The assistant plays an answer read
 # aloud in the server's voice from a blob: the page made of /api/assistant/speak's mp3.

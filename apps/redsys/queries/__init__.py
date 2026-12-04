@@ -1,5 +1,5 @@
 """Redsys's reads, a module per entity; importing them registers their operations."""
 
-from . import settings
+from . import payments, settings
 
-__all__ = ["settings"]
+__all__ = ["payments", "settings"]
