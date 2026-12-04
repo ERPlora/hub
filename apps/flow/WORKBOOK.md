@@ -1672,8 +1672,8 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   `flow.condition_unreadable` ni `flow.high_risk`. Sigue con su `definition` (la versión con la que
   empezó) y deja en el log `resumed` con quién. Dos a la vez: la segunda espera el bloqueo y ve que ya no
   está `failed`.
-- **Secretos** (`vault.py`, FLOW-F26): Fernet de `cryptography` con la clave `FLOW_SECRETS_KEY` del
-  entorno (nunca en el código): en AWS la genera Terraform (`ERPlora/aws`) en `erplora/prod/flow/secrets-key`
+- **Secretos** (`vault.py`, FLOW-F26): se cifran con la pieza común (`base/sealing.py`, Fernet) y la clave
+  `FLOW_SECRETS_KEY` del entorno (nunca en el código): en AWS la genera Terraform (`ERPlora/aws`) en `erplora/prod/flow/secrets-key`
   y, en pre, en `erplora/pre/flow`, y solo la reciben `hub` y `worker`; no se rota, porque con otra clave todo
   secreto guardado queda ilegible (`flow.secret_unreadable`). Sin ella, `flow.secret.list` dice `available: false`
   y guardar da `flow.secrets_key_missing`. El valor entra como `SecretStr` (un 422 nunca lo repite), solo se
