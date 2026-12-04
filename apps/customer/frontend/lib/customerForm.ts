@@ -57,7 +57,7 @@ export const STAGES: readonly CustomerStage[] = [
 ];
 
 /** The sources a person picks; `import` is written by the import only. */
-export const PICKABLE_SOURCES: readonly CustomerSource[] = ['walk_in', 'phone', 'whatsapp', 'website', 'social', 'referral', 'other'];
+export const PICKABLE_SOURCES: readonly CustomerSource[] = ['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'other'];
 
 export const CHANNELS: readonly PreferredChannel[] = ['none', 'email', 'sms', 'whatsapp', 'phone'];
 

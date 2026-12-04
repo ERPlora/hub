@@ -1,0 +1,107 @@
+<script setup lang="ts">
+// The customer card of a conversation: its name, «View card» and «Unlink»; without one, «Link to a card» (Customers'
+// own search, in a window) and «Create card». What to do goes up: the window runs it and says a refusal.
+import { FormModal } from '@erplora/ui/components';
+import { IonButton } from '@ionic/vue';
+import { ref } from 'vue';
+import { RouterLink } from 'vue-router';
+
+import CustomerPicker from '../../../customer/frontend/components/CustomerPicker.vue';
+import type { ConversationOut, LinkCustomerIn } from '../operations/conversations';
+
+defineProps<{ conversation: ConversationOut; busy?: boolean }>();
+const emit = defineEmits<{ link: [change: Omit<LinkCustomerIn, 'id' | 'conversation'>] }>();
+
+const choosing = ref(false);
+
+function pick(card: { id: string }): void {
+  choosing.value = false;
+  emit('link', { customer_id: card.id });
+}
+</script>
+
+<template>
+  <div class="ei-card">
+    <template v-if="conversation.customer_id">
+      <strong data-testid="email-inbox-customer">{{ conversation.customer_name }}</strong>
+      <RouterLink
+        class="ei-card__link"
+        data-testid="email-inbox-view-card"
+        :to="`/customer/customers/${conversation.customer_id}`"
+      >
+        {{ $t('email_inbox.conversation.viewCard') }}
+      </RouterLink>
+      <ion-button
+        size="small"
+        fill="clear"
+        data-testid="email-inbox-unlink"
+        :disabled="busy"
+        @click="emit('link', { unlink: true })"
+      >
+        {{ $t('email_inbox.conversation.unlink') }}
+      </ion-button>
+    </template>
+    <template v-else>
+      <span
+        class="ei-card__none"
+        data-testid="email-inbox-no-customer"
+      >{{ $t('email_inbox.conversation.noCustomer') }}</span>
+      <ion-button
+        size="small"
+        fill="outline"
+        data-testid="email-inbox-link-card"
+        :disabled="busy"
+        @click="choosing = true"
+      >
+        {{ $t('email_inbox.conversation.linkCard') }}
+      </ion-button>
+      <ion-button
+        size="small"
+        fill="clear"
+        data-testid="email-inbox-create-card"
+        :disabled="busy"
+        @click="emit('link', { create: true })"
+      >
+        {{ $t('email_inbox.conversation.createCard') }}
+      </ion-button>
+    </template>
+    <FormModal
+      v-model:open="choosing"
+      readonly
+      size="md"
+      phone-layout="fullscreen"
+      testid="email-inbox-customer-picker"
+      :title="$t('email_inbox.conversation.linkCard')"
+    >
+      <CustomerPicker @pick="pick" />
+    </FormModal>
+  </div>
+</template>
+
+<style scoped>
+.ei-card {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.ei-card strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ei-card__none {
+  color: var(--ep-text-muted);
+}
+.ei-card__link {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+}
+.ei-card ion-button {
+  flex: none;
+  min-height: var(--ep-touch-min);
+  margin: 0;
+}
+</style>

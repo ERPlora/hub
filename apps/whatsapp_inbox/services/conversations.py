@@ -1,10 +1,7 @@
 """The team's work on a conversation: read it (WHATSAPP_INBOX-F05), assign it (F07), change its status
 (F35), flag it «Needs attention» (F20) and join it to a customer card (F37)."""
 
-from django.db.models import Q
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, InvalidPayload, PermissionDenied
 from live.operations import get, operation
 from live.outbox import record_event
 
@@ -12,23 +9,12 @@ from apps.customer.models import Customer
 from apps.customer.queries.reads import find_customer
 from apps.whatsapp_inbox import events
 from apps.whatsapp_inbox.models.conversations import Conversation
-from apps.whatsapp_inbox.queries.agents import team
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation, profile_name
-from apps.whatsapp_inbox.queries.reads import actor_id
 from apps.whatsapp_inbox.schemas.conversations import AssignIn, ConversationOut, FlaggedOut, LinkCustomerIn, SetStatusIn
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
-from base.models import HubUser
-from base.queries.people import by_shown_name, team_name_at
-from base.services.sessions import acting_hub_user
+from base.services.assignees import assignee, check_assignment
 
 from .writes import _save
-
-ALREADY_ASSIGNED = _("This conversation is already with %(name)s.")
-ONLY_YOURSELF = _("You may only assign conversations to yourself.")
-NOBODY_CALLED = _("Nobody in this business is called “%(reference)s”.")
-SEVERAL_CALLED = _("Several people match “%(reference)s”: choose one from the list.")
-NOT_IN_BUSINESS = _("That person does not work in this business.")
-NOT_A_PERSON = _("Only a person can be assigned a conversation.")
 
 
 @operation(
@@ -65,53 +51,6 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     return conversation_out(ctx, conversation)
 
 
-def _assignee(ctx: OperationContext, data: AssignIn) -> HubUser | None:
-    """The person ``data`` names (a person of this business's database with access to it), or ``None`` to unassign."""
-    if data.unassign:
-        return None
-    people = by_shown_name(team(ctx))
-    if data.assignee_id is not None:
-        person = people.filter(pk=data.assignee_id).first()
-        if person is None:
-            raise InvalidPayload(
-                str(NOT_IN_BUSINESS), fields={"assignee": str(NOT_IN_BUSINESS)}
-            )
-        return person
-    reference = (data.assignee or "").strip()
-    if reference.lower() == "me":
-        # Whoever takes it is a person of the business's database: made if their session came before it.
-        me = acting_hub_user(ctx)
-        if me is None:
-            raise InvalidPayload(
-                str(NOT_A_PERSON), fields={"assignee": str(NOT_A_PERSON)}
-            )
-        person = people.filter(pk=me.pk).first()
-        if person is None:
-            raise InvalidPayload(
-                str(NOT_IN_BUSINESS), fields={"assignee": str(NOT_IN_BUSINESS)}
-            )
-        return person
-    # The name a colleague reads («My profile», else the account's) or its first word, the username or the email.
-    matches = list(
-        people.filter(
-            Q(username__iexact=reference)
-            | Q(email__iexact=reference)
-            | Q(own_name__iexact=reference)
-            | Q(own_name__istartswith=f"{reference} ")
-            | Q(name__iexact=reference)
-            | Q(name__istartswith=f"{reference} ")
-        )
-        .order_by("id")[:2]
-    )
-    if not matches:
-        message = str(NOBODY_CALLED % {"reference": reference})
-        raise InvalidPayload(message, fields={"assignee": message})
-    if len(matches) > 1:
-        message = str(SEVERAL_CALLED % {"reference": reference})
-        raise InvalidPayload(message, fields={"assignee": message})
-    return matches[0]
-
-
 @operation(
     "whatsapp_inbox.conversation.assign",
     kind="command",
@@ -141,27 +80,15 @@ def _assignee(ctx: OperationContext, data: AssignIn) -> HubUser | None:
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
-    person = _assignee(ctx, data)
-    me = actor_id(ctx)
+    person = assignee(ctx, assignee_id=data.assignee_id, reference=data.assignee, unassign=data.unassign)
     target = person.pk if person is not None else None
-    taken = (
-        conversation.assigned_to_id is not None
-        and conversation.assigned_to_id != target
+    check_assignment(
+        ctx,
+        conversation,
+        target,
+        inbox="whatsapp_inbox",
+        only_if_unassigned=data.only_if_unassigned,
     )
-    if not ctx.has("whatsapp_inbox.assign"):
-        # Without the permission one only takes a free conversation, or lets one's own go.
-        if conversation.assigned_to_id not in (None, me):
-            raise Conflict(
-                str(ALREADY_ASSIGNED % {"name": team_name_at(conversation, "assigned_to")}),
-                code="whatsapp_inbox.already_assigned",
-            )
-        if target not in (None, me):
-            raise PermissionDenied(str(ONLY_YOURSELF))
-    elif data.only_if_unassigned and taken:
-        raise Conflict(
-            str(ALREADY_ASSIGNED % {"name": team_name_at(conversation, "assigned_to")}),
-            code="whatsapp_inbox.already_assigned",
-        )
     if conversation.assigned_to_id != target:
         conversation.assigned_to = person
         _save(conversation, "assigned_to")

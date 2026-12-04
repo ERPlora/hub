@@ -1,0 +1,204 @@
+# Spanish translation of the email inbox app of hub-next (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next email_inbox\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 00:00+0100\n"
+"PO-Revision-Date: 2026-12-03 00:00+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Email inbox"
+msgstr "Bandeja de correo"
+
+msgid "Your shared mailboxes in the Hub: read, answer, assign and close every email thread as a team."
+msgstr "Tus buzones compartidos en el Hub: lee, contesta, asigna y cierra cada hilo de correo en equipo."
+
+msgid "Email inbox brings your business's shared addresses (bookings@, info@, orders@…) into the Hub: your team reads and answers them without sharing the mailbox's password. Every thread is a conversation that is assigned to someone, marked open, pending or closed and carries internal notes, with what matters kept apart from newsletters and notices. The mail stays on its server."
+msgstr "La Bandeja de correo trae al Hub las direcciones compartidas de tu negocio (citas@, info@, pedidos@…): tu equipo las lee y las contesta sin compartir la contraseña del buzón. Cada hilo es una conversación que se asigna a alguien, se marca abierta, pendiente o cerrada y lleva notas internas, con lo importante separado de boletines y avisos. El correo se queda en su servidor."
+
+msgid "Read the conversations of the accounts one has access to"
+msgstr "Leer las conversaciones de las cuentas a las que se tiene acceso"
+
+msgid "Answer, write emails, add notes and take a free conversation"
+msgstr "Contestar, escribir correos, dejar notas y quedarse una conversación libre"
+
+msgid "Assign conversations to others and take them from others"
+msgstr "Asignar conversaciones a otros y quitárselas a otros"
+
+msgid "Connect, correct and disconnect accounts and decide who sees them"
+msgstr "Conectar, corregir y desconectar cuentas y decidir quién las ve"
+
+msgctxt "email menu"
+msgid "Inbox"
+msgstr "Bandeja de entrada"
+
+msgctxt "email menu"
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Email accounts cannot be connected right now."
+msgstr "No se pueden conectar cuentas de correo en este momento."
+
+msgid "The server does not answer. Check the server and the port."
+msgstr "El servidor no contesta. Revisa el servidor y el puerto."
+
+#, python-format
+msgid "The server does not take the password: %(reason)s"
+msgstr "El servidor no acepta la contraseña: %(reason)s"
+
+#, python-format
+msgid "The server refuses: %(reason)s"
+msgstr "El servidor lo rechaza: %(reason)s"
+
+msgid "Microsoft 365 and Outlook.com accounts cannot be connected yet."
+msgstr "Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar."
+
+msgid "The server's settings were not found: write them by hand."
+msgstr "No se ha encontrado la configuración del servidor: escríbela a mano."
+
+msgid "Write the incoming and the outgoing server."
+msgstr "Escribe el servidor de entrada y el de salida."
+
+msgid "This account is already connected."
+msgstr "Esta cuenta ya está conectada."
+
+msgid "A demo connects no email account."
+msgstr "Una demo no puede conectar ninguna cuenta de correo."
+
+msgid "Whoever connected the account always sees it."
+msgstr "Quien conectó la cuenta la ve siempre."
+
+msgid "Only people of the business can see an account."
+msgstr "Solo las personas del negocio pueden ver una cuenta."
+
+msgid "Email accounts whose password was refused"
+msgstr "Cuentas de correo que han dejado de aceptar la contraseña"
+
+#, python-format
+msgid "%(count)d email account no longer takes its password"
+msgid_plural "%(count)d email accounts no longer take their password"
+msgstr[0] "%(count)d cuenta de correo ha dejado de aceptar la contraseña"
+msgstr[1] "%(count)d cuentas de correo han dejado de aceptar la contraseña"
+msgstr[2] "%(count)d cuentas de correo han dejado de aceptar la contraseña"
+
+msgid "Until it is corrected, its email does not arrive and nothing is sent from it."
+msgstr "Hasta que se corrija no llega su correo ni sale nada desde ella."
+
+msgid "Go to Settings"
+msgstr "Ir a Ajustes"
+
+#. The line above the email a reply quotes, as mail programs write it.
+msgid "On %(date)s, %(sender)s wrote:"
+msgstr "El %(date)s, %(sender)s escribió:"
+
+msgid "This file could not be read."
+msgstr "No se ha podido leer este archivo."
+
+msgid "The attachments may weigh %(mb)s MB at most."
+msgstr "Los adjuntos pueden pesar como mucho %(mb)s MB."
+
+msgid "Enter who it goes to."
+msgstr "Escribe a quién va."
+
+msgid "Write the subject."
+msgstr "Escribe el asunto."
+
+msgid "Give the conversation to reply in, or the account to write a new email from."
+msgstr "Indica la conversación en la que contestar, o la cuenta desde la que escribir un correo nuevo."
+
+msgid "To"
+msgstr "Para"
+
+msgid "Cc"
+msgstr "Cc"
+
+msgid "Subject"
+msgstr "Asunto"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Attachments"
+msgstr "Adjuntos"
+
+msgid "Up to %(count)d files and %(mb)d MB in all."
+msgstr "Hasta %(count)d archivos y %(mb)d MB en total."
+
+msgid "The account %(address)s no longer accepts its password: until it is corrected, no email arrives or leaves from it."
+msgstr "La cuenta %(address)s ha dejado de aceptar la contraseña: hasta que se corrija no llega su correo ni sale nada desde ella."
+
+msgid "Only an email that did not leave is sent again."
+msgstr "Solo se vuelve a enviar un correo que no ha salido."
+
+msgid "Say which conversation: its id, its contact or its subject."
+msgstr "Di qué conversación: su id, su contacto o su asunto."
+
+msgid "Choose one person, yourself (“me”) or nobody."
+msgstr "Elige a una persona, a ti («me») o a nadie."
+
+msgid "Choose a customer card, create one or unlink it."
+msgstr "Elige una ficha de cliente, crea una o desúnela."
+
+msgid "Choose “me”, “none” or a person's id."
+msgstr "Elige «me», «none» o el id de una persona."
+
+msgid "Conversation"
+msgstr "Conversación"
+
+msgid "Assigned to"
+msgstr "Asignada a"
+
+msgid "Remove assignment"
+msgstr "Quitar asignación"
+
+msgid "Only if unassigned"
+msgstr "Solo si está sin asignar"
+
+msgid "Always this sender's"
+msgstr "Siempre los de este remitente"
+
+msgid "Create card"
+msgstr "Crear ficha"
+
+msgid "Unlink"
+msgstr "Desunir"
+
+msgid "Note"
+msgstr "Nota"
+
+#, python-format
+msgid "No conversation matches “%(reference)s”."
+msgstr "Ninguna conversación coincide con «%(reference)s»."
+
+#, python-format
+msgid "Several people match “%(reference)s”: say the subject or choose it in the inbox."
+msgstr "Varias personas coinciden con «%(reference)s»: di el asunto o elígela en la bandeja."
+
+msgid "You do not see the customers' addresses, so you cannot look for one."
+msgstr "No ves las direcciones de los clientes, así que no puedes buscar por una."
+
+msgid "That email is not in this conversation."
+msgstr "Ese correo no está en esta conversación."
+
+msgid "That note no longer exists."
+msgstr "Esa nota ya no existe."
+
+#, python-format
+msgid "%(name)s has no access to this email account."
+msgstr "%(name)s no tiene acceso a esta cuenta de correo."
+
+msgid "You may only delete your own notes."
+msgstr "Solo puedes borrar tus propias notas."
+
+msgid "This email is no longer in the mailbox."
+msgstr "Este correo ya no está en el buzón."
+
+msgid "The attachment could not be brought from the mailbox. Try again in a few minutes."
+msgstr "No se ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos."

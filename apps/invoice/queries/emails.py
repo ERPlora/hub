@@ -19,6 +19,7 @@ from apps.invoice.queries.quote_documents import DOC_QUOTE, issuer_name, printed
 from apps.invoice.queries.quotes import find_quote
 from apps.invoice.queries.rows import find_invoice
 from apps.invoice.schemas.emails import EmailListIn, EmailListOut, QuoteEmailListIn
+from base import business_mail
 from base.business import money_text
 from base.operations import business_name
 from base.queries.catalog_images import business_language
@@ -46,6 +47,10 @@ REASONS = {
     NO_REPLY: _(
         "The owner's account has no email to receive the customer's replies. Add one on erplora.com to send invoices."
     ),
+    "invoice.email_password_rejected": _(
+        "The address it was to be sent from no longer accepts its password. Correct it in the email inbox's "
+        "Settings and send it again."
+    ),
     "invoice.pdf_unavailable": PDF_UNAVAILABLE,
     "invoice.record_unreadable": RECORD_UNREADABLE,
 }
@@ -60,6 +65,11 @@ class Message:
     filename: str
     content: bytes
     content_type: str = CONTENT_TYPE
+
+
+def _senders(ctx: OperationContext) -> list[str]:
+    """The business's own addresses ``ctx`` may send an email from (``base.business_mail``)."""
+    return [sender.address for sender in business_mail.senders(ctx)]
 
 
 def reason_of(code: str) -> str:
@@ -162,6 +172,7 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
         return {
             "customer_email": proposed_address(invoice),
             "emails": [email_row(email) for email in invoice.emails.all()],
+            "senders": _senders(ctx),
         }
 
 
@@ -193,4 +204,5 @@ def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
         return {
             "customer_email": proposed_address(quote),
             "emails": [email_row(email) for email in quote.emails.all()],
+            "senders": _senders(ctx),
         }
