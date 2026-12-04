@@ -9,6 +9,7 @@
 // has none and says so, never that one will come.
 import { InlineFeedback, StatusPill, UsageMeter } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
+import { useNarrowPage } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -20,6 +21,9 @@ import PlanUpgradeLink from './PlanUpgradeLink.vue';
 
 const { t, locale } = useBaseI18n();
 const client = useLiveClient();
+// The rows take the columns of a wider page by the width of the page, not the window's: beside the docked assistant a
+// tablet's page is as narrow as a phone's.
+const narrow = useNarrowPage();
 
 const { data: usage, status, refresh } = useLive('base.plan.usage', {});
 const failed = computed(() => status.value === 'error' && usage.value === undefined);
@@ -156,7 +160,7 @@ function pillTone(row: UsageRow) {
 </script>
 
 <template>
-  <section class="system-usage">
+  <section :class="['system-usage', { 'system-usage--wide': !narrow }]">
     <p
       v-if="usage === undefined && !failed"
       class="system-usage-muted"
@@ -454,37 +458,35 @@ function pillTone(row: UsageRow) {
   display: none;
 }
 
-@media (min-width: 768px) {
-  .system-usage-row {
-    grid-template-columns: 10rem minmax(0, 1fr) 12rem 6rem;
-  }
+.system-usage--wide .system-usage-row {
+  grid-template-columns: 10rem minmax(0, 1fr) 12rem 6rem;
+}
 
-  .system-usage-name {
-    grid-column: 1;
-    grid-row: 1;
-  }
+.system-usage--wide .system-usage-name {
+  grid-column: 1;
+  grid-row: 1;
+}
 
-  .system-usage-amount {
-    grid-column: 2;
-    grid-row: 1;
-  }
+.system-usage--wide .system-usage-amount {
+  grid-column: 2;
+  grid-row: 1;
+}
 
-  .system-usage-bar {
-    grid-column: 3;
-    grid-row: 1;
-  }
+.system-usage--wide .system-usage-bar {
+  grid-column: 3;
+  grid-row: 1;
+}
 
-  .system-usage-pill {
-    grid-column: 4;
-    grid-row: 1;
-  }
+.system-usage--wide .system-usage-pill {
+  grid-column: 4;
+  grid-row: 1;
+}
 
-  .system-usage-note {
-    grid-column: 2 / -1;
-  }
+.system-usage--wide .system-usage-note {
+  grid-column: 2 / -1;
+}
 
-  .system-usage-row--info {
-    grid-template-columns: 10rem minmax(0, 1fr);
-  }
+.system-usage--wide .system-usage-row--info {
+  grid-template-columns: 10rem minmax(0, 1fr);
 }
 </style>
