@@ -5,7 +5,7 @@ import datetime as dt
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from django.db.models import Min
+from django.db.models import Min, Q
 from django.db.models.functions import Coalesce, Greatest
 from live.operations import atomic
 
@@ -16,21 +16,28 @@ from control.models.hubs import Hub, HubDue
 
 @dataclass(frozen=True)
 class DueWork:
-    """The next run of a task of an app that is on, and the next try of a delivery waiting; ``None`` when none."""
+    """The next run of a task of an app that is on, and the next try of a delivery waiting; ``None`` when none.
+    ``paced_at``: the next run of a task that keeps to the business's use (``base.scheduler.paced_by_use``)."""
 
     task_at: dt.datetime | None
     delivery_at: dt.datetime | None
+    paced_at: dt.datetime | None = None
 
 
-def next_due(apps: Collection[str]) -> DueWork:
+def next_due(apps: Collection[str], *, paced: Collection[tuple[str, str]] = ()) -> DueWork:
     """What comes next in the open business, ``apps`` being those it has on (a task of another app waits for it and
-    wakes nobody), read in one transaction."""
+    wakes nobody), read in one transaction; the tasks ``paced`` (``(app_label, name)``) apart."""
+    is_paced = Q(pk__in=[])
+    for app_label, name in paced:
+        is_paced |= Q(app_label=app_label, name=name)
     with atomic():
-        task_at = TaskSchedule.objects.filter(app_label__in=list(apps)).aggregate(at=Min("next_run"))["at"]
+        tasks = TaskSchedule.objects.filter(app_label__in=list(apps))
+        task_at = tasks.exclude(is_paced).aggregate(at=Min("next_run"))["at"]
+        paced_at = tasks.filter(is_paced).aggregate(at=Min("next_run"))["at"] if paced else None
         delivery_at = EventDelivery.objects.filter(status=EventDelivery.Status.PENDING).aggregate(
             at=Min("next_attempt_at")
         )["at"]
-    return DueWork(task_at=task_at, delivery_at=delivery_at)
+    return DueWork(task_at=task_at, delivery_at=delivery_at, paced_at=paced_at)
 
 
 def next_on_control(now: dt.datetime) -> dt.datetime | None:

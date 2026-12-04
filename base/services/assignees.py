@@ -1,0 +1,97 @@
+"""Who a shared inbox's conversation goes to, as the WhatsApp and the email inboxes both assign: the person a request
+names among the business's team, and whether the caller may give it to them."""
+
+from typing import Any
+from uuid import UUID
+
+from django.db.models import Q, QuerySet
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import Conflict, InvalidPayload, PermissionDenied
+
+from base.models import HubUser
+from base.queries.people import by_shown_name, hub_user_of, team, team_name_at
+from base.services.sessions import acting_hub_user
+
+ALREADY_ASSIGNED = _("This conversation is already with %(name)s.")
+ONLY_YOURSELF = _("You may only assign conversations to yourself.")
+NOBODY_CALLED = _("Nobody in this business is called “%(reference)s”.")
+SEVERAL_CALLED = _("Several people match “%(reference)s”: choose one from the list.")
+NOT_IN_BUSINESS = _("That person does not work in this business.")
+NOT_A_PERSON = _("Only a person can be assigned a conversation.")
+
+
+def _refused(message: Any) -> InvalidPayload:
+    text = str(message)
+    return InvalidPayload(text, fields={"assignee": text})
+
+
+def _me(ctx: OperationContext, people: QuerySet[HubUser]) -> HubUser:
+    # Whoever takes it is a person of the business's database: made if their session came before it.
+    me = acting_hub_user(ctx)
+    if me is None:
+        raise _refused(NOT_A_PERSON)
+    person = people.filter(pk=me.pk).first()
+    if person is None:
+        raise _refused(NOT_IN_BUSINESS)
+    return person
+
+
+def _named(people: QuerySet[HubUser], reference: str) -> HubUser:
+    """The one person called ``reference``: the name a colleague reads («My profile», else the account's) or its first
+    word, the username or the email."""
+    matches = list(
+        people.filter(
+            Q(username__iexact=reference)
+            | Q(email__iexact=reference)
+            | Q(own_name__iexact=reference)
+            | Q(own_name__istartswith=f"{reference} ")
+            | Q(name__iexact=reference)
+            | Q(name__istartswith=f"{reference} ")
+        ).order_by("id")[:2]
+    )
+    if not matches:
+        raise _refused(NOBODY_CALLED % {"reference": reference})
+    if len(matches) > 1:
+        raise _refused(SEVERAL_CALLED % {"reference": reference})
+    return matches[0]
+
+
+def assignee(
+    ctx: OperationContext, *, assignee_id: UUID | None, reference: str | None, unassign: bool
+) -> HubUser | None:
+    """The person of the business's team a request names (by id, «me» or as a colleague calls them), or ``None`` to
+    unassign; ``InvalidPayload`` on ``assignee`` when it names nobody of the team, or several people."""
+    if unassign:
+        return None
+    people = by_shown_name(team(ctx))
+    if assignee_id is not None:
+        person = people.filter(pk=assignee_id).first()
+        if person is None:
+            raise _refused(NOT_IN_BUSINESS)
+        return person
+    text = (reference or "").strip()
+    if text.lower() == "me":
+        return _me(ctx, people)
+    return _named(people, text)
+
+
+def _taken(row: Any, code: str) -> Conflict:
+    return Conflict(str(ALREADY_ASSIGNED % {"name": team_name_at(row, "assigned_to")}), code=code)
+
+
+def check_assignment(ctx: OperationContext, row: Any, target: UUID | None, *, inbox: str, only_if_unassigned: bool) -> None:
+    """Refuse giving ``row`` (a conversation of the app ``inbox``, with its ``assigned_to``) to ``target``: without
+    ``<inbox>.assign`` one only takes a free conversation or lets one's own go; ``only_if_unassigned`` («Assign to me»)
+    never takes it from anybody. A conversation somebody else has is refused as ``<inbox>.already_assigned``."""
+    current = row.assigned_to_id
+    me = hub_user_of(ctx)
+    mine = None if me is None else me.pk
+    code = f"{inbox}.already_assigned"
+    if not ctx.has(f"{inbox}.assign"):
+        if current not in (None, mine):
+            raise _taken(row, code)
+        if target not in (None, mine):
+            raise PermissionDenied(str(ONLY_YOURSELF))
+    elif only_if_unassigned and current not in (None, target):
+        raise _taken(row, code)

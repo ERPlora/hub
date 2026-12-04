@@ -1,0 +1,141 @@
+// The conversations of the chosen account and view (EMAIL_INBOX-F09, F11): each row says the contact (bold with a dot
+// while it has unread emails, «Chat» when the business's chat started it), the subject with the start of the text, the
+// account (only in «All»), who it is assigned to, its status and when the last email came, with its attachments and
+// its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order; every state.
+import { DataTable, EmptyState } from '@erplora/ui/components';
+import { describe, expect, it } from 'vitest';
+import type { Component } from 'vue';
+
+import { conversation, EMPLOYEE, ionValue, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
+import ConversationTable from './ConversationTable.vue';
+
+const ROWS = [
+  conversation(),
+  conversation({
+    id: 'c2',
+    display_name: 'Ana Beltrán',
+    channel: 'chat',
+    unread_count: 0,
+    assigned_to_id: 'p1',
+    assigned_to_name: 'Marta',
+    status: 'pending',
+    has_attachments: true,
+    account_address: 'info@salon.example',
+  }),
+];
+
+async function mountTable(props: Record<string, unknown> = {}, session?: typeof EMPLOYEE) {
+  const m = await mountInbox(ConversationTable, {
+    session,
+    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', zone: 'Europe/Madrid', filters: {}, filterFields: [], ...props },
+  });
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const row = (index: number) => m.wrapper.findAll('[data-testid="email-inbox-contact"]')[index];
+  return { ...m, table, row };
+}
+
+describe('ConversationTable', () => {
+  it('marks the contact of a conversation with unread emails, and the one the chat started', async () => {
+    const { row } = await mountTable();
+    expect(row(0).classes()).toContain('ei-contact--unread');
+    expect(row(0).text()).toContain('Carmen Ruiz');
+    expect(row(1).classes()).not.toContain('ei-contact--unread');
+    expect(row(1).find('[data-testid="email-inbox-chat-mark"]').text()).toBe('Chat');
+    expect(row(0).find('[data-testid="email-inbox-chat-mark"]').exists()).toBe(false);
+  });
+
+  it('gives the contact a share of the row its name and the «Chat» mark fit in at a desk', async () => {
+    const { table } = await mountTable();
+    const contactColumn = prop<{ key: string; width?: string }[]>(table(), 'columns').find((c) => c.key === 'display_name');
+    expect(contactColumn?.width).toBe('minmax(13rem,1.4fr)');
+  });
+
+  it('says the subject with the start of the text, who it is assigned to and its status', async () => {
+    const { wrapper } = await mountTable();
+    const summaries = wrapper.findAll('[data-testid="email-inbox-summary"]').map((s) => s.text().replace(/\s+/g, ' '));
+    expect(summaries[0]).toBe('Cambiar mi cita del viernes — ¿Podría pasar la cita del viernes?');
+    const assignees = wrapper.findAll('[data-testid="email-inbox-assignee"]').map((s) => words(s.element));
+    expect(assignees).toEqual(['Unassigned', 'M Marta']);
+    const statuses = wrapper.findAll('[data-testid="email-inbox-status"]').map((s) => s.text().trim());
+    expect(statuses).toEqual(['Open', 'Pending']);
+  });
+
+  it('names the account only in «All»', async () => {
+    const all = await mountTable();
+    expect(prop<{ key: string }[]>(all.table(), 'columns').map((c: { key: string }) => c.key)).toContain('account_address');
+    const one = await mountTable({ showAccount: false });
+    expect(prop<{ key: string }[]>(one.table(), 'columns').map((c: { key: string }) => c.key)).not.toContain('account_address');
+  });
+
+  it('says when the last email came, with its attachments and its unread emails', async () => {
+    const { wrapper } = await mountTable();
+    const when = wrapper.findAll('[data-testid="email-inbox-when"]');
+    expect(when[0].find('[data-testid="email-inbox-unread"]').text()).toBe('1');
+    expect(when[0].find('[data-testid="email-inbox-attachments"]').exists()).toBe(false);
+    expect(when[1].find('[data-testid="email-inbox-attachments"]').attributes('aria-label')).toBe('With attachments');
+    expect(when[1].find('[data-testid="email-inbox-unread"]').exists()).toBe(false);
+  });
+
+  it('opens a conversation by its row or by «Open»', async () => {
+    const { table, wrapper } = await mountTable();
+    table().vm.$emit('rowClick', ROWS[1]);
+    table().vm.$emit('action', { actionId: 'open', row: ROWS[0] });
+    expect(wrapper.emitted('open')).toEqual([[ROWS[1]], [ROWS[0]]]);
+    expect(prop<object[]>(table(), 'actions')[0]).toMatchObject({ id: 'open', label: 'Open', icon: 'ion:open-outline', pinned: true });
+  });
+
+  it('offers «Write an email» only to whoever may answer', async () => {
+    const admin = await mountTable();
+    expect(prop(admin.table(), 'primaryAction')).toEqual({ label: 'Write an email', icon: 'ion:create-outline' });
+    admin.table().vm.$emit('primaryAction');
+    expect(admin.wrapper.emitted('compose')).toHaveLength(1);
+    const reader = await mountTable({}, READER);
+    expect(prop(reader.table(), 'primaryAction')).toBeUndefined();
+  });
+
+  it('changes the order between the newest and the oldest first', async () => {
+    const { find, wrapper } = await mountTable();
+    const order = find('email-inbox-order');
+    expect(order.attributes('aria-label')).toBe('Order');
+    expect(order.findAll('ion-select-option').map((o) => o.text())).toEqual(['Newest first', 'Oldest first']);
+    await ionValue(order.element, 'oldest');
+    expect(wrapper.emitted('update:order')).toEqual([['oldest']]);
+  });
+
+  it('pages on the server and hands on what the list asks', async () => {
+    const { table, wrapper } = await mountTable({ total: 120, page: 1 });
+    expect(table().props()).toMatchObject({ serverSide: true, total: 120, page: 1, pageSize: 50, searchable: true, fill: true });
+    // 50 a page, as the WORKBOOK says, and the few columns it has: no chooser of either.
+    expect(table().props()).toMatchObject({ pageSizeChooser: false, columnPicker: false });
+    table().vm.$emit('pageChange', 2);
+    table().vm.$emit('loadMore');
+    table().vm.$emit('retry');
+    table().vm.$emit('update:search', 'boda');
+    expect(wrapper.emitted('pageChange')).toEqual([[2]]);
+    expect(wrapper.emitted('loadMore')).toHaveLength(1);
+    expect(wrapper.emitted('retry')).toHaveLength(1);
+    expect(wrapper.emitted('update:search')).toEqual([['boda']]);
+  });
+
+  it('paints the filters it is given and hands up the ones applied', async () => {
+    const fields = [{ key: 'unread', type: 'boolean', label: 'Unread' }];
+    const { table, wrapper } = await mountTable({ filters: { unread: 'true' }, filterFields: fields });
+    expect(table().props()).toMatchObject({ filterable: true, filters: { unread: 'true' }, filterFields: fields });
+    table().vm.$emit('filtersChange', { status: 'open' });
+    expect(wrapper.emitted('filtersChange')).toEqual([[{ status: 'open' }]]);
+  });
+
+  it('says there are no conversations, or no results when the list is narrowed', async () => {
+    const empty = await mountTable({ rows: [], total: 0 });
+    const heading = (m: Awaited<ReturnType<typeof mountTable>>) => prop(m.wrapper.findComponent(EmptyState as unknown as Component), 'heading');
+    expect(heading(empty)).toBe('No conversations.');
+    const none = await mountTable({ rows: [], total: 0, filtered: true });
+    expect(heading(none)).toBe('No results');
+  });
+
+  it('says why the list could not be loaded, with «Retry»', async () => {
+    const { table } = await mountTable({ rows: [], total: 0, error: 'Server down' });
+    expect(prop(table(), 'error')).toBe('Server down');
+    expect(prop(table(), 'labels')).toMatchObject({ retry: 'Retry' });
+  });
+});

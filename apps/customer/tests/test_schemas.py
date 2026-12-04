@@ -168,6 +168,8 @@ def test_choices_and_dates():
         "vip",
         "whatsapp",
     )
+    # A card the email inbox makes from a conversation came by email.
+    assert CustomerIn(name="Ana", source="email").source == "email"
     assert invalid_fields(CustomerIn, name="Ana", preferred_channel="fax") == {
         "preferred_channel"
     }

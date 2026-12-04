@@ -1145,15 +1145,17 @@ Pantalla: Ficha de factura
 Pasos:
 1. En **Facturas**, abre la factura y pulsa «Enviar por correo».
 2. La ventana propone el correo de la ficha del cliente. Déjalo o escribe otro: el que escribas vale para este envío y no
-   cambia la ficha.
+   cambia la ficha. Si quien envía tiene acceso a alguna cuenta de la Bandeja de correo, la ventana ofrece **Enviar
+   desde**: «ERPlora, en nombre del negocio», como hasta ahora, o una de sus cuentas; con una cuenta, la factura sale
+   desde ella como un correo nuevo de la bandeja y la respuesta del cliente cae en su conversación.
 3. Pulsa «Enviar». La ventana se cierra y la ficha dice «Enviando a …» hasta que sale; entonces dice «Enviada a …» con el
    día y la hora, sin que haya que hacer nada más.
 4. Al cliente le llega un correo en el idioma del negocio (el de la factura, si lo tiene guardado) con el número, la
    fecha, el vencimiento, la forma de pago y el IBAN si los lleva, y el total, o el «Total a pagar» si lleva retención, y
    con la factura adjunta en PDF:
    el mismo fichero de «Descargar PDF», con el QR de su registro de VeriFactu.
-5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio. Si el cliente contesta, su respuesta llega al correo de
-   la cuenta del propietario.
+5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta. Si el cliente contesta,
+   su respuesta llega al correo de la cuenta del propietario.
 6. Se puede volver a enviar las veces que haga falta, a la misma dirección o a otra: la ficha guarda cada envío, con el
    último arriba.
 7. Lo mismo se puede pedir al asistente («mándale la FACT-2026-000003 por correo a Ana»), que antes de enviarla enseña a
@@ -1169,7 +1171,11 @@ envía otra vez con el mismo botón; solo no se repite. Que el buzón del client
 cuenta del propietario no tiene correo, no se envía y lo dice; una demo no envía correos. Un negocio envía como mucho 50
 correos por hora, porque todos comparten el buzón de envío de ERPlora; el siguiente no se envía y dice «Este negocio ya
 ha enviado todos los correos que puede enviar en una hora. Vuelve a intentarlo más tarde.». La de otro, para un
-empleado, no se envía: «Factura no encontrada.». La gestoría ve los envíos y no envía.
+empleado, no se envía: «Factura no encontrada.». La gestoría ve los envíos y no envía. Una cuenta de la bandeja que ha
+dejado de aceptar su contraseña no envía: «La dirección desde la que se iba a enviar ha dejado de aceptar su contraseña.
+Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una dirección desde la que ya no se puede enviar
+sale bajo su campo: «No puedes enviar desde esa dirección.». Lo que sale desde una cuenta del negocio no cuenta en los 50
+por hora ni pide el correo del propietario.
 Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20
 
@@ -1345,13 +1351,14 @@ Pasos:
    Reformas Lema el presupuesto PRE-2026-000001 por correo») o por la API. En la hoja, lo escrito sin guardar se guarda
    antes de abrir la ventana.
 2. La ventana propone el correo de la ficha del cliente del presupuesto. Déjalo o escribe otro: el que escribas vale para
-   este envío y no cambia la ficha. El asistente enseña antes a qué dirección va y pide confirmación.
+   este envío y no cambia la ficha. El asistente enseña antes a qué dirección va y pide confirmación. Con alguna cuenta
+   de la Bandeja de correo a la que tenga acceso quien envía, la ventana ofrece **Enviar desde**, como con una factura.
 3. Pulsa «Enviar». La ventana se cierra y la hoja dice «Enviando a …» hasta que sale; entonces dice «Enviado a …» con el
    día y la hora, sin que haya que hacer nada más. Un presupuesto en borrador pasa a «Pendiente»: ya lo tiene el cliente.
 4. Al cliente le llega un correo en el idioma del negocio con «Presupuesto», su número, su fecha, «Válido hasta» y el
    total, y con el presupuesto adjunto en PDF: el mismo fichero de «Descargar PDF».
-5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, y si el cliente contesta, su respuesta llega al correo de
-   la cuenta del propietario, como con una factura.
+5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta, y si el cliente contesta,
+   su respuesta llega al correo de la cuenta del propietario, como con una factura.
 6. Se envía las veces que haga falta, a la misma dirección o a otra, y en cualquier estado: la hoja enseña cada envío,
    con el último arriba. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
 Entra: el presupuesto y la dirección (sin ella, la de la ficha del cliente).
@@ -1365,7 +1372,7 @@ la hoja no se puede guardar, la ventana no se abre y la hoja dice por qué. Si e
 que se ha enviado: dice «No enviado a …» y, arriba, «El presupuesto no se ha enviado por correo» con el motivo, como con
 una factura. Se envía otra vez con el mismo botón. Una cuenta del propietario sin correo y una demo no envían, y los 50
 correos por hora del negocio cuentan juntos los de facturas y los de presupuestos. Uno que no existe, «Presupuesto no
-encontrado.».
+encontrado.». Desde una cuenta de la bandeja, lo mismo que con una factura.
 Implicados: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39,
 EMAIL_INBOX-F20
 

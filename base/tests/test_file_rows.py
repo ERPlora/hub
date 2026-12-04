@@ -96,8 +96,9 @@ BATCHES = {
     ),
 }
 
-#: The lists whose rows give a name that their own app's card says otherwise: each special day by its date and its name.
-SAID_BY_THEIR_APP = {"schedule.special_day.bulk_create:special_days"}
+#: The lists whose rows give a name that their own app's card says otherwise: each special day by its date and its name,
+#: and each file an email carries by its file name (``ai={"items": …}``), since sending creates no record of it.
+SAID_BY_THEIR_APP = {"schedule.special_day.bulk_create:special_days", "email_inbox.message.send:attachments"}
 
 
 def named_row_lists() -> set[str]:

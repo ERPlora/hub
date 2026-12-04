@@ -4820,7 +4820,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   visita (`scheduler.refresh`, con `SKIP LOCKED`, en la misma transacción que lee lo próximo,
   `queries.due_work.next_due`). La app no avisa a nadie más: la operación que deja trabajo graba su evento, su aviso
   tras el COMMIT trae la visita y el refresco lo ve. `base.E022` rechaza al arrancar un `pending` que no es una
-  consulta de la misma app, sin entrada y con `at`. Una tarea sin `pending` sigue su cron. Hoy son por demanda todas
+  consulta de la misma app, sin entrada y con `at`. Una tarea sin `pending` sigue su cron. Una tarea con
+  `"paced_by_use": True` va al ritmo de uso del negocio: su hora solo trae al worker mientras el negocio está activo
+  (uso en la última semana, `ACTIVE_WINDOW`); si no, corre en la comprobación de cada hora (`DueWork.paced_at`). La usa
+  la lectura de la Bandeja de correo; test: `base/tests/test_paced_by_use.py`. Hoy son por demanda todas
   las del Hub: la cola de VeriFactu y las tres de cada minuto de Automatizaciones, las de cada 5 minutos de Caja (el
   cierre automático), del correo de las facturas y de la bandeja de WhatsApp, las de cada 15 minutos de Control
   horario (las jornadas olvidadas), Carritos (la caducidad) y Reservas (las pendientes que nadie confirmó), y las de
@@ -4838,11 +4841,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lo que su app recupera sola (reclamo con plazo y barrido, como `flow.run.claim_call`). En los tests corre en línea
   (`conftest.py`); la marca `outbound_threads` da los hilos de verdad. Tests: `base/tests/test_outbound.py` y
   `apps/flow/tests/test_relay.py`.
+- Una operación sin base de datos (`database=False`) que necesita leer algo antes de esperar a la red lo lee con
+  `base.outbound.apart(fn, *args)`: `fn` corre en un hilo propio con el contexto de BD y el idioma de quien llama, en
+  una transacción suya que termina antes de la espera; quien llama recibe su resultado o su excepción y el hilo
+  devuelve sus conexiones. Lo usa abrir un adjunto de la Bandeja de correo. Test: `base/tests/test_outbound_apart.py`.
 - Un secreto que un negocio guarda se cifra con `base/sealing.py` (Fernet de `cryptography`):
   `seal(valor, key_name=…)`, `open_value(guardado, key_name=…)` y `available(key_name)`, con el nombre del ajuste que
   trae la clave del entorno; cada app, la suya. Sin una clave utilizable da `Unavailable`; con otra clave, lo guardado
-  da `Unreadable`; cada app los traduce a su error. Ninguna app nueva copia el cifrado: hoy la usa Automatizaciones
-  (`apps/flow/vault.py`), y el certificado propio de VeriFactu conserva el suyo. Tests: `base/tests/test_sealing.py`.
+  da `Unreadable`; cada app los traduce a su error. Ninguna app nueva copia el cifrado: hoy la usan Automatizaciones
+  (`apps/flow/vault.py`) y la Bandeja de correo (`apps/email_inbox/credentials.py`), y el certificado propio de
+  VeriFactu conserva el suyo. Tests: `base/tests/test_sealing.py`.
 - Un trabajo corre en el contexto de quien lo pide, fijado al pedirlo (`Job` inmutable): cada BD solo guarda sus
   filas, la operación de otro hub se rechaza (`HubContextMismatch`) y ningún trabajo entra jamás en la BD de otro hub
   (hub#1053).

@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.customer.annual_dates import AnnualDateField
@@ -91,6 +92,7 @@ class Customer(UUIDModel):
         REFERRAL = "referral", _("Referral")
         SOCIAL = "social", _("Social media")
         WHATSAPP = "whatsapp", _("WhatsApp")
+        EMAIL = "email", pgettext_lazy("customer source", "Email")
         IMPORT = "import", _("Import")
         OTHER = "other", _("Other")
 

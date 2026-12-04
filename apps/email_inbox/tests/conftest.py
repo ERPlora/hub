@@ -1,0 +1,188 @@
+"""Fixtures of the email inbox tests: contexts per role, a fixed clock, people of the business and helpers that run the
+app's (and Customers') real operations.
+
+Every test with the database runs as production does: inside business A's own database (``hub_a``, entered by
+``in_business_a``). Business B (``hub_b``) has its own database beside it; a test of B asks for ``hub_b`` and enters it.
+"""
+
+import datetime as dt
+import ipaddress
+import socket
+from urllib.parse import urlsplit
+
+import pytest
+import respx
+from django.contrib.auth import get_user_model
+from django.db import IntegrityError
+from django.utils import translation
+from live.context import OperationContext, Scope, system_context
+from live.meta import all_live_app_configs, permissions_for_role
+from live.models import OutboxEvent
+from live.operations import atomic, get
+
+from apps.email_inbox.models import Account, AccountAccess, Conversation, Message
+from base.models import HubUser, Membership
+from base.services.sessions import ensure_hub_user
+from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
+from base.tenancy.tests.concurrency import hub_staff, plan_with_room
+
+#: The marks, scopes and fixtures of the businesses' own databases that these tests take from here.
+__all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "hub_staff", "in_business_a", "plan_with_room"]
+
+#: The fixed «now» of the tests: Thursday 15 October 2026, 10:00 UTC (12:00 in Madrid).
+NOW = dt.datetime(2026, 10, 15, 10, 0, tzinfo=dt.UTC)
+#: The mailbox the tests that talk to the fake mail servers read and send from, and its password.
+MAILBOX = "citas@salon.example"
+MAILBOX_PASSWORD = "app-password"
+#: The public address every name resolves to under ``public_names``, as a server on the internet would.
+PUBLIC = "93.184.216.34"
+#: A Fernet key for the tests (32 bytes, URL-safe base64): never one of a real environment.
+TEST_CREDENTIALS_KEY = "kz0vB4yQ1tD7sJ8cR3mW6nX9pL2aF5hE0uG4iK7oZ1Y="
+
+
+def ctx_for(role: str = "hub_admin", scope: Scope = A, actor="tester", language: str = "en") -> OperationContext:
+    """The context a caller with ``role`` on ``scope`` gets (permissions from the apps' AppConfig). A string actor is
+    no person: it reaches every account, as the platform does; ``as_person`` gives a person's context."""
+    return OperationContext(
+        scope=scope,
+        actor=actor,
+        permissions=permissions_for_role(all_live_app_configs(), role),
+        language=language,
+    )
+
+
+def run(name: str, payload: dict | None = None, ctx: OperationContext | None = None):
+    """Run the operation ``name`` with ``payload`` (validated by its input) as ``ctx`` (an admin of A)."""
+    op = get(name)
+    return op(ctx or ctx_for(), op.input.model_validate(payload or {}))
+
+
+def system(name: str, payload: dict | None = None, scope: Scope = A):
+    """Run ``name`` as the platform (the worker's tasks, the deliveries, the reactions)."""
+    return run(name, payload, system_context(scope))
+
+
+def events(name: str) -> list[dict]:
+    return [event.payload for event in OutboxEvent.objects.filter(name=name).order_by("created_at", "id")]
+
+
+def violates(constraint: str, create) -> bool:
+    with pytest.raises(IntegrityError) as excinfo, atomic():
+        create()
+    return constraint in str(excinfo.value)
+
+
+def make_account(address: str = "citas@salon.example", *, people: tuple[HubUser, ...] = (), **fields) -> Account:
+    """An account as connecting leaves it (its password already sealed), with ``people`` given access."""
+    values = {
+        "imap_host": "imap.salon.example",
+        "imap_port": 993,
+        "imap_security": "ssl",
+        "imap_username": address,
+        "smtp_host": "smtp.salon.example",
+        "smtp_port": 465,
+        "smtp_security": "ssl",
+        "smtp_username": address,
+        "password_token": "sealed",
+        "status": Account.Status.CONNECTED,
+        **fields,
+    }
+    account = Account.objects.create(address=address, **values)
+    for person in people:
+        AccountAccess.objects.create(account=account, person=person)
+    return account
+
+
+def make_conversation(account: Account, contact: str = "ana@cliente.example", **fields) -> Conversation:
+    return Conversation.objects.create(account=account, contact_address=contact, **fields)
+
+
+def make_message(conversation: Conversation, message_id: str = "m1@cliente.example", **fields) -> Message:
+    return Message.objects.create(
+        account=conversation.account,
+        conversation=conversation,
+        message_id=message_id,
+        sent_at=fields.pop("sent_at", NOW),
+        **fields,
+    )
+
+
+@pytest.fixture
+def make_user(db):
+    """A person of business A with ``role``: their control user, their membership and their ``HubUser``
+    (``user.person``), as their first entry makes them."""
+
+    def make(username: str = "luis", *, host: str | None = A.key, role: str = Membership.Role.EMPLOYEE, **fields):
+        user = get_user_model().objects.create_user(username=username, password="pw", **fields)
+        if host is not None:
+            Membership.objects.create(user=user, host=host, role=role)
+        user.person = ensure_hub_user(user)
+        return user
+
+    return make
+
+
+def as_person(user, role: str = "hub_employee", scope: Scope = A, language: str = "en") -> OperationContext:
+    """The context of the signed-in ``user`` (a ``make_user`` one) with ``role``'s permissions."""
+    return ctx_for(role, scope, actor=user, language=language)
+
+
+@pytest.fixture
+def mailbox(fake_mail):
+    """The fake servers' mailbox of ``MAILBOX`` (``fake_mail`` is the module's own fixture, ``tests/fake_mail.py``)."""
+    return fake_mail.add_user(MAILBOX, MAILBOX_PASSWORD)
+
+
+@pytest.fixture(autouse=True)
+def english():
+    """Each test starts in English: an earlier request (LocaleMiddleware) may have left another one."""
+    with translation.override("en"):
+        yield
+
+
+@pytest.fixture(autouse=True)
+def credentials_key(settings):
+    """The key that seals the passwords (the Hub's kept secrets' key); a test that needs it missing empties it."""
+    settings.FLOW_SECRETS_KEY = TEST_CREDENTIALS_KEY
+
+
+def _is_address(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
+
+
+@pytest.fixture
+def public_names(monkeypatch):
+    """Every name resolves to ``PUBLIC``; an address, and ``localhost``, resolve as they do (the fake servers')."""
+    real = socket.getaddrinfo
+
+    def resolver(host, port, *args, **kwargs):
+        if host == "localhost" or _is_address(host):
+            return real(host, port, *args, **kwargs)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (PUBLIC, port))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolver)
+
+
+def requested(url: str) -> respx.Route:
+    """The route of a GET of ``url`` as the Hub sends it once ``public_names`` resolved its name: to ``PUBLIC``, with
+    the name as its host."""
+    name = urlsplit(url).netloc
+    return respx.get(url__startswith=url.replace(name, PUBLIC, 1), headers={"host": name})
+
+
+@pytest.fixture
+def opened(monkeypatch) -> list[tuple]:
+    """Where the Hub opened a connection from now on (``socket.create_connection``), each made as asked."""
+    made: list[tuple] = []
+    real = socket.create_connection
+
+    def create_connection(address, *args, **kwargs):
+        made.append(address)
+        return real(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", create_connection)
+    return made

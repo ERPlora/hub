@@ -44,12 +44,12 @@ def test_the_roots_are_the_modules_on_that_no_other_module_on_needs():
     assert activation.roots(["tax", "customer"], GRAPH) == {"tax", "customer"}
 
 
-def test_every_module_on_has_19_roots_of_30_on_main():
+def test_every_module_on_has_20_roots_of_31_on_main():
     graph = activation.module_graph()
-    assert len(graph) == 30
+    assert len(graph) == 31
     assert sorted(activation.roots(graph, graph)) == [
-        "attendance", "cart_checkout", "combo", "demo", "flow", "kitchen", "modifier", "online_booking", "online_order",
-        "payment", "pricing", "printing", "redsys", "reservation", "task", "tip", "verifactu", "website",
+        "attendance", "cart_checkout", "combo", "demo", "email_inbox", "flow", "kitchen", "modifier", "online_booking",
+        "online_order", "payment", "pricing", "printing", "redsys", "reservation", "task", "tip", "verifactu", "website",
         "whatsapp_inbox",
     ]  # fmt: skip
 

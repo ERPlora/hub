@@ -61,6 +61,7 @@ def test_a_break_and_every_write_that_takes_no_data_say_what_they_do():
         "schedule.week.confirm": ("Confirmar el horario de la semana", "Confirm the weekly hours"),
         "verifactu.certificate.remove": ("Quitar el certificado", "Remove the certificate"),
         "verifactu.contingency.process": ("Procesar la cola ahora", "Process the queue now"),
+        "whatsapp_inbox.channel.disconnect": ("Desconectar el número", "Disconnect the number"),
         "whatsapp_inbox.channel.prepare": ("Preparar la conexión", "Prepare the connection"),
     }
     assert {name: (verb(get(name), verbs["es"], "es"), verb(get(name), verbs["en"])) for name in said} == said

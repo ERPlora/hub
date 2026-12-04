@@ -1,0 +1,241 @@
+// The email inbox's specs: the run's fake mail servers and the business's accounts.
+//
+// The fake servers are the inbox's own (`uv run python -m apps.email_inbox.tests.fake_mail`), started before the run
+// with `--state-dir $E2E_FAKE_MAIL_DIR` and a user per address the specs use (password `E2E_FAKE_MAIL_PASSWORD`), and
+// the Hub of the stack started with `SSL_CERT_FILE=$E2E_FAKE_MAIL_DIR/ca-bundle.pem`, which makes it trust them as it
+// trusts any server, and with `DJANGO_SETTINGS_MODULE=config.settings_e2e`, which lets it connect to this machine's
+// address, where they listen (the Hub only connects to a public internet address). A mail dropped into
+// `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server takes lands in `received/`.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+
+import { A, api, HUB_DIR, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
+
+const DIR = process.env.E2E_FAKE_MAIL_DIR ?? '/tmp/fake-mail';
+
+export const FAKE_MAIL = {
+  dir: DIR,
+  host: '127.0.0.1',
+  imapPort: Number(process.env.E2E_FAKE_IMAP_PORT ?? 1993),
+  smtpPort: Number(process.env.E2E_FAKE_SMTP_PORT ?? 1465),
+  password: process.env.E2E_FAKE_MAIL_PASSWORD ?? 'secreto',
+  /** The servers of `address` on the fake servers, as Settings writes them by hand. */
+  servers: (address: string) => ({
+    imap_host: '127.0.0.1',
+    imap_port: Number(process.env.E2E_FAKE_IMAP_PORT ?? 1993),
+    imap_security: 'ssl',
+    imap_username: address,
+    smtp_host: '127.0.0.1',
+    smtp_port: Number(process.env.E2E_FAKE_SMTP_PORT ?? 1465),
+    smtp_security: 'ssl',
+    smtp_username: address,
+  }),
+};
+
+/** The fake servers are listening, or the run says how to start them. */
+export function fakeMailUp(): void {
+  expect(
+    existsSync(join(DIR, 'ready')),
+    `the fake mail servers are not listening on ${DIR}: start them with ` +
+      `uv run python -m apps.email_inbox.tests.fake_mail --state-dir ${DIR} --user <address>:<password>`,
+  ).toBe(true);
+}
+
+/** The windows the specs open, closed after each test: an open one keeps its live stream, and with it a connection of
+ *  the stack's Hub. */
+const opened: BrowserContext[] = [];
+
+/** The owner of `a`, signed in in Spanish at a desk's size on `next`. */
+export async function ownerAt(browser: Browser, next = '/email_inbox/inbox'): Promise<{ context: BrowserContext; page: Page }> {
+  const signed = await signedInSpanish(browser, { width: 1440, height: 900 }, next);
+  opened.push(signed.context);
+  return signed;
+}
+
+/** Closes every window `ownerAt` opened. */
+export async function closeWindows(): Promise<void> {
+  for (const context of opened.splice(0)) await context.close();
+}
+
+interface Account {
+  id: string;
+  address: string;
+  status: string;
+}
+
+/** Every account of `a`, as Settings lists them. */
+export async function emailAccounts(context: BrowserContext): Promise<Account[]> {
+  const listed = await api<{ rows: Account[] }>(context, A, 'GET', '/email_inbox/accounts?settings=true');
+  expect(listed.status, JSON.stringify(listed.data)).toBe(200);
+  return listed.data.rows;
+}
+
+/** Disconnects every account of `a` (its copy in the Hub goes; the fake mailboxes stay). */
+export async function forgetAccounts(context: BrowserContext): Promise<void> {
+  for (const account of await emailAccounts(context)) {
+    const gone = await api(context, A, 'POST', '/email_inbox/accounts/disconnect', { account_id: account.id });
+    expect(gone.status, JSON.stringify(gone.data)).toBe(200);
+  }
+}
+
+/** Connects `address` to the fake servers through the API, as Settings does, and gives its id. */
+export async function connectAccount(context: BrowserContext, address: string): Promise<string> {
+  const connected = await api<{ id: string }>(context, A, 'POST', '/email_inbox/accounts/connect', {
+    address,
+    password: FAKE_MAIL.password,
+    ...FAKE_MAIL.servers(address),
+  });
+  expect(connected.status, JSON.stringify(connected.data)).toBe(200);
+  return connected.data.id;
+}
+
+/** Drops `eml` into the `folder` of `address` on the fake IMAP server, as a new email of it. */
+export function deliver(address: string, eml: string, folder = 'INBOX'): void {
+  const box = join(DIR, 'seed', address, folder);
+  mkdirSync(box, { recursive: true });
+  writeFileSync(join(box, `${Date.now()}-${Math.random().toString(16).slice(2)}.eml`), eml);
+}
+
+/** Whether the fake IMAP server has taken every email dropped for it (it takes them within a second). */
+export function allDelivered(): boolean {
+  const seeds = join(DIR, 'seed');
+  if (!existsSync(seeds)) return true;
+  return readdirSync(seeds, { recursive: true }).every((name) => !String(name).endsWith('.eml'));
+}
+
+/** The emails the fake SMTP server has taken, oldest first, as they were sent. */
+export function sentEmails(): string[] {
+  const received = join(DIR, 'received');
+  if (!existsSync(received)) return [];
+  return readdirSync(received)
+    .sort()
+    .map((name) => readFileSync(join(received, name), 'utf8'));
+}
+
+/** The value of `header` in the raw email `raw` (its first line), or `''`. */
+export function headerOf(raw: string, header: string): string {
+  const head = raw.split(/\r?\n\r?\n/)[0] ?? '';
+  return new RegExp(`^${header}:\\s*(.*)$`, 'im').exec(head)?.[1]?.trim() ?? '';
+}
+
+/** The worker's reading of the mailboxes, played by the spec (the e2e stack's worker runs no task): every account of
+ *  `a` is due now, and the task reads them, each after its COMMIT, in that process (`OUTBOUND_AT_ONCE`). */
+export function readMailboxes(): void {
+  const code = `${OUTBOUND_AT_ONCE}
+from django.utils import timezone
+from apps.email_inbox.models import Account
+from live.context import Scope, system_context
+from live.operations import get
+Account.objects.update(sync_due_at=timezone.now(), sync_claimed_until=None)
+op = get("email_inbox.account.sync")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`;
+  inA(code);
+}
+
+/** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that
+ *  process, and the shell trusts the fake servers' certificate and address as the stack's Hub does. Gives what it
+ *  printed last. */
+function inA(code: string, env: Record<string, string> = {}): string {
+  const out = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], {
+    cwd: HUB_DIR,
+    encoding: 'utf8',
+    env: { ...process.env, SSL_CERT_FILE: join(DIR, 'ca-bundle.pem'), DJANGO_SETTINGS_MODULE: 'config.settings_e2e', ...env },
+  });
+  return out.trim().split('\n').at(-1) ?? '';
+}
+
+/** A visitor of the business's chat writes to `account`, as the chat hands it to the inbox
+ *  (`email_inbox.message.receive`, the system's operation): a new conversation of the chat, with a key of its own. */
+export function chatMessage(account: string, visitor: { name: string; address: string; subject: string; text: string }): void {
+  const code = `${OUTBOUND_AT_ONCE}
+import json, os, uuid
+from apps.email_inbox.models import Account
+from live.context import Scope, system_context
+from live.operations import get
+said = json.loads(os.environ["E2E_CHAT"])
+op = get("email_inbox.message.receive")
+data = {
+    "account_id": str(Account.objects.get(address=said["account"]).id),
+    "from_name": said["name"],
+    "from_address": said["address"],
+    "subject": said["subject"],
+    "text": said["text"],
+    "client_key": str(uuid.uuid4()),
+}
+print(op(system_context(Scope("host", "a")), op.input.model_validate(data)).model_dump_json())
+`;
+  inA(code, { E2E_CHAT: JSON.stringify({ account, ...visitor }) });
+}
+
+interface Mail {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  messageId: string;
+  inReplyTo?: string;
+  headers?: Record<string, string>;
+  /** A PDF attached to it, by its name. */
+  pdf?: string;
+}
+
+/** An email as a mail server keeps it, with a PDF attached when asked. */
+export function rawEmail(mail: Mail): string {
+  const head = [
+    `From: ${mail.from}`,
+    `To: ${mail.to}`,
+    `Subject: ${mail.subject}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${mail.messageId}>`,
+    ...(mail.inReplyTo ? [`In-Reply-To: <${mail.inReplyTo}>`, `References: <${mail.inReplyTo}>`] : []),
+    ...Object.entries(mail.headers ?? {}).map(([name, value]) => `${name}: ${value}`),
+    'MIME-Version: 1.0',
+  ];
+  if (!mail.pdf) return [...head, 'Content-Type: text/plain; charset=utf-8', '', mail.text, ''].join('\r\n');
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n').toString('base64');
+  return [
+    ...head,
+    'Content-Type: multipart/mixed; boundary="e2e-boundary"',
+    '',
+    '--e2e-boundary',
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    mail.text,
+    '--e2e-boundary',
+    `Content-Type: application/pdf; name="${mail.pdf}"`,
+    `Content-Disposition: attachment; filename="${mail.pdf}"`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    pdf,
+    '--e2e-boundary--',
+    '',
+  ].join('\r\n');
+}
+
+/** A spec's own inbox: Customers and the inbox turned on (and off again after, if the spec turned them on), no account
+ *  left from an earlier run, and `connect` connected before its tests, read once with `read` so its history is not new.
+ *  `at` is the page the owner lands on. */
+export function eachSpecOwnsTheInbox(options: { connect?: string; read?: boolean; at?: string } = {}): void {
+  const turnedOn: string[] = [];
+  test.afterEach(() => closeWindows());
+  test.beforeAll(async ({ browser }) => {
+    fakeMailUp();
+    const { context } = await ownerAt(browser, options.at);
+    await turnOnMissing(context, A, ['customer', 'email_inbox'], turnedOn);
+    await forgetAccounts(context);
+    if (options.connect) await connectAccount(context, options.connect);
+    if (options.read) readMailboxes();
+    await closeWindows();
+  });
+  test.afterAll(async ({ browser }) => {
+    const { context } = await ownerAt(browser, options.at);
+    await forgetAccounts(context);
+    await turnOffTurnedOn(context, A, turnedOn);
+    await closeWindows();
+  });
+}

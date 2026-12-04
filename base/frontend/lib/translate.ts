@@ -1,7 +1,6 @@
-// `useT()`: the shell's translator (`$t`, installed by `createShellI18n`) from a component's script,
-// for the texts a page builds in code (a confirmation, a picker's labels). The app has no `vue-i18n`
-// dependency of its own: templates use `$t` and scripts this, both the same global translator, so a
-// text built in a `computed` follows a change of language.
+// `useT()`: the shell's translator (`$t`, installed by `createShellI18n`) from a component's script, for the texts a
+// component builds in code; templates use `$t`, both the same global translator, so a text built in a `computed`
+// follows a change of language. One piece for every app, instead of a copy in each.
 import { computed, type ComputedRef, getCurrentInstance } from 'vue';
 
 /** Translates `key` (with `named` values) in the app's language. */
