@@ -6,6 +6,8 @@ is the one place outside the tests that lets an address inside through, and it i
 stack's Hub, and the ``manage.py`` commands the specs run, start with ``DJANGO_SETTINGS_MODULE=config.settings_e2e``.
 """
 
-from config.settings import *  # noqa: F403
+from config import settings as hub
+
+globals().update((name, value) for name, value in vars(hub).items() if name.isupper())
 
 EMAIL_INBOX_TRUSTED_ADDRESSES = ["127.0.0.1", "::1"]
