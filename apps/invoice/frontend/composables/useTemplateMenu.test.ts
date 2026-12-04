@@ -7,7 +7,7 @@ import { RENOVATIONS, WEDDINGS } from '../__tests__/template';
 import type { SheetTemplates } from './useSheetTemplates';
 import { useTemplateMenu } from './useTemplateMenu';
 
-vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
+vi.mock('../../../../base/frontend/lib/desktop', () => import('../__tests__/screen'));
 
 const CHOICES = [RENOVATIONS, WEDDINGS].map(({ id, name }) => ({ id, label: name, icon: 'ion:document-outline', checked: id === 't1' }));
 

@@ -5,7 +5,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, capture, login, shown, THREE_SIZES, untilStill } from './helpers';
-import { compactBar } from './topbar';
+import { compactBar, pressAssistant } from './topbar';
 import { dismissToasts, toastSaying, toasts } from './toast-helpers';
 
 type Tone = 'success' | 'error' | 'info' | 'warning';
@@ -151,9 +151,9 @@ test('with the assistant docked beside the screen, the stack is centred on the s
   for (const size of THREE_SIZES.filter((each) => each.width >= 768)) {
     await test.step(size.label, async () => {
       await home(page, size);
-      expect(compactBar(page)).toBe(false);
+      expect(await compactBar(page)).toBe(false);
       const panel = page.locator('[data-testid="assistant-panel"]');
-      if ((await panel.getAttribute('data-open')) !== 'true') await shown(page).locator('[data-testid="assistant-button"]').click();
+      if ((await panel.getAttribute('data-open')) !== 'true') await pressAssistant(page);
       await expect(panel).toHaveAttribute('data-open', 'true');
       await expect(page.locator('html')).toHaveClass(/assistant-docked/);
       await page.mouse.move(0, 0);
@@ -167,7 +167,7 @@ test('with the assistant docked beside the screen, the stack is centred on the s
       expect(Math.abs(box.x + box.width / 2 - side.x / 2), 'centred on the screen beside the panel').toBeLessThanOrEqual(2);
       await capture(page, `toast-stack-assistant-${size.label}`);
 
-      await shown(page).locator('[data-testid="assistant-button"]').click();
+      await pressAssistant(page);
       await expect(panel).not.toHaveAttribute('data-open', 'true');
     });
   }

@@ -2,11 +2,11 @@
 // The template of the sheet in the bar (INVOICE-F39): on a desktop, a button with its name that opens the list; on a
 // phone, a row of the bar's «⋮», whose rows take one line: the list says which one is in use. On a tablet the sheet's own
 // «⋮» has the list (SheetMore).
-import { HubIcon, TopbarButton } from '@erplora/ui/shell';
+import { HubIcon, TopbarButton, useNarrowPage } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { useDesktop, usePhone } from '../../../../base/frontend/lib/phone';
+import { useDesktop } from '../../../../base/frontend/lib/desktop';
 import type { SheetTemplates } from '../composables/useSheetTemplates';
 import type { TemplateMenu } from '../composables/useTemplateMenu';
 import { useT } from '../composables/useT';
@@ -15,7 +15,7 @@ import './sheet-pieces.css';
 const props = defineProps<{ templates: SheetTemplates; menu: TemplateMenu }>();
 
 const t = useT();
-const phone = usePhone();
+const phone = useNarrowPage();
 const desktop = useDesktop();
 const label = computed(() => t('invoice.templates.shown', { name: props.templates.name.value }));
 const expanded = computed(() => props.menu.open.value && props.menu.kind.value === 'choose');

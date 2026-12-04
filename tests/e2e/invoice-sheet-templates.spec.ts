@@ -57,7 +57,7 @@ async function newSheet(page: Page, kind: 'quote' | 'invoice'): Promise<Locator>
 
 /** «⋮ › Save as template» opens the window. */
 async function saveAsTemplate(page: Page): Promise<Locator> {
-  if (compactBar(page)) await pressBarAction(page, 'sheet-template-keep');
+  if (await compactBar(page)) await pressBarAction(page, 'sheet-template-keep');
   else await pickInMenu(page, tid(page, 'sheet-more'), 'sheet-template-menu', 'keep');
   const dialog = openDialog(page, 'invoice-template-form');
   await expect(dialog.locator('[data-testid=invoice-template-name]')).toBeVisible();
@@ -66,7 +66,7 @@ async function saveAsTemplate(page: Page): Promise<Locator> {
 
 /** Another template, where each size has it: the bar's button, the sheet's «⋮», or the bar's «⋮». */
 async function chooseTemplate(page: Page, name: string): Promise<void> {
-  if (compactBar(page)) await pressBarAction(page, 'sheet-template');
+  if (await compactBar(page)) await pressBarAction(page, 'sheet-template');
   else await tid(page, wide(page) ? 'sheet-template' : 'sheet-more').click();
   const item = page.locator('[data-testid=sheet-template-menu]:visible ion-item', { hasText: name });
   await expect(item).toBeVisible();

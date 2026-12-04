@@ -1,12 +1,15 @@
 import { IonProgressBar } from '@ionic/vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setupItem, setupStatus } from '../__tests__/home-fixtures';
 import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
 import type { SetupItem, SetupStatus } from '../operations/home';
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
+import { narrowPage } from '../__tests__/narrow-page';
 import { createAssistant, installAssistant } from '@erplora/ui/components';
 import SetupChecklist from './SetupChecklist.vue';
+
+vi.mock('@erplora/ui/shell', (actual) => import('../__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
 /** A step titled «Title <key>», described and routed by its key. */
 function item(key: string, fields: Partial<SetupItem> = {}): SetupItem {
@@ -25,6 +28,7 @@ async function setup(options: { routes?: string[]; locale?: 'en' | 'es' } = {}) 
   return { ...m, call, show, rows };
 }
 
+beforeEach(() => (narrowPage.value = false));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('SetupChecklist', () => {
@@ -103,8 +107,8 @@ describe('SetupChecklist', () => {
     expect(s.rows()).toHaveLength(5);
   });
 
-  it('folds to two rows on a phone', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+  it('folds to two rows on a narrow page', async () => {
+    narrowPage.value = true;
     const s = await setup();
     await s.show(status([item('a.s1'), item('a.s2'), item('a.s3')]));
     expect(s.rows()).toHaveLength(2);
