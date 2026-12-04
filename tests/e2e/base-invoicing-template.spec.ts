@@ -11,11 +11,11 @@ import { emptyOfTemplateData } from './business';
 import {
   A,
   api,
+  capture,
   horizontalOverflow,
   psql,
   registerBusinessIn,
   registrationOf,
-  shot,
   shown,
   signedInSpanish,
   testid,
@@ -40,7 +40,7 @@ async function snap(page: Page, step: string, width: number): Promise<void> {
   await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
   await untilStill(page);
   expect(await horizontalOverflow(page), `${step} at ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await page.screenshot({ path: shot(`INVOICING-TEMPLATE-${step}-${width}`), fullPage: true });
+  await capture(page, `INVOICING-TEMPLATE-${step}-${width}`);
 }
 
 test.describe.configure({ mode: 'serial' });
