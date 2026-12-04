@@ -193,6 +193,8 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
     );
     expect(fiscal, 'the online payment issued its ticket, for the AEAT’s test environment').toMatch(/^testing https:\/\/prewww2\.aeat\.es\/[^\n]*$/);
   } finally {
+    // A charged check frees its table once Tables hears of it: then the run has no open check left to void.
+    relayPass();
     forgetRedsys(checkId);
     cleanInvoices();
     await redsys.dispose();
