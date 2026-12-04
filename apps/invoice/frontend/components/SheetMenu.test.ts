@@ -17,12 +17,12 @@ const OPTIONS: SheetMenuOption[] = [
   { id: 'remove', label: 'Remove', icon: 'ion:trash-outline', danger: true },
 ];
 
-async function setup(phone: boolean) {
+async function setup(phone: boolean, options = OPTIONS) {
   media.phone = phone;
   const picked: string[] = [];
   const open = ref(true);
   const Host = defineComponent(() => () =>
-    h(SheetMenu, { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), title: 'Not included', options: OPTIONS, testid: 'block-2-menu', onPick: (id: string) => picked.push(id) }),
+    h(SheetMenu, { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), title: 'Not included', options, testid: 'block-2-menu', onPick: (id: string) => picked.push(id) }),
   );
   const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover'), IonModal: overlayStub('IonModal') } });
   return { ...m, picked, open };
@@ -45,6 +45,12 @@ describe('SheetMenu', () => {
     await click(s.find('block-2-menu-cancel').element);
     expect(s.open.value).toBe(false);
     expect(s.picked).toEqual([]);
+  });
+
+  it('marks the option in use, for the eye and for the ear', async () => {
+    const s = await setup(false, [{ ...OPTIONS[0], checked: true }, { ...OPTIONS[1], checked: false }]);
+    expect(s.find('block-2-menu-up-checked').attributes('aria-label')).toBe('In use');
+    expect(s.find('block-2-menu-remove-checked').exists()).toBe(false);
   });
 
   it('closes and says what was picked', async () => {

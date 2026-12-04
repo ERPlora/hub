@@ -9,6 +9,7 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { business, click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import { NO_TEMPLATES } from '../__tests__/template';
 import DocumentFrame from '../components/DocumentFrame.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { plain } from '../lib/format';
@@ -31,6 +32,7 @@ async function setup(id: string | undefined, options: MountOptions = {}) {
   const call = await m.live();
   await m.result('base.business.get', business());
   await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  if (!id) await m.result('invoice.template.list', NO_TEMPLATES);
   const text = (testid: string) => plain(m.find(testid).text());
   const named = (testid: string) => [accessibleName(m.find(testid).element), plain(m.find(testid).text())];
   return { ...m, call, text, named };

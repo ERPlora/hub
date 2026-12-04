@@ -5,6 +5,8 @@ export interface SheetMenuOption {
   /** `juego:nombre`, registered. */
   icon: string;
   danger?: boolean;
+  /** The one in use, of a menu that chooses one. */
+  checked?: boolean;
 }
 </script>
 
@@ -87,6 +89,13 @@ function dismissed(): void {
           :name="option.icon"
         />
         <ion-label>{{ option.label }}</ion-label>
+        <HubIcon
+          v-if="option.checked"
+          slot="end"
+          name="ion:checkmark-outline"
+          :label="$t('invoice.sheet.menu.inUse')"
+          :data-testid="`${testid}-${option.id}-checked`"
+        />
       </ion-item>
     </ion-list>
     <ion-button

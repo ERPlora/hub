@@ -496,7 +496,9 @@
         "down": "Bajar",
         "duplicate": "Duplicar",
         "remove": "Quitar",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "sheet": "Más opciones de la hoja",
+        "inUse": "En uso"
       },
       "names": {
         "item": "Partida {number}",
@@ -552,6 +554,34 @@
         "invoiceMessage": "Lo que has escrito en esta factura no se ha emitido."
       },
       "validDefault": "30 días desde su fecha"
+    },
+    "templates": {
+      "standard": "Estándar",
+      "shown": "Modelo: {name}",
+      "title": "Modelo",
+      "keep": "Guardar como modelo",
+      "unreadable": "No se pudieron leer los modelos",
+      "readFailed": "No se pudo leer el modelo. Comprueba la conexión e inténtalo otra vez.",
+      "form": {
+        "target": "Guardar en",
+        "new": "Un modelo nuevo",
+        "name": "Nombre",
+        "logo": "Logo",
+        "businessLogo": "El del negocio",
+        "color": "Color",
+        "isDefault": "Usar en los documentos nuevos",
+        "saved": "Modelo {name} guardado",
+        "failed": "No se pudo guardar el modelo",
+        "logoFailed": "No se pudo guardar el logo"
+      },
+      "remove": {
+        "button": "Quitar el modelo",
+        "title": "¿Quitar el modelo {name}?",
+        "message": "Los documentos que lo usan pasan al de los documentos nuevos.",
+        "defaultMessage": "Los documentos que lo usan se quedan sin modelo, y los nuevos empiezan en blanco.",
+        "done": "Modelo {name} quitado",
+        "failed": "No se pudo quitar el modelo"
+      }
     }
   }
 }

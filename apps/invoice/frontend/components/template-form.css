@@ -1,0 +1,44 @@
+/* The window that saves a sheet as a template (TemplateFormModal) and its logo (TemplateLogoField). */
+.template-form {
+  display: grid;
+  gap: 12px;
+}
+.template-form ion-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+.template-form__target {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.template-form__target ion-select {
+  flex: 1;
+  min-width: 0;
+}
+.template-form__target ion-button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 6px 0 0;
+}
+.template-form__refused {
+  margin: 0;
+  color: var(--ep-danger-text);
+  font-size: 0.875rem;
+}
+/* Under the picture's own column of text, as wide as it needs. */
+.template-form__business-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding-left: 80px;
+  color: var(--ep-text-muted);
+  font-size: 0.875rem;
+}
+.template-form__business-logo img {
+  max-width: 120px;
+  max-height: 44px;
+}

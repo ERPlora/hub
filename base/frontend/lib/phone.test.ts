@@ -1,9 +1,10 @@
-// `usePhone`: the Home folds on a phone as the topbar does (767 px), and follows a crossed breakpoint.
+// `usePhone`: the Home folds on a phone as the topbar does (767 px), and follows a crossed breakpoint. `useDesktop`: the
+// side menu pinned beside the screen (992 px).
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PHONE_QUERY, usePhone } from './phone';
+import { DESKTOP_QUERY, PHONE_QUERY, useDesktop, usePhone } from './phone';
 
 function fakeMedia(matches: boolean) {
   const listeners = new Set<(event: { matches: boolean }) => void>();
@@ -43,5 +44,25 @@ describe('usePhone', () => {
   it('is a desk without matchMedia', () => {
     vi.stubGlobal('matchMedia', undefined);
     expect(mount(Probe).text()).toBe('false');
+  });
+});
+
+describe('useDesktop', () => {
+  it('asks the width the side menu is pinned at and follows it while mounted', async () => {
+    const { change } = fakeMedia(true);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const matches = useDesktop();
+          return () => h('i', String(matches.value));
+        },
+      }),
+    );
+    expect(window.matchMedia).toHaveBeenCalledWith(DESKTOP_QUERY);
+    expect(DESKTOP_QUERY).toBe('(min-width: 992px)');
+    expect(wrapper.text()).toBe('true');
+    change(false);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.text()).toBe('false');
   });
 });

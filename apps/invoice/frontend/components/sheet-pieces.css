@@ -1,5 +1,5 @@
-/* The tools of the quote's sheet: the handle and «⋮» of a block or a row, their menu, the «+» between blocks, a block
-   and its frame, and a free block written where it prints. Each class is its piece's own. */
+/* The tools of the quote's sheet: the handle and «⋮» of a block or a row, their menu, its template in the bar, the «+»
+   between blocks, a block and its frame, and a free block written where it prints. Each class is its piece's own. */
 
 /* SheetTools */
 /* Laid over what it moves: the handle at its start, «⋮» at its end; the page places them (in the paper's margin for a
@@ -64,6 +64,14 @@
 }
 .sheet-menu__cancel {
   margin: 8px 16px 16px;
+}
+
+/* SheetTemplatePicker */
+.sheet-template__name {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* BlockInserter */
