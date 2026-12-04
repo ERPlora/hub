@@ -1,17 +1,10 @@
 # Pedidos online (`online_order`)
 
-El cliente sentado a la mesa pide desde su móvil con el QR de la mesa, y el pedido llega a la cuenta de la mesa y a
-cocina; el cobro sigue en el TPV.
+El cliente pide desde su móvil: en la mesa, con el QR de la mesa, o desde la dirección del negocio, para recoger o a
+domicilio. El pedido llega a una cuenta de Ventas y a cocina; el cobro sigue en el TPV.
 
-- **Estado**: en construcción. Hoy, cada mesa tiene su código, se genera y se regenera en pantalla, por la API y con
-  el asistente, la hoja de QR se imprime, el QR de cada mesa abre su carta en el móvil del cliente, el cliente envía su
-  pedido, y el local lo acepta o lo rechaza, o entra solo en la cuenta abierta de la mesa, el cliente ve si se aceptó,
-  la cuenta dice que el pedido es online y los ajustes deciden si los pedidos entran solos y si solo se pide dentro del
-  horario (`ONLINE_ORDER-F01` a `F08`, hechos); el cliente encarga para recoger y el local acepta el encargo hacia una
-  cuenta para llevar o lo rechaza (`F09` a `F11`, hechos), y el negocio enciende los encargos para recoger y comparte su
-  dirección (`F12`, hecho); y a domicilio, el negocio enciende los encargos y crea sus zonas de reparto, el cliente
-  encarga, el local lo acepta con su envío o lo rechaza y el cliente ve cómo queda (`F13` a `F16`, hechos). Falta borrar
-  la dirección con los datos del cliente (`F17`).
+- **Estado**: completa y en la tienda (`ONLINE_ORDER-F01` a `F17`, hechos): pedir desde la mesa (`F01` a `F08`), encargar
+  para recoger (`F09` a `F12`) y encargar a domicilio (`F13` a `F17`).
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta
   «Para quien lo mantiene»). Lo que se cambie de la app se cambia antes allí.
 
@@ -19,7 +12,7 @@ cocina; el cobro sigue en el TPV.
 
 | Qué | Valor |
 |---|---|
-| `LiveAppConfig` | `kind = "app"`, icono `ion:qr-code-outline`, categoría `restaurant`, gratuita (`premium = False`), fuera de la tienda (`listed = False`) hasta que el cliente pueda pedir: un QR impreso no puede abrir una página que aún no existe |
+| `LiveAppConfig` | `kind = "app"`, icono `ion:qr-code-outline`, categoría `restaurant`, gratuita (`premium = False`), en la tienda y con su ayuda (`help`) |
 | Verticales | ninguna: no viene en ninguna plantilla; el negocio la enciende cuando quiere que sus clientes pidan solos |
 | `requires` | `table`, `customer`, `inventory`, `sale` y `schedule`; lee las mesas con `table.table.list` y `table.table.get` y abre la cuenta de una mesa con `table.session.open`, lee la carta con las lecturas de Inventario y, si están encendidas, de Suplementos y Menús, pone el pedido en la cuenta con `sale.order.add_line`, `sale.order.add_combo_line` y `sale.order.fire`, abre la cuenta para llevar de un encargo con `sale.order.open` y le pone su cliente con `customer.order.link`, y pregunta a Horarios si el negocio está abierto (`schedule.business.is_open`) y si su semana está confirmada (`schedule.week.get`) |
 | Permisos | `online_order.view_qr_code` y `online_order.change_qr_code` (propietario, administrador y responsable); `online_order.view_order` y `online_order.change_order` (también el empleado); `online_order.manage_settings` (propietario y administrador); `online_order.public`, el de la página de la mesa, que la puerta pública da a quien la abre sin sesión |
