@@ -9,6 +9,7 @@ quota, the whole amount as its base; exempt E1. F1 with a recipient tax ID, a si
 
 import copy
 import datetime as dt
+import re
 from decimal import Decimal
 
 import pytest
@@ -192,12 +193,55 @@ def test_each_line_keeps_its_text_quantity_and_net_amount():
         ("1 × ERPlora Hub - Starter (a €29.99/mes)", "es", "1 × ERPlora Hub - Starter (a 29,99\xa0€/mes)"),
         ("1 × ERPlora Hub - Starter (at €29.99 / month)", "en", "1 × ERPlora Hub - Starter (at €29.99 / month)"),
         ("1 × ERPlora Hub - Business (a €4,199.90/año)", "es", "1 × ERPlora Hub - Business (a 4.199,90\xa0€/año)"),
+        (
+            "Tiempo no utilizado en ERPlora Hub - Starter después del 04 Dec 2026",
+            "es",
+            "Tiempo no utilizado en ERPlora Hub - Starter después del 4 de diciembre de 2026",
+        ),
+        (
+            "Tiempo restante en 2 × Inventario después del 1 Sep 2027",
+            "es",
+            "Tiempo restante en 2 × Inventario después del 1 de septiembre de 2027",
+        ),
+        ("Unused time on ERPlora Hub - Starter after 04 Dec 2026", "en", "Unused time on ERPlora Hub - Starter after Dec. 4, 2026"),
     ],
 )
-def test_the_price_stripe_writes_in_a_lines_text_is_printed_as_the_documents_language_writes_money(
+def test_the_price_and_the_date_stripe_writes_in_a_lines_text_are_printed_as_the_documents_language_writes_them(
     stripes_text, language, printed
 ):
     assert platform.printed_line_text(stripes_text, language) == printed
+
+
+#: What Stripe writes for each kind of line of ERPlora's invoices in Spanish: words translated, but the price and the
+#: date the English way. A plan or a module per period, with thousands, and the two lines a change of plan prorates.
+STRIPES_SPANISH_TEXTS = (
+    "1 × ERPlora Hub - Starter (a €29.99/mes)",
+    "1 × ERPlora Hub - Business (a €4,199.90/año)",
+    "2 × Inventario (a €10.00/mes)",
+    "Tiempo no utilizado en ERPlora Hub - Starter después del 04 Dec 2026",
+    "Tiempo restante en ERPlora Hub - Starter después del 04 Dec 2026",
+    "Tiempo restante en 2 × Inventario después del 1 Sep 2027",
+    "Período de prueba de ERPlora Hub - Starter",
+)
+_ENGLISH_MONTH = re.compile(
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December"
+    r"|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b"
+)
+_ENGLISH_PRICE = re.compile(r"€\s?\d")
+
+
+def english_formats(text: str) -> list[str]:
+    """The pieces of ``text`` written the English way: a month's name or a price with its € in front."""
+    return _ENGLISH_MONTH.findall(text) + _ENGLISH_PRICE.findall(text)
+
+
+@pytest.mark.parametrize("stripes_text", STRIPES_SPANISH_TEXTS)
+def test_no_line_of_erploras_spanish_invoice_prints_a_date_or_a_price_the_english_way(stripes_text):
+    assert english_formats(platform.printed_line_text(stripes_text, "es")) == []
+
+
+def test_the_check_sees_what_stripe_writes_the_english_way():
+    assert english_formats("Tiempo restante en Starter después del 04 Dec 2026 (a €29.99/mes)") == ["Dec", "€2"]
 
 
 def test_the_operation_is_its_lines():
