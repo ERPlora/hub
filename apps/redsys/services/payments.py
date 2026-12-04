@@ -15,7 +15,7 @@ from live.outbox import record_event
 
 from apps.redsys import events, redirect, signing_key
 from apps.redsys.apps import PAY
-from apps.redsys.models import TITLE_LENGTH, OrderCounter, Payment, Settings
+from apps.redsys.models import ORDER_NUMBER_LENGTH, TITLE_LENGTH, OrderCounter, Payment, Settings
 from apps.redsys.queries.payments import assessed
 from apps.redsys.queries.settings import current_settings
 from apps.redsys.schemas.payments import CheckLineOut, StartIn, StartOut
@@ -45,7 +45,8 @@ def _order_number() -> str:
     counter = locked_single_row(OrderCounter)
     counter.last = F("last") + 1
     counter.save(update_fields=["last"])
-    return f"{timezone.localtime(timezone.now(), business_zone()):%y%m}{counter.last:08d}"
+    month = f"{timezone.localtime(timezone.now(), business_zone()):%y%m}"
+    return f"{month}{counter.last:0{ORDER_NUMBER_LENGTH - len(month)}d}"
 
 
 def _attempt(check: dict, settings: Settings) -> Payment:
