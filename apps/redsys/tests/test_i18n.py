@@ -13,7 +13,8 @@ from apps.redsys.schemas.settings import WRITE_THE_KEY, KeyIn
 from apps.redsys.services.decisions import DECIDED
 from apps.redsys.services.notices import NOT_THIS_BUSINESS
 from apps.redsys.services.payments import CHECK_CHANGED, CHECK_PAID, PAY_WITH_STAFF
-from apps.redsys.services.refund_decisions import ALREADY_SETTLED, REFUND_NOT_FOUND
+from apps.redsys.queries.refunds import REFUND_NOT_FOUND
+from apps.redsys.services.refund_decisions import ALREADY_SETTLED
 from apps.redsys.services.settings import DETAILS_MISSING, LIVE_ONLY_ON_PRODUCTION
 from base.models.single_row import SingleRow
 from base.tests.po import (

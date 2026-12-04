@@ -17,6 +17,7 @@ def test_its_reads_who_may_run_them_and_which_an_api_key_reaches():
         "redsys.payment.count_to_print": (VIEW_PAYMENT, False),
         "redsys.payment.receipt": (VIEW_PAYMENT, False),
         "redsys.refund.count_pending": (CHANGE_PAYMENT, False),
+        "redsys.refund.get": (VIEW_PAYMENT, False),
     }
     modules = {
         queries.settings.__name__,

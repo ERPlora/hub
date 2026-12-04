@@ -1606,7 +1606,8 @@
       "redsys__payment__count_to_print": "Contar los tiques de pagos con tarjeta por imprimir",
       "redsys__payment__print_receipt": "Imprimir el tique de un pago con tarjeta desde una mesa",
       "redsys__payment__mark_not_paid": "Dar por no pagado un pago con tarjeta desde una mesa",
-      "redsys__refund__count_pending": "Contar las devoluciones de pagos con tarjeta por resolver"
+      "redsys__refund__count_pending": "Contar las devoluciones de pagos con tarjeta por resolver",
+      "redsys__refund__get": "Leer una devolución de un pago con tarjeta desde una mesa"
     },
     "facts": {
       "created": "alta",
@@ -1667,6 +1668,7 @@
       "note": "Nota",
       "amount": "Importe",
       "reason": "Motivo",
+      "response_code": "Código de respuesta",
       "original": "Original",
       "rectification_type": "Tipo de rectificativa",
       "value": "Valor",

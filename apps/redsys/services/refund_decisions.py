@@ -6,28 +6,27 @@ it once."""
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import Conflict
 from live.operations import operation
 from live.outbox import record_event
 
 from apps.redsys import events
 from apps.redsys.apps import CHANGE_PAYMENT
 from apps.redsys.models import Payment, Refund
-from apps.redsys.queries.refunds import unsettled
-from apps.redsys.schemas.refunds import RefundRefIn, SettledOut
+from apps.redsys.queries.refunds import not_found, unsettled
+from apps.redsys.schemas.refunds import SettledOut, SettleIn
 from apps.redsys.services.refund_sending import ask_after_commit, said, settle
 from base.models.access import ACTOR_MAX_LENGTH
 from base.queries.people import actor_name
 
 ALREADY_SETTLED = _("This refund is already settled.")
-REFUND_NOT_FOUND = _("That refund does not exist.")
 
 
-def _to_settle(data: RefundRefIn) -> tuple[Payment, Refund]:
+def _to_settle(data: SettleIn) -> tuple[Payment, Refund]:
     """The refund's payment, locked, and the refund if it is left to settle; refused when it is not."""
     payment = Payment.objects.select_for_update(of=("self",)).filter(refunds__pk=data.id).first()
     if payment is None:
-        raise NotFound(str(REFUND_NOT_FOUND), code="redsys.refund_not_found")
+        raise not_found()
     refund = unsettled(payment.refunds.filter(pk=data.id)).first()
     if refund is None:
         raise Conflict(str(ALREADY_SETTLED), code="redsys.refund_settled")
@@ -38,15 +37,28 @@ def _to_settle(data: RefundRefIn) -> tuple[Payment, Refund]:
     "redsys.refund.retry",
     kind="command",
     permission=CHANGE_PAYMENT,
-    input=RefundRefIn,
+    input=SettleIn,
     output=SettledOut,
     ai={
-        "description": "Not an assistant tool yet: asks Redsys again, once, for a refund of an online payment that "
-        "Redsys refused or did not answer. It moves money back to a card: an automation never runs it.",
+        "description": "Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not "
+        "answer, by its id from the refunds of redsys.payment.get. When Redsys did not answer, the first request may "
+        "have reached it: say so before asking for the yes, as the money goes back twice if it is already made; the "
+        "person checks Redsys's portal first. A refund made or on its way is refused.",
         "risk": "high",
+        "preview": {"operation": "redsys.refund.get", "fields": ["amount", "title", "order_number", "response_code"]},
+        "asks": {
+            "en": (
+                "ask Redsys again for the refund of table 4 that did not go through",
+                "the refund to the customer failed: try it again",
+            ),
+            "es": (
+                "vuelve a pedir a Redsys la devolución de la mesa 4 que no salió",
+                "la devolución al cliente falló: inténtala otra vez",
+            ),
+        },
     },
 )
-def retry(ctx: OperationContext, data: RefundRefIn) -> dict:
+def retry(ctx: OperationContext, data: SettleIn) -> dict:
     payment, refund = _to_settle(data)
     refund.status, refund.sent_at = Refund.Status.PENDING, timezone.now()
     refund.save(update_fields=["status", "sent_at"])
@@ -58,15 +70,27 @@ def retry(ctx: OperationContext, data: RefundRefIn) -> dict:
     "redsys.refund.mark_done",
     kind="command",
     permission=CHANGE_PAYMENT,
-    input=RefundRefIn,
+    input=SettleIn,
     output=SettledOut,
     ai={
-        "description": "Not an assistant tool yet: marks as returned a refund of an online payment that Redsys did not "
-        "make here but is made in its portal. It says money went back to a card: an automation never runs it.",
+        "description": "Settles as returned one refund of an online payment that Redsys did not make here but that is "
+        "already made in Redsys's portal, by its id from the refunds of redsys.payment.get: nothing is asked of "
+        "Redsys, and who settled it and when is kept. A refund already settled is refused.",
         "risk": "high",
+        "preview": {"operation": "redsys.refund.get", "fields": ["amount", "title", "order_number"]},
+        "asks": {
+            "en": (
+                "the refund of table 4 is already done in the Redsys portal",
+                "I gave that money back myself from the Redsys portal",
+            ),
+            "es": (
+                "la devolución de la mesa 4 ya está hecha en el portal de Redsys",
+                "ese dinero ya lo he devuelto yo desde el portal de Redsys",
+            ),
+        },
     },
 )
-def mark_done(ctx: OperationContext, data: RefundRefIn) -> dict:
+def mark_done(ctx: OperationContext, data: SettleIn) -> dict:
     payment, refund = _to_settle(data)
     refund.status, refund.resolved_at = Refund.Status.DONE, timezone.now()
     refund.resolved_by = actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]

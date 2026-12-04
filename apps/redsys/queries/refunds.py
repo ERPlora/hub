@@ -7,13 +7,17 @@ import datetime as dt
 from django.db.models import Q, QuerySet
 from django.db.models.functions import Coalesce
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
+from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.redsys.apps import CHANGE_PAYMENT
+from apps.redsys.apps import CHANGE_PAYMENT, VIEW_PAYMENT
 from apps.redsys.models import Refund
-from apps.redsys.schemas.refunds import CountOut
+from apps.redsys.schemas.refunds import CountOut, RefundOut, SettleIn
 from apps.redsys.schemas.settings import NoIn
+
+REFUND_NOT_FOUND = _("That refund does not exist.")
 
 #: How long an ask may be on its way: Redsys answers within the call's 30 s, or not at all.
 STUCK_AFTER = dt.timedelta(minutes=2)
@@ -38,3 +42,34 @@ def unsettled(refunds: QuerySet[Refund] | None = None) -> QuerySet[Refund]:
 )
 def count_pending(ctx: OperationContext, data: NoIn) -> dict:
     return {"count": unsettled().count()}
+
+
+def not_found() -> NotFound:
+    return NotFound(str(REFUND_NOT_FOUND), code="redsys.refund_not_found")
+
+
+@operation(
+    "redsys.refund.get",
+    kind="query",
+    permission=VIEW_PAYMENT,
+    input=SettleIn,
+    output=RefundOut,
+    # What names a refund on the assistant's card: its payment may have more than one.
+    ai=INTERNAL,
+)
+def get_refund(ctx: OperationContext, data: SettleIn) -> dict:
+    refund = Refund.objects.select_related("payment").filter(pk=data.id).first()
+    if refund is None:
+        raise not_found()
+    payment = refund.payment
+    return {
+        "id": refund.id,
+        "payment_id": payment.id,
+        "title": payment.title,
+        "order_number": payment.order_number,
+        "amount": refund.amount,
+        "reason": refund.reason,
+        "status": refund.status,
+        "response_code": refund.response_code,
+        "created_at": refund.created_at,
+    }

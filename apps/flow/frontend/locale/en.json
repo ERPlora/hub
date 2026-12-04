@@ -1606,7 +1606,8 @@
       "redsys__payment__count_to_print": "Count the receipts of card payments to print",
       "redsys__payment__print_receipt": "Print the receipt of a card payment from a table",
       "redsys__payment__mark_not_paid": "Mark a card payment from a table as not paid",
-      "redsys__refund__count_pending": "Count the card payment refunds left to settle"
+      "redsys__refund__count_pending": "Count the card payment refunds left to settle",
+      "redsys__refund__get": "Read a refund of a card payment from a table"
     },
     "facts": {
       "created": "created",
@@ -1667,6 +1668,7 @@
       "note": "Note",
       "amount": "Amount",
       "reason": "Reason",
+      "response_code": "Response code",
       "original": "Original",
       "rectification_type": "Rectification type",
       "value": "Value",
