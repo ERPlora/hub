@@ -49,10 +49,19 @@ export interface ChatSpec {
   customer: { context: BrowserContext; page: Page };
 }
 
+/** How a chat spec starts: the apps it needs, whether the chat opens with its account, and what it does with the
+ *  owner's browser once all is ready (`before`) and before all is put back (`after`). */
+interface ChatSpecOptions {
+  apps?: readonly string[];
+  open?: boolean;
+  before?: (owner: BrowserContext) => Promise<void>;
+  after?: (owner: BrowserContext) => Promise<void>;
+}
+
 /** Registers the hooks of a chat spec. Before its tests: `a` named `BUSINESS` with `apps` on, its accounts forgotten,
  *  the chat's account connected and read once (its history comes then; what the chat leaves after it is new) and saved
  *  as the chat's when `open`, the door's limits forgotten and the customer's browser open. After them, all put back. */
-export function chatSpec({ apps = CHAT_APPS, open = true }: { apps?: readonly string[]; open?: boolean } = {}): ChatSpec {
+export function chatSpec({ apps = CHAT_APPS, open = true, before, after }: ChatSpecOptions = {}): ChatSpec {
   const turnedOn: string[] = [];
   const kept = {} as ChatSpec;
   let registered: Registration | undefined;
@@ -66,6 +75,7 @@ export function chatSpec({ apps = CHAT_APPS, open = true }: { apps?: readonly st
     readMailboxes();
     if (open) await chatSettings(context, { account: CHAT_ACCOUNT });
     forgetChatLimits();
+    await before?.(context);
     await closeWindows();
     kept.customer = await customerBrowser(browser);
   });
@@ -75,8 +85,12 @@ export function chatSpec({ apps = CHAT_APPS, open = true }: { apps?: readonly st
       await kept.customer?.context.close();
       forgetChatLimits();
       const { context } = await ownerAt(browser);
-      await forgetAccounts(context);
-      await turnOffTurnedOn(context, A, turnedOn);
+      try {
+        await after?.(context);
+      } finally {
+        await forgetAccounts(context);
+        await turnOffTurnedOn(context, A, turnedOn);
+      }
       await closeWindows();
     } finally {
       await nameBack(registered);
