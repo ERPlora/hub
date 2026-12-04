@@ -4,7 +4,7 @@ import datetime as dt
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.operations import registry
 from ninja import Field, Schema
@@ -12,7 +12,6 @@ from pydantic import StringConstraints, field_validator, model_validator
 from pydantic_core import PydanticCustomError, ValidationError
 
 from apps.reports.sources import PAGING, SOURCES
-from base.schemas.assistant import names, unless_given
 
 SourceKey = Literal[tuple(SOURCES)]
 PeriodKey = Literal[
@@ -26,10 +25,6 @@ Request = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, 
 MAX_CODE = 50_000
 MAX_SOURCES = 4
 
-T_REPORT = gettext_noop("Report")
-A_REPORT = names("reports.report.detail", name=("title",))
-A_REPORT_BY_NAME = names("reports.report.detail", by="called", name=("title",))
-NO_REPORT = _("Say which report: its id or its name.")
 NOT_A_FILTER = _("This list has no such filter.")
 ITS_OWN_ORDER = _("Reports reads every row in its own order: leave it out.")
 PERIOD_DAYS = _("A custom period needs its first and its last day, the last not before the first.")
@@ -255,31 +250,10 @@ class ReportCreateIn(PeriodIn):
 
 
 class ReportRefIn(Schema):
-    """A report, by its id or, when the id is not known, by its name as a person says it; the id wins."""
-
-    id: UUID | None = Field(None, title=T_REPORT, json_schema_extra=A_REPORT)
-    called: Title | None = Field(
-        None,
-        validate_default=True,
-        title=T_REPORT,
-        description="The report's name, when its id is not known.",
-        json_schema_extra=unless_given(A_REPORT_BY_NAME, "id"),
-    )
-
-    @field_validator("called")
-    @classmethod
-    def _said(cls, value: str | None, info) -> str | None:
-        if value is None and "id" in info.data and info.data["id"] is None:
-            raise ValueError(str(NO_REPORT))
-        return value
+    id: UUID
 
 
-class ReportTitleIn(Schema):
-    id: UUID = Field(title=T_REPORT, json_schema_extra=A_REPORT)
-    title: Title
-
-
-class ReportRenameIn(ReportRefIn):
+class ReportTitleIn(ReportRefIn):
     title: Title
 
 

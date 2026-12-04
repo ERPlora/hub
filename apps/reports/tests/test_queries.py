@@ -85,11 +85,6 @@ def test_a_report_comes_with_its_blocks_and_each_reader_sees_only_the_result_the
     assert (theirs.code, theirs.result) == (block.code, None)
 
 
-def test_a_report_is_found_by_its_name_too():
-    report = saved("November at a glance")
-    assert run("reports.report.detail", {"called": "november"}).id == report.pk
-
-
 def test_an_unsaved_notebook_is_only_its_openers(ana, marta):
     draft = Report.objects.create(created_by=ana.person)
     assert run("reports.report.detail", {"id": str(draft.pk)}, person_ctx(ana)).saved is False

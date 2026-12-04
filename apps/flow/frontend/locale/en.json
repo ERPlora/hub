@@ -927,7 +927,14 @@
       "redsys__payment__started": "a customer goes to pay their check by card",
       "redsys__payment__paid": "a card payment from a table is charged",
       "redsys__payment__declined": "a card payment from a table is not made",
-      "redsys__refund__requested": "a card payment from a table is to be given back"
+      "redsys__refund__requested": "a card payment from a table is to be given back",
+      "reports__report__created": "a report notebook is opened",
+      "reports__report__updated": "a report is saved or changed",
+      "reports__report__deleted": "a report is deleted",
+      "reports__block__calculated": "a block of a report is calculated",
+      "reports__block__created": "a block of a report is duplicated",
+      "reports__block__updated": "a block of a report is moved or its chart changes",
+      "reports__block__deleted": "a block of a report is deleted"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1596,7 +1603,8 @@
       "redsys__payment__offer": "Read whether a table's check can be paid by card",
       "redsys__payment__start": "Start paying a table's check by card",
       "redsys__payment__status": "Read how a card payment from a table is going",
-      "redsys__payment__notify": "Take the bank's notice of a card payment"
+      "redsys__payment__notify": "Take the bank's notice of a card payment",
+      "reports__report__list": "Look for saved reports"
     },
     "facts": {
       "created": "created",
@@ -3091,7 +3099,10 @@
       "return_path": "Page to come back to",
       "Ds_SignatureVersion": "Signature version",
       "Ds_MerchantParameters": "Signed data",
-      "Ds_Signature": "Signature"
+      "Ds_Signature": "Signature",
+      "calculated_at": "Calculated at",
+      "saved_at": "Saved at",
+      "report_id": "Report"
     },
     "choices": {
       "action": {

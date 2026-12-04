@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 
 from apps.reports import assistant, periods, runner, sources
 from apps.reports.models import Report
@@ -42,14 +42,17 @@ class _Ready:
     refused: sources.SourceRefused | None = None
 
 
-# Not an assistant tool of the chat: the notebook's page answers its own tool, run_block, with it.
 @operation(
     "reports.block.run",
     kind="command",
     permission="reports.manage",
     input=BlockRunIn,
     output=BlockRunOut,
-    ai=INTERNAL,
+    ai={
+        "description": "Not an assistant tool of the chat: the notebook's page answers its own tool, run_block, with "
+        "it.",
+        "risk": "high",
+    },
     database=False,
 )
 def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
@@ -62,14 +65,17 @@ def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
     return {**block, "told": assistant.told(block)}
 
 
-# Not an assistant tool: «Repeat the calculation», «Retry», opening a report and changing its period.
 @operation(
     "reports.block.recalculate",
     kind="command",
     permission="reports.view",
     input=BlockRefIn,
     output=BlockOut,
-    ai=INTERNAL,
+    ai={
+        "description": "Not an assistant tool: «Repeat the calculation», «Retry», opening a report and changing its "
+        "period.",
+        "risk": "high",
+    },
     database=False,
 )
 def recalculate_block(ctx: OperationContext, data: BlockRefIn) -> dict:

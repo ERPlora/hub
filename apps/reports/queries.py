@@ -11,8 +11,8 @@ from django.db.models import Count, Max, Q, QuerySet
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.errors import NotFound
+from live.operations import operation
 
 from apps.reports import assistant, sources
 from apps.reports.models import Block, Report
@@ -32,10 +32,6 @@ from base.text_search import contains_text
 
 REPORT_NOT_FOUND = _("This report no longer exists.")
 BLOCK_NOT_FOUND = _("This block no longer exists.")
-NO_REPORT_CALLED = _("No report is called “%(said)s”.")
-SEVERAL_REPORTS = _("There are several reports called “%(said)s”: %(names)s. Say which one.")
-#: How many reports a name that fits several lists.
-MAX_CANDIDATES = 5
 
 
 @operation(
@@ -70,18 +66,33 @@ def report_list(ctx: OperationContext, params: ReportListIn) -> dict:
     }
 
 
-# Not an assistant tool: the notebook opens a report with it, and the cards of the writes on a report read its title.
 @operation(
-    "reports.report.detail", kind="query", permission="reports.view", input=ReportRefIn, output=ReportOut, ai=INTERNAL
+    "reports.report.detail",
+    kind="query",
+    permission="reports.view",
+    input=ReportRefIn,
+    output=ReportOut,
+    ai={
+        "description": "Not an assistant tool: the notebook opens a report with it.",
+        "risk": "high",
+    },
 )
 def report_detail(ctx: OperationContext, data: ReportRefIn) -> dict:
     me = hub_user_of(ctx)
-    return report_out(find_report(me, data), me)
+    return report_out(find_report(me, data.id), me)
 
 
-# Not an assistant tool: what the notebook offers as data («With what data?») and the chips of its header.
 @operation(
-    "reports.source.list", kind="query", permission="reports.view", input=SourceListIn, output=SourceListOut, ai=INTERNAL
+    "reports.source.list",
+    kind="query",
+    permission="reports.view",
+    input=SourceListIn,
+    output=SourceListOut,
+    ai={
+        "description": "Not an assistant tool: what the notebook offers as data («With what data?») and the chips of "
+        "its header.",
+        "risk": "high",
+    },
 )
 def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
     return {
@@ -98,9 +109,17 @@ def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
     }
 
 
-# Not an assistant tool: the tools the notebook's page offers the assistant in its turn (``page_tools``).
 @operation(
-    "reports.tool.list", kind="query", permission="reports.manage", input=ToolListIn, output=ToolListOut, ai=INTERNAL
+    "reports.tool.list",
+    kind="query",
+    permission="reports.manage",
+    input=ToolListIn,
+    output=ToolListOut,
+    ai={
+        "description": "Not an assistant tool: the tools the notebook's page offers the assistant in its turn "
+        "(``page_tools``).",
+        "risk": "high",
+    },
 )
 def tool_list(ctx: OperationContext, data: ToolListIn) -> dict:
     report = find_report(hub_user_of(ctx), data.report_id) if data.report_id else None
@@ -113,28 +132,14 @@ def visible(me: HubUser | None) -> QuerySet[Report]:
     return Report.objects.filter(Q(saved_at__isnull=False) | mine)
 
 
-def find_report(me: HubUser | None, ref: ReportRefIn | UUID, *, lock: bool = False) -> Report:
-    """The report ``ref`` names (its id, or a ``ReportRefIn`` by its id or its name), among those ``me`` may open;
-    ``NotFound`` when there is none, ``Conflict`` (``reports.report_ambiguous``) when the name fits several. ``lock``
-    holds its row until the command's COMMIT."""
-    report_id = ref if isinstance(ref, UUID) else ref.id or _named(ref.called)
+def find_report(me: HubUser | None, report_id: UUID, *, lock: bool = False) -> Report:
+    """The report ``report_id`` among those ``me`` may open; ``NotFound`` when there is none. ``lock`` holds its row
+    until the command's COMMIT."""
     found = visible(me).filter(pk=report_id)
     report = (found.select_for_update() if lock else found).first()
     if report is None:
         raise NotFound(REPORT_NOT_FOUND)
     return report
-
-
-def _named(said: str) -> UUID:
-    named = Report.objects.filter(saved_at__isnull=False).order_by("-updated_at", "id")
-    for fitting in (named.filter(title__iexact=said), named.filter(contains_text(said, "title"))):
-        candidates = list(fitting[:MAX_CANDIDATES])
-        if len(candidates) > 1:
-            titles = ", ".join(candidate.title for candidate in candidates)
-            raise Conflict(gettext(SEVERAL_REPORTS) % {"said": said, "names": titles}, code="reports.report_ambiguous")
-        if candidates:
-            return candidates[0].pk
-    raise NotFound(gettext(NO_REPORT_CALLED) % {"said": said})
 
 
 def find_block(me: HubUser | None, block_id: UUID, *, lock: bool = False) -> Block:

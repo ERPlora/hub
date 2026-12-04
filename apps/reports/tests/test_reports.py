@@ -4,7 +4,7 @@ and delete it, each with its event in the outbox."""
 import datetime as dt
 
 import pytest
-from live.errors import Conflict, NotFound, PermissionDenied
+from live.errors import NotFound, PermissionDenied
 from live.models import OutboxEvent
 from live.operations import get
 
@@ -84,22 +84,11 @@ def test_an_unsaved_notebook_is_nobody_elses_to_save(ana, marta):
         run("reports.report.save", {"id": str(report.id), "title": "Mine"}, person_ctx(marta))
 
 
-def test_a_report_is_renamed_by_its_name_as_a_person_says_it():
+def test_a_report_is_renamed():
     report = saved("November at a glance")
-    saved("Staff of the month")
-    renamed = run("reports.report.rename", {"called": "november", "title": "November"})
+    renamed = run("reports.report.rename", {"id": str(report.pk), "title": " November "})
     assert (renamed.id, Report.objects.get(pk=report.pk).title) == (report.pk, "November")
     assert outbox() == [events.REPORT_UPDATED]
-
-
-def test_a_name_that_fits_several_reports_asks_which_and_one_that_fits_none_says_so():
-    saved("Sales of November")
-    saved("Sales of October")
-    with pytest.raises(Conflict) as several:
-        run("reports.report.rename", {"called": "sales", "title": "Sales"})
-    assert several.value.code == "reports.report_ambiguous"
-    with pytest.raises(NotFound):
-        run("reports.report.rename", {"called": "payroll", "title": "Payroll"})
 
 
 # The period
@@ -161,11 +150,11 @@ def test_a_report_deleted_elsewhere_no_longer_exists():
     ("name", "data"),
     [
         ("reports.report.create", {}),
-        ("reports.report.rename", {"called": "November", "title": "x"}),
-        ("reports.report.delete", {"called": "November"}),
+        ("reports.report.rename", {"title": "x"}),
+        ("reports.report.delete", {}),
     ],
 )
 def test_an_employee_manages_no_report(name, data):
-    saved()
+    report = saved()
     with pytest.raises(PermissionDenied):
-        run(name, data, ctx_for("hub_employee"))
+        run(name, {"id": str(report.pk), **data}, ctx_for("hub_employee"))

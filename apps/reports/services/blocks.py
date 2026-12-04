@@ -7,7 +7,7 @@ from django.db.models import F, Max
 from django.utils import timezone
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.reports import events
@@ -24,10 +24,17 @@ KEPT = (
 )
 
 
-# Not an assistant tool, and no route: reports.block.run and reports.block.recalculate keep with it what they
-# calculated, once the function answered.
 @operation(
-    "reports.block.record", kind="command", permission="reports.view", input=BlockRecordIn, output=BlockOut, ai=INTERNAL
+    "reports.block.record",
+    kind="command",
+    permission="reports.view",
+    input=BlockRecordIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool, and no route: reports.block.run and reports.block.recalculate keep "
+        "with it what they calculated, once the function answered.",
+        "risk": "high",
+    },
 )
 def record_block(ctx: OperationContext, data: BlockRecordIn) -> dict:
     """The outcome kept with its block, signed by whoever calculated it. With ``asked``, the block it asked for: a new
@@ -50,22 +57,36 @@ def record_block(ctx: OperationContext, data: BlockRecordIn) -> dict:
     return block_out(block, me)
 
 
-# Not an assistant tool: the chart kinds of a block in the notebook.
 @operation(
-    "reports.block.set_chart", kind="command", permission="reports.manage", input=BlockChartIn, output=BlockOut, ai=INTERNAL
+    "reports.block.set_chart",
+    kind="command",
+    permission="reports.manage",
+    input=BlockChartIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool: the chart kinds of a block in the notebook.",
+        "risk": "high",
+    },
 )
 def set_chart(ctx: OperationContext, data: BlockChartIn) -> dict:
     me = acting_hub_user(ctx)
     block = find_block(me, data.id, lock=True)
     block.chart = data.chart
     block.save(update_fields=["chart"])
-    record_event(ctx, events.BLOCK_UPDATED, _named(block))
+    record_event(ctx, events.BLOCK_UPDATED, {"id": str(block.pk), "report_id": str(block.report_id)})
     return block_out(block, me)
 
 
-# Not an assistant tool: «Duplicate» in a block's menu.
 @operation(
-    "reports.block.duplicate", kind="command", permission="reports.manage", input=BlockRefIn, output=BlockOut, ai=INTERNAL
+    "reports.block.duplicate",
+    kind="command",
+    permission="reports.manage",
+    input=BlockRefIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool: «Duplicate» in a block's menu.",
+        "risk": "high",
+    },
 )
 def duplicate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     me = acting_hub_user(ctx)
@@ -77,13 +98,20 @@ def duplicate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
         **{field: getattr(original, field) for field in KEPT},
     )
     _touch(original.report)
-    record_event(ctx, events.BLOCK_CREATED, _named(copy))
+    record_event(ctx, events.BLOCK_CREATED, {"id": str(copy.pk), "report_id": str(copy.report_id)})
     return block_out(copy, me)
 
 
-# Not an assistant tool: «Move up» and «Move down» in a block's menu.
 @operation(
-    "reports.block.move", kind="command", permission="reports.manage", input=BlockMoveIn, output=BlockOut, ai=INTERNAL
+    "reports.block.move",
+    kind="command",
+    permission="reports.manage",
+    input=BlockMoveIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool: «Move up» and «Move down» in a block's menu.",
+        "risk": "high",
+    },
 )
 def move_block(ctx: OperationContext, data: BlockMoveIn) -> dict:
     me = acting_hub_user(ctx)
@@ -96,21 +124,28 @@ def move_block(ctx: OperationContext, data: BlockMoveIn) -> dict:
     Block.objects.bulk_update(moved, ["position"])
     if moved:
         _touch(block.report)
-        record_event(ctx, events.BLOCK_UPDATED, _named(block))
+        record_event(ctx, events.BLOCK_UPDATED, {"id": str(block.pk), "report_id": str(block.report_id)})
     return block_out(block, me)
 
 
-# Not an assistant tool: «Delete» in a block's menu.
 @operation(
-    "reports.block.delete", kind="command", permission="reports.manage", input=BlockRefIn, output=DeletedOut, ai=INTERNAL
+    "reports.block.delete",
+    kind="command",
+    permission="reports.manage",
+    input=BlockRefIn,
+    output=DeletedOut,
+    ai={
+        "description": "Not an assistant tool: «Delete» in a block's menu.",
+        "risk": "high",
+    },
 )
 def delete_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     block = find_block(acting_hub_user(ctx), data.id, lock=True)
-    named = _named(block)
+    report_id = block.report_id
     block.delete()
     Block.objects.filter(report_id=block.report_id, position__gt=block.position).update(position=F("position") - 1)
     _touch(block.report)
-    record_event(ctx, events.BLOCK_DELETED, named)
+    record_event(ctx, events.BLOCK_DELETED, {"id": str(data.id), "report_id": str(report_id)})
     return {"id": data.id}
 
 
@@ -151,7 +186,3 @@ def _keep(block: Block, outcome: OutcomeIn) -> None:
 def _touch(report: Report) -> None:
     """The report changed: it goes first in the list of reports."""
     Report.objects.filter(pk=report.pk).update(updated_at=timezone.now())
-
-
-def _named(block: Block) -> dict:
-    return {"id": str(block.pk), "report_id": str(block.report_id)}

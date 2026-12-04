@@ -72,7 +72,7 @@ los bloques.
 | Corregido solo | El bloque sale con su resultado y la nota «El primer cálculo dio un error y se corrigió solo». |
 | Sin datos | «No hay ventas en ese periodo» (con el nombre de los datos que se pidieron). |
 | Sin respuesta | «Eso no lo puedo sacar de los datos del negocio. Prueba con algo así:» y las preguntas sugeridas. |
-| Demasiados datos | «Hay demasiadas ventas para calcularlas de una vez: acorta el periodo o filtra más.» No se calcula nada sobre datos a medias. |
+| Demasiados datos | «Hay demasiados datos en las ventas para calcularlos de una vez: acorta el periodo o filtra más.» No se calcula nada sobre datos a medias. |
 | Sin permiso de unos datos | «No puedes ver las ventas: pide ese permiso a quien lleva el negocio.» El resto del informe se calcula. |
 | Error | «No se ha podido calcular» con «Reintentar». |
 | Mensajes agotados | «Has usado los mensajes de este mes. Los informes guardados se siguen recalculando.» con «Ver planes». |
@@ -119,11 +119,12 @@ Sale: el bloque guardado en el cuaderno, con la petición, el cálculo, los dato
 (`reports.block.calculated`). Cuenta un mensaje del asistente.
 Si falla: sin datos en el periodo, «No hay ventas en ese periodo», sin calcular nada; una petición que los datos del
 negocio no contestan («¿qué tiempo hará el sábado?»), «Eso no lo puedo sacar de los datos del negocio» con las
-preguntas sugeridas; más de 50.000 filas o más de 5 MB en unos datos (o más de 6 MB en total), «Hay demasiadas ventas
-para calcularlas de una vez: acorta el periodo o filtra más»; unos datos que no puedes ver, «No puedes ver las ventas»;
-la app de esos datos apagada, «Las ventas no están disponibles: su app está apagada»; un cálculo de más de 30 segundos
-o que sigue fallando tras la corrección, o el entorno aislado sin responder, «No se ha podido calcular» con
-«Reintentar»; sin mensajes en el plan, «Has usado los mensajes de este mes» con «Ver planes».
+preguntas sugeridas; más de 50.000 filas o más de 5 MB en unos datos (o más de 6 MB en total), «Hay demasiados datos en
+las ventas para calcularlos de una vez: acorta el periodo o filtra más»; unos datos que no puedes ver, «No puedes ver
+las ventas: pide ese permiso a quien lleva el negocio»; la app de esos datos apagada, «Las ventas no están disponibles:
+su app está apagada»; un cálculo de más de 30 segundos o que sigue fallando tras la corrección, o el entorno aislado sin
+responder, «No se ha podido calcular» con «Reintentar»; sin mensajes en el plan, «Has usado los mensajes de este mes»
+con «Ver planes».
 Implicados: BASE-F93, BASE-F104
 
 ### REPORTS-F02 Pedir un cambio en un bloque
@@ -214,7 +215,7 @@ Pasos:
 2. El bloque desaparece y los de debajo suben.
 Entra: el bloque.
 Sale: el bloque borrado (`reports.block.deleted`).
-Si falla: si ya no existe, desaparece igual.
+Si falla: si ya no existe, «Este bloque ya no existe».
 Implicados: ninguno
 
 ### REPORTS-F09 Guardar el informe
@@ -261,21 +262,19 @@ Si falla: un «Personalizado» con el «Hasta» antes del «Desde» sale junto a
 Implicados: ninguno
 
 ### REPORTS-F12 Renombrar un informe
-Estado: parcial — el servidor y el asistente están hechos; falta la página Informes
+Estado: parcial — el servidor está hecho; falta la página Informes
 Actor: propietario, administrador, responsable
 Pantalla: Informes
 Pasos:
 1. En «Más acciones» (⋮) de la tarjeta, pulsa «Renombrar».
-2. Escribe el título nuevo y confirma. También se le puede pedir al asistente: «cambia el nombre del informe Noviembre
-   a Resumen de noviembre».
+2. Escribe el título nuevo y confirma.
 Entra: el informe.
 Sale: el título nuevo (`reports.report.updated`).
-Si falla: un título vacío o de más de 120 caracteres sale junto al campo; un nombre que encaja con varios informes, el
-asistente pregunta cuál.
-Implicados: BASE-F97
+Si falla: un título vacío o de más de 120 caracteres sale junto al campo y no se cambia nada.
+Implicados: ninguno
 
 ### REPORTS-F13 Duplicar un informe
-Estado: parcial — el servidor y el asistente están hechos; falta la página Informes
+Estado: parcial — el servidor está hecho; falta la página Informes
 Actor: propietario, administrador, responsable
 Pantalla: Informes
 Pasos:
@@ -284,10 +283,10 @@ Pasos:
 Entra: el informe y sus bloques.
 Sale: el informe nuevo, ya guardado (`reports.report.created`).
 Si falla: si el informe ya no existe, «Este informe ya no existe».
-Implicados: BASE-F97
+Implicados: ninguno
 
 ### REPORTS-F14 Eliminar un informe
-Estado: parcial — el servidor y el asistente están hechos; falta la página Informes
+Estado: parcial — el servidor está hecho; falta la página Informes
 Actor: propietario, administrador, responsable
 Pantalla: Informes
 Pasos:
@@ -295,8 +294,8 @@ Pasos:
 2. Confirma en «¿Eliminar este informe y sus bloques?». La tarjeta desaparece.
 Entra: el informe.
 Sale: el informe y sus bloques, borrados (`reports.report.deleted`). No se puede deshacer.
-Si falla: si ya no existe, desaparece igual.
-Implicados: BASE-F97
+Si falla: si ya no existe, «Este informe ya no existe».
+Implicados: ninguno
 
 ### REPORTS-F15 Exportar el informe, una tabla o un gráfico
 Estado: no hecho
@@ -338,9 +337,9 @@ Implicados: ninguno
 
 ## Servicios: lo que entra y lo que sale
 
-Las pantallas, el asistente y la API usan las mismas operaciones, con las mismas reglas y los mismos permisos. Desde
-el asistente de siempre se pueden buscar, renombrar, duplicar y eliminar informes por su nombre, con su tarjeta de
-confirmación (BASE-F97); los bloques se piden en el cuaderno.
+Las pantallas, el asistente y la API usan las mismas operaciones, con las mismas reglas y los mismos permisos. Al
+asistente de siempre se le puede preguntar qué informes hay guardados («¿qué informes tengo guardados?»); los bloques
+se piden en el cuaderno, y los informes se renombran, duplican y eliminan desde su tarjeta.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
@@ -450,8 +449,16 @@ Además, cada bloque necesita el permiso de ver los datos que usa (por ejemplo, 
   hace cada llamada de `run_block` con `reports.block.run` y le pasa al modelo lo que esta devuelve en `told`: el
   resultado resumido o el error con su traza, para que corrija dentro del mismo turno. Así ni la escritura pide tarjeta
   ni el turno retiene el negocio mientras se calcula.
-- En el catálogo del asistente de siempre solo están `reports.report.list`, `rename`, `duplicate` y `delete`, con sus
-  `asks` (Informes está en `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás es `INTERNAL`: lo llama el cuaderno.
+- En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
+  `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás es `INTERNAL`: lo llaman el cuaderno y la página Informes. Renombrar,
+  duplicar y eliminar no son herramientas: cuatro herramientas con «report» en el nombre sacaban de las diez primeras
+  las de otras apps que también lo llevan (el informe de una importación, el de comisiones o el de propinas), y desde
+  la tarjeta del informe ya se hacen.
+- Errores: 404 `not_found` («Este informe ya no existe», «Este bloque ya no existe», también para el cuaderno sin
+  guardar de otra persona); 422 `invalid_payload` por campo (`title`, `period_to` con `invalid_period`, y
+  `sources.<n>.params.<filtro>` con `invalid_filter` para un filtro que su lista no tiene, la paginación o el orden, o
+  con el error de la propia lista); 403 `permission_denied`; 401 `unauthorized`; 404 `app_inactive`. Lo que falla al
+  calcular no es un error de la operación: queda en el bloque con su código.
 
 ### Lo que queda fuera
 

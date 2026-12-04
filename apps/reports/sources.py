@@ -22,7 +22,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, PermissionDenied
-from live.operations import Operation, UnknownOperation, registry
+from live.operations import UnknownOperation, registry
 from pydantic import BaseModel
 
 from base import operations as platform
