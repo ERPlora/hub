@@ -79,6 +79,7 @@ class StatusIn(In):
 
 class StatusOut(Schema):
     id: UUID = Field(description="The payment.")
+    order_id: UUID = Field(description="The check it pays, in Sales.")
     status: PaymentStatus = Field(description="How it is going.")
     amount: int = Field(description="What the customer pays, in cents.", json_schema_extra={"money": True})
     started_at: datetime = Field(description="When the customer went to pay.")
