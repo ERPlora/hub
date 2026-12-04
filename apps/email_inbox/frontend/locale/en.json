@@ -117,7 +117,9 @@
       "sentBy": "Sent by {name}",
       "incomplete": "This email could not be read whole: this is what could be read.",
       "attachmentError": "The attachment could not be opened",
-      "openAttachment": "Open {name}"
+      "openAttachment": "Open {name}",
+      "deleteNote": "Delete note",
+      "deleteNoteTitle": "Delete this note?"
     },
     "composer": {
       "label": "Write in the conversation",

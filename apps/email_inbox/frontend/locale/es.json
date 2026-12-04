@@ -117,7 +117,9 @@
       "sentBy": "Enviado por {name}",
       "incomplete": "Este correo no se pudo leer entero: esto es lo que se pudo leer.",
       "attachmentError": "No se pudo abrir el adjunto",
-      "openAttachment": "Abrir {name}"
+      "openAttachment": "Abrir {name}",
+      "deleteNote": "Borrar nota",
+      "deleteNoteTitle": "¿Borrar esta nota?"
     },
     "composer": {
       "label": "Escribir en la conversación",
