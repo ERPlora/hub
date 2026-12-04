@@ -17,10 +17,11 @@ function fakeMedia(matches: boolean) {
   return { media, change: (now: boolean) => listeners.forEach((fn) => fn({ matches: now })) };
 }
 
-/** A component that paints what `usePhone` says, live. */
+/** A component that paints what `usePhone` (or the `use` it is given) says, live. */
 const Probe = defineComponent({
-  setup() {
-    const matches = usePhone();
+  props: { use: { type: Function, default: usePhone } },
+  setup(props) {
+    const matches = (props.use as typeof usePhone)();
     return () => h('i', String(matches.value));
   },
 });
@@ -50,14 +51,7 @@ describe('usePhone', () => {
 describe('useDesktop', () => {
   it('asks a width no tablet has and follows it while mounted', async () => {
     const { change } = fakeMedia(true);
-    const wrapper = mount(
-      defineComponent({
-        setup() {
-          const matches = useDesktop();
-          return () => h('i', String(matches.value));
-        },
-      }),
-    );
+    const wrapper = mount(Probe, { props: { use: useDesktop } });
     expect(window.matchMedia).toHaveBeenCalledWith(DESKTOP_QUERY);
     expect(DESKTOP_QUERY).toBe('(min-width: 1200px)');
     expect(wrapper.text()).toBe('true');
