@@ -25,6 +25,7 @@ describe('SheetTemplatePicker', () => {
     const s = await setup({ desktop: true });
     expect(plain(s.button().text())).toBe('Renovations');
     expect(accessibleName(s.button().element)).toBe('Template: Renovations');
+    expect(s.button().attributes('title')).toBe('Template: Renovations');
     expect([s.button().attributes('aria-haspopup'), s.button().attributes('aria-expanded')]).toEqual(['menu', 'false']);
     await click(s.button().element);
     expect(s.present).toHaveBeenCalledWith('choose', expect.any(Event));
