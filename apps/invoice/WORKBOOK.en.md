@@ -1621,24 +1621,27 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:f37c9dac414a -->
-Status: not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing
+<!-- from WORKBOOK.md sha256:19c06c660683 -->
+Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
 Steps:
 1. With the sheet of a quote or a manual invoice open, open the assistant: its panel docks at the side and the sheet
-   switches to its narrow view; on a phone, the assistant takes the whole screen.
+   switches to its narrow view, with narrow margins so that no figure is cut; on a phone, the assistant takes the whole
+   screen.
 2. Ask it for what you want to add: "add a line of 4 h of training at €45", "add a maintenance section with 10 hours at
    €45", "add a payment terms block", "put a note: hourly rate, €45".
 3. What it proposes appears on the sheet highlighted, in its place, with "Accept" and "Undo", and the assistant says what
-   it added and where. What is proposed does not count in the total until it is accepted.
-4. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice").
+   it added and where. Rows go at the end of the table or of the section you name; a block, above the table, under the
+   totals or, if it is an annex, at the end. What is proposed does not count in the total until it is accepted.
+4. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice"),
+   and what is still proposed then is not saved.
 In: what the person asks, with the sheet open.
 Out: the rows and the blocks proposed on the sheet, with their amounts worked out by the app. The assistant saves nothing
 and asks for no confirmation in its panel: what is proposed is accepted on the sheet.
-If it fails: without the sheet open, the assistant makes or changes a saved quote as always, with its card (INVOICE-F28,
-INVOICE-F29). On an accepted, rejected or invoiced quote, or on an issued invoice, the sheet takes no proposals and the
-assistant says so. If it does not understand a price or a rate, it asks before proposing.
+If it fails: without the sheet open, the assistant makes or changes a saved quote as always, with its card. On an
+accepted, rejected or invoiced quote, for whoever only looks and on an issued invoice, the sheet takes no proposals. On the invoice of an accepted quote it takes blocks only: its rows are the quote's. If it does not
+understand a price, a rate or the section where it goes, it asks before proposing.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
@@ -1716,11 +1719,11 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:fee70f234873 -->
+<!-- from WORKBOOK.md sha256:f16c41fabac5 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39 | `invoice.invoice.create` |
+| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39, F40 | `invoice.invoice.create` |
 | Issues the invoice of a charged sale (also the reaction to its charge) | issue | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Replaces a ticket by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
 | Issues, with the ticket's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |
@@ -1732,13 +1735,13 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Changes a series | keep the series | F13 | `invoice.series.update` |
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
 | Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
-| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39 | `invoice.quote.create` |
-| Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39 | `invoice.quote.update` |
+| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39, F40 | `invoice.quote.create` |
+| Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39, F40 | `invoice.quote.update` |
 | Marks a draft or pending quote as accepted | make quotes | F30 | `invoice.quote.accept` |
 | Marks a draft or pending quote as rejected | make quotes | F30 | `invoice.quote.reject` |
 | Marks a draft quote as sent, which makes it pending | make quotes | F37 | `invoice.quote.mark_sent` |
 | Emails a quote with its PDF (only once per request key); a draft becomes pending | make quotes | F34, F37 | `invoice.quote_email.send` |
-| Issues by hand the invoice of an accepted quote, with its lines and its template, and leaves it invoiced | make quotes and issue | F35, F39 | `invoice.quote.convert` |
+| Issues by hand the invoice of an accepted quote, with its lines and its template, and leaves it invoiced | make quotes and issue | F35, F39, F40 | `invoice.quote.convert` |
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
 | Creates a template with its name and, if said, its colour, its blocks, its footer note and whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.create` |
 | Changes a template (only what is sent), also whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.update` |

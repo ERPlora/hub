@@ -41,11 +41,12 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 27. INVOICE-F32 — los presupuestos pasan a empezar por OF.
 28. INVOICE-F39 — en la hoja de un presupuesto nuevo, sin modelos: el objeto, lo que no incluye y una nota al pie, guardados como modelo «Eventos» con un logo y un color; un segundo modelo, «Reformas», sin logo propio; y el primero se queda para los documentos nuevos. La hoja nueva nace de «Eventos», con su aspecto, y al pasar a «Reformas» con algo escrito cambian solo el logo y el color.
 29. INVOICE-F28, INVOICE-F36 — en su hoja, un presupuesto a la empresa de la factura a mano, a la atención de su responsable, con una sección por las horas de un trabajo y otra por su material, una nota entre las partidas y un bloque con la forma de pago, llevado con el teclado encima de la tabla: queda en borrador.
-30. INVOICE-F28 — otro a un particular, escrito solo con su nombre.
-31. INVOICE-F29 — al primero se le alarga la validez y se le cambia la nota al pie.
-32. INVOICE-F34, INVOICE-F37 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
-33. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
-34. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
-35. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
-36. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, con el logo y el color de su modelo, sin QR y sin «Factura» en ningún sitio.
-37. INVOICE-F35 — la hoja de su factura sale con todo lo del presupuesto y el NIF y la dirección de la empresa; en la serie del primer paso y quitando el bloque de la forma de pago, se emite: se abre la factura, que dice de qué presupuesto sale y lleva su modelo, y el presupuesto queda «Facturado» con el número de su factura.
+30. INVOICE-F40 — con esa hoja abierta, el asistente: «añade una partida de pintura de 45 €» sale resaltada al final de la tabla, con «Aceptar» y «Deshacer», y el total no cambia hasta aceptarla; otra pedida por error se deshace. Con el panel abierto en la tableta, ninguna cifra de la tabla se corta.
+31. INVOICE-F28 — otro a un particular, escrito solo con su nombre.
+32. INVOICE-F29 — al primero se le alarga la validez y se le cambia la nota al pie.
+33. INVOICE-F34, INVOICE-F37 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
+34. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
+35. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
+36. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
+37. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, con el logo y el color de su modelo, sin QR y sin «Factura» en ningún sitio.
+38. INVOICE-F35 — la hoja de su factura sale con todo lo del presupuesto y el NIF y la dirección de la empresa; en la serie del primer paso y quitando el bloque de la forma de pago, se emite: se abre la factura, que dice de qué presupuesto sale y lleva su modelo, y el presupuesto queda «Facturado» con el número de su factura.
