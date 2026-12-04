@@ -21,7 +21,7 @@ from base.text_search import contains_text
 
 #: What reading a payment's sale adds to the caller: the sale is nobody's, or the waiter's who served the table.
 ALL_SALES = frozenset({"sale.view_all_sales"})
-ROW = ("id", "created_at", "title", "amount", "order_number", "status", "sale_id", "receipt_pending")
+ROW = ("id", "created_at", "title", "amount", "order_number", "status", "receipt_pending")
 
 
 def found(payment_id: UUID, *, lock: bool = False) -> Payment:
@@ -44,6 +44,10 @@ def _with_refunded(payments):
 
 def _row(payment: Payment) -> dict:
     return {field: getattr(payment, field) for field in ROW} | {"refunded": payment.refunded}
+
+
+def _list_row(payment: Payment) -> dict:
+    return _row(payment) | {"sale_id": payment.sale_id}
 
 
 @operation(
@@ -76,7 +80,7 @@ def list_payments(ctx: OperationContext, params: PaymentListIn) -> dict:
     if params.status is not None:
         payments = payments.filter(status=params.status)
     page = _with_refunded(payments).order_by("-created_at", "-id")[params.offset : params.offset + params.limit]
-    return {"rows": [_row(payment) for payment in page], "total": payments.count()} | {
+    return {"rows": [_list_row(payment) for payment in page], "total": payments.count()} | {
         "limit": params.limit,
         "offset": params.offset,
     }

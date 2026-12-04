@@ -28,7 +28,7 @@ class PaymentRefIn(In):
     id: UUID = Field(description="The online payment, as redsys.payment.list gives it.", json_schema_extra=A_PAYMENT)
 
 
-class PaymentRowOut(Schema):
+class PaymentFields(Schema):
     id: UUID = Field(description="The online payment.")
     created_at: datetime = Field(description="When the customer went to pay.")
     title: str = Field(description="The check's title in Sales, «Mesa 4».")
@@ -38,8 +38,11 @@ class PaymentRowOut(Schema):
     )
     order_number: str = Field(description="The number the payment has in Redsys's portal.")
     status: PaymentStatus = Field(description="How it is.")
-    sale_id: UUID | None = Field(description="The sale that charged it; none before it is charged.")
     receipt_pending: bool = Field(description="Whether its receipt is left to print.")
+
+
+class PaymentRowOut(PaymentFields):
+    sale_id: UUID | None = Field(description="The sale that charged it; none before it is charged.")
 
 
 class PaymentPage(Schema):
@@ -66,7 +69,7 @@ class PaymentRefundOut(Schema):
     resolved_at: datetime | None = Field(description="When it was settled.")
 
 
-class PaymentOut(PaymentRowOut):
+class PaymentOut(PaymentFields):
     lines: list[CheckLineOut] = Field(description="What the customer paid, line by line.")
     authorization_code: str = Field(description="The bank's authorisation code; empty without one.")
     environment: EnvironmentCode = Field(description="Redsys's environment it was made in: test or live.")
