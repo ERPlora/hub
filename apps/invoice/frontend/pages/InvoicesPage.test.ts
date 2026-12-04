@@ -50,7 +50,7 @@ describe('InvoicesPage: the live list', () => {
     const s = await setup();
     const page = s.wrapper.findComponent(AppPage);
     expect(page.props('title')).toBe('Invoicing');
-    expect((page.props('tabs') as Array<{ id: string }>).map((t) => t.id)).toEqual(['invoices', 'series', 'issuer']);
+    expect((page.props('tabs') as Array<{ id: string }>).map((t) => t.id)).toEqual(['invoices', 'series', 'issuer', 'revenue']);
   });
 
   it('paints Number, Customer, Total, Status, Date and Type, in that order', async () => {
@@ -402,5 +402,5 @@ describe('InvoicesPage: «Total» is read as every amount of the Hub', () => {
 });
 
 describe('InvoicesPage: its tab bar', () => {
-  itPaintsTheTabsItsSessionOpens(() => setup({ session: MANAGER }), [['invoices', 'Invoices'], ['series', 'Series']]);
+  itPaintsTheTabsItsSessionOpens(() => setup({ session: MANAGER }), [['invoices', 'Invoices'], ['series', 'Series'], ['revenue', 'Revenue']]);
 });

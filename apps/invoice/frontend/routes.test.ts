@@ -44,7 +44,7 @@ describe('invoice routes.ts', () => {
 
   it('has a page for every entry of the navigation of apps.py', () => {
     const paths = menuPaths('invoice');
-    expect(paths).toEqual(['/invoice/invoices', '/invoice/quotes', '/invoice/series', '/invoice/issuer']);
+    expect(paths).toEqual(['/invoice/invoices', '/invoice/quotes', '/invoice/series', '/invoice/issuer', '/invoice/revenue']);
     for (const path of paths) expect(routes.some((r) => r.path === path), path).toBe(true);
   });
 });

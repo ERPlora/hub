@@ -58,7 +58,7 @@ describe('RevenueReportPage', () => {
       ['Ingresos', '2.885,90 €', 'Sin IVA'],
       ['IVA repercutido', '244,54 €', 'Total con IVA 3.130,44 €'],
       ['Pendiente de cobro', '1.210,00 €', '3 facturas, con IVA'],
-      ['Documentos emitidos', '43', 'Ticket medio 67,11 €'],
+      ['Documentos emitidos', '43', 'Tique medio 67,11 €'],
     ]);
     const [revenue] = s.wrapper.findAllComponents(StatCard);
     expect(plain(revenue.props('trend')?.label ?? '')).toBe('12 % frente a noviembre');

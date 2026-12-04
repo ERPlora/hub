@@ -635,7 +635,7 @@
         "totalWithTax": "Total con {tax} {amount}",
         "pendingNote": "{n} factura, con {tax} | {n} facturas, con {tax}",
         "documents": "Documentos emitidos",
-        "average": "Ticket medio {amount}",
+        "average": "Tique medio {amount}",
         "byMonth": "Ingresos por mes",
         "byMonthAside": "Últimos 12 meses · sin {tax}",
         "byMonthDescription": "Ingresos sin {tax} de los últimos 12 meses, con el mes en curso resaltado.",
