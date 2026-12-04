@@ -77,3 +77,21 @@ def test_an_empty_period_has_twelve_empty_months_and_nothing_else(at):
     assert (answer["date_from"], answer["up_to"]) == ("2026-10-01", "2026-12-18")
     assert [item["base"] for item in answer["months"]] == [0] * 12
     assert (answer["rates"], answer["customers"]) == ([], [])
+
+
+def test_the_base_by_rate_is_added_up_by_the_database_never_document_by_document(at, monkeypatch):
+    """A year has thousands of tickets and the report reads it again on every invoice issued: each document's breakdown
+    never travels to Python, only one row per rate."""
+    from django.db.models import QuerySet
+
+    at(DEC_18)
+    ticket("2026-12-03", 300, "10")
+    ticket("2026-12-04", 200, "10")
+    real = QuerySet.values_list
+
+    def values_list(self, *fields, **options):
+        assert "tax_breakdown" not in fields, "each document's breakdown was read in Python"
+        return real(self, *fields, **options)
+
+    monkeypatch.setattr(QuerySet, "values_list", values_list)
+    assert breakdown()["rates"] == [{"rate": "10.00", "base": 500}]
