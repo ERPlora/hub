@@ -10,12 +10,11 @@ from live.operations import AI, atomic, operation
 from live.outbox import record_event
 
 from apps.sale import events
-from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.models.refunds import Refund, RefundLine, RefundPayment
 from apps.sale.models.sales import Sale, SaleLine
 from apps.sale.queries.business import actor, money_text
 from apps.sale.queries.other_apps import call_services
-from apps.sale.queries.payment_methods import held_methods, method_display_name
+from apps.sale.queries.payment_methods import active_methods, held_methods, method_display_name
 from apps.sale.queries.refunds import tender_options
 from apps.sale.queries.sales import returned_by_line, sessions_to_return, visible_sale
 from apps.sale.schemas.refunds import RefundIn, RefundOut
@@ -114,10 +113,9 @@ def _refund_legs(sale: Sale, data: RefundIn) -> list[dict]:
                 )
             method = payments[allocation.payment_id].method
         else:
-            method = PaymentMethod.objects.filter(
-                pk=allocation.to_method_id, is_active=True
-            ).first()
-            if method is None:
+            method = active_methods().filter(pk=allocation.to_method_id).first()
+            own = method is not None and method.pk == option["method_id"]
+            if method is None or not (method.available_in_pos or own):
                 raise Conflict(
                     str(REFUND_METHOD_UNAVAILABLE),
                     code="sale.refund_method_unavailable",

@@ -56,6 +56,9 @@ msgstr "Efectivo"
 msgid "Card"
 msgstr "Tarjeta"
 
+msgid "Online payment"
+msgstr "Pago online"
+
 msgid "Bank transfer"
 msgstr "Transferencia"
 

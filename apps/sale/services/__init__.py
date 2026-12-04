@@ -24,6 +24,7 @@ from . import (
     invoice_source as invoice_source,
     line_allergy as line_allergy,
     line_vouchers as line_vouchers,
+    online_payment as online_payment,
     order_actions as order_actions,
     order_lines as order_lines,
     orders as orders,
