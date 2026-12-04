@@ -22,6 +22,7 @@ from apps.online_order.queries import table_payment as payment_reads
 from apps.online_order.services import table_payment
 from apps.redsys.models import Payment
 from apps.redsys.tests.conftest import deployment, settings_saved
+from base.models import Hub
 from base.tenancy.context import use_hub
 from base.tests.test_public_door import door, turn_off
 from base.throttle import RateLimited
@@ -152,6 +153,15 @@ def test_with_payments_from_the_table_off_the_page_is_as_always(table, code, dis
 
 
 @pytest.mark.usefixtures("paying")
+def test_a_business_that_does_not_charge_in_euros_is_as_always_also_with_the_check_split(table, code, dishes):
+    first = seated(table, dishes["cola"])
+    [session] = run("table.session.by_order", {"order_id": str(first)}, employee()).rows
+    run("table.session.split", {"id": str(session.id)}, employee())
+    Hub.objects.filter(slug=A.key).update(country="US")
+    assert (check(code).payable, check(code).reason) == (False, "currency")
+
+
+@pytest.mark.usefixtures("paying")
 def test_with_redsys_off_nothing_of_it_is_asked(hub_a, held_permissions, table, code, dishes):
     check_id = seated(table, dishes["cola"])
     started = pay(code, check_id)
@@ -248,6 +258,17 @@ def test_too_many_attempts_from_a_table_or_in_the_business_are_refused(monkeypat
     assert (table_full.value.code, table_full.value.status) == ("base.rate_limited", 429)
     assert str(table_full.value.message) == str(business_full.value.message) == str(table_payment.TOO_MANY_ATTEMPTS)
     assert Payment.objects.count() == 3
+
+
+@pytest.mark.usefixtures("paying")
+def test_the_attempts_of_another_business_do_not_count_in_this_one(monkeypatch, hub_b, table, code, dishes):
+    monkeypatch.setattr(table_payment, "BUSINESS_ATTEMPTS", 1)
+    with use_hub(hub_b):
+        their_code = regenerate(make_table("4"), scope=B)
+        with pytest.raises(Conflict):
+            pay(their_code, uuid.uuid7(), ctx=ctx_for(None, B, permissions={"online_order.public"}))
+    started = pay(code, seated(table, dishes["cola"]))
+    assert started.id == Payment.objects.get().id
 
 
 # How the payment is going
