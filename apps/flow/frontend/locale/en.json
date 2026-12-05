@@ -2131,6 +2131,7 @@
       "intervals": "Intervals",
       "intra_eu_operator": "Registered in the ROI",
       "invoice": "Invoice",
+      "invoices": "Invoices",
       "invoice_id": "Invoice",
       "invoice_number": "Invoice number",
       "invoice_status": "Invoice status",
@@ -3631,6 +3632,7 @@
         "draft": "Draft",
         "expired": "Expired",
         "invoiced": "Invoiced",
+        "partially_invoiced": "Partially invoiced",
         "pending": "Pending",
         "rejected": "Rejected"
       },

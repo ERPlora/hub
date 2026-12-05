@@ -2,7 +2,7 @@
 // The free blocks above the sheet's table or under its totals (INVOICE-F36), each followed by the «+» that inserts a
 // block after it, and a «+» before the first; under the totals, the footnote stands above the first annex, with what the
 // server refused of it. A drag by a block's handle reorders the group; «⋮» and the keyboard also move a block across the
-// table. A fixed footnote (an accepted quote's, on its invoice) is only read, and «+» offers none.
+// table.
 import { IonReorderGroup } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -18,17 +18,15 @@ const props = withDefaults(
     group: BlockGroup;
     errors: Readonly<Record<string, string>>;
     readonly?: boolean;
-    fixedFootnote?: boolean;
   }>(),
-  { readonly: false, fixedFootnote: false },
+  { readonly: false },
 );
 
 const notes = defineModel<string>('notes', { required: true });
 const children = computed(() => (props.group === 'before' ? props.sheet.before.value : props.sheet.after.value));
 /** Where the «+» before the first block inserts: at the top, or right under the totals. */
 const start = computed(() => (props.group === 'before' ? 0 : props.sheet.mark.value + 1));
-const footnoteFree = computed(() => !props.fixedFootnote && !props.sheet.after.value.some((child) => child.kind === 'footnote'));
-const footnoteRead = computed(() => props.readonly || props.fixedFootnote);
+const footnoteFree = computed(() => !props.sheet.after.value.some((child) => child.kind === 'footnote'));
 
 function onDrop(event: CustomEvent<{ from: number; to: number; complete: (data?: boolean) => void }>): void {
   props.sheet.drop(props.group, event.detail.from, event.detail.to);
@@ -61,11 +59,11 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
         :name="$t('invoice.sheet.names.footnote')"
         testid="sheet-block-footnote"
         fixed
-        :readonly="footnoteRead"
+        :readonly="readonly"
         @act="sheet.removeFootnote()"
       >
         <p
-          v-if="footnoteRead"
+          v-if="readonly"
           class="sheet-footnote"
           data-testid="sheet-footnote-text"
           v-text="notes"
@@ -81,7 +79,7 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
           data-testid="sheet-footnote"
         />
         <p
-          v-if="!footnoteRead && errors.notes"
+          v-if="!readonly && errors.notes"
           class="sheet-error"
           data-testid="sheet-footnote-error"
         >

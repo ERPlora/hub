@@ -1,14 +1,15 @@
 // The sheet of a quote in Chrome (apps/invoice/WORKBOOK.md): INVOICE-F34, «Send by email» proposes the email of the
 // customer's card, and sending it passes the draft to pending (INVOICE-F37); INVOICE-F35, on an accepted quote, «Convert
-// into invoice» opens the sheet of its invoice with what the quote says and the tax details of the card; a block taken
-// away there stays out; issuing it opens the invoice, which names the quote, and the quote then says «Invoiced» with its
-// invoice; with the card taken away, the invoice goes to the customer written and to no card. What the run makes is
+// into invoice» opens the sheet of its invoice with what the quote says and the tax details of the card, all of it
+// written there; a block or the footnote taken away there stays out; issuing it opens the invoice, which names the quote,
+// and the quote then says «Invoiced» with its invoice; with the card taken away, the invoice goes to the customer written
+// and to no card. Invoicing a quote in parts is `invoice-quote-in-parts.spec.ts`. What the run makes is
 // deleted: the quotes first, as they point at their invoices, then the invoices and the card.
 import { expect, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
-import { A, api, login, psql, shown } from './helpers';
-import { a4, cleanInvoices, convertQuote, flowShots, issueSheet, openDialog, readyToInvoice } from './invoice-helpers';
+import { A, api, login, shown } from './helpers';
+import { a4, cleanInvoices, convertQuote, deleteQuotes, flowShots, issueSheet, openDialog, readyToInvoice } from './invoice-helpers';
 import { topbar } from './topbar';
 import { stamp } from './sale-helpers';
 
@@ -48,14 +49,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(() => {
-  const made = `select id from invoice_quote where customer_name = '${CUSTOMER}'`;
-  psql(
-    [
-      `delete from invoice_invoiceemail where quote_id in (${made})`,
-      `delete from invoice_quoteline where quote_id in (${made})`,
-      `delete from invoice_quote where id in (${made})`,
-    ].join('; '),
-  );
+  deleteQuotes(`select id from invoice_quote where customer_name = '${CUSTOMER}'`);
   cleanInvoices();
   cleanCards();
 });
@@ -122,7 +116,7 @@ test('INVOICE-F35: with the card taken away, the invoice goes to the customer wr
   expect(invoice.data).toMatchObject({ customer_id: null, customer_name: OTHER, customer_tax_id: 'B76543214' });
 });
 
-test('INVOICE-F35: the sheet of the invoice opens with what the quote says, and a block taken away there stays out', async ({ page }) => {
+test('INVOICE-F35: the sheet of the invoice opens with what the quote says, and a block or the footnote taken away there stays out', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
   await openQuote(page, written);
@@ -131,12 +125,10 @@ test('INVOICE-F35: the sheet of the invoice opens with what the quote says, and 
   const sheet = shown(page);
   await expect(topbar(page).locator('ion-title')).toContainText(`Convert ${written.number} into an invoice`);
   await expect(sheet.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue('B12345674');
-  // The rows, the footnote and «Attention of» are the quote's, and only read.
-  await expect(sheet.locator('[data-testid=sheet-row-1]')).toContainText(WORK.description);
-  await expect(sheet.locator('[data-testid=sheet-row-1-description]')).toHaveCount(0);
-  await expect(sheet.locator('[data-testid=sheet-footnote-text]')).toHaveText(WRITTEN.notes);
-  await expect(sheet.locator('[data-testid=sheet-customer]')).toContainText('Attention of: Luis Lema');
-  await expect(sheet.locator('[data-testid=sheet-contact]')).toHaveCount(0);
+  // Everything on it is written before it is issued, as on a blank one.
+  await expect(sheet.locator('[data-testid=sheet-row-1-description]')).toHaveValue(WORK.description);
+  await expect(sheet.locator('[data-testid=sheet-footnote]')).toHaveValue(WRITTEN.notes);
+  await expect(sheet.locator('[data-testid=sheet-contact]')).toHaveValue('Luis Lema');
   await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText(/968[.,]00/);
   await flowShots(page, 'INVOICE-F35-sheet', async (p) => {
     await expect(shown(p).locator('[data-testid=invoice-sheet-paper]')).toBeVisible();
@@ -148,12 +140,15 @@ test('INVOICE-F35: the sheet of the invoice opens with what the quote says, and 
   await shown(page).locator('[data-testid=quote-sheet-convert]').click();
   await page.waitForURL(new RegExp(`/invoice/quotes/${written.id}/invoice$`));
 
-  // The annex is taken away with «⋮ › Remove»; the invoice carries the rest.
+  // The annex and the footnote are taken away with «⋮ › Remove»; the invoice carries the rest, and no footnote.
   const again = shown(page);
   await expect(again.locator('[data-testid=sheet-block-3-title]')).toHaveValue('Plans');
   await again.locator('[data-testid=sheet-block-3-more]').click();
   await page.locator('[data-testid=sheet-block-3-menu-remove]').last().click();
   await expect(again.locator('[data-testid=sheet-block-3]')).toHaveCount(0);
+  await again.locator('[data-testid=sheet-block-footnote-more]').click();
+  await page.locator('[data-testid=sheet-block-footnote-menu-remove]').last().click();
+  await expect(again.locator('[data-testid=sheet-footnote]')).toHaveCount(0);
   const id = await issueSheet(page);
   const invoice = await api<{ notes: string; customer_contact: string; blocks: { kind: string; title?: string }[]; lines: { description: string }[]; quote: { number: string } }>(
     page.context(),
@@ -161,7 +156,7 @@ test('INVOICE-F35: the sheet of the invoice opens with what the quote says, and 
     'GET',
     `/invoice/invoices/detail?invoice_id=${id}`,
   );
-  expect(invoice.data).toMatchObject({ notes: WRITTEN.notes, customer_contact: 'Luis Lema', quote: { number: written.number } });
+  expect(invoice.data).toMatchObject({ notes: '', customer_contact: 'Luis Lema', quote: { number: written.number } });
   expect(invoice.data.blocks.map((block) => [block.kind, block.title])).toEqual([['text', 'Object'], ['lines', '']]);
   expect(invoice.data.lines.map((line) => line.description)).toEqual([WORK.description]);
   const read = await api<{ status: string }>(page.context(), A, 'GET', `/invoice/quotes/detail?quote_id=${written.id}`);

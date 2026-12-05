@@ -109,6 +109,7 @@ describe('useInvoiceIssue', () => {
     const s = await setup(by);
     await s.run();
     expect([by.mock.calls.length, s.issued()]).toEqual([1, []]);
+    expect(by.mock.calls[0]).toEqual([s.draft.payload()]);
     expect(toastSuccess).toHaveBeenCalledWith('Invoice FACT-2026-000007 issued');
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i7');
   });

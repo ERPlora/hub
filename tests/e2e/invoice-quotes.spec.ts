@@ -9,8 +9,8 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
-import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
-import { a4, cleanInvoices, convertQuote, pickInMenu, readyToInvoice } from './invoice-helpers';
+import { A, api, capture, horizontalOverflow, login, shown } from './helpers';
+import { a4, cleanInvoices, convertQuote, deleteQuotes, pickInMenu, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { compactBar, pressBarAction } from './topbar';
 
@@ -41,10 +41,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async ({ browser }) => {
-  const made = `select id from invoice_quote where customer_name like 'e2e Hoja ${RUN}%'`;
-  psql(
-    [`delete from invoice_invoiceemail where quote_id in (${made})`, `delete from invoice_quoteline where quote_id in (${made})`, `delete from invoice_quote where id in (${made})`].join('; '),
-  );
+  deleteQuotes(`select id from invoice_quote where customer_name like 'e2e Hoja ${RUN}%'`);
   cleanInvoices();
   cleanCards();
   if (!before) return;
@@ -147,7 +144,7 @@ for (const size of SIZES) {
 
     // INVOICE-F35: the sheet of its invoice, with its blocks, fitting the screen; then the invoice.
     await convertQuote(page, 'B12345674', async (invoiceSheet) => {
-      await expect(invoiceSheet.locator('[data-testid=sheet-row-2]')).toContainText('Analysis of the copy');
+      await expect(invoiceSheet.locator('[data-testid=sheet-row-2-description]')).toHaveValue('Analysis of the copy');
       expect(await horizontalOverflow(page), 'the sheet of its invoice fits the screen').toBeLessThanOrEqual(0);
       await capture(page, `APP-INVOICE-F35-${size.label}`, { fullPage: true });
     });

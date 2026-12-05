@@ -11,7 +11,7 @@ const ROWS: DraftLine[] = [
   { uid: 5, kind: 'section', description: 'Upkeep', quantity: '', price: '', taxRate: '' },
   { uid: 6, kind: 'item', description: 'Visit', quantity: '1', price: '30', taxRate: '21' },
 ];
-const SHEET: ProposalSheet = { lines: ROWS, money: EUR, locale: 'es', defaultRate: '21', fixedRows: false };
+const SHEET: ProposalSheet = { lines: ROWS, money: EUR, locale: 'es', defaultRate: '21' };
 
 const rowsOf = (args: Record<string, unknown>, sheet: Partial<ProposalSheet> = {}) => readProposal(args, { ...SHEET, ...sheet }).rows;
 
@@ -73,10 +73,6 @@ describe('readProposal: the rows', () => {
   it('names no section when the sheet has none', () => {
     expect(() => rowsOf({ section: 'Garden', rows: [{ kind: 'note', description: 'Keys' }] }, { lines: [] })).toThrowError('There is no section «Garden» on the sheet; it has none');
   });
-
-  it('proposes no row where the rows are only read', () => {
-    expect(() => readProposal({ rows: [{ kind: 'note', description: 'Keys' }] }, { ...SHEET, fixedRows: true })).toThrowError('rows of this invoice are the quote’s');
-  });
 });
 
 describe('readProposal: the blocks', () => {
@@ -105,10 +101,6 @@ describe('readProposal: the blocks', () => {
     [{ body: 'x' }, {}, 'blocks is not a list'],
   ])('refuses %j, saying why', (blocks, sheet, why) => {
     expect(() => blocksOf(blocks, sheet)).toThrowError(why);
-  });
-
-  it('takes blocks where the rows are only read', () => {
-    expect(blocksOf([{ body: 'Thanks' }], { fixedRows: true })).toHaveLength(1);
   });
 });
 
