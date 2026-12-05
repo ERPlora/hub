@@ -460,7 +460,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | hecho |
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
-| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — contesta los cuatro periodos del informe; un mes o un año concretos, no (hub#3129) |
+| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | hecho |
 | INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130) |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
@@ -1760,8 +1760,7 @@ todos no tiene la pestaña y la API le responde que no tiene permiso.
 Implicados: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Preguntar al asistente cuánto ha facturado el negocio
-Estado: no hecho — contesta este mes, el mes pasado, el trimestre y el año en curso, con las mismas cifras del informe; un
-mes o un año concretos («en octubre», «el año pasado»), no (hub#3129)
+Estado: hecho
 Actor: propietario, administrador, responsable, gestoría, asistente
 Pantalla: asistente
 Pasos:
@@ -1770,12 +1769,14 @@ Pasos:
 2. Contesta con las cifras del periodo, las mismas del informe de ingresos: los ingresos sin IVA y cómo van frente al
    mismo tramo del periodo anterior, lo rectificado, el IVA y el total con IVA; y, si se le pide, el reparto por tipo de
    IVA o los mejores clientes.
-3. Para otro tramo («en octubre», «el año pasado») contesta lo mismo de ese tramo, comparado con el tramo anterior de la
-   misma duración.
+3. Para un mes o un año concretos («¿cuánto facturamos en octubre?», «¿y el año pasado?») contesta lo mismo de ese mes
+   o de ese año, en el calendario del negocio, comparado con el mes o el año anterior: octubre frente a septiembre, el
+   año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre, preguntado en diciembre, es el
+   de este año); el mes o el año en curso cuentan hasta hoy.
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál. A quien no ve las facturas de todos y los totales del negocio (un
-empleado) le dice que no tiene permiso para ver los ingresos del negocio.
+Si falla: si no entiende el periodo, pregunta cuál; si el mes o el año aún no ha empezado, lo dice. A quien no ve las
+facturas de todos y los totales del negocio (un empleado) le dice que no tiene permiso para ver los ingresos del negocio.
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
@@ -2951,4 +2952,3 @@ Lo que no entra tiene su issue abierta:
 - Cambiar hablando lo que ya está en la hoja de un presupuesto o de una factura, aceptado o escrito a mano (INVOICE-F42):
   hub#3106.
 - Elegir de una lista el formato del número de una serie: hub#3007.
-- Preguntar al asistente por lo facturado en un mes o un año concretos (INVOICE-F46): hub#3129.

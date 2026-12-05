@@ -252,7 +252,9 @@ class SaleByKeyOut(Schema):
     sale: SaleOut | None = Field(description="That sale.")
 
 
-class SaleListIn(PageIn):
+class SaleFiltersIn(PageIn):
+    """What finds the sales of a list, the sales list's and that of their lines alike."""
+
     search: str | None = Field(
         None,
         max_length=200,
@@ -278,6 +280,9 @@ class SaleListIn(PageIn):
     )
     total_min: Cents | None = Field(None, description="Total at least, in cents.")
     total_max: Cents | None = Field(None, description="Total at most, in cents.")
+
+
+class SaleListIn(SaleFiltersIn):
     sort: Literal[
         "created_at",
         "number",
@@ -286,6 +291,15 @@ class SaleListIn(PageIn):
         "status",
         "payment_method_name",
     ] = Field("created_at", description="Column to sort by.")
+    dir: SortDir = Field("desc", description="Sort direction.")
+
+
+class SaleLineListIn(SaleFiltersIn):
+    """The lines of the sales these filters find."""
+
+    sort: Literal["created_at", "number"] = Field(
+        "created_at", description="Sort by when the sale was charged or by its number; a sale's lines, as its receipt."
+    )
     dir: SortDir = Field("desc", description="Sort direction.")
 
 
@@ -334,6 +348,28 @@ class SaleRow(Schema):
 
 
 SalePage = Page[SaleRow]
+
+
+class SaleLineRow(Schema):
+    id: UUID = Field(description="The line's id.")
+    sale_id: UUID = Field(description="Its sale.")
+    number: str = Field(description="Its sale's number.")
+    business_day: date = Field(description="Its sale's business day.")
+    created_at: datetime = Field(description="When its sale was charged.")
+    status: SaleStatus = Field(description="Its sale's status: completed, voided or refunded.")
+    product_id: UUID | None = Field(description="Inventory's product; empty for a service or an open price.")
+    name: str = Field(description="What was sold, as the receipt names it.")
+    category_id: UUID | None = Field(description="The product's first category in Inventory.")
+    quantity: Decimal = Field(description="Quantity.")
+    unit_price: int = Field(description="Price in cents, as the line was priced.", json_schema_extra={"money": True})
+    discount_percent: Decimal = Field(description="Line discount in %.")
+    line_total: int = Field(description="Total in cents.", json_schema_extra={"money": True})
+    staff_id: UUID | None = Field(description="Who served its sale.")
+    currency: str = Field(description="ISO 4217 currency its sale was charged in.")
+    currency_decimals: int = Field(description="The decimals of its currency as the server counts them (0 in JPY).")
+
+
+SaleLinePage = Page[SaleLineRow]
 
 
 class VoidIn(SaleRefIn):

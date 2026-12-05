@@ -432,7 +432,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f47b7e09dcd5 -->
+<!-- from WORKBOOK.md sha256:dcf827d9cac4 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -480,7 +480,7 @@ quote.
 | INVOICE-F43 | Download the PDF the customer received in each email | done |
 | INVOICE-F44 | See the month's income on the Home | done |
 | INVOICE-F45 | See the income report | done |
-| INVOICE-F46 | Ask the assistant how much the business has invoiced | not done — it answers the report's four periods; a given month or year, not (hub#3129) |
+| INVOICE-F46 | Ask the assistant how much the business has invoiced | done |
 | INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | not done — the items of both sheets are only written by hand (hub#3130) |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
@@ -1832,9 +1832,8 @@ invoices has no tab and the API answers that they have no permission.
 Involved: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Ask the assistant how much the business has invoiced
-<!-- from WORKBOOK.md sha256:ef78c8ccbde9 -->
-Status: not done — it answers this month, last month, the quarter and the year under way, with the report's very
-figures; a given month or year («in October», «last year»), not (hub#3129)
+<!-- from WORKBOOK.md sha256:a5c5e2a230bd -->
+Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: assistant
 Steps:
@@ -1843,12 +1842,15 @@ Steps:
 2. It answers with the figures of the period, the same as the revenue report: the revenue without VAT and how it goes
    against the same stretch of the previous period, what was rectified, the VAT and the total with VAT; and, if asked,
    the split by VAT rate or the top customers.
-3. For another stretch ("in October", "last year") it answers the same for that stretch, compared with the previous
-   stretch of the same length.
+3. For a given month or year ("how much did we invoice in October?", "and last year?") it answers the same for that
+   month or year, on the business's calendar, compared with the month or the year before: October against September,
+   last year against the one before. A month without a year is the latest one that has started (October, asked in
+   December, is this year's); the month or the year under way count up to today.
 In: what the person asks; the same documents the revenue report counts.
 Out: the answer; nothing saved.
-If it fails: if it does not understand the period, it asks which one. To whoever does not see everyone's invoices and the
-business totals (an employee) it says they have no permission to see the business's revenue.
+If it fails: if it does not understand the period, it asks which one; if the month or the year has not started yet, it
+says so. To whoever does not see everyone's invoices and the business totals (an employee) it says they have no
+permission to see the business's revenue.
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice

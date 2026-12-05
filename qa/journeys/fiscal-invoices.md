@@ -58,3 +58,4 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 42. INVOICE-F41 — en la tableta, el presupuesto en PDF pasado a la hoja de uno nuevo; antes de aceptarlo, hablando, se le quita la nota del final y se sube el precio por hora: queda en borrador.
 43. INVOICE-F41 — en el ordenador, el de Word, de un cliente sin ficha: la ficha se elige después con «Asignar cliente».
 44. INVOICE-F41, INVOICE-F34 — en el teléfono, el de Excel: guardado y enviado por correo a su cliente.
+45. INVOICE-F46 — la gestoría, al asistente: cuánto se ha facturado este mes, cuánto en octubre y cuánto el año pasado; cada respuesta da la cifra sin IVA, el IVA y el total, y cómo va frente al mes o al año anterior, y la de este mes es la del informe de ingresos.

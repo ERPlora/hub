@@ -4,6 +4,7 @@ Nothing outside the page is ever fetched: a page carries its styles inline and i
 among the texts it prints must never make the server call anywhere.
 """
 
+import pypdfium2
 import pytest
 
 from base import pdf
@@ -41,3 +42,9 @@ def test_a_page_naming_an_outside_url_still_prints_without_it():
     )
 
     assert printed.startswith(b"%PDF-")
+
+
+def test_a_stylesheet_handed_with_the_page_is_applied():
+    printed = pdf.render_pdf("<html><body><p>x</p></body></html>", stylesheets=["@page { size: A5; }"])
+
+    assert [tuple(round(side) for side in page.get_size()) for page in pypdfium2.PdfDocument(printed)] == [(420, 595)]
