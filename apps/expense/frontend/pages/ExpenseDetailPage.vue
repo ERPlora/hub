@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession } from '@erplora/ui/shell';
-import { IonButton, IonChip, IonSpinner } from '@ionic/vue';
+import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { InlineFeedback, useConfirm } from '@erplora/ui/components';
@@ -12,6 +12,7 @@ import ExpenseDocument from '../components/ExpenseDocument.vue';
 import ExpenseForm from '../components/ExpenseForm.vue';
 import ExpenseNotices from '../components/ExpenseNotices.vue';
 import ExpenseReviewComplete from '../components/ExpenseReviewComplete.vue';
+import ExpenseReadonly from '../components/ExpenseReadonly.vue';
 import { draftOf, inputOf, type ExpenseDraft } from '../lib/expenseDraft';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { ExpenseDetail } from '../operations/expense';
@@ -32,11 +33,13 @@ const readCommand = useCommand('expense.reading.retry');
 const draft = ref<ExpenseDraft>();
 const synced = ref('');
 const complete = ref(false);
+const editing = ref(false);
+const locallySaved = ref<ExpenseDetail>();
 const summary = ref({ count: 0, total: 0, vat: 0 });
 const canManage = computed(() => session.can('expense.manage'));
-const current = computed(() => live.data.value?.id === props.id ? live.data.value : undefined);
+const current = computed(() => locallySaved.value?.id === props.id ? locallySaved.value : live.data.value?.id === props.id ? live.data.value : undefined);
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
-const readonly = computed(() => !canManage.value || current.value?.status !== 'to_review');
+const readonly = computed(() => !canManage.value || (current.value?.status !== 'to_review' && !editing.value));
 const pending = computed(() => update.pending.value || confirmCommand.pending.value || paidCommand.pending.value || discardCommand.pending.value || readCommand.pending.value);
 const errors = computed(() => ({ ...fieldErrors(update.error.value), ...fieldErrors(confirmCommand.error.value) }));
 const queueRows = computed(() => queue.data.value?.rows ?? []);
@@ -50,11 +53,28 @@ function take(expense: ExpenseDetail): void {
   synced.value = JSON.stringify(draft.value);
 }
 
+function editCurrent(): void {
+  if (current.value) take(current.value);
+  update.error.value = null;
+  editing.value = true;
+}
+
+function cancelEdit(): void {
+  if (current.value) take(current.value);
+  update.error.value = null;
+  editing.value = false;
+}
+
 watch(current, (expense) => {
   if (expense && (expense.id !== draft.value?.id || !dirty.value)) take(expense);
 }, { immediate: true });
+watch(() => live.data.value, () => {
+  locallySaved.value = undefined;
+});
 watch(() => props.id, () => {
   complete.value = false;
+  editing.value = false;
+  locallySaved.value = undefined;
   update.error.value = null;
   confirmCommand.error.value = null;
 });
@@ -66,7 +86,10 @@ function showFailure(error: unknown): void {
 async function saveCurrent(): Promise<void> {
   if (!draft.value || readonly.value || pending.value) return;
   try {
-    take(await update.run(inputOf(draft.value, money.value)));
+    const corrected = await update.run(inputOf(draft.value, money.value));
+    locallySaved.value = corrected;
+    take(corrected);
+    editing.value = false;
     toastSuccess(t('expense.review.saved'));
   } catch (error) {
     showFailure(error);
@@ -167,10 +190,18 @@ function onEnter(event: KeyboardEvent): void {
     content-layout="detail-fill"
   >
     <template
-      v-if="current && canManage && !current.paid && current.status !== 'reading'"
+      v-if="current && canManage"
       #actions
     >
       <TopbarButton
+        v-if="current.status === 'confirmed' && !editing"
+        icon="ion:create-outline"
+        :label="$t('expense.review.edit')"
+        data-testid="expense-edit"
+        @press="editCurrent"
+      />
+      <TopbarButton
+        v-if="!current.paid && current.status !== 'reading'"
         icon="ion:card-outline"
         :label="$t('expense.review.markPaid')"
         :disabled="pending"
@@ -237,12 +268,13 @@ function onEnter(event: KeyboardEvent): void {
           />
         </ion-button>
       </nav>
-      <ion-chip
+      <p
         v-if="registry"
+        class="expense-review__registry"
         data-testid="expense-registry"
       >
-        {{ $t('expense.list.registry') }} {{ registry }}
-      </ion-chip>
+        {{ $t('expense.list.registry') }} <strong>{{ registry }}</strong>
+      </p>
       <div class="expense-review__layout">
         <ExpenseDocument
           :expense="current"
@@ -253,20 +285,26 @@ function onEnter(event: KeyboardEvent): void {
             :expense="current"
             @read-again="readAgain"
           />
+          <ExpenseReadonly
+            v-if="readonly"
+            :expense="current"
+          />
           <ExpenseForm
+            v-else
             v-model="draft"
             :errors="errors"
-            :readonly="readonly"
+            :readonly="false"
           />
         </section>
       </div>
     </div>
     <template
-      v-if="current?.status === 'to_review' && canManage"
+      v-if="canManage && (current?.status === 'to_review' || editing)"
       #footer
     >
       <div class="expense-review__actions">
         <ion-button
+          v-if="current?.status === 'to_review'"
           fill="clear"
           color="danger"
           data-testid="expense-discard"
@@ -274,6 +312,15 @@ function onEnter(event: KeyboardEvent): void {
           @click="discardCurrent"
         >
           {{ $t('expense.review.discard') }}
+        </ion-button>
+        <ion-button
+          v-if="editing"
+          fill="clear"
+          data-testid="expense-cancel-edit"
+          :disabled="pending"
+          @click="cancelEdit"
+        >
+          {{ $t('expense.review.cancel') }}
         </ion-button>
         <ion-button
           fill="outline"
@@ -284,6 +331,7 @@ function onEnter(event: KeyboardEvent): void {
           {{ $t('expense.review.save') }}
         </ion-button>
         <ion-button
+          v-if="current?.status === 'to_review'"
           data-testid="expense-confirm"
           :disabled="pending"
           @click="confirmCurrent"
@@ -314,6 +362,15 @@ function onEnter(event: KeyboardEvent): void {
 .expense-review__nav ion-button {
   min-width: 44px;
   min-height: 44px;
+}
+.expense-review__registry {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--ep-text-muted);
+  font-size: 0.875rem;
+}
+.expense-review__registry strong {
+  color: var(--ep-text);
 }
 .expense-review__layout {
   display: grid;

@@ -2,13 +2,14 @@
 import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { expectedTotal, totalMismatch, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
-import type { ExpenseCategory, ExpenseKind } from '../operations/expense';
+import type { ExpenseCategory } from '../operations/expense';
+import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 
 defineProps<{ errors: Record<string, string>; readonly: boolean }>();
 const model = defineModel<ExpenseDraft>({ required: true });
@@ -18,6 +19,8 @@ const categories: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 
 const mismatch = computed(() => totalMismatch(model.value, money.value));
 const expected = computed(() => formatMoney(expectedTotal(model.value, money.value), locale.value, money.value));
 const numberLabel = computed(() => t(model.value.kind === 'receipt' ? 'expense.form.numberOptional' : 'expense.form.number'));
+const kindOptions = computed(() => ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })));
+const paidOptions = computed(() => [true, false].map((value) => ({ value: String(value), label: t(value ? 'expense.list.yes' : 'expense.list.pending') })));
 
 function change<K extends keyof ExpenseDraft>(field: K, value: ExpenseDraft[K]): void {
   model.value = { ...model.value, [field]: value };
@@ -25,10 +28,6 @@ function change<K extends keyof ExpenseDraft>(field: K, value: ExpenseDraft[K]):
 
 function input(field: keyof ExpenseDraft, event: CustomEvent): void {
   change(field, String(event.detail.value ?? '') as never);
-}
-
-function changeKind(value: ExpenseKind): void {
-  change('kind', value);
 }
 
 function setVat(index: number, field: keyof TaxLineDraft, value: string): void {
@@ -53,28 +52,14 @@ function removeVat(index: number): void {
     @submit.prevent
   >
     <div class="expense-form__grid">
-      <div class="expense-form__full">
-        <span class="expense-form__label">{{ $t('expense.form.type') }}</span>
-        <ion-segment
-          data-testid="expense-form-kind"
-          :value="model.kind"
-          :aria-label="$t('expense.form.type')"
-          @ion-change="changeKind($event.detail.value as ExpenseKind)"
-        >
-          <ion-segment-button
-            value="invoice"
-            :disabled="readonly"
-          >
-            <ion-label>{{ $t('expense.list.invoice') }}</ion-label>
-          </ion-segment-button>
-          <ion-segment-button
-            value="receipt"
-            :disabled="readonly"
-          >
-            <ion-label>{{ $t('expense.list.receipt') }}</ion-label>
-          </ion-segment-button>
-        </ion-segment>
-      </div>
+      <ExpenseChoiceSegment
+        v-model="model.kind"
+        class="expense-form__full"
+        testid="expense-form-kind"
+        :label="$t('expense.form.type')"
+        :options="kindOptions"
+        :readonly="readonly"
+      />
       <ion-input
         class="expense-form__full"
         data-testid="expense-form-supplier"
@@ -260,28 +245,15 @@ function removeVat(index: number): void {
       >
         {{ $t('expense.form.expectedTotal', { amount: expected }) }}
       </InlineFeedback>
-      <div class="expense-form__full">
-        <span class="expense-form__label">{{ $t('expense.form.payment') }}</span>
-        <ion-segment
-          data-testid="expense-form-paid"
-          :value="String(model.paid)"
-          :aria-label="$t('expense.form.payment')"
-          @ion-change="change('paid', $event.detail.value === 'true')"
-        >
-          <ion-segment-button
-            value="true"
-            :disabled="readonly"
-          >
-            <ion-label>{{ $t('expense.list.yes') }}</ion-label>
-          </ion-segment-button>
-          <ion-segment-button
-            value="false"
-            :disabled="readonly"
-          >
-            <ion-label>{{ $t('expense.list.pending') }}</ion-label>
-          </ion-segment-button>
-        </ion-segment>
-      </div>
+      <ExpenseChoiceSegment
+        class="expense-form__full"
+        testid="expense-form-paid"
+        :model-value="String(model.paid)"
+        :label="$t('expense.form.payment')"
+        :options="paidOptions"
+        :readonly="readonly"
+        @update:model-value="change('paid', $event === 'true')"
+      />
       <DateField
         v-if="!model.paid"
         v-model="model.due_date"
@@ -307,13 +279,6 @@ function removeVat(index: number): void {
 .expense-form__full {
   grid-column: 1 / -1;
   min-width: 0;
-}
-.expense-form__label {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--ep-text-muted);
-  font-size: 0.75rem;
-  font-weight: 650;
 }
 .expense-form__vat {
   position: relative;

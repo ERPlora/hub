@@ -69,4 +69,13 @@ describe('ExpenseForm', () => {
     expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { readonly?: boolean }).readonly).toBe(true);
     expect(s.wrapper.find('[data-testid="expense-vat-add"]').exists()).toBe(false);
   });
+
+  it('marks the selected kind and payment with a check, not only with colour', async () => {
+    const s = await setup();
+    expect(s.wrapper.findAll('[data-testid="expense-choice-selected"]')).toHaveLength(2);
+    await s.wrapper.get('[data-testid="expense-form-kind"]').trigger('ionChange', { detail: { value: 'receipt' } });
+    await s.wrapper.get('[data-testid="expense-form-paid"]').trigger('ionChange', { detail: { value: 'true' } });
+    expect(latestDraft(s)).toMatchObject({ kind: 'receipt', paid: true });
+    expect(s.wrapper.findAll('[data-testid="expense-choice-selected"]')).toHaveLength(2);
+  });
 });

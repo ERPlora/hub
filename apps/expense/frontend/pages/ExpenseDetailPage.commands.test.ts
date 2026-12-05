@@ -53,16 +53,51 @@ describe('ExpenseDetailPage commands', () => {
     expect(s.wrapper.get('[data-testid="expense-review-complete"]').text()).toContain('€121.00');
   });
 
-  it('marks a confirmed unpaid expense as paid without opening the form for editing', async () => {
+  it('marks a confirmed unpaid expense as paid while keeping its readable detail', async () => {
     const s = await setup(expenseDetail({ status: 'confirmed', paid: false, registry_year: 2026, registry_number: 8 }), []);
     expect(s.wrapper.find('[data-testid="expense-confirm"]').exists()).toBe(false);
     expect(s.wrapper.find('[data-testid="expense-discard"]').exists()).toBe(false);
-    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('readonly')).toBe(true);
+    expect(s.wrapper.findComponent({ name: 'ExpenseForm' }).exists()).toBe(false);
+    expect(s.wrapper.getComponent({ name: 'ExpenseReadonly' }).props('expense')).toMatchObject({ status: 'confirmed' });
     expect(s.wrapper.get('[data-testid="expense-registry"]').text()).toContain('2026-8');
     s.answerBy({ '/api/expense/expenses/mark_paid': [200, expenseDetail({ status: 'confirmed', paid: true })] });
     await s.wrapper.get('[data-testid="expense-mark-paid"]').trigger('click');
     await flush();
     expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/mark_paid', body: { id: 'e1' } }));
+  });
+
+  it('edits and cancels a confirmed expense without sending anything', async () => {
+    const s = await setup(expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 8 }), []);
+    await s.wrapper.get('[data-testid="expense-edit"]').trigger('click');
+    expect(s.wrapper.find('[data-testid="expense-form"]').exists()).toBe(true);
+    expect(s.wrapper.find('[data-testid="expense-edit"]').exists()).toBe(false);
+    await s.wrapper.get('[data-testid="expense-cancel-edit"]').trigger('click');
+    expect(s.wrapper.findComponent({ name: 'ExpenseForm' }).exists()).toBe(false);
+    expect(s.wrapper.find('[data-testid="expense-readonly"]').exists()).toBe(true);
+    expect(s.sent().filter((call) => call.path === '/api/expense/expenses/update')).toHaveLength(0);
+  });
+
+  it('saves a confirmed correction, keeps its register and returns to the readable detail', async () => {
+    const confirmed = expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 8 });
+    const s = await setup(confirmed, []);
+    s.answerBy({ '/api/expense/expenses/update': [200, expenseDetail({ status: 'confirmed', supplier_name: 'Corrected', registry_year: 2026, registry_number: 8 })] });
+    await s.wrapper.get('[data-testid="expense-edit"]').trigger('click');
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(s.sent()).toContainEqual(expect.objectContaining({
+      method: 'POST', path: '/api/expense/expenses/update', body: expect.objectContaining({ id: 'e1', total: 12100 }),
+    }));
+    expect(s.wrapper.findComponent({ name: 'ExpenseReadonly' }).props('expense')).toMatchObject({ supplier_name: 'Corrected', registry_number: 8 });
+    expect(s.wrapper.find('[data-testid="expense-save"]').exists()).toBe(false);
+  });
+
+  it('shows server errors when a confirmed correction is refused', async () => {
+    const s = await setup(expenseDetail({ status: 'confirmed' }), []);
+    s.answerBy({ '/api/expense/expenses/update': [422, { error: { code: 'invalid_payload', message: 'Missing', fields: { supplier_name: 'Fill this in' } } }] });
+    await s.wrapper.get('[data-testid="expense-edit"]').trigger('click');
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
   });
 
   it('maps a 422 refusal to the form fields', async () => {
