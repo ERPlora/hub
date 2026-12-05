@@ -166,6 +166,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.series.peek_next",
         "invoice.series.get",
         "invoice.refund.get",
+        "invoice.record.get",
         "invoice.series.create",
         "invoice.series.update",
         "invoice.numbering.status",

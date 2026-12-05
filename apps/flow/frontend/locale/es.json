@@ -1157,6 +1157,7 @@
       "invoice__series__update": "Cambiar una serie de facturas",
       "invoice__series__get": "Leer una serie de facturas",
       "invoice__refund__get": "Leer una devolución de una venta",
+      "invoice__record__get": "Leer el nombre del producto o del servicio de una partida",
       "invoice__quote__list": "Buscar presupuestos",
       "invoice__quote__get": "Leer un presupuesto",
       "invoice__quote__page": "Leer el A4 de un presupuesto",
