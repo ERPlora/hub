@@ -354,9 +354,9 @@ If it fails: the panel says it could not be loaded, without covering the rest of
 Involved: EXPENSE-F12
 
 ### EXPENSE-F14 See the expenses' documents in Files
-<!-- from WORKBOOK.md sha256:877392665b6e -->
+<!-- from WORKBOOK.md sha256:f7825396082e -->
 Status: not done — the folder is still to be painted in Files
-Actor: owner, administrator, manager, accountant
+Actor: owner, administrator, manager
 Screen: Files
 Steps:
 1. In **Files**, open the "Expenses" folder: one folder per year with "Received invoices" and

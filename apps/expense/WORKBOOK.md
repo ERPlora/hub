@@ -340,7 +340,7 @@ Implicados: EXPENSE-F12
 
 ### EXPENSE-F14 Ver los documentos de los gastos en Archivos
 Estado: no hecho — falta pintar la carpeta en Archivos
-Actor: propietario, administrador, responsable, gestoría
+Actor: propietario, administrador, responsable
 Pantalla: Archivos
 Pasos:
 1. En **Archivos**, abre la carpeta «Gastos»: una carpeta por año con «Facturas recibidas» y «Tiques».

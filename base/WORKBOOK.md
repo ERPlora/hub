@@ -2403,7 +2403,7 @@ Implicados: ninguno
 
 ### BASE-F136 Ver los documentos de una app en Archivos
 Estado: no hecho — falta pintar en Archivos las carpetas de las apps
-Actor: propietario, administrador, responsable, empleado, gestoría (cada uno, las de las apps que puede ver)
+Actor: propietario, administrador, responsable, empleado (cada uno, las de las apps que puede ver)
 Pantalla: Archivos
 Pasos:
   1. En **Archivos**, junto a las carpetas del negocio, salen las carpetas que enseñan las apps encendidas que la

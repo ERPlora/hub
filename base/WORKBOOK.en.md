@@ -2504,9 +2504,9 @@ session has expired. Sign in again and try once more.". Whoever does not adminis
 Involved: none
 
 ### BASE-F136 See an app's documents in Files
-<!-- from WORKBOOK.md sha256:5f6278544c1d -->
+<!-- from WORKBOOK.md sha256:bdec35c0da30 -->
 Status: not done — the apps' folders are still to be painted in Files
-Actor: owner, administrator, manager, employee, accountant (each, those of the apps they can see)
+Actor: owner, administrator, manager, employee (each, those of the apps they can see)
 Screen: Files
 Steps:
   1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
