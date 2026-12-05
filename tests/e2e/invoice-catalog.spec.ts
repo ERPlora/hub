@@ -2,11 +2,12 @@
 // the catalog» opens a search of the products of Inventory and the services of Services; a product and a service found
 // by part of their name enter as items with their price without tax and their rate, the saved quote keeps where each one
 // came from, and so does the invoice it is converted into, whose sheet offers the same button. Each step is captured in
-// the three sizes. What the run makes is deleted after, and the apps it had to turn on are turned off again.
+// the three sizes. What is typed right after a choice or an Escape stays in the search and finds the next item. What the
+// run makes is deleted after, and the apps it had to turn on are turned off again.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
-import { A, api, login, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, api, capture, login, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { cleanInvoices, convertQuote, deleteQuotes, flowShots, pickInMenu, readyToInvoice } from './invoice-helpers';
 import { cleanInventory, createProduct, GENERIC, stamp } from './inventory-helpers';
 import { cleanUp as cleanServices, post, TAG } from './service-helpers';
@@ -165,3 +166,43 @@ test('INVOICE-F47: a product and a service of the catalog go on a quote and stay
     [LABOUR, null, labour.id],
   ]);
 });
+
+/** A person's typing pace, in ms between keys. */
+const PACE = 80;
+
+// Someone adding several items types the next one at once: the list just closed takes about 300 ms to leave the screen,
+// and what is typed meanwhile opens the next search, which that old list must not close.
+for (const size of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 375, height: 667 }]) {
+  test(`INVOICE-F47: what is typed right after a choice or an Escape stays and searches (${size.width}x${size.height})`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize(size);
+    await login(page, A, '/invoice/quotes');
+    await shown(page).locator('[data-testid=quote-list-add]').click();
+    await page.waitForURL(/\/invoice\/quotes\/new$/);
+    const sheet = shown(page);
+    await sheet.locator('[data-testid=sheet-add-catalog]').click();
+    const input = sheet.locator('[data-testid=sheet-catalog] input');
+    await expect(input).toBeFocused();
+    const offering = (item: Offered): Locator => page.locator(OPTIONS).filter({ hasText: item.description });
+    async function typeNext(query: string, item: Offered): Promise<void> {
+      await input.pressSequentially(query, { delay: PACE });
+      await expect(input).toHaveValue(query);
+      await expect(offering(item)).toBeVisible();
+    }
+
+    await typeNext(`plástica ${RUN}`, paint);
+    await input.press('Enter');
+    await typeNext(`pintor ${RUN}`, labour);
+    await offering(labour).click();
+    await typeNext(`plástica ${RUN}`, paint);
+    await input.press('Escape');
+    await typeNext(`pintor ${RUN}`, labour);
+    await capture(page, `APP-INVOICE-F47-typed-after-choice-${size.width}x${size.height}`);
+    await input.press('Enter');
+
+    // Row 1 is the sheet's blank item; the three chosen follow it.
+    for (const [uid, item] of [[2, paint], [3, labour], [4, labour]] as const) {
+      await expect(sheet.locator(`[data-testid=sheet-row-${uid}-description]`)).toHaveValue(item.description);
+    }
+  });
+}
