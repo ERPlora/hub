@@ -4,7 +4,7 @@
 // is said with its line number before anything is sent.
 import { describe, expect, it } from 'vitest';
 
-import { blankLine, type DraftLine, linePayload, linesReady, unreadablePrice } from './lines';
+import { blankLine, type DraftLine, edited, linePayload, linesReady, unreadablePrice } from './lines';
 
 const line = (over: Partial<DraftLine> = {}): DraftLine => ({ ...blankLine(1, '21'), description: 'Course', price: '12,50', ...over });
 
@@ -46,6 +46,37 @@ describe('manual invoice lines', () => {
     expect(unreadablePrice([line({ price: '1.234' })], JPY)).toBeNull();
     expect(linePayload(line({ price: '1.234' }), JPY).unit_price).toBe(1234);
     expect(unreadablePrice([line(), line({ price: '12,50 zł' })])).toBe(2);
+  });
+
+  describe('an item taken from the catalog', () => {
+    const taken = line({ productId: 'p1', taxCategoryKey: 'product.generic' });
+
+    it('travels with its product or its service and the tax category its rate comes from', () => {
+      expect(linePayload(taken)).toEqual({
+        description: 'Course',
+        quantity: '1',
+        unit_price: 1250,
+        tax_rate: '21',
+        tax_category_key: 'product.generic',
+        product_id: 'p1',
+      });
+      expect(linePayload(line({ serviceId: 's1', source: 2 }))).toEqual({
+        description: 'Course',
+        quantity: '1',
+        unit_price: 1250,
+        tax_rate: '21',
+        service_id: 's1',
+        quote_position: 2,
+      });
+    });
+
+    it('keeps its tax category while its rate stays, and loses it once another rate is typed', () => {
+      expect(edited(taken, 'description', 'Course for two')).toEqual({ ...taken, description: 'Course for two' });
+      expect(edited(taken, 'taxRate', '21')).toEqual(taken);
+      const retyped = edited(taken, 'taxRate', '10');
+      expect(retyped).toEqual({ ...taken, taxRate: '10', taxCategoryKey: undefined });
+      expect(linePayload(retyped)).toEqual({ description: 'Course', quantity: '1', unit_price: 1250, tax_rate: '10', product_id: 'p1' });
+    });
   });
 
   describe('a section or a note', () => {

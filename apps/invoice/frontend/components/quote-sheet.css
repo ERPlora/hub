@@ -220,6 +220,9 @@
   --color: var(--ep-primary-text);
   min-height: 44px;
 }
+.sheet-catalog {
+  flex: 1 1 100%;
+}
 
 /* On a narrow paper each item reads in three lines: its description, then quantity × price and rate, then its amount, so
    a price and an amount of seven figures each have a line's room. */

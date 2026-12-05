@@ -42,7 +42,7 @@ import TableFollower from '../components/pos/TableFollower.vue';
 import TablePicker from '../components/pos/TablePicker.vue';
 import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
-import { useAppOn } from '../composables/pos/useAppOn';
+import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useCheckStaff } from '../composables/pos/useCheckStaff';
 import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
