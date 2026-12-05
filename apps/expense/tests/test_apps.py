@@ -49,14 +49,10 @@ def test_roles():
     assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
 
 
-def test_navigation_leads_to_the_expenses_the_suppliers_and_the_balance():
-    entries = expense().navigation
-    assert all(isinstance(entry, Nav) for entry in entries)
-    assert [(entry.id, str(entry.label), entry.path, entry.permission) for entry in entries] == [
-        ("expenses", "Expenses", "/expense/expenses", "expense.view"),
-        ("suppliers", "Suppliers", "/expense/suppliers", "expense.view"),
-        ("balance", "Balance", "/expense/balance", "expense.view_balance"),
-    ]
+def test_one_menu_entry_leads_to_the_app_whose_tabs_are_the_expenses_the_suppliers_and_the_balance():
+    [entry] = expense().navigation
+    assert isinstance(entry, Nav)
+    assert (entry.id, str(entry.label), entry.path, entry.permission) == ("expense", "Expenses", "/expense", "expense.view")
 
 
 def test_a_reading_left_half_way_is_picked_up_every_minute_only_while_one_is_waiting():

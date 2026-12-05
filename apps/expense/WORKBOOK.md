@@ -511,6 +511,10 @@ cifras del negocio (Facturación).
   `<año>/invoices` y `<año>/receipts`, con el año de la fecha del gasto, y cada documento
   `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
 - La app no está en la tienda (`listed = False`) mientras faltan sus pantallas.
+- El menú tiene una sola entrada, «Gastos» (`/expense`); los proveedores y el balance son pestañas dentro. Las palabras
+  del menú son cómo el asistente nombra la app, y «Proveedores» o «Balance» ahí subían todas las herramientas de Gastos en
+  una petición de Pagos o de Servicios. Por lo mismo, las descripciones y las frases de ejemplo de las herramientas
+  evitan «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 
 ## Lo que NO hace, a propósito
 

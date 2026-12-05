@@ -9,12 +9,19 @@ from apps.expense import models
 from apps.expense.queries import expenses, folder, suppliers
 from apps.expense.services import confirmation, reading, uploads
 from apps.expense.services import suppliers as supplier_writes
-from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
+from base.tests.po import (
+    catalogue_key,
+    compiled_differences,
+    config_texts,
+    missing_from_catalogue,
+    model_texts,
+    untranslated,
+)
 
 LOCALE = Path(apps.get_app_config("expense").path) / "locale" / "es" / "LC_MESSAGES"
 
 
-def visible_texts() -> set[str]:
+def visible_texts() -> set:
     """The English source of every lazy text the app shows (store, menu, admin, choices, error messages)."""
     config = apps.get_app_config("expense")
     lazies = [
@@ -37,7 +44,7 @@ def visible_texts() -> set[str]:
     for choices in (models.Category, models.Expense.Kind, models.Expense.Status, models.Expense.Failure):
         lazies += list(choices.labels)
     with translation.override("en"):
-        return {str(text) for text in lazies}
+        return {catalogue_key(text) for text in lazies}
 
 
 def test_every_entry_has_a_spanish_translation():
@@ -45,7 +52,7 @@ def test_every_entry_has_a_spanish_translation():
 
 
 def test_every_visible_text_is_in_the_catalog():
-    assert missing_from_catalogue(visible_texts(), LOCALE / "django.po", more_than=40, with_context=0) == set()
+    assert missing_from_catalogue(visible_texts(), LOCALE / "django.po", more_than=40, with_context=8) == set()
 
 
 def test_the_compiled_catalog_is_current():

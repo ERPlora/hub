@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 
@@ -16,12 +17,12 @@ class Category(models.TextChoices):
     MARKETING = "marketing", _("Advertising")
     TRANSPORT = "transport", _("Transport")
     BANK_FEES = "bank_fees", _("Bank fees")
-    OTHER = "other", _("Other")
+    OTHER = "other", pgettext_lazy("expense category", "Other")
 
 
 class Supplier(UUIDModel):
     name = models.CharField(_("name"), max_length=200)
-    tax_id = models.CharField(_("tax ID"), max_length=32, blank=True)
+    tax_id = models.CharField(pgettext_lazy("expense", "tax ID"), max_length=32, blank=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
@@ -40,12 +41,12 @@ class Supplier(UUIDModel):
 class Expense(UUIDModel):
     class Kind(models.TextChoices):
         INVOICE = "invoice", _("Invoice")
-        RECEIPT = "receipt", _("Receipt")
+        RECEIPT = "receipt", pgettext_lazy("expense", "Receipt")
 
     class Status(models.TextChoices):
         READING = "reading", _("Reading")
         TO_REVIEW = "to_review", _("To review")
-        CONFIRMED = "confirmed", _("Confirmed")
+        CONFIRMED = "confirmed", pgettext_lazy("expense", "Confirmed")
 
     class Failure(models.TextChoices):
         QUOTA = "quota", _("This month's assistant messages are used up")
@@ -63,14 +64,14 @@ class Expense(UUIDModel):
     supplier_name = models.CharField(_("supplier name"), max_length=200, blank=True)
     supplier_tax_id = models.CharField(_("supplier tax ID"), max_length=32, blank=True)
     number = models.CharField(_("number"), max_length=60, blank=True)
-    issue_date = models.DateField(_("issue date"), null=True, blank=True)
+    issue_date = models.DateField(pgettext_lazy("expense", "issue date"), null=True, blank=True)
     # Amounts in cents: what is to be paid, the tax lines' bases and taxes less the withholding.
     total = models.BigIntegerField(_("total"), default=0)
     withholding_rate = models.DecimalField(_("withholding rate"), max_digits=5, decimal_places=2, null=True, blank=True)
     withholding_amount = models.BigIntegerField(_("withholding amount"), default=0)
     category = models.CharField(_("category"), max_length=12, choices=Category.choices, blank=True)
     paid = models.BooleanField(_("paid"), default=False)
-    due_date = models.DateField(_("due date"), null=True, blank=True)
+    due_date = models.DateField(pgettext_lazy("expense", "due date"), null=True, blank=True)
     file_key = models.CharField(_("file key"), max_length=200)
     file_name = models.CharField(_("file name"), max_length=255)
     file_type = models.CharField(_("file type"), max_length=100)
@@ -82,7 +83,7 @@ class Expense(UUIDModel):
     reading_attempts = models.PositiveSmallIntegerField(_("reading attempts"), default=0)
     registry_year = models.PositiveSmallIntegerField(_("register year"), null=True, blank=True)
     registry_number = models.PositiveIntegerField(_("register number"), null=True, blank=True)
-    confirmed_at = models.DateTimeField(_("confirmed at"), null=True, blank=True)
+    confirmed_at = models.DateTimeField(pgettext_lazy("expense", "confirmed at"), null=True, blank=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
@@ -107,7 +108,7 @@ class ExpenseTaxLine(UUIDModel):
     expense = models.ForeignKey(Expense, on_delete=models.CASCADE, related_name="tax_lines", verbose_name=_("expense"))
     base = models.BigIntegerField(_("base"))
     rate = models.DecimalField(_("rate"), max_digits=5, decimal_places=2)
-    tax = models.BigIntegerField(_("tax"))
+    tax = models.BigIntegerField(pgettext_lazy("expense", "tax"))
     position = models.PositiveSmallIntegerField(_("position"))
 
     class Meta:

@@ -35,13 +35,12 @@ EXPENSE_GONE = _("This expense no longer exists.")
     output=ExpensePage,
     expose_api=True,
     ai={
-        "description": "Lists the invoices and receipts the business received, newest first, with their supplier, "
-        "number, date, total, category, status (`reading`, `to_review` or `confirmed`) and whether they are paid; "
-        "searches the supplier, its tax ID or the number and filters by status, kind, category, payment, supplier and "
-        "dates, a page at a time.",
+        "description": "Lists the invoices and receipts the business received, newest on top: who issued each, its "
+        "date, total, category, status (`reading`, `to_review` or `confirmed`) and whether it is settled; searches and "
+        "filters them, a page at a time.",
         "asks": {
-            "en": ("which supplier bills are still waiting to be reviewed?", "show me the unpaid supplier invoices"),
-            "es": ("¿qué gastos tengo por revisar?", "enséñame las facturas de proveedores que no he pagado"),
+            "en": ("which received bills are still waiting to be reviewed?", "show me this month's expenses"),
+            "es": ("¿qué gastos tengo por revisar?", "enséñame los gastos de este mes"),
         },
     },
 )
@@ -76,12 +75,13 @@ def _filtered(rows: QuerySet[Expense], params: ExpenseListIn) -> QuerySet[Expens
     input=ExpenseRefIn,
     output=ExpenseOut,
     ai={
-        "description": "Returns one received invoice or receipt by its id: supplier and tax ID, number, dates, its VAT "
-        "breakdown (per rate: base, rate and VAT), withholding, total, category, payment, its register number once "
-        "confirmed, why it could not be read if so, and the expenses it may duplicate.",
+        "description": "Returns one received invoice or receipt by its id: who issued it and their tax ID, its "
+        "reference, dates, VAT breakdown (per rate: base, rate and VAT), withholding, total, category, whether it is "
+        "settled, its place in the register once confirmed, why it could not be read if so, and the expenses it may "
+        "repeat.",
         "asks": {
-            "en": ("what VAT does that supplier invoice carry?", "read me the register number of that expense"),
-            "es": ("¿qué IVA lleva esa factura del proveedor?", "léeme el número de registro de ese gasto"),
+            "en": ("what VAT does that expense carry?", "which register entry did that expense get?"),
+            "es": ("¿qué IVA lleva ese gasto?", "¿qué registro le tocó a ese gasto?"),
         },
     },
 )

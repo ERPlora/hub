@@ -30,15 +30,14 @@ WRITTEN = (*TEXTS, *AMOUNTS, *NULLABLE, *REQUIRED)
     output=ExpenseOut,
     expose_api=True,
     ai={
-        "description": "Changes a received invoice or receipt by its id, only in what is sent: kind, supplier and tax "
-        "ID, number, issue date, VAT breakdown (per rate: its base, the rate and its VAT, in cents), withholding, "
-        "amount to pay, category, paid and due date; with a VAT breakdown, the amount to pay is worked out from it. A "
-        "confirmed one keeps its register number.",
+        "description": "Changes a received invoice or receipt by its id, only in what is sent; with a VAT breakdown "
+        "(per rate: its base, the rate and its VAT, in cents), the amount due is worked out from it. A confirmed one "
+        "keeps its place in the register.",
         "risk": "normal",
         "check": "expense.expense.get",
         "asks": {
-            "en": ("change the category of that supplier bill to rent", "the invoice number of that expense is F-2026-12"),
-            "es": ("cambia la categoría de ese gasto a alquiler", "el número de la factura de ese gasto es F-2026-12"),
+            "en": ("change the category of that expense to rent", "correct the date of that expense, it is from 14 March"),
+            "es": ("cambia la categoría de ese gasto a alquiler", "corrige la fecha de ese gasto, es del 14 de marzo"),
         },
     },
 )
@@ -64,13 +63,13 @@ def update(ctx: OperationContext, data: ExpensePatchIn) -> dict:
     output=ExpenseOut,
     expose_api=True,
     ai={
-        "description": "Marks a received invoice or receipt as paid, by its id: it no longer counts as owed to the "
-        "supplier. One already paid stays as it is.",
+        "description": "Settles a received invoice or receipt by its id: it no longer counts as owed. One already "
+        "settled stays as it is.",
         "risk": "normal",
         "check": "expense.expense.get",
         "asks": {
-            "en": ("I already paid that supplier invoice", "mark the electricity bill as paid"),
-            "es": ("ya he pagado esa factura del proveedor", "marca como pagada la factura de la luz"),
+            "en": ("I already paid that expense", "the electricity expense has been paid"),
+            "es": ("ya he pagado ese gasto", "el gasto de la luz ya está pagado"),
         },
     },
 )

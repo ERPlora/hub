@@ -29,6 +29,8 @@ class ExpenseConfig(LiveAppConfig):
     # The income and the output VAT of the balance are Invoicing's.
     requires = ["invoice"]
     default_auto_field = "django.db.models.BigAutoField"
+    # None of its rows travels in an export of the business: what was received and confirmed, and the register counter.
+    blueprint_stays = {"Supplier": "history", "Expense": "history", "ExpenseTaxLine": "history", "RegistryCounter": "internal"}
     permissions = {
         "expense.view": _("View expenses and suppliers"),
         "expense.manage": _("Upload, review, confirm and discard expenses and change suppliers"),
@@ -57,8 +59,6 @@ class ExpenseConfig(LiveAppConfig):
     ]
     # The folder Files shows read-only: each confirmed expense's document, by year and kind.
     files_folder = {"name": _("Expenses"), "list": "expense.folder.list", "permission": "expense.view"}
-    navigation = [
-        Nav("expenses", _("Expenses"), "ion:file-tray-outline", "/expense/expenses", permission="expense.view"),
-        Nav("suppliers", _("Suppliers"), "ion:briefcase-outline", "/expense/suppliers", permission="expense.view"),
-        Nav("balance", _("Balance"), "ion:cash-outline", "/expense/balance", permission="expense.view_balance"),
-    ]
+    # One entry: the suppliers and the balance are tabs of the app. A menu's words are how the assistant names the app,
+    # and «Suppliers» or «Balance» there would lift every tool of Expenses in a Payments or a Services request.
+    navigation = [Nav("expense", _("Expenses"), "ion:file-tray-outline", "/expense", permission="expense.view")]

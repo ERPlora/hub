@@ -16,7 +16,7 @@ EVERY_APP = "*"
 #: Commands that make something new: a record, a line of a list, a file.
 CREATE_VERBS = frozenset({"create", "add", "bulk_create", "upload", "create_folder"})
 #: Commands that take something away for good.
-DELETE_VERBS = frozenset({"delete", "remove", "bulk_delete", "erase"})
+DELETE_VERBS = frozenset({"delete", "remove", "bulk_delete", "erase", "discard"})
 #: Commands that change what is already there: its fields, its state, a line of it, or that print or send it.
 UPDATE_VERBS = frozenset(
     {

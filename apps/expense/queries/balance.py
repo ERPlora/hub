@@ -36,7 +36,7 @@ _ASKS_BREAKDOWN = {
     output=BalanceOut,
     expose_api=True,
     ai={
-        "description": "The balance of a period (this month, last month, this quarter or this year): income invoiced "
+        "description": "Income and expenses of a period (this month, last month, this quarter or this year): income invoiced "
         "without VAT, confirmed expenses without the VAT that is deducted, the result, output and input VAT with the "
         "VAT to pay or to offset (an estimate), and what is owed to suppliers today. Amounts in cents.",
         "asks": _ASKS_SUMMARY,
