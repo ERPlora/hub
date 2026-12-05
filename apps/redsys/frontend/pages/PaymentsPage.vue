@@ -78,8 +78,6 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     key: 'status',
     label: t('redsys.payments.columns.status'),
     cell: 'status',
-    // «Devolución pendiente», the longest, on one line at 820 and 768.
-    minWidth: '10rem',
     format: (_, row) => t(`redsys.payments.status.${row.status}`),
     filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
   },

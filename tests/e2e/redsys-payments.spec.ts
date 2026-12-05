@@ -48,12 +48,12 @@ function postsTo(page: Page, path: string): Request[] {
 const answerOf = (page: Page, path: string) =>
   page.waitForResponse((response) => new URL(response.url()).pathname === `/api/redsys/${path}` && response.request().method() === 'POST');
 
-/** The list searched by `order`, the payment's order number: its one row. */
-async function rowOf(page: Page, order: string) {
+/** The list searched by the payment's `order` number: its one row, named by its check's `title` (a narrow screen
+ *  leaves the order's column out). */
+async function rowOf(page: Page, order: string, title: string) {
   await shown(page).locator(`[data-testid=${TABLE}-search] input`).fill(order);
-  const row = shown(page).locator(`[data-testid=${TABLE}-row]`).filter({ hasText: order });
   await expect(shown(page).locator(`[data-testid=${TABLE}-row]`)).toHaveCount(1);
-  return row;
+  return shown(page).locator(`[data-testid=${TABLE}-row]`).filter({ hasText: title });
 }
 
 /** A table of the run whose phone started paying `quantity` of the run's dish: the payment's id, title and order. */
@@ -84,7 +84,7 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
 
     // REDSYS-F08: the list and the payment's window.
     await page.goto(`${A}/redsys/payments`);
-    const row = await rowOf(page, payment.order_number);
+    const row = await rowOf(page, payment.order_number, payment.title);
     await expect(row).toContainText('Unconfirmed');
     await expect(row).toContainText('€15.00');
     await seenAtEachSize(page, 'REDSYS-F08-payments', row);
@@ -126,7 +126,7 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
     const refund = insertRefund(payment.id, 500, '', 'refunded');
     psql(`update redsys_payment set status = 'refund_pending' where id = '${payment.id}'`);
     await page.reload();
-    const pending = await rowOf(page, payment.order_number);
+    const pending = await rowOf(page, payment.order_number, payment.title);
     await expect(pending).toContainText('Refund pending');
     const retried = postsTo(page, 'refunds/retry');
     const asked = answerOf(page, 'refunds/retry');
@@ -150,7 +150,7 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
     // The same list in Spanish, on a tablet.
     const signed = await signedInSpanish(browser, THREE_SIZES[1], '/redsys/payments');
     spanish = signed.context;
-    const spoken = await rowOf(signed.page, payment.order_number);
+    const spoken = await rowOf(signed.page, payment.order_number, payment.title);
     await expect(spoken).toContainText('Devuelto en parte');
     await expect(spoken).toContainText('Impreso');
     await capture(signed.page, 'REDSYS-F08-payments-es-820x1180');
