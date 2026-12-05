@@ -54,8 +54,10 @@ def test_the_catalogue_puts_the_persons_language_first():
     spanish = call(person(Membership.Role.OWNER, "olga", "es"), "base.blueprint.list")
     english = call(person(Membership.Role.OWNER, "otto", "en"), "base.blueprint.list")
 
-    assert [template.key for template in spanish.templates] == ["hair_salon.es", "restaurant.es", "hair_salon.en", "restaurant.en"]
-    assert [template.key for template in english.templates][:2] == ["hair_salon.en", "restaurant.en"]
+    assert [template.key for template in spanish.templates] == [
+        "hair_salon.es", "invoicing.es", "restaurant.es", "hair_salon.en", "invoicing.en", "restaurant.en"
+    ]
+    assert [template.key for template in english.templates][:3] == ["hair_salon.en", "invoicing.en", "restaurant.en"]
 
 
 def test_the_hubs_country_goes_before_the_language(owner, monkeypatch):
@@ -74,7 +76,7 @@ def test_within_its_language_the_hubs_own_vertical_comes_first(owner):
 
     keys = [template.key for template in call(owner, "base.blueprint.list").templates]
 
-    assert keys == ["restaurant.es", "hair_salon.es", "restaurant.en", "hair_salon.en"]
+    assert keys == ["restaurant.es", "hair_salon.es", "invoicing.es", "restaurant.en", "hair_salon.en", "invoicing.en"]
 
 
 def test_a_template_says_what_it_brings_by_name(owner):

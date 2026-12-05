@@ -1617,3 +1617,31 @@ msgstr "Ese modelo no existe."
 #: services/document_templates.py
 msgid "There is already a template with that name."
 msgstr "Ya hay un modelo con ese nombre."
+
+#: apps.py
+msgid "Income"
+msgstr "Ingresos"
+
+#: apps.py
+msgid "Income this month"
+msgstr "Ingresos del mes"
+
+#: apps.py
+msgid "Income this month (small)"
+msgstr "Ingresos del mes (pequeño)"
+
+#: revenue_periods.py
+msgid "This month"
+msgstr "Este mes"
+
+#: revenue_periods.py
+msgid "Last month"
+msgstr "Mes pasado"
+
+#: revenue_periods.py
+msgid "This quarter"
+msgstr "Este trimestre"
+
+#: revenue_periods.py
+msgid "This year"
+msgstr "Este año"

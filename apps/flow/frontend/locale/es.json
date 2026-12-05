@@ -1607,7 +1607,9 @@
       "redsys__payment__print_receipt": "Imprimir el tique de un pago con tarjeta desde una mesa",
       "redsys__payment__mark_not_paid": "Dar por no pagado un pago con tarjeta desde una mesa",
       "redsys__refund__count_pending": "Contar las devoluciones de pagos con tarjeta por resolver",
-      "redsys__refund__get": "Leer una devolución de un pago con tarjeta desde una mesa"
+      "redsys__refund__get": "Leer una devolución de un pago con tarjeta desde una mesa",
+      "invoice__invoice__revenue": "Leer los ingresos de un periodo",
+      "invoice__invoice__revenue_breakdown": "Leer el desglose de los ingresos de un periodo"
     },
     "facts": {
       "created": "alta",
@@ -3113,7 +3115,18 @@
       "opens": "Se abre en Ventas",
       "receipt_pending": "Tique por imprimir",
       "refunded": "Devuelto",
-      "refunds": "Devoluciones"
+      "refunds": "Devoluciones",
+      "average": "Documento medio",
+      "change": "Variación",
+      "customers": "Mejores clientes",
+      "daily": "Acumulado por día",
+      "invoice_base": "De facturas",
+      "months": "Meses",
+      "pending_amount": "Pendiente de cobro",
+      "previous": "Periodo anterior",
+      "rates": "Por tipo de impuesto",
+      "ticket_base": "De tiques",
+      "up_to": "Hasta el día"
     },
     "choices": {
       "action": {
@@ -3355,7 +3368,10 @@
         "this_month": "Este mes",
         "this_week": "Esta semana",
         "today": "Hoy",
-        "yesterday": "Ayer"
+        "yesterday": "Ayer",
+        "last_month": "Mes pasado",
+        "this_quarter": "Este trimestre",
+        "this_year": "Este año"
       },
       "preferred_channel": {
         "email": "Email",

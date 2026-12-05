@@ -31,6 +31,8 @@ from . import (
     document_templates as document_templates,
     document_look as document_look,
     quote_numbering as quote_numbering,
+    revenue as revenue,
+    revenue_breakdown as revenue_breakdown,
     overdue as overdue,
     ownership as ownership,
     platform_reading as platform_reading,
