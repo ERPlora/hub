@@ -40,10 +40,20 @@ NOTHING_RUNS = r"^(uv|pnpm|node|e2e|runserver|database|drop) "
 # uv: `sync` (FAKE_SYNC_SECONDS makes it slow, FAKE_SYNC_EXIT makes it fail); `run python manage.py runserver <addr>`
 # logs its environment and sleeps like a server (its pid in $FAKE_PIDS; FAKE_SERVER_EXITS makes it exit at once,
 # FAKE_SERVER_KEEPS_TERM makes it ignore TERM); `run python tests/e2e/panel/<seed>.py` exits with FAKE_SEED_EXIT; any
-# other `run python manage.py <command>` exits with FAKE_MANAGE_EXIT.
+# other `run python manage.py <command>` exits with FAKE_MANAGE_EXIT. `run python -m apps.email_inbox.tests.fake_mail`
+# logs its arguments, writes `ready` into its --state-dir and sleeps like a server (FAKE_MAIL_EXITS makes it exit at once,
+# FAKE_MAIL_NEVER_READY never writes `ready`).
 FAKE_UV = r"""#!/usr/bin/env bash
 where="$(basename "$PWD")"
 case "$*" in
+  "run python -m apps.email_inbox.tests.fake_mail "*)
+    shift 4
+    echo "fake-mail $where $*" >> "$FAKE_CALLS"
+    [ -z "${FAKE_MAIL_EXITS:-}" ] || exit 1
+    while [ $# -gt 1 ]; do [ "$1" != --state-dir ] || state="$2"; shift; done
+    [ -n "${FAKE_MAIL_NEVER_READY:-}" ] || { mkdir -p "$state" && echo '{}' > "$state/ready"; }
+    echo "$$" >> "$FAKE_PIDS"
+    exec sleep 120 ;;
   sync | "sync "*)
     echo "uv $where $*" >> "$FAKE_CALLS"
     if [ -n "${FAKE_SYNC_SECONDS:-}" ]; then sleep "$FAKE_SYNC_SECONDS"; echo "uv $where sync done" >> "$FAKE_CALLS"; fi
@@ -53,7 +63,8 @@ case "$*" in
       "HUB_INTERNAL_URL=${HUB_INTERNAL_URL:-} EMAIL_FILE_PATH=${EMAIL_FILE_PATH:-}" \
       "ASSISTANT_SERVICE_PROVIDER=${ASSISTANT_SERVICE_PROVIDER:-} E2E_RELAX_LOGIN_RATE_LIMIT=${E2E_RELAX_LOGIN_RATE_LIMIT:-}" \
       "DEMO_SPAWN_RATELIMIT=${DEMO_SPAWN_RATELIMIT:-} HUB_CALLBACK_TEMPLATE=${HUB_CALLBACK_TEMPLATE:-}" \
-      "HUB_ADMIN_CALLBACK_URL=${HUB_ADMIN_CALLBACK_URL:-} HTTPS_PROXY=${HTTPS_PROXY:-} OPENAI_API_KEY=${OPENAI_API_KEY:-} CATALOG_DIR=${CATALOG_DIR:-}" \
+      "HUB_ADMIN_CALLBACK_URL=${HUB_ADMIN_CALLBACK_URL:-} HTTPS_PROXY=${HTTPS_PROXY:-} OPENAI_API_KEY=${OPENAI_API_KEY:-}" \
+      "DJANGO_SETTINGS_MODULE=${DJANGO_SETTINGS_MODULE:-} SSL_CERT_FILE=${SSL_CERT_FILE:-} CATALOG_DIR=${CATALOG_DIR:-}" \
       >> "$FAKE_CALLS"
     [ -z "${FAKE_SERVER_EXITS:-}" ] || exit 1
     [ -z "${FAKE_SERVER_KEEPS_TERM:-}" ] || trap '' TERM
@@ -84,6 +95,9 @@ case "${1:-}" in
     echo "e2e $where args=$* HEAD=$(git rev-parse HEAD) E2E_HUB_PORT=${E2E_HUB_PORT:-} VITE_DEV_PORT=${VITE_DEV_PORT:-}" \
       "SAAS_URL=${SAAS_URL:-} DB_NAME=${DB_NAME:-} E2E_SAAS_DB=${E2E_SAAS_DB:-} E2E_SAAS_DIR=${E2E_SAAS_DIR:-}" \
       "E2E_MAIL_DIR=${E2E_MAIL_DIR:-} CI=${CI:-} COMPOSE_FILE=${COMPOSE_FILE:-} CATALOG_DIR=${CATALOG_DIR:-}" \
+      "E2E_FAKE_MAIL_DIR=${E2E_FAKE_MAIL_DIR:-} E2E_FAKE_IMAP_PORT=${E2E_FAKE_IMAP_PORT:-}" \
+      "E2E_FAKE_SMTP_PORT=${E2E_FAKE_SMTP_PORT:-} E2E_FAKE_MAIL_PASSWORD=${E2E_FAKE_MAIL_PASSWORD:-}" \
+      "DJANGO_SETTINGS_MODULE=${DJANGO_SETTINGS_MODULE:-} SSL_CERT_FILE=${SSL_CERT_FILE:-}" \
       "QA_REAL_PROVIDER=${QA_REAL_PROVIDER:-} E2E_OUTPUT_DIR=${E2E_OUTPUT_DIR:-}" >> "$FAKE_CALLS"
     [ -f .env ] && echo "e2e sees .env $(cat .env)" >> "$FAKE_CALLS"
     while read -r pid; do

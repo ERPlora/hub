@@ -17,8 +17,8 @@ INT and TERM stop it as soon as the command it runs ends; while the specs run, a
 Environment (default): NIGHTLY_DIR (~/.erplora/hub-nightly-e2e) · HUB_REPO (the clone this script is in) ·
 ERPLORA_ROOT (the folder above it: compose.yaml, blueprints/) · SAAS_REPO ($ERPLORA_ROOT/saas) · NIGHTLY_HUB_REF
 (origin/main; the Hub's commit, any of HUB_REPO, pushed or not) · NIGHTLY_GREP (none; Playwright's --grep) ·
-NIGHTLY_HUB_PORT (9770, under the fleet workers' ports; SaaS +1, fake assistant provider +2, Vites +5 and +6, Meta's
-proxy +9) · NIGHTLY_MAX_MINUTES (360, Playwright's global timeout) · NIGHTLY_START_SECONDS (300, for the servers to
+NIGHTLY_HUB_PORT (9770, under the fleet workers' ports; SaaS +1, fake assistant provider +2, fake mail servers +3 and
++4, Vites +5 and +6, Meta's proxy +9) · NIGHTLY_MAX_MINUTES (360, Playwright's global timeout) · NIGHTLY_START_SECONDS (300, for the servers to
 answer) · NIGHTLY_KEEP_RUNS (7).
 Exit: 0 green · 1 red · 2 usage · 3 another night is running · 130 or 143 stopped by INT or TERM. Only the standard
 library: a runner or a Mac runs it with its own python3.
@@ -47,7 +47,8 @@ SHARD = re.compile(r"([1-9][0-9]*)/([1-9][0-9]*)")
 # would point the SaaS at a Hub database), and the specs that spend real tokens or open a visible browser stay off.
 UNSET = ("DB_NAME", "SAAS_URL", "E2E_HUB_PORT", "VITE_DEV_PORT", "E2E_SAAS_DB", "E2E_SAAS_DIR", "E2E_MAIL_DIR",
          "E2E_SAAS_PORT", "HUB_INTERNAL_URL", "EMAIL_FILE_PATH", "E2E_OUTPUT_DIR", "CATALOG_DIR", "QA_REAL_PROVIDER",
-         "E2E_HEADED")
+         "E2E_HEADED", "E2E_FAKE_MAIL_DIR", "E2E_FAKE_IMAP_PORT", "E2E_FAKE_SMTP_PORT", "E2E_FAKE_MAIL_PASSWORD",
+         "DJANGO_SETTINGS_MODULE", "SSL_CERT_FILE")
 
 
 class Usage(Exception):

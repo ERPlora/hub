@@ -297,7 +297,8 @@ pila propia usan el mismo script, que **nunca escribe en GitHub**: lo que sale e
   `NIGHTLY_HUB_REF`, aunque no esté subido) y del SaaS en `~/.erplora/hub-nightly-e2e/` (de los checkouts compartidos
   solo hace `fetch`), con su `.env`; sus BD `hub_e2e_9770` y `saas_e2e_9771`; la siembra (cuentas de demo con los ids de
   `a` y `b`, el proveedor falso del asistente y la taxonomía del SaaS, que siembra también cada despliegue y pide la QA
-  maestra, abajo); los dos `runserver` con las variables de la receta, del asistente y de WhatsApp; y `CI=1 pnpm e2e`
+  maestra, abajo); los servidores de correo de mentira de la Bandeja de correo (abajo); los dos `runserver` con las
+  variables de la receta, del asistente, de WhatsApp y del correo; y `CI=1 pnpm e2e`
   con el tope global de Playwright (`NIGHTLY_MAX_MINUTES`, 360); con `NIGHTLY_GREP`, solo los tests cuyo título casa con
   ese patrón (`--grep` de Playwright), y con `--shard <i>/<n>`, solo esa parte. Las specs que gastan tokens de verdad
   (`QA_REAL_PROVIDER`) se quedan fuera. El humo es esta misma pila con `@smoke`, el commit en el que estás y su tope.
@@ -318,7 +319,8 @@ pila propia usan el mismo script, que **nunca escribe en GitHub**: lo que sale e
 - **A mano**: `python3 scripts/nightly_e2e.py [--spec tests/e2e/<spec>]…`. Su pila va en el `9770`, por debajo de los
   puertos que la flota da a sus workers (`10000 + 10 × issue` en el SaaS y `20000 + 10 × issue` en el Hub): en uno de
   esos, la pasada pararía los servidores y borraría la BD del worker de esa issue. Otros puertos, con `NIGHTLY_HUB_PORT`
-  (el SaaS en +1, el proveedor falso en +2, los dos Vite en +5 y +6 y el proxy de Meta en +9; sus BD, con esos números).
+  (el SaaS en +1, el proveedor falso en +2, los servidores de correo de mentira en +3 y +4, los dos Vite en +5 y +6 y el
+  proxy de Meta en +9; sus BD, con esos números).
 
 ## La demo (`demo.spec.ts`)
 
@@ -826,9 +828,9 @@ CI=1 pnpm e2e tests/e2e/whatsapp-inbox.spec.ts
 
 `HUB_INTERNAL_URL` sale de la orden (`http://127.0.0.1:<puerto del Hub>`): no se repite a mano.
 
-## La Bandeja de correo (`email-inbox-*.spec.ts`)
+## La Bandeja de correo (`email-inbox-*.spec.ts` y `chat-*.spec.ts`)
 
-Las specs de la bandeja hablan con los servidores de correo de mentira de la propia app
+Las specs de la bandeja y las del chat hablan con los servidores de correo de mentira de la propia app
 (`apps/email_inbox/tests/fake_mail.py`: IMAP y SMTP en `127.0.0.1`, con su propia autoridad de certificados), nunca con
 una cuenta de verdad. El Hub solo conecta a una dirección pública de internet, así que el de la pila arranca con dos
 cosas más:
@@ -846,13 +848,16 @@ comparte terminal con el SaaS: un `SSL_CERT_FILE` que aún no existe tumba todas
 ```bash
 # 1. Los servidores de mentira, desde <hub-wt>, antes de las specs (escriben `ready` cuando escuchan):
 uv run python -m apps.email_inbox.tests.fake_mail --imap-port 1993 --smtp-port 1465 --state-dir /tmp/fake-mail \
-  --user citas@salon.example:secreto
+  --user citas@salon.example:secreto --user info@salon.example:secreto
 # 2. En la terminal del Hub y de las specs (el paso 3 de «Varias ejecuciones a la vez»), antes del runserver:
 export DJANGO_SETTINGS_MODULE=config.settings_e2e SSL_CERT_FILE=/tmp/fake-mail/ca-bundle.pem
 uv run python manage.py runserver 127.0.0.1:8030
 # 3. Las specs (E2E_FAKE_MAIL_DIR, E2E_FAKE_IMAP_PORT y E2E_FAKE_SMTP_PORT si no son los de arriba):
 CI=1 pnpm e2e tests/e2e/email-inbox-accounts.spec.ts
 ```
+
+La pila de la pasada (`scripts/nightly_e2e.py`, arriba) hace estos tres pasos sola, con los servidores en los puertos +3 y
++4 de su Hub y su carpeta dentro del worktree de la pasada.
 
 ## La QA maestra (`base-qa-master.spec.ts`)
 

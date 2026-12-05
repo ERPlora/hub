@@ -44,7 +44,7 @@ def test_the_specs_run_on_the_nights_own_stack(red):
     assert red.calls(f"COMPOSE_FILE={red.erplora}/compose.yaml CATALOG_DIR={red.erplora}/blueprints/img") == 1
     assert red.calls_re(f"E2E_OUTPUT_DIR={re.escape(str(red.nightly))}/runs/[0-9-]+/test-results$") == 1
     assert red.calls("e2e sees .env LOCAL_SETTING=hub") == 1
-    assert red.calls("e2e sees a server alive") == 2
+    assert red.calls("e2e sees a server alive") == 3
 
 
 def test_the_databases_are_made_and_the_saas_seeded_before_the_servers_start(red):
@@ -72,6 +72,21 @@ def test_the_servers_run_as_the_e2e_readme_says_and_are_waited_for(red):
     assert red.calls_re(f"^runserver hub .*CATALOG_DIR={re.escape(str(red.erplora))}/blueprints/img$") == 1
     assert red.calls_re(r"^curl -fsS -o /dev/null --max-time 5 ") == 3
     assert red.first("curl") < red.first("e2e hub")
+
+
+def test_the_fake_mail_servers_start_before_the_hub_with_the_mailboxes_the_specs_sign_in_to(red):
+    assert red.calls(f"fake-mail hub --imap-port 9773 --smtp-port 9774 --state-dir {red.nightly}/hub/.fake-mail"
+                     " --user citas@salon.example:secreto --user info@salon.example:secreto") == 1
+    assert red.first("fake-mail hub") < red.first("runserver hub")
+
+
+def test_the_hub_and_the_specs_trust_the_fake_mail_servers_and_the_saas_never_does(red):
+    mail = f"{red.nightly}/hub/.fake-mail"
+    trust = f"DJANGO_SETTINGS_MODULE=config.settings_e2e SSL_CERT_FILE={mail}/ca-bundle.pem"
+    assert red.calls_re(f"^runserver hub .* {re.escape(trust)} CATALOG_DIR=") == 1
+    assert red.calls_re(r"^runserver saas .* DJANGO_SETTINGS_MODULE= SSL_CERT_FILE= CATALOG_DIR=") == 1
+    assert red.calls(f"E2E_FAKE_MAIL_DIR={mail} E2E_FAKE_IMAP_PORT=9773 E2E_FAKE_SMTP_PORT=9774"
+                     f" E2E_FAKE_MAIL_PASSWORD=secreto {trust} QA_REAL_PROVIDER=") == 1
 
 
 def test_the_night_fetches_both_repositories_and_makes_worktrees_of_its_own(red):
@@ -126,6 +141,8 @@ def test_a_report_that_cannot_be_read_through_turns_the_night_red(world):
     ({"NIGHTLY_HUB_REF": "no-such-commit"}, "los worktrees"),
     ({"FAKE_CURL_EXIT": "7", "NIGHTLY_START_SECONDS": "1"}, "arrancar los servidores"),
     ({"FAKE_SERVER_EXITS": "1", "FAKE_CURL_EXIT": "7"}, "arrancar los servidores"),
+    ({"FAKE_MAIL_EXITS": "1"}, "arrancar los servidores"),
+    ({"FAKE_MAIL_NEVER_READY": "1", "NIGHTLY_START_SECONDS": "1"}, "arrancar los servidores"),
 ])
 def test_a_step_before_the_specs_that_fails_is_a_red_night_naming_it(world, settings, step):
     assert world.night(**settings) == 1
@@ -155,7 +172,21 @@ def test_servers_that_never_answer_are_said_in_the_log(world):
 
 def test_a_server_that_exits_before_answering_is_said_in_the_log(world):
     world.night(FAKE_SERVER_EXITS="1", FAKE_CURL_EXIT="7")
-    assert "a server exited before answering: see hub.log and saas.log" in world.night_logs()[0].read_text()
+    assert "a server exited before answering: see hub.log, saas.log and fake-mail.log" in world.night_logs()[0].read_text()
+
+
+def test_the_fake_mail_servers_log_beside_the_other_servers(world):
+    world.night(FAKE_MAIL_EXITS="1")
+    assert "a server exited before answering: see hub.log, saas.log and fake-mail.log" in world.log()
+    assert world.night_logs()[0].with_name("fake-mail.log").exists()
+
+
+def test_the_mail_settings_of_the_shell_that_starts_the_night_never_reach_its_stack(world):
+    world.green(DJANGO_SETTINGS_MODULE="config.settings_e2e", SSL_CERT_FILE="/elsewhere/ca-bundle.pem",
+                E2E_FAKE_MAIL_DIR="/elsewhere", E2E_FAKE_IMAP_PORT="1993", E2E_FAKE_MAIL_PASSWORD="other")
+    assert world.calls_re(r"^runserver saas .* DJANGO_SETTINGS_MODULE= SSL_CERT_FILE= CATALOG_DIR=") == 1
+    assert world.calls("/elsewhere") == 0
+    assert world.calls("E2E_FAKE_IMAP_PORT=9773 E2E_FAKE_SMTP_PORT=9774 E2E_FAKE_MAIL_PASSWORD=secreto") == 1
 
 
 def test_a_night_that_cannot_fetch_main_is_red(world):
@@ -244,8 +275,9 @@ def test_nightly_hub_port_moves_the_stack_and_spec_runs_only_that_spec(world):
                        " E2E_SAAS_DB=saas_e2e_28771") == 1
     assert world.calls_re(r"^runserver saas 127\.0\.0\.1:28771 DB_NAME=saas_e2e_28771 VITE_DEV_PORT=28776 ") == 1
     assert world.calls_re(r"^e2e hub args=--global-timeout=[0-9]+ tests/e2e/sale-sales\.spec\.ts HEAD=") == 1
-    assert world.calls_re(r"^lsof -nP -t -sTCP:LISTEN -iTCP:28770 -iTCP:28771 -iTCP:28772 -iTCP:28775 -iTCP:28776"
-                          r" -iTCP:28779$") > 0
+    assert world.calls_re(r"^lsof -nP -t -sTCP:LISTEN -iTCP:28770 -iTCP:28771 -iTCP:28772 -iTCP:28773 -iTCP:28774"
+                          r" -iTCP:28775 -iTCP:28776 -iTCP:28779$") > 0
+    assert world.calls_re(r"^fake-mail hub --imap-port 28773 --smtp-port 28774 ") == 1
 
 
 def test_grep_and_a_commit_not_pushed_run_only_those_tests_on_that_commit(world):
@@ -286,11 +318,12 @@ def test_a_server_already_gone_when_the_clean_up_stops_it_keeps_the_night_green(
 # --- a night that is told to stop ---------------------------------------------------------------------------------
 def test_a_night_told_to_stop_while_the_specs_run_ends_without_waiting_for_them(world):
     night = world.start(FAKE_E2E_NEVER_ENDS="1")
-    wait_for(lambda: len(world.pids()) >= 3)
+    # The fake mail servers, the two runservers and the specs.
+    wait_for(lambda: len(world.pids()) >= 4)
     os.kill(int((world.nightly / "lock" / "pid").read_text()), signal.SIGTERM)
     assert night.wait(timeout=60) == 143
     world.every_pid += world.pids()
-    assert len(world.pids()) == 3
+    assert len(world.pids()) == 4
     assert world.alive_servers() == 0
     assert world.last("drop saas") > world.first("e2e hub")
     assert world.worktrees() == (1, 1)
