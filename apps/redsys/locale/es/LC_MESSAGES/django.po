@@ -46,7 +46,11 @@ msgstr "Empezar un pago desde la página de una mesa"
 msgid "Receive Redsys's payment notices"
 msgstr "Recibir los avisos de pago de Redsys"
 
-#: apps.py:55
+#: apps.py:56
+msgid "Online payments"
+msgstr "Pagos online"
+
+#: apps.py:57
 msgid "Settings"
 msgstr "Ajustes"
 

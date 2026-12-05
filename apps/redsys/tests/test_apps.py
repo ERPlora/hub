@@ -47,9 +47,12 @@ def test_it_takes_redsys_s_signed_notice_by_the_hub_s_door_with_its_own_permissi
     assert redsys().public_notifications == ["redsys.notify"]
 
 
-def test_its_menu_has_the_settings_tab_only_for_whoever_changes_them():
+def test_its_menu_opens_with_the_payments_and_keeps_settings_for_whoever_changes_them():
     entries = [(nav.id, str(nav.label), nav.icon, nav.path, nav.permission) for nav in redsys().navigation]
-    assert entries == [("settings", "Settings", "ion:settings-outline", "/redsys/settings", SETTINGS)]
+    assert entries == [
+        ("payments", "Online payments", "ion:card-outline", "/redsys/payments", VIEW),
+        ("settings", "Settings", "ion:settings-outline", "/redsys/settings", SETTINGS),
+    ]
 
 
 def test_its_permissions_and_what_each_role_gets():

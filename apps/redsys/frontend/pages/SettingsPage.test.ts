@@ -78,7 +78,10 @@ async function type(s: Awaited<ReturnType<typeof setup>>, name: string, value: s
 }
 
 describe('SettingsPage', () => {
-  itPaintsTheTabsItsSessionOpens(() => setup(), [['settings', 'Settings']]);
+  itPaintsTheTabsItsSessionOpens(() => setup(), [
+    ['payments', 'Online payments'],
+    ['settings', 'Settings'],
+  ]);
 
   it('says it is loading until the settings come', async () => {
     const s = await setup();
