@@ -51,8 +51,8 @@ case "$*" in
     echo "fake-mail $where $*" >> "$FAKE_CALLS"
     [ -z "${FAKE_MAIL_EXITS:-}" ] || exit 1
     while [ $# -gt 1 ]; do [ "$1" != --state-dir ] || state="$2"; shift; done
-    [ -n "${FAKE_MAIL_NEVER_READY:-}" ] || { mkdir -p "$state" && echo '{}' > "$state/ready"; }
     echo "$$" >> "$FAKE_PIDS"
+    [ -n "${FAKE_MAIL_NEVER_READY:-}" ] || { mkdir -p "$state" && echo '{}' > "$state/ready"; }
     exec sleep 120 ;;
   sync | "sync "*)
     echo "uv $where $*" >> "$FAKE_CALLS"
