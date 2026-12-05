@@ -3,18 +3,21 @@ Redsys again for it, or settles it as returned once it is made in Redsys's porta
 they are of high risk and no automation runs them, and their card names WHICH refund is decided — its amount, the check
 and the order, read by ``redsys.refund.get`` — not only its payment, which may have more than one."""
 
+from dataclasses import replace
+
 import pytest
 from django.utils import timezone
 from live import assistant as shared
-from live.errors import NotFound
+from live.errors import NotFound, PermissionDenied
 from live.operations import INTERNAL, get
 
 from apps.flow.queries.catalog import needs_a_person
 from apps.redsys.apps import CHANGE_PAYMENT, VIEW_PAYMENT
 from apps.redsys.models import Payment, Refund
 from base import assistant
+from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, ctx_for, make_payment, make_refund, run, settings_saved
+from .conftest import HUB_DB, A, B, ctx_for, make_payment, make_refund, run, settings_saved
 
 RETRY, MARK_DONE, GET = "redsys.refund.retry", "redsys.refund.mark_done", "redsys.refund.get"
 PREVIEWS = {
@@ -76,6 +79,25 @@ def test_a_refund_of_no_one_is_not_read():
     with pytest.raises(NotFound) as missing:
         run(GET, {"id": "0190a4c8-0000-7000-8000-000000000000"}, ctx_for("hub_employee"))
     assert missing.value.code == "redsys.refund_not_found"
+
+
+@HUB_DB
+def test_a_refund_of_another_business_is_neither_read_nor_named_on_a_card_here(hub_b):
+    with use_hub(hub_b):
+        theirs = make_refund(make_payment(status=Payment.Status.REFUND_PENDING), status=Refund.Status.FAILED)
+        assert run(GET, {"id": str(theirs.id)}, ctx_for("hub_employee", scope=B)).id == theirs.id
+    with pytest.raises(NotFound) as missing:
+        run(GET, {"id": str(theirs.id)}, ctx_for("hub_employee", scope=A))
+    assert missing.value.code == "redsys.refund_not_found"
+    failure, shown = assistant.cards.preview(ctx_for("hub_manager"), get(RETRY), {"id": str(theirs.id)})
+    assert shown is None and failure is not None
+
+
+@HUB_DB
+def test_without_seeing_the_online_payments_a_refund_is_not_read(two_owed):
+    nobody = replace(ctx_for("hub_employee"), permissions=frozenset({"sale.view_sale"}))
+    with pytest.raises(PermissionDenied):
+        run(GET, {"id": str(two_owed[0].id)}, nobody)
 
 
 @HUB_DB
