@@ -1,5 +1,5 @@
 // Routes → pages of the invoice app, and nothing else: menu, permissions and active apps come from the
-// server (`base.session.me`). Invoices, Quotes, Series and the Issuer, on the paths of the menu in apps.py, the sheet of
+// server (`base.session.me`). Invoices, Quotes, Series, the Issuer and the revenue report, on the paths of the menu in apps.py, the sheet of
 // a new manual invoice, the A4 of an issued invoice, the sheet of a quote, new or saved, and the sheet of the invoice of
 // an accepted quote, as their own pages (Back returns to where they were opened from).
 // Types only: `main.ts` globs this file eagerly and Vite hoists that glob above the shell's boot hooks.
@@ -59,6 +59,11 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/invoice/issuer',
     component: () => import('./pages/IssuerPage.vue'),
+    meta: { auth: true },
+  },
+  {
+    path: '/invoice/revenue',
+    component: () => import('./pages/RevenueReportPage.vue'),
     meta: { auth: true },
   },
   // The page a customer opens with the code on her ticket, without a session; base's public door serves its HTML.

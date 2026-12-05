@@ -675,9 +675,10 @@ Pasos:
   2. Cada panel es una tarjeta con su título e icono: una cifra (con lo que cuenta bajo el título, si su app lo
      dice), una lista con barras, una cronología, un gráfico o un trozo de la pantalla de su app, con sus textos en
      el idioma de quien mira. Cada cifra lleva el color de su medida, el mismo en todas las pantallas: ventas,
-     tickets e inventario, cada una el suyo. Las primeras cifras del tablero que tienen color lo encabezan en una
-     fila de color, una por color y de dos a cuatro; las demás van en una tarjeta clara con el color en su icono,
-     en el orden elegido. En el teléfono las cifras van de dos en dos. Una cifra con un estado que vigilar (la cola
+     tickets e inventario, cada una el suyo. Las primeras cifras del tablero que tienen color van en una fila de
+     color, una por color y de dos a cuatro, en el sitio de la primera de ellas: lo que va antes en el orden elegido
+     queda encima de la fila (de entrada, los ingresos del mes); las demás van en una tarjeta clara con
+     el color en su icono, en el orden elegido. En el teléfono las cifras van de dos en dos. Una cifra con un estado que vigilar (la cola
      de contingencia de VeriFactu cuando algo espera o ya ha fallado) lo dice en una etiqueta naranja o roja con
      icono, sin cambiar el color de la cifra. En una lista con barras, cada barra mide lo grande que es su cifra frente a la mayor
      de la lista, sea del signo que sea; una cifra negativa, como un descuadre de caja en el que faltó dinero o

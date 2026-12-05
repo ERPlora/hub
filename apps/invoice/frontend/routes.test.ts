@@ -14,6 +14,7 @@ vi.mock('./pages/QuotesPage.vue', () => ({ default: { name: 'QuotesPage' } }));
 vi.mock('./pages/QuoteSheetPage.vue', () => ({ default: { name: 'QuoteSheetPage' } }));
 vi.mock('./pages/SeriesPage.vue', () => ({ default: { name: 'SeriesPage' } }));
 vi.mock('./pages/IssuerPage.vue', () => ({ default: { name: 'IssuerPage' } }));
+vi.mock('./pages/RevenueReportPage.vue', () => ({ default: { name: 'RevenueReportPage' } }));
 vi.mock('./pages/PublicInvoicePage.vue', () => ({ default: { name: 'PublicInvoicePage' } }));
 
 describe('invoice routes.ts', () => {
@@ -28,11 +29,12 @@ describe('invoice routes.ts', () => {
       ['/invoice/quotes/:id/invoice', true, true, expect.any(Function)],
       ['/invoice/series', true, true, false],
       ['/invoice/issuer', true, true, false],
+      ['/invoice/revenue', true, true, false],
       ['/p/:slug/invoice/:code', false, false, false],
     ]);
   });
 
-  routeChecks(import.meta.url, routes, ['InvoicesPage', 'InvoiceSheetPage', 'InvoiceDocumentPage', 'QuotesPage', 'QuoteSheetPage', 'QuoteSheetPage', 'InvoiceSheetPage', 'SeriesPage', 'IssuerPage', 'PublicInvoicePage']);
+  routeChecks(import.meta.url, routes, ['InvoicesPage', 'InvoiceSheetPage', 'InvoiceDocumentPage', 'QuotesPage', 'QuoteSheetPage', 'QuoteSheetPage', 'InvoiceSheetPage', 'SeriesPage', 'IssuerPage', 'RevenueReportPage', 'PublicInvoicePage']);
 
   it('the sheet of a quote’s invoice gets the quote from its path', () => {
     const route = routes.find((r) => r.path === '/invoice/quotes/:id/invoice');
@@ -42,7 +44,7 @@ describe('invoice routes.ts', () => {
 
   it('has a page for every entry of the navigation of apps.py', () => {
     const paths = menuPaths('invoice');
-    expect(paths).toEqual(['/invoice/invoices', '/invoice/quotes', '/invoice/series', '/invoice/issuer']);
+    expect(paths).toEqual(['/invoice/invoices', '/invoice/quotes', '/invoice/series', '/invoice/issuer', '/invoice/revenue']);
     for (const path of paths) expect(routes.some((r) => r.path === path), path).toBe(true);
   });
 });

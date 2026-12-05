@@ -115,7 +115,7 @@ def test_roles():
     assert permissions_for_role([config], "hub_accountant") == {"invoice.view_invoice", "invoice.view_all_invoices"}
 
 
-def test_navigation_is_the_four_tabs_with_registered_icons():
+def test_navigation_is_the_five_tabs_with_registered_icons():
     entries = invoice().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     assert [
@@ -125,6 +125,7 @@ def test_navigation_is_the_four_tabs_with_registered_icons():
         ("quotes", "Quotes", "/invoice/quotes", "ion:pricetag-outline"),
         ("series", "Series", "/invoice/series", "ion:layers-outline"),
         ("issuer", "Issuer", "/invoice/issuer", "ion:storefront-outline"),
+        ("revenue", "Income", "/invoice/revenue", "ion:wallet-outline"),
     ]
 
 
@@ -137,6 +138,8 @@ def test_every_operation_is_described_for_the_assistant():
     assert set(ops) == {
         "invoice.invoice.list",
         "invoice.invoice.export",
+        "invoice.invoice.revenue",
+        "invoice.invoice.revenue_breakdown",
         "invoice.invoice.get",
         "invoice.invoice.by_source",
         "invoice.invoice.document",
@@ -414,9 +417,8 @@ def test_each_step_is_refreshed_by_the_events_that_change_its_query():
         assert set(step.refresh_on) <= set(live_registry.subscribable[step.operation]), step.key
 
 
-def test_the_app_brings_no_panels_nor_counters_to_the_home():
-    # The old module had neither `widgets` nor `bell`.
-    assert (list(invoice().widgets), list(invoice().bell)) == ([], [])
+def test_the_app_brings_no_counters_to_the_bell():
+    assert list(invoice().bell) == []
 
 
 def test_its_help_window_plays_the_app_s_tour_in_spanish_and_in_english():
@@ -445,3 +447,24 @@ def test_the_help_of_invoices_explains_how_the_customer_asks_for_the_full_invoic
     served, read = app_help.help_of(invoice(), language)
     assert served == language
     assert {flow.id: flow.screens for flow in read.flows}.get("INVOICE-F04") == ("invoices",)
+
+
+def test_the_home_gets_the_month_s_revenue_first_large_and_on_by_default_and_a_small_one_to_choose():
+    from live.meta import Widget
+
+    widgets = {widget.key: widget for widget in invoice().widgets}
+    assert all(isinstance(widget, Widget) for widget in widgets.values())
+    assert {
+        key: (widget.size, widget.component, widget.framed, widget.default, widget.order, widget.permission)
+        for key, widget in widgets.items()
+    } == {
+        "revenue": ("lg", "RevenuePanel", False, True, 10, "invoice.view_all_invoices"),
+        "revenue_small": ("sm", "RevenueFigure", False, False, None, "invoice.view_all_invoices"),
+    }
+    assert {str(widget.title) for widget in widgets.values()} == {"Income this month", "Income this month (small)"}
+    assert all(widget.icon == "ion:wallet-outline" for widget in widgets.values())
+    assert all(
+        list(widget.refresh_on) == ["invoice.invoice.issued", "invoice.invoice.rectified", "invoice.invoice.paid"]
+        for widget in widgets.values()
+    )
+

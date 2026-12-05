@@ -365,6 +365,22 @@ ninguna factura.»; si lo mandó la cuenta de ERPlora, «Datos recibidos de tu c
 Debajo, «Datos de cobro», con la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
 propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobro guardados.» (INVOICE-F27).
 
+### Ingresos
+Lo que ha entrado en el periodo, sin IVA: las facturas y los tiques emitidos, con las rectificativas restando. Una venta
+cobrada en el TPV ya deja su tique o su factura, así que todo está aquí sin sumar las ventas aparte. La ve quien ve las
+facturas de todos.
+
+#### Detalle
+Menú **Facturación → Ingresos** (también desde el panel «Ingresos de {mes}» del Inicio). Arriba, el periodo: «Este mes»,
+«Mes pasado», «Trimestre» y «Año», y debajo los días que cuenta («1–18 de diciembre de 2026»). En la fila en color,
+«Ingresos» (sin IVA, con «12 % frente a noviembre» y su flecha), «IVA repercutido» («Total con IVA …»), «Pendiente de
+cobro» («3 facturas, con IVA») y «Documentos emitidos» («Tique medio …»). Debajo, «Ingresos por mes» de los últimos 12
+meses con el del periodo resaltado, «Por tipo de IVA» (base imponible) y «Mejores clientes» (los cinco con más ingresos
+sin IVA). En la barra, el botón de descarga («Descargar en Excel») baja los documentos del periodo como la de **Facturas**;
+en el teléfono va al «⋮». Con IGIC o IPSI, cada «IVA» dice el impuesto del negocio.
+Cargando: las cifras y los gráficos en gris. Error: cada cifra y cada gráfico con «Reintentar». Sin documentos con
+cliente, «Mejores clientes» dice «Ningún documento con cliente en este periodo».
+
 ## Estados de cada pantalla
 
 | Estado | Qué ve la persona |
@@ -438,9 +454,9 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
 | INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
 | INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — cada correo que sale guarda ya su PDF, pero aún no se puede descargar (hub#3115) |
-| INVOICE-F44 | Ver en el Inicio los ingresos del mes | no hecho — la Facturación no pone ningún panel en el Inicio (hub#3121) |
-| INVOICE-F45 | Ver el informe de ingresos | no hecho — no hay pantalla de ingresos (hub#3121) |
-| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121) |
+| INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
+| INVOICE-F45 | Ver el informe de ingresos | hecho |
+| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — contesta los cuatro periodos del informe; un mes o un año concretos, no (hub#3129) |
 | INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130) |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
@@ -1696,60 +1712,52 @@ no son suyos.
 Implicados: INVOICE-F26, INVOICE-F34, INVOICE-F25, INVOICE-F33, INVOICE-F29
 
 ### INVOICE-F44 Ver en el Inicio los ingresos del mes
-Estado: no hecho — la Facturación no pone ningún panel en el Inicio (hub#3121)
+Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Inicio
 Pasos:
-1. En el tablero del Inicio sale de entrada la cifra «Ingresos de este mes»: lo facturado sin IVA desde el día 1 hasta
-   hoy, con las rectificativas ya restadas, en la moneda del negocio.
-2. Bajo la cifra, cómo va frente al mismo tramo del mes anterior, del día 1 al mismo día: «+12 % frente al mes anterior»,
-   en verde si sube y en rojo si baja. Si en ese tramo del mes anterior no se facturó nada, no hay comparación.
-3. Al tocar la cifra se abre el informe de ingresos de este mes.
-4. Con ⋮ («Personalizar panel») se puede añadir «Ingresos, últimos 12 meses»: una barra por mes con sus ingresos sin
-   IVA, del más antiguo al mes actual, con el nombre corto del mes debajo; encima salen el mes y su importe, los del mes
-   actual hasta que tocas otro.
-5. Los dos se ponen al día solos, sin recargar, cuando se emite o se rectifica un tique o una factura en cualquier
-   dispositivo del negocio.
-Entra: los mismos documentos que cuenta el informe de ingresos; el día de hoy, en la zona horaria del negocio.
-Sale: nada guardado.
-Si falla: un mes sin nada facturado dice 0,00 €, que es un cero de verdad. Una cifra que no se puede leer dice «No se pudo
-cargar» con «Reintentar», nunca la cifra de antes. Quien no ve las facturas de todos y los totales del negocio (un
-empleado) no tiene estos paneles.
-Implicados: BASE-F06, BASE-F07, BASE-F08, BASE-F119, INVOICE-F45
+1. En el Inicio, arriba del todo, el panel «Ingresos de diciembre» (el mes en curso del negocio, en su zona horaria) dice lo
+   que ha entrado este mes sin IVA, «del 1 al 18», y debajo el total con IVA.
+2. Si el mes anterior tuvo documentos, dice cuánto sube o baja frente a los mismos días de ese mes, con una flecha además
+   del color («12 % frente a noviembre»), y dibuja la línea acumulada del mes sobre la del mes anterior, discontinua y en
+   gris.
+3. Al pie, lo que viene de facturas y lo que viene de tiques, y lo que queda por cobrar de los documentos del mes con
+   cuántas facturas son («Pendiente de cobro 1.210,00 € · 3 facturas»), solo si queda algo.
+4. Toda la tarjeta lleva al informe de ingresos.
+5. En «Personalizar panel» está también la versión pequeña, «Ingresos del mes (pequeño)», con la cifra, la tendencia y una
+   minilínea.
+Entra: los documentos emitidos en el mes por su fecha de emisión.
+Sale: nada cambia. La cifra se mueve sola al emitir, rectificar o cobrar un documento. Cuentan las facturas y los tiques;
+una rectificativa resta en su mes; una venta anulada deja su tique y su rectificativa, que se compensan; la factura que
+sustituye a un tique no se cuenta otra vez.
+Si falla: mientras carga, sin nada emitido o con error, la tarjeta no abre el informe. Sin nada emitido dice «Aún no has
+emitido nada este mes» y ofrece «Crear factura» a quien puede emitir; si no se pudo leer, «Reintentar».
+Implicados: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 Ver el informe de ingresos
-Estado: no hecho — no hay pantalla de ingresos (hub#3121)
-Actor: propietario, administrador, responsable, gestoría
+Estado: hecho
+Actor: propietario, administrador, responsable, gestoría, asistente
 Pantalla: Ingresos
 Pasos:
-1. En **Facturación → Ingresos**, o tocando la cifra de ingresos del Inicio, elige el periodo: «Este mes», que sale de
-   entrada, «Mes pasado», «Este trimestre» o «Este año». Son meses, trimestres y años de calendario, y hoy es el día del
-   negocio, en su zona horaria.
-2. Arriba, cuatro cifras del periodo: «Ingresos sin IVA», con cómo va frente al mismo tramo del periodo anterior (si el
-   periodo aún no ha terminado, hasta el mismo día), en verde si sube y en rojo si baja; «Rectificado», lo que restan las
-   rectificativas, en negativo y ya descontado de los ingresos; «IVA», con el recargo de equivalencia si lo hay; y «Total
-   con IVA».
-3. Debajo, «Últimos 12 meses»: una barra por mes con sus ingresos sin IVA, hasta el mes actual.
-4. «Por tipo de IVA»: una fila por tipo con su base y su cuota; las filas suman los ingresos y el IVA de arriba.
-5. «Mejores clientes»: los diez que más han facturado en el periodo, sin IVA y con cuántos documentos; los tiques y las
-   facturas sin cliente van juntos en «Sin cliente».
-6. «Descargar en Excel» baja, por ejemplo, «ingresos-2026-12.xlsx»: los documentos que cuentan en el periodo, con las
-   mismas columnas que el Excel de las facturas emitidas. La suma de su columna «Total» es el «Total con IVA» del informe.
-Entra: los documentos emitidos en el periodo, por su fecha de expedición: los tiques, las facturas y las rectificativas,
-que restan. Cada venta cobrada en el TPV ya deja su tique o su factura, así que las ventas no se suman aparte. Una venta
-anulada deja su tique y su rectificativa, que se compensan. La factura completa que sustituye a un tique no cuenta: su
-importe ya está en el tique, aunque sea de otro mes. Una factura cuenta desde que se emite, cobrada o no. Los
-presupuestos no cuentan.
-Sale: nada guardado; el Excel no se guarda en el Hub.
-Si falla: un periodo sin nada facturado dice 0,00 € en sus cifras y «No hay documentos en este periodo» en las listas; sin
-nada en el tramo anterior, no hay comparación. Si no se puede leer: «No se ha podido cargar el informe de ingresos» con
-«Reintentar». Una venta cobrada que no se ha podido facturar cuenta cuando se emite su documento, en el día en que se
-emite. Quien no ve las facturas de todos y los totales del negocio (un empleado) no tiene la pantalla, y la API le
-responde que no tiene permiso.
+1. En **Facturación → Ingresos**, o desde el panel del Inicio, elige el periodo: este mes (por defecto), el mes pasado, el
+   trimestre o el año.
+2. Ve los días que cuenta, sus ingresos sin IVA con la comparación con el mismo tramo del periodo anterior, el IVA
+   repercutido con el total con IVA, lo pendiente de cobro de sus documentos y cuántos documentos se emitieron, con el
+   tique medio.
+3. Debajo, los últimos 12 meses con el del periodo resaltado, la base imponible por tipo de IVA y los cinco mejores
+   clientes, sin IVA.
+4. «Descargar en Excel» baja los documentos emitidos en esos días, como la descarga de la lista de facturas.
+5. Lo mismo se le puede preguntar al asistente («¿cuánto hemos facturado este mes?», «¿a qué clientes hemos facturado
+   más este año?»).
+Entra: el periodo; los documentos emitidos en él por su fecha de emisión, contados como en el panel del Inicio.
+Sale: nada cambia; todo se mueve solo al emitir, rectificar o cobrar un documento.
+Si falla: cada cifra y cada gráfico dicen que no se pudieron cargar y ofrecen «Reintentar»; quien no ve las facturas de
+todos no tiene la pestaña y la API le responde que no tiene permiso.
 Implicados: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Preguntar al asistente cuánto ha facturado el negocio
-Estado: no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121)
+Estado: no hecho — contesta este mes, el mes pasado, el trimestre y el año en curso, con las mismas cifras del informe; un
+mes o un año concretos («en octubre», «el año pasado»), no (hub#3129)
 Actor: propietario, administrador, responsable, gestoría, asistente
 Pantalla: asistente
 Pasos:
@@ -1824,6 +1832,8 @@ entera.
 | Las facturas, con búsqueda, filtros (también las vencidas sin cobrar), orden y páginas (hasta 100) | ver | F16 | `invoice.invoice.list` |
 | Una factura con sus líneas, desglose y enlaces, por su id o su número | ver | F17 | `invoice.invoice.get` |
 | Las facturas que deja la búsqueda y los filtros de la lista, en un Excel (una fila por factura y tipo de impuesto) | ver las de todos | F24 | `invoice.invoice.export` |
+| Los ingresos de un periodo: base, IVA y total, facturas y tiques, documentos y su media, pendiente de cobro, el acumulado por día y la comparación con el periodo anterior | ver las de todos | F44, F45, F46 | `invoice.invoice.revenue` |
+| El desglose de los ingresos de un periodo: los últimos 12 meses, la base por tipo de IVA y los cinco mejores clientes | ver las de todos | F45, F46 | `invoice.invoice.revenue_breakdown` |
 | El tique que abre su código (número, fecha y total) y, si ya la tiene, su factura completa con su QR de VeriFactu | la página pública | F04 | `invoice.public.ticket` |
 | La factura vigente de una venta | ver | F20 | `invoice.invoice.by_source` |
 | El documento imprimible (HTML A4) de una factura | ver | F18 | `invoice.invoice.document` |
@@ -2896,5 +2906,4 @@ Lo que no entra tiene su issue abierta:
 - Cambiar hablando lo que ya está en la hoja de un presupuesto o de una factura, aceptado o escrito a mano (INVOICE-F42):
   hub#3106.
 - Elegir de una lista el formato del número de una serie: hub#3007.
-- Los ingresos del mes en el Inicio, el informe de ingresos con su Excel y la pregunta al asistente por lo facturado
-  (INVOICE-F44, INVOICE-F45 e INVOICE-F46): hub#3121.
+- Preguntar al asistente por lo facturado en un mes o un año concretos (INVOICE-F46): hub#3129.
