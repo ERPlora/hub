@@ -33,6 +33,11 @@ def deployment(settings):
     return settings
 
 
+@pytest.fixture(autouse=True)
+def offline(nothing_leaves):
+    """No test of Redsys reaches the Internet: Redsys's doors are answered by ``respx`` where a test needs them."""
+
+
 @pytest.fixture
 def on_production(deployment):
     deployment.ERPLORA_ENVIRONMENT = "prod"
