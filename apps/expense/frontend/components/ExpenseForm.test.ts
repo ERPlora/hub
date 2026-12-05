@@ -1,0 +1,72 @@
+import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
+import type { DOMWrapper } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+
+import { expenseDetail } from '../__tests__/fixtures';
+import { draftOf, type ExpenseDraft } from '../lib/expenseDraft';
+import { flush, mountExpense } from '../__tests__/mount-expense';
+import ExpenseForm from './ExpenseForm.vue';
+
+async function setup(fields: Parameters<typeof expenseDetail>[0] = {}, errors = {}) {
+  const mounted = await mountExpense(ExpenseForm, {
+    props: {
+      modelValue: draftOf(expenseDetail(fields), 'en', { currency: 'EUR', decimals: 2 }),
+      errors,
+      readonly: false,
+    },
+  });
+  await mounted.live();
+  return mounted;
+}
+
+function type(input: Omit<DOMWrapper<Element>, 'exists'>, value: string): void {
+  (input.element as HTMLElement & { value: string }).value = value;
+  input.element.dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+}
+
+function latestDraft(mounted: Awaited<ReturnType<typeof setup>>): ExpenseDraft {
+  return mounted.wrapper.emitted('update:modelValue')?.at(-1)?.[0] as ExpenseDraft;
+}
+
+describe('ExpenseForm', () => {
+  it('edits every expense field with the shared date and money controls', async () => {
+    const s = await setup();
+    expect(s.wrapper.findAllComponents(MoneyInput).length).toBeGreaterThanOrEqual(4);
+    expect(s.wrapper.findAllComponents(DateField)).toHaveLength(2);
+    expect((s.wrapper.get('[data-testid="expense-form-kind"]').element as HTMLElement & { value?: string }).value).toBe('invoice');
+    expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { value?: string }).value).toBe('Iberdrola');
+    type(s.wrapper.get('[data-testid="expense-form-supplier"]'), 'New supplier');
+    await flush();
+    expect(latestDraft(s)).toMatchObject({ supplier_name: 'New supplier' });
+  });
+
+  it('adds and removes VAT lines', async () => {
+    const s = await setup();
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    expect(latestDraft(s).vat_breakdown).toHaveLength(2);
+    await s.wrapper.get('[data-testid="expense-vat-remove-0"]').trigger('click');
+    expect(latestDraft(s).vat_breakdown).toHaveLength(1);
+  });
+
+  it('shows an inline sum warning without blocking the form', async () => {
+    const s = await setup();
+    type(s.wrapper.get('[data-testid="expense-form-total"]'), '999.00');
+    await flush();
+    const notice = s.wrapper.getComponent(InlineFeedback);
+    expect(notice.props('heading')).toBe('The total does not add up');
+    expect(notice.text()).toContain('€121.00');
+  });
+
+  it('puts server field errors beside their controls', async () => {
+    const s = await setup({}, { supplier_name: 'Required', vat_breakdown: 'Add a VAT line' });
+    expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { errorText?: string }).errorText).toBe('Required');
+    expect(s.wrapper.text()).toContain('Add a VAT line');
+  });
+
+  it('keeps a confirmed expense read-only', async () => {
+    const s = await setup({ status: 'confirmed' });
+    await s.wrapper.setProps({ readonly: true });
+    expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { readonly?: boolean }).readonly).toBe(true);
+    expect(s.wrapper.find('[data-testid="expense-vat-add"]').exists()).toBe(false);
+  });
+});

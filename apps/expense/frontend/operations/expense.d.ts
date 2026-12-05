@@ -62,9 +62,20 @@ export interface ExpenseListInput {
   date_to?: string;
 }
 
-export interface ExpensePatchInput extends Partial<Omit<ExpenseDetail, 'id' | 'vat_breakdown'>> {
+export interface ExpensePatchInput {
   id: string;
-  vat_breakdown?: TaxLine[];
+  kind?: ExpenseKind;
+  supplier_name?: string;
+  supplier_tax_id?: string;
+  number?: string;
+  issue_date?: string | null;
+  vat_breakdown?: { base: number | null; rate: string; tax: number | null }[];
+  withholding_rate?: string | null;
+  withholding_amount?: number | null;
+  total?: number | null;
+  category?: ExpenseCategory | null;
+  paid?: boolean;
+  due_date?: string | null;
 }
 
 export interface Supplier {
