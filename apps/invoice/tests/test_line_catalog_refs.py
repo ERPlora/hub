@@ -108,7 +108,7 @@ def test_sending_the_same_rows_again_changes_nothing_and_dropping_a_reference_is
     assert list(stored(quote).lines.values_list("product_id", flat=True)) == [None, None]
 
 
-def test_a_manual_invoice_keeps_the_service_of_each_item(physio):
+def test_a_manual_invoice_and_its_rectification_keep_the_service_of_each_item(physio):
     invoice = manual(lines=[session(physio)])
     [line] = invoice.lines
     assert (line.service_id, line.product_id, line.tax_category_key, line.tax_rate) == (
@@ -118,6 +118,10 @@ def test_a_manual_invoice_keeps_the_service_of_each_item(physio):
         Decimal("0"),
     )
     assert InvoiceLine.objects.get(invoice_id=invoice.id).service_id == physio.id
+    rectification = run("invoice.invoice.rectify", {"number": invoice.number, "reason": "Wrong customer"}).invoice
+    assert list(InvoiceLine.objects.filter(invoice_id=rectification.id).values_list("service_id", flat=True)) == [
+        physio.id
+    ]
 
 
 def test_the_invoice_of_a_sale_and_the_full_invoice_that_replaces_it_carry_the_service_of_each_line(
