@@ -2,7 +2,7 @@
 Prefijo: REPORTS
 Alcance MVP: restaurante y peluquería (no viene en ninguna plantilla: la enciende desde la tienda quien quiere sacar
 gráficos de sus datos)
-Estado de la app: el cuaderno, sus pantallas, «Analizar» y las exportaciones están hechos; queda el panel de Inicio
+Estado de la app: el cuaderno, sus pantallas, «Analizar», las exportaciones y el panel de Inicio están hechos
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `reports`. Se escribe **antes** que el código: no se
@@ -94,8 +94,9 @@ cálculo**. En su «⋮»: **Pedir un cambio** (el icono del lápiz), que abre l
 **Eliminar**. En una pantalla estrecha, el selector, **Ver los datos** y **Ver el código** pasan al «⋮».
 
 #### El bloque como panel de Inicio
-Un bloque puesto en Inicio es un panel más del tablero: su primera cifra, su gráfico o su lista con barras, con el
-nombre del informe por título. Se calcula al abrir Inicio, con los permisos de quien mira, y al tocarlo abre el informe.
+Un bloque puesto en Inicio es un panel más del tablero: su primera cifra y su gráfico o su lista con barras, como se ven
+en el cuaderno, con el nombre del informe por título y lo que se pidió debajo; sin gráfico, la tarjeta de su primera
+cifra. Se calcula al abrir Inicio, con los permisos de quien mira, y al tocarlo abre el informe.
 
 ## Estados de cada pantalla
 
@@ -127,7 +128,7 @@ sugeridas, sin bloque; con los mensajes del mes gastados, «Has usado los mensaj
 | REPORTS-F10 | Exportar el informe a PDF y a Excel | hecho | todas |
 | REPORTS-F11 | Descargar la tabla de un bloque en CSV y su gráfico como imagen | parcial | todas |
 | REPORTS-F12 | Descargar el cuaderno para Jupyter | hecho | todas |
-| REPORTS-F13 | Poner un bloque en Inicio como panel | no hecho | todas |
+| REPORTS-F13 | Poner un bloque en Inicio como panel | hecho | todas |
 | REPORTS-F14 | Cambiar el periodo del informe | hecho | todas |
 
 ### REPORTS-F01 Calcular un bloque en el entorno aislado
@@ -356,20 +357,20 @@ Si falla: «No se ha podido exportar el informe.» con **Reintentar**.
 Implicados: REPORTS-F01, REPORTS-F10
 
 ### REPORTS-F13 Poner un bloque en Inicio como panel
-Estado: no hecho — falta el panel de Inicio de un bloque
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno · Inicio
 Pasos:
 1. En el «⋮» de un bloque de un informe guardado, pulsa **Poner en Inicio**. Solo lo ofrecen los bloques con una cifra,
    un gráfico o una lista con barras.
-2. El bloque sale en el tablero de Inicio de este dispositivo como un panel más, y en «Personalizar panel» de los demás,
-   entre los disponibles.
+2. Un aviso dice «Puesto en Inicio». El bloque sale al final del tablero de Inicio de este dispositivo como un panel
+   más, y en «Personalizar panel» de los demás, entre los disponibles.
 3. El panel se calcula al abrir Inicio, con los permisos de quien mira, y no cambia hasta volver a cargarlo. Al tocarlo
    se abre el informe.
-4. **Quitar de Inicio**, en el mismo menú, lo quita de todos los tableros.
+4. **Quitar de Inicio**, en el mismo menú, lo quita de todos los tableros («Quitado de Inicio»).
 Entra: el bloque guardado y los datos de quien mira Inicio.
-Sale: el bloque marcado para Inicio. No gasta mensajes.
+Sale: el bloque marcado para Inicio (`reports.block.updated`). No gasta mensajes.
 Si falla: como cualquier panel de Inicio: «No se pudo cargar» con **Reintentar**. Quien no puede ver informes no ve el
 panel; un bloque o un informe eliminado desaparece del tablero.
 Implicados: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
@@ -410,6 +411,7 @@ en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrec
 | El informe en Excel, con el último resultado de cada bloque que calculó quien lo pide | ver los informes | F10 | `reports.report.excel` |
 | La tabla de un bloque, o los datos de su gráfico, en CSV, del último resultado que calculó quien la pide | ver los informes | F11 | `reports.block.csv` |
 | El cuaderno para Jupyter: lo que se pidió y el cálculo de cada bloque | ver los informes | F12 | `reports.report.notebook` |
+| Los bloques puestos en Inicio de los informes guardados, cada uno con el nombre de su informe y lo que se pidió: un panel de Inicio cada uno | ver los informes | F13 | `reports.block.pinned` |
 
 ### Lo que ofrece: acciones
 
@@ -427,6 +429,8 @@ en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrec
 | Duplica un bloque justo debajo | pedir informes | F05 | `reports.block.duplicate` |
 | Mueve un bloque | pedir informes | F05 | `reports.block.move` |
 | Elimina un bloque | pedir informes | F05 | `reports.block.delete` |
+| Pone un bloque en Inicio | pedir informes | F13 | `reports.block.pin` |
+| Quita un bloque de Inicio | pedir informes | F13 | `reports.block.unpin` |
 
 ### Lo que avisa
 
@@ -437,7 +441,7 @@ en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrec
 | `reports.report.deleted` | Se elimina un informe | El informe (`id`) |
 | `reports.block.calculated` | Se pide, se cambia o se calcula otra vez un bloque | El bloque (`id`) y su informe (`report_id`) |
 | `reports.block.created` | Se duplica un bloque | El bloque (`id`) y su informe (`report_id`) |
-| `reports.block.updated` | Se mueve un bloque o cambia su tipo de gráfico | El bloque (`id`) y su informe (`report_id`) |
+| `reports.block.updated` | Se mueve un bloque, cambia su tipo de gráfico o se pone en Inicio o se quita | El bloque (`id`) y su informe (`report_id`) |
 | `reports.block.deleted` | Se elimina un bloque | El bloque (`id`) y su informe (`report_id`) |
 
 ### A qué reacciona
@@ -463,9 +467,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `period_from` y `period_to` para «Personalizado» (vacío = «Todo»), `created_at` y `updated_at`. Al abrir un cuaderno
   nuevo se borran los que esa persona tenía sin guardar: nunca hay más de uno por persona.
 - `Block`: el informe, `position`, `request` (lo que se pidió, con el cambio), `code` (el cálculo en Python), `sources`
-  (`[{key, params}]`: una lista y sus filtros), `chart` (`line`, `bar`, `list`, `table` o vacío, lo que dio el cálculo)
-  y el último resultado: `status` (`done`, `empty`, `failed`), `outputs`, `stdout`, `error_code`, `error_message`,
-  `traceback`, `duration_ms`, `corrected`, `calculated_at` y `calculated_by`.
+  (`[{key, params}]`: una lista y sus filtros), `chart` (`line`, `bar`, `list`, `table` o vacío, lo que dio el cálculo),
+  `pinned` (puesto en Inicio) y el último resultado: `status` (`done`, `empty`, `failed`), `outputs`, `stdout`,
+  `error_code`, `error_message`, `traceback`, `duration_ms`, `corrected`, `calculated_at` y `calculated_by`.
 - Claves UUIDv7. Las personas son `base.HubUser`. Ninguna clave ajena a otra app: una fuente es una clave de
   `apps/reports/sources.py`, que dice la operación de lista de su app.
 
@@ -552,10 +556,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 
 ### Lo que queda fuera
 
-- La imagen de un gráfico y el bloque en Inicio (`on_home`).
-- Una lista de las líneas de las ventas: sin ella, «¿qué productos se venden más?» no tiene de dónde salir, porque
-  **Exportar** del cuaderno y los de cada bloque (las operaciones ya están), la imagen de un gráfico y el bloque en
-  Inicio (`on_home`).
+- La imagen de un gráfico.
 - Nada de Informes viaja en la copia del negocio (`blueprint_stays`).
 - Mandar un informe por correo cada cierto tiempo.
 - Compartir un informe fuera del negocio o con un enlace.

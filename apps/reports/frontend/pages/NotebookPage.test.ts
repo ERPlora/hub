@@ -1,9 +1,11 @@
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { reactive } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { business } from '../../../../base/frontend/__tests__/business';
+import { widget } from '../../../../base/frontend/__tests__/home-fixtures';
+import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 import { flush, ionValue, mountReports } from '../__tests__/mount-reports';
 import { block, report } from '../__tests__/fixtures';
 import NotebookComposer from '../components/NotebookComposer.vue';
@@ -42,7 +44,11 @@ beforeEach(() => {
   mocks.retry.mockReset();
   mocks.confirm.mockClear();
   mocks.state = reactive({ busy: false, draft: '', files: [], usage: null, thread: { bubbles: [] } });
+  vi.stubGlobal('localStorage', memoryStorage());
 });
+afterEach(() => vi.unstubAllGlobals());
+
+const board = () => JSON.parse(localStorage.getItem('dashboard-hub') ?? 'null') as string[] | null;
 
 async function setup(saved = report()) {
   const m = await mountReports(NotebookPage, {
@@ -168,6 +174,38 @@ describe('NotebookPage', () => {
     await flush();
     expect(mocks.confirm).toHaveBeenCalled();
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/delete')?.body).toEqual({ id: 'b1' });
+  });
+
+  it("puts a saved block on this device's Home and takes it off every Home", async () => {
+    localStorage.setItem('dashboard-hub', JSON.stringify(['sale.today']));
+    const m = await setup();
+    m.answerBy({
+      '/api/reports/blocks/pin': [200, { ...block(), pinned: true }],
+      '/api/reports/blocks/unpin': [200, block()],
+      '/api/reports/blocks/recalculate': [200, block()],
+    });
+    const shown = () => m.wrapper.getComponent(ReportBlock);
+    expect(shown().props('saved')).toBe(true);
+    shown().vm.$emit('home', block(), true);
+    await flush();
+    expect(m.sent().find((call) => call.path === '/api/reports/blocks/pin')?.body).toEqual({ id: 'b1' });
+    expect(shown().props('block').pinned).toBe(true);
+    expect(board()).toEqual(['sale.today', 'reports.block.b1']);
+    shown().vm.$emit('home', { ...block(), pinned: true }, false);
+    await flush();
+    expect(m.sent().find((call) => call.path === '/api/reports/blocks/unpin')?.body).toEqual({ id: 'b1' });
+    expect(shown().props('block').pinned).toBe(false);
+  });
+
+  it("starts this device's Home from the recommended panels when it never chose its own", async () => {
+    const m = await setup();
+    m.answerBy({
+      '/api/reports/blocks/pin': [200, { ...block(), pinned: true }],
+      '/api/home/widgets': [200, { widgets: [widget('sale.today', { default: true }), widget('sale.chart'), widget('reports.block.b1')] }],
+    });
+    m.wrapper.getComponent(ReportBlock).vm.$emit('home', block(), true);
+    await flush();
+    expect(board()).toEqual(['sale.today', 'reports.block.b1']);
   });
 
   it('keeps a recalculation refusal beside its block with Retry', async () => {

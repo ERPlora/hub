@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { WidgetDef } from '../operations/home';
+import { addToBoard } from '../lib/home-board';
 import { accessibleName, errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
 import { widget as homeWidget } from '../__tests__/home-fixtures';
 import WidgetBoard from './WidgetBoard.vue';
@@ -80,6 +81,14 @@ describe('WidgetBoard', () => {
     const s = await setup();
     await s.show(CATALOGUE);
     expect(s.panels()).toEqual(['b.three', 'a.two']);
+  });
+
+  it('shows at once a panel another screen puts on this board while the Home is open', async () => {
+    const s = await setup();
+    await s.show([...CATALOGUE, widget('reports.block.b1')]);
+    await addToBoard('reports.block.b1', async () => CATALOGUE);
+    await flush();
+    expect(s.panels()).toEqual(['a.one', 'b.three', 'reports.block.b1']);
   });
 
   it('puts its first figures in colour in a row where the first of them is, one per colour, the rest in order', async () => {

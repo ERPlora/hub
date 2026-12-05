@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The Home's panels from the apps that are on and this person may see; the catalogue's defaults show until this
-// browser chooses. The choice lives in this browser (`dashboard-hub`): every person of this device shares it, and it
+// browser chooses. The choice lives in this browser (lib/home-board.ts): every person of this device shares it, and it
 // does not travel to another one. Its first figures with a colour go in a row in colour (lib/home-figures.ts) where the
 // first of them is: what comes before it in the order chosen goes above the row, the rest after it.
 import { InlineFeedback } from '@erplora/ui/components';
@@ -26,7 +26,8 @@ import { computed, ref } from 'vue';
 
 import type { WidgetDef } from '../operations/home';
 import { readJsonBlock } from '../lib/embedded';
-import { activeWidgetKeys, BOARD_STORAGE_KEY } from '../lib/home';
+import { activeWidgetKeys } from '../lib/home';
+import { keepBoard as choose, loadBoard } from '../lib/home-board';
 import { livelyRow } from '../lib/home-figures';
 import { useBaseI18n } from '../lib/i18n';
 import WidgetPanel from './WidgetPanel.vue';
@@ -34,16 +35,7 @@ import WidgetPanel from './WidgetPanel.vue';
 const { t } = useBaseI18n();
 const { data, status, refresh } = useLive('base.widget.list', {});
 
-function readChoice(): string[] | null {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(BOARD_STORAGE_KEY) ?? 'null');
-    return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === 'string') : null;
-  } catch {
-    return null;
-  }
-}
-
-const choice = ref<string[] | null>(readChoice());
+const choice = loadBoard();
 const picking = ref(false);
 
 /** The catalogue the shell embedded when the page loaded (`widget-list`, base/spa.py): the panels mount with the board,
@@ -60,16 +52,6 @@ const rest = computed(() => active.value.filter((widget) => !lively.value.includ
 const available = computed(() => catalogue.value.filter((widget) => !active.value.includes(widget)));
 const loading = computed(() => data.value === undefined && embedded === null && status.value !== 'error');
 const failed = computed(() => data.value === undefined && embedded === null && status.value === 'error');
-
-/** Keeps the choice; a browser that refuses to store (private mode, full) keeps it until the page closes. */
-function choose(keys: string[]): void {
-  choice.value = keys;
-  try {
-    localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(keys));
-  } catch (error) {
-    console.warn('base: could not keep the board in this browser', error);
-  }
-}
 
 const keys = () => active.value.map((widget) => widget.key);
 const add = (key: string) => choose([...keys(), key]);

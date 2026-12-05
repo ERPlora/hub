@@ -215,6 +215,8 @@ class BlockOut(Schema):
     code: str
     sources: list[SourceOut]
     chart: ChartView
+    #: On the Home of every device, as a panel.
+    pinned: bool
     #: The last result whoever asks calculated; none when someone else did, or nobody yet.
     result: BlockResultOut | None
 
@@ -225,6 +227,22 @@ class BlockRunOut(BlockOut):
 
 class DeletedOut(Schema):
     id: UUID
+
+
+class PinnedBlocksIn(Schema):
+    pass
+
+
+class PinnedBlockOut(Schema):
+    """A block on the Home, as its panel: the Home's list of panels takes its title and its props from it."""
+
+    id: UUID
+    title: str = Field(description="The name of its report: the panel's title.")
+    request: str = Field(description="What the block asked.")
+
+
+class PinnedBlocksOut(Schema):
+    rows: list[PinnedBlockOut]
 
 
 # Reports

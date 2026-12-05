@@ -69,6 +69,8 @@ class Block(UUIDModel):
     sources = models.JSONField(_("sources"), default=list, blank=True)
     # The kind the person chose for its chart; empty, as the code drew it.
     chart = models.CharField(_("chart"), max_length=8, choices=Chart.choices, blank=True)
+    # A panel of the Home of every device: whoever looks there sees it calculated with their own permissions.
+    pinned = models.BooleanField(_("on the Home"), default=False, db_default=False)
     status = models.CharField(_("status"), max_length=8, choices=Status.choices, blank=True)
     outputs = models.JSONField(_("outputs"), default=list, blank=True)
     stdout = models.TextField(_("printed output"), blank=True)

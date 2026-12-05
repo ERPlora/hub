@@ -1,4 +1,5 @@
-"""The writes on a report's blocks: keep a calculation's outcome, keep the chart chosen, duplicate, move and delete.
+"""The writes on a report's blocks: keep a calculation's outcome, keep the chart chosen, put it on the Home or take it
+off, duplicate, move and delete.
 
 Every write on a block holds its report's row first (``find_block(lock=True)``), so two writes never shuffle the
 order of one report at once."""
@@ -79,6 +80,38 @@ def set_chart(ctx: OperationContext, data: BlockChartIn) -> dict:
 
 
 @operation(
+    "reports.block.pin",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
+    permission="reports.manage",
+    input=BlockRefIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool: «Put on Home» in a block's menu.",
+        "risk": "high",
+    },
+)
+def pin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    return _set_pinned(ctx, data, pinned=True)
+
+
+@operation(
+    "reports.block.unpin",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
+    permission="reports.manage",
+    input=BlockRefIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool: «Remove from Home» in a block's menu.",
+        "risk": "high",
+    },
+)
+def unpin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    return _set_pinned(ctx, data, pinned=False)
+
+
+@operation(
     "reports.block.duplicate",
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
@@ -151,6 +184,15 @@ def delete_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     _touch(block.report)
     record_event(ctx, events.BLOCK_DELETED, {"id": str(data.id), "report_id": str(report_id)})
     return {"id": data.id}
+
+
+def _set_pinned(ctx: OperationContext, data: BlockRefIn, *, pinned: bool) -> dict:
+    me = acting_hub_user(ctx)
+    block = find_block(me, data.id, lock=True)
+    block.pinned = pinned
+    block.save(update_fields=["pinned"])
+    record_event(ctx, events.BLOCK_UPDATED, {"id": str(block.pk), "report_id": str(block.report_id)})
+    return block_out(block, me)
 
 
 def _of_report(report: Report, block_id) -> Block:

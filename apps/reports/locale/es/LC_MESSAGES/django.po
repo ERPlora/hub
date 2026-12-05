@@ -243,6 +243,10 @@ msgstr "código"
 msgid "chart"
 msgstr "gráfico"
 
+#: models.py:73
+msgid "on the Home"
+msgstr "en Inicio"
+
 #: models.py:72
 msgid "status"
 msgstr "estado"

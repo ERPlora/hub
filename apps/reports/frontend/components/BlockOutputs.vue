@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { BarChart, BarList, formatQuantity, LineChart, StatCard, type Money } from '@erplora/ui/components';
+import { StatCard, type Money } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonBadge, IonButton, IonItem, IonLabel } from '@ionic/vue';
-import { computed, shallowRef } from 'vue';
+import { computed } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ChartView, Output } from '../operations';
 import { figureText, tableCell, tableOfChart, type ChartOutput, type TableOutput } from '../lib/outputs';
+import BlockChart from './BlockChart.vue';
 import './report-block.css';
 
 const props = defineProps<{
@@ -18,35 +19,16 @@ const props = defineProps<{
 const emit = defineEmits<{ download: [file: Extract<Output, { type: 'file' }>] }>();
 const locale = useLocale();
 const t = useT();
-const touched = shallowRef('');
 const figures = computed(() => props.outputs.filter((output) => output.type === 'figure'));
 const texts = computed(() => props.outputs.filter((output) => output.type === 'text'));
 const chart = computed(() => props.outputs.find((output): output is ChartOutput => output.type === 'chart'));
 const rest = computed(() => props.outputs.filter((output) => output.type === 'table' || output.type === 'image' || output.type === 'file'));
 const kind = computed(() => props.chartView || chart.value?.kind || '');
+const drawn = computed(() => (kind.value === 'table' || kind.value === '' ? undefined : kind.value));
 const chartTable = computed(() => (chart.value ? [tableOfChart(chart.value, t('reports.block.value'))] : []));
-const barItems = computed(() => {
-  const current = chart.value;
-  if (!current) return [];
-  return current.labels.map((label, index) => {
-    const value = current.values[index] ?? null;
-    return { label, value, text: value === null ? '—' : formatQuantity(value, locale.value) };
-  });
-});
 
 function tone(index: number): 1 | 2 | 3 | 4 | 5 | 6 {
   return ((index % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6;
-}
-
-function showTouched(event: PointerEvent): void {
-  if (!chart.value || !(event.target instanceof Element)) return;
-  const area = event.target.closest('.ep-chart__area');
-  if (!area) return;
-  const rect = area.getBoundingClientRect();
-  const ratio = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0;
-  const index = Math.max(0, Math.min(chart.value.labels.length - 1, Math.floor(ratio * chart.value.labels.length)));
-  const value = chart.value.values[index];
-  touched.value = `${chart.value.labels[index]}: ${value === null ? '—' : formatQuantity(value, locale.value)}`;
 }
 
 function rowsOf(output: TableOutput, index: number): unknown[][] {
@@ -55,10 +37,7 @@ function rowsOf(output: TableOutput, index: number): unknown[][] {
 </script>
 
 <template>
-  <div
-    class="block-outputs"
-    @pointerdown="showTouched"
-  >
+  <div class="block-outputs">
     <p
       v-for="(output, index) in texts"
       :key="index"
@@ -80,33 +59,12 @@ function rowsOf(output: TableOutput, index: number): unknown[][] {
         :data-testid="`block-figure-${index}`"
       />
     </div>
-    <div
-      v-if="chart && kind !== 'table'"
-      class="block-outputs__chart"
-    >
-      <LineChart
-        v-if="kind === 'line'"
-        :labels="chart.labels"
-        :series="[{ label: chart.title || label, values: chart.values }]"
-        :description="chart.title || label"
-      />
-      <BarChart
-        v-else-if="kind === 'bar'"
-        :labels="chart.labels"
-        :series="[{ label: chart.title || label, values: chart.values }]"
-        :description="chart.title || label"
-      />
-      <BarList
-        v-else-if="kind === 'list'"
-        :items="barItems"
-        :description="chart.title || label"
-      />
-      <output
-        v-if="touched"
-        class="block-outputs__value ep-glass"
-        role="status"
-      >{{ touched }}</output>
-    </div>
+    <BlockChart
+      v-if="chart && drawn"
+      :chart="chart"
+      :kind="drawn"
+      :label="label"
+    />
     <template v-for="(output, index) in (kind === 'table' ? chartTable : rest)">
       <div
         v-if="output.type === 'table'"
