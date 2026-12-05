@@ -3,26 +3,34 @@ import { join } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
+import type { Provider } from './assistant-provider';
 import { A, capture, horizontalOverflow, hostPage, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { relayPass } from './outbox-relay';
+import { seededProvider } from './provider-helpers';
 
 const SHOTS = '/tmp/expense-kimi/screenshots';
 const SIZES = [390, 820, 1280] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const turnedOn: string[] = [];
+let provider: Provider | undefined;
 
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
+  provider = await seededProvider();
   const { context } = await hostPage(browser, A, { next: '/expense' });
   await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
   await context.close();
 });
 
 test.afterAll(async ({ browser }) => {
-  const { context } = await hostPage(browser, A);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
+  try {
+    const { context } = await hostPage(browser, A);
+    await turnOffTurnedOn(context, A, turnedOn);
+    await context.close();
+  } finally {
+    await provider?.close();
+  }
 });
 
 async function snap(page: Page, name: string): Promise<void> {
@@ -69,6 +77,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await uploaded;
           await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
           relayPass('a', true);
+          expect(provider?.seen.filter((seen) => seen.path === '/v1/chat/completions')).not.toHaveLength(0);
           await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
           await expect(shown(page).getByTestId('expense-form')).toBeVisible();
