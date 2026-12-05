@@ -85,7 +85,7 @@ describe('PaymentsPage: the live list', () => {
     const s = await setup();
     await s.show([]);
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No online payments yet');
-    expect(s.wrapper.findComponent(EmptyState).props('message')).toBe("They will appear here when a customer pays from their table's QR.");
+    expect(s.wrapper.findComponent(EmptyState).props('message')).toBe("They will show up here when a customer pays from their table's QR.");
     s.table().vm.$emit('update:search', 'missing');
     await s.reopen();
     await s.show([], 2);
@@ -147,7 +147,7 @@ describe('PaymentsPage: turning on Online orders', () => {
 
   it('tells whoever may turn apps on that tables cannot pay while Online orders is off', async () => {
     const s = await setup({ session: off(ADMIN) });
-    expect(s.inDoc('redsys-payments-online-order-off')?.textContent).toContain('Turn on Online orders so tables can pay.');
+    expect(s.inDoc('redsys-payments-online-order-off')?.textContent).toContain('Turn on Online orders so that tables can pay.');
   });
 
   it('says nothing to someone who may not turn apps on, nor with Online orders on', async () => {

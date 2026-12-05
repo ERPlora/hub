@@ -34,9 +34,9 @@
       "close": "Close",
       "reconnecting": "Reconnecting…",
       "empty": "No online payments yet",
-      "emptyMessage": "They will appear here when a customer pays from their table's QR.",
+      "emptyMessage": "They will show up here when a customer pays from their table's QR.",
       "noResults": "No results",
-      "onlineOrderOff": "Turn on Online orders so tables can pay.",
+      "onlineOrderOff": "Turn on Online orders so that tables can pay.",
       "search": "Search check or order…",
       "columns": {
         "created_at": "When",
