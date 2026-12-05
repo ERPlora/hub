@@ -17,7 +17,15 @@ export interface DraftLine {
   taxRate: string;
   /** On the invoice of a quote, the position of the quote's item this one invoices. */
   source?: number;
+  /** The product of Inventory or the service of Services the item was taken from. */
+  productId?: string;
+  serviceId?: string;
+  /** The tax category that gives its rate, until another rate is typed. */
+  taxCategoryKey?: string;
 }
+
+/** A line made before it has a place in the table. */
+export type NewLine = Omit<DraftLine, 'uid'>;
 
 const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
 
@@ -45,6 +53,12 @@ export function unreadablePrice(lines: readonly DraftLine[], money?: Money): num
   return index === -1 ? null : index + 1;
 }
 
+/** `line` with `value` typed into `field`: another rate no longer follows its tax category. */
+export function edited(line: DraftLine, field: 'description' | 'quantity' | 'price' | 'taxRate', value: string): DraftLine {
+  const retyped = field === 'taxRate' && value !== line.taxRate;
+  return { ...line, [field]: value, ...(retyped ? { taxCategoryKey: undefined } : {}) };
+}
+
 /** A line as the command takes it, its price in minor units of the business's `money` (call it once
  *  `unreadablePrice` found none). */
 export function linePayload(line: DraftLine, money?: Money): ConvertLineIn {
@@ -54,6 +68,9 @@ export function linePayload(line: DraftLine, money?: Money): ConvertLineIn {
     quantity: line.quantity.trim().replace(',', '.'),
     unit_price: centsFromAmount(line.price, money) ?? 0,
     tax_rate: line.taxRate.trim().replace(',', '.'),
+    ...(line.taxCategoryKey ? { tax_category_key: line.taxCategoryKey } : {}),
+    ...(line.productId ? { product_id: line.productId } : {}),
+    ...(line.serviceId ? { service_id: line.serviceId } : {}),
   };
   return line.source ? { ...item, quote_position: line.source } : item;
 }

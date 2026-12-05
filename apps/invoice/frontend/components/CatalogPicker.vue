@@ -1,0 +1,107 @@
+<script setup lang="ts">
+// «Add from the catalog» on a sheet's table (INVOICE-F47). It is offered while Inventory or Services is on for the person
+// and the catalog names a source they can take from (a first question of one row); a failed first question leaves it
+// offered, for the search to say what fails. The search stays open after each choice, for the next item.
+import { Combo, type ComboOption } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
+import { HubIcon } from '@erplora/ui/shell';
+import { IonButton } from '@ionic/vue';
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
+
+import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
+import { useLocale, useT } from '../composables/useT';
+import { catalogLine, catalogOption } from '../lib/catalog';
+import type { Money } from '../lib/format';
+import type { CatalogItemOut, CatalogSource } from '../operations/catalog';
+import type { NewLine } from './lines';
+
+const props = defineProps<{ money: Money }>();
+const emit = defineEmits<{ pick: [line: NewLine] }>();
+
+const t = useT();
+const locale = useLocale();
+const client = useLiveClient();
+const products = useAppOn('inventory', 'inventory.view_product');
+const services = useAppOn('service', 'service.view_service');
+const sources = shallowRef<CatalogSource[] | null>(null);
+const offered = computed(() => (products.value || services.value) && sources.value?.length !== 0);
+const open = shallowRef(false);
+const chosen = shallowRef<ComboOption | null>(null);
+const field = useTemplateRef<HTMLElement>('field');
+const label = computed(() => t('invoice.sheet.catalog.add'));
+let found = new Map<string, CatalogItemOut>();
+
+watch(
+  () => products.value || services.value,
+  async (on) => {
+    if (!on) return;
+    try {
+      sources.value = (await client.api.call('invoice.catalog_item.search', { limit: 1 })).sources;
+    } catch {
+      sources.value = null;
+    }
+  },
+  { immediate: true },
+);
+
+async function search(query: string): Promise<ComboOption[]> {
+  const text = query.trim();
+  const answer = await client.api.call('invoice.catalog_item.search', text ? { search: text } : {});
+  found = new Map(answer.rows.map((row) => [row.id, row]));
+  const kinds = { product: t('invoice.sheet.catalog.product'), service: t('invoice.sheet.catalog.service') };
+  return answer.rows.map((row) => catalogOption(row, { locale: locale.value, money: props.money, kinds }));
+}
+
+/** The one chosen goes to the table; the field shows it for one render and is empty again for the next. */
+async function take(option: ComboOption | null): Promise<void> {
+  const item = option && found.get(option.id);
+  if (!item) return;
+  emit('pick', catalogLine(item, locale.value, props.money));
+  chosen.value = option;
+  await nextTick();
+  chosen.value = null;
+}
+
+/** Opened, the field takes the focus and shows the first of the catalog. */
+async function toggle(): Promise<void> {
+  open.value = !open.value;
+  if (!open.value) return;
+  await nextTick();
+  const input = field.value?.querySelector<HTMLElement & { setFocus?: () => Promise<void> }>('ion-input');
+  await input?.setFocus?.();
+  input?.click();
+}
+</script>
+
+<template>
+  <ion-button
+    v-if="offered"
+    fill="clear"
+    :aria-label="label"
+    :title="label"
+    :aria-expanded="open ? 'true' : 'false'"
+    data-testid="sheet-add-catalog"
+    @click="toggle"
+  >
+    <HubIcon
+      slot="icon-only"
+      name="ion:search-outline"
+    />
+  </ion-button>
+  <div
+    v-if="offered && open"
+    ref="field"
+    class="sheet-catalog"
+  >
+    <Combo
+      :model-value="chosen"
+      :search="search"
+      :label="t('invoice.sheet.catalog.field')"
+      :placeholder="t('invoice.sheet.catalog.placeholder')"
+      :empty-label="t('invoice.sheet.catalog.empty')"
+      :clearable="false"
+      testid="sheet-catalog"
+      @update:model-value="take"
+    />
+  </div>
+</template>

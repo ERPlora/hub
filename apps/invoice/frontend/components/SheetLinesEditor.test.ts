@@ -5,6 +5,7 @@ import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
 import { sheetProposals } from '../__tests__/proposals';
 import { plain } from '../lib/format';
 import { sheetFigures } from '../lib/sheetFigures';
+import CatalogPicker from './CatalogPicker.vue';
 import type { DraftLine } from './lines';
 import SheetLinesEditor from './SheetLinesEditor.vue';
 
@@ -70,6 +71,25 @@ describe('SheetLinesEditor', () => {
     expect(s.find('sheet-add-item').text()).toBe('Item');
   });
 
+  it('adds what is chosen in the catalog as an item at the end of the table', async () => {
+    const s = await setup();
+    const shampoo = { kind: 'item' as const, description: 'Shampoo', quantity: '1', price: '10', taxRate: '21', taxCategoryKey: 'product.generic', productId: 'p1' };
+    expect(s.wrapper.findComponent(CatalogPicker).props('money')).toEqual(EUR);
+    s.wrapper.findComponent(CatalogPicker).vm.$emit('pick', shampoo);
+    await flush();
+    expect(s.lines.value.at(-1)).toEqual({ ...shampoo, uid: 5 });
+  });
+
+  it('an item from the catalog loses its tax category once another rate is typed, and keeps it for anything else', async () => {
+    const s = await setup();
+    s.lines.value = s.lines.value.map((line) => (line.uid === 2 ? { ...line, productId: 'p1', taxCategoryKey: 'product.generic' } : line));
+    await flush();
+    await s.find('sheet-row-2-description').setValue('Analysis, first week');
+    expect(s.lines.value[1]).toMatchObject({ description: 'Analysis, first week', taxCategoryKey: 'product.generic', productId: 'p1' });
+    await s.find('sheet-row-2-rate').setValue('10');
+    expect(s.lines.value[1]).toMatchObject({ taxRate: '10', taxCategoryKey: undefined, productId: 'p1' });
+  });
+
   it('says under a row what it lacks, and under the table that it needs an item', async () => {
     const s = await setup({ errors: { 'row-3': 'Write the text of the note.', lines: 'Add at least one item.' } });
     expect(s.text('sheet-row-3-error')).toBe('Write the text of the note.');
@@ -91,6 +111,7 @@ describe('SheetLinesEditor', () => {
     expect(s.text('sheet-row-2')).toContain('Analysis');
     expect(s.find('sheet-row-2-handle').exists()).toBe(false);
     expect(s.find('sheet-add-item').exists()).toBe(false);
+    expect(s.wrapper.findComponent(CatalogPicker).exists()).toBe(false);
   });
 
   it('paints the rows the assistant proposes at the end of their section, out of its subtotal, until accepted', async () => {

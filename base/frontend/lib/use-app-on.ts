@@ -1,4 +1,4 @@
-// What the till offers of another app: only while that app is on in the business and the person may read it.
+// What a screen offers of another app: only while that app is on in the business and the person may read it.
 import { useSession } from '@erplora/ui/shell';
 import { computed, type ComputedRef } from 'vue';
 
