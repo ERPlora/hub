@@ -45,6 +45,12 @@ def test_run_block_tells_how_a_block_is_written():
     assert "date_from" in description and "today" in description
 
 
+def test_run_block_says_the_code_has_no_network_and_a_percent_is_21_for_21_percent():
+    description = tools()["run_block"]["description"]
+    assert "no network" in description and "only with `data` and `params`" in description
+    assert "21 for 21 %, never 0.21" in description
+
+
 def test_run_block_takes_the_words_the_sources_and_the_code_and_never_a_title_for_the_model():
     parameters = tools()["run_block"]["parameters"]
     assert set(parameters["required"]) == {"request", "sources", "code"}

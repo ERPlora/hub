@@ -32,14 +32,15 @@ clock and come as datetimes.
 - `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
 `today`. Use them to name the period: the data is already filtered by it.
 - Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences in the \
-person's language; then its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`; then \
-one chart or one table:
+person's language; then its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a \
+percent as 21 for 21 %, never 0.21; then one chart or one table:
   - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
 index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
   - `show.table(dataframe)`: rows the person reads.
   - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
   - `show.file(name, content, media_type)`: a file to download, only when asked for one.
-- Labels and texts in the person's language. Nothing reaches the internet and no file but the sources exists.
+- Labels and texts in the person's language. The code has no network: reaching the internet or resolving a name hangs \
+about 20 s and fails, so compute only with `data` and `params`. No file but the sources exists.
 
 Calling it:
 - `request`: what the block answers, in the person's words and language, as its title.

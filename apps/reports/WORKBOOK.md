@@ -502,10 +502,11 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 
 - **La petición es un turno del asistente de la pestaña.** El cuaderno ofrece sus herramientas de página
   (`page_tools` de `base.assistant.turn`) mientras está abierto: `reports.tool.list` las da. `run_block` (su descripción
-  explica `data`, `params` y `show.*`, y sus parámetros dicen las columnas y los filtros de cada fuente que la persona
-  puede usar) la contesta la pantalla con `reports.block.run`, que guarda el bloque y devuelve en `told` lo que oye el
-  modelo: la frase, las cifras y las primeras filas, dentro del tope de lo que oye de una herramienta, o el error con
-  su traza para que lo corrija en el mismo turno, que no gasta otro mensaje. `cannot_answer` es para lo que ningún dato
+  explica `data`, `params` y `show.*`, que el código no tiene red y que un porcentaje es 21 para el 21 %, y sus
+  parámetros dicen las columnas y los filtros de cada fuente que la persona puede usar) la contesta la pantalla con
+  `reports.block.run`, que guarda el bloque y devuelve en `told` lo que oye el modelo: la frase, las cifras y las
+  primeras filas, dentro del tope de lo que oye de una herramienta, o el error con su traza para que lo corrija en el
+  mismo turno, que no gasta otro mensaje. `cannot_answer` es para lo que ningún dato
   contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Así la escritura no pide tarjeta ni el turno retiene
   el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
 - En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
