@@ -102,7 +102,8 @@ for (const language of ['es', 'en'] as const) {
     expect(component.find((field) => field.name === 'country_code')?.value).toBe(words.spain);
     await cancel(page);
 
-    // «Crea estas dos reglas»: each line of the batch carries its country by its name, in the order sent.
+    // «Crea estas dos reglas»: each rule of the batch is said as the Rules list names it, its country by its name, in
+    // the order sent.
     const batch = await datumOf(
       page,
       'tax__rule__bulk_create',
@@ -114,9 +115,9 @@ for (const language of ['es', 'en'] as const) {
       },
       'rules',
     );
-    expect((batch.value as { country_code: string }[]).map((line) => line.country_code)).toEqual([
-      words.germany,
-      words.france,
+    expect(batch.value).toEqual([
+      `${name} · ${words.germany} · ${words.rate('19')}`,
+      `${name} · ${words.france} · ${words.rate('20')}`,
     ]);
     await cancel(page);
 
