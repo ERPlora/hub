@@ -3649,7 +3649,7 @@ the support address to write to directly. In both cases what was written stays a
 Involved: BASE-F135, ACCOUNTS-F38
 
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:fc2d9d5f75fc -->
+<!-- from WORKBOOK.md sha256:c4022efe1019 -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
@@ -3661,7 +3661,9 @@ Steps:
   2. They write as in a chat and attach what is needed with the clip ("Attach files"): up to five files of any type per
      message, 20 MB in all, which they see before sending them and can remove. A message carries text (up to 10,000
      characters), files or both. Their account, the business, the screen they came from and their browser go with it.
-     Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it.
+     Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it. With a
+     keyboard and a mouse the cursor stays in the box to write the next one; on a touch screen the keyboard closes and
+     the box stays at the bottom, with the message in view.
   3. They see the whole conversation, support's messages with the name of who answers, and read back with "See earlier
      messages". Photos and videos show right there; any other file is downloaded. In the ERPlora app, a photo or a file,
      when tapped, is saved in the device's downloads folder, and a notice says where.
