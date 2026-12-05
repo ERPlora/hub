@@ -6,7 +6,8 @@
 // whether a check can be paid; and the bank's notice of it: the action, and what it starts (the payment charged, not
 // made, or to give back). And what the staff does with the payments: what a printed receipt starts, the list a step
 // reads, printing a receipt and the datum of a receipt left to print; deciding a payment needs a person, so it is no
-// action of an automation. Nothing is saved.
+// action of an automation. And its refund: what starts it (given back, or not given back by Redsys) and the read that
+// counts the refunds left to settle; retrying one or marking it returned is never a step. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
 import { eventsOpenIn, lookUp, option, stepsSaidAs, withAppsOn } from './flow-helpers';
@@ -42,6 +43,12 @@ const LANGUAGES = [
       print: 'Print the receipt of a card payment from a table',
       toPrint: 'Receipt to print',
     },
+    refund: {
+      done: 'a card payment from a table is given back',
+      failed: 'Redsys does not give back a card payment from a table',
+      count: 'Count the card payment refunds left to settle',
+      counted: 'How many',
+    },
   },
   {
     code: 'es',
@@ -70,6 +77,12 @@ const LANGUAGES = [
       get: 'Leer un pago con tarjeta desde una mesa',
       print: 'Imprimir el tique de un pago con tarjeta desde una mesa',
       toPrint: 'Tique por imprimir',
+    },
+    refund: {
+      done: 'se devuelve un pago con tarjeta desde una mesa',
+      failed: 'Redsys no devuelve un pago con tarjeta desde una mesa',
+      count: 'Contar las devoluciones de pagos con tarjeta por resolver',
+      counted: 'Cuántas',
     },
   },
 ] as const;
@@ -179,6 +192,38 @@ for (const language of LANGUAGES) {
         await toPrint.scrollIntoViewIfNeeded();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
         await capture(page, `FLOW-REDSYS-STAFF-data-${language.code}-${at}`);
+      });
+    });
+  }
+}
+
+for (const language of LANGUAGES) {
+  const words = language.refund;
+  for (const size of THREE_SIZES) {
+    const at = `${size.width}x${size.height}`;
+    test(`A refund of a card payment is said as what it is, in ${language.code} at ${at}`, async ({ browser }) => {
+      await withAppsOn({ browser, viewport: size, apps: ['redsys'] }, async (page) => {
+        const editor = await eventsOpenIn(page, language.code, language.happens);
+        await expect(option(page, 'flow-trigger-event', 'redsys.refund.done')).toHaveText(`${words.done} ${language.app}`);
+        const failed = option(page, 'flow-trigger-event', 'redsys.refund.failed');
+        await expect(failed).toHaveText(`${words.failed} ${language.app}`);
+        await failed.scrollIntoViewIfNeeded();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        await capture(page, `FLOW-REDSYS-REFUND-events-${language.code}-${at}`);
+        await failed.click();
+
+        await lookUp(editor, 's1', { operation: 'redsys.refund.count_pending', said: `${words.count} ${language.app}` });
+        await editor.locator('[data-testid=flow-editor-add-command]').click();
+        await editor.locator('[data-testid=flow-step-action-s2] input').click();
+        await expect(option(page, 'flow-step-action-s2', 'redsys.refund.retry')).toHaveCount(0);
+        await expect(option(page, 'flow-step-action-s2', 'redsys.refund.mark_done')).toHaveCount(0);
+        await option(page, 'flow-step-action-s2', 'task.task.create').click();
+        await editor.locator('[data-testid=flow-step-param-s2-title-insert]').click();
+        const counted = page.locator('[data-testid="flow-picker-steps.s1.count"]');
+        await expect(counted).toContainText(words.counted);
+        await counted.scrollIntoViewIfNeeded();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        await capture(page, `FLOW-REDSYS-REFUND-data-${language.code}-${at}`);
       });
     });
   }

@@ -1645,6 +1645,10 @@
               "mark_paid": "Dar por pagado",
               "mark_not_paid": "Dar por no pagado",
               "print_receipt": "Imprimir el tique"
+            },
+            "refund": {
+              "retry": "Reintentar la devolución",
+              "mark_done": "Dar por devuelta"
             }
           }
         }

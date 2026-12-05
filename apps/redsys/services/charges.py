@@ -1,6 +1,6 @@
 """Charging in Sales what a customer paid online, as any check is charged: the sale with its fiscal document, its
 receipt and what the kitchen had not got yet, with «Online payment». Whatever Sales refuses leaves the money to give
-back, in the same transaction."""
+back, in the same transaction, and asked of Redsys once it committed."""
 
 import logging
 from dataclasses import replace
@@ -11,6 +11,7 @@ from live.outbox import record_event
 
 from apps.redsys import events
 from apps.redsys.models import Payment, Refund
+from apps.redsys.services.refund_sending import owed
 from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
 from base.operations import call
 
@@ -71,8 +72,4 @@ def _charge_of(payment: Payment, method) -> dict:
 
 
 def _give_back(ctx: OperationContext, payment: Payment) -> None:
-    refund = Refund.objects.create(payment=payment, amount=payment.amount, reason=Refund.Reason.REJECTED)
-    payment.status = Payment.Status.REFUND_PENDING
-    payment.save(update_fields=["status"])
-    requested = {"id": str(refund.id), "payment_id": str(payment.id), "amount": refund.amount}
-    record_event(ctx, events.REFUND_REQUESTED, requested)
+    owed(ctx, payment, payment.amount, Refund.Reason.REJECTED)

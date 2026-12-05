@@ -24,7 +24,7 @@ SET_KEY = "redsys.settings.set_key"
 SETTINGS_TOOLS = ["redsys.settings.get", "redsys.settings.update"]
 TOOLS = [
     "redsys.payment.list", "redsys.payment.mark_not_paid", "redsys.payment.mark_paid", "redsys.payment.print_receipt",
-    *SETTINGS_TOOLS,
+    "redsys.refund.mark_done", "redsys.refund.retry", *SETTINGS_TOOLS,
 ]  # fmt: skip
 
 
