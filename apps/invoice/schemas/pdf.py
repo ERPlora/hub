@@ -1,4 +1,5 @@
-"""Schemas of the PDF of an invoice (INVOICE-F25) and of a quote (INVOICE-F33), and of the page they are printed from."""
+"""Schemas of the PDF of an invoice (INVOICE-F25) and of a quote (INVOICE-F33), of the copy of the one an email carried
+(INVOICE-F43), and of the page they are printed from."""
 
 from ninja import Field, Schema
 
@@ -17,6 +18,10 @@ class InvoicePdfOut(DocumentPdfOut):
 
 class QuotePdfOut(DocumentPdfOut):
     """The PDF of a quote."""
+
+
+class EmailCopyOut(DocumentPdfOut):
+    """The PDF one email carried, the very file its customer got."""
 
 
 class DocumentPageOut(Schema):
