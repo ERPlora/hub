@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 
 import type { Provider } from './assistant-provider';
-import { A, capture, horizontalOverflow, hostPage, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, capture, horizontalOverflow, hostPage, psql, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { relayPass } from './outbox-relay';
 import { seededProvider } from './provider-helpers';
 
@@ -77,6 +77,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await uploaded;
           await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
           relayPass('a', true);
+          expect(psql("select status || '|' || reading_failure || '|' || reading_attempts::text from expense_expense where file_name = 'expense-e2e.pdf'")).toBe('to_review||1');
           expect(provider?.seen.filter((seen) => seen.path === '/v1/chat/completions')).not.toHaveLength(0);
           await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
