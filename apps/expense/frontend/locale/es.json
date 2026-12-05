@@ -92,7 +92,7 @@
       "number": "Número de factura",
       "numberOptional": "Número de factura (opcional)",
       "vatLines": "Tipos de IVA",
-      "rate": "Tipo de IVA",
+      "rate": "% IVA",
       "addVat": "Añadir otro tipo de IVA",
       "removeVat": "Quitar tipo de IVA {n}",
       "withholding": "Retención (opcional)",

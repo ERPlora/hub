@@ -19,6 +19,11 @@ describe('ExpenseStats', () => {
     expect(mounted.wrapper.findAllComponents(StatCard).map((card) => card.props('loading'))).toEqual([true, true, true]);
   });
 
+  it('uses the compact three-column presentation on its own container', async () => {
+    const mounted = await setup();
+    expect(mounted.wrapper.get('[data-testid="expense-stats"]').classes()).toContain('expense-stats--compact');
+  });
+
   it('shows three figures that link to their filtered list', async () => {
     const mounted = await setup();
     await mounted.result('expense.expense.list', expensePage({ rows: [], total: 4 }), { status: 'to_review' });

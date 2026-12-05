@@ -92,7 +92,7 @@
       "number": "Invoice number",
       "numberOptional": "Invoice number (optional)",
       "vatLines": "VAT rates",
-      "rate": "VAT rate",
+      "rate": "VAT %",
       "addVat": "Add another VAT rate",
       "removeVat": "Remove VAT rate {n}",
       "withholding": "Withholding (optional)",

@@ -33,6 +33,7 @@ describe('ExpenseForm', () => {
     const s = await setup();
     expect(s.wrapper.findAllComponents(MoneyInput).length).toBeGreaterThanOrEqual(4);
     expect(s.wrapper.findAllComponents(DateField)).toHaveLength(2);
+    expect(s.wrapper.findAllComponents({ name: 'IonInput' }).some((input) => input.props('label') === 'VAT %')).toBe(true);
     expect((s.wrapper.get('[data-testid="expense-form-kind"]').element as HTMLElement & { value?: string }).value).toBe('invoice');
     expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { value?: string }).value).toBe('Iberdrola');
     type(s.wrapper.get('[data-testid="expense-form-supplier"]'), 'New supplier');

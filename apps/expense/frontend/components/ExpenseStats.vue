@@ -48,7 +48,7 @@ const cards = computed<Card[]>(() => {
 
 <template>
   <div
-    class="ep-stat-grid expense-stats"
+    class="ep-stat-grid expense-stats expense-stats--compact"
     data-testid="expense-stats"
   >
     <StatCard
@@ -70,6 +70,22 @@ const cards = computed<Card[]>(() => {
 
 <style scoped>
 .expense-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin-block-end: 12px;
+}
+.expense-stats > * {
+  grid-column: auto;
+}
+@container (max-width: 40rem) {
+  .expense-stats :deep(.ep-stat-card) {
+    min-height: 7rem;
+    padding: 8px;
+  }
+  .expense-stats :deep(.ep-stat-card__value) {
+    margin-top: 8px;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
 }
 </style>

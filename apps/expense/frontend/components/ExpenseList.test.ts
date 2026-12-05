@@ -40,6 +40,7 @@ describe('ExpenseList', () => {
       'registry', 'supplier_name', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid',
     ]);
     expect(s.prop<{ key: string; align?: string }[]>('columns').filter((column) => ['base', 'vat', 'total'].includes(column.key)).map((column) => column.align)).toEqual(['right', 'right', 'right']);
+    expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'status')?.minWidth).toBe('8rem');
     expect(s.wrapper.get('[data-testid="expense-registry"]').text()).toBe('—');
     expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('€100.00');
     expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('€21.00');

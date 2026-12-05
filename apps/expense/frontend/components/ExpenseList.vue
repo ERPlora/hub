@@ -83,7 +83,7 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 'low' },
   { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right' },
   {
-    key: 'status', label: t('expense.list.status'), cell: 'status',
+    key: 'status', label: t('expense.list.status'), cell: 'status', minWidth: '8rem',
     filter: { type: 'select', options: ['reading', 'to_review', 'confirmed'].map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
   },
   { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' } },
