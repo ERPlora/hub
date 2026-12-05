@@ -100,16 +100,12 @@ def _row(quote: Quote, position: int, row: QuoteLineIn, line: fiscal.Line | None
     )
 
 
-def _add_up(quote: Quote, lines: list[QuoteLine]) -> None:
-    quote.base_amount = sum(line.base_amount for line in lines)
-    quote.tax_amount = sum(line.tax_amount for line in lines)
-    quote.total_amount = quote.base_amount + quote.tax_amount
-
-
 def _write_lines(quote: Quote, lines: list[QuoteLine]) -> None:
     quote.lines.all().delete()
     QuoteLine.objects.bulk_create(lines)
-    _add_up(quote, lines)
+    quote.base_amount = sum(line.base_amount for line in lines)
+    quote.tax_amount = sum(line.tax_amount for line in lines)
+    quote.total_amount = quote.base_amount + quote.tax_amount
 
 
 def _same_lines(quote: Quote, lines: list[QuoteLine]) -> bool:
@@ -153,7 +149,12 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     valid_until = data.valid_until or date + VALIDITY
     _in_order(date, valid_until)
     start = new_document(data.template_id, data.blocks, data.notes)
+    series = quote_series_of_year(date.year, ctx)
+    sequence, number = take_quote_number(series)
     quote = Quote(
+        series=series,
+        sequence=sequence,
+        number=number,
         date=date,
         valid_until=valid_until,
         customer=card,
@@ -164,16 +165,11 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
         created_by=actor(ctx),
         updated_by=actor(ctx),
     )
-    # Priced before its number is taken: a refused row spends none.
-    lines = _lines(quote, data.lines)
-    quote.series = quote_series_of_year(date.year, ctx)
-    quote.sequence, quote.number = take_quote_number(quote.series)
-    _add_up(quote, lines)
+    quote.base_amount = quote.tax_amount = quote.total_amount = 0
     quote.save(force_insert=True)
-    QuoteLine.objects.bulk_create(lines)
-    record_event(
-        ctx, events.QUOTE_CREATED, {"quote_id": str(quote.id), "number": quote.number, "total": quote.total_amount}
-    )
+    _write_lines(quote, _lines(quote, data.lines))
+    quote.save(update_fields=["base_amount", "tax_amount", "total_amount"])
+    record_event(ctx, events.QUOTE_CREATED, {"quote_id": str(quote.id), "number": number, "total": quote.total_amount})
     return quote_detail(quote)
 
 
