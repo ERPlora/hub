@@ -184,6 +184,13 @@ export interface ToolListOut {
   tools: ToolOut[];
 }
 
+/** A report or a block exported to a file: a PDF, an Excel, a CSV or a Jupyter notebook. */
+export interface ExportFileOut {
+  filename: string;
+  content_type: string;
+  content_base64: string;
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'reports.report.list': { input: ReportListIn; output: ReportPageOut };
@@ -202,5 +209,9 @@ declare module '@erplora/ui/sdk' {
     'reports.block.duplicate': { input: BlockRefIn; output: BlockOut };
     'reports.block.move': { input: BlockMoveIn; output: BlockOut };
     'reports.block.delete': { input: BlockRefIn; output: DeletedOut };
+    'reports.report.pdf': { input: ReportRefIn; output: ExportFileOut };
+    'reports.report.excel': { input: ReportRefIn; output: ExportFileOut };
+    'reports.report.notebook': { input: ReportRefIn; output: ExportFileOut };
+    'reports.block.csv': { input: BlockRefIn; output: ExportFileOut };
   }
 }

@@ -1,13 +1,25 @@
-"""The periods of the revenue report, resolved on the business's day: where each starts and ends, the last day counted
-so far, and the same stretch of the period before it, to compare with."""
+"""The periods of the revenue report, and a given month or year, resolved on the business's day: where each starts and
+ends, the last day counted so far, and the same stretch of the period before it, to compare with."""
 
 import datetime as dt
 
 import pytest
+from live.errors import InvalidPayload
 
-from apps.invoice.revenue_periods import resolve
+from apps.invoice.revenue_periods import NOT_STARTED, resolve
 
 D = dt.date
+
+
+def stretches(resolved) -> tuple:
+    return (
+        resolved.start,
+        resolved.end,
+        resolved.up_to,
+        resolved.previous_start,
+        resolved.previous_end,
+        resolved.previous_up_to,
+    )
 
 
 @pytest.mark.parametrize(
@@ -30,20 +42,42 @@ D = dt.date
     ],
 )
 def test_a_period_is_resolved_on_the_business_day(period, today, expected):
-    resolved = resolve(period, today)
-    assert (
-        resolved.start,
-        resolved.end,
-        resolved.up_to,
-        resolved.previous_start,
-        resolved.previous_end,
-        resolved.previous_up_to,
-    ) == expected
+    assert stretches(resolve(period, today)) == expected
 
 
-def test_an_unknown_period_is_refused():
-    with pytest.raises(ValueError, match="next_week"):
-        resolve("next_week", D(2026, 12, 18))
+@pytest.mark.parametrize(
+    ("period", "today", "expected"),
+    [
+        # October, finished: whole, against the whole of September.
+        ("2026-10", D(2026, 12, 18), (D(2026, 10, 1), D(2026, 10, 31), D(2026, 10, 31), D(2026, 9, 1), D(2026, 9, 30), D(2026, 9, 30))),
+        # The month under way runs up to today, against the same days of the month before.
+        ("2026-12", D(2026, 12, 18), (D(2026, 12, 1), D(2026, 12, 31), D(2026, 12, 18), D(2026, 11, 1), D(2026, 11, 30), D(2026, 11, 18))),
+        # A month of another year.
+        ("2025-10", D(2026, 12, 18), (D(2025, 10, 1), D(2025, 10, 31), D(2025, 10, 31), D(2025, 9, 1), D(2025, 9, 30), D(2025, 9, 30))),
+        # January's month before is December of the year before.
+        ("2026-01", D(2026, 12, 18), (D(2026, 1, 1), D(2026, 1, 31), D(2026, 1, 31), D(2025, 12, 1), D(2025, 12, 31), D(2025, 12, 31))),
+        # A finished year, whole, against the whole year before.
+        ("2025", D(2026, 12, 18), (D(2025, 1, 1), D(2025, 12, 31), D(2025, 12, 31), D(2024, 1, 1), D(2024, 12, 31), D(2024, 12, 31))),
+        # The year under way runs up to today, against the same days of the year before.
+        ("2026", D(2026, 12, 18), (D(2026, 1, 1), D(2026, 12, 31), D(2026, 12, 18), D(2025, 1, 1), D(2025, 12, 31), D(2025, 12, 18))),
+    ],
+)
+def test_a_given_month_or_year_is_resolved_on_the_business_day(period, today, expected):
+    assert stretches(resolve(period, today)) == expected
+
+
+@pytest.mark.parametrize("period", ["2027", "2027-01", "2026-12"])
+def test_a_month_or_a_year_that_has_not_started_is_refused(period):
+    with pytest.raises(InvalidPayload) as refused:
+        resolve(period, D(2026, 11, 30))
+    assert refused.value.code == NOT_STARTED == "invoice.revenue_not_started"
+    assert set(refused.value.fields) == {"period"}
+
+
+@pytest.mark.parametrize("period", ["next_week", "2026-13", "2026-1", "1999", "26-10"])
+def test_an_unknown_period_is_refused(period):
+    with pytest.raises(ValueError, match=period):
+        resolve(period, D(2026, 12, 18))
 
 
 def test_every_period_has_the_name_its_screen_gives_it():

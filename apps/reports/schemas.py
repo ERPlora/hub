@@ -333,3 +333,11 @@ class ToolOut(Schema):
 
 class ToolListOut(Schema):
     tools: list[ToolOut]
+
+
+class ExportFileOut(Schema):
+    """A report or a block exported to a file, for the person to download."""
+
+    filename: str = Field(description="The file's name: the report's, or what the block asked.")
+    content_type: str = Field(description="The file's type: a PDF, an Excel, a CSV or a Jupyter notebook.")
+    content_base64: str = Field(description="The file, in base64.")

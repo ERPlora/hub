@@ -1,0 +1,34 @@
+<!doctype html>
+{% comment %}
+  A report as a PDF: its name, its period and who calculated it, then each block with what was asked and its outputs.
+  Every word and figure comes written in the reader's language from apps/reports/pdf.py, which prints it with its
+  stylesheet, reports/report.css; its images go inside the page.
+{% endcomment %}
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<title>{{ name }}</title>
+</head>
+<body>
+<h1>{{ name }}</h1>
+<p class="meta">{{ period }}</p>
+{% if calculated %}<p class="meta">{{ calculated }}</p>{% endif %}
+{% for block in blocks %}
+<section class="block">
+  <h2>{{ block.number }}. {{ block.request }}</h2>
+  {% if block.reason %}<p class="reason">{{ block.reason }}</p>{% endif %}
+  {% for part in block.parts %}
+    {% if part.kind == "text" %}<p>{{ part.text }}</p>
+    {% elif part.kind == "figures" %}<div class="figures">{% for figure in part.figures %}<div class="figure"><div class="label">{{ figure.label }}</div><div class="value">{{ figure.value }}</div></div>{% endfor %}</div>
+    {% elif part.kind == "table" %}<table>
+      {% if part.caption %}<caption>{{ part.caption }}</caption>{% endif %}
+      <thead><tr>{% for column in part.columns %}<th{% if column.number %} class="num"{% endif %}>{{ column.text }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in part.rows %}<tr>{% for cell in row %}<td{% if cell.number %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+    {% elif part.kind == "image" %}<img src="{{ part.src }}" alt="">
+    {% endif %}
+  {% endfor %}
+</section>
+{% endfor %}
+</body>
+</html>

@@ -1,10 +1,13 @@
-"""Fixtures of the reports tests: contexts per role, people who sign what they ask, and running an operation.
+"""Fixtures of the reports tests: contexts per role, people who sign what they ask, running an operation, and the report
+every export test writes to a file.
 
 Every test with the database runs as production does: inside business A's own database (``hub_a``, entered by
 ``in_business_a``). Business B (``hub_b``) has its own database beside it; a test of B asks for ``hub_b`` and enters it.
 """
 
+import base64
 import datetime as dt
+import io
 
 import pytest
 from live.context import OperationContext, Scope
@@ -12,6 +15,9 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import get
 
+from PIL import Image
+
+from apps.reports import exporting
 from apps.reports.models import Report
 from apps.sale.tests.conftest import make_user
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, factory_data, in_business_a
@@ -57,3 +63,52 @@ def ana(make_user):
 @pytest.fixture
 def marta(make_user):
     return make_user("marta", role="hub_manager")
+
+
+# The report an export writes: a block with every kind of output, as the isolated function hands them back
+
+#: When the report's blocks were calculated: 11:15 on the business's clock (Madrid).
+CALCULATED_AT = dt.datetime(2026, 12, 2, 10, 15, tzinfo=dt.UTC)
+
+
+def png() -> str:
+    """A small red PNG, in base64."""
+    buffer = io.BytesIO()
+    Image.new("RGB", (40, 20), "red").save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode()
+
+
+CHART = {"type": "chart", "kind": "bar", "title": "By weekday", "labels": ["Monday", "Tuesday"], "values": [300.25, 950]}
+TABLE = {
+    "type": "table",
+    "columns": ["Product", "Day", "At", "Paid", "Note"],
+    "rows": [
+        ["Espresso", "2026-11-03", "2026-11-03T09:30:00", True, '=HYPERLINK("x")'],
+        ["Tea", None, None, False, None],
+    ],
+}
+IMAGE = {"type": "image", "media_type": "image/png", "data": png()}
+SALES = [
+    {"type": "text", "text": "You sold 1,250.50."},
+    {"type": "figure", "label": "Takings", "value": 1250.5, "format": "currency"},
+    {"type": "figure", "label": "Tickets", "value": 48, "format": "number"},
+    {"type": "figure", "label": "Card share", "value": 21, "format": "percent"},
+    CHART,
+    TABLE,
+    IMAGE,
+    {"type": "file", "name": "secret-ledger.xlsx", "media_type": "application/octet-stream", "data": ""},
+]
+
+
+def block(request: str, outputs: list[dict] | None = None, code: str = "") -> dict:
+    """A block as the notebook reads it: with ``outputs``, calculated by whoever exports; without, never by them."""
+    result = None
+    if outputs is not None:
+        result = {"status": "done", "outputs": outputs, "error": None, "calculated_at": CALCULATED_AT}
+    return {"request": request, "code": code, "result": result}
+
+
+def seen(blocks: list[dict], language: str = "en", **report) -> exporting.Seen:
+    """November, this month, as Ana sees it in ``language``; ``report`` changes what it says of itself."""
+    fields = {"title": "November", "period": "this_month", "period_from": None, "period_to": None, "blocks": blocks}
+    return exporting.Seen({**fields, **report}, by="Ana", language=language, currency="EUR")
