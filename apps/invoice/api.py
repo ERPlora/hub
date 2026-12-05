@@ -14,7 +14,14 @@ from ninja.decorators import decorate_view
 
 from apps.invoice import queries, services
 from apps.invoice.schemas.document_templates import TemplateCreateIn, TemplateLogoIn, TemplateRefIn, TemplateUpdateIn
-from apps.invoice.schemas.emails import EmailListIn, QuoteEmailListIn, SendEmailIn, SendQuoteEmailIn
+from apps.invoice.schemas.emails import (
+    EmailCopyIn,
+    EmailListIn,
+    QuoteEmailCopyIn,
+    QuoteEmailListIn,
+    SendEmailIn,
+    SendQuoteEmailIn,
+)
 from apps.invoice.schemas.export import InvoiceExportIn
 from apps.invoice.schemas.revenue import RevenueIn
 from apps.invoice.schemas.invoices import (
@@ -131,6 +138,11 @@ async def invoice_print(request, data: DocumentIn):
 @bind(router, "invoice.email.list", "/invoice/emails")
 async def email_list(request, params: Query[EmailListIn]):
     return await run_operation(request, queries.emails.list_emails, params)
+
+
+@bind(router, "invoice.email.copy", "/invoice/emails/copy")
+async def email_copy(request, params: Query[EmailCopyIn]):
+    return await run_operation(request, queries.email_copies.email_copy, params)
 
 
 @bind(router, "invoice.email.send", "/invoice/emails/send")
@@ -323,6 +335,11 @@ async def quote_convert(request, data: QuoteConvertIn):
 @bind(router, "invoice.quote_email.list", "/invoice/quote_emails")
 async def quote_email_list(request, params: Query[QuoteEmailListIn]):
     return await run_operation(request, queries.emails.list_quote_emails, params)
+
+
+@bind(router, "invoice.quote_email.copy", "/invoice/quote_emails/copy")
+async def quote_email_copy(request, params: Query[QuoteEmailCopyIn]):
+    return await run_operation(request, queries.email_copies.quote_email_copy, params)
 
 
 @bind(router, "invoice.quote_email.send", "/invoice/quote_emails/send")
