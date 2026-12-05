@@ -55,6 +55,8 @@ class Source:
     order: dict
     #: The filters of its list that the report's period sets: its first and last day.
     date_filters: tuple[str, str] | None = None
+    #: What the assistant is told it answers, when its label alone does not say it.
+    about: str = ""
 
     @property
     def app(self) -> str:
@@ -65,6 +67,15 @@ SOURCES: dict[str, Source] = {
     source.key: source
     for source in (
         Source("sales", "sale.sale.list", _("the sales"), {"sort": "created_at", "dir": "asc"}, ("date_from", "date_to")),
+        Source(
+            "sale_lines",
+            "sale.sale_line.list",
+            _("the lines of the sales"),
+            {"sort": "created_at", "dir": "asc"},
+            ("date_from", "date_to"),
+            about="One row per product or service charged in a sale: what sells the most or the least, by product or "
+            "by category.",
+        ),
         Source("products", "inventory.product.list", _("the products"), {"sort": "created_at"}),
         Source("customers", "customer.customer.list", _("the customers"), {"sort": "created_at", "descending": False}),
         Source(

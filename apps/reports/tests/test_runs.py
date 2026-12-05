@@ -9,9 +9,11 @@ import csv
 import datetime as dt
 import io
 import json
+from collections import Counter
 
 import pytest
 from django.db import connections
+from live.context import system_context
 from live.models import OutboxEvent
 from live.operations import get
 
@@ -22,7 +24,7 @@ from apps.reports.schemas import RunnerAnswer
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 
-from .conftest import HUB_DB_COMMITTED, B, ctx_for, person_ctx
+from .conftest import HUB_DB_COMMITTED, A, B, ctx_for, person_ctx, run
 
 pytestmark = HUB_DB_COMMITTED
 
@@ -144,6 +146,39 @@ def test_without_the_function_the_block_fails_with_retry_and_nothing_is_calculat
     Customer.objects.create(name="Ana García")
     block = ask(notebook(), person_ctx(ana))
     assert (block.result.status, block.result.error.code) == ("failed", "runner_unavailable")
+
+
+# What sells most and least
+
+TOP_PRODUCTS = """sold = data["sale_lines"].groupby("name")["quantity"].sum().sort_values(ascending=False)
+show.text(f"{sold.index[0]} sells the most and {sold.index[-1]} the least.")
+show.chart(sold, kind="list", title="Units sold")"""
+
+
+def charge(key: str, *lines: tuple[str, str]) -> None:
+    data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
+    run("sale.sale.complete", {**data, "payments": [{"method": "card"}]})
+
+
+def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_the_sales(function, ana, factory_data):
+    for name, sku, price in (("Coffee", "COF", 150), ("Lunch", "LUN", 1200), ("Water", "WAT", 100)):
+        data = {"name": name, "sku": sku, "price": price, "tax_category_key": "restaurant.drink"}
+        run("inventory.product.create", data, system_context(A))
+    charge("top-products-0001", ("COF", "3"), ("LUN", "2"))
+    charge("top-products-0002", ("COF", "1"), ("WAT", "1"))
+    ranking = {"type": "chart", "kind": "list", "title": "Units sold", "labels": ["Coffee", "Lunch", "Water"],
+               "values": [4.0, 2.0, 1.0]}
+    fn = function(done({"type": "text", "text": "Coffee sells the most and Water the least."}, ranking))
+    asked = "Which products sell the most and which the least?"
+    block = ask(notebook(period="this_month"), person_ctx(ana), code=TOP_PRODUCTS, request=asked, key="sale_lines")
+    [(event, _tenant)] = fn.calls
+    assert (event["code"], list(event["sources"])) == (TOP_PRODUCTS, ["sale_lines"])
+    sold = Counter()
+    for row in fn.table(source="sale_lines"):
+        sold[row["name"]] += float(row["quantity"])
+    assert sold.most_common() == [("Coffee", 4.0), ("Lunch", 2.0), ("Water", 1.0)]
+    assert (block.request, block.result.status) == (asked, "done")
+    assert block.result.outputs[1].labels == ["Coffee", "Lunch", "Water"]
 
 
 # Recalculating
