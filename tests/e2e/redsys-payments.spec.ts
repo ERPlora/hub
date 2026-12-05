@@ -1,108 +1,146 @@
 // flow: REDSYS-F07 REDSYS-F08 REDSYS-F09 REDSYS-F11
-import { writeFileSync } from 'node:fs';
+// Redsys › Online payments as the owner of `a` uses it. A table's phone starts paying its check by card and Redsys's
+// confirmation never comes, so the payment shows unconfirmed. The owner finds it by its order number, opens it, marks it
+// as paid once the dialog asks (the check is charged in Sales), prints its receipt on the device (no receipt printer
+// takes it here), and retries and then marks as returned a refund Redsys did not answer. Each action's own call answers
+// 200. Neither Redsys nor the AEAT is reached: the refund is asked again with no key saved, so nothing leaves.
+import { type BrowserContext, expect, type Page, type Request, test } from '@playwright/test';
 
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { browserPrints, stubBrowserPrint } from './browser-print';
+import { confirmDialog } from './flow-helpers';
+import { A, api, capture, login, psql, shown } from './helpers';
+import { spanishContext } from './home-helpers';
+import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
+import { endPhoneRun, publicCall, startPhoneRun } from './online-order-helpers';
+import { relayPass } from './outbox-relay';
+import { checkToPay, forgetRedsys, insertRefund } from './redsys-payments';
+import { capturedAtEachSize, THREE_SIZES } from './screen';
+import { rowAction } from './service-helpers';
 
-import { A, capture, horizontalOverflow, login, psql } from './helpers';
-import { forgetPayments, insertPayment, insertRefund } from './redsys-payments';
+const TABLE = 'redsys-payments';
 
-const RUN = String(Date.now()).slice(-9);
-const ORDERS = [`300${RUN}`, `400${RUN}`, `500${RUN}`];
-const SIZES = [
-  { width: 390, height: 844 },
-  { width: 768, height: 1024 },
-  { width: 1280, height: 900 },
-];
-
-let owner: BrowserContext;
-let page: Page;
-let paidId = '';
-let unconfirmedId = '';
-let refundPaymentId = '';
-let refundId = '';
-const sent: { path: string; body: Record<string, unknown> }[] = [];
-
-async function answerAction(path: string, body: Record<string, unknown>): Promise<void> {
-  await page.route(`**/api/redsys/${path}`, async (route) => {
-    sent.push({ path, body: route.request().postDataJSON() });
-    await route.fulfill({ json: body });
+/** The POSTs `page` sends to `/api/redsys/<path>`, counted from now on. */
+function postsTo(page: Page, path: string): Request[] {
+  const sent: Request[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === `/api/redsys/${path}`) sent.push(request);
   });
+  return sent;
 }
 
-test.beforeAll(async ({ browser }) => {
-  forgetPayments(ORDERS);
-  paidId = insertPayment(ORDERS[0], 'paid', true, 'e2e Table 4');
-  unconfirmedId = insertPayment(ORDERS[1], 'unconfirmed', false, 'e2e Table 8');
-  refundPaymentId = insertPayment(ORDERS[2], 'refund_pending', false, 'e2e Table 12');
-  refundId = insertRefund(refundPaymentId);
-  owner = await browser.newContext({ viewport: SIZES[2] });
-  page = await owner.newPage();
-  await login(page, A, '/redsys/payments');
-  await answerAction('payments/print_receipt', { queued: true, job_id: 'j1', printer: 'Till' });
-  await answerAction('payments/mark_paid', { id: unconfirmedId, status: 'paid' });
-  await answerAction('payments/mark_not_paid', { id: unconfirmedId, status: 'not_paid' });
-  await answerAction('refunds/retry', { id: refundPaymentId, status: 'refund_pending' });
-  await answerAction('refunds/mark_done', { id: refundPaymentId, status: 'partly_refunded' });
-});
+/** The answer of the next POST `page` sends to `/api/redsys/<path>`. */
+const answerOf = (page: Page, path: string) =>
+  page.waitForResponse((response) => new URL(response.url()).pathname === `/api/redsys/${path}` && response.request().method() === 'POST');
 
-test.afterAll(async () => {
-  forgetPayments(ORDERS);
-  await owner?.close();
-});
+/** The list searched by `order`, the payment's order number: its one row. */
+async function rowOf(page: Page, order: string) {
+  await shown(page).locator(`[data-testid=${TABLE}-search] input`).fill(order);
+  const row = shown(page).locator(`[data-testid=${TABLE}-row]`).filter({ hasText: order });
+  await expect(shown(page).locator(`[data-testid=${TABLE}-row]`)).toHaveCount(1);
+  return row;
+}
 
-test('the manager lists, opens, prints, decides and settles the online payments', async () => {
-  await page.goto(`${A}/redsys/payments`);
-  await expect(page.locator('[data-testid=redsys-payments]')).toBeVisible();
-  for (const size of SIZES) {
-    await page.setViewportSize(size);
-    await expect(page.getByText('e2e Table 4', { exact: true })).toBeVisible();
-    expect(await horizontalOverflow(page), `${size.width}x${size.height}`).toBe(0);
-    const name = `REDSYS-PAYMENTS-${size.width}x${size.height}`;
-    writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, name));
-  }
+/** A table of the run whose phone started paying `quantity` of the run's dish: the payment's id, title and order. */
+async function unconfirmedPayment(phoneRun: Awaited<ReturnType<typeof startPhoneRun>>, number: string) {
+  const made = await checkToPay(phoneRun, number, '2');
+  await phoneRun.phone.goto(`${A}/p/a/order/${made.code}`);
+  const check = await publicCall<{ version: number }>(phoneRun.phone, 'online_order.public.check', { code: made.code });
+  const pay = { code: made.code, order_id: made.checkId, version: check.body.version };
+  const started = await publicCall<{ id: string }>(phoneRun.phone, 'online_order.public.pay', pay);
+  expect(started.status, JSON.stringify(started.body)).toBe(200);
+  const read = await api<{ title: string; order_number: string }>(phoneRun.owner, A, 'GET', `/redsys/payments/detail?id=${started.body.id}`);
+  return { id: started.body.id, checkId: made.checkId, ...read.data };
+}
 
-  await page.getByText('e2e Table 4', { exact: true }).click();
-  await expect(page.locator('[data-testid=redsys-payment-detail]')).toContainText('283912');
-  await page.locator('[data-testid=redsys-payment-print]').click();
-  await expect.poll(() => sent.filter((call) => call.path === 'payments/print_receipt').length).toBe(1);
-  expect(sent.at(-1)?.body).toEqual({ id: paidId });
-  await page.keyboard.press('Escape');
-
-  await page.getByRole('button', { name: 'Mark as paid: e2e Table 8' }).click();
-  await expect(page.getByRole('alertdialog')).toBeVisible();
-  expect(sent.filter((call) => call.path === 'payments/mark_paid')).toEqual([]);
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Mark as paid' }).click();
-  await expect.poll(() => sent.filter((call) => call.path === 'payments/mark_paid').length).toBe(1);
-
-  await page.getByRole('button', { name: 'Mark as not paid: e2e Table 8' }).click();
-  await expect(page.getByRole('alertdialog')).toBeVisible();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Mark as not paid' }).click();
-  await expect.poll(() => sent.filter((call) => call.path === 'payments/mark_not_paid').length).toBe(1);
-
-  await page.getByText('e2e Table 12', { exact: true }).click();
-  const detail = page.locator('[data-testid=redsys-payment-detail]');
-  await expect(detail).toContainText('SIS0057');
-  await page.locator(`[data-testid=redsys-refund-${refundId}-retry]`).click();
-  await expect.poll(() => sent.filter((call) => call.path === 'refunds/retry').length).toBe(1);
-  expect(sent.at(-1)?.body).toEqual({ id: refundId });
-  await page.locator(`[data-testid=redsys-refund-${refundId}-mark-done]`).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Mark as returned' }).click();
-  await expect.poll(() => sent.filter((call) => call.path === 'refunds/mark_done').length).toBe(1);
-  expect(sent.at(-1)?.body).toEqual({ id: refundId });
-  expect(psql(`select count(*) from redsys_payment where id in ('${paidId}', '${unconfirmedId}', '${refundPaymentId}')`)).toBe('3');
-});
-
-test('the payments speak Spanish on a tablet', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'es-ES', viewport: SIZES[1] });
-  const spanish = await context.newPage();
+test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles the online payments', async ({ browser }) => {
+  const stamp = Date.now();
+  snapshotSeries();
+  const dish = { name: `Online dish ${stamp}`, sku: `E2E-INV-RPAY${stamp}`, price: 750 };
+  const phoneRun = await startPhoneRun(browser, `Payments ${stamp}`, dish);
+  const { owner, page } = phoneRun;
+  let checkId = '';
+  let spanish: BrowserContext | undefined;
   try {
-    await login(spanish, A, '/redsys/payments');
-    await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-    await spanish.reload();
-    await expect(spanish.locator('[data-testid=redsys-payments]')).toContainText('Pagos online');
-    await expect(spanish.locator('[data-testid=redsys-payments]')).toContainText('Por imprimir');
-    writeFileSync(test.info().outputPath('REDSYS-PAYMENTS-ES-768x1024.png'), await capture(spanish, 'REDSYS-PAYMENTS-ES-768x1024'));
+    await ensureIssuer(owner);
+    const payment = await unconfirmedPayment(phoneRun, `R${stamp % 1000}`);
+    checkId = payment.checkId;
+
+    // REDSYS-F08: the list and the payment's window.
+    await page.goto(`${A}/redsys/payments`);
+    const row = await rowOf(page, payment.order_number);
+    await expect(row).toContainText('Unconfirmed');
+    await expect(row).toContainText('€15.00');
+    await capturedAtEachSize(page, 'REDSYS-F08-payments', `${TABLE}-row`);
+    await row.getByText(payment.title, { exact: true }).click();
+    await expect(shown(page).locator('[data-testid=redsys-payment-lines]')).toContainText(`2× ${dish.name}`);
+    await expect(shown(page).locator('[data-testid=redsys-payment-order]')).toContainText(payment.order_number);
+    await capturedAtEachSize(page, 'REDSYS-F08-payment-detail', 'redsys-payment-facts');
+    await shown(page).locator('[data-testid=redsys-payment-close]').click();
+
+    // REDSYS-F09: marked as paid only once the dialog is answered; the check is charged in Sales.
+    const decided = postsTo(page, 'payments/mark_paid');
+    const paid = answerOf(page, 'payments/mark_paid');
+    await rowAction(page, TABLE, payment.id, 'mark-paid');
+    await confirmDialog(page, `Mark ${payment.title} as paid?`, async () => expect(decided).toHaveLength(0));
+    const answer = await paid;
+    expect([answer.status(), await answer.json()]).toEqual([200, { id: payment.id, status: 'paid' }]);
+    const charged = await api<{ status: string }>(owner, A, 'GET', `/sale/orders/detail?order_id=${checkId}`);
+    expect(charged.data.status).toBe('completed');
+    await expect(row).toContainText('Paid');
+    await expect(row).toContainText('To print');
+
+    // REDSYS-F07: no receipt printer takes it, so the device prints it and only then is it noted as printed.
+    await stubBrowserPrint(page);
+    const printed = postsTo(page, 'payments/print_receipt');
+    const onDevice = page.waitForResponse(
+      (response) => response.url().endsWith('/api/redsys/payments/print_receipt') && response.request().postDataJSON()?.on_device === true,
+    );
+    await rowAction(page, TABLE, payment.id, 'print');
+    expect((await onDevice).status()).toBe(200);
+    expect(printed.map((request) => request.postDataJSON())).toEqual([{ id: payment.id }, { id: payment.id, on_device: true }]);
+    expect(await browserPrints(page)).toBe(1);
+    await expect(row).toContainText('Printed');
+    expect(psql(`select receipt_pending from redsys_payment where id = '${payment.id}'`)).toBe('f');
+
+    // REDSYS-F11: a refund Redsys did not answer, asked again after a warning and then marked as returned.
+    psql(`update redsys_settings set key_token = ''`);
+    const refund = insertRefund(payment.id, 500, '', 'refunded');
+    psql(`update redsys_payment set status = 'refund_pending' where id = '${payment.id}'`);
+    await page.reload();
+    const pending = await rowOf(page, payment.order_number);
+    await expect(pending).toContainText('Refund pending');
+    const retried = postsTo(page, 'refunds/retry');
+    const asked = answerOf(page, 'refunds/retry');
+    await rowAction(page, TABLE, payment.id, 'retry');
+    await confirmDialog(page, 'Retry this refund?', async () => expect(retried).toHaveLength(0));
+    const retry = await asked;
+    expect([retry.status(), await retry.json()]).toEqual([200, { id: payment.id, status: 'refund_pending' }]);
+    expect(retried.map((request) => request.postDataJSON())).toEqual([{ id: refund }]);
+    await expect.poll(() => psql(`select status, sent_at is not null from redsys_refund where id = '${refund}'`)).toBe('failed|t');
+
+    await pending.getByText(payment.title, { exact: true }).click();
+    await expect(shown(page).locator(`[data-testid=redsys-refund-${refund}]`)).toContainText('Redsys did not answer');
+    const returned = answerOf(page, 'refunds/mark_done');
+    await shown(page).locator(`[data-testid=redsys-refund-${refund}-mark-done]`).click();
+    await confirmDialog(page, 'Mark this refund as returned?');
+    const done = await returned;
+    expect([done.status(), await done.json()]).toEqual([200, { id: payment.id, status: 'partly_refunded' }]);
+    await expect(shown(page).locator('[data-testid=redsys-payment-status]')).toContainText('Partly refunded');
+    await shown(page).locator('[data-testid=redsys-payment-close]').click();
+
+    // The same list in Spanish, on a tablet.
+    spanish = await spanishContext(browser, THREE_SIZES[1]);
+    const tablet = await spanish.newPage();
+    await login(tablet, A, '/redsys/payments');
+    const spoken = await rowOf(tablet, payment.order_number);
+    await expect(spoken).toContainText('Devuelto en parte');
+    await expect(spoken).toContainText('Impreso');
+    await capture(tablet, 'REDSYS-F08-payments-es-820x1180');
   } finally {
-    await context.close();
+    await spanish?.close();
+    relayPass();
+    forgetRedsys(checkId);
+    cleanInvoices();
+    await endPhoneRun(phoneRun);
   }
 });
