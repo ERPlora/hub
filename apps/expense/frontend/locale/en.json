@@ -148,7 +148,7 @@
     "panel": {
       "monthSummary": "Income {income} · Expenses {expenses}",
       "review": "{n} to review",
-      "payable": "{amount} pending payment"
+      "payable": "Pending payment: {amount}"
     },
     "notices": {
       "reading": "This expense is still being read",

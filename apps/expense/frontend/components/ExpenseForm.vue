@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
+import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
@@ -146,7 +147,7 @@ function removeVat(index: number): void {
           {{ $t(`expense.categories.${category}`) }}
         </ion-select-option>
       </ion-select>
-      <fieldset class="expense-form__vat expense-form__full">
+      <FieldGroup class="expense-form__vat expense-form__full">
         <legend>{{ $t('expense.form.vatLines') }}</legend>
         <ion-button
           v-if="!readonly"
@@ -216,7 +217,7 @@ function removeVat(index: number): void {
             />
           </ion-button>
         </div>
-      </fieldset>
+      </FieldGroup>
       <ion-input
         data-testid="expense-form-withholding-rate"
         mode="md"

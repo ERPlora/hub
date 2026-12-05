@@ -148,7 +148,7 @@
     "panel": {
       "monthSummary": "Ingresos {income} · Gastos {expenses}",
       "review": "{n} por revisar",
-      "payable": "{amount} pendientes de pago"
+      "payable": "Pendiente de pagar: {amount}"
     },
     "notices": {
       "reading": "Este gasto aún se está leyendo",
