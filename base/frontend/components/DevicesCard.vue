@@ -163,9 +163,14 @@ async function confirmPrune(): Promise<void> {
               fill="clear"
               size="small"
               data-testid="device-rename"
+              :aria-label="t('base.devices.rename')"
+              :title="t('base.devices.rename')"
               @click="startNaming(device)"
             >
-              {{ t('base.devices.rename') }}
+              <HubIcon
+                slot="icon-only"
+                name="ion:create-outline"
+              />
             </ion-button>
             <ion-button
               fill="clear"
