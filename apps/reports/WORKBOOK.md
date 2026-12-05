@@ -28,7 +28,7 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
   resultado que calculó cada persona y solo se lo enseña a ella; al abrir el informe se calcula otra vez.
 - **Los gráficos de líneas, de barras y las listas con barras** los pinta la app y dicen el valor al pasar el dedo o el
   ratón. Cualquier otro gráfico (una tarta, un mapa de calor) llega como imagen.
-- **El periodo** del informe («Este mes», «El mes pasado», «Últimos 30 días»…) se mueve con el tiempo: un informe de
+- **El periodo** del informe («Este mes», «Mes pasado», «Últimos 30 días»…) se mueve con el tiempo: un informe de
   «Este mes» abierto el mes que viene enseña el mes nuevo.
 - **Desde una lista**: en Ventas, Productos, Clientes, Facturas y Caja, **Analizar** abre un informe nuevo con esa lista
   y sus filtros ya puestos.
@@ -371,8 +371,8 @@ Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
 1. Toca el periodo, arriba del cuaderno, y elige otro: «Hoy», «Ayer», «Últimos 7 días», «Últimos 30 días», «Esta
-   semana», «La semana pasada», «Este mes», «El mes pasado», «Este año», «El año pasado», «Personalizado» (desde y
-   hasta) o «Todo».
+   semana», «Semana pasada», «Este mes», «Mes pasado», «Este año», «Año pasado», «Personalizado» (desde y hasta) o
+   «Todo».
 2. Todos los bloques se calculan otra vez con ese periodo.
 Entra: el periodo nuevo; los días se cuentan con el reloj del negocio, la semana empieza el lunes y «Este …» llega hasta
 hoy.

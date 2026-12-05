@@ -75,7 +75,7 @@ msgstr "Esta semana"
 
 #: models.py:16
 msgid "Last week"
-msgstr "La semana pasada"
+msgstr "Semana pasada"
 
 #: models.py:17
 msgid "This month"
@@ -83,7 +83,7 @@ msgstr "Este mes"
 
 #: models.py:18
 msgid "Last month"
-msgstr "El mes pasado"
+msgstr "Mes pasado"
 
 #: models.py:19
 msgid "This year"
@@ -91,7 +91,7 @@ msgstr "Este año"
 
 #: models.py:20
 msgid "Last year"
-msgstr "El año pasado"
+msgstr "Año pasado"
 
 #: models.py:21
 msgid "Custom"

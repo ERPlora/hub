@@ -8,7 +8,7 @@ every time you open it, it is calculated again with the data of that moment, wit
 and for whoever runs the business.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:5cdfa0fca917 -->
+<!-- from WORKBOOK.md sha256:c13063fa8a63 -->
 
 - **Nobody makes up the figures.** The assistant does not calculate: it writes the calculation and an isolated
   environment runs it with the business's data. Every number you see comes from that calculation, also those of the
@@ -386,7 +386,7 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:7771f9ab9beb -->
+<!-- from WORKBOOK.md sha256:856485efded2 -->
 Status: partial — the period and the recalculation are done; the notebook is missing
 Vertical: all
 Actor: owner, administrator, manager

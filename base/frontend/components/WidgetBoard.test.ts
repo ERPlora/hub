@@ -82,7 +82,7 @@ describe('WidgetBoard', () => {
     expect(s.panels()).toEqual(['b.three', 'a.two']);
   });
 
-  it('heads the board with a row of its first figures in colour, one per colour, the rest after them in order', async () => {
+  it('puts its first figures in colour in a row where the first of them is, one per colour, the rest in order', async () => {
     const tone = (key: string, value: number) => widget(key, { options: { tone: value } });
     const board = [widget('cash.balance'), tone('inventory.low', 6), widget('sale.chart', { kind: 'chart' }), tone('sale.today', 1)];
     localStorage.setItem('dashboard-hub', JSON.stringify([...board.map((panel) => panel.key), 'inventory.value']));
@@ -96,11 +96,21 @@ describe('WidgetBoard', () => {
       ['inventory.low', 'live'],
       ['sale.today', 'live'],
     ]);
-    expect(keys(s.wrapper.get('.widget-board-grid'))).toEqual([
-      ['cash.balance', 'soft'],
+    // What comes before the first figure in colour goes above the row, as the board's order says.
+    expect(keys(s.wrapper.get('[data-testid="widgets-lead"]'))).toEqual([['cash.balance', 'soft']]);
+    expect(keys(s.wrapper.get('[data-testid="widgets-rest"]'))).toEqual([
       ['sale.chart', 'soft'],
       ['inventory.value', 'soft'],
     ]);
+    expect(s.panels()).toEqual(['cash.balance', 'inventory.low', 'sale.today', 'sale.chart', 'inventory.value']);
+  });
+
+  it('heads the board with the row in colour when a figure in colour comes first, with nothing above it', async () => {
+    const tone = (key: string, value: number) => widget(key, { options: { tone: value } });
+    const s = await setup();
+    await s.show([tone('sale.today', 1), tone('sale.tickets', 2), widget('cash.balance', { default: true })].map((panel) => ({ ...panel, default: true })));
+    expect(s.wrapper.find('[data-testid="widgets-lead"]').exists()).toBe(false);
+    expect(s.panels()).toEqual(['sale.today', 'sale.tickets', 'cash.balance']);
   });
 
   it('has no row in colour with fewer than two figures that declare one', async () => {

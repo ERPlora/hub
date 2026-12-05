@@ -56,7 +56,7 @@ describe('useInvoiceSheet', () => {
     expect(s.sheet.source?.quote.value?.id).toBe('q1');
     expect(s.sheet.draft.lines.lines.value.map((line) => line.description)).toEqual(['Hours of work']);
     s.sheet.draft.terms.recipient.value = RECIPIENT;
-    s.answerBy({ '/api/invoice/quotes/convert': [200, { ...QUOTE, status: 'invoiced', invoice: { id: 'i9', number: 'FACT-2026-000009' } }] });
+    s.answerBy({ '/api/invoice/quotes/convert': [200, { ...QUOTE, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009' }] }] });
     await s.sheet.issue.run();
     await flush();
     expect(s.sent().map((sent) => sent.path)).toContain('/api/invoice/quotes/convert');

@@ -54,7 +54,7 @@ def test_spanish_texts():
             "Hay demasiados datos en las sesiones de caja para calcularlos de una vez: acorta el periodo o filtra más."
         )
         assert str(reports.COPY) % {"title": "Noviembre"} == "Copia de Noviembre"
-        assert str(Report.Period.LAST_MONTH.label) == "El mes pasado"
+        assert str(Report.Period.LAST_MONTH.label) == "Mes pasado"
         assert str(runs.UNAVAILABLE) == "No se ha podido calcular ahora: inténtalo de nuevo en un momento."
 
 

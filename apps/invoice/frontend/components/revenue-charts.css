@@ -1,0 +1,10 @@
+/* The revenue panel and report name each chart in their own heading: the chart's caption stays for a screen reader
+ * only, as the library's hidden table does. */
+.revenue-charts .ep-chart__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

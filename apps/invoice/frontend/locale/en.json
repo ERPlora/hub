@@ -412,6 +412,7 @@
         "expired": "Expired",
         "accepted": "Accepted",
         "rejected": "Rejected",
+        "partially_invoiced": "Partially invoiced",
         "invoiced": "Invoiced"
       },
       "detail": {
@@ -552,6 +553,7 @@
       "answered": {
         "accepted": "Accepted on {date}",
         "rejected": "Rejected on {date}",
+        "partiallyInvoiced": "Partially invoiced in {number}",
         "invoiced": "Invoiced in {number}",
         "locked": "An answered quote can no longer be changed."
       },
@@ -590,6 +592,64 @@
         "defaultMessage": "The documents that use it are left without a template, and new ones start blank.",
         "done": "Template {name} removed",
         "failed": "The template could not be removed"
+      }
+    },
+    "revenue": {
+      "title": "Income report",
+      "panelTitle": "Income in {month}",
+      "panelNote": "Without {tax} · {from} to {to}",
+      "panelLabel": "{title}: {amount} without {tax}. Open the income report",
+      "withoutTax": "Without {tax}",
+      "withTax": "{amount} with {tax}",
+      "taxKinds": {
+        "vat": "VAT",
+        "igic": "IGIC",
+        "ipsi": "IPSI"
+      },
+      "trend": {
+        "month": "{change} vs {previous}",
+        "quarter": "{change} vs the previous quarter",
+        "year": "{change} vs {previous}"
+      },
+      "flat": {
+        "month": "Same as {previous}",
+        "quarter": "Same as the previous quarter",
+        "year": "Same as {previous}"
+      },
+      "empty": "Nothing issued this month yet",
+      "newInvoice": "New invoice",
+      "invoices": "Invoices",
+      "tickets": "Tickets",
+      "pending": "Still to collect",
+      "pendingCount": "{amount} · {n} invoice | {amount} · {n} invoices",
+      "dailyDescription": "Running income without {tax} of {month}, day by day, against {previous}.",
+      "dailyDescriptionAlone": "Running income without {tax} of {month}, day by day.",
+      "report": {
+        "periodLabel": "Report period",
+        "periods": {
+          "this_month": "This month",
+          "last_month": "Last month",
+          "this_quarter": "Quarter",
+          "this_year": "Year"
+        },
+        "revenue": "Income",
+        "taxCharged": "{tax} charged",
+        "totalWithTax": "Total with {tax} {amount}",
+        "pendingNote": "{n} invoice, with {tax} | {n} invoices, with {tax}",
+        "documents": "Documents issued",
+        "average": "Average ticket {amount}",
+        "byMonth": "Income by month",
+        "byMonthAside": "Last 12 months · without {tax}",
+        "byMonthDescription": "Income without {tax} of the last 12 months, the current one highlighted.",
+        "byRate": "By {tax} rate",
+        "byRateAside": "Taxable base",
+        "byRateDescription": "Taxable base of the period by {tax} rate.",
+        "customers": "Best customers",
+        "customersDescription": "The five customers with the most income without {tax} in the period.",
+        "noCustomers": "No documents with a customer in this period",
+        "export": "Download in Excel",
+        "exportPending": "Preparing the Excel…",
+        "exportFailed": "The Excel could not be downloaded: {reason}"
       }
     }
   }

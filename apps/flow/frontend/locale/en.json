@@ -1611,6 +1611,8 @@
       "redsys__payment__count_to_print": "Count the receipts of card payments to print",
       "redsys__payment__print_receipt": "Print the receipt of a card payment from a table",
       "redsys__payment__mark_not_paid": "Mark a card payment from a table as not paid",
+      "invoice__invoice__revenue": "Read the income of a period",
+      "invoice__invoice__revenue_breakdown": "Read the breakdown of the income of a period",
       "reports__report__list": "Look for saved reports"
     },
     "facts": {
@@ -2137,6 +2139,7 @@
       "intervals": "Intervals",
       "intra_eu_operator": "Registered in the ROI",
       "invoice": "Invoice",
+      "invoices": "Invoices",
       "invoice_id": "Invoice",
       "invoice_number": "Invoice number",
       "invoice_status": "Invoice status",
@@ -3114,6 +3117,17 @@
       "receipt_pending": "Receipt to print",
       "refunded": "Given back",
       "refunds": "Refunds",
+      "average": "Average document",
+      "change": "Change",
+      "customers": "Best customers",
+      "daily": "Running total by day",
+      "invoice_base": "From invoices",
+      "months": "Months",
+      "pending_amount": "Still to collect",
+      "previous": "Period before",
+      "rates": "By tax rate",
+      "ticket_base": "From tickets",
+      "up_to": "Up to",
       "calculated_at": "Calculated at",
       "saved_at": "Saved at",
       "report_id": "Report",
@@ -3359,7 +3373,10 @@
         "this_month": "This month",
         "this_week": "This week",
         "today": "Today",
-        "yesterday": "Yesterday"
+        "yesterday": "Yesterday",
+        "last_month": "Last month",
+        "this_quarter": "This quarter",
+        "this_year": "This year"
       },
       "preferred_channel": {
         "email": "Email",
@@ -3627,6 +3644,7 @@
         "draft": "Draft",
         "expired": "Expired",
         "invoiced": "Invoiced",
+        "partially_invoiced": "Partially invoiced",
         "pending": "Pending",
         "rejected": "Rejected"
       },

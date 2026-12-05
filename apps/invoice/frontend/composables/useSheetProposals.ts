@@ -39,8 +39,6 @@ interface Target {
 interface Options {
   t: Say;
   locale: () => string;
-  /** Its rows are only read (an invoice written from a quote). */
-  fixedRows?: () => boolean;
   /** The business’s payment details, which the payment terms of a quote say; none on an invoice. */
   payment?: () => string;
 }
@@ -54,7 +52,6 @@ function sheetNow(target: Target, options: Options): ProposalSheet {
     money: money.value,
     locale: options.locale(),
     defaultRate: defaultRate.value,
-    fixedRows: !!options.fixedRows?.(),
     takesCustomer: !!target.customer,
   };
   return payment ? { ...sheet, payment } : sheet;

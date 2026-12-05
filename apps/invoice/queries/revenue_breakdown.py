@@ -1,0 +1,113 @@
+"""How the revenue of a period breaks down (INVOICE-F45), from the same documents as the revenue itself
+(``revenue.counted``): the last twelve months, the taxable base by tax rate and the five customers with the most."""
+
+from decimal import Decimal
+
+from django.core.exceptions import EmptyResultSet
+from django.db.models import QuerySet, Sum
+from django.db.models.functions import TruncMonth
+from live.context import OperationContext
+from live.operations import operation
+
+from apps.invoice.models import Invoice
+from apps.invoice.queries.ownership import ALL_INVOICES, INVOICES
+from apps.invoice.queries.revenue import REPLACEMENT, counted
+from apps.invoice.revenue_periods import months_back, resolve
+from apps.invoice.schemas.revenue import RevenueBreakdownOut, RevenueIn
+from apps.tax.queries.calculation import round_half_up
+from apps.tax.queries.jurisdiction import business_tax_kind, business_today
+
+MONTHS = 12
+BEST_CUSTOMERS = 5
+
+#: The base of each rate, added up by Postgres over every entry of the documents' breakdowns. A raw query needs a primary
+#: key per row, so each one carries one of its documents.
+RATES_SQL = """
+    SELECT (array_agg(document.id))[1] AS id, entry->>'rate' AS entry_rate, SUM((entry->>'base')::bigint) AS entry_base
+    FROM {table} AS document, jsonb_array_elements(document.tax_breakdown) AS entry
+    WHERE document.id IN ({documents})
+    GROUP BY entry->>'rate'
+"""
+
+
+def _months(own: QuerySet[Invoice], up_to) -> list[dict]:
+    last = up_to.replace(day=1)
+    first = months_back(last, MONTHS - 1)
+    by_month = dict(
+        counted(own, first, up_to)
+        .order_by()
+        .annotate(month=TruncMonth("issue_date"))
+        .values_list("month")
+        .annotate(base=Sum("base_amount"))
+    )
+    months = [months_back(last, back) for back in range(MONTHS - 1, -1, -1)]
+    return [{"month": month, "base": by_month.get(month, 0)} for month in months]
+
+
+def _rates(documents: QuerySet[Invoice]) -> list[dict]:
+    """The taxable base of each rate of the documents' tax breakdowns, the highest rate first."""
+    try:
+        inner, params = documents.order_by().values("pk").query.sql_with_params()
+    except EmptyResultSet:  # documents that can hold nothing: no rate to add up
+        return []
+    sql = RATES_SQL.format(table=Invoice._meta.db_table, documents=inner)
+    rows = [(row.entry_rate, round_half_up(Decimal(row.entry_base))) for row in documents.model.objects.raw(sql, params)]
+    return [{"rate": rate, "base": base} for rate, base in sorted(rows, key=lambda row: Decimal(row[0]), reverse=True) if base]
+
+
+def _customers(documents: QuerySet[Invoice]) -> list[dict]:
+    """The customers with the most revenue; a rectification of the full invoice that replaced a ticket takes off the
+    ticket, which counted with no customer, so it takes off none."""
+    best = (
+        documents.exclude(customer_name="")
+        .exclude(rectifies__invoice_type=REPLACEMENT)
+        .order_by()
+        .values("customer_name")
+        .annotate(base=Sum("base_amount"))
+        .filter(base__gt=0)
+        .order_by("-base", "customer_name")[:BEST_CUSTOMERS]
+    )
+    return [{"name": row["customer_name"], "base": row["base"]} for row in best]
+
+
+@operation(
+    "invoice.invoice.revenue_breakdown",
+    kind="query",
+    permission=ALL_INVOICES,
+    input=RevenueIn,
+    output=RevenueBreakdownOut,
+    expose_api=True,
+    ai={
+        "asks": {
+            "en": (
+                "which customers have we invoiced the most this year?",
+                "how has the income gone over the last year?",
+                "how much of this quarter's income was at 10 % VAT?",
+                "split of the income by VAT rate",
+            ),
+            "es": (
+                "¿a qué clientes hemos vendido más este año?",
+                "evolución de los ingresos del último año",
+                "¿cuánta base imponible llevamos al 21 % este trimestre?",
+                "reparto de los ingresos por tipo de IVA",
+            ),
+        },
+        "description": "How the business's income of a period (this month, last month, this quarter or this year) "
+        "is split, before tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
+        "with the most income, rectifying invoices taken off. Amounts in cents.",
+    },
+)
+def revenue_breakdown(ctx: OperationContext, params: RevenueIn) -> dict:
+    period = resolve(params.period, business_today())
+    own = INVOICES.counted(ctx)
+    documents = counted(own, period.start, period.up_to)
+    return {
+        "period": params.period,
+        "date_from": period.start,
+        "date_to": period.end,
+        "up_to": period.up_to,
+        "tax_kind": business_tax_kind(),
+        "months": _months(own, period.up_to),
+        "rates": _rates(documents),
+        "customers": _customers(documents),
+    }

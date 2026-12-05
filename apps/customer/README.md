@@ -31,7 +31,7 @@ las demás: Ventas, Citas, Reservas, la Bandeja de WhatsApp y otras cinco la req
 | Qué | Valor |
 |---|---|
 | `LiveAppConfig` | `kind = "app"`, icono `ion:people-outline`, categoría `people`, gratuita (`premium = False`) |
-| Verticales | `hair_salon` y `restaurant` |
+| Verticales | `hair_salon`, `invoicing` y `restaurant` |
 | `requires` | ninguna: se enciende sola |
 | La requieren | Ventas, Facturación, Citas, Servicios, Tarifas, Reservas, Mesas, Reservas online y la Bandeja de WhatsApp |
 | Pantallas | `/customer/customers` (lista y ficha, `/customer/customers/:id`), `/customer/groups`, `/customer/tags`, `/customer/fields`; `/customer/preview/customer-search` solo en el servidor de desarrollo |

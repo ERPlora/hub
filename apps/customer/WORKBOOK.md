@@ -971,7 +971,7 @@ CUSTOMER-F29
 
 ## Qué comparten los verticales
 
-Tocar una pieza de esta tabla afecta a la peluquería **y** al restaurante.
+Tocar una pieza de esta tabla afecta a la peluquería, al restaurante **y** al negocio que solo factura.
 
 | Pieza compartida | Flujos que la usan |
 |---|---|

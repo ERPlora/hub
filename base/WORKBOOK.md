@@ -675,9 +675,10 @@ Pasos:
   2. Cada panel es una tarjeta con su título e icono: una cifra (con lo que cuenta bajo el título, si su app lo
      dice), una lista con barras, una cronología, un gráfico o un trozo de la pantalla de su app, con sus textos en
      el idioma de quien mira. Cada cifra lleva el color de su medida, el mismo en todas las pantallas: ventas,
-     tickets e inventario, cada una el suyo. Las primeras cifras del tablero que tienen color lo encabezan en una
-     fila de color, una por color y de dos a cuatro; las demás van en una tarjeta clara con el color en su icono,
-     en el orden elegido. En el teléfono las cifras van de dos en dos. Una cifra con un estado que vigilar (la cola
+     tickets e inventario, cada una el suyo. Las primeras cifras del tablero que tienen color van en una fila de
+     color, una por color y de dos a cuatro, en el sitio de la primera de ellas: lo que va antes en el orden elegido
+     queda encima de la fila (de entrada, los ingresos del mes); las demás van en una tarjeta clara con
+     el color en su icono, en el orden elegido. En el teléfono las cifras van de dos en dos. Una cifra con un estado que vigilar (la cola
      de contingencia de VeriFactu cuando algo espera o ya ha fallado) lo dice en una etiqueta naranja o roja con
      icono, sin cambiar el color de la cifra. En una lista con barras, cada barra mide lo grande que es su cifra frente a la mayor
      de la lista, sea del signo que sea; una cifra negativa, como un descuadre de caja en el que faltó dinero o
@@ -1198,13 +1199,14 @@ Pasos:
      Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
   2. Mientras llegan, «Cargando plantillas…». Después, una tarjeta por plantilla: su nombre de título, su
      descripción y cada dato en su línea con el icono que dice qué es: el idioma y el país por su nombre, la
-     versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas o mesas).
+     versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas, mesas o
+     grupos y etiquetas de clientes).
      Con la vista de lista, una fila por plantilla con esos datos en sus columnas «Idioma», «País», «Versión» y
      «Trae». Primero las del país del negocio y, dentro, las del idioma de la persona.
   3. «Buscar plantillas» busca por el nombre, la descripción o las apps que trae.
   4. Pulsa «Usar plantilla» en la que le sirva: el botón gira mientras se lee y se abre «Revisa lo que
      trae».
-Entra: las plantillas del Hub, una por sector e idioma (hoy restaurante y peluquería, en español y en
+Entra: las plantillas del Hub, una por sector e idioma (hoy restaurante, peluquería y facturación, en español y en
 inglés).
 Sale: nada guardado hasta cargarla.
 Si falla: «No se han podido cargar las plantillas ahora mismo. Puedes importar un archivo igualmente.» con «Reintentar»;
@@ -3526,6 +3528,8 @@ Pasos:
      cualquier tipo por mensaje, 20 MB entre todos, que ve antes de enviarlos y puede quitar. Un mensaje lleva texto
      (hasta 10.000 caracteres), archivos o las dos cosas. Con él van su cuenta, el negocio, la pantalla de la que venía y
      su navegador. Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»).
+     Con teclado y ratón el cursor se queda en el cuadro para escribir el siguiente; en una pantalla táctil el teclado
+     se cierra y el cuadro queda abajo, con el mensaje a la vista.
   3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y lee hacia atrás con «Ver mensajes
      anteriores». Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga. En la app de ERPlora, una
      foto o un archivo, al tocarlo, se guarda en la carpeta de descargas del dispositivo, y un aviso dice dónde.

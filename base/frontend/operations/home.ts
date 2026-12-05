@@ -58,6 +58,8 @@ export interface WidgetDef {
   options: Record<string, unknown>;
   /** A Vue component of the app's frontend/components/, without «.vue». */
   component: string | null;
+  /** Its component sits in the board's frame (icon and title above it); `false`: it paints its whole card. */
+  framed: boolean;
   refresh_on: string[];
   /** Its operation is a live query: followed, else asked once. */
   live: boolean;

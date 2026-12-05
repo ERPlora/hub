@@ -35,7 +35,8 @@ Para qué: abrir el local, servir las mesas del mediodía y cobrar.
 
 - **Cabecera** entre dos líneas `---`, con tres claves `clave: valor` y ninguna vacía:
   - `title`: lo que hace la persona, dicho como lo diría ella;
-  - `vertical`: el tipo de negocio que declaran las apps (`restaurant`, `hair_salon`) o `any` si vale para cualquiera;
+  - `vertical`: el tipo de negocio que declaran las apps (`restaurant`, `hair_salon`, `invoicing`) o `any` si vale
+    para cualquiera;
   - `roles`: quién actúa, separado por comas (`propietario`, `administrador`, `responsable`, `empleado`, `cliente
     (sin sesión)`…).
 - **Una línea `Para qué: …`** antes de las secciones.

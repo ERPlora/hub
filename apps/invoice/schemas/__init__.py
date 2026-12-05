@@ -23,5 +23,6 @@ from . import (
     quotes as quotes,
     rectifying as rectifying,
     refunds as refunds,
+    revenue as revenue,
     series as series,
 )

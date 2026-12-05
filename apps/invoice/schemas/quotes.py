@@ -187,9 +187,18 @@ class QuoteDecisionIn(QuoteRefIn):
     """A draft or pending quote the customer answered, or a draft sent to them."""
 
 
+class ConvertLineIn(QuoteLineIn):
+    quote_position: int | None = Field(
+        None,
+        ge=1,
+        description="Position of the quote's item this row invoices (the position of a line of invoice.quote.get): "
+        "its quantity counts as invoiced on that item. Leave it out on a row of the invoice's own.",
+    )
+
+
 class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
-    """An accepted quote and what its invoice needs that the quote does not say; the customer, the lines and the notes
-    are the quote's unless the customer is sent."""
+    """An accepted or partially invoiced quote and what its invoice says: what is left out is the quote's (the rows,
+    what is left to invoice of it)."""
 
     customer_id: UUID | Literal[""] | None = Field(
         None,
@@ -202,6 +211,21 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
         max_length=MAX_BLOCKS,
         description="The free blocks the invoice carries, as the quote's blocks says them; leave it out to carry all of "
         "the quote's.",
+    )
+    customer_contact: _text(NAME_MAX_LENGTH) | None = Field(
+        None, description=CONTACT + " Leave it out for the quote's; empty, none.", json_schema_extra=IN_OWN_WORDS
+    )
+    notes: _text(2000) | None = Field(
+        None, description="Free notes printed on the invoice; leave it out for the quote's, empty for none."
+    )
+    lines: with_an_item(ConvertLineIn) | None = Field(
+        None,
+        min_length=1,
+        max_length=100,
+        title=gettext_noop("Lines"),
+        description="The invoice's rows, 1 to 100, at least one an item, each item that invoices one of the quote's "
+        "with its quote_position: send them to invoice only part of the quote. Leave it out to invoice what is left: "
+        "each item with the quantity not invoiced yet, its sections and the notes.",
     )
 
 
@@ -236,12 +260,13 @@ class QuoteLineOut(Schema):
     subtotal: int | None = Field(
         description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
     )
+    invoiced_quantity: Decimal = Field(description="How much of an item its invoices took; 0 on a section or a note.")
 
 
 class QuoteRowOut(DocumentAmountsOut):
     id: UUID
     number: str
-    status: Status = Field(description="draft, pending, accepted, rejected or invoiced.")
+    status: Status = Field(description="draft, pending, accepted, rejected, partially_invoiced or invoiced.")
     expired: bool = Field(description="Pending and its validity has passed.")
     date: dt.date
     valid_until: dt.date
@@ -258,7 +283,7 @@ class QuoteOut(QuoteRowOut):
     decided_by: str = Field(description="Who accepted or rejected it.")
     created_at: dt.datetime
     created_by: str
-    invoice: DocumentLinkOut | None = Field(description="The invoice it became once invoiced; none until then.")
+    invoices: list[DocumentLinkOut] = Field(description="The invoices issued from it, the oldest first.")
     template: ShownTemplate
 
 

@@ -24,14 +24,14 @@ function quoteCustomer(find: () => Promise<CustomerSnapshot | null> = async () =
   return { find: vi.fn(find), take: vi.fn() };
 }
 
-function setup(options: { fixedRows?: boolean; payment?: string; customer?: ReturnType<typeof quoteCustomer> } = {}) {
+function setup(options: { payment?: string; customer?: ReturnType<typeof quoteCustomer> } = {}) {
   const lines = ref<DraftLine[]>(ROWS.map((row) => ({ ...row })));
   const money = ref<Money | undefined>(EUR);
   const blocks = ref<SheetBlock[]>([...BLOCKS]);
   const payment = options.payment;
   const proposals = useSheetProposals(
     { lines: { lines, money, defaultRate: ref('21') }, blocks, ...(options.customer ? { customer: options.customer } : {}) },
-    { t, locale: () => 'en', fixedRows: () => !!options.fixedRows, ...(payment === undefined ? {} : { payment: () => payment }) },
+    { t, locale: () => 'en', ...(payment === undefined ? {} : { payment: () => payment }) },
   );
   const run = (args: Record<string, unknown>, stop = signal) => proposals.tool.run(args, stop);
   const total = () => sheetFigures(lines.value, money.value).total;
@@ -95,10 +95,6 @@ describe('useSheetProposals', () => {
     quote.run({ blocks: [{ kind: 'payment' }] });
     expect(quote.proposals.blocks.value[0].block).toMatchObject({ title: 'invoice.sheet.blocks.paymentTitle', body: 'Bank transfer' });
     expect(() => setup().run({ blocks: [{ kind: 'payment' }] })).toThrowError('An invoice says how it is paid');
-  });
-
-  it('fixed rows take no rows', () => {
-    expect(() => setup({ fixedRows: true }).run(PAINT)).toThrowError('rows of this invoice are the quote’s');
   });
 
   it('names each proposal by what it says, for its buttons', () => {

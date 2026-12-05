@@ -22,6 +22,7 @@ export function widget(key: string, fields: Partial<WidgetDef> = {}): WidgetDef 
     map: { value: 'open' },
     options: {},
     component: null,
+    framed: true,
     refresh_on: [],
     live: true,
     ...fields,
