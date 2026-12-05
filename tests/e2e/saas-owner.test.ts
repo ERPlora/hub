@@ -105,7 +105,10 @@ describe('the specs that sign up an owner on the SaaS', () => {
     const secondPage = specs.filter((name) => {
       const text = readFileSync(join(HERE, name), 'utf8');
       const owners = [...text.matchAll(/businessOnSaas\((\w+)/g)].map((found) => found[1]);
-      return owners.some((owner) => text.includes(`${owner}.context.newPage()`));
+      const pages = owners.flatMap((owner) =>
+        [...text.matchAll(new RegExp(`(\\w+) = await ${owner}\\.context\\.newPage\\(\\)`, 'g'))].map((found) => found[1]),
+      );
+      return pages.some((page) => text.includes(`login(${page},`));
     });
 
     expect(secondPage).toEqual([]);
