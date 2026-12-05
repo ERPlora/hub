@@ -50,15 +50,17 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
     receipts = issued.filter(kind=Expense.Kind.RECEIPT).aggregate(total=Coalesce(Sum("total"), 0))["total"]
     owed = _confirmed().filter(paid=False).aggregate(total=Coalesce(Sum("total"), 0), count=Count("id"))
     expenses = bases_and_vat["base"] + receipts
-    vat = income.tax - bases_and_vat["tax"]
+    # Without the business's totals Invoicing answers none, and so does every figure of this answer.
+    income_base, income_tax = income.base or 0, income.tax or 0
+    vat = income_tax - bases_and_vat["tax"]
     return {
         "period": data.period,
         "date_from": income.date_from,
         "date_to": income.date_to,
-        "income": income.base,
+        "income": income_base,
         "expenses": expenses,
-        "result": income.base - expenses,
-        "vat_output": income.tax,
+        "result": income_base - expenses,
+        "vat_output": income_tax,
         "vat_input": bases_and_vat["tax"],
         "vat_due": max(vat, 0),
         "vat_to_offset": max(-vat, 0),

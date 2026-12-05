@@ -3,9 +3,11 @@
 from django.core.files.storage import Storage, storages
 from django.utils import translation
 from live.context import OperationContext
+from live.meta import all_live_app_configs
 from live.operations import AI, operation
 
 from base import files
+from base.apps_on import active_apps
 from base.models import Hub
 from base.operations import hub_id
 from base.schemas.files import FileListIn, FileListOut, FileOut, FileReadIn
@@ -43,7 +45,8 @@ def refuse_past_the_plans_space(ctx: OperationContext, store: Storage, size: int
         description=(
             "Lists the business's files: every folder, and the files of one folder by its path (the folder "
             "«Facturas/2026»; empty: the top), each with its name, size and date, and the space they take against what "
-            "the plan includes."
+            "the plan includes; also, read only, the folder an app shows (`app`: `expense`, its received invoices and "
+            "receipts by year)."
         ),
         asks={
             "en": ("show me our files", "how much storage are we using?", "what's in the Contracts folder?"),
@@ -52,14 +55,25 @@ def refuse_past_the_plans_space(ctx: OperationContext, store: Storage, size: int
     ),
 )
 def file_list(ctx: OperationContext, data: FileListIn) -> dict:
-    """The tree, the folder's files, the space used and what this person may do with them."""
+    """The tree, the folder's files, the space used and what this person may do with them; or, of an app's folder,
+    what its query lists, read only."""
+    store, hub = storages["hub_files"], hub_id(ctx.scope)
     with translation.override(ctx.language):
-        listing = files.listing.listing(storages["hub_files"], hub_id(ctx.scope), data.folder)
-    used = listing.pop("used_bytes")
+        on = active_apps(ctx.scope)
+        shown = files.app_folders.shown(ctx, (config for config in all_live_app_configs() if config.label in on))
+        if data.app:
+            listing = files.app_folders.listing(ctx, data.app, data.folder, shown)
+            can = {"upload": False, "delete": False}
+            used = files.space.used_bytes(store, hub)
+        else:
+            listing = files.listing.listing(store, hub, data.folder)
+            can = {"upload": ctx.has(UPLOAD_FILES), "delete": ctx.has(DELETE_FILES)}
+            used = listing.pop("used_bytes")
     return {
         **listing,
         "space": {"used_bytes": used, "limit_bytes": space_limit(ctx)},
-        "can": {"upload": ctx.has(UPLOAD_FILES), "delete": ctx.has(DELETE_FILES)},
+        "can": can,
+        "app_folders": shown,
     }
 
 

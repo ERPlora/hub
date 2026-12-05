@@ -29,6 +29,7 @@ def jpeg(width: int = 3000, height: int = 4000) -> bytes:
         (b"PK\x03\x04 a word file", "bill.docx", ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx")),
         (b"no idea", "bill", ("application/octet-stream", "bin")),
     ],
+    ids=["pdf", "png", "jpeg", "word", "unknown"],
 )
 def test_a_file_is_known_by_its_bytes_before_its_name(raw, name, kind):
     assert documents.sniff(raw, name) == kind
@@ -81,6 +82,7 @@ def test_a_photo_goes_smaller_as_a_webp():
         (b"%PDF-1.4 cut short", "application/pdf", "unreadable"),
         (b"not an image", "image/jpeg", "unreadable"),
     ],
+    ids=["word", "broken-pdf", "broken-image"],
 )
 def test_what_cannot_be_read_is_never_sent(raw, content_type, failure):
     with pytest.raises(documents.NotRead) as not_read:
