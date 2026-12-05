@@ -515,7 +515,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `reports.report.notebook`, de lo que se pidió y del código. Las piezas que escriben cada fichero no tocan el ORM
   (`queries` les da el informe): `exporting.py` dice el nombre, el periodo, el motivo de un bloque sin resultado y las
   cifras y las fechas en el idioma de quien exporta; `pdf.py` imprime una página HTML (`reports/report.html`) con
-  `base.pdf` (WeasyPrint); `excel.py` escribe con XlsxWriter; `csv_file.py`, con `csv` (un texto que empieza como una
+  su hoja (`reports/report.css`) por `base.pdf` (WeasyPrint); `excel.py` escribe con XlsxWriter; `csv_file.py`, con `csv` (un texto que empieza como una
   fórmula lleva un apóstrofo delante, `base.exports.text_cell`); y `jupyter.py`, el JSON de nbformat 4.5 a mano. Las
   cuatro devuelven `{filename, content_type, content_base64}`. Un gráfico sale como su tabla de datos: el servidor no
   pinta gráficos, y la imagen de un gráfico la hace la pantalla.

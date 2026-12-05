@@ -2,51 +2,22 @@
 and each block with what was asked, its sentences and its figures; and a sheet for each table, chart or image of a
 block. Read back with openpyxl, which knows nothing of how it was written."""
 
-import base64
 import datetime as dt
 import io
 
 import openpyxl
 from django.utils import translation
-from PIL import Image
 
 from apps.reports import excel, exporting
 
-from .conftest import HUB_DB
+from .conftest import CHART, HUB_DB, SALES, TABLE, block, seen
 
 pytestmark = HUB_DB
 
-AT = dt.datetime(2026, 12, 2, 10, 15, tzinfo=dt.UTC)
-
-
-def png() -> str:
-    buffer = io.BytesIO()
-    Image.new("RGB", (40, 20), "red").save(buffer, format="PNG")
-    return base64.b64encode(buffer.getvalue()).decode()
-
-
-SALES = [
-    {"type": "text", "text": "You sold 1,250.50."},
-    {"type": "figure", "label": "Takings", "value": 1250.5, "format": "currency"},
-    {"type": "figure", "label": "Tickets", "value": 48, "format": "number"},
-    {"type": "figure", "label": "Card share", "value": 21, "format": "percent"},
-    {"type": "chart", "kind": "bar", "title": "By weekday", "labels": ["Monday", "Tuesday"], "values": [300.25, 950]},
-    {"type": "table", "columns": ["Product", "Day", "At", "Paid", "Note"], "rows": [
-        ["Espresso", "2026-11-03", "2026-11-03T09:30:00", True, "=HYPERLINK(\"x\")"],
-        ["Tea", None, None, False, None],
-    ]},
-    {"type": "image", "media_type": "image/png", "data": png()},
-]
-
 
 def shown(language: str = "en", **report) -> exporting.Seen:
-    blocks = [
-        {"request": "Sales by weekday", "result": {"status": "done", "outputs": SALES, "error": None, "calculated_at": AT}},
-        {"request": "Cash: [by] session?", "result": None},
-        {"request": "Customers", "result": {"status": "done", "outputs": [SALES[5]], "error": None, "calculated_at": AT}},
-    ]
-    fields = {"title": "November", "period": "this_month", "period_from": None, "period_to": None, "blocks": blocks}
-    return exporting.Seen({**fields, **report}, by="Ana", language=language, currency="EUR")
+    blocks = [block("Sales by weekday", SALES), block("Cash: [by] session?"), block("Customers", [TABLE])]
+    return seen(blocks, language, **report)
 
 
 def opened(seen: exporting.Seen) -> openpyxl.Workbook:
@@ -124,8 +95,7 @@ def test_the_excel_is_written_in_the_language_of_whoever_exports():
 
 
 def test_a_sheet_is_named_without_what_excel_refuses_and_never_longer_than_it_takes():
-    blocks = [{"request": "Cash: [by] session? / card \\ " + "x" * 40, "result": {
-        "status": "done", "outputs": [SALES[4]], "error": None, "calculated_at": AT}}]
-    book = opened(shown(blocks=blocks))
+    blocks = [block("Cash: [by] session? / card \\ " + "x" * 40, [CHART])]
+    book = opened(seen(blocks))
     assert book.sheetnames[1] == "1 Cash- -by- session- - card -"
     assert len(book.sheetnames[1]) <= 31

@@ -1,6 +1,7 @@
 """The report as a PDF: a page (``reports/report.html``) with its name, its period and who calculated it, and each block
-with what was asked and its outputs, printed by WeasyPrint (``base.pdf``). A chart goes as the table of its data: the
-server draws no charts. A file a block prepared is downloaded from its block and does not go inside."""
+with what was asked and its outputs, printed by WeasyPrint (``base.pdf``) with its stylesheet (``reports/report.css``).
+A chart goes as the table of its data: the server draws no charts. A file a block prepared is downloaded from its block
+and does not go inside."""
 
 from typing import Any
 
@@ -11,10 +12,11 @@ from apps.reports import exporting
 from base import pdf
 
 CONTENT_TYPE = "application/pdf"
+STYLESHEET = "reports/report.css"
 
 
 def report_pdf(seen: exporting.Seen) -> bytes:
-    return pdf.render_pdf(report_page(seen))
+    return pdf.render_pdf(report_page(seen), stylesheets=[render_to_string(STYLESHEET)])
 
 
 def report_page(seen: exporting.Seen) -> str:

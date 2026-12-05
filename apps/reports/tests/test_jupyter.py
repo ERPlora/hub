@@ -9,21 +9,18 @@ from django.utils import translation
 
 from apps.reports import exporting, jupyter
 
-RESULT = {
-    "status": "done",
-    "outputs": [{"type": "figure", "label": "Takings", "value": 98765.43, "format": "currency"}],
-    "error": None,
-    "calculated_at": None,
-}
+from .conftest import block, seen
+
+TAKINGS = [{"type": "figure", "label": "Takings", "value": 98765.43, "format": "currency"}]
+SALES_CODE = 'sales = data["sales"]\nshow.chart(sales.groupby("weekday")["total"].sum())'
 
 
 def shown(language: str = "en", **report) -> exporting.Seen:
     blocks = [
-        {"request": "Sales by weekday", "code": 'sales = data["sales"]\nshow.chart(sales.groupby("weekday")["total"].sum())', "result": RESULT},
-        {"request": "Cash <b>by</b> session", "code": "show.text('ok')\n", "result": None},
+        block("Sales by weekday", TAKINGS, code=SALES_CODE),
+        block("Cash <b>by</b> session", code="show.text('ok')\n"),
     ]
-    fields = {"title": "November", "period": "this_month", "period_from": None, "period_to": None, "blocks": blocks}
-    return exporting.Seen({**fields, **report}, by="Ana", language=language, currency="EUR")
+    return seen(blocks, language, **report)
 
 
 def read(seen: exporting.Seen) -> nbformat.NotebookNode:

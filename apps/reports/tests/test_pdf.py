@@ -2,49 +2,19 @@
 when, and each block with what was asked and its outputs; a chart as the table of its data. Read back with a PDF
 library that knows nothing of how it was printed."""
 
-import base64
-import datetime as dt
-import io
-
 import pypdfium2
 import pypdfium2.raw as pdfium
 from django.utils import translation
-from PIL import Image
 
-from apps.reports import exporting, pdf
+from apps.reports import pdf
 
-from .conftest import HUB_DB
+from .conftest import HUB_DB, IMAGE, SALES, block, seen
 
 pytestmark = HUB_DB
 
-AT = dt.datetime(2026, 12, 2, 10, 15, tzinfo=dt.UTC)
 
-
-def png() -> str:
-    """A small red PNG, in base64, as the isolated function hands one back."""
-    buffer = io.BytesIO()
-    Image.new("RGB", (40, 20), "red").save(buffer, format="PNG")
-    return base64.b64encode(buffer.getvalue()).decode()
-
-
-SALES = [
-    {"type": "text", "text": "You sold 1,250.50."},
-    {"type": "figure", "label": "Takings", "value": 1250.5, "format": "currency"},
-    {"type": "figure", "label": "Tickets", "value": 48, "format": "number"},
-    {"type": "chart", "kind": "bar", "title": "By weekday", "labels": ["Monday", "Tuesday"], "values": [300.25, 950]},
-    {"type": "table", "columns": ["Product", "Day"], "rows": [["Espresso", "2026-11-03"]]},
-    {"type": "image", "media_type": "image/png", "data": png()},
-    {"type": "file", "name": "secret-ledger.xlsx", "media_type": "application/octet-stream", "data": ""},
-]
-
-
-def shown(language: str = "en", **report) -> exporting.Seen:
-    blocks = [
-        {"request": "Sales by weekday", "result": {"status": "done", "outputs": SALES, "error": None, "calculated_at": AT}},
-        {"request": "Cash by session", "result": None},
-    ]
-    fields = {"title": "November", "period": "this_month", "period_from": None, "period_to": None, "blocks": blocks}
-    return exporting.Seen({**fields, **report}, by="Ana", language=language, currency="EUR")
+def shown(language: str = "en", **report):
+    return seen([block("Sales by weekday", SALES), block("Cash by session")], language, **report)
 
 
 def opened(content: bytes) -> pypdfium2.PdfDocument:
@@ -110,7 +80,7 @@ def test_what_the_report_says_is_printed_as_text_never_as_markup():
 def test_the_page_carries_its_image_inside_and_names_its_language():
     page = pdf.report_page(shown("es"))
     assert '<html lang="es">' in page
-    assert f"data:image/png;base64,{SALES[5]['data']}" in page
+    assert f"data:image/png;base64,{IMAGE['data']}" in page
 
 
 def test_a_column_of_figures_is_aligned_to_the_right_with_its_header():
@@ -118,3 +88,17 @@ def test_a_column_of_figures_is_aligned_to_the_right_with_its_header():
     assert '<th class="num">Value</th>' in page
     assert "<th>Category</th>" in page
     assert '<td class="num">300.25</td>' in page
+
+
+def test_the_page_carries_no_styles_of_its_own_and_prints_with_the_report_s_stylesheet(monkeypatch):
+    printed = {}
+
+    def spy(html, *, stylesheets=()):
+        printed.update(html=html, stylesheets=list(stylesheets))
+        return b"%PDF-"
+
+    monkeypatch.setattr(pdf.pdf, "render_pdf", spy)
+    pdf.report_pdf(shown())
+    assert "<style" not in printed["html"] and "style=" not in printed["html"]
+    assert len(printed["stylesheets"]) == 1
+    assert "@page" in printed["stylesheets"][0] and ".num" in printed["stylesheets"][0]
