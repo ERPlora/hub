@@ -56,7 +56,7 @@ async function expectFooterClear(page: Page): Promise<void> {
   const total = shown(page).getByTestId('expense-form-total');
   await total.scrollIntoViewIfNeeded();
   const field = await total.boundingBox();
-  const footer = await shown(page).locator('ion-footer').boundingBox();
+  const footer = await shown(page).locator('.expense-review__actions').boundingBox();
   expect(field).not.toBeNull();
   expect(footer).not.toBeNull();
   expect(field!.y + field!.height).toBeLessThanOrEqual(footer!.y);
