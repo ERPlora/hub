@@ -92,7 +92,9 @@ class ExpenseFields(Schema):
     supplier_tax_id: str | None = Field(None, max_length=32, description="The supplier's tax ID, as printed.")
     number: str | None = Field(None, max_length=60, description="The supplier's invoice number, with its series.")
     issue_date: dt.date | None = None
-    vat_breakdown: list[TaxLineIn] | None = Field(None, max_length=10, description="One row per VAT rate.")
+    vat_breakdown: list[TaxLineIn] | None = Field(
+        None, max_length=10, title=gettext_noop("VAT breakdown"), description="One row per VAT rate."
+    )
     withholding_rate: Decimal | None = Field(None, ge=0, le=100, max_digits=5, decimal_places=2)
     withholding_amount: int | None = money("The income tax withheld, in cents.", None)
     total: int | None = money("What is to be paid, in cents; with tax lines, it is worked out from them.", None)
@@ -115,7 +117,11 @@ class ExpenseUploadIn(Schema):
 
 
 class ConfirmIn(ExpenseRefIn):
-    other_invoice: bool = Field(False, description="True when the person said it is not a duplicate of a similar one.")
+    other_invoice: bool = Field(
+        False,
+        title=gettext_noop("It's another invoice"),
+        description="True when the person said it is not a duplicate of a similar one.",
+    )
 
 
 class SupplierRefOut(Schema):

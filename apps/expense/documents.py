@@ -11,7 +11,6 @@ import re
 import uuid
 
 import pypdfium2 as pdfium
-from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.http import FileResponse
 from live.context import Scope
@@ -63,17 +62,9 @@ def _key(scope: Scope, relative: str) -> str:
     return f"{hub_prefix(hub_id(scope))}/{relative}"
 
 
-def keep(scope: Scope, relative: str, raw: bytes) -> None:
-    storages["hub_files"].save(_key(scope, relative), ContentFile(raw))
-
-
 def read(scope: Scope, relative: str) -> bytes:
     with storages["hub_files"].open(_key(scope, relative), "rb") as kept:
         return kept.read()
-
-
-def forget(scope: Scope, relative: str) -> None:
-    storages["hub_files"].delete(_key(scope, relative))
 
 
 def streamed(hub: uuid.UUID, described: dict, *, inline: bool) -> FileResponse:

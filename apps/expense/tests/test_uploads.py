@@ -2,6 +2,7 @@
 same file again gives the expense it already is. Discarding takes an unconfirmed expense and its document away."""
 
 import base64
+import hashlib
 
 import pytest
 from django.core.files.storage import storages
@@ -32,7 +33,7 @@ def test_uploading_makes_an_expense_being_read_and_keeps_the_file():
     assert answer.existing is False
     assert (answer.expense.id, answer.expense.status) == (expense.id, "reading")
     assert (expense.file_name, expense.file_type, expense.file_size) == ("march.pdf", "application/pdf", len(PDF))
-    assert expense.file_key == f"expense/{expense.id}.pdf"
+    assert expense.file_key == f"expense/{hashlib.sha256(PDF).hexdigest()}.pdf"
     assert expense.resume_at is not None
     assert kept(expense.file_key)
     assert outbox() == [("expense.expense.uploaded", {"id": str(expense.id)})]

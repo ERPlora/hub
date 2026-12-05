@@ -9,7 +9,7 @@ from django.utils import timezone
 from live.models import OutboxEvent
 
 from apps.expense.services.reading import MAX_ATTEMPTS
-from apps.expense.tests.conftest import CHAT, HUB_DB, PDF, PNG, QUOTA, A, as_system, make_expense, run
+from apps.expense.tests.conftest import keep_file, CHAT, HUB_DB, PDF, PNG, QUOTA, A, as_system, make_expense, run
 from base.tests.fake_gateway import signed
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_files", "no_pauses")]
@@ -127,9 +127,7 @@ def test_an_assistant_busy_every_time_leaves_it_to_fill_by_hand_after_its_last_t
 
 
 def test_reading_again_by_hand_sends_it_once_more(gateway, worker):
-    from apps.expense import documents
-
-    documents.keep(A, "expense/again.pdf", PDF)
+    keep_file("expense/again.pdf")
     expense = make_expense(reading_failure="unavailable", reading_attempts=MAX_ATTEMPTS, file_key="expense/again.pdf")
     gateway.reply(CHAT, json=wants({"supplier_name": "Kiosk"}))
     worker.request("expense.reading.retry", {"id": str(expense.id)})
@@ -187,10 +185,8 @@ def test_a_reading_under_way_is_not_sent_twice(worker, gateway):
 
 
 def test_a_reading_whose_lease_ran_out_is_sent_again(gateway, worker):
-    from apps.expense import documents
-
     gateway.reply(CHAT, json=wants({"supplier_name": "Kiosk"}))
-    documents.keep(A, "expense/late.pdf", PDF)
+    keep_file("expense/late.pdf")
     expense = make_expense(status="reading", resume_at=timezone.now() - dt.timedelta(minutes=1), file_key="expense/late.pdf")
     assert worker.request("expense.reading.resume_due", {}, as_system()).count == 1
     expense.refresh_from_db()

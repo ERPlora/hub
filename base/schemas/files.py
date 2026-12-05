@@ -35,7 +35,7 @@ FILE_UPLOAD_BASE64_MAX = 34_952_536
 
 class FileListIn(Schema):
     folder: str = FILE_PATH
-    app: str = Field(
+    shown_by: str = Field(
         "", max_length=40, description="The app whose folder is listed (`expense`), read only; empty: the business's files."
     )
 

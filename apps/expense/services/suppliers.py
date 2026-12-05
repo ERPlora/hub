@@ -19,6 +19,7 @@ SUPPLIER_EXISTS = _("There is already a supplier with that tax ID.")
 @operation(
     "expense.supplier.update",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
     input=SupplierPatchIn,
     output=SupplierOut,

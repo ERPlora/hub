@@ -14,7 +14,7 @@ from django.contrib.auth import get_user_model
 from live.ninja import ensure_api_parity
 
 from apps.expense.api import router
-from apps.expense.tests.conftest import HOST, HUB_DB, PDF, A, ready_to_confirm
+from apps.expense.tests.conftest import keep_file, HOST, HUB_DB, PDF, A, ready_to_confirm
 from base.models import Membership
 from base.tests.routes import bound_routes, published_routes, spa_routes
 from config.api import api
@@ -108,10 +108,8 @@ def test_a_missing_expense_is_404(client):
 @HUB_DB
 @pytest.mark.usefixtures("hub_files")
 def test_the_document_is_streamed_or_described(client):
-    from apps.expense import documents
-
     expense = ready_to_confirm(file_key="expense/a.pdf", file_name="march.pdf", file_size=len(PDF))
-    documents.keep(A, "expense/a.pdf", PDF)
+    keep_file("expense/a.pdf")
     client = logged_in(client, "hub_accountant")
     streamed = get(client, "/expense/expenses/file", id=str(expense.id), inline="true")
     assert (streamed.status_code, b"".join(streamed.streaming_content)) == (200, PDF)

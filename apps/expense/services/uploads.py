@@ -7,6 +7,7 @@ already is and asks for no reading. The reading itself goes on in the worker (``
 import hashlib
 import logging
 
+from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.db import IntegrityError
 from django.utils import timezone, translation
@@ -22,7 +23,9 @@ from apps.expense.queries.expenses import MANAGE, detail, find_expense
 from apps.expense.schemas import DiscardedOut, ExpenseRefIn, ExpenseUploadIn, ExpenseUploadOut
 from base.files.create import decoded, refuse_too_large
 from base.files.store import STORE_ERRORS
+from base.operations import hub_id
 from base.queries.files import refuse_past_the_plans_space
+from base.storage import hub_prefix
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +36,7 @@ NOT_KEPT = _("The document could not be kept. Try again in a moment.")
 @operation(
     "expense.expense.upload",
     kind="command",
+    repeatable=True,  # Only its database and a file kept by its fingerprint: a cut before the COMMIT runs it again.
     permission=MANAGE,
     input=ExpenseUploadIn,
     output=ExpenseUploadOut,
@@ -50,7 +54,8 @@ def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
         refuse_past_the_plans_space(ctx, storages["hub_files"], len(raw))
     content_type, extension = documents.sniff(raw, data.name)
     expense = Expense(file_name=data.name, file_type=content_type, file_size=len(raw), file_sha256=fingerprint)
-    expense.file_key = f"expense/{expense.pk}.{extension}"
+    # By the fingerprint: an upload run again after a cut writes the same object, never a second one.
+    expense.file_key = f"expense/{fingerprint}.{extension}"
     expense.resume_at = timezone.now()
     try:
         with atomic():
@@ -65,7 +70,7 @@ def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
 
 def _keep(ctx: OperationContext, key: str, raw: bytes) -> None:
     try:
-        documents.keep(ctx.scope, key, raw)
+        storages["hub_files"].save(_stored(ctx, key), ContentFile(raw))
     except STORE_ERRORS:
         with translation.override(ctx.language):
             raise OperationError(str(NOT_KEPT), code="expense.document_not_kept", status=503) from None
@@ -74,6 +79,7 @@ def _keep(ctx: OperationContext, key: str, raw: bytes) -> None:
 @operation(
     "expense.expense.discard",
     kind="command",
+    repeatable=True,  # Only its database; the document goes after the COMMIT.
     permission=MANAGE,
     input=ExpenseRefIn,
     output=DiscardedOut,
@@ -101,9 +107,13 @@ def discard(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     return {"id": expense_id}
 
 
+def _stored(ctx: OperationContext, key: str) -> str:
+    return f"{hub_prefix(hub_id(ctx.scope))}/{key}"
+
+
 def _forget(ctx: OperationContext, key: str) -> None:
     try:
-        documents.forget(ctx.scope, key)
+        storages["hub_files"].delete(_stored(ctx, key))
     except STORE_ERRORS:
         # The expense is gone; a document left behind only takes space, and support can clear it.
         logger.exception("expense: the document %s could not be deleted", key)

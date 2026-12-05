@@ -45,7 +45,7 @@ def refuse_past_the_plans_space(ctx: OperationContext, store: Storage, size: int
         description=(
             "Lists the business's files: every folder, and the files of one folder by its path (the folder "
             "«Facturas/2026»; empty: the top), each with its name, size and date, and the space they take against what "
-            "the plan includes; also, read only, the folder an app shows (`app`: `expense`, its received invoices and "
+            "the plan includes; also, read only, the folder an app shows (`shown_by`: `expense`, its received invoices and "
             "receipts by year)."
         ),
         asks={
@@ -61,10 +61,10 @@ def file_list(ctx: OperationContext, data: FileListIn) -> dict:
     with translation.override(ctx.language):
         on = active_apps(ctx.scope)
         shown = files.app_folders.shown(ctx, (config for config in all_live_app_configs() if config.label in on))
-        if data.app:
-            query = files.app_folders.listed_by(shown, data.app)
+        if data.shown_by:
+            query = files.app_folders.listed_by(shown, data.shown_by)
             answer = answer_if_on(ctx, query, {"folder": data.folder}) if query else None
-            listing = files.app_folders.listing(answer, data.app, data.folder)
+            listing = files.app_folders.listing(answer, data.shown_by, data.folder)
             can = {"upload": False, "delete": False}
             used = files.space.used_bytes(store, hub)
         else:

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next expense\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:49+0100\n"
+"POT-Creation-Date: 2026-12-05 17:25+0100\n"
 "PO-Revision-Date: 2026-12-05 16:00+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -54,6 +54,11 @@ msgstr "Subir, revisar, confirmar y descartar gastos y cambiar proveedores"
 #: apps.py:37
 msgid "View the balance of income and expenses"
 msgstr "Ver el balance de ingresos y gastos"
+
+#: assistant_card.py:17
+#, python-format
+msgid "%(rate)s: base %(base)s, VAT %(tax)s"
+msgstr "%(rate)s: base %(base)s, IVA %(tax)s"
 
 #: models.py:11
 msgid "Goods and materials"
@@ -335,6 +340,14 @@ msgstr "Gasto"
 msgid "Supplier"
 msgstr "Proveedor"
 
+#: schemas.py:96 tests/test_assistant_card.py:26
+msgid "VAT breakdown"
+msgstr "Desglose del IVA"
+
+#: schemas.py:122 tests/test_assistant_card.py:27
+msgid "It's another invoice"
+msgstr "Es otra factura"
+
 #: services/confirmation.py:23
 msgid "This expense is still being read."
 msgstr "Este gasto aún se está leyendo."
@@ -364,10 +377,10 @@ msgstr "Este documento no se puede volver a leer: rellena el gasto a mano."
 msgid "There is already a supplier with that tax ID."
 msgstr "Ya hay un proveedor con ese NIF."
 
-#: services/uploads.py:29
+#: services/uploads.py:32
 msgid "This expense is already confirmed: correct it instead."
 msgstr "Este gasto ya está confirmado: corrígelo en su lugar."
 
-#: services/uploads.py:30
+#: services/uploads.py:33
 msgid "The document could not be kept. Try again in a moment."
 msgstr "No se pudo guardar el documento. Vuelve a intentarlo en un momento."

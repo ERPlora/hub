@@ -29,6 +29,7 @@ POSSIBLE_DUPLICATE = _("It may be a duplicate of %(others)s: discard it, or conf
 @operation(
     "expense.expense.confirm",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
     input=ConfirmIn,
     output=ExpenseOut,

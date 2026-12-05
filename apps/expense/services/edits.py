@@ -6,7 +6,7 @@ from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.expense import events
+from apps.expense import assistant_card, events
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.queries.expenses import MANAGE, detail, find_expense
 from apps.expense.schemas import ExpenseOut, ExpensePatchIn, ExpenseRefIn
@@ -25,6 +25,7 @@ WRITTEN = (*TEXTS, *AMOUNTS, *NULLABLE, *REQUIRED)
 @operation(
     "expense.expense.update",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
     input=ExpensePatchIn,
     output=ExpenseOut,
@@ -35,6 +36,7 @@ WRITTEN = (*TEXTS, *AMOUNTS, *NULLABLE, *REQUIRED)
         "keeps its place in the register.",
         "risk": "normal",
         "check": "expense.expense.get",
+        "items": {"vat_breakdown": assistant_card.vat_breakdown},
         "asks": {
             "en": ("change the category of that expense to rent", "correct the date of that expense, it is from 14 March"),
             "es": ("cambia la categoría de ese gasto a alquiler", "corrige la fecha de ese gasto, es del 14 de marzo"),
@@ -58,6 +60,7 @@ def update(ctx: OperationContext, data: ExpensePatchIn) -> dict:
 @operation(
     "expense.expense.mark_paid",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
     input=ExpenseRefIn,
     output=ExpenseOut,

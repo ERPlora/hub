@@ -43,7 +43,7 @@ def test_files_lists_the_folders_the_apps_show_to_whoever_sees_their_records():
 
 def test_an_apps_folder_is_its_own_querys_content_and_nothing_can_be_changed_in_it():
     expense = ready_to_confirm(status="confirmed", issue_date=dt.date(2026, 3, 14))
-    listed = files(app="expense", folder="2026/invoices")
+    listed = files(shown_by="expense", folder="2026/invoices")
     assert (listed["app"], listed["folder"], listed["can"]) == ("expense", "2026/invoices", {"upload": False, "delete": False})
     assert listed["crumbs"] == [{"path": "2026", "name": "2026"}, {"path": "2026/invoices", "name": "Received invoices"}]
     [document] = listed["files"]
@@ -60,7 +60,7 @@ def test_the_business_s_own_files_open_no_record():
 def test_an_app_that_shows_no_folder_or_is_not_the_callers_has_none():
     for role, app in (("hub_admin", "demo"), ("hub_admin", "nothing"), ("hub_employee", "expense")):
         with pytest.raises(NotFound):
-            files(role, app=app)
+            files(role, shown_by=app)
 
 
 def test_a_declaration_names_a_query_of_its_own_app_that_takes_a_folder():

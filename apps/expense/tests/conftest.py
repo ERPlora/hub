@@ -71,6 +71,16 @@ def upload(content: bytes = PDF, name: str = "invoice.pdf", ctx: OperationContex
     return run("expense.expense.upload", {"name": name, "content_base64": base64.b64encode(content).decode()}, ctx)
 
 
+def keep_file(key: str, content: bytes = PDF) -> None:
+    """``content`` kept in business A's file store at ``key`` (``expense/…``), as an upload leaves it."""
+    from django.core.files.base import ContentFile
+
+    from base.operations import hub_id
+    from base.storage import hub_prefix
+
+    storages["hub_files"].save(f"{hub_prefix(hub_id(A))}/{key}", ContentFile(content))
+
+
 def make_expense(**fields):
     """An expense straight in the database, «To review» unless said otherwise, with its tax ``lines`` if given."""
     from apps.expense.models import Expense, ExpenseTaxLine

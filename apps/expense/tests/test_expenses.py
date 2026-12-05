@@ -7,7 +7,7 @@ import json
 import pytest
 from live.errors import NotFound, PermissionDenied
 
-from apps.expense.tests.conftest import HUB_DB, PDF, A, ctx_for, make_expense, ready_to_confirm, run
+from apps.expense.tests.conftest import keep_file, HUB_DB, PDF, ctx_for, make_expense, ready_to_confirm, run
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_files")]
 
@@ -97,10 +97,8 @@ def test_an_expense_that_is_gone_is_not_found():
 
 
 def test_the_document_of_an_expense_is_read_by_whoever_sees_the_expenses():
-    from apps.expense import documents
-
     expense = make_expense(file_key="expense/a.pdf", file_name="bill.pdf", file_size=len(PDF))
-    documents.keep(A, "expense/a.pdf", PDF)
+    keep_file("expense/a.pdf")
     described = run("expense.expense.file", {"id": str(expense.id)})
     assert (described.name, described.content_type, described.size) == ("bill.pdf", "application/pdf", len(PDF))
     with pytest.raises(PermissionDenied):

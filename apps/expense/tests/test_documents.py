@@ -9,7 +9,7 @@ import pytest
 from PIL import Image
 
 from apps.expense import documents
-from apps.expense.tests.conftest import HUB_DB, PDF, PNG, A
+from apps.expense.tests.conftest import HUB_DB, PDF, PNG, A, keep_file
 
 pytestmark = pytest.mark.usefixtures("hub_files")
 
@@ -36,12 +36,11 @@ def test_a_file_is_known_by_its_bytes_before_its_name(raw, name, kind):
 
 
 @HUB_DB
-def test_a_document_is_kept_once_under_the_expenses_folder_of_its_business(hub_files):
-    documents.keep(A, "expense/1.pdf", PDF)
+def test_a_document_is_read_from_the_expenses_folder_of_its_business():
+    keep_file("expense/1.pdf", PDF)
     assert documents.read(A, "expense/1.pdf") == PDF
-    documents.forget(A, "expense/1.pdf")
     with pytest.raises(FileNotFoundError):
-        documents.read(A, "expense/1.pdf")
+        documents.read(A, "expense/2.pdf")
 
 
 @pytest.mark.parametrize(
