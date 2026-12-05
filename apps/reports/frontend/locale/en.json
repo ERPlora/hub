@@ -93,12 +93,19 @@
       "up": "Move up",
       "down": "Move down",
       "delete": "Delete",
+      "pin": "Put on Home",
+      "unpin": "Remove from Home",
+      "pinnedDone": "Put on Home",
+      "unpinnedDone": "Removed from Home",
       "recalculate": "Repeat calculation",
       "csv": "Download CSV",
       "exportFailed": "The CSV could not be downloaded: {reason}",
       "download": "Download file",
       "image": "Image",
       "value": "Value"
+    },
+    "panel": {
+      "empty": "No data"
     },
     "period": {
       "title": "Report period",

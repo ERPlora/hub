@@ -3,8 +3,16 @@ import { formatMoney, formatQuantity, type Money } from '@erplora/ui/components'
 import type { BlockOut, ChartKind, Output } from '../operations';
 
 export type ChartOutput = Extract<Output, { type: 'chart' }>;
+export type FigureOutput = Extract<Output, { type: 'figure' }>;
 export type TableOutput = Extract<Output, { type: 'table' }>;
 export type Recovery = 'retry' | 'change' | 'none';
+
+/** What a block paints as a panel of the Home: its first figure and its chart, drawn as the notebook draws it. */
+export interface BlockPanelView {
+  figure: FigureOutput | undefined;
+  chart: ChartOutput | undefined;
+  view: ChartKind | undefined;
+}
 
 export const CHART_ICONS: Record<ChartKind, string> = {
   line: 'ion:trending-up-outline',
@@ -12,7 +20,7 @@ export const CHART_ICONS: Record<ChartKind, string> = {
   list: 'ion:list-outline',
 };
 
-export function figureText(output: Extract<Output, { type: 'figure' }>, locale: string, money?: Money): string {
+export function figureText(output: FigureOutput, locale: string, money?: Money): string {
   if (output.value === null) return '—';
   if (output.format === 'currency') return formatMoney(Math.round(output.value * 10 ** (money?.decimals ?? 0)), locale, money);
   const value = formatQuantity(output.value, locale);
@@ -21,6 +29,18 @@ export function figureText(output: Extract<Output, { type: 'figure' }>, locale: 
 
 export function chartOf(block: BlockOut): ChartOutput | undefined {
   return block.result?.outputs.find((output): output is ChartOutput => output.type === 'chart');
+}
+
+export function panelOf(block: BlockOut): BlockPanelView {
+  const chart = chartOf(block);
+  const figure = block.result?.outputs.find((output): output is FigureOutput => output.type === 'figure');
+  const chosen = block.chart === 'table' ? '' : block.chart;
+  return { figure, chart, view: chart ? chosen || chart.kind : undefined };
+}
+
+export function pinnable(block: BlockOut): boolean {
+  const { figure, chart } = panelOf(block);
+  return Boolean(figure || chart);
 }
 
 export function availableViews(block: BlockOut): ChartKind[] {

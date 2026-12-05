@@ -27,6 +27,7 @@ ROUTES = {
     ("GET", "/reports/reports/excel", "reports.report.excel"),
     ("GET", "/reports/reports/notebook", "reports.report.notebook"),
     ("GET", "/reports/blocks/csv", "reports.block.csv"),
+    ("GET", "/reports/blocks/pinned", "reports.block.pinned"),
     ("POST", "/reports/reports", "reports.report.create"),
     ("POST", "/reports/reports/save", "reports.report.save"),
     ("POST", "/reports/reports/rename", "reports.report.rename"),
@@ -39,6 +40,8 @@ ROUTES = {
     ("POST", "/reports/blocks/duplicate", "reports.block.duplicate"),
     ("POST", "/reports/blocks/move", "reports.block.move"),
     ("POST", "/reports/blocks/delete", "reports.block.delete"),
+    ("POST", "/reports/blocks/pin", "reports.block.pin"),
+    ("POST", "/reports/blocks/unpin", "reports.block.unpin"),
 }
 
 
@@ -51,7 +54,7 @@ def admin_client(client, make_user):
 # Binding
 
 
-def test_twenty_routes_each_bound_to_its_operation_and_none_to_keep_a_calculation():
+def test_twenty_three_routes_each_bound_to_its_operation_and_none_to_keep_a_calculation():
     assert bound_routes(router) == ROUTES
     assert "reports.block.record" not in {operation for _, _, operation in ROUTES}
 

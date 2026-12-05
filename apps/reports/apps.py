@@ -1,7 +1,9 @@
 """Reports: a notebook of blocks the assistant fills with Python, run in an isolated environment outside the Hub."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig, Nav
+from live.meta import Category, LiveAppConfig, Nav, Widget
+
+from apps.reports import events
 
 
 class ReportsConfig(LiveAppConfig):
@@ -39,3 +41,16 @@ class ReportsConfig(LiveAppConfig):
         "hub_admin": ["reports.*"],
         "hub_manager": ["reports.*"],
     }
+    # A panel per block put on the Home (``widget_rows``): each takes its title, its report's name, from its row.
+    widgets = [
+        Widget(
+            key="block",
+            title=_("Reports"),
+            icon="ion:bar-chart-outline",
+            permission="reports.view",
+            refresh_on=[events.BLOCK_UPDATED, events.BLOCK_DELETED, events.REPORT_UPDATED, events.REPORT_DELETED],
+            component="BlockPanel",
+            framed=False,
+        )
+    ]
+    widget_rows = {"block": "reports.block.pinned"}
