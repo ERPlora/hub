@@ -1,0 +1,108 @@
+"""``show``, what a block's code calls to hand back its results, each one a typed output the Hub draws."""
+
+import base64
+import io
+import mimetypes
+from pathlib import Path
+
+import pandas as pd
+
+from runner.jsonable import jsonable
+
+FIGURE_FORMATS = ("currency", "number", "percent")
+CHART_KINDS = ("line", "bar", "list")
+
+
+def one_of(name: str, value: str, choices: tuple[str, ...]) -> str:
+    if value not in choices:
+        raise ValueError(f"{name} must be one of {', '.join(choices)}, not {value!r}")
+    return value
+
+
+def number(value) -> float | None:
+    converted = jsonable(value)
+    return None if converted is None else float(converted)
+
+
+def column_name(name) -> str:
+    """A grouped column, such as ``("total", "sum")``, becomes ``"total sum"``, and the index's ``("staff", "")``,
+    ``"staff"``."""
+    if isinstance(name, tuple):
+        return " ".join(str(part) for part in name if str(part))
+    return str(name)
+
+
+def as_frame(data, columns) -> pd.DataFrame:
+    if isinstance(data, pd.Series):
+        data = data.to_frame()
+    frame = data if isinstance(data, pd.DataFrame) else pd.DataFrame(data, columns=columns)
+    # The default index is only row numbers; any other (what a groupby leaves) is data.
+    return frame if isinstance(frame.index, pd.RangeIndex) else frame.reset_index()
+
+
+def as_series(data) -> pd.Series:
+    if isinstance(data, pd.DataFrame):
+        raise TypeError("a chart takes one Series (or a mapping of label to value): pick a column of the DataFrame")
+    return data if isinstance(data, pd.Series) else pd.Series(data)
+
+
+def media_type_of(name: str) -> str:
+    return mimetypes.guess_type(name)[0] or "application/octet-stream"
+
+
+def encoded(content: bytes) -> str:
+    return base64.b64encode(content).decode("ascii")
+
+
+class Show:
+    def __init__(self) -> None:
+        self.outputs: list[dict] = []
+
+    def text(self, text) -> None:
+        self.outputs.append({"type": "text", "text": str(text)})
+
+    def figure(self, label, value, format="number") -> None:
+        self.outputs.append({
+            "type": "figure", "label": str(label), "value": number(value),
+            "format": one_of("format", format, FIGURE_FORMATS),
+        })
+
+    def table(self, data, columns=None) -> None:
+        frame = as_frame(data, columns)
+        self.outputs.append({
+            "type": "table",
+            "columns": [column_name(name) for name in frame.columns],
+            "rows": jsonable(frame.to_numpy(dtype=object).tolist()),
+        })
+
+    def chart(self, data, kind="bar", title="") -> None:
+        kind = one_of("kind", kind, CHART_KINDS)
+        series = as_series(data)
+        self.outputs.append({
+            "type": "chart", "kind": kind, "title": str(title),
+            "labels": [str(jsonable(label)) for label in series.index],
+            "values": [number(value) for value in series],
+        })
+
+    def image(self, figure=None) -> None:
+        """A matplotlib figure, by default the current one, as a PNG; the figure is closed."""
+        # Imported here: matplotlib is slow to load, and only the blocks that draw need it.
+        import matplotlib.pyplot as plt
+
+        figure = plt.gcf() if figure is None else figure
+        buffer = io.BytesIO()
+        figure.savefig(buffer, format="png", bbox_inches="tight")
+        plt.close(figure)
+        self.outputs.append({"type": "image", "media_type": "image/png", "data": encoded(buffer.getvalue())})
+
+    def file(self, name, content=None, media_type=None) -> None:
+        """``content`` as bytes or text; without it, the file ``name`` the block wrote."""
+        if content is None:
+            content = Path(name).read_bytes()
+        elif isinstance(content, str):
+            content = content.encode("utf-8")
+        name = Path(name).name
+        self.outputs.append({
+            "type": "file", "name": name, "media_type": media_type or media_type_of(name),
+            "data": encoded(bytes(content)),
+        })

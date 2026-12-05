@@ -17,3 +17,5 @@ db.sqlite3
 **/.terraform
 tests/e2e/.artifacts
 **/.DS_Store
+# The reports runner is an image of its own (reports_runner/Dockerfile).
+reports_runner
