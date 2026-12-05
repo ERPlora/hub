@@ -105,7 +105,7 @@ describe('answerTo', () => {
     expect(toolOf(answer.frames).name).toBe('record_expense');
     expect(JSON.parse(toolOf(answer.frames).arguments)).toMatchObject({
       kind: 'invoice', supplier_name: 'Iberdrola Clientes', supplier_tax_id: 'A95758389', number: 'E2E-2026-01',
-      vat_breakdown: [{ base: 10000, rate: 21, tax: 2100 }], total: 12100, category: 'supplies', paid: false,
+      vat_breakdown: [{ base: 100, rate: 21, tax: 21 }], total: 121, category: 'supplies', paid: false,
     });
   });
 
