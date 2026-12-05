@@ -15,7 +15,7 @@ import pytest
 from django.utils import translation
 from live.context import system_context
 
-from apps.flow import gateway as flow_gateway
+from base.assistant import chat_turn as flow_gateway
 from apps.flow import queries
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question

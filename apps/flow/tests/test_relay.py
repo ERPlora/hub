@@ -23,7 +23,7 @@ from live.context import system_context
 from live.models import OutboxEvent
 from live.outbox import channel_for
 
-from apps.flow import gateway as flow_gateway
+from base.assistant import chat_turn as flow_gateway
 from apps.flow import http
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
