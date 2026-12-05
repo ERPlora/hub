@@ -7,8 +7,8 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { closeActionCenter, expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
-import { capture, horizontalOverflow, psql } from './helpers';
-import { spanishPerson } from './home-helpers';
+import { A, capture, horizontalOverflow, login, psql } from './helpers';
+import { spanishContext } from './home-helpers';
 import { THREE_SIZES } from './screen';
 
 /** The run's two order numbers in Redsys's portal: twelve digits, unique to the run. */
@@ -43,7 +43,12 @@ test.beforeAll(async ({ browser }) => {
   psql(`insert into redsys_refund (id, payment_id, amount, reason, status, response_code, created_at, resolved_by)
     select gen_random_uuid(), id, 2550, 'rejected', 'failed', 'SIS0057', now(), '' from redsys_payment
     where order_number = '${REFUND_ORDER}'`);
-  ({ context: owner, page } = await spanishPerson(browser, THREE_SIZES[2]));
+  // The language cookie before signing in: the Home opens in Spanish at once, with no second visit while it loads.
+  owner = await spanishContext(browser, THREE_SIZES[2]);
+  await owner.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  page = await owner.newPage();
+  await login(page, A, '/');
+  await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
 });
 
 test.afterAll(async () => {
