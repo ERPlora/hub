@@ -75,7 +75,7 @@ def test_a_manager_opens_the_setup_apps_except_what_only_the_owner_and_admin_set
     assert SETUP_APPS - {"website"} <= menu.keys()
     assert "website" not in menu
     assert menu["verifactu"] == ["/verifactu/records", "/verifactu/contingency", "/verifactu/events", "/verifactu/recovery"]
-    assert menu["invoice"] == ["/invoice/invoices", "/invoice/quotes", "/invoice/series"]
+    assert menu["invoice"] == ["/invoice/invoices", "/invoice/quotes", "/invoice/series", "/invoice/revenue"]
 
 
 def test_the_owner_and_the_admin_open_every_screen_of_every_app(make_user):

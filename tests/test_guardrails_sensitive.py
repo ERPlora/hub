@@ -221,8 +221,9 @@ def test_no_read_filters_or_sorts_by_a_marked_field_without_its_mark():
 # ── The figures ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 #: The words of a read's action that say it answers figures, as whole parts between underscores; a read in a
-#: ``figures`` or ``stats`` module answers figures too (Sales' «today» and «last 7 days»).
-FIGURE_WORDS = ("stats", "summary", "figures", "report", "by_staff", "totals")
+#: ``figures`` or ``stats`` module answers figures too (Sales' «today» and «last 7 days»). Invoicing's income of a
+#: period and its breakdown are figures of the whole business.
+FIGURE_WORDS = ("stats", "summary", "figures", "report", "by_staff", "totals", "revenue", "breakdown")
 
 #: Adds up only the rows the caller counts (``Owned.counted``): the whole business's with its «see all» permission and
 #: ``base.view_business_totals``, else the caller's own.
@@ -234,6 +235,8 @@ ONE_SESSION = "one session's"
 #: (``BUSINESS_TOTALS`` for the whole business's), or comes here with a reason a reviewer can weigh.
 UNMARKED_FIGURES: dict[str, str] = {
     "cash_register.session.closing_summary": ONE_SESSION,
+    "invoice.invoice.revenue": COUNTED,
+    "invoice.invoice.revenue_breakdown": COUNTED,
     "sale.sale.by_staff": COUNTED,
     "sale.sale.last_7_days": COUNTED,
     "sale.sale.stats": COUNTED,

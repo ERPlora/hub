@@ -1,0 +1,39 @@
+"""Reports: a notebook of blocks the assistant fills with Python, run in an isolated environment outside the Hub."""
+
+from django.utils.translation import gettext_lazy as _
+from live.meta import Category, LiveAppConfig
+
+
+class ReportsConfig(LiveAppConfig):
+    name = "apps.reports"
+    label = "reports"
+    kind = "app"
+    verbose_name = _("Reports")
+    icon = "ion:bar-chart-outline"
+    category = Category.ORGANIZATION
+    premium = False
+    summary = _("Ask for figures and charts of your business in your own words, and keep them as reports.")
+    description = _(
+        "Reports is a notebook where you ask what you want to see of your sales, products, customers, invoices and "
+        "cash register, and each answer stays as a block with a sentence, its figures and a chart or a table. The "
+        "assistant writes the calculation and an isolated environment runs it, so every figure comes from your data. "
+        "Blocks are changed, repeated and ordered, and saved together as a report that recalculates with the data of "
+        "the moment each time it is opened, without spending assistant messages."
+    )
+    verticals = []
+    # Out of the store until its screens exist: the server is here, the notebook and the Reports page are not yet.
+    listed = False
+    default_auto_field = "django.db.models.BigAutoField"
+    # Nothing of it travels in an export of the business: a block is its last calculation on this business's data, and
+    # a report is its blocks.
+    blueprint_stays = {"Report": "history", "Block": "history"}
+    requires = []
+    permissions = {
+        "reports.view": _("View and recalculate reports"),
+        "reports.manage": _("Ask for blocks and manage reports"),
+    }
+    role_permissions = {
+        "hub_owner": ["reports.*"],
+        "hub_admin": ["reports.*"],
+        "hub_manager": ["reports.*"],
+    }

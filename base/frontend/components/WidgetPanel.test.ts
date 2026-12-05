@@ -326,9 +326,27 @@ describe('WidgetPanel', () => {
     });
   });
 
-  it('mounts the component a panel names, from its app', async () => {
+  it('mounts the component a panel names, from its app, in the board’s frame', async () => {
     const m = await panel({ kind: null, operation: null, component: 'ItemStats', live: false });
     await vi.waitFor(() => expect(m.wrapper.find('[data-testid="demo-stats"]').exists()).toBe(true));
+    expect(m.wrapper.get('[data-testid="widget-title"]').text()).toBe('Open items');
+  });
+
+  it('leaves a component that is not framed its whole card, as wide as the panel and named by its key', async () => {
+    const m = await panel({ kind: null, operation: null, component: 'ItemStats', live: false, framed: false });
+    // The board finds every panel as `widget` by its key, this one too: the component's root is the panel.
+    await vi.waitFor(() => expect(m.wrapper.find('.demo-stats').exists()).toBe(true));
+    expect(m.wrapper.find('[data-testid="widget-title"]').exists()).toBe(false);
+    expect(m.wrapper.find('.widget').exists()).toBe(false);
+    const card = m.wrapper.get('.demo-stats');
+    expect(card.classes()).toContain('widget--sm');
+    expect([card.attributes('data-testid'), card.attributes('data-key')]).toEqual(['widget', 'demo.open_items']);
+  });
+
+  it('a component that is not framed and fails to load is «Unavailable» in the frame', async () => {
+    const m = await panel({ kind: null, operation: null, component: 'Nope', live: false, framed: false });
+    await flush();
+    expect(m.wrapper.get('[data-testid="widget-error"]').text()).toBe('Unavailable');
   });
 
   it('a component its app does not have is «Unavailable»', async () => {

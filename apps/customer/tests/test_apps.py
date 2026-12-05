@@ -151,14 +151,14 @@ def test_customer_is_a_free_module_of_the_people_group():
         assert str(config.verbose_name) == "Customers"
 
 
-def test_customer_is_listed_in_the_store_for_both_verticals():
+def test_customer_is_listed_in_the_store_for_every_vertical():
     # One line for the store, one paragraph, and the verticals it ships with.
     config = customer()
     with translation.override("en"):
         assert 0 < len(str(config.summary)) <= 120
         assert "\n" not in str(config.summary)
         assert str(config.description)
-    assert config.verticals == ["hair_salon", "restaurant"]
+    assert config.verticals == ["hair_salon", "invoicing", "restaurant"]
     assert config.listed is True
 
 

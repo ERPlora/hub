@@ -3,7 +3,9 @@
 // operation is a live query and asked once when it is not. A figure is the library's figure card (lib/home-figures.ts),
 // in the colour its app declares, soft unless the board puts it in its row in colour; a failed read offers «Retry».
 // Any other panel that fails says «Unavailable». Neither ever shows the figure it had.
-// A panel with its own `component` mounts that component of its app (`apps/<app>/frontend/components/<component>.vue`).
+// A panel with its own `component` mounts that component of its app (`apps/<app>/frontend/components/<component>.vue`),
+// in the frame with its icon and title, or as its whole card when the panel is not `framed` (a title that names the
+// month, the whole card a link); one that fails to load is «Unavailable» in the frame.
 // A timeline says when each entry happened in the device's time, because the browser does not know the business's
 // zone; it is read again each minute so a Home left open past midnight moves today's entries to yesterday.
 // A row without its value (a cash session closed without a count) says «—» with no bar, never a 0. A bar is as long as
@@ -99,6 +101,7 @@ const view = computed(() =>
   source ? widgetView(props.widget, source.data.value, locale.value, { now: now.value, money: money?.value }) : { kind: 'empty' as const },
 );
 const figure = isFigure(props.widget);
+const ownCard = computed(() => Boolean(custom) && !props.widget.framed && !unavailable.value);
 const card = computed(() => figureCard(view.value));
 
 const percent = (share: number) => `${Math.round(share * 1000) / 10}%`;
@@ -114,8 +117,15 @@ const chosenBar = computed(() => {
 </script>
 
 <template>
+  <component
+    :is="custom"
+    v-if="ownCard"
+    :class="`widget--${widget.size}`"
+    :data-key="widget.key"
+    data-testid="widget"
+  />
   <StatCard
-    v-if="figure"
+    v-else-if="figure"
     :class="`widget--${widget.size}`"
     :data-key="widget.key"
     testid="widget"

@@ -707,7 +707,7 @@ the server does not answer (offline or on a flaky network), the person stays whe
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46
 
 ### BASE-F06 See the apps' panels on the Home
-<!-- from WORKBOOK.md sha256:ed4311481f23 -->
+<!-- from WORKBOOK.md sha256:0d742a95716f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -717,9 +717,10 @@ Steps:
   2. Each panel is a card with its title and icon: a figure (with what it counts under its title, if its app
      says so), a list with bars, a timeline, a chart or a piece of its app's screen, with its texts in the
      language of whoever is looking. Each figure has the colour of its measure, the same on every screen: sales,
-     tickets and inventory, each its own. The board's first figures that have a colour head it in a row in
-     colour, one per colour and two to four; the others go in a light card with the colour on their icon, in
-     the order chosen. On a phone the figures go two by two. A figure with a state to watch (VeriFactu's
+     tickets and inventory, each its own. The board's first figures that have a colour go in a row in colour, one
+     per colour and two to four, where the first of them is: what comes before it in the order chosen stays above
+     the row (at first, the month’s income); the others go in a light card with the colour on their
+     icon, in the order chosen. On a phone the figures go two by two. A figure with a state to watch (VeriFactu's
      contingency queue when something waits or has already failed) says it in an orange or red tag with an
      icon, without changing the figure's colour. In a list with bars, each bar measures how big its figure is against the biggest
      one of the list, whatever its sign; a negative figure, such as a cash discrepancy where money was missing
@@ -1254,7 +1255,7 @@ passes. A demo business has every app, the paid ones too, to try them.
 Involved: APPS-F07
 
 ### BASE-F29 Choose a template of the catalogue to import
-<!-- from WORKBOOK.md sha256:5be36c37748c -->
+<!-- from WORKBOOK.md sha256:4448bae183d4 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1264,14 +1265,14 @@ Steps:
   2. While they arrive, "Loading templates…". Then one card per template: its name as the title, its
      description and each datum on its own line with the icon that says what it is: the language and the
      country by name, the version in words ("Version 1") and what it brings (how many categories, products,
-     services, areas or tables). In the list view, one row per template with those data in their columns
+     services, areas, tables or customer groups and tags). In the list view, one row per template with those data in their columns
      "Language", "Country", "Version" and "It brings". First those of the business's country and, among them,
      those in the person's language.
   3. "Search templates" searches by the name, the description or the apps it brings.
   4. Tap "Use template" on the one that fits: the button spins while it is read and "Review what it brings"
      opens.
-In: the Hub's templates, one per sector and language (today restaurant and hair salon, in Spanish and in
-English).
+In: the Hub's templates, one per sector and language (today restaurant, hair salon and invoicing, in Spanish and
+in English).
 Out: nothing saved until it is loaded.
 If it fails: "The templates could not be loaded right now. You can still import a file." with "Retry";
 with no templates, "There are no templates for your business yet."; a search with no result, "No template

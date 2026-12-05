@@ -1,6 +1,6 @@
 // «Download PDF», the same on an invoice and a quote: the file the server prints, saved under its own name (inside the
 // installed app, in Downloads). While it is made the button says «Preparing…» and a second press waits; a failure says
-// why in a toast, and the button can be pressed again.
+// why in a toast (in `failed`'s words, with the reason; the PDF's by default), and the button can be pressed again.
 import { ApiError } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 import { type Ref, shallowRef } from 'vue';
@@ -16,7 +16,7 @@ export interface PdfDownload {
   preparing: Ref<boolean>;
 }
 
-export function usePdfDownload(): PdfDownload {
+export function usePdfDownload(failed = 'invoice.detail.pdf.failed'): PdfDownload {
   const t = useT();
   const preparing = shallowRef(false);
 
@@ -28,7 +28,7 @@ export function usePdfDownload(): PdfDownload {
       await saveFile(file.filename, file.blob, t);
     } catch (error) {
       const reason = error instanceof ApiError || error instanceof Error ? error.message : String(error);
-      toastError(t('invoice.detail.pdf.failed', { reason }));
+      toastError(t(failed, { reason }));
     } finally {
       preparing.value = false;
     }
