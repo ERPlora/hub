@@ -19,6 +19,8 @@ PeriodKey = Literal[
     "this_year", "last_year", "custom",
 ]
 ChartKind = Literal["line", "bar", "list"]
+#: How a block's chart is shown: one of the kinds the function draws, or as a table.
+ChartView = Literal["", "line", "bar", "list", "table"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Request = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 #: The longest code a block keeps: far more than a calculation needs, far less than the call to the function takes.
@@ -93,7 +95,7 @@ class BlockMoveIn(BlockRefIn):
 
 
 class BlockChartIn(BlockRefIn):
-    chart: Literal["", "line", "bar", "list"] = Field(description="The kind of chart chosen; empty, as the code drew it.")
+    chart: ChartView = Field(description="How its chart is shown; empty, as the code drew it.")
 
 
 # What the isolated function hands back
@@ -212,7 +214,7 @@ class BlockOut(Schema):
     request: str
     code: str
     sources: list[SourceOut]
-    chart: Literal["", "line", "bar", "list"]
+    chart: ChartView
     #: The last result whoever asks calculated; none when someone else did, or nobody yet.
     result: BlockResultOut | None
 
@@ -273,6 +275,8 @@ class ReportRowOut(Schema):
     blocks: int
     period: PeriodKey
     saved_at: dt.datetime
+    #: Who saved it last, by name.
+    saved_by: str
     updated_at: dt.datetime
     #: When whoever asks last calculated one of its blocks.
     calculated_at: dt.datetime | None

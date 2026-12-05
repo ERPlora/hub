@@ -1,7 +1,7 @@
 """Emailing an invoice (INVOICE-F26) or a quote (INVOICE-F34). The request is kept in a short transaction; its PDF is
-printed and the mail server is asked after the COMMIT, in a thread of the process's own (``base.outbound``), with no transaction and no lock; how it
-ended is kept in another short one. A mail server takes no key of ours, so one it may have taken is never sent again on
-its own."""
+printed and the mail server is asked after the COMMIT, in a thread of the process's own (``base.outbound``), with no transaction and no lock, and
+what it took is kept as the email's copy (INVOICE-F43); how it ended is kept in another short one. A mail server takes
+no key of ours, so one it may have taken is never sent again on its own."""
 
 from uuid import UUID
 
@@ -40,6 +40,7 @@ from apps.invoice.schemas.emails import (
     SendEmailIn,
     SendQuoteEmailIn,
 )
+from apps.invoice.services import email_copies
 from apps.invoice.services.quotes import mark_draft_sent
 from apps.invoice.services.writes import _now, actor
 from base import business_mail, outbound, throttle
@@ -219,25 +220,22 @@ def deliver(scope: Scope, email_id: UUID) -> None:
     claimed = get("invoice.email.claim")(system, EmailRefIn(id=email_id))
     if not claimed.claimed:
         return
-    failure = UNAVAILABLE
+    ended = {"failure": UNAVAILABLE}
     try:
-        failure = _handed_over(system, email_id, claimed)
+        ended = _handed_over(system, email_id, claimed)
     finally:
-        get("invoice.email.record")(system, EmailRecordIn(id=email_id, failure=failure))
+        get("invoice.email.record")(system, EmailRecordIn(id=email_id, **ended))
 
 
-def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) -> str:
-    """Empty once the mail server took it; else why not."""
+def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) -> dict:
+    """How it ended, as ``invoice.email.record`` takes it: why it was not sent or, once the mail server took it, its copy."""
     reply_to = "" if claimed.send_from else business_mail.reply_address(ctx.scope)
     if not reply_to and not claimed.send_from:
-        return NO_REPLY
+        return {"failure": NO_REPLY}
     try:
-        if claimed.quote_id is not None:
-            message = quote_message_of(ctx, claimed.quote_id)
-        else:
-            message = message_of(ctx, claimed.invoice_id)
+        message = quote_message_of(ctx, claimed.quote_id) if claimed.quote_id else message_of(ctx, claimed.invoice_id)
     except OperationError as refused:
-        return refused.code
+        return {"failure": refused.code}
     letter = business_mail.Letter(
         to=claimed.to,
         reply_to=reply_to,
@@ -255,8 +253,8 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) 
         else:
             business_mail.send(letter)
     except business_mail.NotSent as failure:
-        return f"invoice.email_{failure.code}"
-    return ""
+        return {"failure": f"invoice.email_{failure.code}"}
+    return email_copies.keep(ctx.scope, email_id, letter.content)
 
 
 @operation(
@@ -310,6 +308,7 @@ def record_email(ctx: OperationContext, data: EmailRecordIn) -> dict:
     )
     if email is None:
         return {"status": None}
+    email.copy_name, email.copy_error = data.copy_name, data.copy_error
     _end(ctx, email, data.failure)
     return {"status": email.status}
 
@@ -319,7 +318,7 @@ def _end(ctx: OperationContext, email: InvoiceEmail, failure: str) -> None:
     email.status = InvoiceEmail.Status.FAILED if failure else InvoiceEmail.Status.SENT
     email.status_at, email.error_code = now, failure
     email.sent_at = None if failure else now
-    email.save(update_fields=["status", "status_at", "error_code", "sent_at"])
+    email.save(update_fields=["status", "status_at", "error_code", "sent_at", "copy_name", "copy_error"])
     _tell(ctx, "failed" if failure else "sent", email)
 
 

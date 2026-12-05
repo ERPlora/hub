@@ -47,6 +47,11 @@ def test_the_list_has_the_saved_reports_only_most_recent_first_with_their_blocks
     assert {older.pk, newer.pk} == {row.id for row in page.rows}
 
 
+def test_the_list_says_who_saved_each_report_last(ana):
+    saved("November", saved_by=ana.person)
+    assert run("reports.report.list", {}).rows[0].saved_by == "ana"
+
+
 def test_the_list_says_when_its_reader_last_calculated_a_report(ana, marta):
     report = saved("November")
     calculated(report, marta.person)

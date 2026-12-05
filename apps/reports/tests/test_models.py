@@ -26,7 +26,7 @@ def test_keys_are_uuid7():
 def test_a_new_report_is_an_unsaved_notebook_of_the_whole_time_with_no_data_of_its_own():
     report = make_report()
     report.refresh_from_db()
-    assert (report.title, report.saved_at, report.created_by, report.sources) == ("", None, None, [])
+    assert (report.title, report.saved_at, report.saved_by, report.created_by, report.sources) == ("", None, None, None, [])
     assert (report.period, report.period_from, report.period_to) == ("", None, None)
     assert report.created_at is not None and report.updated_at is not None
 
@@ -41,7 +41,7 @@ def test_a_new_block_has_no_result_yet():
 
 def test_the_choices():
     assert Block.Status.values == ["done", "empty", "failed"]
-    assert Block.Chart.values == ["line", "bar", "list"]
+    assert Block.Chart.values == ["line", "bar", "list", "table"]
     assert Report.Period.values == [
         "today", "yesterday", "last_7_days", "last_30_days", "this_week", "last_week", "this_month", "last_month",
         "this_year", "last_year", "custom",

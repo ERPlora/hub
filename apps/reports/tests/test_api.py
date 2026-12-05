@@ -125,7 +125,7 @@ def test_open_save_rename_list_duplicate_and_delete_over_http(admin_client):
     assert renamed.json()["title"] == "Our customers"
     assert [row["title"] for row in get(admin_client, "/reports/reports").json()["rows"]] == ["Our customers"]
     copy = post(admin_client, "/reports/reports/duplicate", {"id": report_id})
-    assert (copy.status_code, copy.json()["title"]) == (201, "Our customers (copy)")
+    assert (copy.status_code, copy.json()["title"]) == (201, "Copy of Our customers")
     deleted = post(admin_client, "/reports/reports/delete", {"id": report_id})
     assert (deleted.status_code, deleted.json()) == (200, {"id": report_id})
     assert Report.objects.count() == 1

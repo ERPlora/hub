@@ -99,8 +99,9 @@ def test_an_outcome_for_a_block_that_is_gone_or_another_reports_is_refused():
 def test_the_chart_chosen_is_kept_without_recalculating():
     [block] = blocks(saved(), "Top products")
     assert run("reports.block.set_chart", {"id": str(block.pk), "chart": "bar"}).chart == "bar"
+    assert run("reports.block.set_chart", {"id": str(block.pk), "chart": "table"}).chart == "table"
     assert run("reports.block.set_chart", {"id": str(block.pk), "chart": ""}).chart == ""
-    assert outbox() == [events.BLOCK_UPDATED, events.BLOCK_UPDATED]
+    assert outbox() == [events.BLOCK_UPDATED] * 3
 
 
 def test_a_duplicate_goes_right_under_its_block_with_the_same_result():

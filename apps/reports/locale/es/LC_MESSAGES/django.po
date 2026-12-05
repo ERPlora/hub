@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next reports\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 23:52+0100\n"
+"POT-Creation-Date: 2026-12-05 01:03+0100\n"
 "PO-Revision-Date: 2026-12-04 23:50+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -45,187 +45,196 @@ msgstr ""
 "como un informe que se recalcula con los datos del momento cada vez que se "
 "abre, sin gastar mensajes del asistente."
 
-#: apps.py:29
+#: apps.py:32
 msgid "View and recalculate reports"
 msgstr "Ver y recalcular informes"
 
-#: apps.py:30
+#: apps.py:33
 msgid "Ask for blocks and manage reports"
 msgstr "Pedir bloques y gestionar informes"
 
-#: models.py:10
+#: models.py:11
 msgid "Today"
 msgstr "Hoy"
 
-#: models.py:11
+#: models.py:12
 msgid "Yesterday"
 msgstr "Ayer"
 
-#: models.py:12
+#: models.py:13
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
 
-#: models.py:13
+#: models.py:14
 msgid "Last 30 days"
 msgstr "Últimos 30 días"
 
-#: models.py:14
+#: models.py:15
 msgid "This week"
 msgstr "Esta semana"
 
-#: models.py:15
+#: models.py:16
 msgid "Last week"
 msgstr "La semana pasada"
 
-#: models.py:16
+#: models.py:17
 msgid "This month"
 msgstr "Este mes"
 
-#: models.py:17
+#: models.py:18
 msgid "Last month"
 msgstr "El mes pasado"
 
-#: models.py:18
+#: models.py:19
 msgid "This year"
 msgstr "Este año"
 
-#: models.py:19
+#: models.py:20
 msgid "Last year"
 msgstr "El año pasado"
 
-#: models.py:20
+#: models.py:21
 msgid "Custom"
 msgstr "Personalizado"
 
-#: models.py:22
+#: models.py:23
 msgid "title"
 msgstr "título"
 
-#: models.py:23
+#: models.py:24
 msgid "saved at"
 msgstr "guardado el"
 
-#: models.py:25
+#: models.py:26
+msgid "saved by"
+msgstr "guardado por"
+
+#: models.py:29
 msgid "created by"
 msgstr "creado por"
 
-#: models.py:28 models.py:64
+#: models.py:32 models.py:69
 msgid "sources"
 msgstr "datos"
 
-#: models.py:30
+#: models.py:34
 msgid "period"
 msgstr "periodo"
 
-#: models.py:31
+#: models.py:35
 msgid "period from"
 msgstr "periodo desde"
 
-#: models.py:32
+#: models.py:36
 msgid "period to"
 msgstr "periodo hasta"
 
-#: models.py:33
+#: models.py:37
 msgid "created at"
 msgstr "creado el"
 
-#: models.py:34
+#: models.py:38
 msgid "updated at"
 msgstr "actualizado el"
 
-#: models.py:37 models.py:59
+#: models.py:41 models.py:64
 msgid "report"
 msgstr "informe"
 
-#: models.py:38
+#: models.py:42
 msgid "reports"
 msgstr "informes"
 
-#: models.py:50
+#: models.py:54
 msgid "Done"
 msgstr "Hecho"
 
-#: models.py:51
+#: models.py:55
 msgid "No data"
 msgstr "Sin datos"
 
-#: models.py:52
+#: models.py:56
 msgid "Failed"
 msgstr "Fallido"
 
-#: models.py:55
+#: models.py:59
 msgid "Line chart"
 msgstr "Gráfico de líneas"
 
-#: models.py:56
+#: models.py:60
 msgid "Bar chart"
 msgstr "Gráfico de barras"
 
-#: models.py:57
+#: models.py:61
 msgid "Bar list"
 msgstr "Lista de barras"
 
-#: models.py:60
+#: models.py:62
+msgctxt "reports chart"
+msgid "Table"
+msgstr "Tabla"
+
+#: models.py:65
 msgid "position"
 msgstr "posición"
 
-#: models.py:61
+#: models.py:66
 msgid "request"
 msgstr "petición"
 
-#: models.py:62
+#: models.py:67
 msgid "code"
 msgstr "código"
 
-#: models.py:66
+#: models.py:71
 msgid "chart"
 msgstr "gráfico"
 
-#: models.py:67
+#: models.py:72
 msgid "status"
 msgstr "estado"
 
-#: models.py:68
+#: models.py:73
 msgid "outputs"
 msgstr "resultados"
 
-#: models.py:69
+#: models.py:74
 msgid "printed output"
 msgstr "salida impresa"
 
-#: models.py:70
+#: models.py:75
 msgid "error code"
 msgstr "código de error"
 
-#: models.py:71
+#: models.py:76
 msgid "error message"
 msgstr "mensaje de error"
 
-#: models.py:72
+#: models.py:77
 msgid "traceback"
 msgstr "traza del error"
 
-#: models.py:73
+#: models.py:78
 msgid "duration (ms)"
 msgstr "duración (ms)"
 
-#: models.py:74
+#: models.py:79
 msgid "corrected by itself"
 msgstr "corregido solo"
 
-#: models.py:75
+#: models.py:80
 msgid "calculated at"
 msgstr "calculado el"
 
-#: models.py:77
+#: models.py:82
 msgid "calculated by"
 msgstr "calculado por"
 
-#: models.py:81
+#: models.py:86
 msgid "block"
 msgstr "bloque"
 
-#: models.py:82
+#: models.py:87
 msgid "blocks"
 msgstr "bloques"
 
@@ -237,15 +246,15 @@ msgstr "Este informe ya no existe."
 msgid "This block no longer exists."
 msgstr "Este bloque ya no existe."
 
-#: schemas.py:28
+#: schemas.py:30
 msgid "This list has no such filter."
 msgstr "Esta lista no tiene ese filtro."
 
-#: schemas.py:29
+#: schemas.py:31
 msgid "Reports reads every row in its own order: leave it out."
 msgstr "Informes lee todas las filas en su propio orden: quítalo."
 
-#: schemas.py:30
+#: schemas.py:32
 msgid ""
 "A custom period needs its first and its last day, the last not before the "
 "first."
@@ -255,8 +264,8 @@ msgstr ""
 
 #: services/reports.py:24
 #, python-format
-msgid "%(title)s (copy)"
-msgstr "%(title)s (copia)"
+msgid "Copy of %(title)s"
+msgstr "Copia de %(title)s"
 
 #: services/runs.py:30
 msgid "The calculation could not be done right now: try again in a moment."

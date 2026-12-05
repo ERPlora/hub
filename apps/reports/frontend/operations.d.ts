@@ -16,6 +16,8 @@ export type PeriodKey =
   | 'last_year'
   | 'custom';
 export type ChartKind = 'line' | 'bar' | 'list';
+/** How a block's chart is shown: one of the kinds the function draws, or as a table; empty, as the code drew it. */
+export type ChartView = '' | ChartKind | 'table';
 
 export interface NoIn {
   [key: string]: never;
@@ -60,8 +62,7 @@ export interface BlockOut {
   request: string;
   code: string;
   sources: SourceOut[];
-  /** The chart kind chosen; empty, as the code drew it. */
-  chart: '' | ChartKind;
+  chart: ChartView;
   /** The last result whoever asks calculated; none when someone else did, or nobody yet: recalculate it. */
   result: BlockResultOut | null;
 }
@@ -89,6 +90,8 @@ export interface ReportRowOut {
   blocks: number;
   period: PeriodKey;
   saved_at: string;
+  /** Who saved it last, by name. */
+  saved_by: string;
   updated_at: string;
   /** When whoever asks last calculated one of its blocks. */
   calculated_at: string | null;
@@ -148,7 +151,7 @@ export interface BlockMoveIn extends BlockRefIn {
 }
 
 export interface BlockChartIn extends BlockRefIn {
-  chart: '' | ChartKind;
+  chart: ChartView;
 }
 
 export interface DeletedOut {

@@ -21,7 +21,7 @@ from apps.reports.schemas import (
 )
 from base.services.sessions import acting_hub_user
 
-COPY = _("%(title)s (copy)")
+COPY = _("Copy of %(title)s")
 
 
 @operation(
@@ -68,8 +68,9 @@ def save_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
     me = acting_hub_user(ctx)
     report = find_report(me, data.id, lock=True)
     report.title = data.title
-    report.saved_at = report.saved_at or timezone.now()
-    report.save(update_fields=["title", "saved_at", "updated_at"])
+    report.saved_at = timezone.now()
+    report.saved_by = me
+    report.save(update_fields=["title", "saved_at", "saved_by", "updated_at"])
     record_event(ctx, events.REPORT_UPDATED, {"id": str(report.pk)})
     return report_out(report, me)
 
@@ -136,6 +137,7 @@ def duplicate_report(ctx: OperationContext, data: ReportRefIn) -> dict:
     copy = Report.objects.create(
         title=gettext(COPY) % {"title": original.title[:room]},
         saved_at=timezone.now(),
+        saved_by=me,
         created_by=me,
         sources=original.sources,
         period=original.period,

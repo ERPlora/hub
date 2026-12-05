@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 
@@ -21,6 +22,9 @@ class Report(UUIDModel):
 
     title = models.CharField(_("title"), max_length=120, blank=True)
     saved_at = models.DateTimeField(_("saved at"), null=True, blank=True)
+    saved_by = models.ForeignKey(
+        "base.HubUser", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name=_("saved by")
+    )
     created_by = models.ForeignKey(
         "base.HubUser", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name=_("created by")
     )
@@ -55,6 +59,7 @@ class Block(UUIDModel):
         LINE = "line", _("Line chart")
         BAR = "bar", _("Bar chart")
         LIST = "list", _("Bar list")
+        TABLE = "table", pgettext_lazy("reports chart", "Table")
 
     report = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="blocks", verbose_name=_("report"))
     position = models.PositiveIntegerField(_("position"))

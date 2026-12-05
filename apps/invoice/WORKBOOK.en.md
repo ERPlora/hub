@@ -397,7 +397,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:0ddbc03ae7cc -->
+<!-- from WORKBOOK.md sha256:9f24725f5c06 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -442,10 +442,11 @@ quote.
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
 | INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
-| INVOICE-F43 | Download the PDF the customer received in each email | not done — the emails do not keep the PDF they carried (hub#3115) |
+| INVOICE-F43 | Download the PDF the customer received in each email | not done — each email that leaves already keeps its PDF, but it cannot be downloaded yet (hub#3115) |
 | INVOICE-F44 | See the month's revenue on the Home | not done — Invoicing puts no panel on the Home (hub#3121) |
 | INVOICE-F45 | See the revenue report | not done — there is no revenue screen (hub#3121) |
 | INVOICE-F46 | Ask the assistant how much the business has invoiced | not done — the assistant cannot read the revenue of a period (hub#3121) |
+| INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | not done — the items of both sheets are only written by hand (hub#3130) |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1552,7 +1553,7 @@ sheet cannot be saved, it is not marked and the sheet says why. One that does no
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:f3a1d5a0827a -->
+<!-- from WORKBOOK.md sha256:27ca44272331 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, Invoice sheet, assistant, API
@@ -1580,7 +1581,7 @@ VeriFactu is made only from the items, and the record, its hash and its QR are t
 without them. The rectifying invoice of an invoice with sections carries only its items.
 If it fails: as when issuing a manual invoice; an empty section or note and an invoice without items, as in the quote.
 Nothing is issued, no number is spent and what was written stays on the sheet.
-Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
 <!-- from WORKBOOK.md sha256:4112868c3e71 -->
@@ -1709,9 +1710,9 @@ If it fails: if it does not know which row or which block it is, it asks before 
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email
-<!-- from WORKBOOK.md sha256:0b3a65339fdd -->
-Status: not done — the emails do not keep the PDF they carried: keeping it when it is sent, downloading it and its
-button in the list of emails are missing (hub#3115)
+<!-- from WORKBOOK.md sha256:2b5f6ac05ceb -->
+Status: not done — each email that leaves already keeps the PDF it carried: downloading it and its button in the list
+of emails are missing (hub#3115)
 Actor: employee (those of their invoices and those of every quote), manager, administrator and owner (all), accountant
 (those of the invoices), assistant
 Screen: Invoice detail, Quote sheet, assistant, API
@@ -1811,6 +1812,43 @@ If it fails: if it does not understand the period, it asks which one. To whoever
 business totals (an employee) it says they have no permission to see the business's revenue.
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119
 
+### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
+<!-- from WORKBOOK.md sha256:03602ab0ae67 -->
+Status: not done — the items of both sheets are only written by hand (hub#3130)
+Actor: employee, manager, administrator
+Screen: Quote sheet, Invoice sheet
+Steps:
+1. On the sheet of a quote or an invoice, next to "Item", "Section" and "Note", the button with the search icon, "Add from
+   the catalog", opens a search. It is there only if the business has Inventory or Services on and whoever writes may see
+   its products or its services.
+2. Type part of the name or the SKU, without minding capitals or accents ("cafe" finds "Café con leche"). The list shows
+   the products and the services that match, each with its price and whether it is a product or a service; with only one
+   of the two apps, only its own. Those on sale with their tax category come up; a sold-out product too, because a quote
+   or an invoice does not depend on today's stock.
+3. Choose one: an item is added at the end of the table with its name, quantity 1, its price without tax and the rate of
+   its tax category. If its price is for a quantity ("100 g", "1 kg"), the description says it. If the price on its card
+   includes the tax (as the Sales settings say in "Prices include VAT"; without Sales, it does, as at a till), the tax is
+   taken off, and the item's amount may end up a cent away from the price on the card.
+4. That item is changed, moved and removed like any other: its text, quantity, price and rate. Writing an item by hand
+   stays as always.
+5. When the quote is saved or the invoice issued, each item remembers which product or service it came from, and when the
+   quote is converted into an invoice the invoice's item keeps it. While its rate is not changed, the item carries the tax
+   category of its product or service, which is what says how it is taxed (for example, exempt); with the rate changed,
+   it counts as a rate written by hand.
+In: what is searched; the products of Inventory and the services of Services, asked by their name
+(`inventory.product.list`, `service.service.list`) only if the app is on and with the permissions of whoever writes; and
+"Prices include VAT" of Sales (`sale.settings.get`) if Sales is on.
+Out: the item on the sheet, with nothing saved until "Save" or "Issue invoice"; saved, the line of the quote or the
+invoice with its product (`product_id`) or its service (`service_id`) and its tax category (`tax_category_key`). The
+invoice of a sale also carries the service of each line, as it already carries its product. It does not take stock off,
+does not apply the prices of Price Lists and does not change the product or the service.
+If it fails: without Inventory or Services on, or without permission to see their products or their services, the button
+is not there and the sheet stays as now. If nothing matches, "No products or services with that name.". If the catalog
+does not answer, the search says "The catalog could not be searched." and the item is still written by hand. A product or
+a service without a tax category does not come up: it is completed on its card. If the product or the service is later
+deleted or archived, the item stays in the quote and the invoice as it was saved.
+Involved: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->
 
@@ -1866,7 +1904,7 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:b89cca3dc94e -->
+<!-- from WORKBOOK.md sha256:17933384cb28 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1896,7 +1934,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Uploads a template's own logo, or removes it and gives it back the business's | keep the series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
-| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and the copy of the PDF it carried and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34, F43 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Saves the issuer as the system; nothing calls it today | only the system | — | `invoice.issuer.sync` |
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 

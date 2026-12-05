@@ -62,8 +62,16 @@ def test_saving_names_the_notebook_and_puts_it_on_the_reports_page(ana):
     saved_one = run("reports.report.save", {"id": str(report.id), "title": " November at a glance "}, person_ctx(ana))
     row = Report.objects.get(pk=report.id)
     assert (saved_one.saved, saved_one.title, row.title) == (True, "November at a glance", "November at a glance")
-    assert row.saved_at is not None
+    assert (row.saved_at is not None, row.saved_by) == (True, ana.person)
     assert outbox()[-1] == events.REPORT_UPDATED
+
+
+def test_saving_again_says_who_saved_it_last_and_when(ana, marta):
+    report = saved(saved_by=ana.person)
+    first = Report.objects.get(pk=report.pk).saved_at
+    run("reports.report.save", {"id": str(report.pk), "title": "November"}, person_ctx(marta))
+    row = Report.objects.get(pk=report.pk)
+    assert (row.saved_by, row.saved_at > first) == (marta.person, True)
 
 
 def test_an_unsaved_notebook_is_nobody_elses_to_save(ana, marta):
@@ -102,7 +110,7 @@ def test_a_duplicate_is_a_saved_copy_with_its_blocks_in_their_order(ana):
     block(report, 1, chart="bar")
     block(report, 2)
     copy = run("reports.report.duplicate", {"id": str(report.pk)}, person_ctx(ana))
-    assert (copy.title, copy.saved, copy.period) == ("November (copy)", True, "last_month")
+    assert (copy.title, copy.saved, copy.period) == ("Copy of November", True, "last_month")
     assert [(item.request, item.position, item.chart) for item in copy.blocks] == [
         ("Block 1", 1, "bar"),
         ("Block 2", 2, ""),
@@ -113,7 +121,7 @@ def test_a_duplicate_is_a_saved_copy_with_its_blocks_in_their_order(ana):
 
 def test_a_long_title_still_fits_with_its_copy_mark():
     copy = run("reports.report.duplicate", {"id": str(saved("x" * 120).pk)})
-    assert len(copy.title) <= 120 and copy.title.endswith(" (copy)")
+    assert len(copy.title) <= 120 and copy.title.startswith("Copy of x")
 
 
 def test_deleting_a_report_takes_its_blocks():

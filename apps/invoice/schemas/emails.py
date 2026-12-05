@@ -97,6 +97,8 @@ class EmailClaimOut(Schema):
 
 class EmailRecordIn(EmailRefIn):
     failure: str = Field("", max_length=60, description="Why it was not sent; empty when the mail server took it.")
+    copy_name: str = Field("", max_length=100, description="Where the copy of its PDF is kept; empty without one.")
+    copy_error: str = Field("", max_length=60, description="Why its PDF has no copy; empty otherwise.")
 
 
 class EmailRecordOut(Schema):

@@ -109,12 +109,12 @@ def _new_job(ctx: OperationContext, **values) -> PrintJob:
     ai={
         "asks": {
             "en": (
-                "print this receipt on the Till printer",
+                "print this document on the Till printer",
                 "print the label of this product",
                 "send this document to the kitchen printer",
             ),
             "es": (
-                "imprime este ticket en la impresora de la caja",
+                "imprime este documento en la impresora de la caja",
                 "imprime la etiqueta de este producto",
                 "manda este documento a la impresora de cocina",
             ),

@@ -928,6 +928,7 @@
       "redsys__payment__paid": "a card payment from a table is charged",
       "redsys__payment__declined": "a card payment from a table is not made",
       "redsys__refund__requested": "a card payment from a table is to be given back",
+      "redsys__payment__receipt_printed": "the receipt of a card payment from a table is printed",
       "reports__report__created": "a report notebook is opened",
       "reports__report__updated": "a report is saved or changed",
       "reports__report__deleted": "a report is deleted",
@@ -1604,6 +1605,12 @@
       "redsys__payment__start": "Start paying a table's check by card",
       "redsys__payment__status": "Read how a card payment from a table is going",
       "redsys__payment__notify": "Take the bank's notice of a card payment",
+      "redsys__payment__list": "List the card payments from the tables",
+      "redsys__payment__get": "Read a card payment from a table",
+      "redsys__payment__receipt": "Read the receipt of a card payment from a table",
+      "redsys__payment__count_to_print": "Count the receipts of card payments to print",
+      "redsys__payment__print_receipt": "Print the receipt of a card payment from a table",
+      "redsys__payment__mark_not_paid": "Mark a card payment from a table as not paid",
       "reports__report__list": "Look for saved reports"
     },
     "facts": {
@@ -3100,9 +3107,17 @@
       "Ds_SignatureVersion": "Signature version",
       "Ds_MerchantParameters": "Signed data",
       "Ds_Signature": "Signature",
+      "authorization_code": "Authorisation code",
+      "letterhead": "Letterhead",
+      "on_device": "Printed on this device",
+      "opens": "Opens in Sales",
+      "receipt_pending": "Receipt to print",
+      "refunded": "Given back",
+      "refunds": "Refunds",
       "calculated_at": "Calculated at",
       "saved_at": "Saved at",
-      "report_id": "Report"
+      "report_id": "Report",
+      "saved_by": "Saved by"
     },
     "choices": {
       "action": {
@@ -3747,6 +3762,15 @@
         "PAUSED": "Paused by Meta",
         "PENDING": "In review",
         "REJECTED": "Rejected"
+      },
+      "redsys__payment": {
+        "unconfirmed": "Unconfirmed",
+        "paid": "Paid",
+        "not_paid": "Not paid",
+        "refund_pending": "Refund pending",
+        "refunded": "Returned",
+        "partly_refunded": "Partly returned",
+        "test": "Test payment"
       }
     },
     "choiceOrder": {

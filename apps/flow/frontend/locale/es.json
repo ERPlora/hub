@@ -928,6 +928,7 @@
       "redsys__payment__paid": "se cobra un pago con tarjeta desde una mesa",
       "redsys__payment__declined": "un pago con tarjeta desde una mesa no se hace",
       "redsys__refund__requested": "hay que devolver un pago con tarjeta desde una mesa",
+      "redsys__payment__receipt_printed": "se imprime el tique de un pago con tarjeta desde una mesa",
       "reports__report__created": "se abre un cuaderno de informes",
       "reports__report__updated": "se guarda o cambia un informe",
       "reports__report__deleted": "se elimina un informe",
@@ -1604,6 +1605,12 @@
       "redsys__payment__start": "Empezar a pagar con tarjeta la cuenta de una mesa",
       "redsys__payment__status": "Leer cómo va un pago con tarjeta desde una mesa",
       "redsys__payment__notify": "Recibir el aviso del banco de un pago con tarjeta",
+      "redsys__payment__list": "Listar los pagos con tarjeta desde las mesas",
+      "redsys__payment__get": "Leer un pago con tarjeta desde una mesa",
+      "redsys__payment__receipt": "Leer el tique de un pago con tarjeta desde una mesa",
+      "redsys__payment__count_to_print": "Contar los tiques de pagos con tarjeta por imprimir",
+      "redsys__payment__print_receipt": "Imprimir el tique de un pago con tarjeta desde una mesa",
+      "redsys__payment__mark_not_paid": "Dar por no pagado un pago con tarjeta desde una mesa",
       "reports__report__list": "Buscar informes guardados"
     },
     "facts": {
@@ -3100,9 +3107,17 @@
       "Ds_SignatureVersion": "Versión de la firma",
       "Ds_MerchantParameters": "Datos firmados",
       "Ds_Signature": "Firma",
+      "authorization_code": "Código de autorización",
+      "letterhead": "Membrete",
+      "on_device": "Impreso en este dispositivo",
+      "opens": "Se abre en Ventas",
+      "receipt_pending": "Tique por imprimir",
+      "refunded": "Devuelto",
+      "refunds": "Devoluciones",
       "calculated_at": "Fecha de cálculo",
       "saved_at": "Fecha de guardado",
-      "report_id": "Informe"
+      "report_id": "Informe",
+      "saved_by": "Guardado por"
     },
     "choices": {
       "action": {
@@ -3747,6 +3762,15 @@
         "PAUSED": "Pausada por Meta",
         "PENDING": "En revisión",
         "REJECTED": "Rechazada"
+      },
+      "redsys__payment": {
+        "unconfirmed": "Sin confirmar",
+        "paid": "Pagado",
+        "not_paid": "No pagado",
+        "refund_pending": "Devolución pendiente",
+        "refunded": "Devuelto",
+        "partly_refunded": "Devuelto en parte",
+        "test": "Pago de prueba"
       }
     },
     "choiceOrder": {

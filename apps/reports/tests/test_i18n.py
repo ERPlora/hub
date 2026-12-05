@@ -9,7 +9,8 @@ from django.utils import translation
 from apps.reports import queries, runner, schemas, sources
 from apps.reports.models import Block, Report
 from apps.reports.services import reports, runs
-from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, module_texts
+from base.tests.po import catalogue_key, compiled_differences, config_texts, missing_from_catalogue, model_texts
+from base.tests.po import module_texts
 from base.tests.po import untranslated
 
 from .conftest import HOST, HUB_DB
@@ -17,7 +18,7 @@ from .conftest import HOST, HUB_DB
 LOCALE = Path(apps.get_app_config("reports").path) / "locale" / "es" / "LC_MESSAGES"
 
 
-def visible_texts() -> set[str]:
+def visible_texts() -> set:
     """The English source of every lazy text the app shows (store, admin, choices, error messages)."""
     config = apps.get_app_config("reports")
     lazies = [
@@ -28,7 +29,7 @@ def visible_texts() -> set[str]:
     lazies += model_texts((Report, Block))
     lazies += [*Report.Period.labels, *Block.Status.labels, *Block.Chart.labels]
     with translation.override("en"):
-        return {str(text) for text in lazies}
+        return {catalogue_key(text) for text in lazies}
 
 
 def test_every_entry_has_a_spanish_translation():
@@ -36,7 +37,7 @@ def test_every_entry_has_a_spanish_translation():
 
 
 def test_every_visible_text_is_in_the_catalog():
-    assert missing_from_catalogue(visible_texts(), LOCALE / "django.po", more_than=40, with_context=0) == set()
+    assert missing_from_catalogue(visible_texts(), LOCALE / "django.po", more_than=40, with_context=1) == set()
 
 
 def test_the_compiled_catalog_is_current():
@@ -52,7 +53,7 @@ def test_spanish_texts():
         assert str(sources.TOO_LARGE) % {"source": str(sources.SOURCES["cash_sessions"].label)} == (
             "Hay demasiados datos en las sesiones de caja para calcularlos de una vez: acorta el periodo o filtra más."
         )
-        assert str(reports.COPY) % {"title": "Noviembre"} == "Noviembre (copia)"
+        assert str(reports.COPY) % {"title": "Noviembre"} == "Copia de Noviembre"
         assert str(Report.Period.LAST_MONTH.label) == "El mes pasado"
         assert str(runs.UNAVAILABLE) == "No se ha podido calcular ahora: inténtalo de nuevo en un momento."
 
