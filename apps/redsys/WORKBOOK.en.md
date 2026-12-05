@@ -257,8 +257,8 @@ With no connection, "Reconnecting…" and what is shown stays.
 Involved: REDSYS-F03, REDSYS-F05, REDSYS-F06, REDSYS-F09, ONLINE_ORDER-F06
 
 ### REDSYS-F05 Charge the check when the payment is confirmed
-<!-- from WORKBOOK.md sha256:39374b90c233 -->
-Status: not done — its screen, Online payments, is missing
+<!-- from WORKBOOK.md sha256:aebeb7725908 -->
+Status: not done — the app cannot yet be turned on from the store
 Vertical: restaurant
 Actor: system
 Screen: Online payments
@@ -287,8 +287,8 @@ Involved: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, SA
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Return on its own a payment that can no longer be charged
-<!-- from WORKBOOK.md sha256:57ce2987e5ed -->
-Status: not done — its screen, Online payments, is missing
+<!-- from WORKBOOK.md sha256:63c0ad1c1f4b -->
+Status: not done — the app cannot yet be turned on from the store
 Vertical: restaurant
 Actor: system
 Screen: Online payments
@@ -309,8 +309,8 @@ a person; it is not asked for again on its own.
 Involved: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Give the receipt of an online payment at the till
-<!-- from WORKBOOK.md sha256:51a9a5429ccf -->
-Status: not done — its screen, Online payments, is missing
+<!-- from WORKBOOK.md sha256:72d138c25fa0 -->
+Status: not done — the app cannot yet be turned on from the store
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -332,8 +332,8 @@ document still pending, "Its fiscal document is still pending: open the sale to 
 Involved: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06
 
 ### REDSYS-F08 Look up the online payments
-<!-- from WORKBOOK.md sha256:87870d2ce8bb -->
-Status: not done — its screen, Online payments, is missing
+<!-- from WORKBOOK.md sha256:7c131c2938b8 -->
+Status: not done — the app cannot yet be turned on from the store
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -350,8 +350,8 @@ If it fails: "The online payments could not be loaded." with **Retry**.
 Involved: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decide an unconfirmed payment
-<!-- from WORKBOOK.md sha256:21e4c59bdf29 -->
-Status: not done — its screen, Online payments, is missing
+<!-- from WORKBOOK.md sha256:8784731551b7 -->
+Status: not done — the app cannot yet be turned on from the store
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -372,8 +372,8 @@ returned, as with the confirmation. An unconfirmed payment nobody claims can be 
 Involved: REDSYS-F05, REDSYS-F06, REDSYS-F08
 
 ### REDSYS-F10 Return to the card a refunded or voided sale
-<!-- from WORKBOOK.md sha256:759e0060c03a -->
-Status: not done — its screen, Online payments, is missing
+<!-- from WORKBOOK.md sha256:97804c9f52dc -->
+Status: not done — the app cannot yet be turned on from the store
 Vertical: restaurant
 Actor: system
 Screen: Online payments
@@ -391,8 +391,8 @@ the notification centre asks a person. The same notice from Sales again does not
 Involved: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Settle a refund Redsys has not made
-<!-- from WORKBOOK.md sha256:a1e6ceadc56b -->
-Status: not done — its screen, Online payments, is missing
+<!-- from WORKBOOK.md sha256:29369dd73417 -->
+Status: not done — the app cannot yet be turned on from the store
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments

@@ -23,6 +23,99 @@
       "save": "Guardar",
       "saved": "Ajustes guardados.",
       "saveError": "No se han podido guardar los ajustes"
+    },
+    "payments": {
+      "detail": "Detalle del pago",
+      "loading": "Cargando…",
+      "loadError": "No se han podido cargar los pagos online.",
+      "detailError": "No se ha podido cargar el pago.",
+      "retry": "Reintentar",
+      "reconnecting": "Reconectando…",
+      "empty": "Todavía no hay pagos online",
+      "emptyMessage": "Aparecerán aquí cuando un cliente pague desde el QR de su mesa.",
+      "noResults": "Sin resultados",
+      "noPermission": "No tienes permiso",
+      "inactive": "Esta app no está activa en este negocio",
+      "onlineOrderOff": "Enciende Pedidos online para que las mesas puedan pagar.",
+      "search": "Buscar cuenta o pedido…",
+      "columns": {
+        "created_at": "Cuándo",
+        "title": "Cuenta",
+        "amount": "Importe",
+        "order_number": "Pedido",
+        "status": "Estado",
+        "receipt": "Tique"
+      },
+      "status": {
+        "unconfirmed": "Sin confirmar",
+        "paid": "Pagado",
+        "not_paid": "No pagado",
+        "refund_pending": "Devolución pendiente",
+        "refunded": "Devuelto",
+        "partly_refunded": "Devuelto en parte",
+        "test": "Pago de prueba"
+      },
+      "receipt": {
+        "printed": "Impreso",
+        "pending": "Por imprimir"
+      },
+      "refunded": "Devuelto {amount}",
+      "entity": {
+        "one": "pago online",
+        "many": "pagos online"
+      },
+      "actions": {
+        "print": "Imprimir tique",
+        "mark-paid": "Dar por pagado",
+        "mark-not-paid": "Dar por no pagado",
+        "retry": "Reintentar",
+        "mark-done": "Dar por devuelta"
+      },
+      "confirm": {
+        "mark-paid": {
+          "title": "¿Dar {title} por pagado?",
+          "message": "La cuenta se cobrará y su tique se emitirá.",
+          "done": "{title} se ha dado por pagado."
+        },
+        "mark-not-paid": {
+          "title": "¿Dar {title} por no pagado?",
+          "message": "Después solo lo podrá cambiar la confirmación de Redsys.",
+          "done": "{title} se ha dado por no pagado."
+        },
+        "refund": {
+          "retry": {
+            "title": "¿Reintentar esta devolución?",
+            "message": "Redsys no contestó a la primera petición. Mira antes en su portal: si llegó, reintentarla podría devolver el dinero dos veces.",
+            "done": "La devolución se ha vuelto a pedir."
+          },
+          "mark-done": {
+            "title": "¿Dar esta devolución por devuelta?",
+            "message": "Continúa solo si ya está hecha en el portal de Redsys.",
+            "done": "La devolución se ha dado por devuelta."
+          }
+        }
+      },
+      "actionError": "No se ha podido completar la acción.",
+      "printFailed": "No se pudo imprimir",
+      "queued": "Enviado a {printer}.",
+      "authorization": "Autorización",
+      "sale": "Venta",
+      "decidedBy": "Decidido por {name}",
+      "lines": "Lo que se pagó",
+      "refunds": "Devoluciones",
+      "refundReasons": {
+        "rejected": "Ventas no lo cobró",
+        "refunded": "Venta devuelta",
+        "voided": "Venta anulada"
+      },
+      "refundStatus": {
+        "pending": "Pendiente",
+        "sending": "Pidiéndola a Redsys",
+        "done": "Hecha",
+        "failed": "No hecha"
+      },
+      "resolvedBy": "Resuelta por {name}",
+      "backToDetail": "Volver al pago"
     }
   }
 }
