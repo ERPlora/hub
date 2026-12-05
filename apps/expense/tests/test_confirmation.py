@@ -60,7 +60,7 @@ def test_an_invoice_needs_the_data_of_the_register():
     expense = make_expense(kind="invoice")
     with pytest.raises(InvalidPayload) as refused:
         confirm(expense)
-    assert set(refused.value.fields) == {"supplier_name", "supplier_tax_id", "number", "issue_date", "tax_lines"}
+    assert set(refused.value.fields) == {"supplier_name", "supplier_tax_id", "number", "issue_date", "vat_breakdown"}
 
 
 def test_a_receipt_needs_its_supplier_its_date_and_its_total():

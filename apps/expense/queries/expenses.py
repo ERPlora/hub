@@ -76,9 +76,9 @@ def _filtered(rows: QuerySet[Expense], params: ExpenseListIn) -> QuerySet[Expens
     input=ExpenseRefIn,
     output=ExpenseOut,
     ai={
-        "description": "Returns one received invoice or receipt by its id: supplier and tax ID, number, dates, each VAT "
-        "line (base, rate and VAT), withholding, total, category, payment, its register number once confirmed, why it "
-        "could not be read if so, and the expenses it may duplicate.",
+        "description": "Returns one received invoice or receipt by its id: supplier and tax ID, number, dates, its VAT "
+        "breakdown (per rate: base, rate and VAT), withholding, total, category, payment, its register number once "
+        "confirmed, why it could not be read if so, and the expenses it may duplicate.",
         "asks": {
             "en": ("what VAT does that supplier invoice carry?", "read me the register number of that expense"),
             "es": ("¿qué IVA lleva esa factura del proveedor?", "léeme el número de registro de ese gasto"),
@@ -124,7 +124,7 @@ def detail(expense: Expense) -> dict:
     return {
         **{field.attname: getattr(expense, field.attname) for field in Expense._meta.concrete_fields},
         "supplier": expense.supplier,
-        "tax_lines": list(expense.tax_lines.all()),
+        "vat_breakdown": list(expense.tax_lines.all()),
         "duplicates": duplicates,
         "possible_duplicate": bool(duplicates),
         "document": document_of(expense),

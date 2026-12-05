@@ -27,26 +27,26 @@ def test_only_what_is_sent_changes():
     assert outbox() == [("expense.expense.updated", {"id": str(expense.id)})]
 
 
-def test_with_tax_lines_the_total_is_their_bases_and_taxes_less_the_withholding():
+def test_with_a_vat_breakdown_the_total_is_their_bases_and_taxes_less_the_withholding():
     expense = make_expense()
     changed = update(
         expense,
-        tax_lines=[{"base": 10000, "rate": "21", "tax": 2100}, {"base": 2000, "rate": "10", "tax": 200}],
+        vat_breakdown=[{"base": 10000, "rate": "21", "tax": 2100}, {"base": 2000, "rate": "10", "tax": 200}],
         withholding_rate="15",
         withholding_amount=1500,
         total=1,
     )
-    assert [(line.base, line.tax) for line in changed.tax_lines] == [(10000, 2100), (2000, 200)]
+    assert [(line.base, line.tax) for line in changed.vat_breakdown] == [(10000, 2100), (2000, 200)]
     assert changed.total == 12800
 
 
-def test_without_tax_lines_the_total_is_the_one_given():
-    assert update(make_expense(kind="receipt"), total=350, tax_lines=[]).total == 350
+def test_without_a_vat_breakdown_the_total_is_the_one_given():
+    assert update(make_expense(kind="receipt"), total=350, vat_breakdown=[]).total == 350
 
 
 def test_sending_nothing_new_changes_nothing_and_tells_nobody():
     expense = ready_to_confirm()
-    update(expense, number="F-2026-12", tax_lines=[{"base": 10000, "rate": "21.00", "tax": 2100}])
+    update(expense, number="F-2026-12", vat_breakdown=[{"base": 10000, "rate": "21.00", "tax": 2100}])
     assert outbox() == []
 
 
@@ -64,8 +64,8 @@ def test_a_confirmed_expense_keeps_its_number_and_files_a_new_supplier_when_its_
 def test_a_confirmed_expense_never_loses_a_datum_confirming_asks_for():
     confirmed = run("expense.expense.confirm", {"id": str(ready_to_confirm().id)})
     with pytest.raises(InvalidPayload) as refused:
-        update(confirmed, number="", tax_lines=[])
-    assert set(refused.value.fields) == {"number", "tax_lines"}
+        update(confirmed, number="", vat_breakdown=[])
+    assert set(refused.value.fields) == {"number", "vat_breakdown"}
 
 
 def test_an_expense_being_read_is_not_changed():

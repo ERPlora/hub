@@ -80,7 +80,7 @@ def missing(expense: Expense) -> list[str]:
         "total": lines or expense.total != 0,
     }
     if expense.kind == Expense.Kind.INVOICE:
-        wanted |= {"supplier_tax_id": bool(expense.supplier_tax_id.strip()), "number": bool(expense.number), "tax_lines": lines}
+        wanted |= {"supplier_tax_id": bool(expense.supplier_tax_id.strip()), "number": bool(expense.number), "vat_breakdown": lines}
         wanted.pop("total")
     return [field for field, given in wanted.items() if not given]
 

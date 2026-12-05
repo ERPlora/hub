@@ -574,6 +574,8 @@ TITLED_IN_SPANISH = {
     "email_inbox.message.retry:id": "Correo electrónico",
     "email_inbox.note.add:id": "Conversación",
     "email_inbox.note.delete:id": "Nota",
+    **{f"expense.expense.{action}:id": "Gasto" for action in ("confirm", "discard", "mark_paid", "update")},
+    "expense.supplier.update:id": "Proveedor",
     **{f"flow.flow.{action}:id": "Automatización" for action in (
         "delete", "duplicate", "grant", "run", "set_enabled", "update",
     )},

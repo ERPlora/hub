@@ -13,7 +13,7 @@ def test_the_tool_takes_every_datum_of_the_form_and_any_may_be_empty():
     assert (tool["type"], tool["name"]) == ("function", "record_expense")
     parameters = tool["parameters"]
     assert set(parameters["properties"]) == {
-        "kind", "supplier_name", "supplier_tax_id", "number", "issue_date", "tax_lines", "withholding_rate",
+        "kind", "supplier_name", "supplier_tax_id", "number", "issue_date", "vat_breakdown", "withholding_rate",
         "withholding_amount", "total", "category", "paid", "due_date",
     }  # fmt: skip
     assert parameters.get("required", []) == []
@@ -27,7 +27,7 @@ def test_amounts_in_euros_become_cents_and_dates_days():
         "supplier_tax_id": "A95758389",
         "number": "F-2026-12",
         "issue_date": "2026-03-14",
-        "tax_lines": [{"base": 100, "rate": 21, "tax": 21}, {"base": "50.555", "rate": "10", "tax": 5.06}],
+        "vat_breakdown": [{"base": 100, "rate": 21, "tax": 21}, {"base": "50.555", "rate": "10", "tax": 5.06}],
         "withholding_rate": 15,
         "withholding_amount": 15,
         "total": 141.62,
@@ -41,7 +41,7 @@ def test_amounts_in_euros_become_cents_and_dates_days():
         "supplier_tax_id": "A95758389",
         "number": "F-2026-12",
         "issue_date": dt.date(2026, 3, 14),
-        "tax_lines": [
+        "vat_breakdown": [
             {"base": 10000, "rate": Decimal("21"), "tax": 2100},
             {"base": 5056, "rate": Decimal("10"), "tax": 506},
         ],
@@ -61,13 +61,13 @@ def test_a_datum_that_does_not_hold_is_left_empty_and_the_rest_stay():
         "category": "food",
         "withholding_rate": 150,
         "total": "twelve",
-        "tax_lines": [{"base": 10, "rate": 10, "tax": 1}, {"base": 5, "rate": 300, "tax": 1}, "x"],
+        "vat_breakdown": [{"base": 10, "rate": 10, "tax": 1}, {"base": 5, "rate": 300, "tax": 1}, "x"],
         "kind": "",
         "number": "",
     }
     assert proposal.parsed(json.dumps(said)).model_dump(exclude_none=True) == {
         "supplier_name": "Bar Pepe",
-        "tax_lines": [{"base": 1000, "rate": Decimal("10"), "tax": 100}],
+        "vat_breakdown": [{"base": 1000, "rate": Decimal("10"), "tax": 100}],
     }
 
 

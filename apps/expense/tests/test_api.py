@@ -96,7 +96,7 @@ def test_what_confirming_lacks_is_said_field_by_field(client):
     expense = ready_to_confirm(number="", lines=[])
     response = post(logged_in(client, "hub_admin"), "/expense/expenses/confirm", {"id": str(expense.id)})
     assert response.status_code == 422
-    assert set(response.json()["error"]["fields"]) == {"number", "tax_lines"}
+    assert set(response.json()["error"]["fields"]) == {"number", "vat_breakdown"}
 
 
 @HUB_DB

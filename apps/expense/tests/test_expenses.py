@@ -84,10 +84,10 @@ def test_one_expense_comes_whole_with_the_ones_it_may_duplicate():
     expense = ready_to_confirm(lines=[(10000, "21.00", 2100), (2000, "10.00", 200)], withholding_rate="15.00",
                                withholding_amount=1500)  # fmt: skip
     got = run("expense.expense.get", {"id": str(expense.id)})
-    assert [(line.base, line.rate, line.tax) for line in got.tax_lines] == [(10000, 21, 2100), (2000, 10, 200)]
+    assert [(line.base, line.rate, line.tax) for line in got.vat_breakdown] == [(10000, 21, 2100), (2000, 10, 200)]
     assert (got.withholding_rate, got.withholding_amount) == (15, 1500)
     assert [duplicate.id for duplicate in got.duplicates] == [earlier.id]
-    assert got.document.model_dump() == {"name": "x.pdf", "content_type": "application/pdf", "size": 10, "preview": "pdf"}
+    assert got.document.model_dump() == {"name": "x.pdf", "content_type": "application/pdf", "size": 10}
     assert run("expense.expense.get", {"id": str(earlier.id)}).supplier.name == "Iberdrola"
 
 

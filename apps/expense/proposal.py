@@ -35,9 +35,9 @@ TOOL = {
             "supplier_tax_id": {**_TEXT, "description": "The issuer's tax ID (NIF, CIF or VAT number), as printed."},
             "number": {**_TEXT, "description": "The invoice number with its series, as printed."},
             "issue_date": {**_DAY, "description": "The issue date, YYYY-MM-DD."},
-            "tax_lines": {
+            "vat_breakdown": {
                 "type": "array",
-                "description": "One line per VAT rate: its taxable base, its rate in percent and its VAT.",
+                "description": "One row per VAT rate: its taxable base, its rate in percent and its VAT.",
                 "items": {
                     "type": "object",
                     "properties": {"base": _EUROS, "rate": {"type": "number"}, "tax": _EUROS},
@@ -136,7 +136,7 @@ _READERS = {
     "supplier_tax_id": _text,
     "number": _text,
     "issue_date": _day,
-    "tax_lines": _lines,
+    "vat_breakdown": _lines,
     "withholding_rate": _number,
     "withholding_amount": _cents,
     "total": _cents,

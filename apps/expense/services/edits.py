@@ -31,9 +31,9 @@ WRITTEN = (*TEXTS, *AMOUNTS, *NULLABLE, *REQUIRED)
     expose_api=True,
     ai={
         "description": "Changes a received invoice or receipt by its id, only in what is sent: kind, supplier and tax "
-        "ID, number, issue date, VAT lines (each a base, a rate and its VAT, in cents), withholding, amount to pay, "
-        "category, paid and due date; with VAT lines, the amount to pay is worked out from them. A confirmed one keeps "
-        "its register number.",
+        "ID, number, issue date, VAT breakdown (per rate: its base, the rate and its VAT, in cents), withholding, "
+        "amount to pay, category, paid and due date; with a VAT breakdown, the amount to pay is worked out from it. A "
+        "confirmed one keeps its register number.",
         "risk": "normal",
         "check": "expense.expense.get",
         "asks": {
@@ -93,8 +93,8 @@ def write(expense: Expense, given: dict) -> bool:
         if (stored is not None or field not in REQUIRED) and getattr(expense, field) != stored:
             setattr(expense, field, stored)
             changed = True
-    if given.get("tax_lines") is not None:
-        changed = _write_lines(expense, given["tax_lines"]) or changed
+    if given.get("vat_breakdown") is not None:
+        changed = _write_lines(expense, given["vat_breakdown"]) or changed
     return _recount(expense) or changed
 
 

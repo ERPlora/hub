@@ -20,7 +20,7 @@ READ = {
     "supplier_tax_id": "A95758389",
     "number": "F-2026-12",
     "issue_date": "2026-03-14",
-    "tax_lines": [{"base": 100, "rate": 21, "tax": 21}],
+    "vat_breakdown": [{"base": 100, "rate": 21, "tax": 21}],
     "total": 999,
     "category": "supplies",
     "paid": False,

@@ -92,7 +92,7 @@ class ExpenseFields(Schema):
     supplier_tax_id: str | None = Field(None, max_length=32, description="The supplier's tax ID, as printed.")
     number: str | None = Field(None, max_length=60, description="The supplier's invoice number, with its series.")
     issue_date: dt.date | None = None
-    tax_lines: list[TaxLineIn] | None = Field(None, max_length=10, description="One line per VAT rate.")
+    vat_breakdown: list[TaxLineIn] | None = Field(None, max_length=10, description="One row per VAT rate.")
     withholding_rate: Decimal | None = Field(None, ge=0, le=100, max_digits=5, decimal_places=2)
     withholding_amount: int | None = money("The income tax withheld, in cents.", None)
     total: int | None = money("What is to be paid, in cents; with tax lines, it is worked out from them.", None)
@@ -137,7 +137,6 @@ class DocumentOut(Schema):
     name: str
     content_type: str
     size: int = Field(description="Bytes.")
-    preview: FilePreview
 
 
 class ExpenseRowOut(Schema):
@@ -163,7 +162,7 @@ class ExpenseRowOut(Schema):
 
 class ExpenseOut(ExpenseRowOut):
     supplier: SupplierRefOut | None
-    tax_lines: list[TaxLineOut]
+    vat_breakdown: list[TaxLineOut]
     withholding_rate: Decimal | None
     withholding_amount: int = money("In cents.")
     duplicates: list[DuplicateOut]
@@ -179,6 +178,8 @@ class ExpenseFileIn(ExpenseRefIn):
 
 
 class ExpenseFileOut(DocumentOut):
+    #: How the page shows it, as Files does: «image», «pdf»… or «» when it is downloaded.
+    preview: FilePreview
     #: Where the document is kept in the business's file store.
     key: str
 
