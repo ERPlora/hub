@@ -4,12 +4,13 @@ vertical: restaurant
 roles: administrador, responsable
 ---
 
-Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estaciones de cocina, preparar el cajón, imprimir el QR de cada mesa, abrir los encargos para recoger con su QR y preparar los encargos a domicilio con sus zonas de reparto.
+Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estaciones de cocina, preparar el cajón, imprimir el QR de cada mesa, abrir los encargos para recoger con su QR, preparar los encargos a domicilio con sus zonas de reparto y dejar que las mesas paguen su cuenta con tarjeta desde su QR.
 
 ## Punto de partida
 
 - Lo que deja `restaurant-new-business.md`: el restaurante con las mesas de la plantilla.
 - Una segunda tableta para la cocina, ya enlazada al negocio.
+- Los datos del TPV virtual de pruebas que publica Redsys: el comercio 999008881, el terminal 001 y su clave.
 
 ## Recorrido
 
@@ -35,4 +36,6 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 20. ONLINE_ORDER-F07 — en los ajustes de Pedidos online, con «Pedir solo dentro del horario» encendido, un día de cierre de la semana de Horarios el móvil de la mesa 7 enseña la carta pero dice «Ahora no se aceptan pedidos»; con «Aceptar los pedidos automáticamente» encendido, un pedido de prueba de la mesa 2 abre solo su cuenta sin camarero, y se vuelve a apagar para el servicio.
 21. ONLINE_ORDER-F12 — en un móvil sin sesión, la dirección para encargar dice que el negocio no acepta encargos para recoger, solo con su nombre; en los ajustes se encienden «Encargos para recoger», se copia la dirección y se imprime y se descarga su QR para el escaparate, y el móvil ya enseña la carta para recoger.
 22. ONLINE_ORDER-F13 — en los ajustes se enciende «Encargos a domicilio» y, sin zonas, la lista avisa de que nadie puede encargar a domicilio; desde ese aviso se añade la zona «Centro» con 28001 y 28002, 15 € de mínimo y 2,50 € de envío; una zona «Norte» con 28002 se rechaza porque ese código ya está en Centro, y con 28034 y sin mínimo sale «Sin mínimo» y «Gratis»; a Centro se le añade el 28012, se elimina Norte confirmándolo y se guarda el interruptor.
-23. TABLE-F09 — la sala, lista para el servicio.
+23. BASE-F18, REDSYS-F01 — Redsys, que no viene en la plantilla, se activa en «Añadir apps»; en sus ajustes, los datos del TPV virtual de pruebas con el entorno Pruebas. El pago de prueba de su paso 4 es el primer pago desde la mesa de `restaurant-lunch-service.md`.
+24. REDSYS-F02 — se enciende el pago de la cuenta desde la mesa; el móvil de la mesa 7, sin cuenta abierta, sigue enseñando solo la carta.
+25. TABLE-F09 — la sala, lista para el servicio.
