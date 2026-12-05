@@ -2,8 +2,8 @@
 Prefijo: REPORTS
 Alcance MVP: restaurante y peluquería (no viene en ninguna plantilla: la enciende desde la tienda quien quiere sacar
 gráficos de sus datos)
-Estado de la app: en construcción — el servidor está hecho (cuaderno, bloques, cálculo fuera del Hub y herramienta del
-asistente); faltan las pantallas, «Analizar», exportar y el panel de Inicio, y hasta entonces no sale en la tienda
+Estado de la app: en construcción — el servidor está hecho (cuaderno, bloques, cálculo fuera del Hub, herramienta del
+asistente y exportaciones); faltan las pantallas, «Analizar» y el panel de Inicio, y hasta entonces no sale en la tienda
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `reports`. Se escribe **antes** que el código: no se
@@ -125,9 +125,9 @@ sugeridas, sin bloque; con los mensajes del mes gastados, «Has usado los mensaj
 | REPORTS-F07 | Ver, renombrar, duplicar y eliminar los informes | parcial | todas |
 | REPORTS-F08 | Abrir un informe guardado, calculado con los datos de ahora | parcial | todas |
 | REPORTS-F09 | Analizar una lista en un informe nuevo | parcial | todas |
-| REPORTS-F10 | Exportar el informe a PDF y a Excel | no hecho | todas |
-| REPORTS-F11 | Descargar la tabla de un bloque en CSV y su gráfico como imagen | no hecho | todas |
-| REPORTS-F12 | Descargar el cuaderno para Jupyter | no hecho | todas |
+| REPORTS-F10 | Exportar el informe a PDF y a Excel | parcial | todas |
+| REPORTS-F11 | Descargar la tabla de un bloque en CSV y su gráfico como imagen | parcial | todas |
+| REPORTS-F12 | Descargar el cuaderno para Jupyter | parcial | todas |
 | REPORTS-F13 | Poner un bloque en Inicio como panel | no hecho | todas |
 | REPORTS-F14 | Cambiar el periodo del informe | parcial | todas |
 
@@ -303,45 +303,59 @@ Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botó
 Implicados: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Exportar el informe a PDF y a Excel
-Estado: no hecho — faltan las exportaciones
+Estado: parcial — el servidor hace el PDF y el Excel; falta el menú **Exportar** del cuaderno
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
 1. Pulsa **Exportar** (el icono de descarga) y elige **PDF** o **Excel**.
-2. El informe se calcula con los datos de ahora y se descarga.
-3. El PDF lleva el nombre del informe, cuándo se calculó y quién, y cada bloque con su frase, sus cifras, su gráfico y su
-   tabla. El Excel lleva una hoja de resumen con las frases y las cifras, y una hoja por bloque con sus datos.
-Entra: el informe y los datos que la persona puede ver.
-Sale: el fichero descargado. No gasta mensajes.
-Si falla: «No se ha podido exportar el informe.» con **Reintentar**. Un bloque que no se puede calcular sale en el
-fichero con su motivo, y el resto sale igual.
-Implicados: REPORTS-F01, REPORTS-F11
+2. Se descarga el informe tal como lo tienes en pantalla: de cada bloque, el último resultado que calculaste tú. No se
+   calcula nada otra vez.
+3. El PDF lleva el nombre del informe, su periodo, quién lo calculó y cuándo, y cada bloque con lo que se pidió, su
+   frase, sus cifras, su tabla y su imagen. Un gráfico de líneas, de barras o de lista sale como la tabla de sus datos:
+   una columna con las categorías y otra con los valores.
+4. El Excel lleva una hoja de resumen con lo mismo que el PDF arriba (el nombre, el periodo, quién y cuándo) y, de cada
+   bloque, lo que se pidió, sus frases y sus cifras; y una hoja por cada tabla, gráfico o imagen de un bloque, que se
+   llama con el número del bloque y lo que se pidió.
+5. En el PDF, las cifras, los importes en la moneda del negocio y las fechas van como se escriben en el idioma de quien
+   exporta; en el Excel van como números y fechas, que la hoja de cálculo enseña en su idioma.
+Entra: el informe y, de cada bloque, el último resultado que calculó quien exporta.
+Sale: el fichero descargado, con el nombre del informe («Informe sin nombre» si no se ha guardado). No gasta mensajes ni
+calcula nada.
+Si falla: «No se ha podido exportar el informe.» con **Reintentar**. Un bloque sin resultado sale en el fichero con lo
+que se pidió y su motivo («Este bloque no se ha calculado.», «No hay datos en este periodo.», «El cálculo ha tardado
+demasiado.», «No se ha podido calcular este bloque.» o el de sus datos, como «No puedes ver las ventas…»), y el resto
+sale igual. Un fichero que haya preparado el cálculo no va dentro: se descarga desde su bloque.
+Implicados: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Descargar la tabla de un bloque en CSV y su gráfico como imagen
-Estado: no hecho — faltan las exportaciones
+Estado: parcial — el servidor hace el CSV; faltan el menú del bloque y la imagen, que la hace la pantalla
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. En el «⋮» del bloque, **Descargar CSV** baja la tabla de sus datos.
-2. **Descargar imagen** baja su gráfico, o su imagen, como PNG, tal como se ve.
-Entra: el bloque ya calculado.
-Sale: el fichero descargado. No calcula otra vez ni gasta mensajes.
-Si falla: un bloque sin calcular no ofrece descargas; si la descarga no se puede hacer, un aviso efímero lo dice.
+1. En el «⋮» del bloque, **Descargar CSV** baja su tabla; si el bloque no tiene tabla, los datos de su gráfico: una
+   columna con las categorías y otra con los valores.
+2. **Descargar imagen** baja su gráfico, o su imagen, como PNG, tal como se ve: la hace la pantalla con lo que ya pinta.
+Entra: el último resultado del bloque que calculó quien descarga.
+Sale: el fichero descargado, con lo que se pidió por nombre. El CSV lleva las cifras con punto decimal y las fechas como
+`2026-11-30`, como las da el cálculo, para que cualquier hoja de cálculo las lea. No calcula otra vez ni gasta mensajes.
+Si falla: un bloque sin tabla ni gráfico calculados por quien mira no ofrece **Descargar CSV**; si la descarga no se
+puede hacer, un aviso efímero lo dice.
 Implicados: REPORTS-F04, REPORTS-F10
 
 ### REPORTS-F12 Descargar el cuaderno para Jupyter
-Estado: no hecho — faltan las exportaciones
+Estado: parcial — el servidor hace el cuaderno; falta el menú **Exportar** del cuaderno
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
 1. Pulsa **Exportar** y elige **Jupyter**.
-2. Se descarga un `.zip` con el cuaderno (`.ipynb`: cada bloque con lo que se pidió y su cálculo), los datos que lee,
-   tal como los ve hoy esa persona, y la pequeña pieza que da forma a los resultados, para abrirlo en Jupyter.
-Entra: el informe y los datos que la persona puede ver.
-Sale: el fichero descargado. No gasta mensajes.
+2. Se descarga el cuaderno en el formato de Jupyter (`.ipynb`): arriba, el nombre del informe y su periodo; después,
+   cada bloque en su orden, con lo que se pidió como texto y su cálculo en Python como celda de código.
+Entra: el informe con sus bloques.
+Sale: el fichero descargado, con el nombre del informe. No gasta mensajes ni calcula nada. Los datos del negocio y los
+resultados no van dentro: solo lo que se pidió y el cálculo.
 Si falla: «No se ha podido exportar el informe.» con **Reintentar**.
 Implicados: REPORTS-F01, REPORTS-F10
 
@@ -396,6 +410,10 @@ en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrec
 | Un informe con sus bloques: lo pedido, el cálculo, sus fuentes, el tipo de gráfico y el último resultado que calculó quien pregunta | ver los informes | F08, F14 | `reports.report.detail` |
 | Los datos que la persona puede analizar: cada lista de las apps encendidas que puede leer, con sus columnas | ver los informes | F02, F09 | `reports.source.list` |
 | Las herramientas que el cuaderno ofrece al asistente, con las columnas y los filtros de cada lista que la persona puede usar | pedir informes | F02, F03 | `reports.tool.list` |
+| El informe en PDF, con el último resultado de cada bloque que calculó quien lo pide | ver los informes | F10 | `reports.report.pdf` |
+| El informe en Excel, con el último resultado de cada bloque que calculó quien lo pide | ver los informes | F10 | `reports.report.excel` |
+| La tabla de un bloque, o los datos de su gráfico, en CSV, del último resultado que calculó quien la pide | ver los informes | F11 | `reports.block.csv` |
+| El cuaderno para Jupyter: lo que se pidió y el cálculo de cada bloque | ver los informes | F12 | `reports.report.notebook` |
 
 ### Lo que ofrece: acciones
 
@@ -434,7 +452,7 @@ A nada: lee las listas de las otras apps cuando calcula.
 
 | Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
 |---|---|---|---|---|---|
-| Ver los informes y calcularlos otra vez | sí | sí | sí | no | `reports.view` |
+| Ver los informes, calcularlos otra vez y exportarlos | sí | sí | sí | no | `reports.view` |
 | Pedir informes: pedir y cambiar bloques, guardar, renombrar, duplicar y eliminar informes | sí | sí | sí | no | `reports.manage` |
 
 Los datos de cada bloque se leen además con los permisos de quien pide o abre: los de cada lista y los de dato, como
@@ -490,7 +508,17 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   bloque. Pasado un tope, el bloque falla con `source_too_large` sin calcular nada.
 - **Piezas con tipo**: frase, cifra (`label`, `value`, `format`: importe, número o porcentaje), tabla, líneas, barras y
   lista con barras (las de `LineChart`, `BarChart` y `BarList` de `@erplora/ui`, y las cifras en `StatCard`), imagen PNG y
-  fichero. Lo que no es una de ellas no se pinta.
+  fichero. Lo que no es una de ellas no se pinta. Una cifra en porcentaje vale 21 para el 21 %, como los porcentajes
+  del resto del Hub.
+- **Exportar no calcula ni llama al modelo**: `reports.report.pdf`, `reports.report.excel` y `reports.block.csv` salen
+  del último resultado que calculó quien exporta (el mismo que le da `reports.report.detail`), y
+  `reports.report.notebook`, de lo que se pidió y del código. Las piezas que escriben cada fichero no tocan el ORM
+  (`queries` les da el informe): `exporting.py` dice el nombre, el periodo, el motivo de un bloque sin resultado y las
+  cifras y las fechas en el idioma de quien exporta; `pdf.py` imprime una página HTML (`reports/report.html`) con
+  `base.pdf` (WeasyPrint); `excel.py` escribe con XlsxWriter; `csv_file.py`, con `csv` (un texto que empieza como una
+  fórmula lleva un apóstrofo delante, `base.exports.text_cell`); y `jupyter.py`, el JSON de nbformat 4.5 a mano. Las
+  cuatro devuelven `{filename, content_type, content_base64}`. Un gráfico sale como su tabla de datos: el servidor no
+  pinta gráficos, y la imagen de un gráfico la hace la pantalla.
 - **Los códigos de error de un bloque**: los de la función y `source_forbidden`, `source_unavailable`,
   `source_too_large` y `runner_unavailable`. Unos datos vacíos en todas las fuentes dejan el bloque `empty` sin llamar
   a la función. `corrected`: un cálculo que acierta sobre un bloque cuyo código falló con la misma petición; calcular
@@ -527,8 +555,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 
 - Las pantallas (la página Informes y el cuaderno), sus rutas y su menú: hasta que lleguen, la app no está en la tienda
   (`listed = False`) ni tiene `navigation`.
-- **Analizar** en las cinco listas (una pieza de `base`, hermana de `ExportButton`), las preguntas sugeridas, exportar
-  (el PDF con WeasyPrint y el Excel con XlsxWriter, que el Hub ya usa) y el bloque en Inicio (`on_home`).
+- **Analizar** en las cinco listas (una pieza de `base`, hermana de `ExportButton`), las preguntas sugeridas, el menú
+  **Exportar** del cuaderno y los de cada bloque (las operaciones ya están), la imagen de un gráfico y el bloque en
+  Inicio (`on_home`).
 - Una lista de las líneas de las ventas: sin ella, «¿qué productos se venden más?» no tiene de dónde salir, porque
   ninguna de las cinco fuentes dice qué se vendió de cada producto. Esa lectura se añade en Ventas, con su permiso.
 - Nada de Informes viaja en la copia del negocio (`blueprint_stays`).
