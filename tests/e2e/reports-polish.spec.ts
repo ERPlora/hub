@@ -27,7 +27,7 @@ function tableBlock(reportId: string, id: string, position: number) {
     position,
     request: REQUEST,
     code: 'show.table(sales)',
-    sources: [{ key: 'sales', label: 'Sales', params: {} }],
+    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
     chart: '',
     pinned: false,
     result: {
@@ -62,7 +62,7 @@ function detail(reportId: string) {
     id: reportId,
     title: 'Sales review',
     saved: true,
-    sources: [{ key: 'sales', label: 'Sales', params: {} }],
+    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
     period: 'this_month',
     period_from: null,
     period_to: null,
