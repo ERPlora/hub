@@ -517,7 +517,7 @@ En la pantalla Archivos:
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
 | BASE-F135 | Hablar con soporte por el chat | hecho |
-| BASE-F136 | Ver los documentos de una app en Archivos | no hecho |
+| BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -2402,7 +2402,7 @@ igual, lee «Solo un administrador puede modificar los archivos.».
 Implicados: ninguno
 
 ### BASE-F136 Ver los documentos de una app en Archivos
-Estado: no hecho — falta pintar en Archivos las carpetas de las apps
+Estado: hecho
 Actor: propietario, administrador, responsable, empleado (cada uno, las de las apps que puede ver)
 Pantalla: Archivos
 Pasos:
@@ -5879,7 +5879,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.device.remove` | F70 |
 | `base.device.detail` | F69, F70, F97 |
 | `base.device.prune` | F71 |
-| `base.file.list` | F72 |
+| `base.file.list` | F72, F136 |
 | `base.file.upload`, `base.file.create_folder` | F73 |
 | `base.file.read` | F74 |
 | `base.file.move`, `base.file.rename` | F75 |

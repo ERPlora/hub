@@ -25,13 +25,13 @@ def test_expense_is_a_free_module_of_the_sales_and_tax_group():
     assert config.icon == "ion:file-tray-outline"
 
 
-def test_expense_has_the_store_texts_and_stays_out_of_the_store_until_it_has_its_screens():
+def test_expense_has_the_store_texts_and_is_listed_with_its_screens():
     config = expense()
     assert str(config.verbose_name) == "Expenses"
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
     assert config.verticals == []
-    assert config.listed is False
+    assert config.listed is True
 
 
 def test_permissions():

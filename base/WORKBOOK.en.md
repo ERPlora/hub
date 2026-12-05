@@ -420,7 +420,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:910b427124ee -->
+<!-- from WORKBOOK.md sha256:f03446ae7a76 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -553,7 +553,7 @@ On the Employees screens and the API documentation:
 | BASE-F133 | Turn this device's notices back on (Android app) | done |
 | BASE-F134 | Put up the business's logo | done |
 | BASE-F135 | Talk to support in the chat | done |
-| BASE-F136 | See an app's documents in Files | not done |
+| BASE-F136 | See an app's documents in Files | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -2504,8 +2504,8 @@ session has expired. Sign in again and try once more.". Whoever does not adminis
 Involved: none
 
 ### BASE-F136 See an app's documents in Files
-<!-- from WORKBOOK.md sha256:bdec35c0da30 -->
-Status: not done — the apps' folders are still to be painted in Files
+<!-- from WORKBOOK.md sha256:de97e2df4594 -->
+Status: done
 Actor: owner, administrator, manager, employee (each, those of the apps they can see)
 Screen: Files
 Steps:

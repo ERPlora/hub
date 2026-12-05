@@ -86,8 +86,8 @@ Output VAT, Input VAT, VAT to pay (or, if it comes out in your favour, VAT to of
 and Pending payment to suppliers. Below, the expenses by category and the next due dates.
 
 ### On the Home
-<!-- from WORKBOOK.md sha256:0e7200328317 -->
-A panel with the month's balance: income, expenses and result, which opens the balance.
+<!-- from WORKBOOK.md sha256:d5b641c4c509 -->
+A panel with the month's balance — income, expenses and result — and the expenses to review and still to pay, which opens the balance.
 
 ### In Files
 <!-- from WORKBOOK.md sha256:e226c83f1edb -->
@@ -109,31 +109,31 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:6367d0dfed2c -->
+<!-- from WORKBOOK.md sha256:fa1ca040c31d -->
 
 | ID | Flow | Status |
 |---|---|---|
-| EXPENSE-F01 | Upload invoices and receipts | not done |
-| EXPENSE-F02 | Take a photo of an invoice or a receipt | not done |
+| EXPENSE-F01 | Upload invoices and receipts | done |
+| EXPENSE-F02 | Take a photo of an invoice or a receipt | done |
 | EXPENSE-F03 | Read the document and propose its data | done |
-| EXPENSE-F04 | Review and confirm an expense | not done |
-| EXPENSE-F05 | Decide on a possible duplicate | not done |
-| EXPENSE-F06 | Fill in by hand an expense that could not be read | not done |
-| EXPENSE-F07 | Discard an unconfirmed expense | not done |
+| EXPENSE-F04 | Review and confirm an expense | done |
+| EXPENSE-F05 | Decide on a possible duplicate | done |
+| EXPENSE-F06 | Fill in by hand an expense that could not be read | done |
+| EXPENSE-F07 | Discard an unconfirmed expense | done |
 | EXPENSE-F08 | Correct a confirmed expense | not done |
-| EXPENSE-F09 | Mark an expense as paid | not done |
-| EXPENSE-F10 | See the expenses and the ones left to review | not done |
-| EXPENSE-F11 | See and correct a supplier | not done |
-| EXPENSE-F12 | See the balance of income and expenses | not done |
-| EXPENSE-F13 | See the month's balance on the Home | not done |
-| EXPENSE-F14 | See the expenses' documents in Files | not done |
-| EXPENSE-F15 | Ask the assistant about the expenses and the balance | not done |
+| EXPENSE-F09 | Mark an expense as paid | done |
+| EXPENSE-F10 | See the expenses and the ones left to review | done |
+| EXPENSE-F11 | See and correct a supplier | done |
+| EXPENSE-F12 | See the balance of income and expenses | done |
+| EXPENSE-F13 | See the month's balance on the Home | done |
+| EXPENSE-F14 | See the expenses' documents in Files | done |
+| EXPENSE-F15 | Ask the assistant about the expenses and the balance | done |
 | EXPENSE-F16 | Pick up a reading left half-way | done |
-| EXPENSE-F17 | Read a document again | not done |
+| EXPENSE-F17 | Read a document again | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:b24731f09fd4 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:2584b0de77c7 -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
@@ -152,8 +152,8 @@ kept and the others go on.
 Involved: EXPENSE-F03, EXPENSE-F05, BASE-F40
 
 ### EXPENSE-F02 Take a photo of an invoice or a receipt
-<!-- from WORKBOOK.md sha256:f1dedc9ffa74 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:f9fb17c7bc46 -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
@@ -193,8 +193,8 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:f54c99fd75ea -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:612bec41721e -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
@@ -214,8 +214,8 @@ expense still being read: "This expense is still being read".
 Involved: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
-<!-- from WORKBOOK.md sha256:5feb25120535 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:ea1da37e40ca -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
@@ -230,8 +230,8 @@ If it fails: the same as EXPENSE-F04 and EXPENSE-F07.
 Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
 
 ### EXPENSE-F06 Fill in by hand an expense that could not be read
-<!-- from WORKBOOK.md sha256:e892cb06e906 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:3dadc0356ce9 -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
@@ -244,8 +244,8 @@ If it fails: the same as EXPENSE-F04.
 Involved: EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F07 Discard an unconfirmed expense
-<!-- from WORKBOOK.md sha256:1d5d9dedd89f -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:55c078be9dfc -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
@@ -261,8 +261,8 @@ exists, "This expense no longer exists".
 Involved: EXPENSE-F05
 
 ### EXPENSE-F08 Correct a confirmed expense
-<!-- from WORKBOOK.md sha256:a957b1bd670a -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:76d84ad03dbb -->
+Status: not done — a confirmed expense is read-only for now
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
@@ -277,8 +277,8 @@ shows under its field and nothing is saved.
 Involved: EXPENSE-F04, EXPENSE-F14
 
 ### EXPENSE-F09 Mark an expense as paid
-<!-- from WORKBOOK.md sha256:64552374fbd2 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:ad65b02c56ab -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expenses, Expense review
 Steps:
@@ -291,8 +291,8 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:08fd4f507825 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:9d1ee1115819 -->
+Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Expenses
 Steps:
@@ -305,8 +305,8 @@ If it fails: "The expenses could not be loaded" with the reason and "Retry".
 Involved: EXPENSE-F04
 
 ### EXPENSE-F11 See and correct a supplier
-<!-- from WORKBOOK.md sha256:9551821321ae -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:ec11af9f7a2f -->
+Status: done
 Actor: owner, administrator, manager; the accountant only sees it
 Screen: Suppliers
 Steps:
@@ -320,8 +320,8 @@ empty name shows under its field.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:c08a904627a4 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:3efbe4f4a47e -->
+Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Balance
 Steps:
@@ -341,8 +341,8 @@ If it fails: "The balance could not be loaded" with the reason and "Retry".
 Involved: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the month's balance on the Home
-<!-- from WORKBOOK.md sha256:47386dcc29f6 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:64ac23c8d253 -->
+Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Home
 Steps:
@@ -354,8 +354,8 @@ If it fails: the panel says it could not be loaded, without covering the rest of
 Involved: EXPENSE-F12
 
 ### EXPENSE-F14 See the expenses' documents in Files
-<!-- from WORKBOOK.md sha256:f7825396082e -->
-Status: not done — the folder is still to be painted in Files
+<!-- from WORKBOOK.md sha256:6e0da7333fce -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Files
 Steps:
@@ -370,8 +370,8 @@ If it fails: the same as BASE-F72.
 Involved: BASE-F136, BASE-F72, EXPENSE-F08
 
 ### EXPENSE-F15 Ask the assistant about the expenses and the balance
-<!-- from WORKBOOK.md sha256:6f7181596e31 -->
-Status: not done — the app cannot be turned on yet: its screens are missing
+<!-- from WORKBOOK.md sha256:ae43156f3c42 -->
+Status: done
 Actor: owner, administrator, manager, accountant
 Screen: the assistant
 Steps:
@@ -402,8 +402,8 @@ with "The assistant did not answer".
 Involved: EXPENSE-F03
 
 ### EXPENSE-F17 Read a document again
-<!-- from WORKBOOK.md sha256:e17d7a51a892 -->
-Status: not done — the app's screens are missing
+<!-- from WORKBOOK.md sha256:dcda040d9e70 -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:

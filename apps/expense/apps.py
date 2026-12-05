@@ -26,8 +26,7 @@ class ExpenseConfig(LiveAppConfig):
         "your income and expenses, the VAT to pay and what you owe your suppliers by month, quarter or year."
     )
     verticals = []
-    # Out of the store until its screens exist: nobody turns on a module with nothing to open.
-    listed = False
+    listed = True
     # The income and the output VAT of the balance are Invoicing's.
     requires = ["invoice"]
     default_auto_field = "django.db.models.BigAutoField"

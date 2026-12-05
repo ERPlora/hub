@@ -1,7 +1,7 @@
 # Workbook — Gastos (app)
 Prefijo: EXPENSE
 Alcance MVP: facturas y tiques recibidos, su lectura y el balance de ingresos y gastos
-Estado de la app: el servidor está hecho; faltan sus pantallas
+Estado de la app: disponible con sus pantallas
 
 > Manual de usuario y especificación de la app `expense`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde
@@ -88,7 +88,7 @@ estimación, y Pendiente de pagar a proveedores. Debajo, los
 gastos por categoría y los próximos vencimientos.
 
 ### En el Inicio
-Un panel con el balance del mes: ingresos, gastos y resultado, que abre el balance.
+Un panel con el balance del mes —ingresos, gastos y resultado— y los gastos por revisar y pendientes de pagar, que abre el balance.
 
 ### En Archivos
 La carpeta **«Gastos»**, con una carpeta por año y, dentro, «Facturas recibidas» y «Tiques». Cada
@@ -111,26 +111,26 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 
 | ID | Flujo | Estado |
 |---|---|---|
-| EXPENSE-F01 | Subir facturas y tiques | no hecho |
-| EXPENSE-F02 | Hacer una foto de una factura o un tique | no hecho |
+| EXPENSE-F01 | Subir facturas y tiques | hecho |
+| EXPENSE-F02 | Hacer una foto de una factura o un tique | hecho |
 | EXPENSE-F03 | Leer el documento y proponer sus datos | hecho |
-| EXPENSE-F04 | Revisar y confirmar un gasto | no hecho |
-| EXPENSE-F05 | Decidir sobre un posible duplicado | no hecho |
-| EXPENSE-F06 | Rellenar a mano un gasto que no se pudo leer | no hecho |
-| EXPENSE-F07 | Descartar un gasto sin confirmar | no hecho |
+| EXPENSE-F04 | Revisar y confirmar un gasto | hecho |
+| EXPENSE-F05 | Decidir sobre un posible duplicado | hecho |
+| EXPENSE-F06 | Rellenar a mano un gasto que no se pudo leer | hecho |
+| EXPENSE-F07 | Descartar un gasto sin confirmar | hecho |
 | EXPENSE-F08 | Corregir un gasto confirmado | no hecho |
-| EXPENSE-F09 | Marcar un gasto como pagado | no hecho |
-| EXPENSE-F10 | Ver los gastos y los que quedan por revisar | no hecho |
-| EXPENSE-F11 | Ver y corregir un proveedor | no hecho |
-| EXPENSE-F12 | Ver el balance de ingresos y gastos | no hecho |
-| EXPENSE-F13 | Ver en el Inicio el balance del mes | no hecho |
-| EXPENSE-F14 | Ver los documentos de los gastos en Archivos | no hecho |
-| EXPENSE-F15 | Preguntar al asistente por los gastos y el balance | no hecho |
+| EXPENSE-F09 | Marcar un gasto como pagado | hecho |
+| EXPENSE-F10 | Ver los gastos y los que quedan por revisar | hecho |
+| EXPENSE-F11 | Ver y corregir un proveedor | hecho |
+| EXPENSE-F12 | Ver el balance de ingresos y gastos | hecho |
+| EXPENSE-F13 | Ver en el Inicio el balance del mes | hecho |
+| EXPENSE-F14 | Ver los documentos de los gastos en Archivos | hecho |
+| EXPENSE-F15 | Preguntar al asistente por los gastos y el balance | hecho |
 | EXPENSE-F16 | Retomar una lectura que se quedó a medias | hecho |
-| EXPENSE-F17 | Volver a leer un documento | no hecho |
+| EXPENSE-F17 | Volver a leer un documento | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Gastos
 Pasos:
@@ -149,7 +149,7 @@ los demás siguen.
 Implicados: EXPENSE-F03, EXPENSE-F05, BASE-F40
 
 ### EXPENSE-F02 Hacer una foto de una factura o un tique
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Gastos
 Pasos:
@@ -189,7 +189,7 @@ el asistente no contestó o se acabaron los mensajes, se vuelve a leer (EXPENSE-
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Revisar y confirmar un gasto
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
@@ -209,7 +209,7 @@ que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
@@ -223,7 +223,7 @@ Si falla: lo mismo que EXPENSE-F04 y EXPENSE-F07.
 Implicados: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
 
 ### EXPENSE-F06 Rellenar a mano un gasto que no se pudo leer
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
@@ -236,7 +236,7 @@ Si falla: lo mismo que EXPENSE-F04.
 Implicados: EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F07 Descartar un gasto sin confirmar
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
@@ -252,7 +252,7 @@ gasto ya no existe».
 Implicados: EXPENSE-F05
 
 ### EXPENSE-F08 Corregir un gasto confirmado
-Estado: no hecho — faltan las pantallas de la app
+Estado: no hecho — el gasto confirmado se consulta, pero aún no se edita
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
@@ -267,7 +267,7 @@ sale debajo de su campo y no se guarda nada.
 Implicados: EXPENSE-F04, EXPENSE-F14
 
 ### EXPENSE-F09 Marcar un gasto como pagado
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Gastos, Revisión del gasto
 Pasos:
@@ -280,7 +280,7 @@ Si falla: un gasto que aún se está leyendo: «Este gasto aún se está leyendo
 Implicados: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 Ver los gastos y los que quedan por revisar
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Gastos
 Pasos:
@@ -293,7 +293,7 @@ Si falla: «No se pudieron cargar los gastos» con el motivo y «Reintentar».
 Implicados: EXPENSE-F04
 
 ### EXPENSE-F11 Ver y corregir un proveedor
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable; la gestoría solo lo ve
 Pantalla: Proveedores
 Pasos:
@@ -307,7 +307,7 @@ debajo de su campo.
 Implicados: EXPENSE-F04
 
 ### EXPENSE-F12 Ver el balance de ingresos y gastos
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Balance
 Pasos:
@@ -327,7 +327,7 @@ Si falla: «No se pudo cargar el balance» con el motivo y «Reintentar».
 Implicados: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 Ver en el Inicio el balance del mes
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Inicio
 Pasos:
@@ -339,7 +339,7 @@ Si falla: el panel dice que no se pudo cargar, sin tapar el resto del Inicio.
 Implicados: EXPENSE-F12
 
 ### EXPENSE-F14 Ver los documentos de los gastos en Archivos
-Estado: no hecho — falta pintar la carpeta en Archivos
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Archivos
 Pasos:
@@ -353,7 +353,7 @@ Si falla: lo mismo que BASE-F72.
 Implicados: BASE-F136, BASE-F72, EXPENSE-F08
 
 ### EXPENSE-F15 Preguntar al asistente por los gastos y el balance
-Estado: no hecho — la app aún no se puede encender: faltan sus pantallas
+Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: el asistente
 Pasos:
@@ -382,7 +382,7 @@ asistente no contestó».
 Implicados: EXPENSE-F03
 
 ### EXPENSE-F17 Volver a leer un documento
-Estado: no hecho — faltan las pantallas de la app
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
@@ -511,7 +511,6 @@ cifras del negocio (Facturación).
   «Gastos», la consulta `expense.folder.list` y el permiso `expense.view`. Las rutas son
   `<año>/invoices` y `<año>/receipts`, con el año de la fecha del gasto, y cada documento
   `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
-- La app no está en la tienda (`listed = False`) mientras faltan sus pantallas.
 - El menú tiene una sola entrada, «Gastos» (`/expense`); los proveedores y el balance son pestañas dentro. Las palabras
   del menú son cómo el asistente nombra la app, y «Proveedores» o «Balance» ahí subían todas las herramientas de Gastos en
   una petición de Pagos o de Servicios. Por lo mismo, las descripciones y las frases de ejemplo de las herramientas
