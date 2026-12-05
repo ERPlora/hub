@@ -20,6 +20,7 @@ Hub con las listas de cada app y los permisos de quien pide.
 | Operaciones | 8 consultas (`queries.py`: `report.list`, `report.detail`, `source.list`, `tool.list`; las exportaciones `report.pdf`, `report.excel`, `report.notebook` y `block.csv`, que escriben `pdf.py`, `excel.py`, `jupyter.py` y `csv_file.py` con `exporting.py`) y 13 acciones (`services/`: `report.create`, `save`, `rename`, `set_period`, `duplicate`, `delete`; `block.run`, `recalculate`, `record`, `set_chart`, `duplicate`, `move`, `delete`); 20 rutas en `/api/reports/…` (`block.record` no tiene ruta) |
 | Eventos | 7 (`events.py`); no reacciona a ningún aviso |
 | La función | `REPORTS_RUNNER_FUNCTION` (vacía: no hay función y el bloque falla con «Reintentar»), invocada con `TenantId` = el id del negocio (`runner.py`) |
+| Cifras | una cifra en porcentaje (`format="percent"`) vale 21 para el 21 %, como los porcentajes del resto del Hub: así la escriben el PDF y el Excel |
 | Migraciones | `0001_initial` |
 | Admin | de solo lectura |
 
