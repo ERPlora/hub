@@ -20,10 +20,16 @@ from live.operations import get
 from base.permissions import permissions_of_role
 from base.tenancy.context import current_alias
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
+from apps.invoice.tests.conftest import at, issuer
 from base.tenancy.tests.concurrency import plan_with_room
+from base.tests.fake_gateway import gateway
 
-#: The marks, scopes and fixtures of the businesses' own databases that these tests take from here.
-__all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "in_business_a", "plan_with_room"]
+#: The marks, scopes and fixtures of the businesses' own databases, the fake gateway of erplora.com and what Invoicing's
+#: tests make (its issuer, its clock, its emails kept in), that these tests take from here.
+__all__ = [
+    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "at", "gateway", "in_business_a", "issuer",
+    "plan_with_room",
+]
 
 #: The assistant's door at erplora.com, and the quota it answers with.
 CHAT = "/internal/assistant/chat"

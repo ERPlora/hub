@@ -8,14 +8,17 @@ still cost a message and come back empty or made up.
 import base64
 import io
 import re
+import uuid
 
 import pypdfium2 as pdfium
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
+from django.http import FileResponse
 from live.context import Scope
 from PIL import Image, UnidentifiedImageError
 
 from base import images
+from base.files import read as files_read
 from base.files.names import served
 from base.operations import hub_id
 from base.storage import hub_prefix
@@ -71,6 +74,12 @@ def read(scope: Scope, relative: str) -> bytes:
 
 def forget(scope: Scope, relative: str) -> None:
     storages["hub_files"].delete(_key(scope, relative))
+
+
+def streamed(hub: uuid.UUID, described: dict, *, inline: bool) -> FileResponse:
+    """The document ``described`` by ``expense.expense.file``, served as Files serves a file."""
+    opened = storages["hub_files"].open(f"{hub_prefix(hub)}/{described['key']}", "rb")
+    return files_read.streamed(opened, described, inline=inline)
 
 
 def shown_name(*, issue_date, supplier_name: str, number: str, file_name: str, extension: str) -> str:

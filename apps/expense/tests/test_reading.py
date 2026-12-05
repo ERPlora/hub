@@ -9,7 +9,7 @@ from django.utils import timezone
 from live.models import OutboxEvent
 
 from apps.expense.tests.conftest import CHAT, HUB_DB, PDF, PNG, QUOTA, A, as_system, make_expense, run
-from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
+from base.tests.fake_gateway import signed
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_files", "no_pauses")]
 

@@ -5,4 +5,6 @@ from . import (
     expenses as expenses,
     suppliers as suppliers,
     scheduled_pending as scheduled_pending,
+    balance as balance,
+    folder as folder,
 )
