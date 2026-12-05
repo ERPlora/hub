@@ -198,24 +198,30 @@ class _SmtpHandler:
         return AuthResult(success=mailbox is not None, handled=False, auth_data=_Login(auth_data.login))
 
 
-def _free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind((HOST, 0))
-        return probe.getsockname()[1]
+class _ListeningController(Controller):
+    """aiosmtpd's controller serving on a socket that already listens, so the port is the server's from the moment it
+    is made: one chosen, let go and bound again at start could be taken by another process in between."""
+
+    def __init__(self, handler, listener: socket.socket, **kwargs):
+        super().__init__(handler, hostname=HOST, port=listener.getsockname()[1], **kwargs)
+        self._listener = listener
+
+    def _create_server(self):
+        return self.loop.create_server(self._factory_invoker, sock=self._listener, ssl=self.ssl_context)
 
 
 class FakeSmtp:
     """An SMTP server on ``HOST`` that asks for a login: TLS from the start (``ssl``) or after ``STARTTLS``."""
 
     def __init__(self, handler: _SmtpHandler, context: ssl.SSLContext, security: str, port: int = 0):
-        self.host, self.port, self.security = HOST, port or _free_port(), security
+        listener = socket.create_server((HOST, port))
+        self.host, self.port, self.security = HOST, listener.getsockname()[1], security
         tls = {"ssl_context": context} if security == "ssl" else {"tls_context": context, "require_starttls": True}
         # aiosmtpd only counts STARTTLS as encryption: on a TLS-from-the-start port it would refuse every login. The
         # login a real server asks before taking mail is asked by the handler (``handle_MAIL``).
-        self._controller = Controller(
+        self._controller = _ListeningController(
             handler,
-            hostname=HOST,
-            port=self.port,
+            listener,
             server_hostname="localhost",
             authenticator=handler.authenticate,
             auth_require_tls=security == "starttls",
