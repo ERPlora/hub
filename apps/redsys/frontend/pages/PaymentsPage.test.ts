@@ -232,6 +232,21 @@ describe('PaymentsPage: deciding an unconfirmed payment', () => {
     expect(s.calls(PAID_PATH).map((sent) => sent.body)).toEqual([{ id: UNCONFIRMED.id }]);
   });
 
+  it('decides from the detail a payment the list no longer shows', async () => {
+    confirm.mockResolvedValue(true);
+    const s = await setup();
+    await s.show([UNCONFIRMED]);
+    s.answer(200, { id: UNCONFIRMED.id, status: 'not_paid' });
+    s.table().vm.$emit('rowClick', UNCONFIRMED);
+    await flush();
+    await s.show([PAID], 2);
+    s.wrapper.findComponent(PaymentDetailModal).vm.$emit('decide', 'mark-not-paid');
+    await flush();
+    expect(confirm.mock.calls[0]?.[0].title).toContain('Table 8');
+    expect(confirm.mock.calls[0]?.[0].message).toContain(UNCONFIRMED.order_number);
+    expect(s.calls(NOT_PAID_PATH).map((sent) => sent.body)).toEqual([{ id: UNCONFIRMED.id }]);
+  });
+
   it('a refused decision shows the server’s reason', async () => {
     confirm.mockResolvedValue(true);
     const s = await setup();
@@ -264,6 +279,17 @@ describe('PaymentsPage: settling a refund', () => {
     expect(confirm).not.toHaveBeenCalled();
     expect(s.calls(RETRY).map((sent) => sent.body)).toEqual([{ id: REFUND.id }]);
     expect(toastSuccess).toHaveBeenCalledWith('The refund was asked of Redsys again.');
+  });
+
+  it('leaves out the refunds Redsys already made: the one left to settle is the one retried', async () => {
+    const s = await setup();
+    const made = { ...REFUND, id: 'r0', status: 'done' as const };
+    s.answerBy({ [DETAIL_PATH]: [200, { ...ONE_TO_SETTLE, refunds: [made, REFUND] }], [RETRY]: [200, { id: REFUND_PENDING.id, status: 'refund_pending' }] });
+    await s.show([REFUND_PENDING]);
+    await pressRowAction(s.wrapper, REFUND_PENDING.id, 'retry');
+    await flush();
+    expect(s.calls(RETRY).map((sent) => sent.body)).toEqual([{ id: REFUND.id }]);
+    expect(s.wrapper.findComponent(PaymentDetailModal).exists()).toBe(false);
   });
 
   it('warns before retrying a refund Redsys did not answer, which may have reached it', async () => {

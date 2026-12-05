@@ -87,7 +87,8 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
 /** Payments and refunds a decision or a print is running on: their buttons wait. */
 const busy = shallowRef<ReadonlySet<string>>(new Set());
 const printing = shallowRef<string | null>(null);
-const selected = shallowRef<string | null>(null);
+/** The payment whose window is open, as its row was when it was touched: the list may move on under it. */
+const selected = shallowRef<PaymentRowOut | null>(null);
 const commands = {
   'mark-paid': useCommand('redsys.payment.mark_paid'),
   'mark-not-paid': useCommand('redsys.payment.mark_not_paid'),
@@ -152,7 +153,7 @@ async function settleFromRow(row: PaymentRowOut, action: Settlement): Promise<vo
     return;
   }
   if (refunds.length === 1) await settle(refunds[0], action, [row.id]);
-  else selected.value = row.id;
+  else selected.value = row;
 }
 
 const unconfirmed = (row: PaymentRowOut): boolean => canDecide.value && row.status === 'unconfirmed';
@@ -182,8 +183,7 @@ function onAction({ actionId, row }: DataTableActionEvent<PaymentRowOut>): void 
 }
 
 function decideSelected(action: Decision): void {
-  const row = result.value?.rows.find((payment) => payment.id === selected.value);
-  if (row) void decide(row, action);
+  if (selected.value) void decide(selected.value, action);
 }
 </script>
 
@@ -235,14 +235,16 @@ function decideSelected(action: Decision): void {
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
-      @row-click="selected = $event.id"
+      @row-click="selected = $event"
       @action="onAction"
       @retry="refresh()"
     >
       <template #amount="{ row }">
-        <div>{{ amount(row.amount) }}</div>
-        <div v-if="row.refunded">
-          {{ $t('redsys.payments.refunded', { amount: amount(row.refunded) }) }}
+        <div>
+          <div>{{ amount(row.amount) }}</div>
+          <div v-if="row.refunded">
+            {{ $t('redsys.payments.refunded', { amount: amount(row.refunded) }) }}
+          </div>
         </div>
       </template>
       <template #status="{ row }">
@@ -264,11 +266,11 @@ function decideSelected(action: Decision): void {
     </DataTable>
     <PaymentDetailModal
       v-if="selected"
-      :payment-id="selected"
+      :payment-id="selected.id"
       :open="true"
       :busy="busy"
       @update:open="selected = null"
-      @print="printing ??= selected"
+      @print="printing ??= selected.id"
       @decide="decideSelected"
       @settle="settle($event.refund, $event.action)"
     />

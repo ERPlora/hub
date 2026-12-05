@@ -6,6 +6,7 @@
 // 200. Neither Redsys nor the AEAT is reached: the refund is asked again with no key saved, so nothing leaves.
 import { type BrowserContext, expect, type Locator, type Page, type Request, test } from '@playwright/test';
 
+import { arrivalCard, serverCounter } from './action-center';
 import { browserPrints, stubBrowserPrint } from './browser-print';
 import { confirmDialog } from './flow-helpers';
 import { A, api, capture, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
@@ -107,6 +108,11 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
     expect(charged.data.status).toBe('completed');
     await expect(row).toContainText('Paid');
     await expect(row).toContainText('To print');
+    // The receipt left to print comes as a notice whose card lies over the row's buttons and stays while the pointer
+    // is on it: it is let come and go before the row is pressed.
+    const toPrint = await serverCounter(owner, 'redsys.receipts_to_print');
+    await expect(arrivalCard(page)).toContainText(toPrint!.title);
+    await expect(arrivalCard(page)).toHaveCount(0, { timeout: 15_000 });
 
     // REDSYS-F07: no receipt printer takes it, so the device prints it and only then is it noted as printed.
     await stubBrowserPrint(page);
@@ -146,6 +152,11 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
     expect([done.status(), await done.json()]).toEqual([200, { id: payment.id, status: 'partly_refunded' }]);
     await expect(inWindow('redsys-payment-status')).toContainText('Partly refunded');
     await inWindow('redsys-payment-close').click();
+    // What was given back reads under the amount, not beside it.
+    const given = pending.getByText('Refunded €5.00', { exact: true });
+    await expect(given).toBeVisible();
+    const amountBox = await pending.getByText('€15.00', { exact: true }).boundingBox();
+    expect((await given.boundingBox())!.y).toBeGreaterThanOrEqual(amountBox!.y + amountBox!.height);
 
     // The same list in Spanish, on a tablet.
     const signed = await signedInSpanish(browser, THREE_SIZES[1], '/redsys/payments');
