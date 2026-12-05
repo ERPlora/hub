@@ -10,6 +10,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { closeActionCenter, featureNotice, noticeButton, serverCounter } from './action-center';
 import { A, capture, horizontalOverflow, login, psql, untilStill } from './helpers';
 import { spanishContext } from './home-helpers';
+import { withRetry } from './retry';
 import { THREE_SIZES } from './screen';
 
 /** The run's two order numbers in Redsys's portal: twelve digits, unique to the run. */
@@ -47,11 +48,16 @@ test.beforeAll(async ({ browser }) => {
   owner = await spanishContext(browser, THREE_SIZES[2]);
   page = await owner.newPage();
   await login(page, A, '/');
-  // The Home in Spanish once it has read what it shows: with the business's one request at a time, opening it again
-  // while it still reads is answered «Too many requests».
+  // The Home again in Spanish. The business takes one request at a time: while the Home still reads, opening it again
+  // is answered 503 «Too many requests», which ran nothing, so it is opened again a second later, as `api` does.
   await untilStill(page);
   await owner.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-  await page.goto(`${A}/`);
+  await withRetry(
+    async () => {
+      if ((await page.goto(`${A}/`))?.status() === 503) throw new Error('the hub is busy');
+    },
+    { attempts: 6, isRetryable: (error) => (error as Error).message === 'the hub is busy' },
+  );
   await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
 });
 
