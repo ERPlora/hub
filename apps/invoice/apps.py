@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep, Widget
 
 from apps.invoice.events import INVOICE_EVENTS, ISSUER_UPDATED, SERIES_EVENTS
-from apps.invoice.line_kinds import BLOCK_KINDS
+from apps.invoice.line_kinds import BLOCK_KINDS, CATALOG_SOURCES
 from apps.invoice.revenue_periods import PERIOD_NAMES
 
 
@@ -75,8 +75,9 @@ class InvoiceConfig(LiveAppConfig):
     public_media = ["invoice/logos/"]
     # The copy of each emailed PDF: a record of what left, which nobody uploads, so it takes none of the plan's space.
     uncounted_media = ["invoice/sent/"]
-    # Closed lists no model field holds: the kinds of a free block of a quote or an invoice, and the revenue's periods.
-    choices = {"block_kind": BLOCK_KINDS, "period": PERIOD_NAMES}
+    # Closed lists no model field holds: the kinds of a free block of a quote or an invoice, the revenue's periods and
+    # where a catalog item comes from.
+    choices = {"block_kind": BLOCK_KINDS, "period": PERIOD_NAMES, "catalog_source": CATALOG_SOURCES}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Receiving the
     # issuer from the SaaS (``invoice.sync_issuer``) is declared by no role: only the system holds it.
     role_permissions = {

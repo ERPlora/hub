@@ -20,11 +20,11 @@ from PIL import Image
 from apps.reports import exporting
 from apps.reports.models import Report
 from apps.sale.tests.conftest import make_user
-from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
+from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, factory_data, in_business_a
 
-#: The marks, scopes and fixtures of the businesses' own databases, and the users with a role on a host as Sales makes
-#: them, that these tests take from here.
-__all__ = ["HOST", "HUB_DB", "HUB_DB_COMMITTED", "A", "B", "in_business_a", "make_user"]
+#: The marks, scopes and fixtures of the businesses' own databases (with the factory data a committed test that sells
+#: plants again), and the users with a role on a host as Sales makes them, that these tests take from here.
+__all__ = ["HOST", "HUB_DB", "HUB_DB_COMMITTED", "A", "B", "factory_data", "in_business_a", "make_user"]
 
 
 def ctx_for(role: str = "hub_admin", scope: Scope = A, actor="tester", language: str = "en") -> OperationContext:

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next reports\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 13:20+0100\n"
+"POT-Creation-Date: 2026-12-05 15:25+0100\n"
 "PO-Revision-Date: 2026-12-04 23:50+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -361,22 +361,26 @@ msgstr "No puedes ver %(source)s: pide ese permiso a quien lleva el negocio."
 msgid "%(source)s are not available: their app is off."
 msgstr "%(source)s no están disponibles: su app está apagada."
 
-#: sources.py:67
+#: sources.py:69
 msgid "the sales"
 msgstr "las ventas"
 
-#: sources.py:68
+#: sources.py:73
+msgid "the lines of the sales"
+msgstr "las líneas de las ventas"
+
+#: sources.py:79
 msgid "the products"
 msgstr "los productos"
 
-#: sources.py:69
+#: sources.py:80
 msgid "the customers"
 msgstr "los clientes"
 
-#: sources.py:73
+#: sources.py:84
 msgid "the invoices"
 msgstr "las facturas"
 
-#: sources.py:80
+#: sources.py:91
 msgid "the cash register sessions"
 msgstr "las sesiones de caja"

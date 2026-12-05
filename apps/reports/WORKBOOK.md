@@ -495,12 +495,14 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **Los datos entran solo por las consultas de lista de las apps**, llamadas por su nombre con el contexto de quien pide
   o abre (`base.operations.call`): su permiso y sus datos ocultos según el rol se aplican solos, y las columnas que la
   persona no ve no salen (`base.exports.visible_columns`). Sin `requires`: una fuente de una app apagada no se ofrece
-  ni se lee. Las cinco fuentes son las de Ventas, Productos, Clientes, Facturas y Caja (sus sesiones), leídas de 100 en
-  100 en orden de creación hasta el conjunto entero.
+  ni se lee. Las seis fuentes son las de Ventas (las ventas y sus líneas, `sale.sale_line.list`), Productos, Clientes,
+  Facturas y Caja (sus sesiones), leídas de 100 en 100 en orden de creación hasta el conjunto entero. Las líneas de las
+  ventas son las que contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo
+  dice de esa fuente.
 - **Las horas, en el reloj del negocio y sin desfase**: con desfases de verano e invierno mezclados, pandas dejaría la
   columna como texto y el bloque no agruparía por día ni por hora. Los importes, en unidades de su moneda.
-- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas, facturas y caja) y llega
-  al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
+- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas y
+  caja) y llega al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
 - **El último resultado** se guarda con el bloque, firmado por quien lo calculó, y `reports.report.detail` solo se lo
   enseña a esa persona: otra pudo ver columnas que esta no ve, así que lo calcula otra vez con las suyas.
 - **Topes**: 30 segundos de código por cálculo; 50.000 filas (`MAX_ROWS`, que dice el primer `total` sin leer más) y
@@ -528,10 +530,11 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 
 - **La petición es un turno del asistente de la pestaña.** El cuaderno ofrece sus herramientas de página
   (`page_tools` de `base.assistant.turn`) mientras está abierto: `reports.tool.list` las da. `run_block` (su descripción
-  explica `data`, `params` y `show.*`, y sus parámetros dicen las columnas y los filtros de cada fuente que la persona
-  puede usar) la contesta la pantalla con `reports.block.run`, que guarda el bloque y devuelve en `told` lo que oye el
-  modelo: la frase, las cifras y las primeras filas, dentro del tope de lo que oye de una herramienta, o el error con
-  su traza para que lo corrija en el mismo turno, que no gasta otro mensaje. `cannot_answer` es para lo que ningún dato
+  explica `data`, `params` y `show.*`, que el código no tiene red y que un porcentaje es 21 para el 21 %, y sus
+  parámetros dicen las columnas y los filtros de cada fuente que la persona puede usar) la contesta la pantalla con
+  `reports.block.run`, que guarda el bloque y devuelve en `told` lo que oye el modelo: la frase, las cifras y las
+  primeras filas, dentro del tope de lo que oye de una herramienta, o el error con su traza para que lo corrija en el
+  mismo turno, que no gasta otro mensaje. `cannot_answer` es para lo que ningún dato
   contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Así la escritura no pide tarjeta ni el turno retiene
   el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
 - En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
@@ -558,8 +561,6 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **Analizar** en las cinco listas (una pieza de `base`, hermana de `ExportButton`), las preguntas sugeridas, el menú
   **Exportar** del cuaderno y los de cada bloque (las operaciones ya están), la imagen de un gráfico y el bloque en
   Inicio (`on_home`).
-- Una lista de las líneas de las ventas: sin ella, «¿qué productos se venden más?» no tiene de dónde salir, porque
-  ninguna de las cinco fuentes dice qué se vendió de cada producto. Esa lectura se añade en Ventas, con su permiso.
 - Nada de Informes viaja en la copia del negocio (`blueprint_stays`).
 - Mandar un informe por correo cada cierto tiempo.
 - Compartir un informe fuera del negocio o con un enlace.
