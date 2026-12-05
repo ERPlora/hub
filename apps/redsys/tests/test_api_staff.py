@@ -84,6 +84,19 @@ def test_the_manager_decides_a_payment_and_settles_a_refund(make_user):
     assert call(marta, "GET", "/redsys/refunds/count_pending").json() == {"count": 0}
 
 
+def test_marking_as_paid_and_retrying_a_refund_run_their_own_operation(make_user, on_production):
+    marta = signed_in(make_user, "marta", Membership.Role.MANAGER)
+    unconfirmed = make_payment("261200000001")
+    refund = make_refund(make_payment("261200000002", status=Payment.Status.REFUND_PENDING), status=Refund.Status.FAILED)
+    paid = call(marta, "POST", "/redsys/payments/mark_paid", {"id": str(unconfirmed.id)})
+    # A payment of the test terminal where money is real: marked as paid it is a test payment, never «not paid».
+    assert (paid.status_code, paid.json()["status"]) == (200, "test"), paid.content
+    asked = call(marta, "POST", "/redsys/refunds/retry", {"id": str(refund.id)})
+    assert asked.status_code == 200, asked.content
+    refund.refresh_from_db()
+    assert (refund.status, refund.resolved_by) == (Refund.Status.PENDING, "")
+
+
 def a_key(owner: Client, client: Client, *actions: str) -> dict:
     """The header of an API key the owner makes that may do ``actions`` on Redsys."""
     made = call(owner, "POST", "/keys", {"name": "Contabilidad", "rate_per_minute": 60, "scopes": {"redsys": list(actions)}})
