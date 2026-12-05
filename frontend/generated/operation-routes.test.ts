@@ -318,7 +318,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('cash_register.'))).toHaveLength(19);
   });
 
-  it('binds the fifty-six routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
+  it('binds the fifty-seven routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'invoice.invoice.list': { method: 'get', path: '/api/invoice/invoices' },
       'invoice.invoice.export': { method: 'get', path: '/api/invoice/invoices/export' },
@@ -334,6 +334,7 @@ describe('OPERATION_ROUTES', () => {
       'invoice.email.send': { method: 'post', path: '/api/invoice/emails/send' },
       'invoice.invoice.print': { method: 'post', path: '/api/invoice/invoices/print' },
       'invoice.invoice.line_defaults': { method: 'get', path: '/api/invoice/invoices/line_defaults' },
+      'invoice.catalog_item.search': { method: 'get', path: '/api/invoice/catalog_items' },
       'invoice.invoice.create': { method: 'post', path: '/api/invoice/invoices' },
       'invoice.invoice.create_from_sale': { method: 'post', path: '/api/invoice/invoices/from_sale' },
       'invoice.invoice.substitute': { method: 'post', path: '/api/invoice/invoices/substitute' },
@@ -378,7 +379,7 @@ describe('OPERATION_ROUTES', () => {
       'invoice.template.logo_set': { method: 'post', path: '/api/invoice/templates/logo' },
       'invoice.template.logo_remove': { method: 'post', path: '/api/invoice/templates/logo/remove' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(56);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(57);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {

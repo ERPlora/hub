@@ -1142,6 +1142,7 @@
       "invoice__invoice__page": "Leer el A4 de una factura",
       "invoice__invoice__get": "Leer una factura",
       "invoice__invoice__line_defaults": "Leer lo de por defecto de una línea de factura",
+      "invoice__catalog_item__search": "Buscar en el catálogo para un documento",
       "invoice__invoice__list": "Buscar facturas",
       "invoice__invoice__mark_paid": "Marcar una factura como pagada",
       "invoice__invoice__print": "Imprimir una factura",

@@ -1323,6 +1323,10 @@
     "method": "get",
     "path": "/api/invoice/invoices/line_defaults"
   },
+  "invoice.catalog_item.search": {
+    "method": "get",
+    "path": "/api/invoice/catalog_items"
+  },
   "invoice.invoice.create": {
     "method": "post",
     "path": "/api/invoice/invoices"
