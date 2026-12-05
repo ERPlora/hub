@@ -4,52 +4,20 @@
 // Spanish, at 390, 834 and 1440, as the owner of hub `a` put back to how a business is born; after each test the load
 // is undone and `a` gets back its rows with every app on and its country.
 // flow: BASE-F38 VERIFACTU-F01
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { appRowsCopy, bounceTasks } from './app-rows-helpers';
+import { hubAApps, snapsAs, templateLoad, VIEWPORTS } from './base-template-helpers';
 import { emptyOfTemplateData } from './business';
-import {
-  A,
-  api,
-  capture,
-  horizontalOverflow,
-  psql,
-  registerBusinessIn,
-  registrationOf,
-  shown,
-  signedInSpanish,
-  testid,
-  untilStill,
-} from './helpers';
+import { A, api, registerBusinessIn, registrationOf, shown, signedInSpanish, testid } from './helpers';
 
-const VIEWPORTS = {
-  390: { width: 390, height: 844 },
-  834: { width: 834, height: 1112 },
-  1440: { width: 1440, height: 900 },
-} as const;
-
-const appRows = appRowsCopy('e2e_base_invoicing_template_rows');
 const TEMPLATE = 'invoicing.es';
+const hubA = hubAApps('e2e_base_invoicing_template_rows');
+const snap = snapsAs('INVOICING-TEMPLATE');
 
 interface App {
   id: string;
   state: string;
 }
-
-async function snap(page: Page, step: string, width: number): Promise<void> {
-  await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
-  await untilStill(page);
-  expect(await horizontalOverflow(page), `${step} at ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await capture(page, `INVOICING-TEMPLATE-${step}-${width}`);
-}
-
-test.describe.configure({ mode: 'serial' });
-
-test.beforeAll(() => {
-  const kept = Number(psql("select count(*) from base_appactivation where host = 'a' and state = 'on'"));
-  if (!kept) throw new Error("`a` has no app on: run `manage.py seed_local_hubs` on this run's database first.");
-  appRows.keep();
-});
 
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const width = Number(label);
@@ -58,12 +26,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     test.setTimeout(240_000);
     const registration = registrationOf('a');
     const { context, page } = await signedInSpanish(browser, viewport, '/');
-    let loadId = '';
+    const load = templateLoad(context);
     try {
       await registerBusinessIn(registration, 'ES');
       await emptyOfTemplateData(context, A);
-      psql("delete from base_appactivation where host = 'a'");
-      await bounceTasks(context, 'enable', 'disable');
+      await hubA.bornOff(context);
       // A business of Spain is born with Taxes on.
       const taxes = await api(context, A, 'POST', '/apps/enable', { app: 'tax' });
       expect(taxes.status, JSON.stringify(taxes.data)).toBe(200);
@@ -78,14 +45,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(use).toBeVisible();
       await snap(page, 'card', width);
 
-      const imported = page.waitForResponse(
-        (response) => response.url().endsWith('/api/settings/data/blueprints/import') && response.request().method() === 'POST',
-      );
-      await use.click();
-      const answer = await imported;
-      const load = (await answer.json()) as { id: string; status: string; report: { apps: { id: string }[] } };
-      loadId = load.id;
-      expect([answer.status(), load.status], JSON.stringify(load.report)).toEqual([200, 'complete']);
+      await load.startedBy(use);
       await expect(card.locator('[data-testid="blueprint-card-outcome"]')).toContainText('Ya tienes tus apps y tu catálogo');
       await snap(page, 'ready', width);
 
@@ -98,12 +58,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(shown(page).locator('[data-testid="apps-row"]')).toHaveCount(3);
       await snap(page, 'my-apps', width);
     } finally {
-      if (loadId) {
-        const undone = await api(context, A, 'POST', '/settings/data/imports/undo', { id: loadId });
-        expect(undone.status, 'the load is undone').toBe(200);
-      }
-      appRows.putBack();
-      await bounceTasks(context, 'disable', 'enable');
+      await load.undo();
+      await hubA.everyAppOn(context);
       await registerBusinessIn(registration, registration.country);
       await context.close();
     }
