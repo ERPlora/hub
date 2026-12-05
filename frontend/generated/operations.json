@@ -3526,5 +3526,69 @@
   "redsys.settings.set_key": {
     "method": "post",
     "path": "/api/redsys/settings/key"
+  },
+  "reports.report.list": {
+    "method": "get",
+    "path": "/api/reports/reports"
+  },
+  "reports.report.detail": {
+    "method": "get",
+    "path": "/api/reports/reports/detail"
+  },
+  "reports.source.list": {
+    "method": "get",
+    "path": "/api/reports/sources"
+  },
+  "reports.tool.list": {
+    "method": "get",
+    "path": "/api/reports/tools"
+  },
+  "reports.report.create": {
+    "method": "post",
+    "path": "/api/reports/reports"
+  },
+  "reports.report.save": {
+    "method": "post",
+    "path": "/api/reports/reports/save"
+  },
+  "reports.report.rename": {
+    "method": "post",
+    "path": "/api/reports/reports/rename"
+  },
+  "reports.report.set_period": {
+    "method": "post",
+    "path": "/api/reports/reports/period"
+  },
+  "reports.report.duplicate": {
+    "method": "post",
+    "path": "/api/reports/reports/duplicate"
+  },
+  "reports.report.delete": {
+    "method": "post",
+    "path": "/api/reports/reports/delete"
+  },
+  "reports.block.run": {
+    "method": "post",
+    "path": "/api/reports/blocks/run"
+  },
+  "reports.block.recalculate": {
+    "method": "post",
+    "path": "/api/reports/blocks/recalculate"
+  },
+  "reports.block.set_chart": {
+    "method": "post",
+    "path": "/api/reports/blocks/chart"
+  },
+  "reports.block.duplicate": {
+    "method": "post",
+    "path": "/api/reports/blocks/duplicate"
+  },
+  "reports.block.move": {
+    "method": "post",
+    "path": "/api/reports/blocks/move"
+  },
+  "reports.block.delete": {
+    "method": "post",
+    "path": "/api/reports/blocks/delete"
   }
 }

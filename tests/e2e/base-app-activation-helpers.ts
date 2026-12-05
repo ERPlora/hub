@@ -36,7 +36,7 @@ const ROWS = 'e2e_base_app_activation_rows';
 const baseline = () =>
   writeApps(`delete from base_appactivation where host = 'a'; insert into base_appactivation select * from ${ROWS}`);
 
-function keepHubA(): void {
+async function keepHubA(): Promise<void> {
   photo = keepPhotoOfA(BACKUP);
   hubId = photo.hubId;
   // Every app on in `a`, whatever a run before left: its rows cleared and written again by `seed_local_hubs` (this
@@ -47,6 +47,9 @@ function keepHubA(): void {
     env: { ...process.env, DEBUG: 'True' },
     encoding: 'utf8',
   });
+  // Reports, out of the store until its screens exist, stays off in `a`, as in a business that never turned it on:
+  // with it on, `a` would choose one app more than Gratis allows, and these tests count Gratis's 20.
+  await writeApps("update base_appactivation set state = 'off', chosen = false where host = 'a' and app = 'reports'");
   psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
   expect(Number(psql(`select count(*) from ${ROWS}`)), 'seed_local_hubs wrote every app of a').toBeGreaterThan(0);
   snapshotSeries();
