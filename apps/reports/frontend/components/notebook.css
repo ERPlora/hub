@@ -1,5 +1,7 @@
 /* The notebook page (NotebookPage): its header, the conversation beside the blocks on a wide screen, the box to ask
- * (NotebookComposer), its notices (NotebookNotices), its menu (NotebookMenu) and the period window (PeriodPicker). */
+ * (NotebookComposer) with its notices (NotebookNotices) in the page's footer, its menu (NotebookMenu) and the period
+ * window (PeriodPicker). The box lives in the footer because Ionic pads the content for an on-screen keyboard when a
+ * box inside it takes the cursor, and keeps that room if the cursor leaves before the keyboard shows. */
 .notebook {
   display: flex;
   height: 100%;
@@ -46,9 +48,15 @@
 }
 
 .notebook__ask {
-  flex: none;
-  border-block-start: 1px solid var(--ion-border-color);
-  background: var(--ion-card-background);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--ion-background-color);
+}
+
+.notebook__ask:empty {
+  display: none;
 }
 
 .notebook__conversation {
@@ -78,7 +86,7 @@
 @container (min-width: 1000px) {
   .notebook__layout {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: 340px minmax(0, 1fr);
   }
 
@@ -86,10 +94,6 @@
     min-height: 0;
     border-block-start: 0;
     border-inline-end: 1px solid var(--ion-border-color);
-  }
-
-  .notebook__ask {
-    grid-column: 1 / -1;
   }
 
   .notebook__conversation {
@@ -102,7 +106,7 @@
     overflow: auto;
   }
 
-  .notebook__conversation p {
+  .notebook__bubble {
     max-width: 92%;
     margin: 0;
     padding: 0.5rem 0.75rem;
@@ -111,7 +115,7 @@
     white-space: pre-wrap;
   }
 
-  .notebook__conversation p.is-user {
+  .notebook__bubble.is-user {
     align-self: flex-end;
     color: var(--ion-color-primary-contrast);
     background: var(--ion-color-primary);
@@ -120,10 +124,6 @@
   .notebook__blocks {
     padding: 1rem;
   }
-}
-
-.notebook-composer {
-  padding: 0.5rem 0.75rem 0.75rem;
 }
 
 .notebook-composer__suggestions {

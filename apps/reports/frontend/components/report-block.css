@@ -7,7 +7,7 @@
 
 .report-block__head {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.5rem;
 }
@@ -16,16 +16,33 @@
   display: flex;
   min-width: 0;
   flex: 1 1 12rem;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   margin: 0;
   font-size: 0.95rem;
 }
 
+.report-block__request > ion-icon {
+  flex: none;
+  margin-block-start: 0.15rem;
+}
+
 .report-block__request span {
+  display: -webkit-box;
   overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* On a phone a title that does not fit beside the actions takes the whole row and the actions go under it. */
+@media (max-width: 640px) {
+  .report-block__request {
+    flex-basis: auto;
+  }
 }
 
 .report-block__actions {
@@ -163,18 +180,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+.block-outputs {
+  min-width: 0;
+}
+
 .block-outputs__scroll {
-  max-width: 100%;
+  container-type: inline-size;
+  inline-size: 100%;
+  max-inline-size: 100%;
   overflow: auto;
   overscroll-behavior: contain;
 }
 
 .block-outputs table {
-  width: 100%;
+  inline-size: max-content;
+  min-inline-size: 100%;
   border-collapse: collapse;
 }
 
+/* The caption stays in sight, wrapped to the visible width, while the rows scroll sideways. */
 .block-outputs caption {
+  position: sticky;
+  inset-inline-start: 0;
+  max-inline-size: 100cqi;
   text-align: start;
   color: var(--ep-text-muted);
 }
