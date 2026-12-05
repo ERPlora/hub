@@ -18,6 +18,8 @@ import {
 } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, type EffectScope, effectScope, onScopeDispose, shallowRef, watch } from 'vue';
 
+import { liveWindowsState } from '../../../../base/frontend/lib/live-windows-state';
+
 /** The server's cap on a list's `limit` (`schemas.fields.PageIn.limit`). */
 export const MAX_WINDOW = 100;
 
@@ -140,15 +142,7 @@ export function useLiveWindows<Op extends OpName, Row = unknown>(
     return total.value !== undefined && !!last && last.offset + last.limit < total.value;
   });
 
-  const status = computed<LiveStatus>(() => {
-    const states = all.value.map((live) => live.status.value);
-    if (states.includes('reconnecting')) return 'reconnecting';
-    if (states.includes('error')) return 'error';
-    if (states.includes('loading')) return 'loading';
-    return 'live';
-  });
-
-  const error = computed(() => all.value.map((live) => live.error.value).find((e): e is ApiError => !!e) ?? null);
+  const { status, error } = liveWindowsState(all);
 
   function loadMore(): void {
     if (plan) return;

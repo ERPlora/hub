@@ -6,18 +6,19 @@ Hub con las listas de cada app y los permisos de quien pide.
 
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien
   lo mantiene»). Lo que se cambie de la app se cambia antes allí.
-- **No necesita** ninguna app: lee las ventas, los productos, los clientes, las facturas y la caja con sus operaciones
-  de lista, por su nombre, solo si su app está encendida.
+- **No necesita** ninguna app: lee las ventas, las líneas de venta, los productos, los clientes, las facturas y la caja
+  con sus operaciones de lista, por su nombre, solo si su app está encendida.
 
 ## Ficha
 
 | Qué | Valor |
 |---|---|
-| `LiveAppConfig` | `kind = "app"`, icono `ion:bar-chart-outline`, categoría `organization`, gratuita (`premium = False`), fuera de la tienda hasta que tenga pantallas (`listed = False`) |
+| `LiveAppConfig` | `kind = "app"`, icono `ion:bar-chart-outline`, categoría `organization`, gratuita (`premium = False`), listada (`listed = True`) |
 | `requires` | ninguno |
 | Permisos | `reports.view` y `reports.manage` (propietario, administrador y responsable) |
-| Pantallas | ninguna todavía |
+| Pantallas | `/reports/reports` y `/reports/reports/:id`; navegación con `reports.view` |
 | Operaciones | 8 consultas (`queries.py`: `report.list`, `report.detail`, `source.list`, `tool.list`; las exportaciones `report.pdf`, `report.excel`, `report.notebook` y `block.csv`, que escriben `pdf.py`, `excel.py`, `jupyter.py` y `csv_file.py` con `exporting.py`) y 13 acciones (`services/`: `report.create`, `save`, `rename`, `set_period`, `duplicate`, `delete`; `block.run`, `recalculate`, `record`, `set_chart`, `duplicate`, `move`, `delete`); 20 rutas en `/api/reports/…` (`block.record` no tiene ruta) |
+| Frontend | Ionic Vue, `useLive` solo para la lista; el detalle se lee una vez y sus bloques se recalculan al abrir; `useAssistantPageTools` contesta `run_block` |
 | Eventos | 7 (`events.py`); no reacciona a ningún aviso |
 | La función | `REPORTS_RUNNER_FUNCTION` (vacía: no hay función y el bloque falla con «Reintentar»), invocada con `TenantId` = el id del negocio (`runner.py`) |
 | Cifras | una cifra en porcentaje (`format="percent"`) vale 21 para el 21 %, como los porcentajes del resto del Hub: así la escriben el PDF y el Excel |
@@ -29,6 +30,8 @@ Hub con las listas de cada app y los permisos de quien pide.
 ```bash
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/reports
+pnpm test apps/reports/frontend
+pnpm e2e reports-notebook.spec.ts reports-states.spec.ts
 ```
 
 `tests/test_runs.py` escribe de verdad (el cálculo lee y guarda en hilos aparte) y sustituye la función; `tests/test_runner.py`

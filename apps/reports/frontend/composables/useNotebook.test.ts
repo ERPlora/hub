@@ -1,0 +1,78 @@
+import { defineComponent } from 'vue';
+import { describe, expect, it } from 'vitest';
+
+import { flush, mountReports } from '../__tests__/mount-reports';
+import { block, report } from '../__tests__/fixtures';
+import type { ReportOut } from '../operations';
+import { useNotebook } from './useNotebook';
+
+async function setup(saved: ReportOut = report()) {
+  const Host = defineComponent({
+    setup: () => ({ notebook: useNotebook('r1') }),
+    template: '<div />',
+  });
+  const m = await mountReports(Host, {
+    answers: {
+      '/api/reports/reports/detail': [200, saved],
+      '/api/reports/blocks/recalculate': [200, block()],
+    },
+  });
+  await flush();
+  return { ...m, notebook: (m.wrapper.vm as unknown as { notebook: ReturnType<typeof useNotebook> }).notebook };
+}
+
+describe('useNotebook', () => {
+  it('reads detail once and recalculates its blocks without subscribing to it', async () => {
+    const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
+    const m = await setup(saved);
+    expect(m.sent().filter((call) => call.path === '/api/reports/reports/detail')).toHaveLength(1);
+    expect(m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => call.body)).toEqual([{ id: 'b1' }, { id: 'b2' }]);
+    expect(m.params('reports.report.detail')).toEqual([]);
+    expect(m.notebook.report.value?.id).toBe('r1');
+    expect(m.notebook.status.value).toBe('ready');
+  });
+
+  it('keeps a block-level recalculation error and can retry it', async () => {
+    const m = await setup();
+    m.answerBy({ '/api/reports/blocks/recalculate': [503, { error: { code: 'busy', message: 'Busy' } }] });
+    await m.notebook.recalculate('b1');
+    expect(m.notebook.errors.value.b1).toBe('Busy');
+    expect(m.notebook.report.value?.blocks).toHaveLength(1);
+    m.answerBy({ '/api/reports/blocks/recalculate': [200, block()] });
+    await m.notebook.recalculate('b1');
+    expect(m.notebook.errors.value.b1).toBeUndefined();
+  });
+
+  it('changes chart, duplicates, moves and deletes through their commands', async () => {
+    const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
+    const m = await setup(saved);
+    m.answerBy({
+      '/api/reports/blocks/chart': [200, { ...block('b1'), chart: 'bar' }],
+      '/api/reports/blocks/duplicate': [201, { ...block('copy'), position: 2 }],
+      '/api/reports/blocks/move': [200, { ...block('b2'), position: 1 }],
+      '/api/reports/blocks/delete': [200, { id: 'b1' }],
+    });
+    await m.notebook.setChart(block('b1'), 'bar');
+    expect(m.notebook.report.value?.blocks[0].chart).toBe('bar');
+    await m.notebook.duplicate(block('b1'));
+    expect(m.notebook.report.value?.blocks.map((item) => item.id)).toEqual(['b1', 'copy', 'b2']);
+    await m.notebook.move(block('b2'), 1);
+    expect(m.notebook.report.value?.blocks.map((item) => item.id)).toEqual(['b2', 'b1', 'copy']);
+    await m.notebook.delete('b1');
+    expect(m.notebook.report.value?.blocks.map((item) => item.id)).toEqual(['b2', 'copy']);
+  });
+
+  it('saves a title and applies a period before recalculating', async () => {
+    const m = await setup();
+    m.answerBy({
+      '/api/reports/reports/save': [200, { ...report(), title: 'Saved title' }],
+      '/api/reports/reports/period': [200, { ...report(), period: 'last_7_days' }],
+      '/api/reports/blocks/recalculate': [200, block()],
+    });
+    await m.notebook.save('Saved title');
+    expect(m.notebook.report.value?.title).toBe('Saved title');
+    await m.notebook.changePeriod({ period: 'last_7_days', period_from: null, period_to: null });
+    expect(m.notebook.report.value?.period).toBe('last_7_days');
+    expect(m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').length).toBeGreaterThan(1);
+  });
+});

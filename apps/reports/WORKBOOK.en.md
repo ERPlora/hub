@@ -81,21 +81,21 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:767e03b073b2 -->
+<!-- from WORKBOOK.md sha256:504db4beb582 -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list ("Sales · Card") and the
-period ("This month"), which is changed by tapping it. In the bar: **Save**; **Recalculate** (the icon of the arrows in
-a circle), which calculates all the blocks again; and **Export** (the download icon), with **PDF**, **Excel** and
-**Jupyter**.
+period ("This month"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
+calculates all the blocks again, **Export as PDF**, **Export as Excel** and **Download Jupyter notebook**.
 
 At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, the
 suggested questions for the data you can see come out above it; tapping one asks for it.
 
 Each **block** carries what was asked (small), the sentence, its figures in a row of figure cards and its chart, its
-table or its image. With a chart, the selector **Lines**, **Bars**, **List** or **Table** changes how it looks (only
-those its data allows). Under the block, **Ask for a change** (the pencil icon) opens the box to change that block. In
-its "⋮": **See the data**, **See the code**, **Repeat the calculation**, **Duplicate**, **Move up**, **Move down**,
-**Download CSV**, **Download image**, **Put on Home** (or **Remove from Home**) and **Delete**.
+table or its image. In its row, with a chart, the selector **Lines**, **Bars** or **List** changes how it looks (only
+those its data allows); beside it, **See the data** (the table icon), **See the code** and **Repeat the calculation**.
+In its "⋮": **Ask for a change** (the pencil icon), which opens the box to change that block, **Duplicate**, **Move
+up**, **Move down**, **Download CSV**, **Download image**, **Put on Home** (or **Remove from Home**) and **Delete**. On a
+narrow screen, the selector, **See the data** and **See the code** move into the "⋮".
 
 #### The block as a Home panel
 <!-- from WORKBOOK.md sha256:17c92e59ff3f -->
@@ -118,29 +118,26 @@ the suggested questions, without a block; with the month's messages spent, "You 
 messages this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:c1ae4e3a7ddf -->
+<!-- from WORKBOOK.md sha256:a99ff359eb48 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
-| REPORTS-F01 | Calculate a block in the isolated environment | partial | all |
-| REPORTS-F02 | Ask for a block in the notebook | partial | all |
-| REPORTS-F03 | Ask for a change to a block | partial | all |
-| REPORTS-F04 | Change the type of chart and see the data | partial | all |
-| REPORTS-F05 | Repeat, duplicate, move and delete a block | partial | all |
-| REPORTS-F06 | Save the notebook as a report | partial | all |
-| REPORTS-F07 | See, rename, duplicate and delete the reports | partial | all |
-| REPORTS-F08 | Open a saved report, calculated with the data of now | partial | all |
-| REPORTS-F09 | Analyze a list in a new report | partial | all |
-| REPORTS-F10 | Export the report to PDF and to Excel | partial | all |
+| REPORTS-F01 | Calculate a block in the isolated environment | done | all |
+| REPORTS-F02 | Ask for a block in the notebook | done | all |
+| REPORTS-F03 | Ask for a change to a block | done | all |
+| REPORTS-F04 | Change the type of chart and see the data | done | all |
+| REPORTS-F05 | Repeat, duplicate, move and delete a block | done | all |
+| REPORTS-F06 | Save the notebook as a report | done | all |
+| REPORTS-F07 | See, rename, duplicate and delete the reports | done | all |
+| REPORTS-F08 | Open a saved report, calculated with the data of now | done | all |
+| REPORTS-F09 | Analyze a list in a new report | done | all |
+| REPORTS-F10 | Export the report to PDF and to Excel | done | all |
 | REPORTS-F11 | Download a block's table as CSV and its chart as an image | partial | all |
-| REPORTS-F12 | Download the notebook for Jupyter | partial | all |
-| REPORTS-F13 | Put a block on Home as a panel | not done | all |
-| REPORTS-F14 | Change the report's period | partial | all |
+| REPORTS-F12 | Download the notebook for Jupyter | done | all |
 
 ### REPORTS-F01 Calculate a block in the isolated environment
-<!-- from WORKBOOK.md sha256:098aaa3571e9 -->
-Status: partial — the Hub's side is done (it reads the sources, invokes the function and keeps the result); the AWS
-function and its program come with their own changes
+<!-- from WORKBOOK.md sha256:e9d6002e5f07 -->
+Status: done
 Vertical: all
 Actor: system
 Screen: none (used by the notebook, the saved reports, the exports and the Home panels)
@@ -166,9 +163,8 @@ no way out to any network nor credentials, and an execution environment never se
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F12, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:96ddd2951b85 -->
-Status: partial — the server is done (the calculation, the kept block and the error that goes back to the assistant);
-the notebook is missing
+<!-- from WORKBOOK.md sha256:5cfb85792a61 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -195,13 +191,13 @@ plan's assistant messages this month." with **See plans**. Offline or with the a
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:4fca6dc5bd61 -->
-Status: partial — the server is done; the notebook is missing
+<!-- from WORKBOOK.md sha256:ebbeff281b46 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Under the block, press **Ask for a change** (the pencil icon).
+1. In the block's "⋮", press **Ask for a change** (the pencil icon).
 2. Write the change: "sort it from lowest to highest", "only the card payments", "by weeks instead of by days".
 3. The block is calculated again in its place, with its steps, and stays changed, with what was asked as its title.
 In: the block, what is asked to change and the data the person can see.
@@ -211,15 +207,15 @@ both versions, the block is duplicated first (REPORTS-F05).
 Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Change the type of chart and see the data
-<!-- from WORKBOOK.md sha256:1f410f89cb06 -->
-Status: partial — the chosen type is kept; the notebook is missing
+<!-- from WORKBOOK.md sha256:36e46bc4dc80 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. On a block with a chart, choose **Lines**, **Bars**, **List** or **Table**: the block is drawn that way at once.
-2. **See the data** (in its "⋮") opens the table with the values the chart draws, and **See the code** the block's
-   Python, read-only.
+1. On a block with a chart, choose **Lines**, **Bars** or **List**: the block is drawn that way at once.
+2. **See the data** (the table icon) opens under the chart the table with the values it draws, and **See the code** the
+   block's Python, read-only. On a narrow screen, all three are in its "⋮".
 In: the block already calculated.
 Out: the chosen type, kept with the block (`reports.block.updated`). It does not call the assistant, spends no messages
 and does not calculate again.
@@ -228,8 +224,8 @@ series of values. If the block no longer exists, "This block no longer exists.".
 Involved: REPORTS-F06, REPORTS-F11
 
 ### REPORTS-F05 Repeat, duplicate, move and delete a block
-<!-- from WORKBOOK.md sha256:172b18dd216c -->
-Status: partial — the server is done; the notebook is missing
+<!-- from WORKBOOK.md sha256:54e8ae5e1e7e -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -246,8 +242,8 @@ longer exists.".
 Involved: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Save the notebook as a report
-<!-- from WORKBOOK.md sha256:0e42f7b6400c -->
-Status: partial — the server is done; the notebook is missing
+<!-- from WORKBOOK.md sha256:6226e39acb93 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -263,8 +259,8 @@ longer exists, "This report no longer exists.".
 Involved: REPORTS-F07, REPORTS-F08
 
 ### REPORTS-F07 See, rename, duplicate and delete the reports
-<!-- from WORKBOOK.md sha256:bd33c04c05db -->
-Status: partial — the server is done, and the assistant gives the list too; the Reports screen is missing
+<!-- from WORKBOOK.md sha256:585293009da0 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager; the assistant, with the session of whoever speaks, for the list
 Screen: Reports
@@ -281,8 +277,8 @@ reason ("This report no longer exists.").
 Involved: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Open a saved report, calculated with the data of now
-<!-- from WORKBOOK.md sha256:725b7e4fa917 -->
-Status: partial — the recalculation and each person's last result are done; the screen is missing
+<!-- from WORKBOOK.md sha256:65e1bd4f6cbe -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Reports · Notebook
@@ -301,9 +297,8 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:893775b3f3a6 -->
-Status: partial — a new notebook already takes a list's data and filters; the button in the five lists and the notebook
-are missing
+<!-- from WORKBOOK.md sha256:3d17b362e220 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
 Screen: Sales, Products, Customers, Invoices and Cash register (their list) · Notebook
@@ -319,13 +314,13 @@ If it fails: without **Reports** turned on or without permission to ask for repo
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:2a85f13fd735 -->
-Status: partial — the server makes the PDF and the Excel; the notebook's **Export** menu is missing
+<!-- from WORKBOOK.md sha256:f43a9eb2ba78 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Press **Export** (the download icon) and choose **PDF** or **Excel**.
+1. In the header's "⋮", choose **Export as PDF** or **Export as Excel**.
 2. The report is downloaded as you have it on screen: for each block, the last result you calculated yourself. Nothing
    is calculated again.
 3. The PDF carries the report's name, its period, who calculated it and when, and each block with what was asked, its
@@ -346,8 +341,8 @@ rest comes out the same. A file the calculation prepared does not go inside: it 
 Involved: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Download a block's table as CSV and its chart as an image
-<!-- from WORKBOOK.md sha256:0ff934cda01b -->
-Status: partial — the server makes the CSV; the block's menu and the image, which the screen makes, are missing
+<!-- from WORKBOOK.md sha256:f3d8dab9a5fa -->
+Status: partial — CSV already downloads from the block's menu; the image, which the screen makes, is missing
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -361,17 +356,17 @@ Out: the downloaded file, named after what was asked. The CSV carries the figure
 as `2026-11-30`, as the calculation gives them, so that any spreadsheet reads them. It does not calculate again nor
 spend messages.
 If it fails: a block without a table or a chart calculated by whoever looks does not offer **Download CSV**; if the
-download cannot be made, a short-lived notice says so.
+download cannot be made, feedback in the block says so.
 Involved: REPORTS-F04, REPORTS-F10
 
 ### REPORTS-F12 Download the notebook for Jupyter
-<!-- from WORKBOOK.md sha256:96649556052b -->
-Status: partial — the server makes the notebook; the notebook's **Export** menu is missing
+<!-- from WORKBOOK.md sha256:5ea8ff12800d -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Press **Export** and choose **Jupyter**.
+1. In the header's "⋮", choose **Download Jupyter notebook**.
 2. The notebook is downloaded in Jupyter's format (`.ipynb`): at the top, the report's name and its period; then, each
    block in its order, with what was asked as text and its calculation in Python as a code cell.
 In: the report with its blocks.
@@ -401,8 +396,8 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:856485efded2 -->
-Status: partial — the period and the recalculation are done; the notebook is missing
+<!-- from WORKBOOK.md sha256:8153856cebe3 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook

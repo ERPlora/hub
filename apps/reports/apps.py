@@ -1,7 +1,7 @@
 """Reports: a notebook of blocks the assistant fills with Python, run in an isolated environment outside the Hub."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig
+from live.meta import Category, LiveAppConfig, Nav
 
 
 class ReportsConfig(LiveAppConfig):
@@ -21,8 +21,10 @@ class ReportsConfig(LiveAppConfig):
         "the moment each time it is opened, without spending assistant messages."
     )
     verticals = []
-    # Out of the store until its screens exist: the server is here, the notebook and the Reports page are not yet.
-    listed = False
+    listed = True
+    navigation = [
+        Nav(id="reports", label=_("Reports"), icon="ion:trending-up-outline", path="/reports/reports", permission="reports.view")
+    ]
     default_auto_field = "django.db.models.BigAutoField"
     # Nothing of it travels in an export of the business: a block is its last calculation on this business's data, and
     # a report is its blocks.
