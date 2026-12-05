@@ -1,22 +1,27 @@
-"""Reads of Reports (``READ ONLY``): the saved reports, a report with its blocks, the sources a person may use and the
-notebook's tools; and the finders of a report and a block that ``services`` reuses.
+"""Reads of Reports (``READ ONLY``): the saved reports, a report with its blocks, the sources a person may use, the
+notebook's tools and the files a report and a block are exported to; and the finders of a report and a block that
+``services`` reuses.
 
 A saved report is the business's; an unsaved notebook, only its opener's. A block's last result is shown only to
 whoever calculated it: another person may see columns this one does not, so this one recalculates with their own."""
 
+import base64
 from typing import Any
 from uuid import UUID
 
 from django.db.models import Count, Max, Q, QuerySet
+from django.utils import translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
-from apps.reports import assistant, sources
+from apps.reports import assistant, csv_file, excel, exporting, jupyter, pdf, sources
 from apps.reports.models import Block, Report
 from apps.reports.schemas import (
+    BlockRefIn,
+    ExportFileOut,
     ReportListIn,
     ReportOut,
     ReportPageOut,
@@ -26,12 +31,14 @@ from apps.reports.schemas import (
     ToolListIn,
     ToolListOut,
 )
+from base import operations as platform
 from base.models import HubUser
 from base.queries.people import hub_user_of, team_name
 from base.text_search import contains_text
 
 REPORT_NOT_FOUND = _("This report no longer exists.")
 BLOCK_NOT_FOUND = _("This block no longer exists.")
+NO_TABLE = _("This block has no table to download.")
 
 
 @operation(
@@ -124,6 +131,62 @@ def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
 def tool_list(ctx: OperationContext, data: ToolListIn) -> dict:
     report = find_report(hub_user_of(ctx), data.report_id) if data.report_id else None
     return {"tools": assistant.tools(ctx, report)}
+
+
+@operation(
+    "reports.report.pdf",
+    kind="query",
+    permission="reports.view",
+    input=ReportRefIn,
+    output=ExportFileOut,
+    ai={"description": "Not an assistant tool: «PDF» in the notebook's Export menu.", "risk": "high"},
+)
+def report_pdf(ctx: OperationContext, data: ReportRefIn) -> dict:
+    seen = _seen(ctx, data.id)
+    return _file(seen, "pdf", pdf.CONTENT_TYPE, pdf.report_pdf(seen))
+
+
+@operation(
+    "reports.report.excel",
+    kind="query",
+    permission="reports.view",
+    input=ReportRefIn,
+    output=ExportFileOut,
+    ai={"description": "Not an assistant tool: «Excel» in the notebook's Export menu.", "risk": "high"},
+)
+def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
+    seen = _seen(ctx, data.id)
+    return _file(seen, "xlsx", excel.CONTENT_TYPE, excel.report_excel(seen))
+
+
+@operation(
+    "reports.report.notebook",
+    kind="query",
+    permission="reports.view",
+    input=ReportRefIn,
+    output=ExportFileOut,
+    ai={"description": "Not an assistant tool: «Jupyter» in the notebook's Export menu.", "risk": "high"},
+)
+def report_notebook(ctx: OperationContext, data: ReportRefIn) -> dict:
+    seen = _seen(ctx, data.id)
+    return _file(seen, "ipynb", jupyter.CONTENT_TYPE, jupyter.report_notebook(seen))
+
+
+@operation(
+    "reports.block.csv",
+    kind="query",
+    permission="reports.view",
+    input=BlockRefIn,
+    output=ExportFileOut,
+    ai={"description": "Not an assistant tool: «Download CSV» in a block's menu.", "risk": "high"},
+)
+def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
+    me = hub_user_of(ctx)
+    block = block_out(find_block(me, data.id), me)
+    content = csv_file.block_csv(block, ctx.language)
+    if content is None:
+        raise NotFound(NO_TABLE)
+    return _download(exporting.file_name(block["request"], "csv"), csv_file.CONTENT_TYPE, content)
 
 
 def visible(me: HubUser | None) -> QuerySet[Report]:
@@ -221,3 +284,25 @@ def _row(report: Report) -> dict[str, Any]:
         "updated_at": report.updated_at,
         "calculated_at": report.mine_at,
     }
+
+
+def _seen(ctx: OperationContext, report_id: UUID) -> exporting.Seen:
+    """The report ``report_id`` as its notebook shows it to ``ctx``'s person: what every export of it writes."""
+    me = hub_user_of(ctx)
+    return exporting.Seen(
+        report_out(find_report(me, report_id), me),
+        by=team_name(me),
+        language=ctx.language,
+        currency=platform.business_currency(ctx.scope),
+    )
+
+
+def _file(seen: exporting.Seen, extension: str, content_type: str, content: bytes) -> dict[str, str]:
+    """A report's file, named by the report in the language of whoever exports it."""
+    with translation.override(seen.language):
+        name = exporting.file_name(exporting.name(seen.report), extension)
+    return _download(name, content_type, content)
+
+
+def _download(filename: str, content_type: str, content: bytes) -> dict[str, str]:
+    return {"filename": filename, "content_type": content_type, "content_base64": base64.b64encode(content).decode()}

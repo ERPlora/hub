@@ -13,8 +13,16 @@ from ninja import Query, Router
 from ninja.decorators import decorate_view
 
 from apps.invoice import queries, services
+from apps.invoice.schemas.catalog import CatalogItemListIn
 from apps.invoice.schemas.document_templates import TemplateCreateIn, TemplateLogoIn, TemplateRefIn, TemplateUpdateIn
-from apps.invoice.schemas.emails import EmailListIn, QuoteEmailListIn, SendEmailIn, SendQuoteEmailIn
+from apps.invoice.schemas.emails import (
+    EmailCopyIn,
+    EmailListIn,
+    QuoteEmailCopyIn,
+    QuoteEmailListIn,
+    SendEmailIn,
+    SendQuoteEmailIn,
+)
 from apps.invoice.schemas.export import InvoiceExportIn
 from apps.invoice.schemas.revenue import RevenueIn
 from apps.invoice.schemas.invoices import (
@@ -133,6 +141,11 @@ async def email_list(request, params: Query[EmailListIn]):
     return await run_operation(request, queries.emails.list_emails, params)
 
 
+@bind(router, "invoice.email.copy", "/invoice/emails/copy")
+async def email_copy(request, params: Query[EmailCopyIn]):
+    return await run_operation(request, queries.email_copies.email_copy, params)
+
+
 @bind(router, "invoice.email.send", "/invoice/emails/send")
 async def email_send(request, data: SendEmailIn):
     return await run_operation(request, services.emails.send_email, data)
@@ -141,6 +154,11 @@ async def email_send(request, data: SendEmailIn):
 @bind(router, "invoice.invoice.line_defaults", "/invoice/invoices/line_defaults")
 async def invoice_line_defaults(request):
     return await run_operation(request, queries.invoices.line_defaults)
+
+
+@bind(router, "invoice.catalog_item.search", "/invoice/catalog_items")
+async def catalog_item_list(request, params: Query[CatalogItemListIn]):
+    return await run_operation(request, queries.catalog.list_catalog_items, params)
 
 
 @bind(router, "invoice.invoice.create", "/invoice/invoices", status=201)
@@ -323,6 +341,11 @@ async def quote_convert(request, data: QuoteConvertIn):
 @bind(router, "invoice.quote_email.list", "/invoice/quote_emails")
 async def quote_email_list(request, params: Query[QuoteEmailListIn]):
     return await run_operation(request, queries.emails.list_quote_emails, params)
+
+
+@bind(router, "invoice.quote_email.copy", "/invoice/quote_emails/copy")
+async def quote_email_copy(request, params: Query[QuoteEmailCopyIn]):
+    return await run_operation(request, queries.email_copies.quote_email_copy, params)
 
 
 @bind(router, "invoice.quote_email.send", "/invoice/quote_emails/send")

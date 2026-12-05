@@ -23,6 +23,10 @@ ROUTES = {
     ("GET", "/reports/reports/detail", "reports.report.detail"),
     ("GET", "/reports/sources", "reports.source.list"),
     ("GET", "/reports/tools", "reports.tool.list"),
+    ("GET", "/reports/reports/pdf", "reports.report.pdf"),
+    ("GET", "/reports/reports/excel", "reports.report.excel"),
+    ("GET", "/reports/reports/notebook", "reports.report.notebook"),
+    ("GET", "/reports/blocks/csv", "reports.block.csv"),
     ("POST", "/reports/reports", "reports.report.create"),
     ("POST", "/reports/reports/save", "reports.report.save"),
     ("POST", "/reports/reports/rename", "reports.report.rename"),
@@ -47,7 +51,7 @@ def admin_client(client, make_user):
 # Binding
 
 
-def test_sixteen_routes_each_bound_to_its_operation_and_none_to_keep_a_calculation():
+def test_twenty_routes_each_bound_to_its_operation_and_none_to_keep_a_calculation():
     assert bound_routes(router) == ROUTES
     assert "reports.block.record" not in {operation for _, _, operation in ROUTES}
 
@@ -151,3 +155,19 @@ def test_the_blocks_routes_change_the_chart_and_the_order(admin_client):
         "cannot_answer",
     ]
     assert "customers" in {source["key"] for source in get(admin_client, "/reports/sources").json()["sources"]}
+
+
+@HUB_DB
+def test_the_exports_download_over_http_as_a_file_in_base64(admin_client):
+    report = Report.objects.create(title="Sales", saved_at="2026-11-30T10:00:00Z")
+    block = Block.objects.create(report=report, position=1, request="A", code="show.text(1)")
+    for path, content_type in (
+        ("/reports/reports/pdf", "application/pdf"),
+        ("/reports/reports/excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+        ("/reports/reports/notebook", "application/x-ipynb+json"),
+    ):
+        response = get(admin_client, path, id=str(report.pk))
+        assert (response.status_code, response.json()["content_type"]) == (200, content_type)
+        assert response.json()["filename"].startswith("Sales.")
+    response = get(admin_client, "/reports/blocks/csv", id=str(block.pk))
+    assert (response.status_code, response.json()["error"]["code"]) == (404, "not_found")

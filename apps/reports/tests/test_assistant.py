@@ -45,6 +45,12 @@ def test_run_block_tells_how_a_block_is_written():
     assert "date_from" in description and "today" in description
 
 
+def test_run_block_says_the_code_has_no_network_and_a_percent_is_21_for_21_percent():
+    description = tools()["run_block"]["description"]
+    assert "no network" in description and "only with `data` and `params`" in description
+    assert "21 for 21 %, never 0.21" in description
+
+
 def test_run_block_takes_the_words_the_sources_and_the_code_and_never_a_title_for_the_model():
     parameters = tools()["run_block"]["parameters"]
     assert set(parameters["required"]) == {"request", "sources", "code"}
@@ -54,13 +60,23 @@ def test_run_block_takes_the_words_the_sources_and_the_code_and_never_a_title_fo
 
 def test_each_source_is_told_with_the_columns_and_the_filters_this_person_has():
     told = keys(tools()["run_block"])
-    assert list(told) == ["sales", "products", "customers", "invoices", "cash_sessions"]
+    assert list(told) == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions"]
     assert "total_spent (amount)" in told["customers"] and "is_active" in told["customers"]
     assert "created_at (date and time)" in told["sales"] and "status" in told["sales"]
     assert "cost (amount)" in told["products"]
     seller = OperationContext(scope=A, actor="x", permissions=frozenset({"reports.manage", "inventory.view_product"}))
     only = keys(tools(seller)["run_block"])
     assert list(only) == ["products"] and "cost" not in only["products"]
+
+
+def test_the_lines_of_the_sales_are_told_as_the_source_of_what_sells_most_and_least_of_each_product():
+    told = keys(tools()["run_block"])
+    lines = told["sale_lines"]
+    assert "product" in lines and "sells the most" in lines and "the least" in lines
+    for column in ("name (text)", "quantity (number)", "line_total (amount)", "category_id (id)"):
+        assert column in lines, column
+    assert "the report's period sets its dates" in lines
+    assert "sells the most" not in told["sales"] and "sells the most" not in told["products"]
 
 
 def test_the_notebooks_data_and_period_are_told_when_it_has_them():

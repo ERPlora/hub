@@ -1645,6 +1645,10 @@
               "mark_paid": "Mark as paid",
               "mark_not_paid": "Mark as not paid",
               "print_receipt": "Print the receipt"
+            },
+            "refund": {
+              "retry": "Retry the refund",
+              "mark_done": "Mark as returned"
             }
           }
         }

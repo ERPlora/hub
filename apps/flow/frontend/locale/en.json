@@ -929,6 +929,8 @@
       "redsys__payment__declined": "a card payment from a table is not made",
       "redsys__refund__requested": "a card payment from a table is to be given back",
       "redsys__payment__receipt_printed": "the receipt of a card payment from a table is printed",
+      "redsys__refund__done": "a card payment from a table is given back",
+      "redsys__refund__failed": "Redsys does not give back a card payment from a table",
       "reports__report__created": "a report notebook is opened",
       "reports__report__updated": "a report is saved or changed",
       "reports__report__deleted": "a report is deleted",
@@ -1140,6 +1142,7 @@
       "invoice__invoice__page": "Read an invoice's A4 page",
       "invoice__invoice__get": "Read an invoice",
       "invoice__invoice__line_defaults": "Read the defaults of an invoice line",
+      "invoice__catalog_item__search": "Look for catalog items for a document",
       "invoice__invoice__list": "Look for invoices",
       "invoice__invoice__mark_paid": "Mark an invoice as paid",
       "invoice__invoice__print": "Print an invoice",
@@ -1372,6 +1375,7 @@
       "sale__sale__print": "Print a sale's receipt again",
       "sale__sale__voucher_sold": "Take a voucher sold off its seller's production",
       "sale__sale__voucher_unsold": "Count a voided voucher in its seller's production again",
+      "sale__sale_line__list": "Look for the lines of the sales",
       "sale__settings__get": "Read the sales settings",
       "sale__settings__update": "Change the sales settings",
       "sale__letterhead__get": "Read the business details printed on receipts",
@@ -1611,6 +1615,8 @@
       "redsys__payment__count_to_print": "Count the receipts of card payments to print",
       "redsys__payment__print_receipt": "Print the receipt of a card payment from a table",
       "redsys__payment__mark_not_paid": "Mark a card payment from a table as not paid",
+      "redsys__refund__count_pending": "Count the card payment refunds left to settle",
+      "redsys__refund__get": "Read a refund of a card payment from a table",
       "invoice__invoice__revenue": "Read the income of a period",
       "invoice__invoice__revenue_breakdown": "Read the breakdown of the income of a period",
       "reports__report__list": "Look for saved reports"
@@ -1674,6 +1680,9 @@
       "note": "Note",
       "amount": "Amount",
       "reason": "Reason",
+      "response_code": "Response code",
+      "resolved_by": "Resolved by",
+      "resolved_at": "Resolved at",
       "original": "Original",
       "rectification_type": "Rectification type",
       "value": "Value",
@@ -3702,6 +3711,11 @@
         "voided": "Voided"
       },
       "sale__sale": {
+        "completed": "Completed",
+        "refunded": "Refunded",
+        "voided": "Voided"
+      },
+      "sale__sale_line": {
         "completed": "Completed",
         "refunded": "Refunded",
         "voided": "Voided"

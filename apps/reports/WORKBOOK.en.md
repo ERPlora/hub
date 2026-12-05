@@ -118,7 +118,7 @@ the suggested questions, without a block; with the month's messages spent, "You 
 messages this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f4b92492272b -->
+<!-- from WORKBOOK.md sha256:e86aa46ad432 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -131,11 +131,9 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F07 | See, rename, duplicate and delete the reports | done | all |
 | REPORTS-F08 | Open a saved report, calculated with the data of now | done | all |
 | REPORTS-F09 | Analyze a list in a new report | done | all |
-| REPORTS-F10 | Export the report to PDF and to Excel | not done | all |
-| REPORTS-F11 | Download a block's table as CSV and its chart as an image | not done | all |
-| REPORTS-F12 | Download the notebook for Jupyter | not done | all |
-| REPORTS-F13 | Put a block on Home as a panel | not done | all |
-| REPORTS-F14 | Change the report's period | done | all |
+| REPORTS-F10 | Export the report to PDF and to Excel | partial | all |
+| REPORTS-F11 | Download a block's table as CSV and its chart as an image | partial | all |
+| REPORTS-F12 | Download the notebook for Jupyter | partial | all |
 
 ### REPORTS-F01 Calculate a block in the isolated environment
 <!-- from WORKBOOK.md sha256:e9d6002e5f07 -->
@@ -316,49 +314,64 @@ If it fails: without **Reports** turned on or without permission to ask for repo
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:b7004189743f -->
-Status: not done — the exports are missing
+<!-- from WORKBOOK.md sha256:2a85f13fd735 -->
+Status: partial — the server makes the PDF and the Excel; the notebook's **Export** menu is missing
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
 1. Press **Export** (the download icon) and choose **PDF** or **Excel**.
-2. The report is calculated with the data of now and downloaded.
-3. The PDF carries the report's name, when it was calculated and by whom, and each block with its sentence, its
-   figures, its chart and its table. The Excel carries a summary sheet with the sentences and the figures, and one sheet
-   per block with its data.
-In: the report and the data the person can see.
-Out: the downloaded file. It spends no messages.
-If it fails: "The report could not be exported." with **Retry**. A block that cannot be calculated comes out in the
-file with its reason, and the rest comes out the same.
-Involved: REPORTS-F01, REPORTS-F11
+2. The report is downloaded as you have it on screen: for each block, the last result you calculated yourself. Nothing
+   is calculated again.
+3. The PDF carries the report's name, its period, who calculated it and when, and each block with what was asked, its
+   sentence, its figures, its table and its image. A line, bar or list chart comes out as the table of its data: one
+   column with the categories and another with the values.
+4. The Excel carries a summary sheet with the same as the top of the PDF (the name, the period, who and when) and, for
+   each block, what was asked, its sentences and its figures; and one sheet for each table, chart or image of a block,
+   named with the block's number and what was asked.
+5. In the PDF, the figures, the amounts in the business's currency and the dates are written as the language of whoever
+   exports writes them; in the Excel they go as numbers and dates, which the spreadsheet shows in its own language.
+In: the report and, for each block, the last result whoever exports calculated.
+Out: the downloaded file, with the report's name ("Untitled report" if it has not been saved). It spends no messages
+and calculates nothing.
+If it fails: "The report could not be exported." with **Retry**. A block without a result comes out in the file with
+what was asked and its reason ("This block has not been calculated.", "No data in this period.", "The calculation took
+too long.", "This block could not be calculated." or the one of its data, such as "You cannot see the sales…"), and the
+rest comes out the same. A file the calculation prepared does not go inside: it is downloaded from its block.
+Involved: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Download a block's table as CSV and its chart as an image
-<!-- from WORKBOOK.md sha256:892a1f973d3c -->
-Status: not done — the exports are missing
+<!-- from WORKBOOK.md sha256:0ff934cda01b -->
+Status: partial — the server makes the CSV; the block's menu and the image, which the screen makes, are missing
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. In the block's "⋮", **Download CSV** downloads the table of its data.
-2. **Download image** downloads its chart, or its image, as a PNG, as it looks.
-In: the block already calculated.
-Out: the downloaded file. It does not calculate again nor spend messages.
-If it fails: a block not calculated offers no downloads; if the download cannot be made, a short-lived notice says so.
+1. In the block's "⋮", **Download CSV** downloads its table; if the block has no table, the data of its chart: one
+   column with the categories and another with the values.
+2. **Download image** downloads its chart, or its image, as a PNG, as it looks: the screen makes it from what it already
+   draws.
+In: the last result of the block calculated by whoever downloads.
+Out: the downloaded file, named after what was asked. The CSV carries the figures with a decimal point and the dates
+as `2026-11-30`, as the calculation gives them, so that any spreadsheet reads them. It does not calculate again nor
+spend messages.
+If it fails: a block without a table or a chart calculated by whoever looks does not offer **Download CSV**; if the
+download cannot be made, a short-lived notice says so.
 Involved: REPORTS-F04, REPORTS-F10
 
 ### REPORTS-F12 Download the notebook for Jupyter
-<!-- from WORKBOOK.md sha256:6458ba4e2976 -->
-Status: not done — the exports are missing
+<!-- from WORKBOOK.md sha256:96649556052b -->
+Status: partial — the server makes the notebook; the notebook's **Export** menu is missing
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
 1. Press **Export** and choose **Jupyter**.
-2. A `.zip` is downloaded with the notebook (`.ipynb`: each block with what was asked and its calculation), the data it
-   reads, as that person sees it today, and the small piece that shapes the results, to open it in Jupyter.
-In: the report and the data the person can see.
-Out: the downloaded file. It spends no messages.
+2. The notebook is downloaded in Jupyter's format (`.ipynb`): at the top, the report's name and its period; then, each
+   block in its order, with what was asked as text and its calculation in Python as a code cell.
+In: the report with its blocks.
+Out: the downloaded file, with the report's name. It spends no messages and calculates nothing. The business's data and
+the results do not go inside: only what was asked and the calculation.
 If it fails: "The report could not be exported." with **Retry**.
 Involved: REPORTS-F01, REPORTS-F10
 
@@ -408,7 +421,7 @@ Everything can be asked for through the screen and the API, with the same rules 
 calculating blocks is done in the notebook, where the assistant uses the tools the notebook offers it while it is open.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:b1058809fbef -->
+<!-- from WORKBOOK.md sha256:9ac50e35c797 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -416,6 +429,10 @@ calculating blocks is done in the notebook, where the assistant uses the tools t
 | A report with its blocks: what was asked, the calculation, its sources, the type of chart and the last result whoever asks calculated | see the reports | F08, F14 | `reports.report.detail` |
 | The data the person can analyze: each list of the apps turned on that they can read, with its columns | see the reports | F02, F09 | `reports.source.list` |
 | The tools the notebook offers the assistant, with the columns and filters of each list the person can use | ask for reports | F02, F03 | `reports.tool.list` |
+| The report as a PDF, with the last result of each block whoever asks calculated | see the reports | F10 | `reports.report.pdf` |
+| The report as an Excel, with the last result of each block whoever asks calculated | see the reports | F10 | `reports.report.excel` |
+| A block's table, or the data of its chart, as CSV, from the last result whoever asks calculated | see the reports | F11 | `reports.block.csv` |
+| The notebook for Jupyter: what was asked and the calculation of each block | see the reports | F12 | `reports.report.notebook` |
 
 ### What it offers: actions
 <!-- from WORKBOOK.md sha256:c852d014644b -->
@@ -454,11 +471,11 @@ calculating blocks is done in the notebook, where the assistant uses the tools t
 To nothing: it reads the lists of the other apps when it calculates.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:8cfe6f0ed5f8 -->
+<!-- from WORKBOOK.md sha256:a1c52fe00f53 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
-| See the reports and calculate them again | yes | yes | yes | no | `reports.view` |
+| See the reports, calculate them again and export them | yes | yes | yes | no | `reports.view` |
 | Ask for reports: ask for and change blocks, save, rename, duplicate and delete reports | yes | yes | yes | no | `reports.manage` |
 
 The data of each block is also read with the permissions of whoever asks or opens: those of each list and the data
