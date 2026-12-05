@@ -1,0 +1,196 @@
+"""Calculating a block: the Hub reads its data with the permissions of whoever asks, the isolated function runs its
+code on the business's own tenant, and the outcome is kept with the block. Asking runs the code the assistant wrote;
+recalculating runs the code kept, with the data of the moment. No transaction is open while the function works.
+
+These tests commit what they write: the operations read and keep apart from their own thread
+(``base.outbound.apart``), and another thread's connection does not see a test's transaction."""
+
+import csv
+import datetime as dt
+import io
+import json
+
+import pytest
+from django.db import connections
+from live.models import OutboxEvent
+from live.operations import get
+
+from apps.customer.models import Customer
+from apps.reports import events, runner
+from apps.reports.models import Block, Report
+from apps.reports.schemas import RunnerAnswer
+from base.tenancy.context import use_hub
+from base.tenancy.tests import hubs
+
+from .conftest import HUB_DB_COMMITTED, B, ctx_for, person_ctx
+
+pytestmark = HUB_DB_COMMITTED
+
+CODE = 'show.figure("Customers", len(data["customers"]))'
+FIGURE = {"type": "figure", "label": "Customers", "value": 2, "format": "number"}
+
+
+class Function:
+    """The isolated function, as the Hub sees it: what it was sent, and what it answers each time."""
+
+    def __init__(self, *answers: dict) -> None:
+        self.answers = list(answers)
+        self.calls: list[tuple[dict, str]] = []
+        self.held: list[bool] = []
+
+    def __call__(self, event: dict, *, tenant: str) -> RunnerAnswer:
+        self.calls.append((event, tenant))
+        # Nothing of the business's database is held while the function works.
+        self.held.append(any(connections[alias].in_atomic_block for alias in (hubs.HUB_A_ALIAS, hubs.HUB_B_ALIAS)))
+        return RunnerAnswer.model_validate(self.answers.pop(0))
+
+    def table(self, call: int = 0, source: str = "customers") -> list[dict]:
+        return list(csv.DictReader(io.StringIO(self.calls[call][0]["sources"][source]["content"])))
+
+
+def done(*outputs: dict) -> dict:
+    return {"ok": True, "outputs": list(outputs or [FIGURE]), "stdout": "", "duration_ms": 420}
+
+
+def failed(message: str = "KeyError: 'total'") -> dict:
+    error = {"kind": "code_error", "message": message, "traceback": f"Traceback (most recent call last):\n{message}"}
+    return {"ok": False, "error": error, "stdout": "", "duration_ms": 30}
+
+
+@pytest.fixture
+def function(monkeypatch, settings):
+    settings.REPORTS_RUNNER_FUNCTION = "erplora-test-reports-runner"
+
+    def answering(*answers: dict) -> Function:
+        fake = Function(*answers)
+        monkeypatch.setattr(runner, "invoke", fake)
+        return fake
+
+    return answering
+
+
+def notebook(**fields) -> Report:
+    return Report.objects.create(title="Customers", saved_at=dt.datetime(2026, 11, 30, tzinfo=dt.UTC), **fields)
+
+
+def ask(report: Report, ctx, *, code: str = CODE, block_id=None, request: str = "How many customers", key="customers"):
+    data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
+            "sources": [{"key": key}], "code": code}
+    op = get("reports.block.run")
+    return op(ctx, op.input.model_validate(data))
+
+
+def recalculate(block_id, ctx):
+    op = get("reports.block.recalculate")
+    return op(ctx, op.input.model_validate({"id": str(block_id)}))
+
+
+def told(block) -> dict:
+    return json.loads(block.told)
+
+
+# Asking
+
+
+def test_a_block_asked_reads_its_data_runs_its_code_on_the_businesss_tenant_and_is_kept(function, ana, hub_a):
+    Customer.objects.create(name="Ana García", total_spent=1550)
+    Customer.objects.create(name="Bea López")
+    fn = function(done())
+    block = ask(notebook(period="this_month"), person_ctx(ana))
+    [(event, tenant)] = fn.calls
+    assert (tenant, event["code"], event["timeout_seconds"]) == (str(hub_a.pk), CODE, runner.CODE_SECONDS)
+    assert [row["name"] for row in fn.table()] == ["Ana García", "Bea López"]
+    assert set(event["params"]) == {"period", "date_from", "date_to", "today"}
+    assert event["params"]["period"] == "this_month"
+    assert fn.held == [False]
+    assert (block.result.status, block.result.outputs[0].value) == ("done", 2)
+    assert Block.objects.get(pk=block.id).calculated_by == ana.person
+    assert told(block)["ok"] is True and told(block)["block_id"] == str(block.id)
+    assert list(OutboxEvent.objects.values_list("name", flat=True)) == [events.BLOCK_CALCULATED]
+
+
+def test_a_code_that_fails_goes_back_to_the_assistant_which_corrects_it_on_the_same_block(function, ana):
+    Customer.objects.create(name="Ana García")
+    function(failed(), done())
+    report = notebook()
+    first = ask(report, person_ctx(ana), code='data["customers"]["total"]')
+    heard = told(first)
+    assert (first.result.status, heard["ok"], heard["error"]["kind"]) == ("failed", False, "code_error")
+    assert "KeyError" in heard["error"]["traceback"] and heard["block_id"] == str(first.id)
+    fixed = ask(report, person_ctx(ana), block_id=first.id)
+    assert (fixed.id, fixed.result.status, fixed.result.corrected) == (first.id, "done", True)
+    assert Block.objects.count() == 1
+
+
+def test_a_source_the_person_may_not_read_fails_the_block_without_calling_the_function(function, ana):
+    Customer.objects.create(name="Ana García")
+    fn = function()
+    ctx = person_ctx(ana, role="hub_admin")
+    ctx = type(ctx)(scope=ctx.scope, actor=ctx.actor, permissions=ctx.permissions - {"customer.view"}, language="en")
+    block = ask(notebook(), ctx)
+    assert (block.result.status, block.result.error.code, fn.calls) == ("failed", "source_forbidden", [])
+    assert "customers" in block.result.error.message.lower()
+    assert told(block)["error"]["code"] == "source_forbidden"
+
+
+def test_sources_with_no_rows_leave_the_block_empty_without_calling_the_function(function, ana):
+    fn = function()
+    block = ask(notebook(), person_ctx(ana))
+    assert (block.result.status, fn.calls) == ("empty", [])
+
+
+def test_without_the_function_the_block_fails_with_retry_and_nothing_is_calculated_in_the_hub(settings, ana):
+    settings.REPORTS_RUNNER_FUNCTION = ""
+    Customer.objects.create(name="Ana García")
+    block = ask(notebook(), person_ctx(ana))
+    assert (block.result.status, block.result.error.code) == ("failed", "runner_unavailable")
+
+
+# Recalculating
+
+
+def test_recalculating_runs_the_code_kept_with_the_reports_period_and_the_data_of_now(function, ana, marta):
+    report = notebook(period="custom", period_from=dt.date(2026, 10, 1), period_to=dt.date(2026, 10, 31))
+    block = Block.objects.create(
+        report=report, position=1, request="Active customers", code="show.text(1)",
+        sources=[{"key": "customers", "params": {"is_active": True}}], status="done", calculated_by=ana.person,
+    )
+    Customer.objects.create(name="Carmen")
+    Customer.objects.create(name="Dormant", is_active=False)
+    fn = function(done({"type": "text", "text": "One active customer."}))
+    again = recalculate(block.pk, person_ctx(marta, role="hub_manager"))
+    [(event, _tenant)] = fn.calls
+    assert (event["code"], event["params"]["date_from"], event["params"]["date_to"]) == (
+        "show.text(1)",
+        "2026-10-01",
+        "2026-10-31",
+    )
+    assert [row["name"] for row in fn.table()] == ["Carmen"]
+    assert again.result.outputs[0].text == "One active customer."
+    assert Block.objects.get(pk=block.pk).calculated_by == marta.person
+
+
+def test_recalculating_needs_only_to_see_reports(function, make_user):
+    Customer.objects.create(name="Ana García")
+    report = notebook()
+    block = Block.objects.create(report=report, position=1, request="Customers", code=CODE, sources=[{"key": "customers"}])
+    function(done())
+    viewer = ctx_for("hub_admin")
+    viewer = type(viewer)(scope=viewer.scope, actor=viewer.actor, language="en",
+                          permissions=frozenset({"reports.view", "customer.view"}))
+    assert recalculate(block.pk, viewer).result.status == "done"
+
+
+# Two businesses
+
+
+def test_a_block_in_another_business_reads_its_data_on_its_own_tenant(function, hub_b):
+    Customer.objects.create(name="Of business A")
+    fn = function(done())
+    with use_hub(hub_b):
+        Customer.objects.create(name="Of business B")
+        report = notebook()
+        ask(report, ctx_for(scope=B))
+    [(_, tenant)] = fn.calls
+    assert tenant == str(hub_b.pk)
+    assert [row["name"] for row in fn.table()] == ["Of business B"]

@@ -583,6 +583,8 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "kitchen.ticket.start",
         "online_booking.public.book",
         "payment.payment.create",
+        "reports.block.recalculate",
+        "reports.block.run",
         "sale.order.fire",
         "sale.sale.complete",
         "sale.sale.complete_over_limit",

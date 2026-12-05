@@ -247,7 +247,17 @@ def test_the_ruff_configuration_is_exactly_the_rules_and_the_limits():
     ones, which the tests below keep shrinking."""
     assert without_frozen(current_config()) == RUFF_CONFIGURATION
     configs = git(REPO, "ls-files", "--cached", "--others", "--exclude-standard", "--", "*ruff.toml", "*pyproject.toml")
-    assert configs.stdout.split() == [CONFIG]
+    found = configs.stdout.split()
+    assert CONFIG in found
+    # A project of its own inside the repository (reports_runner/) has its pyproject.toml, without a [tool.ruff]: ruff
+    # reads the nearest file that has one, which is then this one.
+    def configures_ruff(path: str) -> bool:
+        if not path.endswith("pyproject.toml"):
+            return True
+        return "ruff" in tomllib.loads((REPO / path).read_text(encoding="utf-8")).get("tool", {})
+
+    configuring = [path for path in found if path != CONFIG and configures_ruff(path)]
+    assert configuring == []
 
 
 def test_no_rule_leaves_the_selection():

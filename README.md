@@ -46,7 +46,8 @@ anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con l
   contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un
   `WORKBOOK.md` o su `WORKBOOK.en.md` corre el `test_workbook.py` de su app, si lo tiene, y las pruebas que leen todos
   los WORKBOOK (la ayuda publicada, las traducciones, que solo guarden lo útil, los recorridos de QA y las tareas
-  programadas; la lista, en `scripts/checks.py`).
+  programadas; la lista, en `scripts/checks.py`). Las pruebas de una carpeta con su propio `pyproject.toml`, como
+  `reports_runner/`, corren con `uv run --locked` en el entorno de esa carpeta, nunca en el del Hub.
 
 Corren todas, y cualquier rojo hace fallar el comando; su salida dice qué fichero incumple y por qué. La pasada completa
 (la suite entera, el build y el humo de navegador) la hace la CI.
@@ -609,7 +610,8 @@ gh workflow run deploy.yml --repo ERPlora/hub --ref main -f environment=prod -f 
 ```
 
 Variables del repo: `AWS_REGION`, `ALB_DNS_NAME`, `AWS_DEPLOY_ROLE_ARN` (prod, confía en `main`),
-`AWS_DEPLOY_ROLE_ARN_PRE` (pre, confía en `pre`) y, opcional, `BUILD_RUNNER`. En las tareas,
+`AWS_DEPLOY_ROLE_ARN_PRE` (pre, confía en `pre`) y, opcional, `BUILD_RUNNER`. Con los mismos roles,
+`reports-runner.yml` publica y despliega la función que ejecuta el Python de Informes (`reports_runner/README.md`). En las tareas,
 `ERPLORA_ENVIRONMENT` (`prod` o `pre`: prefijo `hub`/`pre-hub` de la caché en Valkey) y
 `HUB_BASE_DOMAIN` (`erplora.com` o `pre.erplora.com`; en local, `localhost`): un Hub solo sirve
 `<slug>.<HUB_BASE_DOMAIN>` y `hubs.<HUB_BASE_DOMAIN>`.

@@ -95,6 +95,7 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "pricing",
     "printing",
     "redsys",
+    "reports",
     "reservation",
     "sale",
     "schedule",

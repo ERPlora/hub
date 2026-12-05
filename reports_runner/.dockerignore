@@ -1,0 +1,7 @@
+# The image takes runner/ and the locked dependencies only.
+**/__pycache__
+**/*.pyc
+.venv
+.pytest_cache
+tests
+image.test.py

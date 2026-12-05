@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.online_order",
     "apps.redsys",
     "apps.tip",
+    "apps.reports",
 ]
 
 MIDDLEWARE = [

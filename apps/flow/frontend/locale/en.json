@@ -928,7 +928,14 @@
       "redsys__payment__paid": "a card payment from a table is charged",
       "redsys__payment__declined": "a card payment from a table is not made",
       "redsys__refund__requested": "a card payment from a table is to be given back",
-      "redsys__payment__receipt_printed": "the receipt of a card payment from a table is printed"
+      "redsys__payment__receipt_printed": "the receipt of a card payment from a table is printed",
+      "reports__report__created": "a report notebook is opened",
+      "reports__report__updated": "a report is saved or changed",
+      "reports__report__deleted": "a report is deleted",
+      "reports__block__calculated": "a block of a report is calculated",
+      "reports__block__created": "a block of a report is duplicated",
+      "reports__block__updated": "a block of a report is moved or its chart changes",
+      "reports__block__deleted": "a block of a report is deleted"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1605,7 +1612,8 @@
       "redsys__payment__print_receipt": "Print the receipt of a card payment from a table",
       "redsys__payment__mark_not_paid": "Mark a card payment from a table as not paid",
       "invoice__invoice__revenue": "Read the income of a period",
-      "invoice__invoice__revenue_breakdown": "Read the breakdown of the income of a period"
+      "invoice__invoice__revenue_breakdown": "Read the breakdown of the income of a period",
+      "reports__report__list": "Look for saved reports"
     },
     "facts": {
       "created": "created",
@@ -3119,7 +3127,11 @@
       "previous": "Period before",
       "rates": "By tax rate",
       "ticket_base": "From tickets",
-      "up_to": "Up to"
+      "up_to": "Up to",
+      "calculated_at": "Calculated at",
+      "saved_at": "Saved at",
+      "report_id": "Report",
+      "saved_by": "Saved by"
     },
     "choices": {
       "action": {

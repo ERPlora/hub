@@ -35,3 +35,6 @@ GOOGLE_PLACES_API_KEY = config("GOOGLE_PLACES_API_KEY", default="")
 VERIFACTU_PRODUCTION_ENABLED = config("VERIFACTU_PRODUCTION_ENABLED", default=False, cast=bool)
 # Whether a business may take ERPlora's route, ERPlora filing for it with its seal (apps/verifactu/erplora_route.py).
 VERIFACTU_ERPLORA_ROUTE_ENABLED = config("VERIFACTU_ERPLORA_ROUTE_ENABLED", default=True, cast=bool)
+# Reports: the AWS Lambda function that runs a block's code, isolated from the Hub (its name in each environment).
+# Empty, there is none: a block fails with «Retry» and nothing is ever calculated in the Hub.
+REPORTS_RUNNER_FUNCTION = config("REPORTS_RUNNER_FUNCTION", default="")
