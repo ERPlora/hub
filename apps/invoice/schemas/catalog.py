@@ -9,6 +9,8 @@ from ninja import Field, Schema
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
 
 Source = Literal["product", "service"]
+#: Its values are named by the app's closed list of where a catalog item comes from.
+SOURCE_NAMES = {"choices_of": "catalog_source"}
 
 #: As many as a search box shows at once.
 MAX_ITEMS = 50
@@ -22,7 +24,7 @@ class CatalogItemListIn(Schema):
 
 
 class CatalogItemOut(Schema):
-    source: Source = Field(description="product (Inventory) or service (Services).")
+    source: Source = Field(description="product (Inventory) or service (Services).", json_schema_extra=SOURCE_NAMES)
     id: UUID = Field(description="The product's or the service's id.")
     description: str = Field(
         description="Its name, and the quantity its price is for when that is not one unit (e.g. «Saffron (100 g)»)."
@@ -41,6 +43,7 @@ class CatalogItemOut(Schema):
 
 class CatalogItemsOut(Schema):
     sources: list[Source] = Field(
-        description="The catalogs this person can take items from: the apps on that they may read."
+        description="The catalogs this person can take items from: the apps on that they may read.",
+        json_schema_extra=SOURCE_NAMES,
     )
     rows: list[CatalogItemOut] = Field(description="The items found, by name.")
