@@ -109,7 +109,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:fa1ca040c31d -->
+<!-- from WORKBOOK.md sha256:690d43621d6a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -120,7 +120,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F05 | Decide on a possible duplicate | done |
 | EXPENSE-F06 | Fill in by hand an expense that could not be read | done |
 | EXPENSE-F07 | Discard an unconfirmed expense | done |
-| EXPENSE-F08 | Correct a confirmed expense | not done |
+| EXPENSE-F08 | Correct a confirmed expense | done |
 | EXPENSE-F09 | Mark an expense as paid | done |
 | EXPENSE-F10 | See the expenses and the ones left to review | done |
 | EXPENSE-F11 | See and correct a supplier | done |
@@ -261,8 +261,8 @@ exists, "This expense no longer exists".
 Involved: EXPENSE-F05
 
 ### EXPENSE-F08 Correct a confirmed expense
-<!-- from WORKBOOK.md sha256:76d84ad03dbb -->
-Status: not done — a confirmed expense is read-only for now
+<!-- from WORKBOOK.md sha256:4ca47f2b449a -->
+Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:

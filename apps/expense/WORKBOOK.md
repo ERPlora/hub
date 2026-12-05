@@ -118,7 +118,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F05 | Decidir sobre un posible duplicado | hecho |
 | EXPENSE-F06 | Rellenar a mano un gasto que no se pudo leer | hecho |
 | EXPENSE-F07 | Descartar un gasto sin confirmar | hecho |
-| EXPENSE-F08 | Corregir un gasto confirmado | no hecho |
+| EXPENSE-F08 | Corregir un gasto confirmado | hecho |
 | EXPENSE-F09 | Marcar un gasto como pagado | hecho |
 | EXPENSE-F10 | Ver los gastos y los que quedan por revisar | hecho |
 | EXPENSE-F11 | Ver y corregir un proveedor | hecho |
@@ -252,7 +252,7 @@ gasto ya no existe».
 Implicados: EXPENSE-F05
 
 ### EXPENSE-F08 Corregir un gasto confirmado
-Estado: no hecho — el gasto confirmado se consulta, pero aún no se edita
+Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
