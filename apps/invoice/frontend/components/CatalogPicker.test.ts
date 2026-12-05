@@ -57,6 +57,13 @@ describe('CatalogPicker', () => {
     expect(iconOnly(s.find('sheet-add-catalog'))).toEqual(iconOnlyNamed('Añadir del catálogo'));
   });
 
+  it('offers it with only one of the two apps on and readable for the person', async () => {
+    for (const session of [seller([{ label: 'inventory', state: 'on' }], ['inventory.view_product']), seller([{ label: 'service', state: 'on' }], ['service.view_service'])]) {
+      const s = await setup({ session });
+      expect(s.find('sheet-add-catalog').exists()).toBe(true);
+    }
+  });
+
   it('offers nothing, and asks nothing, while neither Inventory nor Services is on and readable for the person', async () => {
     for (const session of [seller([], ['inventory.view_product']), seller([{ label: 'inventory', state: 'off' }], ['inventory.view_product']), seller([{ label: 'service', state: 'on' }], [])]) {
       const s = await setup({ session });
