@@ -39,6 +39,11 @@ async function snap(page: Page, name: string): Promise<void> {
   writeFileSync(join(SHOTS, `${name}.png`), png);
 }
 
+async function reviewSnap(page: Page, width: number, scheme: string): Promise<void> {
+  await expect(shown(page).getByTestId('expense-document-pdf').locator('canvas').first()).toBeVisible();
+  await snap(page, `expense-review-${width}-${scheme}`);
+}
+
 async function balance(page: Page, width: number, scheme: string): Promise<void> {
   await page.goto('/expense?tab=balance');
   await expect(shown(page).getByTestId('expense-balance-expenses')).toBeVisible();
@@ -65,6 +70,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
     for (const scheme of SCHEMES) {
       const { context, page } = await signedInSpanish(browser, { width, height: width === 390 ? 844 : 1000 }, '/expense');
       try {
+        context.setDefaultTimeout(30_000);
         await page.emulateMedia({ colorScheme: scheme });
         await expect(page.locator('html')).toHaveClass(scheme === 'dark' ? /ion-palette-dark/ : /^(?!.*ion-palette-dark)/);
         if (!reviewed) {
@@ -83,7 +89,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
           await expect(shown(page).getByTestId('expense-form')).toBeVisible();
           await expect(shown(page).getByTestId('expense-form-number').locator('input')).toHaveValue('E2E-2026-01');
-          await snap(page, `expense-review-${width}-${scheme}`);
+          await reviewSnap(page, width, scheme);
           await expectFooterClear(page);
           await shown(page).getByTestId('expense-confirm').click();
           await expect(shown(page).getByTestId('expense-review-complete')).toContainText('Todo revisado');
@@ -97,7 +103,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
           await expect(shown(page).getByTestId('expense-form')).toBeVisible();
           await expect(shown(page).getByTestId('expense-confirm')).toHaveCount(0);
-          await snap(page, `expense-review-${width}-${scheme}`);
+          await reviewSnap(page, width, scheme);
         }
         await page.goto('/expense');
         await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
