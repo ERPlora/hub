@@ -154,6 +154,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.email.next_resume",
         "invoice.email.forget_customer",
         "invoice.invoice.line_defaults",
+        "invoice.catalog_item.search",
         "invoice.invoice.create",
         "invoice.invoice.create_from_sale",
         "invoice.invoice.substitute",
