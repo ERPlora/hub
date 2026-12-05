@@ -74,10 +74,10 @@ def test_the_servers_run_as_the_e2e_readme_says_and_are_waited_for(red):
     assert red.first("curl") < red.first("e2e hub")
 
 
-def test_the_fake_mail_servers_start_before_the_hub_with_the_mailboxes_the_specs_sign_in_to(red):
+def test_the_fake_mail_servers_run_before_the_specs_with_the_mailboxes_the_specs_sign_in_to(red):
     assert red.calls(f"fake-mail hub --imap-port 9773 --smtp-port 9774 --state-dir {red.nightly}/hub/.fake-mail"
                      " --user citas@salon.example:secreto --user info@salon.example:secreto") == 1
-    assert red.first("fake-mail hub") < red.first("runserver hub")
+    assert red.first("fake-mail hub") < red.first("e2e hub")
 
 
 def test_the_hub_and_the_specs_trust_the_fake_mail_servers_and_the_saas_never_does(red):
