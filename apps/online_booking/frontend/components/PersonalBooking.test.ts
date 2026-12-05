@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import appointmentEn from '../../../appointment/frontend/locale/en.json';
 import appointmentEs from '../../../appointment/frontend/locale/es.json';
-import { click, ionValue, mountInShell, settle } from '../__tests__/mount-online-booking';
+import { click, ionValue, mountInShell, overBase, settle } from '../__tests__/mount-online-booking';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import { PUBLIC_DOOR } from '../lib/door';
@@ -47,7 +47,7 @@ async function setup(answer: PublicBookingOut | ApiError | 'hang' = SEEN, locale
       path: `/p/salon-lucia/book/${TOKEN}`,
       session: VISITOR,
       provide: { [PUBLIC_DOOR]: door },
-      messages: { en: { ...appointmentEn, ...en }, es: { ...appointmentEs, ...es } },
+      messages: overBase({ ...appointmentEn, ...en }, { ...appointmentEs, ...es }),
     },
   );
   await settle();
@@ -90,7 +90,7 @@ describe('PersonalBooking', () => {
   it('leaves out an empty header when a demo has neither a business name nor a logo', async () => {
     const s = await setup({ ...SEEN, business_name: '' });
     expect(s.inDoc('ob-preview-status')).not.toBeNull();
-    expect(s.wrapper.find('.ob-business').exists()).toBe(false);
+    expect(s.wrapper.find('.public-header').exists()).toBe(false);
   });
 
   it('loads only the booking behind the link and shows its service, time, professional and status', async () => {

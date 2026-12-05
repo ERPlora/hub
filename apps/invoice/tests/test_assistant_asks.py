@@ -33,6 +33,8 @@ from base.tests.test_assistant_asks import english_words_test, own_words_test, s
 TOOLS = {
     "invoice.invoice.list",
     "invoice.invoice.export",
+    "invoice.invoice.revenue",
+    "invoice.invoice.revenue_breakdown",
     "invoice.invoice.get",
     "invoice.invoice.document",
     "invoice.invoice.pdf",
@@ -91,6 +93,8 @@ NOT_THE_EMPLOYEES = {
     "invoice.template.update",
     "invoice.template.delete",
     "invoice.invoice.export",
+    "invoice.invoice.revenue",
+    "invoice.invoice.revenue_breakdown",
     "invoice.invoice.rectification_preview",
     "invoice.invoice.rectify",
     "invoice.invoice.rectify_from_refund",
@@ -136,6 +140,14 @@ THE_ISSUES = [
     pytest.param(*REPORTED[0], id="mark_paid-probe"),
     pytest.param(*REPORTED[1], id="rectify-probe"),
 ]
+WITH_A_TEMPLATE = [
+    ("es", "invoice.quote.create", "hazle un presupuesto a Bodas Mar con el modelo Obras: 10 horas a 40 €"),
+    ("en", "invoice.quote.create", "make a quote for Bodas Mar with the Works template: 10 hours at 40 €"),
+    ("es", "invoice.quote.update", "pon el presupuesto PRE-2026-000007 con el modelo Obras"),
+    ("en", "invoice.quote.update", "use the Works template on quote PRE-2026-000007"),
+    ("es", "invoice.invoice.create", "hazle una factura a Bodas Mar con el modelo Obras: 10 horas a 40 €"),
+    ("en", "invoice.invoice.create", "make an invoice for Bodas Mar with the Works template: 10 hours at 40 €"),
+]
 #: Every probe of layer 2 of Invoicing, the owner's real phrases of the QA: the three above and the ones the model got
 #: right, some of them 22nd to 40th before Invoicing said its asks.
 PROBES = [
@@ -160,6 +172,10 @@ OWN_WORDS = [
     ("en", "invoice.invoice.list", "anything still pending from Talleres Mercedes?"),
     ("es", "invoice.invoice.export", "mándale a la asesoría un Excel con lo emitido en marzo"),
     ("en", "invoice.invoice.export", "my accountant needs a spreadsheet of the March billing"),
+    ("es", "invoice.invoice.revenue", "¿qué cifra llevamos facturada en diciembre?"),
+    ("en", "invoice.invoice.revenue", "what figure have we billed so far in December?"),
+    ("es", "invoice.invoice.revenue_breakdown", "¿cuánta base llevamos a cada tipo de IVA?"),
+    ("en", "invoice.invoice.revenue_breakdown", "how much taxable base do we have at each VAT rate?"),
     ("es", "invoice.invoice.get", "quiero ver por dentro la FACT-2025-000412"),
     ("en", "invoice.invoice.get", "read me FACT-2025-000412 from top to bottom"),
     ("es", "invoice.invoice.document", "¿cómo se ve en hoja lo que le dimos a Talleres Mercedes?"),
@@ -283,7 +299,7 @@ OWN_WORDS = [
 ]
 
 
-def test_invoice_offers_its_forty_eight_tools():
+def test_invoice_offers_its_fifty_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
@@ -321,6 +337,14 @@ def test_the_request_of_the_issue_offers_its_write_near_the_top(catalog_of, name
     """The owner asks to mark an invoice paid or to rectify it, and the write is among the first eight a turn
     offers, so the model calls it and its card comes (INVOICE-F08, INVOICE-F19)."""
     assert_offered_with_room(catalog_of(Membership.Role.OWNER, "es"), name, phrase, room=NEAR_THE_TOP)
+
+
+@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
+@pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.EMPLOYEE])
+@pytest.mark.parametrize(("language", "name", "phrase"), WITH_A_TEMPLATE)
+def test_a_document_asked_for_with_a_template_offers_its_write_near_the_top(catalog_of, role, language, name, phrase):
+    """Naming a template brings the write of the document too, not only the templates' own tools (INVOICE-F39)."""
+    assert_offered_with_room(catalog_of(role, language), name, phrase, language, room=NEAR_THE_TOP)
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)

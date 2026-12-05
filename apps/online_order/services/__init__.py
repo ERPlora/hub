@@ -23,7 +23,6 @@ from live.errors import Conflict, NotFound
 from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
-from apps.customer.services.writes import lock_customers
 from apps.online_order import events
 from apps.online_order.delivery_order import delivery_terms
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
@@ -32,12 +31,10 @@ from apps.online_order.sale_check import into_sale_check
 from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
 from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
 from apps.online_order.schemas import (
-    MergedIn,
     OrderDecidedOut,
     OrderRefIn,
     PublicSendIn,
     PublicSentOut,
-    ReassignedOut,
     SendLineIn,
     SettingsIn,
     SettingsOut,
@@ -50,6 +47,8 @@ from base.operations import call
 from base.throttle import RateLimited, allow, client_key
 
 from . import delivery_zones as delivery_zones
+from . import reactions as reactions
+from . import table_payment as table_payment
 
 #: Bytes of randomness in a table's code: 128 bits, 22 characters in the URL.
 CODE_BYTES = 16
@@ -354,30 +353,6 @@ def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
     record_event(ctx, events.ORDER_REJECTED, _decided(ctx, order, Order.Status.REJECTED, _who(ctx)))
     return {"id": order.id, "status": order.status}
-
-
-#: The platform's own writes (reactions): the system has every permission; no role is given this one.
-SYSTEM = "online_order.system"
-
-
-@operation(
-    "online_order.customer.reassign",
-    kind="command",
-    permission=SYSTEM,
-    input=MergedIn,
-    output=ReassignedOut,
-    ai=INTERNAL,
-)
-def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
-    """The orders of a card merged into another move to the card that stays."""
-    # The card that stays before the orders that move to it, as Customers locks it while merging; one already gone
-    # takes nothing.
-    if data.id == data.absorbed_id or not lock_customers([data.id]):
-        return {"changed": 0}
-    moved = Order.objects.filter(customer_id=data.absorbed_id).update(customer_id=data.id)
-    if moved:
-        record_event(ctx, events.CUSTOMER_REASSIGNED, {"id": str(data.id), "absorbed_id": str(data.absorbed_id)})
-    return {"changed": moved}
 
 
 def _settings_row_locked() -> Settings:

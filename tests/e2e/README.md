@@ -40,6 +40,7 @@ una línea de import; lo que no importa ninguno de ellos está en los demás mó
 | `saas-photo.ts` | la foto de erplora.com de `a` para una spec que cambia lo que dice (sus personas, su plan…): guardada antes de la ejecución, enviada más nueva y firmada como la manda el SaaS, y devuelta después (`keepPhotoOfA`) |
 | `screen.ts` | más de la pantalla: el tamaño de la tableta alta, la barra de direcciones de Chrome en una tableta en horizontal (`CHROME_LANDSCAPE`, `underAddressBar`), los tamaños en que se mide una ventana que tiene que caber (`FIT_SIZES`), dónde cae una ventana en la página y si cabe con sus partes a la vista (`windowFit`, `expectWindowOnScreen`, `expectWindowFitsAt`), una sola cabecera de página a la vista cuando el shell se recoloca tras cambiar de tamaño (`oneHeaderOnScreen`), `iconStates`, `settledCapture`, `capturedFitting` y la captura en los tres tamaños de siempre, cada una sin desborde (`THREE_SIZES`, `capturedAtEachSize`) |
 | `table-columns.ts` | cómo reparte su ancho una lista `DataTable`, columna a columna, cuando deja de moverse (`steady`): lo que mide cada una, lo que corta y si la cabecera cae encima de sus celdas |
+| `declared-cuts.ts` | los cortes de `screens-text-fits.spec.ts` ya vistos que esperan su issue: se declaran en el spec con su pantalla, tamaño, tipo, texto e issue, y `againstDeclared` separa lo visto que no está declarado de lo declarado que ya no aparece (los dos hacen fallar el recorrido: la línea se quita con su arreglo) |
 | `detectors.ts` | los dos detectores que corren en la página: qué se mueve (`movingInPage`) y si una captura repite su parte de arriba (`repeatedTop`) |
 | `demo-items.ts` | los elementos de la app de demo: crearlos y leerlos por la API, y la lista |
 | `dev-server.ts` | el `runserver` y su Vite: si contestan, quién escucha en un puerto y arrancarlo otra vez |
@@ -167,11 +168,14 @@ Reglas que el e2e hace cumplir:
   arranca sin su BD. `--drop` la borra al terminar, con las BD de sus hubs (`<DB_NAME>_<hex>`, las de demo
   `<DB_NAME>_demo_<hex>`) y sus plantillas, nunca a la fuerza: con el `runserver` vivo, falla y lo dice. Solo toca BD
   e2e.
-- Ese mismo paso deja en el `.env` del checkout las dos claves Fernet con las que cifra el Hub: la
+- Ese mismo paso deja en el `.env` del checkout las tres claves Fernet con las que cifra el Hub: la
   `FISCAL_CERTIFICATE_KEY` de los certificados de prueba (sin ella, «Mi certificado» de `verifactu-config.spec.ts`
-  recibe un 409) y la `FLOW_SECRETS_KEY` de los secretos de las automatizaciones (sin ella, la caja «Secretos» de
-  «Llamar a otro sistema» dice que el servidor no puede guardar secretos y `flow-steps.spec.ts` se queda esperando en
-  FLOW-F26). Genera cada una para ese checkout si falta o está vacía, respeta la que ya haya en el `.env` o en el
+  recibe un 409), la `FLOW_SECRETS_KEY` de los secretos de las automatizaciones y de las contraseñas de los buzones de
+  la Bandeja de correo (sin ella, la caja «Secretos» de «Llamar a otro sistema» dice que el servidor no puede guardar
+  secretos y `flow-steps.spec.ts` se queda esperando en FLOW-F26, y las specs de la bandeja no conectan ninguna cuenta)
+  y la `REDSYS_CREDENTIALS_KEY` de la clave secreta del TPV virtual (sin ella, Redsys › Ajustes no puede guardar la
+  clave y `redsys-settings.spec.ts` falla). Genera cada una para ese checkout si falta o está vacía, respeta la que ya
+  haya en el `.env` o en el
   entorno, dice en una línea qué hizo con cada una (nunca su valor) y, si alguna no es una clave, falla sin escribir
   nada (`fernet-keys.ts`).
 - Si la BD e2e aún no existe, `global-setup.ts` lo dice con la orden que la crea.
@@ -821,6 +825,34 @@ CI=1 pnpm e2e tests/e2e/whatsapp-inbox.spec.ts
 ```
 
 `HUB_INTERNAL_URL` sale de la orden (`http://127.0.0.1:<puerto del Hub>`): no se repite a mano.
+
+## La Bandeja de correo (`email-inbox-*.spec.ts`)
+
+Las specs de la bandeja hablan con los servidores de correo de mentira de la propia app
+(`apps/email_inbox/tests/fake_mail.py`: IMAP y SMTP en `127.0.0.1`, con su propia autoridad de certificados), nunca con
+una cuenta de verdad. El Hub solo conecta a una dirección pública de internet, así que el de la pila arranca con dos
+cosas más:
+
+- `DJANGO_SETTINGS_MODULE=config.settings_e2e`, que deja pasar la dirección de esta máquina
+  (`EMAIL_INBOX_TRUSTED_ADDRESSES`, un ajuste que nunca se lee del entorno). Sin él, conectar una cuenta dice «Ese
+  servidor no se puede usar: no es una dirección pública de internet.»;
+- `SSL_CERT_FILE` en el `ca-bundle.pem` de los servidores, para que confíe en su certificado como en cualquier otro.
+
+Los `manage.py shell` de `email-inbox-helpers.ts` (la lectura y los envíos que haría el worker) ya ponen los dos. Van
+exportados en la terminal del Hub y de las specs, no delante del `runserver`: una spec que reinicia el Hub
+(`dev-server.ts`) lo arranca con el entorno de las specs. No van en el paso 1 de «Varias ejecuciones a la vez», que
+comparte terminal con el SaaS: un `SSL_CERT_FILE` que aún no existe tumba todas sus llamadas salientes.
+
+```bash
+# 1. Los servidores de mentira, desde <hub-wt>, antes de las specs (escriben `ready` cuando escuchan):
+uv run python -m apps.email_inbox.tests.fake_mail --imap-port 1993 --smtp-port 1465 --state-dir /tmp/fake-mail \
+  --user citas@salon.example:secreto
+# 2. En la terminal del Hub y de las specs (el paso 3 de «Varias ejecuciones a la vez»), antes del runserver:
+export DJANGO_SETTINGS_MODULE=config.settings_e2e SSL_CERT_FILE=/tmp/fake-mail/ca-bundle.pem
+uv run python manage.py runserver 127.0.0.1:8030
+# 3. Las specs (E2E_FAKE_MAIL_DIR, E2E_FAKE_IMAP_PORT y E2E_FAKE_SMTP_PORT si no son los de arriba):
+CI=1 pnpm e2e tests/e2e/email-inbox-accounts.spec.ts
+```
 
 ## La QA maestra (`base-qa-master.spec.ts`)
 

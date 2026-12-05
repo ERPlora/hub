@@ -65,7 +65,7 @@
     "functions": [
       {
         "name": "call",
-        "complexity": 23
+        "complexity": 21
       }
     ]
   },
@@ -706,16 +706,6 @@
       {
         "name": "_fiscal_document",
         "complexity": 19
-      }
-    ]
-  },
-  {
-    "path": "apps/sale/services/refunds.py",
-    "file_name": "refunds.py",
-    "functions": [
-      {
-        "name": "_refund_legs",
-        "complexity": 17
       }
     ]
   },

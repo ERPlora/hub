@@ -8,6 +8,7 @@ invoices issued while its hub has apps off, ``apps/invoice/tests/test_platform_a
 """
 
 import pytest
+from django.apps import apps
 from live.context import Scope
 from live.errors import AppInactive
 from live.meta import module_configs
@@ -58,7 +59,7 @@ def test_what_erploras_own_hub_issues_with_is_what_invoicing_and_verifactu_need(
 def test_erploras_own_hub_without_rows_has_every_app_of_the_store_on(erploras_hub):
     graph = activation.module_graph()
     hidden = out_of_the_store()
-    assert "online_order" in hidden
+    assert "demo" in hidden
 
     assert activation.off_apps(erploras_hub) == hidden
     assert set(graph) - hidden <= apps_on.active_apps(erploras_hub)
@@ -73,9 +74,10 @@ def turn_off_with_what_needs_it(app: str) -> None:
 
 @HUB_DB
 @pytest.mark.parametrize("app", ["table", "schedule", "inventory"])
-def test_an_app_out_of_the_store_never_keeps_one_its_owner_turns_off_on(erploras_hub, settings, app):
-    """Online orders, out of the store, needs Tables, Schedules and Inventory: on in ERPlora's own hub and missing
+def test_an_app_out_of_the_store_never_keeps_one_its_owner_turns_off_on(erploras_hub, settings, monkeypatch, app):
+    """Online orders needs Tables, Schedules and Inventory. Taken out of the store, on in ERPlora's own hub and missing
     from its Apps screen, nobody could turn it off, and they could not go off either."""
+    monkeypatch.setattr(apps.get_app_config("online_order"), "listed", False)
     settings.SHOW_UNLISTED_MODULES = False
 
     turn_off_with_what_needs_it(app)

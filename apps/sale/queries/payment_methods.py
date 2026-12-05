@@ -1,20 +1,21 @@
 """The payment methods a customer can pay with, and which of them the settings let charge."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from uuid import UUID
 
 from django.conf import settings as django_settings
-from django.db.models import Case, Q
+from django.db.models import Case, Q, QuerySet
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, operation
+from live.operations import AI, INTERNAL, operation
 
 from apps.sale.models.payment_methods import FACTORY_METHOD_NAMES, PaymentMethod
 from apps.sale.models.settings import Settings
 from apps.sale.queries.rows import held
 from apps.sale.queries.settings import current_settings
+from apps.sale.schemas.sales import SaleMethodPage
 from apps.sale.schemas.settings import PaymentMethodListIn, PaymentMethodPage
 from base.text_search import contains_text, shown_text
 
@@ -22,6 +23,10 @@ METHOD_NOT_AVAILABLE = _("That payment method is not available in this business.
 METHOD_AMBIGUOUS = _(
     "Several payment methods match “%(said)s”: %(names)s. Say which one."
 )
+
+#: What charging with a method the till does not offer asks for. No app declares it, so no role holds it: an app that
+#: charges online adds it to its own context, for that charge only.
+TAKE_ONLINE_PAYMENT = "sale.take_online_payment"
 
 #: The settings each method type depends on; «other» is always allowed.
 TYPE_SETTING = {
@@ -42,12 +47,22 @@ def shown_method_name() -> Case:
     return shown_text("name", ((Q(is_system=True, name=stored), label) for stored, label in FACTORY_METHOD_NAMES.items()))
 
 
-def allowed_types(settings: Settings, methods: Iterable[PaymentMethod]) -> set[str]:
-    """The method types the settings let charge; if they leave no active method, every type."""
+def active_methods() -> QuerySet[PaymentMethod]:
+    """The methods a tender may still be recorded with, offered at the till or not, in the order of the charge sheet."""
+    return PaymentMethod.objects.filter(is_active=True).order_by("sort_order", "name", "id")
+
+
+def offered_methods() -> QuerySet[PaymentMethod]:
+    """The active methods the till offers: the only ones a person charges with."""
+    return active_methods().filter(available_in_pos=True)
+
+
+def allowed_types(settings: Settings) -> set[str]:
+    """The method types the settings let charge; if they leave no method the till offers, every type."""
     allowed = {"other"} | {
         kind for kind, field in TYPE_SETTING.items() if getattr(settings, field)
     }
-    if not any(method.type in allowed for method in methods):
+    if not any(method.type in allowed for method in offered_methods()):
         return {"cash", "card", "transfer", "other"}
     return allowed
 
@@ -76,18 +91,18 @@ def _names_in_every_language(label) -> set[str]:
     return names
 
 
-def find_method(method_id: UUID | None, said: str | None) -> PaymentMethod:
-    """An active payment method by its id, its name (a factory one in any language) or its type."""
-    active = PaymentMethod.objects.filter(is_active=True)
+def find_method(method_id: UUID | None, said: str | None, *, online: bool = False) -> PaymentMethod:
+    """A payment method the till offers by its id, its name (a factory one in any language) or its type; ``online``,
+    also an active one it does not offer, by its id alone."""
     if method_id is not None:
-        method = active.filter(pk=method_id).first()
+        method = (active_methods() if online else offered_methods()).filter(pk=method_id).first()
         if method is None:
             raise Conflict(
                 str(METHOD_NOT_AVAILABLE), code="sale.payment_method_not_available"
             )
         return method
     wanted = _said(said or "")
-    methods = list(active.order_by("sort_order", "name", "id"))
+    methods = list(offered_methods())
     by_name = [
         m
         for m in methods
@@ -156,18 +171,35 @@ def held_methods(ids: Iterable[UUID]) -> set[UUID]:
 )
 def list_payment_methods(ctx: OperationContext, params: PaymentMethodListIn) -> dict:
     with translation.override(ctx.language):
-        methods = PaymentMethod.objects.filter(is_active=True).order_by(
-            "sort_order", "name", "id"
+        allowed = allowed_types(current_settings())
+        return _page(offered_methods(), params, lambda method: payment_method_row(method, allowed))
+
+
+@operation(
+    "sale.sale.payment_methods",
+    kind="query",
+    permission="sale.view_paymentmethod",
+    input=PaymentMethodListIn,
+    output=SaleMethodPage,
+    ai=INTERNAL,
+)
+def sale_payment_methods(ctx: OperationContext, params: PaymentMethodListIn) -> dict:
+    """What the sales are filtered by: a sale may have been paid with a method the till does not offer."""
+    with translation.override(ctx.language):
+        return _page(
+            active_methods(), params, lambda method: {"name": method.name, "display_name": method.display_name}
         )
-        allowed = allowed_types(current_settings(), methods)
-        if params.search:
-            methods = methods.annotate(shown_name=shown_method_name()).filter(
-                contains_text(params.search.strip(), "name", "shown_name")
-            )
-        page = methods[params.offset : params.offset + params.limit]
-        return {
-            "rows": [payment_method_row(method, allowed) for method in page],
-            "total": methods.count(),
-            "limit": params.limit,
-            "offset": params.offset,
-        }
+
+
+def _page(methods: QuerySet[PaymentMethod], params: PaymentMethodListIn, row: Callable[[PaymentMethod], dict]) -> dict:
+    if params.search:
+        methods = methods.annotate(shown_name=shown_method_name()).filter(
+            contains_text(params.search.strip(), "name", "shown_name")
+        )
+    page = methods[params.offset : params.offset + params.limit]
+    return {
+        "rows": [row(method) for method in page],
+        "total": methods.count(),
+        "limit": params.limit,
+        "offset": params.offset,
+    }

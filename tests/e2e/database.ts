@@ -7,7 +7,8 @@
 //
 // Run it before starting the stack's runserver (which cannot start without its database) and again after
 // adding a migration; it keeps the rows of a database that exists, and leaves the checkout's .env the keys that seal
-// the test certificates and the automations' secrets (`FISCAL_CERTIFICATE_KEY`, `FLOW_SECRETS_KEY`: fernet-keys.ts),
+// the test certificates, the automations' secrets and the Redsys keys (`FISCAL_CERTIFICATE_KEY`, `FLOW_SECRETS_KEY`,
+// `REDSYS_CREDENTIALS_KEY`: fernet-keys.ts),
 // made for it when it has none. Only e2e databases (`isE2eDatabase`): `hub`, `saas`, the templates and every other
 // one are refused untouched. A drop is never forced: with a connection open (its runserver) it fails and says so.
 // Postgres is compose.yaml's (`COMPOSE_FILE` points at it from a checkout elsewhere), reached as its superuser `hub`,
@@ -119,8 +120,9 @@ function dropOwn(name: string, prefix: string, own: RegExp, what: string, sql: A
   }
 }
 
-/** The keys runserver seals with: the test certificates' (verifactu) and the automations' secrets' (flow). */
-const STACK_KEYS: readonly FernetKeyName[] = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY'];
+/** The keys runserver seals with: the test certificates' (verifactu), the automations' secrets' (flow) and the
+ *  terminal's secret key (redsys). */
+const STACK_KEYS: readonly FernetKeyName[] = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY', 'REDSYS_CREDENTIALS_KEY'];
 
 /** What `runCli` says of one of the run's keys: where it came from, never the key itself. */
 function keySaid(name: FernetKeyName, source: KeySource, envFile: string): string {

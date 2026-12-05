@@ -10,13 +10,18 @@ from live.csp import YOUTUBE_NOCOOKIE, base_policy, debug_policy, with_frames
 from config.tests.settings_env import DEVELOPMENT_ENV, PRODUCTION_ENV
 
 
+#: Where a table's customer posts the signed form of their payment: Redsys's live and test environments.
+REDSYS_PAYMENT_PAGES = ["https://sis.redsys.es", "https://sis-t.redsys.es:25443"]
+
+
 def with_saas_origin(policy: dict, saas_origin: str) -> dict:
     """``policy`` with its frames (test_settings_frames.py) and the SaaS's origin where the Hub's page reaches it:
     ``form-action`` (the logout's redirect leaves for it), ``img-src`` and ``media-src`` (the WhatsApp attachments it
-    serves); ``media-src`` also plays the assistant's answers read aloud in the server's voice, a ``blob:`` of the page."""
+    serves); ``media-src`` also plays the assistant's answers read aloud in the server's voice, a ``blob:`` of the page.
+    ``form-action`` also lets a table's customer go on to Redsys's payment page."""
     return {
         **with_frames(policy, YOUTUBE_NOCOOKIE),
-        "form-action": [*policy["form-action"], saas_origin],
+        "form-action": [*policy["form-action"], saas_origin, *REDSYS_PAYMENT_PAGES],
         "img-src": [*policy["img-src"], saas_origin],
         "media-src": ["'self'", "blob:", saas_origin],
     }
@@ -94,13 +99,27 @@ def test_production_uses_the_base_csp_and_no_dev_server(load_settings):
     "saas_url",
     ["https://erplora.com", "https://erplora.com/", "https://erplora.com/some/path"],
 )
-def test_form_action_lets_the_logout_go_on_to_the_saas_s_origin_only(
+def test_form_action_lets_the_logout_go_on_to_the_saas_s_origin_and_a_payment_to_redsys_only(
     load_settings, saas_url
 ):
     # The SPA's logout POSTs a form to /auth/logout, which answers 302 to the SaaS: form-action filters
-    # the whole redirect chain, so 'self' alone left the page where it was (Hub session closed).
+    # the whole redirect chain, so 'self' alone left the page where it was (Hub session closed). A table's
+    # customer posts their payment's signed form to Redsys's live or test environment.
     loaded = load_settings(**{**PRODUCTION_ENV, "SAAS_URL": saas_url})
-    assert loaded["SECURE_CSP"]["form-action"] == ["'self'", "https://erplora.com"]
+    assert loaded["SECURE_CSP"]["form-action"] == [
+        "'self'",
+        "https://erplora.com",
+        "https://sis.redsys.es",
+        "https://sis-t.redsys.es:25443",
+    ]
+
+
+@pytest.mark.parametrize("env", [PRODUCTION_ENV, DEVELOPMENT_ENV], ids=["production", "development"])
+def test_redsys_is_let_in_for_the_form_of_a_payment_and_for_nothing_else(load_settings, env):
+    # The browser only leaves for Redsys's page: no script, frame, image nor connection of the Hub's page reaches it.
+    csp = load_settings(**env)["SECURE_CSP"]
+    where = {directive for directive, sources in csp.items() for source in sources if "redsys" in source}
+    assert where == {"form-action"}
 
 
 @pytest.mark.parametrize(

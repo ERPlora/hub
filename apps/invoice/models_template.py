@@ -44,3 +44,20 @@ class DocumentTemplate(Audited):
 
     def __str__(self) -> str:
         return self.name
+
+
+class Templated(models.Model):
+    """A quote or an invoice keeps the template whose logo and colour it shows; empty, the business's logo and the
+    documents' colour. Deleting a template moves its documents to the one used for new documents first."""
+
+    template = models.ForeignKey(
+        DocumentTemplate,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("document template"),
+    )
+
+    class Meta:
+        abstract = True

@@ -15,9 +15,9 @@ from apps.invoice import assistant_cards, fiscal
 from apps.invoice.line_kinds import INVOICE_FIGURES, LineKind
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.platform_series import refuse_platform_series
+from apps.invoice.queries.document_templates import new_document
 from apps.invoice.queries.series import FULL, business_series
 from apps.invoice.schemas.fields import HOME_COUNTRY
-from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.invoices import InvoiceCreateIn, InvoiceOut, ManualLineIn
 from apps.invoice.services.issuer import _configured_issuer, _issuer_copy
 from apps.invoice.services.issuing import GENERAL_REGIME, _issue, _line_values
@@ -186,7 +186,9 @@ def _rule_key(category_key: str, *, field: str, on: dt.date) -> fiscal.FiscalKey
         "quantity, unit price WITHOUT VAT in cents, and its VAT % or its tax category), sections (a title that groups "
         "the items under it) and notes (a line of text); sections and notes carry no amount and nothing of them goes "
         "to the tax agency. Optionally its contact person (customer_contact) and its free blocks (titled texts and "
-        "annexes). The server computes the VAT, closed once per rate. An issued invoice is never edited: it is corrected with a rectifying invoice.",
+        "annexes). It starts from the template for new documents, or the one template_id names: its logo and colour, "
+        "and its free blocks and footer note unless sent. The server computes the VAT, closed once per rate. An issued "
+        "invoice is never edited: it is corrected with a rectifying invoice.",
         "risk": "high",
         "summary": assistant_cards.lines,
     },
@@ -194,6 +196,7 @@ def _rule_key(category_key: str, *, field: str, on: dt.date) -> fiscal.FiscalKey
 def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
     card = _chosen_card(ctx, data)
     issuer = _configured_issuer()
+    start = new_document(data.template_id, data.blocks, data.notes)
     issue_date = _issue_date(data)
     series = _manual_series(data, issue_date.year, ctx)
     _follows_the_last(series, issue_date)
@@ -221,9 +224,8 @@ def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
         **columns(closed.base, data.withholding_rate),
         source_type=Invoice.Source.MANUAL,
         currency=base_operations.business_currency(ctx.scope),
-        notes=data.notes,
         customer_contact=data.customer_contact,
-        blocks=stored_blocks(data.blocks),
+        **start,
         description=_operation_text(item.description for _index, item in items),
     )
     return _detail(ctx, invoice)

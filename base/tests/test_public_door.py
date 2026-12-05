@@ -344,3 +344,30 @@ def test_a_page_two_apps_give_is_nobody_s(client, monkeypatch):
     # Which app's it is would hang on the order they are installed in: neither opens it.
     monkeypatch.setattr(apps.get_app_config("demo"), "public_pages", {"book": "demo.view"}, raising=False)
     assert client.get(PAGE, HTTP_HOST=HOST).status_code == 404
+
+
+# The body of a call
+
+
+def padded(megabytes: int) -> str:
+    """A page's call whose JSON body weighs ``megabytes`` MB."""
+    return json.dumps({"pad": "x" * (megabytes * 1024 * 1024)})
+
+
+def test_a_call_heavier_than_djangos_ceiling_is_refused(client):
+    open_salon()
+    response = client.post(
+        f"/p/{A.key}/api/online_booking.public.page", padded(3), content_type="application/json", HTTP_HOST=HOST
+    )
+    assert response.status_code == 400
+
+
+def test_an_app_whose_page_takes_files_lets_its_calls_weigh_what_it_declares(client, monkeypatch):
+    open_salon()
+    monkeypatch.setattr(apps.get_app_config("online_booking"), "public_body_bytes", 4 * 1024 * 1024, raising=False)
+    path = f"/p/{A.key}/api/online_booking.public.page"
+    taken = client.post(path, padded(3), content_type="application/json", HTTP_HOST=HOST)
+    # Read whole and judged by its fields: the page's input takes no «pad».
+    assert (taken.status_code, taken.json()["error"]["code"]) == (422, "invalid_payload")
+    refused = client.post(path, padded(5), content_type="application/json", HTTP_HOST=HOST)
+    assert (refused.status_code, refused.json()["error"]["code"]) == (413, "payload_too_large")

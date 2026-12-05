@@ -1,0 +1,98 @@
+<script setup lang="ts">
+// The chat page a customer opens without a session, at `/p/<slug>/chat`, whose HTML base's public door serves: the
+// business's logo and name with «Chat» on top, then the conversation, every call through that door. Closed, it says so
+// and leads to the business's website when it has one published.
+import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { ApiError, useLiveClient } from '@erplora/ui/sdk';
+import { IonButton, IonPage, IonSpinner } from '@ionic/vue';
+import { shallowRef } from 'vue';
+import { useRoute } from 'vue-router';
+
+import ChatColumn from '../components/ChatColumn.vue';
+import ChatConversation from '../components/ChatConversation.vue';
+import { openDoor } from '../lib/door';
+import type { PublicPageOut } from '../operations';
+
+const slug = String(useRoute().params.slug);
+const api = openDoor(useLiveClient().config, slug);
+const page = shallowRef<PublicPageOut | null>(null);
+const loadError = shallowRef<ApiError | null>(null);
+
+async function load(): Promise<void> {
+  loadError.value = null;
+  try {
+    page.value = await api.call('chat.public.page', {});
+  } catch (failure) {
+    loadError.value = failure instanceof ApiError ? failure : new ApiError(0, 'client_error', String(failure));
+  }
+}
+
+void load();
+</script>
+
+<template>
+  <ion-page data-testid="chat-door">
+    <ChatColumn
+      :business-name="page?.business_name ?? ''"
+      :logo-url="page?.logo_url ?? ''"
+    >
+      <InlineFeedback
+        v-if="loadError"
+        class="ion-margin"
+        tone="danger"
+        role="alert"
+        data-testid="chat-door-error"
+        :heading="$t('chat.door.loadError')"
+      >
+        {{ loadError.message }}
+        <template #actions>
+          <ion-button
+            fill="clear"
+            data-testid="chat-door-retry"
+            @click="load"
+          >
+            {{ $t('chat.door.retry') }}
+          </ion-button>
+        </template>
+      </InlineFeedback>
+      <p
+        v-else-if="!page"
+        class="ion-text-center ion-padding"
+        role="status"
+        data-testid="chat-door-loading"
+      >
+        <ion-spinner
+          name="crescent"
+          aria-hidden="true"
+        />
+        {{ $t('chat.door.loading') }}
+      </p>
+      <EmptyState
+        v-else-if="!page.open"
+        icon="ion:chatbubbles-outline"
+        data-testid="chat-door-closed"
+        :heading="$t('chat.door.closed', { business: page.business_name || $t('chat.door.businessFallback') })"
+      >
+        <template
+          v-if="page.website_url"
+          #action
+        >
+          <ion-button
+            fill="outline"
+            data-testid="chat-door-to-website"
+            :href="page.website_url"
+          >
+            {{ $t('chat.door.toWebsite') }}
+          </ion-button>
+        </template>
+      </EmptyState>
+      <ChatConversation
+        v-else
+        :api="api"
+        :slug="slug"
+        :business-name="page.business_name || $t('chat.door.businessFallback')"
+        :privacy-policy-url="page.privacy_policy_url"
+      />
+    </ChatColumn>
+  </ion-page>
+</template>

@@ -6,7 +6,10 @@ import { execFileSync } from 'node:child_process';
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
-import { A, api, type Credentials, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown } from './helpers';
+import {
+  A, api, capture, type Credentials, horizontalOverflow, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown, turnOffTurnedOn,
+  turnOnMissing,
+} from './helpers';
 import { settledCapture } from './screen';
 import { toastSaying } from './toast-helpers';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
@@ -37,6 +40,81 @@ export async function newAutomationIn(page: Page, language: string): Promise<Loc
   await page.goto(`${A}/flow/automations/new`);
   await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`));
   return shown(page);
+}
+
+/** The owner signed in at `viewport` with the apps of `apps` on, given to `run`; what it turned on is turned off after
+ *  it, whatever happens (the words specs of each app). */
+export async function withAppsOn(
+  stage: { browser: Browser; viewport: { width: number; height: number }; apps: readonly string[] },
+  run: (page: Page, context: BrowserContext) => Promise<void>,
+): Promise<void> {
+  const { context, page } = await signedIn(stage.browser, '/', stage.viewport);
+  const turnedOn: string[] = [];
+  try {
+    await turnOnMissing(context, A, stage.apps, turnedOn);
+    await run(page, context);
+  } finally {
+    await turnOffTurnedOn(context, A, turnedOn);
+    await context.close();
+  }
+}
+
+/** The editor of a new automation in `language`, with the list of what starts it when something happens (`happens`:
+ *  those words in `language`) open. */
+export async function eventsOpenIn(page: Page, language: string, happens: string): Promise<Locator> {
+  const editor = await newAutomationIn(page, language);
+  await editor.locator('[data-testid=flow-trigger-open]').click();
+  await choose(page, 'flow-trigger-kind', happens);
+  await editor.locator('[data-testid=flow-trigger-event] input').click();
+  return editor;
+}
+
+/** The option `id` of the list `list` open on the page. */
+export const option = (page: Page, list: string, id: string): Locator => page.locator(`[data-testid="${list}-option-${id}"]`);
+
+/** Step `step` of `editor`, a look-up of `operation`, which the list of reads offers as `said`. */
+export async function lookUp(editor: Locator, step: string, read: { operation: string; said: string }): Promise<void> {
+  const page = editor.page();
+  await editor.locator('[data-testid=flow-editor-add-query]').click();
+  await editor.locator(`[data-testid=flow-step-action-${step}] input`).click();
+  await expect(option(page, `flow-step-action-${step}`, read.operation)).toHaveText(read.said);
+  await option(page, `flow-step-action-${step}`, read.operation).click();
+}
+
+/** In `editor`, its start chosen: a look-up of each of `steps.reads`, then a command whose list offers `steps.action` as
+ *  said (and each of `steps.others`, in view with nothing overflowing and captured as its `shot`), which becomes a task
+ *  whose title opens «Which data?» on `steps.datum` of the first look-up, with its words, nothing overflowing and the
+ *  screen captured as `steps.shot`. Nothing is saved. */
+export async function stepsSaidAs(
+  editor: Locator,
+  steps: {
+    reads: { operation: string; said: string }[];
+    action: { operation: string; said: string };
+    others?: { operation: string; said: string; shot: string }[];
+    datum: { name: string; words: string };
+    shot: string;
+  },
+): Promise<void> {
+  const page = editor.page();
+  for (const [index, read] of steps.reads.entries()) await lookUp(editor, `s${index + 1}`, read);
+  const command = `s${steps.reads.length + 1}`;
+  await editor.locator('[data-testid=flow-editor-add-command]').click();
+  await editor.locator(`[data-testid=flow-step-action-${command}] input`).click();
+  await expect(option(page, `flow-step-action-${command}`, steps.action.operation)).toHaveText(steps.action.said);
+  for (const other of steps.others ?? []) {
+    const offered = option(page, `flow-step-action-${command}`, other.operation);
+    await expect(offered).toHaveText(other.said);
+    await offered.scrollIntoViewIfNeeded();
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    await capture(page, other.shot);
+  }
+  await option(page, `flow-step-action-${command}`, 'task.task.create').click();
+  await editor.locator(`[data-testid=flow-step-param-${command}-title-insert]`).click();
+  const datum = page.locator(`[data-testid="flow-picker-steps.s1.${steps.datum.name}"]`);
+  await expect(datum).toContainText(steps.datum.words);
+  await datum.scrollIntoViewIfNeeded();
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  await capture(page, steps.shot);
 }
 
 /** «Which data?» of the title of a task the automation creates when `event` happens (`happens`: the words of its kind

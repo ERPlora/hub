@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     "apps.kitchen",
     "apps.task",
     "apps.whatsapp_inbox",
+    "apps.email_inbox",
+    "apps.chat",
     "apps.flow",
     "apps.verifactu",
     "apps.payment",
@@ -46,6 +48,7 @@ INSTALLED_APPS = [
     "apps.modifier",
     "apps.website",
     "apps.online_order",
+    "apps.redsys",
     "apps.tip",
 ]
 

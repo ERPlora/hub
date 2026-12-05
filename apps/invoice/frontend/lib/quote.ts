@@ -28,7 +28,7 @@ export function quoteTone(status: ShownQuoteStatus): StatusPillTone {
 }
 
 /** A figure as a person types it: never grouped, so the form reads back the same number. */
-function typed(value: number, locale: string, decimals: number): string {
+export function typed(value: number, locale: string, decimals: number): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: decimals, useGrouping: false }).format(value);
 }
 

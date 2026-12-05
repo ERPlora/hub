@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The Home's panels from the apps that are on and this person may see; the catalogue's defaults show until this
 // browser chooses. The choice lives in this browser (`dashboard-hub`): every person of this device shares it, and it
-// does not travel to another one. Its first figures with a colour head it in a row in colour (lib/home-figures.ts); the
-// rest follow in the order chosen.
+// does not travel to another one. Its first figures with a colour go in a row in colour (lib/home-figures.ts) where the
+// first of them is: what comes before it in the order chosen goes above the row, the rest after it.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
@@ -55,7 +55,8 @@ const active = computed(() =>
   activeWidgetKeys(choice.value, catalogue.value).map((key) => byKey.value.get(key) as WidgetDef),
 );
 const lively = computed(() => livelyRow(active.value));
-const rest = computed(() => active.value.filter((widget) => !lively.value.includes(widget)));
+const lead = computed(() => (lively.value.length ? active.value.slice(0, active.value.indexOf(lively.value[0])) : []));
+const rest = computed(() => active.value.filter((widget) => !lively.value.includes(widget) && !lead.value.includes(widget)));
 const available = computed(() => catalogue.value.filter((widget) => !active.value.includes(widget)));
 const loading = computed(() => data.value === undefined && embedded === null && status.value !== 'error');
 const failed = computed(() => data.value === undefined && embedded === null && status.value === 'error');
@@ -154,6 +155,17 @@ function onReorder(event: CustomEvent<{ from: number; to: number; complete: (dat
 
     <template v-else>
       <div
+        v-if="lead.length"
+        class="widget-board-grid"
+        data-testid="widgets-lead"
+      >
+        <WidgetPanel
+          v-for="widget in lead"
+          :key="widget.key"
+          :widget="widget"
+        />
+      </div>
+      <div
         v-if="lively.length"
         class="ep-stat-grid widget-board-lively"
         data-testid="widgets-lively"
@@ -165,7 +177,10 @@ function onReorder(event: CustomEvent<{ from: number; to: number; complete: (dat
           variant="live"
         />
       </div>
-      <div class="widget-board-grid">
+      <div
+        class="widget-board-grid"
+        data-testid="widgets-rest"
+      >
         <WidgetPanel
           v-for="widget in rest"
           :key="widget.key"
@@ -300,7 +315,7 @@ function onReorder(event: CustomEvent<{ from: number; to: number; complete: (dat
   text-align: center;
 }
 
-/* The row in colour is the library's row of figure cards (`ep-stat-grid`), above the rest of the board. */
+/* The row in colour is the library’s row of figure cards (`ep-stat-grid`), between what comes before its first figure and the rest. */
 .widget-board-lively {
   margin-bottom: 12px;
 }

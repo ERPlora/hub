@@ -1,7 +1,7 @@
 # Workbook — Bandeja de correo (app)
 Prefijo: EMAIL_INBOX
 Alcance MVP: transversal
-Estado de la app: no hecha — descrita entera; se construye por pasos y todavía no se puede encender
+Estado de la app: completa (2026-12-04)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `email_inbox`. Se escribe **antes** que el código: no se
@@ -96,7 +96,7 @@ con Google o con Microsoft exige una auditoría de seguridad de pago cada año o
 Aquí están las conversaciones de las cuentas de correo a las que tienes acceso. A la izquierda, tus cuentas con sus
 correos sin leer y «Todas» arriba; a la derecha, las conversaciones de la cuenta elegida, con «Importantes» y «Otros»
 encima, primero la de actividad más reciente. Busca por contacto, asunto o texto, o filtra por estado, asignación, sin
-leer, cliente o quién espera respuesta. Al abrir una, su hilo sale en una ventana: desde ahí contestas, la asignas,
+leer, cliente, quién espera respuesta o desde qué día se recibieron. Al abrir una, su hilo sale en una ventana: desde ahí contestas, la asignas,
 cambias su estado o dejas una nota interna. Con «Escribir un correo» empiezas uno nuevo desde una de tus cuentas.
 
 #### Detalle
@@ -111,8 +111,8 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
   **cuenta** (solo en «Todas»), **Asignada a**, el **estado** (Abierta, Pendiente, Cerrada), si hay algo **sin leer**
   o **adjuntos** y la hora del **último correo** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio).
   Buscador «Buscar contacto, asunto o texto…»; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
-  lista), con **Estado**, **Asignada a** (A mí, Sin asignar, una persona), **Sin leer**, **Cliente** y **Esperan
-  respuesta**, y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
+  lista), con **Estado**, **Asignada a** (A mí, Sin asignar, una persona), **Sin leer**, **Cliente**, **Esperan
+  respuesta** y **Recibidas desde** (un día), y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
   fila (o **Abrir**) abre la conversación.
 
 En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada.
@@ -199,32 +199,31 @@ En «Escribir un correo», en la pestaña **Responder** y en «Conectar una cuen
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| EMAIL_INBOX-F01 | Conectar una cuenta de correo | no hecho | común |
-| EMAIL_INBOX-F02 | Elegir quién ve una cuenta | no hecho | común |
-| EMAIL_INBOX-F03 | Corregir la contraseña o el servidor de una cuenta | no hecho | común |
-| EMAIL_INBOX-F04 | Desconectar una cuenta | no hecho | común |
-| EMAIL_INBOX-F05 | Recibir el correo en la bandeja | no hecho | común |
-| EMAIL_INBOX-F06 | Separar lo importante de boletines y avisos | no hecho | común |
-| EMAIL_INBOX-F07 | Mover una conversación a «Importantes» o a «Otros» | no hecho | común |
-| EMAIL_INBOX-F08 | Reconocer al cliente por su dirección | no hecho | común |
-| EMAIL_INBOX-F09 | Leer una conversación | no hecho | común |
-| EMAIL_INBOX-F10 | Abrir un adjunto | no hecho | común |
-| EMAIL_INBOX-F11 | Buscar, filtrar y ordenar las conversaciones | no hecho | común |
-| EMAIL_INBOX-F12 | Contestar un correo | no hecho | común |
-| EMAIL_INBOX-F13 | Escribir un correo nuevo | no hecho | común |
-| EMAIL_INBOX-F14 | Contestar desde el programa de correo de siempre | no hecho | común |
-| EMAIL_INBOX-F15 | Asignar una conversación a alguien del equipo | no hecho | común |
-| EMAIL_INBOX-F16 | Cambiar el estado de una conversación | no hecho | común |
-| EMAIL_INBOX-F17 | Dejar una nota interna | no hecho | común |
-| EMAIL_INBOX-F18 | Unir la conversación a una ficha o crear la ficha | no hecho | común |
-| EMAIL_INBOX-F19 | Pedirle al asistente que redacte, busque o resuma | no hecho | común |
-| EMAIL_INBOX-F20 | Enviar un presupuesto o una factura desde una cuenta del negocio | no hecho | común |
-| EMAIL_INBOX-F21 | Borrar las conversaciones de un cliente desde su ficha | no hecho | común |
-| EMAIL_INBOX-F22 | Unir dos fichas del mismo cliente | no hecho | común |
+| EMAIL_INBOX-F01 | Conectar una cuenta de correo | hecho | común |
+| EMAIL_INBOX-F02 | Elegir quién ve una cuenta | hecho | común |
+| EMAIL_INBOX-F03 | Corregir la contraseña o el servidor de una cuenta | hecho | común |
+| EMAIL_INBOX-F04 | Desconectar una cuenta | hecho | común |
+| EMAIL_INBOX-F05 | Recibir el correo en la bandeja | hecho | común |
+| EMAIL_INBOX-F06 | Separar lo importante de boletines y avisos | hecho | común |
+| EMAIL_INBOX-F07 | Mover una conversación a «Importantes» o a «Otros» | hecho | común |
+| EMAIL_INBOX-F08 | Reconocer al cliente por su dirección | hecho | común |
+| EMAIL_INBOX-F09 | Leer una conversación | hecho | común |
+| EMAIL_INBOX-F10 | Abrir un adjunto | hecho | común |
+| EMAIL_INBOX-F11 | Buscar, filtrar y ordenar las conversaciones | hecho | común |
+| EMAIL_INBOX-F12 | Contestar un correo | hecho | común |
+| EMAIL_INBOX-F13 | Escribir un correo nuevo | hecho | común |
+| EMAIL_INBOX-F14 | Contestar desde el programa de correo de siempre | hecho | común |
+| EMAIL_INBOX-F15 | Asignar una conversación a alguien del equipo | hecho | común |
+| EMAIL_INBOX-F16 | Cambiar el estado de una conversación | hecho | común |
+| EMAIL_INBOX-F17 | Dejar una nota interna | hecho | común |
+| EMAIL_INBOX-F18 | Unir la conversación a una ficha o crear la ficha | hecho | común |
+| EMAIL_INBOX-F19 | Pedirle al asistente que redacte, busque o resuma | hecho | común |
+| EMAIL_INBOX-F20 | Enviar un presupuesto o una factura desde una cuenta del negocio | hecho | común |
+| EMAIL_INBOX-F21 | Borrar las conversaciones de un cliente desde su ficha | hecho | común |
+| EMAIL_INBOX-F22 | Unir dos fichas del mismo cliente | hecho | común |
 
 ### EMAIL_INBOX-F01 Conectar una cuenta de correo
-Estado: no hecho — faltan la cuenta con su contraseña cifrada, la búsqueda de la configuración del servidor, la prueba
-de entrada y la ventana de Ajustes
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -246,13 +245,15 @@ Sale: la cuenta, con su contraseña guardada cifrada; quien la conectó, en su l
 los últimos 30 días; aviso `email_inbox.account.connected`. Nada devuelve la contraseña: ni la pantalla, ni la API, ni
 un registro, ni el asistente.
 Si falla: si el servidor rechaza la entrada o el envío, la ventana enseña lo que dice el servidor y no se conecta nada;
-si no contesta, «El servidor no contesta. Revisa el servidor y el puerto.». Una dirección ya conectada en este negocio:
+si no contesta, «El servidor no contesta. Revisa el servidor y el puerto.». Un servidor que no es una dirección pública
+de internet (la red interna, esta máquina o la nube) se rechaza sin conectar: «Ese servidor no se puede usar: no es una
+dirección pública de internet.». Una dirección ya conectada en este negocio:
 «Esta cuenta ya está conectada.». Si este Hub no puede guardar contraseñas de forma segura, conectar se rechaza: «No se
 pueden conectar cuentas de correo en este momento.». Una demo no puede conectar ninguna cuenta.
 Implicados: EMAIL_INBOX-F02, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F02 Elegir quién ve una cuenta
-Estado: no hecho — falta la lista de acceso de cada cuenta, que comprueban todas las operaciones
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -270,7 +271,7 @@ envía desde ella por ningún camino, tampoco por la API ni a través del asiste
 Implicados: el equipo del negocio
 
 ### EMAIL_INBOX-F03 Corregir la contraseña o el servidor de una cuenta
-Estado: no hecho — faltan el estado «Revisa la contraseña» y el formulario para corregirla
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes, Bandeja de entrada
@@ -279,17 +280,19 @@ Pasos:
    aplicación), la cuenta pasa a «Revisa la contraseña»: no se vuelve a intentar hasta que se corrija, y la bandeja lo
    avisa a quien tiene acceso, con **Ir a Ajustes** para quien puede configurar.
 2. En **Ajustes**, pulsa **Corregir** en la fila de la cuenta y escribe la contraseña nueva (o el servidor y el puerto)
-   y pulsa **Guardar**.
-3. El Hub vuelve a probar con el servidor; si acepta, la cuenta vuelve a «Conectada» y se lee en el acto lo que llegó
+   y pulsa **Guardar**. Corregir pide la contraseña también al cambiar solo el servidor: con ella se prueba antes de
+   guardar.
+3. El Hub vuelve a probar con el servidor; si acepta, la cuenta vuelve a «Conectada» y se lee en el minuto lo que llegó
    mientras tanto.
 Entra: la contraseña nueva o la configuración del servidor.
 Sale: la cuenta con su nueva contraseña cifrada; aviso `email_inbox.account.updated`.
-Si falla: lo que dice el servidor, en la ventana, y la cuenta sigue como estaba. Mientras la cuenta pide revisar la
-contraseña, contestar y escribir desde ella dicen por qué no sale nada.
+Si falla: lo que dice el servidor, en la ventana, y la cuenta sigue como estaba; un servidor que no es una dirección
+pública de internet se rechaza sin conectar, como al conectar. Mientras la cuenta pide revisar la contraseña, contestar y
+escribir desde ella dicen por qué no sale nada.
 Implicados: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F04 Desconectar una cuenta
-Estado: no hecho — falta desconectar la cuenta y borrar su copia en el Hub
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -305,14 +308,14 @@ Si falla: «No se pudo desconectar la cuenta» con el motivo, y la cuenta sigue 
 Implicados: ninguna otra app
 
 ### EMAIL_INBOX-F05 Recibir el correo en la bandeja
-Estado: no hecho — falta la lectura del buzón por el worker y su paso a conversaciones
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: Bandeja de entrada
 Pasos:
 1. Alguien escribe a una dirección conectada.
-2. El correo aparece en la bandeja en la siguiente lectura: cada 5 minutos mientras alguien usa el Hub del negocio y,
-   en un negocio que nadie usa, una vez por hora. Al abrir la bandeja se lee en el acto.
+2. El correo aparece en la bandeja en la siguiente lectura: cada 5 minutos en un negocio que alguien ha abierto en
+   los últimos días y, si lleva días sin que nadie entre, una vez por hora. Al abrir la bandeja se lee en el minuto.
 3. Su conversación sube arriba con **Sin leer** sumado y la hora del último correo; si la bandeja o la conversación
    están abiertas, se refrescan solas. Una conversación pendiente o cerrada vuelve a **Abierta**.
 4. Un correo que contesta a otro entra en la conversación de ese hilo; uno sin hilo empieza una conversación. El mismo
@@ -330,7 +333,7 @@ no se pierde.
 Implicados: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14
 
 ### EMAIL_INBOX-F06 Separar lo importante de boletines y avisos
-Estado: no hecho — falta la clasificación por las cabeceras de cada correo
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: Bandeja de entrada
@@ -353,7 +356,7 @@ Si falla: un correo cuya clasificación no se puede leer se queda en **Important
 Implicados: EMAIL_INBOX-F07
 
 ### EMAIL_INBOX-F07 Mover una conversación a «Importantes» o a «Otros»
-Estado: no hecho — falta mover la conversación y recordar la elección por remitente
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -369,7 +372,7 @@ Si falla: el motivo en la ventana y la conversación se queda donde estaba.
 Implicados: EMAIL_INBOX-F06
 
 ### EMAIL_INBOX-F08 Reconocer al cliente por su dirección
-Estado: no hecho — falta unir la conversación a la ficha de Clientes por la dirección
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se ve en la bandeja y en la conversación)
@@ -387,7 +390,7 @@ Si falla: si dos fichas tienen la misma dirección, no se une a ninguna y el cor
 Implicados: Clientes, CUSTOMER-F33
 
 ### EMAIL_INBOX-F09 Leer una conversación
-Estado: no hecho — faltan la bandeja, la ventana de la conversación y el hilo
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -407,7 +410,7 @@ tiene acceso dice «No tienes acceso a esta cuenta de correo.».
 Implicados: Clientes (el nombre de la ficha), BASE-F119
 
 ### EMAIL_INBOX-F10 Abrir un adjunto
-Estado: no hecho — falta pedir el adjunto al buzón al abrirlo
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -422,7 +425,7 @@ ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos.».
 Implicados: ninguna otra app
 
 ### EMAIL_INBOX-F11 Buscar, filtrar y ordenar las conversaciones
-Estado: no hecho — faltan la búsqueda, los filtros y el orden
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -430,9 +433,10 @@ Pasos:
 1. Escribe en el buscador un contacto, una parte del asunto o del texto: la lista se queda con las conversaciones que lo
    dicen, de la cuenta y la vista elegidas.
 2. En **Filtros**, elige **Estado** (Abierta, Pendiente, Cerrada), **Asignada a** (A mí, Sin asignar o una persona),
-   **Sin leer**, **Cliente** o **Esperan respuesta** y pulsa **Aplicar**.
+   **Sin leer**, **Cliente**, **Esperan respuesta** o **Recibidas desde** y pulsa **Aplicar**.
 3. **Esperan respuesta** deja las conversaciones abiertas cuyo último correo es del otro lado: alguien escribió y nadie
-   le ha contestado todavía, se hayan abierto o no.
+   le ha contestado todavía, se hayan abierto o no. **Recibidas desde** deja las conversaciones cuyo último correo del
+   otro lado llegó ese día o después, en el reloj del negocio: con el lunes, los correos de esta semana.
 4. Cambia el orden entre **Más recientes primero** y **Más antiguas primero**.
 Entra: la búsqueda, los filtros y el orden, sobre las cuentas a las que tiene acceso quien busca.
 Sale: la lista filtrada y el número de conversaciones sin leer de cada cuenta; nada cambia.
@@ -441,14 +445,15 @@ por la dirección.
 Implicados: BASE-F119
 
 ### EMAIL_INBOX-F12 Contestar un correo
-Estado: no hecho — falta el envío por el servidor de la cuenta, con su copia en «Enviados» y su reintento
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. Abre la conversación, pestaña **Responder**. **Para** ya trae la dirección de respuesta del correo al que contestas
    (la que pide el correo, si la trae; si no, la de quien lo envió); en **Cc** se puede añadir a alguien más.
-2. Escribe el texto, añade archivos con **Adjuntar** si hace falta y pulsa **Enviar** (o Ctrl+Intro).
+2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
+   Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro).
 3. El correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta pasa a «Enviado».
 4. Sale desde la dirección de la cuenta, con tu nombre, en el mismo hilo y con el mismo asunto, con el correo anterior
    citado debajo, como lo deja cualquier programa de correo. No va marcado como automático: un chat o un formulario
@@ -466,7 +471,7 @@ adjuntos pesan demasiado) y **Reintentar**, que lo envía otra vez con la misma 
 Implicados: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F13 Escribir un correo nuevo
-Estado: no hecho — faltan la ventana «Escribir un correo» y el envío sin conversación previa
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -479,12 +484,13 @@ Pasos:
 Entra: la cuenta, las direcciones, el asunto, el texto, los adjuntos y una clave del envío.
 Sale: una conversación nueva con su correo, enviado como al contestar (EMAIL_INBOX-F12); si **Para** es la dirección de
 una ficha de Clientes, la conversación queda unida a ella.
-Si falla: una dirección mal escrita sale debajo de su campo y no se envía nada; sin asunto, «Escribe el asunto.». El
+Si falla: una dirección mal escrita sale debajo de su campo y no se envía nada; sin destinatario, «Escribe a quién
+va.»; sin asunto, «Escribe el asunto.». El
 resto, como al contestar.
 Implicados: EMAIL_INBOX-F12, Clientes
 
 ### EMAIL_INBOX-F14 Contestar desde el programa de correo de siempre
-Estado: no hecho — falta leer la carpeta de enviados de cada cuenta
+Estado: hecho
 Vertical: común
 Actor: cualquiera con la contraseña del buzón
 Pantalla: Bandeja de entrada
@@ -501,7 +507,7 @@ sigue teniendo.
 Implicados: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F15 Asignar una conversación a alguien del equipo
-Estado: no hecho — falta asignar, con la pieza común de la Bandeja de WhatsApp
+Estado: hecho
 Vertical: común
 Actor: empleado (a sí mismo), responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -519,7 +525,7 @@ reasigna, y su **Asignármela** tampoco pisa a nadie.
 Implicados: el equipo del negocio (las personas con acceso a la cuenta)
 
 ### EMAIL_INBOX-F16 Cambiar el estado de una conversación
-Estado: no hecho — falta el estado, con la pieza común de la Bandeja de WhatsApp
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -534,7 +540,7 @@ Si falla: el motivo dentro de la ventana; el estado no cambia.
 Implicados: ninguna otra app
 
 ### EMAIL_INBOX-F17 Dejar una nota interna
-Estado: no hecho — faltan las notas, con la pieza común de la Bandeja de WhatsApp
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -549,7 +555,7 @@ Si falla: el motivo en la ventana; el empleado no borra la nota de otra persona.
 Implicados: ninguna otra app
 
 ### EMAIL_INBOX-F18 Unir la conversación a una ficha o crear la ficha
-Estado: no hecho — falta unir a una ficha o crearla desde la conversación
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
@@ -564,7 +570,7 @@ Si falla: los motivos de Clientes (por ejemplo, un correo que no es válido).
 Implicados: Clientes, BASE-F119
 
 ### EMAIL_INBOX-F19 Pedirle al asistente que redacte, busque o resuma
-Estado: no hecho — faltan las herramientas del asistente sobre la bandeja
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: asistente
@@ -583,7 +589,7 @@ correo sin la confirmación de la persona.
 Implicados: BASE-F97
 
 ### EMAIL_INBOX-F20 Enviar un presupuesto o una factura desde una cuenta del negocio
-Estado: no hecho — faltan el punto de extensión del correo del negocio y «Enviar desde» en Facturación
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Facturación (la ventana «Enviar por correo» del presupuesto y de la factura)
@@ -597,11 +603,12 @@ Sale: el correo, enviado por el servidor de la cuenta y guardado en su conversac
 siempre.
 Si falla: sin ninguna cuenta conectada o sin acceso a ninguna, la ventana no ofrece **Enviar desde** y el correo sale
 como hoy. Si la cuenta elegida pide revisar la contraseña, se dice y no sale nada; si el servidor lo rechaza, el envío
-queda como no enviado con su motivo, como cualquier envío de Facturación.
+queda como no enviado con su motivo, como cualquier envío de Facturación; si no contesta, queda como no enviado en
+Facturación y en la bandeja, sin reintentarlo solo.
 Implicados: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
 
 ### EMAIL_INBOX-F21 Borrar las conversaciones de un cliente desde su ficha
-Estado: no hecho — falta la reacción al borrado de los datos de una ficha
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se borra desde la ficha, en Clientes)
@@ -615,7 +622,7 @@ Si falla: el aviso se reintenta; repetirlo no cambia nada.
 Implicados: CUSTOMER-F16
 
 ### EMAIL_INBOX-F22 Unir dos fichas del mismo cliente
-Estado: no hecho — falta la reacción a la unión de fichas
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se une desde Clientes)
@@ -644,11 +651,15 @@ conversación nueva, que no dice nada de nadie.
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
 | `email_inbox.account.list` | Las cuentas a las que tiene acceso quien pregunta, con sus conversaciones sin leer; en Ajustes, todas, con su estado, quién las ve y su última lectura | F01–F04, F09 |
-| `email_inbox.conversation.list` | Conversaciones de una cuenta (o de todas las suyas), por vista, con búsqueda por contacto, asunto o texto, filtros de estado, asignación, sin leer, cliente y quién espera respuesta, y orden | F09, F11 |
+| `email_inbox.conversation.list` | Conversaciones de una cuenta (o de todas las suyas), por vista, con búsqueda por contacto, asunto o texto, filtros de estado, asignación, sin leer, cliente, quién espera respuesta y recibidas desde un día, y orden | F09, F11 |
 | `email_inbox.conversation.detail` | Una conversación (por id o por contacto) con su ficha, su asignación, su estado y su vista | F09 |
 | `email_inbox.message.list` | Los correos de una conversación, del más reciente al más antiguo, con sus adjuntos y su estado de envío | F09, F10, F12, F14 |
 | `email_inbox.note.list` | Las notas internas de una conversación | F17 |
-| `email_inbox.agent.list` | Las personas con acceso a una cuenta, a las que se puede asignar una conversación | F15 |
+| `email_inbox.agent.list` | Las personas con acceso a una cuenta, a las que se puede asignar una conversación; sin cuenta y para quien puede configurar, todo el equipo (la ventana «Quién la ve») | F02, F15 |
+| `email_inbox.account.count_rejected` | Cuántas cuentas han dejado de aceptar su contraseña: el aviso de la campana para quien puede configurar; no es herramienta del asistente | F03 |
+| `email_inbox.note.get` | Una nota por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F17 |
+| `email_inbox.account.get` | Una cuenta por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F02, F04, F13 |
+| `email_inbox.message.get` | Un correo por su id: con lo que la tarjeta lo nombra al reintentar su envío; no es herramienta del asistente ni tiene ruta | F12, F13 |
 | `email_inbox.account.senders` | Las cuentas desde las que puede enviar una persona: lo que lee el correo del negocio para ofrecer «Enviar desde»; no es herramienta del asistente ni tiene ruta en la API | F20 |
 
 ### Lo que ofrece: acciones (cambian datos)
@@ -670,17 +681,24 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.move` | A «Importantes» o a «Otros», una vez o siempre para su remitente | F07 |
 | `email_inbox.conversation.link_customer` | Une a una ficha, crea la ficha o desune | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Notas internas | F17 |
+| `email_inbox.account.set_chat` | Marca la cuenta que usa el chat del negocio, que pasa a ir la primera (o la desmarca); no es herramienta del asistente ni tiene ruta en la API | F01 |
 
 Del sistema (sin ruta pública):
 
 | Operación | Quién la llama | Flujos |
 |---|---|---|
 | `email_inbox.account.sync` | la tarea del worker que lee las cuentas | F05, F06, F14 |
+| `email_inbox.account.next_sync`, `email_inbox.account.record_sync` | la tarea que lee las cuentas: cuándo toca y cómo fue | F03, F05 |
+| `email_inbox.message.store`, `email_inbox.message.remove_gone` | la lectura: guarda cada lote y saca lo que ya no está en el buzón | F05, F06, F08, F14 |
+| `email_inbox.attachment.locate` | abrir un adjunto: dónde está en el buzón, o lo guardado en el Hub mientras el buzón no lo tiene | F10 |
+| `email_inbox.delivery.next_resume` | el planificador: cuándo hay algún envío que reintentar | F12, F13, F20 |
 | `email_inbox.message.claim_delivery`, `email_inbox.message.record_delivery` | los envíos | F12, F13, F20 |
 | `email_inbox.delivery.resume` | la tarea del worker que reintenta los envíos | F12, F13, F20 |
 | `email_inbox.conversation.claim_for_customer`, `email_inbox.conversation.release_customer` | las reacciones a Clientes | F08 |
 | `email_inbox.conversation.move_customer` | las reacciones a Clientes | F22 |
 | `email_inbox.conversation.erase_for_customer` | las reacciones a Clientes | F21 |
+| `email_inbox.message.receive` | el chat del negocio: guarda el mensaje de su visitante como un correo recibido y lo deja en la bandeja de entrada del buzón | F05 |
+| `email_inbox.conversation.transcript` | el chat del negocio: la conversación como la ve su visitante, sin notas ni datos del buzón | F09 |
 
 ### Lo que avisa
 
@@ -704,7 +722,8 @@ Llevan identificadores, nunca una dirección, un nombre, un asunto ni un texto d
 
 - **Facturación**, a través del correo del negocio de la plataforma: lee las cuentas desde las que puede enviar cada
   persona y envía por ellas (F20). Facturación no necesita la bandeja: sin ella, o sin cuentas, envía como siempre.
-- El **asistente**: todas las operaciones con ruta, con referencias humanas («contesta a Ana», «asigna a Luis el correo
+- El **asistente**: todas las operaciones con ruta salvo buscar la configuración, conectar y corregir una cuenta (la
+  contraseña nunca pasa por la conversación), leer en el acto y abrir un adjunto, con referencias humanas («contesta a Ana», «asigna a Luis el correo
   de Reformas Lema», «escribe desde pedidos@ al proveedor»), con las cuentas y los permisos de quien habla. Antes de
   cambiar nada pide confirmar con su tarjeta (BASE-F97), que nombra cada registro como lo nombran las pantallas, nunca
   por su id, y en un envío enseña el correo entero. Para el asistente, un «correo» y una «cuenta de correo» son los de
@@ -775,9 +794,10 @@ papel tiene.
   correo al que se contesta o, si no lo trae, su `From`; `In-Reply-To` y `References` del hilo; el asunto, con un solo
   «Re:»; sin `Auto-Submitted` ni `Precedence`. El texto citado debajo, como lo deja un programa de correo. Se envía
   por el SMTP de la cuenta con el de Django (`EmailMessage` con su propia conexión), nunca por el buzón de ERPlora.
-- **La contraseña.** Cifrada con Fernet y la clave `EMAIL_INBOX_CREDENTIALS_KEY` (en `config/settings/businesses.py`
-  junto a `FLOW_SECRETS_KEY` y `FISCAL_CERTIFICATE_KEY`; en AWS, en Secrets Manager con el mismo trato que ellas). Sin
-  clave, el Hub arranca y `account.connect` y `account.update` se rechazan con su código, a la vista. Ningún esquema
+- **La contraseña.** Cifrada con Fernet (`base/sealing.py`) y la clave con la que el Hub guarda lo que tiene de otros
+  sistemas, `FLOW_SECRETS_KEY` (`config/settings/businesses.py`, la misma de los secretos de Automatizaciones; en AWS,
+  en Secrets Manager). Sin clave, el Hub arranca y `account.connect` y `account.update` se rechazan con su código, a la
+  vista. Ningún esquema
   de salida lleva la contraseña ni su forma cifrada, ningún evento ni registro la nombra, y el admin de Django no la
   enseña.
 - **El acceso, en un solo sitio.** Una sola función de las lecturas decide las cuentas de una persona, y la usan todas
@@ -785,14 +805,20 @@ papel tiene.
   cuenta sin acceso contesta 404, como si no existiera.
 - **Las direcciones son contacto de los clientes.** Los campos de dirección de las salidas llevan la marca del
   contacto de Clientes (BASE-F119): sin ese permiso llegan vacíos y el nombre cae a la dirección enmascarada.
-- **La lectura, con el ritmo del worker.** La lectura de las cuentas es una tarea del worker que solo le hace entrar
-  en el negocio cuando toca: cada 5 minutos mientras el negocio está en uso, con la misma ventana «en uso» con la que
-  el worker decide su comprobación de cada minuto (una sola constante, la del worker), y en la comprobación de cada
-  hora si no. `account.refresh` (abrir la bandeja) la adelanta a ahora con un aviso del negocio. Nunca una conexión
-  abierta por cuenta (IDLE).
+- **La lectura, con el ritmo del worker.** La lectura de las cuentas es una tarea del worker (`read_accounts`, con
+  `pending` y `paced_by_use`) que solo le hace entrar en el negocio cuando toca: cada 5 minutos en un negocio con
+  visita en los últimos 7 días (`ACTIVE_WINDOW` de `base/hub_visits.py`) y en la comprobación de cada hora si no.
+  `account.refresh` (abrir la bandeja) la adelanta a ahora con un aviso del negocio. Nunca una conexión abierta por
+  cuenta (IDLE).
+- **Nada espera al buzón con la base abierta.** Abrir un adjunto (`attachment.fetch`, sin base de datos) lee lo que
+  necesita en una transacción propia de otro hilo (`base.outbound.apart`) y después habla con el servidor; conectar y
+  corregir una cuenta hablan con el servidor antes de su primera sentencia.
 - **La configuración del servidor**, como Thunderbird: primero `autoconfig.<dominio>` y
   `<dominio>/.well-known/autoconfig/mail/config-v1.1.xml`, después la base de Mozilla (ISPDB); si no aparece, se
-  escriben a mano. No se valida nada por cuenta propia: decide el servidor al probar la entrada y el envío.
+  escriben a mano. No se valida nada por cuenta propia: decide el servidor al probar la entrada y el envío. Solo se
+  conecta a direcciones públicas de internet (`base/outbound_address.py`, la misma pieza que «Llamar a otro sistema»):
+  el nombre se resuelve una vez, se comprueban todas sus direcciones y se conecta a la comprobada, al conectar, al
+  corregir y en cada lectura, envío y adjunto; una redirección del descubrimiento no se sigue.
   Microsoft 365 y Outlook.com se reconocen por el dominio (`outlook.com`, `hotmail.com`, `live.com`) o por el servidor
   que da la configuración, y se rechazan antes de probar.
 - **El HTML**, saneado con `nh3` al guardarlo, sin imágenes de fuera (solo `cid:` de los adjuntos) ni nada activo. El
@@ -823,8 +849,10 @@ Desconectar una cuenta borra su copia entera en el Hub (F04); borrar los datos d
 - **Responder a todos y la firma**: la respuesta va a la dirección de respuesta del correo, y a los demás se les añade
   en «Cc» a mano.
 - **Pendiente de enlazar: el Chat del negocio con sus clientes**, que funciona encima de esta bandeja: la cuenta que
-  use el chat irá la primera en la columna de cuentas, sus conversaciones llevarán su marca de chat y su formulario de
-  conectar será el de F01.
+  use el chat va la primera en la columna de cuentas, con «Chat del negocio» bajo su dirección; las conversaciones que
+  empieza el chat llevan su marca «Chat» y sus mensajes, «Por el chat»; cada respuesta que sale del Hub en una de ellas
+  lleva al final el enlace para seguir en el chat, que no se guarda en el texto de la respuesta; y su formulario de
+  conectar es el de F01.
 
 ## Lo que NO hace, a propósito
 

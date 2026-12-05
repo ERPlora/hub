@@ -585,7 +585,7 @@ consentimientos se quedan sin dirección, justificante ni motivo. Se conservan e
 las compras, el gastado, la última compra y la fecha de alta, las compras y los pedidos enlazados
 (prueba comercial y fiscal) y una única entrada de auditoría (quién, cuándo, el motivo y qué se borró
 y qué se guardó). El aviso de datos borrados (`customer.customer.erased`) lo escuchan WhatsApp,
-Servicios, Citas, Reservas, Reservas online y Mesas para vaciar sus copias, y Automatizaciones, que cancela
+Servicios, Citas, Reservas, Reservas online, Pedidos online y Mesas para vaciar sus copias, y Automatizaciones, que cancela
 las ejecuciones que aún podían seguir con sus datos (esperando, preguntando o reanudables) y les hace
 olvidar lo que leyeron: ninguna le manda ya nada; y toda ejecución que nombra su ficha, también una ya
 terminada, olvida los textos libres de su historial que pueden llevar su nombre (FLOW-F16). Ventas y
@@ -594,7 +594,7 @@ envió sus facturas (INVOICE-F26).
 Si falla: «Este cliente ya no está disponible.» si no existe. Repetirlo no cambia los datos ni
 duplica la auditoría, pero vuelve a avisar.
 Implicados: RESERVATION-F22, SERVICE-F29, WHATSAPP_INBOX-F11, APPOINTMENT-F24, ONLINE_BOOKING-F12, TABLE-F31,
-FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26
+ONLINE_ORDER-F17, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26
 
 ### CUSTOMER-F17 Asignar un cliente a la venta en el TPV
 Estado: hecho — el buscador es `CustomerSearch` (ver «Buscador de cliente del TPV · API»); lo monta Venta en su pantalla

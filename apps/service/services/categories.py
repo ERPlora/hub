@@ -112,7 +112,7 @@ def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
             "en": ("rename the nails category to Hands and feet", "move the colour category inside Hair"),
             "es": (
                 "cambia el nombre de la categoría Uñas a Manos y pies",
-                "mete la categoría de color dentro de Peluquería",
+                "mueve la categoría de color dentro de Peluquería",
             ),
         },
     },

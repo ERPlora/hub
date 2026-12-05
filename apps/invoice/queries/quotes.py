@@ -10,6 +10,7 @@ from live.operations import operation
 
 from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models_quote import Quote
+from apps.invoice.queries.document_templates import template_link
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
 from apps.tax.queries.jurisdiction import business_today
@@ -69,6 +70,7 @@ def quote_detail(quote: Quote) -> dict:
         "created_at": quote.created_at,
         "created_by": quote.created_by,
         "invoices": list(quote.invoices.order_by("id").values("id", "number")),
+        "template": template_link(quote.template),
     }
 
 

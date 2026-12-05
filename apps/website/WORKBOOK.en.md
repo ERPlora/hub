@@ -120,7 +120,7 @@ opens the page right at the catalog, with its **Copy link**, its QR and its **Do
 the note «Opens your website right at the catalog: print its QR for your tables or your counter.».
 
 #### The public page
-<!-- from WORKBOOK.md sha256:d6dcb90786ec -->
+<!-- from WORKBOOK.md sha256:f7728e006b51 -->
 The chosen template with what is published, at the business's address: a sticky see-through top bar with the
 logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
 (or, without one, a soft gradient of the palette, never empty), the title in large type, the tagline and two pills:
@@ -141,7 +141,10 @@ the contact as chips with an icon (phone, email),
 WhatsApp as a button and the socials as pills; the opening hours as a list with **today** highlighted (the business's
 day, in the hub's time zone; the deployment's without one); the address in a card with **Open the map**. A footer in columns:
 the name and the footer's line, links to the sections and **Log in**, and last the credit «© <year> ERPlora» (opened
-apart). Motion is only a hover's transition (and none
+apart). With the business's **Chat** open and its button visible (CHAT-F05), a round button with the chat's icon
+floats at the bottom right, without text («Write to <business>» as its label and title; without a name, «Write to
+us»), and opens the business's chat page; the footer leaves room below so the end of the page is not covered. Motion is
+only a hover's transition (and none
 when the system asks for less). The browser's tab shows the logo or, without one, the name's initial in the main
 colour. It adapts to phone, tablet and computer (Bootstrap 5.3) with no sideways scrolling, in the
 chosen palette, light or dark; in auto it follows the visitor's device, also when it changes with the page open
@@ -359,7 +362,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:c96f116d0410 -->
+<!-- from WORKBOOK.md sha256:3cbac1136a22 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -370,17 +373,23 @@ Steps:
    the catalog, each product with its photo, its description and its allergens in that language.
 3. **Log in** leads to ERPlora's sign-in and, once signed in, to the app; with a session open, the address opens the
    app as always.
+4. If the business's Chat is open with its button visible, the round chat button at the bottom right opens the chat
+   page.
 In: the business's address.
 Out: the published page, with its own security policy (no user scripts: only the page's bundle), without cookies and
 kept a minute by the browser; the tab shows the logo or the name's initial. The name in the bar, in the header without
 a title, in the footer and in the tab is the one the owner wrote or, if empty, the business's in **Settings ›
 Business**, and a change of that name on erplora.com shows on the next visit. The page tells search engines which is its
 main address: the business's own domain if it opens there (BASE-F110), also from this address, which does not redirect
-because it is still the team's way in; without an own domain, this one.
+because it is still the team's way in; without an own domain, this one. The chat button shows or goes at most a
+minute after its switch is turned on or off, or the Chat is opened or closed (plus the minute the browser may keep the
+page).
 If it fails: not published, taken offline or with the app off, the address leads to the team's sign-in; whoever
 makes more than 60 reads a minute from one connection waits a moment. On the business's own domain it is the
-same page: **Log in** leads to its address on erplora.com and, with no page to show, the domain says there is nothing there.
-Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, BASE-F110, HUBS-F17
+same page: **Log in** and the chat button lead to its address on erplora.com and, with no page to show, the domain
+says there is nothing there. With the Chat off, without it or if it does not answer, the page comes without the button,
+never with an error.
+Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, BASE-F110, HUBS-F17, CHAT-F05
 
 ### WEBSITE-F11 Show a photo gallery
 <!-- from WORKBOOK.md sha256:a2cf25adf8c6 -->
@@ -500,7 +509,7 @@ header or the gallery. If the draft does not change, it says «No changes».
 | Image uploaded | Uploading an image | `id` | `website.image.uploaded` |
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:a8d202255df0 -->
+<!-- from WORKBOOK.md sha256:a8fd146d731a -->
 - It reacts to no notice of other apps and requires none (`requires = []`).
 - **Inventory** and **Services**, only if they are on in the business: the catalog reads them by the name of their
   queries (`inventory.product.list_for_sale` with `show_on_website=true`, `inventory.category.list`,
@@ -512,6 +521,12 @@ header or the gallery. If the draft does not change, it says «No changes».
   writes `allergens_label` when painting («Allergens: Gluten, Milk», with the names of `base.allergens` in the visitor's
   language). A copy published before the photos is painted without them until the next live read. A product's own photo
   is served to anyone by `/p/media/` (Inventory's `public_media`).
+- **Chat**, only if it is on in the business: the public page asks it by the name of its query `chat.public.page`
+  (CHAT-F05), with a context that can only read it (`chat.public`), whether it wants its button (`website_button`: open
+  and with the switch on), and keeps the answer a minute (`chat_button`), so a visit served from the kept page opens no
+  transaction. With the Chat off, without it or if it does not answer, there is no button, never an error. The button
+  leads to `/p/<slug>/chat` on the business's address and, on its own domain, to the same page on its address on
+  erplora.com.
 - From the platform: the hub's registry (its id, for the file store; `base.operations.hub_id`), the store
   `storages["hub_files"]` and the `/p/media/…` view (`base.storage`, `base.media`), the per-visitor limit
   (`base.throttle`) and the `/` entry (`base.public_home`, which calls the app's provider).

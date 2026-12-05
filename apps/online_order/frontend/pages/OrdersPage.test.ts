@@ -81,7 +81,7 @@ describe('OrdersPage: the list', () => {
 
   it('without orders says so', async () => {
     const s = await setup();
-    expect(await s.emptySays()).toEqual(['No orders to accept', 'The orders of tables without an open check will show up here.']);
+    expect(await s.emptySays()).toEqual(['No orders to accept', 'The orders of tables without an open check and those ordered ahead will show up here.']);
   });
 
   itFollowsTheListLive(setup, { op: OP, testid: 'online-order-orders', rows: [FOUR], firstCell: 'Table 4 · Terrace' });
@@ -309,6 +309,23 @@ describe('OrdersPage: a delivery order', () => {
     const s = await setup();
     await s.show([{ ...DELIVERY, customer_name: null, customer_phone: null }]);
     expect(s.cells(0)[1]).toBe('Deleted customer · Calle Mayor 3, 2.º B · 28001');
+  });
+
+  it.each([
+    { locale: 'en', cell: 'Deleted customer', refusal: 'This order no longer has a delivery address: reject it.' },
+    { locale: 'es', cell: 'Cliente borrado', refusal: 'Este encargo ya no tiene dirección de entrega: recházalo.' },
+  ] as const)('of erased data says neither who nor where, and why it cannot be accepted ($locale)', async (said) => {
+    const s = await setup({ locale: said.locale });
+    await s.show([{ ...DELIVERY, customer_name: null, customer_phone: null, address: '', postal_code: '' }]);
+    const [where, customer, summary] = s.cells(0);
+    expect(where).toMatch(/2026/);
+    expect(customer).toBe(said.cell);
+    expect(summary).toMatch(/2[.,]50/);
+    expect(offeredRowActions(s.wrapper, 'bea')).toEqual(['accept', 'reject']);
+    s.answer(409, { error: { code: 'online_order.no_delivery_address', message: said.refusal } });
+    await pressRowAction(s.wrapper, 'bea', 'accept');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith(said.refusal);
   });
 
   it.each([

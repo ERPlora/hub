@@ -14,7 +14,7 @@ import BlockInserter from '../components/BlockInserter.vue';
 import InvoiceDateFields from '../components/InvoiceDateFields.vue';
 import PaymentDetailsFields from '../components/PaymentDetailsFields.vue';
 import RecipientFields from '../components/RecipientFields.vue';
-import type { DraftLine } from '../components/lines';
+import { blankLine, type DraftLine } from '../components/lines';
 import SheetBody from '../components/SheetBody.vue';
 import SheetLinesEditor from '../components/SheetLinesEditor.vue';
 import SheetParties from '../components/SheetParties.vue';
@@ -308,6 +308,22 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
       [{ description: 'Hours, first week', quantity: '8', unit_price: 4000, tax_rate: '21', quote_position: 1 }],
       '',
       '',
+    ]);
+  });
+
+  it('issues more than is left of the quote: an item raised above it and a row of its own, which invoices none of its items', async () => {
+    const s = await setupQuoteSheet();
+    const [hours] = s.wrapper.findComponent(SheetLinesEditor).props('lines') as DraftLine[];
+    const visit = { ...blankLine(hours.uid + 1, '21'), description: 'Extra visit', price: '45' };
+    s.wrapper.findComponent(SheetLinesEditor).vm.$emit('update:lines', [{ ...hours, quantity: '25' }, visit]);
+    await flush();
+    const body = (await s.issue([200, INVOICED])) as Record<string, unknown>;
+    expect([s.find('invoice-sheet-failure').exists(), body.lines]).toEqual([
+      false,
+      [
+        { description: 'Hours of work', quantity: '25', unit_price: 4000, tax_rate: '21', quote_position: 1 },
+        { description: 'Extra visit', quantity: '1', unit_price: 4500, tax_rate: '21' },
+      ],
     ]);
   });
 

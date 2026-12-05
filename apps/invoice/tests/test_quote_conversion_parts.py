@@ -95,6 +95,23 @@ def test_the_quote_is_invoiced_once_every_item_is_taken_even_beyond_its_quantity
     assert error.value.code == "invoice.quote_not_accepted"
 
 
+def test_an_invoice_may_take_more_than_is_left_and_rows_the_quote_has_not_and_leaves_the_quote_invoiced():
+    quote = accepted()
+    convert(quote, **first_week())
+    more = [
+        {**WORK, "quantity": "15", "quote_position": WORK_ROW},
+        {**MATERIALS, "quantity": "3", "quote_position": MATERIALS_ROW},
+        {**WORK, "description": "Extra visit", "quantity": "1"},
+    ]
+    out = convert(quote, lines=more)
+    assert rows_of(out.invoices[1]) == [
+        ("item", "Hours of work", Decimal("15")),
+        ("item", "Materials", Decimal("3")),
+        ("item", "Extra visit", Decimal("1")),
+    ]
+    assert (out.status, taken(quote)) == ("invoiced", [0, 23, 0, 0, Decimal("3")])
+
+
 def test_a_row_written_on_the_sheet_counts_on_no_item():
     quote = accepted()
     out = convert(quote, lines=[{**WORK, "description": "Extra visit", "quantity": "1"}])

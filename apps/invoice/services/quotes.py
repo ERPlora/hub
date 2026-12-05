@@ -16,6 +16,7 @@ from apps.customer.queries.reads import find_customer
 from apps.invoice import assistant_cards, events, fiscal
 from apps.invoice.line_kinds import QUOTE_FIGURES, LineKind
 from apps.invoice.models_quote import Quote, QuoteLine
+from apps.invoice.queries.document_templates import find_template, new_document
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteLineIn, QuoteOut, QuoteUpdateIn
@@ -128,9 +129,10 @@ def _same_lines(quote: Quote, rows: list[QuoteLineIn]) -> bool:
         "sections (a title that groups the items under it and closes with their subtotal) and notes (a line of text). "
         "Optionally its contact person (customer_contact), its free blocks (titled texts and annexes, with the mark "
         "of the place of the lines), notes printed under the totals, a date (today unless said) and valid_until (30 "
-        "days after its date unless said). It takes its own number (PRE-2026-000001), "
-        "never one of an invoice series, and is born a draft: it becomes pending once sent to the customer. The "
-        "server computes the tax, closed once per rate.",
+        "days after its date unless said). It starts from the template for new documents, or the one template_id "
+        "names: its logo and colour, and its free blocks and footer note unless sent. It takes its own number "
+        "(PRE-2026-000001), never one of an invoice series, and is born a draft: it becomes pending once sent to the "
+        "customer. The server computes the tax, closed once per rate.",
         "risk": "normal",
         "summary": assistant_cards.lines,
     },
@@ -140,6 +142,7 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     date = data.date or _today()
     valid_until = data.valid_until or date + VALIDITY
     _in_order(date, valid_until)
+    start = new_document(data.template_id, data.blocks, data.notes)
     series = quote_series_of_year(date.year, ctx)
     sequence, number = take_quote_number(series)
     quote = Quote(
@@ -151,8 +154,7 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
         customer=card,
         customer_name=data.customer_name or _card_name(card),
         customer_contact=data.customer_contact,
-        blocks=stored_blocks(data.blocks),
-        notes=data.notes,
+        **start,
         currency=base_operations.business_currency(ctx.scope),
         created_by=actor(ctx),
         updated_by=actor(ctx),
@@ -177,6 +179,7 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
         "customer_contact": data.customer_contact,
         "notes": data.notes,
         "blocks": stored_blocks(data.blocks) if data.blocks is not None else None,
+        "template_id": find_template(data.template_id).id if data.template_id is not None else None,
     }
     changed = [field for field, value in wanted.items() if value is not None and getattr(quote, field) != value]
     for field in changed:
@@ -216,7 +219,8 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
         "person (customer_contact), the date, valid_until, the notes, its free blocks (all at once) or all its rows at once, "
         "items, sections and notes in their order (the rows given replace the old ones: to put in a section or an item, read the "
         "quote and give all its rows with the new one in its place); an empty customer_id unlinks its "
-        "customer card. Its number never changes. An accepted, rejected or invoiced (also in part) quote is refused.",
+        "customer card; another template_id changes only its logo and colour. Its number never changes. An accepted, "
+        "rejected or invoiced (also in part) quote is refused.",
         "risk": "normal",
         "summary": assistant_cards.lines,
     },

@@ -396,15 +396,15 @@ which charges what is there.
 Involved: INVENTORY-F21, CUSTOMER-F19, CUSTOMER-F20, TAX-F18
 
 ### SALE-F02 Charge by card or another method with no change
-<!-- from WORKBOOK.md sha256:90113c8b1041 -->
+<!-- from WORKBOOK.md sha256:6b5da713d12e -->
 Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Charge
 Steps:
 1. With the check ready, press "Charge" (the money icon with "€18.50").
-2. In the **Charge** sheet, tap **Card** (or whatever the method is; the active methods the settings
-   allow are shown).
+2. In the **Charge** sheet, tap **Card** (or whatever the method is; the active methods the POS offers and the
+   settings allow are shown).
 3. "Exact amount" and "Charge €18.50 on the card terminal, then confirm." are read: charge on the
    card terminal separately.
 4. Press "Charge €18.50 by card". The result is the same as charging in cash: the check is left
@@ -414,8 +414,10 @@ Out: the sale with one payment for the exact amount and no change; the charged-s
 each method's type, so that Cash register does not add it to the cash.
 If it fails: the POS does not talk to the card terminal: if the card is declined, close the sheet
 without confirming. A method the business does not allow or that is no longer active is refused: "That
-payment method is not available in this business.".
-Involved: none
+payment method is not available in this business.". "Online payment", which charges what the customer pays over the
+internet, is an active method the POS does not offer: it is not on the sheet, and charging with it through the
+assistant or the API is refused the same way.
+Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
 <!-- from WORKBOOK.md sha256:b7be83b4424f -->
@@ -1129,7 +1131,7 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:1ae7f8809d87 -->
+<!-- from WORKBOOK.md sha256:a7624823c2d0 -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
@@ -1151,9 +1153,9 @@ Steps:
    refund" if part was refunded) and Total. A sale charged with several methods shows them all under
    "Payment", once each and in the order they were charged: "Cash + Card". Search with "Search
    number or customer…", filter by status, payment, date or total, or sort; the payment filter finds a
-   sale by any of its methods. An employee only sees their own sales: the ones they charged and the ones
-   attributed to their Staff record (the "Served by" chip). The manager, the owner and the administrator
-   see everyone's.
+   sale by any of its methods, one the POS does not offer ("Online payment") too. An employee only sees
+   their own sales: the ones they charged and the ones attributed to their Staff record (the "Served by"
+   chip). The manager, the owner and the administrator see everyone's.
 4. Tap a row to see its document. The table reloads by itself when a sale is charged, voided
    or refunded.
 5. Today's figures are also on **Home**, on the board: "Today's sales" and
@@ -1197,7 +1199,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:9bb7183177f5 -->
+<!-- from WORKBOOK.md sha256:7407348f74fa -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1256,10 +1258,10 @@ cannot be read, "Its VeriFactu record could not be read, and its paper never pri
 takes it but no device that is on prints its queue (none set up with it, or the one that has it, off), the ticket
 waits in that queue: the assistant says it waits in that printer's queue and will come out when a device set up to
 print it does, never that it has reprinted it.
-Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97
+Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:f0831c2c8ad4 -->
+<!-- from WORKBOOK.md sha256:1007229282e0 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1290,10 +1292,10 @@ manager's approval.". The approved void does the same as the manager's, only onc
 invoice in the same void, the voucher sessions that go back, the stock and the customer's record; who
 approved it, or that whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role
 becomes "No" with the window open, the void is refused and nothing is voided, even if a manager had already approved it.
-Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85
+Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:a78b311b17a5 -->
+<!-- from WORKBOOK.md sha256:5eca830f9a88 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1310,7 +1312,7 @@ Steps:
    already returned"; one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
-   available, choose another in "Give it back through".
+   available, choose another in "Give it back through", among the methods the POS offers.
 5. Write the "Reason" and press "Refund €12.00". If your role refunds "With approval", "An
    approval is needed" opens on top with "Approving: Refund a sale": a manager approves it with their PIN
    (or their badge) on that same device. Whoever has the permission does not see this question, nor does whoever their
@@ -1318,7 +1320,8 @@ Steps:
 6. "Refund recorded." shows; if nothing is left to refund, the sale changes to Refunded; if something is
    left, the row says "€6.00 left to refund".
 In: what was charged and what was already refunded for each payment method; the sale's lines and the ones
-that already came back.
+that already came back. What was charged with "Online payment" may go back through "Online payment"; what was charged
+with another method, not.
 Out: the refund document with one row per payment method, the lines that go back with their units, its
 reason and who made it (announces: sale refunded, with the refunded lines and whether it is left fully
 refunded) and, with Invoicing, its corrective invoice in the same refund (R5 for a ticket, R1 for an
@@ -1333,7 +1336,7 @@ nothing is refunded and the window says "This needs a manager's approval.". The 
 same, only once, with its corrective invoice and the voucher sessions that go back; who approved it, or that
 whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role becomes "No" with the
 window open, the refund is refused and nothing is refunded, even if a manager had already approved it.
-Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85
+Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
 Customers takes what was refunded off the record's spending on hearing "sale refunded" (CUSTOMER-F22)
 and Inventory puts back the units that go back (INVENTORY-F24), once per refund.
 
@@ -1375,7 +1378,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:85864b490a9e -->
+<!-- from WORKBOOK.md sha256:d85e507bb4a9 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1398,9 +1401,10 @@ If it fails: "Could not save settings." and, if the refusal is of a field, its r
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
 try. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
-change these settings. Ask an administrator if you need to." shows. If every payment method that exists is
-turned off, the POS goes back to accepting every active method.
-Involved: none
+change these settings. Ask an administrator if you need to." shows. If every payment method the POS
+offers is turned off, it goes back to accepting them all: "Online payment", which is not one of them, does not count as
+a method turned on.
+Involved: REDSYS-F05
 
 ### SALE-F35 Add and order the open-price sections
 <!-- from WORKBOOK.md sha256:6d1c451fbcf9 -->
@@ -1443,7 +1447,7 @@ away as soon as that field is corrected.
 Involved: none
 
 ### SALE-F37 Add a payment method (Bizum, bank transfer…)
-<!-- from WORKBOOK.md sha256:905543d23e9e -->
+<!-- from WORKBOOK.md sha256:3fc24001520a -->
 Status: done
 Vertical: common
 Actor: manager, assistant
@@ -1454,9 +1458,11 @@ Steps:
 2. The method appears in the charge sheet the next time **Sell** is opened.
 In: the method's name and its type (cash, card, bank transfer or other).
 Out: the payment method, active. Out of the box the business only has Cash and Card; "Allow bank
-transfer" offers nothing while there is no method of the bank transfer type.
+transfer" offers nothing while there is no method of the bank transfer type. "Online payment" is not added like this:
+the app that charges over the internet creates it, only once, and it is neither changed nor deleted as a method of the
+business.
 If it fails: a repeated name is refused: "There is already a payment method with that name.".
-Involved: none
+Involved: REDSYS-F05
 
 ### SALE-F38 Sell a service from Services
 <!-- from WORKBOOK.md sha256:71724d38e649 -->
@@ -1687,7 +1693,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:15c94ddb2163 -->
+<!-- from WORKBOOK.md sha256:ad82ee2085da -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1703,7 +1709,8 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The steps the apps turned on add to the charge, those whoever charges sees and in their order: which app each one is of and which part of it paints it; with none, the charge takes nothing added | charge | F39 | `sale.checkout.steps` |
 | The open checks (or of another state), with search by title and pages | see sales | F17 | `sale.order.list` |
 | A check with its uncharged lines and its origin (the POS, a counter sale or an online order) | see sales | F17, F19, F40 | `sale.order.get` |
-| The active payment methods, with the ones the business allows today | see payment methods | F02, F03 | `sale.payment_method.list` |
+| The active payment methods the POS offers, with the ones the business allows today | see payment methods | F02, F03 | `sale.payment_method.list` |
+| The methods sales are filtered by: every active one, the ones the POS does not offer too; only for the filter of **Sales** | see payment methods | F28 | `sale.sale.payment_methods` |
 | The POS settings (to edit them) | settings | F34 | `sale.settings.get` |
 | The settings the POS needs to sell | see sales | F01–F05 | `sale.pos_settings.get` |
 | The sections, in their order, with today's VAT | see sales | F09, F35 | `sale.department.list` |
@@ -1721,7 +1728,7 @@ The sales, the figures, the checks, the charge preview, the payment methods, the
 the quick notes and what is refundable can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:e4415ab53f59 -->
+<!-- from WORKBOOK.md sha256:6c94ad6196e6 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1759,6 +1766,7 @@ the quick notes and what is refundable can be followed live.
 | Prints the bill of a table (not an invoice: no number, no payment) on the receipt printer; if none takes it, it fails and says why, and the screen prints it on the device; the table shows "Bill requested" until it is charged in full | see sales | F21 | `sale.order.print_bill` |
 | Notes that the device printed a table's bill because no receipt printer took it: the table shows "Bill requested"; the screen only (the assistant does not print on the device) | see sales | F21 | `sale.order.note_bill` |
 | Creates a payment method | create payment methods | F37 | `sale.payment_method.create` |
+| Gives the method "Online payment", and creates it the first time: of type other, active and not offered at the POS; two calls at once give the same one | only the app that charges over the internet | F02, F37, REDSYS-F05 | `sale.payment_method.ensure_online` |
 | Saves the POS settings | settings | F34 | `sale.settings.update` |
 | Creates, changes and deletes sections | settings | F35 | `sale.department.create`, `.update`, `.delete` |
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
@@ -1853,7 +1861,7 @@ the quick notes and what is refundable can be followed live.
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:bbb3ec1467dc -->
+<!-- from WORKBOOK.md sha256:86f10b394ec6 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
@@ -1866,6 +1874,7 @@ the quick notes and what is refundable can be followed live.
 | Refund | yes | yes | yes | no | `sale.refund_sale` |
 | See the payment methods | yes | yes | yes | yes | `sale.view_paymentmethod` |
 | Create payment methods | yes | yes | yes | no | `sale.add_paymentmethod` |
+| Charge with "Online payment" (the app that charges over the internet adds it to its own charge; no person, API key, assistant nor automation has it) | no | no | no | no | `sale.take_online_payment` |
 | See everyone's sales (without it, only their own: the ones they charged and the ones attributed to them) and, with the business totals (`base.view_business_totals`), the whole business's figures (without both, those of their own sales) | yes | yes | yes | no | `sale.view_all_sales` |
 | Settings, sections and quick notes | yes | yes | yes | no | `sale.manage_settings` |
 

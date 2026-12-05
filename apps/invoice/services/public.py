@@ -7,6 +7,8 @@ with it."""
 from live.context import OperationContext
 from live.operations import get, operation
 
+from apps.invoice.models import Invoice
+from apps.invoice.queries.document_look import document_look
 from apps.invoice.queries.public import PUBLIC, delegated, fiscal_record, ticket_of_code
 from apps.invoice.schemas.public import PublicIssueOut, PublicSubstituteIn
 
@@ -33,4 +35,5 @@ def public_substitute(ctx: OperationContext, data: PublicSubstituteIn) -> dict:
     asked = {"invoice_id": str(ticket.id), **data.model_dump(include=set(RECIPIENT))}
     result = substitute(delegated(ctx), substitute.input.model_validate(asked))
     record = fiscal_record(ctx, result.invoice.id)
-    return {"issued": result.issued, "already": result.already, "invoice": result.invoice, "record": record}
+    look = document_look(Invoice.objects.get(pk=result.invoice.id))
+    return {"issued": result.issued, "already": result.already, "invoice": result.invoice, "record": record, "look": look}

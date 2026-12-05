@@ -25,9 +25,10 @@ business's own domain while the door opens its website there, else its address o
 the erplora.com address is still the team's way in.
 
 A page whose bar names nobody goes by the business's name, as erplora.com registered it (Settings › Business: the
-registry row the host loaded), or by its address's slug when it has none, as a demo (hub#2084). A page is kept with
-the main address and the name it shows, and one kept before either changed is painted again, so it never shows those
-of before.
+registry row the host loaded), or by its address's slug when it has none, as a demo (hub#2084). The business's Chat,
+while it wants it, puts its button on the page (``chat_button``, its answer kept a minute), to the chat page on the
+business's address on erplora.com. A page is kept with the main address, the name and the chat button it shows, and
+one kept before any of them changed is painted again, so it never shows those of before.
 """
 
 from django.core.cache import cache
@@ -37,7 +38,7 @@ from django.utils.translation import get_supported_language_variant
 from django.utils.translation.trans_real import parse_accept_lang_header
 from live.context import Scope
 
-from apps.website import queries, services
+from apps.website import chat_button, queries, services
 from apps.website.csp import own_domain_policy, public_policy
 from apps.website.render import local_day, render_site
 from base import custom_domains
@@ -67,7 +68,7 @@ def respond(request: HttpRequest) -> HttpResponse:
     language, today = visitor_language(request), local_day(request.hub.timezone)
     currency = currency_of(request.hub.country)
     version = queries.public.live_version(scope)
-    marks = {"main": main_address(request.hub), "name": request.hub.name or slug}
+    marks = {"main": main_address(request.hub), "name": request.hub.name or slug, "chat": _chat(scope, own_domain)}
     html = _kept(queries.public.page_cache_key(slug, version, language, today, currency, own_domain=own_domain), marks)
     if html is None:
         page = queries.public.published_page(scope)
@@ -89,6 +90,7 @@ def respond(request: HttpRequest) -> HttpResponse:
             reviews=queries.editor.shown_reviews(slug, page["content"], page.get("reviews_snapshot")),
             hub_address=public_url(slug) if own_domain else "",
             canonical=marks["main"],
+            chat_url=marks["chat"],
         )
         cache.set(
             queries.public.page_cache_key(slug, page["version"], language, today, currency, own_domain=own_domain),
@@ -109,9 +111,17 @@ def main_address(hub) -> str:
     return f"https://{domain}/" if domain else public_url(hub.slug)
 
 
+def _chat(scope: Scope, own_domain: bool) -> str:
+    """Where the page's chat button goes, or nothing while the business's Chat wants none: on its own domain, to its
+    address on erplora.com, where the chat page is."""
+    if not chat_button.shown(scope):
+        return ""
+    return chat_button.href(scope.key, public_url(scope.key) if own_domain else "")
+
+
 def _kept(key: str, marks: dict[str, str]) -> str | None:
-    """The page kept under ``key`` if it was painted with ``marks``, its main address and its name: never one kept
-    before a domain or the business's name changed."""
+    """The page kept under ``key`` if it was painted with ``marks``, its main address, its name and its chat button:
+    never one kept before a domain, the business's name or what its Chat wants changed."""
     kept = cache.get(key)
     return kept["html"] if kept is not None and kept.get("marks") == marks else None
 

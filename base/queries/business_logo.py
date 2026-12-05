@@ -1,5 +1,6 @@
-"""The business's logo, for whoever needs it: its addresses (Settings › Business, the booking page) and its dots for
-the receipt printer (Printing). Read from the business's row (``BusinessLogo``), never another business's."""
+"""The business's logo, for whoever needs it: its addresses (Settings › Business, the booking page), its file (the
+A4 of an invoice) and its dots for the receipt printer (Printing). Read from the business's row (``BusinessLogo``),
+never another business's."""
 
 import base64
 
@@ -21,6 +22,12 @@ def print_name(name: str) -> str:
 
 def _name() -> str:
     return BusinessLogo.objects.values_list("name", flat=True).first() or ""
+
+
+def logo_file() -> str:
+    """The logo's file under its business's prefix, for whoever prints it (``base.page_images``); empty without one."""
+    name = _name()
+    return f"{LOGO_FOLDER}{name}" if name else ""
 
 
 def logo_urls(scope: Scope) -> dict[str, str]:

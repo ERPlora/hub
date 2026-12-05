@@ -165,6 +165,9 @@
       "title": "Enviar por correo",
       "to": "Correo del cliente",
       "help": "La factura {number} va adjunta en PDF. Las respuestas llegan al correo del propietario del negocio.",
+      "helpFrom": "La factura {number} va adjunta en PDF. Las respuestas llegan a {from}.",
+      "from": "Enviar desde",
+      "fromErplora": "ERPlora, en nombre del negocio",
       "submit": "Enviar",
       "failed": "No se ha podido enviar la factura",
       "onItsWay": "Enviando la factura a {to}…",
@@ -433,6 +436,7 @@
       },
       "email": {
         "help": "El presupuesto {number} va adjunto en PDF. Las respuestas llegan al correo del propietario del negocio.",
+        "helpFrom": "El presupuesto {number} va adjunto en PDF. Las respuestas llegan a {from}.",
         "failed": "No se ha podido enviar el presupuesto",
         "onItsWay": "Enviando el presupuesto a {to}…",
         "sentTo": "Enviado a {to} el {date}",
@@ -497,7 +501,9 @@
         "down": "Bajar",
         "duplicate": "Duplicar",
         "remove": "Quitar",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "sheet": "Más opciones de la hoja",
+        "inUse": "En uso"
       },
       "names": {
         "item": "Partida {number}",
@@ -511,6 +517,11 @@
         "row": "Fila quitada",
         "footnote": "Nota al pie quitada",
         "undo": "Deshacer"
+      },
+      "proposal": {
+        "label": "Propuesta del asistente",
+        "accept": "Aceptar: {name}",
+        "undo": "Deshacer: {name}"
       },
       "move": {
         "lifted": "{name} levantado. Usa las flechas para moverlo, Espacio para soltarlo y Escape para cancelar.",
@@ -554,6 +565,92 @@
         "invoiceMessage": "Lo que has escrito en esta factura no se ha emitido."
       },
       "validDefault": "30 días desde su fecha"
+    },
+    "templates": {
+      "standard": "Estándar",
+      "shown": "Modelo: {name}",
+      "title": "Modelo",
+      "keep": "Guardar como modelo",
+      "unreadable": "No se pudieron leer los modelos",
+      "readFailed": "No se pudo leer el modelo. Comprueba la conexión e inténtalo otra vez.",
+      "form": {
+        "target": "Guardar en",
+        "new": "Un modelo nuevo",
+        "name": "Nombre",
+        "logo": "Logo",
+        "businessLogo": "El del negocio",
+        "color": "Color",
+        "isDefault": "Usar en los documentos nuevos",
+        "saved": "Modelo {name} guardado",
+        "failed": "No se pudo guardar el modelo",
+        "logoFailed": "No se pudo guardar el logo"
+      },
+      "remove": {
+        "button": "Quitar el modelo",
+        "title": "¿Quitar el modelo {name}?",
+        "message": "Los documentos que lo usan pasan al de los documentos nuevos.",
+        "defaultMessage": "Los documentos que lo usan se quedan sin modelo, y los nuevos empiezan en blanco.",
+        "done": "Modelo {name} quitado",
+        "failed": "No se pudo quitar el modelo"
+      }
+    },
+    "revenue": {
+      "title": "Informe de ingresos",
+      "panelTitle": "Ingresos de {month}",
+      "panelNote": "Sin {tax} · del {from} al {to}",
+      "panelLabel": "{title}: {amount} sin {tax}. Abrir el informe de ingresos",
+      "withoutTax": "Sin {tax}",
+      "withTax": "{amount} con {tax}",
+      "taxKinds": {
+        "vat": "IVA",
+        "igic": "IGIC",
+        "ipsi": "IPSI"
+      },
+      "trend": {
+        "month": "{change} frente a {previous}",
+        "quarter": "{change} frente al trimestre anterior",
+        "year": "{change} frente a {previous}"
+      },
+      "flat": {
+        "month": "Igual que {previous}",
+        "quarter": "Igual que el trimestre anterior",
+        "year": "Igual que {previous}"
+      },
+      "empty": "Aún no has emitido nada este mes",
+      "newInvoice": "Crear factura",
+      "invoices": "Facturas",
+      "tickets": "Tiques",
+      "pending": "Pendiente de cobro",
+      "pendingCount": "{amount} · {n} factura | {amount} · {n} facturas",
+      "dailyDescription": "Ingresos acumulados sin {tax} de {month}, día a día, frente a {previous}.",
+      "dailyDescriptionAlone": "Ingresos acumulados sin {tax} de {month}, día a día.",
+      "report": {
+        "periodLabel": "Periodo del informe",
+        "periods": {
+          "this_month": "Este mes",
+          "last_month": "Mes pasado",
+          "this_quarter": "Trimestre",
+          "this_year": "Año"
+        },
+        "revenue": "Ingresos",
+        "taxCharged": "{tax} repercutido",
+        "totalWithTax": "Total con {tax} {amount}",
+        "pendingNote": "{n} factura, con {tax} | {n} facturas, con {tax}",
+        "documents": "Documentos emitidos",
+        "average": "Tique medio {amount}",
+        "byMonth": "Ingresos por mes",
+        "byMonthAside": "Últimos 12 meses · sin {tax}",
+        "byMonthDescription": "Ingresos sin {tax} de los últimos 12 meses, con el mes en curso resaltado.",
+        "byRate": "Por tipo de {tax}",
+        "byRateAside": "Base imponible",
+        "byRateDescription": "Base imponible del periodo por tipo de {tax}.",
+        "customers": "Mejores clientes",
+        "customersDescription": "Los cinco clientes con más ingresos sin {tax} del periodo.",
+        "noCustomers": "Ningún documento con cliente en este periodo",
+        "export": "Descargar en Excel",
+        "exportPending": "Preparando el Excel…",
+        "exportFailed": "No se pudo descargar el Excel: {reason}"
+      }
     }
   }
 }

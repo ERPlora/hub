@@ -150,7 +150,7 @@ def test_a_hub_of_before_keeps_every_app_on_and_its_roots_chosen():
     assert {app["id"]: (app["state"], app["chosen"]) for app in document["apps"]} == {
         label: ("on", label in roots) for label in graph
     }
-    assert (document["max_apps"], document["enabled"]) == (None, 18)
+    assert (document["max_apps"], document["enabled"]) == (None, 20)
 
 
 @HUB_DB
@@ -162,7 +162,7 @@ def test_erploras_own_hub_starts_with_every_app_of_the_store_on_and_the_worker_s
     graph = activation.module_graph()
     scope = Scope("host", name)
     assert activation.off_apps(scope) == frozenset(graph) - frozenset(business_apps())
-    assert "online_order" in activation.off_apps(scope)
+    assert "demo" in activation.off_apps(scope)
     assert {"invoice", "verifactu", "whatsapp_inbox"} <= apps_on.active_apps(scope)
     assert activation.off_apps(Scope("host", "worker-scope")) == frozenset(graph)
     assert activation.off_apps(Scope("host", "c")) == frozenset(graph)
@@ -545,18 +545,18 @@ def test_a_lower_plan_turns_nothing_off_and_only_refuses_one_more():
     graph = activation.module_graph()
     before = by_id(app_list())
 
-    with_limit(A.key, 5)  # bought down: 18 chosen, 5 allowed
+    with_limit(A.key, 5)  # bought down: 20 chosen, 5 allowed
 
     after = by_id(app_list())
     assert {label: (app["state"], app["chosen"]) for label, app in after.items()} == {
         label: (app["state"], app["chosen"]) for label, app in before.items()
     }
-    assert app_list()["enabled"] == 18 and app_list()["max_apps"] == 5
+    assert app_list()["enabled"] == 20 and app_list()["max_apps"] == 5
     disable("task")
     with pytest.raises(OperationError) as refused:
         enable("task")
     assert refused.value.code == "base.app_limit_reached"
-    assert refused.value.envelope()["error"]["enabled"] == 17
+    assert refused.value.envelope()["error"]["enabled"] == 19
     assert len(graph) == len(after)
 
 
@@ -902,5 +902,5 @@ def test_an_owner_turns_one_off_over_http_and_a_cashier_is_refused(client, make_
     assert {key: over.json()["error"][key] for key in ("code", "max_apps", "enabled")} == {
         "code": "base.app_limit_reached",
         "max_apps": 1,
-        "enabled": 17,
+        "enabled": 19,
     }

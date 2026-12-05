@@ -475,7 +475,7 @@ show values and offers "Retry". Without permission, "No access".
 Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, BASE-F134
 
 ### PRINTING-F07 Print the receipt when charging
-<!-- from WORKBOOK.md sha256:87f49f80ecc4 -->
+<!-- from WORKBOOK.md sha256:7ecf626780cc -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -497,7 +497,7 @@ Out: a job in the queue, or nothing if the business does not print when charging
 If it fails: a sale **never fails** because of printing: if Printing is not switched on, refuses the receipt or
 fails, Sales charges anyway and the receipt comes out through the device's dialog. A job that does not come out stays in
 the queue (PRINTING-F14).
-Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22
+Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, REDSYS-F07
 
 ### PRINTING-F08 Reprint a receipt or an invoice
 <!-- from WORKBOOK.md sha256:116529cbfa26 -->
@@ -898,7 +898,7 @@ the job goes back to the queue with its error, as when it opens at checkout.
 Involved: PRINTING-F05, PRINTING-F13, PRINTING-F16, PRINTING-F18
 
 ### PRINTING-F24 The business's logo comes out on the receipt, the bill and the invoice
-<!-- from WORKBOOK.md sha256:9119ce310172 -->
+<!-- from WORKBOOK.md sha256:226b922f699b -->
 Status: done
 Actor: none: Printing does it when it queues the paper
 Screen: none (seen on the paper)
@@ -907,13 +907,15 @@ Steps:
    Settings**.
 2. Every receipt, table bill or invoice asked of the receipt printer carries the logo, in black and white, and the
    printer prints it centred: on the receipt and on the invoice, under the fiscal QR, which goes first; on the table
-   bill, at the very top. Kitchen and bar orders, labels, the cash close and the A4 page never carry it.
+   bill, at the very top. Kitchen and bar orders, labels and the cash close never carry it. The A4 page of an invoice
+   already brings its own, in colour, from Invoicing (INVOICE-F18): Printing puts none on it, and "Print the logo" does
+   not take it away.
 3. Without a logo, or with "Print the logo" off, the paper comes out as always, without a logo.
 In: the business's logo, already turned into printer dots when it was uploaded, and the setting.
 Out: the job in the queue with the logo inside its document.
 If it fails: a device app that does not read the logo yet prints the paper as until now, without it; in a printer's
 text mode, the paper comes out without a logo.
-Involved: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09
+Involved: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, INVOICE-F18
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->

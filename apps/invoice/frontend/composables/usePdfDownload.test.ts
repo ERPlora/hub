@@ -15,10 +15,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function setup(locale: 'en' | 'es' = 'en') {
+async function setup(locale: 'en' | 'es' = 'en', failed?: string) {
   let captured!: PdfDownload;
   await mountComposable(() => {
-    captured = usePdfDownload();
+    captured = usePdfDownload(failed);
   }, { locale });
   return () => captured;
 }
@@ -57,5 +57,13 @@ describe('usePdfDownload', () => {
 
     expect(toastError).toHaveBeenCalledExactlyOnceWith('No se ha podido descargar el PDF: El PDF no se puede hacer ahora mismo.');
     expect(pdf().preparing.value).toBe(false);
+  });
+
+  it('says another file’s failure in its own words (the revenue report’s Excel)', async () => {
+    const excel = await setup('es', 'invoice.revenue.report.exportFailed');
+
+    await excel().download(async () => Promise.reject(new Error('Sin conexión.')));
+
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('No se pudo descargar el Excel: Sin conexión.');
   });
 });

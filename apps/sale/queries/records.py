@@ -92,7 +92,7 @@ def _named_by(read: str, unavailable_code: str, name: str = "name", by: str = "i
 RECORD_NAMES = {
     "department_id": lambda ctx, record_id: find_department(record_id, None).name,
     "quick_note_id": lambda ctx, record_id: find_quick_note(record_id, None).text,
-    "method_id": lambda ctx, record_id: find_method(record_id, None).display_name,
+    "method_id": lambda ctx, record_id: find_method(record_id, None, online=True).display_name,
     "order_id": _check_name,
     "line_id": _check_line_name,
     "sale_line_id": _sale_line_name,

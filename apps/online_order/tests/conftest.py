@@ -17,7 +17,7 @@ from live.operations import Operation, get
 
 from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
 from apps.flow.tests.test_relay import listen
-from apps.sale.tests.conftest import db_dsn, make_user
+from apps.sale.tests.conftest import db_dsn, make_user, night_elsewhere
 from apps.table.tests.conftest import make_table, make_zone
 from base.business import business_zone
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
@@ -26,7 +26,7 @@ PUBLIC = "online_order.public"
 
 __all__ = [
     "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "db_dsn", "in_business_a", "listen", "make_table", "make_user",
-    "make_zone",
+    "make_zone", "night_elsewhere",
 ]
 
 

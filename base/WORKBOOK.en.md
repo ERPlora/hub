@@ -78,12 +78,13 @@ On top, the business's name and "Today" with the long date. Below, in this order
 - **The board of panels**, with "Customize panel" (⋮) at the top right.
 
 #### What each part brings
-<!-- from WORKBOOK.md sha256:13672a1e55bb -->
+<!-- from WORKBOOK.md sha256:393eb30c662e -->
 - **The business's name**: while it has none, a greeting by the hour ("Good morning", "Good afternoon", "Good evening").
 - **The templates**: up to four, with "Use this one", "See all templates" and "Not now".
-- **"My apps"**: on a phone, with six apps or more, the first four and "View all apps".
+- **"My apps"**: on a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the
+  first four and "View all apps".
 - **Each step to set up**: its icon, its explanation, a label ("Needed to invoice", "Important", "Recommended", "Done"
-  or "Not available yet") and "Set up". The list, folded: five steps (two on a phone), first the ones that stop
+  or "Not available yet") and "Set up". The list, folded: five steps (two on a narrow screen), first the ones that stop
   invoicing, with "View all" and "Show less". When nothing is left: "Your business is ready".
 
 ### Home · Activity
@@ -339,8 +340,8 @@ Over the screen where the action was tried: what is approved, "Who approves it?"
 With the back button: how the API is called, "Download the OpenAPI file" and a section per app with its calls.
 
 ### Assistant
-<!-- from WORKBOOK.md sha256:e9ef01811fd3 -->
-The panel the "Assistant" sparkles of the top bar open (on a phone, inside "⋮", beside "My apps"), on the right. On a tablet
+<!-- from WORKBOOK.md sha256:e1ce9813a2fc -->
+The panel the "Assistant" sparkles of the top bar open (on a narrow screen, inside "⋮", beside "My apps"), on the right. On a tablet
 or a computer it stays beside the screen and pushes it, so they keep working with it open; on a phone it covers it,
 over a dark veil. At the top, "Assistant", "New conversation" once there is one and the "Close" ×. In the middle, the
 conversation: empty, the sparkles, the welcome sentence and the setup's shortcuts; then, the messages, each answer
@@ -554,7 +555,7 @@ On the Employees screens and the API documentation:
 | BASE-F135 | Talk to support in the chat | done |
 
 ### BASE-F01 See what the business still has to set up
-<!-- from WORKBOOK.md sha256:49193a64fb71 -->
+<!-- from WORKBOOK.md sha256:d16981332772 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, The "You cannot issue invoices yet" notice
@@ -562,7 +563,7 @@ Steps:
   1. They come into the Home. In "Finish setting up your business" they see how many steps are done and a
      bar.
   2. Below, the steps left: first the ones that stop invoicing ("Needed to invoice", in red) and then the
-     "Important" ones, each group in the order the apps set, also on a phone, where only two rows fit. The
+     "Important" ones, each group in the order the apps set, also on a narrow screen, where only two rows fit. The
      "Recommended" ones show folded only if nothing else is left. "View all" shows every step, the done ones
      too, in the order the apps set.
   3. The platform's are "Your apps" (turn on at least one business app; Taxes, which every business is born
@@ -656,7 +657,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:ef31a26b4e5a -->
+<!-- from WORKBOOK.md sha256:052a85e49a7c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -672,7 +673,8 @@ Steps:
   2. The ones opened most in this browser go first.
   3. They tap a tile: the first screen of the app the person can open opens. An app that is being turned on says
      "Activating…" and opens nothing.
-  4. On a phone, with six apps or more, the first four show and "View all apps", which shows the rest.
+  4. On a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the first four
+     show and "View all apps", which shows the rest.
      "Add apps", the last one, leads to Apps.
   5. To leave an app, the bar's back arrow: it is on every screen but the Home, also on the main screen of each app,
      always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
@@ -705,7 +707,7 @@ the server does not answer (offline or on a flaky network), the person stays whe
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46
 
 ### BASE-F06 See the apps' panels on the Home
-<!-- from WORKBOOK.md sha256:ed4311481f23 -->
+<!-- from WORKBOOK.md sha256:0d742a95716f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -715,9 +717,10 @@ Steps:
   2. Each panel is a card with its title and icon: a figure (with what it counts under its title, if its app
      says so), a list with bars, a timeline, a chart or a piece of its app's screen, with its texts in the
      language of whoever is looking. Each figure has the colour of its measure, the same on every screen: sales,
-     tickets and inventory, each its own. The board's first figures that have a colour head it in a row in
-     colour, one per colour and two to four; the others go in a light card with the colour on their icon, in
-     the order chosen. On a phone the figures go two by two. A figure with a state to watch (VeriFactu's
+     tickets and inventory, each its own. The board's first figures that have a colour go in a row in colour, one
+     per colour and two to four, where the first of them is: what comes before it in the order chosen stays above
+     the row (at first, the month’s income); the others go in a light card with the colour on their
+     icon, in the order chosen. On a phone the figures go two by two. A figure with a state to watch (VeriFactu's
      contingency queue when something waits or has already failed) says it in an orange or red tag with an
      icon, without changing the figure's colour. In a list with bars, each bar measures how big its figure is against the biggest
      one of the list, whatever its sign; a negative figure, such as a cash discrepancy where money was missing
@@ -1853,7 +1856,7 @@ If it fails: as in "See the business's country".
 Involved: BASE-F49
 
 ### BASE-F134 Put up the business's logo
-<!-- from WORKBOOK.md sha256:57852643cd19 -->
+<!-- from WORKBOOK.md sha256:420923219315 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1865,7 +1868,8 @@ Steps:
      leaves the business without a logo.
   3. The logo is one per business and whoever needs it uses it: the booking page shows it at the top and the receipt
      printer prints it in black and white, centred, on the receipt and on the invoice (under the fiscal QR, which goes
-     first) and at the very top of the table bill, if Printing's "Print the logo" is on.
+     first) and at the very top of the table bill, if Printing's "Print the logo" is on. The A4 of invoices and quotes
+     carries it on top, in colour, unless their template has a logo of its own.
 In: the image the business chooses.
 Out: the business's logo and its version for paper (black and white, at most 384 dots wide and 200 high, dithered),
 kept together; `base.business.get` gives both addresses (`logo_url`, `logo_print_url`), served from the business's own
@@ -1875,7 +1879,7 @@ pixels a side is refused under the picture ("This file is not a PNG image.", "Th
 the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
 it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
 the owner or an administrator changes the logo.".
-Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Change the business's language on erplora.com
 <!-- from WORKBOOK.md sha256:2cc38c90bc3e -->
@@ -2367,7 +2371,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:a490fba06472 -->
+<!-- from WORKBOOK.md sha256:1cc17e3e7bb0 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2375,7 +2379,8 @@ Steps:
   1. Tap "Files" in the side menu. While it loads: "Loading files…".
   2. See the tree of folders on the left (on a narrow screen, the "Folders" selector), the open folder's path, what
      it holds in "Grid" (what shows first) or in "List", and "Space": what the business's files and its apps' take,
-     against the plan's limit ("1.2 GB of 5 GB") or, if it has none, "1.2 GB used · No limit".
+     against the plan's limit ("1.2 GB of 5 GB") or, if it has none, "1.2 GB used · No limit". The copies the apps
+     keep of what they send (the PDF of each email of an invoice or a quote) do not count.
   3. Go into a folder by tapping it in the tree, in the grid or in the selector, and come back through the path. The
      open folder stays in the address, so it can be shared with the team.
   4. Search by name in "Search files…", only inside the open folder; with no results, "No file in this folder
@@ -2985,20 +2990,23 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:0063a7a68d0c -->
+<!-- from WORKBOOK.md sha256:8c6162c03908 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. With the session open, they tap the "Assistant" sparkles in the top bar, next to the bell. Tapping them again
-     closes it. On a phone, the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
+     closes it. On a narrow screen (a phone, or a tablet with the assistant's panel open, which leaves it about
+     460 px), the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
      bell and the help's "?" stay in sight: there, "Assistant" opens the panel as soon as the menu has finished
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
-     they can keep working with the panel open. On a phone it covers the screen, over a dark veil.
-  3. It closes with the "Close" ×, with the Esc key (wherever the cursor is, except in a window open over the
-     panel), by tapping the veil on a phone, by tapping the sparkles again or with "Go to …" in an answer
-     (BASE-F96).
+     they can keep working with the panel open, and the screen lays itself out by the width it has left (on the
+     tablet, about 460 px, as on a phone) and reads whole. On a phone it covers the screen, over a dark veil.
+  3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
+     tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
+     with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the
+     panel stays open; the next Esc closes the panel.
   4. If it is left open, it stays open on changing screen and on reloading: the device only remembers whether it was
      open or closed.
 In: the session.
@@ -3355,7 +3363,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:1b16923cc98c -->
+<!-- from WORKBOOK.md sha256:1da73e1d8f70 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3366,7 +3374,9 @@ Steps:
      was done (or it was cancelled, failed or was not allowed), "The assistant said it made a change, but no action
      was run. Nothing was changed." shows outside the bubble. Describing how a record is does not show it: "the name,
      which is already registered as…" or "a ticket whose customer has been deleted" speak of the record, not of a
-     change made in the turn.
+     change made in the turn. Nor does telling how it found what it only looked up in the turn ("the customer is
+     already registered", after reading the customers), or telling how something is in an answer that says it changed
+     nothing when no change was tried; what the assistant says it did itself ("I have created…") still shows it.
   3. If it writes an identifier that no lookup of the turn returned and that the person did not write: "This answer
      shows an identifier the assistant did not really read. Do not trust it.". The same with a web address: the
      assistant only gives the ones it looked up in the turn (a web search, an exchange rate or what a tool returned),
@@ -3639,7 +3649,7 @@ the support address to write to directly. In both cases what was written stays a
 Involved: BASE-F135, ACCOUNTS-F38
 
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:fc2d9d5f75fc -->
+<!-- from WORKBOOK.md sha256:c4022efe1019 -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
@@ -3651,7 +3661,9 @@ Steps:
   2. They write as in a chat and attach what is needed with the clip ("Attach files"): up to five files of any type per
      message, 20 MB in all, which they see before sending them and can remove. A message carries text (up to 10,000
      characters), files or both. Their account, the business, the screen they came from and their browser go with it.
-     Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it.
+     Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it. With a
+     keyboard and a mouse the cursor stays in the box to write the next one; on a touch screen the keyboard closes and
+     the box stays at the bottom, with the message in view.
   3. They see the whole conversation, support's messages with the name of who answers, and read back with "See earlier
      messages". Photos and videos show right there; any other file is downloaded. In the ERPlora app, a photo or a file,
      when tapped, is saved in the device's downloads folder, and a notice says where.
@@ -4299,7 +4311,7 @@ not see is refused as if they had no permission, doing nothing.
 Involved: BASE-F06, BASE-F07, BASE-F81, BASE-F82, BASE-F86, BASE-F125, SALE-F28, CUSTOMER-F31
 
 ### BASE-F125 A key stops working when whoever made it no longer may
-<!-- from WORKBOOK.md sha256:c7040bbe5159 -->
+<!-- from WORKBOOK.md sha256:5d420b8936d2 -->
 Status: done
 Actor: API (another program), owner, administrator
 Screen: none (it shows in what the API answers the other program)
@@ -4311,8 +4323,10 @@ Steps:
      operation only if its maker has its permission; it receives a piece of sensitive data (costs, contact details,
      the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); and in what has an
      owner (sales, tills, invoices, appointments, commissions) it reads everything only if its maker sees
-     everything, and otherwise only its maker's. When booking an appointment or serving a customer, the key stays on
-     the customer's side, as until today.
+     everything, and otherwise only its maker's. What the operation it opens reads inside another app (selling an
+     article by its line reads its card in Inventory) it reads if its maker may read it, as on the screen, and only
+     there: it opens none of that app's calls and changes nothing in it. When booking an appointment or serving a
+     customer, the key stays on the customer's side, as until today.
   3. If whoever made it has their role changed in erplora.com and loses a permission, the key loses it at the same
      time, without touching it: what needs it answers 403 `permission_denied`, and the data they no longer see comes
      empty.
