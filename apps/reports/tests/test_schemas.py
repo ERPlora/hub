@@ -1,0 +1,121 @@
+"""The schemas of Reports: what a block asks for (its sources checked against their own lists), a report's period, and
+the typed outputs the isolated function hands back."""
+
+import datetime as dt
+
+import pydantic
+import pytest
+
+from apps.reports.schemas import (
+    BlockAskIn,
+    ImageOut,
+    PeriodIn,
+    ReportCreateIn,
+    ReportTitleIn,
+    RunnerAnswer,
+    SourceIn,
+    TableOut,
+)
+
+CODE = 'show.text("ok")'
+
+
+def fields(error: pydantic.ValidationError) -> set[str]:
+    return {".".join(str(part) for part in item["loc"]) for item in error.errors()}
+
+
+# Sources
+
+
+def test_a_source_is_one_of_the_lists_reports_reads():
+    assert SourceIn(key="sales").params == {}
+    with pytest.raises(pydantic.ValidationError) as refused:
+        SourceIn(key="payroll")
+    assert fields(refused.value) == {"key"}
+
+
+def test_a_sources_filters_are_its_lists_own_and_checked_as_it_checks_them():
+    assert SourceIn(key="sales", params={"status": "completed", "date_from": "2026-11-01"}).params == {
+        "status": "completed",
+        "date_from": "2026-11-01",
+    }
+    with pytest.raises(pydantic.ValidationError) as refused:
+        SourceIn(key="sales", params={"status": "pending"})
+    assert fields(refused.value) == {"params.status"}
+
+
+def test_paging_is_reports_own_and_never_a_filter():
+    with pytest.raises(pydantic.ValidationError) as refused:
+        SourceIn(key="products", params={"limit": 5})
+    assert fields(refused.value) == {"params.limit"}
+
+
+# What a block asks for
+
+
+def test_a_block_asks_with_its_words_its_code_and_one_to_four_sources():
+    asked = BlockAskIn(request="  Sales this month ", code=CODE, sources=[{"key": "sales"}])
+    assert (asked.request, asked.block_id) == ("Sales this month", None)
+    for sources in ([], [{"key": "sales"}] * 5):
+        with pytest.raises(pydantic.ValidationError) as refused:
+            BlockAskIn(request="Sales", code=CODE, sources=sources)
+        assert fields(refused.value) == {"sources"}
+
+
+@pytest.mark.parametrize(("field", "value"), [("request", " "), ("request", "x" * 501), ("code", ""), ("code", "x" * 50_001)])
+def test_the_words_and_the_code_have_their_limits(field, value):
+    with pytest.raises(pydantic.ValidationError) as refused:
+        BlockAskIn(**{"request": "Sales", "code": CODE, "sources": [{"key": "sales"}], field: value})
+    assert fields(refused.value) == {field}
+
+
+# A report's period and title
+
+
+def test_a_relative_period_takes_no_days_of_its_own():
+    period = PeriodIn(period="this_month", period_from="2026-01-01", period_to="2026-01-31")
+    assert (period.period, period.period_from, period.period_to) == ("this_month", None, None)
+
+
+def test_a_custom_period_needs_both_days_in_order():
+    period = PeriodIn(period="custom", period_from="2026-10-05", period_to="2026-10-11")
+    assert (period.period_from, period.period_to) == (dt.date(2026, 10, 5), dt.date(2026, 10, 11))
+    for days in ({"period_from": "2026-10-05"}, {"period_from": "2026-10-11", "period_to": "2026-10-05"}):
+        with pytest.raises(pydantic.ValidationError) as refused:
+            PeriodIn(period="custom", **days)
+        assert fields(refused.value) == {"period_to"}
+
+
+def test_a_new_report_starts_with_this_month_and_no_data_of_its_own():
+    report = ReportCreateIn()
+    assert (report.title, report.period, report.sources) == ("", "this_month", [])
+
+
+@pytest.mark.parametrize("title", ["", "   ", "x" * 121])
+def test_a_saved_title_is_one_to_120_characters(title):
+    with pytest.raises(pydantic.ValidationError) as refused:
+        ReportTitleIn(id="0193b3c2-7f00-7000-8000-000000000001", title=title)
+    assert fields(refused.value) == {"title"}
+
+
+# What the function hands back
+
+
+def test_the_outputs_are_told_apart_by_their_type():
+    answer = RunnerAnswer.model_validate({
+        "ok": True,
+        "outputs": [
+            {"type": "table", "columns": ["Product", "Units"], "rows": [["Caña", 18]]},
+            {"type": "image", "media_type": "image/png", "data": "iVBORw0KGgo="},
+        ],
+        "stdout": "",
+        "duration_ms": 10,
+    })
+    assert [type(output) for output in answer.outputs] == [TableOut, ImageOut]
+
+
+def test_a_failed_answer_says_its_error_and_a_good_one_needs_none():
+    with pytest.raises(pydantic.ValidationError):
+        RunnerAnswer.model_validate({"ok": False, "stdout": "", "duration_ms": 1})
+    with pytest.raises(pydantic.ValidationError):
+        RunnerAnswer.model_validate({"ok": False, "error": {"kind": "segfault", "message": "x"}})

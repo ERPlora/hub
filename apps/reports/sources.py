@@ -1,0 +1,237 @@
+"""The data a block reads. Each source is the list of an app, called by its name with the context of whoever asks
+(``base.operations.call``): its permission, the app being on and the columns that person may see apply as on its
+screen. Reports requires no app and never touches another app's models.
+
+A source is read whole, page after page in the order its rows were created, so a row that arrives meanwhile goes at
+the end instead of shifting the pages. It goes to the isolated function as a CSV: the amounts in units of their
+currency (never cents) and the moments on the business's clock, without a zone, so a block groups by the business's
+day and hour. Too much data is refused before the calculation, never calculated on half of it."""
+
+import csv
+import datetime as dt
+import io
+import json
+import typing
+from dataclasses import dataclass
+from decimal import Decimal
+
+from django.utils import timezone
+from django.utils.functional import Promise
+from django.utils.text import capfirst
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import AppInactive, PermissionDenied
+from live.operations import UnknownOperation, registry
+from pydantic import BaseModel
+
+from base import operations as platform
+from base.apps_on import active_apps
+from base.business import business_zone, currency_decimals
+from base.entitlement import EntitlementBlocked
+from base.exports import visible_columns
+
+#: Rows a list gives at most per call.
+PAGE = 100
+#: Rows a source may have at most; its first page's ``total`` says it before anything else is read.
+MAX_ROWS = 50_000
+#: Bytes a source may weigh at most in the call to the function, which takes 6 MB in all.
+MAX_SOURCE_BYTES = 5_000_000
+#: Reports reads every row, in its own order: a list's paging and its order are never a filter of a source.
+PAGING = frozenset({"limit", "offset", "sort", "dir", "descending"})
+
+TOO_LARGE = _("There is too much data in %(source)s to calculate at once: shorten the period or filter more.")
+FORBIDDEN = _("You cannot see %(source)s: ask whoever runs the business for that permission.")
+UNAVAILABLE = _("%(source)s are not available: their app is off.")
+
+
+@dataclass(frozen=True)
+class Source:
+    key: str
+    operation: str
+    #: What a sentence calls it, with its article: «the sales».
+    label: Promise
+    #: The order its pages are read in: creation, oldest first.
+    order: dict
+    #: The filters of its list that the report's period sets: its first and last day.
+    date_filters: tuple[str, str] | None = None
+
+    @property
+    def app(self) -> str:
+        return self.operation.split(".", 1)[0]
+
+
+SOURCES: dict[str, Source] = {
+    source.key: source
+    for source in (
+        Source("sales", "sale.sale.list", _("the sales"), {"sort": "created_at", "dir": "asc"}, ("date_from", "date_to")),
+        Source("products", "inventory.product.list", _("the products"), {"sort": "created_at"}),
+        Source("customers", "customer.customer.list", _("the customers"), {"sort": "created_at", "descending": False}),
+        Source(
+            "invoices",
+            "invoice.invoice.list",
+            _("the invoices"),
+            {"sort": "issued_at", "dir": "asc"},
+            ("issue_date_from", "issue_date_to"),
+        ),
+        Source(
+            "cash_sessions",
+            "cash_register.session.list",
+            _("the cash register sessions"),
+            {"sort": "opened_at", "dir": "asc"},
+            ("opened_from", "opened_to"),
+        ),
+    )
+}
+
+
+class SourceRefused(Exception):
+    """A source that cannot be read for this block: ``code`` is the block's error, ``message`` what the person reads."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+@dataclass(frozen=True)
+class SourceData:
+    key: str
+    rows: int
+    content: str
+    #: Its bytes in the call to the function, as JSON writes it there.
+    size: int
+
+
+def available(ctx: OperationContext) -> list[Source]:
+    """The sources ``ctx``'s person may use: their app on in the business and their list theirs to read."""
+    on = active_apps(ctx.scope)
+    return [
+        source
+        for source in SOURCES.values()
+        if source.app in on and source.operation in registry and ctx.has(registry[source.operation].permission)
+    ]
+
+
+def row_schema(source: Source) -> type[BaseModel]:
+    """The schema of one row of ``source``'s list."""
+    return typing.get_args(registry[source.operation].output.model_fields["rows"].annotation)[0]
+
+
+def columns(ctx: OperationContext, source: Source) -> list[str]:
+    """The columns of ``source`` that ``ctx``'s person sees, in the order of its list."""
+    return visible_columns(ctx, row_schema(source))
+
+
+def money_columns(source: Source) -> frozenset[str]:
+    """The columns of ``source`` that hold an amount, in minor units in its list."""
+    properties = row_schema(source).model_json_schema()["properties"]
+    return frozenset(name for name, prop in properties.items() if prop.get("money") is True)
+
+
+def filters(source: Source, params: dict, period: tuple[dt.date | None, dt.date | None]) -> dict:
+    """What ``source``'s list is asked with: the block's ``params``, with the report's ``period`` over its date filters,
+    in Reports' own order."""
+    asked = dict(params)
+    start, end = period
+    if source.date_filters and start is not None and end is not None:
+        asked[source.date_filters[0]] = start.isoformat()
+        asked[source.date_filters[1]] = end.isoformat()
+    return {**asked, **source.order}
+
+
+def read(ctx: OperationContext, asked, period: tuple[dt.date | None, dt.date | None]) -> SourceData:
+    """The whole of the source ``asked`` names (a ``SourceIn``) for ``ctx``'s person, filtered by its params and by
+    ``period``, as a CSV; ``SourceRefused`` when it cannot be read or is too large."""
+    source = SOURCES[asked.key]
+    sheet = _Sheet(ctx, source)
+    wanted = filters(source, asked.params, period)
+    offset = 0
+    while True:
+        page = _page(ctx, source, {**wanted, "limit": PAGE, "offset": offset})
+        if page.total > MAX_ROWS:
+            raise _too_large(source)
+        sheet.add(page.rows)
+        offset += PAGE
+        if len(page.rows) < PAGE or offset >= page.total:
+            return sheet.data()
+
+
+def _page(ctx: OperationContext, source: Source, data: dict):
+    try:
+        return platform.call(ctx, source.operation, data)
+    except PermissionDenied:
+        raise SourceRefused("source_forbidden", gettext(FORBIDDEN) % {"source": gettext(source.label)}) from None
+    except (AppInactive, EntitlementBlocked, UnknownOperation):
+        message = capfirst(gettext(UNAVAILABLE) % {"source": gettext(source.label)})
+        raise SourceRefused("source_unavailable", message) from None
+
+
+def _too_large(source: Source) -> SourceRefused:
+    return SourceRefused("source_too_large", gettext(TOO_LARGE) % {"source": gettext(source.label)})
+
+
+class _Sheet:
+    """The CSV of a source as its pages arrive, each row once, measured as it goes so as to stop at the limit."""
+
+    def __init__(self, ctx: OperationContext, source: Source) -> None:
+        self.source = source
+        self.columns = columns(ctx, source)
+        self.money = money_columns(source) & set(self.columns)
+        self.zone = business_zone()
+        self.decimals = currency_decimals(platform.business_currency(ctx.scope))
+        self.seen: set = set()
+        self.parts: list[str] = []
+        self.rows = 0
+        self.size = 2  # the quotes around the content
+        self._write([self.columns])
+
+    def add(self, rows: list) -> None:
+        fresh = [row for row in rows if self._first_time(row)]
+        self._write([self._cells(row) for row in fresh])
+        self.rows += len(fresh)
+
+    def data(self) -> SourceData:
+        return SourceData(key=self.source.key, rows=self.rows, content="".join(self.parts), size=self.size)
+
+    def _first_time(self, row) -> bool:
+        key = getattr(row, "id", None)
+        if key is None:
+            return True
+        if key in self.seen:
+            return False
+        self.seen.add(key)
+        return True
+
+    def _write(self, lines: list[list[str]]) -> None:
+        buffer = io.StringIO()
+        csv.writer(buffer, lineterminator="\n").writerows(lines)
+        text = buffer.getvalue()
+        # As JSON carries it to the function: without its quotes, which the content's own were counted for.
+        self.size += len(json.dumps(text, ensure_ascii=False).encode()) - 2
+        if self.size > MAX_SOURCE_BYTES:
+            raise _too_large(self.source)
+        self.parts.append(text)
+
+    def _cells(self, row) -> list[str]:
+        values = row.model_dump()
+        decimals = values.get("currency_decimals", self.decimals)
+        return [self._cell(values.get(name), decimals if name in self.money else None) for name in self.columns]
+
+    def _cell(self, value, decimals: int | None) -> str:
+        if value is None:
+            return ""
+        if decimals is not None and isinstance(value, int):
+            return f"{Decimal(value).scaleb(-decimals):.{decimals}f}"
+        return self._text(value)
+
+    def _text(self, value) -> str:
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        if isinstance(value, dt.datetime) and timezone.is_aware(value):
+            return timezone.localtime(value, self.zone).replace(tzinfo=None).isoformat()
+        if isinstance(value, dt.date | dt.time):
+            return value.isoformat()
+        if isinstance(value, list | dict):
+            return json.dumps(value, ensure_ascii=False, default=str)
+        return str(value)

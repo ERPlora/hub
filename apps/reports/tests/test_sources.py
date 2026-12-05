@@ -1,0 +1,176 @@
+"""The data a block reads: each source is the list of its app, called by its name with the context of whoever asks,
+page after page up to the whole filtered set, as a CSV with the columns that person sees, the amounts in units of
+their currency and the moments on the business's clock. Too much data is refused before anything is calculated."""
+
+import csv
+import datetime as dt
+import io
+
+import pytest
+from django.utils import timezone
+from live.context import OperationContext
+
+from apps.customer.models import Customer
+from apps.inventory.models import Product
+from apps.reports import sources
+from apps.reports.schemas import SourceIn
+from base import activation
+from base.business import business_zone
+from base.models.activation import AppActivation
+
+from .conftest import HUB_DB, A, ctx_for
+
+pytestmark = HUB_DB
+
+WHOLE_TIME = (None, None)
+
+
+def ctx_with(*permissions: str) -> OperationContext:
+    return OperationContext(scope=A, actor="tester", permissions=frozenset(permissions), language="en")
+
+
+def table(data: sources.SourceData) -> list[dict]:
+    return list(csv.DictReader(io.StringIO(data.content)))
+
+
+def read(key: str, ctx: OperationContext | None = None, period=WHOLE_TIME, **params) -> sources.SourceData:
+    return sources.read(ctx or ctx_for("hub_admin"), SourceIn(key=key, params=params), period)
+
+
+def turn_off(label: str) -> None:
+    assert AppActivation.objects.filter(host=A.key, app=label).update(state="off", chosen=False) == 1
+    activation.forget(A.key)
+
+
+# Which sources a person may use
+
+
+def test_an_admin_with_every_app_on_has_the_five_sources():
+    assert [source.key for source in sources.available(ctx_for("hub_admin"))] == [
+        "sales",
+        "products",
+        "customers",
+        "invoices",
+        "cash_sessions",
+    ]
+
+
+def test_a_person_has_only_the_sources_whose_list_they_may_read():
+    ctx = ctx_with("inventory.view_product", "customer.view")
+    assert [source.key for source in sources.available(ctx)] == ["products", "customers"]
+
+
+def test_the_source_of_an_app_turned_off_is_not_offered():
+    turn_off("customer")
+    assert "customers" not in [source.key for source in sources.available(ctx_for("hub_admin"))]
+
+
+# Reading a source
+
+
+def test_a_source_is_its_list_whole_as_a_csv_with_amounts_in_units_and_moments_on_the_businesss_clock():
+    bought = dt.datetime(2026, 11, 3, 22, 30, tzinfo=dt.UTC)
+    Customer.objects.create(name="Ana García", total_spent=1550, total_purchases=3, last_purchase_at=bought)
+    data = read("customers")
+    [row] = table(data)
+    assert (data.key, data.rows) == ("customers", 1)
+    assert (row["name"], row["total_spent"], row["total_purchases"]) == ("Ana García", "15.50", "3")
+    assert row["last_purchase_at"] == timezone.localtime(bought, business_zone()).replace(tzinfo=None).isoformat()
+
+
+def test_moments_of_summer_and_winter_go_on_the_businesss_clock_with_no_offset_so_pandas_reads_them_as_dates():
+    """Madrid, the deployment's zone for a business without its own: 22:30 UTC is 00:30 the next day in summer and
+    23:30 in winter. With their offsets (+02:00 and +01:00) mixed in a column, pandas would leave it as text."""
+    Customer.objects.create(name="Summer", last_purchase_at=dt.datetime(2026, 6, 30, 22, 30, tzinfo=dt.UTC))
+    Customer.objects.create(name="Winter", last_purchase_at=dt.datetime(2026, 11, 3, 22, 30, tzinfo=dt.UTC))
+    assert [row["last_purchase_at"] for row in table(read("customers"))] == ["2026-07-01T00:30:00", "2026-11-03T23:30:00"]
+
+
+def test_every_page_is_read_once_in_the_order_they_were_created():
+    for number in range(250):
+        Customer.objects.create(name=f"Customer {number:03}")
+    names = [row["name"] for row in table(read("customers"))]
+    assert names == [f"Customer {number:03}" for number in range(250)]
+
+
+def test_an_empty_source_is_its_columns_alone():
+    data = read("customers")
+    assert data.rows == 0
+    assert data.content.splitlines()[0].startswith("id,name,")
+    assert table(data) == []
+
+
+def test_a_column_the_person_does_not_see_does_not_go():
+    Product.objects.create(name="Caña", sku="CANA", price=180, cost=60)
+    seen = table(read("products", ctx_with("inventory.view_product")))[0]
+    assert "cost" not in seen and seen["price"] == "1.80"
+    assert table(read("products", ctx_for("hub_admin")))[0]["cost"] == "0.60"
+
+
+def test_the_filters_of_the_list_apply():
+    Customer.objects.create(name="Ana", is_active=True)
+    Customer.objects.create(name="Bea", is_active=False)
+    assert [row["name"] for row in table(read("customers", is_active=False))] == ["Bea"]
+
+
+# What is refused before anything is calculated
+
+
+def test_more_rows_than_the_limit_are_refused_without_reading_them(monkeypatch):
+    monkeypatch.setattr(sources, "MAX_ROWS", 3)
+    for number in range(4):
+        Customer.objects.create(name=f"Customer {number}")
+    with pytest.raises(sources.SourceRefused) as refused:
+        read("customers")
+    assert refused.value.code == "source_too_large"
+    assert "customers" in refused.value.message.lower()
+
+
+def test_more_bytes_than_the_limit_are_refused(monkeypatch):
+    monkeypatch.setattr(sources, "MAX_SOURCE_BYTES", 400)
+    for number in range(20):
+        Customer.objects.create(name=f"Customer with a rather long name {number}")
+    with pytest.raises(sources.SourceRefused) as refused:
+        read("customers")
+    assert refused.value.code == "source_too_large"
+
+
+def test_a_source_the_person_may_not_read_is_refused_by_name():
+    with pytest.raises(sources.SourceRefused) as refused:
+        read("customers", ctx_with("inventory.view_product"))
+    assert refused.value.code == "source_forbidden"
+    assert "customers" in refused.value.message.lower()
+
+
+def test_a_source_whose_app_is_off_is_unavailable():
+    turn_off("customer")
+    with pytest.raises(sources.SourceRefused) as refused:
+        read("customers")
+    assert refused.value.code == "source_unavailable"
+
+
+# The period and the order
+
+
+def test_the_period_overrides_the_date_filters_of_a_source_that_has_them_and_the_order_is_reports_own():
+    sales = sources.SOURCES["sales"]
+    asked = {"status": "completed", "date_from": "2026-01-01"}
+    period = (dt.date(2026, 11, 1), dt.date(2026, 11, 30))
+    assert sources.filters(sales, asked, period) == {
+        "status": "completed",
+        "date_from": "2026-11-01",
+        "date_to": "2026-11-30",
+        "sort": "created_at",
+        "dir": "asc",
+    }
+    assert sources.filters(sales, asked, WHOLE_TIME)["date_from"] == "2026-01-01"
+
+
+def test_a_source_without_dates_keeps_its_filters_whatever_the_period():
+    customers = sources.SOURCES["customers"]
+    period = (dt.date(2026, 11, 1), dt.date(2026, 11, 30))
+    assert sources.filters(customers, {"is_active": True}, period) == {
+        "is_active": True,
+        "sort": "created_at",
+        "descending": False,
+    }
