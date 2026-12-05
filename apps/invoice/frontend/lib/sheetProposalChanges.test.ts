@@ -4,7 +4,7 @@ import { EUR, PAINTING } from '../__tests__/proposals';
 import { changeWaiting } from './sheetProposalChanges';
 import type { Proposal, ProposalSheet } from './sheetProposals';
 
-const SHEET: ProposalSheet = { lines: PAINTING, money: EUR, locale: 'es', defaultRate: '21', fixedRows: false };
+const SHEET: ProposalSheet = { lines: PAINTING, money: EUR, locale: 'es', defaultRate: '21' };
 const IMPORTED: Proposal = {
   id: 1,
   kind: 'rows',

@@ -1034,7 +1034,7 @@ The unit of a product with stock is not changed.
 Involved: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35
 
 ### INVENTORY-F27 Hand the catalog to the till, to Kitchen and to Menus
-<!-- from WORKBOOK.md sha256:be8537894c61 -->
+<!-- from WORKBOOK.md sha256:ae694f7c538d -->
 Status: done
 Actor: system
 Screen: none
@@ -1062,7 +1062,7 @@ that cannot be completed without that item leaves the till (COMBO-F12). The sale
 stock: the till neither shows nor checks how many units are left.
 If it fails: whoever asks decides. Sales refuses a catalog line if it cannot read the sales catalog and
 warns on the till if Inventory is active and does not answer; Kitchen is left without routing options.
-Involved: COMBO-F06, KITCHEN-F04, SALE-F01, INVENTORY-F29, INVENTORY-F36, WEBSITE-F05
+Involved: COMBO-F06, KITCHEN-F04, SALE-F01, INVENTORY-F29, INVENTORY-F36, WEBSITE-F05, INVOICE-F47
 
 ### INVENTORY-F28 Complete the first step "Your catalog"
 <!-- from WORKBOOK.md sha256:43a7d50e4571 -->

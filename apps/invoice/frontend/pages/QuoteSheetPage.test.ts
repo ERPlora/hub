@@ -3,6 +3,7 @@
 // whoever only looks) shown as the A4 the server prints, and what the page says while it loads, when the quote is not
 // found and when it cannot be saved.
 import { AppPage } from '@erplora/ui/shell';
+import { IonButton } from '@ionic/vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
@@ -121,6 +122,30 @@ describe('QuoteSheetPage: a saved quote', () => {
     await click(s.find('quote-sheet-convert').element);
     await flush();
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/quotes/q1/invoice');
+  });
+
+  it('a quote invoiced in part says so with each of its invoices, and still opens the sheet of the next one', async () => {
+    const s = await setup('q1');
+    const invoices = [
+      { id: 'i1', number: 'FACT-2026-000001' },
+      { id: 'i2', number: 'FACT-2026-000002' },
+    ];
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'partially_invoiced', invoices });
+    expect(s.text('quote-sheet-status')).toBe('Partially invoiced');
+    expect(s.text('quote-sheet-answered')).toContain('Partially invoiced in FACT-2026-000001 and FACT-2026-000002');
+    const links = s.wrapper.findAllComponents(IonButton).filter((button) => button.attributes('data-testid') === 'quote-sheet-invoice-link');
+    expect(links.map((link) => [plain(link.text()), link.props('routerLink')])).toEqual([
+      ['FACT-2026-000001', '/invoice/invoices/i1'],
+      ['FACT-2026-000002', '/invoice/invoices/i2'],
+    ]);
+    expect(s.text('quote-sheet-convert')).toBe('Convert into invoice');
+  });
+
+  it('a quote invoiced in full names its invoices and is no longer converted', async () => {
+    const s = await setup('q1', { locale: 'es' });
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i1', number: 'FACT-2026-000001' }] });
+    expect([s.text('quote-sheet-status'), s.find('quote-sheet-convert').exists()]).toEqual(['Facturado', false]);
+    expect(s.text('quote-sheet-answered')).toContain('Facturado en FACT-2026-000001');
   });
 
   it('whoever only looks sees its A4 and downloads its PDF', async () => {
