@@ -110,7 +110,8 @@ def _source_text(ctx: OperationContext, source: sources.Source) -> str:
     accepted = registry[source.operation].input.model_json_schema()["properties"]
     filters = ", ".join(f"{name} ({_kind(prop)})" for name, prop in accepted.items() if name not in sources.PAGING)
     dated = "; the report's period sets its dates" if source.date_filters else "; it has no dates of the period"
-    return f"{str(source.label).capitalize()}{dated}. Columns: {columns}. Filters in params: {filters}."
+    about = f" {source.about}" if source.about else ""
+    return f"{str(source.label).capitalize()}{dated}.{about} Columns: {columns}. Filters in params: {filters}."
 
 
 def _kind(prop: dict) -> str:

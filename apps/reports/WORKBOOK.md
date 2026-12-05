@@ -477,12 +477,14 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **Los datos entran solo por las consultas de lista de las apps**, llamadas por su nombre con el contexto de quien pide
   o abre (`base.operations.call`): su permiso y sus datos ocultos según el rol se aplican solos, y las columnas que la
   persona no ve no salen (`base.exports.visible_columns`). Sin `requires`: una fuente de una app apagada no se ofrece
-  ni se lee. Las cinco fuentes son las de Ventas, Productos, Clientes, Facturas y Caja (sus sesiones), leídas de 100 en
-  100 en orden de creación hasta el conjunto entero.
+  ni se lee. Las seis fuentes son las de Ventas (las ventas y sus líneas, `sale.sale_line.list`), Productos, Clientes,
+  Facturas y Caja (sus sesiones), leídas de 100 en 100 en orden de creación hasta el conjunto entero. Las líneas de las
+  ventas son las que contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo
+  dice de esa fuente.
 - **Las horas, en el reloj del negocio y sin desfase**: con desfases de verano e invierno mezclados, pandas dejaría la
   columna como texto y el bloque no agruparía por día ni por hora. Los importes, en unidades de su moneda.
-- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas, facturas y caja) y llega
-  al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
+- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas y
+  caja) y llega al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
 - **El último resultado** se guarda con el bloque, firmado por quien lo calculó, y `reports.report.detail` solo se lo
   enseña a esa persona: otra pudo ver columnas que esta no ve, así que lo calcula otra vez con las suyas.
 - **Topes**: 30 segundos de código por cálculo; 50.000 filas (`MAX_ROWS`, que dice el primer `total` sin leer más) y
@@ -529,8 +531,6 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   (`listed = False`) ni tiene `navigation`.
 - **Analizar** en las cinco listas (una pieza de `base`, hermana de `ExportButton`), las preguntas sugeridas, exportar
   (el PDF con WeasyPrint y el Excel con XlsxWriter, que el Hub ya usa) y el bloque en Inicio (`on_home`).
-- Una lista de las líneas de las ventas: sin ella, «¿qué productos se venden más?» no tiene de dónde salir, porque
-  ninguna de las cinco fuentes dice qué se vendió de cada producto. Esa lectura se añade en Ventas, con su permiso.
 - Nada de Informes viaja en la copia del negocio (`blueprint_stays`).
 - Mandar un informe por correo cada cierto tiempo.
 - Compartir un informe fuera del negocio o con un enlace.

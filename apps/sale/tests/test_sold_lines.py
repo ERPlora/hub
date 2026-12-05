@@ -1,0 +1,152 @@
+"""The lines of the sales, one per row (SALE-F43): each with its sale and what was sold, found by the same filters as the
+sales list, read by the same people (an employee, the lines of their own sales) and paged as it pages, only in the
+business's own database."""
+
+import datetime as dt
+import json
+from decimal import Decimal
+
+import pytest
+from live.context import OperationContext, system_context
+from live.errors import PermissionDenied
+
+from apps.sale.models.sales import Sale
+from apps.sale.tests.conftest import HOST, HUB_DB, A, B, ctx_for, professional, run
+from base.tenancy.context import use_hub
+
+pytestmark = HUB_DB
+
+CARD = [{"method": "card"}]
+
+
+@pytest.fixture
+def menu(product):
+    """A coffee of 1,50 in Inventory's category «Drinks», and a lunch of 12,00 in none."""
+    coffee = product("Coffee", "COF", 150, "restaurant.drink")
+    drinks = run("inventory.category.create", {"name": "Drinks"}, system_context(A))
+    run("inventory.product_category.add", {"product": "COF", "category_id": str(drinks.id)}, system_context(A))
+    lunch = product("Lunch", "LUN", 1200, "restaurant.food")
+    return {"coffee": coffee, "drinks": drinks, "lunch": lunch}
+
+
+def charge(key: str, *lines: dict, ctx: OperationContext | None = None, **more):
+    lines = lines or ({"product": "COF", "quantity": "2"}, {"product": "LUN"})
+    return run("sale.sale.complete", {"idempotency_key": key, "lines": list(lines), "payments": CARD, **more}, ctx)
+
+
+def listed(ctx: OperationContext | None = None, **params):
+    return run("sale.sale_line.list", params, ctx)
+
+
+def sold(page) -> list[tuple[str, str]]:
+    return [(row.number, row.name) for row in page.rows]
+
+
+# What each row says
+
+
+def test_each_line_charged_is_a_row_with_its_sale_and_what_was_sold(menu):
+    sale = Sale.objects.get(pk=charge("lines-key-0001").id)
+    coffee, lunch = listed(sort="created_at", dir="asc").rows
+    assert (coffee.id, lunch.id) == tuple(sale.lines.order_by("position").values_list("id", flat=True))
+    for row in (coffee, lunch):
+        assert (row.sale_id, row.number, row.business_day, row.created_at, row.status) == (
+            sale.id,
+            sale.number,
+            sale.business_day,
+            sale.created_at,
+            "completed",
+        )
+        assert (row.currency, row.currency_decimals) == ("EUR", 2)
+    assert (coffee.product_id, coffee.name, coffee.category_id) == (menu["coffee"].id, "Coffee", menu["drinks"].id)
+    assert (coffee.quantity, coffee.unit_price, coffee.discount_percent, coffee.line_total) == (
+        Decimal("2"),
+        150,
+        Decimal("0"),
+        300,
+    )
+    assert (lunch.product_id, lunch.name, lunch.category_id, lunch.line_total) == (menu["lunch"].id, "Lunch", None, 1200)
+
+
+def test_a_line_says_its_own_discount_and_its_total_after_it(menu):
+    run("sale.settings.update", {"max_discount_percent": 10})
+    order = run("sale.order.open", {"lines": [{"product": "COF", "quantity": "2"}]})
+    ref = {"order_id": str(order.id), "line_id": str(order.lines[0].id)}
+    run("sale.order.set_line_discount", {**ref, "discount_percent": "10"})
+    run("sale.sale.complete", {"idempotency_key": "lines-discount-01", "order_id": str(order.id), "payments": CARD})
+    (row,) = listed().rows
+    assert (row.discount_percent, row.line_total) == (Decimal("10.00"), 270)
+
+
+def test_a_line_says_who_served_its_sale(menu):
+    lucia = professional("Lucía")
+    charge("lines-staff-0001", staff_id=str(lucia))
+    charge("lines-staff-0002")
+    assert {row.staff_id for row in listed(staff_id=str(lucia)).rows} == {lucia}
+    assert {row.staff_id for row in listed().rows} == {lucia, None}
+
+
+# Found by the sales list's filters
+
+
+def test_the_filters_of_the_sales_list_find_the_lines_of_the_sales_they_find(menu, today):
+    by_card = charge("lines-filter-0001")
+    in_cash = charge("lines-filter-0002", payments=[{"method": "cash", "tendered": 1500}])
+    assert {row.number for row in listed(payment_method_name="Cash").rows} == {in_cash.number}
+    assert sold(listed(number=by_card.number, sort="created_at", dir="asc")) == [
+        (by_card.number, "Coffee"),
+        (by_card.number, "Lunch"),
+    ]
+    assert listed(date_from=today, date_to=today).total == 4
+    assert listed(date_from=today + dt.timedelta(days=1)).total == 0
+    assert listed(status="voided").total == 0
+
+
+# Paged and ordered as a list
+
+
+def test_the_lines_come_in_pages_in_the_order_their_sales_were_charged_and_the_receipt_s(menu):
+    numbers = [charge(f"lines-page-000{n}").number for n in range(3)]
+    first = listed(sort="created_at", dir="asc", limit=4)
+    rest = listed(sort="created_at", dir="asc", limit=4, offset=4)
+    assert (first.total, first.limit, rest.offset) == (6, 4, 4)
+    in_order = [(number, name) for number in numbers for name in ("Coffee", "Lunch")]
+    assert sold(first) + sold(rest) == in_order
+    assert sold(listed()) == in_order[::-1]
+    assert sold(listed(sort="number", dir="asc")) == in_order
+
+
+# Who reads them
+
+
+def http_lines(client) -> list[dict]:
+    response = client.get("/api/sale/sale_lines", HTTP_HOST=HOST)
+    assert response.status_code == 200, response.content
+    return response.json()["rows"]
+
+
+def test_an_employee_reads_only_the_lines_of_their_own_sales_and_a_manager_everyones(menu, people):
+    for name in ("ana", "bea"):
+        body = {"idempotency_key": f"lines-own-{name}-0001", "lines": [{"product": "COF"}], "payments": CARD}
+        response = people[name][1].post("/api/sale/sales", json.dumps(body), content_type="application/json", HTTP_HOST=HOST)
+        assert response.status_code == 201, response.content
+    numbers = {name: Sale.objects.get(idempotency_key=f"lines-own-{name}-0001").number for name in ("ana", "bea")}
+    assert [row["number"] for row in http_lines(people["ana"][1])] == [numbers["ana"]]
+    assert [row["number"] for row in http_lines(people["bea"][1])] == [numbers["bea"]]
+    assert {row["number"] for row in http_lines(people["marta"][1])} == set(numbers.values())
+
+
+def test_without_the_permission_to_see_sales_nothing_is_read(menu):
+    charge("lines-denied-0001")
+    with pytest.raises(PermissionDenied):
+        listed(OperationContext(scope=A, actor="x", permissions=frozenset({"inventory.view_product"})))
+
+
+def test_a_business_reads_only_the_lines_of_its_own_sales(menu, hub_b):
+    mine = charge("lines-tenant-0001")
+    with use_hub(hub_b):
+        data = {"name": "Tea", "sku": "TEA", "price": 200, "tax_category_key": "restaurant.drink"}
+        run("inventory.product.create", data, system_context(B))
+        theirs = charge("lines-tenant-0002", {"product": "TEA"}, ctx=ctx_for(scope=B))
+        assert sold(listed(ctx_for(scope=B))) == [(theirs.number, "Tea")]
+    assert {row.sale_id for row in listed().rows} == {mine.id}

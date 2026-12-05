@@ -299,7 +299,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:c8b24b2aee84 -->
+<!-- from WORKBOOK.md sha256:28b9f0cc00ea -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -345,6 +345,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F40 | See a dish's allergens when ordering it | common | done |
 | SALE-F41 | Mark the customer's allergy on a line | restaurant | done |
 | SALE-F42 | Choose the modifiers of a dish in a menu | restaurant | done |
+| SALE-F43 | Read what was sold line by line | common | done |
 
 ### SALE-F01 Sell and charge in cash
 <!-- from WORKBOOK.md sha256:4e7ab596ec4b -->
@@ -1663,6 +1664,28 @@ chosen without options, as today.
 Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, MODIFIER-F06,
 MODIFIER-F07, MODIFIER-F08
 
+### SALE-F43 Read what was sold line by line
+<!-- from WORKBOOK.md sha256:9b153d4477af -->
+Status: done
+Vertical: common
+Actor: employee (the lines of their sales), manager (everyone's)
+Screen: none (Reports, the assistant and the API read it)
+Steps:
+1. Reports, to answer "which products sell the most and which the least?" (REPORTS-F01), the assistant or an
+   integration through the API ask for the lines of the sales with the same filters as the sales list: search by
+   number or customer, status, payment, customer, professional, business days (inclusive) and the sale's total.
+2. Each line says its sale (number, business day, time of the charge and status), what was sold (the product, the name
+   the receipt prints it with and the product's category; a service or an open price has no product), the quantity,
+   the price per unit, the line's discount in %, the line's total and who served the sale.
+3. They arrive 100 at a time at most, sorted by the time of the charge or by their sale's number and, within each sale,
+   by the order of the receipt, one way or the other; unless told otherwise, the newest sale first.
+In: nothing from other apps.
+Out: nothing saved. Each person gets the lines of the sales they see in the sales list (SALE-F28): whoever does not
+see everyone's sales, only those of their own.
+If it fails: without the permission to see sales, nothing is read; a filter that cannot be read is refused on its
+field, as in the sales list.
+Involved: SALE-F28, REPORTS-F01
+
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:a9b0896d68e4 -->
 
@@ -1693,11 +1716,12 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:ad82ee2085da -->
+<!-- from WORKBOOK.md sha256:dd1c41015256 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending | see sales | F28, F29 | `sale.sale.list` |
+| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
 | The sale recorded with a charge attempt key | see sales | F06 | `sale.sale.by_idempotency_key` |
@@ -1846,7 +1870,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:dda6c0f4f0e5 -->
+<!-- from WORKBOOK.md sha256:35f9e308b837 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -1859,6 +1883,7 @@ the quick notes and what is refundable can be followed live.
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
+| Reports | Reads the sales and their lines, with the permissions of whoever asks, to calculate its blocks (REPORTS-F01) | `sale.sale.list`, `sale.sale_line.list` |
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:86f10b394ec6 -->
