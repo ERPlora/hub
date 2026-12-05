@@ -8,6 +8,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
+import { browserDownloads, outOfTheAppAfterEach } from '../../../../base/frontend/__tests__/app-download';
+import { SENT } from '../__tests__/emails';
 import { business, click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES } from '../__tests__/template';
@@ -22,6 +24,7 @@ vi.mock('@erplora/ui/components', async (importOriginal) =>
   (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
 );
 beforeEach(() => mocks.confirm.mockReset());
+outOfTheAppAfterEach();
 
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
@@ -98,9 +101,27 @@ describe('QuoteSheetPage: a saved quote', () => {
   it('says to whom and when each email went', async () => {
     const s = await setup('q1');
     await s.result('invoice.quote.get', { ...DRAFT, status: 'pending' });
-    const sent = { id: 'e1', to: 'lema@example.com', status: 'sent', requested_at: '2026-11-24T11:00:00Z', sent_at: '2026-11-24T11:00:05Z', reason: '' };
+    const sent = { id: 'e1', to: 'lema@example.com', status: 'sent', requested_at: '2026-11-24T11:00:00Z', sent_at: '2026-11-24T11:00:05Z', reason: '', copied: true, copy_error: '' };
     await s.result('invoice.quote_email.list', { customer_email: 'lema@example.com', emails: [sent] });
     expect(s.text('quote-sheet-emailed')).toMatch(/^Sent to lema@example\.com on .*2026/);
+    expect(accessibleName(s.find('quote-sheet-emailed-action').element)).toBe('Download the sent PDF');
+  });
+
+  it('each email that kept its PDF downloads it from its line', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...DRAFT, status: 'pending' });
+    await s.result('invoice.quote_email.list', { customer_email: '', emails: [{ ...SENT, id: 'e7' }] });
+    const asked: URL[] = [];
+    s.net.onApi(({ url }) => {
+      asked.push(new URL(url, 'http://localhost'));
+      return Response.json({ filename: 'PRE-2026-000001.pdf', content_type: 'application/pdf', content_base64: btoa('%PDF-1.7 sent') });
+    });
+    const saved = browserDownloads();
+    await click(s.find('quote-sheet-emailed-action').element);
+    await flush();
+    await flush();
+    expect(asked.map((url) => [url.pathname, Object.fromEntries(url.searchParams)])).toEqual([['/api/invoice/quote_emails/copy', { quote_id: 'q1', email_id: 'e7' }]]);
+    expect(saved.map((file) => file.name)).toEqual(['PRE-2026-000001.pdf']);
   });
 
   it('a pending quote is no longer marked as sent', async () => {

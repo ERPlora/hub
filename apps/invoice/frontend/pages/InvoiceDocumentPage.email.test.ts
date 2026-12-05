@@ -1,15 +1,21 @@
-// «Send by email» of the open invoice (INVOICE-F26): for whoever issues invoices, and what became of each email.
+// «Send by email» of the open invoice (INVOICE-F26): for whoever issues invoices, and what became of each email, with
+// the PDF it carried to download (INVOICE-F43).
 import { describe, expect, it } from 'vitest';
 
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { FAILED, SENT } from '../__tests__/emails';
 import { INVOICE, setup } from '../__tests__/invoice-document';
-import { ACCOUNTANT, EMPLOYEE, MANAGER, redNotices } from '../__tests__/mount-invoice';
+import { ACCOUNTANT, click, EMPLOYEE, flush, MANAGER, redNotices } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
 import type { InvoiceEmailOut } from '../operations/emails';
+import { browserDownloads, outOfTheAppAfterEach } from '../../../../base/frontend/__tests__/app-download';
+import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 
 const LIST = 'invoice.email.list';
+const COPY = { filename: 'FACT-2026-000001.pdf', content_type: 'application/pdf', content_base64: btoa('%PDF-1.7 sent') };
+
+outOfTheAppAfterEach();
 
 async function opened(emails: InvoiceEmailOut[] = [], options: Parameters<typeof setup>[0] = {}, customer_email: string | null = 'ana@example.com') {
   const s = await setup(options);
@@ -87,6 +93,26 @@ describe('InvoiceDocumentPage: «Send by email»', () => {
     expect(redNotices(s)).toBe(1);
     await s.result(LIST, { customer_email: '', emails: [SENT, FAILED] }, {}, 2);
     expect(s.find('invoice-document-email-failed').exists()).toBe(false);
+  });
+
+  it('each email that kept its PDF downloads it from its line, and one that left without it says why there', async () => {
+    const s = await opened([{ ...SENT, id: 'e3', copied: false, copy_error: 'A copy of the PDF was not kept.' }, SENT]);
+    const lines = s.wrapper.findAll('[data-testid="invoice-document-emailed"]');
+    expect(lines[0].find('[data-testid="invoice-document-emailed-action"]').exists()).toBe(false);
+    expect(lines[0].get('[data-testid="invoice-document-emailed-note"]').text()).toBe('A copy of the PDF was not kept.');
+    const button = lines[1].get('[data-testid="invoice-document-emailed-action"]');
+    expect(iconOnly(button)).toEqual(iconOnlyNamed('Download the sent PDF'));
+    const asked: URL[] = [];
+    s.net.onApi(({ url }) => {
+      asked.push(new URL(url, 'http://localhost'));
+      return Response.json(COPY);
+    });
+    const saved = browserDownloads();
+    await click(button.element);
+    await flush();
+    await flush();
+    expect(asked.map((url) => [url.pathname, Object.fromEntries(url.searchParams)])).toEqual([['/api/invoice/emails/copy', { invoice_id: 'i1', email_id: 'e1' }]]);
+    expect(saved.map((file) => file.name)).toEqual(['FACT-2026-000001.pdf']);
   });
 
   it('leaves the other buttons where they were', async () => {
