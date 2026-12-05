@@ -29,8 +29,10 @@ ROUTES = {
     ("GET", "/invoice/invoices/page", "invoice.invoice.page"),
     ("POST", "/invoice/invoices/print", "invoice.invoice.print"),
     ("GET", "/invoice/emails", "invoice.email.list"),
+    ("GET", "/invoice/emails/copy", "invoice.email.copy"),
     ("POST", "/invoice/emails/send", "invoice.email.send"),
     ("GET", "/invoice/invoices/line_defaults", "invoice.invoice.line_defaults"),
+    ("GET", "/invoice/catalog_items", "invoice.catalog_item.search"),
     ("POST", "/invoice/invoices", "invoice.invoice.create"),
     ("POST", "/invoice/invoices/from_sale", "invoice.invoice.create_from_sale"),
     ("POST", "/invoice/invoices/substitute", "invoice.invoice.substitute"),
@@ -74,6 +76,7 @@ ROUTES = {
     ("GET", "/invoice/quotes/pdf", "invoice.quote.pdf"),
     ("GET", "/invoice/quotes/page", "invoice.quote.page"),
     ("GET", "/invoice/quote_emails", "invoice.quote_email.list"),
+    ("GET", "/invoice/quote_emails/copy", "invoice.quote_email.copy"),
     ("POST", "/invoice/quote_emails/send", "invoice.quote_email.send"),
     ("GET", "/invoice/quote_numbering", "invoice.quote_numbering.get"),
     ("POST", "/invoice/quote_numbering", "invoice.quote_numbering.update"),
@@ -223,6 +226,23 @@ def test_an_employee_reads_issues_and_pays_but_neither_rectifies_nor_keeps_serie
             403,
             "permission_denied",
         ), path
+
+
+@HUB_DB
+def test_an_employee_searches_the_catalog_for_a_document(employee_client):
+    from live.context import system_context
+
+    from apps.invoice.tests.conftest import run
+
+    data = {"name": "Shampoo", "sku": "SHA", "price": 1210, "tax_category_key": "product.generic"}
+    run("inventory.product.create", data, system_context(A))
+    response = get(employee_client, "/invoice/catalog_items", search="sham", limit=5)
+    assert response.status_code == 200
+    answer = response.json()
+    assert answer["sources"] == ["product", "service"]
+    assert [(row["description"], row["unit_price"], row["tax_rate"]) for row in answer["rows"]] == [
+        ("Shampoo", 1000, "21.00")
+    ]
 
 
 # The envelope

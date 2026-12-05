@@ -1142,6 +1142,7 @@
       "invoice__invoice__page": "Read an invoice's A4 page",
       "invoice__invoice__get": "Read an invoice",
       "invoice__invoice__line_defaults": "Read the defaults of an invoice line",
+      "invoice__catalog_item__search": "Look for catalog items for a document",
       "invoice__invoice__list": "Look for invoices",
       "invoice__invoice__mark_paid": "Mark an invoice as paid",
       "invoice__invoice__print": "Print an invoice",
