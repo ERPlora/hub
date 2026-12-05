@@ -2,6 +2,7 @@ import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
+import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { errorFrame, flush, ionValue, mountReports, MANAGER, VIEWER } from '../__tests__/mount-reports';
 import { EMPTY_PAGE, PAGE, SOURCES } from '../__tests__/fixtures';
 import ReportCard from '../components/ReportCard.vue';
@@ -36,8 +37,24 @@ describe('ReportsPage', () => {
     expect(card.text()).toContain('November review');
     expect(card.text()).toContain('2 blocks');
     expect(card.text()).toContain('Ana');
-    expect(card.text()).toContain('Dec 5, 2026');
+    expect(card.text()).toContain(formatMoment(PAGE.rows[0].calculated_at!, 'en')!.text);
     expect(m.find('reports-loading').exists()).toBe(false);
+  });
+
+  it('says only the time of a calculation made today, and the date of an earlier one', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-05T12:00:00Z') });
+    try {
+      const m = await setup();
+      const card = () => m.wrapper.get('[data-report-id="r1"]').text();
+      await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...PAGE.rows[0], calculated_at: '2026-12-05T11:59:00Z' }] });
+      expect(card()).toMatch(/Calculated \d{1,2}:\d{2}\s?[AP]M/);
+      expect(card()).not.toContain('Dec');
+      await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...PAGE.rows[0], calculated_at: '2026-12-03T12:00:00Z' }] });
+      expect(card()).toContain('Calculated Dec 3');
+      expect(card()).not.toContain('2026');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('opens a report from its card', async () => {

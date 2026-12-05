@@ -1,4 +1,7 @@
 import { HubIcon, resolveIcon } from '@erplora/ui/shell';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { narrowPage } from '../../../../base/frontend/__tests__/narrow-page';
@@ -7,6 +10,7 @@ import { block } from '../__tests__/fixtures';
 import { popoverStub } from '../__tests__/popover';
 import ReportBlock from './ReportBlock.vue';
 
+const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'report-block.css'), 'utf8');
 const mocks = vi.hoisted(() => ({ saveExport: vi.fn(async () => true) }));
 vi.mock('../lib/exports', async (importOriginal) => ({
   ...((await importOriginal()) as object),
@@ -36,6 +40,12 @@ describe('ReportBlock', () => {
     expect(m.wrapper.get('article').classes()).toContain('ep-surface');
     expect(m.wrapper.get('h2').text()).toBe('Sales this month');
     expect(m.wrapper.text()).toContain('Sales are up.');
+  });
+
+  it('lets its request take the free width and wrap to two lines before clipping', () => {
+    expect(sheet).toMatch(/\.report-block__head\s*\{[^}]*flex-wrap:\s*wrap;/);
+    expect(sheet).toMatch(/\.report-block__request span\s*\{[^}]*display:\s*-webkit-box;[^}]*white-space:\s*normal;[^}]*-webkit-line-clamp:\s*2;/);
+    expect(sheet).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{\s*\.report-block__request\s*\{\s*flex-basis:\s*auto;/);
   });
 
   it('shows calculation steps, including correcting itself', async () => {
