@@ -1275,6 +1275,14 @@
     "method": "get",
     "path": "/api/invoice/invoices/export"
   },
+  "invoice.invoice.revenue": {
+    "method": "get",
+    "path": "/api/invoice/revenue"
+  },
+  "invoice.invoice.revenue_breakdown": {
+    "method": "get",
+    "path": "/api/invoice/revenue/breakdown"
+  },
   "invoice.invoice.get": {
     "method": "get",
     "path": "/api/invoice/invoices/detail"

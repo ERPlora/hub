@@ -33,6 +33,8 @@ from base.tests.test_assistant_asks import english_words_test, own_words_test, s
 TOOLS = {
     "invoice.invoice.list",
     "invoice.invoice.export",
+    "invoice.invoice.revenue",
+    "invoice.invoice.revenue_breakdown",
     "invoice.invoice.get",
     "invoice.invoice.document",
     "invoice.invoice.pdf",
@@ -93,6 +95,8 @@ NOT_THE_EMPLOYEES = {
     "invoice.template.update",
     "invoice.template.delete",
     "invoice.invoice.export",
+    "invoice.invoice.revenue",
+    "invoice.invoice.revenue_breakdown",
     "invoice.invoice.rectification_preview",
     "invoice.invoice.rectify",
     "invoice.invoice.rectify_from_refund",
@@ -170,6 +174,10 @@ OWN_WORDS = [
     ("en", "invoice.invoice.list", "anything still pending from Talleres Mercedes?"),
     ("es", "invoice.invoice.export", "mándale a la asesoría un Excel con lo emitido en marzo"),
     ("en", "invoice.invoice.export", "my accountant needs a spreadsheet of the March billing"),
+    ("es", "invoice.invoice.revenue", "¿qué cifra llevamos facturada en diciembre?"),
+    ("en", "invoice.invoice.revenue", "what figure have we billed so far in December?"),
+    ("es", "invoice.invoice.revenue_breakdown", "¿cuánta base llevamos a cada tipo de IVA?"),
+    ("en", "invoice.invoice.revenue_breakdown", "how much taxable base do we have at each VAT rate?"),
     ("es", "invoice.invoice.get", "quiero ver por dentro la FACT-2025-000412"),
     ("en", "invoice.invoice.get", "read me FACT-2025-000412 from top to bottom"),
     ("es", "invoice.invoice.document", "¿cómo se ve en hoja lo que le dimos a Talleres Mercedes?"),
@@ -301,7 +309,7 @@ OWN_WORDS = [
 ]
 
 
-def test_invoice_offers_its_fifty_tools():
+def test_invoice_offers_its_fifty_two_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)

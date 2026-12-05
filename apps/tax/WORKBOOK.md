@@ -29,8 +29,8 @@ Impuestos guarda lo que dice cuánto IVA lleva cada cosa que se vende:
 
 Casi nadie lo abre a diario: se prepara al montar el negocio y se toca cuando cambia un tipo. Pero
 cada línea que cobra Ventas, cada factura de Facturación y cada producto de Inventario o Servicios
-lee de aquí. Sirve igual a la restauración y a la peluquería: lo que cambia es qué categorías vende
-cada una, no cómo funciona.
+lee de aquí. Sirve igual a la restauración, a la peluquería y al negocio que solo factura: lo que
+cambia es qué categorías vende cada uno, no cómo funciona.
 
 Quién la usa:
 

@@ -23,6 +23,7 @@ from apps.invoice.schemas.emails import (
     SendQuoteEmailIn,
 )
 from apps.invoice.schemas.export import InvoiceExportIn
+from apps.invoice.schemas.revenue import RevenueIn
 from apps.invoice.schemas.invoices import (
     BySourceIn,
     DocumentIn,
@@ -65,6 +66,16 @@ async def invoice_list(request, params: Query[InvoiceListIn]):
 @bind(router, "invoice.invoice.export", "/invoice/invoices/export")
 async def invoice_export(request, params: Query[InvoiceExportIn]):
     return await run_operation(request, queries.export.export_invoices, params)
+
+
+@bind(router, "invoice.invoice.revenue", "/invoice/revenue")
+async def invoice_revenue(request, params: Query[RevenueIn]):
+    return await run_operation(request, queries.revenue.revenue, params)
+
+
+@bind(router, "invoice.invoice.revenue_breakdown", "/invoice/revenue/breakdown")
+async def invoice_revenue_breakdown(request, params: Query[RevenueIn]):
+    return await run_operation(request, queries.revenue_breakdown.revenue_breakdown, params)
 
 
 @bind(router, "invoice.invoice.get", "/invoice/invoices/detail")
