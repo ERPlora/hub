@@ -6,6 +6,7 @@ import { expect, type Browser, type BrowserContext, type Locator, type Page, tes
 
 import { A, capture, horizontalOverflow, painted, testid } from './helpers';
 import { inBusinessA, localOwner } from './reports-local-auth';
+import { toastSaying } from './toast-helpers';
 
 const SHOTS = '/tmp/reports-home-shots';
 const SIZES = [
@@ -119,7 +120,7 @@ async function homeFlow(browser: Browser, size: (typeof SIZES)[number]): Promise
 
     await chooseInMenu(page, seeded, 'Put on Home');
     pinned = true;
-    await expect(page.getByTestId('toast').filter({ hasText: 'Put on Home' }).first()).toBeVisible();
+    await expect(toastSaying(page, 'Put on Home')).toBeVisible();
     await page.goto(`${A}/`);
     const panel = panelOn(page, seeded);
     await expect(panel).toContainText(TITLE);
@@ -135,7 +136,7 @@ async function homeFlow(browser: Browser, size: (typeof SIZES)[number]): Promise
     await expect(page.locator(`[data-block-id="${seeded.block}"] .ep-chart`)).toBeVisible();
     await chooseInMenu(page, seeded, 'Remove from Home');
     pinned = false;
-    await expect(page.getByTestId('toast').filter({ hasText: 'Removed from Home' }).first()).toBeVisible();
+    await expect(toastSaying(page, 'Removed from Home')).toBeVisible();
     await page.goto(`${A}/`);
     await expect(testid(page, 'widget-board').locator('[data-testid="widget"]').first()).toBeVisible();
     await expect(panelOn(page, seeded)).toHaveCount(0);

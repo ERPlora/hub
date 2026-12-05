@@ -39,7 +39,7 @@ export type WidgetKind = 'kpi' | 'stat' | 'sparkline' | 'bar-list' | 'timeline' 
 
 /** `base.WidgetOut`: a panel this person may put on the dashboard. */
 export interface WidgetDef {
-  /** «<app>.<panel>». */
+  /** «<app>.<panel>»; «<app>.<panel>.<row>» for a panel its app shows once per row. */
   key: string;
   app: string;
   title: string;
@@ -51,6 +51,7 @@ export interface WidgetDef {
   default: boolean;
   kind: WidgetKind | null;
   operation: string | null;
+  /** Its operation's input; a panel of its own `component` gets them as its props. */
   params: Record<string, unknown>;
   /** Prop of the panel → field of the operation's result. */
   map: Record<string, string>;

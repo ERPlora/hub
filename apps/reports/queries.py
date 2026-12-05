@@ -1,6 +1,6 @@
 """Reads of Reports (``READ ONLY``): the saved reports, a report with its blocks, the blocks put on the Home, the sources
-a person may use, the notebook's tools and the files a report and a block are exported to; and the finders of a report and a block that
-``services`` reuses.
+a person may use, the notebook's tools and the files a report and a block are exported to; and the finders of a report
+and a block that ``services`` reuses.
 
 A saved report is the business's; an unsaved notebook, only its opener's. A block's last result is shown only to
 whoever calculated it: another person may see columns this one does not, so this one recalculates with their own."""

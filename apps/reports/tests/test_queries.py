@@ -98,11 +98,11 @@ def test_an_employee_sees_no_report():
 # The blocks on the Home
 
 
-def test_the_blocks_on_the_home_are_those_of_saved_reports_each_named_by_its_report(ana):
-    november = calculated(saved("November"), ana.person)
-    october = saved("October")
-    Block.objects.create(report=october, position=1, request="Off the Home")
-    top = Block.objects.create(report=october, position=2, request="Top products")
+def test_the_blocks_on_the_home_are_those_of_saved_reports_by_report_name_and_place(ana):
+    top = Block.objects.create(report=saved("October"), position=1, request="Top products")
+    november_report = saved("November")
+    Block.objects.create(report=november_report, position=1, request="Off the Home")
+    november = calculated(november_report, ana.person, position=2)
     draft = calculated(Report.objects.create(created_by=ana.person), ana.person)
     Block.objects.filter(pk__in=[november.pk, top.pk, draft.pk]).update(pinned=True)
 
