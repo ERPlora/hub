@@ -2,8 +2,10 @@
 summed up in a balance of income and expenses (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig, Nav
+from live.meta import Category, LiveAppConfig, Nav, Widget
 
+from apps.expense.events import EXPENSE_EVENTS
+from apps.invoice.events import INVOICE_EVENTS
 from apps.invoice.revenue_periods import PERIOD_NAMES
 
 
@@ -56,6 +58,18 @@ class ExpenseConfig(LiveAppConfig):
             "catch_up": "collapse",
             "pending": "expense.reading.next_resume",
         }
+    ]
+    widgets = [
+        Widget(
+            key="month",
+            title=_("Expenses this month"),
+            icon="ion:wallet-outline",
+            size="md",
+            permission="expense.view_balance",
+            default=True,
+            refresh_on=[*EXPENSE_EVENTS, *INVOICE_EVENTS],
+            component="ExpensePanel",
+        )
     ]
     # The folder Files shows read-only: each confirmed expense's document, by year and kind.
     files_folder = {"name": _("Expenses"), "list": "expense.folder.list", "permission": "expense.view"}

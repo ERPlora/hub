@@ -74,6 +74,15 @@ def test_files_shows_the_expenses_folder_to_whoever_sees_the_expenses():
     assert folder["permission"] == "expense.view"
 
 
+def test_home_has_a_live_panel_for_the_month_and_the_review_queue():
+    from apps.expense.events import EXPENSE_EVENTS
+    from apps.invoice.events import INVOICE_EVENTS
+
+    [panel] = expense().widgets
+    assert (panel.key, panel.component, panel.permission, panel.default) == ("month", "ExpensePanel", "expense.view_balance", True)
+    assert panel.refresh_on == [*EXPENSE_EVENTS, *INVOICE_EVENTS]
+
+
 def expense_operations():
     return {name: op for name, op in registry.items() if name.startswith("expense.")}
 

@@ -29,6 +29,7 @@ import {
   afterMove,
   childrenOf,
   extensionOf,
+  fileUrl,
   flatFolders,
   formatSize,
   iconFor,
@@ -38,7 +39,6 @@ import {
   MAX_NAME,
   nameOf,
   parentOf,
-  rawUrl,
   refusalKey,
   splitName,
   tooLarge,
@@ -61,9 +61,10 @@ const router = useRouter();
 const { confirm } = useConfirm();
 
 const folder = computed(() => (typeof route.query.folder === 'string' ? route.query.folder : ''));
+const shownBy = computed(() => (typeof route.query.shown_by === 'string' ? route.query.shown_by : ''));
 const { data, status, error, refresh } = useLive(
   'base.file.list',
-  computed(() => ({ folder: folder.value })),
+  computed(() => ({ folder: folder.value, shown_by: shownBy.value || undefined })),
 );
 const upload = useCommand('base.file.upload');
 const createFolder = useCommand('base.file.create_folder');
@@ -72,7 +73,9 @@ const move = useCommand('base.file.move');
 const remove = useCommand('base.file.delete');
 
 /** The listing of the folder open, never one left from the folder before. */
-const listing = computed(() => (data.value && data.value.folder === folder.value ? data.value : undefined));
+const listing = computed(() =>
+  data.value && data.value.folder === folder.value && (data.value.app ?? '') === shownBy.value ? data.value : undefined,
+);
 const failed = computed(() => status.value === 'error');
 const loading = computed(() => !listing.value && !failed.value);
 const can = computed(() => listing.value?.can ?? { upload: false, delete: false });
@@ -123,10 +126,29 @@ function reasonOf(failure: unknown, name = ''): string {
 
 function openFolder(path: string): void {
   search.value = '';
-  void router.replace({ path: route.path, query: path ? { folder: path } : {} });
+  void router.replace({ path: route.path, query: { shown_by: shownBy.value || undefined, folder: path || undefined } });
 }
 
-const folderLabel = (path: string) => (path ? nameOf(path) : t('base.files.root'));
+function openRoot(): void {
+  search.value = '';
+  void router.replace({ path: route.path });
+}
+
+function openApp(app: string): void {
+  search.value = '';
+  void router.replace({ path: route.path, query: { shown_by: app } });
+}
+
+function openSelection(value: string): void {
+  if (value.startsWith('app:')) openApp(value.slice(4));
+  else if (!value && shownBy.value) openRoot();
+  else openFolder(value);
+}
+
+const folderLabel = (path: string) => {
+  if (path) return nameOf(path);
+  return listing.value?.app_folders?.find((folder) => folder.app === listing.value?.app)?.name ?? t('base.files.root');
+};
 
 // The search box named by its hint, in the person's language: Ionic names its input «search text» in English.
 const toolbar = useTemplateRef<HTMLElement>('toolbar');
@@ -245,13 +267,17 @@ function openEntry(entry: Entry): void {
     openFolder(entry.path);
     return;
   }
+  if (entry.file?.opens) {
+    void router.push(entry.file.opens);
+    return;
+  }
   previewing.value = entry.file ?? null;
   previewOpen.value = true;
 }
 
 async function download(item: FileItem): Promise<void> {
   try {
-    const { blob, name } = await fetchFile(rawUrl(item.path), item.content_type);
+    const { blob, name } = await fetchFile(fileUrl(item), item.content_type);
     await saveFile(name || item.name, blob, t);
   } catch (failure) {
     toastError(t('base.files.downloadFailed', { name: item.name, reason: reasonOf(failure, item.name) }));
@@ -411,10 +437,10 @@ async function askDelete(entry: Entry): Promise<void> {
           <button
             type="button"
             class="files-root"
-            :class="{ 'files-root-open': !folder }"
+            :class="{ 'files-root-open': !folder && !shownBy }"
             data-testid="files-root"
-            :aria-current="!folder ? 'true' : undefined"
-            @click="openFolder('')"
+            :aria-current="!folder && !shownBy ? 'true' : undefined"
+            @click="openRoot()"
             @dragover="canMove && dragging && parentOf(dragging) ? $event.preventDefault() : undefined"
             @drop.prevent="canMove && dragging && parentOf(dragging) ? dropOnFolder('') : undefined"
           >
@@ -432,21 +458,44 @@ async function askDelete(entry: Entry): Promise<void> {
             @select="openFolder($event)"
             @drop="dropOnFolder($event)"
           />
+          <button
+            v-for="app in listing?.app_folders ?? []"
+            :key="app.app"
+            type="button"
+            class="files-root"
+            :class="{ 'files-root-open': shownBy === app.app }"
+            :data-testid="`files-app-${app.app}`"
+            :aria-current="shownBy === app.app ? 'true' : undefined"
+            @click="openApp(app.app)"
+          >
+            <HubIcon
+              name="ion:folder-outline"
+              decorative
+            />
+            {{ app.name }}
+          </button>
         </aside>
         <div
           class="files-card files-folder-select"
           data-testid="files-folder-select"
         >
           <ion-select
-            :value="folder"
+            :value="folder || (shownBy ? `app:${shownBy}` : '')"
             :selected-text="folderLabel(folder)"
             interface="popover"
             :label="t('base.files.folders')"
             label-placement="stacked"
-            @ion-change="openFolder(String($event.detail.value ?? ''))"
+            @ion-change="openSelection(String($event.detail.value ?? ''))"
           >
             <ion-select-option value="">
               {{ t('base.files.root') }}
+            </ion-select-option>
+            <ion-select-option
+              v-for="app in listing?.app_folders ?? []"
+              :key="app.app"
+              :value="`app:${app.app}`"
+            >
+              {{ app.name }}
             </ion-select-option>
             <ion-select-option
               v-for="option in flat"
@@ -552,7 +601,7 @@ async function askDelete(entry: Entry): Promise<void> {
             <button
               type="button"
               data-crumb=""
-              @click="openFolder('')"
+              @click="openRoot()"
             >
               {{ t('base.files.root') }}
             </button>

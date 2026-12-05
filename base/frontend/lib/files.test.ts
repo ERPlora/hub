@@ -13,6 +13,7 @@ import {
   cellText,
   childrenOf,
   delimiterOf,
+  fileUrl,
   type FolderNode,
   flatFolders,
   formatSize,
@@ -118,6 +119,11 @@ describe('reading a file', () => {
   it('asks the hub for it, never the store: inline only when the page shows it', () => {
     expect(rawUrl('Facturas/marzo 2026.pdf')).toBe('/api/files/raw?path=Facturas%2Fmarzo+2026.pdf');
     expect(rawUrl('a&b.png', true)).toBe('/api/files/raw?path=a%26b.png&inline=true');
+  });
+
+  it('uses the read operation and params of a file owned by an app', () => {
+    expect(fileUrl({ read: { operation: 'expense.expense.file', params: { id: 'e1' } } })).toBe('/api/expense/expenses/file?id=e1');
+    expect(fileUrl({ path: 'Facturas/marzo.pdf' })).toBe('/api/files/raw?path=Facturas%2Fmarzo.pdf');
   });
 
   it('reads a CSV with its quotes, a TSV by tabs', () => {

@@ -1,8 +1,10 @@
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { flush, mountExpense } from '../__tests__/mount-expense';
+import { mountExpense } from '../__tests__/mount-expense';
+import BalanceReport from '../components/BalanceReport.vue';
 import ExpenseList from '../components/ExpenseList.vue';
+import SupplierList from '../components/SupplierList.vue';
 import ExpensesPage from './ExpensesPage.vue';
 
 describe('ExpensesPage', () => {
@@ -23,11 +25,18 @@ describe('ExpensesPage', () => {
     expect(mounted.wrapper.findComponent(ExpenseList).exists()).toBe(true);
   });
 
-  it('opens the tab named by the address', async () => {
+  it('opens suppliers from the address', async () => {
     const mounted = await mountExpense(ExpensesPage, { path: '/expense?tab=suppliers' });
-    await flush();
-    expect(mounted.wrapper.find('[data-testid="expense-suppliers"]').exists()).toBe(true);
-    expect(mounted.wrapper.find('[data-testid="expense-list"]').exists()).toBe(false);
+    await mounted.live();
+    expect(mounted.wrapper.findComponent(SupplierList).exists()).toBe(true);
+    expect(mounted.wrapper.findComponent(ExpenseList).exists()).toBe(false);
+  });
+
+  it('opens the balance from the address', async () => {
+    const mounted = await mountExpense(ExpensesPage, { path: '/expense?tab=balance' });
+    await mounted.live();
+    expect(mounted.wrapper.findComponent(BalanceReport).exists()).toBe(true);
+    expect(mounted.wrapper.findComponent(ExpenseList).exists()).toBe(false);
   });
 
   it('speaks Spanish', async () => {

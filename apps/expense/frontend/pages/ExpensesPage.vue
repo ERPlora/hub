@@ -4,7 +4,9 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import BalanceReport from '../components/BalanceReport.vue';
 import ExpenseList from '../components/ExpenseList.vue';
+import SupplierList from '../components/SupplierList.vue';
 
 const route = useRoute();
 const { t } = useBaseI18n();
@@ -22,14 +24,8 @@ const section = computed(() => route.query.tab);
     :tabs="tabs"
     :tabs-label="$t('expense.tabs.label')"
   >
-    <div
-      v-if="section === 'suppliers'"
-      data-testid="expense-suppliers"
-    />
-    <div
-      v-else-if="section === 'balance'"
-      data-testid="expense-balance"
-    />
+    <SupplierList v-if="section === 'suppliers'" />
+    <BalanceReport v-else-if="section === 'balance'" />
     <ExpenseList v-else />
   </AppPage>
 </template>
