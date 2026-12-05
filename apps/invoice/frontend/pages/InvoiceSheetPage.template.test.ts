@@ -82,7 +82,7 @@ describe('InvoiceSheetPage and its template', () => {
     const s = await setup({ quoteId: 'q1' });
     expect([s.paper(), s.find('sheet-logo').attributes('src'), s.find('sheet-template').exists()]).toEqual(['#225588', WEDDINGS.logo_url, false]);
     expect(s.find('sheet-more').exists()).toBe(true);
-    const body = await s.issue(CONVERT, { ...ACCEPTED, status: 'invoiced', invoice: { id: 'i9', number: 'FACT-2026-000009' } });
+    const body = await s.issue(CONVERT, { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009' }] });
     expect(body).toMatchObject({ quote_id: 'q1', blocks: ACCEPTED.blocks });
     expect(body).not.toHaveProperty('template_id');
   });

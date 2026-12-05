@@ -18,11 +18,13 @@ export const QUOTE: QuoteOut = {
   notes: 'Materials not included',
   customer_contact: '',
   blocks: [],
-  lines: [{ position: 1, kind: 'item', description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800, subtotal: null }],
+  lines: [
+    { position: 1, kind: 'item', description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800, subtotal: null, invoiced_quantity: '0.000' },
+  ],
   decided_at: null,
   decided_by: '',
   created_at: '2026-11-20T10:00:00Z',
   created_by: 'Ana',
-  invoice: null,
+  invoices: [],
   template: null,
 };

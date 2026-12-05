@@ -220,7 +220,7 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
         "items, sections and notes in their order (the rows given replace the old ones: to put in a section or an item, read the "
         "quote and give all its rows with the new one in its place); an empty customer_id unlinks its "
         "customer card; another template_id changes only its logo and colour. Its number never changes. An accepted, "
-        "rejected or invoiced quote is refused.",
+        "rejected or invoiced (also in part) quote is refused.",
         "risk": "normal",
         "summary": assistant_cards.lines,
     },

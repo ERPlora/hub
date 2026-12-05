@@ -1426,8 +1426,15 @@ msgid "Rejected"
 msgstr "Rechazado"
 
 msgctxt "quote status"
+msgid "Partially invoiced"
+msgstr "Facturado en parte"
+
+msgctxt "quote status"
 msgid "Invoiced"
 msgstr "Facturado"
+
+msgid "quantity invoiced"
+msgstr "cantidad facturada"
 
 msgctxt "quote"
 msgid "date"
@@ -1506,8 +1513,11 @@ msgid "Customer"
 msgstr "Cliente"
 
 #: services/quote_conversion.py
-msgid "Only an accepted quote is turned into an invoice. Nothing was issued."
-msgstr "Solo se convierte en factura un presupuesto aceptado. No se ha emitido nada."
+msgid "Only an accepted or partially invoiced quote is turned into an invoice. Nothing was issued."
+msgstr "Solo se convierte en factura un presupuesto aceptado o facturado en parte. No se ha emitido nada."
+
+msgid "That row is not an item of this quote."
+msgstr "Esa fila no es una partida de este presupuesto."
 
 #: services/emails.py
 msgid "Enter the email to send the quote to."

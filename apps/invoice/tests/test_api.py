@@ -286,13 +286,13 @@ def test_an_accepted_quote_is_downloaded_and_converted_by_the_api_and_a_second_t
     customer = {k: RECIPIENT[k] for k in ("customer_tax_id", "customer_address")}
     converted = post(employee_client, "/invoice/quotes/convert", {"number": number, **customer})
     assert (converted.status_code, converted.json()["status"]) == (200, "invoiced")
-    invoice = get(employee_client, "/invoice/invoices/detail", number=converted.json()["invoice"]["number"]).json()
+    invoice = get(employee_client, "/invoice/invoices/detail", number=converted.json()["invoices"][0]["number"]).json()
     assert (invoice["quote"]["number"], invoice["total_amount"]) == (number, 12100)
     again = post(employee_client, "/invoice/quotes/convert", {"number": number, **customer}, HTTP_ACCEPT_LANGUAGE="es")
     assert again.status_code == 409
     assert again.json()["error"] == {
         "code": "invoice.quote_not_accepted",
-        "message": "Solo se convierte en factura un presupuesto aceptado. No se ha emitido nada.",
+        "message": "Solo se convierte en factura un presupuesto aceptado o facturado en parte. No se ha emitido nada.",
     }
 
 

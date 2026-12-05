@@ -4,10 +4,10 @@
 // address; a ticket does not); and, under its totals, the IRPF withholding, except on a ticket. Nothing is kept before
 // «Issue invoice», which issues it and opens it; leaving with something written asks first. On a phone the total and
 // «Issue invoice» stay below. Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour
-// (INVOICE-F39). Opened from an accepted quote (`quoteId`, INVOICE-F35), it starts with what the quote says,
-// whose rows, footnote and «Attention of» are only read, and issuing it converts the quote; Back returns to the quote.
-// To whoever issues invoices, the page offers the assistant its tool, and what the assistant proposes waits on the sheet
-// for the person to accept or undo it (INVOICE-F40).
+// (INVOICE-F39). Opened from an accepted or partially invoiced quote (`quoteId`, INVOICE-F35), it starts with what is left
+// to invoice of the quote, all of it written as on a blank one but its template, which is the quote's, and issuing it
+// converts the quote; Back returns to the quote. To whoever issues invoices, the page offers the assistant its tool, and
+// what the assistant proposes waits on the sheet for the person to accept or undo it (INVOICE-F40).
 import { InlineFeedback, useAssistantPageTools } from '@erplora/ui/components';
 import { AppPage, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -141,7 +141,6 @@ useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
           :issuer="issuer ?? null"
           :business-name="brand"
           :card="null"
-          :readonly="!!source"
           :contact-error="problems.customer_contact"
         >
           <template #customer>
@@ -162,7 +161,6 @@ useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
           :rate-label="rateLabel"
           :default-rate="lines.defaultRate.value"
           :errors="problems"
-          :fixed-rows="!!source"
           :withheld="withheld"
           :proposals="proposals"
         >

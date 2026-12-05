@@ -14,7 +14,23 @@ const ACCEPTED: QuoteOut = {
   status: 'accepted',
   blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
 };
-const INVOICED: QuoteOut = { ...ACCEPTED, status: 'invoiced', invoice: { id: 'i9', number: 'FACT-2026-000009' } };
+const INVOICED: QuoteOut = {
+  ...ACCEPTED,
+  status: 'invoiced',
+  invoices: [
+    { id: 'i8', number: 'FACT-2026-000008' },
+    { id: 'i9', number: 'FACT-2026-000009' },
+  ],
+};
+/** Twenty hours, eight of them invoiced, and a visit invoiced in full. */
+const PARTLY: QuoteOut = {
+  ...ACCEPTED,
+  status: 'partially_invoiced',
+  lines: [
+    { ...QUOTE.lines[0], invoiced_quantity: '8.000' },
+    { ...QUOTE.lines[0], position: 2, description: 'Visit', quantity: '1.000', invoiced_quantity: '1.000' },
+  ],
+};
 const CARD = { id: 'c1', name: 'Luis Lema', company_name: 'Reformas Lema SL', tax_id: 'B76543214', address: 'Calle Mar 2', postal_code: '15001', city: 'A Coruña', country: 'ES' };
 const CARD_PATH = '/api/customer/customers/detail';
 const CONVERT = '/api/invoice/quotes/convert';
@@ -70,11 +86,19 @@ describe('useQuoteInvoice', () => {
     expect([s.draft.notes.value, s.draft.blocks.value.map((block) => block.kind)]).toEqual(['Materials not included', ['text', 'lines']]);
   });
 
-  it('converts the quote by its id with the sheet’s terms, its customer and its blocks, and says which invoice it made', async () => {
+  it('starts a quote invoiced in part with what is left of it, each item naming the quote’s item it invoices', async () => {
+    const s = await setup({ quote: PARTLY });
+    expect(s.draft.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '12', price: '40', taxRate: '21', source: 1 }]);
+    expect(s.draft.dirty.value).toBe(false);
+  });
+
+  it('converts the quote by its id with the whole sheet as it was written, and says the invoice it made', async () => {
     const s = await setup();
     s.draft.blocks.value = s.draft.blocks.value.filter((block) => block.kind !== 'annex');
+    s.draft.lines.lines.value = [{ ...s.draft.lines.lines.value[0], description: 'Hours, first week', quantity: '8' }];
+    s.draft.noteShown.value = false;
     s.answerBy({ [CONVERT]: [200, INVOICED] });
-    expect(await s.source.convert()).toEqual({ id: 'i9', number: 'FACT-2026-000009' });
+    expect(await s.source.convert(s.draft.payload()!)).toEqual({ id: 'i9', number: 'FACT-2026-000009' });
     expect(s.sent().find((sent) => sent.path === CONVERT)?.body).toEqual({
       quote_id: 'q1',
       series_code: 'FACT',
@@ -84,7 +108,10 @@ describe('useQuoteInvoice', () => {
       customer_address: 'Calle Mar 2, 15001 A Coruña, Spain',
       customer_country: '',
       customer_id_type: '',
+      customer_contact: '',
+      notes: '',
       blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines' }],
+      lines: [{ description: 'Hours, first week', quantity: '8', unit_price: 4000, tax_rate: '21', quote_position: 1 }],
     });
   });
 
@@ -92,7 +119,7 @@ describe('useQuoteInvoice', () => {
     const s = await setup();
     s.draft.terms.recipient.value = { ...RECIPIENT, customerId: null };
     s.answerBy({ [CONVERT]: [200, INVOICED] });
-    await s.source.convert();
+    await s.source.convert(s.draft.payload()!);
     expect(s.sent().find((sent) => sent.path === CONVERT)?.body).toMatchObject({ customer_id: '', customer_name: 'Talleres Pérez SL' });
   });
 
