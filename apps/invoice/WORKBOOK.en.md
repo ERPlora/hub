@@ -1901,7 +1901,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:e5a96677894d -->
+<!-- from WORKBOOK.md sha256:6b9c82af94a3 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1919,6 +1919,7 @@ whole series'.
 | The PDF an email of an invoice carried, the very file the customer received | view | F43 | `invoice.email.copy` |
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
 | The rate a typed line starts with: the territory's general rate, from its own rule in Taxes (empty without it) | issue | F03 | `invoice.invoice.line_defaults` |
+| The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; and which catalogs whoever writes may take them from | issue | F47 | `invoice.catalog_item.search` |
 | The series, with search, filters and pages | view | F12, F13 | `invoice.series.list` |
 | The next number of a series, without using it up | view | F13 | `invoice.series.peek_next` |
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |
@@ -1940,7 +1941,7 @@ whole series'.
 | The A4 of an ERPlora invoice, in its language | only the system | F23 | `invoice.invoice.platform_document` |
 | Whether the platform hub can issue now (in production, only with real filing with the AEAT open) | only the system | F23 | `invoice.invoice.platform_health` |
 
-All of them but the Excel, the PDFs and the screen's A4s can be followed live.
+All of them but the Excel, the PDFs, the screen's A4s and the catalog search can be followed live.
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:8743d203d49d -->
@@ -2033,7 +2034,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:67d1916e5ee5 -->
+<!-- from WORKBOOK.md sha256:f38232d6ee04 -->
 
 - **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
   POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
@@ -2048,12 +2049,15 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   ticket's code opens and whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to
   give the sale, its void or its refund the document it was waiting for (INVOICE-F06). With Sales turned off there
   are no sales to issue from; the public page says the code opens no ticket (INVOICE-F04) and what is asked about a
-  sale or a refund answers that Sales is not active.
+  sale or a refund answers that Sales is not active. For the price of a catalog item it reads "Prices include VAT"
+  with `sale.settings.get`, likewise (INVOICE-F47); without Sales, prices include it, as at any till.
 - **Taxes** (requirement): the rule frozen in each line of the sale (tax, regime, qualification, rate and
   surcharge) and, in the manual entry by category, the rule in force on the day of the invoice (`resolve_tax`, in the
   business's tax territory); the tax of a territory (`tax_kind_of`, `business_tax_kind`) for what has no
   rule: the line with a typed rate (the business's territory) and that of a sale whose rule no longer
-  exists (the territory the line froze when it was charged); rounding half up (`round_half_up`). The
+  exists (the territory the line froze when it was charged); rounding half up (`round_half_up`); and, to take the tax
+  out of a catalog price that includes it, today's rule of its category and its split (`split_amount`)
+  (INVOICE-F47). The
   name of the tax of the rate of a typed line ("VAT %", "IGIC %", "IPSI %") is read by the screen from
   `tax.settings.get` (`tax_kind`, with `useTaxKind()` of Taxes), the only source:
   `invoice.invoice.line_defaults` only gives the general rate and does not repeat the tax. What has already been issued is labelled by what it declared (the tax of its
@@ -2068,6 +2072,9 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 - **Platform**: the business's currency (`base.business.get`, that of its country), which the invoice you
   make by hand keeps; and its logo, the one a template without its own and the A4 of a document without a template show
   (INVOICE-F39).
+- **Inventory and Services** (by name, without requirement): `inventory.product.list` and `service.service.list`, with
+  the permissions of whoever writes, to search the products and the services an item can carry (INVOICE-F47); with the
+  app turned off or without permission to see what is theirs, that catalog does not come out.
 - **Printing** (by name, without requirement): `printing.job.create` with the A4 page of an invoice for
   the system printer (F18), in a savepoint of its own; without Printing turned on, without a system
   printer or if it refuses it, nothing is queued and the device prints it.
