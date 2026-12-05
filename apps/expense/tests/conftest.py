@@ -18,16 +18,16 @@ from live.context import OperationContext, Scope, system_context
 from live.operations import get
 
 from base.permissions import permissions_of_role
-from base.tenancy.context import current_alias
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from apps.invoice.tests.conftest import at, issuer
 from base.tenancy.tests.concurrency import plan_with_room
 from base.tests.fake_gateway import gateway
+from base.tests.relay_pass import no_pauses, worker
 
 #: The marks, scopes and fixtures of the businesses' own databases, the fake gateway of erplora.com and what Invoicing's
 #: tests make (its issuer, its clock, its emails kept in), that these tests take from here.
 __all__ = [
-    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "at", "gateway", "in_business_a", "issuer",
+    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "at", "gateway", "in_business_a", "issuer", "no_pauses", "worker",
     "plan_with_room",
 ]
 
@@ -121,36 +121,6 @@ def hub_files(settings):
     storages._storages.pop("hub_files", None)
     yield storages["hub_files"]
     storages._storages.pop("hub_files", None)
-
-
-@pytest.fixture
-def no_pauses(monkeypatch):
-    """The assistant's door retries at once."""
-    from base.assistant import chat_turn
-
-    monkeypatch.setattr(chat_turn, "PAUSES", (0, 0))
-
-
-@pytest.fixture
-def worker(monkeypatch, django_capture_on_commit_callbacks):
-    """One pass of the outbox relay, as the worker runs it every tick (base.relay); ``worker.request`` runs an operation
-    as a request does, with what its COMMIT leaves for after it."""
-    from django.db.backends.base.base import BaseDatabaseWrapper
-
-    from base import relay
-
-    monkeypatch.setattr(BaseDatabaseWrapper, "close_if_unusable_or_obsolete", lambda self: None)
-
-    def tick():
-        with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
-            return relay.run(timezone.now())
-
-    def request(name, data, ctx=None):
-        with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
-            return run(name, data, ctx)
-
-    tick.request = request
-    return tick
 
 
 @pytest.fixture

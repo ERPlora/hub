@@ -65,14 +65,19 @@ def _send(ctx: OperationContext, rows: QuerySet[Expense]) -> int:
         .select_for_update(skip_locked=True, of=("self",))
         .order_by("resume_at", "id")[:BATCH]
     )
-    Expense.objects.filter(pk__in=[expense.pk for expense in due]).update(
+    spent = [expense for expense in due if expense.reading_attempts >= MAX_ATTEMPTS]
+    sent = [expense for expense in due if expense.reading_attempts < MAX_ATTEMPTS]
+    for expense in spent:
+        # Sent its last time and never came back (the worker stopped each time): left to fill by hand.
+        _recorded(ctx, expense, "unavailable")
+    Expense.objects.filter(pk__in=[expense.pk for expense in sent]).update(
         resume_at=now + LEASE, reading_attempts=F("reading_attempts") + 1
     )
-    for expense in due:
+    for expense in sent:
         outbound.after_commit(
             reader.read_document, ctx.scope, expense.pk, expense.file_key, expense.file_type, expense.file_name
         )
-    return len(due)
+    return len(sent)
 
 
 @operation(
@@ -93,10 +98,14 @@ def record(ctx: OperationContext, data: ReadingRecordIn) -> dict:
         return {"count": 0}
     if data.proposal is not None:
         write(expense, data.proposal.model_dump(exclude_none=True))
-    expense.status, expense.reading_failure, expense.resume_at = Expense.Status.TO_REVIEW, data.failure, None
+    _recorded(ctx, expense, data.failure)
+    return {"count": 1}
+
+
+def _recorded(ctx: OperationContext, expense: Expense, failure: str) -> None:
+    expense.status, expense.reading_failure, expense.resume_at = Expense.Status.TO_REVIEW, failure, None
     expense.save()
     record_event(ctx, events.EXPENSE_READ, {"id": str(expense.pk)})
-    return {"count": 1}
 
 
 @operation(

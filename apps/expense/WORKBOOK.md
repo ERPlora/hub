@@ -377,7 +377,8 @@ Pasos:
 2. Sin gastos «Leyendo», no se programa nada.
 Entra: los gastos «Leyendo» con el plazo vencido.
 Sale: lo de EXPENSE-F03.
-Si falla: lo de EXPENSE-F03.
+Si falla: lo de EXPENSE-F03; un gasto mandado ya tres veces que nunca volvió queda «Por revisar» con «El
+asistente no contestó».
 Implicados: EXPENSE-F03
 
 ### EXPENSE-F17 Volver a leer un documento

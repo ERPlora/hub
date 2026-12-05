@@ -22,12 +22,15 @@ from psycopg.conninfo import make_conninfo
 
 from base.models import Membership
 from base.permissions import permissions_of_role
-from base.tenancy.context import current_alias
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
+from base.tests.relay_pass import no_pauses, worker
 
-#: The marks, scopes and fixtures of the businesses' own databases that these tests take from here.
-__all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "hub_staff", "in_business_a", "plan_with_room"]
+#: The marks, scopes and fixtures of the businesses' own databases, and the worker's pass of the outbox relay, that
+#: these tests take from here.
+__all__ = [
+    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "hub_staff", "in_business_a", "no_pauses", "plan_with_room", "worker",
+]
 
 MADRID = dt.timezone(dt.timedelta(hours=2))
 #: The frozen «now» of a test that sets the clock: noon of 15 October 2026 in Madrid.
@@ -69,36 +72,6 @@ def english():
     """Every test starts in English: a request in Spanish leaves its language active on the thread."""
     with translation.override("en"):
         yield
-
-
-@pytest.fixture
-def no_pauses(monkeypatch):
-    """The assistant's door retries at once."""
-    from base.assistant import chat_turn as gateway
-
-    monkeypatch.setattr(gateway, "PAUSES", (0, 0))
-
-
-@pytest.fixture
-def worker(monkeypatch, django_capture_on_commit_callbacks):
-    """One pass of the outbox relay, as the worker runs it every tick (base.relay); ``worker.request`` runs an operation
-    as a request does, with what its COMMIT leaves for after it."""
-    from django.db.backends.base.base import BaseDatabaseWrapper
-
-    from base import relay
-
-    monkeypatch.setattr(BaseDatabaseWrapper, "close_if_unusable_or_obsolete", lambda self: None)
-
-    def tick():
-        with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
-            return relay.run(timezone.now())
-
-    def request(name, data, ctx=None):
-        with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
-            return run(name, data, ctx)
-
-    tick.request = request
-    return tick
 
 
 @pytest.fixture

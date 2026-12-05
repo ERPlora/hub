@@ -386,7 +386,7 @@ done.
 Involved: EXPENSE-F04, EXPENSE-F09, EXPENSE-F12
 
 ### EXPENSE-F16 Pick up a reading left half-way
-<!-- from WORKBOOK.md sha256:91ff2cd41165 -->
+<!-- from WORKBOOK.md sha256:da3cf99c8356 -->
 Status: done
 Actor: the system
 Screen: none
@@ -397,7 +397,8 @@ Steps:
 2. With no expense "Reading", nothing is scheduled.
 In: the expenses "Reading" with their time run out.
 Out: that of EXPENSE-F03.
-If it fails: that of EXPENSE-F03.
+If it fails: that of EXPENSE-F03; an expense already sent three times that never came back stays "To review"
+with "The assistant did not answer".
 Involved: EXPENSE-F03
 
 ### EXPENSE-F17 Read a document again

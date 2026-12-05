@@ -85,7 +85,7 @@ def _keep(ctx: OperationContext, key: str, raw: bytes) -> None:
         "risk": "high",
         "asks": {
             "en": ("throw away that duplicate supplier bill", "delete the expense I uploaded by mistake"),
-            "es": ("descarta ese gasto, está repetido", "descarta el gasto que subí por error"),
+            "es": ("quita ese gasto repetido", "ese gasto lo subí por error, quítalo"),
         },
     },
 )

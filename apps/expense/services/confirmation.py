@@ -35,12 +35,12 @@ POSSIBLE_DUPLICATE = _("It may be a duplicate of %(others)s: discard it, or conf
     expose_api=True,
     ai={
         "description": "Confirms a received invoice or receipt that was reviewed, by its id: it gets the next register "
-        "number of the year, its supplier is filed and from then on it counts in the balance. When it may duplicate "
-        "another, it is only confirmed with other_invoice once the person says it is another invoice.",
+        "number of the year, its supplier is filed and from then on it counts in the balance. When it looks like an "
+        "expense already there, it is only confirmed with other_invoice, once the person says it is a different one.",
         "risk": "normal",
         "check": "expense.expense.get",
         "asks": {
-            "en": ("confirm the supplier bill I just reviewed", "that expense is right, register it"),
+            "en": ("confirm the supplier bill I have reviewed", "that expense is right, register it"),
             "es": ("confirma la factura del proveedor que acabo de revisar", "confirma ese gasto, ya lo he revisado"),
         },
     },

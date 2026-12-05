@@ -195,3 +195,13 @@ def test_a_reading_whose_lease_ran_out_is_sent_again(gateway, worker):
     assert worker.request("expense.reading.resume_due", {}, as_system()).count == 1
     expense.refresh_from_db()
     assert (expense.status, expense.supplier_name) == ("to_review", "Kiosk")
+
+
+def test_a_reading_sent_its_last_time_that_never_came_back_is_left_to_fill_by_hand(gateway, worker):
+    expense = make_expense(
+        status="reading", reading_attempts=MAX_ATTEMPTS, resume_at=timezone.now() - dt.timedelta(minutes=1)
+    )
+    worker.request("expense.reading.resume_due", {}, as_system())
+    expense.refresh_from_db()
+    assert (gateway.sent(CHAT), expense.status, expense.reading_failure) == ([], "to_review", "unavailable")
+    assert OutboxEvent.objects.filter(name="expense.expense.read").count() == 1
