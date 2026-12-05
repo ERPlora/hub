@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, capture, horizontalOverflow, hostPage, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { relayPass } from './outbox-relay';
 
 const SHOTS = '/tmp/expense-kimi/screenshots';
@@ -14,13 +14,13 @@ const turnedOn: string[] = [];
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
+  const { context } = await hostPage(browser, A, { next: '/expense' });
   await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
   await context.close();
 });
 
 test.afterAll(async ({ browser }) => {
-  const context = await browser.newContext();
+  const { context } = await hostPage(browser, A);
   await turnOffTurnedOn(context, A, turnedOn);
   await context.close();
 });
