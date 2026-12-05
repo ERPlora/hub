@@ -428,7 +428,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:5537c46d356f -->
+<!-- from WORKBOOK.md sha256:e309ce2ba466 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -473,7 +473,7 @@ quote.
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
 | INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
-| INVOICE-F43 | Download the PDF the customer received in each email | not done — each email that leaves already keeps its PDF, but it cannot be downloaded yet (hub#3115) |
+| INVOICE-F43 | Download the PDF the customer received in each email | not done — each email that leaves already keeps its PDF and it is downloaded through the API and the assistant, but not from the screen yet (hub#3115) |
 | INVOICE-F44 | See the month's income on the Home | done |
 | INVOICE-F45 | See the income report | done |
 | INVOICE-F46 | Ask the assistant how much the business has invoiced | not done — it answers the report's four periods; a given month or year, not (hub#3129) |
@@ -1755,9 +1755,9 @@ If it fails: if it does not know which row or which block it is, it asks before 
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email
-<!-- from WORKBOOK.md sha256:2b5f6ac05ceb -->
-Status: not done — each email that leaves already keeps the PDF it carried: downloading it and its button in the list
-of emails are missing (hub#3115)
+<!-- from WORKBOOK.md sha256:1d17f205eb1e -->
+Status: not done — each email that leaves already keeps the PDF it carried and it is downloaded through the API and the
+assistant: its button in the list of emails is missing (hub#3115)
 Actor: employee (those of their invoices and those of every quote), manager, administrator and owner (all), accountant
 (those of the invoices), assistant
 Screen: Invoice detail, Quote sheet, assistant, API
@@ -1901,7 +1901,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:1dfe960234af -->
+<!-- from WORKBOOK.md sha256:e5a96677894d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1915,7 +1915,8 @@ whole series'.
 | The printable document (A4 HTML) of an invoice | view | F18 | `invoice.invoice.document` |
 | The A4 of an invoice as its detail shows it (the page its PDF is printed from, with the VeriFactu QR), served as a page for the screen's frame | view | F17 | `invoice.invoice.page` |
 | The PDF of an invoice, with the VeriFactu QR, in a file | view | F25 | `invoice.invoice.pdf` |
-| The emails an invoice was sent in (to whom, when and how each one ended) and the email on the customer's card | view | F26 | `invoice.email.list` |
+| The emails an invoice was sent in (to whom, when, how each one ended and whether it keeps the PDF it carried) and the email on the customer's card | view | F26, F43 | `invoice.email.list` |
+| The PDF an email of an invoice carried, the very file the customer received | view | F43 | `invoice.email.copy` |
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
 | The rate a typed line starts with: the territory's general rate, from its own rule in Taxes (empty without it) | issue | F03 | `invoice.invoice.line_defaults` |
 | The series, with search, filters and pages | view | F12, F13 | `invoice.series.list` |
@@ -1931,7 +1932,8 @@ whole series'.
 | The numbering of the year's quotes: prefix, format and the number the next one will carry, without spending it | view the quotes | F32 | `invoice.quote_numbering.get` |
 | The PDF of a quote, in a file | view the quotes | F33 | `invoice.quote.pdf` |
 | The A4 of a quote that is no longer written as its page shows it (its PDF's), served as a page for the screen's frame | view the quotes | F31 | `invoice.quote.page` |
-| The emails a quote was sent in (to whom, when and how each one ended) and the email on its customer's card | view the quotes | F34 | `invoice.quote_email.list` |
+| The emails a quote was sent in (to whom, when, how each one ended and whether it keeps the PDF it carried) and the email on its customer's card | view the quotes | F34, F43 | `invoice.quote_email.list` |
+| The PDF an email of a quote carried, the very file the customer received | view the quotes | F43 | `invoice.quote_email.copy` |
 | The templates of quotes and invoices, by name: which one is for new documents, its colour and the logo it shows (its own or, without one, the business's) | make quotes | F39 | `invoice.template.list` |
 | A template, by its id, with the blocks and the footer note documents are born with | make quotes | F39 | `invoice.template.get` |
 | How an ERPlora invoice is going (by the SaaS's `id`) | only the system | F23 | `invoice.invoice.platform_status` |
