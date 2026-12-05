@@ -38,6 +38,7 @@ def unsettled(refunds: QuerySet[Refund] | None = None) -> QuerySet[Refund]:
     permission=CHANGE_PAYMENT,
     input=NoIn,
     output=CountOut,
+    expose_api=True,
     ai=INTERNAL,
 )
 def count_pending(ctx: OperationContext, data: NoIn) -> dict:
@@ -54,6 +55,7 @@ def not_found() -> NotFound:
     permission=VIEW_PAYMENT,
     input=SettleIn,
     output=RefundOut,
+    expose_api=True,
     # What names a refund on the assistant's card: its payment may have more than one.
     ai=INTERNAL,
 )

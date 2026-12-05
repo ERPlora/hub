@@ -21,6 +21,9 @@ const line = (over: Partial<QuoteLineOut> = {}): QuoteLineOut => ({
   total_amount: 96800,
   subtotal: null,
   invoiced_quantity: '0.000',
+  tax_category_key: '',
+  product_id: null,
+  service_id: null,
   ...over,
 });
 

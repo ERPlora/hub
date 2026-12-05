@@ -168,6 +168,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.series.peek_next",
         "invoice.series.get",
         "invoice.refund.get",
+        "invoice.record.get",
         "invoice.series.create",
         "invoice.series.update",
         "invoice.numbering.status",
@@ -224,8 +225,10 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.template.delete",
     }
     # The ticket's public page's read and the A4 the screens frame are the screens' own, never assistant tools; a
-    # template's logo is the image file the person picks in its window, as the business's logo is (base.business.logo_set).
+    # template's logo is the image file the person picks in its window, as the business's logo is (base.business.logo_set);
+    # the name of a line's product or service is the assistant's card's own.
     for internal in (
+        "invoice.record.get",
         "invoice.public.ticket",
         "invoice.invoice.page",
         "invoice.quote.page",

@@ -1,9 +1,24 @@
 <script lang="ts">
+/** A button at the end of a line, only its icon: its label is its accessible name and its title. */
+export interface FactAction {
+  icon: string;
+  label: string;
+  disabled?: boolean;
+  press: () => void;
+}
+
+/** A line of a fact that says more than its words: a note under them, a button at their end. */
+export interface FactLine {
+  text: string;
+  note?: string;
+  action?: FactAction;
+}
+
 /** A fact of an open document: what it says (several things, one under the other), or the documents it links to. */
 export interface DocumentFact {
   key: string;
   label: string;
-  value?: string | readonly string[];
+  value?: string | readonly (string | FactLine)[];
   links?: readonly { id: string; number: string; to: string }[];
 }
 </script>
@@ -11,6 +26,8 @@ export interface DocumentFact {
 <script setup lang="ts">
 // The facts of an open document in a grid, the same on an invoice (INVOICE-F17) and a quote (INVOICE-F31): each one
 // named by its label and hooked as `<testid>-<key>`, then any other the page writes in the slot.
+import { HubIcon } from '@erplora/ui/shell';
+import { IonButton } from '@ionic/vue';
 import { RouterLink } from 'vue-router';
 
 defineProps<{
@@ -19,7 +36,8 @@ defineProps<{
   fields: readonly DocumentFact[];
 }>();
 
-const said = (field: DocumentFact): readonly string[] => (typeof field.value === 'string' ? [field.value] : (field.value ?? []));
+const said = (field: DocumentFact): readonly FactLine[] =>
+  (typeof field.value === 'string' ? [field.value] : (field.value ?? [])).map((line) => (typeof line === 'string' ? { text: line } : line));
 </script>
 
 <template>
@@ -49,7 +67,31 @@ const said = (field: DocumentFact): readonly string[] => (typeof field.value ===
           :key="index"
           :data-testid="`${testid}-${field.key}`"
         >
-          {{ line }}
+          <span class="document-facts__line">
+            <span>{{ line.text }}</span>
+            <ion-button
+              v-if="line.action"
+              fill="clear"
+              class="document-facts__action"
+              :disabled="line.action.disabled"
+              :aria-label="line.action.label"
+              :title="line.action.label"
+              :data-testid="`${testid}-${field.key}-action`"
+              @click="line.action.press()"
+            >
+              <HubIcon
+                slot="icon-only"
+                :name="line.action.icon"
+              />
+            </ion-button>
+          </span>
+          <small
+            v-if="line.note"
+            class="document-facts__note"
+            :data-testid="`${testid}-${field.key}-note`"
+          >
+            {{ line.note }}
+          </small>
         </dd>
       </template>
     </div>
@@ -84,5 +126,19 @@ const said = (field: DocumentFact): readonly string[] => (typeof field.value ===
   color: var(--ion-color-primary, #3880ff);
   font-weight: 600;
   text-decoration: none;
+}
+.document-facts__line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.document-facts__action {
+  flex: none;
+  margin-block: -0.4rem;
+}
+.document-facts__note {
+  display: block;
+  font-weight: 400;
+  color: var(--ion-color-medium, #8a8577);
 }
 </style>

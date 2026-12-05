@@ -701,9 +701,9 @@ def test_a_record_of_hub_b_is_never_named_on_a_card_of_hub_a(hub_a, hub_b):
 
 
 @HUB_DB
-def test_the_product_of_a_manual_line_is_left_out_never_by_its_id(hub_a):
-    """Inventory is no requirement of Invoicing: its product on a manual line is left out of the card, whose line says
-    what is invoiced by its description."""
+def test_the_product_of_a_manual_line_is_said_by_its_name_never_by_its_id(hub_a):
+    """Inventory is no requirement of Invoicing: the card names the product of a manual line as Inventory names it to
+    whoever writes (``invoice.record.get``), beside the description that says what is invoiced."""
     line = {"description": "Champú", "quantity": "1", "unit_price": 1000, "tax_rate": "21"}
     with use_hub(hub_a):
         shampoo = run(
@@ -713,7 +713,8 @@ def test_the_product_of_a_manual_line_is_left_out_never_by_its_id(hub_a):
         )
         card = assistant.cards.card(get("invoice.invoice.create"), {"lines": [{**line, "product_id": str(shampoo.id)}]}, "es", in_hub(hub_a))
     assert [{key: value for key, value in row.items() if key != "unit_price"} for row in values(card)["lines"]] == [
-        {"description": "Champú", "quantity": "1", "tax_rate": "21"}
+        # Named one by one, the line says its rate as a percentage.
+        {"description": "Champú", "quantity": "1", "tax_rate": "21\u00a0%", "product_id": "Champú"}
     ]
     assert no_id(card)
 

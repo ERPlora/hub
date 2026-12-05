@@ -14,7 +14,18 @@ from pydantic import BeforeValidator, ConfigDict, PrivateAttr, model_validator
 
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
-from apps.invoice.schemas.blocks import CONTACT, KIND, BlockOut, Kind, complete_item, with_an_item
+from apps.invoice.schemas.blocks import (
+    CONTACT,
+    KIND,
+    BlockOut,
+    DocumentLineOut,
+    Kind,
+    ProductIn,
+    ServiceIn,
+    TaxCategoryIn,
+    complete_item,
+    with_an_item,
+)
 from apps.invoice.schemas.document_issuer import DocumentIssuerOut
 from apps.invoice.schemas.document_templates import ShownTemplate, StartingBlocks, StartingTemplate
 from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
@@ -39,7 +50,6 @@ from apps.invoice.schemas.fields import (
     check_tax_id,
 )
 from apps.invoice.withholding import RATES
-from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
@@ -160,12 +170,7 @@ class ManualLineIn(Schema):
         description="Unit price WITHOUT VAT, in cents.",
         json_schema_extra={"money": True},
     )
-    tax_category_key: Annotated[_text(255) | None, BeforeValidator(_blank_to_none)] = Field(
-        None,
-        description="Tax category of the Taxes app (key, name or alias): its rule today gives the rate and the "
-        "qualification. Without it, tax_rate is charged as domestic VAT, subject.",
-        json_schema_extra=A_TAX_CATEGORY,
-    )
+    tax_category_key: TaxCategoryIn = None
     tax_rate: Decimal | None = Field(
         None,
         ge=0,
@@ -174,9 +179,8 @@ class ManualLineIn(Schema):
         decimal_places=2,
         description="VAT % of the line when it has no tax category, such as 21, 10 or 4.",
     )
-    product_id: UUID | None = Field(
-        None, description="Product of the Inventory app it refers to, if any."
-    )
+    product_id: ProductIn = None
+    service_id: ServiceIn = None
 
     @model_validator(mode="after")
     def _priced(self):
@@ -289,28 +293,15 @@ class BreakdownOut(Schema):
     surcharge_quota: int = Field(description="Quota of the surcharge, cents.", json_schema_extra={"money": True})
 
 
-class InvoiceLineOut(Schema):
+class InvoiceLineOut(DocumentLineOut):
     id: UUID
-    position: int
-    kind: Kind
-    description: str
-    quantity: Decimal
     unit_price: Decimal = Field(
         description="Unit price WITHOUT VAT and before any discount, in cents with two decimals."
     )
     discount_amount: int = Field(
         description="Discount of the line WITHOUT VAT, in cents, with the line's sign (0 = none).", json_schema_extra={"money": True}
     )
-    tax_rate: Decimal
     surcharge_rate: Decimal
-    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
-    base_amount: int = Field(json_schema_extra={"money": True})
-    tax_amount: int = Field(json_schema_extra={"money": True})
-    total_amount: int = Field(json_schema_extra={"money": True})
-    product_id: UUID | None
-    subtotal: int | None = Field(
-        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
-    )
 
 
 class InvoiceLinkOut(Schema):

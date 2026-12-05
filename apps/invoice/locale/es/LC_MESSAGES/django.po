@@ -504,6 +504,12 @@ msgstr "base"
 msgid "product"
 msgstr "producto"
 
+msgid "service"
+msgstr "servicio"
+
+msgid "Say one record, by its id."
+msgstr "Di un registro, por su id."
+
 #: models.py:423
 msgid "sale line"
 msgstr "línea de venta"
@@ -1667,3 +1673,7 @@ msgstr "Este trimestre"
 #: revenue_periods.py
 msgid "This year"
 msgstr "Este año"
+
+#: revenue_periods.py
+msgid "That month or year has not started yet."
+msgstr "Ese mes o ese año aún no ha empezado."

@@ -29,6 +29,7 @@ ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_d
     permission=VIEW_PAYMENT,
     input=PrintIn,
     output=PaperOut,
+    expose_api=True,
     ai=AI(
         description="Gives the customer of an online payment from their table's QR, by its id from redsys.payment.list, "
         "its receipt on the business's receipt device, when they come for it: the original while it is still pending, "

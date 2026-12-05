@@ -52,6 +52,8 @@ export interface QuoteLineOut {
   /** Unit price WITHOUT tax, in cents with two decimals («4000.00»). */
   unit_price: string;
   tax_rate: string;
+  /** The tax category that gave its rate; empty when the rate was typed. */
+  tax_category_key: string;
   base_amount: number;
   tax_amount: number;
   total_amount: number;
@@ -59,6 +61,9 @@ export interface QuoteLineOut {
   subtotal: number | null;
   /** How much of an item its invoices took («8.000»); «0.000» on a section or a note. */
   invoiced_quantity: string;
+  /** The product (Inventory) or the service (Services) it came from. */
+  product_id: string | null;
+  service_id: string | null;
 }
 
 export interface QuoteRowOut {
