@@ -1,76 +1,91 @@
 <script setup lang="ts">
-import { FormModal, formatDateTime, formatMoney, InlineFeedback, StatusPill, quantityWithUnit } from '@erplora/ui/components';
+// The window of one online payment: its facts, what was paid line by line, its sale (which opens its document of
+// Sales) and its refunds. What a person does here, the page does: this window only asks for it, so a decision made
+// from a row or from here waits and is said the same way.
+import { FormModal, formatDateTime, formatMoney, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonSpinner } from '@ionic/vue';
+import { HubIcon, useSession } from '@erplora/ui/shell';
+import { IonButton, IonButtons, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import type { PaymentRefundOut, PaymentStatus } from '../operations/payments';
-import PaymentReceipt from './PaymentReceipt.vue';
+import CheckLineItems from '../../../sale/frontend/components/CheckLineItems.vue';
+import DocumentModal from '../../../sale/frontend/components/document/DocumentModal.vue';
+import { type Decision, type Settlement, settles, statusTone } from '../lib/payments';
+import type { PaymentRefundOut } from '../operations/payments';
 
-const props = withDefaults(
-  defineProps<{ paymentId: string; busyPayments?: ReadonlySet<string>; busyRefunds?: ReadonlySet<string> }>(),
-  { busyPayments: () => new Set<string>(), busyRefunds: () => new Set<string>() },
-);
+const props = withDefaults(defineProps<{ paymentId: string; busy?: ReadonlySet<string> }>(), { busy: () => new Set<string>() });
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{
-  print: [id: string];
-  'payment-action': [{ id: string; action: 'mark-paid' | 'mark-not-paid' }];
-  'refund-action': [{ refund: PaymentRefundOut; action: 'retry' | 'mark-done' }];
-}>();
+const emit = defineEmits<{ print: []; decide: [action: Decision]; settle: [{ refund: PaymentRefundOut; action: Settlement }] }>();
 
-const { locale } = useBaseI18n();
+const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const zone = useBusinessZone();
+const session = useSession();
+const canDecide = computed(() => session.can('redsys.change_payment'));
 const { data: payment, status, error, refresh } = useLive('redsys.payment.get', () => ({ id: props.paymentId }));
-const showReceipt = shallowRef(false);
-const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
-const when = (value: string) => formatDateTime(value, locale.value, { timeZone: zone.value });
-const unconfirmed = computed(() => payment.value?.status === 'unconfirmed');
-const paymentTone = computed(() => {
-  const tones: Record<PaymentStatus, 'success' | 'info' | 'warning' | 'danger' | 'neutral'> = {
-    unconfirmed: 'warning', paid: 'success', not_paid: 'neutral', refund_pending: 'danger', refunded: 'info', partly_refunded: 'info', test: 'warning',
-  };
-  return payment.value ? tones[payment.value.status] : 'neutral';
+const saleOpen = shallowRef(false);
+const held = computed(() => props.busy.has(props.paymentId));
+
+const amount = (cents: number): string => formatMoney(cents, locale.value, money.value);
+const when = (value: string): string => formatDateTime(value, locale.value, { timeZone: zone.value });
+const decided = computed(() => {
+  const shown = payment.value;
+  if (!shown?.decided_by) return '';
+  return shown.decided_at ? `${shown.decided_by} · ${when(shown.decided_at)}` : shown.decided_by;
 });
-const toSettle = (refund: PaymentRefundOut) => refund.status !== 'done';
+
+function answer(refund: PaymentRefundOut): string {
+  if (refund.response_code) return t('redsys.payments.refund.answered', { code: refund.response_code });
+  return refund.status === 'failed' ? t('redsys.payments.refund.noAnswer') : '';
+}
+
+function resolved(refund: PaymentRefundOut): string {
+  const by = t('redsys.payments.refund.resolvedBy', { name: refund.resolved_by });
+  return refund.resolved_at ? `${by} · ${when(refund.resolved_at)}` : by;
+}
 </script>
 
 <template>
   <FormModal
     v-model:open="open"
-    :title="showReceipt ? (payment?.sale?.number ?? payment?.title ?? '') : (payment?.title ?? $t('redsys.payments.detail'))"
+    :title="payment?.title ?? $t('redsys.payments.detail')"
     readonly
     size="lg"
     phone-layout="fullscreen"
-    testid="redsys-payment-detail-modal"
+    testid="redsys-payment-detail"
   >
     <InlineFeedback
-      v-if="status === 'reconnecting'"
+      v-if="payment && status === 'reconnecting'"
       tone="warning"
       data-testid="redsys-payment-reconnecting"
     >
       {{ $t('redsys.payments.reconnecting') }}
     </InlineFeedback>
-    <div
+    <p
       v-if="!payment && status === 'loading'"
+      role="status"
       data-testid="redsys-payment-loading"
     >
-      <ion-spinner aria-hidden="true" />
+      <ion-spinner
+        name="crescent"
+        aria-hidden="true"
+      />
       {{ $t('redsys.payments.loading') }}
-    </div>
+    </p>
     <InlineFeedback
       v-else-if="!payment && error"
       tone="danger"
+      role="alert"
       :heading="$t('redsys.payments.detailError')"
       data-testid="redsys-payment-error"
     >
       {{ error.message }}
       <template #actions>
         <ion-button
+          fill="clear"
           data-testid="redsys-payment-retry"
           @click="refresh()"
         >
@@ -79,98 +94,165 @@ const toSettle = (refund: PaymentRefundOut) => refund.status !== 'done';
       </template>
     </InlineFeedback>
     <template v-else-if="payment">
-      <template v-if="showReceipt">
-        <ion-button
-          data-testid="redsys-payment-back"
-          @click="showReceipt = false"
+      <ion-list data-testid="redsys-payment-facts">
+        <ion-item data-testid="redsys-payment-status">
+          <ion-label>{{ $t('redsys.payments.columns.status') }}</ion-label>
+          <ion-note slot="end">
+            <StatusPill
+              :label="$t(`redsys.payments.status.${payment.status}`)"
+              :tone="statusTone(payment.status)"
+              :busy="payment.status === 'unconfirmed'"
+            />
+          </ion-note>
+        </ion-item>
+        <ion-item data-testid="redsys-payment-amount">
+          <ion-label>{{ $t('redsys.payments.columns.amount') }}</ion-label>
+          <ion-note slot="end">
+            {{ amount(payment.amount) }}
+          </ion-note>
+        </ion-item>
+        <ion-item data-testid="redsys-payment-order">
+          <ion-label>{{ $t('redsys.payments.columns.order_number') }}</ion-label>
+          <ion-note slot="end">
+            {{ payment.order_number }}
+          </ion-note>
+        </ion-item>
+        <ion-item
+          v-if="payment.authorization_code"
+          data-testid="redsys-payment-authorization"
         >
-          {{ $t('redsys.payments.backToDetail') }}
-        </ion-button>
-        <PaymentReceipt :payment-id="paymentId" />
-      </template>
-      <article
-        v-else
-        data-testid="redsys-payment-detail"
-      >
-        <StatusPill
-          :label="$t(`redsys.payments.status.${payment.status}`)"
-          :tone="paymentTone"
-        />
-        <div>
-          <div>
-            <div>{{ $t('redsys.payments.columns.amount') }}</div>
-            <strong>{{ amount(payment.amount) }}</strong>
-          </div>
-          <div>
-            <div>{{ $t('redsys.payments.columns.order_number') }}</div>
-            <span>{{ payment.order_number }}</span>
-          </div>
-          <div v-if="payment.authorization_code">
-            <div>{{ $t('redsys.payments.authorization') }}</div>
-            <span>{{ payment.authorization_code }}</span>
-          </div>
-          <div v-if="payment.environment === 'test'">
-            <div>{{ $t('redsys.settings.environment') }}</div>
-            <span>{{ $t('redsys.settings.environments.test') }}</span>
-          </div>
-          <div v-if="payment.sale">
-            <div>{{ $t('redsys.payments.sale') }}</div>
-            <ion-button
-              v-if="payment.sale.opens"
-              data-testid="redsys-payment-sale"
-              @click="showReceipt = true"
-            >
-              {{ payment.sale.number }}
-            </ion-button>
-            <span v-else>{{ payment.sale.number }}</span>
-          </div>
-          <div v-if="payment.decided_by">
-            <div>
-              {{ $t('redsys.payments.decidedBy', { name: payment.decided_by }) }}
-              <p v-if="payment.decided_at">
-                {{ when(payment.decided_at) }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <h2>{{ $t('redsys.payments.lines') }}</h2>
-        <div>
-          <div
-            v-for="line in payment.lines"
-            :key="line.id"
+          <ion-label>{{ $t('redsys.payments.authorization') }}</ion-label>
+          <ion-note slot="end">
+            {{ payment.authorization_code }}
+          </ion-note>
+        </ion-item>
+        <ion-item
+          v-if="payment.environment === 'test'"
+          data-testid="redsys-payment-environment"
+        >
+          <ion-label>{{ $t('redsys.settings.environment') }}</ion-label>
+          <ion-note slot="end">
+            {{ $t('redsys.settings.environments.test') }}
+          </ion-note>
+        </ion-item>
+        <ion-item
+          v-if="payment.sale"
+          data-testid="redsys-payment-sale"
+        >
+          <ion-label>{{ $t('redsys.payments.sale') }}</ion-label>
+          <ion-button
+            v-if="payment.sale.opens"
+            slot="end"
+            fill="clear"
+            data-testid="redsys-payment-open-sale"
+            @click="saleOpen = true"
           >
-            <div>
-              <h3>{{ line.name }}</h3>
-              <p>{{ quantityWithUnit(line.quantity, line.unit, locale) }} · {{ amount(line.amount) }}</p>
-              <p v-if="line.modifiers.length || line.components.length">
-                {{ [...line.modifiers, ...line.components].join(', ') }}
-              </p>
-            </div>
-          </div>
-        </div>
-
+            {{ payment.sale.number }}
+          </ion-button>
+          <ion-note
+            v-else
+            slot="end"
+          >
+            {{ payment.sale.number }}
+          </ion-note>
+        </ion-item>
+        <ion-item
+          v-if="decided"
+          data-testid="redsys-payment-decided"
+        >
+          <ion-label>{{ $t('redsys.payments.decidedBy') }}</ion-label>
+          <ion-note slot="end">
+            {{ decided }}
+          </ion-note>
+        </ion-item>
+      </ion-list>
+      <ion-list data-testid="redsys-payment-lines">
+        <ion-list-header>{{ $t('redsys.payments.lines') }}</ion-list-header>
+        <CheckLineItems
+          :lines="payment.lines"
+          :money="money"
+          testid="redsys-payment-line"
+        />
+      </ion-list>
+      <ion-list
+        v-if="payment.refunds.length"
+        data-testid="redsys-payment-refunds"
+      >
+        <ion-list-header>{{ $t('redsys.payments.refunds') }}</ion-list-header>
+        <ion-item
+          v-for="refund in payment.refunds"
+          :key="refund.id"
+          :data-testid="`redsys-refund-${refund.id}`"
+        >
+          <ion-label class="ion-text-wrap">
+            <h3>{{ amount(refund.amount) }} · {{ $t(`redsys.payments.refund.reasons.${refund.reason}`) }}</h3>
+            <p>{{ when(refund.created_at) }} · {{ $t(`redsys.payments.refund.status.${refund.status}`) }}</p>
+            <p v-if="answer(refund)">
+              {{ answer(refund) }}
+            </p>
+            <p v-if="refund.resolved_by">
+              {{ resolved(refund) }}
+            </p>
+          </ion-label>
+          <ion-buttons
+            v-if="canDecide && settles(refund)"
+            slot="end"
+          >
+            <ion-button
+              size="small"
+              fill="outline"
+              :disabled="busy.has(refund.id)"
+              :data-testid="`redsys-refund-${refund.id}-retry`"
+              @click="emit('settle', { refund, action: 'retry' })"
+            >
+              {{ $t('redsys.payments.actions.retry') }}
+            </ion-button>
+            <ion-button
+              size="small"
+              color="success"
+              :aria-label="$t('redsys.payments.actions.mark-done')"
+              :title="$t('redsys.payments.actions.mark-done')"
+              :disabled="busy.has(refund.id)"
+              :data-testid="`redsys-refund-${refund.id}-mark-done`"
+              @click="emit('settle', { refund, action: 'mark-done' })"
+            >
+              <HubIcon
+                slot="icon-only"
+                name="ion:checkmark-outline"
+              />
+            </ion-button>
+          </ion-buttons>
+        </ion-item>
+      </ion-list>
+      <DocumentModal
+        v-if="payment.sale?.opens"
+        v-model:open="saleOpen"
+        :sale-id="payment.sale.id"
+      />
+    </template>
+    <template #footer="{ cancel }">
+      <template v-if="payment">
         <ion-button
           v-if="payment.sale"
           :aria-label="$t('redsys.payments.actions.print')"
           :title="$t('redsys.payments.actions.print')"
-          :disabled="busyPayments.has(payment.id)"
+          :disabled="held"
           data-testid="redsys-payment-print"
-          @click="emit('print', payment.id)"
+          @click="emit('print')"
         >
           <HubIcon
             slot="icon-only"
             name="ion:receipt-outline"
           />
         </ion-button>
-        <template v-if="unconfirmed">
+        <template v-if="canDecide && payment.status === 'unconfirmed'">
           <ion-button
             color="success"
             :aria-label="$t('redsys.payments.actions.mark-paid')"
             :title="$t('redsys.payments.actions.mark-paid')"
-            :disabled="busyPayments.has(payment.id)"
+            :disabled="held"
             data-testid="redsys-payment-mark-paid"
-            @click="emit('payment-action', { id: payment.id, action: 'mark-paid' })"
+            @click="emit('decide', 'mark-paid')"
           >
             <HubIcon
               slot="icon-only"
@@ -181,9 +263,9 @@ const toSettle = (refund: PaymentRefundOut) => refund.status !== 'done';
             color="danger"
             :aria-label="$t('redsys.payments.actions.mark-not-paid')"
             :title="$t('redsys.payments.actions.mark-not-paid')"
-            :disabled="busyPayments.has(payment.id)"
+            :disabled="held"
             data-testid="redsys-payment-mark-not-paid"
-            @click="emit('payment-action', { id: payment.id, action: 'mark-not-paid' })"
+            @click="emit('decide', 'mark-not-paid')"
           >
             <HubIcon
               slot="icon-only"
@@ -191,51 +273,14 @@ const toSettle = (refund: PaymentRefundOut) => refund.status !== 'done';
             />
           </ion-button>
         </template>
-
-        <template v-if="payment.refunds.length">
-          <h2>{{ $t('redsys.payments.refunds') }}</h2>
-          <div>
-            <div
-              v-for="refund in payment.refunds"
-              :key="refund.id"
-            >
-              <div>
-                <h3>{{ amount(refund.amount) }} · {{ $t(`redsys.payments.refundReasons.${refund.reason}`) }}</h3>
-                <p>{{ when(refund.created_at) }} · {{ $t(`redsys.payments.refundStatus.${refund.status}`) }}</p>
-                <p v-if="refund.response_code">
-                  {{ refund.response_code }}
-                </p>
-                <p v-if="refund.resolved_by">
-                  {{ $t('redsys.payments.resolvedBy', { name: refund.resolved_by }) }}
-                  <span v-if="refund.resolved_at"> · {{ when(refund.resolved_at) }}</span>
-                </p>
-              </div>
-              <template v-if="toSettle(refund)">
-                <ion-button
-                  :disabled="busyRefunds.has(refund.id)"
-                  :data-testid="`redsys-refund-${refund.id}-retry`"
-                  @click="emit('refund-action', { refund, action: 'retry' })"
-                >
-                  {{ $t('redsys.payments.actions.retry') }}
-                </ion-button>
-                <ion-button
-                  color="success"
-                  :aria-label="$t('redsys.payments.actions.mark-done')"
-                  :title="$t('redsys.payments.actions.mark-done')"
-                  :disabled="busyRefunds.has(refund.id)"
-                  :data-testid="`redsys-refund-${refund.id}-mark-done`"
-                  @click="emit('refund-action', { refund, action: 'mark-done' })"
-                >
-                  <HubIcon
-                    slot="icon-only"
-                    name="ion:checkmark-done-outline"
-                  />
-                </ion-button>
-              </template>
-            </div>
-          </div>
-        </template>
-      </article>
+      </template>
+      <ion-button
+        fill="clear"
+        data-testid="redsys-payment-close"
+        @click="cancel"
+      >
+        {{ $t('redsys.payments.close') }}
+      </ion-button>
     </template>
   </FormModal>
 </template>

@@ -26,7 +26,8 @@ export const EMPLOYEE: SessionMe = withMenu('redsys', {
   permissions: ['redsys.view_payment'],
 });
 
-export async function mountRedsys(component: Component, options: BusinessMountOptions = {}) {
+/** `attachTo`: in the document, where Ionic draws its elements (their labels give text to a tree walker only). */
+export async function mountRedsys(component: Component, options: BusinessMountOptions & { attachTo?: HTMLElement } = {}) {
   const mounted = await mountInShell(component, options, {
     path: '/redsys/payments',
     session: options.session ?? OWNER,

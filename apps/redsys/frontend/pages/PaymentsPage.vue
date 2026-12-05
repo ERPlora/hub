@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Redsys › Online payments: the payments customers made or started from their table's QR, live and newest first, with
+// their receipt to print, the unconfirmed ones to decide and the refunds Redsys has not made to settle. Every decision
+// asks first; a refund is settled by its own id, read when its button is pressed.
 import {
   DataTable,
   type DataTableAction,
@@ -13,52 +16,54 @@ import {
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
-import { computed, shallowRef, watch } from 'vue';
+import { computed, shallowRef } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import { useServerTable } from '../../../sale/frontend/composables/useServerTable';
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
 import PaymentPrintJob from '../components/PaymentPrintJob.vue';
-import type { PaymentOut, PaymentRefundOut, PaymentRowOut, PaymentStatus } from '../operations/payments';
+import { type Decision, PAYMENT_STATUSES, type Settlement, settles, statusTone } from '../lib/payments';
+import type { PaymentRefundOut, PaymentRowOut, PaymentStatus } from '../operations/payments';
 
-const STATUSES: readonly PaymentStatus[] = ['unconfirmed', 'paid', 'not_paid', 'refund_pending', 'refunded', 'partly_refunded', 'test'];
-const TONES: Record<PaymentStatus, 'success' | 'info' | 'warning' | 'danger' | 'neutral'> = {
-  unconfirmed: 'warning',
-  paid: 'success',
-  not_paid: 'neutral',
-  refund_pending: 'danger',
-  refunded: 'info',
-  partly_refunded: 'info',
-  test: 'warning',
-};
-
-type PaymentAction = 'mark-paid' | 'mark-not-paid';
-type RefundAction = 'retry' | 'mark-done';
+/** The longest search the list takes (`PaymentListIn.search`). */
+const MAX_SEARCH = 100;
 
 const { t, locale } = useBaseI18n();
 const tabs = useAppTabs('redsys');
 const session = useSession();
 const money = useBusinessMoney();
 const zone = useBusinessZone();
+const client = useLiveClient();
 const { confirm } = useConfirm();
-const canChange = computed(() => session.can('redsys.change_payment'));
-const filters = shallowRef<DataTableFilters>({});
-const table = useServerTable('redsys.payment.list', {
-  maxSearch: 100,
-  filters: () => (STATUSES.includes(filters.value.status as PaymentStatus) ? { status: filters.value.status } : {}),
-  narrowed: () => STATUSES.includes(filters.value.status as PaymentStatus),
-});
-const { data: result, status, error, refresh } = table;
-const blocked = computed(() => ['app_inactive', 'permission_denied'].includes(error.value?.code ?? ''));
-const onlineOrdersOff = computed(
+const canDecide = computed(() => session.can('redsys.change_payment'));
+const onlineOrderOff = computed(
   () =>
     session.can('base.administer_hub') &&
-    session.me.value?.apps.some((app) => app.label === 'online_order' && app.state === 'off'),
+    (session.me.value?.apps ?? []).some((app) => app.label === 'online_order' && app.state === 'off'),
 );
+
+const filters = shallowRef<DataTableFilters>({});
+const chosenStatus = computed(() => {
+  const status = filters.value.status as PaymentStatus | undefined;
+  return status && PAYMENT_STATUSES.includes(status) ? status : undefined;
+});
+const table = useServerTable('redsys.payment.list', {
+  maxSearch: MAX_SEARCH,
+  filters: () => (chosenStatus.value ? { status: chosenStatus.value } : {}),
+  narrowed: () => chosenStatus.value !== undefined,
+});
+const { data: result, status, error, refresh } = table;
+const blocked = computed(() => blockingError(error.value));
+const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
+
+const amount = (cents: number): string => formatMoney(cents, locale.value, money.value);
+const receipt = (row: PaymentRowOut): string =>
+  row.sale_id ? t(row.receipt_pending ? 'redsys.payments.receipt.pending' : 'redsys.payments.receipt.printed') : '—';
 
 const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
   {
@@ -67,129 +72,116 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     format: (_, row) => formatMoment(row.created_at, locale.value, { timeZone: zone.value })?.text ?? '—',
   },
   { key: 'title', label: t('redsys.payments.columns.title'), priority: 'high' },
-  { key: 'amount', label: t('redsys.payments.columns.amount'), align: 'right', cell: 'amount' },
+  { key: 'amount', label: t('redsys.payments.columns.amount'), align: 'right', cell: 'amount', format: (_, row) => amount(row.amount) },
   { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 'low' },
   {
     key: 'status',
     label: t('redsys.payments.columns.status'),
     cell: 'status',
-    filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
+    format: (_, row) => t(`redsys.payments.status.${row.status}`),
+    filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
   },
-  {
-    key: 'receipt_pending',
-    label: t('redsys.payments.columns.receipt'),
-    cell: 'receipt',
-    format: (_, row) => (!row.sale_id ? '—' : t(row.receipt_pending ? 'redsys.payments.receipt.pending' : 'redsys.payments.receipt.printed')),
-  },
+  { key: 'receipt_pending', label: t('redsys.payments.columns.receipt'), format: (_, row) => receipt(row) },
 ]);
 
-const client = useLiveClient();
-const refundDetails = shallowRef<Record<string, PaymentOut>>({});
-let readingRefunds = 0;
-watch(
-  () => result.value?.rows,
-  async (rows) => {
-    const pending = (rows ?? []).filter((row) => row.status === 'refund_pending');
-    const reading = ++readingRefunds;
-    const found = await Promise.all(
-      pending.map(async (row) => {
-        try {
-          return [row.id, await client.api.call('redsys.payment.get', { id: row.id })] as const;
-        } catch {
-          return null;
-        }
-      }),
-    );
-    if (reading !== readingRefunds) return;
-    refundDetails.value = Object.fromEntries(found.filter((entry) => entry !== null));
-  },
-  { immediate: true },
-);
-
-const busyPayments = shallowRef<ReadonlySet<string>>(new Set());
-const busyRefunds = shallowRef<ReadonlySet<string>>(new Set());
+/** Payments and refunds a decision or a print is running on: their buttons wait. */
+const busy = shallowRef<ReadonlySet<string>>(new Set());
 const printing = shallowRef<string | null>(null);
 const selected = shallowRef<string | null>(null);
-const markPaid = useCommand('redsys.payment.mark_paid');
-const markNotPaid = useCommand('redsys.payment.mark_not_paid');
-const retry = useCommand('redsys.refund.retry');
-const markDone = useCommand('redsys.refund.mark_done');
+const commands = {
+  'mark-paid': useCommand('redsys.payment.mark_paid'),
+  'mark-not-paid': useCommand('redsys.payment.mark_not_paid'),
+  retry: useCommand('redsys.refund.retry'),
+  'mark-done': useCommand('redsys.refund.mark_done'),
+};
 
-function failure(reason: unknown): string {
-  return reason instanceof Error && reason.message ? reason.message : t('redsys.payments.actionError');
+const failure = (reason: unknown): string =>
+  reason instanceof Error && reason.message ? reason.message : t('redsys.payments.actionError');
+
+async function holding(ids: string[], work: () => Promise<void>): Promise<void> {
+  if (ids.some((id) => busy.value.has(id))) return;
+  busy.value = new Set([...busy.value, ...ids]);
+  try {
+    await work();
+  } catch (reason) {
+    toastError(failure(reason));
+  } finally {
+    busy.value = new Set([...busy.value].filter((id) => !ids.includes(id)));
+  }
 }
 
-async function decide(row: PaymentRowOut, action: PaymentAction): Promise<void> {
-  if (busyPayments.value.has(row.id)) return;
-  const yes = await confirm({
-    title: t(`redsys.payments.confirm.${action}.title`, { title: row.title }),
-    message: t(`redsys.payments.confirm.${action}.message`),
+async function decide(payment: Pick<PaymentRowOut, 'id' | 'title' | 'order_number'>, action: Decision): Promise<void> {
+  const asked = await confirm({
+    title: t(`redsys.payments.confirm.${action}.title`, { title: payment.title }),
+    message: t(`redsys.payments.confirm.${action}.message`, { order: payment.order_number }),
     confirmLabel: t(`redsys.payments.actions.${action}`),
     tone: action === 'mark-not-paid' ? 'danger' : 'warning',
   });
-  if (!yes || busyPayments.value.has(row.id)) return;
-  busyPayments.value = new Set(busyPayments.value).add(row.id);
-  try {
-    await (action === 'mark-paid' ? markPaid : markNotPaid).run({ id: row.id });
-    toastSuccess(t(`redsys.payments.confirm.${action}.done`, { title: row.title }));
-  } catch (reason) {
-    toastError(failure(reason));
-  } finally {
-    const rest = new Set(busyPayments.value);
-    rest.delete(row.id);
-    busyPayments.value = rest;
-  }
+  if (!asked) return;
+  await holding([payment.id], async () => {
+    await commands[action].run({ id: payment.id });
+    toastSuccess(t(`redsys.payments.confirm.${action}.done`, { title: payment.title }));
+  });
 }
 
-function singleRefund(row: PaymentRowOut): PaymentRefundOut | null {
-  if (row.status !== 'refund_pending') return null;
-  const pending = refundDetails.value[row.id]?.refunds.filter((refund) => refund.status !== 'done') ?? [];
-  return pending.length === 1 ? pending[0] : null;
-}
-
-async function settle(refund: PaymentRefundOut, action: RefundAction): Promise<void> {
-  if (busyRefunds.value.has(refund.id)) return;
+/** Retrying a refund Redsys did not answer may give the money back twice, and marking one as returned asks nothing of
+ *  Redsys: both ask first. A retry Redsys refused does not. */
+async function settle(refund: PaymentRefundOut, action: Settlement, also: string[] = []): Promise<void> {
   if (action === 'mark-done' || !refund.response_code) {
-    const yes = await confirm({
-      title: t(`redsys.payments.confirm.refund.${action}.title`),
-      message: t(`redsys.payments.confirm.refund.${action}.message`),
+    const asked = await confirm({
+      title: t(`redsys.payments.confirm.${action}.title`),
+      message: t(`redsys.payments.confirm.${action}.message`),
       confirmLabel: t(`redsys.payments.actions.${action}`),
       tone: 'warning',
     });
-    if (!yes) return;
+    if (!asked) return;
   }
-  busyRefunds.value = new Set(busyRefunds.value).add(refund.id);
-  try {
-    await (action === 'retry' ? retry : markDone).run({ id: refund.id });
-    toastSuccess(t(`redsys.payments.confirm.refund.${action}.done`));
-  } catch (reason) {
-    toastError(failure(reason));
-  } finally {
-    const rest = new Set(busyRefunds.value);
-    rest.delete(refund.id);
-    busyRefunds.value = rest;
-  }
+  await holding([refund.id, ...also], async () => {
+    await commands[action].run({ id: refund.id });
+    toastSuccess(t(`redsys.payments.confirm.${action}.done`));
+  });
 }
 
+/** From a row: its one refund to settle; with more than one, the detail opens to choose. */
+async function settleFromRow(row: PaymentRowOut, action: Settlement): Promise<void> {
+  let refunds: PaymentRefundOut[] = [];
+  try {
+    refunds = (await client.api.call('redsys.payment.get', { id: row.id })).refunds.filter(settles);
+  } catch (reason) {
+    toastError(failure(reason));
+    return;
+  }
+  if (refunds.length === 1) await settle(refunds[0], action, [row.id]);
+  else selected.value = row.id;
+}
+
+const unconfirmed = (row: PaymentRowOut): boolean => canDecide.value && row.status === 'unconfirmed';
+const refundPending = (row: PaymentRowOut): boolean => canDecide.value && row.status === 'refund_pending';
+const held = (row: PaymentRowOut): boolean => busy.value.has(row.id);
+
 const actions = computed<DataTableAction<PaymentRowOut>[]>(() => [
-  { id: 'print', label: t('redsys.payments.actions.print'), icon: 'ion:receipt-outline', pinned: true, hidden: (row) => !row.sale_id, loading: (row) => printing.value === row.id },
-  { id: 'mark-paid', label: t('redsys.payments.actions.mark-paid'), icon: 'ion:checkmark-outline', color: 'success', hidden: (row) => !canChange.value || row.status !== 'unconfirmed', loading: (row) => busyPayments.value.has(row.id) },
-  { id: 'mark-not-paid', label: t('redsys.payments.actions.mark-not-paid'), icon: 'ion:close-outline', color: 'danger', hidden: (row) => !canChange.value || row.status !== 'unconfirmed', loading: (row) => busyPayments.value.has(row.id) },
-  { id: 'retry', label: t('redsys.payments.actions.retry'), icon: 'ion:refresh-outline', showLabel: true, hidden: (row) => !canChange.value || !singleRefund(row), loading: (row) => busyRefunds.value.has(singleRefund(row)?.id ?? '') },
-  { id: 'mark-done', label: t('redsys.payments.actions.mark-done'), icon: 'ion:checkmark-done-outline', color: 'success', hidden: (row) => !canChange.value || !singleRefund(row), loading: (row) => busyRefunds.value.has(singleRefund(row)?.id ?? '') },
+  {
+    id: 'print',
+    label: t('redsys.payments.actions.print'),
+    icon: 'ion:receipt-outline',
+    pinned: true,
+    hidden: (row) => !row.sale_id,
+    loading: (row) => printing.value === row.id,
+  },
+  { id: 'mark-paid', label: t('redsys.payments.actions.mark-paid'), icon: 'ion:checkmark-outline', color: 'success', hidden: (row) => !unconfirmed(row), loading: held },
+  { id: 'mark-not-paid', label: t('redsys.payments.actions.mark-not-paid'), icon: 'ion:close-outline', color: 'danger', hidden: (row) => !unconfirmed(row), loading: held },
+  { id: 'retry', label: t('redsys.payments.actions.retry'), icon: 'ion:refresh-outline', showLabel: true, hidden: (row) => !refundPending(row), loading: held },
+  { id: 'mark-done', label: t('redsys.payments.actions.mark-done'), icon: 'ion:checkmark-outline', color: 'success', hidden: (row) => !refundPending(row), loading: held },
 ]);
 
 function onAction({ actionId, row }: DataTableActionEvent<PaymentRowOut>): void {
-  if (actionId === 'print') printing.value = row.id;
+  if (actionId === 'print') printing.value ??= row.id;
   else if (actionId === 'mark-paid' || actionId === 'mark-not-paid') void decide(row, actionId);
-  else if (actionId === 'retry' || actionId === 'mark-done') {
-    const refund = singleRefund(row);
-    if (refund) void settle(refund, actionId);
-  }
+  else if (actionId === 'retry' || actionId === 'mark-done') void settleFromRow(row, actionId);
 }
 
-function onDetailPayment({ id, action }: { id: string; action: PaymentAction }): void {
-  const row = result.value?.rows.find((payment) => payment.id === id);
+function decideSelected(action: Decision): void {
+  const row = result.value?.rows.find((payment) => payment.id === selected.value);
   if (row) void decide(row, action);
 }
 </script>
@@ -201,30 +193,20 @@ function onDetailPayment({ id, action }: { id: string; action: PaymentAction }):
     :tabs-label="$t('redsys.title')"
     content-layout="fill"
   >
+    <ListNotices
+      testid="redsys-payments"
+      :status="status"
+      :error="error"
+    />
     <InlineFeedback
-      v-if="status === 'reconnecting'"
-      tone="warning"
-      data-testid="redsys-payments-reconnecting"
-    >
-      {{ $t('redsys.payments.reconnecting') }}
-    </InlineFeedback>
-    <InlineFeedback
-      v-if="onlineOrdersOff"
+      v-if="onlineOrderOff"
       tone="info"
       data-testid="redsys-payments-online-order-off"
     >
       {{ $t('redsys.payments.onlineOrderOff') }}
     </InlineFeedback>
-    <InlineFeedback
-      v-if="blocked"
-      tone="warning"
-      data-testid="redsys-payments-blocked"
-      :heading="$t(error?.code === 'app_inactive' ? 'redsys.payments.inactive' : 'redsys.payments.noPermission')"
-    >
-      {{ error?.message }}
-    </InlineFeedback>
     <DataTable
-      v-else
+      v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="redsys-payments"
@@ -239,13 +221,12 @@ function onDetailPayment({ id, action }: { id: string; action: PaymentAction }):
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :page-size-chooser="false"
-      :max-window="100"
       :views="['table', 'cards']"
       :card-title="(row: PaymentRowOut) => row.title"
       :card-icon="() => 'ion:card-outline'"
       :entity-label="{ one: $t('redsys.payments.entity.one'), many: $t('redsys.payments.entity.many') }"
       :loading="status === 'loading'"
-      :error="status === 'error' ? (error?.message ?? $t('redsys.payments.loadError')) : undefined"
+      :error="tableError"
       :actions="actions"
       :search-placeholder="$t('redsys.payments.search')"
       :labels="{ loading: $t('redsys.payments.loading'), loadError: $t('redsys.payments.loadError'), retry: $t('redsys.payments.retry') }"
@@ -258,23 +239,18 @@ function onDetailPayment({ id, action }: { id: string; action: PaymentAction }):
       @retry="refresh()"
     >
       <template #amount="{ row }">
-        <div>{{ formatMoney(row.amount, locale, money) }}</div>
-        <div
-          v-if="row.refunded"
-          data-testid="redsys-payment-refunded"
-        >
-          {{ $t('redsys.payments.refunded', { amount: formatMoney(row.refunded, locale, money) }) }}
+        <div>{{ amount(row.amount) }}</div>
+        <div v-if="row.refunded">
+          {{ $t('redsys.payments.refunded', { amount: amount(row.refunded) }) }}
         </div>
       </template>
       <template #status="{ row }">
         <StatusPill
+          size="sm"
           :label="$t(`redsys.payments.status.${row.status}`)"
-          :tone="TONES[row.status as PaymentStatus]"
+          :tone="statusTone(row.status)"
           :busy="row.status === 'unconfirmed'"
         />
-      </template>
-      <template #receipt="{ row }">
-        {{ !row.sale_id ? '—' : $t(row.receipt_pending ? 'redsys.payments.receipt.pending' : 'redsys.payments.receipt.printed') }}
       </template>
       <template #empty>
         <EmptyState
@@ -289,12 +265,11 @@ function onDetailPayment({ id, action }: { id: string; action: PaymentAction }):
       v-if="selected"
       :payment-id="selected"
       :open="true"
-      :busy-payments="busyPayments"
-      :busy-refunds="busyRefunds"
+      :busy="busy"
       @update:open="selected = null"
-      @print="printing = $event"
-      @payment-action="onDetailPayment"
-      @refund-action="settle($event.refund, $event.action)"
+      @print="printing ??= selected"
+      @decide="decideSelected"
+      @settle="settle($event.refund, $event.action)"
     />
     <PaymentPrintJob
       v-if="printing"

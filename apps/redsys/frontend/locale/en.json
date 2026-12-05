@@ -25,17 +25,17 @@
       "saveError": "Could not save the settings"
     },
     "payments": {
-      "detail": "Payment detail",
+      "tab": "Online payments",
+      "detail": "Online payment",
       "loading": "Loading…",
       "loadError": "The online payments could not be loaded.",
       "detailError": "The payment could not be loaded.",
       "retry": "Retry",
+      "close": "Close",
       "reconnecting": "Reconnecting…",
       "empty": "No online payments yet",
       "emptyMessage": "They will appear here when a customer pays from their table's QR.",
       "noResults": "No results",
-      "noPermission": "You do not have permission",
-      "inactive": "This app is not active in this business",
       "onlineOrderOff": "Turn on Online orders so tables can pay.",
       "search": "Search check or order…",
       "columns": {
@@ -74,25 +74,23 @@
       "confirm": {
         "mark-paid": {
           "title": "Mark {title} as paid?",
-          "message": "The check will be charged and its receipt issued.",
-          "done": "{title} was marked as paid."
+          "message": "Only if order {order} shows authorised in Redsys's portal: the check is charged and its receipt comes out or is left to print.",
+          "done": "{title} is marked as paid."
         },
         "mark-not-paid": {
           "title": "Mark {title} as not paid?",
-          "message": "Only Redsys's confirmation can change this payment later.",
-          "done": "{title} was marked as not paid."
+          "message": "Only if order {order} is not in Redsys's portal or shows declined there. The check stays as it was.",
+          "done": "{title} is marked as not paid."
         },
-        "refund": {
-          "retry": {
-            "title": "Retry this refund?",
-            "message": "Redsys did not answer the first request. Check its portal first: if it arrived, retrying could return the money twice.",
-            "done": "The refund was asked again."
-          },
-          "mark-done": {
-            "title": "Mark this refund as returned?",
-            "message": "Only continue if it is already made in Redsys's portal.",
-            "done": "The refund was marked as returned."
-          }
+        "retry": {
+          "title": "Retry this refund?",
+          "message": "Redsys did not answer the first request, which may have reached it: check its portal first, or the money may go back twice.",
+          "done": "The refund was asked of Redsys again."
+        },
+        "mark-done": {
+          "title": "Mark this refund as returned?",
+          "message": "Only if it is already made in Redsys's portal: nothing is asked of Redsys.",
+          "done": "The refund is marked as returned."
         }
       },
       "actionError": "The action could not be completed.",
@@ -100,22 +98,25 @@
       "queued": "Sent to {printer}.",
       "authorization": "Authorisation",
       "sale": "Sale",
-      "decidedBy": "Decided by {name}",
+      "decidedBy": "Decided by",
       "lines": "What was paid",
       "refunds": "Refunds",
-      "refundReasons": {
-        "rejected": "Sales did not charge it",
-        "refunded": "Sale refunded",
-        "voided": "Sale voided"
-      },
-      "refundStatus": {
-        "pending": "Pending",
-        "sending": "Asking Redsys for it",
-        "done": "Done",
-        "failed": "Not done"
-      },
-      "resolvedBy": "Resolved by {name}",
-      "backToDetail": "Back to the payment"
+      "refund": {
+        "reasons": {
+          "rejected": "Sales did not charge it",
+          "refunded": "Sale refunded",
+          "voided": "Sale voided"
+        },
+        "status": {
+          "pending": "Pending",
+          "sending": "Asking Redsys for it",
+          "done": "Done",
+          "failed": "Not done"
+        },
+        "answered": "Redsys answered {code}",
+        "noAnswer": "Redsys did not answer",
+        "resolvedBy": "Resolved by {name}"
+      }
     }
   }
 }
