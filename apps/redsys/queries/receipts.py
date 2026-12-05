@@ -28,6 +28,7 @@ def with_sale(payment: Payment) -> Payment:
     permission=VIEW_PAYMENT,
     input=PaymentRefIn,
     output=ReceiptOut,
+    expose_api=True,
     # The screen's paper, printed by the device: the assistant prints with redsys.payment.print_receipt.
     ai=INTERNAL,
 )

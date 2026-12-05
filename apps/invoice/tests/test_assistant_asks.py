@@ -25,10 +25,10 @@ from base.tests.test_assistant_asks import assert_offered_with_room
 from base.tests.test_assistant_asks import assert_reported_are_owner_probes, offered_place, offered_to, without_its_asks
 from base.tests.test_assistant_asks import english_words_test, own_words_test, said_in_spanish_too_test
 
-#: Invoicing's assistant tools: its reads (invoices, their A4 page, its PDF, its emails and what a sale or a refund has, a manual line's
-#: rate, the rectification it would issue, the issuer, the numbering and its series) and its writes (issue by hand or
-#: from a sale, replace a ticket, mark paid, print, email, rectify by hand, from a refund or from a void, the issuer, the
-#: payment details and the series). What only the platform does (the hub of ERPlora's own invoices, the issuer from the account) is
+#: Invoicing's assistant tools: its reads (invoices, their A4 page, its PDF, its emails, the PDF each one carried and
+#: what a sale or a refund has, a manual line's rate, the rectification it would issue, the issuer, the numbering and its
+#: series) and its writes (issue by hand or from a sale, replace a ticket, mark paid, print, email, rectify by hand, from
+#: a refund or from a void, the issuer, the payment details and the series). What only the platform does (the hub of ERPlora's own invoices, the issuer from the account) is
 #: ``INTERNAL``.
 TOOLS = {
     "invoice.invoice.list",
@@ -40,6 +40,7 @@ TOOLS = {
     "invoice.invoice.pdf",
     "invoice.invoice.by_source",
     "invoice.invoice.line_defaults",
+    "invoice.catalog_item.search",
     "invoice.invoice.rectification_preview",
     "invoice.refund.get",
     "invoice.issuer.get",
@@ -56,6 +57,7 @@ TOOLS = {
     "invoice.invoice.print",
     "invoice.email.send",
     "invoice.email.list",
+    "invoice.email.copy",
     "invoice.invoice.rectify",
     "invoice.invoice.rectify_from_refund",
     "invoice.invoice.rectify_from_void",
@@ -74,6 +76,7 @@ TOOLS = {
     "invoice.quote.pdf",
     "invoice.quote_email.send",
     "invoice.quote_email.list",
+    "invoice.quote_email.copy",
     "invoice.quote_numbering.get",
     "invoice.quote_numbering.update",
     "invoice.template.list",
@@ -170,6 +173,8 @@ PAID = (
 OWN_WORDS = [
     ("es", "invoice.invoice.list", "busca lo que le hemos emitido a Talleres Mercedes"),
     ("en", "invoice.invoice.list", "anything still pending from Talleres Mercedes?"),
+    ("es", "invoice.catalog_item.search", "el champú de siempre, ¿cómo entraría en lo de Talleres Mercedes?"),
+    ("en", "invoice.catalog_item.search", "the hair dye and the shampoo for the Talleres Mercedes bill"),
     ("es", "invoice.invoice.export", "mándale a la asesoría un Excel con lo emitido en marzo"),
     ("en", "invoice.invoice.export", "my accountant needs a spreadsheet of the March billing"),
     ("es", "invoice.invoice.revenue", "¿qué cifra llevamos facturada en diciembre?"),
@@ -234,6 +239,8 @@ OWN_WORDS = [
     ("en", "invoice.email.send", "Talleres Mercedes want theirs dropped into their inbox"),
     ("es", "invoice.email.list", "el correo de Talleres Mercedes, ¿ha fallado o les llegó?"),
     ("en", "invoice.email.list", "what we mailed Talleres Mercedes yesterday, did it bounce?"),
+    ("es", "invoice.email.copy", "necesito el fichero que recibió Talleres Mercedes adjunto a su factura"),
+    ("en", "invoice.email.copy", "I need the very file Talleres Mercedes received attached to their invoice"),
     ("es", "invoice.invoice.rectify", "la de Talleres Mercedes tiene un error en el importe: hazle su negativo"),
     ("en", "invoice.invoice.rectify", "the Talleres Mercedes one has the wrong amount: fix it with an R1"),
     (
@@ -286,6 +293,12 @@ OWN_WORDS = [
     ("en", "invoice.quote_email.send", "Talleres Mercedes want their estimate dropped into their inbox"),
     ("es", "invoice.quote_email.list", "el PRE-2026-000007 que mandamos a Talleres Mercedes, ¿les llegó o falló?"),
     ("en", "invoice.quote_email.list", "did the estimate reach Talleres Mercedes or did it bounce?"),
+    (
+        "es",
+        "invoice.quote_email.copy",
+        "recupera el PDF del presupuesto PRE-2026-000007 tal cual se lo enviamos a Talleres Mercedes",
+    ),
+    ("en", "invoice.quote_email.copy", "get back the PDF of PRE-2025-000317 just as Talleres Mercedes received it"),
     ("es", "invoice.template.list", "¿cuántos modelos hay guardados para los documentos?"),
     ("en", "invoice.template.list", "which layouts are stored for the paperwork?"),
     ("es", "invoice.template.get", "enséñame lo que pone el modelo Obras al pie"),
@@ -299,7 +312,7 @@ OWN_WORDS = [
 ]
 
 
-def test_invoice_offers_its_fifty_tools():
+def test_invoice_offers_its_fifty_three_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
@@ -406,6 +419,18 @@ def test_each_tool_of_invoicing_has_its_own_words_in_each_language():
 
 test_a_request_in_the_persons_own_words_reaches_its_tool_by_its_asks = in_hubs(
     own_words_test(OWN_WORDS, ids=[f"{name}-{language}" for language, name, _ in OWN_WORDS])
+)
+
+
+#: A given month or year (INVOICE-F46) in the owner's own words, neither an ask nor a probe of layer 2: the revenue's
+#: asks that name a month and a year bring it, and without them it is not offered.
+GIVEN_PERIOD_WORDS = [
+    ("es", "invoice.invoice.revenue", "¿qué facturación tuvimos el pasado octubre?"),
+    ("es", "invoice.invoice.revenue", "dime lo facturado el año anterior"),
+    ("en", "invoice.invoice.revenue", "what was our billing for last October?"),
+]
+test_a_given_month_or_year_in_the_persons_own_words_reaches_the_revenue_by_its_asks = in_hubs(
+    own_words_test(GIVEN_PERIOD_WORDS, ids=["october-es", "last-year-es", "october-en"])
 )
 
 

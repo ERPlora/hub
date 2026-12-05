@@ -5,6 +5,7 @@ from live.operations import registry
 
 from apps.redsys import services
 from apps.redsys.apps import CHANGE_PAYMENT, MANAGE_SETTINGS, NOTIFY, PAY, VIEW_PAYMENT
+from apps.redsys.services.refund_sending import SYSTEM
 
 
 def test_its_writes_who_may_run_them_and_which_an_api_key_reaches():
@@ -14,9 +15,14 @@ def test_its_writes_who_may_run_them_and_which_an_api_key_reaches():
         "redsys.settings.set_key": (MANAGE_SETTINGS, False),
         "redsys.payment.start": (PAY, False),
         "redsys.payment.notify": (NOTIFY, False),
-        "redsys.payment.print_receipt": (VIEW_PAYMENT, False),
-        "redsys.payment.mark_paid": (CHANGE_PAYMENT, False),
-        "redsys.payment.mark_not_paid": (CHANGE_PAYMENT, False),
+        "redsys.payment.print_receipt": (VIEW_PAYMENT, True),
+        "redsys.payment.mark_paid": (CHANGE_PAYMENT, True),
+        "redsys.payment.mark_not_paid": (CHANGE_PAYMENT, True),
+        "redsys.refund.request": (SYSTEM, False),
+        "redsys.refund.claim": (SYSTEM, False),
+        "redsys.refund.record": (SYSTEM, False),
+        "redsys.refund.retry": (CHANGE_PAYMENT, True),
+        "redsys.refund.mark_done": (CHANGE_PAYMENT, True),
     }
     modules = {
         services.settings.__name__,
@@ -24,5 +30,8 @@ def test_its_writes_who_may_run_them_and_which_an_api_key_reaches():
         services.notices.__name__,
         services.receipts.__name__,
         services.decisions.__name__,
+        services.refunds.__name__,
+        services.refund_sending.__name__,
+        services.refund_decisions.__name__,
     }
     assert {op.fn.__module__ for op in writes.values()} == modules

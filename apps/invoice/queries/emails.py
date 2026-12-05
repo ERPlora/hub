@@ -13,6 +13,7 @@ from live.operations import operation
 
 from apps.invoice.models import Invoice, InvoiceEmail
 from apps.invoice.queries.documents import RECORD_UNREADABLE, document_title, payment_facts, short_date
+from apps.invoice.queries.email_copies import copy_state
 from apps.invoice.queries.pdf import CONTENT_TYPE, PDF_UNAVAILABLE, file_name, printed
 from apps.invoice.queries.platform_reading import source_of
 from apps.invoice.queries.quote_documents import DOC_QUOTE, issuer_name, printed_quote, quote_facts
@@ -86,6 +87,7 @@ def email_row(email: InvoiceEmail) -> dict:
         "requested_at": email.requested_at,
         "sent_at": email.sent_at,
         "reason": reason_of(email.error_code),
+        **copy_state(email),
     }
 
 

@@ -1267,6 +1267,18 @@ msgstr "correos de las facturas"
 msgid "Send to"
 msgstr "Enviar a"
 
+#: queries/email_copies.py
+msgid "A copy of the PDF was not kept."
+msgstr "No se guardó una copia del PDF."
+
+#: queries/email_copies.py
+msgid "That email has no copy of the PDF it carried."
+msgstr "Ese correo no tiene copia del PDF que llevaba."
+
+#: queries/email_copies.py
+msgid "The sent PDF could not be downloaded. Try again."
+msgstr "No se ha podido descargar el PDF enviado. Vuelve a intentarlo."
+
 #: queries/emails.py
 #, python-format
 msgid "%(document)s %(number)s from %(business)s"
@@ -1570,6 +1582,16 @@ msgctxt "document block"
 msgid "Table of lines"
 msgstr "Tabla de líneas"
 
+#: line_kinds.py
+msgctxt "catalog item"
+msgid "Product"
+msgstr "Producto"
+
+#: line_kinds.py
+msgctxt "catalog item"
+msgid "Service"
+msgstr "Servicio"
+
 #: templates/invoice/invoice.html
 msgid "Attention of"
 msgstr "A la atención de"
@@ -1645,3 +1667,7 @@ msgstr "Este trimestre"
 #: revenue_periods.py
 msgid "This year"
 msgstr "Este año"
+
+#: revenue_periods.py
+msgid "That month or year has not started yet."
+msgstr "Ese mes o ese año aún no ha empezado."

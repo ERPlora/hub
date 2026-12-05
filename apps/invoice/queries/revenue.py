@@ -126,18 +126,23 @@ def change(base: int, previous: dict | None) -> int | None:
                 "how much did we bill in December?",
                 "what has come in this quarter before VAT?",
                 "how are we doing against November?",
+                "how much did we invoice in October?",
+                "how much did we invoice last year?",
             ),
             "es": (
                 "¿cuánto llevamos de ingresos este mes?",
                 "dime los ingresos de diciembre",
                 "¿cuánto ha entrado este trimestre sin IVA?",
                 "¿cómo vamos frente a noviembre?",
+                "¿cuánto facturamos en octubre?",
+                "¿cuánto facturamos el año pasado?",
             ),
         },
-        "description": "The business's income in a period (this month, last month, this quarter or this year): what "
-        "its invoices and tickets add up to before tax, rectifying ones taken off, with the tax, the total, the "
-        "invoices' and the tickets' parts, how many were issued and the average one, what is still to be collected of "
-        "them, the running total day by day and the change against the same stretch of the period before. Amounts in cents.",
+        "description": "The business's income in a period (this month, last month, this quarter, this year, or a given "
+        "month or year): what its invoices and tickets add up to before tax, rectifying ones taken off, with the tax, "
+        "the total, the invoices' and the tickets' parts, how many were issued and the average one, what is still to be "
+        "collected of them, the running total day by day and the change against the same stretch of the period before "
+        "(the month or the year before a given one). Amounts in cents.",
     },
 )
 def revenue(ctx: OperationContext, params: RevenueIn) -> dict:

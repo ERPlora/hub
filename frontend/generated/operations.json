@@ -707,6 +707,10 @@
     "method": "get",
     "path": "/api/sale/sales"
   },
+  "sale.sale_line.list": {
+    "method": "get",
+    "path": "/api/sale/sale_lines"
+  },
   "sale.sale.complete": {
     "method": "post",
     "path": "/api/sale/sales"
@@ -1307,6 +1311,10 @@
     "method": "get",
     "path": "/api/invoice/emails"
   },
+  "invoice.email.copy": {
+    "method": "get",
+    "path": "/api/invoice/emails/copy"
+  },
   "invoice.email.send": {
     "method": "post",
     "path": "/api/invoice/emails/send"
@@ -1318,6 +1326,10 @@
   "invoice.invoice.line_defaults": {
     "method": "get",
     "path": "/api/invoice/invoices/line_defaults"
+  },
+  "invoice.catalog_item.search": {
+    "method": "get",
+    "path": "/api/invoice/catalog_items"
   },
   "invoice.invoice.create": {
     "method": "post",
@@ -1442,6 +1454,10 @@
   "invoice.quote_email.list": {
     "method": "get",
     "path": "/api/invoice/quote_emails"
+  },
+  "invoice.quote_email.copy": {
+    "method": "get",
+    "path": "/api/invoice/quote_emails/copy"
   },
   "invoice.quote_email.send": {
     "method": "post",
@@ -3519,6 +3535,50 @@
     "method": "post",
     "path": "/api/redsys/settings/key"
   },
+  "redsys.payment.list": {
+    "method": "get",
+    "path": "/api/redsys/payments"
+  },
+  "redsys.payment.get": {
+    "method": "get",
+    "path": "/api/redsys/payments/detail"
+  },
+  "redsys.payment.receipt": {
+    "method": "get",
+    "path": "/api/redsys/payments/receipt"
+  },
+  "redsys.payment.count_to_print": {
+    "method": "get",
+    "path": "/api/redsys/payments/count_to_print"
+  },
+  "redsys.payment.print_receipt": {
+    "method": "post",
+    "path": "/api/redsys/payments/print_receipt"
+  },
+  "redsys.payment.mark_paid": {
+    "method": "post",
+    "path": "/api/redsys/payments/mark_paid"
+  },
+  "redsys.payment.mark_not_paid": {
+    "method": "post",
+    "path": "/api/redsys/payments/mark_not_paid"
+  },
+  "redsys.refund.get": {
+    "method": "get",
+    "path": "/api/redsys/refunds/detail"
+  },
+  "redsys.refund.count_pending": {
+    "method": "get",
+    "path": "/api/redsys/refunds/count_pending"
+  },
+  "redsys.refund.retry": {
+    "method": "post",
+    "path": "/api/redsys/refunds/retry"
+  },
+  "redsys.refund.mark_done": {
+    "method": "post",
+    "path": "/api/redsys/refunds/mark_done"
+  },
   "reports.report.list": {
     "method": "get",
     "path": "/api/reports/reports"
@@ -3534,6 +3594,22 @@
   "reports.tool.list": {
     "method": "get",
     "path": "/api/reports/tools"
+  },
+  "reports.report.pdf": {
+    "method": "get",
+    "path": "/api/reports/reports/pdf"
+  },
+  "reports.report.excel": {
+    "method": "get",
+    "path": "/api/reports/reports/excel"
+  },
+  "reports.report.notebook": {
+    "method": "get",
+    "path": "/api/reports/reports/notebook"
+  },
+  "reports.block.csv": {
+    "method": "get",
+    "path": "/api/reports/blocks/csv"
   },
   "reports.report.create": {
     "method": "post",

@@ -2,7 +2,10 @@
 bank."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig, Nav
+from django.utils.translation import ngettext_lazy
+from live.meta import BellCounter, Category, LiveAppConfig, Nav
+
+from apps.redsys import events
 
 VIEW_PAYMENT = "redsys.view_payment"
 CHANGE_PAYMENT = "redsys.change_payment"
@@ -50,6 +53,44 @@ class RedsysConfig(LiveAppConfig):
         NOTIFY: _("Receive Redsys's payment notices"),
     }
     navigation = [Nav("settings", _("Settings"), "ion:settings-outline", "/redsys/settings", permission="redsys.manage_settings")]
+    # The notification centre leads to the online payments while a receipt is left to print or a refund to settle.
+    bell = [
+        BellCounter(
+            key="receipts_to_print",
+            operation="redsys.payment.count_to_print",
+            route="/redsys/payments",
+            label=_("Receipts of online payments to print"),
+            icon="ion:receipt-outline",
+            permission=VIEW_PAYMENT,
+            refresh_on=[events.PAYMENT_PAID, events.PAYMENT_RECEIPT_PRINTED],
+            severity="warning",
+            title=ngettext_lazy(
+                "%(count)d receipt of an online payment to print", "%(count)d receipts of online payments to print", "count"
+            ),
+            body=_("The check is charged but its receipt did not come out: print it when the customer comes to the till."),
+            action_label=_("See the online payments"),
+        ),
+        BellCounter(
+            key="refunds_to_settle",
+            operation="redsys.refund.count_pending",
+            route="/redsys/payments",
+            label=_("Refunds of online payments to settle"),
+            icon="ion:card-outline",
+            permission=CHANGE_PAYMENT,
+            refresh_on=[events.REFUND_REQUESTED, events.REFUND_DONE, events.REFUND_FAILED],
+            severity="danger",
+            title=ngettext_lazy(
+                "%(count)d refund of an online payment to settle", "%(count)d refunds of online payments to settle", "count"
+            ),
+            body=_(
+                "The customer is still waiting for their money: check the refund in Redsys's portal, then retry it or "
+                "mark it as returned."
+            ),
+            action_label=_("See the online payments"),
+        ),
+    ]
+    # A refund Redsys has not answered for two minutes becomes one to settle with no event.
+    bell_refresh_every = {"refunds_to_settle": 60}
     role_permissions = {
         "hub_owner": [VIEW_PAYMENT, CHANGE_PAYMENT, MANAGE_SETTINGS],
         "hub_admin": [VIEW_PAYMENT, CHANGE_PAYMENT, MANAGE_SETTINGS],

@@ -174,7 +174,7 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 63 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
+  it('binds the 64 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
     const sale = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('sale.')));
     expect(sale).toEqual({
       'sale.sale.list': { method: 'get', path: '/api/sale/sales' },
@@ -186,6 +186,7 @@ describe('OPERATION_ROUTES', () => {
       'sale.sale.today': { method: 'get', path: '/api/sale/sales/today' },
       'sale.sale.last_7_days': { method: 'get', path: '/api/sale/sales/last_7_days' },
       'sale.sale.by_staff': { method: 'get', path: '/api/sale/sales/by_staff' },
+      'sale.sale_line.list': { method: 'get', path: '/api/sale/sale_lines' },
       'sale.sale.complete_over_limit': { method: 'post', path: '/api/sale/sales/complete_over_limit' },
       'sale.sale.void': { method: 'post', path: '/api/sale/sales/void' },
       'sale.sale.print': { method: 'post', path: '/api/sale/sales/print' },
@@ -318,7 +319,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('cash_register.'))).toHaveLength(19);
   });
 
-  it('binds the fifty-four routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
+  it('binds the fifty-seven routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'invoice.invoice.list': { method: 'get', path: '/api/invoice/invoices' },
       'invoice.invoice.export': { method: 'get', path: '/api/invoice/invoices/export' },
@@ -330,9 +331,11 @@ describe('OPERATION_ROUTES', () => {
       'invoice.invoice.pdf': { method: 'get', path: '/api/invoice/invoices/pdf' },
       'invoice.invoice.page': { method: 'get', path: '/api/invoice/invoices/page' },
       'invoice.email.list': { method: 'get', path: '/api/invoice/emails' },
+      'invoice.email.copy': { method: 'get', path: '/api/invoice/emails/copy' },
       'invoice.email.send': { method: 'post', path: '/api/invoice/emails/send' },
       'invoice.invoice.print': { method: 'post', path: '/api/invoice/invoices/print' },
       'invoice.invoice.line_defaults': { method: 'get', path: '/api/invoice/invoices/line_defaults' },
+      'invoice.catalog_item.search': { method: 'get', path: '/api/invoice/catalog_items' },
       'invoice.invoice.create': { method: 'post', path: '/api/invoice/invoices' },
       'invoice.invoice.create_from_sale': { method: 'post', path: '/api/invoice/invoices/from_sale' },
       'invoice.invoice.substitute': { method: 'post', path: '/api/invoice/invoices/substitute' },
@@ -364,6 +367,7 @@ describe('OPERATION_ROUTES', () => {
       'invoice.quote.pdf': { method: 'get', path: '/api/invoice/quotes/pdf' },
       'invoice.quote.page': { method: 'get', path: '/api/invoice/quotes/page' },
       'invoice.quote_email.list': { method: 'get', path: '/api/invoice/quote_emails' },
+      'invoice.quote_email.copy': { method: 'get', path: '/api/invoice/quote_emails/copy' },
       'invoice.quote_email.send': { method: 'post', path: '/api/invoice/quote_emails/send' },
       'invoice.quote_numbering.get': { method: 'get', path: '/api/invoice/quote_numbering' },
       'invoice.quote_numbering.update': { method: 'post', path: '/api/invoice/quote_numbering' },
@@ -376,7 +380,7 @@ describe('OPERATION_ROUTES', () => {
       'invoice.template.logo_set': { method: 'post', path: '/api/invoice/templates/logo' },
       'invoice.template.logo_remove': { method: 'post', path: '/api/invoice/templates/logo/remove' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(54);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(57);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {
@@ -417,5 +421,28 @@ describe('the payment app (apps/payment/api.py)', () => {
       'payment.method.activate': { method: 'post', path: '/api/payment/methods/activate' },
     });
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('payment.'))).toHaveLength(13);
+  });
+});
+
+describe('Redsys (apps/redsys/api.py)', () => {
+  it('binds its settings and the staff operations over the online payments and their refunds', () => {
+    expect(OPERATION_ROUTES).toMatchObject({
+      'redsys.settings.get': { method: 'get', path: '/api/redsys/settings' },
+      'redsys.settings.update': { method: 'post', path: '/api/redsys/settings' },
+      'redsys.settings.set_key': { method: 'post', path: '/api/redsys/settings/key' },
+      'redsys.payment.list': { method: 'get', path: '/api/redsys/payments' },
+      'redsys.payment.get': { method: 'get', path: '/api/redsys/payments/detail' },
+      'redsys.payment.receipt': { method: 'get', path: '/api/redsys/payments/receipt' },
+      'redsys.payment.count_to_print': { method: 'get', path: '/api/redsys/payments/count_to_print' },
+      'redsys.payment.print_receipt': { method: 'post', path: '/api/redsys/payments/print_receipt' },
+      'redsys.payment.mark_paid': { method: 'post', path: '/api/redsys/payments/mark_paid' },
+      'redsys.payment.mark_not_paid': { method: 'post', path: '/api/redsys/payments/mark_not_paid' },
+      'redsys.refund.get': { method: 'get', path: '/api/redsys/refunds/detail' },
+      'redsys.refund.count_pending': { method: 'get', path: '/api/redsys/refunds/count_pending' },
+      'redsys.refund.retry': { method: 'post', path: '/api/redsys/refunds/retry' },
+      'redsys.refund.mark_done': { method: 'post', path: '/api/redsys/refunds/mark_done' },
+    });
+    // The table's page and Redsys's notice go through Online orders and the door for signed notices: no route here.
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('redsys.'))).toHaveLength(14);
   });
 });

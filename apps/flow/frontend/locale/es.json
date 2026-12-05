@@ -927,8 +927,11 @@
       "redsys__payment__started": "un cliente va a pagar su cuenta con tarjeta",
       "redsys__payment__paid": "se cobra un pago con tarjeta desde una mesa",
       "redsys__payment__declined": "un pago con tarjeta desde una mesa no se hace",
+      "redsys__payment__tested": "se hace un pago de prueba con tarjeta desde una mesa",
       "redsys__refund__requested": "hay que devolver un pago con tarjeta desde una mesa",
       "redsys__payment__receipt_printed": "se imprime el tique de un pago con tarjeta desde una mesa",
+      "redsys__refund__done": "se devuelve un pago con tarjeta desde una mesa",
+      "redsys__refund__failed": "Redsys no devuelve un pago con tarjeta desde una mesa",
       "reports__report__created": "se abre un cuaderno de informes",
       "reports__report__updated": "se guarda o cambia un informe",
       "reports__report__deleted": "se elimina un informe",
@@ -1140,6 +1143,7 @@
       "invoice__invoice__page": "Leer el A4 de una factura",
       "invoice__invoice__get": "Leer una factura",
       "invoice__invoice__line_defaults": "Leer lo de por defecto de una línea de factura",
+      "invoice__catalog_item__search": "Buscar en el catálogo para un documento",
       "invoice__invoice__list": "Buscar facturas",
       "invoice__invoice__mark_paid": "Marcar una factura como pagada",
       "invoice__invoice__print": "Imprimir una factura",
@@ -1372,6 +1376,7 @@
       "sale__sale__print": "Reimprimir el tique de una venta",
       "sale__sale__voucher_sold": "Quitar un bono vendido de la producción de quien lo vendió",
       "sale__sale__voucher_unsold": "Volver a contar un bono anulado en la producción de quien lo vendió",
+      "sale__sale_line__list": "Buscar las líneas de las ventas",
       "sale__settings__get": "Leer los ajustes de las ventas",
       "sale__settings__update": "Cambiar los ajustes de las ventas",
       "sale__letterhead__get": "Leer los datos del negocio que salen en los tiques",
@@ -1611,6 +1616,8 @@
       "redsys__payment__count_to_print": "Contar los tiques de pagos con tarjeta por imprimir",
       "redsys__payment__print_receipt": "Imprimir el tique de un pago con tarjeta desde una mesa",
       "redsys__payment__mark_not_paid": "Dar por no pagado un pago con tarjeta desde una mesa",
+      "redsys__refund__count_pending": "Contar las devoluciones de pagos con tarjeta por resolver",
+      "redsys__refund__get": "Leer una devolución de un pago con tarjeta desde una mesa",
       "invoice__invoice__revenue": "Leer los ingresos de un periodo",
       "invoice__invoice__revenue_breakdown": "Leer el desglose de los ingresos de un periodo",
       "reports__report__list": "Buscar informes guardados"
@@ -1674,6 +1681,9 @@
       "note": "Nota",
       "amount": "Importe",
       "reason": "Motivo",
+      "response_code": "Código de respuesta",
+      "resolved_by": "Resuelto por",
+      "resolved_at": "Fecha de resolución",
       "original": "Original",
       "rectification_type": "Tipo de rectificativa",
       "value": "Valor",
@@ -3702,6 +3712,11 @@
         "voided": "Anulada"
       },
       "sale__sale": {
+        "completed": "Completada",
+        "refunded": "Devuelta",
+        "voided": "Anulada"
+      },
+      "sale__sale_line": {
         "completed": "Completada",
         "refunded": "Devuelta",
         "voided": "Anulada"

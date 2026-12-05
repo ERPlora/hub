@@ -177,7 +177,9 @@
       "sending": "Enviando…",
       "notSentTo": "No enviada a {to}",
       "notSent": "No enviada",
-      "unsent": "La factura no se ha enviado por correo"
+      "unsent": "La factura no se ha enviado por correo",
+      "copy": "Descargar el PDF enviado",
+      "copyFailed": "{reason}"
     },
     "verifactu": {
       "heading": "Justificante VeriFactu",

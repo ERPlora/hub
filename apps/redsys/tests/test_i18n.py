@@ -13,6 +13,8 @@ from apps.redsys.schemas.settings import WRITE_THE_KEY, KeyIn
 from apps.redsys.services.decisions import DECIDED
 from apps.redsys.services.notices import NOT_THIS_BUSINESS
 from apps.redsys.services.payments import CHECK_CHANGED, CHECK_PAID, PAY_WITH_STAFF
+from apps.redsys.queries.refunds import REFUND_NOT_FOUND
+from apps.redsys.services.refund_decisions import ALREADY_SETTLED
 from apps.redsys.services.settings import DETAILS_MISSING, LIVE_ONLY_ON_PRODUCTION
 from base.models.single_row import SingleRow
 from base.tests.po import (
@@ -35,20 +37,23 @@ STAFF_REFUSALS = (DECIDED, NO_SALE)
 
 
 def visible_texts() -> set[str]:
-    """The English source of every lazy text the app shows: its name, its permissions, what the admin paints and what a
-    refused save says."""
+    """The English source of every lazy text the app shows: its name, its permissions, its notices of the notification
+    centre, what the admin paints and what a refused save says."""
     config = apps.get_app_config("redsys")
     # The field every single row has is base's, translated in base's catalogue.
     base_s = {SingleRow._meta.get_field("singleton").verbose_name}
     lazies = [
         *config_texts(config),
         *config.permissions.values(),
+        *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
         *(text for text in model_texts((Settings, Payment, Refund, OrderCounter)) if text not in base_s),
         *(label for choices in CHOICES for label in choices.labels),
         *REFUSALS,
         *NOT_PAID_NOW,
         *STAFF_REFUSALS,
         NOT_THIS_BUSINESS,
+        ALREADY_SETTLED,
+        REFUND_NOT_FOUND,
     ]
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies} | {KeyIn.model_fields["key"].title}
@@ -108,6 +113,11 @@ def test_what_a_customer_who_cannot_pay_now_is_told_in_spanish():
 def test_what_a_notice_that_is_not_the_business_s_is_answered_in_spanish():
     with translation.override("es"):
         assert str(NOT_THIS_BUSINESS) == "Este aviso no es de un pago de este negocio."
+
+
+def test_what_a_person_who_settles_a_refund_settled_meanwhile_or_gone_is_told_in_spanish():
+    with translation.override("es"):
+        assert [str(ALREADY_SETTLED), str(REFUND_NOT_FOUND)] == ["Esta devolución ya está resuelta.", "Esa devolución no existe."]
 
 
 def test_what_the_staff_is_told_of_a_payment_it_cannot_decide_or_print_in_spanish():

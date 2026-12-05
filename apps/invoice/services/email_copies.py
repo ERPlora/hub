@@ -10,13 +10,12 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from live.context import Scope
 
+from apps.invoice.queries.email_copies import FOLDER
 from base.operations import hub_id
 from base.storage import hub_prefix
 
 logger = logging.getLogger(__name__)
 
-#: Where the copies are kept under a hub's prefix: the folder ``uncounted_media`` declares (apps.py).
-FOLDER = "invoice/sent/"
 #: Why an email has no copy: the store did not keep it.
 NOT_KEPT = "invoice.email_copy_not_kept"
 

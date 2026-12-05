@@ -98,14 +98,15 @@ venta), en vista tabla o tarjetas. Los estados:
 
 Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página. Por fila, según su estado: **Imprimir tique**
 (el icono de la impresora) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
-equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la marca) en una devolución pendiente. Quien no
-puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
+equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la marca) en uno con una devolución pendiente
+(con más de una, en su detalle). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
 dice «Enciende Pedidos online para que las mesas puedan pagar.» a quien puede encender apps.
 
 #### Detalle del pago (ventana)
 Se abre al tocar la fila: la cuenta y lo que se pagó, línea a línea con su importe; el importe, el número de pedido y el
 código de autorización del banco; el entorno si es de pruebas; la venta, con su número, que abre su documento en Ventas a
-quien puede verlo; cada devolución con su importe, cuándo y cómo quedó; y, si lo decidió una persona, quién y cuándo.
+quien puede verlo; cada devolución con su importe, cuándo y cómo quedó, con **Reintentar** y **Dar por devuelta** en la
+que está por resolver; y, si lo decidió una persona, quién y cuándo.
 
 ### Ajustes
 Aquí pones los datos del TPV virtual que te dio tu banco, eliges si se usa el de pruebas o el real y enciendes o apagas
@@ -267,7 +268,8 @@ Pasos:
    tarjeta de prueba.
 Entra: el aviso firmado de Redsys y la cuenta de Ventas.
 Sale: la venta con su cobro «Pago online», que no se mezcla con lo del datáfono en el cierre de caja; su documento fiscal
-y su tique; la mesa libre; avisos `redsys.payment.paid` o `redsys.payment.declined`, además de los de Ventas. El mismo
+y su tique; la mesa libre; avisos `redsys.payment.paid`, `redsys.payment.declined` o, en un **Pago de prueba**,
+`redsys.payment.tested`, además de los de Ventas. El mismo
 aviso otra vez no hace nada. «Pago online» solo la usa este cobro: no sale en la hoja de cobro del TPV ni se puede elegir
 para otra venta, y no cuenta como una forma de pago encendida del negocio.
 Si falla: un aviso sin la firma del negocio, o de otro importe o pedido, no cambia nada. Si Ventas no deja cobrar esas
@@ -277,7 +279,7 @@ Implicados: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, 
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Devolver solo un pago que ya no se puede cobrar
-Estado: no hecho — faltan pedir a Redsys la devolución, que queda pendiente, y su pantalla, Pagos online
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -297,7 +299,7 @@ pide a una persona; no se vuelve a pedir sola.
 Implicados: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Dar en caja el tique de un pago online
-Estado: no hecho — faltan el aviso del tique por imprimir y su pantalla, Pagos online
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -348,15 +350,15 @@ Pasos:
 4. Si la confirmación de Redsys llega después, manda: un pago ya cobrado no se cobra otra vez, y uno dado por no pagado
    se cobra o, si la cuenta ya se cobró de otra forma, se devuelve.
 Entra: el pago sin confirmar.
-Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió y cuándo; avisos `redsys.payment.paid` o
-`redsys.payment.declined`.
+Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió y cuándo; avisos `redsys.payment.paid`,
+`redsys.payment.declined` o, en un **Pago de prueba**, `redsys.payment.tested`.
 Si falla: no cambia nada y el aviso dice el motivo. Ya se confirmó o lo decidió otra persona («Este pago ya está
 decidido.»). Si Ventas no deja cobrar la cuenta, el pago pasa a **Devolución pendiente** y se devuelve, como con la
 confirmación. Un pago sin confirmar que nadie reclama se puede dejar: no cuenta en ningún aviso.
 Implicados: REDSYS-F05, REDSYS-F06, REDSYS-F08
 
 ### REDSYS-F10 Devolver a la tarjeta una venta devuelta o anulada
-Estado: no hecho — falta la devolución por Redsys de una venta devuelta o anulada en Ventas
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -374,17 +376,17 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — faltan el aviso de las devoluciones pendientes, «Reintentar» y «Dar por devuelta»
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
 Pasos:
 1. El centro de avisos dice «1 devolución de un pago online por resolver» y lleva a **Pagos online**. El pago dice por
    qué: lo que contestó Redsys, o que no contestó.
-2. Mira en el portal de Redsys si la devolución está hecha. Si no lo está, pulsa **Reintentar** y se vuelve a pedir la
-   misma devolución.
-3. Si ya está hecha allí, o la haces tú desde el portal, pulsa **Dar por devuelta** y confirma: el pago pasa a
-   **Devuelto** (o **Devuelto en parte**) y el aviso se va.
+2. Mira en el portal de Redsys si la devolución está hecha. Un pago puede tener más de una, y cada una se resuelve por
+   separado. Si no lo está, pulsa **Reintentar** en ella y se vuelve a pedir esa devolución, solo ella.
+3. Si ya está hecha allí, o la haces tú desde el portal, pulsa **Dar por devuelta** en ella y confirma: cuando no le queda
+   ninguna por resolver, el pago pasa a **Devuelto** (o **Devuelto en parte**) y el aviso se va.
 Entra: la devolución pendiente.
 Sale: la devolución hecha, con quién la resolvió y cuándo; aviso `redsys.refund.done`.
 Si falla: si Redsys vuelve a rechazarla o no contesta, sigue pendiente con el motivo nuevo. Redsys no deja devolver más
@@ -406,6 +408,7 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 | Un pago por su id, con sus líneas, su venta y sus devoluciones | ver los pagos online | F08, F09 | `redsys.payment.get` |
 | El documento de la venta de un pago, para imprimirlo en este dispositivo | ver los pagos online | F07 | `redsys.payment.receipt` |
 | Cuántos tiques de pagos online quedan por imprimir (el aviso del centro de avisos) | ver los pagos online | F07 | `redsys.payment.count_to_print` |
+| Una devolución por su id, con su importe, la cuenta y el pedido (lo que nombra la tarjeta del asistente) | ver los pagos online | F11 | `redsys.refund.get` |
 | Cuántas devoluciones quedan por resolver (el aviso del centro de avisos) | decidir los pagos online | F11 | `redsys.refund.count_pending` |
 | Si la cuenta de una mesa se puede pagar ahora y, si no, por qué | Pedidos online, para la página de la mesa | F02, F03 | `redsys.payment.offer` |
 | Cómo está un pago que empezó un móvil, por su id | Pedidos online, para la página de la mesa | F04 | `redsys.payment.status` |
@@ -426,7 +429,9 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 
 Dar por pagado es de **riesgo alto** para el asistente (cobra la cuenta y emite su documento fiscal); dar por no pagado,
 también (no se deshace: después solo lo cambia la confirmación de Redsys); dar por devuelta y reintentar, también (mueven
-dinero o dicen que se ha movido). Su tarjeta nombra la cuenta, el importe y el pedido, y ninguna automatización las hace.
+dinero o dicen que se ha movido). Su tarjeta nombra la cuenta, el importe y el pedido, y ninguna automatización las hace;
+la de dar por devuelta y reintentar nombra la devolución, con su importe, porque un pago puede tener más de una, y la de
+reintentar avisa de que una devolución sin respuesta pudo llegar a Redsys y devolverse dos veces.
 
 Del sistema (sin ruta pública):
 
@@ -443,6 +448,7 @@ Del sistema (sin ruta pública):
 | `redsys.payment.started` | Un cliente va a pagar | El pago (`id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.paid` | El pago cobra la cuenta | El pago (`id`), la venta (`sale_id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.declined` | El pago no se hace | El pago (`id`) y la cuenta (`order_id`) |
+| `redsys.payment.tested` | Un **Pago de prueba** se hace sin cobrar la cuenta | El pago (`id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.receipt_printed` | Se imprime el tique de un pago | El pago (`id`) y la venta (`sale_id`) |
 | `redsys.refund.requested` | Hay dinero por devolver | La devolución (`id`), el pago (`payment_id`) y el importe (`amount`) |
 | `redsys.refund.done` | Redsys lo ha devuelto, o una persona lo da por devuelto | La devolución (`id`), el pago (`payment_id`) y el importe (`amount`) |
@@ -521,7 +527,11 @@ manda el aviso, que no vale nada sin la firma del negocio.
   siendo un medio activo, porque devolver por él lo exige.
 - **Redsys, nunca dentro de una transacción.** La devolución se apunta con su evento, se toma tras el COMMIT y se envía
   sin transacción ni bloqueo, como los envíos de la Bandeja de WhatsApp. Una respuesta `0900` la da por hecha. Sin
-  respuesta no se repite sola: la primera pudo llegar, y una parcial repetida devolvería dos veces.
+  respuesta no se repite sola: la primera pudo llegar, y una parcial repetida devolvería dos veces. Una petición que no
+  salió o no volvió en dos minutos (un worker que se paró) cuenta como sin respuesta: queda por resolver. Tomarla pasa
+  de `pending` a `sending` en una sola sentencia, así que la misma devolución, también dos veces a la vez, sale una vez.
+  «Reintentar» y «Dar por devuelta» van sobre una devolución, no sobre el pago, como en el portal de Redsys: con dos por
+  resolver, una puede estar hecha allí y la otra no.
 - **Lo que se devuelve por Redsys** de un `sale.sale.refunded` son sus cobros con `payment_id` del «Pago online» de la
   venta y `method_id` también de «Pago online»; lo que vuelve por otro medio, no. De un `sale.sale.voided`, el pago entero.
 - **Imprimir el tique y leer su documento** llaman a Ventas con «ver las ventas de todos» añadido: la venta no es de
