@@ -79,8 +79,9 @@ caja para pedir.
 
 #### Detalle
 Se abre con **Nuevo informe**, con **Analizar** desde una lista o al abrir un informe guardado. Arriba, el nombre del
-informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista («Ventas · Tarjeta»)
-y el periodo («Este mes»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
+informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista, con sus filtros como
+los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; si vino de una lista, el de la lista: «Hoy» o
+sus fechas, «1–5 dic 2026»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
 de nuevo todos los bloques, **Exportar como PDF**, **Exportar como Excel** y **Descargar cuaderno de Jupyter**.
 
 Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen las
@@ -178,7 +179,8 @@ Sale: un bloque al final del cuaderno, guardado ya con él (un cuaderno sin guar
 `reports.block.calculated`. Un mensaje del asistente del mes por petición, también si el cálculo se corrige.
 Si falla: sin datos en el periodo, el bloque dice «No hay datos en este periodo.» y conserva lo pedido. Si lo pedido no
 se puede contestar con los datos del negocio (el tiempo de mañana, los datos de otro negocio), el asistente lo dice y
-ofrece las preguntas sugeridas, sin bloque. Si el cálculo sigue fallando después de corregirse, «No se ha podido calcular
+ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno dice «El
+asistente no ha podido contestar. Inténtalo de nuevo.» con **Reintentar**, que lo pide otra vez. Si el cálculo sigue fallando después de corregirse, «No se ha podido calcular
 este bloque.» con **Reintentar**. Con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan
 este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**.
 Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
@@ -191,7 +193,9 @@ Pantalla: Cuaderno
 Pasos:
 1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
-3. El bloque se calcula de nuevo en su sitio, con sus pasos, y queda cambiado, con lo pedido como título.
+3. El asistente lee el bloque (lo que se pidió, sus datos y su cálculo) y reescribe su cálculo con el cambio,
+   conservando lo que no se pide cambiar (la agrupación, las cifras, el gráfico). El bloque se calcula de nuevo en su
+   sitio, con sus pasos, y queda cambiado, con lo pedido como título.
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
@@ -291,11 +295,14 @@ Pantalla: Ventas, Productos, Clientes, Facturas y Caja (su lista) · Cuaderno
 Pasos:
 1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, junto a **Exportar** si la
    lista lo tiene).
-2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida («Ventas · Tarjeta») y las preguntas
-   sugeridas para esos datos.
+2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice como los enseña la
+   lista («Ventas · Pago: Tarjeta»), con el periodo de la lista («Hoy», «Últimos 7 días», sus fechas o «Todo»; una
+   lista sin fechas deja «Este mes») y las preguntas sugeridas para esos datos.
 3. Pide lo que quiere ver, como en REPORTS-F02.
-Entra: la lista y sus filtros.
-Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). No gasta mensajes hasta que se pide algo.
+Entra: la lista, sus filtros y su periodo.
+Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas
+ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
+abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. No gasta mensajes hasta que se pide algo.
 Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale.
 Implicados: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
@@ -463,7 +470,8 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 ### Modelo
 
 - `Report` (en la BD de cada negocio): `title`, `saved_at` y `saved_by` (vacío = cuaderno sin guardar, solo de quien lo
-  abrió, `created_by`), `sources` (los datos de partida que trajo **Analizar**: `[{key, params}]`), `period` con
+  abrió, `created_by`), `sources` (los datos de partida que trajo **Analizar**: `[{key, params, shown}]`, con `shown` los filtros como los
+  enseñaba la lista), `period` con
   `period_from` y `period_to` para «Personalizado» (vacío = «Todo»), `created_at` y `updated_at`. Al abrir un cuaderno
   nuevo se borran los que esa persona tenía sin guardar: nunca hay más de uno por persona.
 - `Block`: el informe, `position`, `request` (lo que se pidió, con el cambio), `code` (el cálculo en Python), `sources`
@@ -503,6 +511,11 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   columna como texto y el bloque no agruparía por día ni por hora. Los importes, en unidades de su moneda.
 - **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas y
   caja) y llega al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
+  Con él llegan el idioma y la moneda del negocio (`language`, `currency`), con los que el código escribe sus textos,
+  sus cabeceras y los importes de la frase.
+- **Los datos de partida** del informe (`Report.sources`) filtran cada bloque que lee esa fuente, o una cuya lista
+  encuentra sus filas con los mismos filtros (las líneas de las ventas, `rows_of`), al leer, sobre los filtros del bloque:
+  un bloque nunca calcula sobre filas que la lista no enseñaba.
 - **El último resultado** se guarda con el bloque, firmado por quien lo calculó, y `reports.report.detail` solo se lo
   enseña a esa persona: otra pudo ver columnas que esta no ve, así que lo calcula otra vez con las suyas.
 - **Topes**: 30 segundos de código por cálculo; 50.000 filas (`MAX_ROWS`, que dice el primer `total` sin leer más) y
@@ -511,7 +524,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **Piezas con tipo**: frase, cifra (`label`, `value`, `format`: importe, número o porcentaje), tabla, líneas, barras y
   lista con barras (las de `LineChart`, `BarChart` y `BarList` de `@erplora/ui`, y las cifras en `StatCard`), imagen PNG y
   fichero. Lo que no es una de ellas no se pinta. Una cifra en porcentaje vale 21 para el 21 %, como los porcentajes
-  del resto del Hub.
+  del resto del Hub. Una tabla deja fuera los números de fila que pandas deja al filtrar u ordenar (un índice sin nombre
+  de números enteros); otro índice, como el que deja una agrupación o las etiquetas de una serie, son sus primeras
+  columnas.
 - **Exportar no calcula ni llama al modelo**: `reports.report.pdf`, `reports.report.excel` y `reports.block.csv` salen
   del último resultado que calculó quien exporta (el mismo que le da `reports.report.detail`), y
   `reports.report.notebook`, de lo que se pidió y del código. Las piezas que escriben cada fichero no tocan el ORM
@@ -534,9 +549,14 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   parámetros dicen las columnas y los filtros de cada fuente que la persona puede usar) la contesta la pantalla con
   `reports.block.run`, que guarda el bloque y devuelve en `told` lo que oye el modelo: la frase, las cifras y las
   primeras filas, dentro del tope de lo que oye de una herramienta, o el error con su traza para que lo corrija en el
-  mismo turno, que no gasta otro mensaje. `cannot_answer` es para lo que ningún dato
-  contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Así la escritura no pide tarjeta ni el turno retiene
-  el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
+  mismo turno, que no gasta otro mensaje. Su descripción pide que toda petición del cuaderno sea un bloque, aunque otra
+  herramienta del asistente pudiera contestarla, y que los textos, las cabeceras y los importes de la frase vayan en el
+  idioma del negocio. `read_block` la contesta la pantalla con el bloque que enseña (lo pedido, sus fuentes y su
+  cálculo): para pedir un cambio, el modelo lo lee primero y reescribe ese cálculo, y la pantalla no acepta el cambio
+  de un bloque que el modelo no ha leído en ese turno. `cannot_answer` es para lo que ningún dato
+  contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Una petición nueva que el modelo contesta solo con
+  palabras no deja bloque: la pantalla lo trata como un fallo con **Reintentar**. Así la escritura no pide tarjeta ni el
+  turno retiene el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
 - En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
   `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás dice «Not an assistant tool» con `risk: high`, así que no es herramienta ni
   lo ofrece Automatizaciones, que ofrece todo lo que no pide una persona delante (`reports.block.record` guarda

@@ -155,6 +155,7 @@ def test_the_blocks_routes_change_the_chart_and_the_order(admin_client):
     ]
     assert [tool["name"] for tool in get(admin_client, "/reports/tools", report_id=str(report.pk)).json()["tools"]] == [
         "run_block",
+        "read_block",
         "cannot_answer",
     ]
     assert "customers" in {source["key"] for source in get(admin_client, "/reports/sources").json()["sources"]}

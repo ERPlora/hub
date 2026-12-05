@@ -26,7 +26,7 @@ export function block(id = 'b1'): BlockOut {
     position: 1,
     request: 'Sales this month',
     code: 'show.text("Done")',
-    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' } }],
+    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' }, shown: [] }],
     chart: '',
     pinned: false,
     result: {
@@ -50,7 +50,7 @@ export function report(id = 'r1'): ReportOut {
     id,
     title: 'November review',
     saved: true,
-    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' } }],
+    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' }, shown: [] }],
     period: 'this_month',
     period_from: null,
     period_to: null,

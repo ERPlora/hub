@@ -3,14 +3,10 @@ import { expect, type Browser, type Page, test } from '@playwright/test';
 
 import { A, api, testid } from './helpers';
 import { asks, call, playedTurn, says } from './played-turn';
+import { askNotebook } from './reports-blocks';
 import { localOwner } from './reports-local-auth';
-import { captureReports, prepareReportShots } from './reports-shots';
+import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
 
-const SIZES = [
-  { width: 390, height: 844 },
-  { width: 820, height: 1112 },
-  { width: 1280, height: 900 },
-] as const;
 const NOW = '2026-12-05T10:00:00Z';
 
 function result(status: string, code = ''): Record<string, unknown> {
@@ -35,7 +31,7 @@ function stateBlock(id: string, position: number, outcome: Record<string, unknow
     position,
     request: names[id],
     code: 'show.text("Answer")',
-    sources: [{ key: 'sales', label: 'Sales', params: {} }],
+    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
     chart: '',
     result: outcome,
   };
@@ -60,7 +56,7 @@ function detail(id: string): Record<string, unknown> {
     id,
     title: 'States of the notebook',
     saved: true,
-    sources: [{ key: 'sales', label: 'Sales', params: {} }],
+    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
     period: 'this_month',
     period_from: null,
     period_to: null,
@@ -84,12 +80,7 @@ async function captureAt(page: Page, id: string, width: number): Promise<void> {
   await captureReports(page, `reports-${id}-${width}`, 'dark');
 }
 
-async function ask(page: Page, text: string): Promise<void> {
-  await testid(page, 'notebook-question').locator('input').fill(text);
-  await testid(page, 'notebook-ask').click();
-}
-
-async function statesFlow(browser: Browser, size: (typeof SIZES)[number]): Promise<void> {
+async function statesFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): Promise<void> {
   test.setTimeout(240_000);
   const { context, page } = await localOwner(browser, size);
   let release = () => {};
@@ -124,11 +115,11 @@ async function statesFlow(browser: Browser, size: (typeof SIZES)[number]): Promi
 
     const turn = playedTurn(page);
     turn.script.push(asks(call('cannot-1', 'cannot_answer', { request: 'Weather tomorrow' })), says('No business data answers that.'));
-    await ask(page, 'Weather tomorrow');
+    await askNotebook(page, 'Weather tomorrow');
     await expect(testid(page, 'notebook-cannot')).toBeVisible();
     await captureAt(page, 'cannot', size.width);
     turn.script.push('data: {"type":"error","code":"assistant.quota_exceeded","used":30,"limit":30,"resets_at":"2027-01-01","demo":false}\n\n');
-    await ask(page, 'Sales by hour');
+    await askNotebook(page, 'Sales by hour');
     await expect(testid(page, 'notebook-quota')).toBeVisible();
     await captureAt(page, 'quota', size.width);
   } finally {
@@ -139,7 +130,7 @@ async function statesFlow(browser: Browser, size: (typeof SIZES)[number]): Promi
 
 test.beforeAll(prepareReportShots);
 
-for (const size of SIZES) {
+for (const size of REPORT_SIZES) {
   test(`REPORTS-F01 — block states at ${size.width}`, async ({ browser }) => {
     await statesFlow(browser, size);
   });

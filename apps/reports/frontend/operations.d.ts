@@ -29,10 +29,18 @@ export interface SourceIn {
   params?: Record<string, unknown>;
 }
 
+/** The data a notebook is opened with: a list and its filters, with those filters as the list showed them. */
+export interface ReportSourceIn extends SourceIn {
+  shown?: string[];
+}
+
 export interface SourceOut {
   key: string;
+  /** What a chip or a picker calls it: «Sales». */
   label: string;
   params: Record<string, unknown>;
+  /** The filters of the data a notebook was opened with, as its list showed them; none for a block's. */
+  shown: string[];
 }
 
 export type Output =
@@ -131,7 +139,7 @@ export interface PeriodIn {
 
 export interface ReportCreateIn extends PeriodIn {
   title?: string;
-  sources?: SourceIn[];
+  sources?: ReportSourceIn[];
 }
 
 export interface ReportRefIn {

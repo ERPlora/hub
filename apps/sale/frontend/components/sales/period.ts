@@ -2,9 +2,13 @@
 // counted back from the business day with both ends included. The server filters rows and figures by
 // business day (`date_from`, `date_to`); the arithmetic is on calendar days in UTC, so a DST change
 // never slips a day.
+import type { PeriodKey } from '../../../../../base/frontend/lib/analyze';
 
 export const PERIODS = ['today', 'week', 'month', 'all'] as const;
 export type Period = (typeof PERIODS)[number];
+
+/** The same days as a report names them, for «Analyze»: «7 days» are the last 7, today included. */
+export const REPORT_PERIODS = { today: 'today', week: 'last_7_days', month: 'last_30_days', all: '' } as const satisfies Record<Period, PeriodKey>;
 
 /** Business days, ISO, both included; absent = unbounded. */
 export interface DayBounds {

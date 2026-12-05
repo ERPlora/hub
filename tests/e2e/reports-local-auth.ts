@@ -36,15 +36,18 @@ export function inBusinessA<T>(python: string): T {
   return JSON.parse(output.trim().split('\n').at(-1)!) as T;
 }
 
+/** The owner of `a`, signed in on Reports; in `language` (its cookie, as the language picker leaves it) when asked. */
 export async function localOwner(
   browser: Browser,
   viewport: { width: number; height: number },
+  language?: 'es',
 ): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL: A, viewport });
+  const context = await browser.newContext({ baseURL: A, viewport, ...(language ? { locale: 'es-ES' } : {}) });
   const cookies = ownerCookies();
   await context.addCookies([
     { name: 'sessionid', value: cookies.session, domain: 'a.localhost', path: '/' },
     { name: 'csrftoken', value: cookies.csrf, domain: 'a.localhost', path: '/' },
+    ...(language ? [{ name: 'django_language', value: language, domain: 'a.localhost', path: '/' }] : []),
   ]);
   const page = await context.newPage();
   await page.goto(`${A}/reports/reports`);

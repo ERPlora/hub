@@ -94,11 +94,25 @@ describe('NotebookPage', () => {
     expect(m.sent().filter((call) => call.path === '/api/reports/blocks/run')).toEqual([]);
   });
 
+  it('heads a notebook opened from a list with its data, its filters as the list showed them and its days', async () => {
+    const m = await setup({
+      ...report(),
+      blocks: [],
+      sources: [{ key: 'sales', label: 'Sales', params: { payment_method_name: 'Card' }, shown: ['Payment: Card'] }],
+      period: 'custom',
+      period_from: '2026-12-01',
+      period_to: '2026-12-05',
+    });
+    const header = m.wrapper.get('.notebook__chips').text().replace(/\s+/g, ' ');
+    expect(header).toContain('Sales · Payment: Card');
+    expect(m.find('notebook-period').text().replace(/\s+/g, ' ')).toBe('Dec 1 – 5, 2026');
+  });
+
   it('names sale lines in their chip and offers their suggested question in both languages', async () => {
     const m = await setup({
       ...report(),
       blocks: [],
-      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {} }],
+      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {}, shown: [] }],
     });
     expect(m.wrapper.text()).toContain('Sale lines');
     expect(m.find('notebook-suggestion-0').text()).toBe('Which products do I sell most?');
@@ -127,6 +141,20 @@ describe('NotebookPage', () => {
     mocks.state.busy = false;
     await flush();
     expect(m.find('notebook-pending').exists()).toBe(false);
+  });
+
+  it('says a request answered without a block failed, and «Retry» asks it again', async () => {
+    const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
+    mocks.ask.mockImplementation(async () => {
+      mocks.state.thread.bubbles.push({ id: 'a1', role: 'assistant', text: 'You sold €471.30 this month.' });
+    });
+    await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
+    await flush();
+    expect(m.find('notebook-turn-error').exists()).toBe(true);
+    await m.find('notebook-turn-retry').trigger('click');
+    await flush();
+    expect(mocks.ask.mock.calls).toEqual([['How much did I sell this month?'], ['How much did I sell this month?']]);
+    expect(mocks.retry).not.toHaveBeenCalled();
   });
 
   it('saves an unsaved report with its first request as the proposed title', async () => {

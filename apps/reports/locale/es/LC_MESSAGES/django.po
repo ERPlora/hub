@@ -388,3 +388,27 @@ msgstr "las facturas"
 #: sources.py:91
 msgid "the cash register sessions"
 msgstr "las sesiones de caja"
+
+#: sources.py
+msgid "Sales"
+msgstr "Ventas"
+
+#: sources.py
+msgid "Sales lines"
+msgstr "Líneas de venta"
+
+#: sources.py
+msgid "Products"
+msgstr "Productos"
+
+#: sources.py
+msgid "Customers"
+msgstr "Clientes"
+
+#: sources.py
+msgid "Invoices"
+msgstr "Facturas"
+
+#: sources.py
+msgid "Cash register sessions"
+msgstr "Sesiones de caja"

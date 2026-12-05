@@ -1,7 +1,7 @@
-"""What the assistant is told in the notebook. The notebook's page offers it two tools of its own in the assistant's
-turn (``page_tools``): ``run_block``, which the page answers with ``reports.block.run``, and ``cannot_answer``. Their
-words and their parameters are written here, for the person asking: the sources they may use, with the columns they
-see and the filters of each list. And ``told`` is what the model hears of a calculation: its outputs, or its error to
+"""What the assistant is told in the notebook. The notebook's page offers it tools of its own in the assistant's turn
+(``page_tools``): ``run_block``, which the page answers with ``reports.block.run``, ``read_block``, which the page
+answers with the block it shows, and ``cannot_answer``. Their words and their parameters are written here, for the
+person asking: the sources they may use, with the columns they see and the filters of each list. And ``told`` is what the model hears of a calculation: its outputs, or its error to
 correct within the same turn.
 
 In English, as every instruction to the model."""
@@ -21,35 +21,52 @@ from base import operations as platform
 from base.business import business_zone
 
 RUN_BLOCK = """Calculates one block of the report notebook open on the screen: the answer to what the person asks of \
-their business's data, as a sentence, its figures and a chart or a table. You never calculate nor make up a figure: \
-you write Python (pandas) and the Hub runs it in an isolated environment, without internet, on the data it reads with \
-the person's permissions. You get back what the code showed, or its error.
+their business's data, as a sentence, its figures and a chart or a table. Every request in the notebook is a block: \
+call this tool for it, even when another of your tools could answer it, and never answer it with text alone; if no \
+data can answer it, call `cannot_answer`. You never calculate nor make up a figure: you write Python (pandas) and the \
+Hub runs it in an isolated environment, without internet, on the data it reads with the person's permissions. You get \
+back what the code showed, or its error.
 
 How to write the code:
 - `data["<source>"]` is a pandas DataFrame of each source in `sources`, already filtered by its `params` and by the \
 report's period. Amounts are in {currency} with their decimals, never in cents. Dates and times are on the business's \
 clock and come as datetimes.
 - `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
-`today`. Use them to name the period: the data is already filtered by it.
-- Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences in the \
-person's language; then its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a \
-percent as 21 for 21 %, never 0.21; then one chart or one table:
+`today`; and the business's `language` and `currency`. Use them to name the period: the data is already filtered by it.
+- Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences; then \
+its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a percent as 21 for 21 %, \
+never 0.21; then one chart or one table:
   - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
 index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
-  - `show.table(dataframe)`: rows the person reads.
+  - `show.table(dataframe)`: rows the person reads, its columns named in words (never business_day or \
+customer_name), its values in words (never a code such as completed), without ids or row numbers.
   - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
   - `show.file(name, content, media_type)`: a file to download, only when asked for one.
-- Labels and texts in the person's language. The code has no network: reaching the internet or resolving a name hangs \
-about 20 s and fails, so compute only with `data` and `params`. No file but the sources exists.
+- Write every text, label and column in `params["language"]`, and an amount or a number inside a text as that \
+language writes it, with the currency's decimals: in Spanish 1.234,50 € and 21,5 %, in English €1,234.50.
+- The code has no network: reaching the internet or resolving a name hangs about 20 s and fails, so compute only with \
+`data` and `params`. No file but the sources exists.
 
 Calling it:
 - `request`: what the block answers, in the person's words and language, as its title.
 - `sources`: the data it needs, each by its `key` with filters of its list in `params` (only those its key names).
-- To change a block, call it with its `block_id`, the changed request and the new code.
+- To change a block, first read it with `read_block`, then call this tool with its `block_id`, the request with the \
+change and its code rewritten: keep all the change does not touch (its grouping, its figures, its chart).
 - If the code fails you hear its error and traceback: correct the code and call it once more with the same `block_id` \
 and `request`. If it fails again, or the data cannot be read, tell the person in their words and stop.
-- If no source can answer what is asked, call `cannot_answer` instead.
 After it runs, answer in one short sentence: the block itself shows the result."""
+
+READ_BLOCK = (
+    "Reads a block of the report notebook open on the screen: what it answers (`request`), the data it reads "
+    "(`sources`) and its `code`. Read a block before changing it: run_block then takes its code rewritten."
+)
+READ_BLOCK_PARAMETERS = {
+    "type": "object",
+    "properties": {"block_id": {"type": "string", "description": "The block to read."}},
+    "required": ["block_id"],
+}
+#: What the page adds to run_block's description while the person changes a block: which one, and to read it first.
+ROOM_FOR_THE_PAGE = 300
 
 CANNOT_ANSWER = (
     "Says, in the report notebook open on the screen, that the business's data cannot answer what the person asked "
@@ -93,7 +110,8 @@ def tools(ctx: OperationContext, report=None) -> list[dict[str, Any]]:
     with translation.override("en"):
         description = RUN_BLOCK.format(currency=platform.business_currency(ctx.scope)) + _notebook(report)
         run = {"name": "run_block", "description": description, "parameters": _parameters(ctx, offered)}
-    return [run, cannot]
+    read = {"name": "read_block", "description": READ_BLOCK, "parameters": READ_BLOCK_PARAMETERS}
+    return [run, read, cannot]
 
 
 def _parameters(ctx: OperationContext, offered: list[sources.Source]) -> dict:
@@ -138,7 +156,10 @@ def _notebook(report) -> str:
     said = []
     if report.sources:
         data = "; ".join(f'"{item["key"]}" with {json.dumps(item.get("params") or {})}' for item in report.sources)
-        said.append(f"This notebook was opened with this data: {data}.")
+        said.append(
+            f"This notebook was opened with this data: {data}. Its filters apply on their own to every block that reads "
+            "them: leave them out of a source's `params`."
+        )
     start, end = periods.resolve(
         report.period, report.period_from, report.period_to, today=periods.today(business_zone())
     )

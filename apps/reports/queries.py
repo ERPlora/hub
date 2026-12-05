@@ -108,7 +108,7 @@ def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
         "sources": [
             {
                 "key": source.key,
-                "label": gettext(source.label),
+                "label": gettext(source.name),
                 "operation": source.operation,
                 "dated": source.date_filters is not None,
                 "columns": sources.columns(ctx, source),
@@ -269,15 +269,17 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
 
 
 def sources_out(items: list[dict]) -> list[dict[str, Any]]:
-    """Each source kept as ``{key, params}``, with its label in the reader's language."""
+    """Each source kept as ``{key, params}`` (and ``shown``, the data a notebook was opened with), with its name in the
+    reader's language."""
     return [
-        {"key": item["key"], "label": _label(item["key"]), "params": item.get("params") or {}} for item in items
+        {"key": item["key"], "label": _name(item["key"]), "params": item.get("params") or {}, "shown": item.get("shown") or []}
+        for item in items
     ]
 
 
-def _label(key: str) -> str:
+def _name(key: str) -> str:
     source = sources.SOURCES.get(key)
-    return gettext(source.label) if source else key
+    return gettext(source.name) if source else key
 
 
 def _result(block: Block) -> dict[str, Any]:

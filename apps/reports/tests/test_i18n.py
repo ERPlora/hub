@@ -25,6 +25,7 @@ def visible_texts() -> set:
         *config_texts(config),
         *module_texts(queries, schemas, sources, runs, reports, exporting, excel),
         *(source.label for source in sources.SOURCES.values()),
+        *(source.name for source in sources.SOURCES.values()),
     ]
     lazies += model_texts((Report, Block))
     lazies += [*Report.Period.labels, *Block.Status.labels, *Block.Chart.labels]
@@ -54,6 +55,9 @@ def test_spanish_texts():
             "Hay demasiados datos en las sesiones de caja para calcularlos de una vez: acorta el periodo o filtra más."
         )
         assert str(reports.COPY) % {"title": "Noviembre"} == "Copia de Noviembre"
+        assert [str(source.name) for source in sources.SOURCES.values()] == [
+            "Ventas", "Líneas de venta", "Productos", "Clientes", "Facturas", "Sesiones de caja"
+        ]
         assert str(Report.Period.LAST_MONTH.label) == "Mes pasado"
         assert str(runs.UNAVAILABLE) == "No se ha podido calcular ahora: inténtalo de nuevo en un momento."
         assert str(exporting.UNTITLED) == "Informe sin nombre"

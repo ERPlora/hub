@@ -52,7 +52,7 @@ async function calculated(context: BrowserContext, seeded: Seeded, pinned: () =>
       position: 1,
       request: 'Sales this month',
       code: 'show.text(1)',
-      sources: [{ key: 'sales', label: 'Sales', params: {} }],
+      sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
       chart: '',
       pinned: pinned(),
       result: {

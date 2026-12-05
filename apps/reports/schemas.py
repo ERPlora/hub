@@ -23,9 +23,12 @@ ChartKind = Literal["line", "bar", "list"]
 ChartView = Literal["", "line", "bar", "list", "table"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Request = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+Shown = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 #: The longest code a block keeps: far more than a calculation needs, far less than the call to the function takes.
 MAX_CODE = 50_000
 MAX_SOURCES = 4
+#: The filters of a list, at most, as the notebook's header names them.
+MAX_SHOWN = 12
 
 NOT_A_FILTER = _("This list has no such filter.")
 ITS_OWN_ORDER = _("Reports reads every row in its own order: leave it out.")
@@ -60,10 +63,23 @@ class SourceIn(Schema):
         return value
 
 
+class ReportSourceIn(SourceIn):
+    """The data a notebook is opened with: a list and its filters, with those filters as the list showed them."""
+
+    shown: list[Shown] = Field(
+        default_factory=list,
+        max_length=MAX_SHOWN,
+        description="Each filter as the list showed it to the person («Card», «Total: 10 – 50»), for the notebook's "
+        "header.",
+    )
+
+
 class SourceOut(Schema):
     key: str
+    #: What a chip or a picker calls it: «Sales».
     label: str
     params: dict[str, Any]
+    shown: list[str] = Field(default_factory=list)
 
 
 # What a block asks for
@@ -266,7 +282,7 @@ class PeriodIn(Schema):
 
 class ReportCreateIn(PeriodIn):
     title: str = Field("", max_length=120)
-    sources: list[SourceIn] = Field(default_factory=list, max_length=MAX_SOURCES)
+    sources: list[ReportSourceIn] = Field(default_factory=list, max_length=MAX_SOURCES)
 
 
 class ReportRefIn(Schema):

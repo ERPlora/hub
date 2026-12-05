@@ -8,6 +8,7 @@ import { computed, shallowRef } from 'vue';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { saveFile } from '../../../../base/frontend/lib/download';
 import { usePlanLink } from '../../../../base/frontend/lib/plan-link';
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { BlockOut, Output, ReportPeriodIn, SourceOut } from '../operations';
@@ -17,22 +18,27 @@ import NotebookNotices from '../components/NotebookNotices.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
 import { useNotebook } from '../composables/useNotebook';
+import { useNotebookAsk } from '../composables/useNotebookAsk';
 import { useNotebookTools } from '../composables/useNotebookTools';
 import { REPORT_EXPORT_OPERATIONS, type ReportExportKind, saveReportExport } from '../lib/exports';
+import { periodText } from '../lib/periods';
+import { sourceValues as valuesOf } from '../lib/sources';
 import '../components/notebook.css';
 
 const props = defineProps<{ id: string }>();
 const t = useT();
+const { locale } = useBaseI18n();
 const client = useLiveClient();
 const session = useSession();
 const money = useBusinessMoney();
-const assistant = useAssistant();
+const shell = useAssistant();
 const { confirm } = useConfirm();
 const notebook = useNotebook(props.id);
 const canManage = computed(() => session.can('reports.manage'));
-const cannot = shallowRef('');
-const pendingRequest = shallowRef('');
-const pendingBlockId = shallowRef<string | null>(null);
+const asking = useNotebookAsk({ assistant: shell, setTarget: (id) => tools.setTarget(id) });
+const { cannot, pendingRequest, pendingBlockId, lastError, ask } = asking;
+/** The shell's assistant as the notebook shows it: «Retry» asks again a request that got no block. */
+const assistant = { state: shell.state, retry: asking.retry };
 const acting = shallowRef(false);
 const saving = shallowRef(false);
 const saveOpen = shallowRef(false);
@@ -44,26 +50,22 @@ const { planUrl } = usePlanLink();
 
 function onBlock(block: BlockOut): void {
   notebook.apply(block);
-  pendingBlockId.value = block.id;
-  cannot.value = '';
+  asking.onBlock(block.id);
 }
 
+const blocks = computed(() => notebook.report.value?.blocks ?? []);
 const tools = useNotebookTools({
   reportId: () => props.id,
   canManage: () => canManage.value,
   onBlock,
-  onCannot: (request) => (cannot.value = request),
+  onCannot: asking.onCannot,
+  blocks: () => blocks.value,
 });
-const blocks = computed(() => notebook.report.value?.blocks ?? []);
 const title = computed({
   get: () => notebook.report.value?.title ?? '',
   set: (value: string) => notebook.setTitle(value),
 });
 const pageTitle = computed(() => t('reports.title'));
-const lastError = computed(() => {
-  const bubble = assistant.state.thread.bubbles.at(-1);
-  return bubble?.error ?? '';
-});
 const suggestions = computed(() => {
   const keys = new Set((notebook.report.value?.sources ?? []).map((source) => source.key));
   const all = [
@@ -105,21 +107,6 @@ async function run(action: () => Promise<void>): Promise<void> {
     toastError(t('reports.actionFailed', { reason: reason(failure) }));
   } finally {
     acting.value = false;
-  }
-}
-
-async function ask(text: string, target: BlockOut | null = null): Promise<void> {
-  if (assistant.state.busy) return;
-  cannot.value = '';
-  pendingRequest.value = text;
-  pendingBlockId.value = target?.id ?? null;
-  tools.setTarget(target?.id ?? null);
-  try {
-    await assistant.ask(text);
-  } finally {
-    tools.setTarget(null);
-    pendingRequest.value = '';
-    pendingBlockId.value = null;
   }
 }
 
@@ -204,9 +191,8 @@ async function download(file: Extract<Output, { type: 'file' }>): Promise<void> 
   }
 }
 
-function sourceValues(source: SourceOut): string {
-  return Object.values(source.params).flatMap((value) => (Array.isArray(value) ? value : [value])).map(String).join(' · ');
-}
+const sourceValues = (source: SourceOut): string => valuesOf(source, locale.value);
+const period = computed(() => (notebook.report.value ? periodText(notebook.report.value, t, locale.value) : ''));
 </script>
 
 <template>
@@ -288,7 +274,7 @@ function sourceValues(source: SourceOut): string {
             @click="canManage && (periodOpen = true)"
           >
             <HubIcon name="ion:calendar-outline" />
-            <ion-label>{{ $t(`reports.periods.${notebook.report.value.period || 'all'}`) }}</ion-label>
+            <ion-label>{{ period }}</ion-label>
           </ion-chip>
         </div>
       </header>

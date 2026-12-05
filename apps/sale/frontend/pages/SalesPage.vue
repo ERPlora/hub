@@ -24,12 +24,12 @@ import {
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed, onMounted, ref, shallowRef } from 'vue';
+import { computed, onMounted, reactive, ref, shallowRef } from 'vue';
 
 import DocumentModal from '../components/document/DocumentModal.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import ReprintJob from '../components/document/ReprintJob.vue';
-import { type DayBounds, type Period, PERIODS, periodBounds } from '../components/sales/period';
+import { type DayBounds, type Period, PERIODS, periodBounds, REPORT_PERIODS } from '../components/sales/period';
 import RefundModal from '../components/sales/RefundModal.vue';
 import SalesKpis from '../components/sales/SalesKpis.vue';
 import SalesWeek from '../components/sales/SalesWeek.vue';
@@ -43,6 +43,7 @@ import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
 import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
+import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 
@@ -120,7 +121,8 @@ const dash = (value: unknown): string => (value === null || value === undefined 
 const money = (cents: number, of: Money | undefined): string => formatMoney(cents, locale.value, of);
 
 /** «Payment» searches the business's methods on the server: there may be more than a list holds. */
-const findPaymentMethods = paymentMethodSearch(client);
+const methodNames = reactive<Record<string, string>>({});
+const findPaymentMethods = paymentMethodSearch(client, methodNames);
 
 const columns = computed<DataTableColumn<SaleRow>[]>(() => [
   {
@@ -160,6 +162,11 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     filter: { type: 'range', amount: true, keys: ['total_min', 'total_max'] },
   },
 ]);
+
+// «Analyze»: the list's period (or its days) as the report's, and its filters as the list shows them.
+const SALE_DAYS = ['date_from', 'date_to'] as const;
+const reportPeriod = computed(() => (segmentValue.value === undefined ? undefined : REPORT_PERIODS[segmentValue.value]));
+const shownFilters = computed(() => filterTexts(columns.value, filters.value, { locale: locale.value, t, labels: methodNames }));
 
 /** A completed sale part of whose money already went back: what is still left to refund. */
 const leftToRefund = (row: SaleRow): string | null =>
@@ -355,6 +362,9 @@ function beginRefund(row: SaleRow): void {
         <AnalyzeButton
           source="sales"
           :params="table.query.value"
+          :dates="SALE_DAYS"
+          :rolling="reportPeriod"
+          :shown="shownFilters"
           testid="sales-analyze"
         />
       </template>

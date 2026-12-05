@@ -23,6 +23,7 @@ from apps.reports.schemas import BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, 
 from base import operations as platform
 from base import outbound
 from base.business import business_zone
+from base.queries.catalog_images import business_language
 from base.queries.people import hub_user_of
 
 #: Bytes a call to the function takes at most: Lambda's 6 MB for a synchronous invocation, with room to spare.
@@ -102,13 +103,21 @@ def _ready_again(ctx: OperationContext, block_id) -> tuple[str, object, _Ready]:
 
 
 def _read(ctx: OperationContext, report: Report, asked: list[SourceIn]) -> _Ready:
-    """The data of ``asked`` for ``ctx``'s person, in ``report``'s period on the business's clock, and that period as
-    the code's ``params``."""
+    """The data of ``asked`` for ``ctx``'s person, narrowed by the data ``report`` was opened with and in its period
+    on the business's clock; and the code's ``params``: that period, and the business's language and currency for its
+    texts and amounts."""
     today = periods.today(business_zone())
     start, end = periods.resolve(report.period, report.period_from, report.period_to, today=today)
-    params = {"period": report.period or None, "date_from": _iso(start), "date_to": _iso(end), "today": today.isoformat()}
+    params = {
+        "period": report.period or None,
+        "date_from": _iso(start),
+        "date_to": _iso(end),
+        "today": today.isoformat(),
+        "language": business_language(ctx),
+        "currency": platform.business_currency(ctx.scope),
+    }
     try:
-        data = [sources.read(ctx, item, (start, end)) for item in asked]
+        data = [sources.read(ctx, sources.narrowed(item, report.sources), (start, end)) for item in asked]
     except sources.SourceRefused as refused:
         return _Ready(_tenant(ctx), params, [], refused)
     return _Ready(_tenant(ctx), params, data)

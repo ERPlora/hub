@@ -1,4 +1,4 @@
-"""What the assistant is told in the notebook: the two tools the page offers it (how to write a block, and the data
+"""What the assistant is told in the notebook: the tools the page offers it (how to write a block, and the data
 this person may use, with their columns and filters), and what it hears of each calculation."""
 
 import datetime as dt
@@ -30,11 +30,42 @@ def keys(tool: dict) -> dict[str, str]:
 # The tools
 
 
-def test_the_notebook_offers_the_page_its_two_tools_as_the_assistants_turn_takes_them():
+def test_the_notebook_offers_the_page_its_three_tools_as_the_assistants_turn_takes_them():
     offered = tools()
-    assert list(offered) == ["run_block", "cannot_answer"]
+    assert list(offered) == ["run_block", "read_block", "cannot_answer"]
     for tool in offered.values():
         AssistantPageToolIn.model_validate(tool)
+
+
+def test_run_block_leaves_room_for_the_block_being_changed_within_the_turns_limit_for_a_tool():
+    report = Report.objects.create(
+        sources=[{"key": "sales", "params": {"payment_method_name": "Card", "status": "completed"}}], period="today"
+    )
+    description = tools(report=report)["run_block"]["description"]
+    limit = next(rule.max_length for rule in AssistantPageToolIn.model_fields["description"].metadata if hasattr(rule, "max_length"))
+    assert len(description) + assistant.ROOM_FOR_THE_PAGE <= limit
+
+
+def test_every_request_of_the_notebook_is_a_block_never_an_answer_in_words_or_from_another_tool():
+    description = tools()["run_block"]["description"]
+    assert "Every request" in description and "even when another of your tools could answer it" in description
+    assert "never answer it with text alone" in description
+
+
+def test_a_block_is_changed_after_reading_its_code_keeping_what_the_change_does_not_touch():
+    description = tools()["run_block"]["description"]
+    assert "read_block" in description and "keep" in description
+    read = tools()["read_block"]
+    assert read["parameters"]["required"] == ["block_id"]
+    assert "code" in read["description"] and "request" in read["description"]
+
+
+def test_the_code_writes_its_texts_in_the_businesss_language_with_its_amounts_as_that_language_writes_them():
+    description = tools()["run_block"]["description"]
+    assert '`language`' in description and '`currency`' in description
+    assert "1.234,50 €" in description
+    for said in ("business_day", "completed", "row numbers"):
+        assert said in description, said
 
 
 def test_run_block_tells_how_a_block_is_written():
@@ -89,6 +120,7 @@ def test_the_notebooks_data_and_period_are_told_when_it_has_them():
     description = tools(report=report)["run_block"]["description"]
     assert '"sales"' in description and '"status": "completed"' in description
     assert "2026-11-01" in description and "2026-11-30" in description
+    assert "apply on their own to every block that reads them" in description
 
 
 def test_cannot_answer_takes_the_request_it_cannot_answer():

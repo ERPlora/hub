@@ -81,10 +81,11 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:504db4beb582 -->
+<!-- from WORKBOOK.md sha256:60f776a26f52 -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
-name ("Untitled report" until it is saved), the data it starts with if it came from a list ("Sales · Card") and the
-period ("This month"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
+name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
+list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, the list's: "Today" or
+its dates, "Dec 1 – 5, 2026"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
 calculates all the blocks again, **Export as PDF**, **Export as Excel** and **Download Jupyter notebook**.
 
 At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, the
@@ -166,7 +167,7 @@ no way out to any network nor credentials, and an execution environment never se
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F12, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:5cfb85792a61 -->
+<!-- from WORKBOOK.md sha256:6cfc958805b6 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -187,14 +188,15 @@ Out: a block at the end of the notebook, already kept with it (an unsaved notebo
 `reports.block.calculated`. One message of the month's assistant per request, also if the calculation is fixed.
 If it fails: without data in the period, the block says "There is no data in this period." and keeps what was asked.
 If what was asked cannot be answered with the business's data (tomorrow's weather, another business's data), the
-assistant says so and offers the suggested questions, without a block. If the calculation still fails after fixing
-itself, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
+assistant says so and offers the suggested questions, without a block. If the assistant answers in words alone,
+without a block, the notebook says "The assistant could not answer. Try again." with **Retry**, which asks it again. If
+the calculation still fails after fixing itself, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
 plan's assistant messages this month." with **See plans**. Offline or with the assistant down, its usual notice with
 **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:ebbeff281b46 -->
+<!-- from WORKBOOK.md sha256:250dac13fbc8 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -202,7 +204,9 @@ Screen: Notebook
 Steps:
 1. In the block's "⋮", press **Ask for a change** (the pencil icon).
 2. Write the change: "sort it from lowest to highest", "only the card payments", "by weeks instead of by days".
-3. The block is calculated again in its place, with its steps, and stays changed, with what was asked as its title.
+3. The assistant reads the block (what was asked, its data and its calculation) and rewrites its calculation with the
+   change, keeping what is not asked to change (the grouping, the figures, the chart). The block is calculated again in
+   its place, with its steps, and stays changed, with what was asked as its title.
 In: the block, what is asked to change and the data the person can see.
 Out: the block changed in its place (`reports.block.calculated`); one message of the month's assistant.
 If it fails: as REPORTS-F02. If the change cannot be made, the block stays as it was and the assistant says why. To keep
@@ -300,7 +304,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:3d17b362e220 -->
+<!-- from WORKBOOK.md sha256:127527347ec4 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -308,11 +312,15 @@ Screen: Sales, Products, Customers, Invoices and Cash register (their list) · N
 Steps:
 1. On the list, with the filters they want set, press **Analyze** (the chart icon, next to **Export** if the list has
    it).
-2. A new notebook opens with that list and its filters as starting data ("Sales · Card") and the suggested questions
-   for that data.
+2. A new notebook opens with that list and its filters as starting data, which the header says as the list shows them
+   ("Sales · Payment: Card"), with the list's period ("Today", "Last 7 days", its dates or "All"; a list without dates
+   leaves "This month") and the suggested questions for that data.
 3. Ask for what they want to see, as in REPORTS-F02.
-In: the list and its filters.
-Out: the new notebook, unsaved (`reports.report.created`). It spends no messages until something is asked.
+In: the list, its filters and its period.
+Out: the new notebook, unsaved (`reports.report.created`). Every block that reads that data, or the lines of those
+sales, is calculated only with the rows the list showed, also when it is calculated again, when the report is
+duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. It spends no
+messages until something is asked.
 If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out.
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 

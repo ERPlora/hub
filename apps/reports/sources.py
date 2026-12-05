@@ -51,12 +51,16 @@ class Source:
     operation: str
     #: What a sentence calls it, with its article: «the sales».
     label: Promise
+    #: What a chip or a picker calls it: «Sales».
+    name: Promise
     #: The order its pages are read in: creation, oldest first.
     order: dict
     #: The filters of its list that the report's period sets: its first and last day.
     date_filters: tuple[str, str] | None = None
     #: What the assistant is told it answers, when its label alone does not say it.
     about: str = ""
+    #: The other sources whose filters find its rows too: the lines of the sales are those of the sales found.
+    rows_of: tuple[str, ...] = ()
 
     @property
     def app(self) -> str:
@@ -66,22 +70,29 @@ class Source:
 SOURCES: dict[str, Source] = {
     source.key: source
     for source in (
-        Source("sales", "sale.sale.list", _("the sales"), {"sort": "created_at", "dir": "asc"}, ("date_from", "date_to")),
+        Source(
+            "sales", "sale.sale.list", _("the sales"), _("Sales"), {"sort": "created_at", "dir": "asc"}, ("date_from", "date_to")
+        ),
         Source(
             "sale_lines",
             "sale.sale_line.list",
             _("the lines of the sales"),
+            _("Sales lines"),
             {"sort": "created_at", "dir": "asc"},
             ("date_from", "date_to"),
             about="One row per product or service charged in a sale: what sells the most or the least, by product or "
             "by category.",
+            rows_of=("sales",),
         ),
-        Source("products", "inventory.product.list", _("the products"), {"sort": "created_at"}),
-        Source("customers", "customer.customer.list", _("the customers"), {"sort": "created_at", "descending": False}),
+        Source("products", "inventory.product.list", _("the products"), _("Products"), {"sort": "created_at"}),
+        Source(
+            "customers", "customer.customer.list", _("the customers"), _("Customers"), {"sort": "created_at", "descending": False}
+        ),
         Source(
             "invoices",
             "invoice.invoice.list",
             _("the invoices"),
+            _("Invoices"),
             {"sort": "issued_at", "dir": "asc"},
             ("issue_date_from", "issue_date_to"),
         ),
@@ -89,6 +100,7 @@ SOURCES: dict[str, Source] = {
             "cash_sessions",
             "cash_register.session.list",
             _("the cash register sessions"),
+            _("Cash register sessions"),
             {"sort": "opened_at", "dir": "asc"},
             ("opened_from", "opened_to"),
         ),
@@ -149,6 +161,17 @@ def filters(source: Source, params: dict, period: tuple[dt.date | None, dt.date 
         asked[source.date_filters[0]] = start.isoformat()
         asked[source.date_filters[1]] = end.isoformat()
     return {**asked, **source.order}
+
+
+def narrowed(asked, starting: list[dict]):
+    """``asked`` (a ``SourceIn``) with the filters of the data its notebook was opened with (``Report.sources``) over
+    its own wherever they find its rows: the notebook is about the rows its list showed."""
+    found = {asked.key, *SOURCES[asked.key].rows_of}
+    params = dict(asked.params)
+    for item in starting:
+        if item["key"] in found:
+            params.update(item.get("params") or {})
+    return asked.model_copy(update={"params": params})
 
 
 def read(ctx: OperationContext, asked, period: tuple[dt.date | None, dt.date | None]) -> SourceData:

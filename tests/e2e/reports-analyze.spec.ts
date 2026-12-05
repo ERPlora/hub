@@ -1,0 +1,117 @@
+// flow: REPORTS-F09 REPORTS-F03 REPORTS-F02
+// «Analyze» on Sales opens the notebook on the list's period with its filters as the list shows them (not their keys);
+// a change reads the block's code before rewriting it in its place; a request answered in words alone fails with
+// «Retry». The assistant's turn is played by the spec, and the calculation answered by it: the isolated function is
+// not part of the stack.
+import { expect, type Page, test } from '@playwright/test';
+
+import { A, api, shown, testid } from './helpers';
+import { asks, call, playedTurn, says } from './played-turn';
+import { answerBlock, askNotebook, newNotebook, openBlockItem } from './reports-blocks';
+import { localOwner } from './reports-local-auth';
+import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
+
+
+const BLOCK_CODE = answerBlock('').code;
+
+/** Filters Sales by the business's card method, as the list's funnel does; what the lookup called it. */
+async function filterByCard(page: Page): Promise<{ name: string; label: string }> {
+  const methods = await api<{ rows: { type: string; name: string }[] }>(page.context(), A, 'GET', '/sale/payment_methods');
+  const name = methods.data.rows.find((method) => method.type === 'card')!.name;
+  await shown(page).locator('[data-testid=sales-table-filters-toggle]').click();
+  const panel = shown(page).locator('[data-testid=sales-table-filters-panel]');
+  const payment = panel.locator('[data-testid=sales-table-filter-payment_method_name]');
+  await payment.locator('[data-testid=sales-table-filter-payment_method_name-search]').click();
+  const option = payment.locator(`[data-testid=sales-table-filter-payment_method_name-option][data-value="${name}"]`);
+  const label = (await option.innerText()).trim();
+  await option.click();
+  await panel.locator('[data-testid=sales-table-filters-apply]').click();
+  return { name, label };
+}
+
+/** The run of a block answered by the spec, with what the page sent each time. */
+async function answeredRuns(page: Page): Promise<Record<string, unknown>[]> {
+  const runs: Record<string, unknown>[] = [];
+  await page.route('**/api/reports/blocks/run', async (route) => {
+    const body = route.request().postDataJSON() as { report_id: string };
+    runs.push(body);
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answerBlock(body.report_id)) });
+  });
+  return runs;
+}
+
+test.beforeAll(prepareReportShots);
+
+for (const size of REPORT_SIZES) {
+  test(`REPORTS-F09 — «Analyze» on Sales by card today opens the notebook on Today, saying the card as the list does, at ${size.width}`, async ({ browser }) => {
+    const { context, page } = await localOwner(browser, size, 'es');
+    try {
+      await page.goto(`${A}/sale/sales`);
+      const card = await filterByCard(page);
+      const created = page.waitForRequest((request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/reports/reports');
+      await testid(page, 'sales-analyze').click();
+      const body = (await created).postDataJSON() as { period: string; sources: { params: Record<string, unknown>; shown: string[] }[] };
+      expect(body.period).toBe('today');
+      expect(body.sources[0].params).toEqual({ payment_method_name: card.name });
+      expect(body.sources[0].shown).toEqual([`Pago: ${card.label}`]);
+      await expect(page).toHaveURL(/\/reports\/reports\/[0-9a-f-]+$/);
+      await expect(shown(page).locator('.notebook__chips')).toContainText(`Ventas · Pago: ${card.label}`);
+      await expect(testid(page, 'notebook-period')).toHaveText('Hoy');
+      await captureReports(page, `reports-analyze-${size.width}`, 'light');
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('REPORTS-F03 — a change reads the block’s code first and rewrites it in its place', async ({ browser }) => {
+  const { context, page } = await localOwner(browser, { width: 1280, height: 900 });
+  try {
+    await newNotebook(page);
+    const runs = await answeredRuns(page);
+    const turn = playedTurn(page);
+    const asked = { request: 'Sales this month', sources: [{ key: 'sales', params: {} }], code: BLOCK_CODE };
+    turn.script.push(asks(call('run-1', 'run_block', asked)), says('Added the sales block.'));
+    await askNotebook(page, 'Sales this month');
+    await expect(page.locator('[data-block-id="e2e-block"]')).toBeVisible();
+    const sorted = { ...asked, request: 'Sales this month, lowest first', code: `${BLOCK_CODE}.sort_values()` };
+    turn.script.push(
+      asks(call('run-2', 'run_block', sorted)),
+      asks(call('read-1', 'read_block', { block_id: 'e2e-block' })),
+      asks(call('run-3', 'run_block', sorted)),
+      says('Sorted from lowest to highest.'),
+    );
+    await openBlockItem(page, 'edit');
+    await testid(page, 'block-e2e-block-change-input').locator('input').fill('Sort it from lowest to highest');
+    await testid(page, 'block-e2e-block-change-submit').click();
+    await expect.poll(() => turn.bodies.length).toBe(6);
+    const heard = (round: number) => String(turn.bodies[round].messages.at(-1)?.content);
+    expect(heard(3)).toContain('Call read_block with block_id e2e-block');
+    expect(JSON.parse(heard(4))).toMatchObject({ block_id: 'e2e-block', request: 'Sales this month', code: BLOCK_CODE });
+    expect(runs).toHaveLength(2);
+    expect(runs[1]).toMatchObject({ block_id: 'e2e-block', code: sorted.code });
+  } finally {
+    await context.close();
+  }
+});
+
+test('REPORTS-F02 — a request answered in words alone fails with «Retry», which asks it again', async ({ browser }) => {
+  const { context, page } = await localOwner(browser, { width: 1280, height: 900 });
+  try {
+    await newNotebook(page);
+    await answeredRuns(page);
+    const turn = playedTurn(page);
+    turn.script.push(says('You sold €471.30 this month.'));
+    await askNotebook(page, 'How much did I sell this month?');
+    await expect(testid(page, 'notebook-turn-error')).toBeVisible();
+    await expect(page.locator('[data-block-id]')).toHaveCount(0);
+    const asked = { request: 'How much did I sell this month?', sources: [{ key: 'sales', params: {} }], code: BLOCK_CODE };
+    turn.script.push(asks(call('run-1', 'run_block', asked)), says('Added the sales block.'));
+    await testid(page, 'notebook-turn-retry').click();
+    await expect(page.locator('[data-block-id="e2e-block"]')).toBeVisible();
+    await expect(testid(page, 'notebook-turn-error')).toHaveCount(0);
+    expect(turn.bodies[1].messages.at(-1)).toMatchObject({ role: 'user', content: 'How much did I sell this month?' });
+  } finally {
+    await context.close();
+  }
+});

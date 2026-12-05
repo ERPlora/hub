@@ -21,6 +21,7 @@ from apps.customer.models import Customer
 from apps.reports import events, runner
 from apps.reports.models import Block, Report
 from apps.reports.schemas import RunnerAnswer
+from base.models import Hub
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 
@@ -75,9 +76,10 @@ def notebook(**fields) -> Report:
     return Report.objects.create(title="Customers", saved_at=dt.datetime(2026, 11, 30, tzinfo=dt.UTC), **fields)
 
 
-def ask(report: Report, ctx, *, code: str = CODE, block_id=None, request: str = "How many customers", key="customers"):
+def ask(report: Report, ctx, *, code: str = CODE, block_id=None, request: str = "How many customers", key="customers",
+        params=None):
     data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
-            "sources": [{"key": key}], "code": code}
+            "sources": [{"key": key, "params": params or {}}], "code": code}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
 
@@ -102,7 +104,7 @@ def test_a_block_asked_reads_its_data_runs_its_code_on_the_businesss_tenant_and_
     [(event, tenant)] = fn.calls
     assert (tenant, event["code"], event["timeout_seconds"]) == (str(hub_a.pk), CODE, runner.CODE_SECONDS)
     assert [row["name"] for row in fn.table()] == ["Ana García", "Bea López"]
-    assert set(event["params"]) == {"period", "date_from", "date_to", "today"}
+    assert set(event["params"]) == {"period", "date_from", "date_to", "today", "language", "currency"}
     assert event["params"]["period"] == "this_month"
     assert fn.held == [False]
     assert (block.result.status, block.result.outputs[0].value) == ("done", 2)
@@ -141,6 +143,15 @@ def test_sources_with_no_rows_leave_the_block_empty_without_calling_the_function
     assert (block.result.status, fn.calls) == ("empty", [])
 
 
+def test_the_code_hears_the_businesss_language_and_currency_to_write_its_texts_and_amounts(function, ana, hub_a):
+    Hub.objects.filter(pk=hub_a.pk).update(language="es")
+    Customer.objects.create(name="Ana García")
+    fn = function(done())
+    ask(notebook(), person_ctx(ana, language="en"))
+    [(event, _tenant)] = fn.calls
+    assert (event["params"]["language"], event["params"]["currency"]) == ("es", "EUR")
+
+
 def test_without_the_function_the_block_fails_with_retry_and_nothing_is_calculated_in_the_hub(settings, ana):
     settings.REPORTS_RUNNER_FUNCTION = ""
     Customer.objects.create(name="Ana García")
@@ -155,15 +166,19 @@ show.text(f"{sold.index[0]} sells the most and {sold.index[-1]} the least.")
 show.chart(sold, kind="list", title="Units sold")"""
 
 
-def charge(key: str, *lines: tuple[str, str]) -> None:
+def charge(key: str, *lines: tuple[str, str], method: str = "card") -> None:
     data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
-    run("sale.sale.complete", {**data, "payments": [{"method": "card"}]})
+    run("sale.sale.complete", {**data, "payments": [{"method": method}]})
 
 
-def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_the_sales(function, ana, factory_data):
+def products() -> None:
     for name, sku, price in (("Coffee", "COF", 150), ("Lunch", "LUN", 1200), ("Water", "WAT", 100)):
         data = {"name": name, "sku": sku, "price": price, "tax_category_key": "restaurant.drink"}
         run("inventory.product.create", data, system_context(A))
+
+
+def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_the_sales(function, ana, factory_data):
+    products()
     charge("top-products-0001", ("COF", "3"), ("LUN", "2"))
     charge("top-products-0002", ("COF", "1"), ("WAT", "1"))
     ranking = {"type": "chart", "kind": "list", "title": "Units sold", "labels": ["Coffee", "Lunch", "Water"],
@@ -179,6 +194,30 @@ def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_
     assert sold.most_common() == [("Coffee", 4.0), ("Lunch", 2.0), ("Water", 1.0)]
     assert (block.request, block.result.status) == (asked, "done")
     assert block.result.outputs[1].labels == ["Coffee", "Lunch", "Water"]
+
+
+# The data a notebook was opened with («Analyze» on a list)
+
+
+def test_every_block_of_a_notebook_opened_from_a_filtered_list_reads_only_the_rows_that_list_showed(
+    function, ana, factory_data
+):
+    products()
+    charge("by-card-0001", ("COF", "3"))
+    run("cash_register.session.open", {"opening_balance": 10000})
+    charge("by-cash-0001", ("LUN", "2"), method="cash")
+    report = notebook(period="this_month", sources=[{"key": "sales", "params": {"payment_method_name": "Card"}}])
+    fn = function(done(), done(), done(), done())
+    ask(report, person_ctx(ana), key="sales")
+    # The notebook's own filter rules a block's: it is the data the notebook is about.
+    ask(report, person_ctx(ana), key="sales", params={"payment_method_name": "Cash"})
+    lines = ask(report, person_ctx(ana), key="sale_lines")
+    copy = run("reports.report.duplicate", {"id": str(report.pk)}, person_ctx(ana))
+    recalculate(copy.blocks[2].id, person_ctx(ana))
+    assert [len(fn.table(call, "sales")) for call in (0, 1)] == [1, 1]
+    assert {row["total"] for call in (0, 1) for row in fn.table(call, "sales")} == {"4.50"}
+    assert [row["name"] for call in (2, 3) for row in fn.table(call, "sale_lines")] == ["Coffee", "Coffee"]
+    assert Block.objects.get(pk=lines.id).sources == [{"key": "sale_lines", "params": {}}]
 
 
 # Recalculating
