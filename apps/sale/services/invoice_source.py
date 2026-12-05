@@ -58,6 +58,7 @@ def _line(line: SaleLine, order_line: OrderLine | None) -> dict:
         "tax_amount": line.tax_amount,
         "undiscounted": _undiscounted(line, order_line),
         "product_id": line.product_id,
+        "service_id": line.service_id,
     }
 
 

@@ -231,20 +231,22 @@ def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
     return _detail(ctx, invoice)
 
 
+def item_key(item, field: str, on: dt.date, typed_kind: str) -> tuple[fiscal.FiscalKey, str]:
+    """The fiscal key of an item of a manual invoice or of a quote, and the tax category it is closed in: the rule on
+    ``on`` of the category it names (``field`` says where a refusal goes), else the rate typed, subject."""
+    if not item.tax_category_key:
+        typed = fiscal.FiscalKey(tax=typed_kind, regime=GENERAL_REGIME, cls="subject", exempt_reason="", rate=item.tax_rate)
+        return typed, ""
+    category, _matched = resolve_category_text(item.tax_category_key)
+    if category is None:
+        message = str(UNKNOWN_CATEGORY) % {"category": item.tax_category_key}
+        raise InvalidPayload(message, code="invoice.unknown_tax_category", fields={field: message})
+    return _rule_key(category, field=field, on=on), category
+
+
 def _priced(index: int, item: ManualLineIn, issue_date: dt.date, typed_kind: str) -> fiscal.Line:
     """The fiscal line of the item at ``index``: its rule's key when it names a tax category, else the rate typed."""
-    category = ""
-    if item.tax_category_key:
-        field = f"lines.{index}.tax_category_key"
-        category, _matched = resolve_category_text(item.tax_category_key)
-        if category is None:
-            message = str(UNKNOWN_CATEGORY) % {"category": item.tax_category_key}
-            raise InvalidPayload(message, code="invoice.unknown_tax_category", fields={field: message})
-        key = _rule_key(category, field=field, on=issue_date)
-    else:
-        key = fiscal.FiscalKey(
-            tax=typed_kind, regime=GENERAL_REGIME, cls="subject", exempt_reason="", rate=item.tax_rate
-        )
+    key, category = item_key(item, f"lines.{index}.tax_category_key", issue_date, typed_kind)
     base = round_half_up(item.quantity * item.unit_price)
     if item.unit_price > 0 and base == 0:
         message = str(LINE_UNDERFLOW) % {"line": index + 1, "quantity": item.quantity}
@@ -266,6 +268,7 @@ def _item_values(row: ManualLineIn, line: fiscal.Line) -> dict:
         unit_price=Decimal(row.unit_price),
         tax_category_key=line.category,
         product_id=row.product_id,
+        service_id=row.service_id,
     )
 
 

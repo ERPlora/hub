@@ -35,6 +35,7 @@ from . import (
     revenue as revenue,
     revenue_breakdown as revenue_breakdown,
     catalog as catalog,
+    records as records,
     overdue as overdue,
     ownership as ownership,
     platform_reading as platform_reading,

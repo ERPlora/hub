@@ -504,6 +504,12 @@ msgstr "base"
 msgid "product"
 msgstr "producto"
 
+msgid "service"
+msgstr "servicio"
+
+msgid "Say one record, by its id."
+msgstr "Di un registro, por su id."
+
 #: models.py:423
 msgid "sale line"
 msgstr "línea de venta"
