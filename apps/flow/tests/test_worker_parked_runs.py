@@ -23,7 +23,7 @@ from django.utils import timezone
 from live.context import Scope, system_context
 from live.models import OutboxEvent
 
-from apps.flow import gateway as flow_gateway
+from base.assistant import chat_turn as flow_gateway
 from apps.flow import http, services
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task

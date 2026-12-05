@@ -1,0 +1,62 @@
+import type { Balance, ExpenseDetail, ExpensePage, ExpenseRow } from '../operations/expense';
+
+export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
+  return {
+    id: 'e1',
+    status: 'to_review',
+    kind: 'invoice',
+    supplier_name: 'Iberdrola',
+    supplier_tax_id: 'A95758389',
+    number: 'F-2026-12',
+    issue_date: '2026-12-03',
+    total: 12100,
+    category: 'supplies',
+    paid: false,
+    due_date: '2026-12-20',
+    registry_year: null,
+    registry_number: null,
+    reading_failure: '',
+    possible_duplicate: false,
+    file_name: 'december.pdf',
+    created_at: '2026-12-03T10:00:00Z',
+    updated_at: '2026-12-03T10:00:00Z',
+    ...fields,
+  };
+}
+
+export function expenseDetail(fields: Partial<ExpenseDetail> = {}): ExpenseDetail {
+  return {
+    ...expenseRow(fields),
+    supplier: null,
+    vat_breakdown: [{ base: 10000, rate: '21.00', tax: 2100 }],
+    withholding_rate: null,
+    withholding_amount: 0,
+    duplicates: [],
+    document: { name: 'december.pdf', content_type: 'application/pdf', size: 420 },
+    confirmed_at: null,
+    ...fields,
+  };
+}
+
+export function expensePage(fields: Partial<ExpensePage> = {}): ExpensePage {
+  return { rows: [expenseRow()], total: 1, limit: 50, offset: 0, ...fields };
+}
+
+export function balance(fields: Partial<Balance> = {}): Balance {
+  return {
+    period: 'this_month',
+    date_from: '2026-12-01',
+    date_to: '2026-12-31',
+    income: 500000,
+    expenses: 100000,
+    result: 400000,
+    vat_output: 105000,
+    vat_input: 21000,
+    vat_due: 84000,
+    vat_to_offset: 0,
+    payable: 24200,
+    payable_count: 2,
+    expense_count: 3,
+    ...fields,
+  };
+}

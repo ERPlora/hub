@@ -20,7 +20,7 @@ import pytest
 from live.context import system_context
 from live.errors import InvalidPayload
 
-from apps.flow import gateway as flow_gateway
+from base.assistant import chat_turn as flow_gateway
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.reads import TURN
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture

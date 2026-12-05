@@ -100,6 +100,15 @@ describe('answerTo', () => {
     expect(finish(answer.frames)).toEqual(['stop']);
   });
 
+  it('reads the expense document with the required record_expense call', () => {
+    const answer = answerTo([{ role: 'user', content: [{ type: 'text', text: 'The document «expense-e2e.pdf».' }] }]);
+    expect(toolOf(answer.frames).name).toBe('record_expense');
+    expect(JSON.parse(toolOf(answer.frames).arguments)).toMatchObject({
+      kind: 'invoice', supplier_name: 'Iberdrola Clientes', supplier_tax_id: 'A95758389', number: 'E2E-2026-01',
+      vat_breakdown: [{ base: 100, rate: 21, tax: 21 }], total: 121, category: 'supplies', paid: false,
+    });
+  });
+
   it('the format, the claim and a slow answer by their markers', () => {
     expect(textOf(answerTo([user('E2E-FORMAT')]).frames)).toBe(FORMAT_ANSWER.en);
     expect(textOf(answerTo([user('E2E-CLAIM')]).frames)).toBe(CLAIM_ANSWER.en);

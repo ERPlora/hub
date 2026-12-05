@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import { expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
+import { flush, mountExpense } from '../__tests__/mount-expense';
+import ExpenseDetailPage from './ExpenseDetailPage.vue';
+
+async function setup(detail = expenseDetail(), queue = [expenseRow()]) {
+  const mounted = await mountExpense(ExpenseDetailPage, {
+    path: `/expense/expenses/${detail.id}`,
+    props: { id: detail.id },
+    stubs: { ExpenseDocument: true },
+  });
+  await mounted.live();
+  await mounted.result('expense.expense.get', detail, { id: detail.id });
+  await mounted.result('expense.expense.list', expensePage({ rows: queue, total: queue.length }), { status: 'to_review', limit: 100, offset: 0 });
+  return mounted;
+}
+
+describe('ExpenseDetailPage commands', () => {
+  it('saves the complete draft through the existing update operation', async () => {
+    const s = await setup();
+    s.answerBy({ '/api/expense/expenses/update': [200, expenseDetail()] });
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(s.sent()).toContainEqual(expect.objectContaining({
+      method: 'POST', path: '/api/expense/expenses/update',
+      body: expect.objectContaining({ id: 'e1', supplier_name: 'Iberdrola', total: 12100 }),
+    }));
+  });
+
+  it('updates before confirming and opens the next expense in the queue', async () => {
+    const queue = [expenseRow(), expenseRow({ id: 'e2', file_name: 'next.pdf' })];
+    const s = await setup(expenseDetail(), queue);
+    s.answerBy({
+      '/api/expense/expenses/update': [200, expenseDetail()],
+      '/api/expense/expenses/confirm': [200, expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 1 })],
+    });
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    expect(s.sent().map((call) => call.path)).toEqual(expect.arrayContaining(['/api/expense/expenses/update', '/api/expense/expenses/confirm']));
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e2');
+  });
+
+  it('shows the completed queue with its confirmed total after the last one', async () => {
+    const s = await setup();
+    s.answerBy({
+      '/api/expense/expenses/update': [200, expenseDetail()],
+      '/api/expense/expenses/confirm': [200, expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 1 })],
+    });
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    expect(s.wrapper.get('[data-testid="expense-review-complete"]').text()).toContain('All reviewed');
+    expect(s.wrapper.get('[data-testid="expense-review-complete"]').text()).toContain('€121.00');
+  });
+
+  it('marks a confirmed unpaid expense as paid without opening the form for editing', async () => {
+    const s = await setup(expenseDetail({ status: 'confirmed', paid: false, registry_year: 2026, registry_number: 8 }), []);
+    expect(s.wrapper.find('[data-testid="expense-confirm"]').exists()).toBe(false);
+    expect(s.wrapper.find('[data-testid="expense-discard"]').exists()).toBe(false);
+    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('readonly')).toBe(true);
+    expect(s.wrapper.get('[data-testid="expense-registry"]').text()).toContain('2026-8');
+    s.answerBy({ '/api/expense/expenses/mark_paid': [200, expenseDetail({ status: 'confirmed', paid: true })] });
+    await s.wrapper.get('[data-testid="expense-mark-paid"]').trigger('click');
+    await flush();
+    expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/mark_paid', body: { id: 'e1' } }));
+  });
+
+  it('maps a 422 refusal to the form fields', async () => {
+    const s = await setup();
+    s.answerBy({
+      '/api/expense/expenses/update': [422, { error: { code: 'invalid_payload', message: 'Missing', fields: { supplier_name: 'Fill this in' } } }],
+    });
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
+  });
+});

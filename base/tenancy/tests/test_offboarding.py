@@ -275,6 +275,7 @@ NO_FISCAL_DOCUMENTS = {
     "combo",
     "demo",
     "email_inbox",
+    "expense",
     "flow",
     "inventory",
     "kitchen",

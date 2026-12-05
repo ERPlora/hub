@@ -1,0 +1,61 @@
+import type { SessionMe } from '@erplora/ui/shell';
+import type { Component } from 'vue';
+
+import { type Answers, memoryRouter, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import type { Business } from '../../../../base/frontend/operations/business';
+import en from '../locale/en.json';
+import es from '../locale/es.json';
+
+export const OWNER: SessionMe = {
+  user: { id: 'u1', label: 'Ana' },
+  permissions: ['expense.view', 'expense.manage', 'expense.view_balance'],
+  menu: [],
+  apps: [],
+  language: 'en',
+};
+
+export const ACCOUNTANT: SessionMe = {
+  ...OWNER,
+  permissions: ['expense.view', 'expense.view_balance'],
+};
+
+export function business(fields: Partial<Business> = {}): Business {
+  return {
+    name: 'Bar Plaza',
+    country: 'ES',
+    country_name: 'Spain',
+    timezone: 'Europe/Madrid',
+    language: 'es',
+    language_name: 'Spanish',
+    currency: 'EUR',
+    currency_label: 'EUR · Euro',
+    currency_decimals: 2,
+    demo: false,
+    settings_url: 'https://erplora.com/businesses/1/settings',
+    logo_url: '',
+    logo_print_url: '',
+    ...fields,
+  };
+}
+
+export interface MountOptions {
+  props?: Record<string, unknown>;
+  path?: string;
+  locale?: 'en' | 'es';
+  session?: SessionMe;
+  stubs?: Record<string, Component | boolean>;
+  answers?: Answers;
+}
+
+export async function mountExpense(component: Component, options: MountOptions = {}) {
+  return mountInShell(component, options, {
+    path: '/expense',
+    session: OWNER,
+    messages: overBase(en, es),
+    router: memoryRouter(),
+    business: business(),
+    inDocFrom: 'component',
+  });
+}
+
+export * from '../../../../base/frontend/__tests__/mount-in-shell';

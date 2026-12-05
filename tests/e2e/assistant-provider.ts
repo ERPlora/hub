@@ -33,6 +33,8 @@
 // - anything else: a short greeting. A dictation is always `DICTATION` (below).
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
+import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
+
 export const DICTATION = 'E2E-CREATE Mesa dictada';
 
 /** The languages it answers in (the Hub's), English the source. */
@@ -274,16 +276,6 @@ function refused(result: string): boolean {
   }
 }
 
-const chunk = (delta: Record<string, unknown>, finish: string | null = null) => ({
-  object: 'chat.completion.chunk',
-  choices: [{ index: 0, delta, finish_reason: finish }],
-});
-const usage = { object: 'chat.completion.chunk', choices: [], usage: { prompt_tokens: 900, completion_tokens: 60 } };
-
-type Answer = { status: number; frames: unknown[]; delayMs: number };
-/** A tool the model asks for: its name and its arguments. */
-type Asked = readonly [name: string, args: Record<string, unknown>];
-
 /** What an answer is made of: the question of this request, its language and the tool results since it was asked. */
 interface Conversation {
   messages: Message[];
@@ -292,20 +284,6 @@ interface Conversation {
   results: Message[];
 }
 
-const pieces = (value: string) => (value.match(/[\s\S]{1,24}/g) ?? []).map((piece) => chunk({ content: piece }));
-const text = (value: string, delayMs = 0): Answer => ({ status: 200, delayMs, frames: [...pieces(value), chunk({}, 'stop'), usage] });
-
-/** The tools asked for in one answer, each in fragments with its own index and id, after what is said first (`said`, in
- *  pieces), as OpenAI streams them. */
-function calls(asked: readonly Asked[], said = ''): Answer {
-  const id = Date.now().toString(36);
-  const fragments = asked.flatMap(([name, args], index) => [
-    chunk({ tool_calls: [{ index, id: `call_${id}_${index}`, type: 'function', function: { name, arguments: '' } }] }),
-    chunk({ tool_calls: [{ index, function: { arguments: JSON.stringify(args) } }] }),
-  ]);
-  return { status: 200, delayMs: 0, frames: [...pieces(said), ...fragments, chunk({}, 'tool_calls'), usage] };
-}
-const call = (name: string, args: Record<string, unknown>, said = '') => calls([[name, args]], said);
 const outcome = (result: unknown, language: Language) => (refused(textOf(result)) ? NOT_DONE : DONE)[language];
 
 function chainAnswer({ messages, question }: Conversation): Answer | undefined {
@@ -368,6 +346,22 @@ function readsAnswer({ messages, question, language, results }: Conversation): A
   return text(READS_SAID[language](listed.length, open));
 }
 
+function expenseAnswer({ question }: Conversation): Answer | undefined {
+  if (!question.includes('expense-e2e.pdf')) return undefined;
+  return call('record_expense', {
+    kind: 'invoice',
+    supplier_name: 'Iberdrola Clientes',
+    supplier_tax_id: 'A95758389',
+    number: 'E2E-2026-01',
+    issue_date: '2026-12-05',
+    vat_breakdown: [{ base: 100, rate: 21, tax: 21 }],
+    total: 121,
+    category: 'supplies',
+    paid: false,
+    due_date: '2026-12-20',
+  });
+}
+
 function outcomeAnswer({ messages, language }: Conversation): Answer | undefined {
   const last = messages.at(-1);
   return last?.role === 'tool' ? text(outcome(last.content, language)) : undefined;
@@ -405,7 +399,7 @@ const SAID: readonly (readonly [string, (language: Language) => Answer])[] = [
 const saidAnswer = ({ question, language }: Conversation): Answer | undefined => SAID.find(([marker]) => question.includes(marker))?.[1](language);
 
 /** Who answers, in this order: the first that has an answer for the conversation. */
-const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
+const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
 
 /** The answer to a conversation, as the frames of a stream (or a status for a failure). */
 export function answerTo(messages: Message[]): Answer {

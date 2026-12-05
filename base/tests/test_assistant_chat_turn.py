@@ -1,10 +1,11 @@
-"""erplora.com's assistant door for an automation's step (FLOW-F39): ``POST /internal/assistant/chat``, the turn
-answered at once, signed as every ``/internal`` call. What a failure is: retried when the SaaS says it can be
-(``retriable``, a rate limit, a door that could not be reached), up to three tries; final otherwise."""
+"""erplora.com's assistant door for the work nobody watches (an automation's step, the reading of an expense):
+``POST /internal/assistant/chat``, the turn answered at once, signed as every ``/internal`` call. What a failure is:
+retried when the SaaS says it can be (``retriable``, a rate limit, a door that could not be reached), up to three tries;
+final otherwise."""
 
 import pytest
 
-from apps.flow import gateway as flow_gateway
+from base.assistant import chat_turn
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 
 CHAT = "/internal/assistant/chat"
@@ -12,11 +13,11 @@ CHAT = "/internal/assistant/chat"
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(flow_gateway, "PAUSES", (0, 0))
+    monkeypatch.setattr(chat_turn, "PAUSES", (0, 0))
 
 
 def ask(**more):
-    return flow_gateway.turn("a.erplora.com", messages=[{"role": "user", "content": "Hi"}], tools=[], instructions="Be brief", **more)
+    return chat_turn.turn("a.erplora.com", messages=[{"role": "user", "content": "Hi"}], tools=[], instructions="Be brief", **more)
 
 
 def test_a_turn_is_its_words_its_tools_and_its_continuation(gateway):
@@ -44,6 +45,34 @@ def test_a_turn_is_its_words_its_tools_and_its_continuation(gateway):
     }
 
 
+def test_filling_offers_one_tool_and_obliges_the_model_to_answer_with_it(gateway):
+    gateway.reply(
+        CHAT,
+        json={"output": [{"type": "function_call", "call_id": "c1", "name": "record_expense", "arguments": "{}"}]},
+    )
+    tool = {"type": "function", "name": "record_expense", "description": "d", "parameters": {"type": "object"}}
+    answer = chat_turn.fill("a.erplora.com", messages=[{"role": "user", "content": "Hi"}], tool=tool, instructions="Read")
+    assert answer.calls[0]["name"] == "record_expense"
+    [seen] = gateway.sent(CHAT)
+    assert signed(seen)
+    assert (seen.body["tools"], seen.body["tool_choice"]) == ([tool], "record_expense")
+
+
+def test_filling_retries_what_waiting_may_mend(gateway):
+    gateway.reply(CHAT, status=502, json={"error": {"code": "assistant.provider_unavailable", "retriable": True}})
+    gateway.reply(CHAT, json={"output": []})
+    tool = {"type": "function", "name": "record_expense", "description": "d", "parameters": {"type": "object"}}
+    assert chat_turn.fill("a.erplora.com", messages=[], tool=tool, instructions="Read").calls == []
+    assert len(gateway.sent(CHAT)) == 2
+
+
+def test_without_a_tool_to_oblige_the_turn_says_nothing_of_it(gateway):
+    gateway.reply(CHAT, json={"output": []})
+    ask()
+    [seen] = gateway.sent(CHAT)
+    assert "tool_choice" not in seen.body
+
+
 @pytest.mark.parametrize(
     ("status", "error", "code"),
     [
@@ -55,7 +84,7 @@ def test_a_turn_is_its_words_its_tools_and_its_continuation(gateway):
 )
 def test_what_waiting_does_not_mend_is_not_tried_again(gateway, status, error, code):
     gateway.reply(CHAT, status=status, json={"error": {"message": "x", **error}})
-    with pytest.raises(flow_gateway.Failed) as failed:
+    with pytest.raises(chat_turn.Failed) as failed:
         ask()
     assert (failed.value.code, failed.value.retriable) == (code, False)
     assert len(gateway.sent(CHAT)) == 1
@@ -72,7 +101,7 @@ def test_what_waiting_does_not_mend_is_not_tried_again(gateway, status, error, c
 def test_what_may_mend_is_tried_three_times_in_all(gateway, reply):
     for _ in range(3):
         gateway.reply(CHAT, **reply)
-    with pytest.raises(flow_gateway.Failed) as failed:
+    with pytest.raises(chat_turn.Failed) as failed:
         ask()
     assert failed.value.retriable
     assert len(gateway.sent(CHAT)) == 3
@@ -87,6 +116,6 @@ def test_a_second_try_that_answers_is_the_answer(gateway):
 def test_a_door_that_cannot_be_reached_is_unreachable(settings):
     settings.SAAS_INTERNAL_URL = "http://127.0.0.1:9"
     settings.INTERNAL_SHARED_SECRET = "s"
-    with pytest.raises(flow_gateway.Failed) as failed:
+    with pytest.raises(chat_turn.Failed) as failed:
         ask()
     assert (failed.value.code, failed.value.retriable) == ("assistant.unreachable", True)

@@ -15,7 +15,7 @@ from live.operations import Operation, registry
 from ninja import Field, Schema
 
 from apps.customer.models import Customer
-from apps.flow import gateway as flow_gateway
+from base.assistant import chat_turn as flow_gateway
 from apps.flow.models import Flow, Question
 from apps.flow.queries.reads import TURN
 from base.models import Hub, Membership

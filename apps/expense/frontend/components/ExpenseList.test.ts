@@ -1,0 +1,110 @@
+import { DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { describe, expect, it, vi } from 'vitest';
+import type { Component } from 'vue';
+
+import { balance, expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
+import { ACCOUNTANT, errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
+import ExpenseList from './ExpenseList.vue';
+
+async function setup(options: { path?: string; session?: typeof ACCOUNTANT } = {}) {
+  const mounted = await mountExpense(ExpenseList, { path: options.path ?? '/expense', session: options.session });
+  await mounted.live();
+  const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
+  const props = () => table().props() as Record<string, unknown>;
+  const prop = <T = unknown>(name: string) => props()[name] as T;
+  return { ...mounted, table, props, prop };
+}
+
+async function showRows(mounted: Awaited<ReturnType<typeof setup>>, rows = [expenseRow()]): Promise<void> {
+  await mounted.answer(200, expenseDetail());
+  await mounted.result('expense.expense.list', expensePage({ rows }), { limit: 50, offset: 0 });
+  await mounted.result('expense.expense.list', expensePage({ rows: [], total: 1 }), { status: 'to_review' });
+  await mounted.result('expense.balance.summary', balance());
+  await flush();
+}
+
+describe('ExpenseList', () => {
+  it('follows a server-side paginated table and shows the review and balance summaries', async () => {
+    const s = await setup();
+    expect(s.params('expense.expense.list')).toContainEqual({ limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', limit: 1, offset: 0 });
+    expect(s.params('expense.balance.summary')).toEqual([{ period: 'this_month' }]);
+    expect(s.props()).toMatchObject({ serverSide: true, searchable: true, rowClickable: true, pageSize: 50, views: ['table', 'cards'] });
+    expect(s.prop('loading')).toBe(true);
+  });
+
+  it('paints register, supplier, number, date, base, VAT, total, status and payment', async () => {
+    const s = await setup();
+    await showRows(s);
+    expect(s.prop<{ key: string }[]>('columns').map((column) => column.key)).toEqual([
+      'registry', 'supplier_name', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid',
+    ]);
+    expect(s.prop<{ key: string; align?: string }[]>('columns').filter((column) => ['base', 'vat', 'total'].includes(column.key)).map((column) => column.align)).toEqual(['right', 'right', 'right']);
+    expect(s.wrapper.get('[data-testid="expense-registry"]').text()).toBe('—');
+    expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('€100.00');
+    expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('€21.00');
+    expect(s.wrapper.get('[data-testid="expense-total"]').text()).toBe('€121.00');
+    expect(s.wrapper.getComponent(StatusPill).props('label')).toBe('To review');
+  });
+
+  it('opens a row and marks an unpaid expense as paid', async () => {
+    const s = await setup();
+    await showRows(s);
+    await s.table().vm.$emit('rowClick', expenseRow());
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e1');
+    await s.table().vm.$emit('action', { actionId: 'paid', row: expenseRow() });
+    await flush();
+    expect(s.sent()).toContainEqual(expect.objectContaining({ method: 'POST', path: '/api/expense/expenses/mark_paid', body: { id: 'e1' } }));
+  });
+
+  it('filters on the server from the address and resets the page', async () => {
+    const s = await setup({ path: '/expense?status=to_review' });
+    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', limit: 50, offset: 0 });
+    s.table().vm.$emit('filtersChange', { status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
+    await flush();
+    expect(s.router.currentRoute.value.query).toMatchObject({ status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
+    expect(s.params('expense.expense.list')).toContainEqual({ status: 'confirmed', paid: false, kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+  });
+
+  it('searches on the server from the first page', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', '  Iberdrola  ');
+    await flush();
+    expect(s.params('expense.expense.list')).toContainEqual({ search: 'Iberdrola', limit: 50, offset: 0 });
+  });
+
+  it('shows dashes rather than zero base or VAT while a document is being read', async () => {
+    const s = await setup();
+    await showRows(s, [expenseRow({ status: 'reading' })]);
+    expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('—');
+    expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('—');
+  });
+
+  it('distinguishes an empty list from one emptied by filters', async () => {
+    const s = await setup();
+    await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { limit: 50, offset: 0 });
+    expect(s.wrapper.getComponent(EmptyState).props('heading')).toBe('No expenses yet');
+    await s.router.replace('/expense?status=to_review');
+    await s.reopen();
+    await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review', limit: 50, offset: 0 });
+    expect(s.wrapper.getComponent(EmptyState).props('heading')).toBe('No results');
+  });
+
+  it('shows a load failure with its reason and retries the live query', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(subId(s.client, 'expense.expense.list', { limit: 50, offset: 0 }), 'expense.boom'));
+    await flush();
+    expect(s.prop('error')).toBe('msg expense.boom');
+    const reconnect = vi.spyOn(s.client.stream, 'reconnect');
+    await s.table().vm.$emit('retry');
+    expect(reconnect).toHaveBeenCalledOnce();
+  });
+
+  it('does not offer writes to a read-only person', async () => {
+    const s = await setup({ session: ACCOUNTANT });
+    await showRows(s);
+    expect(s.wrapper.find('[data-testid="expense-upload"]').exists()).toBe(false);
+    expect(s.prop('actions')).toEqual([]);
+  });
+});
