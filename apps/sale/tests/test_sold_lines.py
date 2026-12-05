@@ -9,9 +9,11 @@ from decimal import Decimal
 import pytest
 from live.context import OperationContext, system_context
 from live.errors import PermissionDenied
+from live.operations import registry
 
 from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HOST, HUB_DB, A, B, ctx_for, professional, run
+from base import assistant
 from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB
@@ -150,3 +152,11 @@ def test_a_business_reads_only_the_lines_of_its_own_sales(menu, hub_b):
         theirs = charge("lines-tenant-0002", {"product": "TEA"}, ctx=ctx_for(scope=B))
         assert sold(listed(ctx_for(scope=B))) == [(theirs.number, "Tea")]
     assert {row.sale_id for row in listed().rows} == {mine.id}
+
+
+def test_the_lines_are_read_by_reports_and_the_api_and_are_no_tool_of_the_assistant():
+    """What sells most is asked in a Reports notebook, which calculates it over every line; a tool that read a page of
+    100 lines would answer it from a part, and its words took the place of other apps' tools among the first ten."""
+    lines = registry["sale.sale_line.list"]
+    assert lines.expose_api is True
+    assert not assistant.tools.is_tool(lines)

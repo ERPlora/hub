@@ -1596,11 +1596,12 @@ MODIFIER-F07, MODIFIER-F08
 Estado: hecho
 Vertical: común
 Actor: empleado (las líneas de sus ventas), responsable (las de todas)
-Pantalla: ninguna (la leen Informes, el asistente y la API)
+Pantalla: ninguna (la leen Informes y la API)
 Pasos:
-1. Informes, para contestar «¿qué productos se venden más y cuáles menos?» (REPORTS-F01), el asistente o una
-   integración por la API piden las líneas de las ventas con los mismos filtros que la lista de ventas: búsqueda por
-   número o cliente, estado, pago, cliente, profesional, días del negocio (incluidos) y total de la venta.
+1. Informes, para contestar «¿qué productos se venden más y cuáles menos?» (REPORTS-F01), o una integración por la
+   API piden las líneas de las ventas con los mismos filtros que la lista de ventas: búsqueda por número o cliente,
+   estado, pago, cliente, profesional, días del negocio (incluidos) y total de la venta. El asistente no las lee
+   sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre todas las líneas y no sobre una página.
 2. Cada línea dice su venta (número, día del negocio, hora del cobro y estado), lo vendido (el producto, el nombre con
    que lo imprime el tique y la categoría del producto; un servicio o un precio libre no tiene producto), la cantidad,
    el precio por unidad, el descuento de la línea en %, el total de la línea y quién atendió la venta.

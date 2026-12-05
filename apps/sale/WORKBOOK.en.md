@@ -1665,15 +1665,17 @@ Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F
 MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F43 Read what was sold line by line
-<!-- from WORKBOOK.md sha256:9b153d4477af -->
+<!-- from WORKBOOK.md sha256:96f38a755607 -->
 Status: done
 Vertical: common
 Actor: employee (the lines of their sales), manager (everyone's)
-Screen: none (Reports, the assistant and the API read it)
+Screen: none (Reports and the API read it)
 Steps:
-1. Reports, to answer "which products sell the most and which the least?" (REPORTS-F01), the assistant or an
-   integration through the API ask for the lines of the sales with the same filters as the sales list: search by
-   number or customer, status, payment, customer, professional, business days (inclusive) and the sale's total.
+1. Reports, to answer "which products sell the most and which the least?" (REPORTS-F01), or an integration through
+   the API ask for the lines of the sales with the same filters as the sales list: search by number or customer,
+   status, payment, customer, professional, business days (inclusive) and the sale's total. The assistant does not read
+   them on their own: that question is asked in the Reports notebook, which calculates over every line and not over a
+   page.
 2. Each line says its sale (number, business day, time of the charge and status), what was sold (the product, the name
    the receipt prints it with and the product's category; a service or an open price has no product), the quantity,
    the price per unit, the line's discount in %, the line's total and who served the sale.
