@@ -52,7 +52,10 @@ class RedsysConfig(LiveAppConfig):
         PAY: _("Start a payment from a table's page"),
         NOTIFY: _("Receive Redsys's payment notices"),
     }
-    navigation = [Nav("settings", _("Settings"), "ion:settings-outline", "/redsys/settings", permission="redsys.manage_settings")]
+    navigation = [
+        Nav("payments", _("Online payments"), "ion:card-outline", "/redsys/payments", permission="redsys.view_payment"),
+        Nav("settings", _("Settings"), "ion:settings-outline", "/redsys/settings", permission="redsys.manage_settings"),
+    ]
     # The notification centre leads to the online payments while a receipt is left to print or a refund to settle.
     bell = [
         BellCounter(

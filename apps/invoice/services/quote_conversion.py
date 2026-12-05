@@ -17,7 +17,7 @@ from apps.invoice.models_quote import Quote, QuoteLine
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.quote_rows import rows_left
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
-from apps.invoice.schemas.quotes import QuoteConvertIn, QuoteOut
+from apps.invoice.schemas.quotes import ConvertLineIn, QuoteConvertIn, QuoteOut
 from apps.invoice.services.writes import actor
 
 ISSUE_BY_HAND = "invoice.invoice.create"
@@ -49,10 +49,25 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> Inv
     return InvoiceCreateIn.model_validate({**terms, **said})
 
 
-def _rows(data: QuoteConvertIn, lines: list[QuoteLine]) -> list[dict]:
+def _rows(data: QuoteConvertIn, lines: list[QuoteLine], items: dict) -> list[dict]:
     if data.lines is None:
         return rows_left(lines)
-    return [line.model_dump() for line in data.lines]
+    return [_sent(line, items.get(line.quote_position)) for line in data.lines]
+
+
+def _sent(line: ConvertLineIn, item: QuoteLine | None) -> dict:
+    """A row sent to invoice part of the quote. One that invoices ``item`` takes from it what it does not say of where it
+    comes from: its product or its service, and its tax category while it keeps the item's rate, as a rate changed
+    counts as typed by hand."""
+    row = line.model_dump()
+    if item is None:
+        return row
+    for name in ("product_id", "service_id"):
+        if name not in line.model_fields_set:
+            row[name] = getattr(item, name)
+    if "tax_category_key" not in line.model_fields_set and line.tax_rate == item.tax_rate:
+        row["tax_category_key"] = item.tax_category_key
+    return row
 
 
 def _checked(rows: list[dict], items: dict) -> None:
@@ -110,7 +125,7 @@ def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
         raise Conflict(str(NOT_ACCEPTED), code="invoice.quote_not_accepted")
     lines = list(quote.lines.order_by("position", "id"))
     items = {line.position: line for line in lines if line.kind == LineKind.ITEM}
-    rows = _rows(data, lines)
+    rows = _rows(data, lines, items)
     _checked(rows, items)
     invoice = get(ISSUE_BY_HAND)(ctx, _manual_invoice(quote, data, rows))
     left = _count(rows, items)

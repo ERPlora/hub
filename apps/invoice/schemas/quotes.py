@@ -19,7 +19,11 @@ from apps.invoice.schemas.blocks import (
     MAX_BLOCKS,
     BlockOut,
     Blocks,
+    DocumentLineOut,
     Kind,
+    ProductIn,
+    ServiceIn,
+    TaxCategoryIn,
     complete_item,
     with_an_item,
 )
@@ -72,18 +76,23 @@ class QuoteLineIn(Schema):
         description="Unit price WITHOUT tax, in cents.",
         json_schema_extra={"money": True},
     )
+    tax_category_key: TaxCategoryIn = None
     tax_rate: Decimal | None = Field(
         None,
         ge=0,
         le=100,
         max_digits=5,
         decimal_places=2,
-        description="Tax % of the line, of the business's territory (VAT, IGIC or IPSI), such as 21, 10 or 4.",
+        description="Tax % of the line when it has no tax category, of the business's territory (VAT, IGIC or IPSI), "
+        "such as 21, 10 or 4.",
     )
+    product_id: ProductIn = None
+    service_id: ServiceIn = None
 
     @model_validator(mode="after")
     def _priced(self):
-        return complete_item(self, "quantity", "unit_price", "tax_rate")
+        complete_item(self, "quantity", "unit_price")
+        return self if self.tax_category_key else complete_item(self, "tax_rate")
 
 
 class QuoteRefIn(Schema):
@@ -247,19 +256,8 @@ class QuoteListIn(PageIn):
     dir: Direction = Field("desc", description=DIRECTION)
 
 
-class QuoteLineOut(Schema):
-    position: int
-    kind: Kind
-    description: str
-    quantity: Decimal
+class QuoteLineOut(DocumentLineOut):
     unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
-    tax_rate: Decimal
-    base_amount: int = Field(json_schema_extra={"money": True})
-    tax_amount: int = Field(json_schema_extra={"money": True})
-    total_amount: int = Field(json_schema_extra={"money": True})
-    subtotal: int | None = Field(
-        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
-    )
     invoiced_quantity: Decimal = Field(description="How much of an item its invoices took; 0 on a section or a note.")
 
 

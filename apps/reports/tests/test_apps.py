@@ -26,13 +26,19 @@ def test_reports_is_a_free_module_of_the_organization_group_with_its_icon():
     assert config.icon == "ion:bar-chart-outline"
 
 
-def test_the_store_texts_are_there_but_it_stays_out_of_the_store_until_its_screens_exist():
+def test_the_store_texts_and_its_screen_are_listed():
     config = reports()
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
     assert config.verticals == []
-    assert config.listed is False
-    assert config.navigation == []
+    assert config.listed is True
+    [entry] = config.navigation
+    assert (entry.id, entry.path, entry.icon, entry.permission) == (
+        "reports",
+        "/reports/reports",
+        "ion:trending-up-outline",
+        "reports.view",
+    )
 
 
 def test_permissions_and_roles():

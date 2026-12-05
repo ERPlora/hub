@@ -1159,6 +1159,7 @@
       "invoice__series__update": "Change an invoice series",
       "invoice__series__get": "Read an invoice series",
       "invoice__refund__get": "Read a sale refund",
+      "invoice__record__get": "Read the name of the product or service of an item",
       "invoice__quote__list": "Look for quotes",
       "invoice__quote__get": "Read a quote",
       "invoice__quote__page": "Read a quote's A4 page",

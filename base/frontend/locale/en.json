@@ -1741,6 +1741,11 @@
         "ambiguous": "This amount can be read in two ways: “{typed}” could be {grouped} or {decimal}. Write the decimals so there is no doubt."
       }
     },
+    "analyze": {
+      "button": "Analyze",
+      "pending": "Opening the report…",
+      "failed": "The report could not be opened: {reason}"
+    },
     "unsavedChanges": {
       "title": "Discard changes?",
       "message": "What you typed in this window has not been saved.",

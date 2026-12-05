@@ -97,9 +97,9 @@ venta), en vista tabla o tarjetas. Los estados:
 - **Pago de prueba**: se hizo con el TPV virtual de pruebas y no cobró nada.
 
 Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página. Por fila, según su estado: **Imprimir tique**
-(el icono de la impresora) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
+(el icono del tique) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
 equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la marca) en uno con una devolución pendiente
-(con más de una, en su detalle). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
+(con más de una por resolver, abren su detalle para elegirla). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
 dice «Enciende Pedidos online para que las mesas puedan pagar.» a quien puede encender apps.
 
 #### Detalle del pago (ventana)
@@ -251,7 +251,7 @@ pintado se queda.
 Implicados: REDSYS-F03, REDSYS-F05, REDSYS-F06, REDSYS-F09, ONLINE_ORDER-F06
 
 ### REDSYS-F05 Cobrar la cuenta al confirmarse el pago
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -279,7 +279,7 @@ Implicados: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, 
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Devolver solo un pago que ya no se puede cobrar
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -299,7 +299,7 @@ pide a una persona; no se vuelve a pedir sola.
 Implicados: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Dar en caja el tique de un pago online
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -320,7 +320,7 @@ se pudo imprimir».
 Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06
 
 ### REDSYS-F08 Consultar los pagos online
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -337,7 +337,7 @@ Si falla: «No se han podido cargar los pagos online.» con **Reintentar**.
 Implicados: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decidir un pago sin confirmar
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -358,7 +358,7 @@ confirmación. Un pago sin confirmar que nadie reclama se puede dejar: no cuenta
 Implicados: REDSYS-F05, REDSYS-F06, REDSYS-F08
 
 ### REDSYS-F10 Devolver a la tarjeta una venta devuelta o anulada
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -376,7 +376,7 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online

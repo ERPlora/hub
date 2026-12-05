@@ -3,6 +3,7 @@
 import type { InvoiceOut } from '../operations/invoices';
 import InvoiceDocumentPage from '../pages/InvoiceDocumentPage.vue';
 import { plain } from '../lib/format';
+import { invoiceLine } from './invoice-line';
 import { row } from './invoice-row';
 import { mountInvoice, type MountOptions, settle } from './mount-invoice';
 
@@ -46,7 +47,7 @@ export const INVOICE: InvoiceOut = {
   remaining: 1210,
   paid_at: null,
   created_by: 'ana',
-  lines: [{ id: 'l1', position: 1, kind: 'item', description: 'Course', quantity: '1.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 1000, tax_amount: 210, total_amount: 1210, product_id: null, subtotal: null }],
+  lines: [invoiceLine({ quantity: '1.000', base_amount: 1000, tax_amount: 210, total_amount: 1210 })],
 };
 
 export async function setup(options: MountOptions = {}) {

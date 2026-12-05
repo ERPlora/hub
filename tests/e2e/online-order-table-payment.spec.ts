@@ -9,13 +9,10 @@ import { expect, test } from '@playwright/test';
 
 import { A, api, psql, shown } from './helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
-import { endPhoneRun, newTableCode, type PhoneRun, publicCall, runTable, startPhoneRun } from './online-order-helpers';
+import { endPhoneRun, publicCall, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
+import { checkToPay, forgetRedsys, TEST_KEY } from './redsys-payments';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
-
-// The key Redsys publishes for its test merchant, 999008881 terminal 001.
-const TEST_MERCHANT = { merchant_code: '999008881', terminal: '001', table_payments: true };
-const TEST_KEY = 'sq7HjrUOBfKmC576ILgskD5srU870gJ7';
 
 interface Check { payable: boolean; reason: string | null; order_id: string; version: number; total: number }
 interface Started { id: string; url: string; fields: Record<string, string> }
@@ -54,26 +51,6 @@ function paidNotice(sent: Record<string, unknown>): Record<string, string> {
     Ds_Card_Brand: '1',
   };
   return signedByRedsys(parameters, TEST_KEY);
-}
-
-/** The run's table `number`, with paying from the table on at Redsys's test terminal: its QR's code and its open check,
- *  with `quantity` of the run's dish. */
-async function checkToPay(phoneRun: PhoneRun, number: string, quantity: string) {
-  const { owner, run } = phoneRun;
-  expect((await api(owner, A, 'POST', '/redsys/settings/key', { key: TEST_KEY })).status).toBe(200);
-  expect((await api(owner, A, 'POST', '/redsys/settings', TEST_MERCHANT)).status).toBe(200);
-  const tableId = await runTable(phoneRun, number);
-  const code = await newTableCode(owner, tableId);
-  const seated = await api<{ order_id: string }>(owner, A, 'POST', '/table/sessions/open', { table_id: tableId });
-  const line = { order_id: seated.data.order_id, product_id: run.productId, quantity };
-  expect((await api(owner, A, 'POST', '/sale/orders/add_line', line)).status).toBe(200);
-  return { code, checkId: seated.data.order_id };
-}
-
-/** The run's payments of `checkId` and Redsys's settings, gone. */
-function forgetRedsys(checkId: string): void {
-  if (checkId) psql(`delete from redsys_payment where order_id = '${checkId}'`);
-  psql('delete from redsys_settings');
 }
 
 test("a table's phone reads its check, starts paying it and reads how it is going", async ({ browser }) => {

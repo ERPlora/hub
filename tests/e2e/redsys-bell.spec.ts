@@ -1,16 +1,16 @@
 // flow: REDSYS-F07 REDSYS-F11
 // The notification centre of a business that takes card payments from its tables with Redsys, as its owner meets it in
 // Spanish at 375, 820 and 1440: a receipt of an online payment left to print and a refund Redsys has not made each come
-// as a notice in the server's words, with nothing past the right edge. They lead to the online payments, a screen that
-// does not exist yet: until it does, the notice has no button, as the action centre gives none to a route that falls on
-// the 404. The run's payments are written straight in hub `a`'s database, as a charge without a receipt printer and a
+// as a notice in the server's words, with nothing past the right edge, and its button opens the online payments.
+// The run's payments are written straight in hub `a`'s database, as a charge without a receipt printer and a
 // refused refund leave them, before the Home is opened (nothing announces them), and removed after it.
 import { writeFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { closeActionCenter, featureNotice, noticeButton, serverCounter } from './action-center';
-import { A, capture, horizontalOverflow, login, psql, untilStill } from './helpers';
+import { A, capture, horizontalOverflow, login, shown, untilStill } from './helpers';
+import { forgetPayments, insertPayment, insertRefund } from './redsys-payments';
 import { spanishContext } from './home-helpers';
 import { withRetry } from './retry';
 import { THREE_SIZES } from './screen';
@@ -28,25 +28,15 @@ const NOTICES = [
 let owner: BrowserContext;
 let page: Page;
 
-function payment(orderNumber: string, status: string, receiptPending: boolean): string {
-  return `insert into redsys_payment (id, order_id, title, lines, amount, order_number, environment, merchant_code,
-    terminal, status, response_code, authorization_code, receipt_pending, decided_by, created_at)
-    values (gen_random_uuid(), gen_random_uuid(), 'e2e Mesa ${orderNumber}', '[]', 2550, '${orderNumber}', 'test',
-    '999008881', '001', '${status}', '0000', '283912', ${receiptPending}, '', now())`;
-}
-
 function forgetTheRun(): void {
-  const ours = `select id from redsys_payment where order_number in ('${PRINT_ORDER}', '${REFUND_ORDER}')`;
-  psql(`delete from redsys_refund where payment_id in (${ours}); delete from redsys_payment where id in (${ours})`);
+  forgetPayments([PRINT_ORDER, REFUND_ORDER]);
 }
 
 test.beforeAll(async ({ browser }) => {
   forgetTheRun();
-  psql(payment(PRINT_ORDER, 'paid', true));
-  psql(payment(REFUND_ORDER, 'refund_pending', false));
-  psql(`insert into redsys_refund (id, payment_id, amount, reason, status, response_code, created_at, resolved_by)
-    select gen_random_uuid(), id, 2550, 'rejected', 'failed', 'SIS0057', now(), '' from redsys_payment
-    where order_number = '${REFUND_ORDER}'`);
+  insertPayment(PRINT_ORDER, 'paid', true);
+  const refundPayment = insertPayment(REFUND_ORDER, 'refund_pending', false);
+  insertRefund(refundPayment, 2550, 'SIS0057');
   owner = await spanishContext(browser, THREE_SIZES[2]);
   page = await owner.newPage();
   await login(page, A, '/');
@@ -77,11 +67,16 @@ test('REDSYS-F07, REDSYS-F11: the receipts to print and the refunds to settle ar
       const featured = await featureNotice(page, counter!.title);
       await expect(featured.locator('h3')).toHaveText(counter!.title);
       await expect(featured.locator('.action-featured__body')).toHaveText(counter!.body!);
-      await expect(noticeButton(featured, counter!.action_label)).toHaveCount(0);
+      await expect(noticeButton(featured, counter!.action_label)).toBeVisible();
       expect(await horizontalOverflow(page), `${notice.key} ${size.width}x${size.height}`).toBe(0);
       const name = `REDSYS-BELL-${notice.key.split('.')[1]}-${size.width}x${size.height}`;
       writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, name));
       await closeActionCenter(page);
     }
+    await noticeButton(await featureNotice(page, counter!.title), counter!.action_label).click();
+    await expect(page).toHaveURL(`${A}/redsys/payments`);
+    await expect(shown(page).locator('[data-testid=redsys-payments-row]').first()).toBeVisible();
+    await page.goBack();
+    await untilStill(page);
   }
 });

@@ -466,6 +466,7 @@ class InvoiceLine(UUIDModel):
     tax_amount = models.BigIntegerField(_("tax"))
     total_amount = models.BigIntegerField(_("total"))
     product_id = models.UUIDField(_("product"), null=True, blank=True)
+    service_id = models.UUIDField(_("service"), null=True, blank=True)
     sale_line_id = models.UUIDField(_("sale line"), null=True, blank=True)
 
     class Meta:

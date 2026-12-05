@@ -1,6 +1,7 @@
 """What is left to invoice of a quote, as the rows of its next invoice: each item with the quantity its invoices have not
 taken, a section only when one of the rows it heads comes, and every note, as Odoo proposes what is left of an order.
-Each item names the quote's item it comes from, so issuing it counts on that one."""
+Each item names the quote's item it comes from, so issuing it counts on that one, and carries its product or service and
+its tax category."""
 
 from collections.abc import Iterable
 
@@ -17,6 +18,9 @@ def _row(line: QuoteLine, left) -> dict:
         "quantity": left,
         "unit_price": int(line.unit_price),
         "tax_rate": line.tax_rate,
+        "tax_category_key": line.tax_category_key,
+        "product_id": line.product_id,
+        "service_id": line.service_id,
         "quote_position": line.position,
     }
 

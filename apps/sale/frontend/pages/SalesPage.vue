@@ -42,6 +42,7 @@ import { amountFilterErrors, formatMoney, type Money, moneyOf, useBusinessMoney 
 import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
+import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 
@@ -349,6 +350,13 @@ function beginRefund(row: SaleRow): void {
             :label="$t('sale.sales.status.documentsPending')"
           />
         </span>
+      </template>
+      <template #toolbar>
+        <AnalyzeButton
+          source="sales"
+          :params="table.query.value"
+          testid="sales-analyze"
+        />
       </template>
       <template #empty>
         <EmptyState
