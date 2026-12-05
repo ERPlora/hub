@@ -190,6 +190,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     sort,
     dir,
     filtered,
+    query,
     windows,
     goToPage,
     setPageSize,

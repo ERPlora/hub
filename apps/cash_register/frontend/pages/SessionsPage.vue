@@ -37,6 +37,7 @@ import { amountFilterErrors, formatMoney, formatSignedMoney, useBusinessMoney } 
 import { AMOUNT_FILTERS, AMOUNT_RANGES, filterParams, filtersInUse, SESSION_STATUSES, SIGNED } from '../lib/sessionFilters';
 import type { CountType } from '../operations/fields';
 import type { SessionRow } from '../operations/sessions';
+import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('cash_register');
@@ -292,6 +293,13 @@ function onCounted(count: { type: CountType; total: number }): void {
       @action="onAction"
       @retry="refresh()"
     >
+      <template #toolbar>
+        <AnalyzeButton
+          source="cash_sessions"
+          :params="table.query.value"
+          testid="cash-register-sessions-analyze"
+        />
+      </template>
       <template #empty>
         <EmptyState
           data-testid="cash-register-sessions-empty"

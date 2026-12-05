@@ -1737,6 +1737,11 @@
         "ambiguous": "Este importe se puede leer de dos maneras: «{typed}» tanto puede ser {grouped} como {decimal}. Escribe los decimales para que no haya duda."
       }
     },
+    "analyze": {
+      "button": "Analizar",
+      "pending": "Abriendo el informe…",
+      "failed": "No se ha podido abrir el informe: {reason}"
+    },
     "unsavedChanges": {
       "title": "¿Descartar los cambios?",
       "message": "Lo que has escrito en esta ventana no se ha guardado.",
