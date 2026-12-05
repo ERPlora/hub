@@ -368,6 +368,22 @@ function readsAnswer({ messages, question, language, results }: Conversation): A
   return text(READS_SAID[language](listed.length, open));
 }
 
+function expenseAnswer({ question }: Conversation): Answer | undefined {
+  if (!question.includes('expense-e2e.pdf')) return undefined;
+  return call('record_expense', {
+    kind: 'invoice',
+    supplier_name: 'Iberdrola Clientes',
+    supplier_tax_id: 'A95758389',
+    number: 'E2E-2026-01',
+    issue_date: '2026-12-05',
+    vat_breakdown: [{ base: 10000, rate: 21, tax: 2100 }],
+    total: 12100,
+    category: 'supplies',
+    paid: false,
+    due_date: '2026-12-20',
+  });
+}
+
 function outcomeAnswer({ messages, language }: Conversation): Answer | undefined {
   const last = messages.at(-1);
   return last?.role === 'tool' ? text(outcome(last.content, language)) : undefined;
@@ -405,7 +421,7 @@ const SAID: readonly (readonly [string, (language: Language) => Answer])[] = [
 const saidAnswer = ({ question, language }: Conversation): Answer | undefined => SAID.find(([marker]) => question.includes(marker))?.[1](language);
 
 /** Who answers, in this order: the first that has an answer for the conversation. */
-const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
+const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
 
 /** The answer to a conversation, as the frames of a stream (or a status for a failure). */
 export function answerTo(messages: Message[]): Answer {
