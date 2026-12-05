@@ -28,6 +28,7 @@ export function block(id = 'b1'): BlockOut {
     code: 'show.text("Done")',
     sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' } }],
     chart: '',
+    pinned: false,
     result: {
       status: 'done',
       outputs: [

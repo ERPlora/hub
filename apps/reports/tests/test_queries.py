@@ -95,6 +95,43 @@ def test_an_employee_sees_no_report():
         run("reports.report.list", {}, ctx_for("hub_employee"))
 
 
+# The blocks on the Home
+
+
+def test_the_blocks_on_the_home_are_those_of_saved_reports_each_named_by_its_report(ana):
+    november = calculated(saved("November"), ana.person)
+    october = saved("October")
+    Block.objects.create(report=october, position=1, request="Off the Home")
+    top = Block.objects.create(report=october, position=2, request="Top products")
+    draft = calculated(Report.objects.create(created_by=ana.person), ana.person)
+    Block.objects.filter(pk__in=[november.pk, top.pk, draft.pk]).update(pinned=True)
+
+    rows = run("reports.block.pinned", {}, person_ctx(ana)).rows
+
+    assert [(row.id, row.title, row.request) for row in rows] == [
+        (november.pk, "November", "Sales this month"),
+        (top.pk, "October", "Top products"),
+    ]
+
+
+def test_an_employee_sees_no_block_on_the_home():
+    with pytest.raises(PermissionDenied):
+        run("reports.block.pinned", {}, ctx_for("hub_employee"))
+
+
+def test_the_home_has_a_panel_per_block_on_it_for_whoever_views_reports_and_none_for_an_employee(ana):
+    block = calculated(saved("November"), ana.person)
+    Block.objects.filter(pk=block.pk).update(pinned=True)
+
+    def panels(ctx):
+        return [panel for panel in run("base.widget.list", {}, ctx).widgets if panel.app == "reports"]
+
+    [panel] = panels(person_ctx(ana))
+    assert (panel.key, panel.title, panel.component, panel.framed) == (f"reports.block.{block.pk}", "November", "BlockPanel", False)
+    assert panel.params == {"id": str(block.pk), "title": "November", "request": "Sales this month"}
+    assert panels(ctx_for("hub_employee")) == []
+
+
 # The sources and the tools
 
 

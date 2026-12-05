@@ -1,5 +1,6 @@
 import { useLiveClient } from '@erplora/ui/sdk';
 
+import { addToBoard } from '../../../../base/frontend/lib/home-board';
 import type { BlockOut, ChartView, ReportOut, ReportPeriodIn } from '../operations';
 import { addCopy, moveBlock, removeBlock } from '../lib/blocks';
 import type { NotebookState } from './notebookState';
@@ -12,6 +13,13 @@ export function useNotebookCommands(id: string, state: NotebookState) {
 
   async function setChart(block: BlockOut, chart: ChartView): Promise<void> {
     state.apply(await client.api.call('reports.block.set_chart', { id: block.id, chart }));
+  }
+
+  /** On the Home of every device; on this one's board at once, the others offer it among the panels to add. */
+  async function setPinned(block: BlockOut, pinned: boolean): Promise<void> {
+    state.apply(await client.api.call(pinned ? 'reports.block.pin' : 'reports.block.unpin', { id: block.id }));
+    if (!pinned) return;
+    await addToBoard(`reports.block.${block.id}`, async () => (await client.api.call('base.widget.list', {})).widgets);
   }
 
   async function duplicate(block: BlockOut): Promise<void> {
@@ -39,5 +47,5 @@ export function useNotebookCommands(id: string, state: NotebookState) {
     await recalculate();
   }
 
-  return { setChart, duplicate, move, delete: remove, save, changePeriod };
+  return { setChart, setPinned, duplicate, move, delete: remove, save, changePeriod };
 }

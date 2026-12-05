@@ -186,6 +186,20 @@ describe('ReportBlock', () => {
     expect(m.find('block-b1-csv').exists()).toBe(false);
   });
 
+  it('offers the Home in its menu only for a figure or a chart of a saved report', async () => {
+    const text = { ...block(), result: { ...block().result!, outputs: [{ type: 'text' as const, text: 'Done' }] } };
+    const cases: [Record<string, unknown>, boolean][] = [[{ saved: true }, true], [{}, false], [{ saved: true, block: text }, false]];
+    for (const [props, offered] of cases) {
+      const m = await setup(props);
+      await m.find('block-b1-menu').trigger('click');
+      expect(m.find('block-b1-home').exists(), JSON.stringify(props)).toBe(offered);
+      if (!offered) continue;
+      await m.find('block-b1-home').trigger('click');
+      await flush();
+      expect(m.wrapper.emitted('home')).toEqual([[block(), true]]);
+    }
+  });
+
   it('keeps data, code and recalculation available without management permission', async () => {
     for (const narrow of [false, true]) {
       narrowPage.value = narrow;

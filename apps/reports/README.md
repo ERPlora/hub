@@ -17,12 +17,13 @@ Hub con las listas de cada app y los permisos de quien pide.
 | `requires` | ninguno |
 | Permisos | `reports.view` y `reports.manage` (propietario, administrador y responsable) |
 | Pantallas | `/reports/reports` y `/reports/reports/:id`; navegación con `reports.view` |
-| Operaciones | 8 consultas (`queries.py`: `report.list`, `report.detail`, `source.list`, `tool.list`; las exportaciones `report.pdf`, `report.excel`, `report.notebook` y `block.csv`, que escriben `pdf.py`, `excel.py`, `jupyter.py` y `csv_file.py` con `exporting.py`) y 13 acciones (`services/`: `report.create`, `save`, `rename`, `set_period`, `duplicate`, `delete`; `block.run`, `recalculate`, `record`, `set_chart`, `duplicate`, `move`, `delete`); 20 rutas en `/api/reports/…` (`block.record` no tiene ruta) |
+| Operaciones | 9 consultas (`queries.py`: `report.list`, `report.detail`, `source.list`, `tool.list`, `block.pinned`; las exportaciones `report.pdf`, `report.excel`, `report.notebook` y `block.csv`, que escriben `pdf.py`, `excel.py`, `jupyter.py` y `csv_file.py` con `exporting.py`) y 15 acciones (`services/`: `report.create`, `save`, `rename`, `set_period`, `duplicate`, `delete`; `block.run`, `recalculate`, `record`, `set_chart`, `pin`, `unpin`, `duplicate`, `move`, `delete`); 23 rutas en `/api/reports/…` (`block.record` no tiene ruta) |
 | Frontend | Ionic Vue, `useLive` solo para la lista; el detalle se lee una vez y sus bloques se recalculan al abrir; `useAssistantPageTools` contesta `run_block` |
+| Panel de Inicio | un panel por bloque puesto en Inicio: el panel `block` (`BlockPanel.vue`) con `widget_rows = {"block": "reports.block.pinned"}`, que `base/home/widgets.py` convierte en un panel por fila; se recalcula con `reports.block.recalculate` al abrir Inicio |
 | Eventos | 7 (`events.py`); no reacciona a ningún aviso |
 | La función | `REPORTS_RUNNER_FUNCTION` (vacía: no hay función y el bloque falla con «Reintentar»), invocada con `TenantId` = el id del negocio (`runner.py`) |
 | Cifras | una cifra en porcentaje (`format="percent"`) vale 21 para el 21 %, como los porcentajes del resto del Hub: así la escriben el PDF y el Excel |
-| Migraciones | `0001_initial` |
+| Migraciones | `0001_initial`, `0002_block_pinned` |
 | Admin | de solo lectura |
 
 ## Tests
@@ -31,7 +32,7 @@ Hub con las listas de cada app y los permisos de quien pide.
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/reports
 pnpm test apps/reports/frontend
-pnpm e2e reports-notebook.spec.ts reports-states.spec.ts
+pnpm e2e reports-notebook.spec.ts reports-states.spec.ts reports-home.spec.ts
 ```
 
 `tests/test_runs.py` escribe de verdad (el cálculo lee y guarda en hilos aparte) y sustituye la función; `tests/test_runner.py`

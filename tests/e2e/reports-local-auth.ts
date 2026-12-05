@@ -24,11 +24,16 @@ function ownerCookies(): Cookies {
     'client.get("/", HTTP_HOST="a.localhost")',
     'print(json.dumps({"session": client.cookies.get("sessionid").value, "csrf": client.cookies.get("csrftoken").value}))',
   ].join('; ');
+  return inBusinessA<Cookies>(python);
+}
+
+/** The JSON the last line of `python` prints, run by `manage.py shell` in business `a` of this stack. */
+export function inBusinessA<T>(python: string): T {
   const output = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', python], {
     env: { ...process.env, DB_NAME: STACK.database },
     encoding: 'utf8',
   });
-  return JSON.parse(output.trim().split('\n').at(-1)!) as Cookies;
+  return JSON.parse(output.trim().split('\n').at(-1)!) as T;
 }
 
 export async function localOwner(

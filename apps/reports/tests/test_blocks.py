@@ -2,12 +2,13 @@
 chosen, duplicate, move and delete, each with its event in the outbox."""
 
 import pytest
+from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 
 from apps.reports import events
 from apps.reports.models import Block, Report
 
-from .conftest import HUB_DB, ctx_for, outbox, person_ctx, run, saved
+from .conftest import HUB_DB, A, ctx_for, outbox, person_ctx, run, saved
 
 pytestmark = HUB_DB
 
@@ -133,6 +134,33 @@ def test_deleting_a_block_closes_the_gap():
     assert run("reports.block.delete", {"id": str(second.pk)}).id == second.pk
     assert list(report.blocks.values_list("request", "position")) == [("A", 1), ("C", 2)]
     assert outbox() == [events.BLOCK_DELETED]
+
+
+# Putting a block on the Home
+
+
+def test_a_block_put_on_the_home_is_marked_and_taken_off_again():
+    [block] = blocks(saved(), "Sales this month")
+    assert run("reports.block.pin", {"id": str(block.pk)}).pinned is True
+    assert Block.objects.get(pk=block.pk).pinned is True
+    assert run("reports.block.unpin", {"id": str(block.pk)}).pinned is False
+    assert Block.objects.get(pk=block.pk).pinned is False
+    assert outbox() == [events.BLOCK_UPDATED] * 2
+
+
+def test_a_block_starts_off_the_home_and_its_duplicate_stays_off_it():
+    [block] = blocks(saved(), "Sales this month")
+    assert run("reports.report.detail", {"id": str(block.report_id)}).blocks[0].pinned is False
+    run("reports.block.pin", {"id": str(block.pk)})
+    assert run("reports.block.duplicate", {"id": str(block.pk)}).pinned is False
+
+
+def test_whoever_only_views_reports_puts_no_block_on_the_home():
+    [block] = blocks(saved(), "Sales this month")
+    viewer = OperationContext(scope=A, actor="tester", permissions=frozenset({"reports.view"}), language="en")
+    for name in ("reports.block.pin", "reports.block.unpin"):
+        with pytest.raises(PermissionDenied):
+            run(name, {"id": str(block.pk)}, viewer)
 
 
 def test_a_block_of_someone_elses_unsaved_notebook_is_not_there(ana, marta):

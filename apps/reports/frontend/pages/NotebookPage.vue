@@ -87,6 +87,7 @@ const pendingBlock = computed<BlockOut | null>(() => {
     code: '',
     sources: notebook.report.value?.sources ?? [],
     chart: '',
+    pinned: false,
     result: null,
   };
 });
@@ -165,6 +166,11 @@ const duplicate = (block: BlockOut) => run(() => notebook.duplicate(block));
 const moveUp = (block: BlockOut) => run(() => notebook.move(block, block.position - 1));
 const moveDown = (block: BlockOut) => run(() => notebook.move(block, block.position + 1));
 const setChart = (block: BlockOut, chart: BlockOut['chart']) => run(() => notebook.setChart(block, chart));
+const setHome = (block: BlockOut, pinned: boolean) =>
+  run(async () => {
+    await notebook.setPinned(block, pinned);
+    toastSuccess(t(pinned ? 'reports.block.pinnedDone' : 'reports.block.unpinnedDone'));
+  });
 const change = (value: { block: BlockOut; request: string }) => ask(value.request, value.block);
 
 async function remove(block: BlockOut): Promise<void> {
@@ -324,12 +330,14 @@ function sourceValues(source: SourceOut): string {
               :correcting="correcting(block)"
               :first="index === 0"
               :last="index === blocks.length - 1"
+              :saved="notebook.report.value?.saved"
               @recalculate="notebook.recalculate(block.id)"
               @chart="setChart"
               @change="change"
               @duplicate="duplicate"
               @up="moveUp"
               @down="moveDown"
+              @home="setHome"
               @delete="remove"
               @download="download"
             />

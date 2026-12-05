@@ -8,7 +8,7 @@ import { computed, shallowRef } from 'vue';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { BlockOut, ChartView, Output, SourceOut } from '../operations';
 import { saveReportExport } from '../lib/exports';
-import { availableViews, CHART_ICONS, chartOf, errorAction, tableOfChart } from '../lib/outputs';
+import { availableViews, CHART_ICONS, chartOf, errorAction, pinnable, tableOfChart } from '../lib/outputs';
 import BlockMenu from './BlockMenu.vue';
 import BlockOutputs from './BlockOutputs.vue';
 import './report-block.css';
@@ -21,6 +21,7 @@ const props = defineProps<{
   correcting?: boolean;
   first?: boolean;
   last?: boolean;
+  saved?: boolean;
 }>();
 const emit = defineEmits<{
   recalculate: [block: BlockOut];
@@ -30,6 +31,7 @@ const emit = defineEmits<{
   up: [block: BlockOut];
   down: [block: BlockOut];
   delete: [block: BlockOut];
+  home: [block: BlockOut, pinned: boolean];
   download: [file: Extract<Output, { type: 'file' }>];
 }>();
 const t = useT();
@@ -50,6 +52,7 @@ const chartView = computed(() => props.block.chart || chart.value?.kind || '');
 const source = computed(() => props.block.sources.map((item: SourceOut) => item.label).join(', '));
 const recovery = computed(() => errorAction(props.block.result?.error?.code));
 const dataOutput = computed(() => (chart.value ? [tableOfChart(chart.value, t('reports.block.value'))] : []));
+const canPin = computed(() => Boolean(props.saved) && pinnable(props.block));
 const canExportCsv = computed(() => props.block.result?.outputs.some((output) => output.type === 'table' || output.type === 'chart') ?? false);
 
 async function copyCode(): Promise<void> {
@@ -180,6 +183,7 @@ function change(): void {
           :chart-view="chartView"
           :folded="folded"
           :can-export-csv="canExportCsv"
+          :pinnable="canPin"
           @edit="beginChange"
           @chart="(changed, view) => emit('chart', changed, view)"
           @data="showData = !showData"
@@ -188,6 +192,7 @@ function change(): void {
           @duplicate="emit('duplicate', $event)"
           @up="emit('up', $event)"
           @down="emit('down', $event)"
+          @home="(pinned, on) => emit('home', pinned, on)"
           @delete="emit('delete', $event)"
         />
       </div>

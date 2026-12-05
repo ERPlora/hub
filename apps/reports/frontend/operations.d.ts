@@ -63,8 +63,21 @@ export interface BlockOut {
   code: string;
   sources: SourceOut[];
   chart: ChartView;
+  /** On the Home of every device, as a panel. */
+  pinned: boolean;
   /** The last result whoever asks calculated; none when someone else did, or nobody yet: recalculate it. */
   result: BlockResultOut | null;
+}
+
+/** A block on the Home, as its panel: `title` is its report's name. */
+export interface PinnedBlockOut {
+  id: string;
+  title: string;
+  request: string;
+}
+
+export interface PinnedBlocksOut {
+  rows: PinnedBlockOut[];
 }
 
 export interface BlockRunOut extends BlockOut {
@@ -209,6 +222,9 @@ declare module '@erplora/ui/sdk' {
     'reports.block.duplicate': { input: BlockRefIn; output: BlockOut };
     'reports.block.move': { input: BlockMoveIn; output: BlockOut };
     'reports.block.delete': { input: BlockRefIn; output: DeletedOut };
+    'reports.block.pin': { input: BlockRefIn; output: BlockOut };
+    'reports.block.unpin': { input: BlockRefIn; output: BlockOut };
+    'reports.block.pinned': { input: NoIn; output: PinnedBlocksOut };
     'reports.report.pdf': { input: ReportRefIn; output: ExportFileOut };
     'reports.report.excel': { input: ReportRefIn; output: ExportFileOut };
     'reports.report.notebook': { input: ReportRefIn; output: ExportFileOut };

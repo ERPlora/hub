@@ -1,0 +1,12 @@
+.block-panel {
+  min-height: 0;
+}
+
+.block-panel .block-panel__chart {
+  margin-top: 0.75rem;
+}
+
+/* A panel shares its row of the Home with figure cards: its chart is as short as the Home's revenue chart. */
+.block-panel .ep-chart .ep-chart__plot {
+  grid-template-rows: 8.5rem auto;
+}
