@@ -1,6 +1,6 @@
-"""Reads of Reports (``READ ONLY``): the saved reports, a report with its blocks, the sources a person may use, the
-notebook's tools and the files a report and a block are exported to; and the finders of a report and a block that
-``services`` reuses.
+"""Reads of Reports (``READ ONLY``): the saved reports, a report with its blocks, the blocks put on the Home, the sources
+a person may use, the notebook's tools and the files a report and a block are exported to; and the finders of a report
+and a block that ``services`` reuses.
 
 A saved report is the business's; an unsaved notebook, only its opener's. A block's last result is shown only to
 whoever calculated it: another person may see columns this one does not, so this one recalculates with their own."""
@@ -22,6 +22,8 @@ from apps.reports.models import Block, Report
 from apps.reports.schemas import (
     BlockRefIn,
     ExportFileOut,
+    PinnedBlocksIn,
+    PinnedBlocksOut,
     ReportListIn,
     ReportOut,
     ReportPageOut,
@@ -189,6 +191,25 @@ def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
     return _download(exporting.file_name(block["request"], "csv"), csv_file.CONTENT_TYPE, content)
 
 
+@operation(
+    "reports.block.pinned",
+    kind="query",
+    permission="reports.view",
+    input=PinnedBlocksIn,
+    output=PinnedBlocksOut,
+    ai={"description": "Not an assistant tool: the Home lists with it the blocks put on it, a panel each.", "risk": "high"},
+)
+def pinned_blocks(ctx: OperationContext, data: PinnedBlocksIn) -> dict:
+    """The blocks of the saved reports put on the Home, by report and in their order."""
+    found = Block.objects.filter(pinned=True, report__saved_at__isnull=False).select_related("report")
+    return {
+        "rows": [
+            {"id": block.pk, "title": block.report.title, "request": block.request}
+            for block in found.order_by("report__title", "report_id", "position", "id")
+        ]
+    }
+
+
 def visible(me: HubUser | None) -> QuerySet[Report]:
     """The reports ``me`` may open: the saved ones and the notebooks they opened and left unsaved."""
     mine = Q(created_by=me) if me else Q(created_by__isnull=True)
@@ -242,6 +263,7 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
         "code": block.code,
         "sources": sources_out(block.sources),
         "chart": block.chart,
+        "pinned": block.pinned,
         "result": _result(block) if block.calculated_at and block.calculated_by_id == (me.pk if me else None) else None,
     }
 

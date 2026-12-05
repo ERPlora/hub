@@ -93,12 +93,19 @@
       "up": "Subir",
       "down": "Bajar",
       "delete": "Eliminar",
+      "pin": "Poner en Inicio",
+      "unpin": "Quitar de Inicio",
+      "pinnedDone": "Puesto en Inicio",
+      "unpinnedDone": "Quitado de Inicio",
       "recalculate": "Repetir el cálculo",
       "csv": "Descargar CSV",
       "exportFailed": "No se ha podido descargar el CSV: {reason}",
       "download": "Descargar el fichero",
       "image": "Imagen",
       "value": "Valor"
+    },
+    "panel": {
+      "empty": "Sin datos"
     },
     "period": {
       "title": "Periodo del informe",

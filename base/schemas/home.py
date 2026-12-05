@@ -48,7 +48,7 @@ class WidgetListIn(Schema):
 
 
 class WidgetOut(Schema):
-    key: str = Field(description="«<app>.<panel>».")
+    key: str = Field(description="«<app>.<panel>»; «<app>.<panel>.<row>» for a panel its app shows once per row.")
     app: str
     title: str
     icon: str
@@ -57,7 +57,7 @@ class WidgetOut(Schema):
     default: bool = Field(description="On by default, before the person chooses.")
     kind: str | None = Field(description="How it renders without a component of its own (kpi, stat, sparkline…).")
     operation: str | None = Field(description="The query that feeds it, followed live by the SPA.")
-    params: dict[str, Any]
+    params: dict[str, Any] = Field(description="Its operation's input; a panel of its own component gets them as its props.")
     map: dict[str, str] = Field(description="Prop of the panel → field of the operation's result.")
     options: dict[str, Any] = Field(description="Literal props of the panel.")
     component: str | None = Field(description="A Vue component of the app's frontend/components/, without «.vue».")

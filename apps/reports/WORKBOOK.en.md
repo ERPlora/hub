@@ -98,9 +98,10 @@ up**, **Move down**, **Download CSV**, **Download image**, **Put on Home** (or *
 narrow screen, the selector, **See the data** and **See the code** move into the "⋮".
 
 #### The block as a Home panel
-<!-- from WORKBOOK.md sha256:17c92e59ff3f -->
-A block put on Home is one more panel of the board: its first figure, its chart or its bar list, with the report's name
-as its title. It is calculated when Home opens, with the permissions of whoever looks, and tapping it opens the report.
+<!-- from WORKBOOK.md sha256:71f2a3d79614 -->
+A block put on Home is one more panel of the board: its first figure and its chart or its bar list, as they look in the
+notebook, with the report's name as its title and what was asked below it; without a chart, the card of its first
+figure. It is calculated when Home opens, with the permissions of whoever looks, and tapping it opens the report.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:78a7a2d7fdf3 -->
@@ -118,7 +119,7 @@ the suggested questions, without a block; with the month's messages spent, "You 
 messages this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a99ff359eb48 -->
+<!-- from WORKBOOK.md sha256:aa54715ae73d -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -134,6 +135,8 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F10 | Export the report to PDF and to Excel | done | all |
 | REPORTS-F11 | Download a block's table as CSV and its chart as an image | partial | all |
 | REPORTS-F12 | Download the notebook for Jupyter | done | all |
+| REPORTS-F13 | Put a block on Home as a panel | done | all |
+| REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block in the isolated environment
 <!-- from WORKBOOK.md sha256:e9d6002e5f07 -->
@@ -376,21 +379,21 @@ If it fails: "The report could not be exported." with **Retry**.
 Involved: REPORTS-F01, REPORTS-F10
 
 ### REPORTS-F13 Put a block on Home as a panel
-<!-- from WORKBOOK.md sha256:b3989c30add0 -->
-Status: not done — the Home panel of a block is missing
+<!-- from WORKBOOK.md sha256:6473a91c0adc -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook · Home
 Steps:
 1. In the "⋮" of a block of a saved report, press **Put on Home**. Only blocks with a figure, a chart or a bar list
    offer it.
-2. The block comes out on this device's Home board as one more panel, and in "Customize panel" of the others, among the
-   available ones.
+2. A notice says "Put on Home". The block comes out at the end of this device's Home board as one more panel, and in
+   "Customize panel" of the others, among the available ones.
 3. The panel is calculated when Home opens, with the permissions of whoever looks, and does not change until it is
    loaded again. Tapping it opens the report.
-4. **Remove from Home**, in the same menu, removes it from every board.
+4. **Remove from Home**, in the same menu, removes it from every board ("Removed from Home").
 In: the saved block and the data of whoever looks at Home.
-Out: the block marked for Home. It spends no messages.
+Out: the block marked for Home (`reports.block.updated`). It spends no messages.
 If it fails: like any Home panel: "Could not be loaded" with **Retry**. Whoever cannot see reports does not see the
 panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
@@ -421,7 +424,7 @@ Everything can be asked for through the screen and the API, with the same rules 
 calculating blocks is done in the notebook, where the assistant uses the tools the notebook offers it while it is open.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:9ac50e35c797 -->
+<!-- from WORKBOOK.md sha256:c352a3d98883 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -433,9 +436,10 @@ calculating blocks is done in the notebook, where the assistant uses the tools t
 | The report as an Excel, with the last result of each block whoever asks calculated | see the reports | F10 | `reports.report.excel` |
 | A block's table, or the data of its chart, as CSV, from the last result whoever asks calculated | see the reports | F11 | `reports.block.csv` |
 | The notebook for Jupyter: what was asked and the calculation of each block | see the reports | F12 | `reports.report.notebook` |
+| The blocks put on Home of the saved reports, each with its report's name and what was asked: one Home panel each | see the reports | F13 | `reports.block.pinned` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:c852d014644b -->
+<!-- from WORKBOOK.md sha256:50a0f6f346f5 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -451,9 +455,11 @@ calculating blocks is done in the notebook, where the assistant uses the tools t
 | Duplicates a block right below | ask for reports | F05 | `reports.block.duplicate` |
 | Moves a block | ask for reports | F05 | `reports.block.move` |
 | Deletes a block | ask for reports | F05 | `reports.block.delete` |
+| Puts a block on Home | ask for reports | F13 | `reports.block.pin` |
+| Removes a block from Home | ask for reports | F13 | `reports.block.unpin` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:a9beb8a82f83 -->
+<!-- from WORKBOOK.md sha256:55490514af05 -->
 
 | Notice | When | What it carries |
 |---|---|---|
@@ -462,7 +468,7 @@ calculating blocks is done in the notebook, where the assistant uses the tools t
 | `reports.report.deleted` | A report is deleted | The report (`id`) |
 | `reports.block.calculated` | A block is asked for, changed or calculated again | The block (`id`) and its report (`report_id`) |
 | `reports.block.created` | A block is duplicated | The block (`id`) and its report (`report_id`) |
-| `reports.block.updated` | A block is moved or its type of chart changes | The block (`id`) and its report (`report_id`) |
+| `reports.block.updated` | A block is moved, its type of chart changes, or it is put on Home or removed from it | The block (`id`) and its report (`report_id`) |
 | `reports.block.deleted` | A block is deleted | The block (`id`) and its report (`report_id`) |
 
 ### What it reacts to

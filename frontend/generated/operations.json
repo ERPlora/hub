@@ -3658,5 +3658,17 @@
   "reports.block.delete": {
     "method": "post",
     "path": "/api/reports/blocks/delete"
+  },
+  "reports.block.pinned": {
+    "method": "get",
+    "path": "/api/reports/blocks/pinned"
+  },
+  "reports.block.pin": {
+    "method": "post",
+    "path": "/api/reports/blocks/pin"
+  },
+  "reports.block.unpin": {
+    "method": "post",
+    "path": "/api/reports/blocks/unpin"
   }
 }

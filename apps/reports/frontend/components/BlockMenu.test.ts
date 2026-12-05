@@ -1,3 +1,4 @@
+import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { flush, mountReports } from '../__tests__/mount-reports';
@@ -85,5 +86,26 @@ describe('BlockMenu', () => {
     await m.wrapper.setProps({ canExportCsv: false });
     await m.find('block-b1-menu').trigger('click');
     expect(m.find('block-b1-csv').exists()).toBe(false);
+  });
+
+  it('puts the block on the Home, or takes it off, with its icon and words, only where it is offered', async () => {
+    const m = await mountReports(BlockMenu, { props: { block: block(), first: false, last: false }, stubs });
+    await m.find('block-b1-menu').trigger('click');
+    expect(m.find('block-b1-duplicate').exists()).toBe(true);
+    expect(m.find('block-b1-home').exists()).toBe(false);
+    await m.find('block-b1-menu').trigger('click');
+    await m.wrapper.setProps({ pinnable: true });
+    await m.find('block-b1-menu').trigger('click');
+    expect(m.find('block-b1-home').text()).toBe('Put on Home');
+    expect(m.find('block-b1-home').findComponent(HubIcon).props('name')).toBe('ion:home-outline');
+    await m.find('block-b1-home').trigger('click');
+    expect(m.wrapper.emitted('home')).toEqual([[block(), true]]);
+    const pinned = { ...block(), pinned: true };
+    await m.wrapper.setProps({ block: pinned });
+    await m.find('block-b1-menu').trigger('click');
+    expect(m.find('block-b1-home').text()).toBe('Remove from Home');
+    expect(m.find('block-b1-home').findComponent(HubIcon).props('name')).toBe('ion:close-circle-outline');
+    await m.find('block-b1-home').trigger('click');
+    expect(m.wrapper.emitted('home')?.[1]).toEqual([pinned, false]);
   });
 });
