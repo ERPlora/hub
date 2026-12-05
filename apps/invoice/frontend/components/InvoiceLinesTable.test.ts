@@ -5,30 +5,14 @@
 // Narrow, each line is a block whose cells name their column. Without lines, «No detail lines.».
 import { describe, expect, it } from 'vitest';
 
+import { invoiceLine } from '../__tests__/invoice-line';
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
 import type { InvoiceLineOut } from '../operations/invoices';
 import InvoiceLinesTable from './InvoiceLinesTable.vue';
 
-const line = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut => ({
-  id: 'l1',
-  position: 1,
-  kind: 'item',
-  description: 'Shampoo',
-  quantity: '2.000',
-  unit_price: '1000.00',
-  discount_amount: 0,
-  tax_rate: '21.00',
-  surcharge_rate: '0.00',
-  tax_category_key: 'product.generic',
-  base_amount: 2000,
-  tax_amount: 420,
-  total_amount: 2420,
-  product_id: null,
-  service_id: null,
-  subtotal: null,
-  ...over,
-});
+const line = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut =>
+  invoiceLine({ description: 'Shampoo', tax_category_key: 'product.generic', ...over });
 
 async function setup(lines: InvoiceLineOut[], locale: 'en' | 'es' = 'en', taxes: string[] = ['vat'], money = { currency: 'EUR', decimals: 2 }) {
   const m = await mountInvoice(InvoiceLinesTable, { props: { lines, taxes, money }, locale });

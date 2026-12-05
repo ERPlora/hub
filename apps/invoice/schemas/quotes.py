@@ -19,6 +19,7 @@ from apps.invoice.schemas.blocks import (
     MAX_BLOCKS,
     BlockOut,
     Blocks,
+    DocumentLineOut,
     Kind,
     ProductIn,
     ServiceIn,
@@ -51,7 +52,6 @@ from apps.invoice.schemas.document_templates import (
     StartingTemplate,
 )
 from apps.invoice.schemas.invoices import ManualTermsIn
-from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
@@ -256,23 +256,9 @@ class QuoteListIn(PageIn):
     dir: Direction = Field("desc", description=DIRECTION)
 
 
-class QuoteLineOut(Schema):
-    position: int
-    kind: Kind
-    description: str
-    quantity: Decimal
+class QuoteLineOut(DocumentLineOut):
     unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
-    tax_rate: Decimal
-    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
-    base_amount: int = Field(json_schema_extra={"money": True})
-    tax_amount: int = Field(json_schema_extra={"money": True})
-    total_amount: int = Field(json_schema_extra={"money": True})
-    subtotal: int | None = Field(
-        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
-    )
     invoiced_quantity: Decimal = Field(description="How much of an item its invoices took; 0 on a section or a note.")
-    product_id: UUID | None
-    service_id: UUID | None
 
 
 class QuoteRowOut(DocumentAmountsOut):

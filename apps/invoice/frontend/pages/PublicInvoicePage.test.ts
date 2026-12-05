@@ -7,6 +7,7 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { InvoiceOut } from '../operations/invoices';
 import type { PublicTicketOut } from '../operations/public';
+import { invoiceLine } from '../__tests__/invoice-line';
 import { click, ionValue, mountInShell, overBase, settle } from '../__tests__/mount-invoice';
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import PublicInvoicePage from './PublicInvoicePage.vue';
@@ -35,7 +36,7 @@ const INVOICE = {
   description: '', notes: '', customer_contact: '', blocks: [], tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 1000, quota: 210, surcharge_quota: 0 }],
   rectification_kind: '', sale_id: 'sale1', sale_number: '20261119-0001', refund_id: null, rectifies: null,
   substitutes: null, substituted_by: null, rectifications: [], quote: null, template: null, remaining: 1210, paid_at: null, created_by: 'ticket code',
-  lines: [{ id: 'l1', position: 1, kind: 'item', description: 'Haircut', quantity: '1.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 1000, tax_amount: 210, total_amount: 1210, product_id: null, service_id: null, subtotal: null }],
+  lines: [invoiceLine({ description: 'Haircut', quantity: '1.000', base_amount: 1000, tax_amount: 210, total_amount: 1210 })],
 } as InvoiceOut;
 const RECORD = { qr_svg: 'data:image/svg+xml;base64,PHN2Zy8+', qr_url: 'https://prewww2.aeat.es/ValidarQR' };
 const LOOK = { color: '#aa3300', logo: 'data:image/webp;base64,AAAA' };

@@ -11,7 +11,7 @@ from apps.invoice import fiscal
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import Invoice
 from apps.invoice.platform_series import refuse_platform_invoice
-from apps.invoice.queries.rows import find_invoice
+from apps.invoice.queries.rows import find_invoice, line_values
 from apps.invoice.queries.series import FULL
 from apps.invoice.schemas.invoices import IssueOut, SubstituteIn
 from apps.invoice.services.issuer import _configured_issuer, _issuer_of
@@ -81,21 +81,7 @@ def substitute(ctx: OperationContext, data: SubstituteIn) -> dict:
         invoice_type="F3",
         entries=list(ticket.tax_breakdown),
         lines=[
-            {
-                "description": line.description,
-                "quantity": line.quantity,
-                "unit_price": line.unit_price,
-                "discount_amount": line.discount_amount,
-                "tax_rate": line.tax_rate,
-                "surcharge_rate": line.surcharge_rate,
-                "tax_category_key": line.tax_category_key,
-                "base_amount": line.base_amount,
-                "tax_amount": line.tax_amount,
-                "total_amount": line.total_amount,
-                "product_id": line.product_id,
-                "service_id": line.service_id,
-                "sale_line_id": line.sale_line_id,
-            }
+            {**line_values(line), "sale_line_id": line.sale_line_id}
             for line in ticket.lines.filter(kind=LineKind.ITEM).order_by("position", "id")
         ],
         tolerance={fiscal.key_of(item): VERBATIM for item in ticket.tax_breakdown},

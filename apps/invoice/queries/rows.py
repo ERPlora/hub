@@ -95,24 +95,29 @@ def _link(invoice: Invoice | None) -> dict | None:
     }
 
 
+#: What a line of a document says of itself: its output reads it and the full invoice that replaces a ticket copies it.
+LINE_DATA = (
+    "description",
+    "quantity",
+    "unit_price",
+    "discount_amount",
+    "tax_rate",
+    "surcharge_rate",
+    "tax_category_key",
+    "base_amount",
+    "tax_amount",
+    "total_amount",
+    "product_id",
+    "service_id",
+)
+
+
+def line_values(line: InvoiceLine) -> dict:
+    return {name: getattr(line, name) for name in LINE_DATA}
+
+
 def _line(line: InvoiceLine) -> dict:
-    return {
-        "id": line.id,
-        "position": line.position,
-        "kind": line.kind,
-        "description": line.description,
-        "quantity": line.quantity,
-        "unit_price": line.unit_price,
-        "discount_amount": line.discount_amount,
-        "tax_rate": line.tax_rate,
-        "surcharge_rate": line.surcharge_rate,
-        "tax_category_key": line.tax_category_key,
-        "base_amount": line.base_amount,
-        "tax_amount": line.tax_amount,
-        "total_amount": line.total_amount,
-        "product_id": line.product_id,
-        "service_id": line.service_id,
-    }
+    return {"id": line.id, "position": line.position, "kind": line.kind, **line_values(line)}
 
 
 def remaining_of(invoice: Invoice) -> int:

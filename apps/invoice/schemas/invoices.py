@@ -18,6 +18,7 @@ from apps.invoice.schemas.blocks import (
     CONTACT,
     KIND,
     BlockOut,
+    DocumentLineOut,
     Kind,
     ProductIn,
     ServiceIn,
@@ -49,7 +50,6 @@ from apps.invoice.schemas.fields import (
     check_tax_id,
 )
 from apps.invoice.withholding import RATES
-from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
@@ -293,29 +293,15 @@ class BreakdownOut(Schema):
     surcharge_quota: int = Field(description="Quota of the surcharge, cents.", json_schema_extra={"money": True})
 
 
-class InvoiceLineOut(Schema):
+class InvoiceLineOut(DocumentLineOut):
     id: UUID
-    position: int
-    kind: Kind
-    description: str
-    quantity: Decimal
     unit_price: Decimal = Field(
         description="Unit price WITHOUT VAT and before any discount, in cents with two decimals."
     )
     discount_amount: int = Field(
         description="Discount of the line WITHOUT VAT, in cents, with the line's sign (0 = none).", json_schema_extra={"money": True}
     )
-    tax_rate: Decimal
     surcharge_rate: Decimal
-    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
-    base_amount: int = Field(json_schema_extra={"money": True})
-    tax_amount: int = Field(json_schema_extra={"money": True})
-    total_amount: int = Field(json_schema_extra={"money": True})
-    product_id: UUID | None
-    service_id: UUID | None
-    subtotal: int | None = Field(
-        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
-    )
 
 
 class InvoiceLinkOut(Schema):

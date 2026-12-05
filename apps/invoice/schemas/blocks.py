@@ -2,6 +2,7 @@
 product or service and the tax category an item names, their free blocks in their order and the person they are
 addressed to («attention of»)."""
 
+from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -11,7 +12,7 @@ from pydantic import AfterValidator, BeforeValidator, model_validator
 
 from apps.invoice.line_kinds import ANNEX, LINES_MARK, LineKind
 from apps.invoice.schemas.fields import _blank_to_none, _refused, _text
-from apps.tax.schemas.references import A_TAX_CATEGORY
+from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NO_ITEM = _("Add at least one item.")
@@ -71,6 +72,26 @@ class BlockIn(Schema):
         if self.kind != LINES_MARK and not self.body:
             raise _refused(type(self).__name__, "body", str(EMPTY_BLOCK), self.body)
         return self
+
+
+class DocumentLineOut(Schema):
+    """A row of a quote's or an invoice's table as it is read: an item with its money and the product or service it
+    came from, or a section, with the subtotal of its items, or a note."""
+
+    position: int
+    kind: Kind
+    description: str
+    quantity: Decimal
+    tax_rate: Decimal
+    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
+    base_amount: int = Field(json_schema_extra={"money": True})
+    tax_amount: int = Field(json_schema_extra={"money": True})
+    total_amount: int = Field(json_schema_extra={"money": True})
+    subtotal: int | None = Field(
+        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
+    )
+    product_id: UUID | None
+    service_id: UUID | None
 
 
 class BlockOut(Schema):
