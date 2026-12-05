@@ -3,7 +3,10 @@
 // does it (the event's real payload, read from the outbox, posted to the operation the reaction runs), and the cleanup
 // every invoice spec runs in its `afterAll` BEFORE Sales' (a document keeps its sale). What a run creates is found by
 // its sales (`E2E-INV-…` products), its names (`e2e …`), its series (`E2E…` codes) or the ids it recorded.
-import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+import { type Browser, type BrowserContext, type Download, expect, type Locator, type Page } from '@playwright/test';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { A, api, capture, login, psql, shown } from './helpers';
 
@@ -262,6 +265,34 @@ export async function a4PageMargin(page: Page): Promise<string | null> {
       const pages = rules.filter((rule): rule is CSSPageRule => rule.constructor.name === 'CSSPageRule' && (rule as CSSPageRule).selectorText === '');
       return pages.at(-1)?.style.margin ?? null;
     });
+}
+
+export interface ReadPdf {
+  name: string;
+  /** The words of every page, one space between them. */
+  words: string;
+  title: string;
+  language: string;
+  pages: number;
+}
+
+/** A downloaded PDF as a reader of its own opens it: the name it was saved under, its words, its title and language. */
+export async function readPdf(download: Promise<Download>): Promise<ReadPdf> {
+  const file = await download;
+  const document = await getDocument({ data: new Uint8Array(readFileSync((await file.path()) as string)) }).promise;
+  const texts: string[] = [];
+  for (let n = 1; n <= document.numPages; n += 1) {
+    const { items } = await (await document.getPage(n)).getTextContent();
+    texts.push(...items.map((item) => ('str' in item ? item.str : '')));
+  }
+  const info = (await document.getMetadata()).info as { Title?: string; Language?: string };
+  return {
+    name: file.suggestedFilename(),
+    words: texts.join(' ').replace(/\s+/g, ' '),
+    title: info.Title ?? '',
+    language: info.Language ?? '',
+    pages: document.numPages,
+  };
 }
 
 /** Opens the page of an issued invoice and waits until its A4 shows it. */

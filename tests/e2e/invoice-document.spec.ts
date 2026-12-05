@@ -3,13 +3,11 @@
 // subtotal of the PDF on the screen too, the PDF under its number, printing the device's way prints that very A4 with
 // its margins and nothing of the screen, and «Send by email» opens its window. What it makes is deleted after.
 // flow: INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26
-import { readFileSync } from 'node:fs';
 
 import { expect, type Page, test } from '@playwright/test';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { A, capture, horizontalOverflow, login, shown } from './helpers';
-import { a4, a4PageMargin, cleanInvoices, countPrints, FLOW_VIEWPORTS, issueByHand, openDialog, openInvoice, readyToInvoice } from './invoice-helpers';
+import { a4, a4PageMargin, cleanInvoices, countPrints, FLOW_VIEWPORTS, issueByHand, openDialog, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { printersBackOn, printersOff } from './printing-helpers';
 import { stamp } from './sale-helpers';
 import { toasts } from './toast-helpers';
@@ -47,17 +45,10 @@ test.afterAll(() => {
 });
 
 /** The words of every page of the PDF the button saves, one space between them. */
-async function downloaded(page: Page): Promise<{ name: string; words: string }> {
+async function downloaded(page: Page): Promise<ReadPdf> {
   const download = page.waitForEvent('download');
   await pressBarAction(page, 'invoice-document-pdf');
-  const file = await download;
-  const pdf = await getDocument({ data: new Uint8Array(readFileSync((await file.path()) as string)) }).promise;
-  const texts: string[] = [];
-  for (let n = 1; n <= pdf.numPages; n += 1) {
-    const { items } = await (await pdf.getPage(n)).getTextContent();
-    texts.push(...items.map((item) => ('str' in item ? item.str : '')));
-  }
-  return { name: file.suggestedFilename(), words: texts.join(' ').replace(/\s+/g, ' ') };
+  return readPdf(download);
 }
 
 for (const size of FLOW_VIEWPORTS) {

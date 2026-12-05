@@ -1,4 +1,4 @@
-"""Each invoice as it was handed over, for the fiscal archive of a business that left (``fiscal_archive_documents`` on
+"""Each invoice as its row says it, for the fiscal archive of a business that left (``fiscal_archive_documents`` on
 this app's config, which ``base.tenancy.fiscal_archive`` asks): the PDF of its A4, in its own language or else the
 business's, never marked as a copy, and with the QR of its VeriFactu record whenever it has one, whatever the AEAT
 answered: the paper the business handed its customer carried it from the moment the record was there. Each PDF is made

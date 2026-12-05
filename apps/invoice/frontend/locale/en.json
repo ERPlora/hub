@@ -177,7 +177,9 @@
       "sending": "Sending…",
       "notSentTo": "Not sent to {to}",
       "notSent": "Not sent",
-      "unsent": "The invoice was not sent by email"
+      "unsent": "The invoice was not sent by email",
+      "copy": "Download the sent PDF",
+      "copyFailed": "{reason}"
     },
     "verifactu": {
       "heading": "VeriFactu receipt",
