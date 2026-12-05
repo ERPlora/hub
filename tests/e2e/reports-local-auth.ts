@@ -1,7 +1,7 @@
 // A local owner session for the isolated Reports stack; no SaaS process is needed by this spec.
 import { execFileSync } from 'node:child_process';
 
-import type { Browser, BrowserContext, Page } from '@playwright/test';
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test';
 
 import { A } from './helpers';
 import { STACK } from './stack';
@@ -39,8 +39,9 @@ export function inBusinessA<T>(python: string): T {
 export async function localOwner(
   browser: Browser,
   viewport: { width: number; height: number },
+  options: Pick<BrowserContextOptions, 'hasTouch'> = {},
 ): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL: A, viewport });
+  const context = await browser.newContext({ ...options, baseURL: A, viewport });
   const cookies = ownerCookies();
   await context.addCookies([
     { name: 'sessionid', value: cookies.session, domain: 'a.localhost', path: '/' },
