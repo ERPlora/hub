@@ -1,0 +1,327 @@
+# Spanish translation of the reports app of hub-next (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next reports\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 01:03+0100\n"
+"PO-Revision-Date: 2026-12-04 23:50+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+#: apps.py:11
+msgid "Reports"
+msgstr "Informes"
+
+#: apps.py:15
+msgid ""
+"Ask for figures and charts of your business in your own words, and keep them "
+"as reports."
+msgstr ""
+"Pide con tus palabras cifras y gráficos de tu negocio y guárdalos como "
+"informes."
+
+#: apps.py:17
+msgid ""
+"Reports is a notebook where you ask what you want to see of your sales, "
+"products, customers, invoices and cash register, and each answer stays as a "
+"block with a sentence, its figures and a chart or a table. The assistant "
+"writes the calculation and an isolated environment runs it, so every figure "
+"comes from your data. Blocks are changed, repeated and ordered, and saved "
+"together as a report that recalculates with the data of the moment each time "
+"it is opened, without spending assistant messages."
+msgstr ""
+"Informes es un cuaderno donde pides lo que quieres ver de tus ventas, "
+"productos, clientes, facturas y caja, y cada respuesta queda como un bloque "
+"con una frase, sus cifras y un gráfico o una tabla. El asistente escribe el "
+"cálculo y un entorno aislado lo ejecuta, así que cada cifra sale de tus "
+"datos. Los bloques se cambian, se repiten y se ordenan, y se guardan juntos "
+"como un informe que se recalcula con los datos del momento cada vez que se "
+"abre, sin gastar mensajes del asistente."
+
+#: apps.py:32
+msgid "View and recalculate reports"
+msgstr "Ver y recalcular informes"
+
+#: apps.py:33
+msgid "Ask for blocks and manage reports"
+msgstr "Pedir bloques y gestionar informes"
+
+#: models.py:11
+msgid "Today"
+msgstr "Hoy"
+
+#: models.py:12
+msgid "Yesterday"
+msgstr "Ayer"
+
+#: models.py:13
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+#: models.py:14
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
+
+#: models.py:15
+msgid "This week"
+msgstr "Esta semana"
+
+#: models.py:16
+msgid "Last week"
+msgstr "Semana pasada"
+
+#: models.py:17
+msgid "This month"
+msgstr "Este mes"
+
+#: models.py:18
+msgid "Last month"
+msgstr "Mes pasado"
+
+#: models.py:19
+msgid "This year"
+msgstr "Este año"
+
+#: models.py:20
+msgid "Last year"
+msgstr "Año pasado"
+
+#: models.py:21
+msgid "Custom"
+msgstr "Personalizado"
+
+#: models.py:23
+msgid "title"
+msgstr "título"
+
+#: models.py:24
+msgid "saved at"
+msgstr "guardado el"
+
+#: models.py:26
+msgid "saved by"
+msgstr "guardado por"
+
+#: models.py:29
+msgid "created by"
+msgstr "creado por"
+
+#: models.py:32 models.py:69
+msgid "sources"
+msgstr "datos"
+
+#: models.py:34
+msgid "period"
+msgstr "periodo"
+
+#: models.py:35
+msgid "period from"
+msgstr "periodo desde"
+
+#: models.py:36
+msgid "period to"
+msgstr "periodo hasta"
+
+#: models.py:37
+msgid "created at"
+msgstr "creado el"
+
+#: models.py:38
+msgid "updated at"
+msgstr "actualizado el"
+
+#: models.py:41 models.py:64
+msgid "report"
+msgstr "informe"
+
+#: models.py:42
+msgid "reports"
+msgstr "informes"
+
+#: models.py:54
+msgid "Done"
+msgstr "Hecho"
+
+#: models.py:55
+msgid "No data"
+msgstr "Sin datos"
+
+#: models.py:56
+msgid "Failed"
+msgstr "Fallido"
+
+#: models.py:59
+msgid "Line chart"
+msgstr "Gráfico de líneas"
+
+#: models.py:60
+msgid "Bar chart"
+msgstr "Gráfico de barras"
+
+#: models.py:61
+msgid "Bar list"
+msgstr "Lista de barras"
+
+#: models.py:62
+msgctxt "reports chart"
+msgid "Table"
+msgstr "Tabla"
+
+#: models.py:65
+msgid "position"
+msgstr "posición"
+
+#: models.py:66
+msgid "request"
+msgstr "petición"
+
+#: models.py:67
+msgid "code"
+msgstr "código"
+
+#: models.py:71
+msgid "chart"
+msgstr "gráfico"
+
+#: models.py:72
+msgid "status"
+msgstr "estado"
+
+#: models.py:73
+msgid "outputs"
+msgstr "resultados"
+
+#: models.py:74
+msgid "printed output"
+msgstr "salida impresa"
+
+#: models.py:75
+msgid "error code"
+msgstr "código de error"
+
+#: models.py:76
+msgid "error message"
+msgstr "mensaje de error"
+
+#: models.py:77
+msgid "traceback"
+msgstr "traza del error"
+
+#: models.py:78
+msgid "duration (ms)"
+msgstr "duración (ms)"
+
+#: models.py:79
+msgid "corrected by itself"
+msgstr "corregido solo"
+
+#: models.py:80
+msgid "calculated at"
+msgstr "calculado el"
+
+#: models.py:82
+msgid "calculated by"
+msgstr "calculado por"
+
+#: models.py:86
+msgid "block"
+msgstr "bloque"
+
+#: models.py:87
+msgid "blocks"
+msgstr "bloques"
+
+#: queries.py:33
+msgid "This report no longer exists."
+msgstr "Este informe ya no existe."
+
+#: queries.py:34
+msgid "This block no longer exists."
+msgstr "Este bloque ya no existe."
+
+#: schemas.py:30
+msgid "This list has no such filter."
+msgstr "Esta lista no tiene ese filtro."
+
+#: schemas.py:31
+msgid "Reports reads every row in its own order: leave it out."
+msgstr "Informes lee todas las filas en su propio orden: quítalo."
+
+#: schemas.py:32
+msgid ""
+"A custom period needs its first and its last day, the last not before the "
+"first."
+msgstr ""
+"Un periodo personalizado necesita su primer y su último día, y el último no "
+"puede ser anterior al primero."
+
+#: services/reports.py:24
+#, python-format
+msgid "Copy of %(title)s"
+msgstr "Copia de %(title)s"
+
+#: services/runs.py:30
+msgid "The calculation could not be done right now: try again in a moment."
+msgstr "No se ha podido calcular ahora: inténtalo de nuevo en un momento."
+
+#: services/runs.py:31
+msgid ""
+"There is too much data in this block to calculate at once: shorten the "
+"period or filter more."
+msgstr ""
+"Hay demasiados datos en este bloque para calcularlos de una vez: acorta el "
+"periodo o filtra más."
+
+#: services/runs.py:32
+msgid "This block asks for data its list no longer takes: ask for it again."
+msgstr ""
+"Este bloque pide unos datos que su lista ya no admite: vuelve a pedirlo."
+
+#: sources.py:43
+#, python-format
+msgid ""
+"There is too much data in %(source)s to calculate at once: shorten the "
+"period or filter more."
+msgstr ""
+"Hay demasiados datos en %(source)s para calcularlos de una vez: acorta el "
+"periodo o filtra más."
+
+#: sources.py:44
+#, python-format
+msgid ""
+"You cannot see %(source)s: ask whoever runs the business for that permission."
+msgstr "No puedes ver %(source)s: pide ese permiso a quien lleva el negocio."
+
+#: sources.py:45
+#, python-format
+msgid "%(source)s are not available: their app is off."
+msgstr "%(source)s no están disponibles: su app está apagada."
+
+#: sources.py:67
+msgid "the sales"
+msgstr "las ventas"
+
+#: sources.py:68
+msgid "the products"
+msgstr "los productos"
+
+#: sources.py:69
+msgid "the customers"
+msgstr "los clientes"
+
+#: sources.py:73
+msgid "the invoices"
+msgstr "las facturas"
+
+#: sources.py:80
+msgid "the cash register sessions"
+msgstr "las sesiones de caja"
+
+#, python-format

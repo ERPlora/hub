@@ -1,10 +1,11 @@
 name: test
 
 # The tests of every push (ci.yml on any branch but main and pre, and on each entry of the merge queue;
-# deploy.yml on main and pre before it deploys), in four jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
+# deploy.yml on main and pre before it deploys), in five jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
 # each spread over its runner's CPUs with pytest-xdist, on the tests the job select chose), frontend (the SPA's lint, typecheck, Vitest and build),
-# scripts (workflow and script lints and the script tests) and smoke (the browser smoke). The job `test` waits for the
-# four: called as the job `test`, its check is "test / test", the one main and pre require.
+# scripts (workflow and script lints and the script tests), smoke (the browser smoke) and reports_runner (the tests of
+# the reports runner, reports_runner/). The job `test` waits for the five: called as the job `test`, its check is
+# "test / test", the one main and pre require.
 
 on:
   workflow_call:
@@ -285,11 +286,32 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The check main and pre require ("test / test"): green only when the four jobs are. It runs even
+  # The reports runner (reports_runner/), the Lambda function that runs a report block's Python: a uv project of its own,
+  # with the libraries of its image, so its tests run in it, apart from the Hub's suite. reports-runner.yml builds and
+  # pushes its image.
+  reports_runner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: reports_runner/uv.lock
+      # --locked: uv.lock must match pyproject.toml.
+      - name: The reports runner's tests
+        working-directory: reports_runner
+        run: uv run --locked pytest -q
+
+  # The check main and pre require ("test / test"): green only when the five jobs are. It runs even
   # when one fails or is skipped, so the check never ends up skipped (which counts as passed). Not in a
   # cancelled run (a newer push to the branch replaces it): it would wait for a runner and hold the new run.
   test:
-    needs: [python, frontend, scripts, smoke]
+    needs: [python, frontend, scripts, smoke, reports_runner]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -300,7 +322,7 @@ jobs:
         env:
           RESULTS: >-
             python=${{ needs.python.result }} frontend=${{ needs.frontend.result }} scripts=${{ needs.scripts.result }}
-            smoke=${{ needs.smoke.result }}
+            smoke=${{ needs.smoke.result }} reports_runner=${{ needs.reports_runner.result }}
         run: |
           failed=""
           for result in $RESULTS; do
@@ -312,4 +334,4 @@ jobs:
             echo "::error::not every test job passed:$failed"
             exit 1
           fi
-          echo "python, frontend, scripts and smoke passed"
+          echo "python, frontend, scripts, smoke and reports_runner passed"

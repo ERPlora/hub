@@ -284,6 +284,7 @@ NO_FISCAL_DOCUMENTS = {
     "pricing",
     "printing",
     "redsys",
+    "reports",
     "reservation",
     "schedule",
     "service",

@@ -1,0 +1,160 @@
+name: reports-runner
+
+# The image of the reports runner (reports_runner/), the AWS Lambda function that runs the Python of a report block
+# isolated from the Hub. A push to main or pre that changes it builds the image for linux/arm64, tests it
+# (reports_runner/image.test.py) and pushes it, tagged with the commit, to the environment's ECR repository
+# (erplora/reports-runner for prod, erplora/reports-runner-pre for pre); then reports-runner-deploy.sh records the tag
+# and points the function erplora-<environment>-reports-runner at the image. The role is the Hub's deploy role of that
+# environment, through OIDC (deploy-env.sh), as for the Hub's image. The function, its repositories and the role's
+# permissions are ERPlora/aws's. Its tests run in test.yml, on every push, behind "test / test".
+# Manual run: on main with environment prod, or on pre with environment pre.
+
+on:
+  push:
+    branches: [main, pre]
+    paths: ["reports_runner/**", ".github/workflows/reports-runner.yml"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment of the branch the run starts from (main = prod, pre = pre)
+        type: choice
+        options: [prod, pre]
+        default: prod
+
+# The runs of a branch go one at a time, and a newer push replaces the one waiting.
+concurrency:
+  group: reports-runner-${{ github.repository }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # hub is public: the arm64 image builds natively on GitHub's free ARM runner; BUILD_RUNNER may pick an x86 one,
+    # which builds through QEMU.
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # gha-deploy-hub or gha-deploy-hub-pre (OIDC): the push to ECR
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+    steps:
+      - name: Check the repository variables
+        run: |
+          if [ -z "$AWS_REGION" ]; then
+            echo "::error::empty repository variable: AWS_REGION (ERPlora/aws README, step 19)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # main -> prod, pre -> pre, any other branch fails here: the deploy role of the environment.
+      - name: Pick the environment of the branch
+        id: target
+        env:
+          PROJECT: hub
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          AWS_DEPLOY_ROLE_ARN_PRE: ${{ vars.AWS_DEPLOY_ROLE_ARN_PRE }}
+        run: bash .github/scripts/deploy-env.sh
+
+      # pre has repositories of its own, so its pushes never expire prod's images.
+      - name: Pick the runner's ECR repository of the environment
+        id: repository
+        env:
+          ENVIRONMENT: ${{ steps.target.outputs.environment }}
+        run: |
+          if [ "$ENVIRONMENT" = prod ]; then
+            echo "name=erplora/reports-runner" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=erplora/reports-runner-pre" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        id: aws
+        with:
+          role-to-assume: ${{ steps.target.outputs.role_arn }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Log in to ECR
+        id: ecr
+        env:
+          ACCOUNT_ID: ${{ steps.aws.outputs.aws-account-id }}
+        run: |
+          registry="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+          echo "registry=$registry" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether the image is already in ECR
+        id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ steps.repository.outputs.name }}
+        run: |
+          echo "image=$REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          # ECR tags are immutable: a re-run of the same commit keeps its image.
+          if found="$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" \
+            --region "$AWS_REGION" 2>&1)"; then
+            echo "$ECR_REPOSITORY:$GITHUB_SHA is already in ECR"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$found" != *ImageNotFoundException* ]]; then
+            echo "::error::cannot check $ECR_REPOSITORY:$GITHUB_SHA in ECR: $found"
+            exit 1
+          fi
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+
+      # Only on an x86 BUILD_RUNNER: the default ARM runner builds linux/arm64 natively.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        if: steps.image.outputs.exists == 'false' && runner.arch != 'ARM64'
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: steps.image.outputs.exists == 'false'
+      # Loaded into the runner's Docker, so the very image tested below is the one pushed. Its layers are cached in
+      # GitHub's cache under a scope of their own, apart from the Hub image's.
+      - name: Build the image (linux/arm64)
+        if: steps.image.outputs.exists == 'false'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: reports_runner
+          platforms: linux/arm64
+          provenance: false
+          sbom: false
+          load: true
+          push: false
+          tags: ${{ steps.image.outputs.image }}
+          cache-from: type=gha,scope=reports-runner
+          cache-to: type=gha,mode=max,scope=reports-runner
+      - name: Test the image
+        if: steps.image.outputs.exists == 'false'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: python3 reports_runner/image.test.py "$IMAGE"
+      - name: Push the image
+        if: steps.image.outputs.exists == 'false'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          ECR_REPOSITORY: ${{ steps.repository.outputs.name }}
+        run: |
+          if ! docker push "$IMAGE"; then
+            # Another run of this commit may have pushed it first: ECR tags are immutable, and that image passed the
+            # same tests.
+            if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" \
+              --region "$AWS_REGION" > /dev/null 2>&1; then
+              echo "$IMAGE was pushed by another run of this commit"
+              exit 0
+            fi
+            echo "::error::cannot push $IMAGE"
+            exit 1
+          fi
+      # Also when the image was already in ECR: a re-run after a failed update finishes the deploy.
+      - name: Point the function at the image
+        env:
+          ENVIRONMENT: ${{ steps.target.outputs.environment }}
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: bash .github/scripts/reports-runner-deploy.sh

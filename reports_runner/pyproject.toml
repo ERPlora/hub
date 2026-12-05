@@ -1,0 +1,27 @@
+[project]
+name = "reports-runner"
+version = "0.1.0"
+description = "Runs the Python of a report block inside an isolated AWS Lambda function, never on the Hub's servers."
+requires-python = ">=3.14"
+# Pinned: the image and the tests run exactly these, and the assistant writes code for them.
+dependencies = [
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "openpyxl==3.1.5",
+    "pandas==3.1.2",
+    "scipy==1.18.1",
+    "xlsxwriter==3.3.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+# Not built as a wheel: the image copies runner/ beside its dependencies.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
