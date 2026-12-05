@@ -1,0 +1,83 @@
+{
+  "expense": {
+    "title": "Gastos",
+    "tabs": {
+      "label": "Secciones de Gastos",
+      "expenses": "Gastos",
+      "suppliers": "Proveedores",
+      "balance": "Balance"
+    },
+    "detail": {
+      "title": "Revisar gasto"
+    },
+    "stats": {
+      "review": "Por revisar",
+      "pending": "Pendientes de pago",
+      "month": "Gastos del mes",
+      "unavailable": "No tienes permiso para ver las cifras del negocio"
+    },
+    "list": {
+      "search": "Buscar proveedor, NIF o número",
+      "loadError": "No se pudieron cargar los gastos",
+      "emptyHeading": "Todavía no hay gastos",
+      "emptyMessage": "Sube un PDF o una imagen, o haz una foto.",
+      "noResultsHeading": "Sin resultados",
+      "noResultsMessage": "Ningún gasto coincide con la búsqueda o los filtros.",
+      "registry": "Registro",
+      "supplier": "Proveedor",
+      "number": "Número",
+      "date": "Fecha",
+      "base": "Base",
+      "vat": "IVA",
+      "total": "Total",
+      "status": "Estado",
+      "paid": "Pagada",
+      "payment": "Pago",
+      "kind": "Tipo de documento",
+      "category": "Categoría",
+      "supplierFilter": "Proveedor",
+      "dates": "Fecha de expedición",
+      "markPaid": "Marcar como pagada",
+      "paidDone": "Gasto marcado como pagado",
+      "reading": "Leyendo",
+      "toReview": "Por revisar",
+      "confirmed": "Confirmado",
+      "pending": "Pendiente",
+      "duplicate": "Posible duplicado",
+      "invoice": "Factura",
+      "receipt": "Tique",
+      "all": "Todos",
+      "yes": "Sí",
+      "no": "No"
+    },
+    "categories": {
+      "goods": "Género y materiales",
+      "supplies": "Suministros",
+      "rent": "Alquiler",
+      "services": "Servicios profesionales",
+      "repairs": "Reparaciones y mantenimiento",
+      "insurance": "Seguros",
+      "marketing": "Publicidad",
+      "transport": "Transporte",
+      "bank_fees": "Comisiones bancarias",
+      "other": "Otros",
+      "none": "Sin categoría"
+    },
+    "upload": {
+      "button": "Subir documentos",
+      "camera": "Hacer una foto",
+      "drop": "Suelta aquí tus facturas y tiques",
+      "formats": "PDF o imágenes, hasta 25 MB cada uno",
+      "reading": "Leyendo {done} de {total}",
+      "existing": "Ese fichero ya estaba subido",
+      "openExisting": "Abrir el gasto",
+      "failed": "No se pudo subir {name}",
+      "retry": "Reintentar"
+    },
+    "live": {
+      "retry": "Reintentar",
+      "appInactive": "Esta app no está activa en este negocio",
+      "reconnecting": "Reconectando…"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+import { StatCard } from '@erplora/ui/components';
+import { describe, expect, it } from 'vitest';
+
+import { balance, expensePage } from '../__tests__/fixtures';
+import { mountExpense } from '../__tests__/mount-expense';
+import ExpenseStats from './ExpenseStats.vue';
+
+async function setup(locale: 'en' | 'es' = 'en') {
+  const mounted = await mountExpense(ExpenseStats, { locale });
+  await mounted.live();
+  return mounted;
+}
+
+describe('ExpenseStats', () => {
+  it('reads the review queue and this month summary once', async () => {
+    const mounted = await setup();
+    expect(mounted.params('expense.expense.list')).toEqual([{ status: 'to_review', limit: 1, offset: 0 }]);
+    expect(mounted.params('expense.balance.summary')).toEqual([{ period: 'this_month' }]);
+    expect(mounted.wrapper.findAllComponents(StatCard).map((card) => card.props('loading'))).toEqual([true, true, true]);
+  });
+
+  it('shows three figures that link to their filtered list', async () => {
+    const mounted = await setup();
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 4 }), { status: 'to_review' });
+    await mounted.result('expense.balance.summary', balance());
+    const cards = mounted.wrapper.findAllComponents(StatCard);
+    expect(cards.map((card) => [card.props('label'), card.props('value')])).toEqual([
+      ['To review', '4'],
+      ['Pending payment', '€242.00'],
+      ['Expenses this month', '€1,000.00'],
+    ]);
+    expect(cards.map((card) => card.props('to'))).toEqual([
+      { path: '/expense', query: { status: 'to_review' } },
+      { path: '/expense', query: { status: 'confirmed', paid: 'false' } },
+      { path: '/expense', query: { status: 'confirmed', date_from: '2026-12-01', date_to: '2026-12-31' } },
+    ]);
+  });
+
+  it('keeps unavailable business figures as dashes, never zeroes', async () => {
+    const mounted = await setup();
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
+    await mounted.result('expense.balance.summary', balance({ expenses: null, payable: null }));
+    const cards = mounted.wrapper.findAllComponents(StatCard);
+    expect(cards.map((card) => card.props('value'))).toEqual(['0', null, null]);
+  });
+
+  it('speaks Spanish with Spanish money formatting', async () => {
+    const mounted = await setup('es');
+    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 2 }), { status: 'to_review' });
+    await mounted.result('expense.balance.summary', balance());
+    expect(mounted.wrapper.findAllComponents(StatCard).map((card) => card.props('label'))).toEqual([
+      'Por revisar',
+      'Pendientes de pago',
+      'Gastos del mes',
+    ]);
+    expect(mounted.wrapper.findAllComponents(StatCard)[2].props('value')).toBe('1.000,00 €');
+  });
+});
