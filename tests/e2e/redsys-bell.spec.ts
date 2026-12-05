@@ -1,12 +1,13 @@
 // flow: REDSYS-F07 REDSYS-F11
 // The notification centre of a business that takes card payments from its tables with Redsys, as its owner meets it in
 // Spanish at 375, 820 and 1440: a receipt of an online payment left to print and a refund Redsys has not made each come
-// as a notice in the server's words that leads to the online payments, with nothing past the right edge. The run's
-// payments are written straight in hub `a`'s database, as a charge without a receipt printer and a refused refund leave
-// them, before the Home is opened (nothing announces them), and removed after it.
+// as a notice in the server's words, with nothing past the right edge. They lead to the online payments, a screen that
+// does not exist yet: until it does, the notice has no button, as the action centre gives none to a route that falls on
+// the 404. The run's payments are written straight in hub `a`'s database, as a charge without a receipt printer and a
+// refused refund leave them, before the Home is opened (nothing announces them), and removed after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { closeActionCenter, expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
+import { closeActionCenter, featureNotice, noticeButton, serverCounter } from './action-center';
 import { A, capture, horizontalOverflow, login, psql, untilStill } from './helpers';
 import { spanishContext } from './home-helpers';
 import { THREE_SIZES } from './screen';
@@ -59,20 +60,19 @@ test.afterAll(async () => {
   await owner?.close();
 });
 
-test('REDSYS-F07, REDSYS-F11: the receipts to print and the refunds to settle are notices that lead to the online payments', async () => {
+test('REDSYS-F07, REDSYS-F11: the receipts to print and the refunds to settle are notices in the server\'s words', async () => {
   for (const notice of NOTICES) {
     const counter = await serverCounter(owner, notice.key);
     expect(counter?.title).toMatch(notice.title);
     for (const size of THREE_SIZES) {
       await page.setViewportSize(size);
       const featured = await featureNotice(page, counter!.title);
-      await expectTheServersWords(featured, counter!);
+      await expect(featured.locator('h3')).toHaveText(counter!.title);
+      await expect(featured.locator('.action-featured__body')).toHaveText(counter!.body!);
+      await expect(noticeButton(featured, counter!.action_label)).toHaveCount(0);
       expect(await horizontalOverflow(page), `${notice.key} ${size.width}x${size.height}`).toBe(0);
       await capture(page, `REDSYS-BELL-${notice.key.split('.')[1]}-${size.width}x${size.height}`);
       await closeActionCenter(page);
     }
   }
-  const featured = await featureNotice(page, NOTICES[0].title);
-  await noticeButton(featured, 'Ver los pagos online').click();
-  await expect(page).toHaveURL(/\/redsys\/payments$/);
 });
