@@ -14,7 +14,7 @@ type SourceKey = NonNullable<InputOf<'reports.report.create'>['sources']>[number
 
 const props = defineProps<{
   /** The list's key among Reports' sources (`sales`, `invoices`…). */
-  source: string;
+  source: SourceKey;
   /** What the list sends to its list operation now, under the same names. */
   params: object;
   testid: string;
@@ -47,7 +47,7 @@ async function analyze(): Promise<void> {
   pending.value = true;
   try {
     const report = await client.api.call('reports.report.create', {
-      sources: [{ key: props.source as SourceKey, params: filtersOf(props.params) }],
+      sources: [{ key: props.source, params: filtersOf(props.params) }],
     });
     await router.push(`/reports/reports/${report.id}`);
   } catch (error) {

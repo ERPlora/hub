@@ -2,8 +2,7 @@
 Prefijo: REPORTS
 Alcance MVP: restaurante y peluquería (no viene en ninguna plantilla: la enciende desde la tienda quien quiere sacar
 gráficos de sus datos)
-Estado de la app: en construcción — el servidor está hecho (cuaderno, bloques, cálculo fuera del Hub y herramienta del
-asistente); faltan las pantallas, «Analizar», exportar y el panel de Inicio, y hasta entonces no sale en la tienda
+Estado de la app: el cuaderno, sus pantallas y «Analizar» están hechos; quedan exportar y el panel de Inicio
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `reports`. Se escribe **antes** que el código: no se
@@ -116,24 +115,23 @@ sugeridas, sin bloque; con los mensajes del mes gastados, «Has usado los mensaj
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| REPORTS-F01 | Calcular un bloque en el entorno aislado | parcial | todas |
-| REPORTS-F02 | Pedir un bloque en el cuaderno | parcial | todas |
-| REPORTS-F03 | Pedir un cambio sobre un bloque | parcial | todas |
-| REPORTS-F04 | Cambiar el tipo de gráfico y ver los datos | parcial | todas |
-| REPORTS-F05 | Repetir, duplicar, mover y eliminar un bloque | parcial | todas |
-| REPORTS-F06 | Guardar el cuaderno como informe | parcial | todas |
-| REPORTS-F07 | Ver, renombrar, duplicar y eliminar los informes | parcial | todas |
-| REPORTS-F08 | Abrir un informe guardado, calculado con los datos de ahora | parcial | todas |
-| REPORTS-F09 | Analizar una lista en un informe nuevo | parcial | todas |
+| REPORTS-F01 | Calcular un bloque en el entorno aislado | hecho | todas |
+| REPORTS-F02 | Pedir un bloque en el cuaderno | hecho | todas |
+| REPORTS-F03 | Pedir un cambio sobre un bloque | hecho | todas |
+| REPORTS-F04 | Cambiar el tipo de gráfico y ver los datos | hecho | todas |
+| REPORTS-F05 | Repetir, duplicar, mover y eliminar un bloque | hecho | todas |
+| REPORTS-F06 | Guardar el cuaderno como informe | hecho | todas |
+| REPORTS-F07 | Ver, renombrar, duplicar y eliminar los informes | hecho | todas |
+| REPORTS-F08 | Abrir un informe guardado, calculado con los datos de ahora | hecho | todas |
+| REPORTS-F09 | Analizar una lista en un informe nuevo | hecho | todas |
 | REPORTS-F10 | Exportar el informe a PDF y a Excel | no hecho | todas |
 | REPORTS-F11 | Descargar la tabla de un bloque en CSV y su gráfico como imagen | no hecho | todas |
 | REPORTS-F12 | Descargar el cuaderno para Jupyter | no hecho | todas |
 | REPORTS-F13 | Poner un bloque en Inicio como panel | no hecho | todas |
-| REPORTS-F14 | Cambiar el periodo del informe | parcial | todas |
+| REPORTS-F14 | Cambiar el periodo del informe | hecho | todas |
 
 ### REPORTS-F01 Calcular un bloque en el entorno aislado
-Estado: parcial — el lado del Hub está hecho (lee las fuentes, invoca la función y guarda el resultado); la función de
-AWS y su programa llegan con sus propios cambios
+Estado: hecho
 Vertical: todas
 Actor: sistema
 Pantalla: ninguna (lo usan el cuaderno, los informes guardados, las exportaciones y los paneles de Inicio)
@@ -159,8 +157,7 @@ credenciales, y un entorno de ejecución nunca sirve a otro negocio.
 Implicados: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F12, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Pedir un bloque en el cuaderno
-Estado: parcial — el servidor está hecho (el cálculo, el bloque guardado y el error que vuelve al asistente); falta el
-cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -186,7 +183,7 @@ este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su avis
 Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Pedir un cambio sobre un bloque
-Estado: parcial — el servidor está hecho; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -201,7 +198,7 @@ Para conservar las dos versiones, se duplica el bloque antes (REPORTS-F05).
 Implicados: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Cambiar el tipo de gráfico y ver los datos
-Estado: parcial — se guarda el tipo elegido; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -217,7 +214,7 @@ bloque ya no existe, «Este bloque ya no existe.».
 Implicados: REPORTS-F06, REPORTS-F11
 
 ### REPORTS-F05 Repetir, duplicar, mover y eliminar un bloque
-Estado: parcial — el servidor está hecho; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -234,7 +231,7 @@ existe.».
 Implicados: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Guardar el cuaderno como informe
-Estado: parcial — el servidor está hecho; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -250,7 +247,7 @@ informe ya no existe.».
 Implicados: REPORTS-F07, REPORTS-F08
 
 ### REPORTS-F07 Ver, renombrar, duplicar y eliminar los informes
-Estado: parcial — el servidor está hecho, y la lista también la da el asistente; falta la pantalla Informes
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla, para la lista
 Pantalla: Informes
@@ -268,7 +265,7 @@ motivo («Este informe ya no existe.»).
 Implicados: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Abrir un informe guardado, calculado con los datos de ahora
-Estado: parcial — el recálculo y el último resultado de cada persona están hechos; falta la pantalla
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Informes · Cuaderno
@@ -286,8 +283,7 @@ disponibles: su app está apagada.».
 Implicados: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analizar una lista en un informe nuevo
-Estado: parcial — un cuaderno nuevo ya admite los datos y los filtros de una lista; faltan el botón en las cinco listas
-y el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable, con permiso para ver esa lista
 Pantalla: Ventas, Productos, Clientes, Facturas y Caja (su lista) · Cuaderno
@@ -365,7 +361,7 @@ panel; un bloque o un informe eliminado desaparece del tablero.
 Implicados: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Cambiar el periodo del informe
-Estado: parcial — el periodo y el recálculo están hechos; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -525,10 +521,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 
 ### Lo que queda fuera
 
-- Las pantallas (la página Informes y el cuaderno), sus rutas y su menú: hasta que lleguen, la app no está en la tienda
-  (`listed = False`) ni tiene `navigation`.
-- **Analizar** en las cinco listas (una pieza de `base`, hermana de `ExportButton`), las preguntas sugeridas, exportar
-  (el PDF con WeasyPrint y el Excel con XlsxWriter, que el Hub ya usa) y el bloque en Inicio (`on_home`).
+- Exportar (el PDF con WeasyPrint y el Excel con XlsxWriter, que el Hub ya usa) y el bloque en Inicio (`on_home`).
 - Una lista de las líneas de las ventas: sin ella, «¿qué productos se venden más?» no tiene de dónde salir, porque
   ninguna de las cinco fuentes dice qué se vendió de cada producto. Esa lectura se añade en Ventas, con su permiso.
 - Nada de Informes viaja en la copia del negocio (`blueprint_stays`).

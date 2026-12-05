@@ -1,0 +1,146 @@
+// flow: REPORTS-F01 REPORTS-F02 REPORTS-F08
+import { expect, type Browser, type Page, test } from '@playwright/test';
+
+import { A, api, testid } from './helpers';
+import { asks, call, playedTurn, says } from './played-turn';
+import { localOwner } from './reports-local-auth';
+import { captureReports, prepareReportShots } from './reports-shots';
+
+const SIZES = [
+  { width: 390, height: 844 },
+  { width: 820, height: 1112 },
+  { width: 1280, height: 900 },
+] as const;
+const NOW = '2026-12-05T10:00:00Z';
+
+function result(status: string, code = ''): Record<string, unknown> {
+  return {
+    status,
+    outputs: [],
+    stdout: '',
+    error: code ? { code, message: code === 'runner_unavailable' ? 'The calculation is unavailable now.' : 'The calculation took too long.', traceback: '' } : null,
+    duration_ms: 10,
+    corrected: false,
+    calculated_at: NOW,
+  };
+}
+
+function stateBlock(id: string, position: number, outcome: Record<string, unknown> | null) {
+  const names: Record<string, string> = {
+    running: 'Sales by hour', corrected: 'Sales this month', empty: 'Sales in January', failed: 'Products sold', timeout: 'Staff summary',
+  };
+  return {
+    id,
+    report_id: 'report',
+    position,
+    request: names[id],
+    code: 'show.text("Answer")',
+    sources: [{ key: 'sales', label: 'Sales', params: {} }],
+    chart: '',
+    result: outcome,
+  };
+}
+
+function completed(): Record<string, unknown> {
+  return {
+    ...result('done'),
+    corrected: true,
+    outputs: [
+      { type: 'text', text: 'The calculation corrected itself.' },
+      { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
+      { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue', 'Wed'], values: [400, 500, 300.5] },
+      { type: 'image', media_type: 'image/png', data: 'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAABG0lEQVR4nOWZy23EMBBD6YcUk7PPKWJL2NJSQsrY09S0FWQhjT4WrXc1wCFNyRCs4/XzLWeQOcgcZA4yB5mDzEHmIHOQOcgcZM7XCNHz9/Hfo3j+9Z11dDzMffA9LsnRJUCV9b4xjsYAaeu9YnC5e7XpcLn7RjVWcN+iySLu08qs4z6nz1LuE1PsjxKs9vprZ23TwDnx9VdN3KYB7wDn9PVTPnePBlYGmYPMQeYgc5A5aIcA0ftvVCFRMHePBu4QIKavoiibuE0DmltCFM/aqQHNKiFqplQ3MDpDVOpnltC4DFGvnNwDIzJESjO/iftmiKxa01eoV4Zo0Nn+juwmt5Q3uSe+BGQOMgeZg8xB5iBzkDnIHGQOVxto5Q3w1FTbH5ebCwAAAABJRU5ErkJggg==' },
+      { type: 'file', name: 'sales.txt', media_type: 'text/plain', data: 'U2FsZXM=' },
+    ],
+  };
+}
+
+function detail(id: string): Record<string, unknown> {
+  return {
+    id,
+    title: 'States of the notebook',
+    saved: true,
+    sources: [{ key: 'sales', label: 'Sales', params: {} }],
+    period: 'this_month',
+    period_from: null,
+    period_to: null,
+    updated_at: NOW,
+    blocks: [
+      stateBlock('running', 1, null),
+      stateBlock('corrected', 2, completed()),
+      stateBlock('empty', 3, result('empty')),
+      stateBlock('failed', 4, result('failed', 'runner_unavailable')),
+      stateBlock('timeout', 5, result('failed', 'timeout')),
+    ],
+  };
+}
+
+async function captureAt(page: Page, id: string, width: number): Promise<void> {
+  const target = ['cannot', 'quota'].includes(id)
+    ? testid(page, `notebook-${id}`)
+    : page.locator(`[data-block-id="${id}"]`);
+  await target.scrollIntoViewIfNeeded();
+  await captureReports(page, `reports-${id}-${width}`, 'light');
+  await captureReports(page, `reports-${id}-${width}`, 'dark');
+}
+
+async function ask(page: Page, text: string): Promise<void> {
+  await testid(page, 'notebook-question').locator('input').fill(text);
+  await testid(page, 'notebook-ask').click();
+}
+
+async function statesFlow(browser: Browser, size: (typeof SIZES)[number]): Promise<void> {
+  test.setTimeout(240_000);
+  const { context, page } = await localOwner(browser, size);
+  let release = () => {};
+  let opened = false;
+  try {
+    const created = await api<{ id: string }>(context, A, 'POST', '/reports/reports', { sources: [{ key: 'sales', params: {} }] });
+    expect(created.status).toBe(201);
+    const id = created.data.id;
+    const saved = await api(context, A, 'POST', '/reports/reports/save', { id, title: 'Sales review' });
+    expect(saved.status).toBe(200);
+    await page.goto(`${A}/reports/reports`);
+    await expect(testid(page, `report-open-${id}`)).toBeVisible();
+    await captureReports(page, `reports-cards-${size.width}`, 'light');
+    await captureReports(page, `reports-cards-${size.width}`, 'dark');
+    await page.route(/\/api\/reports\/reports\/detail(?:\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(detail(id)) }));
+    await page.route(/\/api\/reports\/blocks\/recalculate$/, async (route) => {
+      const asked = route.request().postDataJSON() as { id: string };
+      if (asked.id === 'running' && !opened) await new Promise<void>((resolve) => (release = resolve));
+      const blocks = detail(id).blocks as { id: string }[];
+      const current = blocks.find((block) => block.id === asked.id);
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(current) });
+    });
+    await page.goto(`${A}/reports/reports/${id}`);
+    await expect(page.locator('[data-block-id="running"]')).toHaveAttribute('aria-busy', 'true');
+    await captureAt(page, 'running', size.width);
+    opened = true;
+    release();
+    await expect(page.locator('[data-testid="block-corrected-error"]')).toHaveCount(0);
+    await captureAt(page, 'corrected', size.width);
+    await captureAt(page, 'empty', size.width);
+    await captureAt(page, 'failed', size.width);
+
+    const turn = playedTurn(page);
+    turn.script.push(asks(call('cannot-1', 'cannot_answer', { request: 'Weather tomorrow' })), says('No business data answers that.'));
+    await ask(page, 'Weather tomorrow');
+    await expect(testid(page, 'notebook-cannot')).toBeVisible();
+    await captureAt(page, 'cannot', size.width);
+    turn.script.push('data: {"type":"error","code":"assistant.quota_exceeded","used":30,"limit":30,"resets_at":"2027-01-01","demo":false}\n\n');
+    await ask(page, 'Sales by hour');
+    await expect(testid(page, 'notebook-quota')).toBeVisible();
+    await captureAt(page, 'quota', size.width);
+  } finally {
+    if (!opened) release();
+    await context.close();
+  }
+}
+
+test.beforeAll(prepareReportShots);
+
+for (const size of SIZES) {
+  test(`REPORTS-F01 — block states at ${size.width}`, async ({ browser }) => {
+    await statesFlow(browser, size);
+  });
+}

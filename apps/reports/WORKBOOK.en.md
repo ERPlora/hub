@@ -118,29 +118,28 @@ the suggested questions, without a block; with the month's messages spent, "You 
 messages this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:bbf0edec0040 -->
+<!-- from WORKBOOK.md sha256:f4b92492272b -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
-| REPORTS-F01 | Calculate a block in the isolated environment | partial | all |
-| REPORTS-F02 | Ask for a block in the notebook | partial | all |
-| REPORTS-F03 | Ask for a change to a block | partial | all |
-| REPORTS-F04 | Change the type of chart and see the data | partial | all |
-| REPORTS-F05 | Repeat, duplicate, move and delete a block | partial | all |
-| REPORTS-F06 | Save the notebook as a report | partial | all |
-| REPORTS-F07 | See, rename, duplicate and delete the reports | partial | all |
-| REPORTS-F08 | Open a saved report, calculated with the data of now | partial | all |
-| REPORTS-F09 | Analyze a list in a new report | partial | all |
+| REPORTS-F01 | Calculate a block in the isolated environment | done | all |
+| REPORTS-F02 | Ask for a block in the notebook | done | all |
+| REPORTS-F03 | Ask for a change to a block | done | all |
+| REPORTS-F04 | Change the type of chart and see the data | done | all |
+| REPORTS-F05 | Repeat, duplicate, move and delete a block | done | all |
+| REPORTS-F06 | Save the notebook as a report | done | all |
+| REPORTS-F07 | See, rename, duplicate and delete the reports | done | all |
+| REPORTS-F08 | Open a saved report, calculated with the data of now | done | all |
+| REPORTS-F09 | Analyze a list in a new report | done | all |
 | REPORTS-F10 | Export the report to PDF and to Excel | not done | all |
 | REPORTS-F11 | Download a block's table as CSV and its chart as an image | not done | all |
 | REPORTS-F12 | Download the notebook for Jupyter | not done | all |
 | REPORTS-F13 | Put a block on Home as a panel | not done | all |
-| REPORTS-F14 | Change the report's period | partial | all |
+| REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block in the isolated environment
-<!-- from WORKBOOK.md sha256:098aaa3571e9 -->
-Status: partial — the Hub's side is done (it reads the sources, invokes the function and keeps the result); the AWS
-function and its program come with their own changes
+<!-- from WORKBOOK.md sha256:e9d6002e5f07 -->
+Status: done
 Vertical: all
 Actor: system
 Screen: none (used by the notebook, the saved reports, the exports and the Home panels)
@@ -166,9 +165,8 @@ no way out to any network nor credentials, and an execution environment never se
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F12, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:96ddd2951b85 -->
-Status: partial — the server is done (the calculation, the kept block and the error that goes back to the assistant);
-the notebook is missing
+<!-- from WORKBOOK.md sha256:5cfb85792a61 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -195,8 +193,8 @@ plan's assistant messages this month." with **See plans**. Offline or with the a
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:4fca6dc5bd61 -->
-Status: partial — the server is done; the notebook is missing
+<!-- from WORKBOOK.md sha256:629ae28669bb -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -211,8 +209,8 @@ both versions, the block is duplicated first (REPORTS-F05).
 Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Change the type of chart and see the data
-<!-- from WORKBOOK.md sha256:1f410f89cb06 -->
-Status: partial — the chosen type is kept; the notebook is missing
+<!-- from WORKBOOK.md sha256:13baa91b27aa -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -228,8 +226,8 @@ series of values. If the block no longer exists, "This block no longer exists.".
 Involved: REPORTS-F06, REPORTS-F11
 
 ### REPORTS-F05 Repeat, duplicate, move and delete a block
-<!-- from WORKBOOK.md sha256:172b18dd216c -->
-Status: partial — the server is done; the notebook is missing
+<!-- from WORKBOOK.md sha256:54e8ae5e1e7e -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -246,8 +244,8 @@ longer exists.".
 Involved: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Save the notebook as a report
-<!-- from WORKBOOK.md sha256:0e42f7b6400c -->
-Status: partial — the server is done; the notebook is missing
+<!-- from WORKBOOK.md sha256:6226e39acb93 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -263,8 +261,8 @@ longer exists, "This report no longer exists.".
 Involved: REPORTS-F07, REPORTS-F08
 
 ### REPORTS-F07 See, rename, duplicate and delete the reports
-<!-- from WORKBOOK.md sha256:bd33c04c05db -->
-Status: partial — the server is done, and the assistant gives the list too; the Reports screen is missing
+<!-- from WORKBOOK.md sha256:585293009da0 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager; the assistant, with the session of whoever speaks, for the list
 Screen: Reports
@@ -281,8 +279,8 @@ reason ("This report no longer exists.").
 Involved: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Open a saved report, calculated with the data of now
-<!-- from WORKBOOK.md sha256:725b7e4fa917 -->
-Status: partial — the recalculation and each person's last result are done; the screen is missing
+<!-- from WORKBOOK.md sha256:65e1bd4f6cbe -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Reports · Notebook
@@ -301,9 +299,8 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:893775b3f3a6 -->
-Status: partial — a new notebook already takes a list's data and filters; the button in the five lists and the notebook
-are missing
+<!-- from WORKBOOK.md sha256:3d17b362e220 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
 Screen: Sales, Products, Customers, Invoices and Cash register (their list) · Notebook
@@ -386,8 +383,8 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:856485efded2 -->
-Status: partial — the period and the recalculation are done; the notebook is missing
+<!-- from WORKBOOK.md sha256:8153856cebe3 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook

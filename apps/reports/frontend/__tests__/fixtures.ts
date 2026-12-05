@@ -1,0 +1,61 @@
+import type { BlockOut, ReportOut, ReportRowOut, SourceInfoOut } from '../operations';
+
+export const SOURCES: SourceInfoOut[] = [
+  { key: 'sales', label: 'Sales', operation: 'sale.sale.list', dated: true, columns: ['number', 'total'] },
+  { key: 'products', label: 'Products', operation: 'inventory.product.list', dated: false, columns: ['name', 'price'] },
+];
+
+export function reportRow(id = 'r1', title = 'November review'): ReportRowOut {
+  return {
+    id,
+    title,
+    blocks: 2,
+    period: 'this_month',
+    saved_at: '2026-12-05T09:00:00Z',
+    saved_by: 'Ana',
+    updated_at: '2026-12-05T09:00:00Z',
+    calculated_at: '2026-12-05T10:00:00Z',
+  };
+}
+
+export function block(id = 'b1'): BlockOut {
+  return {
+    id,
+    report_id: 'r1',
+    position: 1,
+    request: 'Sales this month',
+    code: 'show.text("Done")',
+    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' } }],
+    chart: '',
+    result: {
+      status: 'done',
+      outputs: [
+        { type: 'text', text: 'Sales are up.' },
+        { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
+        { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5] },
+      ],
+      stdout: '',
+      error: null,
+      duration_ms: 20,
+      corrected: false,
+      calculated_at: '2026-12-05T10:00:00Z',
+    },
+  };
+}
+
+export function report(id = 'r1'): ReportOut {
+  return {
+    id,
+    title: 'November review',
+    saved: true,
+    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' } }],
+    period: 'this_month',
+    period_from: null,
+    period_to: null,
+    updated_at: '2026-12-05T09:00:00Z',
+    blocks: [block()],
+  };
+}
+
+export const EMPTY_PAGE = { rows: [], total: 0, limit: 50, offset: 0 };
+export const PAGE = { rows: [reportRow()], total: 1, limit: 50, offset: 0 };

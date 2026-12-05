@@ -47,9 +47,8 @@ async function keepHubA(): Promise<void> {
     env: { ...process.env, DEBUG: 'True' },
     encoding: 'utf8',
   });
-  // Reports, out of the store until its screens exist, stays off in `a`, as in a business that never turned it on:
-  // with it on, `a` would choose one app more than Gratis allows, and these tests count Gratis's 20.
-  await writeApps("update base_appactivation set state = 'off', chosen = false where host = 'a' and app = 'reports'");
+  // The development reference stays on without taking a chosen place of Gratis; Reports is a customer app now.
+  await writeApps("update base_appactivation set chosen = false where host = 'a' and app = 'demo'");
   psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
   expect(Number(psql(`select count(*) from ${ROWS}`)), 'seed_local_hubs wrote every app of a').toBeGreaterThan(0);
   snapshotSeries();
