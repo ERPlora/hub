@@ -1,0 +1,133 @@
+from django.db import models
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+from live.models import UUIDModel
+
+
+class Category(models.TextChoices):
+    """The expense subgroups of the Spanish chart of accounts (60 and 62) that accountants file a received bill under."""
+
+    GOODS = "goods", _("Goods and materials")
+    SUPPLIES = "supplies", _("Utilities")
+    RENT = "rent", _("Rent")
+    SERVICES = "services", _("Professional services")
+    REPAIRS = "repairs", _("Repairs and maintenance")
+    INSURANCE = "insurance", _("Insurance")
+    MARKETING = "marketing", _("Advertising")
+    TRANSPORT = "transport", _("Transport")
+    BANK_FEES = "bank_fees", _("Bank fees")
+    OTHER = "other", _("Other")
+
+
+class Supplier(UUIDModel):
+    name = models.CharField(_("name"), max_length=200)
+    tax_id = models.CharField(_("tax ID"), max_length=32, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("supplier")
+        verbose_name_plural = _("suppliers")
+        ordering = ["name", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["tax_id"], condition=~Q(tax_id=""), name="expense_supplier_tax_id_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Expense(UUIDModel):
+    class Kind(models.TextChoices):
+        INVOICE = "invoice", _("Invoice")
+        RECEIPT = "receipt", _("Receipt")
+
+    class Status(models.TextChoices):
+        READING = "reading", _("Reading")
+        TO_REVIEW = "to_review", _("To review")
+        CONFIRMED = "confirmed", _("Confirmed")
+
+    class Failure(models.TextChoices):
+        QUOTA = "quota", _("This month's assistant messages are used up")
+        UNSUPPORTED = "unsupported", _("Only PDF files and photos can be read")
+        TOO_LARGE = "too_large", _("The file is too large to be read")
+        UNREADABLE = "unreadable", _("The document could not be read")
+        UNAVAILABLE = "unavailable", _("The assistant did not answer")
+
+    kind = models.CharField(_("kind"), max_length=8, choices=Kind.choices, default=Kind.INVOICE)
+    status = models.CharField(_("status"), max_length=12, choices=Status.choices, default=Status.READING)
+    # The supplier's card, from confirming on; the name and tax ID are the document's own.
+    supplier = models.ForeignKey(
+        Supplier, null=True, blank=True, on_delete=models.PROTECT, related_name="expenses", verbose_name=_("supplier")
+    )
+    supplier_name = models.CharField(_("supplier name"), max_length=200, blank=True)
+    supplier_tax_id = models.CharField(_("supplier tax ID"), max_length=32, blank=True)
+    number = models.CharField(_("number"), max_length=60, blank=True)
+    issue_date = models.DateField(_("issue date"), null=True, blank=True)
+    # Amounts in cents: what is to be paid, the tax lines' bases and taxes less the withholding.
+    total = models.BigIntegerField(_("total"), default=0)
+    withholding_rate = models.DecimalField(_("withholding rate"), max_digits=5, decimal_places=2, null=True, blank=True)
+    withholding_amount = models.BigIntegerField(_("withholding amount"), default=0)
+    category = models.CharField(_("category"), max_length=12, choices=Category.choices, blank=True)
+    paid = models.BooleanField(_("paid"), default=False)
+    due_date = models.DateField(_("due date"), null=True, blank=True)
+    file_key = models.CharField(_("file key"), max_length=200)
+    file_name = models.CharField(_("file name"), max_length=255)
+    file_type = models.CharField(_("file type"), max_length=100)
+    file_size = models.BigIntegerField(_("file size"))
+    file_sha256 = models.CharField(_("file SHA-256"), max_length=64, unique=True)
+    reading_failure = models.CharField(_("reading failure"), max_length=12, choices=Failure.choices, blank=True)
+    # While reading: when the reading may be sent again (its lease).
+    resume_at = models.DateTimeField(_("resume at"), null=True, blank=True)
+    registry_year = models.PositiveSmallIntegerField(_("register year"), null=True, blank=True)
+    registry_number = models.PositiveIntegerField(_("register number"), null=True, blank=True)
+    confirmed_at = models.DateTimeField(_("confirmed at"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("expense")
+        verbose_name_plural = _("expenses")
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["-created_at", "-id"], name="expense_created_idx"),
+            models.Index(fields=["status", "resume_at"], name="expense_reading_due_idx"),
+            models.Index(fields=["status", "issue_date"], name="expense_status_date_idx"),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=["registry_year", "registry_number"], name="expense_registry_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.supplier_name or self.file_name} {self.number}".strip()
+
+
+class ExpenseTaxLine(UUIDModel):
+    expense = models.ForeignKey(Expense, on_delete=models.CASCADE, related_name="tax_lines", verbose_name=_("expense"))
+    base = models.BigIntegerField(_("base"))
+    rate = models.DecimalField(_("rate"), max_digits=5, decimal_places=2)
+    tax = models.BigIntegerField(_("tax"))
+    position = models.PositiveSmallIntegerField(_("position"))
+
+    class Meta:
+        verbose_name = _("tax line")
+        verbose_name_plural = _("tax lines")
+        ordering = ["position", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.rate} %"
+
+
+class RegistryCounter(UUIDModel):
+    """The last register number given in a year: the next confirmation takes the one after."""
+
+    year = models.PositiveSmallIntegerField(_("year"), unique=True)
+    current_number = models.PositiveIntegerField(_("current number"), default=0)
+
+    class Meta:
+        verbose_name = _("register counter")
+        verbose_name_plural = _("register counters")
+        ordering = ["year"]
+
+    def __str__(self) -> str:
+        return f"{self.year}: {self.current_number}"

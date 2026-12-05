@@ -1,0 +1,98 @@
+"""Confirming an expense: it needs the data of the register of received invoices, warns of a possible duplicate with a
+way out, gives the next register number of the year once and files the supplier, born on its first expense."""
+
+import datetime as dt
+from zoneinfo import ZoneInfo
+
+import pytest
+from live.errors import Conflict, InvalidPayload, PermissionDenied
+from live.models import OutboxEvent
+
+from apps.expense.tests.conftest import HUB_DB, ctx_for, make_expense, ready_to_confirm, run
+
+pytestmark = HUB_DB
+
+#: Ten past midnight of 1 January 2027 in Madrid: still 2026 in UTC.
+NEW_YEAR = dt.datetime(2027, 1, 1, 0, 10, tzinfo=ZoneInfo("Europe/Madrid"))
+
+
+def confirm(expense, **more):
+    return run("expense.expense.confirm", {"id": str(expense.id), **more})
+
+
+def outbox():
+    return list(OutboxEvent.objects.values_list("name", flat=True))
+
+
+def test_confirming_gives_the_next_register_number_of_the_businesss_year(clock, hub_a):
+    hub_a.timezone = "Europe/Madrid"
+    hub_a.save(update_fields=["timezone"])
+    clock(NEW_YEAR)
+    first = confirm(ready_to_confirm(number="F-1"))
+    second = confirm(ready_to_confirm(number="F-2"))
+    assert (first.status, first.registry_year, first.registry_number) == ("confirmed", 2027, 1)
+    assert (second.registry_year, second.registry_number) == (2027, 2)
+    assert first.confirmed_at == NEW_YEAR
+
+
+def test_confirming_files_the_supplier_on_its_first_expense_and_reuses_it_after():
+    from apps.expense.models import Supplier
+
+    first = confirm(ready_to_confirm(number="F-1", supplier_tax_id=" a95758389 "))
+    second = confirm(ready_to_confirm(number="F-2", supplier_tax_id="A95758389", supplier_name="Iberdrola Clientes"))
+    supplier = Supplier.objects.get()
+    assert (supplier.name, supplier.tax_id) == ("Iberdrola", "A95758389")
+    assert first.supplier.id == second.supplier.id == supplier.id
+    assert outbox().count("expense.supplier.created") == 1
+    assert outbox().count("expense.expense.confirmed") == 2
+
+
+def test_a_receipt_without_tax_id_files_its_supplier_by_name():
+    from apps.expense.models import Supplier
+
+    kiosk = {"kind": "receipt", "supplier_tax_id": "", "number": "", "lines": [], "total": 350}
+    confirm(ready_to_confirm(**kiosk, supplier_name="Kiosk Ana"))
+    confirm(ready_to_confirm(**kiosk, supplier_name="kiosk ana", issue_date=dt.date(2026, 3, 15)))
+    assert list(Supplier.objects.values_list("name", "tax_id")) == [("Kiosk Ana", "")]
+
+
+def test_an_invoice_needs_the_data_of_the_register():
+    expense = make_expense(kind="invoice")
+    with pytest.raises(InvalidPayload) as refused:
+        confirm(expense)
+    assert set(refused.value.fields) == {"supplier_name", "supplier_tax_id", "number", "issue_date", "tax_lines"}
+
+
+def test_a_receipt_needs_its_supplier_its_date_and_its_total():
+    expense = make_expense(kind="receipt")
+    with pytest.raises(InvalidPayload) as refused:
+        confirm(expense)
+    assert set(refused.value.fields) == {"supplier_name", "issue_date", "total"}
+
+
+def test_a_possible_duplicate_stops_the_confirmation_until_the_person_says_it_is_another_invoice():
+    confirm(ready_to_confirm())
+    again = ready_to_confirm(number="f-2026-12")
+    with pytest.raises(Conflict) as warned:
+        confirm(again)
+    assert warned.value.code == "expense.possible_duplicate"
+    assert confirm(again, other_invoice=True).registry_number == 2
+
+
+def test_an_expense_being_read_is_not_confirmed():
+    with pytest.raises(Conflict) as refused:
+        confirm(make_expense(status="reading"))
+    assert refused.value.code == "expense.still_reading"
+
+
+def test_confirming_again_changes_nothing():
+    expense = ready_to_confirm()
+    confirm(expense)
+    OutboxEvent.objects.all().delete()
+    assert confirm(expense).registry_number == 1
+    assert outbox() == []
+
+
+def test_the_accountant_does_not_confirm():
+    with pytest.raises(PermissionDenied):
+        run("expense.expense.confirm", {"id": str(ready_to_confirm().id)}, ctx_for("hub_accountant"))

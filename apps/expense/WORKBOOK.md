@@ -1,0 +1,493 @@
+# Workbook — Gastos (app)
+Prefijo: EXPENSE
+Alcance MVP: facturas y tiques recibidos, su lectura y el balance de ingresos y gastos
+Estado de la app: el servidor está hecho; faltan sus pantallas
+
+> Manual de usuario y especificación de la app `expense`. Se escribe **antes** que el código: no se
+> programa nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde
+> (servidor y páginas).
+
+## Para qué sirve y para quién
+
+Gastos guarda lo que el negocio **recibe** de sus proveedores: las **facturas** (la luz, el género, el
+gestor) y los **tiques** (la gasolina, la ferretería). Se suelta el PDF o se hace una foto; el programa
+lee el documento y propone sus datos; la persona los revisa junto al documento y confirma. Con lo
+confirmado y lo facturado, el **balance**: lo que entra, lo que sale, el IVA que saldrá a pagar y lo que
+se debe a los proveedores, por mes, trimestre o año.
+
+- Cada documento crea al momento un gasto **«Leyendo»**; el programa lo lee aparte, sin que la persona
+  espere, y lo deja **«Por revisar»** con los datos propuestos.
+- Nada cuenta en el balance hasta que la persona lo **confirma**. La lectura solo propone: las sumas las
+  hace el programa.
+- El mismo documento dos veces, o la misma factura en otra foto, sale como **aviso**, nunca como un
+  bloqueo: la persona decide.
+- Los documentos se guardan tal cual y se ven también en **Archivos**, en la carpeta «Gastos».
+
+Quién la usa:
+
+- El **propietario**, el **administrador** y el **responsable** suben, revisan, confirman, corrigen y
+  borran gastos sin confirmar, cambian los proveedores y ven el balance.
+- La **gestoría** ve los gastos, los proveedores y el balance, sin cambiar nada.
+- El **empleado** no la ve.
+
+## Referencia adoptada
+
+Es la app de gastos con cola de revisión de Holded, Quipu, QuickBooks, Xero y Odoo: se suelta el
+documento, la lectura con IA propone los datos y la persona los revisa en una cola antes de que cuenten.
+Los estados son los de Holded («Analizando», «Revisar», «Confirmado»). El fichero idéntico se para al
+subir, sin gastar lectura, como en AutoEntry y Dext; la misma factura (proveedor, número y año) avisa con
+salida, como en AutoEntry, Xero, Holded y Quipu, porque el número lo lee una IA y puede venir mal.
+
+Los datos de un gasto son los del libro registro de facturas recibidas (Reglamento del IVA, art. 64): el
+número de registro correlativo, la fecha, el proveedor con su NIF, la base, el tipo y la cuota de cada
+tipo de IVA y el total. Las categorías son los subgrupos de gasto del Plan General de Contabilidad (60 y
+62), los que usan las gestorías: Género y materiales, Suministros, Alquiler, Servicios profesionales,
+Reparaciones y mantenimiento, Seguros, Publicidad, Transporte, Comisiones bancarias y Otros.
+
+## Antes de empezar
+
+- Gastos necesita **Facturación**: los ingresos y el IVA repercutido del balance salen de ella, y
+  encender Gastos la enciende.
+- La lectura gasta **un mensaje del asistente** del plan por documento. Con los mensajes del mes
+  gastados se sigue pudiendo subir y rellenar a mano.
+- Los documentos cuentan en el **espacio del plan**, como los de Archivos, con un tope de 25 MB por
+  fichero.
+
+## Pantallas
+
+Gastos se abre desde **«Mis apps»** y tiene cuatro pantallas: la lista, la revisión, los proveedores y
+el balance.
+
+### Gastos
+La lista de lo recibido, del más reciente al más antiguo: Fecha, Proveedor, Número, Categoría, Total,
+Estado («Leyendo», «Por revisar» o «Confirmado») y Pago («Pagada» o «Pendiente», con su vencimiento).
+Arriba, las cifras «Por revisar» y «Pendiente de pago», que filtran la lista. Buscador por proveedor,
+NIF o número y filtros de estado, tipo (factura o tique), categoría, pago, proveedor y fechas. Botones de
+icono para **subir** (arrastrar o elegir uno o varios PDF o imágenes) y para **hacer una foto**. Soltar
+ficheros sobre la lista también los sube. Un gasto que puede ser un duplicado lleva la marca «Posible
+duplicado». Tocar una fila abre la revisión.
+
+### Revisión del gasto
+El documento a un lado y el formulario al otro (en el móvil, el documento plegado arriba). Campos: Tipo
+(«Factura» o «Tique»), Proveedor (nombre y NIF), Número, Fecha, una línea por tipo de IVA (Base, Tipo y
+Cuota), Retención (tipo e importe), Total, Categoría, Pago («Pagada» o «Pendiente» y Vencimiento). Con
+líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Si la
+lectura no pudo hacerse, el motivo sale arriba y el formulario queda vacío para rellenarlo a mano. Si
+puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide. Acciones: «Confirmar»,
+«Descartar» (solo sin confirmar), «Marcar como pagada» y abrir el documento.
+
+### Proveedores
+La lista de los proveedores (nombre, NIF y cuántos gastos tienen) y su ficha, donde se cambian el nombre
+y el NIF. Un proveedor nace al confirmar su primer gasto.
+
+### Balance
+Periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año». Cifras: Ingresos, Gastos, Resultado,
+IVA repercutido, IVA soportado, IVA a pagar (o, si sale a favor, IVA a compensar), como
+estimación, y Pendiente de pagar a proveedores. Debajo, los
+gastos por categoría y los próximos vencimientos.
+
+### En el Inicio
+Un panel con el balance del mes: ingresos, gastos y resultado, que abre el balance.
+
+### En Archivos
+La carpeta **«Gastos»**, con una carpeta por año y, dentro, «Facturas recibidas» y «Tiques». Cada
+documento se llama `<fecha> <proveedor> <número>` y lleva «Abrir el gasto». En Archivos solo se ven y se
+descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
+
+## Estados de cada pantalla
+
+| Estado | Qué ve la persona |
+|---|---|
+| Cargando | «Cargando…» en la lista, el balance y los proveedores; en la revisión, el documento y el formulario se pintan cuando llegan. |
+| Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. |
+| Vacío | «Todavía no hay gastos», con subir y hacer una foto; con búsqueda o filtro, «Sin resultados». El balance de un periodo sin nada sale a cero. |
+| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. |
+| Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
+| App inactiva | «Esta app no está activa en este negocio». |
+| Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
+
+## Flujos
+
+| ID | Flujo | Estado |
+|---|---|---|
+| EXPENSE-F01 | Subir facturas y tiques | no hecho |
+| EXPENSE-F02 | Hacer una foto de una factura o un tique | no hecho |
+| EXPENSE-F03 | Leer el documento y proponer sus datos | hecho |
+| EXPENSE-F04 | Revisar y confirmar un gasto | no hecho |
+| EXPENSE-F05 | Decidir sobre un posible duplicado | no hecho |
+| EXPENSE-F06 | Rellenar a mano un gasto que no se pudo leer | no hecho |
+| EXPENSE-F07 | Descartar un gasto sin confirmar | no hecho |
+| EXPENSE-F08 | Corregir un gasto confirmado | no hecho |
+| EXPENSE-F09 | Marcar un gasto como pagado | no hecho |
+| EXPENSE-F10 | Ver los gastos y los que quedan por revisar | no hecho |
+| EXPENSE-F11 | Ver y corregir un proveedor | no hecho |
+| EXPENSE-F12 | Ver el balance de ingresos y gastos | no hecho |
+| EXPENSE-F13 | Ver en el Inicio el balance del mes | no hecho |
+| EXPENSE-F14 | Ver los documentos de los gastos en Archivos | no hecho |
+| EXPENSE-F15 | Preguntar al asistente por los gastos y el balance | no hecho |
+| EXPENSE-F16 | Retomar una lectura que se quedó a medias | hecho |
+
+### EXPENSE-F01 Subir facturas y tiques
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Gastos
+Pasos:
+1. En **Gastos**, suelta uno o varios PDF o imágenes sobre la lista, o pulsa el botón de subir y
+   elígelos.
+2. Cada fichero aparece al momento arriba de la lista como un gasto «Leyendo».
+3. La lectura sigue aparte (EXPENSE-F03): la persona puede seguir trabajando o subir más.
+Entra: los ficheros, de hasta 25 MB cada uno.
+Sale: un gasto «Leyendo» por fichero, con el documento guardado tal cual; Gastos avisa de cada uno
+(`expense.expense.uploaded`). Un fichero idéntico a uno ya subido (el mismo contenido, se llame como se
+llame) no crea otro gasto ni gasta lectura: se enseña el que ya existe. Dos ficheros distintos con el
+mismo nombre son dos gastos.
+Si falla: un fichero de más de 25 MB, «El archivo pasa de 25 MB»; sin espacio en el plan, «No queda
+espacio para ese archivo», con el espacio del plan; en los dos casos no se guarda nada de ese fichero y
+los demás siguen.
+Implicados: EXPENSE-F03, EXPENSE-F05, BASE-F40
+
+### EXPENSE-F02 Hacer una foto de una factura o un tique
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Gastos
+Pasos:
+1. En **Gastos**, en la tableta o el móvil, pulsa el botón de la cámara: se abre la cámara del
+   dispositivo.
+2. Haz la foto y acéptala: sube como en EXPENSE-F01 y queda «Leyendo».
+3. Repite para el siguiente documento o vuelve a la lista.
+Entra: la foto, tal como la hace el dispositivo.
+Sale: lo mismo que EXPENSE-F01. La foto se guarda tal cual; para leerla se manda reducida.
+Si falla: lo mismo que EXPENSE-F01; sin permiso de cámara, el dispositivo lo dice y se puede elegir una
+foto ya hecha.
+Implicados: EXPENSE-F01, EXPENSE-F03
+
+### EXPENSE-F03 Leer el documento y proponer sus datos
+Estado: hecho
+Actor: el sistema
+Pantalla: ninguna (el resultado se ve en Gastos y en la revisión)
+Pasos:
+1. Tras subir un documento, el Hub lo manda a leer aparte, nunca mientras la persona espera: el PDF
+   entero, o la foto reducida.
+2. La lectura devuelve los datos del formulario: tipo, proveedor y NIF, número, fecha, líneas de IVA,
+   retención, total, categoría y pago.
+3. El Hub guarda lo leído como propuesta, calcula el total con las líneas de IVA, deja el gasto «Por
+   revisar» y mira si puede ser un duplicado (EXPENSE-F05). La lista y la revisión abiertas se ponen al
+   día solas.
+Entra: el documento guardado en EXPENSE-F01; un mensaje del asistente del plan.
+Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.expense.read`). Un dato
+que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
+una categoría que no es de la lista), queda vacío para rellenarlo.
+Si falla: un fallo pasajero del asistente se repite tres veces. Lo que no se arregla esperando deja el
+gasto «Por revisar» sin propuesta y con su motivo a la vista: los mensajes del mes gastados, un
+documento que no se puede leer (un fichero que no es PDF ni imagen, uno dañado o protegido), un PDF de
+más de 9 MB o un asistente que no contesta. Se rellena a mano (EXPENSE-F06).
+Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16
+
+### EXPENSE-F04 Revisar y confirmar un gasto
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Revisión del gasto
+Pasos:
+1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario.
+2. Comprueba lo propuesto contra el documento y corrige lo que haga falta.
+3. Pulsa «Confirmar». El gasto recibe su número de registro, el siguiente del año, y cuenta desde ese
+   momento en el balance.
+4. Si el proveedor no tenía ficha (por su NIF; un tique sin NIF, por su nombre), se da de alta.
+Entra: el gasto «Por revisar».
+Sale: el gasto confirmado, con su año y su número de registro; Gastos avisa
+(`expense.expense.confirmed` y, con un proveedor nuevo, `expense.supplier.created`). Confirmar otra vez
+un gasto ya confirmado no cambia nada.
+Si falla: un dato que falta sale debajo de su campo y no se confirma nada. Hace falta siempre el
+proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el NIF del proveedor, el
+número y al menos una línea de IVA. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto
+que aún se está leyendo: «Este gasto aún se está leyendo».
+Implicados: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
+
+### EXPENSE-F05 Decidir sobre un posible duplicado
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Revisión del gasto
+Pasos:
+1. Una factura con el mismo NIF de proveedor, el mismo número y el mismo año que otro gasto, o un tique
+   sin número con el mismo proveedor, fecha y total, sale con el aviso «Posible duplicado» y los gastos
+   con los que coincide.
+2. La persona elige «Descartar» (EXPENSE-F07) o «Es otra factura», que confirma el gasto igualmente.
+Entra: el gasto y los que coinciden con él, confirmados o por revisar.
+Sale: lo de EXPENSE-F07 o lo de EXPENSE-F04.
+Si falla: lo mismo que EXPENSE-F04 y EXPENSE-F07.
+Implicados: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
+
+### EXPENSE-F06 Rellenar a mano un gasto que no se pudo leer
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Revisión del gasto
+Pasos:
+1. En **Gastos**, toca un gasto «Por revisar» sin propuesta: arriba sale por qué no se leyó.
+2. Rellena el formulario mirando el documento y pulsa «Guardar» para seguir más tarde, o «Confirmar».
+Entra: el gasto «Por revisar» con su motivo.
+Sale: el gasto con los datos escritos; Gastos avisa (`expense.expense.updated`), y al confirmar, lo de
+EXPENSE-F04.
+Si falla: lo mismo que EXPENSE-F04.
+Implicados: EXPENSE-F03, EXPENSE-F04
+
+### EXPENSE-F07 Descartar un gasto sin confirmar
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Revisión del gasto
+Pasos:
+1. En la revisión de un gasto sin confirmar, pulsa «Descartar»: sale «¿Descartar este gasto y su
+   documento?».
+2. Pulsa «Descartar» para confirmar («Cancelar» no borra nada). Vuelves a la lista y el gasto ya no
+   está.
+Entra: un gasto «Leyendo» o «Por revisar».
+Sale: el gasto y su documento, borrados; Gastos avisa (`expense.expense.discarded`). Si se estaba
+leyendo, la lectura que llegue después no hace nada.
+Si falla: un gasto confirmado no se descarta: «Este gasto ya está confirmado». Si ya no existe, «Este
+gasto ya no existe».
+Implicados: EXPENSE-F05
+
+### EXPENSE-F08 Corregir un gasto confirmado
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Revisión del gasto
+Pasos:
+1. Abre un gasto confirmado y cambia lo que haga falta.
+2. Pulsa «Guardar». El gasto conserva su número de registro; el balance, Archivos y el proveedor se ponen
+   al día.
+Entra: el gasto confirmado.
+Sale: el gasto corregido; Gastos avisa (`expense.expense.updated`). Si el NIF corregido no tiene ficha,
+se da de alta el proveedor (`expense.supplier.created`). Guardar sin cambiar nada no avisa.
+Si falla: un gasto confirmado no puede quedarse sin un dato que hace falta para confirmar (EXPENSE-F04):
+sale debajo de su campo y no se guarda nada.
+Implicados: EXPENSE-F04, EXPENSE-F14
+
+### EXPENSE-F09 Marcar un gasto como pagado
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Gastos, Revisión del gasto
+Pasos:
+1. En la lista o en la revisión de un gasto pendiente, pulsa el botón de pagado.
+2. El gasto pasa a «Pagada» y deja de contar como pendiente de pagar.
+Entra: un gasto sin pagar.
+Sale: el gasto pagado; Gastos avisa (`expense.expense.paid`). Marcar otra vez uno ya pagado no cambia
+nada. Para volver a dejarlo pendiente se corrige el gasto (EXPENSE-F08).
+Si falla: un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
+Implicados: EXPENSE-F08, EXPENSE-F12
+
+### EXPENSE-F10 Ver los gastos y los que quedan por revisar
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Gastos
+Pasos:
+1. Abre **Gastos**: la lista, del más reciente al más antiguo, 50 por página (hasta 100).
+2. Pulsa «Por revisar» para ver solo la cola, o busca y filtra.
+3. Toca un gasto para abrirlo.
+Entra: los gastos del negocio.
+Sale: nada guardado.
+Si falla: «No se pudieron cargar los gastos» con el motivo y «Reintentar».
+Implicados: EXPENSE-F04
+
+### EXPENSE-F11 Ver y corregir un proveedor
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable; la gestoría solo lo ve
+Pantalla: Proveedores
+Pasos:
+1. Abre **Proveedores** y toca uno: su nombre, su NIF y sus gastos.
+2. Cambia el nombre o el NIF y pulsa «Guardar».
+Entra: el proveedor.
+Sale: el proveedor cambiado; Gastos avisa (`expense.supplier.updated`). Los gastos ya registrados
+conservan el nombre y el NIF de su documento.
+Si falla: un NIF que ya tiene otro proveedor, «Ya hay un proveedor con ese NIF»; un nombre vacío sale
+debajo de su campo.
+Implicados: EXPENSE-F04
+
+### EXPENSE-F12 Ver el balance de ingresos y gastos
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Balance
+Pasos:
+1. Abre **Balance** y elige el periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año».
+2. Mira las cifras, los gastos por categoría y los próximos vencimientos.
+Entra: los ingresos de Facturación (INVOICE-F45) y los gastos confirmados por su fecha.
+Sale: nada guardado. Las cifras:
+- Ingresos: los de Facturación del periodo, sin IVA.
+- Gastos: de cada factura confirmada, sus bases; de cada tique confirmado, su total, porque su IVA no se
+  deduce.
+- Resultado: ingresos menos gastos.
+- IVA repercutido (de Facturación), IVA soportado (las cuotas de las facturas confirmadas, nunca de los
+  tiques) y su resta, como estimación: «IVA a pagar» si el repercutido es mayor, o «IVA a compensar», en
+  positivo, si es mayor el soportado.
+- Pendiente de pagar: el total de los gastos confirmados sin pagar, de cualquier fecha, y cuántos son.
+Si falla: «No se pudo cargar el balance» con el motivo y «Reintentar».
+Implicados: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
+
+### EXPENSE-F13 Ver en el Inicio el balance del mes
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Inicio
+Pasos:
+1. Abre el **Inicio**: el panel del balance del mes da los ingresos, los gastos y el resultado.
+2. Tócalo para abrir el balance (EXPENSE-F12).
+Entra: lo mismo que EXPENSE-F12, para este mes.
+Sale: nada guardado.
+Si falla: el panel dice que no se pudo cargar, sin tapar el resto del Inicio.
+Implicados: EXPENSE-F12
+
+### EXPENSE-F14 Ver los documentos de los gastos en Archivos
+Estado: no hecho — falta pintar la carpeta en Archivos
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Archivos
+Pasos:
+1. En **Archivos**, abre la carpeta «Gastos»: una carpeta por año con «Facturas recibidas» y «Tiques».
+2. Cada documento se llama con su fecha, su proveedor y su número; ábrelo, descárgalo o pulsa «Abrir el
+   gasto».
+Entra: los gastos confirmados y sus documentos; un gasto sin confirmar no sale aquí.
+Sale: nada guardado. Corregir un gasto cambia el nombre y la carpeta de su documento sin moverlo en el
+almacén; descartarlo lo borra.
+Si falla: lo mismo que BASE-F72.
+Implicados: BASE-F136, BASE-F72, EXPENSE-F08
+
+### EXPENSE-F15 Preguntar al asistente por los gastos y el balance
+Estado: no hecho — la app aún no se puede encender: faltan sus pantallas
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: el asistente
+Pasos:
+1. Pregunta al asistente, por ejemplo «¿cuánto he gastado este trimestre?», «¿qué facturas tengo por
+   revisar?» o «¿qué le debo a mis proveedores?».
+2. Pide un cambio, por ejemplo «marca como pagada la factura de Iberdrola de marzo»: el asistente enseña
+   la tarjeta y lo hace al decirle que sí.
+Entra: los gastos, los proveedores y el balance que la persona puede ver.
+Sale: lo de cada flujo que pide (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11).
+Si falla: lo mismo que en cada flujo; sin permiso, el asistente no ofrece lo que no se puede hacer.
+Implicados: EXPENSE-F04, EXPENSE-F09, EXPENSE-F12
+
+### EXPENSE-F16 Retomar una lectura que se quedó a medias
+Estado: hecho
+Actor: el sistema
+Pantalla: ninguna
+Pasos:
+1. Cada minuto en que hay algún gasto «Leyendo» cuyo plazo de lectura ha vencido (el aviso se perdió, el
+   proceso se paró a medias), el Hub lo vuelve a mandar a leer como en EXPENSE-F03.
+2. Sin gastos «Leyendo», no se programa nada.
+Entra: los gastos «Leyendo» con el plazo vencido.
+Sale: lo de EXPENSE-F03.
+Si falla: lo de EXPENSE-F03.
+Implicados: EXPENSE-F03
+
+## Servicios: lo que entra y lo que sale
+
+### Lo que ofrece: consultas (leen, no cambian nada; todas se pueden seguir en vivo)
+
+| Qué da | Quién puede | Flujos | Servicio |
+|---|---|---|---|
+| Los gastos, con búsqueda, filtros y páginas (hasta 100 por página) | ver | F10, F15 | `expense.expense.list` |
+| Un gasto entero, con sus líneas de IVA, su documento y sus posibles duplicados | ver | F04–F09, F15 | `expense.expense.get` |
+| El documento de un gasto | ver | F04, F14 | `expense.expense.file` |
+| Los proveedores, con búsqueda y páginas | ver | F11, F15 | `expense.supplier.list` |
+| Un proveedor y cuántos gastos tiene | ver | F11, F15 | `expense.supplier.get` |
+| Las cifras del balance de un periodo | ver el balance | F12, F13, F15 | `expense.balance.summary` |
+| Los gastos por categoría y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
+| La carpeta «Gastos» de Archivos | ver | F14 | `expense.folder.list` |
+| Cuándo vence la lectura más antigua a medias | el sistema | F16 | `expense.reading.next_resume` |
+
+### Lo que ofrece: acciones (cambian datos)
+
+| Qué hace | Quién puede | Flujos | Servicio |
+|---|---|---|---|
+| Sube un documento y crea su gasto «Leyendo»; el mismo fichero otra vez devuelve el que ya existe | gestionar | F01, F02 | `expense.expense.upload` |
+| Cambia un gasto (solo lo enviado) | gestionar | F06, F08, F15 | `expense.expense.update` |
+| Confirma un gasto y le da su número de registro | gestionar | F04, F05, F15 | `expense.expense.confirm` |
+| Borra un gasto sin confirmar y su documento | gestionar | F05, F07, F15 | `expense.expense.discard` |
+| Marca un gasto como pagado | gestionar | F09, F15 | `expense.expense.mark_paid` |
+| Cambia el nombre o el NIF de un proveedor | gestionar | F11, F15 | `expense.supplier.update` |
+| Manda a leer un gasto recién subido | el sistema | F03 | `expense.reading.start` |
+| Guarda lo leído, o el motivo de no haberlo leído | el sistema | F03 | `expense.reading.record` |
+| Vuelve a mandar a leer las lecturas a medias | el sistema | F16 | `expense.reading.resume_due` |
+
+### Lo que avisa
+
+| Aviso | Cuándo | Qué lleva | Servicio |
+|---|---|---|---|
+| Documento subido | Subir un fichero nuevo | El gasto (`id`) | `expense.expense.uploaded` |
+| Documento leído | Termina la lectura, con datos o con su motivo | El gasto (`id`) | `expense.expense.read` |
+| Gasto cambiado | Cambiar algo de un gasto | El gasto (`id`) | `expense.expense.updated` |
+| Gasto confirmado | Confirmar | El gasto (`id`) | `expense.expense.confirmed` |
+| Gasto borrado sin confirmar | Descartar | El gasto (`id`) | `expense.expense.discarded` |
+| Gasto pagado | Marcarlo como pagado | El gasto (`id`) | `expense.expense.paid` |
+| Proveedor nuevo | Confirmar o corregir un gasto con un NIF sin ficha | El proveedor (`id`) | `expense.supplier.created` |
+| Proveedor cambiado | Cambiar su nombre o su NIF | El proveedor (`id`) | `expense.supplier.updated` |
+
+Qué refresca cada aviso: la lista y la revisión, con todos los del gasto; los proveedores, con los del
+proveedor y la confirmación; el balance, con la confirmación, el cambio, el pago y el borrado, y con
+los avisos de Facturación que cambian sus ingresos; la carpeta de Archivos, con la confirmación, el
+cambio y el borrado.
+
+### A qué reacciona y lo que necesita de otras apps
+
+- Reacciona a su propio aviso de documento subido para mandarlo a leer (EXPENSE-F03).
+- Necesita **Facturación** (`requires`): los ingresos sin IVA y el IVA repercutido del balance salen de
+  `invoice.invoice.revenue`, con los permisos de quien pregunta.
+- Usa el asistente del plan, en erplora.com, para leer los documentos.
+
+### Quién puede qué
+
+| Permiso | Propietario | Administrador | Responsable | Empleado | Gestoría | Servicio |
+|---|---|---|---|---|---|---|
+| Ver los gastos y los proveedores | sí | sí | sí | no | sí | `expense.view` |
+| Subir, revisar, confirmar y descartar gastos y cambiar proveedores | sí | sí | sí | no | no | `expense.manage` |
+| Ver el balance de ingresos y gastos | sí | sí | sí | no | sí | `expense.view_balance` |
+
+El balance enseña los ingresos de todo el negocio solo a quien puede ver las facturas de todos y las
+cifras del negocio (Facturación).
+
+## Para quien lo mantiene
+
+- Modelos: `Supplier` (nombre y NIF; un NIF no vacío es único), `Expense` (tipo, estado `reading`,
+  `to_review` o `confirmed`, el proveedor leído o escrito y su ficha al confirmar, número, fecha, total,
+  retención, categoría, pago y vencimiento, el fichero con su clave, tipo, tamaño y SHA-256, el motivo de
+  una lectura no hecha, el plazo de la lectura `resume_at` y, al confirmar, `registry_year` y
+  `registry_number`), `ExpenseTaxLine` (base, tipo y cuota) y `RegistryCounter` (uno por año). Importes
+  en céntimos y claves UUIDv7.
+- El número de registro sale del contador del año con `UPDATE … RETURNING` (un `F() + 1` que Django lee
+  de vuelta), nunca con secuencias ni optimista; dos confirmaciones a la vez nunca comparten número. El
+  año es el de la confirmación, en la zona del negocio.
+- El SHA-256 del fichero es único: dos subidas iguales a la vez dejan un solo gasto.
+- El fichero se guarda una vez con la clave `expense/<id del gasto>.<extensión>` del almacén del
+  negocio, cuenta en el espacio del plan (no está en `uncounted_media`) y se borra tras el COMMIT de
+  «Descartar». Su nombre y su carpeta en Archivos salen de los datos del gasto.
+- La lectura: `expense.expense.upload` graba `expense.expense.uploaded` en la misma transacción y la
+  reacción `expense.reading.start` toma el plazo de lectura (`resume_at`, 5 minutos) y deja la llamada
+  a `base.outbound.after_commit`, en los hilos del worker; el trabajo suelta su conexión antes de esperar
+  al modelo y graba el resultado con `expense.reading.record`, que no hace nada si el gasto ya no está
+  «Leyendo». La tarea `resume_readings` (cada minuto, `pending`: `expense.reading.next_resume`) recoge
+  los plazos vencidos.
+- La pregunta va por `POST /internal/assistant/chat` (`base/assistant/chat_turn.py`, el mismo turno que
+  los pasos del asistente de Automatizaciones, con sus tres intentos): el documento como adjunto (la
+  imagen reducida a WebP de 2048 px como `image_url`, el PDF de hasta 9 MB como `input_file`), unas
+  instrucciones y una sola herramienta, `record_expense`, con `tool_choice` para que el modelo conteste
+  llamándola. Los importes llegan en euros y se guardan en céntimos; un dato que no vale se deja vacío.
+  Los motivos de una lectura no hecha: `quota` (`assistant.quota_exceeded`), `unsupported`, `too_large`,
+  `unreadable` (el modelo no devolvió el formulario o rechazó el fichero) y `unavailable` (cualquier
+  otro fallo tras los intentos).
+- Duplicados: la huella al subir; al leer y al confirmar, una factura por NIF del proveedor, número y
+  año de la fecha (sin distinguir mayúsculas), y un tique sin número por NIF (o nombre, sin NIF), fecha
+  y total. Confirmar con un posible duplicado da 409 `expense.possible_duplicate` salvo con
+  `other_invoice`.
+- Errores: 422 `invalid_payload` con `fields` por campo (lo que falta para confirmar); 404 `not_found`
+  («Este gasto ya no existe»); 409 `expense.still_reading`, `expense.already_confirmed`,
+  `expense.possible_duplicate` y `expense.supplier_exists`; 422 `base.file_too_large` (más de 25 MB);
+  409 `base.file_no_space`.
+- Archivos enseña la carpeta porque `ExpenseConfig.files_folder` la declara (BASE-F136): nombre
+  «Gastos», la consulta `expense.folder.list` y el permiso `expense.view`. Las rutas son
+  `<año>/invoices` y `<año>/receipts`, con el año de la fecha del gasto, y cada documento
+  `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
+- La app no está en la tienda (`listed = False`) mientras faltan sus pantallas.
+
+## Lo que NO hace, a propósito
+
+- Asientos y plan contable, el detalle línea a línea de cada factura, pedidos de compra, conciliación
+  con el banco, aprobaciones, recibir gastos reenviando un correo, pagar al proveedor desde la app y
+  otras monedas.
+- No enlaza con Pagos: el gasto lleva su propio «pagada» o «pendiente».
+- No comprueba el NIF contra ninguna lista: se guarda como está en el documento.
+- No borra un gasto confirmado: se corrige.

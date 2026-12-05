@@ -1,0 +1,109 @@
+"""Uploading a document, which makes its expense «Reading» at once, and discarding an expense not confirmed.
+
+The document is kept once, by the SHA-256 of its bytes: the same file again, whatever its name, gives the expense it
+already is and asks for no reading. The reading itself goes on in the worker (``events.REACTIONS``).
+"""
+
+import hashlib
+import logging
+
+from django.core.files.storage import storages
+from django.db import IntegrityError
+from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import Conflict, OperationError
+from live.operations import INTERNAL, atomic, on_commit, operation
+from live.outbox import record_event
+
+from apps.expense import documents, events
+from apps.expense.models import Expense
+from apps.expense.queries.expenses import MANAGE, detail, find_expense
+from apps.expense.schemas import DiscardedOut, ExpenseRefIn, ExpenseUploadIn, ExpenseUploadOut
+from base.files.create import decoded, refuse_too_large
+from base.files.store import STORE_ERRORS
+from base.queries.files import refuse_past_the_plans_space
+
+logger = logging.getLogger(__name__)
+
+ALREADY_CONFIRMED = _("This expense is already confirmed: correct it instead.")
+NOT_KEPT = _("The document could not be kept. Try again in a moment.")
+
+
+@operation(
+    "expense.expense.upload",
+    kind="command",
+    permission=MANAGE,
+    input=ExpenseUploadIn,
+    output=ExpenseUploadOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
+    with translation.override(ctx.language):
+        raw = decoded(data.content_base64)
+        refuse_too_large(raw)
+        fingerprint = hashlib.sha256(raw).hexdigest()
+        existing = Expense.objects.filter(file_sha256=fingerprint).first()
+        if existing is not None:
+            return {"expense": detail(existing), "existing": True}
+        refuse_past_the_plans_space(ctx, storages["hub_files"], len(raw))
+    content_type, extension = documents.sniff(raw, data.name)
+    expense = Expense(file_name=data.name, file_type=content_type, file_size=len(raw), file_sha256=fingerprint)
+    expense.file_key = f"expense/{expense.pk}.{extension}"
+    expense.resume_at = timezone.now()
+    try:
+        with atomic():
+            expense.save(force_insert=True)
+    except IntegrityError:
+        # The same file uploaded at the same moment by another request: theirs is the expense.
+        return {"expense": detail(Expense.objects.get(file_sha256=fingerprint)), "existing": True}
+    _keep(ctx, expense.file_key, raw)
+    record_event(ctx, events.EXPENSE_UPLOADED, {"id": str(expense.pk)})
+    return {"expense": detail(expense), "existing": False}
+
+
+def _keep(ctx: OperationContext, key: str, raw: bytes) -> None:
+    try:
+        documents.keep(ctx.scope, key, raw)
+    except STORE_ERRORS:
+        with translation.override(ctx.language):
+            raise OperationError(str(NOT_KEPT), code="expense.document_not_kept", status=503) from None
+
+
+@operation(
+    "expense.expense.discard",
+    kind="command",
+    permission=MANAGE,
+    input=ExpenseRefIn,
+    output=DiscardedOut,
+    expose_api=True,
+    ai={
+        "description": "Deletes a received invoice or receipt that is not confirmed yet, by its id, with its document: "
+        "for a duplicate or a document that is not an expense. A confirmed one is corrected instead. It cannot be "
+        "undone.",
+        "risk": "high",
+        "asks": {
+            "en": ("throw away that duplicate supplier bill", "delete the expense I uploaded by mistake"),
+            "es": ("descarta ese gasto, está repetido", "borra el gasto que subí por error"),
+        },
+    },
+)
+def discard(ctx: OperationContext, data: ExpenseRefIn) -> dict:
+    expense = find_expense(data.id, lock=True)
+    if expense.status == Expense.Status.CONFIRMED:
+        with translation.override(ctx.language):
+            raise Conflict(str(ALREADY_CONFIRMED), code="expense.already_confirmed")
+    key, expense_id = expense.file_key, expense.pk
+    expense.delete()
+    on_commit(lambda: _forget(ctx, key))
+    record_event(ctx, events.EXPENSE_DISCARDED, {"id": str(expense_id)})
+    return {"id": expense_id}
+
+
+def _forget(ctx: OperationContext, key: str) -> None:
+    try:
+        documents.forget(ctx.scope, key)
+    except STORE_ERRORS:
+        # The expense is gone; a document left behind only takes space, and support can clear it.
+        logger.exception("expense: the document %s could not be deleted", key)

@@ -1,0 +1,8 @@
+"""Write operations of the expense app: one operation = one transaction, with its event in the outbox."""
+
+# Importing a module registers its operations.
+from . import (
+    uploads as uploads,
+    confirmation as confirmation,
+    edits as edits,
+)
