@@ -31,8 +31,9 @@ WRITTEN = (*TEXTS, *AMOUNTS, *NULLABLE, *REQUIRED)
     expose_api=True,
     ai={
         "description": "Changes a received invoice or receipt by its id, only in what is sent: kind, supplier and tax "
-        "ID, number, issue date, VAT lines (each a base, a rate and its VAT, in cents), withholding, total, category, "
-        "paid and due date. With VAT lines the total is worked out from them. A confirmed one keeps its register number.",
+        "ID, number, issue date, VAT lines (each a base, a rate and its VAT, in cents), withholding, amount to pay, "
+        "category, paid and due date; with VAT lines, the amount to pay is worked out from them. A confirmed one keeps "
+        "its register number.",
         "risk": "normal",
         "check": "expense.expense.get",
         "asks": {

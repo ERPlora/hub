@@ -74,7 +74,8 @@ Cuota), Retención (tipo e importe), Total, Categoría, Pago («Pagada» o «Pen
 líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Si la
 lectura no pudo hacerse, el motivo sale arriba y el formulario queda vacío para rellenarlo a mano. Si
 puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide. Acciones: «Confirmar»,
-«Descartar» (solo sin confirmar), «Marcar como pagada» y abrir el documento.
+«Descartar» (solo sin confirmar), «Marcar como pagada», «Volver a leer» (si el asistente no contestó o
+se acabaron los mensajes) y abrir el documento.
 
 ### Proveedores
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen) y su ficha, donde se cambian el nombre
@@ -126,6 +127,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F14 | Ver los documentos de los gastos en Archivos | no hecho |
 | EXPENSE-F15 | Preguntar al asistente por los gastos y el balance | no hecho |
 | EXPENSE-F16 | Retomar una lectura que se quedó a medias | hecho |
+| EXPENSE-F17 | Volver a leer un documento | no hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: no hecho — faltan las pantallas de la app
@@ -177,11 +179,14 @@ Entra: el documento guardado en EXPENSE-F01; un mensaje del asistente del plan.
 Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.expense.read`). Un dato
 que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
 una categoría que no es de la lista), queda vacío para rellenarlo.
-Si falla: un fallo pasajero del asistente se repite tres veces. Lo que no se arregla esperando deja el
-gasto «Por revisar» sin propuesta y con su motivo a la vista: los mensajes del mes gastados, un
-documento que no se puede leer (un fichero que no es PDF ni imagen, uno dañado o protegido), un PDF de
-más de 9 MB o un asistente que no contesta. Se rellena a mano (EXPENSE-F06).
-Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16
+Si falla: si el asistente está ocupado un momento, el gasto sigue «Leyendo» y se vuelve a mandar
+pasados unos minutos (EXPENSE-F16), hasta tres veces; si sigue sin contestar, queda «Por revisar» con
+«El asistente no contestó». Lo que no se arregla esperando deja el gasto «Por revisar» sin propuesta y
+con su motivo a la vista: los mensajes del mes gastados, un documento que no se puede leer (un fichero
+que no es PDF ni imagen, uno dañado o protegido, uno que el asistente rechaza) o un PDF de más de
+9 MB. Lo que no se puede leer nunca se manda ni gasta mensaje. Se rellena a mano (EXPENSE-F06) o, si
+el asistente no contestó o se acabaron los mensajes, se vuelve a leer (EXPENSE-F17).
+Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Revisar y confirmar un gasto
 Estado: no hecho — faltan las pantallas de la app
@@ -367,12 +372,28 @@ Actor: el sistema
 Pantalla: ninguna
 Pasos:
 1. Cada minuto en que hay algún gasto «Leyendo» cuyo plazo de lectura ha vencido (el aviso se perdió, el
-   proceso se paró a medias), el Hub lo vuelve a mandar a leer como en EXPENSE-F03.
+   proceso se paró a medias o el asistente estaba ocupado), el Hub lo vuelve a mandar a leer como en
+   EXPENSE-F03, hasta tres veces.
 2. Sin gastos «Leyendo», no se programa nada.
 Entra: los gastos «Leyendo» con el plazo vencido.
 Sale: lo de EXPENSE-F03.
 Si falla: lo de EXPENSE-F03.
 Implicados: EXPENSE-F03
+
+### EXPENSE-F17 Volver a leer un documento
+Estado: no hecho — faltan las pantallas de la app
+Actor: propietario, administrador, responsable
+Pantalla: Revisión del gasto
+Pasos:
+1. En un gasto «Por revisar» que no se leyó porque el asistente no contestó o porque se acabaron los
+   mensajes del mes, pulsa «Volver a leer».
+2. El gasto vuelve a «Leyendo» y se lee como en EXPENSE-F03.
+Entra: el gasto «Por revisar» con ese motivo.
+Sale: el gasto «Leyendo»; Gastos avisa (`expense.expense.updated`) y, al terminar, lo de EXPENSE-F03.
+Lo escrito a mano se queda donde la lectura no proponga nada.
+Si falla: con otro motivo (un documento que no se puede leer), «Este documento no se puede volver a
+leer: rellena el gasto a mano».
+Implicados: EXPENSE-F03, EXPENSE-F06
 
 ## Servicios: lo que entra y lo que sale
 
@@ -403,6 +424,7 @@ Implicados: EXPENSE-F03
 | Manda a leer un gasto recién subido | el sistema | F03 | `expense.reading.start` |
 | Guarda lo leído, o el motivo de no haberlo leído | el sistema | F03 | `expense.reading.record` |
 | Vuelve a mandar a leer las lecturas a medias | el sistema | F16 | `expense.reading.resume_due` |
+| Vuelve a leer un gasto que no se leyó porque el asistente no contestó o no quedaban mensajes | gestionar | F17 | `expense.reading.retry` |
 
 ### Lo que avisa
 
@@ -410,7 +432,7 @@ Implicados: EXPENSE-F03
 |---|---|---|---|
 | Documento subido | Subir un fichero nuevo | El gasto (`id`) | `expense.expense.uploaded` |
 | Documento leído | Termina la lectura, con datos o con su motivo | El gasto (`id`) | `expense.expense.read` |
-| Gasto cambiado | Cambiar algo de un gasto | El gasto (`id`) | `expense.expense.updated` |
+| Gasto cambiado | Cambiar algo de un gasto, o volver a leerlo | El gasto (`id`) | `expense.expense.updated` |
 | Gasto confirmado | Confirmar | El gasto (`id`) | `expense.expense.confirmed` |
 | Gasto borrado sin confirmar | Descartar | El gasto (`id`) | `expense.expense.discarded` |
 | Gasto pagado | Marcarlo como pagado | El gasto (`id`) | `expense.expense.paid` |
@@ -460,22 +482,28 @@ cifras del negocio (Facturación).
   a `base.outbound.after_commit`, en los hilos del worker; el trabajo suelta su conexión antes de esperar
   al modelo y graba el resultado con `expense.reading.record`, que no hace nada si el gasto ya no está
   «Leyendo». La tarea `resume_readings` (cada minuto, `pending`: `expense.reading.next_resume`) recoge
-  los plazos vencidos.
+  los plazos vencidos. Cada envío cuenta en `reading_attempts`: un rechazo que la pasarela marca
+  `retriable` deja el gasto «Leyendo» hasta el tercer envío, y el último lo deja `unavailable`; lo que
+  decide si se reintenta es ese campo, nunca una lista de códigos del Hub.
 - La pregunta va por `POST /internal/assistant/chat` (`base/assistant/chat_turn.py`, el mismo turno que
   los pasos del asistente de Automatizaciones, con sus tres intentos): el documento como adjunto (la
   imagen reducida a WebP de 2048 px como `image_url`, el PDF de hasta 9 MB como `input_file`), unas
   instrucciones y una sola herramienta, `record_expense`, con `tool_choice` para que el modelo conteste
   llamándola. Los importes llegan en euros y se guardan en céntimos; un dato que no vale se deja vacío.
-  Los motivos de una lectura no hecha: `quota` (`assistant.quota_exceeded`), `unsupported`, `too_large`,
-  `unreadable` (el modelo no devolvió el formulario o rechazó el fichero) y `unavailable` (cualquier
-  otro fallo tras los intentos).
+  Los motivos de una lectura no hecha: `quota` (`assistant.quota_exceeded`), `unsupported`, `too_large`
+  (también un 413 `payload_too_large`), `unreadable` (el modelo no devolvió el formulario o
+  `assistant.provider_rejected`) y `unavailable` (cualquier otro fallo, como
+  `assistant.tool_choice_unsupported`). Un PDF dañado o cifrado o una imagen que no se abre no se
+  mandan (`pypdfium2` y Pillow lo comprueban antes): llegarían al modelo como una nota y gastarían un
+  mensaje. El Hub no pone tope de páginas: si el proveedor rechaza un PDF, es `unreadable`.
 - Duplicados: la huella al subir; al leer y al confirmar, una factura por NIF del proveedor, número y
   año de la fecha (sin distinguir mayúsculas), y un tique sin número por NIF (o nombre, sin NIF), fecha
   y total. Confirmar con un posible duplicado da 409 `expense.possible_duplicate` salvo con
   `other_invoice`.
 - Errores: 422 `invalid_payload` con `fields` por campo (lo que falta para confirmar); 404 `not_found`
   («Este gasto ya no existe»); 409 `expense.still_reading`, `expense.already_confirmed`,
-  `expense.possible_duplicate` y `expense.supplier_exists`; 422 `base.file_too_large` (más de 25 MB);
+  `expense.possible_duplicate`, `expense.not_read_again` y `expense.supplier_exists`; 503
+  `expense.document_not_kept` si el almacén no guarda el documento; 422 `base.file_too_large` (más de 25 MB);
   409 `base.file_no_space`.
 - Archivos enseña la carpeta porque `ExpenseConfig.files_folder` la declara (BASE-F136): nombre
   «Gastos», la consulta `expense.folder.list` y el permiso `expense.view`. Las rutas son

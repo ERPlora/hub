@@ -9,7 +9,7 @@ from live.operations import AI, operation
 from base import files
 from base.apps_on import active_apps
 from base.models import Hub
-from base.operations import hub_id
+from base.operations import answer_if_on, hub_id
 from base.schemas.files import FileListIn, FileListOut, FileOut, FileReadIn
 
 
@@ -62,7 +62,9 @@ def file_list(ctx: OperationContext, data: FileListIn) -> dict:
         on = active_apps(ctx.scope)
         shown = files.app_folders.shown(ctx, (config for config in all_live_app_configs() if config.label in on))
         if data.app:
-            listing = files.app_folders.listing(ctx, data.app, data.folder, shown)
+            query = files.app_folders.listed_by(shown, data.app)
+            answer = answer_if_on(ctx, query, {"folder": data.folder}) if query else None
+            listing = files.app_folders.listing(answer, data.app, data.folder)
             can = {"upload": False, "delete": False}
             used = files.space.used_bytes(store, hub)
         else:

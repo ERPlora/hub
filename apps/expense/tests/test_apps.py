@@ -105,6 +105,7 @@ def test_the_operations_of_the_app():
         "expense.reading.start",
         "expense.reading.record",
         "expense.reading.resume_due",
+        "expense.reading.retry",
     }
 
 
@@ -117,6 +118,7 @@ NOT_TOOLS = {
     "expense.reading.record",
     "expense.reading.resume_due",
     "expense.reading.next_resume",
+    "expense.reading.retry",
 }
 
 

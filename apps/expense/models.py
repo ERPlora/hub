@@ -77,8 +77,9 @@ class Expense(UUIDModel):
     file_size = models.BigIntegerField(_("file size"))
     file_sha256 = models.CharField(_("file SHA-256"), max_length=64, unique=True)
     reading_failure = models.CharField(_("reading failure"), max_length=12, choices=Failure.choices, blank=True)
-    # While reading: when the reading may be sent again (its lease).
+    # While reading: when the reading may be sent again (its lease), and how many times it was sent.
     resume_at = models.DateTimeField(_("resume at"), null=True, blank=True)
+    reading_attempts = models.PositiveSmallIntegerField(_("reading attempts"), default=0)
     registry_year = models.PositiveSmallIntegerField(_("register year"), null=True, blank=True)
     registry_number = models.PositiveIntegerField(_("register number"), null=True, blank=True)
     confirmed_at = models.DateTimeField(_("confirmed at"), null=True, blank=True)

@@ -41,7 +41,7 @@ POSSIBLE_DUPLICATE = _("It may be a duplicate of %(others)s: discard it, or conf
         "check": "expense.expense.get",
         "asks": {
             "en": ("confirm the supplier bill I just reviewed", "that expense is right, register it"),
-            "es": ("confirma la factura del proveedor que acabo de revisar", "ese gasto está bien, regístralo"),
+            "es": ("confirma la factura del proveedor que acabo de revisar", "confirma ese gasto, ya lo he revisado"),
         },
     },
 )

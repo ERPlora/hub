@@ -1,0 +1,374 @@
+# Spanish translation of the expense app of the Hub (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next expense\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 15:55+0100\n"
+"PO-Revision-Date: 2026-12-05 16:00+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+#: apps.py:14 apps.py:59 apps.py:61
+msgid "Expenses"
+msgstr "Gastos"
+
+#: apps.py:19
+msgid ""
+"The invoices and receipts you receive, read for you and checked by you, and "
+"your income and expenses."
+msgstr ""
+"Las facturas y tiques que recibes, que se leen solos y que tú revisas, y "
+"tus ingresos y gastos."
+
+#: apps.py:21
+msgid ""
+"Expenses keeps the invoices and receipts your suppliers give you. Drop the "
+"PDF or take a photo: the document is read for you and its data proposed, and"
+" you check it beside the document and confirm. Each confirmed expense gets "
+"its register number, its supplier and its category, and the balance shows "
+"your income and expenses, the VAT to pay and what you owe your suppliers by "
+"month, quarter or year."
+msgstr ""
+"Gastos guarda las facturas y los tiques que te dan tus proveedores. Suelta "
+"el PDF o haz una foto: el documento se lee por ti y se proponen sus datos, y"
+" tú los revisas junto al documento y confirmas. Cada gasto confirmado recibe"
+" su número de registro, su proveedor y su categoría, y el balance enseña tus"
+" ingresos y gastos, el IVA a pagar y lo que debes a tus proveedores por mes,"
+" trimestre o año."
+
+#: apps.py:33
+msgid "View expenses and suppliers"
+msgstr "Ver los gastos y los proveedores"
+
+#: apps.py:34
+msgid "Upload, review, confirm and discard expenses and change suppliers"
+msgstr "Subir, revisar, confirmar y descartar gastos y cambiar proveedores"
+
+#: apps.py:35
+msgid "View the balance of income and expenses"
+msgstr "Ver el balance de ingresos y gastos"
+
+#: apps.py:62
+msgid "Suppliers"
+msgstr "Proveedores"
+
+#: apps.py:63
+msgid "Balance"
+msgstr "Balance"
+
+#: models.py:10
+msgid "Goods and materials"
+msgstr "Género y materiales"
+
+#: models.py:11
+msgid "Utilities"
+msgstr "Suministros"
+
+#: models.py:12
+msgid "Rent"
+msgstr "Alquiler"
+
+#: models.py:13
+msgid "Professional services"
+msgstr "Servicios profesionales"
+
+#: models.py:14
+msgid "Repairs and maintenance"
+msgstr "Reparaciones y mantenimiento"
+
+#: models.py:15
+msgid "Insurance"
+msgstr "Seguros"
+
+#: models.py:16
+msgid "Advertising"
+msgstr "Publicidad"
+
+#: models.py:17
+msgid "Transport"
+msgstr "Transporte"
+
+#: models.py:18
+msgid "Bank fees"
+msgstr "Comisiones bancarias"
+
+#: models.py:19
+msgid "Other"
+msgstr "Otros"
+
+#: models.py:23
+msgid "name"
+msgstr "nombre"
+
+#: models.py:24
+msgid "tax ID"
+msgstr "NIF"
+
+#: models.py:25 models.py:86
+msgid "created at"
+msgstr "creado el"
+
+#: models.py:26 models.py:87
+msgid "updated at"
+msgstr "actualizado el"
+
+#: models.py:29 models.py:61
+msgid "supplier"
+msgstr "proveedor"
+
+#: models.py:30
+msgid "suppliers"
+msgstr "proveedores"
+
+#: models.py:42
+msgid "Invoice"
+msgstr "Factura"
+
+#: models.py:43
+msgid "Receipt"
+msgstr "Tique"
+
+#: models.py:46
+msgid "Reading"
+msgstr "Leyendo"
+
+#: models.py:47
+msgid "To review"
+msgstr "Por revisar"
+
+#: models.py:48
+msgid "Confirmed"
+msgstr "Confirmado"
+
+#: models.py:51
+msgid "This month's assistant messages are used up"
+msgstr "Los mensajes del asistente de este mes están gastados"
+
+#: models.py:52
+msgid "Only PDF files and photos can be read"
+msgstr "Solo se pueden leer PDF y fotos"
+
+#: models.py:53
+msgid "The file is too large to be read"
+msgstr "El archivo es demasiado grande para leerlo"
+
+#: models.py:54
+msgid "The document could not be read"
+msgstr "No se pudo leer el documento"
+
+#: models.py:55
+msgid "The assistant did not answer"
+msgstr "El asistente no contestó"
+
+#: models.py:57
+msgid "kind"
+msgstr "tipo"
+
+#: models.py:58
+msgid "status"
+msgstr "estado"
+
+#: models.py:63
+msgid "supplier name"
+msgstr "nombre del proveedor"
+
+#: models.py:64
+msgid "supplier tax ID"
+msgstr "NIF del proveedor"
+
+#: models.py:65
+msgid "number"
+msgstr "número"
+
+#: models.py:66
+msgid "issue date"
+msgstr "fecha de expedición"
+
+#: models.py:68
+msgid "total"
+msgstr "total"
+
+#: models.py:69
+msgid "withholding rate"
+msgstr "tipo de retención"
+
+#: models.py:70
+msgid "withholding amount"
+msgstr "importe de la retención"
+
+#: models.py:71
+msgid "category"
+msgstr "categoría"
+
+#: models.py:72
+msgid "paid"
+msgstr "pagada"
+
+#: models.py:73
+msgid "due date"
+msgstr "vencimiento"
+
+#: models.py:74
+msgid "file key"
+msgstr "clave del archivo"
+
+#: models.py:75
+msgid "file name"
+msgstr "nombre del archivo"
+
+#: models.py:76
+msgid "file type"
+msgstr "tipo de archivo"
+
+#: models.py:77
+msgid "file size"
+msgstr "tamaño del archivo"
+
+#: models.py:78
+msgid "file SHA-256"
+msgstr "SHA-256 del archivo"
+
+#: models.py:79
+msgid "reading failure"
+msgstr "motivo de la lectura no hecha"
+
+#: models.py:81
+msgid "resume at"
+msgstr "volver a leer a las"
+
+#: models.py:82
+msgid "reading attempts"
+msgstr "intentos de lectura"
+
+#: models.py:83
+msgid "register year"
+msgstr "año del registro"
+
+#: models.py:84
+msgid "register number"
+msgstr "número de registro"
+
+#: models.py:85
+msgid "confirmed at"
+msgstr "confirmado el"
+
+#: models.py:90 models.py:107
+msgid "expense"
+msgstr "gasto"
+
+#: models.py:91
+msgid "expenses"
+msgstr "gastos"
+
+#: models.py:108
+msgid "base"
+msgstr "base"
+
+#: models.py:109
+msgid "rate"
+msgstr "tipo"
+
+#: models.py:110
+msgid "tax"
+msgstr "cuota"
+
+#: models.py:111
+msgid "position"
+msgstr "posición"
+
+#: models.py:114
+msgid "tax line"
+msgstr "línea de IVA"
+
+#: models.py:115
+msgid "tax lines"
+msgstr "líneas de IVA"
+
+#: models.py:125
+msgid "year"
+msgstr "año"
+
+#: models.py:126
+msgid "current number"
+msgstr "número actual"
+
+#: models.py:129
+msgid "register counter"
+msgstr "contador del registro"
+
+#: models.py:130
+msgid "register counters"
+msgstr "contadores del registro"
+
+#: queries/expenses.py:27
+msgid "This expense no longer exists."
+msgstr "Este gasto ya no existe."
+
+#: queries/folder.py:20
+msgid "Received invoices"
+msgstr "Facturas recibidas"
+
+#: queries/folder.py:20
+msgid "Receipts"
+msgstr "Tiques"
+
+#: queries/folder.py:21
+msgid "That folder no longer exists. Refresh the list."
+msgstr "Esa carpeta ya no existe. Actualiza la lista."
+
+#: queries/suppliers.py:16
+msgid "This supplier no longer exists."
+msgstr "Este proveedor ya no existe."
+
+#: schemas.py:33
+msgid "Expense"
+msgstr "Gasto"
+
+#: schemas.py:34
+msgid "Supplier"
+msgstr "Proveedor"
+
+#: services/confirmation.py:23
+msgid "This expense is still being read."
+msgstr "Este gasto aún se está leyendo."
+
+#: services/confirmation.py:24
+msgid "Fill this in to confirm the expense."
+msgstr "Rellena esto para confirmar el gasto."
+
+#: services/confirmation.py:25
+msgid "Some data are missing to confirm the expense."
+msgstr "Faltan datos para confirmar el gasto."
+
+#: services/confirmation.py:26
+#, python-format
+msgid ""
+"It may be a duplicate of %(others)s: discard it, or confirm it as another "
+"invoice."
+msgstr ""
+"Puede ser un duplicado de %(others)s: descártalo o confírmalo como otra "
+"factura."
+
+#: services/reading.py:34
+msgid "This document cannot be read again: fill in the expense by hand."
+msgstr "Este documento no se puede volver a leer: rellena el gasto a mano."
+
+#: services/suppliers.py:16
+msgid "There is already a supplier with that tax ID."
+msgstr "Ya hay un proveedor con ese NIF."
+
+#: services/uploads.py:29
+msgid "This expense is already confirmed: correct it instead."
+msgstr "Este gasto ya está confirmado: corrígelo en su lugar."
+
+#: services/uploads.py:30
+msgid "The document could not be kept. Try again in a moment."
+msgstr "No se pudo guardar el documento. Vuelve a intentarlo en un momento."
+

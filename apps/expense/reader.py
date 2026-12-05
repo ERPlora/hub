@@ -14,7 +14,8 @@ from apps.expense.schemas import Proposal, ReadingRecordIn
 from base import outbound
 from base.assistant import chat_turn
 
-#: The gateway's refusals that say why a document was not read; any other is an assistant that did not answer.
+#: The gateway's refusals that say why a document was not read; any other is an assistant that did not answer. Whether
+#: one is tried again is the gateway's to say (``retriable``), never this list's.
 FAILURES = {
     "assistant.quota_exceeded": "quota",
     "assistant.provider_rejected": "unreadable",
@@ -37,7 +38,7 @@ def read_document(scope: Scope, expense_id: UUID, key: str, content_type: str, n
             scope.key, messages=messages(name, part), tool=proposal.TOOL, instructions=proposal.INSTRUCTIONS
         )
     except chat_turn.Failed as failed:
-        _record(scope, expense_id, failure=failure_of(failed.code))
+        _record(scope, expense_id, failure=failure_of(failed.code), retriable=failed.retriable)
         return
     found = proposal.of_answer(answer)
     _record(scope, expense_id, proposed=found, failure="" if found is not None else "unreadable")
@@ -51,7 +52,8 @@ def failure_of(code: str) -> str:
     return FAILURES.get(code, "unavailable")
 
 
-def _record(scope: Scope, expense_id: UUID, *, proposed: Proposal | None = None, failure: str = "") -> None:
-    get("expense.reading.record")(
-        system_context(scope), ReadingRecordIn(id=expense_id, proposal=proposed, failure=failure)
-    )
+def _record(
+    scope: Scope, expense_id: UUID, *, proposed: Proposal | None = None, failure: str = "", retriable: bool = False
+) -> None:
+    recorded = ReadingRecordIn(id=expense_id, proposal=proposed, failure=failure, retriable=retriable)
+    get("expense.reading.record")(system_context(scope), recorded)

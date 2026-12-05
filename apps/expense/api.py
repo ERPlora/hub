@@ -83,6 +83,11 @@ async def expense_mark_paid(request, data: ExpenseRefIn):
     return await run_operation(request, services.edits.mark_paid, data)
 
 
+@bind(router, "expense.reading.retry", "/expense/expenses/read_again")
+async def expense_read_again(request, data: ExpenseRefIn):
+    return await run_operation(request, services.reading.retry, data)
+
+
 @bind(router, "expense.supplier.list", "/expense/suppliers")
 async def supplier_list(request, params: Query[SupplierListIn]):
     return await run_operation(request, queries.suppliers.supplier_list, params)

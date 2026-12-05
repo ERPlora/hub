@@ -28,6 +28,7 @@ ROUTES = {
     ("POST", "/expense/expenses/confirm", "expense.expense.confirm"),
     ("POST", "/expense/expenses/discard", "expense.expense.discard"),
     ("POST", "/expense/expenses/mark_paid", "expense.expense.mark_paid"),
+    ("POST", "/expense/expenses/read_again", "expense.reading.retry"),
     ("GET", "/expense/suppliers", "expense.supplier.list"),
     ("GET", "/expense/suppliers/detail", "expense.supplier.get"),
     ("POST", "/expense/suppliers/update", "expense.supplier.update"),

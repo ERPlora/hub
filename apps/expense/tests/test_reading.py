@@ -8,6 +8,7 @@ import pytest
 from django.utils import timezone
 from live.models import OutboxEvent
 
+from apps.expense.services.reading import MAX_ATTEMPTS
 from apps.expense.tests.conftest import CHAT, HUB_DB, PDF, PNG, QUOTA, A, as_system, make_expense, run
 from base.tests.fake_gateway import signed
 
@@ -88,13 +89,62 @@ def test_what_waiting_does_not_mend_leaves_it_to_fill_by_hand_with_its_reason(ga
     assert (expense.status, expense.reading_failure, expense.supplier_name) == ("to_review", failure, "")
 
 
-def test_an_assistant_that_never_answers_is_tried_three_times(gateway, worker):
-    for _ in range(3):
+def busy(gateway, times=3):
+    for _ in range(times):
         gateway.reply(CHAT, status=502, json={"error": {"code": "assistant.provider_unavailable", "retriable": True}})
+
+
+def lease_ran_out(expense):
+    from apps.expense.models import Expense
+
+    Expense.objects.filter(pk=expense.pk).update(resume_at=timezone.now() - dt.timedelta(seconds=1))
+
+
+def test_an_assistant_busy_for_a_moment_leaves_the_expense_being_read_for_the_task_to_send_again(gateway, worker):
+    busy(gateway)
     expense = expense_of(uploaded(worker))
     worker()
     expense.refresh_from_db()
-    assert (len(gateway.sent(CHAT)), expense.reading_failure) == (3, "unavailable")
+    assert len(gateway.sent(CHAT)) == 3
+    assert (expense.status, expense.reading_failure, expense.reading_attempts) == ("reading", "", 1)
+    gateway.reply(CHAT, json=wants(READ))
+    lease_ran_out(expense)
+    worker.request("expense.reading.resume_due", {}, as_system())
+    expense.refresh_from_db()
+    assert (expense.status, expense.supplier_name) == ("to_review", "Iberdrola Clientes")
+
+
+def test_an_assistant_busy_every_time_leaves_it_to_fill_by_hand_after_its_last_try(gateway, worker):
+    busy(gateway)
+    expense = expense_of(uploaded(worker))
+    worker()
+    for _ in range(MAX_ATTEMPTS - 1):
+        busy(gateway)
+        lease_ran_out(expense)
+        worker.request("expense.reading.resume_due", {}, as_system())
+    expense.refresh_from_db()
+    assert (expense.status, expense.reading_failure, expense.reading_attempts) == ("to_review", "unavailable", MAX_ATTEMPTS)
+
+
+def test_reading_again_by_hand_sends_it_once_more(gateway, worker):
+    from apps.expense import documents
+
+    documents.keep(A, "expense/again.pdf", PDF)
+    expense = make_expense(reading_failure="unavailable", reading_attempts=MAX_ATTEMPTS, file_key="expense/again.pdf")
+    gateway.reply(CHAT, json=wants({"supplier_name": "Kiosk"}))
+    worker.request("expense.reading.retry", {"id": str(expense.id)})
+    expense.refresh_from_db()
+    assert (expense.status, expense.reading_failure, expense.supplier_name) == ("to_review", "", "Kiosk")
+
+
+@pytest.mark.parametrize("failure", ["", "unsupported", "unreadable", "too_large"])
+def test_only_a_reading_waiting_may_mend_is_read_again(failure):
+    from live.errors import Conflict
+
+    expense = make_expense(reading_failure=failure)
+    with pytest.raises(Conflict) as refused:
+        run("expense.reading.retry", {"id": str(expense.id)})
+    assert refused.value.code == "expense.not_read_again"
 
 
 def test_an_answer_without_the_form_is_a_document_not_read(gateway, worker):

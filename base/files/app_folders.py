@@ -16,8 +16,6 @@ from live.errors import NotFound
 from live.meta import LiveAppConfig, all_live_app_configs
 from live.operations import UnknownOperation, get
 
-from base.operations import answer_if_on
-
 ATTRIBUTE = "files_folder"
 
 
@@ -31,10 +29,13 @@ def shown(ctx: OperationContext, configs: Iterable[LiveAppConfig]) -> list[dict]
     return folders
 
 
-def listing(ctx: OperationContext, app: str, folder: str, folders: list[dict]) -> dict:
-    """The content of ``folder`` of the folder ``app`` shows, as its query answers it for the caller."""
-    declared = next((shown for shown in folders if shown["app"] == app), None)
-    answer = answer_if_on(ctx, declared["list"], {"folder": folder}) if declared else None
+def listed_by(folders: list[dict], app: str) -> str | None:
+    """The query that lists the folder ``app`` shows the caller, or ``None`` when it shows none."""
+    return next((shown["list"] for shown in folders if shown["app"] == app), None)
+
+
+def listing(answer: Any, app: str, folder: str) -> dict:
+    """The content of ``folder`` of the folder ``app`` shows, from its query's ``answer`` (``None``: there is none)."""
     if answer is None:
         raise NotFound(gettext("That folder no longer exists. Refresh the list."), code="base.file_folder_missing")
     content = answer.model_dump()

@@ -314,6 +314,8 @@ class ReadingRecordIn(Schema):
     id: UUID
     proposal: Proposal | None = None
     failure: Failure = ""
+    #: The assistant said waiting may mend it: the reading is sent again later, while it has tries left.
+    retriable: bool = False
 
 
 class NothingIn(Schema):
