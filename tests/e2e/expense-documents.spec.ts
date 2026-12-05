@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import type { Provider } from './assistant-provider';
 import { A, capture, horizontalOverflow, hostPage, psql, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
-import { relayPass } from './outbox-relay';
+import { relayPassAndWait } from './outbox-relay';
 import { seededProvider } from './provider-helpers';
 
 const SHOTS = '/tmp/expense-kimi/screenshots';
@@ -76,7 +76,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await shown(page).getByTestId('expense-file-input').setInputFiles({ name: 'expense-e2e.pdf', mimeType: 'application/pdf', buffer: pdf });
           await uploaded;
           await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
-          relayPass('a', true);
+          await relayPassAndWait('a');
           expect(psql("select status || '|' || reading_failure || '|' || reading_attempts::text from expense_expense where file_name = 'expense-e2e.pdf'")).toBe('to_review||1');
           expect(provider?.seen.filter((seen) => seen.path === '/v1/chat/completions')).not.toHaveLength(0);
           await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
