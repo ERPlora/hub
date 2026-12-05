@@ -72,6 +72,12 @@ describe('PaymentsPage: the live list', () => {
     }
   });
 
+  it('keeps the longest status whole on one line rather than wrapping its pill', async () => {
+    const s = await setup();
+    const status = (s.props().columns as { key: string; minWidth?: string }[]).find((column) => column.key === 'status');
+    expect(status?.minWidth).toBe('10rem');
+  });
+
   it('searches and filters by status on the server, starting again from the first page', async () => {
     const s = await setup();
     await s.show();

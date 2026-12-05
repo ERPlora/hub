@@ -78,6 +78,8 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     key: 'status',
     label: t('redsys.payments.columns.status'),
     cell: 'status',
+    // «Devolución pendiente», the longest, on one line at 820 and 768.
+    minWidth: '10rem',
     format: (_, row) => t(`redsys.payments.status.${row.status}`),
     filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
   },
@@ -170,7 +172,8 @@ const actions = computed<DataTableAction<PaymentRowOut>[]>(() => [
   },
   { id: 'mark-paid', label: t('redsys.payments.actions.mark-paid'), icon: 'ion:checkmark-outline', color: 'success', hidden: (row) => !unconfirmed(row), loading: held },
   { id: 'mark-not-paid', label: t('redsys.payments.actions.mark-not-paid'), icon: 'ion:close-outline', color: 'danger', hidden: (row) => !unconfirmed(row), loading: held },
-  { id: 'retry', label: t('redsys.payments.actions.retry'), icon: 'ion:refresh-outline', showLabel: true, hidden: (row) => !refundPending(row), loading: held },
+  // No icon says «Retry»: the row writes it.
+  { id: 'retry', label: t('redsys.payments.actions.retry'), hidden: (row) => !refundPending(row), loading: held },
   { id: 'mark-done', label: t('redsys.payments.actions.mark-done'), icon: 'ion:checkmark-outline', color: 'success', hidden: (row) => !refundPending(row), loading: held },
 ]);
 

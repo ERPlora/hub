@@ -78,7 +78,7 @@ not confirmed and settle a refund that has not gone out. While there is a receip
 notification centre says so and brings you here.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:cbef871552c9 -->
+<!-- from WORKBOOK.md sha256:8e15bf4b9535 -->
 Menu **Redsys → Online payments**. List: When (the time if it is today, "Yesterday", or the date, on the business's
 clock), Check (the title of the Sales check, "Table 4"), Amount (with "Returned €5.00" below it if a part has been
 returned), Order (the number the payment has in Redsys's portal), Status and Receipt ("Printed", "To print" or "—" with
@@ -93,7 +93,7 @@ no sale), as a table or as cards. The statuses:
 - **Test payment**: it was made with the test terminal and charged nothing.
 
 Search "Search check or order…" and a **Status** filter; 50 per page. Per row, depending on its status: **Print receipt**
-(the printer icon) on a payment with a sale; **Mark as paid** (the check mark) and **Mark as not paid** (the cross) on an
+(the receipt icon) on a payment with a sale; **Mark as paid** (the check mark) and **Mark as not paid** (the cross) on an
 unconfirmed one; **Retry** and **Mark as returned** (the check mark) on one with a pending refund (with more than one, in
 its detail). Whoever cannot decide payments only sees **Print receipt**. It updates on its own. In a business with Online orders off, a notice says "Turn on Online
 orders so that tables can pay." to whoever can turn apps on.
