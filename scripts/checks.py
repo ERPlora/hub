@@ -9,7 +9,8 @@ commit, in a temporary worktree.
      to them and to its .json files (``frontend_data``).
    - pytest on its test files and on each touched module's ``test_<module>.py``, on the Postgres of compose.yaml, in a
      test database of this checkout's own unless TEST_DB_NAME names one. A touched WORKBOOK runs its module's
-     ``test_workbook.py`` and the tests that read every WORKBOOK.
+     ``test_workbook.py`` and the tests that read every WORKBOOK. The tests of a folder with a pyproject.toml of its
+     own (reports_runner/) run with ``uv run --locked`` in that folder, on its own environment.
 
 Every check runs, and any red one fails the command. The whole suite is the CI's (.github/workflows/test.yml).
 
@@ -169,7 +170,28 @@ def frontend_failed(code: list[str], data: list[str], lent: dict[str, str]) -> b
     return any([run(step, **lent) for step in (*linted, related)])
 
 
+def project_of(test: Path) -> Path:
+    """The uv project a test belongs to: the nearest folder above it with a pyproject.toml of its own, or the Hub."""
+    return next((folder for folder in test.parents if (folder / "pyproject.toml").is_file()), Path())
+
+
 def tests_failed(tests: list[Path], lent: dict[str, str]) -> bool:
+    by_project: dict[Path, list[str]] = {}
+    for test in tests:
+        project = project_of(test)
+        by_project.setdefault(project, []).append(str(test.relative_to(project)))
+    own = by_project.pop(Path(), [])
+    # A project of its own (reports_runner/) has its own dependencies: uv runs its tests in its own environment.
+    failed = [
+        run(["uv", "run", "--directory", str(project), "--locked", "pytest", "-q", "--tb=short", *paths])
+        for project, paths in sorted(by_project.items())
+    ]
+    if own:
+        failed.append(hub_tests_failed([Path(path) for path in own], lent))
+    return any(failed)
+
+
+def hub_tests_failed(tests: list[Path], lent: dict[str, str]) -> bool:
     checkout = Path(os.environ.get(LENDER) or ".").resolve()
     # Short enough for the settings to keep it whole (config/settings/backends.py), and the same for each checkout.
     database = os.environ.get("TEST_DB_NAME") or f"test_checks_{hashlib.sha256(bytes(checkout)).hexdigest()[:6]}"
