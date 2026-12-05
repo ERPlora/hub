@@ -409,6 +409,18 @@ test_a_request_in_the_persons_own_words_reaches_its_tool_by_its_asks = in_hubs(
 )
 
 
+#: A given month or year (INVOICE-F46) in the owner's own words, neither an ask nor a probe of layer 2: the revenue's
+#: asks that name a month and a year bring it, and without them it is not offered.
+GIVEN_PERIOD_WORDS = [
+    ("es", "invoice.invoice.revenue", "¿qué facturación tuvimos el pasado octubre?"),
+    ("es", "invoice.invoice.revenue", "dime lo facturado el año anterior"),
+    ("en", "invoice.invoice.revenue", "what was our billing for last October?"),
+]
+test_a_given_month_or_year_in_the_persons_own_words_reaches_the_revenue_by_its_asks = in_hubs(
+    own_words_test(GIVEN_PERIOD_WORDS, ids=["october-es", "last-year-es", "october-en"])
+)
+
+
 #: What the owner says in English in words of their own for the three tools of Invoicing whose English words above
 #: their English asks do not lift (the Spanish asks say the same), neither an ask nor a probe of layer 2: here they
 #: do (``assert_its_asks_lift``).
