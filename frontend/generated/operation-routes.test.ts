@@ -174,7 +174,7 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 63 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
+  it('binds the 64 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
     const sale = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('sale.')));
     expect(sale).toEqual({
       'sale.sale.list': { method: 'get', path: '/api/sale/sales' },
@@ -186,6 +186,7 @@ describe('OPERATION_ROUTES', () => {
       'sale.sale.today': { method: 'get', path: '/api/sale/sales/today' },
       'sale.sale.last_7_days': { method: 'get', path: '/api/sale/sales/last_7_days' },
       'sale.sale.by_staff': { method: 'get', path: '/api/sale/sales/by_staff' },
+      'sale.sale_line.list': { method: 'get', path: '/api/sale/sale_lines' },
       'sale.sale.complete_over_limit': { method: 'post', path: '/api/sale/sales/complete_over_limit' },
       'sale.sale.void': { method: 'post', path: '/api/sale/sales/void' },
       'sale.sale.print': { method: 'post', path: '/api/sale/sales/print' },

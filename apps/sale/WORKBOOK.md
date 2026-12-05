@@ -330,6 +330,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SALE-F40 | Ver los alérgenos de un plato al pedirlo | común | hecho |
 | SALE-F41 | Marcar la alergia del cliente en una línea | restaurante | hecho |
 | SALE-F42 | Elegir los suplementos de un plato del menú | restaurante | hecho |
+| SALE-F43 | Leer lo vendido línea a línea | común | hecho |
 
 ### SALE-F01 Vender y cobrar en efectivo
 Estado: hecho
@@ -1591,6 +1592,28 @@ platos se eligen sin opciones, como hoy.
 Implicados: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, MODIFIER-F06,
 MODIFIER-F07, MODIFIER-F08
 
+### SALE-F43 Leer lo vendido línea a línea
+Estado: hecho
+Vertical: común
+Actor: empleado (las líneas de sus ventas), responsable (las de todas)
+Pantalla: ninguna (la leen Informes y la API)
+Pasos:
+1. Informes, para contestar «¿qué productos se venden más y cuáles menos?» (REPORTS-F01), o una integración por la
+   API piden las líneas de las ventas con los mismos filtros que la lista de ventas: búsqueda por número o cliente,
+   estado, pago, cliente, profesional, días del negocio (incluidos) y total de la venta. El asistente no las lee
+   sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre todas las líneas y no sobre una página.
+2. Cada línea dice su venta (número, día del negocio, hora del cobro y estado), lo vendido (el producto, el nombre con
+   que lo imprime el tique y la categoría del producto; un servicio o un precio libre no tiene producto), la cantidad,
+   el precio por unidad, el descuento de la línea en %, el total de la línea y quién atendió la venta.
+3. Llegan de 100 en 100 como mucho, ordenadas por la hora del cobro o por el número de su venta y, dentro de cada venta,
+   por el orden del tique, en un sentido o en el contrario; sin decir nada, la venta más nueva primero.
+Entra: nada de otras apps.
+Sale: nada guardado. Cada persona recibe las líneas de las ventas que ve en la lista de ventas (SALE-F28): quien no ve
+las ventas de todos, solo las de las suyas.
+Si falla: sin el permiso de ver ventas, no se lee nada; un filtro que no se puede leer se rechaza en su campo, como en
+la lista de ventas.
+Implicados: SALE-F28, REPORTS-F01
+
 ## Qué comparten los verticales
 
 | Pieza compartida | Flujos que la usan |
@@ -1622,6 +1645,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las ventas, con búsqueda por número o cliente, filtros (estado, pago, cliente, profesional, días, total), orden y páginas (hasta 100); cada una dice si tiene algún documento fiscal pendiente | ver ventas | F28, F29 | `sale.sale.list` |
+| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total y quién atendió la venta; con los filtros de la lista de ventas, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
 | La venta grabada con una clave de intento de cobro | ver ventas | F06 | `sale.sale.by_idempotency_key` |
@@ -1778,6 +1802,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08). Un encargo para recoger o a domicilio abre su propia cuenta con ese origen y la manda a cocina para llevar o a domicilio; el de a domicilio suma la línea «Envío» de su zona a precio libre (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Cocina | Abre la comanda de cada ronda enviada y la pone al día cuando la cuenta se cobra entera, se anula o se anula una de sus líneas (KITCHEN-F05, KITCHEN-F27 a KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
+| Informes | Lee las ventas y sus líneas, con los permisos de quien pide, para calcular sus bloques (REPORTS-F01) | `sale.sale.list`, `sale.sale_line.list` |
 
 ### Quién puede qué
 

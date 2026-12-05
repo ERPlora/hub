@@ -308,6 +308,10 @@ msgstr "%(source)s no están disponibles: su app está apagada."
 msgid "the sales"
 msgstr "las ventas"
 
+#: sources.py:71
+msgid "the lines of the sales"
+msgstr "las líneas de las ventas"
+
 #: sources.py:68
 msgid "the products"
 msgstr "los productos"

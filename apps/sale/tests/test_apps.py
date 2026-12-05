@@ -140,8 +140,9 @@ def test_every_operation_is_described_for_the_assistant():
     # granted, a professional would count a session nobody spent), the note of a bill the device printed
     # (the assistant prints only through a printer), the steps of the charge sheet (its own layout: each step
     # writes through its own app), what an app that charges online asks for and the methods of the sales list's
-    # filter (the assistant reads the ones of the charge sheet), and a write says how risky it is
-    # (high: money moves or a sale is corrected); a read never asks to confirm.
+    # filter (the assistant reads the ones of the charge sheet), the lines of the sales (what sells most is asked in a
+    # Reports notebook, over every line), and a write says how risky it is (high: money moves or a sale is corrected);
+    # a read never asks to confirm.
     from live.operations import AI, INTERNAL, registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("sale.")}
@@ -163,6 +164,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.sale.record_invoice",
         "sale.sale.voucher_sold",
         "sale.sale.voucher_unsold",
+        "sale.sale_line.list",
         "sale.voucher_session.record",
     }
     for name, op in ops.items():

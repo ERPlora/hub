@@ -1376,6 +1376,7 @@
       "sale__sale__print": "Reimprimir el tique de una venta",
       "sale__sale__voucher_sold": "Quitar un bono vendido de la producción de quien lo vendió",
       "sale__sale__voucher_unsold": "Volver a contar un bono anulado en la producción de quien lo vendió",
+      "sale__sale_line__list": "Buscar las líneas de las ventas",
       "sale__settings__get": "Leer los ajustes de las ventas",
       "sale__settings__update": "Cambiar los ajustes de las ventas",
       "sale__letterhead__get": "Leer los datos del negocio que salen en los tiques",
@@ -3711,6 +3712,11 @@
         "voided": "Anulada"
       },
       "sale__sale": {
+        "completed": "Completada",
+        "refunded": "Devuelta",
+        "voided": "Anulada"
+      },
+      "sale__sale_line": {
         "completed": "Completada",
         "refunded": "Devuelta",
         "voided": "Anulada"

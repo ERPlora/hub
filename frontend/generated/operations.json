@@ -707,6 +707,10 @@
     "method": "get",
     "path": "/api/sale/sales"
   },
+  "sale.sale_line.list": {
+    "method": "get",
+    "path": "/api/sale/sale_lines"
+  },
   "sale.sale.complete": {
     "method": "post",
     "path": "/api/sale/sales"
