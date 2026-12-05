@@ -59,6 +59,16 @@ describe('ReportsPage', () => {
     expect(m.wrapper.getComponent(EmptyState).props('heading')).toBe('No reports yet');
   });
 
+  it('offers New report only in the empty state when there are no reports', async () => {
+    const m = await setup();
+    await m.result(m.stream, 'reports.report.list', EMPTY_PAGE);
+    expect(m.find('reports-new').exists()).toBe(false);
+    expect(m.find('reports-empty-new').exists()).toBe(true);
+    await m.result(m.stream, 'reports.report.list', PAGE);
+    expect(m.find('reports-new').exists()).toBe(true);
+    expect(m.find('reports-empty-new').exists()).toBe(false);
+  });
+
   it('shows a load error with Retry and an inactive app without cards', async () => {
     const m = await withCard();
     const id = m.stream.subs.find((sub) => sub.op === 'reports.report.list')!.id;
@@ -78,7 +88,7 @@ describe('ReportsPage', () => {
     const m = await setup();
     await m.result(m.stream, 'reports.report.list', EMPTY_PAGE);
     m.answerBy({ '/api/reports/sources': [200, { sources: SOURCES }] });
-    await m.find('reports-new').trigger('click');
+    await m.find('reports-empty-new').trigger('click');
     expect(m.find('report-source-picker').exists()).toBe(true);
     await ionValue(m.find('report-source-select').element, 'products');
     m.answerBy({ '/api/reports/reports': [201, { id: 'new-1' }] });

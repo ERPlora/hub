@@ -1,11 +1,21 @@
+import { resolveIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { block } from '../__tests__/fixtures';
-import { availableViews, chartOf, type ChartOutput, errorAction, figureText, tableOfChart, tableCell } from './outputs';
+import { availableViews, CHART_ICONS, chartOf, type ChartOutput, errorAction, figureText, tableOfChart, tableCell } from './outputs';
 
 const CHART: ChartOutput = { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [10, null] };
 
 describe('report outputs', () => {
+  it('gives every chart kind its own baked icon', () => {
+    expect(CHART_ICONS).toEqual({
+      line: 'ion:trending-up-outline',
+      bar: 'ion:bar-chart-outline',
+      list: 'ion:list-outline',
+    });
+    for (const icon of Object.values(CHART_ICONS)) expect(resolveIcon(icon), icon).toBeTruthy();
+  });
+
   it('formats figures in the language, converting currency from major to minor units', () => {
     const money = { currency: 'EUR', decimals: 2 };
     expect(figureText({ type: 'figure', label: 'Sales', value: 1234.5, format: 'currency' }, 'en', money)).toBe('€1,234.50');
@@ -14,10 +24,10 @@ describe('report outputs', () => {
     expect(figureText({ type: 'figure', label: 'Sales', value: null, format: 'number' }, 'en')).toBe('—');
   });
 
-  it('offers every supported view of a chart and its data as a table', () => {
+  it('offers the chart kinds of a chart, its data staying a table apart', () => {
     const withoutChart = { ...block(), result: { ...block().result!, outputs: [] } };
     expect(availableViews(withoutChart)).toEqual([]);
-    expect(availableViews({ ...block(), result: { ...block().result!, outputs: [CHART] } })).toEqual(['line', 'bar', 'list', 'table']);
+    expect(availableViews({ ...block(), result: { ...block().result!, outputs: [CHART] } })).toEqual(['line', 'bar', 'list']);
     expect(chartOf({ ...block(), result: { ...block().result!, outputs: [CHART] } })).toEqual(CHART);
     expect(tableOfChart(CHART)).toEqual({ type: 'table', columns: ['Sales by day', 'Value'], rows: [['Mon', 10], ['Tue', null]] });
   });

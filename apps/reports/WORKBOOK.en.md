@@ -81,21 +81,21 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:767e03b073b2 -->
+<!-- from WORKBOOK.md sha256:504db4beb582 -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list ("Sales · Card") and the
-period ("This month"), which is changed by tapping it. In the bar: **Save**; **Recalculate** (the icon of the arrows in
-a circle), which calculates all the blocks again; and **Export** (the download icon), with **PDF**, **Excel** and
-**Jupyter**.
+period ("This month"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
+calculates all the blocks again, **Export as PDF**, **Export as Excel** and **Download Jupyter notebook**.
 
 At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, the
 suggested questions for the data you can see come out above it; tapping one asks for it.
 
 Each **block** carries what was asked (small), the sentence, its figures in a row of figure cards and its chart, its
-table or its image. With a chart, the selector **Lines**, **Bars**, **List** or **Table** changes how it looks (only
-those its data allows). Under the block, **Ask for a change** (the pencil icon) opens the box to change that block. In
-its "⋮": **See the data**, **See the code**, **Repeat the calculation**, **Duplicate**, **Move up**, **Move down**,
-**Download CSV**, **Download image**, **Put on Home** (or **Remove from Home**) and **Delete**.
+table or its image. In its row, with a chart, the selector **Lines**, **Bars** or **List** changes how it looks (only
+those its data allows); beside it, **See the data** (the table icon), **See the code** and **Repeat the calculation**.
+In its "⋮": **Ask for a change** (the pencil icon), which opens the box to change that block, **Duplicate**, **Move
+up**, **Move down**, **Download CSV**, **Download image**, **Put on Home** (or **Remove from Home**) and **Delete**. On a
+narrow screen, the selector, **See the data** and **See the code** move into the "⋮".
 
 #### The block as a Home panel
 <!-- from WORKBOOK.md sha256:17c92e59ff3f -->
@@ -118,7 +118,7 @@ the suggested questions, without a block; with the month's messages spent, "You 
 messages this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:e86aa46ad432 -->
+<!-- from WORKBOOK.md sha256:a99ff359eb48 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -131,9 +131,9 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F07 | See, rename, duplicate and delete the reports | done | all |
 | REPORTS-F08 | Open a saved report, calculated with the data of now | done | all |
 | REPORTS-F09 | Analyze a list in a new report | done | all |
-| REPORTS-F10 | Export the report to PDF and to Excel | partial | all |
+| REPORTS-F10 | Export the report to PDF and to Excel | done | all |
 | REPORTS-F11 | Download a block's table as CSV and its chart as an image | partial | all |
-| REPORTS-F12 | Download the notebook for Jupyter | partial | all |
+| REPORTS-F12 | Download the notebook for Jupyter | done | all |
 
 ### REPORTS-F01 Calculate a block in the isolated environment
 <!-- from WORKBOOK.md sha256:e9d6002e5f07 -->
@@ -191,13 +191,13 @@ plan's assistant messages this month." with **See plans**. Offline or with the a
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:629ae28669bb -->
+<!-- from WORKBOOK.md sha256:ebbeff281b46 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Under the block, press **Ask for a change** (the pencil icon).
+1. In the block's "⋮", press **Ask for a change** (the pencil icon).
 2. Write the change: "sort it from lowest to highest", "only the card payments", "by weeks instead of by days".
 3. The block is calculated again in its place, with its steps, and stays changed, with what was asked as its title.
 In: the block, what is asked to change and the data the person can see.
@@ -207,15 +207,15 @@ both versions, the block is duplicated first (REPORTS-F05).
 Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Change the type of chart and see the data
-<!-- from WORKBOOK.md sha256:13baa91b27aa -->
+<!-- from WORKBOOK.md sha256:36e46bc4dc80 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. On a block with a chart, choose **Lines**, **Bars**, **List** or **Table**: the block is drawn that way at once.
-2. **See the data** (in its "⋮") opens the table with the values the chart draws, and **See the code** the block's
-   Python, read-only.
+1. On a block with a chart, choose **Lines**, **Bars** or **List**: the block is drawn that way at once.
+2. **See the data** (the table icon) opens under the chart the table with the values it draws, and **See the code** the
+   block's Python, read-only. On a narrow screen, all three are in its "⋮".
 In: the block already calculated.
 Out: the chosen type, kept with the block (`reports.block.updated`). It does not call the assistant, spends no messages
 and does not calculate again.
@@ -314,13 +314,13 @@ If it fails: without **Reports** turned on or without permission to ask for repo
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:2a85f13fd735 -->
-Status: partial — the server makes the PDF and the Excel; the notebook's **Export** menu is missing
+<!-- from WORKBOOK.md sha256:f43a9eb2ba78 -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Press **Export** (the download icon) and choose **PDF** or **Excel**.
+1. In the header's "⋮", choose **Export as PDF** or **Export as Excel**.
 2. The report is downloaded as you have it on screen: for each block, the last result you calculated yourself. Nothing
    is calculated again.
 3. The PDF carries the report's name, its period, who calculated it and when, and each block with what was asked, its
@@ -341,8 +341,8 @@ rest comes out the same. A file the calculation prepared does not go inside: it 
 Involved: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Download a block's table as CSV and its chart as an image
-<!-- from WORKBOOK.md sha256:0ff934cda01b -->
-Status: partial — the server makes the CSV; the block's menu and the image, which the screen makes, are missing
+<!-- from WORKBOOK.md sha256:f3d8dab9a5fa -->
+Status: partial — CSV already downloads from the block's menu; the image, which the screen makes, is missing
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
@@ -356,17 +356,17 @@ Out: the downloaded file, named after what was asked. The CSV carries the figure
 as `2026-11-30`, as the calculation gives them, so that any spreadsheet reads them. It does not calculate again nor
 spend messages.
 If it fails: a block without a table or a chart calculated by whoever looks does not offer **Download CSV**; if the
-download cannot be made, a short-lived notice says so.
+download cannot be made, feedback in the block says so.
 Involved: REPORTS-F04, REPORTS-F10
 
 ### REPORTS-F12 Download the notebook for Jupyter
-<!-- from WORKBOOK.md sha256:96649556052b -->
-Status: partial — the server makes the notebook; the notebook's **Export** menu is missing
+<!-- from WORKBOOK.md sha256:5ea8ff12800d -->
+Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Press **Export** and choose **Jupyter**.
+1. In the header's "⋮", choose **Download Jupyter notebook**.
 2. The notebook is downloaded in Jupyter's format (`.ipynb`): at the top, the report's name and its period; then, each
    block in its order, with what was asked as text and its calculation in Python as a code cell.
 In: the report with its blocks.

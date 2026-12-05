@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { flush, mountReports } from '../__tests__/mount-reports';
 import { reportRow } from '../__tests__/fixtures';
+import { popoverStub } from '../__tests__/popover';
 import ReportCard from './ReportCard.vue';
 
-async function setup(canManage = true) {
+const slowPopover = popoverStub('by-hand');
+
+async function setup(canManage = true, popover = popoverStub()) {
   const m = await mountReports(ReportCard, {
     props: { report: reportRow(), canManage, calculated: 'Dec 5, 2026, 11:00 AM' },
-    stubs: {
-      IonPopover: { props: ['isOpen'], template: '<div v-if="isOpen"><slot /></div>' },
-      IonLabel: { template: '<span><slot /></span>' },
-    },
+    stubs: { IonPopover: popover, IonLabel: { template: '<span><slot /></span>' } },
   });
   return m;
 }
@@ -59,5 +59,30 @@ describe('ReportCard', () => {
     expect(m.wrapper.text()).toContain('Guardado por Ana');
     expect(m.wrapper.text()).toContain('Calculado 5 dic 2026, 11:00');
     expect(m.find('report-menu-r1').attributes('aria-label')).toBe('Acciones del informe');
+  });
+
+  it('acts on the chosen option once its menu has gone, so a dialog it opens keeps the keyboard', async () => {
+    const m = await setup(true, slowPopover);
+    await m.find('report-menu-r1').trigger('click');
+    await m.find('report-rename-r1').trigger('click');
+    m.wrapper.findComponent(slowPopover).vm.$emit('willDismiss');
+    await flush();
+    expect(m.wrapper.emitted('rename')).toBeUndefined();
+    m.wrapper.findComponent(slowPopover).vm.$emit('didDismiss');
+    expect(m.wrapper.emitted('rename')).toEqual([[reportRow()]]);
+  });
+
+  it('keeps its menu open when opened again while its last closing is still finishing', async () => {
+    const m = await setup(true, slowPopover);
+    await m.find('report-menu-r1').trigger('click');
+    await m.find('report-duplicate-r1').trigger('click');
+    await m.find('report-menu-r1').trigger('click');
+    m.wrapper.findComponent(slowPopover).vm.$emit('didDismiss');
+    await flush();
+    expect(m.wrapper.emitted('duplicate')).toEqual([[reportRow()]]);
+    expect(m.find('report-duplicate-r1').exists()).toBe(true);
+    m.wrapper.findComponent(slowPopover).vm.$emit('willDismiss');
+    await flush();
+    expect(m.find('report-duplicate-r1').exists()).toBe(false);
   });
 });

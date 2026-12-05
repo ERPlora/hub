@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { InlineFeedback, type Money } from '@erplora/ui/components';
-import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonSkeletonText } from '@ionic/vue';
+import { useLiveClient } from '@erplora/ui/sdk';
+import { HubIcon, toastError, toastSuccess, useNarrowPage } from '@erplora/ui/shell';
+import { IonButton, IonInput, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { BlockOut, ChartView, Output, SourceOut } from '../operations';
-import { availableViews, chartOf, errorAction, tableOfChart } from '../lib/outputs';
+import { saveReportExport } from '../lib/exports';
+import { availableViews, CHART_ICONS, chartOf, errorAction, tableOfChart } from '../lib/outputs';
 import BlockMenu from './BlockMenu.vue';
 import BlockOutputs from './BlockOutputs.vue';
 
@@ -30,16 +32,24 @@ const emit = defineEmits<{
   download: [file: Extract<Output, { type: 'file' }>];
 }>();
 const t = useT();
+const client = useLiveClient();
+const narrow = useNarrowPage();
 const showCode = shallowRef(false);
 const showData = shallowRef(false);
 const editing = shallowRef(false);
 const changeText = shallowRef('');
+const csvPending = shallowRef(false);
+const csvError = shallowRef('');
 const chart = computed(() => chartOf(props.block));
 const views = computed(() => availableViews(props.block));
+// On a narrow screen the chart kinds, data and code move into the block's menu, which only a manager has.
+const folded = computed(() => props.canManage && narrow.value);
+const showKinds = computed(() => props.canManage && !folded.value && views.value.length > 0);
 const chartView = computed(() => props.block.chart || chart.value?.kind || '');
 const source = computed(() => props.block.sources.map((item: SourceOut) => item.label).join(', '));
 const recovery = computed(() => errorAction(props.block.result?.error?.code));
 const dataOutput = computed(() => (chart.value ? [tableOfChart(chart.value, t('reports.block.value'))] : []));
+const canExportCsv = computed(() => props.block.result?.outputs.some((output) => output.type === 'table' || output.type === 'chart') ?? false);
 
 async function copyCode(): Promise<void> {
   try {
@@ -47,6 +57,21 @@ async function copyCode(): Promise<void> {
     toastSuccess(t('reports.block.copied'));
   } catch (failure) {
     toastError(failure instanceof Error ? failure.message : t('reports.block.copyFailed'));
+  }
+}
+
+async function exportCsv(): Promise<void> {
+  if (csvPending.value) return;
+  csvPending.value = true;
+  csvError.value = '';
+  try {
+    const file = await client.api.call('reports.block.csv', { id: props.block.id });
+    await saveReportExport(file, t);
+  } catch (failure) {
+    const reason = failure instanceof Error ? failure.message : String(failure);
+    csvError.value = t('reports.block.exportFailed', { reason });
+  } finally {
+    csvPending.value = false;
   }
 }
 
@@ -79,27 +104,31 @@ function change(): void {
       </h2>
       <div class="report-block__actions">
         <template v-if="block.result?.status === 'done'">
-          <template
-            v-for="view in views"
-            :key="view"
+          <ion-segment
+            v-if="showKinds"
+            :value="chartView"
+            :aria-label="$t('reports.block.chartType')"
           >
-            <ion-button
-              v-if="canManage"
-              fill="clear"
+            <ion-segment-button
+              v-for="view in views"
+              :key="view"
+              :value="view"
               :data-testid="`block-${block.id}-chart-${view}`"
               :aria-label="$t(`reports.block.charts.${view}`)"
               :title="$t(`reports.block.charts.${view}`)"
               :aria-pressed="chartView === view"
               @click="emit('chart', block, view)"
             >
-              <HubIcon
-                slot="icon-only"
-                :name="view === 'line' ? 'ion:trending-up-outline' : view === 'bar' ? 'ion:apps-outline' : view === 'list' ? 'ion:list-outline' : 'ion:grid-outline'"
-              />
-            </ion-button>
-          </template>
+              <HubIcon :name="CHART_ICONS[view]" />
+            </ion-segment-button>
+          </ion-segment>
+          <span
+            v-if="showKinds"
+            class="report-block__separator"
+            aria-hidden="true"
+          />
           <ion-button
-            v-if="chart"
+            v-if="chart && !folded"
             fill="clear"
             :data-testid="`block-${block.id}-data`"
             :aria-label="$t('reports.block.data')"
@@ -113,6 +142,7 @@ function change(): void {
             />
           </ion-button>
           <ion-button
+            v-if="!folded"
             fill="clear"
             :data-testid="`block-${block.id}-code`"
             :aria-label="$t('reports.block.code')"
@@ -145,7 +175,15 @@ function change(): void {
           :block="block"
           :first="first ?? false"
           :last="last ?? false"
+          :views="views"
+          :chart-view="chartView"
+          :folded="folded"
+          :can-export-csv="canExportCsv"
           @edit="beginChange"
+          @chart="(changed, view) => emit('chart', changed, view)"
+          @data="showData = !showData"
+          @code="showCode = !showCode"
+          @csv="exportCsv"
           @duplicate="emit('duplicate', $event)"
           @up="emit('up', $event)"
           @down="emit('down', $event)"
@@ -154,6 +192,12 @@ function change(): void {
       </div>
     </header>
 
+    <InlineFeedback
+      v-if="csvError"
+      tone="danger"
+      :heading="csvError"
+      :data-testid="`block-${block.id}-export-error`"
+    />
     <div
       v-if="calculating"
       class="report-block__state"
@@ -280,7 +324,7 @@ function change(): void {
 
 .report-block__head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.25rem 0.5rem;
 }
@@ -303,15 +347,30 @@ function change(): void {
 
 .report-block__actions {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
   margin-inline-start: auto;
 }
 
 .report-block__actions ion-button,
+.report-block__actions ion-segment-button,
 .report-block__fold ion-button {
   min-width: 44px;
   min-height: 44px;
   margin: 0;
+}
+
+.report-block__actions ion-segment {
+  min-width: 0;
+  margin: 0;
+}
+
+.report-block__separator {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--ion-border-color);
 }
 
 .report-block__steps {

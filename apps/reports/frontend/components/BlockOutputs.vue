@@ -185,6 +185,19 @@ function rowsOf(output: TableOutput, index: number): unknown[][] {
 </template>
 
 <style scoped>
+.block-outputs .ep-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-block-end: 0.75rem;
+}
+
+.block-outputs .ep-stat-grid > * {
+  grid-column: auto;
+}
+
+.block-outputs .ep-stat-card {
+  min-height: 0;
+}
+
 .block-outputs__text {
   margin: 0 0 0.75rem;
   color: var(--ep-text-muted);

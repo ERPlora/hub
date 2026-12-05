@@ -48,6 +48,11 @@
       "saved": "Informe guardado",
       "saveFailed": "No se ha podido guardar el informe: {reason}",
       "recalculate": "Recalcular",
+      "exports": {
+        "pdf": "Exportar como PDF",
+        "excel": "Exportar como Excel",
+        "notebook": "Descargar cuaderno de Jupyter"
+      },
       "period": "Periodo",
       "empty": "¿Qué quieres ver?",
       "emptyMessage": "Pídelo con tus palabras o empieza por una sugerencia.",
@@ -81,13 +86,16 @@
       "copied": "Código copiado",
       "copyFailed": "No se ha podido copiar el código.",
       "data": "Ver los datos",
-      "charts": { "line": "Gráfico de líneas", "bar": "Gráfico de barras", "list": "Lista de barras", "table": "Tabla" },
+      "chartType": "Tipo de gráfico",
+      "charts": { "line": "Gráfico de líneas", "bar": "Gráfico de barras", "list": "Lista de barras" },
       "menu": "Acciones del bloque",
       "duplicate": "Duplicar",
       "up": "Subir",
       "down": "Bajar",
       "delete": "Eliminar",
       "recalculate": "Repetir el cálculo",
+      "csv": "Descargar CSV",
+      "exportFailed": "No se ha podido descargar el CSV: {reason}",
       "download": "Descargar el fichero",
       "image": "Imagen",
       "value": "Valor"
@@ -117,6 +125,7 @@
     "suggestions": {
       "salesMonth": "¿Cuánto vendí este mes?",
       "salesHours": "¿A qué horas vendo más?",
+      "saleLines": "¿Qué productos vendo más?",
       "products": "¿Qué productos son más caros?",
       "customers": "¿Cuántos clientes tengo?",
       "invoices": "¿Cuánto facturé este mes?",

@@ -1,7 +1,7 @@
 // Types of apps/reports/schemas.py for the SDK (`useLive`, `useCommand`, `client.api.call`). Written by hand, as
 // `frontend/sdk-types.ts` is: keep it in step with schemas.py and `frontend/generated/operations.json`.
 
-export type SourceKey = 'sales' | 'products' | 'customers' | 'invoices' | 'cash_sessions';
+export type SourceKey = 'sales' | 'sale_lines' | 'products' | 'customers' | 'invoices' | 'cash_sessions';
 export type PeriodKey =
   | ''
   | 'today'

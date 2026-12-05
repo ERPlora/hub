@@ -2,6 +2,7 @@ import type { BlockOut, ReportOut, ReportRowOut, SourceInfoOut } from '../operat
 
 export const SOURCES: SourceInfoOut[] = [
   { key: 'sales', label: 'Sales', operation: 'sale.sale.list', dated: true, columns: ['number', 'total'] },
+  { key: 'sale_lines', label: 'Sale lines', operation: 'sale.sale_line.list', dated: true, columns: ['name', 'quantity'] },
   { key: 'products', label: 'Products', operation: 'inventory.product.list', dated: false, columns: ['name', 'price'] },
 ];
 

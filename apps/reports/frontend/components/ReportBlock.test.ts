@@ -1,11 +1,25 @@
-import { describe, expect, it, vi } from 'vitest';
+import { HubIcon, resolveIcon } from '@erplora/ui/shell';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { narrowPage } from '../../../../base/frontend/__tests__/narrow-page';
 import { flush, mountReports } from '../__tests__/mount-reports';
 import { block } from '../__tests__/fixtures';
+import { popoverStub } from '../__tests__/popover';
 import ReportBlock from './ReportBlock.vue';
 
+const mocks = vi.hoisted(() => ({ saveExport: vi.fn(async () => true) }));
+vi.mock('../lib/exports', async (importOriginal) => ({
+  ...((await importOriginal()) as object),
+  saveReportExport: mocks.saveExport,
+}));
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
+
+beforeEach(() => {
+  narrowPage.value = false;
+});
+
 const stubs = {
-  IonPopover: { props: ['isOpen'], template: '<div v-if="isOpen"><slot /></div>' },
+  IonPopover: popoverStub(),
   IonLabel: { template: '<span><slot /></span>' },
 };
 
@@ -65,6 +79,53 @@ describe('ReportBlock', () => {
     expect(m.wrapper.emitted('change')?.[0][0]).toMatchObject({ request: 'Group by week' });
   });
 
+  it('groups the chart kinds apart from data and code, each with its own baked icon', async () => {
+    const m = await setup();
+    const iconsIn = (selector: string): string[] => {
+      const part = m.wrapper.get(selector).element;
+      return m.wrapper.findAllComponents(HubIcon).filter((icon) => part.contains(icon.element)).map((icon) => icon.props('name'));
+    };
+    expect(m.wrapper.get('ion-segment').attributes('aria-label')).toBe('Chart type');
+    const kinds = iconsIn('ion-segment');
+    expect(kinds).toEqual(['ion:trending-up-outline', 'ion:bar-chart-outline', 'ion:list-outline']);
+    expect(m.find('block-b1-chart-table').exists()).toBe(false);
+    const row = iconsIn('.report-block__actions');
+    expect(row).toEqual([...kinds, 'ion:grid-outline', 'ion:code-slash-outline', 'ion:refresh-outline', 'ion:ellipsis-vertical']);
+    for (const icon of row) expect(resolveIcon(icon), icon).toBeTruthy();
+    const after = m.wrapper.get('ion-segment').element.nextElementSibling!;
+    expect(after.getAttribute('aria-hidden')).toBe('true');
+    expect(after.nextElementSibling!.getAttribute('data-testid')).toBe('block-b1-data');
+  });
+
+  it('folds the chart kinds, data and code into its menu on a narrow screen', async () => {
+    narrowPage.value = true;
+    const m = await setup();
+    expect(m.wrapper.find('ion-segment').exists()).toBe(false);
+    expect(m.find('block-b1-data').exists()).toBe(false);
+    expect(m.find('block-b1-code').exists()).toBe(false);
+    expect(m.find('block-b1-recalculate').exists()).toBe(true);
+    await m.find('block-b1-menu').trigger('click');
+    await m.find('block-b1-chart-bar').trigger('click');
+    expect(m.wrapper.emitted('chart')?.[0]).toEqual([block(), 'bar']);
+    await m.find('block-b1-menu').trigger('click');
+    expect(m.find('block-b1-chart-line').exists()).toBe(true);
+    expect(m.find('block-b1-chart-list').exists()).toBe(true);
+    await m.find('block-b1-data').trigger('click');
+    expect(m.find('block-b1-data-panel').text()).toContain('Mon');
+    await m.find('block-b1-menu').trigger('click');
+    await m.find('block-b1-code').trigger('click');
+    expect(m.find('block-b1-code-panel').exists()).toBe(true);
+  });
+
+  it('does not repeat the row tools in its menu on a wide screen', async () => {
+    const m = await setup();
+    await m.find('block-b1-menu').trigger('click');
+    const menu = m.wrapper.get('[role="menu"]');
+    for (const tool of ['chart-line', 'chart-bar', 'chart-list', 'data', 'code']) {
+      expect(menu.find(`[data-testid="block-b1-${tool}"]`).exists(), tool).toBe(false);
+    }
+  });
+
   it('switches chart type and opens data and read-only code with copy', async () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
@@ -96,12 +157,44 @@ describe('ReportBlock', () => {
     }
   });
 
+  it('downloads CSV for a table block with its id through a GET', async () => {
+    const table = { ...block(), result: { ...block().result!, outputs: [{ type: 'table' as const, columns: ['Day'], rows: [['Mon']] }] } };
+    const file = { filename: 'block.csv', content_type: 'text/csv', content_base64: btoa('Day\nMon') };
+    const m = await setup({ block: table });
+    mocks.saveExport.mockClear();
+    m.answerBy({ '/api/reports/blocks/csv': [200, file] });
+    await m.find('block-b1-menu').trigger('click');
+    await m.find('block-b1-csv').trigger('click');
+    await flush();
+    expect(m.sent().find((call) => call.path === '/api/reports/blocks/csv')).toMatchObject({ method: 'GET', query: { id: 'b1' } });
+    expect(mocks.saveExport).toHaveBeenCalledWith(file, expect.any(Function));
+  });
+
+  it('keeps a CSV 404 as inline feedback in its block', async () => {
+    const m = await setup();
+    m.answerBy({ '/api/reports/blocks/csv': [404, { error: { code: 'not_found', message: 'No table to export' } }] });
+    await m.find('block-b1-menu').trigger('click');
+    await m.find('block-b1-csv').trigger('click');
+    await flush();
+    expect(m.find('block-b1-export-error').text()).toContain('No table to export');
+  });
+
+  it('does not offer CSV without a table or a chart', async () => {
+    const text = { ...block(), result: { ...block().result!, outputs: [{ type: 'text' as const, text: 'Done' }] } };
+    const m = await setup({ block: text });
+    await m.find('block-b1-menu').trigger('click');
+    expect(m.find('block-b1-csv').exists()).toBe(false);
+  });
+
   it('keeps data, code and recalculation available without management permission', async () => {
-    const m = await setup({ canManage: false });
-    expect(m.find('block-b1-code').exists()).toBe(true);
-    expect(m.find('block-b1-data').exists()).toBe(true);
-    expect(m.find('block-b1-recalculate').exists()).toBe(true);
-    expect(m.find('block-b1-menu').exists()).toBe(false);
-    expect(m.find('block-b1-chart-bar').exists()).toBe(false);
+    for (const narrow of [false, true]) {
+      narrowPage.value = narrow;
+      const m = await setup({ canManage: false });
+      expect(m.find('block-b1-code').exists()).toBe(true);
+      expect(m.find('block-b1-data').exists()).toBe(true);
+      expect(m.find('block-b1-recalculate').exists()).toBe(true);
+      expect(m.find('block-b1-menu').exists()).toBe(false);
+      expect(m.find('block-b1-chart-bar').exists()).toBe(false);
+    }
   });
 });

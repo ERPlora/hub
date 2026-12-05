@@ -1,10 +1,16 @@
 import { formatMoney, formatQuantity, type Money } from '@erplora/ui/components';
 
-import type { BlockOut, ChartView, Output } from '../operations';
+import type { BlockOut, ChartKind, Output } from '../operations';
 
 export type ChartOutput = Extract<Output, { type: 'chart' }>;
 export type TableOutput = Extract<Output, { type: 'table' }>;
 export type Recovery = 'retry' | 'change' | 'none';
+
+export const CHART_ICONS: Record<ChartKind, string> = {
+  line: 'ion:trending-up-outline',
+  bar: 'ion:bar-chart-outline',
+  list: 'ion:list-outline',
+};
 
 export function figureText(output: Extract<Output, { type: 'figure' }>, locale: string, money?: Money): string {
   if (output.value === null) return '—';
@@ -17,8 +23,8 @@ export function chartOf(block: BlockOut): ChartOutput | undefined {
   return block.result?.outputs.find((output): output is ChartOutput => output.type === 'chart');
 }
 
-export function availableViews(block: BlockOut): ChartView[] {
-  return chartOf(block) ? ['line', 'bar', 'list', 'table'] : [];
+export function availableViews(block: BlockOut): ChartKind[] {
+  return chartOf(block) ? ['line', 'bar', 'list'] : [];
 }
 
 export function tableOfChart(chart: ChartOutput, valueLabel = 'Value'): TableOutput {

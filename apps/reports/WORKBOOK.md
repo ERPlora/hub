@@ -80,18 +80,18 @@ caja para pedir.
 #### Detalle
 Se abre con **Nuevo informe**, con **Analizar** desde una lista o al abrir un informe guardado. Arriba, el nombre del
 informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista («Ventas · Tarjeta»)
-y el periodo («Este mes»), que se cambia tocándolo. En la barra: **Guardar**; **Recalcular** (el icono de las flechas en
-círculo), que calcula de nuevo todos los bloques; y **Exportar** (el icono de descarga), con **PDF**, **Excel** y
-**Jupyter**.
+y el periodo («Este mes»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
+de nuevo todos los bloques, **Exportar como PDF**, **Exportar como Excel** y **Descargar cuaderno de Jupyter**.
 
 Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen las
 preguntas sugeridas de los datos que puedes ver; al tocar una, se pide.
 
 Cada **bloque** lleva lo que se pidió (en pequeño), la frase, sus cifras en una fila de tarjetas de cifra y su gráfico,
-su tabla o su imagen. Con un gráfico, el selector **Líneas**, **Barras**, **Lista** o **Tabla** cambia cómo se ve (solo
-los que admiten sus datos). Bajo el bloque, **Pedir un cambio** (el icono del lápiz) abre la caja para cambiar ese
-bloque. En su «⋮»: **Ver los datos**, **Ver el código**, **Repetir el cálculo**, **Duplicar**, **Subir**, **Bajar**,
-**Descargar CSV**, **Descargar imagen**, **Poner en Inicio** (o **Quitar de Inicio**) y **Eliminar**.
+su tabla o su imagen. En su fila, con un gráfico, el selector **Líneas**, **Barras** o **Lista** cambia cómo se ve
+(solo los que admiten sus datos); al lado, **Ver los datos** (el icono de la tabla), **Ver el código** y **Repetir el
+cálculo**. En su «⋮»: **Pedir un cambio** (el icono del lápiz), que abre la caja para cambiar ese bloque, **Duplicar**,
+**Subir**, **Bajar**, **Descargar CSV**, **Descargar imagen**, **Poner en Inicio** (o **Quitar de Inicio**) y
+**Eliminar**. En una pantalla estrecha, el selector, **Ver los datos** y **Ver el código** pasan al «⋮».
 
 #### El bloque como panel de Inicio
 Un bloque puesto en Inicio es un panel más del tablero: su primera cifra, su gráfico o su lista con barras, con el
@@ -124,9 +124,9 @@ sugeridas, sin bloque; con los mensajes del mes gastados, «Has usado los mensaj
 | REPORTS-F07 | Ver, renombrar, duplicar y eliminar los informes | hecho | todas |
 | REPORTS-F08 | Abrir un informe guardado, calculado con los datos de ahora | hecho | todas |
 | REPORTS-F09 | Analizar una lista en un informe nuevo | hecho | todas |
-| REPORTS-F10 | Exportar el informe a PDF y a Excel | parcial | todas |
+| REPORTS-F10 | Exportar el informe a PDF y a Excel | hecho | todas |
 | REPORTS-F11 | Descargar la tabla de un bloque en CSV y su gráfico como imagen | parcial | todas |
-| REPORTS-F12 | Descargar el cuaderno para Jupyter | parcial | todas |
+| REPORTS-F12 | Descargar el cuaderno para Jupyter | hecho | todas |
 | REPORTS-F13 | Poner un bloque en Inicio como panel | no hecho | todas |
 | REPORTS-F14 | Cambiar el periodo del informe | hecho | todas |
 
@@ -188,7 +188,7 @@ Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. Bajo el bloque, pulsa **Pedir un cambio** (el icono del lápiz).
+1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
 3. El bloque se calcula de nuevo en su sitio, con sus pasos, y queda cambiado, con lo pedido como título.
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
@@ -203,9 +203,9 @@ Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. En un bloque con gráfico, elige **Líneas**, **Barras**, **Lista** o **Tabla**: el bloque se pinta así al momento.
-2. **Ver los datos** (en su «⋮») abre la tabla con los valores que pinta el gráfico, y **Ver el código** el Python del
-   bloque, de solo lectura.
+1. En un bloque con gráfico, elige **Líneas**, **Barras** o **Lista**: el bloque se pinta así al momento.
+2. **Ver los datos** (el icono de la tabla) abre bajo el gráfico la tabla con los valores que pinta, y **Ver el código**
+   el Python del bloque, de solo lectura. En una pantalla estrecha, los tres están en su «⋮».
 Entra: el bloque ya calculado.
 Sale: el tipo elegido, que se guarda con el bloque (`reports.block.updated`). No llama al asistente, no gasta mensajes y
 no calcula otra vez.
@@ -299,12 +299,12 @@ Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botó
 Implicados: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Exportar el informe a PDF y a Excel
-Estado: parcial — el servidor hace el PDF y el Excel; falta el menú **Exportar** del cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. Pulsa **Exportar** (el icono de descarga) y elige **PDF** o **Excel**.
+1. En el «⋮» de la cabecera, elige **Exportar como PDF** o **Exportar como Excel**.
 2. Se descarga el informe tal como lo tienes en pantalla: de cada bloque, el último resultado que calculaste tú. No se
    calcula nada otra vez.
 3. El PDF lleva el nombre del informe, su periodo, quién lo calculó y cuándo, y cada bloque con lo que se pidió, su
@@ -325,7 +325,7 @@ sale igual. Un fichero que haya preparado el cálculo no va dentro: se descarga 
 Implicados: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Descargar la tabla de un bloque en CSV y su gráfico como imagen
-Estado: parcial — el servidor hace el CSV; faltan el menú del bloque y la imagen, que la hace la pantalla
+Estado: parcial — el CSV ya se descarga desde el menú del bloque; falta la imagen, que la hace la pantalla
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -337,16 +337,16 @@ Entra: el último resultado del bloque que calculó quien descarga.
 Sale: el fichero descargado, con lo que se pidió por nombre. El CSV lleva las cifras con punto decimal y las fechas como
 `2026-11-30`, como las da el cálculo, para que cualquier hoja de cálculo las lea. No calcula otra vez ni gasta mensajes.
 Si falla: un bloque sin tabla ni gráfico calculados por quien mira no ofrece **Descargar CSV**; si la descarga no se
-puede hacer, un aviso efímero lo dice.
+puede hacer, un aviso en el bloque lo dice.
 Implicados: REPORTS-F04, REPORTS-F10
 
 ### REPORTS-F12 Descargar el cuaderno para Jupyter
-Estado: parcial — el servidor hace el cuaderno; falta el menú **Exportar** del cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. Pulsa **Exportar** y elige **Jupyter**.
+1. En el «⋮» de la cabecera, elige **Descargar cuaderno de Jupyter**.
 2. Se descarga el cuaderno en el formato de Jupyter (`.ipynb`): arriba, el nombre del informe y su periodo; después,
    cada bloque en su orden, con lo que se pidió como texto y su cálculo en Python como celda de código.
 Entra: el informe con sus bloques.

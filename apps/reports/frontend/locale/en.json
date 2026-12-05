@@ -48,6 +48,11 @@
       "saved": "Report saved",
       "saveFailed": "The report could not be saved: {reason}",
       "recalculate": "Recalculate",
+      "exports": {
+        "pdf": "Export as PDF",
+        "excel": "Export as Excel",
+        "notebook": "Download Jupyter notebook"
+      },
       "period": "Period",
       "empty": "What would you like to see?",
       "emptyMessage": "Ask in your own words or start with a suggestion.",
@@ -81,13 +86,16 @@
       "copied": "Code copied",
       "copyFailed": "The code could not be copied.",
       "data": "View data",
-      "charts": { "line": "Line chart", "bar": "Bar chart", "list": "Bar list", "table": "Table" },
+      "chartType": "Chart type",
+      "charts": { "line": "Line chart", "bar": "Bar chart", "list": "Bar list" },
       "menu": "Block actions",
       "duplicate": "Duplicate",
       "up": "Move up",
       "down": "Move down",
       "delete": "Delete",
       "recalculate": "Repeat calculation",
+      "csv": "Download CSV",
+      "exportFailed": "The CSV could not be downloaded: {reason}",
       "download": "Download file",
       "image": "Image",
       "value": "Value"
@@ -117,6 +125,7 @@
     "suggestions": {
       "salesMonth": "How much did I sell this month?",
       "salesHours": "At what times do I sell most?",
+      "saleLines": "Which products do I sell most?",
       "products": "Which products are most expensive?",
       "customers": "How many customers do I have?",
       "invoices": "How much did I invoice this month?",

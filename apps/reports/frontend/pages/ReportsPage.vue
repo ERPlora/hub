@@ -34,6 +34,7 @@ const renameTitle = shallowRef('');
 const pending = shallowRef(false);
 const rows = computed(() => data.value?.rows ?? []);
 const filtered = computed(() => search.value.trim() !== '');
+const showNew = computed(() => canManage.value && (rows.value.length > 0 || filtered.value));
 const inactive = computed(() => error.value?.code === 'app_inactive');
 const forbidden = computed(() => error.value?.code === 'permission_denied');
 
@@ -119,7 +120,7 @@ const calculated = (report: ReportRowOut) => (report.calculated_at ? formatDateT
   >
     <template #actions>
       <ion-button
-        v-if="canManage"
+        v-if="showNew"
         data-testid="reports-new"
         :disabled="pending"
         @click="newReport"

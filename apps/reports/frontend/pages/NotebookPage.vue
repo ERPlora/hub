@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { EmptyState, FormModal, InlineFeedback, useAssistant, useConfirm } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
-import { IonButton, IonChip, IonInput, IonItem, IonLabel, IonList, IonPopover, IonSkeletonText } from '@ionic/vue';
+import { IonButton, IonChip, IonInput, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
@@ -11,14 +12,17 @@ import { useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { BlockOut, Output, ReportPeriodIn, SourceOut } from '../operations';
 import NotebookComposer from '../components/NotebookComposer.vue';
+import NotebookMenu from '../components/NotebookMenu.vue';
 import NotebookNotices from '../components/NotebookNotices.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
 import { useNotebook } from '../composables/useNotebook';
 import { useNotebookTools } from '../composables/useNotebookTools';
+import { REPORT_EXPORT_OPERATIONS, type ReportExportKind, saveReportExport } from '../lib/exports';
 
 const props = defineProps<{ id: string }>();
 const t = useT();
+const client = useLiveClient();
 const session = useSession();
 const money = useBusinessMoney();
 const assistant = useAssistant();
@@ -34,6 +38,7 @@ const saveOpen = shallowRef(false);
 const saveTitle = shallowRef('');
 const periodOpen = shallowRef(false);
 const menuOpen = shallowRef(false);
+const exporting = shallowRef<ReportExportKind | null>(null);
 const { planUrl } = usePlanLink();
 
 function onBlock(block: BlockOut): void {
@@ -53,7 +58,7 @@ const title = computed({
   get: () => notebook.report.value?.title ?? '',
   set: (value: string) => notebook.setTitle(value),
 });
-const pageTitle = computed(() => title.value || t('reports.notebook.untitled'));
+const pageTitle = computed(() => t('reports.title'));
 const lastError = computed(() => {
   const bubble = assistant.state.thread.bubbles.at(-1);
   return bubble?.error ?? '';
@@ -63,6 +68,7 @@ const suggestions = computed(() => {
   const all = [
     ['sales', 'salesMonth'],
     ['sales', 'salesHours'],
+    ['sale_lines', 'saleLines'],
     ['products', 'products'],
     ['customers', 'customers'],
     ['invoices', 'invoices'],
@@ -168,6 +174,19 @@ async function remove(block: BlockOut): Promise<void> {
     confirmLabel: t('reports.notebook.deleteBlockConfirm'),
   });
   if (accepted) await run(() => notebook.delete(block.id));
+}
+
+async function exportReport(kind: ReportExportKind): Promise<void> {
+  if (exporting.value) return;
+  exporting.value = kind;
+  try {
+    const file = await client.api.call(REPORT_EXPORT_OPERATIONS[kind], { id: props.id });
+    await saveReportExport(file, t);
+  } catch (failure) {
+    toastError(t('reports.actionFailed', { reason: reason(failure) }));
+  } finally {
+    exporting.value = null;
+  }
 }
 
 async function download(file: Extract<Output, { type: 'file' }>): Promise<void> {
@@ -357,25 +376,12 @@ function sourceValues(source: SourceOut): string {
         </footer>
       </div>
     </div>
-    <ion-popover
-      :is-open="menuOpen"
-      @did-dismiss="menuOpen = false"
-    >
-      <ion-list role="menu">
-        <ion-item
-          button
-          role="menuitem"
-          data-testid="notebook-recalculate"
-          @click="menuOpen = false; notebook.recalculateAll()"
-        >
-          <HubIcon
-            slot="start"
-            name="ion:refresh-outline"
-          />
-          <ion-label>{{ $t('reports.notebook.recalculate') }}</ion-label>
-        </ion-item>
-      </ion-list>
-    </ion-popover>
+    <NotebookMenu
+      v-model:open="menuOpen"
+      :pending="exporting"
+      @recalculate="notebook.recalculateAll()"
+      @download="exportReport"
+    />
     <FormModal
       v-model:open="saveOpen"
       :title="$t('reports.notebook.saveTitle')"
@@ -484,6 +490,7 @@ function sourceValues(source: SourceOut): string {
 @container (min-width: 1000px) {
   .notebook__layout {
     display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-columns: 340px minmax(0, 1fr);
   }
 

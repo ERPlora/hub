@@ -17,12 +17,20 @@ const emit = defineEmits<{
   delete: [report: ReportRowOut];
 }>();
 const menuOpen = shallowRef(false);
+// What was picked runs once the menu has gone: a dialog opened while it still closes loses the keyboard to it.
+let picked: 'rename' | 'duplicate' | 'delete' | undefined;
 
 function choose(action: 'rename' | 'duplicate' | 'delete'): void {
+  picked = action;
   menuOpen.value = false;
+}
+
+function dismissed(): void {
+  const action = picked;
+  picked = undefined;
   if (action === 'rename') emit('rename', props.report);
   else if (action === 'duplicate') emit('duplicate', props.report);
-  else emit('delete', props.report);
+  else if (action === 'delete') emit('delete', props.report);
 }
 </script>
 
@@ -73,7 +81,8 @@ function choose(action: 'rename' | 'duplicate' | 'delete'): void {
     <ion-popover
       :is-open="menuOpen"
       :aria-label="$t('reports.card.actions')"
-      @did-dismiss="menuOpen = false"
+      @will-dismiss="menuOpen = false"
+      @did-dismiss="dismissed"
     >
       <ion-list role="menu">
         <ion-item
