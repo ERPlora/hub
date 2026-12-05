@@ -13,6 +13,7 @@ from ninja import Query, Router
 from ninja.decorators import decorate_view
 
 from apps.invoice import queries, services
+from apps.invoice.schemas.catalog import CatalogItemListIn
 from apps.invoice.schemas.document_templates import TemplateCreateIn, TemplateLogoIn, TemplateRefIn, TemplateUpdateIn
 from apps.invoice.schemas.emails import (
     EmailCopyIn,
@@ -153,6 +154,11 @@ async def email_send(request, data: SendEmailIn):
 @bind(router, "invoice.invoice.line_defaults", "/invoice/invoices/line_defaults")
 async def invoice_line_defaults(request):
     return await run_operation(request, queries.invoices.line_defaults)
+
+
+@bind(router, "invoice.catalog_item.search", "/invoice/catalog_items")
+async def catalog_item_list(request, params: Query[CatalogItemListIn]):
+    return await run_operation(request, queries.catalog.list_catalog_items, params)
 
 
 @bind(router, "invoice.invoice.create", "/invoice/invoices", status=201)

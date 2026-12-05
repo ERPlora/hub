@@ -1582,6 +1582,16 @@ msgctxt "document block"
 msgid "Table of lines"
 msgstr "Tabla de líneas"
 
+#: line_kinds.py
+msgctxt "catalog item"
+msgid "Product"
+msgstr "Producto"
+
+#: line_kinds.py
+msgctxt "catalog item"
+msgid "Service"
+msgstr "Servicio"
+
 #: templates/invoice/invoice.html
 msgid "Attention of"
 msgstr "A la atención de"
