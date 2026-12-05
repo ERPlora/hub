@@ -316,5 +316,9 @@ class ReadingRecordIn(Schema):
     failure: Failure = ""
 
 
+class NothingIn(Schema):
+    pass
+
+
 class CountOut(Schema):
     count: int

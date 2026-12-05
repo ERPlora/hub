@@ -14,7 +14,7 @@ import pypdfium2 as pdfium
 import pytest
 from django.core.files.storage import storages
 from django.utils import timezone, translation
-from live.context import OperationContext, Scope
+from live.context import OperationContext, Scope, system_context
 from live.operations import get
 
 from base.permissions import permissions_of_role
@@ -46,6 +46,11 @@ PNG = base64.b64decode(
 def ctx_for(role: str = "hub_admin", scope: Scope = A, actor: object = "tester", language: str = "en") -> OperationContext:
     """The context a caller with ``role`` on ``scope`` gets, as ``base.permissions`` computes it."""
     return OperationContext(scope=scope, actor=actor, permissions=permissions_of_role(role), language=language)
+
+
+def as_system(scope: Scope = A) -> OperationContext:
+    """The worker's context: the system, holding every permission."""
+    return system_context(scope)
 
 
 def run(name: str, data=None, ctx: OperationContext | None = None):

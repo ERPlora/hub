@@ -1,0 +1,147 @@
+"""Reading a document (EXPENSE-F03, F16): never in the request that uploads it; the worker sends it to the assistant with
+the one tool it must answer with, and the expense is left «To review» with what was read, or with why it was not."""
+
+import datetime as dt
+import json
+
+import pytest
+from django.utils import timezone
+from live.models import OutboxEvent
+
+from apps.expense.tests.conftest import CHAT, HUB_DB, PDF, PNG, QUOTA, A, as_system, make_expense, run
+from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
+
+pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_files", "no_pauses")]
+
+READ = {
+    "kind": "invoice",
+    "supplier_name": "Iberdrola Clientes",
+    "supplier_tax_id": "A95758389",
+    "number": "F-2026-12",
+    "issue_date": "2026-03-14",
+    "tax_lines": [{"base": 100, "rate": 21, "tax": 21}],
+    "total": 999,
+    "category": "supplies",
+    "paid": False,
+}
+
+
+def wants(arguments: dict) -> dict:
+    call = {"type": "function_call", "call_id": "c1", "name": "record_expense", "arguments": json.dumps(arguments)}
+    return {"output": [call], "continuation": "t", "quota": QUOTA}
+
+
+def uploaded(worker, content=PDF, name="march.pdf"):
+    import base64
+
+    data = {"name": name, "content_base64": base64.b64encode(content).decode()}
+    return worker.request("expense.expense.upload", data).expense
+
+
+def expense_of(answer):
+    from apps.expense.models import Expense
+
+    return Expense.objects.get(pk=answer.id)
+
+
+def test_the_upload_answers_at_once_and_the_worker_reads_the_pdf(gateway, worker):
+    gateway.reply(CHAT, json=wants(READ))
+    answer = uploaded(worker)
+    assert (answer.status, gateway.sent(CHAT)) == ("reading", [])
+    worker()
+    [seen] = gateway.sent(CHAT)
+    assert signed(seen)
+    assert (seen.body["hub"], seen.body["tool_choice"]) == (A.key, "record_expense")
+    assert [tool["name"] for tool in seen.body["tools"]] == ["record_expense"]
+    [message] = seen.body["messages"]
+    assert message["content"][1]["type"] == "input_file"
+    expense = expense_of(answer)
+    assert (expense.status, expense.reading_failure, expense.resume_at) == ("to_review", "", None)
+    assert (expense.supplier_name, expense.number, expense.issue_date) == ("Iberdrola Clientes", "F-2026-12", dt.date(2026, 3, 14))
+    # The total is worked out from the tax lines, not taken as read.
+    assert expense.total == 12100
+    assert OutboxEvent.objects.filter(name="expense.expense.read").count() == 1
+
+
+def test_a_photo_is_sent_smaller_as_an_image(gateway, worker):
+    gateway.reply(CHAT, json=wants({"supplier_name": "Kiosk"}))
+    uploaded(worker, PNG, "ticket.png")
+    worker()
+    [seen] = gateway.sent(CHAT)
+    assert seen.body["messages"][0]["content"][1]["image_url"]["url"].startswith("data:image/webp;base64,")
+
+
+@pytest.mark.parametrize(
+    ("status", "error", "failure"),
+    [
+        (429, {"code": "assistant.quota_exceeded", "retriable": False}, "quota"),
+        (502, {"code": "assistant.provider_rejected", "retriable": False}, "unreadable"),
+        (413, {"code": "payload_too_large", "retriable": False}, "too_large"),
+        (503, {"code": "assistant.tool_choice_unsupported", "retriable": False}, "unavailable"),
+    ],
+)
+def test_what_waiting_does_not_mend_leaves_it_to_fill_by_hand_with_its_reason(gateway, worker, status, error, failure):
+    gateway.reply(CHAT, status=status, json={"error": {"message": "x", **error}})
+    expense = expense_of(uploaded(worker))
+    worker()
+    expense.refresh_from_db()
+    assert (expense.status, expense.reading_failure, expense.supplier_name) == ("to_review", failure, "")
+
+
+def test_an_assistant_that_never_answers_is_tried_three_times(gateway, worker):
+    for _ in range(3):
+        gateway.reply(CHAT, status=502, json={"error": {"code": "assistant.provider_unavailable", "retriable": True}})
+    expense = expense_of(uploaded(worker))
+    worker()
+    expense.refresh_from_db()
+    assert (len(gateway.sent(CHAT)), expense.reading_failure) == (3, "unavailable")
+
+
+def test_an_answer_without_the_form_is_a_document_not_read(gateway, worker):
+    gateway.reply(CHAT, json={"output": [{"type": "message", "content": [{"type": "output_text", "text": "?"}]}]})
+    expense = expense_of(uploaded(worker))
+    worker()
+    expense.refresh_from_db()
+    assert (expense.status, expense.reading_failure) == ("to_review", "unreadable")
+
+
+def test_a_file_the_assistant_cannot_read_is_never_sent(gateway, worker):
+    expense = expense_of(uploaded(worker, b"PK\x03\x04 a word file", "bill.docx"))
+    worker()
+    expense.refresh_from_db()
+    assert (gateway.sent(CHAT), expense.status, expense.reading_failure) == ([], "to_review", "unsupported")
+
+
+def test_an_expense_discarded_while_it_was_read_stays_gone(gateway, worker):
+    from apps.expense.models import Expense
+
+    gateway.reply(CHAT, json=wants(READ))
+    answer = uploaded(worker)
+    worker.request("expense.expense.discard", {"id": str(answer.id)})
+    worker()
+    assert not Expense.objects.exists()
+
+
+def test_recording_twice_records_once():
+    expense = make_expense(status="reading")
+    assert run("expense.reading.record", {"id": str(expense.id), "failure": "quota"}, as_system()).count == 1
+    assert run("expense.reading.record", {"id": str(expense.id), "proposal": {"number": "F-1"}}, as_system()).count == 0
+    expense.refresh_from_db()
+    assert (expense.reading_failure, expense.number) == ("quota", "")
+
+
+def test_a_reading_under_way_is_not_sent_twice(worker, gateway):
+    expense = make_expense(status="reading", resume_at=timezone.now() + dt.timedelta(minutes=5))
+    assert run("expense.reading.start", {"id": str(expense.id)}, as_system()).count == 0
+    assert run("expense.reading.resume_due", {}, as_system()).count == 0
+
+
+def test_a_reading_whose_lease_ran_out_is_sent_again(gateway, worker):
+    from apps.expense import documents
+
+    gateway.reply(CHAT, json=wants({"supplier_name": "Kiosk"}))
+    documents.keep(A, "expense/late.pdf", PDF)
+    expense = make_expense(status="reading", resume_at=timezone.now() - dt.timedelta(minutes=1), file_key="expense/late.pdf")
+    assert worker.request("expense.reading.resume_due", {}, as_system()).count == 1
+    expense.refresh_from_db()
+    assert (expense.status, expense.supplier_name) == ("to_review", "Kiosk")

@@ -5,4 +5,6 @@ from . import (
     uploads as uploads,
     confirmation as confirmation,
     edits as edits,
+    suppliers as suppliers,
+    reading as reading,
 )

@@ -1,0 +1,53 @@
+"""Changing a supplier's name or tax ID: the expenses already filed keep the name and tax ID of their document."""
+
+from django.utils import translation
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import Conflict
+from live.operations import operation
+from live.outbox import record_event
+
+from apps.expense import events
+from apps.expense.models import Supplier
+from apps.expense.queries.expenses import MANAGE
+from apps.expense.queries.suppliers import counted, find_supplier
+from apps.expense.schemas import SupplierOut, SupplierPatchIn
+
+SUPPLIER_EXISTS = _("There is already a supplier with that tax ID.")
+
+
+@operation(
+    "expense.supplier.update",
+    kind="command",
+    permission=MANAGE,
+    input=SupplierPatchIn,
+    output=SupplierOut,
+    expose_api=True,
+    ai={
+        "description": "Changes a supplier's name or tax ID, by its id; never to a tax ID another supplier has.",
+        "risk": "normal",
+        "check": "expense.supplier.get",
+        "asks": {
+            "en": ("rename that supplier to Iberdrola Clientes", "correct the tax ID of that supplier to B12345678"),
+            "es": ("cambia el nombre de ese proveedor a Iberdrola Clientes", "corrige el NIF de ese proveedor a B12345678"),
+        },
+    },
+)
+def supplier_update(ctx: OperationContext, data: SupplierPatchIn) -> Supplier:
+    supplier = find_supplier(data.id, lock=True)
+    given = data.model_dump(exclude_unset=True, exclude={"id"})
+    changes = {}
+    if given.get("name"):
+        changes["name"] = given["name"]
+    if "tax_id" in given:
+        changes["tax_id"] = (given["tax_id"] or "").strip().upper()
+    changes = {field: value for field, value in changes.items() if getattr(supplier, field) != value}
+    if changes.get("tax_id") and Supplier.objects.filter(tax_id=changes["tax_id"]).exclude(pk=supplier.pk).exists():
+        with translation.override(ctx.language):
+            raise Conflict(str(SUPPLIER_EXISTS), code="expense.supplier_exists")
+    if changes:
+        for field, value in changes.items():
+            setattr(supplier, field, value)
+        supplier.save(update_fields=[*changes, "updated_at"])
+        record_event(ctx, events.SUPPLIER_UPDATED, {"id": str(supplier.pk)})
+    return counted().get(pk=supplier.pk)
