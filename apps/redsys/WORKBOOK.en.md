@@ -257,7 +257,7 @@ With no connection, "Reconnecting…" and what is shown stays.
 Involved: REDSYS-F03, REDSYS-F05, REDSYS-F06, REDSYS-F09, ONLINE_ORDER-F06
 
 ### REDSYS-F05 Charge the check when the payment is confirmed
-<!-- from WORKBOOK.md sha256:58ced92b7ce3 -->
+<!-- from WORKBOOK.md sha256:39374b90c233 -->
 Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: system
@@ -277,8 +277,8 @@ Steps:
    card.
 In: Redsys's signed notice and the Sales check.
 Out: the sale with its "Online payment" tender, which does not mix with the card terminal's in the cash closing; its
-fiscal document and its receipt; the table free; notices `redsys.payment.paid` or `redsys.payment.declined`, besides those
-of Sales. The same notice again does nothing. Only this charge uses "Online payment": it is not on the POS's charge sheet,
+fiscal document and its receipt; the table free; notices `redsys.payment.paid`, `redsys.payment.declined` or, for a
+**Test payment**, `redsys.payment.tested`, besides those of Sales. The same notice again does nothing. Only this charge uses "Online payment": it is not on the POS's charge sheet,
 it cannot be chosen for another sale, and it does not count as a payment method the business has on.
 If it fails: a notice without the business's signature, or for another amount or order, changes nothing. If Sales does not
 let those lines be charged, the payment is returned. If the notice never arrives, the payment stays **Unconfirmed** and a
@@ -309,8 +309,8 @@ a person; it is not asked for again on its own.
 Involved: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Give the receipt of an online payment at the till
-<!-- from WORKBOOK.md sha256:6606e74173c8 -->
-Status: not done — the notice of the receipt to print and its screen, Online payments, are missing
+<!-- from WORKBOOK.md sha256:51a9a5429ccf -->
+Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -350,7 +350,7 @@ If it fails: "The online payments could not be loaded." with **Retry**.
 Involved: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decide an unconfirmed payment
-<!-- from WORKBOOK.md sha256:22d2029a2c95 -->
+<!-- from WORKBOOK.md sha256:21e4c59bdf29 -->
 Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -364,8 +364,8 @@ Steps:
 4. If Redsys's confirmation arrives later, it wins: a payment already charged is not charged again, and one marked as not
    paid is charged or, if the check was already charged some other way, returned.
 In: the unconfirmed payment.
-Out: the sale and its receipt, or the payment as not paid, with who decided it and when; notices `redsys.payment.paid` or
-`redsys.payment.declined`.
+Out: the sale and its receipt, or the payment as not paid, with who decided it and when; notices `redsys.payment.paid`,
+`redsys.payment.declined` or, for a **Test payment**, `redsys.payment.tested`.
 If it fails: nothing changes and the notice says the reason. It was already confirmed or another person decided it ("This
 payment is already decided."). If Sales does not let the check be charged, the payment becomes **Refund pending** and is
 returned, as with the confirmation. An unconfirmed payment nobody claims can be left: it counts in no notice.
@@ -391,8 +391,8 @@ the notification centre asks a person. The same notice from Sales again does not
 Involved: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Settle a refund Redsys has not made
-<!-- from WORKBOOK.md sha256:7a2341ae375a -->
-Status: not done — the notice of the pending refunds and its screen, Online payments, are missing
+<!-- from WORKBOOK.md sha256:a1e6ceadc56b -->
+Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -460,7 +460,7 @@ The system's (no public route):
 | Takes a refund to ask for, and notes what Redsys answered | the sending of the refunds | F06, F10, F11 | `redsys.refund.claim`, `redsys.refund.record` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:01642610b69f -->
+<!-- from WORKBOOK.md sha256:a9681e2e4844 -->
 
 | Notice | When | What it carries |
 |---|---|---|
@@ -468,6 +468,7 @@ The system's (no public route):
 | `redsys.payment.started` | A customer is going to pay | The payment (`id`), the check (`order_id`) and the amount (`amount`) |
 | `redsys.payment.paid` | The payment charges the check | The payment (`id`), the sale (`sale_id`), the check (`order_id`) and the amount (`amount`) |
 | `redsys.payment.declined` | The payment is not made | The payment (`id`) and the check (`order_id`) |
+| `redsys.payment.tested` | A **Test payment** is made without charging the check | The payment (`id`), the check (`order_id`) and the amount (`amount`) |
 | `redsys.payment.receipt_printed` | A payment's receipt is printed | The payment (`id`) and the sale (`sale_id`) |
 | `redsys.refund.requested` | There is money to return | The refund (`id`), the payment (`payment_id`) and the amount (`amount`) |
 | `redsys.refund.done` | Redsys has returned it, or a person marks it as returned | The refund (`id`), the payment (`payment_id`) and the amount (`amount`) |

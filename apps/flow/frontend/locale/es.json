@@ -927,6 +927,7 @@
       "redsys__payment__started": "un cliente va a pagar su cuenta con tarjeta",
       "redsys__payment__paid": "se cobra un pago con tarjeta desde una mesa",
       "redsys__payment__declined": "un pago con tarjeta desde una mesa no se hace",
+      "redsys__payment__tested": "se hace un pago de prueba con tarjeta desde una mesa",
       "redsys__refund__requested": "hay que devolver un pago con tarjeta desde una mesa",
       "redsys__payment__receipt_printed": "se imprime el tique de un pago con tarjeta desde una mesa",
       "redsys__refund__done": "se devuelve un pago con tarjeta desde una mesa",

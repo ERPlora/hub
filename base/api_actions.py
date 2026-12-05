@@ -23,13 +23,14 @@ UPDATE_VERBS = frozenset(
         "accept", "activate", "add_combo_line", "add_service_line", "adjust", "apply_voucher", "approve", "archive",
         "assign", "auto_close", "bump", "cancel", "charge", "claim", "cleanup_expired", "clear", "clock_in",
         "clock_out", "close", "complete", "confirm", "convert", "correct", "count", "deactivate", "end", "fail", "flag",
-        "initiate", "link", "link_customer", "link_order", "mark_abandoned", "mark_completed", "mark_no_show",
-        "mark_paid", "mark_read", "mark_sent", "materialize", "merge", "move", "no_show", "note_bill", "notify", "open",
-        "park", "place", "print", "print_bill", "print_label", "publish", "ready", "recall", "receive", "redeem",
-        "regenerate", "register", "reject", "release", "release_unconfirmed", "remove_voucher", "rename", "reopen",
-        "reorder", "reprint", "reschedule", "restore", "retire", "retry", "save", "seat", "send", "serve", "set",
-        "set_active", "set_guests", "set_image", "set_rush", "set_sold_out", "set_status", "settle", "split", "start",
-        "test", "test_drawer", "transfer", "unpublish", "update", "upload_image", "void", "write_off",
+        "initiate", "link", "link_customer", "link_order", "mark_abandoned", "mark_completed", "mark_done",
+        "mark_no_show", "mark_not_paid", "mark_paid", "mark_read", "mark_sent", "materialize", "merge", "move",
+        "no_show", "note_bill", "notify", "open", "park", "place", "print", "print_bill", "print_label",
+        "print_receipt", "publish", "ready", "recall", "receive", "redeem", "regenerate", "register", "reject",
+        "release", "release_unconfirmed", "remove_voucher", "rename", "reopen", "reorder", "reprint", "reschedule",
+        "restore", "retire", "retry", "save", "seat", "send", "serve", "set", "set_active", "set_guests", "set_image",
+        "set_rush", "set_sold_out", "set_status", "settle", "split", "start", "test", "test_drawer", "transfer",
+        "unpublish", "update", "upload_image", "void", "write_off",
     }
 )
 _BY_VERB = {

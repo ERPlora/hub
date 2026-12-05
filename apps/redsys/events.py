@@ -12,6 +12,7 @@ SETTINGS_UPDATED = "redsys.settings.updated"
 PAYMENT_STARTED = "redsys.payment.started"
 PAYMENT_PAID = "redsys.payment.paid"
 PAYMENT_DECLINED = "redsys.payment.declined"
+PAYMENT_TESTED = "redsys.payment.tested"
 PAYMENT_RECEIPT_PRINTED = "redsys.payment.receipt_printed"
 REFUND_REQUESTED = "redsys.refund.requested"
 REFUND_DONE = "redsys.refund.done"
@@ -22,6 +23,7 @@ ALL = [
     PAYMENT_STARTED,
     PAYMENT_PAID,
     PAYMENT_DECLINED,
+    PAYMENT_TESTED,
     PAYMENT_RECEIPT_PRINTED,
     REFUND_REQUESTED,
     REFUND_DONE,
