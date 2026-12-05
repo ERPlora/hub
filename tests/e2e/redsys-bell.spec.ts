@@ -5,6 +5,8 @@
 // does not exist yet: until it does, the notice has no button, as the action centre gives none to a route that falls on
 // the 404. The run's payments are written straight in hub `a`'s database, as a charge without a receipt printer and a
 // refused refund leave them, before the Home is opened (nothing announces them), and removed after it.
+import { writeFileSync } from 'node:fs';
+
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { closeActionCenter, featureNotice, noticeButton, serverCounter } from './action-center';
@@ -77,7 +79,8 @@ test('REDSYS-F07, REDSYS-F11: the receipts to print and the refunds to settle ar
       await expect(featured.locator('.action-featured__body')).toHaveText(counter!.body!);
       await expect(noticeButton(featured, counter!.action_label)).toHaveCount(0);
       expect(await horizontalOverflow(page), `${notice.key} ${size.width}x${size.height}`).toBe(0);
-      await capture(page, `REDSYS-BELL-${notice.key.split('.')[1]}-${size.width}x${size.height}`);
+      const name = `REDSYS-BELL-${notice.key.split('.')[1]}-${size.width}x${size.height}`;
+      writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, name));
       await closeActionCenter(page);
     }
   }
