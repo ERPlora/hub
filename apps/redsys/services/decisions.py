@@ -70,6 +70,7 @@ def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     input=PaymentRefIn,
     output=DecidedOut,
     expose_api=True,
+    repeatable=True,
     ai={
         "description": "Settles an unconfirmed online payment as not paid, by its id from redsys.payment.list, when its "
         "order is not in Redsys's portal or shows declined there: the table's check stays as it was. It is not taken "

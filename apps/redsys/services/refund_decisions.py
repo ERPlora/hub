@@ -74,6 +74,7 @@ def retry(ctx: OperationContext, data: SettleIn) -> dict:
     input=SettleIn,
     output=SettledOut,
     expose_api=True,
+    repeatable=True,
     ai={
         "description": "Settles as returned one refund of an online payment that Redsys did not make here but that is "
         "already made in Redsys's portal, by its id from the refunds of redsys.payment.get: nothing is asked of "
