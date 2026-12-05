@@ -1,9 +1,10 @@
 // Redsys › Settings end to end in a browser (REDSYS-F01, REDSYS-F02): with the app on, the owner types the merchant
 // code, the terminal and the secret key of Redsys's public test terminal, switches on «Pay the check from the table»
 // and saves them at once; the key is never painted again, only «Saved», and it is kept sealed; a change saved
-// elsewhere shows up on its own; whoever may not change the settings has neither the tab nor the screen. Screenshots at
-// the three sizes and one in Spanish. «You are in test…» is not on this Hub: here a test payment charges the check, so
-// the notice would not be true (only production says it). Its settings are removed and Redsys turned off after the run.
+// elsewhere shows up on its own; whoever may not change the settings has neither the tab nor the screen, only the online
+// payments. Screenshots at the three sizes and one in Spanish. «You are in test…» is not on this Hub: here a test
+// payment charges the check, so the notice would not be true (only production says it). Its settings are removed and
+// Redsys turned off after the run.
 // flow: REDSYS-F01, REDSYS-F02
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -98,12 +99,13 @@ test('REDSYS-F01: in Spanish', async ({ browser }) => {
   }
 });
 
-test('REDSYS-F01: whoever may not change the settings has neither the tab nor the screen', async ({ browser }) => {
+test('REDSYS-F01: whoever may not change the settings has neither the tab nor the screen, only the online payments', async ({ browser }) => {
   const employee = await hostPage(browser, A, { next: '/', credentials: EMPLOYEE });
   try {
-    const me = await api<{ menu: { id: string }[] }>(employee.context, A, 'GET', '/me');
+    const me = await api<{ menu: { id: string; items: { path: string }[] }[] }>(employee.context, A, 'GET', '/me');
     expect(me.status).toBe(200);
-    expect(me.data.menu.map((section) => section.id)).not.toContain('redsys');
+    const redsys = me.data.menu.find((section) => section.id === 'redsys');
+    expect(redsys?.items.map((item) => item.path)).toEqual(['/redsys/payments']);
     expect((await api(employee.context, A, 'GET', SETTINGS)).status).toBe(403);
     await employee.page.goto(`${A}${SETTINGS}`);
     await expect(shown(employee.page).locator('[data-testid=no-access]')).toBeVisible();
