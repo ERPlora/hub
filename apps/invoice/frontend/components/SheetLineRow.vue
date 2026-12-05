@@ -6,7 +6,7 @@ import { computed } from 'vue';
 
 import { useLocale } from '../composables/useT';
 import { centsFromAmount, formatMoney, type Money } from '../lib/format';
-import type { DraftLine } from './lines';
+import { type DraftLine, edited } from './lines';
 import SheetTools from './SheetTools.vue';
 
 const props = defineProps<{
@@ -44,7 +44,7 @@ const price = computed(() => {
 const label = computed(() => (props.line.kind === 'item' ? 'invoice.sheet.rows.description' : `invoice.sheet.rows.${props.line.kind}`));
 
 function set(field: 'description' | 'quantity' | 'price' | 'taxRate', event: Event): void {
-  emit('update:line', { ...props.line, [field]: (event.target as HTMLInputElement).value });
+  emit('update:line', edited(props.line, field, (event.target as HTMLInputElement).value));
 }
 </script>
 

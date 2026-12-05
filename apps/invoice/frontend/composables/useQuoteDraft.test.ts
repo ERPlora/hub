@@ -127,6 +127,23 @@ describe('useQuoteDraft', () => {
     });
   });
 
+  it('keeps on each item the product or the service it was taken from and its tax category, and sends them back', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load({
+      ...QUOTE,
+      lines: [
+        { ...QUOTE.lines[0], service_id: 's1', tax_category_key: 'service.generic' },
+        { ...QUOTE.lines[0], position: 2, description: 'Shampoo', product_id: 'p1', tax_category_key: 'product.generic' },
+      ],
+    });
+    expect(d.dirty.value).toBe(false);
+    expect(d.payload(true)?.lines).toEqual([
+      { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', tax_category_key: 'service.generic', service_id: 's1' },
+      { description: 'Shampoo', quantity: '20', unit_price: 4000, tax_rate: '21', tax_category_key: 'product.generic', product_id: 'p1' },
+    ]);
+  });
+
   it('names what cannot be sent, each under its row or its block', async () => {
     const s = await setup();
     const d = s.draft();

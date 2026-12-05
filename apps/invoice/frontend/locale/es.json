@@ -480,6 +480,14 @@
         "addSection": "Sección",
         "addNote": "Nota"
       },
+      "catalog": {
+        "add": "Añadir del catálogo",
+        "field": "Producto o servicio",
+        "placeholder": "Nombre o SKU",
+        "empty": "No hay productos ni servicios con ese nombre.",
+        "product": "Producto",
+        "service": "Servicio"
+      },
       "totals": {
         "base": "Base imponible",
         "total": "Total"
