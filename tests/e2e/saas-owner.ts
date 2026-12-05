@@ -16,6 +16,9 @@ const SAAS_STEP = 30_000;
 /** An account signed up on the SaaS, with its browser signed in there. */
 export interface SaasOwner {
   context: BrowserContext;
+  /** Left on the SaaS's `/launch`, which enters the account's new business by itself once it is ready. Log in to
+   *  the hub with this page, never with a second one of `context`: the browser keeps one login `state`, so two trips
+   *  at once leave one of them refused with a 403 at the hub's `/auth/callback`. */
   page: Page;
   credentials: Credentials;
 }

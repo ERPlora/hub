@@ -43,6 +43,9 @@ const weekPanel = (page: Page): Locator =>
 const rowValue = (page: Page, row: string): Locator =>
   shown(page).locator(`[data-testid="business-${row}"] [data-testid="settings-row-value"]`);
 
+/** The card of the business as erplora.com registered it, the one with its name; the logo has a card of its own. */
+const registeredCard = (page: Page): Locator => shown(page).locator('section', { has: page.getByTestId('business-name') });
+
 /** `ready` at each size and a capture; back at 1440 after. */
 async function atEverySize(page: Page, keys: string[], ready: () => Promise<void>): Promise<void> {
   for (const size of SIZES) {
@@ -62,7 +65,7 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   const business = await businessOf(owner);
   const origin = STACK.hub(business.slug);
   await changeLanguage(owner, business, 'es');
-  const page = await owner.context.newPage();
+  const { page } = owner;
   await login(page, origin, '/', owner.credentials);
   // A business is born with every app off but Taxes: the ones these screens
   // open, and the Home's sales;
@@ -83,7 +86,7 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   await expect(rowValue(page, 'currency')).toHaveText('EUR · Euro');
   await expect(rowValue(page, 'timezone')).toHaveText(/^Europe\/Madrid · \d\d:\d\d$/);
   await expect(rowValue(page, 'language')).toHaveText('Spanish');
-  await expect(shown(page).locator('ion-input, ion-select, input, select')).toHaveCount(0);
+  await expect(registeredCard(page).locator('ion-input, ion-select, input, select')).toHaveCount(0);
   await expect(shown(page).getByTestId('business-where')).toHaveText(
     'The name, the time zone and the language are changed on erplora.com. The country does not change once the business is ready.',
   );
@@ -156,7 +159,7 @@ test('the Home of a business in Poland writes its amounts in złoty, never in eu
   const business = await businessOf(owner, 'PL');
   const origin = STACK.hub(business.slug);
   await onlyTheWeek(owner.context);
-  const page = await owner.context.newPage();
+  const { page } = owner;
   await login(page, origin, '/', owner.credentials);
   await turnOn(owner.context, origin, 'sale'); // born without Sales: the Home's week of sales
   if (process.env.E2E_SAVE_STORAGE_STATE) await owner.context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });

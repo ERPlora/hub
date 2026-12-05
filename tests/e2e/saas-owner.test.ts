@@ -99,4 +99,15 @@ describe('the specs that sign up an owner on the SaaS', () => {
 
     expect(copies).toEqual([]);
   });
+
+  it("log in to the owner's new business with the owner's page, never with a second page of the same browser", () => {
+    const specs = readdirSync(HERE).filter((name) => name.endsWith('.spec.ts'));
+    const secondPage = specs.filter((name) => {
+      const text = readFileSync(join(HERE, name), 'utf8');
+      const owners = [...text.matchAll(/businessOnSaas\((\w+)/g)].map((found) => found[1]);
+      return owners.some((owner) => text.includes(`${owner}.context.newPage()`));
+    });
+
+    expect(secondPage).toEqual([]);
+  });
 });
