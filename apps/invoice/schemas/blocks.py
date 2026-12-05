@@ -1,15 +1,18 @@
-"""What a quote and a manual invoice say besides their items: the kind of each row of their table, their free blocks in
-their order and the person they are addressed to («attention of»)."""
+"""What a quote and a manual invoice say besides their items' money: the kind of each row of their table, the catalogue's
+product or service and the tax category an item names, their free blocks in their order and the person they are
+addressed to («attention of»)."""
 
 from typing import Annotated, Literal
+from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
-from pydantic import AfterValidator, model_validator
+from pydantic import AfterValidator, BeforeValidator, model_validator
 
 from apps.invoice.line_kinds import ANNEX, LINES_MARK, LineKind
-from apps.invoice.schemas.fields import _refused, _text
-from base.schemas.assistant import IN_OWN_WORDS
+from apps.invoice.schemas.fields import _blank_to_none, _refused, _text
+from apps.tax.schemas.references import A_TAX_CATEGORY
+from base.schemas.assistant import IN_OWN_WORDS, names
 
 NO_ITEM = _("Add at least one item.")
 ONE_TABLE = _("The lines go in one place only: send at most one block of kind lines.")
@@ -29,6 +32,29 @@ BLOCKS = (
     "Free blocks in their order: text, or annex (a text on a new page), each a title and plain text. One block of kind "
     "lines marks the place of the lines and the totals; without it, the blocks are printed after the totals."
 )
+TaxCategoryIn = Annotated[
+    _text(255) | None,
+    BeforeValidator(_blank_to_none),
+    Field(
+        description="Tax category of the Taxes app (key, name or alias): its rule today gives the rate and the "
+        "qualification. Without it, tax_rate is charged as domestic VAT, subject.",
+        json_schema_extra=A_TAX_CATEGORY,
+    ),
+]
+ProductIn = Annotated[
+    UUID | None,
+    Field(
+        description="Product of the Inventory app it refers to, if any.",
+        json_schema_extra=names("invoice.record.get", by="product_id"),
+    ),
+]
+ServiceIn = Annotated[
+    UUID | None,
+    Field(
+        description="Service of the Services app it refers to, if any.",
+        json_schema_extra=names("invoice.record.get", by="service_id"),
+    ),
+]
 
 
 class BlockIn(Schema):

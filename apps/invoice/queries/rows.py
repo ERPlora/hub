@@ -111,6 +111,7 @@ def _line(line: InvoiceLine) -> dict:
         "tax_amount": line.tax_amount,
         "total_amount": line.total_amount,
         "product_id": line.product_id,
+        "service_id": line.service_id,
     }
 
 

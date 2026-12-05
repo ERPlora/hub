@@ -58,6 +58,9 @@ def quote_detail(quote: Quote) -> dict:
         "tax_amount",
         "total_amount",
         "invoiced_quantity",
+        "tax_category_key",
+        "product_id",
+        "service_id",
     )
     return {
         **quote_row(quote),

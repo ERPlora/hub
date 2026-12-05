@@ -20,6 +20,9 @@ from apps.invoice.schemas.blocks import (
     BlockOut,
     Blocks,
     Kind,
+    ProductIn,
+    ServiceIn,
+    TaxCategoryIn,
     complete_item,
     with_an_item,
 )
@@ -48,6 +51,7 @@ from apps.invoice.schemas.document_templates import (
     StartingTemplate,
 )
 from apps.invoice.schemas.invoices import ManualTermsIn
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
@@ -72,18 +76,23 @@ class QuoteLineIn(Schema):
         description="Unit price WITHOUT tax, in cents.",
         json_schema_extra={"money": True},
     )
+    tax_category_key: TaxCategoryIn = None
     tax_rate: Decimal | None = Field(
         None,
         ge=0,
         le=100,
         max_digits=5,
         decimal_places=2,
-        description="Tax % of the line, of the business's territory (VAT, IGIC or IPSI), such as 21, 10 or 4.",
+        description="Tax % of the line when it has no tax category, of the business's territory (VAT, IGIC or IPSI), "
+        "such as 21, 10 or 4.",
     )
+    product_id: ProductIn = None
+    service_id: ServiceIn = None
 
     @model_validator(mode="after")
     def _priced(self):
-        return complete_item(self, "quantity", "unit_price", "tax_rate")
+        complete_item(self, "quantity", "unit_price")
+        return self if self.tax_category_key else complete_item(self, "tax_rate")
 
 
 class QuoteRefIn(Schema):
@@ -254,6 +263,7 @@ class QuoteLineOut(Schema):
     quantity: Decimal
     unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
     tax_rate: Decimal
+    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
@@ -261,6 +271,8 @@ class QuoteLineOut(Schema):
         description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
     )
     invoiced_quantity: Decimal = Field(description="How much of an item its invoices took; 0 on a section or a note.")
+    product_id: UUID | None
+    service_id: UUID | None
 
 
 class QuoteRowOut(DocumentAmountsOut):

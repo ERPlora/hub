@@ -22,6 +22,7 @@ const line = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut => ({
   tax_amount: 420,
   total_amount: 2420,
   product_id: null,
+  service_id: null,
   subtotal: null,
   ...over,
 });

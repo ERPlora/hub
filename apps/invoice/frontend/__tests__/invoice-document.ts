@@ -46,7 +46,7 @@ export const INVOICE: InvoiceOut = {
   remaining: 1210,
   paid_at: null,
   created_by: 'ana',
-  lines: [{ id: 'l1', position: 1, kind: 'item', description: 'Course', quantity: '1.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 1000, tax_amount: 210, total_amount: 1210, product_id: null, subtotal: null }],
+  lines: [{ id: 'l1', position: 1, kind: 'item', description: 'Course', quantity: '1.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 1000, tax_amount: 210, total_amount: 1210, product_id: null, service_id: null, subtotal: null }],
 };
 
 export async function setup(options: MountOptions = {}) {

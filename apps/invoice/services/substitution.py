@@ -93,6 +93,7 @@ def substitute(ctx: OperationContext, data: SubstituteIn) -> dict:
                 "tax_amount": line.tax_amount,
                 "total_amount": line.total_amount,
                 "product_id": line.product_id,
+                "service_id": line.service_id,
                 "sale_line_id": line.sale_line_id,
             }
             for line in ticket.lines.filter(kind=LineKind.ITEM).order_by("position", "id")

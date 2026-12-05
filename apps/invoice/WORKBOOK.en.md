@@ -428,7 +428,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:5537c46d356f -->
+<!-- from WORKBOOK.md sha256:e488ef77b8be -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -477,7 +477,7 @@ quote.
 | INVOICE-F44 | See the month's income on the Home | done |
 | INVOICE-F45 | See the income report | done |
 | INVOICE-F46 | Ask the assistant how much the business has invoiced | not done — it answers the report's four periods; a given month or year, not (hub#3129) |
-| INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | not done — the items of both sheets are only written by hand (hub#3130) |
+| INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | not done — the API and the assistant already keep on each item its product or its service and its tax category, but neither sheet has the button that searches the catalog yet (hub#3130) |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1848,8 +1848,8 @@ business totals (an employee) it says they have no permission to see the busines
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:03602ab0ae67 -->
-Status: not done — the items of both sheets are only written by hand (hub#3130)
+<!-- from WORKBOOK.md sha256:3a6e7d14f399 -->
+Status: not done — the API and the assistant already keep on each item its product or its service and its tax category, but neither sheet has the button that searches the catalog yet (hub#3130)
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
 Steps:
@@ -1901,7 +1901,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:1dfe960234af -->
+<!-- from WORKBOOK.md sha256:6cd58f88d811 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1922,6 +1922,7 @@ whole series'.
 | The next number of a series, without using it up | view | F13 | `invoice.series.peek_next` |
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |
 | A refund from Sales, by its id: the sale it refunds, what was refunded and the number of its rectifying invoice | view | F09, F10 | `invoice.refund.get` |
+| The name of the product or the service of an item, by its id, as Inventory or Services name it to whoever writes: only for the assistant's card; what does not exist, an app turned off or what that person cannot read is not named | view | F47 | `invoice.record.get` |
 | Whether the year's numbering is ready | view | F14 | `invoice.numbering.status` |
 | The gaps of the numbering | view | F15 | `invoice.numbering.gaps` |
 | The book of numbers given | view | F15 | `invoice.numbering.allocations` |

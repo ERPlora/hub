@@ -457,7 +457,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
 | INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — contesta los cuatro periodos del informe; un mes o un año concretos, no (hub#3129) |
-| INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130) |
+| INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | no hecho — la API y el asistente ya guardan en cada partida su producto o su servicio y su categoría fiscal, pero las dos hojas aún no tienen el botón que busca en el catálogo (hub#3130) |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1775,7 +1775,7 @@ empleado) le dice que no tiene permiso para ver los ingresos del negocio.
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
-Estado: no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130)
+Estado: no hecho — la API y el asistente ya guardan en cada partida su producto o su servicio y su categoría fiscal, pero las dos hojas aún no tienen el botón que busca en el catálogo (hub#3130)
 Actor: empleado, responsable, administrador
 Pantalla: Hoja del presupuesto, Hoja de la factura
 Pasos:
@@ -1846,6 +1846,7 @@ entera.
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
 | Una devolución de Ventas, por su id: la venta que devuelve, lo devuelto y el número de su rectificativa | ver | F09, F10 | `invoice.refund.get` |
+| El nombre del producto o del servicio de una partida, por su id, tal como lo nombran Inventario o Servicios a quien escribe: solo para la tarjeta del asistente; lo que no existe, una app apagada o lo que esa persona no puede leer no se nombra | ver | F47 | `invoice.record.get` |
 | Si la numeración del año está preparada | ver | F14 | `invoice.numbering.status` |
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |

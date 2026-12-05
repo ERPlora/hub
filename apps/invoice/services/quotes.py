@@ -20,7 +20,7 @@ from apps.invoice.queries.document_templates import find_template, new_document
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteLineIn, QuoteOut, QuoteUpdateIn
-from apps.invoice.services.issuing import GENERAL_REGIME
+from apps.invoice.services.manual import item_key
 from apps.invoice.services.quote_numbering import quote_series_of_year, take_quote_number
 from apps.invoice.services.writes import _now, _today, actor
 from apps.tax.queries.calculation import round_half_up
@@ -34,6 +34,8 @@ NOT_PENDING_TO_CHANGE = _(
     "This quote can no longer be changed: a quote is changed only while it is a draft or pending."
 )
 ZERO_FIGURES = dict.fromkeys(QUOTE_FIGURES, 0)
+#: What a row of a quote says: the same rows sent again change nothing.
+SAID = ("kind", "description", "quantity", "unit_price", "tax_rate", "tax_category_key", "product_id", "service_id")
 NOT_PENDING_TO_ANSWER = _(
     "This quote can no longer be answered: only a draft or pending quote is accepted or rejected. Nothing was changed."
 )
@@ -58,30 +60,28 @@ def _in_order(date: dt.date, valid_until: dt.date) -> None:
         raise Conflict(message, code="invoice.quote_valid_until_before_date", fields={"valid_until": message})
 
 
-def _write_lines(quote: Quote, rows: list[QuoteLineIn]) -> None:
-    """The rows of ``quote`` and its money: the tax of each rate closed once over the sum of its items' bases."""
-    kind = business_tax_kind()
-    items = [row for row in rows if row.kind == LineKind.ITEM]
-    lines = []
-    for item in items:
-        rate = item.tax_rate
-        key = fiscal.FiscalKey(tax=kind, regime=GENERAL_REGIME, cls=fiscal.SUBJECT, exempt_reason="", rate=rate)
-        base = round_half_up(item.quantity * item.unit_price)
-        lines.append(fiscal.Line(key=key, base=base, tax=0, total=base))
-    closed = fiscal.close_manual(lines)
-    priced = iter(closed.lines)
-    quote.lines.all().delete()
-    QuoteLine.objects.bulk_create(
-        _row(quote, position, row, next(priced) if row.kind == LineKind.ITEM else None)
+def _lines(quote: Quote, rows: list[QuoteLineIn]) -> list[QuoteLine]:
+    """The rows of ``quote``'s table with their money, as a manual invoice prices its items: by the rule of their tax
+    category on the quote's date, else by the rate typed, and the tax of each key closed once over the sum of its
+    items' bases."""
+    typed_kind = business_tax_kind()
+    items = [_priced(index, row, quote.date, typed_kind) for index, row in enumerate(rows) if row.kind == LineKind.ITEM]
+    closed = iter(fiscal.close_manual(items).lines)
+    return [
+        _row(quote, position, row, next(closed) if row.kind == LineKind.ITEM else None)
         for position, row in enumerate(rows, start=1)
-    )
-    quote.base_amount = sum(line.base for line in closed.lines)
-    quote.tax_amount = sum(line.tax for line in closed.lines)
-    quote.total_amount = quote.base_amount + quote.tax_amount
+    ]
+
+
+def _priced(index: int, row: QuoteLineIn, on: dt.date, typed_kind: str) -> fiscal.Line:
+    key, category = item_key(row, f"lines.{index}.tax_category_key", on, typed_kind)
+    base = round_half_up(row.quantity * row.unit_price)
+    return fiscal.Line(key=key, base=base, tax=0, total=base, category=category)
 
 
 def _row(quote: Quote, position: int, row: QuoteLineIn, line: fiscal.Line | None) -> QuoteLine:
-    """A row of ``quote``'s table: an item with its closed money, or a section or a note with only its text."""
+    """A row of ``quote``'s table: an item with its closed money and what it came from, or a section or a note with
+    only its text."""
     if line is None:
         return QuoteLine(quote=quote, position=position, kind=row.kind, description=row.description, **ZERO_FIGURES)
     return QuoteLine(
@@ -90,21 +90,31 @@ def _row(quote: Quote, position: int, row: QuoteLineIn, line: fiscal.Line | None
         description=row.description,
         quantity=row.quantity,
         unit_price=row.unit_price,
-        tax_rate=row.tax_rate,
+        tax_rate=line.key.rate,
+        tax_category_key=line.category,
+        product_id=row.product_id,
+        service_id=row.service_id,
         base_amount=line.base,
         tax_amount=line.tax,
         total_amount=line.total,
     )
 
 
-def _figures(kind: str, description: str, *figures) -> tuple:
-    return (kind, description, *(figures if kind == LineKind.ITEM else (0, 0, 0)))
+def _add_up(quote: Quote, lines: list[QuoteLine]) -> None:
+    quote.base_amount = sum(line.base_amount for line in lines)
+    quote.tax_amount = sum(line.tax_amount for line in lines)
+    quote.total_amount = quote.base_amount + quote.tax_amount
 
 
-def _same_lines(quote: Quote, rows: list[QuoteLineIn]) -> bool:
-    kept = quote.lines.order_by("position").values_list("kind", "description", "quantity", "unit_price", "tax_rate")
-    sent = [_figures(row.kind, row.description, row.quantity, row.unit_price, row.tax_rate) for row in rows]
-    return list(kept) == sent
+def _write_lines(quote: Quote, lines: list[QuoteLine]) -> None:
+    quote.lines.all().delete()
+    QuoteLine.objects.bulk_create(lines)
+    _add_up(quote, lines)
+
+
+def _same_lines(quote: Quote, lines: list[QuoteLine]) -> bool:
+    kept = quote.lines.order_by("position").values_list(*SAID)
+    return list(kept) == [tuple(getattr(line, name) for name in SAID) for line in lines]
 
 
 @operation(
@@ -143,12 +153,7 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     valid_until = data.valid_until or date + VALIDITY
     _in_order(date, valid_until)
     start = new_document(data.template_id, data.blocks, data.notes)
-    series = quote_series_of_year(date.year, ctx)
-    sequence, number = take_quote_number(series)
     quote = Quote(
-        series=series,
-        sequence=sequence,
-        number=number,
         date=date,
         valid_until=valid_until,
         customer=card,
@@ -159,11 +164,16 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
         created_by=actor(ctx),
         updated_by=actor(ctx),
     )
-    quote.base_amount = quote.tax_amount = quote.total_amount = 0
+    # Priced before its number is taken: a refused row spends none.
+    lines = _lines(quote, data.lines)
+    quote.series = quote_series_of_year(date.year, ctx)
+    quote.sequence, quote.number = take_quote_number(quote.series)
+    _add_up(quote, lines)
     quote.save(force_insert=True)
-    _write_lines(quote, data.lines)
-    quote.save(update_fields=["base_amount", "tax_amount", "total_amount"])
-    record_event(ctx, events.QUOTE_CREATED, {"quote_id": str(quote.id), "number": number, "total": quote.total_amount})
+    QuoteLine.objects.bulk_create(lines)
+    record_event(
+        ctx, events.QUOTE_CREATED, {"quote_id": str(quote.id), "number": quote.number, "total": quote.total_amount}
+    )
     return quote_detail(quote)
 
 
@@ -187,8 +197,9 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
     if unlinked and quote.customer_id is not None:
         quote.customer = None
         changed.insert(0, "customer_id")
-    if data.lines is not None and not _same_lines(quote, data.lines):
-        _write_lines(quote, data.lines)
+    lines = None if data.lines is None else _lines(quote, data.lines)
+    if lines is not None and not _same_lines(quote, lines):
+        _write_lines(quote, lines)
         changed.append("lines")
     return changed
 

@@ -33,6 +33,7 @@ from . import (
     quote_numbering as quote_numbering,
     revenue as revenue,
     revenue_breakdown as revenue_breakdown,
+    records as records,
     overdue as overdue,
     ownership as ownership,
     platform_reading as platform_reading,
