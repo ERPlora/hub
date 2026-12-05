@@ -4,20 +4,36 @@
 // as paid once the dialog asks (the check is charged in Sales), prints its receipt on the device (no receipt printer
 // takes it here), and retries and then marks as returned a refund Redsys did not answer. Each action's own call answers
 // 200. Neither Redsys nor the AEAT is reached: the refund is asked again with no key saved, so nothing leaves.
-import { type BrowserContext, expect, type Page, type Request, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, type Request, test } from '@playwright/test';
 
 import { browserPrints, stubBrowserPrint } from './browser-print';
 import { confirmDialog } from './flow-helpers';
-import { A, api, capture, login, psql, shown } from './helpers';
-import { spanishContext } from './home-helpers';
+import { A, api, capture, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { endPhoneRun, publicCall, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkToPay, forgetRedsys, insertRefund } from './redsys-payments';
-import { capturedAtEachSize, THREE_SIZES } from './screen';
+import { capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 
 const TABLE = 'redsys-payments';
+/** The phone, the tablet and the desk the screen is seen at. */
+const SIZES = [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+] as const;
+
+/** `what` seen at each size, with nothing past the right edge, and a capture named `name` of each. */
+async function seenAtEachSize(page: Page, name: string, what: Locator): Promise<void> {
+  for (const size of SIZES) {
+    const label = `${size.width}x${size.height}`;
+    await page.setViewportSize(size);
+    await expect(what).toBeVisible();
+    await capturedFitting(page, `${name}-${label}`, label);
+  }
+  await page.setViewportSize(THREE_SIZES[2]);
+}
 
 /** The POSTs `page` sends to `/api/redsys/<path>`, counted from now on. */
 function postsTo(page: Page, path: string): Request[] {
@@ -62,6 +78,7 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
   let spanish: BrowserContext | undefined;
   try {
     await ensureIssuer(owner);
+    await saveSessionForTheSweep(owner);
     const payment = await unconfirmedPayment(phoneRun, `R${stamp % 1000}`);
     checkId = payment.checkId;
 
@@ -70,12 +87,14 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
     const row = await rowOf(page, payment.order_number);
     await expect(row).toContainText('Unconfirmed');
     await expect(row).toContainText('€15.00');
-    await capturedAtEachSize(page, 'REDSYS-F08-payments', `${TABLE}-row`);
+    await seenAtEachSize(page, 'REDSYS-F08-payments', row);
     await row.getByText(payment.title, { exact: true }).click();
-    await expect(shown(page).locator('[data-testid=redsys-payment-lines]')).toContainText(`2× ${dish.name}`);
-    await expect(shown(page).locator('[data-testid=redsys-payment-order]')).toContainText(payment.order_number);
-    await capturedAtEachSize(page, 'REDSYS-F08-payment-detail', 'redsys-payment-facts');
-    await shown(page).locator('[data-testid=redsys-payment-close]').click();
+    // The payment's window opens over the page, outside it.
+    const inWindow = (testid: string) => page.locator(`[data-testid=${testid}]`);
+    await expect(inWindow('redsys-payment-lines')).toContainText(`2× ${dish.name}`);
+    await expect(inWindow('redsys-payment-order')).toContainText(payment.order_number);
+    await seenAtEachSize(page, 'REDSYS-F08-payment-detail', inWindow('redsys-payment-facts'));
+    await inWindow('redsys-payment-close').click();
 
     // REDSYS-F09: marked as paid only once the dialog is answered; the check is charged in Sales.
     const decided = postsTo(page, 'payments/mark_paid');
@@ -119,23 +138,22 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
     await expect.poll(() => psql(`select status, sent_at is not null from redsys_refund where id = '${refund}'`)).toBe('failed|t');
 
     await pending.getByText(payment.title, { exact: true }).click();
-    await expect(shown(page).locator(`[data-testid=redsys-refund-${refund}]`)).toContainText('Redsys did not answer');
+    await expect(inWindow(`redsys-refund-${refund}`)).toContainText('Redsys did not answer');
     const returned = answerOf(page, 'refunds/mark_done');
-    await shown(page).locator(`[data-testid=redsys-refund-${refund}-mark-done]`).click();
+    await inWindow(`redsys-refund-${refund}-mark-done`).click();
     await confirmDialog(page, 'Mark this refund as returned?');
     const done = await returned;
     expect([done.status(), await done.json()]).toEqual([200, { id: payment.id, status: 'partly_refunded' }]);
-    await expect(shown(page).locator('[data-testid=redsys-payment-status]')).toContainText('Partly refunded');
-    await shown(page).locator('[data-testid=redsys-payment-close]').click();
+    await expect(inWindow('redsys-payment-status')).toContainText('Partly refunded');
+    await inWindow('redsys-payment-close').click();
 
     // The same list in Spanish, on a tablet.
-    spanish = await spanishContext(browser, THREE_SIZES[1]);
-    const tablet = await spanish.newPage();
-    await login(tablet, A, '/redsys/payments');
-    const spoken = await rowOf(tablet, payment.order_number);
+    const signed = await signedInSpanish(browser, THREE_SIZES[1], '/redsys/payments');
+    spanish = signed.context;
+    const spoken = await rowOf(signed.page, payment.order_number);
     await expect(spoken).toContainText('Devuelto en parte');
     await expect(spoken).toContainText('Impreso');
-    await capture(tablet, 'REDSYS-F08-payments-es-820x1180');
+    await capture(signed.page, 'REDSYS-F08-payments-es-820x1180');
   } finally {
     await spanish?.close();
     relayPass();

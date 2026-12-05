@@ -75,7 +75,7 @@ test('REDSYS-F07, REDSYS-F11: the receipts to print and the refunds to settle ar
     }
     await noticeButton(await featureNotice(page, counter!.title), counter!.action_label).click();
     await expect(page).toHaveURL(`${A}/redsys/payments`);
-    await expect(shown(page).locator('[data-testid=redsys-payments]')).toBeVisible();
+    await expect(shown(page).locator('[data-testid=redsys-payments-row]').first()).toBeVisible();
     await page.goBack();
     await untilStill(page);
   }
