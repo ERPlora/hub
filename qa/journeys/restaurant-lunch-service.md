@@ -4,7 +4,7 @@ vertical: restaurant
 roles: responsable, empleado, propietario
 ---
 
-Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que las mesas pagan en efectivo, con tarjeta o a medias.
+Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que las mesas pagan en efectivo, con tarjeta, a medias o desde su QR.
 
 ## Punto de partida
 
@@ -13,6 +13,10 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 - Una reserva confirmada para hoy a las 14:00, a nombre de Lucía, en la mesa 8 (`restaurant-reservations.md`).
 - La tableta de la barra, la de la cocina, el móvil de un camarero y el de un cliente.
 - Propinas pidiendo propina al cobrar, con el 5 % marcado (TIP-F01, `restaurant-new-business.md`).
+- Redsys con el pago desde la mesa encendido y el TPV virtual de pruebas (`restaurant-floor-and-kitchen-setup.md`), y una
+  tarjeta de prueba de Redsys. Los pasos de Redsys se recorren en `pre`, donde un pago de prueba cobra la cuenta: los
+  pasos 1 a 5 de REDSYS-F05. En producción, con el entorno Pruebas, el pago sale «Pago de prueba» (su paso 6), la
+  cuenta sigue abierta y se cobra en el TPV, y de los pasos de Redsys solo se recorren el 38, el 39 y el 45.
 
 ## Recorrido
 
@@ -53,5 +57,13 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 35. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.
 36. SALE-F02, SALE-F39, TIP-F02 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende.
 37. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
-38. SALE-F01, TIP-F04 — en la barra, un café pagado con una moneda de 2 €: el cliente deja el cambio.
-39. CUSTOMER-F16, ONLINE_ORDER-F17 — otro cliente, Luis Gil, encarga a domicilio y, antes de que nadie lo acepte, pide que se borren sus datos: el propietario los borra en Clientes y, sin recargar, su encargo pasa en Pedidos a «Cliente borrado», sin dirección, con su hora, lo que pide y «Envío 2,50 €»; aceptarlo no abre nada y dice «Este encargo ya no tiene dirección de entrega: recházalo.», y se rechaza.
+38. REDSYS-F03, REDSYS-F04 — el cliente de la mesa 7 paga desde su QR, con la tarjeta de prueba, las dos cañas y las croquetas, y vuelve a la página de su mesa.
+39. REDSYS-F05, TABLE-F18 — la confirmación de Redsys cobra la cuenta de la mesa 7 con «Pago online» y la mesa queda libre.
+40. REDSYS-F07 — el cliente de la mesa 7 pasa por caja y el empleado le da su tique.
+41. REDSYS-F08 — el responsable encuentra ese pago por el número de pedido que enseña el portal de pruebas de Redsys y abre su venta.
+42. REDSYS-F10 — una de las cañas de la mesa 7 estaba mal tirada: el responsable la devuelve en Ventas y su importe vuelve a la tarjeta.
+43. REDSYS-F11 — el propietario guarda por error otra clave en los ajustes de Redsys y el responsable devuelve la otra caña: Redsys no la hace y queda por resolver; con la clave buena otra vez, se reintenta.
+44. REDSYS-F06 — en la mesa 5, con dos cafés, mientras su cliente paga desde el QR el camarero cobra la cuenta en efectivo: el pago del móvil se devuelve entero.
+45. REDSYS-F09 — el cliente de la mesa 3 deja el pago a medias en la página del banco: el responsable no lo ve en el portal de pruebas, lo da por no pagado y la mesa 3 paga con el camarero.
+46. SALE-F01, TIP-F04 — en la barra, un café pagado con una moneda de 2 €: el cliente deja el cambio.
+47. CUSTOMER-F16, ONLINE_ORDER-F17 — otro cliente, Luis Gil, encarga a domicilio y, antes de que nadie lo acepte, pide que se borren sus datos: el propietario los borra en Clientes y, sin recargar, su encargo pasa en Pedidos a «Cliente borrado», sin dirección, con su hora, lo que pide y «Envío 2,50 €»; aceptarlo no abre nada y dice «Este encargo ya no tiene dirección de entrega: recházalo.», y se rechaza.

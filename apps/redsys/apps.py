@@ -3,7 +3,7 @@ bank."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
-from live.meta import BellCounter, Category, LiveAppConfig, Nav
+from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav
 
 from apps.redsys import events
 
@@ -35,9 +35,8 @@ class RedsysConfig(LiveAppConfig):
         "the POS the check is paid and the table free. It is for the business that already has its bank's online card "
         "terminal: the money goes straight to its account and ERPlora charges nothing per payment."
     )
+    # In no vertical's template: a business that already has its bank's online card terminal turns it on itself.
     verticals = []
-    # Out of the store until a customer can pay.
-    listed = False
     # Redsys's signed notice of how a payment went comes in by the hub's door for notices.
     public_notifications = [NOTIFY]
     requires = ["sale"]
@@ -56,6 +55,7 @@ class RedsysConfig(LiveAppConfig):
         Nav("payments", _("Online payments"), "ion:card-outline", "/redsys/payments", permission="redsys.view_payment"),
         Nav("settings", _("Settings"), "ion:settings-outline", "/redsys/settings", permission="redsys.manage_settings"),
     ]
+    help = Help()
     # The notification centre leads to the online payments while a receipt is left to print or a refund to settle.
     bell = [
         BellCounter(

@@ -4,8 +4,9 @@
 // its own takes them from here (saas-owner.test.ts keeps it so); the Hub's API stays `api`'s (hub-api.test.ts).
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { type Credentials, MAIL_CLOCK_SLACK, MAIL_DIR, psql, SAAS } from './helpers';
+import { api, APP_SET_UP_MS, type Credentials, login, MAIL_CLOCK_SLACK, MAIL_DIR, psql, SAAS } from './helpers';
 import { readMailCode } from './mail';
+import { STACK } from './stack';
 
 /** The password of every account a spec signs up on the SaaS. */
 const SAAS_PASSWORD = 'Masa-madre-y-centeno-26';
@@ -66,6 +67,28 @@ export async function businessOnSaas(owner: SaasOwner, business: { name: string;
     .poll(() => psql(`SELECT status FROM base_hub WHERE id = '${made.id}'`), { timeout: SAAS_STEP, message: 'registered here' })
     .toBe('ready');
   return made;
+}
+
+/** A restaurant of its own, as a person starts one on erplora.com: a fresh owner signs up, creates the business named
+ *  `name` (with the run's time, so each run has its own) and loads the restaurant template, signed in on it in Spanish.
+ *  Its `ok` calls the business's API and expects a 2xx; `stateOf` says an app's state as Apps lists it. */
+export async function restaurantOnSaas(browser: Browser, prefix: string, name: string) {
+  const owner = await signUpOnSaas(browser, prefix);
+  const business = await businessOnSaas(owner, { name: `${name} ${Date.now().toString(36)}`, country: 'ES' });
+  const origin = STACK.hub(business.slug);
+  async function ok<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+    const answer = await api<T>(owner.context, origin, method, path, body);
+    expect(answer.status, `${path} ${JSON.stringify(answer.data)}`).toBeLessThan(300);
+    return answer.data;
+  }
+  async function stateOf(app: string): Promise<string | undefined> {
+    return (await ok<{ apps: { id: string; state: string }[] }>('GET', '/apps')).apps.find((row) => row.id === app)?.state;
+  }
+  await login(owner.page, origin, '/', owner.credentials);
+  await owner.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(origin).hostname, path: '/' }]);
+  await ok('POST', '/settings/data/blueprints/import', { template: 'restaurant.es' });
+  await expect.poll(() => stateOf('table'), { timeout: APP_SET_UP_MS }).toBe('on');
+  return { owner, origin, slug: business.slug, ok, stateOf };
 }
 
 /** `person` joins `business` as an employee: the owner invites them and they accept, through the SaaS's API. Gives the
