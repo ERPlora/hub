@@ -3,14 +3,8 @@
 El cliente sentado a la mesa paga su cuenta con la tarjeta desde su móvil, con el TPV virtual del banco del negocio, y
 pasa por caja a recoger su tique.
 
-- **Estado**: en construcción, fuera de la tienda y de las plantillas. Hoy existen la app con sus permisos, sus modelos
-  con su migración, su admin, las operaciones de los ajustes, las de la página de la mesa (ofrecer, empezar y seguir un
-  pago), el aviso firmado de Redsys, que cobra la cuenta o deja el pago por devolver, las del personal sobre los pagos
-  online (la lista, el detalle, el tique y dar por pagado o por no pagado), con sus rutas de la API y la lista y el
-  detalle en vivo, los dos avisos del centro de avisos (tiques por imprimir y devoluciones por resolver), la pantalla de
-  Ajustes y Pagos online (la lista, el detalle, el tique y las decisiones sobre pagos y devoluciones) y las
-  devoluciones: la de una venta devuelta o anulada en Ventas, su petición a Redsys y lo que decide una persona de una
-  que Redsys no ha hecho; ningún flujo está hecho (`REDSYS-F01` a `F11`).
+- **Estado**: completa (`REDSYS-F01` a `F11` hechos), en la tienda y fuera de las plantillas: la enciende el negocio
+  que ya tiene un TPV virtual de su banco.
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien lo
   mantiene»). Lo que se cambie de la app se cambia antes allí.
 
@@ -18,7 +12,7 @@ pasa por caja a recoger su tique.
 
 | Qué | Valor |
 |---|---|
-| `LiveAppConfig` | `kind = "app"`, icono `ion:card-outline`, categoría `sales`, gratuita (`premium = False`), fuera de la tienda (`listed = False`) hasta que un cliente pueda pagar |
+| `LiveAppConfig` | `kind = "app"`, icono `ion:card-outline`, categoría `sales`, gratuita (`premium = False`), en la tienda, con su ayuda (`help`) |
 | Verticales | ninguna: no viene en ninguna plantilla; la enciende el negocio que ya tiene un TPV virtual de su banco |
 | `requires` | `sale` |
 | Permisos | `redsys.view_payment` (también el empleado), `redsys.change_payment` (propietario, administrador y responsable) y `redsys.manage_settings` (propietario y administrador); `redsys.pay` y `redsys.notify`, que ningún rol nombra: el primero lo añade Pedidos online al visitante de la página de la mesa y el segundo llega con el aviso firmado de Redsys |

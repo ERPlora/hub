@@ -44,7 +44,7 @@ test.beforeAll(prepareReportShots);
 
 for (const size of REPORT_SIZES) {
   test(`REPORTS-F09 — «Analyze» on Sales by card today opens the notebook on Today, saying the card as the list does, at ${size.width}`, async ({ browser }) => {
-    const { context, page } = await localOwner(browser, size, 'es');
+    const { context, page } = await localOwner(browser, size, { language: 'es' });
     try {
       await page.goto(`${A}/sale/sales`);
       const card = await filterByCard(page);

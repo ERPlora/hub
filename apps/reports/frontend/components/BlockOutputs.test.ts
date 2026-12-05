@@ -70,6 +70,18 @@ describe('BlockOutputs', () => {
     expect(table.get('caption').text()).toBe('Sales this month');
   });
 
+  it('keeps a wide table at its intrinsic width inside a keyboard-scrollable region, its caption in sight', async () => {
+    const m = await setup([{ type: 'table', columns: ['Day', 'Sales'], rows: [['Monday', 1200.5]] }], '');
+    const region = m.wrapper.get('[data-testid="block-output-table"]');
+    expect(region.attributes('role')).toBe('region');
+    expect(region.attributes('tabindex')).toBe('0');
+    expect(sheet).toMatch(/\.block-outputs\s*\{[^}]*min-width:\s*0/);
+    expect(sheet).toMatch(/\.block-outputs__scroll\s*\{[^}]*inline-size:\s*100%/);
+    expect(sheet).toMatch(/\.block-outputs table\s*\{[^}]*inline-size:\s*max-content;[^}]*min-inline-size:\s*100%/);
+    expect(sheet).toMatch(/\.block-outputs__scroll\s*\{[^}]*container-type:\s*inline-size;/);
+    expect(sheet).toMatch(/\.block-outputs caption\s*\{[^}]*position:\s*sticky;[^}]*inset-inline-start:\s*0;[^}]*max-inline-size:\s*100cqi;/);
+  });
+
   it('labels an image and offers a returned file for download', async () => {
     const m = await setup([
       { type: 'image', media_type: 'image/png', data: 'aW1hZ2U=' },

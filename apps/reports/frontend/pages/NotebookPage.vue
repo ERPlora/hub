@@ -2,9 +2,10 @@
 import { EmptyState, FormModal, InlineFeedback, useAssistant, useConfirm } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
-import { IonButton, IonChip, IonInput, IonSkeletonText } from '@ionic/vue';
+import { IonButton, IonChip, IonFooter, IonInput, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
+import HelpMarkdown from '../../../../base/frontend/components/HelpMarkdown.vue';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { saveFile } from '../../../../base/frontend/lib/download';
 import { usePlanLink } from '../../../../base/frontend/lib/plan-link';
@@ -217,6 +218,28 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
         @press="menuOpen = true"
       />
     </template>
+    <template
+      v-if="notebook.report.value"
+      #footer
+    >
+      <ion-footer class="notebook__ask">
+        <NotebookNotices
+          :cannot="cannot"
+          :suggestions="suggestions"
+          :error="lastError"
+          :plan-url="planUrl"
+          @ask="ask"
+          @retry="assistant.retry"
+        />
+        <NotebookComposer
+          v-if="canManage"
+          :suggestions="suggestions"
+          :empty="blocks.length === 0 && !pendingBlock"
+          :busy="assistant.state.busy"
+          @ask="ask"
+        />
+      </ion-footer>
+    </template>
     <div
       v-if="notebook.status.value === 'loading'"
       class="notebook-loading"
@@ -284,13 +307,21 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
           :aria-label="$t('reports.notebook.conversation')"
         >
           <div class="notebook__conversation">
-            <p
+            <div
               v-for="bubble in assistant.state.thread.bubbles"
               :key="bubble.id"
+              class="notebook__bubble"
               :class="`is-${bubble.role}`"
             >
-              {{ bubble.text || bubble.question }}
-            </p>
+              <HelpMarkdown
+                v-if="bubble.role === 'assistant' && bubble.text"
+                :text="bubble.text"
+                @go="$router.push($event)"
+              />
+              <template v-else>
+                {{ bubble.text || bubble.question }}
+              </template>
+            </div>
           </div>
         </aside>
         <section
@@ -352,23 +383,6 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
             data-testid="notebook-pending"
           />
         </section>
-        <footer class="notebook__ask">
-          <NotebookNotices
-            :cannot="cannot"
-            :suggestions="suggestions"
-            :error="lastError"
-            :plan-url="planUrl"
-            @ask="ask"
-            @retry="assistant.retry"
-          />
-          <NotebookComposer
-            v-if="canManage"
-            :suggestions="suggestions"
-            :empty="blocks.length === 0 && !pendingBlock"
-            :busy="assistant.state.busy"
-            @ask="ask"
-          />
-        </footer>
       </div>
     </div>
     <NotebookMenu

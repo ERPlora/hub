@@ -1,4 +1,4 @@
-import { EmptyState } from '@erplora/ui/components';
+import { AssistantMarkdown, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { reactive } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -126,6 +126,27 @@ describe('NotebookPage', () => {
     await m.wrapper.get('[data-testid="notebook-ask"]').trigger('click');
     expect(mocks.ask).toHaveBeenCalledWith('Sales by hour');
     expect(m.wrapper.findAllComponents(NotebookComposer)).toHaveLength(1);
+  });
+
+  it('keeps the box to ask in the page footer, out of the content that scrolls', async () => {
+    const m = await setup();
+    const footer = m.wrapper.get('ion-footer.notebook__ask');
+    expect(footer.findComponent(NotebookComposer).exists()).toBe(true);
+    expect(m.wrapper.get('ion-content').find('[data-testid="notebook-question"]').exists()).toBe(false);
+  });
+
+  it('paints assistant answers with the shared Markdown component and keeps the person text as written', async () => {
+    mocks.state.thread.bubbles.push(
+      { id: 'question', role: 'user', text: 'Total in **bold**' },
+      { id: 'answer', role: 'assistant', text: 'The total is **€471.30**.' },
+    );
+    const m = await setup();
+    const markdown = m.wrapper.getComponent(AssistantMarkdown);
+    expect(markdown.props('text')).toBe('The total is **€471.30**.');
+    expect(markdown.get('strong').text()).toBe('€471.30');
+    const [question, answer] = m.wrapper.findAll('.notebook__bubble');
+    expect(question.text()).toBe('Total in **bold**');
+    expect(answer.text()).not.toContain('**');
   });
 
   it('shows a calculating block while its assistant turn is running', async () => {
