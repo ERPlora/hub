@@ -61,8 +61,10 @@ def test_its_operations_are_its_reads_and_its_writes():
     assert sorted(name for name in registry if name.startswith("redsys.")) == [
         "redsys.payment.count_to_print", "redsys.payment.get", "redsys.payment.list", "redsys.payment.mark_not_paid",
         "redsys.payment.mark_paid", "redsys.payment.notify", "redsys.payment.offer", "redsys.payment.print_receipt",
-        "redsys.payment.receipt", "redsys.payment.start", "redsys.payment.status", "redsys.settings.get",
-        "redsys.settings.set_key", "redsys.settings.update",
+        "redsys.payment.receipt", "redsys.payment.start", "redsys.payment.status",
+        "redsys.refund.claim", "redsys.refund.count_pending", "redsys.refund.get", "redsys.refund.mark_done",
+        "redsys.refund.record", "redsys.refund.request", "redsys.refund.retry",
+        "redsys.settings.get", "redsys.settings.set_key", "redsys.settings.update",
     ]  # fmt: skip
 
 
