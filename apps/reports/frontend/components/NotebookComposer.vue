@@ -2,6 +2,7 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonChip, IonInput, IonLabel } from '@ionic/vue';
 import { shallowRef } from 'vue';
+import './notebook.css';
 
 const props = defineProps<{
   suggestions: readonly string[];
@@ -67,38 +68,3 @@ function ask(): void {
     </div>
   </div>
 </template>
-
-<style scoped>
-.notebook-composer {
-  padding: 0.5rem 0.75rem 0.75rem;
-}
-
-.notebook-composer__suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  padding-block-end: 0.5rem;
-}
-
-.notebook-composer__suggestions ion-chip {
-  min-height: 44px;
-  margin: 0;
-}
-
-.notebook-composer__box {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.notebook-composer__box ion-input {
-  flex: 1;
-  min-height: 48px;
-}
-
-.notebook-composer__box ion-button {
-  min-width: 44px;
-  min-height: 44px;
-  margin: 0;
-}
-</style>

@@ -10,6 +10,7 @@ import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ReportRowOut, SourceInfoOut, SourceIn } from '../operations';
 import ReportCard from '../components/ReportCard.vue';
 import SourcePicker from '../components/SourcePicker.vue';
+import '../components/reports-list.css';
 
 const t = useT();
 const locale = useLocale();
@@ -130,6 +131,7 @@ const calculated = (report: ReportRowOut) => (report.calculated_at ? formatDateT
     </template>
     <ion-searchbar
       ref="searchbar"
+      class="reports-search"
       data-testid="reports-search"
       :placeholder="$t('reports.search')"
       :aria-label="$t('reports.search')"
@@ -237,22 +239,3 @@ const calculated = (report: ReportRowOut) => (report.calculated_at ? formatDateT
     </FormModal>
   </AppPage>
 </template>
-
-<style scoped>
-.reports-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 0.75rem;
-}
-
-.reports-skeleton {
-  min-height: 9rem;
-  margin: 0;
-  border-radius: var(--ep-radius-lg);
-}
-
-ion-searchbar {
-  max-width: 32rem;
-  padding: 0 0 0.75rem;
-}
-</style>

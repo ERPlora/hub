@@ -11,6 +11,7 @@
 import type { OpName, OutputOf } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
+import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import type { SortDir } from '../operations/fields';
 import { type ListWindow, MAX_WINDOW, useLiveWindows } from './useLiveWindows';
 
@@ -30,14 +31,6 @@ export interface ServerTableOptions {
   filters?: () => object;
   /** The page's filters narrow the rows (the empty state says «No results»). */
   narrowed?: () => boolean;
-}
-
-/** What a list query answers: a page of rows. */
-interface PageOut {
-  rows: unknown[];
-  total: number;
-  limit: number;
-  offset: number;
 }
 
 export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOptions) {
@@ -113,13 +106,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     } as OutputOf<Op>;
   });
 
-  // A page emptied by changes elsewhere (rows deleted on another device) steps back.
-  watch(data, (now) => {
-    const shape = now as PageOut | undefined;
-    if (shape && shape.rows.length === 0 && shape.total > 0 && shape.offset >= shape.total) {
-      goToPage(Math.ceil(shape.total / pageSize.value) - 1);
-    }
-  });
+  stepBackWhenEmptied(data, pageSize, goToPage);
 
   return {
     search,

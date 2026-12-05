@@ -4,22 +4,17 @@ import { describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, OWNER } from '../__tests__/mount-invoice';
 import { PAGE, setup } from '../__tests__/invoices-page';
-import { analyze, withReports, withReportsOff } from '../../../../base/frontend/__tests__/analyze';
-import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
+import { analyze, analyzeOffered, ONLY_WITH_REPORTS, withReports } from '../../../../base/frontend/__tests__/analyze';
 
 describe('InvoicesPage: «Analyze»', () => {
-  const button = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.find('[data-testid="invoice-analyze"]');
-
-  it('is in the toolbar with Reports on and the permission to ask for reports, export or not', async () => {
-    expect(accessibleName(button(await setup({ session: withReports(OWNER) })).element)).toBe('Analyze');
-    const employee = await setup({ session: withReports(EMPLOYEE) });
-    expect(button(employee).exists()).toBe(true);
-    expect(employee.wrapper.find('[data-testid="invoice-export"]').exists()).toBe(false);
+  it('is in the toolbar with Reports on and the permission to ask for reports, and not otherwise', async () => {
+    expect(await analyzeOffered((session) => setup({ session }), 'invoice-analyze', OWNER)).toEqual(ONLY_WITH_REPORTS);
   });
 
-  it('is not there with Reports off or without the permission', async () => {
-    expect(button(await setup({ session: withReportsOff(OWNER) })).exists()).toBe(false);
-    expect(button(await setup({ session: OWNER })).exists()).toBe(false);
+  it('is there for an employee who may ask for reports but not export', async () => {
+    const employee = await setup({ session: withReports(EMPLOYEE) });
+    expect(employee.wrapper.find('[data-testid="invoice-analyze"]').exists()).toBe(true);
+    expect(employee.wrapper.find('[data-testid="invoice-export"]').exists()).toBe(false);
   });
 
   it('opens a new report with the invoices, their filters and their search, without the sort or the page', async () => {

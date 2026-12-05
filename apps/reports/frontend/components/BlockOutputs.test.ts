@@ -1,10 +1,14 @@
 import { BarChart, BarList, LineChart, StatCard } from '@erplora/ui/components';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { mountReports } from '../__tests__/mount-reports';
 import type { Output } from '../operations';
 import BlockOutputs from './BlockOutputs.vue';
-import source from './BlockOutputs.vue?raw';
+
+const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'report-block.css'), 'utf8');
 
 const OUTPUTS: Output[] = [
   { type: 'text', text: 'Sales are up.' },
@@ -20,9 +24,9 @@ async function setup(outputs: Output[] = OUTPUTS, chartView = 'line') {
 
 describe('BlockOutputs', () => {
   it('lays figures on an auto-fit grid of 140 px columns, one column each, with no minimum height', () => {
-    expect(source).toMatch(/\.ep-stat-grid \{\s*grid-template-columns: repeat\(auto-fit, minmax\(140px, 1fr\)\);\s*margin-block-end: 0\.75rem;/);
-    expect(source).toMatch(/\.ep-stat-grid > \* \{\s*grid-column: auto;/);
-    expect(source).toContain('min-height: 0');
+    expect(sheet).toMatch(/\.ep-stat-grid \{\s*grid-template-columns: repeat\(auto-fit, minmax\(140px, 1fr\)\);\s*margin-block-end: 0\.75rem;/);
+    expect(sheet).toMatch(/\.ep-stat-grid > \* \{\s*grid-column: auto;/);
+    expect(sheet).toContain('min-height: 0');
   });
 
   it('renders text, figures and the library line chart with an accessible description', async () => {

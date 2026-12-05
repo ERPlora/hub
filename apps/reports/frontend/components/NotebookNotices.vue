@@ -3,6 +3,7 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton, IonChip, IonLabel } from '@ionic/vue';
 
 import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
+import './notebook.css';
 
 defineProps<{
   cannot: string;
@@ -67,17 +68,3 @@ const emit = defineEmits<{ ask: [text: string]; retry: [] }>();
     </template>
   </InlineFeedback>
 </template>
-
-<style scoped>
-.notebook-notices__suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-block-start: 0.5rem;
-}
-
-.notebook-notices__suggestions ion-chip {
-  min-height: 44px;
-  margin: 0;
-}
-</style>

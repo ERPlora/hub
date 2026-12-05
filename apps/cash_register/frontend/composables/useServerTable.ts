@@ -7,9 +7,7 @@
 // every window answered, the first error). A window less releases its subscription. A page emptied by
 // changes elsewhere steps back to the last page that still has rows.
 import {
-  type ApiError,
   type InputOf,
-  type LiveStatus,
   type OpName,
   type OutputOf,
   type UseLive,
@@ -18,6 +16,8 @@ import {
 } from '@erplora/ui/sdk';
 import { computed, type EffectScope, effectScope, onScopeDispose, ref, shallowRef, watch } from 'vue';
 
+import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
+import { liveWindowsState } from '../../../../base/frontend/lib/live-windows-state';
 import type { SortDir } from '../operations/fields';
 
 /** The server's cap on a list's `limit` (`schemas.PageIn.limit`). */
@@ -166,22 +166,9 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     } as OutputOf<Op>;
   });
 
-  const status = computed<LiveStatus>(() => {
-    const states = all.value.map((live) => live.status.value);
-    if (states.includes('reconnecting')) return 'reconnecting';
-    if (states.includes('error')) return 'error';
-    if (states.includes('loading')) return 'loading';
-    return 'live';
-  });
+  const { status, error } = liveWindowsState(all);
 
-  const error = computed(() => all.value.map((live) => live.error.value).find((e): e is ApiError => !!e) ?? null);
-
-  watch(data, (now) => {
-    const shape = now as PageOut | undefined;
-    if (shape && shape.rows.length === 0 && shape.total > 0 && shape.offset >= shape.total) {
-      goToPage(Math.ceil(shape.total / pageSize.value) - 1);
-    }
-  });
+  stepBackWhenEmptied(data, pageSize, goToPage);
 
   return {
     search,

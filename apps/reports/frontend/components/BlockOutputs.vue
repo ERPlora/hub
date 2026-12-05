@@ -7,6 +7,7 @@ import { computed, shallowRef } from 'vue';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ChartView, Output } from '../operations';
 import { figureText, tableCell, tableOfChart, type ChartOutput, type TableOutput } from '../lib/outputs';
+import './report-block.css';
 
 const props = defineProps<{
   outputs: readonly Output[];
@@ -183,91 +184,3 @@ function rowsOf(output: TableOutput, index: number): unknown[][] {
     </template>
   </div>
 </template>
-
-<style scoped>
-.block-outputs .ep-stat-grid {
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  margin-block-end: 0.75rem;
-}
-
-.block-outputs .ep-stat-grid > * {
-  grid-column: auto;
-}
-
-.block-outputs .ep-stat-card {
-  min-height: 0;
-}
-
-.block-outputs__text {
-  margin: 0 0 0.75rem;
-  color: var(--ep-text-muted);
-  line-height: 1.5;
-}
-
-.block-outputs__chart {
-  position: relative;
-  min-width: 0;
-}
-
-.block-outputs__value {
-  position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-end: 0.5rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: var(--ep-radius-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.block-outputs__scroll {
-  max-width: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-caption {
-  text-align: start;
-  color: var(--ep-text-muted);
-}
-
-th,
-td {
-  padding: 0.65rem;
-  border-block-end: 1px solid var(--ion-border-color);
-  text-align: start;
-}
-
-thead {
-  position: sticky;
-  inset-block-start: 0;
-  background: var(--ion-card-background);
-}
-
-.is-number {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.block-outputs__image img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 20rem;
-  margin-inline: auto;
-  object-fit: contain;
-  border-radius: var(--ep-radius-md);
-  background: var(--ep-surface-muted);
-}
-
-.block-outputs__image figcaption {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-block-start: 0.5rem;
-}
-</style>

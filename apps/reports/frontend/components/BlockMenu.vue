@@ -5,6 +5,7 @@ import { shallowRef } from 'vue';
 
 import type { BlockOut, ChartKind, ChartView } from '../operations';
 import { CHART_ICONS } from '../lib/outputs';
+import './report-block.css';
 
 withDefaults(defineProps<{
   block: BlockOut;
@@ -45,6 +46,7 @@ function dismissed(): void {
 
 <template>
   <ion-button
+    class="block-menu__toggle"
     fill="clear"
     :data-testid="`block-${block.id}-menu`"
     :aria-label="$t('reports.block.menu')"
@@ -64,7 +66,10 @@ function dismissed(): void {
     @will-dismiss="open = false"
     @did-dismiss="dismissed"
   >
-    <ion-list role="menu">
+    <ion-list
+      class="block-menu__list"
+      role="menu"
+    >
       <ion-item
         v-for="view in folded ? views : []"
         :key="view"
@@ -190,15 +195,3 @@ function dismissed(): void {
     </ion-list>
   </ion-popover>
 </template>
-
-<style scoped>
-ion-button {
-  min-width: 44px;
-  min-height: 44px;
-  margin: 0;
-}
-
-ion-item {
-  --min-height: 44px;
-}
-</style>

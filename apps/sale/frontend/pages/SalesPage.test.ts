@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { saleRow as row } from '../__tests__/sale-row';
 import { business, BYE, EMPLOYEE, errorFrame, flush, POLISH } from '../__tests__/mount-sale';
-import { EMPTY, fixedClockEachTest, OP, PAGE, ROWS, setup, TODAY } from '../__tests__/sales-page';
+import { EMPTY, filterFromSecondPage, fixedClockEachTest, OP, PAGE, ROWS, setup, TODAY } from '../__tests__/sales-page';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
 import SalesKpis from '../components/sales/SalesKpis.vue';
 import { plain } from '../lib/format';
@@ -167,10 +167,7 @@ describe('SalesPage: search, filters, sort and pages', () => {
 
   it('filters by status, payment and total (cents) on the server, from the first page', async () => {
     const s = await setup();
-    await s.show({ ...PAGE, total: 120 });
-    await s.find('sales-table-page-next').trigger('click');
-    await flush();
-    await s.filter({ status: 'voided', payment_method_name: 'Cash', total_min: '10', total_max: '12,5' });
+    await filterFromSecondPage(s);
     expect(s.list()).toEqual([
       { status: 'voided', payment_method_name: 'Cash', total_min: 1000, total_max: 1250, ...TODAY, sort: 'created_at', dir: 'desc', limit: 50, offset: 0 },
     ]);

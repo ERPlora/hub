@@ -4,16 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import { flush, MANAGER, page } from '../__tests__/mount-inventory';
 import { LIST, setup } from '../__tests__/products-page';
-import { analyze, withReports, withReportsOff } from '../../../../base/frontend/__tests__/analyze';
-import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
+import { analyze, analyzeOffered, ONLY_WITH_REPORTS, withReports } from '../../../../base/frontend/__tests__/analyze';
 
 describe('ProductsPage: «Analyze»', () => {
-  const button = (s: Awaited<ReturnType<typeof setup>>) => s.testid('inventory-products-analyze');
-
   it('is in the toolbar with Reports on and the permission to ask for reports, and not otherwise', async () => {
-    expect(accessibleName(button(await setup({ session: withReports(MANAGER) })).element)).toBe('Analyze');
-    expect(button(await setup({ session: withReportsOff(MANAGER) })).exists()).toBe(false);
-    expect(button(await setup({ session: MANAGER })).exists()).toBe(false);
+    expect(await analyzeOffered((session) => setup({ session }), 'inventory-products-analyze', MANAGER)).toEqual(ONLY_WITH_REPORTS);
   });
 
   it('opens a new report with the products, their filters and their search, without the sort or the page', async () => {

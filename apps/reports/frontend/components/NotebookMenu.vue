@@ -3,6 +3,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 
 import type { ReportExportKind } from '../lib/exports';
+import './notebook.css';
 
 defineProps<{
   open: boolean;
@@ -34,7 +35,10 @@ function download(kind: ReportExportKind): void {
     :is-open="open"
     @will-dismiss="close"
   >
-    <ion-list role="menu">
+    <ion-list
+      class="notebook-menu"
+      role="menu"
+    >
       <ion-item
         button
         role="menuitem"
@@ -66,9 +70,3 @@ function download(kind: ReportExportKind): void {
     </ion-list>
   </ion-popover>
 </template>
-
-<style scoped>
-ion-item {
-  --min-height: 44px;
-}
-</style>

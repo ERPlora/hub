@@ -5,6 +5,7 @@ import { shallowRef, watch } from 'vue';
 
 import type { PeriodKey, ReportPeriodIn } from '../operations';
 import { customPeriodError, PERIOD_KEYS } from '../lib/periods';
+import './notebook.css';
 
 const props = defineProps<{
   period: PeriodKey;
@@ -81,11 +82,3 @@ function submit(): void {
     </div>
   </FormModal>
 </template>
-
-<style scoped>
-.period-picker__days {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.75rem;
-}
-</style>

@@ -4,6 +4,7 @@ import { IonButton, IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 import { shallowRef } from 'vue';
 
 import type { ReportRowOut } from '../operations';
+import './reports-list.css';
 
 const props = defineProps<{
   report: ReportRowOut;
@@ -84,7 +85,10 @@ function dismissed(): void {
       @will-dismiss="menuOpen = false"
       @did-dismiss="dismissed"
     >
-      <ion-list role="menu">
+      <ion-list
+        class="report-card__menu"
+        role="menu"
+      >
         <ion-item
           button
           role="menuitem"
@@ -126,58 +130,3 @@ function dismissed(): void {
     </ion-popover>
   </article>
 </template>
-
-<style scoped>
-.report-card {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 0.875rem 0.875rem;
-}
-
-.report-card__head {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.25rem;
-}
-
-.report-card__title {
-  min-width: 0;
-  flex: 1;
-  margin: 0;
-  font-size: 1rem;
-}
-
-.report-card__open {
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  justify-content: flex-start;
-  overflow-wrap: anywhere;
-  text-align: start;
-  text-transform: none;
-}
-
-.report-card__open::part(native) {
-  justify-content: flex-start;
-  white-space: normal;
-}
-
-.report-card__menu-button {
-  min-width: 44px;
-  min-height: 44px;
-  margin: 0 -0.5rem 0 0;
-}
-
-.report-card__meta {
-  margin: 0;
-  color: var(--ep-text-muted);
-  font-size: 0.8rem;
-  overflow-wrap: anywhere;
-}
-
-ion-item {
-  --min-height: 44px;
-}
-</style>
