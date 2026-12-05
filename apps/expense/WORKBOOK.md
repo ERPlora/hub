@@ -475,7 +475,8 @@ cifras del negocio (Facturación).
   de vuelta), nunca con secuencias ni optimista; dos confirmaciones a la vez nunca comparten número. El
   año es el de la confirmación, en la zona del negocio.
 - El SHA-256 del fichero es único: dos subidas iguales a la vez dejan un solo gasto.
-- El fichero se guarda una vez con la clave `expense/<id del gasto>.<extensión>` del almacén del
+- El fichero se guarda una vez con la clave `expense/<SHA-256>.<extensión>` (la huella: una subida repetida tras un
+  corte de la base de datos escribe el mismo objeto, nunca otro) del almacén del
   negocio, cuenta en el espacio del plan (no está en `uncounted_media`) y se borra tras el COMMIT de
   «Descartar». Su nombre y su carpeta en Archivos salen de los datos del gasto.
 - La lectura: `expense.expense.upload` graba `expense.expense.uploaded` en la misma transacción y la
