@@ -177,6 +177,17 @@ def test_the_limit_holds_across_products_and_services_in_name_order():
     assert [row.description for row in catalog(limit=3).rows] == ["Apple", "Banana cut", "Cherry"]
 
 
+def test_a_shorter_list_is_the_start_of_a_longer_one_whatever_the_case_or_the_accents_of_the_names():
+    for name in ("Zumo", "apple", "Ácido"):
+        product(name, name[:3].upper())
+    for name in ("banana cut", "Éclair class"):
+        service(name)
+    everything = [row.description for row in catalog().rows]
+    assert sorted(everything) == ["Zumo", "apple", "banana cut", "Ácido", "Éclair class"]
+    for limit in range(1, 6):
+        assert [row.description for row in catalog(limit=limit).rows] == everything[:limit]
+
+
 def test_the_limit_is_at_most_fifty():
     with pytest.raises(ValidationError):
         catalog(limit=51)

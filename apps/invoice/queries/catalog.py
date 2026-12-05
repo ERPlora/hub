@@ -9,6 +9,8 @@ category, so the item ends where a typed line would start: without tax, in whole
 from dataclasses import replace
 from decimal import Decimal
 from functools import cache
+from heapq import merge
+from itertools import islice
 
 from live.context import OperationContext
 from live.operations import get, operation
@@ -54,15 +56,16 @@ ONE_UNIT = (Decimal(1), "ud")
 )
 def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict:
     priced = _pricer(tax_included=_prices_carry_tax(ctx))
-    sources, rows = [], []
+    sources, found = [], []
     for source, name, asked in CATALOGS:
         page = answer_if_on(ctx, name, {**asked, "search": params.search, "limit": params.limit})
         if page is None:
             continue
         sources.append(source)
-        rows += [item for row in page.rows if (item := _item(source, row, priced, ctx.language))]
-    rows.sort(key=lambda item: item["description"].casefold())
-    return {"sources": sources, "rows": rows[: params.limit]}
+        found.append([item for row in page.rows if (item := _item(source, row, priced, ctx.language))])
+    # Each catalog keeps the order of its own list, so cutting never drops an item for one that list puts after it.
+    rows = merge(*found, key=lambda item: item["description"].casefold())
+    return {"sources": sources, "rows": list(islice(rows, params.limit))}
 
 
 def _prices_carry_tax(ctx: OperationContext) -> bool:
