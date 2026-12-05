@@ -1198,13 +1198,14 @@ Pasos:
      Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
   2. Mientras llegan, «Cargando plantillas…». Después, una tarjeta por plantilla: su nombre de título, su
      descripción y cada dato en su línea con el icono que dice qué es: el idioma y el país por su nombre, la
-     versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas o mesas).
+     versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas, mesas o
+     grupos y etiquetas de clientes).
      Con la vista de lista, una fila por plantilla con esos datos en sus columnas «Idioma», «País», «Versión» y
      «Trae». Primero las del país del negocio y, dentro, las del idioma de la persona.
   3. «Buscar plantillas» busca por el nombre, la descripción o las apps que trae.
   4. Pulsa «Usar plantilla» en la que le sirva: el botón gira mientras se lee y se abre «Revisa lo que
      trae».
-Entra: las plantillas del Hub, una por sector e idioma (hoy restaurante y peluquería, en español y en
+Entra: las plantillas del Hub, una por sector e idioma (hoy restaurante, peluquería y facturación, en español y en
 inglés).
 Sale: nada guardado hasta cargarla.
 Si falla: «No se han podido cargar las plantillas ahora mismo. Puedes importar un archivo igualmente.» con «Reintentar»;

@@ -2,10 +2,10 @@
 // Guardrail: every e2e spec that loads a template into a business (it first empties it of what a template brings,
 // `emptyOfTemplateData` of business.ts) leaves it empty again after its tests: `emptyOfTemplateData` in a
 // `test.afterAll` or `test.afterEach` of its own, or each load undone in a `finally` (`/settings/data/imports/undo`,
-// as base-apps-born-off.spec.ts does). The business is the one every later spec of the run uses: until hub#529
-// base-data.spec.ts left the template's services, products and categories in `a`, and the specs after it found them
-// (SALE-F12's «All» started with a service; WEBSITE-F05's catalogue and website.spec.ts's published page showed six
-// categories instead of two).
+// as base-data.spec.ts does, or `undo()` of a `templateLoad` of base-template-helpers.ts). The business is the one
+// every later spec of the run uses: until hub#529 base-data.spec.ts left the template's services, products and
+// categories in `a`, and the specs after it found them (SALE-F12's «All» started with a service; WEBSITE-F05's
+// catalogue and website.spec.ts's published page showed six categories instead of two).
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -48,17 +48,36 @@ const empties = (node: ts.Node): boolean =>
 const emptiesAfter = (node: ts.Node): boolean =>
   ts.isCallExpression(node) && AFTER_HOOKS.has(node.expression.getText()) && contains(node, empties);
 
+/** The names a spec gives its loads made with `templateLoad` (base-template-helpers.ts), whose `undo()` calls `UNDO`. */
+function templateLoads(spec: ts.SourceFile): Set<string> {
+  const names = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    const made = ts.isVariableDeclaration(node) && node.initializer !== undefined && ts.isCallExpression(node.initializer);
+    if (made && ts.isIdentifier(node.name) && node.initializer.expression.getText() === 'templateLoad') names.add(node.name.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(spec);
+  return names;
+}
+
+/** The undo route, or `undo()` of one of the spec's `loads`. */
+const undoes = (node: ts.Node, loads: Set<string>): boolean =>
+  (ts.isStringLiteralLike(node) && node.text === UNDO) ||
+  (ts.isCallExpression(node) &&
+    ts.isPropertyAccessExpression(node.expression) &&
+    node.expression.name.text === 'undo' &&
+    loads.has(node.expression.expression.getText()));
+
 /** A `try … finally` whose `finally` undoes the load. */
-const undoesInFinally = (node: ts.Node): boolean =>
-  ts.isTryStatement(node) &&
-  node.finallyBlock !== undefined &&
-  contains(node.finallyBlock, (inner) => ts.isStringLiteralLike(inner) && inner.text === UNDO);
+const undoesInFinally = (node: ts.Node, loads: Set<string>): boolean =>
+  ts.isTryStatement(node) && node.finallyBlock !== undefined && contains(node.finallyBlock, (inner) => undoes(inner, loads));
 
 /** Whether the spec `file` (`source`) loads a template into a business and never puts that business back. */
 export function leavesTemplateData(file: string, source: string): boolean {
   const spec = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   if (!contains(spec, empties)) return false;
-  return !contains(spec, (node) => emptiesAfter(node) || undoesInFinally(node));
+  const loads = templateLoads(spec);
+  return !contains(spec, (node) => emptiesAfter(node) || undoesInFinally(node, loads));
 }
 
 describe('every spec that loads a template into a business', () => {
@@ -104,7 +123,7 @@ describe('leavesTemplateData', () => {
     expect(leavesTemplateData('x.spec.ts', loading('test.afterEach(async () => { await emptyOfTemplateData(owner, A); });'))).toBe(false);
   });
 
-  it('passes a spec that undoes its load in a finally (base-apps-born-off.spec.ts)', () => {
+  it('passes a spec that undoes its load in a finally (base-data.spec.ts)', () => {
     const undone = `
       test('x', async ({ browser }) => {
         const { context } = await hostPage(browser, A);
@@ -118,6 +137,29 @@ describe('leavesTemplateData', () => {
         }
       });`;
     expect(leavesTemplateData('x.spec.ts', undone)).toBe(false);
+  });
+
+  /** A spec that loads through `templateLoad` (base-template-helpers.ts) and runs `finallyBody` after its tests. */
+  const throughTemplateLoad = (finallyBody: string) => `
+    test('x', async ({ browser }) => {
+      const { context, page } = await hostPage(browser, A);
+      const load = templateLoad(context);
+      const other = otherLoad(context);
+      try {
+        await emptyOfTemplateData(context, A);
+        await load.startedBy(page.locator('[data-testid^="blueprint-card-use-"]').first());
+      } finally {
+        ${finallyBody}
+      }
+    });`;
+
+  it('passes a spec whose finally undoes the load it started through templateLoad', () => {
+    expect(leavesTemplateData('x.spec.ts', throughTemplateLoad('await load.undo(); await context.close();'))).toBe(false);
+  });
+
+  it('wants the undo of the templateLoad itself in the finally, not of another object', () => {
+    expect(leavesTemplateData('x.spec.ts', throughTemplateLoad('await other.undo(); await context.close();'))).toBe(true);
+    expect(leavesTemplateData('x.spec.ts', throughTemplateLoad('await context.close();'))).toBe(true);
   });
 
   it('names a spec that empties the business first and never again (base-data.spec.ts until hub#529)', () => {

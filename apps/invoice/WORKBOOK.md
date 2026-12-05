@@ -10,20 +10,21 @@ Lo que no entra todavía: ver «Qué queda fuera».
 
 ## Para qué sirve y para quién
 
-Facturación convierte cada venta cobrada en un documento fiscal numerado y lo guarda para siempre: el tique de cada
-cobro, la factura completa cuando el cliente da su NIF y la rectificativa cuando se devuelve dinero o un documento
-estaba mal. Aquí buscas y ves tus facturas, emites una a mano, preparas presupuestos, llevas tus series de numeración y
+Facturación hace tus presupuestos y tus facturas, numeradas sin huecos y guardadas para siempre. Una factura se hace a
+mano, desde un presupuesto aceptado o, si cobras con Ventas, de cada cobro: el tique, la factura completa cuando el
+cliente da su NIF y la rectificativa cuando se devuelve dinero o un documento estaba mal. Aquí buscas y ves tus facturas, emites una a mano, preparas presupuestos, llevas tus series de numeración y
 escribes los datos fiscales de tu negocio.
 
 ### En detalle
 
-Facturación convierte cada venta cobrada en un **documento fiscal numerado** y lo guarda para siempre:
-el **tique** (factura simplificada, F2) de cada cobro, la **factura completa** (F1) cuando el cliente da
-su NIF, la **factura completa que sustituye a un tique** (F3) que ya se llevó el cliente, y la
-**rectificativa** (R1–R5) cuando se devuelve dinero, se anula una venta o un documento estaba mal. Es
-el eslabón entre Ventas y VeriFactu en la cadena fiscal española (venta → factura → registro VeriFactu
-→ AEAT): aquí nace el número de serie que luego viaja a Hacienda. Sirve igual al restaurante y a la
-peluquería: no hay nada propio de un vertical.
+Facturación emite los **documentos fiscales numerados** del negocio y los guarda para siempre: la
+**factura** que se hace a mano o desde un presupuesto aceptado y, si se cobra con Ventas, el **tique**
+(factura simplificada, F2) de cada cobro, la **factura completa** (F1) cuando el cliente da su NIF, la
+**factura completa que sustituye a un tique** (F3) que ya se llevó el cliente, y la **rectificativa**
+(R1–R5) cuando se devuelve dinero, se anula una venta o un documento estaba mal. Es el eslabón antes de
+VeriFactu en la cadena fiscal española (factura → registro VeriFactu → AEAT): aquí nace el número de
+serie que luego viaja a Hacienda. Sirve igual al restaurante, a la peluquería y al negocio que solo
+factura, sin TPV (el tipo de negocio «Facturación»): no hay nada propio de un vertical.
 
 ### Quién la usa y qué hace cada uno
 

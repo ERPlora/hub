@@ -7,7 +7,7 @@ ready with Spain's rates: you check it when setting up the business and touch it
 the invoices charge with what it says here.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:18ba6d08edb6 -->
+<!-- from WORKBOOK.md sha256:b1c92af97a02 -->
 
 Taxes keeps what says how much VAT each thing that is sold carries:
 
@@ -21,8 +21,8 @@ Taxes keeps what says how much VAT each thing that is sold carries:
 
 Almost nobody opens it every day: it is prepared when setting up the business and touched when a rate
 changes. But every line that Sales charges, every invoice of Invoicing and every product of Inventory or
-Services reads from here. It serves restaurants and hair salons alike: what changes is which categories
-each one sells, not how it works.
+Services reads from here. It serves restaurants, hair salons and businesses that only invoice alike: what
+changes is which categories each one sells, not how it works.
 
 Who uses it:
 

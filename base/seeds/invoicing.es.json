@@ -1,0 +1,22 @@
+{
+  "name": "Facturación",
+  "description": "Unos grupos de clientes de ejemplo —empresas, autónomos, particulares y administración pública— y unas etiquetas para distinguirlos, listos para hacer presupuestos y facturas. Cambia grupos y etiquetas por los tuyos.",
+  "language": "es",
+  "country": "ES",
+  "vertical": "invoicing",
+  "version": "1",
+  "data": {
+    "customer.group": [
+      {"name": "Empresas", "description": "Sociedades que te piden factura con su NIF.", "color": "primary", "sort_order": 1},
+      {"name": "Autónomos", "description": "Profesionales que facturan a su nombre.", "color": "secondary", "sort_order": 2},
+      {"name": "Particulares", "description": "Personas que te contratan para su casa o para sí.", "color": "tertiary", "sort_order": 3},
+      {"name": "Administración pública", "description": "Ayuntamientos, organismos y empresas públicas.", "color": "medium", "sort_order": 4}
+    ],
+    "customer.tag": [
+      {"name": "Habitual", "color": "success"},
+      {"name": "Nuevo", "color": "tertiary"},
+      {"name": "Con contrato", "color": "primary"},
+      {"name": "Prioritario", "color": "warning"}
+    ]
+  }
+}

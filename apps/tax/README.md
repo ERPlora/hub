@@ -30,7 +30,7 @@ negocio. Ventas y Facturación calculan con ella cada línea; no fija precios ni
 | Qué | Valor |
 |---|---|
 | `LiveAppConfig` | `kind = "app"`, icono `ion:calculator-outline`, categoría `sales`, gratuita (`premium = False`) |
-| Verticales | `hair_salon` y `restaurant` (entra en sus plantillas) |
+| Verticales | `hair_salon`, `invoicing` y `restaurant` (entra en sus plantillas) |
 | `requires` | `[]`: no depende de ninguna app ni reacciona a sus avisos |
 | Usa de otras apps | nada; de la plataforma, la zona horaria (`timezone.localdate()`, en la fase 1 `settings.TIME_ZONE`) y `pycountry` para países y regiones |
 | La usan | Inventario, Servicios, Ventas, Facturación, Menús y combos y Suplementos (todas la requieren); todas menos Facturación enlazan `TaxCategory` (`PROTECT`) y eligen la categoría con `tax.category.list`; de `queries/`, Ventas importa `calculate_tax`, `current_rates`, `business_jurisdiction`, `business_tax_kind`, `business_today` y `category_by_reference`, Facturación `resolve_tax`, `resolve_category_text`, `tax_kind_of`, `business_tax_kind`, `round_half_up` y `split_amount` (y lee por id la regla que congeló cada línea, `TaxRule.objects.in_bulk`), Suplementos `resolve_category_text` y Servicios `held_categories`; Ventas y Facturación re-ejecutan sus consultas vivas con `RULE_EVENTS`; las pantallas de Ventas y Facturación leen `tax.settings.get` con `useTaxKind()`/`useTaxName()`; Inventario, además, `tax.alias.resolve`, `tax.alias.create` y `tax.category.create` al importar |

@@ -1254,7 +1254,7 @@ passes. A demo business has every app, the paid ones too, to try them.
 Involved: APPS-F07
 
 ### BASE-F29 Choose a template of the catalogue to import
-<!-- from WORKBOOK.md sha256:5be36c37748c -->
+<!-- from WORKBOOK.md sha256:4448bae183d4 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1264,14 +1264,14 @@ Steps:
   2. While they arrive, "Loading templates…". Then one card per template: its name as the title, its
      description and each datum on its own line with the icon that says what it is: the language and the
      country by name, the version in words ("Version 1") and what it brings (how many categories, products,
-     services, areas or tables). In the list view, one row per template with those data in their columns
+     services, areas, tables or customer groups and tags). In the list view, one row per template with those data in their columns
      "Language", "Country", "Version" and "It brings". First those of the business's country and, among them,
      those in the person's language.
   3. "Search templates" searches by the name, the description or the apps it brings.
   4. Tap "Use template" on the one that fits: the button spins while it is read and "Review what it brings"
      opens.
-In: the Hub's templates, one per sector and language (today restaurant and hair salon, in Spanish and in
-English).
+In: the Hub's templates, one per sector and language (today restaurant, hair salon and invoicing, in Spanish and
+in English).
 Out: nothing saved until it is loaded.
 If it fails: "The templates could not be loaded right now. You can still import a file." with "Retry";
 with no templates, "There are no templates for your business yet."; a search with no result, "No template

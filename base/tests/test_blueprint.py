@@ -256,7 +256,9 @@ def test_an_unknown_template_is_none():
     assert blueprint.seeds.template("bakery.es") is None
 
 
-@pytest.mark.parametrize("key", ["restaurant.es", "restaurant.en", "hair_salon.es", "hair_salon.en"])
+@pytest.mark.parametrize(
+    "key", ["restaurant.es", "restaurant.en", "hair_salon.es", "hair_salon.en", "invoicing.es", "invoicing.en"]
+)
 def test_every_seed_loads_whole_into_an_empty_business(ctx, key):
     """The seeds are data the apps accept: every row is created, none fails (INVENTORY-F12 for the menu)."""
     seed = blueprint.seeds.template(key)
