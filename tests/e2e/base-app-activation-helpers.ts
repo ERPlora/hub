@@ -47,9 +47,11 @@ async function keepHubA(): Promise<void> {
     env: { ...process.env, DEBUG: 'True' },
     encoding: 'utf8',
   });
-  // Reports, out of the store until its screens exist, stays off in `a`, as in a business that never turned it on:
-  // with it on, `a` would choose one app more than Gratis allows, and these tests count Gratis's 20.
-  await writeApps("update base_appactivation set state = 'off', chosen = false where host = 'a' and app = 'reports'");
+  // Reports, out of the store until its screens exist, and Expenses stay off in `a`, as in a business that never turned
+  // them on: with them on, `a` would choose more apps than Gratis allows, and these tests count Gratis's 20.
+  await writeApps(
+    "update base_appactivation set state = 'off', chosen = false where host = 'a' and app in ('reports', 'expense')",
+  );
   psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
   expect(Number(psql(`select count(*) from ${ROWS}`)), 'seed_local_hubs wrote every app of a').toBeGreaterThan(0);
   snapshotSeries();

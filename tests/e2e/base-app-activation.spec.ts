@@ -163,8 +163,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await pushPhoto(GRATIS);
       await page.reload();
 
-      // Every app on but Website (30), 20 of them chosen: the plan's part is at its limit.
-      await expect(testid(page, 'apps-counter')).toHaveText('31 apps turned on · 20 of 20 in your plan');
+      // Every app on but Website, 20 of them chosen: the plan's part is at its limit.
+      await expect(testid(page, 'apps-counter')).toHaveText(`${ids.length} apps turned on · 20 of 20 in your plan`);
       await search(page, 'Website');
       await expect(appRow(page, 'website').locator('[data-testid="apps-state"]')).toHaveText('Off');
       await flipApp(page, 'website');
