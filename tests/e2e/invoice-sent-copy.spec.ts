@@ -5,7 +5,7 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
-import { A, api, login, shown, signedInSpanish } from './helpers';
+import { A, api, login, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
 import { cleanInvoices, deleteQuotes, flowShots, issueByHand, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { pressBarAction, topbar } from './topbar';
@@ -73,6 +73,7 @@ const quoteLines = (page: Page): Locator => shown(page).locator('[data-testid=qu
 
 test('an invoice’s email downloads from its line the PDF its customer got, under the invoice’s number', async ({ page }) => {
   await login(page, A, '/invoice/invoices');
+  await saveSessionForTheSweep(page.context());
   await openInvoice(page, invoice);
   await expect(invoiceLines(page)).toHaveCount(1);
   const button = invoiceLines(page).locator('[data-testid=invoice-document-emailed-action]');
