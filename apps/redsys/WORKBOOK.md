@@ -268,7 +268,8 @@ Pasos:
    tarjeta de prueba.
 Entra: el aviso firmado de Redsys y la cuenta de Ventas.
 Sale: la venta con su cobro «Pago online», que no se mezcla con lo del datáfono en el cierre de caja; su documento fiscal
-y su tique; la mesa libre; avisos `redsys.payment.paid` o `redsys.payment.declined`, además de los de Ventas. El mismo
+y su tique; la mesa libre; avisos `redsys.payment.paid`, `redsys.payment.declined` o, en un **Pago de prueba**,
+`redsys.payment.tested`, además de los de Ventas. El mismo
 aviso otra vez no hace nada. «Pago online» solo la usa este cobro: no sale en la hoja de cobro del TPV ni se puede elegir
 para otra venta, y no cuenta como una forma de pago encendida del negocio.
 Si falla: un aviso sin la firma del negocio, o de otro importe o pedido, no cambia nada. Si Ventas no deja cobrar esas
@@ -298,7 +299,7 @@ pide a una persona; no se vuelve a pedir sola.
 Implicados: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Dar en caja el tique de un pago online
-Estado: no hecho — faltan el aviso del tique por imprimir y su pantalla, Pagos online
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -349,8 +350,8 @@ Pasos:
 4. Si la confirmación de Redsys llega después, manda: un pago ya cobrado no se cobra otra vez, y uno dado por no pagado
    se cobra o, si la cuenta ya se cobró de otra forma, se devuelve.
 Entra: el pago sin confirmar.
-Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió y cuándo; avisos `redsys.payment.paid` o
-`redsys.payment.declined`.
+Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió y cuándo; avisos `redsys.payment.paid`,
+`redsys.payment.declined` o, en un **Pago de prueba**, `redsys.payment.tested`.
 Si falla: no cambia nada y el aviso dice el motivo. Ya se confirmó o lo decidió otra persona («Este pago ya está
 decidido.»). Si Ventas no deja cobrar la cuenta, el pago pasa a **Devolución pendiente** y se devuelve, como con la
 confirmación. Un pago sin confirmar que nadie reclama se puede dejar: no cuenta en ningún aviso.
@@ -375,7 +376,7 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — faltan el aviso de las devoluciones pendientes y su pantalla, Pagos online
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -447,6 +448,7 @@ Del sistema (sin ruta pública):
 | `redsys.payment.started` | Un cliente va a pagar | El pago (`id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.paid` | El pago cobra la cuenta | El pago (`id`), la venta (`sale_id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.declined` | El pago no se hace | El pago (`id`) y la cuenta (`order_id`) |
+| `redsys.payment.tested` | Un **Pago de prueba** se hace sin cobrar la cuenta | El pago (`id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.receipt_printed` | Se imprime el tique de un pago | El pago (`id`) y la venta (`sale_id`) |
 | `redsys.refund.requested` | Hay dinero por devolver | La devolución (`id`), el pago (`payment_id`) y el importe (`amount`) |
 | `redsys.refund.done` | Redsys lo ha devuelto, o una persona lo da por devuelto | La devolución (`id`), el pago (`payment_id`) y el importe (`amount`) |

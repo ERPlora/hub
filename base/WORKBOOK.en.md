@@ -3688,7 +3688,7 @@ told of at its time is told again, and the same answer never counts twice.
 Involved: BASE-F10, BASE-F40, BASE-F108, BASE-F112, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
 
 ### BASE-F109 Delete a deleted business after its 90 days
-<!-- from WORKBOOK.md sha256:d96eeeea1106 -->
+<!-- from WORKBOOK.md sha256:26b54f38b699 -->
 Status: done
 Actor: nobody: the Hub does it by itself, nobody presses anything
 Screen: None; the business's address goes on saying "This hub is no longer available."
@@ -3704,7 +3704,7 @@ Steps:
      restored and erplora.com still sees its copies.
   4. When it ends it checks again for documents, also those that came in during the copy, and if it keeps any it
      writes them to the fiscal archive, where they are kept for 6 years and nobody can delete them: each table of
-     those documents as it is stored, with nothing rebuilt; the PDF of each invoice as it was handed to the customer,
+     those documents as it is stored, with nothing rebuilt; the PDF of what each invoice says,
      in its own language or the business's and with the VeriFactu QR if it has its record, one per
      invoice; and last a list that counts the rows and the PDFs and carries the fingerprint of each file, written only
      once every file has been read back the same. An archive made before the final copy does not count: it is made

@@ -134,7 +134,8 @@ una acción de fila sale como aviso encima de la tabla.
 
 #### Ficha de factura
 Se abre desde una fila de **Facturas** (`/invoice/invoices/<id>`) y es la propia factura: su A4, el que genera el
-servidor, el mismo de su PDF, tal como lo recibe el cliente. Va centrado, en papel blanco con el tema claro y con el
+servidor, el mismo de su PDF: dice lo que dice la factura, con el logo y el color de su modelo de hoy (lo que recibió el
+cliente en cada correo se descarga de su línea de «Correo»). Va centrado, en papel blanco con el tema claro y con el
 oscuro, con el QR de VeriFactu arriba («QR tributario:» y «VERI*FACTU») si la factura tiene su registro; en una
 pantalla más estrecha que la hoja, el A4 entero se encoge al ancho, sin cortarse. En la barra, Atrás, «Factura
 {número}» y los botones de solo icono, que dicen su nombre al pasar el ratón: «Imprimir / PDF», «Descargar PDF» y, para
@@ -151,7 +152,9 @@ VeriFactu» en una línea: el estado del registro en la AEAT («Pendiente», «E
 «Aceptado con errores» o «Rechazado»; «Pruebas (AEAT de pruebas)» si es del entorno de pruebas), el «CSV» cuando la
 AEAT ya contestó y «Validar en la Agencia Tributaria ↗»; y los documentos con los que se enlaza, cada uno abre el
 suyo: «Presupuesto» (del que sale), «Rectifica a», «Sustituye a» / «Sustituida por» y «Rectificativas», con «Pagada
-el» y «Correo»: a quién y cuándo se ha enviado cada vez («Enviada a … el …», «Enviando a …» o «No enviada a …»).
+el» y «Correo»: a quién y cuándo se ha enviado cada vez («Enviada a … el …», «Enviando a …» o «No enviada a …»). Cada
+envío que salió con su copia lleva el botón de solo icono «Descargar el PDF enviado», que baja el PDF que recibió el
+cliente (INVOICE-F43); uno que salió sin ella dice debajo «No se guardó una copia del PDF.».
 Cargando: la forma de la hoja con líneas grises. Con VeriFactu, el A4 espera a su registro para salir con su QR y, si
 el registro llega después, se vuelve a cargar solo. Si no se puede leer el registro, en lugar del A4, «No se pudo leer
 su registro de VeriFactu, y una factura nunca se enseña ni se imprime sin su QR.», y no se imprime. Error al abrir:
@@ -260,7 +263,8 @@ cada falta bajo su fila, su bloque o el cliente); el fallo al guardar («No se p
 «Facturado en parte en {números}» o «Facturado en {números}», estos dos con un botón con el número de cada factura, que
 la abre, y «Un presupuesto contestado ya no se puede cambiar.»); si el último correo no salió, «El presupuesto no se ha enviado por correo» y por qué; y, si se ha
 enviado alguna vez, «Correo»: a quién y cuándo se ha enviado cada vez («Enviado a … el …», «Enviando a …» o «No enviado
-a …»), como en la ficha de factura.
+a …»), con el botón «Descargar el PDF enviado» en cada envío que guardó su copia y «No se guardó una copia del PDF.» bajo
+el que salió sin ella, como en la ficha de factura.
 
 La hoja es un papel blanco centrado; en el teléfono, a todo el ancho. Arriba, el logo de su modelo o, sin modelos, el del
 negocio, si lo hay; el negocio, «Presupuesto», «Nº» («—»
@@ -453,7 +457,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | hecho |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
 | INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
-| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — cada correo que sale guarda ya su PDF y se descarga por la API y el asistente, pero aún no desde la pantalla (hub#3115) |
+| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | hecho |
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
 | INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | hecho |
@@ -936,7 +940,7 @@ Actor: empleado (sus facturas), responsable y administrador (las de todos)
 Pantalla: Ficha de factura
 Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
-2. Lee su A4, el mismo que recibe el cliente y que sale en su PDF: el emisor, la fecha y, los que tenga, el
+2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que tenga, el
    vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
    hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA), el desglose y los
    totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
@@ -1195,7 +1199,7 @@ Pasos:
 5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta. Si el cliente contesta,
    su respuesta llega al correo de la cuenta del propietario.
 6. Se puede volver a enviar las veces que haga falta, a la misma dirección o a otra: la ficha guarda cada envío, con el
-   último arriba.
+   último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como le llegó al cliente.
 7. Lo mismo se puede pedir al asistente («mándale la FACT-2026-000003 por correo a Ana»), que antes de enviarla enseña a
    qué dirección va y pide confirmación.
 Entra: la factura y la dirección (sin ella, la de la ficha del cliente).
@@ -1400,7 +1404,8 @@ Pasos:
 5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta, y si el cliente contesta,
    su respuesta llega al correo de la cuenta del propietario, como con una factura.
 6. Se envía las veces que haga falta, a la misma dirección o a otra, y en cualquier estado: la hoja enseña cada envío,
-   con el último arriba. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
+   con el último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como le llegó al cliente,
+   aunque después se haya cambiado el presupuesto. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
 Entra: el presupuesto y la dirección (sin ella, la de la ficha del cliente).
 Sale: un correo y su línea en la hoja. Uno en borrador pasa a «Pendiente» al pedir el envío, también si después el
 correo no sale, y avisa `invoice.quote.sent`; cualquier otro no cambia. Avisa `invoice.quote_email.requested` y, al
@@ -1686,8 +1691,7 @@ Si falla: si no sabe qué fila o qué bloque es, pregunta antes de proponer.
 Implicados: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
-Estado: no hecho — cada correo que sale guarda ya el PDF que llevaba y se descarga por la API y el asistente: falta su
-botón en la lista de correos (hub#3115)
+Estado: hecho
 Actor: empleado (los de sus facturas y los de todos los presupuestos), responsable, administrador y propietario (todos),
 gestoría (los de las facturas), asistente
 Pantalla: Ficha de factura, Hoja del presupuesto, asistente, API
@@ -1899,7 +1903,7 @@ Todas menos el Excel, los PDF, los A4 de la pantalla y la búsqueda en el catál
 | Sube el logo propio de un modelo, o lo quita y le devuelve el del negocio | llevar las series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
-| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y la copia del PDF que llevaba y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34, F43 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y la copia del PDF que llevaba y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Guarda el emisor como el sistema; hoy no la llama nadie | solo el sistema | — | `invoice.issuer.sync` |
 | Emite una factura de ERPlora con su registro de VeriFactu | solo el sistema | F23 | `invoice.invoice.issue_platform` |
 
@@ -2112,7 +2116,9 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   visibilidad que la lista de correos de su documento, leyendo solo bajo el prefijo del negocio que pregunta y solo un
   nombre dentro de `invoice/sent/` (en un almacén en disco, `../` llegaría a los ficheros de otro negocio): un correo
   sin copia, o que no es de ese documento, es 404 `invoice.email_copy_not_found`, y un almacén que no la lee, 503
-  `invoice.email_copy_unavailable`. La lista de correos dice de cada uno `copied` y, si no se guardó, `copy_error`.
+  `invoice.email_copy_unavailable`. La lista de correos dice de cada uno `copied` y, si no se guardó, `copy_error`, ya
+  en el idioma de quien lee. En pantalla, `useDocumentEmails` da cada correo como una línea de `DocumentFacts` con su
+  botón de descarga (por `usePdfDownload`, que dice en un aviso el motivo del servidor) y, debajo, `copy_error` tal cual.
 - **El modelo de un documento** (INVOICE-F39): `Quote` e `Invoice` heredan su `template` de `Templated`
   (`models_template.py`, migración `0020`), y solo lo ponen `invoice.quote.create`, `invoice.quote.update` e
   `invoice.invoice.create`, con `new_document` (`queries/document_templates.py`), que decide los bloques y la nota con que
@@ -2885,6 +2891,33 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     | GitHub Copilot Edits | los cambios propuestos esperan en el documento, se ajustan con otra petición y se conservan o se deshacen | https://code.visualstudio.com/docs/copilot/chat/copilot-edits |
     | Atlassian (Pragmatic drag and drop) | arrastre accesible, con una alternativa por menú y por teclado | https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines |
     | CopilotKit | herramientas que registra la página y que el asistente llama para cambiar lo que hay en pantalla | https://docs.copilotkit.ai/frontend-actions |
+
+32. **El PDF de cada correo se guarda** (INVOICE-F43, INVOICE-F26, INVOICE-F34):
+    - **Lo que recibió el cliente es la copia de cada envío**, como el PDF que Odoo deja en el historial del documento:
+      el A4 de la ficha y «Descargar PDF» dicen lo que dice el documento hoy, con el logo y el color de su modelo de hoy
+      (decisión 27), y un presupuesto se sigue cambiando tras enviarlo, como en 9 de los 11 productos mirados. Bloquear
+      el presupuesto tras enviarlo (Stripe) o numerar sus versiones añade estados y una pantalla que mantener; la copia
+      ya contesta «qué le envié».
+    - **Los mismos bytes del adjunto**, guardados en cuanto el servidor de correo (o la cuenta de la Bandeja) aceptó el
+      mensaje, nunca impresos otra vez. Un fallo al guardarla no frena el correo: su línea lo dice.
+    - **Se baja desde la línea del envío**, con un botón de solo icono, como «Descargar» en la línea de la factura emitida
+      de Cegedim; un envío que no salió, o que salió sin copia, no lo lleva.
+    - **Fuera de Archivos y del espacio del plan**: es parte del documento, no un fichero del negocio, y se ve con los
+      permisos de los correos del documento.
+
+    | Producto | Al editar un presupuesto enviado | ¿Guarda copia de lo enviado? | Fuente |
+    |---|---|---|---|
+    | Odoo | Se sigue editando en «Presupuesto enviado» | Sí: el PDF del correo queda en el historial del documento | https://www.odoo.com/documentation/17.0/applications/sales/crm/acquire_leads/send_quotes.html |
+    | Business Central | Editable mientras está abierto | Sí, si se activa: versión archivada al enviar | https://learn.microsoft.com/en-us/dynamics365/business-central/across-how-to-archive-documents |
+    | Shopify (borradores) | Editable; el enlace muestra la versión actual | No consta | https://help.shopify.com/en/manual/fulfillment/managing-orders/create-orders/send-draft |
+    | WooCommerce + YITH | Editable | No consta | https://docs.yithemes.com/yith-woocommerce-request-a-quote/category/premium-version-settings |
+    | Lightspeed X-Series | Al editarlo vuelve a pendiente (beta) | Cambios en «Activity» | https://x-series-support.lightspeedhq.com/hc/articles/25534075147547 |
+    | QuickBooks Online | Editable; solo se ve la versión nueva | No el PDF; historial de auditoría | https://quickbooks.intuit.com/learn-support/en-uk/help-article/audit-log/view-transaction-changes-audit-history-quickbooks/L7obVhic2_GB_en_GB |
+    | Xero | Editable en cualquier estado | No; el historial solo dice «Edited» | https://central.xero.com/0/article/Edit-a-quote |
+    | Zoho Books | Editable | Historial de cambios | https://www.zoho.com/books/kb/quotes/track-changes-on-quotes.html |
+    | Stripe Quotes | Bloqueado; «Revise» crea una revisión | Sí: cada revisión con su PDF | https://docs.stripe.com/quotes/overview |
+    | Jobber | Editable; quita la firma del cliente | Sí: la versión anterior en PDF como nota | https://help.getjobber.com/es/articles/quote-approvals/ |
+    | Sage 200 | Editable mientras está vivo | No consta | https://desktophelp.sage.co.uk/sage200/professional/Content/SOP/AmendQuotation.htm |
 
 ### Lo que NO hace, a propósito
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 23:38+0100\n"
+"POT-Creation-Date: 2026-12-05 01:42+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -14,41 +14,77 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
-#: apps.py:24
+#: apps.py:27
 msgid "Redsys"
 msgstr "Redsys"
 
-#: apps.py:28
+#: apps.py:31
 msgid "Let customers pay their table's check by card from their phone, with your bank's online terminal."
 msgstr "Deja que tus clientes paguen con tarjeta la cuenta de su mesa desde el móvil, con el TPV virtual de tu banco."
 
-#: apps.py:30
+#: apps.py:33
 msgid "Redsys lets the customer sitting at a table pay their check by card from their phone: they scan their table's QR, see what they have had, pay on their bank's secure page and stop by the till to pick up their receipt. At the POS the check is paid and the table free. It is for the business that already has its bank's online card terminal: the money goes straight to its account and ERPlora charges nothing per payment."
 msgstr "Redsys deja que el cliente sentado a la mesa pague su cuenta con la tarjeta desde su móvil: escanea el QR de su mesa, ve lo que ha consumido, paga en la página segura de su banco y pasa por caja a recoger su tique. En el TPV la cuenta queda cobrada y la mesa libre. Es para el negocio que ya tiene un TPV virtual de su banco: el dinero va directo a su cuenta y ERPlora no cobra nada por cada pago."
 
-#: apps.py:45
+#: apps.py:48
 msgid "See the online payments and print their receipt"
 msgstr "Ver los pagos online e imprimir su tique"
 
-#: apps.py:46
+#: apps.py:49
 msgid "Decide the online payments and their refunds"
 msgstr "Decidir los pagos online y sus devoluciones"
 
-#: apps.py:47
+#: apps.py:50
 msgid "Change the Redsys settings"
 msgstr "Cambiar los ajustes de Redsys"
 
-#: apps.py:49
+#: apps.py:52
 msgid "Start a payment from a table's page"
 msgstr "Empezar un pago desde la página de una mesa"
 
-#: apps.py:50
+#: apps.py:53
 msgid "Receive Redsys's payment notices"
 msgstr "Recibir los avisos de pago de Redsys"
 
-#: apps.py:52
+#: apps.py:55
 msgid "Settings"
 msgstr "Ajustes"
+
+#: apps.py:62
+msgid "Receipts of online payments to print"
+msgstr "Tiques de pagos online por imprimir"
+
+#: apps.py:68
+#, python-format
+msgid "%(count)d receipt of an online payment to print"
+msgid_plural "%(count)d receipts of online payments to print"
+msgstr[0] "%(count)d tique de un pago online por imprimir"
+msgstr[1] "%(count)d tiques de pagos online por imprimir"
+msgstr[2] "%(count)d tiques de pagos online por imprimir"
+
+#: apps.py:70
+msgid "The check is charged but its receipt did not come out: print it when the customer comes to the till."
+msgstr "La cuenta está cobrada, pero su tique no salió: imprímelo cuando el cliente pase por caja."
+
+#: apps.py:71 apps.py:89
+msgid "See the online payments"
+msgstr "Ver los pagos online"
+
+#: apps.py:77
+msgid "Refunds of online payments to settle"
+msgstr "Devoluciones de pagos online por resolver"
+
+#: apps.py:83
+#, python-format
+msgid "%(count)d refund of an online payment to settle"
+msgid_plural "%(count)d refunds of online payments to settle"
+msgstr[0] "%(count)d devolución de un pago online por resolver"
+msgstr[1] "%(count)d devoluciones de pagos online por resolver"
+msgstr[2] "%(count)d devoluciones de pagos online por resolver"
+
+#: apps.py:86
+msgid "The customer is still waiting for their money: check the refund in Redsys's portal, then retry it or mark it as returned."
+msgstr "El cliente sigue esperando su dinero: mira la devolución en el portal de Redsys y reinténtala o dala por devuelta."
 
 #: models.py:24
 msgctxt "redsys environment"
@@ -288,6 +324,10 @@ msgstr "Ese pago no existe."
 msgid "This payment has no sale, so it has no receipt."
 msgstr "Este pago no tiene venta, así que no tiene tique."
 
+#: queries/refunds.py:20
+msgid "That refund does not exist."
+msgstr "Esa devolución no existe."
+
 #: schemas/receipts.py:24
 msgid "Printed on this device"
 msgstr "Impreso en este dispositivo"
@@ -300,7 +340,7 @@ msgstr "Escribe la clave secreta."
 msgid "Secret key"
 msgstr "Clave secreta"
 
-#: services/decisions.py:22
+#: services/decisions.py:21
 msgid "This payment is already decided."
 msgstr "Este pago ya está decidido."
 
@@ -323,10 +363,6 @@ msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
 #: services/refund_decisions.py:22
 msgid "This refund is already settled."
 msgstr "Esta devolución ya está resuelta."
-
-#: services/refund_decisions.py:23
-msgid "That refund does not exist."
-msgstr "Esa devolución no existe."
 
 #: services/settings.py:18
 msgid "The live environment can only be chosen in the production Hub."

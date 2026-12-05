@@ -57,6 +57,7 @@ def _list_row(payment: Payment) -> dict:
     permission=VIEW_PAYMENT,
     input=PaymentListIn,
     output=PaymentPage,
+    expose_api=True,
     ai=AI(
         description="Lists the online payments, those customers made or started from their table's QR, newest "
         "first: when, the check («Mesa 4»), the amount and what was given back, the order number in Redsys's portal, the "
@@ -102,6 +103,7 @@ def _sale(ctx: OperationContext, sale_id: UUID) -> dict:
     permission=VIEW_PAYMENT,
     input=PaymentRefIn,
     output=PaymentOut,
+    expose_api=True,
     # What names a payment on the assistant's card; the list is what answers a person.
     ai=INTERNAL,
 )
@@ -124,6 +126,7 @@ def get_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
     permission=VIEW_PAYMENT,
     input=NoIn,
     output=ToPrintOut,
+    expose_api=True,
     # The bell's counter.
     ai=INTERNAL,
 )
