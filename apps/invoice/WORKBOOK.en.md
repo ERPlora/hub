@@ -203,7 +203,7 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The ticket could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:f8bf79142007 -->
+<!-- from WORKBOOK.md sha256:04ffb4c52d25 -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
@@ -212,7 +212,7 @@ of its latest year is active; at first, the year's default one or FACT), the "Da
 not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
 "Payment method" and the "IBAN" (at first, the business's payment details; they can be changed or emptied). Below, the
 issuer and the customer: the customer search of Customers, "Name or company name", "Country", "Document type" (only
-abroad), "Tax ID" and "Address", and "Attention of". The table, as on the quote: "Item", "Section" and "Note" add rows,
+abroad), "Tax ID" and "Address", and "Attention of". The table, as on the quote: "Item", "Section", "Note" and "Add from the catalog" add rows,
 and each item carries its description, "Qty" (1 at first; it takes decimals), "Price" (without tax, in the business's
 currency and with its decimals; its symbol or its code around the figure do not count, as in 12,50 zł) and the rate,
 whose column carries the name of the tax of the business's tax territory: "VAT %" (21 at first), "IGIC %" in the Canary
@@ -250,7 +250,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:513c3e08ebf7 -->
+<!-- from WORKBOOK.md sha256:4108e14b604c -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
@@ -281,7 +281,9 @@ new), "Date" (today unless another is chosen) and "Valid until" (empty, it says 
 the date). Below, "Issuer", with the business's legal name, tax ID and address, and "Customer", with their name typed by
 hand or chosen with the Customers search, whose card fills in the name, the tax ID and the address, and "Attention of".
 The table has "Item", "Qty", "Price", the rate named by the tax of the business's tax territory ("VAT %", "IGIC %" or
-"IPSI %") and "Amount", and under it the buttons "Item", "Section" and "Note", with icon and text; each section ends with
+"IPSI %") and "Amount", and under it the buttons "Item", "Section" and "Note", with icon and text, and, if the business has
+Inventory or Services and whoever writes may see its products or its services, the icon-only "Add from the catalog", which
+opens the "Product or service" search under them and closes it when pressed again (INVOICE-F47); each section ends with
 its "Subtotal". Under the table, "Tax base", each rate with its base in brackets and its tax, and "Total", added up again
 while typing. Each row has its handle ("Move {name}") and its "⋮" ("More options for {name}": "Move up", "Move down",
 "Duplicate" and "Remove"; removing says "Row removed" with "Undo"). On the phone, each item reads in three lines, so
@@ -432,7 +434,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:48e9f00d729f -->
+<!-- from WORKBOOK.md sha256:8af75a119af9 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -481,7 +483,7 @@ quote.
 | INVOICE-F44 | See the month's income on the Home | done |
 | INVOICE-F45 | See the income report | done |
 | INVOICE-F46 | Ask the assistant how much the business has invoiced | done |
-| INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | not done — the API and the assistant already keep on each item its product or its service and its tax category, but neither sheet has the button that searches the catalog yet (hub#3130) |
+| INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | done |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1482,7 +1484,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:5df7cf2d7010 -->
+<!-- from WORKBOOK.md sha256:c5990a6fc8d0 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1529,10 +1531,10 @@ issuing a manual invoice: on an invoice series, without the customer's name, tax
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
 details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
 issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
-Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
+Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:c8e70a9cc027 -->
+<!-- from WORKBOOK.md sha256:3ba8f6e3f2c1 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1580,7 +1582,7 @@ If it cannot be saved, above the sheet shows "The quote could not be saved", the
 the sheet.", with "Retry", and what was written stays. Leaving with unsaved changes asks "Discard the changes?". An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
 it is a draft or pending.".
-Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
 
 ### INVOICE-F37 Move a quote from draft to pending
 <!-- from WORKBOOK.md sha256:a13a92fd8078 -->
@@ -1854,22 +1856,25 @@ permission to see the business's revenue.
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:3a6e7d14f399 -->
-Status: not done — the API and the assistant already keep on each item its product or its service and its tax category, but neither sheet has the button that searches the catalog yet (hub#3130)
+<!-- from WORKBOOK.md sha256:45d1067217bf -->
+Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
 Steps:
 1. On the sheet of a quote or an invoice, next to "Item", "Section" and "Note", the button with the search icon, "Add from
-   the catalog", opens a search. It is there only if the business has Inventory or Services on and whoever writes may see
+   the catalog", opens the "Product or service" search under the table, with the first of the catalog in sight; pressing
+   it again closes it. It is there only if the business has Inventory or Services on and whoever writes may see
    its products or its services.
 2. Type part of the name or the SKU, without minding capitals or accents ("cafe" finds "Café con leche"). The list shows
-   the products and the services that match, each with its price and whether it is a product or a service; with only one
+   the products and the services that match, each with its price without tax and whether it is a product or a service;
+   with only one
    of the two apps, only its own. Those on sale with their tax category come up; a sold-out product too, because a quote
    or an invoice does not depend on today's stock.
 3. Choose one: an item is added at the end of the table with its name, quantity 1, its price without tax and the rate of
    its tax category. If its price is for a quantity ("100 g", "1 kg"), the description says it. If the price on its card
    includes the tax (as the Sales settings say in "Prices include VAT"; without Sales, it does, as at a till), the tax is
-   taken off, and the item's amount may end up a cent away from the price on the card.
+   taken off, and the item's amount may end up a cent away from the price on the card. The search stays open and empty
+   to add another.
 4. That item is changed, moved and removed like any other: its text, quantity, price and rate. Writing an item by hand
    stays as always.
 5. When the quote is saved or the invoice issued, each item remembers which product or service it came from, and when the
@@ -1885,7 +1890,7 @@ invoice of a sale also carries the service of each line, as it already carries i
 does not apply the prices of Price Lists and does not change the product or the service.
 If it fails: without Inventory or Services on, or without permission to see their products or their services, the button
 is not there and the sheet stays as now. If nothing matches, "No products or services with that name.". If the catalog
-does not answer, the search says "The catalog could not be searched." and the item is still written by hand. A product or
+does not answer, the search says "Could not load the options", with "Retry", and the item is still written by hand. A product or
 a service without a tax category does not come up: it is completed on its card. If the product or the service is later
 deleted or archived, the item stays in the quote and the invoice as it was saved.
 Involved: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10

@@ -205,7 +205,7 @@ de tiques), «Nº» con «—» hasta que se emite, la «Serie» (cada serie que
 elegir un día posterior; es también la de la operación), el «Vencimiento» (vacío de entrada; no antes que la fecha), la
 «Forma de pago» y el «IBAN» (de entrada, los datos de cobro del negocio; se cambian o se vacían). Debajo, el emisor y el
 cliente: el buscador de clientes de Clientes, «Nombre o razón social», «País», «Tipo de documento» (solo fuera de España),
-«NIF» y «Dirección», y «A la atención de». La tabla, como en el presupuesto: «Partida», «Sección» y «Nota» añaden filas, y
+«NIF» y «Dirección», y «A la atención de». La tabla, como en el presupuesto: «Partida», «Sección», «Nota» y «Añadir del catálogo» añaden filas, y
 cada partida lleva su descripción, «Cant.» (1 de entrada; admite decimales), «Precio» (sin impuesto, en la moneda del
 negocio y con sus decimales; su símbolo o su código alrededor de la cifra no cuentan, como en 12,50 zł) y el tipo, cuya
 columna lleva el nombre del impuesto del territorio fiscal del negocio: «IVA %» (21 de entrada), «IGIC %» en Canarias o
@@ -272,7 +272,9 @@ mientras es nuevo), «Fecha» (hoy si no se elige) y «Válido hasta» (vacío, 
 fecha). Debajo, «Emisor», con el nombre fiscal, el NIF y la dirección del negocio, y «Cliente», con su nombre escrito a
 mano o elegido con el buscador de Clientes, cuya ficha pone el nombre, el NIF y la dirección, y «A la atención de». La
 tabla lleva «Partida», «Cant.», «Precio», el tipo con el nombre del impuesto del territorio fiscal del negocio («IVA %»,
-«IGIC %» o «IPSI %») e «Importe», y debajo los botones «Partida», «Sección» y «Nota», con icono y texto; cada sección
+«IGIC %» o «IPSI %») e «Importe», y debajo los botones «Partida», «Sección» y «Nota», con icono y texto, y, si el negocio tiene
+Inventario o Servicios y quien escribe puede ver sus productos o sus servicios, el de solo icono «Añadir del catálogo»,
+que abre debajo el buscador «Producto o servicio» y lo cierra al pulsarlo otra vez (INVOICE-F47); cada sección
 cierra con su «Subtotal». Bajo la tabla, «Base imponible», cada tipo con su base entre paréntesis y su cuota, y «Total»,
 que se recalculan al escribir. Cada fila lleva su asa («Mover {nombre}») y su «⋮» («Más opciones de {nombre}»: «Subir»,
 «Bajar», «Duplicar» y «Quitar»; quitar avisa «Fila quitada» con «Deshacer»). En el teléfono, cada partida se lee en tres
@@ -461,7 +463,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
 | INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | hecho |
-| INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | no hecho — la API y el asistente ya guardan en cada partida su producto o su servicio y su categoría fiscal, pero las dos hojas aún no tienen el botón que busca en el catálogo (hub#3130) |
+| INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | hecho |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1469,7 +1471,7 @@ como al emitir una factura a mano: en una serie de facturas, sin el nombre, el N
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
 datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
 facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba.
-Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
+Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
 Estado: hecho
@@ -1519,7 +1521,7 @@ presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar
 siguen en la hoja.», con «Reintentar», y lo escrito se queda. Salir con cambios sin guardar pregunta «¿Descartar los
 cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
-Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17
+Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
 
 ### INVOICE-F37 Pasar un presupuesto de borrador a pendiente
 Estado: hecho
@@ -1780,21 +1782,24 @@ facturas de todos y los totales del negocio (un empleado) le dice que no tiene p
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
-Estado: no hecho — la API y el asistente ya guardan en cada partida su producto o su servicio y su categoría fiscal, pero las dos hojas aún no tienen el botón que busca en el catálogo (hub#3130)
+Estado: hecho
 Actor: empleado, responsable, administrador
 Pantalla: Hoja del presupuesto, Hoja de la factura
 Pasos:
 1. En la hoja de un presupuesto o de una factura, junto a «Partida», «Sección» y «Nota», el botón con el icono de buscar,
-   «Añadir del catálogo», abre un buscador. Sale solo si el negocio tiene encendida Inventario o Servicios y quien
+   «Añadir del catálogo», abre debajo de la tabla el buscador «Producto o servicio», con los primeros del catálogo a la
+   vista; pulsarlo otra vez lo cierra. Sale solo si el negocio tiene encendida Inventario o Servicios y quien
    escribe puede ver sus productos o sus servicios.
 2. Escribe parte del nombre o del SKU, sin preocuparte de mayúsculas ni tildes («cafe» encuentra «Café con leche»). La
-   lista enseña los productos y los servicios que coinciden, cada uno con su precio y si es un producto o un servicio;
+   lista enseña los productos y los servicios que coinciden, cada uno con su precio sin impuesto y si es un producto o un
+   servicio;
    con una sola de las dos apps, solo lo suyo. Salen los que están a la venta y tienen su categoría fiscal; un producto
    agotado también, porque un presupuesto o una factura no dependen de las existencias de hoy.
 3. Elige uno: al final de la tabla se añade una partida con su nombre, cantidad 1, su precio sin impuesto y el tipo de su
    categoría fiscal. Si su precio es por una cantidad («100 g», «1 kg»), la descripción la dice. Si el precio de la
    ficha lleva el impuesto incluido (lo que digan los ajustes de Ventas en «Precios con IVA incluido»; sin Ventas, lo
    lleva, como en una caja), se le quita, y el importe de la partida puede quedarse a un céntimo del precio de la ficha.
+   El buscador se queda abierto y vacío para añadir otro.
 4. Esa partida se cambia, se mueve y se quita como cualquier otra: el texto, la cantidad, el precio y el tipo. Escribir una
    partida a mano sigue igual que siempre.
 5. Al guardar el presupuesto o al emitir la factura, cada partida recuerda de qué producto o servicio salió, y al convertir
@@ -1810,7 +1815,7 @@ factura que sale de una venta lleva también el servicio de cada línea, como ya
 existencias, no aplica los precios de Tarifas y no cambia el producto ni el servicio.
 Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
 la hoja queda como ahora. Si nada coincide, «No hay productos ni servicios con ese nombre.». Si el catálogo no contesta,
-el buscador dice «No se ha podido buscar en el catálogo.» y la partida se sigue escribiendo a mano. Un producto o un
+el buscador dice «No se han podido cargar las opciones», con «Reintentar», y la partida se sigue escribiendo a mano. Un producto o un
 servicio sin categoría fiscal no sale: se completa en su ficha. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
 Implicados: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
