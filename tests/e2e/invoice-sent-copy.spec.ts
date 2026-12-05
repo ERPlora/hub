@@ -2,16 +2,13 @@
 // a quote, downloads from its line the very PDF its customer got. A quote sent at 100 €, changed to 150 € and sent again
 // keeps both: each line gives what left in it, and «Download PDF» gives the quote as it is now. The line and its button
 // fit, in Spanish, on a phone, a tablet and a desktop.
-import { readFileSync } from 'node:fs';
-
-import { type BrowserContext, type Download, expect, type Locator, type Page, test } from '@playwright/test';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { A, api, login, shown, signedInSpanish } from './helpers';
-import { cleanInvoices, deleteQuotes, flowShots, issueByHand, openInvoice, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, deleteQuotes, flowShots, issueByHand, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
-import { topbar } from './topbar';
+import { pressBarAction, topbar } from './topbar';
 
 const CUSTOMER = `e2e Copia enviada ${stamp()}`;
 const ADDRESS = 'reformas.lema@example.com';
@@ -58,23 +55,11 @@ test.afterAll(() => {
   cleanCards();
 });
 
-/** The name and the words of a downloaded PDF, as a reader of its own opens it. */
-async function read(download: Promise<Download>): Promise<{ name: string; words: string }> {
-  const file = await download;
-  const document = await getDocument({ data: new Uint8Array(readFileSync((await file.path()) as string)) }).promise;
-  const texts: string[] = [];
-  for (let n = 1; n <= document.numPages; n += 1) {
-    const { items } = await (await document.getPage(n)).getTextContent();
-    texts.push(...items.map((item) => ('str' in item ? item.str : '')));
-  }
-  return { name: file.suggestedFilename(), words: texts.join(' ').replace(/\s+/g, ' ') };
-}
-
 /** Presses the download button of the `index`-th email line (the newest first) and reads the PDF it saves. */
-function copyOf(lines: Locator, index: number, page: Page): Promise<{ name: string; words: string }> {
+async function copyOf(lines: Locator, index: number, page: Page): Promise<ReadPdf> {
   const download = page.waitForEvent('download');
-  void lines.nth(index).locator('[data-testid$=-emailed-action]').click();
-  return read(download);
+  await lines.nth(index).locator('[data-testid$=-emailed-action]').click();
+  return readPdf(download);
 }
 
 async function openQuote(page: Page): Promise<void> {
@@ -119,6 +104,9 @@ test('a quote sent, changed and sent again gives in each line what left in it', 
   expect(first.words).not.toMatch(/181[.,]50/);
   expect(newest.words).toMatch(/181[.,]50/);
   expect(newest.words).not.toMatch(/121[.,]00/);
+  const download = page.waitForEvent('download');
+  await pressBarAction(page, 'quote-sheet-pdf');
+  expect((await readPdf(download)).words).toMatch(/181[.,]50/);
   await flowShots(page, 'INVOICE-F43-quote', async (shot) => {
     await expect(quoteLines(shot).first().locator('[data-testid=quote-sheet-emailed-action]')).toBeVisible();
   });

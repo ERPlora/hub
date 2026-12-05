@@ -1,13 +1,10 @@
 // «Download PDF» of an invoice (INVOICE-F25) in Chrome: an invoice with a withholding and a due date downloads as a real
 // PDF under its number, opened here by a PDF reader of its own: it says what the screen's A4 shows, with the record's QR
 // legend. The accountancy firm's and the employee's button is the same one.
-import { readFileSync } from 'node:fs';
-
 import { expect, type Page, test } from '@playwright/test';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { A, EMPLOYEE, login, shown } from './helpers';
-import { a4, cleanInvoices, flowShots, issueByHand, openInvoice, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, flowShots, issueByHand, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
 const CUSTOMER = `e2e PDF ${stamp()}`;
@@ -27,25 +24,10 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => cleanInvoices());
 
 /** The words of the PDF the button saves, and its title and language, as a reader of its own opens it. */
-async function downloaded(page: Page): Promise<{ name: string; words: string; title: string; language: string; pages: number }> {
+async function downloaded(page: Page): Promise<ReadPdf> {
   const download = page.waitForEvent('download');
   await shown(page).locator('[data-testid=invoice-document-pdf]').click();
-  const file = await download;
-  const document = await getDocument({ data: new Uint8Array(readFileSync((await file.path()) as string)) }).promise;
-  const metadata = await document.getMetadata();
-  const texts: string[] = [];
-  for (let n = 1; n <= document.numPages; n += 1) {
-    const { items } = await (await document.getPage(n)).getTextContent();
-    texts.push(...items.map((item) => ('str' in item ? item.str : '')));
-  }
-  const info = metadata.info as { Title?: string; Language?: string };
-  return {
-    name: file.suggestedFilename(),
-    words: texts.join(' ').replace(/\s+/g, ' '),
-    title: info.Title ?? '',
-    language: info.Language ?? '',
-    pages: document.numPages,
-  };
+  return readPdf(download);
 }
 
 const open = (page: Page): Promise<void> => openInvoice(page, invoice);

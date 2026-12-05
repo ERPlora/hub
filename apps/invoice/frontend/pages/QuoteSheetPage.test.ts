@@ -24,12 +24,13 @@ vi.mock('@erplora/ui/components', async (importOriginal) =>
   (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
 );
 beforeEach(() => mocks.confirm.mockReset());
-outOfTheAppAfterEach();
 
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
 const DRAFT: QuoteOut = { ...QUOTE, status: 'draft', customer_id: null };
 const ACCEPTED: QuoteOut = { ...QUOTE, status: 'accepted', customer_id: null, decided_at: '2026-11-25T09:30:00Z' };
+
+outOfTheAppAfterEach();
 
 async function setup(id: string | undefined, options: MountOptions = {}) {
   const m = await mountInvoice(QuoteSheetPage, { path: id ? `/invoice/quotes/${id}` : '/invoice/quotes/new', props: id ? { id } : {}, session: MAKER, ...options });
