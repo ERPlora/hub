@@ -67,23 +67,24 @@ const said = (field: DocumentFact): readonly FactLine[] =>
           :key="index"
           :data-testid="`${testid}-${field.key}`"
         >
-          {{ line.text }}
-          <ion-button
-            v-if="line.action"
-            fill="clear"
-            size="small"
-            class="document-facts__action"
-            :disabled="line.action.disabled"
-            :aria-label="line.action.label"
-            :title="line.action.label"
-            :data-testid="`${testid}-${field.key}-action`"
-            @click="line.action.press()"
-          >
-            <HubIcon
-              slot="icon-only"
-              :name="line.action.icon"
-            />
-          </ion-button>
+          <span class="document-facts__line">
+            <span>{{ line.text }}</span>
+            <ion-button
+              v-if="line.action"
+              fill="clear"
+              class="document-facts__action"
+              :disabled="line.action.disabled"
+              :aria-label="line.action.label"
+              :title="line.action.label"
+              :data-testid="`${testid}-${field.key}-action`"
+              @click="line.action.press()"
+            >
+              <HubIcon
+                slot="icon-only"
+                :name="line.action.icon"
+              />
+            </ion-button>
+          </span>
           <small
             v-if="line.note"
             class="document-facts__note"
@@ -126,9 +127,14 @@ const said = (field: DocumentFact): readonly FactLine[] =>
   font-weight: 600;
   text-decoration: none;
 }
+.document-facts__line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
 .document-facts__action {
-  margin: -0.4rem 0;
-  vertical-align: middle;
+  flex: none;
+  margin-block: -0.4rem;
 }
 .document-facts__note {
   display: block;

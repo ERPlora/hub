@@ -91,7 +91,7 @@ test('an invoice’s email downloads from its line the PDF its customer got, und
   await openInvoice(page, invoice);
   await expect(invoiceLines(page)).toHaveCount(1);
   const button = invoiceLines(page).locator('[data-testid=invoice-document-emailed-action]');
-  await expect(button).toHaveAttribute('aria-label', 'Download the sent PDF');
+  await expect(button.locator('button')).toHaveAccessibleName('Download the sent PDF');
   await expect(button).toHaveAttribute('title', 'Download the sent PDF');
   await expect(button).toHaveText('');
 
@@ -132,7 +132,7 @@ for (const [label, width, height] of [['390', 390, 844], ['768', 768, 1024], ['1
     await expect(lines.first()).toContainText('Enviado a reformas.lema@example.com');
     for (const index of [0, 1]) {
       const button = lines.nth(index).locator('[data-testid=quote-sheet-emailed-action]');
-      await expect(button).toHaveAttribute('aria-label', 'Descargar el PDF enviado');
+      await expect(button.locator('button')).toHaveAccessibleName('Descargar el PDF enviado');
       await button.scrollIntoViewIfNeeded();
       const box = (await button.boundingBox())!;
       const row = (await lines.nth(index).boundingBox())!;

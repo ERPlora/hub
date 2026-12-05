@@ -53,7 +53,7 @@ describe('DocumentFacts', () => {
       },
     });
     const lines = m.wrapper.findAll('[data-testid="quote-detail-emailed"]');
-    expect(lines.map((dd) => plain(dd.text()))).toEqual(['Sent to ana@example.com', 'Sent to luis@example.com A copy of the PDF was not kept.', 'Not sent to eva@example.com']);
+    expect(lines.map((dd) => plain(dd.find('span').text()))).toEqual(['Sent to ana@example.com', 'Sent to luis@example.com', 'Not sent to eva@example.com']);
     const buttons = m.wrapper.findAll('[data-testid="quote-detail-emailed-action"]');
     expect(buttons).toHaveLength(1);
     expect(lines[0].find('[data-testid="quote-detail-emailed-action"]').exists()).toBe(true);

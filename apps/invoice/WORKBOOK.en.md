@@ -135,9 +135,10 @@ Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry
 action shows as a notice above the table.
 
 #### Invoice detail
-<!-- from WORKBOOK.md sha256:d74842ad8ac7 -->
+<!-- from WORKBOOK.md sha256:5efadb803ffb -->
 Opens from a row of **Invoices** (`/invoice/invoices/<id>`) and is the invoice itself: its A4, the one the server
-makes, the same as its PDF, as the customer receives it. It is centred, on white paper with the light theme and with
+makes, the same as its PDF: it says what the invoice says, with the logo and the colour of its template today (what
+the customer received in each email is downloaded from its line in "Email"). It is centred, on white paper with the light theme and with
 the dark one, with the VeriFactu QR on top ("QR tributario:" and "VERI*FACTU") if the invoice has its record; on a
 screen narrower than the sheet, the whole A4 shrinks to the width, never cut. On the bar, Back, "Invoice {number}" and
 the icon-only buttons, which say their name when hovered: "Print / PDF", "Download PDF" and, for whoever issues
@@ -153,7 +154,9 @@ line: the status of the record at the AEAT ("Pending", "Sent, no answer", "Accep
 "Rejected"; "Testing (AEAT test)" if it is from the test environment), the "CSV" once the AEAT has answered and "Check
 at the tax agency ↗"; and the documents it is linked with, each opening its own: "Quote" (the one it comes from),
 "Rectifies", "Replaces" / "Replaced by" and "Rectifying invoices", with "Paid on" and "Email": to whom and when it was
-sent each time ("Sent to … on …", "Sending to …" or "Not sent to …").
+sent each time ("Sent to … on …", "Sending to …" or "Not sent to …"). Each email that went out with its copy carries
+the icon-only button "Download the sent PDF", which downloads the PDF the customer received (INVOICE-F43); one that went
+out without it says under it "A copy of the PDF was not kept.".
 Loading: the shape of the sheet with grey lines. With VeriFactu, the A4 waits for its record to come out with its QR
 and, if the record arrives later, loads again by itself. If the record cannot be read, instead of the A4, "Its
 VeriFactu record could not be read, and an invoice is never shown or printed without its QR.", and nothing is printed.
@@ -247,7 +250,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:1ebe81a9d795 -->
+<!-- from WORKBOOK.md sha256:513c3e08ebf7 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
@@ -269,7 +272,8 @@ reason and "Your changes are still on the sheet.", with "Retry"); an answered on
 {date}", "Partially invoiced in {numbers}" or "Invoiced in {numbers}", these two with a button bearing the number of each
 invoice, which opens it, and "An answered quote can no longer be changed."); if the last email did not leave, "The quote was not sent by email" and why; and, once
 it has been sent, "Email": to whom and when it was sent each time ("Sent to … on …", "Sending to …" or "Not sent to …"),
-as on the invoice page.
+with the button "Download the sent PDF" on each email that kept its copy and "A copy of the PDF was not kept." under the
+one that went out without it, as on the invoice page.
 
 The sheet is a white paper in the middle; on the phone, full width. On top, its template's logo or, without templates, the
 business's, if there is one; the business, "Quote", "No." ("—" while it is
@@ -428,7 +432,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:e309ce2ba466 -->
+<!-- from WORKBOOK.md sha256:f47b7e09dcd5 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -473,7 +477,7 @@ quote.
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
 | INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
-| INVOICE-F43 | Download the PDF the customer received in each email | not done — each email that leaves already keeps its PDF and it is downloaded through the API and the assistant, but not from the screen yet (hub#3115) |
+| INVOICE-F43 | Download the PDF the customer received in each email | done |
 | INVOICE-F44 | See the month's income on the Home | done |
 | INVOICE-F45 | See the income report | done |
 | INVOICE-F46 | Ask the assistant how much the business has invoiced | not done — it answers the report's four periods; a given month or year, not (hub#3129) |
@@ -970,13 +974,13 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F24
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:98e3f2ea0f92 -->
+<!-- from WORKBOOK.md sha256:8c63075a0c05 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice. The one you just issued by hand on its sheet opens by itself once issued.
-2. Read its A4, the same one the customer receives and its PDF carries: the issuer, the date and, the ones it has, the
+2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date and, the ones it has, the
    due date, the payment method and the IBAN, whom it is billed to and for whose attention, the rows in the order of
    its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT), the
    breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
@@ -1227,7 +1231,7 @@ Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BAS
 INVOICE-F43
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:c338aa0b0b44 -->
+<!-- from WORKBOOK.md sha256:001de25aaf72 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1245,7 +1249,7 @@ Steps:
 5. ERPlora sends it (noreply@erplora.com) on the business's behalf, unless an account is chosen. If the customer answers,
    their reply reaches the email of the owner's account.
 6. It can be sent again as many times as needed, to the same address or to another: the detail keeps each one, the last
-   on top.
+   on top, and the PDF it carried, which its button "Download the sent PDF" downloads as the customer got it.
 7. The same can be asked of the assistant ("email FACT-2026-000003 to Ana"), which shows which address it goes to and asks
    for a confirmation before sending it.
 In: the invoice and the address (without it, the one on the customer's card).
@@ -1441,7 +1445,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134, INVOICE-F43
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:bedb5240f306 -->
+<!-- from WORKBOOK.md sha256:3522e5b6f33a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1460,7 +1464,8 @@ Steps:
 5. ERPlora (noreply@erplora.com) sends it on behalf of the business, unless an account is chosen, and if the customer
    replies, their answer reaches the email of the owner's account, as with an invoice.
 6. It is sent as many times as needed, to the same address or to another, and in any status: the sheet shows each
-   sending, the last one on top. The assistant answers about it too ("did quote PRE-2026-000001 reach Reformas Lema?").
+   sending, the last one on top, and the PDF it carried, which its button "Download the sent PDF" downloads as the
+   customer got it, even if the quote changed afterwards. The assistant answers about it too ("did quote PRE-2026-000001 reach Reformas Lema?").
 In: the quote and the address (without it, the one on the customer's card).
 Out: an email and its line on the sheet. A draft becomes "Pending" when the sending is asked for, also if the email then
 does not leave, and announces `invoice.quote.sent`; any other does not change. Announces `invoice.quote_email.requested`
@@ -1755,9 +1760,8 @@ If it fails: if it does not know which row or which block it is, it asks before 
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email
-<!-- from WORKBOOK.md sha256:1d17f205eb1e -->
-Status: not done — each email that leaves already keeps the PDF it carried and it is downloaded through the API and the
-assistant: its button in the list of emails is missing (hub#3115)
+<!-- from WORKBOOK.md sha256:ca30e065f8de -->
+Status: done
 Actor: employee (those of their invoices and those of every quote), manager, administrator and owner (all), accountant
 (those of the invoices), assistant
 Screen: Invoice detail, Quote sheet, assistant, API
@@ -1943,7 +1947,7 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:8743d203d49d -->
+<!-- from WORKBOOK.md sha256:abb5f582dc9d -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1973,7 +1977,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Uploads a template's own logo, or removes it and gives it back the business's | keep the series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
-| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and the copy of the PDF it carried and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34, F43 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and the copy of the PDF it carried and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Saves the issuer as the system; nothing calls it today | only the system | — | `invoice.issuer.sync` |
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 

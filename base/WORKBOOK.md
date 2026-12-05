@@ -3571,7 +3571,7 @@ Pasos:
      recuperar y erplora.com sigue viendo sus copias.
   4. Al terminar vuelve a mirar si guarda documentos, también los que entraran durante la copia, y si guarda alguno
      los escribe en el archivo fiscal, donde se guardan 6 años sin que nadie los pueda borrar: cada tabla de esos
-     documentos tal como está guardada, sin rehacer nada; el PDF de cada factura tal como se entregó al cliente, en su
+     documentos tal como está guardada, sin rehacer nada; el PDF de lo que dice cada factura, en su
      idioma o en el del negocio y con el QR de VeriFactu si tiene su registro, uno por factura; y al final una
      lista que cuenta las filas y los PDF y lleva la huella de cada fichero, que solo se escribe cuando todos se han
      vuelto a leer iguales. Un archivo hecho antes de la copia final no vale: se vuelve a hacer después de ella.

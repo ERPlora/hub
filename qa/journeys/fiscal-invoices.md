@@ -25,7 +25,7 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 9. INVOICE-F16, INVOICE-F17 — las dos, buscadas y abiertas; entre las vencidas sale solo la segunda.
 10. INVOICE-F18 — la primera, impresa: el A4 de su ficha con sus márgenes, ninguna fila partida ni ningún subtotal solo al principio de una página, lo retenido y lo que se cobra, además de su total, y cómo pagarla.
 11. INVOICE-F25 — la primera, descargada en PDF: es el mismo A4 que enseña su ficha, y su QR, leído con el móvil, abre el registro de esa factura.
-12. INVOICE-F26 — la primera, enviada por correo a la dirección de la empresa: la ficha dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario; y otra vez, a otra dirección.
+12. INVOICE-F26, INVOICE-F43 — la primera, enviada por correo a la dirección de la empresa: la ficha dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario; y otra vez, a otra dirección. Desde la línea de cada envío se descarga el PDF que llevaba, el mismo fichero que llegó al correo.
 13. EMAIL_INBOX-F20 — la misma, otra vez, desde la cuenta info@ de la Bandeja de correo; la empresa contesta a ese correo.
 14. INVOICE-F16, INVOICE-F17, INVOICE-F18 — una empleada solo ve, abre e imprime sus facturas: la de su compañero no le sale en la lista ni se abre por su número.
 15. INVOICE-F19 — la vencida, pagada por transferencia: ya no sale entre las vencidas.
@@ -49,7 +49,7 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 33. INVOICE-F40 — con esa hoja abierta, el asistente: «añade una partida de pintura de 45 €» sale resaltada al final de la tabla, con «Aceptar» y «Deshacer», y el total no cambia hasta aceptarla; otra pedida por error se deshace. Con el panel abierto en la tableta, ninguna cifra de la tabla se corta.
 34. INVOICE-F28 — otro a un particular, escrito solo con su nombre.
 35. INVOICE-F29 — al primero se le alarga la validez y se le cambia la nota al pie.
-36. INVOICE-F34, INVOICE-F37 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
+36. INVOICE-F34, INVOICE-F37, INVOICE-F43 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario. Tras cambiarle un precio y enviarlo otra vez, cada línea de envío descarga lo que salió en ella: el primero, con el precio de antes.
 37. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
 38. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
 39. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
