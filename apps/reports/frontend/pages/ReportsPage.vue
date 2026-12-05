@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { EmptyState, FormModal, formatDateTime, InlineFeedback, syncSearchbarInputName, useConfirm } from '@erplora/ui/components';
+import { EmptyState, FormModal, InlineFeedback, syncSearchbarInputName, useConfirm } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSearchbar, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ReportRowOut, SourceInfoOut, SourceIn } from '../operations';
 import ReportCard from '../components/ReportCard.vue';
@@ -111,7 +112,7 @@ async function remove(report: ReportRowOut): Promise<void> {
 }
 
 const open = (report: ReportRowOut) => router.push(`/reports/reports/${report.id}`);
-const calculated = (report: ReportRowOut) => (report.calculated_at ? formatDateTime(report.calculated_at, locale.value) : '');
+const calculated = (report: ReportRowOut) => (report.calculated_at ? formatMoment(report.calculated_at, locale.value)?.text ?? '' : '');
 </script>
 
 <template>
