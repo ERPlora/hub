@@ -177,9 +177,9 @@ def test_an_app_born_on_is_listed_on_and_takes_nothing_of_the_plans_limit():
 @HUB_DB
 def test_the_counter_counts_only_the_apps_this_business_shows(settings):
     """An app out of the store (the reference app) is no app of a customer's hub: it never counts against its limit.
-    This business has every app on: of its 20 roots, the two out of the store (that one and Redsys) are not shown."""
+    This business has every app on: of its 21 roots, the two out of the store (that one and Redsys) are not shown."""
     settings.SHOW_UNLISTED_MODULES = False
-    assert app_list()["enabled"] == 18
+    assert app_list()["enabled"] == 19
 
 
 def test_the_list_the_menu_and_the_home_follow_every_change():

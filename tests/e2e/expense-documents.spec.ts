@@ -68,7 +68,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await shown(page).getByTestId('expense-file-input').setInputFiles({ name: 'expense-e2e.pdf', mimeType: 'application/pdf', buffer: pdf });
           await uploaded;
           await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
-          relayPass();
+          relayPass('a', true);
           await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
           await expect(shown(page).getByTestId('expense-form')).toBeVisible();

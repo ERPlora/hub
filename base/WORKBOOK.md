@@ -2409,12 +2409,12 @@ Pasos:
   1. En **Archivos**, junto a las carpetas del negocio, salen las carpetas que enseñan las apps encendidas que la
      persona puede ver (hoy, la de Gastos).
   2. Al abrir una, se ven sus subcarpetas y sus documentos con su nombre, su tamaño y su fecha, como los demás.
-  3. Un documento se abre o se descarga como en BASE-F74, y su acceso lleva a la ficha de la que viene en su app.
+  3. Un documento se abre o se descarga desde Archivos, y su acceso lleva a la ficha de la que viene en su app.
   4. No se puede subir, renombrar, mover ni borrar nada en ellas: eso se hace desde la app.
 Entra: las carpetas que declaran las apps encendidas, con lo que lista la consulta de cada app, solo a quien tiene el
 permiso de ver de esa app.
 Sale: nada guardado.
-Si falla: lo mismo que BASE-F72; la carpeta de una app apagada o que la persona no puede ver, «Esa carpeta ya no existe.
+Si falla: el mismo motivo que al abrir los archivos del negocio; la carpeta de una app apagada o que la persona no puede ver, «Esa carpeta ya no existe.
 Actualiza la lista.».
 Implicados: BASE-F72, BASE-F74, EXPENSE-F14
 

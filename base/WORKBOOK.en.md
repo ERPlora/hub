@@ -2504,7 +2504,7 @@ session has expired. Sign in again and try once more.". Whoever does not adminis
 Involved: none
 
 ### BASE-F136 See an app's documents in Files
-<!-- from WORKBOOK.md sha256:de97e2df4594 -->
+<!-- from WORKBOOK.md sha256:a6fd4135a721 -->
 Status: done
 Actor: owner, administrator, manager, employee (each, those of the apps they can see)
 Screen: Files
@@ -2512,12 +2512,12 @@ Steps:
   1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
      can see (today, the Expenses one).
   2. Opening one shows its subfolders and its documents with their name, size and date, like the others.
-  3. A document opens or downloads as in BASE-F74, and its shortcut leads to the record it comes from in its app.
+  3. A document opens or downloads from Files, and its shortcut leads to the record it comes from in its app.
   4. Nothing can be uploaded, renamed, moved or deleted in them: that is done from the app.
 In: the folders the apps turned on declare, with what each app's query lists, only to whoever holds that app's
 permission to see.
 Out: nothing saved.
-If it fails: the same as BASE-F72; the folder of an app turned off or that the person cannot see, "That folder no
+If it fails: the same reason as when opening the business's files; the folder of an app turned off or that the person cannot see, "That folder no
 longer exists. Refresh the list.".
 Involved: BASE-F72, BASE-F74, EXPENSE-F14
 

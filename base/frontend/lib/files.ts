@@ -1,9 +1,6 @@
 // What the Files screen works out by itself; the server (`base.file.*`, `base/files.py`) decides and refuses. Each
 // refusal code the server gives has its own sentence, never one «check the connection» for all.
 
-import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
-import type { OpName } from '@erplora/ui/sdk';
-
 /** The heaviest file the server takes (`base.files.MAX_FILE_BYTES`): refused here before sending 33 MB of base64. */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 /** The pages of a PDF the preview draws; a longer one says so and offers the download. */
@@ -182,17 +179,6 @@ export function rawUrl(path: string, inline = false): string {
   const query = new URLSearchParams({ path });
   if (inline) query.set('inline', 'true');
   return `/api/files/raw?${query.toString()}`;
-}
-
-export function fileUrl(file: {
-  path?: string;
-  read?: { operation: string; params: Record<string, string> } | null;
-}): string {
-  if (!file.read) return rawUrl(file.path ?? '');
-  const route = OPERATION_ROUTES[file.read.operation as OpName];
-  if (!route) throw new Error(`files: unknown read operation ${file.read.operation}`);
-  const query = new URLSearchParams(file.read.params).toString();
-  return `${route.path}${query ? `?${query}` : ''}`;
 }
 
 const DELIMITERS = [',', ';', '\t'] as const;

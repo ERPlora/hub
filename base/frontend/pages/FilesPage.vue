@@ -29,7 +29,6 @@ import {
   afterMove,
   childrenOf,
   extensionOf,
-  fileUrl,
   flatFolders,
   formatSize,
   iconFor,
@@ -44,6 +43,7 @@ import {
   tooLarge,
 } from '../lib/files';
 import { useBaseI18n } from '../lib/i18n';
+import { fileUrl } from '../lib/file-url';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FileItem } from '../operations/files';
 
