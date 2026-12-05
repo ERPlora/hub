@@ -82,7 +82,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
           await expect(shown(page).getByTestId('expense-form')).toBeVisible();
-          await expect(shown(page).getByTestId('expense-form-number')).toHaveValue('E2E-2026-01');
+          await expect(shown(page).getByTestId('expense-form-number').locator('input')).toHaveValue('E2E-2026-01');
           await snap(page, `expense-review-${width}-${scheme}`);
           await expectFooterClear(page);
           await shown(page).getByTestId('expense-confirm').click();
