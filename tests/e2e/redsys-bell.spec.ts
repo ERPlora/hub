@@ -7,7 +7,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { closeActionCenter, expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
-import { A, capture, horizontalOverflow, login, psql } from './helpers';
+import { A, capture, horizontalOverflow, login, psql, untilStill } from './helpers';
 import { spanishContext } from './home-helpers';
 import { THREE_SIZES } from './screen';
 
@@ -43,11 +43,14 @@ test.beforeAll(async ({ browser }) => {
   psql(`insert into redsys_refund (id, payment_id, amount, reason, status, response_code, created_at, resolved_by)
     select gen_random_uuid(), id, 2550, 'rejected', 'failed', 'SIS0057', now(), '' from redsys_payment
     where order_number = '${REFUND_ORDER}'`);
-  // The language cookie before signing in: the Home opens in Spanish at once, with no second visit while it loads.
   owner = await spanishContext(browser, THREE_SIZES[2]);
-  await owner.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
   page = await owner.newPage();
   await login(page, A, '/');
+  // The Home in Spanish once it has read what it shows: with the business's one request at a time, opening it again
+  // while it still reads is answered «Too many requests».
+  await untilStill(page);
+  await owner.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await page.goto(`${A}/`);
   await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
 });
 

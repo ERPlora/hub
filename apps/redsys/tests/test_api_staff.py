@@ -12,6 +12,7 @@ from base.models import Membership
 from base.models.roles import BusinessRole
 from base.permissions import permissions_of_role
 from base.roles import OFF, ON
+from base.tenancy.context import use_hub
 from base.tests.roles import held_by
 
 from .conftest import HUB_DB, A, make_payment, make_refund, run
@@ -99,3 +100,23 @@ def test_an_api_key_reads_them_and_decides_them_only_if_it_may_update(client, ma
     assert refused.status_code == 403
     decided = call(client, "POST", "/redsys/payments/mark_not_paid", {"id": str(payment.id)}, **decider)
     assert (decided.status_code, decided.json()["status"]) == (200, "not_paid"), decided.content
+
+
+def test_another_business_s_payments_and_refunds_are_not_reached_by_this_one_s_routes(make_user, hub_b):
+    marta = signed_in(make_user, "marta", Membership.Role.MANAGER)
+    with use_hub(hub_b):
+        theirs = make_payment("261200000007", status=Payment.Status.REFUND_PENDING, receipt_pending=True)
+        refund = make_refund(theirs, status=Refund.Status.FAILED)
+    assert call(marta, "GET", "/redsys/payments").json()["total"] == 0
+    for path, code in (
+        (f"/redsys/payments/detail?id={theirs.id}", "redsys.payment_not_found"),
+        (f"/redsys/refunds/detail?id={refund.id}", "redsys.refund_not_found"),
+    ):
+        answer = call(marta, "GET", path)
+        assert (answer.status_code, answer.json()["error"]["code"]) == (404, code), path
+    settled = call(marta, "POST", "/redsys/refunds/mark_done", {"id": str(refund.id)})
+    assert (settled.status_code, settled.json()["error"]["code"]) == (404, "redsys.refund_not_found")
+    counts = [call(marta, "GET", f"/redsys/{path}").json()["count"] for path in ("payments/count_to_print", "refunds/count_pending")]
+    assert counts == [0, 0]
+    with use_hub(hub_b):
+        assert Refund.objects.get(pk=refund.pk).status == Refund.Status.FAILED
