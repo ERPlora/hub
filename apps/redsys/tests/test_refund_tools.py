@@ -49,7 +49,7 @@ def test_settling_one_as_returned_says_none_of_the_words_other_apps_phrases_need
 
 def test_reading_a_refund_is_the_card_s_and_no_tool():
     op = get(GET)
-    assert (op.permission, op.ai, op.expose_api) == (VIEW_PAYMENT, INTERNAL, False)
+    assert (op.permission, op.ai, op.expose_api) == (VIEW_PAYMENT, INTERNAL, True)
     assert not assistant.tools.is_tool(op)
 
 

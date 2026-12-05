@@ -10,7 +10,8 @@ from live.errors import OperationError
 from live.outbox import record_event
 
 from apps.redsys import events
-from apps.redsys.models import Payment, Refund
+from apps.redsys.models import Environment, Payment, Refund
+from apps.redsys.queries.settings import on_production
 from apps.redsys.services.refund_sending import owed
 from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
 from base.operations import call
@@ -34,6 +35,20 @@ CHARGE_PERMISSIONS = frozenset(
         "sale.add_sale",
     }
 )
+
+
+def authorised(ctx: OperationContext, payment: Payment, answered: list[str]) -> None:
+    """``payment`` authorised by the bank, with its fields ``answered`` saved: charged, or a test payment where money is
+    real, which charges nothing because Redsys's test cards are public."""
+    if payment.environment == Environment.TEST and on_production():
+        payment.status = Payment.Status.TEST
+        payment.save(update_fields=[*answered, "status"])
+        tested = {"id": str(payment.id), "order_id": str(payment.order_id), "amount": payment.amount}
+        record_event(ctx, events.PAYMENT_TESTED, tested)
+        return
+    if answered:
+        payment.save(update_fields=answered)
+    charge(ctx, payment)
 
 
 def charge(ctx: OperationContext, payment: Payment) -> None:

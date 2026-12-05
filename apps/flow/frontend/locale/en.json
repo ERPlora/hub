@@ -927,6 +927,7 @@
       "redsys__payment__started": "a customer goes to pay their check by card",
       "redsys__payment__paid": "a card payment from a table is charged",
       "redsys__payment__declined": "a card payment from a table is not made",
+      "redsys__payment__tested": "a test card payment from a table is made",
       "redsys__refund__requested": "a card payment from a table is to be given back",
       "redsys__payment__receipt_printed": "the receipt of a card payment from a table is printed",
       "redsys__refund__done": "a card payment from a table is given back",

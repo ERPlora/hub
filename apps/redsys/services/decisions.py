@@ -11,11 +11,10 @@ from live.outbox import record_event
 
 from apps.redsys import events
 from apps.redsys.apps import CHANGE_PAYMENT
-from apps.redsys.models import Environment, Payment
+from apps.redsys.models import Payment
 from apps.redsys.queries.listing import found
-from apps.redsys.queries.settings import on_production
 from apps.redsys.schemas.listing import DecidedOut, PaymentRefIn
-from apps.redsys.services.charges import charge
+from apps.redsys.services.charges import authorised
 from base.models.access import ACTOR_MAX_LENGTH
 from base.queries.people import actor_name
 
@@ -38,6 +37,7 @@ def _undecided(ctx: OperationContext, data: PaymentRefIn) -> Payment:
     permission=CHANGE_PAYMENT,
     input=PaymentRefIn,
     output=DecidedOut,
+    expose_api=True,
     ai={
         "description": "Settles an unconfirmed online payment as paid, by its id from redsys.payment.list, once its order "
         "shows authorised in Redsys's portal: it charges the table's check by the online payment method, as Redsys's "
@@ -59,12 +59,7 @@ def _undecided(ctx: OperationContext, data: PaymentRefIn) -> Payment:
 )
 def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     payment = _undecided(ctx, data)
-    if payment.environment == Environment.TEST and on_production():
-        # Redsys's test cards are public: a test payment charges nothing where money is real.
-        payment.status = Payment.Status.TEST
-        payment.save(update_fields=["status"])
-    else:
-        charge(ctx, payment)
+    authorised(ctx, payment, [])
     return {"id": payment.id, "status": payment.status}
 
 
@@ -74,6 +69,7 @@ def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     permission=CHANGE_PAYMENT,
     input=PaymentRefIn,
     output=DecidedOut,
+    expose_api=True,
     ai={
         "description": "Settles an unconfirmed online payment as not paid, by its id from redsys.payment.list, when its "
         "order is not in Redsys's portal or shows declined there: the table's check stays as it was. It is not taken "

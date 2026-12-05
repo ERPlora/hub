@@ -250,8 +250,13 @@ def test_counting_is_the_screen_s():
     assert get("redsys.refund.count_pending").ai == INTERNAL
 
 
-def test_no_refund_operation_is_a_route_of_the_api(client):
+def test_only_what_a_person_does_with_a_refund_is_a_route_of_the_api(client):
     from base.tests.routes import published_routes
 
     published = {operation for _method, _path, operation in published_routes(client, "redsys.", HOST)}
-    assert not {name for name in published if name.startswith("redsys.refund.")}
+    assert {name for name in published if name.startswith("redsys.refund.")} == {
+        "redsys.refund.get",
+        "redsys.refund.count_pending",
+        "redsys.refund.retry",
+        "redsys.refund.mark_done",
+    }

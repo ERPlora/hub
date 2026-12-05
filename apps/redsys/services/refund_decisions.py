@@ -39,6 +39,7 @@ def _to_settle(data: SettleIn) -> tuple[Payment, Refund]:
     permission=CHANGE_PAYMENT,
     input=SettleIn,
     output=SettledOut,
+    expose_api=True,
     ai={
         "description": "Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not "
         "answer, by its id from the refunds of redsys.payment.get. When Redsys did not answer, the first request may "
@@ -72,6 +73,7 @@ def retry(ctx: OperationContext, data: SettleIn) -> dict:
     permission=CHANGE_PAYMENT,
     input=SettleIn,
     output=SettledOut,
+    expose_api=True,
     ai={
         "description": "Settles as returned one refund of an online payment that Redsys did not make here but that is "
         "already made in Redsys's portal, by its id from the refunds of redsys.payment.get: nothing is asked of "

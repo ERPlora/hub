@@ -417,3 +417,26 @@ describe('the payment app (apps/payment/api.py)', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('payment.'))).toHaveLength(13);
   });
 });
+
+describe('Redsys (apps/redsys/api.py)', () => {
+  it('binds its settings and the staff operations over the online payments and their refunds', () => {
+    expect(OPERATION_ROUTES).toMatchObject({
+      'redsys.settings.get': { method: 'get', path: '/api/redsys/settings' },
+      'redsys.settings.update': { method: 'post', path: '/api/redsys/settings' },
+      'redsys.settings.set_key': { method: 'post', path: '/api/redsys/settings/key' },
+      'redsys.payment.list': { method: 'get', path: '/api/redsys/payments' },
+      'redsys.payment.get': { method: 'get', path: '/api/redsys/payments/detail' },
+      'redsys.payment.receipt': { method: 'get', path: '/api/redsys/payments/receipt' },
+      'redsys.payment.count_to_print': { method: 'get', path: '/api/redsys/payments/count_to_print' },
+      'redsys.payment.print_receipt': { method: 'post', path: '/api/redsys/payments/print_receipt' },
+      'redsys.payment.mark_paid': { method: 'post', path: '/api/redsys/payments/mark_paid' },
+      'redsys.payment.mark_not_paid': { method: 'post', path: '/api/redsys/payments/mark_not_paid' },
+      'redsys.refund.get': { method: 'get', path: '/api/redsys/refunds/detail' },
+      'redsys.refund.count_pending': { method: 'get', path: '/api/redsys/refunds/count_pending' },
+      'redsys.refund.retry': { method: 'post', path: '/api/redsys/refunds/retry' },
+      'redsys.refund.mark_done': { method: 'post', path: '/api/redsys/refunds/mark_done' },
+    });
+    // The table's page and Redsys's notice go through Online orders and the door for signed notices: no route here.
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('redsys.'))).toHaveLength(14);
+  });
+});
