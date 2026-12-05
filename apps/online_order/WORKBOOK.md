@@ -12,7 +12,7 @@ Estado de la app: completa (2026-12-04)
 Pedidos online es para el restaurante o el bar que quiere que sus clientes pidan desde su móvil, sin cuenta ni app. En
 la mesa, escanean su QR, ven la carta y piden, y el pedido llega a la cuenta de la mesa y a cocina. Para recoger o a
 domicilio, encargan de la misma carta desde la dirección del negocio, y el local acepta o rechaza cada encargo. El
-cliente ve en su móvil cómo queda, y el pago no cambia: se cobra en el TPV.
+cliente ve en su móvil cómo queda. Se paga en el TPV o, con Redsys, la mesa paga su cuenta desde el móvil.
 
 ### En detalle
 
@@ -34,7 +34,8 @@ cliente ve en su móvil cómo queda, y el pago no cambia: se cobra en el TPV.
   dirección, el cliente dice además su dirección, su código postal y a qué hora se lo llevan hoy, y paga el envío de su
   zona, que puede pedir un mínimo.
 - El cliente ve en su móvil si el local lo acepta o lo rechaza, en **Tus pedidos**.
-- La cuenta se cobra en el TPV como cualquier otra; el encargo, al recogerlo o al entregarlo.
+- La cuenta se cobra en el TPV como cualquier otra; el encargo, al recogerlo o al entregarlo. Con **Redsys**
+  encendida y su pago desde la mesa, el cliente también puede pagar la cuenta de su mesa con tarjeta desde su móvil.
 
 ### Quién la usa y qué hace cada uno
 
@@ -116,7 +117,8 @@ recibir el pedido. Enviado, el pedido sale arriba, en **Tus pedidos**: cada pedi
 nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora y su
 estado: **Pendiente** («El local lo confirmará enseguida.»), **Aceptado** («Ya está en la cuenta de la mesa y va a
 cocina.») o **Rechazado** («El local no lo ha aceptado. Pide ayuda al personal.»). Se pone al día sola mientras alguno
-está pendiente, y recargar la página los conserva.
+está pendiente, y recargar la página los conserva. Con **Redsys** encendida y su pago desde la mesa, arriba sale
+también la cuenta abierta de la mesa para pagarla con tarjeta, como la describe el manual de Redsys.
 
 ### Pedidos
 Aquí esperan los pedidos de las mesas que aún no tenían la cuenta abierta y los encargos para recoger y a domicilio, del
@@ -271,12 +273,15 @@ Pasos:
    su descripción, sus alérgenos y su precio. Lo agotado no sale, ni lo que el negocio no muestra en la carta.
 3. Toca un plato y ve sus suplementos, cuántos se eligen de cada grupo y lo que suma cada uno; toca un menú y ve sus
    platos, curso a curso, con sus alérgenos.
-Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
+4. Con **Redsys** encendida y su pago desde la mesa, si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve
+   **Ver la cuenta** con lo que queda por pagar, y la puede pagar con tarjeta.
+Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús), la mesa (Mesas) y, con Redsys encendida, la
+cuenta abierta de la mesa (Ventas).
 Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni nada del personal.
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) enseña «Este QR ya no está activo» con «Pide ayuda
 al personal.», y nada del negocio; sin platos a la venta, «Aún no hay platos en la carta»; si la carta no carga, «No se
 ha podido cargar la carta.» con «Reintentar».
-Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03
+Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04
 
 ### ONLINE_ORDER-F04 El cliente pide desde su mesa
 Estado: hecho
@@ -861,7 +866,8 @@ más.
   cliente por SMS, WhatsApp o correo (la página se pone al día sola, como al recoger) y los repartidores de terceros.
 - Encargar para otro día que hoy, una antelación mínima propia o un tope de encargos por franja: la hora de recogida es
   de hoy y dentro del horario de Horarios.
-- **Pagar desde el móvil**: el pago sigue en el TPV.
+- **Pagar un encargo al pedirlo**: se paga al recogerlo o al recibirlo. La cuenta de la mesa sí se paga desde el
+  móvil, con Redsys (`apps/redsys/WORKBOOK.md`).
 - La verificación del teléfono por SMS, la rotación automática del QR y su caducidad por tiempo.
 - La carta solo para mirar, con un QR para todo el local, es la de la Página web del negocio.
 

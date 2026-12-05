@@ -1,14 +1,14 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:cccfbafd9ca8 -->
+<!-- from WORKBOOK.md sha256:fe1c455128fe -->
 
 Online orders is for the restaurant or bar that wants its customers to order from their phone, without an account or an
 app. At the table, they scan its QR, see the menu and order, and the order reaches the table's check and the kitchen.
 For pickup or delivery, they order ahead from the same menu at the business's address, and the restaurant accepts or
-rejects each order. The customer sees on their phone how it turns out, and payment does not change: it is taken at the
-POS.
+rejects each order. The customer sees on their phone how it turns out. They pay at the POS or, with Redsys, by phone
+at the table.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:53671a3e5884 -->
+<!-- from WORKBOOK.md sha256:8f6283fb0058 -->
 
 - **Every table has its own QR**, with a code nobody can guess. The QR is printed once and left on the table; it does
   not expire or change on its own.
@@ -30,7 +30,8 @@ POS.
   on the same address, the customer also gives their address, their postal code and when it is brought to them today,
   and pays their zone's delivery charge; the zone may ask for a minimum.
 - The customer sees on their phone whether the restaurant accepts or rejects it, under **Your orders**.
-- The check is charged at the POS like any other; the order ahead, when it is collected or delivered.
+- The check is charged at the POS like any other; the order ahead, when it is collected or delivered. With **Redsys**
+  on and its payment from the table, the customer can also pay their table's check by card from their phone.
 
 ### Who uses it and what each one does
 <!-- from WORKBOOK.md sha256:bddc8b32bc32 -->
@@ -98,7 +99,7 @@ table that has none yet. If some tables have no QR, a notice says how many are n
 missing QR codes**. The QR is drawn on the device itself: the sheet asks nothing of the internet.
 
 #### Table page (the customer, with no session)
-<!-- from WORKBOOK.md sha256:2e0e171da92f -->
+<!-- from WORKBOOK.md sha256:579567c258dc -->
 The one the customer sees on their phone when they scan their table's QR: the business's menu, with the table they are
 at above it. From here they build their order and send it to the restaurant.
 
@@ -121,6 +122,8 @@ order that phone has sent, the newest first, with what it asks for ("2× Croquet
 (Lentils, Hake)"), its total, the time and its status: **Pending** ("The restaurant will confirm it shortly."),
 **Accepted** ("It is on the table's check and on its way to the kitchen.") or **Rejected** ("The restaurant did not
 accept it. Ask the staff for help."). It updates on its own while one is pending, and reloading the page keeps them.
+With **Redsys** on and its payment from the table, the table's open check also shows at the top, to pay it by card,
+as Redsys's manual describes it.
 
 ### Orders
 <!-- from WORKBOOK.md sha256:a836da678a46 -->
@@ -280,7 +283,7 @@ API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:1c2cb12d924f -->
+<!-- from WORKBOOK.md sha256:1f5393fbec12 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -292,12 +295,15 @@ Steps:
    menu.
 3. Taps a dish and sees its modifiers, how many are chosen from each group and what each one adds; taps a set menu and
    sees its dishes, course by course, with their allergens.
-In: the menu (Inventory and, if they are on, Modifiers and Menus) and the table (Tables).
+4. With **Redsys** on and its payment from the table, if the table has its check open with something to charge, they
+   see **See the check** at the top with what is left to pay, and can pay it by card.
+In: the menu (Inventory and, if they are on, Modifiers and Menus), the table (Tables) and, with Redsys on, the
+table's open check (Sales).
 Out: nothing; it only reads. The page shows no costs, stock, taxes or anything about the staff.
 If it fails: a QR that no longer works (regenerated, or of a deleted table) shows "This QR is no longer active" with
 "Ask the staff for help.", and nothing of the business; with no dishes on sale, "No dishes on the menu yet"; if the
 menu does not load, "The menu could not be loaded." with "Retry".
-Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03
+Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04
 
 ### ONLINE_ORDER-F04 The customer orders from their table
 <!-- from WORKBOOK.md sha256:dade6580d613 -->

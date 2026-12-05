@@ -1,7 +1,7 @@
 # Workbook — Redsys (app)
 Prefijo: REDSYS
-Alcance MVP: restaurante (no viene en ninguna plantilla: la enciende desde la tienda el negocio que ya tiene un TPV virtual de su banco)
-Estado de la app: no hecha — descrita entera; se construye por pasos y todavía no se puede encender
+Alcance MVP: restaurante (en la tienda; no viene en ninguna plantilla: la enciende el negocio que ya tiene un TPV virtual de su banco)
+Estado de la app: completa (2026-12-05)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `redsys`. Se escribe **antes** que el código: no se
@@ -152,20 +152,20 @@ pago** con el importe y su estado:
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| REDSYS-F01 | Poner los datos del TPV virtual del banco | no hecho | restaurante |
-| REDSYS-F02 | Encender el pago de la cuenta desde la mesa | no hecho | restaurante |
-| REDSYS-F03 | El cliente paga la cuenta de su mesa con la tarjeta | no hecho | restaurante |
-| REDSYS-F04 | El cliente ve si su pago se ha hecho | no hecho | restaurante |
-| REDSYS-F05 | Cobrar la cuenta al confirmarse el pago | no hecho | restaurante |
-| REDSYS-F06 | Devolver solo un pago que ya no se puede cobrar | no hecho | restaurante |
-| REDSYS-F07 | Dar en caja el tique de un pago online | no hecho | restaurante |
-| REDSYS-F08 | Consultar los pagos online | no hecho | restaurante |
-| REDSYS-F09 | Decidir un pago sin confirmar | no hecho | restaurante |
-| REDSYS-F10 | Devolver a la tarjeta una venta devuelta o anulada | no hecho | restaurante |
-| REDSYS-F11 | Resolver una devolución que Redsys no ha hecho | no hecho | restaurante |
+| REDSYS-F01 | Poner los datos del TPV virtual del banco | hecho | restaurante |
+| REDSYS-F02 | Encender el pago de la cuenta desde la mesa | hecho | restaurante |
+| REDSYS-F03 | El cliente paga la cuenta de su mesa con la tarjeta | hecho | restaurante |
+| REDSYS-F04 | El cliente ve si su pago se ha hecho | hecho | restaurante |
+| REDSYS-F05 | Cobrar la cuenta al confirmarse el pago | hecho | restaurante |
+| REDSYS-F06 | Devolver solo un pago que ya no se puede cobrar | hecho | restaurante |
+| REDSYS-F07 | Dar en caja el tique de un pago online | hecho | restaurante |
+| REDSYS-F08 | Consultar los pagos online | hecho | restaurante |
+| REDSYS-F09 | Decidir un pago sin confirmar | hecho | restaurante |
+| REDSYS-F10 | Devolver a la tarjeta una venta devuelta o anulada | hecho | restaurante |
+| REDSYS-F11 | Resolver una devolución que Redsys no ha hecho | hecho | restaurante |
 
 ### REDSYS-F01 Poner los datos del TPV virtual del banco
-Estado: no hecho — falta el pago de prueba desde el QR de una mesa (paso 4)
+Estado: hecho
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla, todo menos la clave secreta
 Pantalla: Ajustes
@@ -187,7 +187,7 @@ guarde la clave, contesta que se escribe en **Ajustes**.
 Implicados: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Encender el pago de la cuenta desde la mesa
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes
@@ -204,7 +204,7 @@ guarda, pero ninguna mesa puede pagar hasta encenderla.
 Implicados: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 El cliente paga la cuenta de su mesa con la tarjeta
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
@@ -229,8 +229,7 @@ y no se paga nada. Cada vez que se vuelve a pulsar es un pago nuevo.
 Implicados: REDSYS-F02, REDSYS-F04, REDSYS-F05, ONLINE_ORDER-F03, ONLINE_ORDER-F05, SALE-F05, SALE-F22, TABLE-F17
 
 ### REDSYS-F04 El cliente ve si su pago se ha hecho
-Estado: no hecho — la app aún no se puede encender desde la tienda, y «Te hemos devuelto el pago» espera a que el Hub
-pida a Redsys las devoluciones
+Estado: hecho
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
@@ -251,7 +250,7 @@ pintado se queda.
 Implicados: REDSYS-F03, REDSYS-F05, REDSYS-F06, REDSYS-F09, ONLINE_ORDER-F06
 
 ### REDSYS-F05 Cobrar la cuenta al confirmarse el pago
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -279,7 +278,7 @@ Implicados: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, 
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Devolver solo un pago que ya no se puede cobrar
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -299,7 +298,7 @@ pide a una persona; no se vuelve a pedir sola.
 Implicados: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Dar en caja el tique de un pago online
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -320,7 +319,7 @@ se pudo imprimir».
 Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06
 
 ### REDSYS-F08 Consultar los pagos online
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -337,7 +336,7 @@ Si falla: «No se han podido cargar los pagos online.» con **Reintentar**.
 Implicados: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decidir un pago sin confirmar
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -358,7 +357,7 @@ confirmación. Un pago sin confirmar que nadie reclama se puede dejar: no cuenta
 Implicados: REDSYS-F05, REDSYS-F06, REDSYS-F08
 
 ### REDSYS-F10 Devolver a la tarjeta una venta devuelta o anulada
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -376,7 +375,7 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
