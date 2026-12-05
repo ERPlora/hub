@@ -7,11 +7,10 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { flipApp } from './apps-switch-helpers';
-import { api, APP_SET_UP_MS, appRow, login, shown, testid } from './helpers';
+import { APP_SET_UP_MS, appRow, shown, testid } from './helpers';
 import { paidNotice, sentToRedsys, standInForRedsys, TEST_KEY, TEST_MERCHANT } from './redsys-payments';
-import { businessOnSaas, type SaasOwner, signUpOnSaas } from './saas-owner';
+import { restaurantOnSaas, type SaasOwner } from './saas-owner';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
-import { STACK } from './stack';
 import { dismissToasts, toastSaying } from './toast-helpers';
 import { menuApps } from './topbar';
 
@@ -21,20 +20,14 @@ const DRINK = 'Agua mineral';
 test.use({ actionTimeout: 30_000 });
 test.describe.configure({ mode: 'serial' });
 
+type Restaurant = Awaited<ReturnType<typeof restaurantOnSaas>>;
+
 let owner: SaasOwner;
 let origin = '';
 let slug = '';
 let drink = '';
-
-async function ok<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
-  const answer = await api<T>(owner.context, origin, method, path, body);
-  expect(answer.status, `${path} ${JSON.stringify(answer.data)}`).toBeLessThan(300);
-  return answer.data;
-}
-
-async function stateOf(app: string): Promise<string | undefined> {
-  return (await ok<{ apps: { id: string; state: string }[] }>('GET', '/apps')).apps.find((row) => row.id === app)?.state;
-}
+let ok: Restaurant['ok'];
+let stateOf: Restaurant['stateOf'];
 
 const settingsField = (page: Page, name: string): Locator => shown(page).locator(`[data-testid=redsys-settings-${name}]`);
 
@@ -50,14 +43,7 @@ async function tableWithACheck(): Promise<string> {
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(240_000);
-  owner = await signUpOnSaas(browser, 'redsys-store');
-  const business = await businessOnSaas(owner, { name: `Bar Lola ${Date.now().toString(36)}`, country: 'ES' });
-  slug = business.slug;
-  origin = STACK.hub(slug);
-  await login(owner.page, origin, '/', owner.credentials);
-  await owner.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(origin).hostname, path: '/' }]);
-  await ok('POST', '/settings/data/blueprints/import', { template: 'restaurant.es' });
-  await expect.poll(() => stateOf('table'), { timeout: APP_SET_UP_MS }).toBe('on');
+  ({ owner, origin, slug, ok, stateOf } = await restaurantOnSaas(browser, 'redsys-store', 'Bar Lola'));
   const listed = await ok<{ rows: { id: string; name: string }[] }>('GET', '/inventory/products?limit=100&offset=0');
   drink = listed.rows.find((row) => row.name.startsWith(DRINK))?.id ?? '';
   expect(drink, listed.rows.map((row) => row.name).join(', ')).not.toBe('');

@@ -7,7 +7,7 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { flipApp } from './apps-switch-helpers';
-import { api, APP_SET_UP_MS, appRow, login, shown, testid } from './helpers';
+import { appRow, shown, testid } from './helpers';
 import {
   addDishAndOpenTheOrder,
   deliverTo,
@@ -18,10 +18,9 @@ import {
   sentAs,
   standInForThePrintDialog,
 } from './online-order-helpers';
-import { businessOnSaas, type SaasOwner, signUpOnSaas } from './saas-owner';
+import { restaurantOnSaas, type SaasOwner } from './saas-owner';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
-import { STACK } from './stack';
 import { dismissToasts, toastSaying } from './toast-helpers';
 import { menuApps } from './topbar';
 
@@ -32,29 +31,17 @@ const ZONE = { name: 'Centro', postal_codes: ['28001'], min_order: 0, delivery_f
 /** The page reads a pending order again every 10 seconds: one read, with room. */
 const BY_ITSELF = { timeout: 25_000 };
 
-interface App {
-  id: string;
-  state: string;
-}
-
 test.use({ actionTimeout: 30_000 });
 test.describe.configure({ mode: 'serial' });
+
+type Restaurant = Awaited<ReturnType<typeof restaurantOnSaas>>;
 
 let owner: SaasOwner;
 let origin = '';
 let order = '';
 let drink = '';
-
-async function ok<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
-  const answer = await api<T>(owner.context, origin, method, path, body);
-  expect(answer.status, `${path} ${JSON.stringify(answer.data)}`).toBeLessThan(300);
-  return answer.data;
-}
-
-/** The state of `app` in the business, as Apps lists it. */
-async function stateOf(app: string): Promise<string | undefined> {
-  return (await ok<{ apps: App[] }>('GET', '/apps')).apps.find((row) => row.id === app)?.state;
-}
+let ok: Restaurant['ok'];
+let stateOf: Restaurant['stateOf'];
 
 /** A customer's phone, without a session and in Spanish, on the page `path` of the business. */
 async function phoneOn(browser: Browser, path: string): Promise<Page> {
@@ -79,14 +66,9 @@ async function accepted(phone: Page, says: RegExp): Promise<void> {
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(240_000);
-  owner = await signUpOnSaas(browser, 'online-order-store');
-  const business = await businessOnSaas(owner, { name: `Casa Lola ${Date.now().toString(36)}`, country: 'ES' });
-  origin = STACK.hub(business.slug);
-  order = `/p/${business.slug}/order`;
-  await login(owner.page, origin, '/', owner.credentials);
-  await owner.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(origin).hostname, path: '/' }]);
-  await ok('POST', '/settings/data/blueprints/import', { template: 'restaurant.es' });
-  await expect.poll(() => stateOf('table'), { timeout: APP_SET_UP_MS }).toBe('on');
+  let slug: string;
+  ({ owner, origin, slug, ok, stateOf } = await restaurantOnSaas(browser, 'online-order-store', 'Casa Lola'));
+  order = `/p/${slug}/order`;
   const listed = await ok<{ rows: { id: string; name: string }[] }>('GET', '/inventory/products?limit=100&offset=0');
   drink = listed.rows.find((row) => row.name.startsWith(DRINK))?.id ?? '';
   expect(drink, listed.rows.map((row) => row.name).join(', ')).not.toBe('');
