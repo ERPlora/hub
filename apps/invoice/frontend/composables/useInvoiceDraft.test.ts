@@ -96,6 +96,17 @@ describe('useInvoiceDraft', () => {
     expect(d.dirty.value).toBe(true);
   });
 
+  it('the rows a quote brings keep the product or the service of its items and their tax category', async () => {
+    const d = await setup();
+    d.load({ ...QUOTE, status: 'accepted', lines: [{ ...QUOTE.lines[0], product_id: 'p1', tax_category_key: 'product.generic' }] });
+    expect(d.lines.lines.value).toEqual([
+      { uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21', source: 1, productId: 'p1', taxCategoryKey: 'product.generic' },
+    ]);
+    expect(d.payload()?.lines).toEqual([
+      { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', tax_category_key: 'product.generic', product_id: 'p1', quote_position: 1 },
+    ]);
+  });
+
   it('a quote without footnote opens with it hidden', async () => {
     const d = await setup();
     d.load({ ...QUOTE, notes: '' });

@@ -9,6 +9,8 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 ## Punto de partida
 
 - VeriFactu enviando en pruebas (`verifactu-setup.md`) y tiques cobrados de días anteriores.
+- Inventario y Servicios encendidas, con un servicio por horas de trabajo y un producto de material dados de alta, a la
+  venta y con su categoría fiscal.
 - Tres presupuestos hechos antes de usar la app, uno en PDF, otro en Word y otro en Excel, inventados y sin datos de
   clientes reales; el del PDF, de un cliente que ya tiene ficha en Clientes.
 
@@ -45,7 +47,7 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 29. VERIFACTU-F31 — los envíos, vigilados desde las pantallas.
 30. INVOICE-F32 — los presupuestos pasan a empezar por OF.
 31. INVOICE-F39 — en la hoja de un presupuesto nuevo, sin modelos: el objeto, lo que no incluye y una nota al pie, guardados como modelo «Eventos» con un logo y un color; un segundo modelo, «Reformas», sin logo propio; y el primero se queda para los documentos nuevos. La hoja nueva nace de «Eventos», con su aspecto, y al pasar a «Reformas» con algo escrito cambian solo el logo y el color.
-32. INVOICE-F28, INVOICE-F36 — en su hoja, un presupuesto a la empresa de la factura a mano, a la atención de su responsable, con una sección por las horas de un trabajo y otra por su material, una nota entre las partidas y un bloque con la forma de pago, llevado con el teclado encima de la tabla: queda en borrador.
+32. INVOICE-F28, INVOICE-F36, INVOICE-F47 — en su hoja, un presupuesto a la empresa de la factura a mano, a la atención de su responsable, con una sección por las horas de un trabajo y otra por su material, una nota entre las partidas y un bloque con la forma de pago, llevado con el teclado encima de la tabla: queda en borrador. Las horas y el material salen del catálogo con «Añadir del catálogo», buscados por parte del nombre: entran con su precio sin impuesto y su tipo, y la lista dice cuál es un servicio y cuál un producto.
 33. INVOICE-F40 — con esa hoja abierta, el asistente: «añade una partida de pintura de 45 €» sale resaltada al final de la tabla, con «Aceptar» y «Deshacer», y el total no cambia hasta aceptarla; otra pedida por error se deshace. Con el panel abierto en la tableta, ninguna cifra de la tabla se corta.
 34. INVOICE-F28 — otro a un particular, escrito solo con su nombre.
 35. INVOICE-F29 — al primero se le alarga la validez y se le cambia la nota al pie.

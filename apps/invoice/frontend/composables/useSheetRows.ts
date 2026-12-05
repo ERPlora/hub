@@ -5,7 +5,7 @@
 import { toast } from '@erplora/ui/shell';
 import { computed, type Ref } from 'vue';
 
-import { blankLine, type DraftLine } from '../components/lines';
+import { blankLine, type DraftLine, type NewLine } from '../components/lines';
 import { droppedOrder, moved } from '../lib/sheetBlocks';
 import { useKeyboardMove } from './useKeyboardMove';
 import type { WaitingRows } from './useSheetProposals';
@@ -68,10 +68,12 @@ export function useSheetRows(lines: Ref<DraftLine[]>, options: { t: Say; default
   const children = computed(() => tableChildren(lines.value, options.waiting?.()));
   const nameOf = (line: DraftLine, index: number) => rowName(line, index, t);
 
-  function add(kind: DraftLine['kind']): void {
+  /** Adds a blank row of `what` at the end, or the item `what` already made. */
+  function add(what: DraftLine['kind'] | NewLine): void {
     const uid = nextUid(lines.value);
-    const line = kind === 'item' ? blankLine(uid, options.defaultRate()) : { uid, kind, description: '', quantity: '', price: '', taxRate: '' };
-    lines.value = [...lines.value, line];
+    if (typeof what !== 'string') lines.value = [...lines.value, { ...what, uid }];
+    else if (what === 'item') lines.value = [...lines.value, blankLine(uid, options.defaultRate())];
+    else lines.value = [...lines.value, { uid, kind: what, description: '', quantity: '', price: '', taxRate: '' }];
   }
 
   function remove(index: number): void {

@@ -1,20 +1,21 @@
-// What the till offers of another app: only while that app is on in the business and the person may read it (the
-// options of Modifiers in a product's sheet and in a menu's dishes, the menus of Menus…).
+// What a screen offers of another app: only while that app is on in the business and the person may read it (the
+// options of Modifiers in a product's sheet and in a menu's dishes, the catalog on an invoice's sheet…).
+import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
-import type { ComputedRef } from 'vue';
+import { type ComputedRef, defineComponent, h } from 'vue';
 
-import { MANAGER, mountComposable } from '../../__tests__/mount-sale';
-import { useAppOn } from './useAppOn';
+import { mountBase, OWNER } from '../__tests__/mount-base';
+import { useAppOn } from './use-app-on';
 
 let on: ComputedRef<boolean> | undefined;
 
-async function setup(apps: { label: string; state: 'on' | 'off' }[], permissions: string[]) {
-  await mountComposable(
-    () => {
-      on = useAppOn('modifier', 'modifier.view');
-    },
-    { session: { ...MANAGER, apps, permissions: [...MANAGER.permissions, ...permissions] } as typeof MANAGER },
-  );
+const Host = defineComponent(() => {
+  on = useAppOn('modifier', 'modifier.view');
+  return () => h('div');
+});
+
+async function setup(apps: SessionMe['apps'], permissions: string[]) {
+  await mountBase(Host, { session: { ...OWNER, apps, permissions: [...OWNER.permissions, ...permissions] } });
   return on!;
 }
 

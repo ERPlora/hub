@@ -14,7 +14,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import type { SaleComboOut } from '../../../../combo/frontend/operations';
 import { useLocale, useT } from '../../composables/useT';
-import { useAppOn } from '../../composables/pos/useAppOn';
+import { useAppOn } from '../../../../../base/frontend/lib/use-app-on';
 import { useDishGroups } from '../../composables/pos/useDishGroups';
 import { useSheetChoice } from '../../composables/pos/useSheetChoice';
 import {

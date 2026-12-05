@@ -32,8 +32,20 @@ export function typed(value: number, locale: string, decimals: number): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: decimals, useGrouping: false }).format(value);
 }
 
+/** A price in minor units of `money` as a person types it. */
+export const typedPrice = (cents: string | number, locale: string, money: Money): string => typed(Number(cents) / 10 ** money.decimals, locale, money.decimals);
+
+/** The product or the service an item was taken from and its tax category, those it has. */
+function catalogRefs(line: QuoteLineOut): Pick<DraftLine, 'productId' | 'serviceId' | 'taxCategoryKey'> {
+  return {
+    ...(line.product_id ? { productId: line.product_id } : {}),
+    ...(line.service_id ? { serviceId: line.service_id } : {}),
+    ...(line.tax_category_key ? { taxCategoryKey: line.tax_category_key } : {}),
+  };
+}
+
 /** The quote's lines as the form keeps them, to change them: an item's quantity, its price in the business's money and
- *  its rate, written as typed; a section or a note, its description alone. */
+ *  its rate, written as typed, and what it was taken from; a section or a note, its description alone. */
 export function draftLinesOf(lines: readonly QuoteLineOut[], locale: string, money: Money): DraftLine[] {
   return lines.map((line, index) => {
     const kept = { uid: index + 1, kind: line.kind, description: line.description };
@@ -41,8 +53,9 @@ export function draftLinesOf(lines: readonly QuoteLineOut[], locale: string, mon
     return {
       ...kept,
       quantity: typed(Number(line.quantity), locale, 3),
-      price: typed(Number(line.unit_price) / 10 ** money.decimals, locale, money.decimals),
+      price: typedPrice(line.unit_price, locale, money),
       taxRate: typedRate(line.tax_rate, locale),
+      ...catalogRefs(line),
     };
   });
 }
