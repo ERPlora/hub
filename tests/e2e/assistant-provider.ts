@@ -347,12 +347,12 @@ function readsAnswer({ messages, question, language, results }: Conversation): A
 }
 
 function expenseAnswer({ question }: Conversation): Answer | undefined {
-  if (!question.includes('expense-e2e.pdf')) return undefined;
-  return call('record_expense', {
+  if (!/expense-[\w-]+\.pdf/.test(question)) return undefined;
+  const answer = call('record_expense', {
     kind: 'invoice',
     supplier_name: 'Iberdrola Clientes',
     supplier_tax_id: 'A95758389',
-    number: 'E2E-2026-01',
+    number: question.includes('expense-duplicate.pdf') ? 'E2E-2026-01-EDIT' : 'E2E-2026-01',
     issue_date: '2026-12-05',
     vat_breakdown: [{ base: 100, rate: 21, tax: 21 }],
     total: 121,
@@ -360,6 +360,7 @@ function expenseAnswer({ question }: Conversation): Answer | undefined {
     paid: false,
     due_date: '2026-12-20',
   });
+  return question.includes('expense-slow.pdf') ? { ...answer, delayMs: 3000 } : answer;
 }
 
 function outcomeAnswer({ messages, language }: Conversation): Answer | undefined {

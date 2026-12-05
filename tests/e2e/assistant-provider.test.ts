@@ -109,6 +109,17 @@ describe('answerTo', () => {
     });
   });
 
+  it('keeps a marked document reading long enough to capture its pending state', () => {
+    const answer = answerTo([{ role: 'user', content: [{ type: 'text', text: 'The document «expense-slow.pdf».' }] }]);
+    expect(toolOf(answer.frames).name).toBe('record_expense');
+    expect(answer.delayMs).toBe(3000);
+  });
+
+  it('matches the duplicate against the confirmed number after its correction', () => {
+    const answer = answerTo([{ role: 'user', content: [{ type: 'text', text: 'The document «expense-duplicate.pdf».' }] }]);
+    expect(JSON.parse(toolOf(answer.frames).arguments).number).toBe('E2E-2026-01-EDIT');
+  });
+
   it('the format, the claim and a slow answer by their markers', () => {
     expect(textOf(answerTo([user('E2E-FORMAT')]).frames)).toBe(FORMAT_ANSWER.en);
     expect(textOf(answerTo([user('E2E-CLAIM')]).frames)).toBe(CLAIM_ANSWER.en);
