@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import SendEmailModal from '../components/SendEmailModal.vue';
+import { FAILED, SENT } from '../__tests__/emails';
 import { INVOICE, setup } from '../__tests__/invoice-document';
 import { ACCOUNTANT, EMPLOYEE, MANAGER, redNotices } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
@@ -9,15 +10,6 @@ import type { InvoiceEmailOut } from '../operations/emails';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 
 const LIST = 'invoice.email.list';
-const SENT: InvoiceEmailOut = {
-  id: 'e1',
-  to: 'ana@example.com',
-  status: 'sent',
-  requested_at: '2026-11-24T11:00:00Z',
-  sent_at: '2026-11-24T11:00:05Z',
-  reason: '',
-};
-const FAILED: InvoiceEmailOut = { ...SENT, id: 'e2', status: 'failed', sent_at: null, reason: 'That address does not accept the email.' };
 
 async function opened(emails: InvoiceEmailOut[] = [], options: Parameters<typeof setup>[0] = {}, customer_email: string | null = 'ana@example.com') {
   const s = await setup(options);

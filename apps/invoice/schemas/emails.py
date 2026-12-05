@@ -1,5 +1,5 @@
-"""Schemas of the emails of an invoice (INVOICE-F26) and of a quote (INVOICE-F34): sending one, their log and what the
-platform runs on them."""
+"""Schemas of the emails of an invoice (INVOICE-F26) and of a quote (INVOICE-F34): sending one, their log, the copy of the
+PDF each one carried (INVOICE-F43) and what the platform runs on them."""
 
 import datetime as dt
 from typing import Annotated, Literal
@@ -56,6 +56,21 @@ class QuoteEmailListIn(QuoteRefIn):
     """The emails of a quote."""
 
 
+EMAIL_ID = "Id of the email, one of those its list gives; only one it says copied has a copy."
+
+
+class EmailCopyIn(InvoiceRefIn):
+    """The copy of the PDF one email of an invoice carried."""
+
+    email_id: UUID = Field(description=EMAIL_ID)
+
+
+class QuoteEmailCopyIn(QuoteRefIn):
+    """The copy of the PDF one email of a quote carried."""
+
+    email_id: UUID = Field(description=EMAIL_ID)
+
+
 class InvoiceEmailOut(Schema):
     id: UUID
     to: str | None = Field(
@@ -66,6 +81,10 @@ class InvoiceEmailOut(Schema):
     requested_at: dt.datetime
     sent_at: dt.datetime | None = Field(description="When the mail server took it; none until then.")
     reason: str = Field(description="Why it was not sent, in the reader's language; empty otherwise.")
+    copied: bool = Field(description="Whether a copy of the PDF it carried is kept, to download as it went out.")
+    copy_error: str = Field(
+        description="Why the PDF it carried has no copy although it was sent, in the reader's language; empty otherwise."
+    )
 
 
 class EmailListOut(Schema):

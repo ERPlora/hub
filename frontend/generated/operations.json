@@ -1307,6 +1307,10 @@
     "method": "get",
     "path": "/api/invoice/emails"
   },
+  "invoice.email.copy": {
+    "method": "get",
+    "path": "/api/invoice/emails/copy"
+  },
   "invoice.email.send": {
     "method": "post",
     "path": "/api/invoice/emails/send"
@@ -1446,6 +1450,10 @@
   "invoice.quote_email.list": {
     "method": "get",
     "path": "/api/invoice/quote_emails"
+  },
+  "invoice.quote_email.copy": {
+    "method": "get",
+    "path": "/api/invoice/quote_emails/copy"
   },
   "invoice.quote_email.send": {
     "method": "post",
