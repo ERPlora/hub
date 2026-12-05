@@ -231,13 +231,13 @@ async function send(files: File[]): Promise<void> {
           <span
             class="expense-list__money"
             data-testid="expense-base"
-          >{{ amounts.values.value[row.id] ? amount(amounts.values.value[row.id].base) : '—' }}</span>
+          >{{ row.status !== 'reading' && amounts.values.value[row.id] ? amount(amounts.values.value[row.id].base) : '—' }}</span>
         </template>
         <template #vat="{ row }">
           <span
             class="expense-list__money"
             data-testid="expense-vat"
-          >{{ amounts.values.value[row.id] ? amount(amounts.values.value[row.id].vat) : '—' }}</span>
+          >{{ row.status !== 'reading' && amounts.values.value[row.id] ? amount(amounts.values.value[row.id].vat) : '—' }}</span>
         </template>
         <template #total="{ row }">
           <strong

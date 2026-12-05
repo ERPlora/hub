@@ -67,9 +67,9 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           const uploaded = page.waitForResponse((response) => response.url().includes('/api/expense/expenses/upload') && response.status() === 200);
           await shown(page).getByTestId('expense-file-input').setInputFiles({ name: 'expense-e2e.pdf', mimeType: 'application/pdf', buffer: pdf });
           await uploaded;
-          await expect(shown(page).getByTestId('expense-table')).toContainText('Leyendo');
+          await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
           relayPass();
-          await expect(shown(page).getByTestId('expense-table')).toContainText('Por revisar');
+          await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
           await expect(shown(page).getByTestId('expense-form')).toBeVisible();
           await expect(shown(page).getByTestId('expense-form-number')).toHaveValue('E2E-2026-01');
@@ -90,7 +90,7 @@ test('EXPENSE-F01/F04/F12: upload, review, confirm and see the balance at three 
           await snap(page, `expense-review-${width}-${scheme}`);
         }
         await page.goto('/expense');
-        await expect(shown(page).getByTestId('expense-table')).toContainText('Iberdrola Clientes');
+        await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
         await snap(page, `expense-list-${width}-${scheme}`);
       } finally {
         await context.close();

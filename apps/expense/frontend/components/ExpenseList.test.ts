@@ -74,6 +74,13 @@ describe('ExpenseList', () => {
     expect(s.params('expense.expense.list')).toContainEqual({ search: 'Iberdrola', limit: 50, offset: 0 });
   });
 
+  it('shows dashes rather than zero base or VAT while a document is being read', async () => {
+    const s = await setup();
+    await showRows(s, [expenseRow({ status: 'reading' })]);
+    expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('—');
+    expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('—');
+  });
+
   it('distinguishes an empty list from one emptied by filters', async () => {
     const s = await setup();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { limit: 50, offset: 0 });
