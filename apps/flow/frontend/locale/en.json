@@ -1143,6 +1143,7 @@
       "invoice__invoice__page": "Read an invoice's A4 page",
       "invoice__invoice__get": "Read an invoice",
       "invoice__invoice__line_defaults": "Read the defaults of an invoice line",
+      "invoice__catalog_item__search": "Look for catalog items for a document",
       "invoice__invoice__list": "Look for invoices",
       "invoice__invoice__mark_paid": "Mark an invoice as paid",
       "invoice__invoice__print": "Print an invoice",
@@ -1375,6 +1376,7 @@
       "sale__sale__print": "Print a sale's receipt again",
       "sale__sale__voucher_sold": "Take a voucher sold off its seller's production",
       "sale__sale__voucher_unsold": "Count a voided voucher in its seller's production again",
+      "sale__sale_line__list": "Look for the lines of the sales",
       "sale__settings__get": "Read the sales settings",
       "sale__settings__update": "Change the sales settings",
       "sale__letterhead__get": "Read the business details printed on receipts",
@@ -3710,6 +3712,11 @@
         "voided": "Voided"
       },
       "sale__sale": {
+        "completed": "Completed",
+        "refunded": "Refunded",
+        "voided": "Voided"
+      },
+      "sale__sale_line": {
         "completed": "Completed",
         "refunded": "Refunded",
         "voided": "Voided"

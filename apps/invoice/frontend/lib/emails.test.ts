@@ -1,17 +1,10 @@
 // What the invoice's screen says of each of its emails (INVOICE-F26).
 import { describe, expect, it } from 'vitest';
 
+import { SENT } from '../__tests__/emails';
 import type { InvoiceEmailOut } from '../operations/emails';
 import { emailLine, emailWords, lastFailure } from './emails';
 
-const SENT: InvoiceEmailOut = {
-  id: 'e1',
-  to: 'ana@example.com',
-  status: 'sent',
-  requested_at: '2026-11-24T11:00:00Z',
-  sent_at: '2026-11-24T11:00:05Z',
-  reason: '',
-};
 const t = (key: string, values: Record<string, string> = {}) => `${key}(${Object.values(values).join('|')})`;
 const line = (email: Partial<InvoiceEmailOut>) => emailLine({ ...SENT, ...email }, emailWords(t, 'invoice'), () => 'WHEN');
 
@@ -46,7 +39,7 @@ describe('emailLine of a quote', () => {
 });
 
 describe('lastFailure', () => {
-  const failed: InvoiceEmailOut = { ...SENT, id: 'e2', status: 'failed', sent_at: null, reason: 'Why' };
+  const failed: InvoiceEmailOut = { ...SENT, id: 'e2', status: 'failed', sent_at: null, reason: 'Why', copied: false };
 
   it('is the newest email when it did not leave', () => {
     expect(lastFailure([failed, SENT])).toBe(failed);

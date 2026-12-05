@@ -17,7 +17,7 @@ from apps.sale.models.sales import FiscalStatus, Sale, SaleLine
 from apps.sale.queries.ownership import SALES
 from apps.sale.queries.payment_methods import method_display_name
 from apps.sale.queries.receipt_codes import paper_code
-from apps.sale.schemas.sales import SaleByKeyIn, SaleByKeyOut, SaleListIn, SaleOut, SalePage, SaleRefIn
+from apps.sale.schemas.sales import SaleByKeyIn, SaleByKeyOut, SaleFiltersIn, SaleListIn, SaleOut, SalePage, SaleRefIn
 from base.business import currency_decimals
 from base.ordering import list_order
 from base.text_search import contains_text
@@ -329,7 +329,7 @@ def sale_row(sale: Sale) -> dict:
     ),
 )
 def list_sales(ctx: OperationContext, params: SaleListIn) -> dict:
-    sales = SALES.visible(ctx).annotate(
+    sales = filtered_sales(ctx, params).annotate(
         voucher_lines_left=Count(
             "lines",
             filter=Q(
@@ -341,6 +341,27 @@ def list_sales(ctx: OperationContext, params: SaleListIn) -> dict:
             Refund.objects.filter(sale=OuterRef("pk"), invoice_status=FiscalStatus.PENDING)
         ),
     )
+    columns = (
+        (_tender_order(),)
+        if params.sort == "payment_method_name"
+        else _SALE_SORT.get(params.sort, (params.sort,))
+    )
+    page = sales.order_by(*list_order(*columns, descending=params.dir == "desc")).prefetch_related("payments")[
+        params.offset : params.offset + params.limit
+    ]
+    with translation.override(ctx.language):
+        rows = [sale_row(sale) for sale in page]
+    return {
+        "rows": rows,
+        "total": sales.count(),
+        "limit": params.limit,
+        "offset": params.offset,
+    }
+
+
+def filtered_sales(ctx: OperationContext, params: SaleFiltersIn) -> QuerySet[Sale]:
+    """The sales the caller sees (``SALES``) that ``params`` find."""
+    sales = SALES.visible(ctx)
     if params.search:
         text = params.search.strip()
         sales = sales.filter(contains_text(text, "number", "customer_name"))
@@ -362,22 +383,7 @@ def list_sales(ctx: OperationContext, params: SaleListIn) -> dict:
         sales = sales.filter(contains_text(params.customer_name.strip(), "customer_name"))
     if params.number:
         sales = sales.filter(contains_text(params.number.strip(), "number"))
-    columns = (
-        (_tender_order(),)
-        if params.sort == "payment_method_name"
-        else _SALE_SORT.get(params.sort, (params.sort,))
-    )
-    page = sales.order_by(*list_order(*columns, descending=params.dir == "desc")).prefetch_related("payments")[
-        params.offset : params.offset + params.limit
-    ]
-    with translation.override(ctx.language):
-        rows = [sale_row(sale) for sale in page]
-    return {
-        "rows": rows,
-        "total": sales.count(),
-        "limit": params.limit,
-        "offset": params.offset,
-    }
+    return sales
 
 
 def keeps_fiscal_documents() -> bool:

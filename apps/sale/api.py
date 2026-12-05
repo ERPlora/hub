@@ -35,7 +35,15 @@ from apps.sale.schemas.orders import (
     OrderVoidLineIn,
 )
 from apps.sale.schemas.refunds import RefundByKeyIn, RefundIn
-from apps.sale.schemas.sales import SaleByKeyIn, SaleListIn, SalePrintIn, LetterheadIn, SaleRefIn, VoidIn
+from apps.sale.schemas.sales import (
+    LetterheadIn,
+    SaleByKeyIn,
+    SaleLineListIn,
+    SaleListIn,
+    SalePrintIn,
+    SaleRefIn,
+    VoidIn,
+)
 from apps.sale.schemas.settings import (
     DepartmentIn,
     DepartmentListIn,
@@ -94,6 +102,11 @@ async def sale_last_7_days(request):
 @bind(router, "sale.sale.by_staff", "/sale/sales/by_staff")
 async def sale_by_staff(request, params: Query[PeriodIn]):
     return await run_operation(request, queries.figures.by_staff, params)
+
+
+@bind(router, "sale.sale_line.list", "/sale/sale_lines")
+async def sale_line_list(request, params: Query[SaleLineListIn]):
+    return await run_operation(request, queries.sold_lines.list_sold_lines, params)
 
 
 @bind(router, "sale.sale.complete", "/sale/sales", status=201)

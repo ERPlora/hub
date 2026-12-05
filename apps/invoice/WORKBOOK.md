@@ -453,7 +453,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | hecho |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
 | INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
-| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — cada correo que sale guarda ya su PDF, pero aún no se puede descargar (hub#3115) |
+| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — cada correo que sale guarda ya su PDF y se descarga por la API y el asistente, pero aún no desde la pantalla (hub#3115) |
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
 | INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — contesta los cuatro periodos del informe; un mes o un año concretos, no (hub#3129) |
@@ -1686,8 +1686,8 @@ Si falla: si no sabe qué fila o qué bloque es, pregunta antes de proponer.
 Implicados: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
-Estado: no hecho — cada correo que sale guarda ya el PDF que llevaba: falta descargarlo y su botón en la lista de correos
-(hub#3115)
+Estado: no hecho — cada correo que sale guarda ya el PDF que llevaba y se descarga por la API y el asistente: falta su
+botón en la lista de correos (hub#3115)
 Actor: empleado (los de sus facturas y los de todos los presupuestos), responsable, administrador y propietario (todos),
 gestoría (los de las facturas), asistente
 Pantalla: Ficha de factura, Hoja del presupuesto, asistente, API
@@ -1839,9 +1839,11 @@ entera.
 | El documento imprimible (HTML A4) de una factura | ver | F18 | `invoice.invoice.document` |
 | El A4 de una factura tal como lo enseña su ficha (la página de la que sale su PDF, con el QR de VeriFactu), servido como página para el marco de la pantalla | ver | F17 | `invoice.invoice.page` |
 | El PDF de una factura, con el QR de VeriFactu, en un fichero | ver | F25 | `invoice.invoice.pdf` |
-| Los correos en que se ha enviado una factura (a quién, cuándo y cómo acabó cada uno) y el correo de la ficha del cliente | ver | F26 | `invoice.email.list` |
+| Los correos en que se ha enviado una factura (a quién, cuándo, cómo acabó cada uno y si guarda el PDF que llevaba) y el correo de la ficha del cliente | ver | F26, F43 | `invoice.email.list` |
+| El PDF que llevaba un correo de una factura, el mismo fichero que recibió el cliente | ver | F43 | `invoice.email.copy` |
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
 | El tipo con que empieza una línea tecleada: el general del territorio, de su propia regla en Impuestos (vacío sin ella) | emitir | F03 | `invoice.invoice.line_defaults` |
+| Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; y de qué catálogos puede tomarlos quien escribe | emitir | F47 | `invoice.catalog_item.search` |
 | Las series, con búsqueda, filtros y páginas | ver | F12, F13 | `invoice.series.list` |
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
@@ -1855,14 +1857,15 @@ entera.
 | La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |
 | El PDF de un presupuesto, en un fichero | ver los presupuestos | F33 | `invoice.quote.pdf` |
 | El A4 de un presupuesto que ya no se escribe tal como lo enseña su página (la de su PDF), servido como página para el marco de la pantalla | ver los presupuestos | F31 | `invoice.quote.page` |
-| Los correos en que se ha enviado un presupuesto (a quién, cuándo y cómo acabó cada uno) y el correo de la ficha de su cliente | ver los presupuestos | F34 | `invoice.quote_email.list` |
+| Los correos en que se ha enviado un presupuesto (a quién, cuándo, cómo acabó cada uno y si guarda el PDF que llevaba) y el correo de la ficha de su cliente | ver los presupuestos | F34, F43 | `invoice.quote_email.list` |
+| El PDF que llevaba un correo de un presupuesto, el mismo fichero que recibió el cliente | ver los presupuestos | F43 | `invoice.quote_email.copy` |
 | Los modelos de los presupuestos y las facturas, por su nombre: cuál es el de los documentos nuevos, su color y el logo que enseñan (el suyo o, sin él, el del negocio) | hacer presupuestos | F39 | `invoice.template.list` |
 | Un modelo, por su id, con los bloques y la nota al pie con que nacen los documentos | hacer presupuestos | F39 | `invoice.template.get` |
 | Cómo va una factura de ERPlora (por el `id` del SaaS) | solo el sistema | F23 | `invoice.invoice.platform_status` |
 | El A4 de una factura de ERPlora, en su idioma | solo el sistema | F23 | `invoice.invoice.platform_document` |
 | Si el hub de plataforma puede emitir ahora (en producción, solo con el envío real a la AEAT abierto) | solo el sistema | F23 | `invoice.invoice.platform_health` |
 
-Todas menos el Excel, los PDF y los A4 de la pantalla se pueden seguir en vivo.
+Todas menos el Excel, los PDF, los A4 de la pantalla y la búsqueda en el catálogo se pueden seguir en vivo.
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1966,13 +1969,15 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   `sale.sale.record_invoice`, igual, para dar a la venta, a su anulación o a su devolución el documento que
   esperaba (INVOICE-F06). Con Ventas desactivada no hay ventas de las que emitir; la página pública dice que el
   código no abre ningún tique (INVOICE-F04) y lo que se pregunta por una venta o una devolución contesta que Ventas
-  no está activa.
+  no está activa. Para el precio de una partida del catálogo lee «Precios con IVA incluido» con `sale.settings.get`,
+  igual (INVOICE-F47); sin Ventas, los precios lo llevan, como en una caja.
 - **Impuestos** (requisito): la regla congelada en cada línea de la venta (impuesto, régimen,
   calificación, tipo y recargo) y, en el alta manual por categoría, la regla vigente el día de la factura
   (`resolve_tax`, en el territorio fiscal del negocio); el impuesto de un territorio (`tax_kind_of`,
   `business_tax_kind`) para lo que no tiene regla: la línea con tipo tecleado (el territorio del negocio) y la
   de una venta cuya regla ya no existe (el territorio que la línea congeló al cobrarse); el redondeo a mitad
-  hacia arriba (`round_half_up`). El nombre del impuesto del tipo de una línea tecleada («IVA %», «IGIC %»,
+  hacia arriba (`round_half_up`); y, para quitar el impuesto a un precio del catálogo que lo lleva, la regla de hoy
+  de su categoría y su reparto (`split_amount`) (INVOICE-F47). El nombre del impuesto del tipo de una línea tecleada («IVA %», «IGIC %»,
   «IPSI %») lo lee la pantalla de `tax.settings.get` (`tax_kind`, con `useTaxKind()` de Impuestos), la única
   fuente: `invoice.invoice.line_defaults` solo da el tipo general y no repite el impuesto. Lo ya emitido se rotula por lo que
   declaró (el impuesto de su desglose; «Imp. %» si mezcla),
@@ -1984,6 +1989,9 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   `customer.customer.detail` para encontrar la ficha del cliente de un documento que se pasa con el asistente (F41).
 - **Plataforma**: la moneda del negocio (`base.business.get`, la de su país), que guarda la factura que haces a mano; y su
   logo, el que enseña un modelo sin logo propio y el A4 de un documento sin modelo (INVOICE-F39).
+- **Inventario y Servicios** (por nombre, sin requisito): `inventory.product.list` y `service.service.list`, con los
+  permisos de quien escribe, para buscar los productos y los servicios que puede llevar una partida (INVOICE-F47); con
+  la app apagada o sin permiso para ver lo suyo, ese catálogo no sale.
 - **Impresión** (por nombre, sin requisito): `printing.job.create` con la página A4 de una factura para la
   impresora del sistema (F18), en un punto de guardado propio; sin Impresión encendida, sin impresora del
   sistema o si la rechaza, no se encola nada y la imprime el dispositivo.
@@ -2098,7 +2106,11 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `0022`). Si el almacén falla, el correo queda enviado igual, sin copia y con `copy_error` `invoice.email_copy_not_kept`,
   y el registro del servidor lo dice sin la dirección del cliente. Un correo que no sale no tiene copia. `apps.py` declara
   la carpeta en `uncounted_media`: no cuenta en el espacio del plan ni en el uso nocturno (`base.files.space`), y Archivos
-  no la enseña.
+  no la enseña. La dan `invoice.email.copy` e `invoice.quote_email.copy` (`queries/email_copies.py`), con la misma
+  visibilidad que la lista de correos de su documento, leyendo solo bajo el prefijo del negocio que pregunta y solo un
+  nombre dentro de `invoice/sent/` (en un almacén en disco, `../` llegaría a los ficheros de otro negocio): un correo
+  sin copia, o que no es de ese documento, es 404 `invoice.email_copy_not_found`, y un almacén que no la lee, 503
+  `invoice.email_copy_unavailable`. La lista de correos dice de cada uno `copied` y, si no se guardó, `copy_error`.
 - **El modelo de un documento** (INVOICE-F39): `Quote` e `Invoice` heredan su `template` de `Templated`
   (`models_template.py`, migración `0020`), y solo lo ponen `invoice.quote.create`, `invoice.quote.update` e
   `invoice.invoice.create`, con `new_document` (`queries/document_templates.py`), que decide los bloques y la nota con que
