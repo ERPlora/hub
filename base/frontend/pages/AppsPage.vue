@@ -139,6 +139,7 @@ const mandatoryLabel = computed(() => t('base.appsPage.mandatory', { country: da
 const tableState = computed(() => ({ t, mayManage: mayManage.value, mayBuy: mayBuy.value, pending: pending.value }));
 
 /** Whoever reads a row's reason gets a column with room for it: a sentence, not a strip of a dozen short lines. */
+const statesSayWhy = computed(() => mayManage.value && apps.value.some((app) => app.refusal));
 
 /** «Add apps» filters by state; «My apps» lists only what is on. */
 const stateFilter = computed(() =>
@@ -154,9 +155,7 @@ const stateFilter = computed(() =>
 );
 
 const narrow = useNarrowPage();
-const statesSayWhy = computed(() => mayManage.value && apps.value.some((app) => app.refusal));
-// A reason under a switch reads as a sentence where there is room; on a phone the column stays narrow, so the switch
-// keeps its place beside the app, also next to a labelled «See plans».
+// On a phone the column stays narrow, so the switch keeps its place beside the app, also next to a labelled «See plans».
 const stateWidth = computed(() => (statesSayWhy.value && !narrow.value ? '15rem' : '4rem'));
 
 const columns = computed<DataTableColumn<AppRow>[]>(() => [
