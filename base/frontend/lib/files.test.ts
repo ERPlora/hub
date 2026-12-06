@@ -251,6 +251,11 @@ describe('a cell of a spreadsheet', () => {
     expect(cellText(new Date('2026-11-03T21:30:00Z'), 'es', words)).toBe('03/11/2026, 21:30');
   });
 
+  it('writes the time of a date as the language does, as every other time of the Hub (hub#3048)', () => {
+    expect(cellText(new Date('2026-11-03T21:30:00Z'), 'en', words).replace(/\s/g, ' ')).toBe('11/03/2026, 9:30 PM');
+    expect(cellText(new Date('2026-11-03T09:05:00Z'), 'es', words)).toBe('03/11/2026, 9:05');
+  });
+
   it('a yes/no in the person’s words, a text as it is (never markup) and an empty cell as nothing', () => {
     expect(cellText(true, 'es', { yes: 'VERDADERO', no: 'FALSO' })).toBe('VERDADERO');
     expect(cellText(false, 'en', words)).toBe('FALSE');

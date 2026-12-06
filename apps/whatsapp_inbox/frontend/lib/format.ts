@@ -2,6 +2,9 @@
 // product's `ui/lib/message-time.ts` and `message-media.ts`). The inbox reads every instant on the
 // BUSINESS clock, not the device's: a tablet on the wrong zone must not move a customer's message by hours.
 // Pages never format by hand: they call these.
+import { formatTimeOfDay } from '@erplora/ui/components';
+
+import { wallClockIn } from '../../../../base/frontend/lib/zone';
 
 export interface MessageTimeOptions {
   /** The reader's language (`en`, `es`). */
@@ -35,14 +38,13 @@ export function formatMessageTime(value: string | null | undefined, opts: Messag
   if (Number.isNaN(instant.getTime())) return raw;
   const { timeZone } = opts;
   const locale = opts.locale || 'en';
-  let time: string;
   let date: string;
   try {
-    time = instant.toLocaleTimeString(locale, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     date = instant.toLocaleDateString(locale, { timeZone, day: '2-digit', month: '2-digit', year: 'numeric' });
   } catch {
     return raw; // an unknown locale is not a reason to lose the value
   }
+  const time = formatTimeOfDay(wallClockIn(timeZone, instant).slice(11), locale);
   const day = businessDay(instant, timeZone);
   const today = businessDay(opts.now ?? new Date(), timeZone);
   if (day === today) return time;

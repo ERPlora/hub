@@ -8,7 +8,7 @@ import { useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
-import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useClock } from '../composables/useClock';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatDayTime, timeOfDay } from '../lib/time';
 import type { CorrectionOut, RecordOut, RecordStatus } from '../operations';
@@ -23,7 +23,7 @@ const open = defineModel<boolean>('open', { default: false });
 const client = useLiveClient();
 const t = useT();
 const locale = useLocale();
-const zone = useBusinessZone();
+const clock = useClock();
 
 const items = ref<CorrectionOut[]>([]);
 const loading = ref(false);
@@ -54,7 +54,7 @@ const heading = computed(() => (props.record ? `${props.record.member_name} · $
 
 /** A clock-in → clock-out as the records table writes it: the time, and the day only when it is not the working day's. */
 function span(start: string | null, end: string | null, status: RecordStatus): string {
-  const at = (iso: string | null) => timeOfDay(iso, props.record?.work_date ?? '', locale.value, zone.value);
+  const at = (iso: string | null) => timeOfDay(iso, props.record?.work_date ?? '', clock.value);
   return `${at(start)} → ${at(end)} (${t(`attendance.status.${status}`)})`;
 }
 </script>
@@ -102,7 +102,7 @@ function span(start: string | null, end: string | null, status: RecordStatus): s
         data-testid="attendance-history-item"
       >
         <h3>
-          {{ item.is_system ? $t('attendance.history.system') : item.created_by_name }} · {{ formatDayTime(item.created_at, locale, zone) }}
+          {{ item.is_system ? $t('attendance.history.system') : item.created_by_name }} · {{ formatDayTime(item.created_at, clock) }}
         </h3>
         <p>{{ $t('attendance.history.before') }}: {{ span(item.old_clock_in_at, item.old_clock_out_at, item.old_status) }}</p>
         <p>{{ $t('attendance.history.after') }}: {{ span(item.new_clock_in_at, item.new_clock_out_at, item.new_status) }}</p>

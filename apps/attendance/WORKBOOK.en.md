@@ -68,9 +68,9 @@ been in, which runs by itself; beside it, what you worked today and your recent 
 the one who clocks, through their Staff record.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:aba812accfc3 -->
-Reached from the app's menu, "Clock in". At the top, "Hello, Ana" and "It is 09:00"; in the middle,
-the state ("You are clocked out", "Clocked in since 09:00", "On break since 13:00"), the time since the
+<!-- from WORKBOOK.md sha256:b8d6b9d31278 -->
+Reached from the app's menu, "Clock in". At the top, "Hello, Ana" and "It is 9:00 AM"; in the middle,
+the state ("You are clocked out", "Clocked in since 9:00 AM", "On break since 1:00 PM"), the time since the
 clock-in, which runs by itself, and the big button of the moment: "Clock in", or "Start break" / "End
 break" and "Clock out". On the right (below on a phone), "Today" (Worked and Breaks, which run by
 themselves) and "Recent days" (the last ten, with their status: "Open", "Closed" or "Needs review", as in
@@ -87,7 +87,7 @@ changed a working day and why, and "Export CSV" downloads the month.
 <!-- from WORKBOOK.md sha256:49def273609f -->
 Reached from the app's menu, "Records". A table of the working days of the chosen month: Date, Person,
 Clock-in, Clock-out, Breaks (min), Worked, Status and Location, with the actions "Correct" and "History"
-on each row; on a phone, cards, with each value's name before it ("Clock-in 21:01",
+on each row; on a phone, cards, with each value's name before it ("Clock-in 9:01 PM",
 "Breaks (min) 0"). An employee sees only their own (without the Person column, with
 "History"); the manager sees those of the whole team with the filters "Person" (with a search box),
 "Month" and "Status", and above the table "Clocked in now": how many people have their working day open
@@ -156,15 +156,15 @@ With the window as it opened, Back closes it without asking (BASE-F05); a time r
 | ATTENDANCE-F13 | Close the open working day of whoever is terminated | common | done (reaction through the outbox relay) |
 
 ### ATTENDANCE-F01 Clock in on arrival and clock out on leaving
-<!-- from WORKBOOK.md sha256:b183a52af3ff -->
+<!-- from WORKBOOK.md sha256:3703ea61dff4 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee
 Screen: Clock in
 Steps:
 1. Open Time clock, on the "Clock in" tab. You see "You are clocked out" and the "Clock in" button.
-2. Tap "Clock in". You see "Clocked in at 09:00.", "Clocked in since 09:00" and the time since the
+2. Tap "Clock in". You see "Clocked in at 9:00 AM.", "Clocked in since 9:00 AM" and the time since the
    clock-in, which runs by itself.
-3. When you finish, tap "Clock out". You see "Clocked out at 17:00." and the "Clock in" button comes
+3. When you finish, tap "Clock out". You see "Clocked out at 5:00 PM." and the "Clock in" button comes
    back.
 4. "Today" shows the time worked and "Recent days" the working day, "Closed".
 5. A working day that crosses midnight (from 22:00 to 06:00) is a single one and counts whole on the day
@@ -186,9 +186,9 @@ Status: done (server, screen and assistant)
 Actor: owner, administrator, manager, employee
 Screen: Clock in (or the assistant)
 Steps:
-1. With the working day open, tap "Start break". You see "Break started at 13:00." and "On break since
-   13:00"; the button becomes "End break".
-2. On returning, tap "End break". You see "Break ended at 13:30.".
+1. With the working day open, tap "Start break". You see "Break started at 1:00 PM." and "On break since
+   1:00 PM"; the button becomes "End break".
+2. On returning, tap "End break". You see "Break ended at 1:30 PM.".
 3. You can take as many breaks as you like, one after another.
 4. If you tap "Clock out" in the middle of a break, the break ends at that very moment.
 5. In "Today", "Breaks" adds up the break time and "Worked" already discounts it.

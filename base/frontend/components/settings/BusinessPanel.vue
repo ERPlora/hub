@@ -35,12 +35,8 @@ onBeforeUnmount(() => clearInterval(clock));
 const zone = computed(() => {
   const name = data.value?.timezone ?? '';
   try {
-    const time = new Intl.DateTimeFormat(locale.value, {
-      timeZone: name,
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(now.value);
+    // The language's short time, the one `formatTimeOfDay` writes; an unknown zone throws here and shows no time.
+    const time = new Intl.DateTimeFormat(locale.value, { timeZone: name, timeStyle: 'short' }).format(now.value);
     return `${name} · ${time}`;
   } catch {
     return name;
