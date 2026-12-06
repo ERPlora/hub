@@ -5,7 +5,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
-import { painted, shot, shown } from './helpers';
+import { capture, shown } from './helpers';
 import { ownerPage, VIEWPORTS } from './service-helpers';
 
 const TAG = 'E2E Zoom';
@@ -97,8 +97,7 @@ for (const size of SIZES) {
       }
       const block = view.locator(`[data-testid=appointment-grid-appointment][data-id="${booked.id}"]`);
       await block.scrollIntoViewIfNeeded();
-      await painted(page);
-      await page.screenshot({ path: shot(`APPOINTMENT-F29-${size.label}`), animations: 'disabled' });
+      await capture(page, `APPOINTMENT-F29-${size.label}`, { animations: 'disabled' });
     } finally {
       await context.close();
     }
