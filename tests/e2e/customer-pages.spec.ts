@@ -8,7 +8,7 @@
 import { expect, test } from '@playwright/test';
 
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
-import { A, horizontalOverflow, login, record, shot, shown } from './helpers';
+import { A, capture, horizontalOverflow, login, record, shot, shown } from './helpers';
 import { openRowUnder } from './opened-row';
 
 test.afterAll(() => cleanUp());
@@ -95,6 +95,37 @@ test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows 
     }
   }
   record('customer-viewports', results);
+});
+
+/** How the name in a row's first cell is painted: cut with «…», and the words split inside across two lines. */
+function nameCuts(cell: Element): { ellipsis: boolean; split: string[] } {
+  const text = cell.querySelector('.data-table__text') as HTMLElement;
+  const ellipsis = text.scrollWidth > text.clientWidth + 1;
+  const split: string[] = [];
+  const node = text.firstChild as Text;
+  for (const match of node.data.matchAll(/\S+/g)) {
+    const range = document.createRange();
+    range.setStart(node, match.index);
+    range.setEnd(node, match.index + match[0].length);
+    if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) split.push(match[0]);
+  }
+  return { ellipsis, split };
+}
+
+// flow: none — the list's first column names the customer whole: never cut with «…», it wraps between words.
+test('a long name is never cut with «…» nor split inside a word: it wraps between words, at every width', async ({ page, context }) => {
+  await login(page, A, '/customer/customers');
+  const card = await createCard(context, { name: e2eName('María del Carmen Fernández-Villaverde de los Santos'), phone: spanishMobile() });
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/customer/customers');
+    await customersReady(page);
+    await searchList(page, 'customer-list', card.name);
+    const name = shown(page).locator(`[data-testid=customer-list-row][data-id="${card.id}"] th`);
+    await expect(name).toContainText(card.name);
+    await expect.poll(() => name.evaluate(nameCuts), `the name at ${vp.label}`).toEqual({ ellipsis: false, split: [] });
+    await capture(page, `customer-long-name-${vp.label}`);
+  }
 });
 
 // flow: none — the column filters sit behind the table's funnel, as in the old hub.
