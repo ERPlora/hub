@@ -6,7 +6,7 @@
 // its «Prices», the live `pricing.price_item.list` of this list in a server-side DataTable: Item, Type,
 // SKU, From (with the product's unit), Price (in the list's currency) and Catalog price, «Search product
 // or service…», a Type filter, 50 a page by item. «+» adds a price; a row is edited or removed (asking
-// first). A list that does not exist says so, with Back. Its prices are in its own currency; the catalog's,
+// first). A list that does not exist says so; the bar's Back returns to the lists. Its prices are in its own currency; the catalog's,
 // in the business's (its country's; a dash until it answers), and only a list in the business's
 // currency can be made general.
 import {
@@ -220,18 +220,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
         tone="warning"
         data-testid="pricing-detail-not-found"
         :heading="$t('pricing.detail.notFound')"
-      >
-        <template #actions>
-          <ion-button
-            size="small"
-            fill="outline"
-            router-link="/pricing/lists"
-            router-direction="back"
-          >
-            {{ $t('pricing.detail.backLabel') }}
-          </ion-button>
-        </template>
-      </InlineFeedback>
+      />
       <InlineFeedback
         v-if="actionError"
         tone="danger"

@@ -149,10 +149,10 @@ back to the list; if there are unsaved changes, it asks first. Header: the name 
   stopped by an error in a step carries **Resume from the step that failed** (FLOW-F24).
 
 #### Guide
-<!-- from WORKBOOK.md sha256:fdc6a89d7568 -->
+<!-- from WORKBOOK.md sha256:3559a7b4c3e8 -->
 The gallery's **How does this work?** button. "How automations work", with five sections: "What an
 automation is", "Your first automation, step by step", "Permissions: why you have to say yes", "How to
-know whether it worked" and "What it cannot do yet". **Back to the automations** goes back (FLOW-F08).
+know whether it worked" and "What it cannot do yet". The bar's back arrow goes back to the automations (FLOW-F08).
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:b9c8d764e072 -->
@@ -356,7 +356,7 @@ If it fails: the message in red at the top; the row stays.
 Involved: FLOW-F02, FLOW-F16, FLOW-F23
 
 ### FLOW-F08 Read the guide
-<!-- from WORKBOOK.md sha256:5af1fcb3610e -->
+<!-- from WORKBOOK.md sha256:c885c204cf5b -->
 Status: done (screen)
 Actor: owner, administrator
 Screen: Guide
@@ -366,7 +366,7 @@ Steps:
 2. Read the five sections. "What it cannot do yet" says what is really missing: branches, counting back
    from a date of the notice, that messages to a customer only go by WhatsApp (not by email), and that the
    assistant only writes drafts.
-3. **Back to the automations** goes back.
+3. The bar's back arrow goes back to the automations.
 In: nothing; the texts are inside the app.
 Out: nothing saved.
 If it fails: it reads nothing of the business; without permission, "You do not have permission".

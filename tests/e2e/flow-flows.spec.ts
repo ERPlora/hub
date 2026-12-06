@@ -59,7 +59,7 @@ for (const viewport of VIEWPORTS) {
       await expect(limits).not.toContainText('Starting on its own');
       await noHorizontalScroll(page, viewport.label);
       await snap('FLOW-F08');
-      await shown(page).locator('[data-testid=flow-guide-back]').click();
+      await shown(page).locator('[data-testid=topbar-back]').click();
       await page.waitForURL(/\/flow\/automations$/);
 
       // FLOW-F05: a link to a card that does not exist opens nothing; a real one, its card.

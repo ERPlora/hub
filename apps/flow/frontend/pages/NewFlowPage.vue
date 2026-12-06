@@ -6,7 +6,6 @@
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -57,21 +56,13 @@ function onSaved(flow: FlowOut): void {
     :title="$t('flow.list.new')"
     :before-back="mayLeave"
   >
-    <div v-if="draftGone">
-      <InlineFeedback
-        tone="warning"
-        data-testid="flow-draft-gone"
-      >
-        {{ $t('flow.editor.draftGone') }}
-      </InlineFeedback>
-      <IonButton
-        fill="outline"
-        mode="md"
-        @click="router.push('/flow/automations')"
-      >
-        {{ $t('flow.guide.back') }}
-      </IonButton>
-    </div>
+    <InlineFeedback
+      v-if="draftGone"
+      tone="warning"
+      data-testid="flow-draft-gone"
+    >
+      {{ $t('flow.editor.draftGone') }}
+    </InlineFeedback>
     <LoadingNote
       v-else-if="!ready"
       data-testid="flow-new-loading"
