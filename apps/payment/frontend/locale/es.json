@@ -31,7 +31,7 @@
       "other": "Otro"
     },
     "payments": {
-      "search": "Buscar referencia o beneficiario…",
+      "search": "Buscar referencia…",
       "empty": "Sin pagos.",
       "loadError": "No se han podido cargar los pagos.",
       "new": "Nuevo pago",

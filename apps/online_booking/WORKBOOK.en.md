@@ -73,9 +73,9 @@ its row, confirm it, complete it, mark it as a no-show, cancel it or delete it. 
 the ones in your diary.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:229789c07e23 -->
-A table of 50 rows per page with a search box ("Search no., customer, phone, service…"; to whoever does not see
-the customers' contact details, "Search no., customer, service…", which does not look at the phone or the email)
+<!-- from WORKBOOK.md sha256:ccf17b439172 -->
+A table of 50 rows per page with a search box ("Search customer or phone…"; to whoever does not see
+the customers' contact details, "Search customer, service…", which does not look at the phone or the email)
 and filters by column behind the filter button of the bar: No., Customer, Service,
 Professional, Date (one day) and Status. Columns: **No.** (`APT-…`), **Customer** (with her
 phone, if whoever looks sees the customers' contact details), **Service**, **Professional**, **Date**, **Time**, **Status** and **Booked** (when she asked for it).

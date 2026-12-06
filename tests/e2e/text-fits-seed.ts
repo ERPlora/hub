@@ -1,6 +1,7 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
-// online, so that the inbox of Online bookings lists them too, and an automation that ran, for the screens of one record.
+// online, so that the inbox of Online bookings lists them too, an order ahead for delivery waiting in Online orders, and
+// an automation that ran, for the screens of one record.
 import { type BrowserContext, expect } from '@playwright/test';
 
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
@@ -9,6 +10,7 @@ import { cardDeletes } from './customer-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { A, api, psql } from './helpers';
 import { createProduct } from './inventory-helpers';
+import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, sendDelivery } from './online-order-helpers';
 import { post } from './service-helpers';
 
 /** The booked day: a Monday six weeks ahead, open from 09:00 to 20:00. */
@@ -35,6 +37,10 @@ const BOOKINGS = [
 const CATEGORY = 'Entrantes y raciones para compartir';
 const PRODUCT = 'Croquetas caseras de jamón ibérico de bellota';
 const ZONE = 'Terraza cubierta del patio interior';
+/** The order ahead: today open all day, a delivery zone, and who orders it and where it goes. */
+const AHEAD_DAY = 'Encargos de hoy para llevar a domicilio';
+const DELIVERY_ZONE = 'Centro histórico y barrio de las Letras';
+const DELIVERY = { name: 'Margarita Villalobos de Castro', phone: '600 444 555', address: 'Calle de la Virgen de los Peligros 14, 3.º izquierda', postal_code: '28013' };
 const AUTOMATION = 'Avisar a la encargada cuando una venta grande se queda sin cobrar';
 /** Goes on only for a total of 100 € or more, then creates a task: it was granted nothing, so that step stops it. */
 const AUTOMATION_STEPS = [
@@ -49,7 +55,9 @@ export const recordScreens: string[] = [];
 const opened = new Set<string>();
 
 const quoted = (names: string[]): string => names.map((name) => `'${name}'`).join(', ');
-const SALON_NAMES = `in (${quoted([...CUSTOMERS, ...SERVICES.map((s) => s.name), ...STAFF.map((s) => s.first_name), OPEN_DAY])})`;
+const SALON_NAMES = `in (${quoted([...CUSTOMERS, ...SERVICES.map((s) => s.name), ...STAFF.map((s) => s.first_name), OPEN_DAY, AHEAD_DAY])})`;
+const AHEAD_ORDERS = `select id from online_order_order where customer_id in (select id from customer_customer where name = '${DELIVERY.name}')`;
+const DELIVERY_ZONES = `select id from online_order_deliveryzone where name = '${DELIVERY_ZONE}'`;
 
 /** Takes away what `seedLongTexts` puts, also what a run that fell left behind. */
 export async function removeLongTexts(context: BrowserContext): Promise<void> {
@@ -59,12 +67,18 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
   deleteFlowsNamed(AUTOMATION);
   psql(
     [
+      `delete from online_order_orderline where order_id in (${AHEAD_ORDERS})`,
+      `delete from online_order_order where id in (${AHEAD_ORDERS})`,
+      `delete from online_order_deliverypostalcode where zone_id in (${DELIVERY_ZONES})`,
+      `delete from online_order_deliveryzone where id in (${DELIVERY_ZONES})`,
       ...salonCleanUpWhere(SALON_NAMES),
-      ...cardDeletes(`select id from customer_customer where name in (${quoted(CUSTOMERS)})`),
+      ...cardDeletes(`select id from customer_customer where name in (${quoted([...CUSTOMERS, DELIVERY.name])})`),
       `delete from table_table where zone_id in (select id from table_zone where name = '${ZONE}')`,
       `delete from table_zone where name = '${ZONE}'`,
     ].join('; '),
   );
+  await pickupOrders(context, false);
+  await deliveryOrders(context, false);
   for (const [list, remove, name] of [
     ['/inventory/products', '/inventory/products/delete', PRODUCT],
     ['/inventory/categories', '/inventory/categories/delete', CATEGORY],
@@ -105,13 +119,29 @@ async function seedSalon(context: BrowserContext): Promise<void> {
   }
 }
 
-/** The restaurant's long names: a category with its product, open at the till, and a zone with a table. */
+/** The restaurant's long names: a category with its product, open at the till, and a zone with a table; the product,
+ *  ordered ahead for delivery. */
 async function seedRestaurant(context: BrowserContext): Promise<void> {
   const category = await post<{ id: string }>(context, '/inventory/categories', { name: CATEGORY });
-  await createProduct(context, { name: PRODUCT, sku: `TXT-${Date.now().toString(36)}`, category_ids: [category.id] });
+  const product = await createProduct(context, { name: PRODUCT, sku: `TXT-${Date.now().toString(36)}`, category_ids: [category.id] });
   await freshSession(context, opened);
   const zone = await post<{ id: string }>(context, '/table/zones', { name: ZONE });
   await post(context, '/table/tables', { zone_id: zone.id, number: '12', capacity: 6 });
+  await seedOrderAhead(context, product.id);
+}
+
+/** An order ahead for delivery of `productId`, sent from the business's public page as a customer does, for half an
+ *  hour from now: in the last half hour of the business's day there is no time left to order for, and none is sent. */
+async function seedOrderAhead(context: BrowserContext, productId: string): Promise<void> {
+  const { later } = await openTodayForPickup(context, AHEAD_DAY);
+  await deliverTo(context, { name: DELIVERY_ZONE, postal_codes: [DELIVERY.postal_code], min_order: 0, delivery_fee: 250 });
+  if (!later) return;
+  const phone = await context.newPage();
+  try {
+    await sendDelivery(phone, { product_id: productId, quantity: 2 }, { ...DELIVERY, time: later });
+  } finally {
+    await phone.close();
+  }
 }
 
 /** An automation started by hand that ran twice: once it stopped at its condition, once by an error. Its editor and

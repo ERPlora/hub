@@ -38,9 +38,13 @@ const list = useLiveAllRows('online_order.order.list');
 /** What the texts of an order ahead say it is for, by its channel. */
 const AHEAD = { takeaway: 'Pickup', delivery: 'Delivery' } as const;
 
+/** The hour an order ahead is for, on the business's clock: it is for the day it was sent, which «Sent» gives. */
+const hourOf = (instant: string): string =>
+  new Intl.DateTimeFormat(locale.value, { timeStyle: 'short', timeZone: zone.value }).format(new Date(instant));
+
 function tableOf(row: WaitingOrderOut): string {
   if (row.channel !== 'dine_in') {
-    const time = formatDateTime(row.pickup_at, locale.value, { timeZone: zone.value });
+    const time = row.pickup_at ? hourOf(row.pickup_at) : '';
     return t(`online_order.orders.${row.channel === 'delivery' ? 'deliveryAt' : 'pickupAt'}`, { time });
   }
   if (row.number === null) return t('online_order.orders.deletedTable');
