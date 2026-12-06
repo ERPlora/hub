@@ -50,7 +50,7 @@ async function openSheet(page: Page): Promise<void> {
   await login(page, A, '/modifier/groups');
   await shown(page).locator('[data-testid=modifier-groups-row], [data-testid=modifier-groups-empty]').first().waitFor({ state: 'visible' });
   await shown(page).locator('[data-testid=modifier-groups-search] input').fill(STAMP);
-  await shown(page).locator(`[data-testid=modifier-groups-row][data-id="${groupId}"]`).locator('[role=cell]').first().click();
+  await shown(page).locator(`[data-testid=modifier-groups-row][data-id="${groupId}"]`).locator(':scope > th').click();
   await expect(sheet(page)).toBeVisible();
   await expect(cheese(page)).toBeVisible();
 }

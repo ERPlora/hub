@@ -137,7 +137,7 @@ async function openGroups(page: Page): Promise<void> {
 /** The groups found, then the sheet of `group`, opened from its row. */
 async function openSheet(page: Page, group: Group): Promise<void> {
   await openGroups(page);
-  await groupRow(page, group.id).locator('[role=cell]').first().click();
+  await groupRow(page, group.id).locator(':scope > th').click();
   await expect(sheet(page)).toBeVisible();
 }
 
@@ -160,7 +160,7 @@ test('MODIFIER-F01: the groups are found by name and say their rule, their optio
   await expect(groupRow(page, doneness.id)).toContainText('Required (min. 1) · max. 1');
   await expect(groupRow(page, sauces.id)).toContainText('Optional · max. 3 · repeats');
   // How many options each one has and on how many products and categories it is asked.
-  const cells = (id: string) => groupRow(page, id).locator('[role=cell]');
+  const cells = (id: string) => groupRow(page, id).locator(':scope > th, :scope > td');
   await expect(cells(doneness.id).nth(3)).toHaveText('2');
   await expect(cells(doneness.id).nth(4)).toHaveText('2');
   await expect(cells(sauces.id).nth(4)).toHaveText('0');
