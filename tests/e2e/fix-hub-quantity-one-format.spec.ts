@@ -1,6 +1,6 @@
 // flow: ninguno — transversal (hub#974): a quantity of four digits or more, as the owner reads it in Spanish, is written
 // one way on every screen, with the platform's `formatQuantity` (`@erplora/ui/components`): a stock of 12500 says
-// «12.500» in Inventory (it said «12500»), and a ticket of 1500 units says «1.500» on its invoice line, as the till's
+// «12.500» in Inventory (it said «12500»), and a ticket of 1500 units says «1.500» on its A4's line, as the till's
 // own paper and the assistant's card write it. The till's quantity field holds what a person types and edits: «1500»,
 // ungrouped, as a till's quantity field does (what is typed is not grouped). At 1440; the fleet's sweep
 // shoots the three sizes. What this file creates is deleted after it.
@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 
 import { A, capture, login, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
 import { cleanInventory, createProduct, type Product, productRow, productsReady, searchProducts } from './inventory-helpers';
-import { ensureIssuer, snapshotSeries } from './invoice-helpers';
+import { a4, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, checkWithDish, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 
 const KEY = 'FIX-HUB-QUANTITY-ONE-FORMAT';
@@ -68,9 +68,9 @@ test('hub#974: Inventory writes a stock of 12500 as «12.500», as every screen 
 test('hub#974: the ticket of 1500 units writes «1.500» on its line', async ({ browser }) => {
   const { context, page } = await signedInSpanish(browser, VIEWPORT, `/invoice/invoices/${ticketId}`);
   try {
-    const line = shown(page).locator('[data-testid=invoice-line-row]').filter({ hasText: `E2E Qty Sold ${RUN}` });
-    // Its cells: number, description, quantity, unit price…
-    await expect(line.locator('td').nth(2)).toHaveText('1.500');
+    // The ticket is read on its A4 (INVOICE-F17), whose line cells are description, quantity, price…
+    const line = a4(page).locator('table.lines tbody tr').filter({ hasText: `E2E Qty Sold ${RUN}` });
+    await expect(line.locator('td').nth(1)).toHaveText('1.500');
     await capture(page, `${KEY}-invoice-1440`);
   } finally {
     await context.close();
