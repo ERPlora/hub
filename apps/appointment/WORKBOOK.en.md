@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6f608cc89fbc -->
+<!-- from WORKBOOK.md sha256:3d3d2b54f396 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
@@ -108,7 +108,9 @@ professional**, also **Day · Week**.
   or service…" and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
   Delete**. The one that does not apply to the appointment's state is greyed out, not hidden; **Charge** is
   greyed out if the appointment is already charged and is called **Go to the check** while its check is
-  still open at the till (then No-show, Cancel and Delete are greyed out).
+  still open at the till (then No-show, Cancel and Delete are greyed out). The actions name the appointment by its
+  time and its customer ("Charge: 10:00 · Lucía Pérez"); what does not fit on the phone shows when the row opens,
+  the customer first.
 - **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
   "Unassigned" column if there are appointments without a professional (two appointments that overlap share the
   column, side by side); the calendar hours run downwards, at the scale of the usual agendas. The agenda takes the
@@ -160,10 +162,12 @@ professional**, also **Day · Week**.
   appointment** (optional reason) and **Delete the appointment** (confirmation).
 
 #### Repeating
-<!-- from WORKBOOK.md sha256:f6358f62594b -->
+<!-- from WORKBOOK.md sha256:780caefbee0d -->
 Third segment of the Agenda. Table: Customer, Service, Professional, Repeats (for example "Every
 week · Monday · 11:00"), Starts, Ends ("No end", "After {n} appointments" or the date) and **Active**
-(switch). On each row: **Edit series**, **Book appointments** and **Delete** (asks for confirmation). The
+(switch). On each row: **Edit series**, **Book appointments** and **Delete** (asks for confirmation), which name the
+series by its customer and how it repeats ("Edit series: Lucía Pérez · Every week · Monday · 11:00"); what does not
+fit on the phone shows when the row opens, how it repeats first. The
 add button opens **New repeating appointment** (Customer, Services, Professional, Repeats, Day of the
 week, Starts on, Time, "Duration (min)", "Ends on (optional)", "Number of appointments (optional)") with **Create
 repeating appointment**; editing opens **Edit repeating appointment** with "From" and **Save from this

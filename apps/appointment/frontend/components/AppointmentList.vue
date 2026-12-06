@@ -70,16 +70,18 @@ const when = (row: AppointmentRow): string => {
 const timeWidth = computed(() => (props.withDate ? '12rem' : props.withDay ? '9rem' : '6rem'));
 
 const columns = computed<DataTableColumn<AppointmentRow>[]>(() => [
-  { key: 'start', label: t('appointment.list.columns.time'), priority: 1, minWidth: timeWidth.value, format: (_, row) => when(row) },
-  { key: 'number', label: t('appointment.list.columns.number'), minWidth: '11rem' },
-  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 1, format: (_, row) => customerLabel(row, t) },
-  { key: 'service_names', label: t('appointment.list.columns.service') },
+  // The cell paints the time; this text names the appointment for its row actions.
+  { key: 'start', label: t('appointment.list.columns.time'), cell: 'when', minWidth: timeWidth.value, format: (_, row) => `${when(row)} · ${customerLabel(row, t)}` },
+  { key: 'number', label: t('appointment.list.columns.number'), priority: 6, minWidth: '11rem' },
+  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 2, format: (_, row) => customerLabel(row, t) },
+  { key: 'service_names', label: t('appointment.list.columns.service'), priority: 4 },
   {
     key: 'staff_name',
     label: t('appointment.list.columns.staff'),
+    priority: 5,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.list.unassigned')),
   },
-  { key: 'status', label: t('appointment.list.columns.status'), cell: 'status', minWidth: '9rem' },
+  { key: 'status', label: t('appointment.list.columns.status'), priority: 3, cell: 'status', minWidth: '9rem' },
 ]);
 
 const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
@@ -114,6 +116,9 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     @add="emit('add')"
     @retry="emit('retry')"
   >
+    <template #when="{ row }">
+      {{ when(row) }}
+    </template>
     <template #status="{ row }">
       <span class="appointment-status">
         <StatusPill
