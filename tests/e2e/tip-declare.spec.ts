@@ -1,6 +1,7 @@
 // flow: TIP-F07, TIP-F14, TIP-F13 — the employee clocks in and serves a check that leaves her a tip by card, and the owner
 // pays her part of it another way. In Tips → My tips she sees what was paid to her and what is still owed to her, and
-// before clocking out she declares the cash she received in hand, then declares again to correct it: the last one
+// before clocking out she declares the cash she received in hand, then declares again to correct it from a phone, where
+// «Declare shift tips» is a row of the bar's «⋮» with its «+» and its words (it was a «+» alone there): the last one
 // counts. In Tips → Report → «To pay» the owner sees her line with what was paid and what is pending, and exports it.
 // Each screen seen at a phone, an Android tablet and a desk. What this file makes is deleted after it, and the drawer
 // and the apps it changed go back as they were.
@@ -12,6 +13,7 @@ import { A, api, login, psql, saveSessionForTheSweep, shown } from './helpers';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';
 import { pickSelect } from './tax-helpers';
+import { topbarMore, topbarMoreMenu } from './topbar';
 import { asTheEmployee, checkServedByTheEmployee, lookedAtEachSize, posted, type ServedCheck, servedCheckGone } from './tip-helpers';
 
 const RUN = stamp();
@@ -19,10 +21,24 @@ const SKU = `E2E-TIPD-${RUN}`;
 
 let served: ServedCheck;
 
-/** «Declare shift tips» opened, `amount` written and declared; the window looked at each size first when `look` names
- *  its captures. */
-async function declare(page: Page, amount: string, look?: string): Promise<void> {
-  await shown(page).locator('[data-testid=tip-mine-declare]').click();
+const DECLARE_SHIFT_TIPS = /^(Declare shift tips|Declarar propinas del turno)$/;
+
+/** «Declare shift tips» opened from the bar's «⋮» of a phone: a row that reads its words beside its «+». */
+async function openedFromThePhoneMenu(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await topbarMore(page).click();
+  const row = topbarMoreMenu(page).locator('[data-testid=tip-mine-declare]');
+  await expect(row).toBeVisible();
+  const words = await row.evaluate((el) => (el as HTMLElement).innerText.trim());
+  expect(words, 'the words of the row of «⋮»').toMatch(DECLARE_SHIFT_TIPS);
+  await row.click();
+}
+
+/** «Declare shift tips» opened (from the bar's «⋮» of a phone when `phone`), `amount` written and declared; the window
+ *  looked at each size first when `look` names its captures. */
+async function declare(page: Page, amount: string, { look, phone = false }: { look?: string; phone?: boolean } = {}): Promise<void> {
+  if (phone) await openedFromThePhoneMenu(page);
+  else await shown(page).locator('[data-testid=tip-mine-declare]').click();
   const field = page.locator('[data-testid=tip-declare-amount]');
   if (look) await lookedAtEachSize(page, look, field);
   await field.locator('input').fill(amount);
@@ -56,9 +72,9 @@ test('TIP-F14, TIP-F07: the employee sees what is paid and owed to her, and decl
     await expect(mine.locator('[data-testid=tip-mine-pending]')).toContainText(/2[.,]00/);
     await capturedAtEachSize(page, 'tip-mine-payouts', 'tip-mine-pending');
 
-    await declare(page, '8', 'tip-declare');
+    await declare(page, '8', { look: 'tip-declare' });
     expect(declared()).toBe('800');
-    await declare(page, '5,50');
+    await declare(page, '5,50', { phone: true });
     expect(declared()).toBe('550');
   });
 });
