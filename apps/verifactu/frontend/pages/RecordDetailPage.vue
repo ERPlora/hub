@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// A record (VERIFACTU-F17, F18, F24, F25, F30, F35; the old detail of `erp-verifactu-records`, now its own page with Back
-// to the list): «Record <number>» with its status and environment; «Not at the AEAT yet» with why and when, or «The
+// A record (VERIFACTU-F17, F18, F24, F25, F30, F35; the old detail of `erp-verifactu-records`, now its own page, whose
+// bar's Back returns to the list): «Record <number>» with its status and environment; «Not at the AEAT yet» with why and when, or «The
 // AEAT rejected it» with its code, its message and what to do, or, once corrected, «Already corrected» linking to the
 // record that corrects it (hub#857); the invoice's figures, the fingerprint chain, the QR
 // (and «Verify at the AEAT»: a new tab, the system browser in the installed app), the AEAT's answer with the delivery's fingerprint, the XML and its latest events.
@@ -166,22 +166,14 @@ async function correctIt(): Promise<void> {
     >
       <ion-spinner data-testid="verifactu-record-loading" />
     </div>
-    <template v-if="notFound || loadError !== null">
-      <InlineFeedback
-        tone="warning"
-        :data-testid="notFound ? 'verifactu-record-not-found' : 'verifactu-record-load-error'"
-        :heading="notFound ? $t('verifactu.detail.notFound') : $t('verifactu.detail.actionFailed')"
-      >
-        {{ notFound ? '' : loadError }}
-      </InlineFeedback>
-      <ion-button
-        fill="clear"
-        router-link="/verifactu/records"
-        data-testid="verifactu-record-back"
-      >
-        ← {{ $t('verifactu.back') }}
-      </ion-button>
-    </template>
+    <InlineFeedback
+      v-if="notFound || loadError !== null"
+      tone="warning"
+      :data-testid="notFound ? 'verifactu-record-not-found' : 'verifactu-record-load-error'"
+      :heading="notFound ? $t('verifactu.detail.notFound') : $t('verifactu.detail.actionFailed')"
+    >
+      {{ notFound ? '' : loadError }}
+    </InlineFeedback>
     <template v-if="record && !notFound">
       <header class="verifactu-record__head">
         <h2

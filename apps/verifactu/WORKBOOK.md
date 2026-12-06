@@ -139,8 +139,8 @@ Vacía: «Todavía no hay registros. Cada factura que emitas se sella y aparece 
 «Sin resultados». Cargando: «Cargando…». Error: el mensaje con «Reintentar».
 
 #### Ficha de registro
-Se abre desde una fila de **Registros** (`/verifactu/records/<id>`). Arriba, «Registro {número}» con su estado,
-su entorno y «← Volver». Si no está en la AEAT (Pendiente o Enviado), el aviso «Aún no está en la AEAT» con
+Se abre desde una fila de **Registros** (`/verifactu/records/<id>`). Arriba, «Registro {número}» con su estado
+y su entorno; la flecha atrás de la barra vuelve a **Registros**. Si no está en la AEAT (Pendiente o Enviado), el aviso «Aún no está en la AEAT» con
 el porqué y el cuándo (VERIFACTU-F17). Si fue rechazado, el aviso «La AEAT lo ha rechazado» con qué hacer
 (VERIFACTU-F24); ya subsanado (también un «Aceptado con errores»), en lugar de qué hacer, «Ya está subsanado con un
 registro nuevo» con el enlace «Ver el registro que lo subsana». Bloques:
@@ -155,7 +155,7 @@ registro nuevo» con el enlace «Ver el registro que lo subsana». Bloques:
 - **XML**: el sobre que se envía (o «El XML se construye al enviar el registro a la AEAT.»).
 Botones según el estado y el permiso: «Enviar ahora» (VERIFACTU-F25) y «Preguntar a la AEAT» (VERIFACTU-F35) mientras
 está en la cola, «Subsanar» (VERIFACTU-F24) y «Anular registro» (VERIFACTU-F30). Un rechazo sale justo encima de los botones.
-Error al abrir: «Registro no encontrado» o el mensaje del fallo, con «← Volver».
+Error al abrir: «Registro no encontrado» o el mensaje del fallo.
 
 ### Contingencia
 La cola de los registros que aún no están en la AEAT, en el orden en que van a salir, con sus intentos, el próximo

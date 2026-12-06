@@ -189,10 +189,9 @@ describe('MenuBuilderPage', () => {
     expect(s.cards()).toHaveLength(0);
     expect(s.wrapper.findComponent(CourseForm).exists()).toBe(false);
     expect([s.inDoc('combo-builder-name'), s.inDoc('combo-builder-supply'), s.inDoc('combo-builder-error')]).toEqual([null, null, null]);
-    // Nothing left here: the notice itself offers the way back, to Menus.
-    const back = gone?.find('[data-testid="combo-builder-back"]');
-    expect(back?.text()).toContain('All menus');
-    expect(back?.attributes('routerlink')).toBe('/combo/menus');
+    // Nothing left here: the way back to Menus is the top bar's arrow, not a second one inside the notice.
+    expect(gone?.find('ion-button').exists()).toBe(false);
+    expect(s.wrapper.findComponent(AppPage).props('backHref')).toBe('/combo/menus');
   });
 
   it('a menu that no longer exists when opened says so', async () => {
@@ -215,7 +214,6 @@ describe('MenuBuilderPage', () => {
     expect(s.inDoc('combo-builder-supply')?.textContent).toContain('Este menú se factura como un único servicio');
     s.net.lastStream().push(errorFrame(s.subId(OP), 'not_found'));
     await flush();
-    expect(s.inDoc('combo-builder-back')?.textContent).toContain('Todos los menús');
     expect(s.inDoc('combo-builder-gone')?.textContent).toContain('Este menú ya no existe');
     expect(s.inDoc('combo-builder-gone')?.textContent).toContain('Se ha retirado, quizá desde otro dispositivo.');
   });
