@@ -97,7 +97,7 @@ a row to change it and say which professionals perform it, and **Archive** stops
 history.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:52626fd9235a -->
+<!-- from WORKBOOK.md sha256:7867ca1cff3e -->
 Table with the search box "Search service…", columns **Name** (with the photo's thumbnail before it, or the
 initials over its colour), **Category, Pricing** (Fixed price, Hourly,
 From, Variable, Free), **Price** (in the business's currency), **Duration (min)** and **Status**: **Active**, **Not configured** (with the

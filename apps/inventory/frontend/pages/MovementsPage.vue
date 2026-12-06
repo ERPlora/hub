@@ -71,29 +71,31 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
     minWidth: '8.5rem',
     format: (value) => formatShortDateTime(String(value), locale.value),
   },
-  { key: 'product_name', label: t('inventory.movements.columns.name'), priority: 1, minWidth: '7.5rem' },
-  { key: 'sku', label: t('inventory.movements.columns.sku'), minWidth: '4.5rem' },
-  { key: 'movement_type', label: t('inventory.movements.columns.type'), sortable: true, cell: 'type', minWidth: '5.5rem' },
+  { key: 'product_name', label: t('inventory.movements.columns.name'), priority: 2 },
+  { key: 'sku', label: t('inventory.movements.columns.sku'), priority: 8, minWidth: '4.5rem' },
+  { key: 'movement_type', label: t('inventory.movements.columns.type'), sortable: true, priority: 4, cell: 'type' },
   {
     key: 'qty',
     label: t('inventory.movements.columns.qty'),
     sortable: true,
+    priority: 3,
     align: 'right',
-    minWidth: '5.25rem',
+    minWidth: '5rem',
     format: (value) => formatSignedQuantity(String(value), locale.value),
   },
   {
     key: 'stock_after',
     label: t('inventory.movements.columns.balance'),
     sortable: true,
+    priority: 5,
     align: 'right',
     minWidth: '4.75rem',
     format: (value) => formatQuantity(String(value), locale.value),
   },
-  { key: 'reason', label: t('inventory.movements.columns.reason'), priority: 20, minWidth: '3.25rem' },
+  { key: 'reason', label: t('inventory.movements.columns.reason'), priority: 7, minWidth: '3.25rem' },
   // INVENTORY-F16: a sale reads as the number on its ticket or invoice (the server's label), never as its id.
-  // Wide enough for a whole ticket number (TICKET-2026-000001), and kept on a tablet: the reason folds first.
-  { key: 'reference_label', label: t('inventory.movements.columns.reference'), minWidth: '8.5rem' },
+  // Wide enough for a whole ticket number (TICKET-2026-000001); the reason leaves the table first.
+  { key: 'reference_label', label: t('inventory.movements.columns.reference'), priority: 6, minWidth: '8.5rem' },
 ]);
 </script>
 

@@ -6,7 +6,8 @@
 // empty, app inactive, reconnecting; the footer tabbar of the inventory's sections.
 import { DataTable, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it, vi } from 'vitest';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
@@ -46,6 +47,8 @@ const low = (id: string, name: string, stock: string, threshold: string) => ({
   price_quantity: '1.000',
   pricing_unit: 'ud',
 });
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const LOW = page([low('p1', 'Milk', '0.000', '10.000'), low('p2', 'Flour', '2.500', '5.000')], 2, 5);
 
 async function setup(options: MountOptions = {}) {
@@ -150,6 +153,19 @@ describe('DashboardPage', () => {
     expect(cells('inventory-low-stock-name')).toEqual(['Milk', 'Flour']);
     expect(cells('inventory-low-stock-stock')).toEqual(['0', '2.5']);
     expect(cells('inventory-low-stock-threshold')).toEqual(['10', '5']);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('the low stock list keeps the name, the stock and the threshold; the SKU waits under the row', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup();
+      await s.summary(SUMMARY);
+      await s.lowStock(LOW);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stock', 'Threshold']);
+      expect(await openRow(s.wrapper, 'p2')).toEqual({ SKU: expect.any(String) });
+    });
   });
 
   it('pages the low stock list on the server', async () => {
