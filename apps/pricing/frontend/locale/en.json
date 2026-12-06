@@ -80,8 +80,6 @@
       }
     },
     "detail": {
-      "back": "Price lists",
-      "backLabel": "Back",
       "notFound": "This price list does not exist",
       "summary": "About this price list",
       "code": "Code",

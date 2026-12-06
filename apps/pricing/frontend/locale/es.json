@@ -80,8 +80,6 @@
       }
     },
     "detail": {
-      "back": "Listas de precios",
-      "backLabel": "Volver",
       "notFound": "Esta tarifa no existe",
       "summary": "Sobre esta tarifa",
       "code": "Código",
