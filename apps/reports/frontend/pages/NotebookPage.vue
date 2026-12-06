@@ -40,6 +40,8 @@ const asking = useNotebookAsk({ assistant: shell, setTarget: (id) => tools.setTa
 const { cannot, pendingRequest, pendingBlockId, lastError, ask } = asking;
 /** The shell's assistant as the notebook shows it: «Retry» asks again a request that got no block. */
 const assistant = { state: shell.state, retry: asking.retry };
+/** The person's words and the assistant's answers: an answer without words yet (its block shows the steps) is none. */
+const bubbles = computed(() => assistant.state.thread.bubbles.filter((bubble) => bubble.role === 'user' || bubble.text));
 const acting = shallowRef(false);
 const saving = shallowRef(false);
 const saveOpen = shallowRef(false);
@@ -303,18 +305,18 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
         >
           <div class="notebook__conversation">
             <div
-              v-for="bubble in assistant.state.thread.bubbles"
+              v-for="bubble in bubbles"
               :key="bubble.id"
               class="notebook__bubble"
               :class="`is-${bubble.role}`"
             >
               <HelpMarkdown
-                v-if="bubble.role === 'assistant' && bubble.text"
+                v-if="bubble.role === 'assistant'"
                 :text="bubble.text"
                 @go="$router.push($event)"
               />
               <template v-else>
-                {{ bubble.text || bubble.question }}
+                {{ bubble.text }}
               </template>
             </div>
           </div>

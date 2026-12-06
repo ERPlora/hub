@@ -149,6 +149,22 @@ describe('NotebookPage', () => {
     expect(answer.text()).not.toContain('**');
   });
 
+  it('never repeats the question in the answer of the assistant, while it is calculating or after it ends without words', async () => {
+    const asked = 'Sales by payment method in a table';
+    mocks.state.busy = true;
+    mocks.state.thread.bubbles.push(
+      { id: 'question', role: 'user', text: asked },
+      { id: 'answer', role: 'assistant', text: '', question: asked },
+    );
+    const m = await setup();
+    const said = () => m.wrapper.findAll('.notebook__bubble').map((bubble) => bubble.text());
+    expect(said()).toEqual([asked]);
+    mocks.state.busy = false;
+    mocks.state.thread.bubbles[1].error = 'assistant.unavailable';
+    await flush();
+    expect(said()).toEqual([asked]);
+  });
+
   it('shows a calculating block while its assistant turn is running', async () => {
     const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
     let finish: () => void = () => {};

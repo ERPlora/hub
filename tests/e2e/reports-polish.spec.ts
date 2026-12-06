@@ -35,6 +35,7 @@ function tableBlock(reportId: string, id: string, position: number) {
         type: 'table',
         columns: ['Number', 'Business day', 'Customer name', 'Payment method', 'Salesperson', 'Tax', 'Total', 'Notes'],
         rows: [['20261205-0009', '2026-12-05', 'Bar Pepe SL', 'Card', 'Ana', 21, 121, 'Lunch and drinks']],
+        formats: { Tax: 'currency', Total: 'currency' },
       }],
       error: null,
       duration_ms: 12,
@@ -123,6 +124,17 @@ async function titleWrapsBeforeClipping(page: Page, size: Size): Promise<void> {
   await shot(page, '04-title', size.width);
 }
 
+async function amountsCarryTheirCurrency(page: Page, size: Size): Promise<void> {
+  const region = page.locator('[data-block-id="wide"]').getByTestId('block-output-table');
+  const cells = region.locator('td');
+  await expect(cells.nth(5)).toHaveText('€21.00');
+  await expect(cells.nth(6)).toHaveText('€121.00');
+  await expect(cells.nth(6)).toHaveClass(/is-number/);
+  await cells.nth(6).scrollIntoViewIfNeeded();
+  await shot(page, '03-amounts', size.width);
+  await region.evaluate((element) => element.scrollTo({ left: 0 }));
+}
+
 async function tableScrollsInsideItsBlock(page: Page, size: Size): Promise<void> {
   const block = page.locator('[data-block-id="wide"]');
   const region = block.getByTestId('block-output-table');
@@ -151,6 +163,7 @@ async function askWithoutReloading(page: Page, size: Size, reportId: string): Pr
   await testid(page, 'notebook-question').locator('input').fill('Total sales');
   await testid(page, 'notebook-ask').click();
   await expect(testid(page, 'notebook-pending')).toBeVisible();
+  await expect(page.locator('.notebook__bubble', { hasText: 'Total sales' }), 'the answer never repeats the question').toHaveCount(1);
   await expectComposerAtFoot(page, size, 'while the block is calculated');
   calculated();
   const added = page.locator('[data-block-id="added"]');
@@ -187,6 +200,7 @@ async function polishFlow(browser: Browser, size: Size): Promise<void> {
     await page.goto(`${A}/reports/reports/${reportId}`);
     await expect(page.locator('[data-block-id="wide"]')).toBeVisible();
     await titleWrapsBeforeClipping(page, size);
+    await amountsCarryTheirCurrency(page, size);
     await tableScrollsInsideItsBlock(page, size);
     await askWithoutReloading(page, size, reportId);
     await answerShowsItsFormat(page, size);

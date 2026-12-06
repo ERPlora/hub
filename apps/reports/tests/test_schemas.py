@@ -120,6 +120,17 @@ def test_the_outputs_are_told_apart_by_their_type():
     assert [type(output) for output in answer.outputs] == [TableOut, ImageOut]
 
 
+def test_a_table_keeps_which_columns_hold_amounts_or_percentages_and_marks_none_by_default():
+    table = {"type": "table", "columns": ["Method", "Amount"], "rows": [["Card", 665.6]]}
+
+    marked = TableOut.model_validate({**table, "formats": {"Amount": "currency"}})
+
+    assert marked.model_dump()["formats"] == {"Amount": "currency"}
+    assert TableOut.model_validate(table).formats == {}
+    with pytest.raises(pydantic.ValidationError):
+        TableOut.model_validate({**table, "formats": {"Amount": "money"}})
+
+
 def test_a_failed_answer_says_its_error_and_a_good_one_needs_none():
     with pytest.raises(pydantic.ValidationError):
         RunnerAnswer.model_validate({"ok": False, "stdout": "", "duration_ms": 1})

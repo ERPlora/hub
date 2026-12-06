@@ -100,3 +100,8 @@ def test_without_a_code_nothing_is_run_and_the_reason_is_said(door, answer, reas
     with pytest.raises(writer.NotWritten) as failed:
         writer.write("a", ASKED, lambda text: pytest.fail("nothing is run without a code"))
     assert failed.value.reason == reason
+
+
+def test_the_model_marks_the_columns_of_amounts_and_percentages_of_a_table_and_keeps_them_numbers():
+    for said in ('show.table(dataframe, formats={"<column>": "currency" | "percent"})', "kept as numbers"):
+        assert said in writer.WRITE, said

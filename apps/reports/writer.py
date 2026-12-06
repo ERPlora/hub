@@ -27,8 +27,9 @@ its key figures, `show.figure(label, value, format="currency" | "number" | "perc
 never 0.21; then one chart or one table:
   - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
 index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
-  - `show.table(dataframe)`: rows the person reads, its columns named in words (never business_day or \
-customer_name), its values in words (never a code such as completed), without ids or row numbers.
+  - `show.table(dataframe, formats={"<column>": "currency" | "percent"})`: rows the person reads, its columns named \
+in words (never business_day or customer_name), its values in words (never a code such as completed), without ids or \
+row numbers; `formats` names its columns of amounts ("currency") and of percentages ("percent"), kept as numbers.
   - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
   - `show.file(name, content, media_type)`: a file to download, only when asked for one.
 - Write every text, label and column in `params["language"]`, and an amount or a number inside a text as that \

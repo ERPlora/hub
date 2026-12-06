@@ -169,9 +169,10 @@ Pasos:
    más?».
 2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida.
 3. Aparece el bloque nuevo con sus pasos: «Consultando tus datos…», «Analizando los datos…» y «Preparando el
-   resultado…».
+   resultado…». En la conversación, la respuesta del asistente sale cuando la tiene, sin repetir lo pedido.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
-   barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto.
+   barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla,
+   los importes llevan la moneda del negocio y sus decimales y los porcentajes su signo, como las cifras.
 5. Si el cálculo se ajustó solo, el bloque lo dice debajo: «Se ajustó el análisis para obtener este resultado.».
 6. Pide lo siguiente: cada petición añade un bloque debajo.
 Entra: lo que pide la persona y los datos que ella puede ver.
@@ -321,8 +322,9 @@ Pasos:
 4. El Excel lleva una hoja de resumen con lo mismo que el PDF arriba (el nombre, el periodo, quién y cuándo) y, de cada
    bloque, lo que se pidió, sus frases y sus cifras; y una hoja por cada tabla, gráfico o imagen de un bloque, que se
    llama con el número del bloque y lo que se pidió.
-5. En el PDF, las cifras, los importes en la moneda del negocio y las fechas van como se escriben en el idioma de quien
-   exporta; en el Excel van como números y fechas, que la hoja de cálculo enseña en su idioma.
+5. En el PDF, las cifras, los importes en la moneda del negocio (también los de las tablas) y las fechas van como se
+   escriben en el idioma de quien exporta; en el Excel van como números y fechas, que la hoja de cálculo enseña en su
+   idioma, y los importes y los porcentajes de una tabla con el formato de su moneda o de porcentaje, como las cifras.
 Entra: el informe y, de cada bloque, el último resultado que calculó quien exporta.
 Sale: el fichero descargado, con el nombre del informe («Informe sin nombre» si no se ha guardado). No gasta mensajes ni
 calcula nada.
@@ -485,8 +487,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `request`, `sources` y, para un cambio, `block_id`). `reports.block.run` pide el código al modelo en el servidor
   (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.assistant.once`, la misma
   del paso «Pedírselo al asistente» de Automatizaciones): le da las instrucciones de cómo se escribe (`data`, `params`,
-  `show.*`, sin red, un porcentaje es 21 para el 21 %, los textos, las cabeceras y los importes en el idioma del
-  negocio), lo pedido, las fuentes con sus columnas y sus filtros y, para un cambio, lo que el bloque pedía y su código,
+  `show.*`, sin red, un porcentaje es 21 para el 21 %, las columnas de importes y de porcentajes de una tabla
+  marcadas en `formats`, los textos, las cabeceras y los importes en el idioma del negocio), lo pedido, las fuentes
+  con sus columnas y sus filtros y, para un cambio, lo que el bloque pedía y su código,
   para que lo reescriba conservando lo demás. El modelo contesta con la herramienta `run_code`; si el código falla en
   sí mismo, oye su error y su traza y lo corrige una vez en el mismo turno, con su `continuation`, que no gasta otro
   mensaje. El código se guarda en `Block.code`, solo para calcular otra vez: ninguna respuesta de `reports.*` lleva el
@@ -519,7 +522,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **Piezas con tipo**: frase, cifra (`label`, `value`, `format`: importe, número o porcentaje), tabla, líneas, barras y
   lista con barras (las de `LineChart`, `BarChart` y `BarList` de `@erplora/ui`, y las cifras en `StatCard`), imagen PNG y
   fichero. Lo que no es una de ellas no se pinta. Una cifra en porcentaje vale 21 para el 21 %, como los porcentajes
-  del resto del Hub. Una tabla deja fuera los números de fila que pandas deja al filtrar u ordenar (un índice sin nombre
+  del resto del Hub. Una tabla dice en `formats` qué columnas son importes o porcentajes, con los formatos de una
+  cifra (`show.table(tabla, formats={"Importe": "currency"})`), y la pantalla, el PDF y el Excel las escriben como
+  esas cifras; el CSV deja el número tal cual. Una tabla deja fuera los números de fila que pandas deja al filtrar u
+  ordenar (un índice sin nombre
   de números enteros); otro índice, como el que deja una agrupación o las etiquetas de una serie, son sus primeras
   columnas.
 - **Exportar no calcula ni llama al modelo**: `reports.report.pdf`, `reports.report.excel` y `reports.block.csv` salen
