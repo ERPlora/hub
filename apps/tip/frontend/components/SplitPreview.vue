@@ -71,19 +71,19 @@ const amount = (key: Amount): DataTableColumn<PreviewLineOut> => ({
 
 const columns = computed<DataTableColumn<PreviewLineOut>[]>(() => [
   { key: 'member_name', label: t('tip.split.preview.columns.person') },
-  { key: 'role_name', label: t('tip.split.preview.columns.role'), priority: 20, format: (_, row) => row.role_name || '—' },
+  { key: 'role_name', label: t('tip.split.preview.columns.role'), priority: 6, format: (_, row) => row.role_name || '—' },
   {
     key: 'worked_seconds',
     label: t('tip.split.preview.columns.hours'),
     align: 'right',
-    priority: 20,
+    priority: 7,
     format: (_, row) => hoursText(row.worked_seconds, locale.value),
   },
-  amount('tips'),
-  { ...amount('declared'), priority: 20 },
-  amount('gives'),
-  amount('receives'),
-  { ...amount('total'), priority: 1 },
+  { ...amount('tips'), priority: 3 },
+  { ...amount('declared'), priority: 8 },
+  { ...amount('gives'), priority: 4 },
+  { ...amount('receives'), priority: 5 },
+  { ...amount('total'), priority: 2 },
 ]);
 
 const figures = computed(() =>
