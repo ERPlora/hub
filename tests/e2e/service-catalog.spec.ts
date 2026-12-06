@@ -89,7 +89,7 @@ test('Categories and services: create, a duplicate refused, a professional assig
     await context.close();
   }
 
-  // The same screens on a tablet and on a phone (cards).
+  // The same screens on a tablet and on a phone, the same table.
   for (const [name, viewport] of Object.entries(VIEWPORTS).filter(([key]) => key !== 'desktop')) {
     const { context: small, page: phone } = await ownerPage(browser, '/service/services', viewport);
     try {
