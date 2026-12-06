@@ -219,11 +219,11 @@ async function rejected(s: Awaited<ReturnType<typeof setup>>, row: WaitingOrderO
 }
 
 describe('OrdersPage: a pickup order', () => {
-  it('says it is for pickup and when, and who ordered it with their phone', async () => {
+  it('says it is for pickup and at what time, the hour alone (it is for the day it was sent), and who ordered it with their phone', async () => {
     const s = await setup();
     await s.show([PICKUP]);
     const [where, customer] = s.cells(0);
-    expect(where).toMatch(/^Pickup · .*2026.*(12|1):30/);
+    expect(where).toMatch(/^Pickup · (12|1):30\sPM$/);
     expect(customer).toBe('Ana García · +34600111222');
   });
 
@@ -278,7 +278,7 @@ describe('OrdersPage: a pickup order', () => {
     confirm.mockResolvedValue(false);
     const s = await setup({ locale: 'es' });
     await s.show([PICKUP]);
-    expect(s.cells(0)[0]).toMatch(/^Para recoger · /);
+    expect(s.cells(0)[0]).toMatch(/^Para recoger · 1[23]:30$/);
     await pressRowAction(s.wrapper, 'ana', 'reject');
     await flush();
     expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el encargo de Ana García?' }));
@@ -290,7 +290,7 @@ describe('OrdersPage: a delivery order', () => {
     const s = await setup();
     await s.show([DELIVERY]);
     const [where, customer, summary, total] = s.cells(0);
-    expect(where).toMatch(/^Delivery · .*2026.*(12|1):30/);
+    expect(where).toMatch(/^Delivery · (12|1):30\sPM$/);
     expect(customer).toBe('Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001');
     expect(summary).toMatch(/^2× Croquettes · Delivery €2\.50$/);
     expect(total).toMatch(/17[.,]50/);
@@ -318,7 +318,7 @@ describe('OrdersPage: a delivery order', () => {
     const s = await setup({ locale: said.locale });
     await s.show([{ ...DELIVERY, customer_name: null, customer_phone: null, address: '', postal_code: '' }]);
     const [where, customer, summary] = s.cells(0);
-    expect(where).toMatch(/2026/);
+    expect(where, 'it keeps its hour').toMatch(/\d:30/);
     expect(customer).toBe(said.cell);
     expect(summary).toMatch(/2[.,]50/);
     expect(offeredRowActions(s.wrapper, 'bea')).toEqual(['accept', 'reject']);
@@ -372,7 +372,7 @@ describe('OrdersPage: a delivery order', () => {
     const s = await setup({ locale: 'es' });
     await s.show([DELIVERY]);
     const [where, , summary] = s.cells(0);
-    expect(where).toMatch(/^A domicilio · /);
+    expect(where).toMatch(/^A domicilio · 1[23]:30$/);
     expect(summary).toMatch(/^2× Croquettes · Envío 2,50\s€$/);
   });
 });

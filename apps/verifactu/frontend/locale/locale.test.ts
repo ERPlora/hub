@@ -24,7 +24,7 @@ describe('verifactu catalogues (en source + es)', () => {
 
   it('keep the old screens’ words (WORKBOOK «Pantallas»)', () => {
     expect(ES.get('verifactu.records.title')).toBe('Registros VeriFactu');
-    expect(ES.get('verifactu.records.search')).toBe('Buscar factura, emisor o NIF…');
+    expect(ES.get('verifactu.records.search')).toBe('Buscar factura o NIF…');
     expect(ES.get('verifactu.contingency.title')).toBe('Cola de contingencia');
     expect(ES.get('verifactu.contingency.process')).toBe('Procesar cola');
     expect(ES.get('verifactu.contingency.processing')).toBe('Procesando…');

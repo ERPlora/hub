@@ -1167,7 +1167,7 @@ p.files-space,
   font-weight: 600;
 }
 
-@media (max-width: 600px) {
+@container (max-width: 600px) {
   .files-list .files-item-text {
     flex-direction: column;
     align-items: stretch;
@@ -1175,7 +1175,7 @@ p.files-space,
   }
 }
 
-@media (max-width: 767px) {
+@container (max-width: 767px) {
   .files-layout {
     grid-template-columns: minmax(0, 1fr);
   }

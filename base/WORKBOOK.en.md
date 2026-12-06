@@ -2841,7 +2841,7 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:e41632bfb621 -->
+<!-- from WORKBOOK.md sha256:73142a91e47f -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
@@ -2858,7 +2858,7 @@ Steps:
      asked of the assistant, with whoever said yes. They say "Their role" in "With" and leave "Approved by"
      empty. A row per action: one that was refused or failed does not show, nor the retry of one already done, nor one
      that changed nothing, nor what the system or an automation does.
-  4. They search with "Search by person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
+  4. They search with "Search person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
      "When" (a day or a few days in a row), "Action" (the ones on the record, each once and without figures), "With"
      and "State".
   5. "Export CSV" downloads a file with the actions the search and the filters keep, also the older ones the list no
