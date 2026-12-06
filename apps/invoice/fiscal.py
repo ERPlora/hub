@@ -37,6 +37,7 @@ _SEQ = re.compile(r"\{seq(?::0([1-9])d)?\}")
 _HUNDRED = Decimal(100)
 _TWO_PLACES = Decimal("0.01")
 SUBJECT = "subject"
+GENERAL_REGIME = "01"
 ORDINARY_TYPES = ("F1", "F2", "F3")
 
 
