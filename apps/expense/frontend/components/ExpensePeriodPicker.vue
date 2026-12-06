@@ -119,7 +119,7 @@ const label = computed(() => {
 }
 .expense-period__stepper {
   display: flex;
-  flex: 1;
+  flex: 0 1 20rem;
   align-items: center;
   min-width: 0;
 }

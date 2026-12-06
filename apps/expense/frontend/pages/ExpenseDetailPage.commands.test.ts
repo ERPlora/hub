@@ -53,6 +53,9 @@ describe('ExpenseDetailPage commands', () => {
     await flush();
     expect(s.wrapper.get('[data-testid="expense-review-complete"]').text()).toContain('All reviewed');
     expect(s.wrapper.get('[data-testid="expense-review-complete"]').text()).toContain('€121.00');
+    for (const action of ['expense-confirm', 'expense-save', 'expense-discard', 'expense-mark-paid', 'expense-edit']) {
+      expect(s.wrapper.find(`[data-testid="${action}"]`).exists(), action).toBe(false);
+    }
   });
 
   it('keeps all three confirmations in the batch summary across page navigation', async () => {

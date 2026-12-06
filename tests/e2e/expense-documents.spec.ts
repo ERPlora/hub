@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import type { Provider } from './assistant-provider';
-import { A, capture, horizontalOverflow, hostPage, psql, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, capture, horizontalOverflow, hostPage, psql, settled, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { relayPassAndWait } from './outbox-relay';
 import { seededProvider, spend } from './provider-helpers';
 
@@ -34,6 +34,7 @@ test.afterAll(async ({ browser }) => {
 });
 
 async function snap(page: Page, name: string): Promise<void> {
+  await settled(page);
   expect(await horizontalOverflow(page), name).toBe(0);
   const png = await capture(page, name);
   writeFileSync(join(SHOTS, `${name}.png`), png);
@@ -269,8 +270,9 @@ test('EXPENSE-F12: the period selector moves the balance and follows a category 
     await expect(page).toHaveURL(/period=2026(&|$)/);
     await expect(page).toHaveURL(/date_from=2026-01-01/);
     await expect(page).toHaveURL(/date_to=2026-12-31/);
+    await expect(page).toHaveURL(/category=supplies/);
     await expect(current).toHaveText('2026');
-    await expect(shown(page).locator('.data-table')).toContainText('Suministros');
+    await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
     await snapAtSizes(page, 'expense-period-list');
     await chooseKind(page, 'Todas las fechas');
     await expect(current).toHaveCount(0);

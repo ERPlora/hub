@@ -197,12 +197,12 @@ function onEnter(event: KeyboardEvent): void {
 
 <template>
   <AppPage
-    :title="current?.supplier_name || current?.file_name || $t('expense.detail.title')"
+    :title="complete ? $t('expense.detail.title') : current?.supplier_name || current?.file_name || $t('expense.detail.title')"
     back-href="/expense"
     content-layout="detail-fill"
   >
     <template
-      v-if="current && canManage"
+      v-if="current && canManage && !complete"
       #actions
     >
       <TopbarButton
@@ -311,7 +311,7 @@ function onEnter(event: KeyboardEvent): void {
       </div>
     </div>
     <template
-      v-if="canManage && (current?.status === 'to_review' || editing)"
+      v-if="canManage && !complete && (current?.status === 'to_review' || editing)"
       #footer
     >
       <div class="expense-review__actions">

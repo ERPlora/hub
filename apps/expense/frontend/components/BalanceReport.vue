@@ -222,6 +222,9 @@ function openCategory(category: ExpenseCategory | ''): void {
   color: var(--ep-text-muted);
   font-size: 0.8125rem;
 }
+.expense-balance__range {
+  margin: 8px 0 12px;
+}
 .expense-balance__stats {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
