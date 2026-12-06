@@ -4,8 +4,12 @@
 // Real hub, SaaS, Taxes and Inventory; the products made are removed.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { login, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cutLabels } from './field-labels';
-import { A, capture, login, psql, shown, signedInSpanish } from './helpers';
 import { fill, pickCombo, presentedDialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { WINDOW_SIZES } from './screen';
 

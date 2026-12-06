@@ -5,17 +5,12 @@
 // interface, and nothing else moves it. Measured as boxes, at four window sizes, in English and Spanish.
 import { type Browser, type BrowserContext, type Page, expect, test } from '@playwright/test';
 
-import {
-  A,
-  api,
-  capture,
-  hostPage,
-  record,
-  saveSessionForTheSweep,
-  shown,
-  turnOffTurnedOn,
-  turnOnMissing,
-} from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture, record } from './captures';
+import { api } from './hub-api';
+import { hostPage, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { WINDOW_SIZES } from './screen';
 
 interface Size {

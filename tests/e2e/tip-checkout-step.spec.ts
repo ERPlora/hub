@@ -7,19 +7,13 @@
 // the team) is deleted after it, and the settings and the apps it changed go back as they were.
 import { expect, type Route, test } from '@playwright/test';
 
-import {
-  A,
-  api,
-  capture,
-  horizontalOverflow,
-  login,
-  psql,
-  saveSessionForTheSweep,
-  scrolledTo,
-  shown,
-  turnOffTurnedOn,
-  turnOnMissing,
-} from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { horizontalOverflow, scrolledTo, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { decodeSubs } from './live-streams';
 import { addToTill, cleanSales, stamp } from './sale-helpers';

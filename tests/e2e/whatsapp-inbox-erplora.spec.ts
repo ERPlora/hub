@@ -18,9 +18,14 @@ import { execFileSync } from 'node:child_process';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { login } from './login';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanUp as cleanUpCards, inputOf } from './customer-helpers';
-import { A, HUB_DIR, login, psql, shot, shown } from './helpers';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import {
   BUSINESS_PHONE,
   cleanUp,

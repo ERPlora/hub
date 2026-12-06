@@ -141,6 +141,8 @@ TASK_VIDEOS = [
     (("TABLE-F22", "TABLE-F21"), "_9-HirJTuv4", "UNyeVlmuBXE"),
     (("TABLE-F11",), "c2M1wmqMj8I", "VhSCRqJJZUg"),
     (("TABLE-F28",), "5WUSBV_1p50", "RKBgX9jyB-k"),
+    (("TABLE-F16",), "OX_GVfF3_XE", "6rX8ps1Zqwc"),
+    (("TABLE-F32",), "W_dsK3zseSY", "LYCIOV9BH_c"),
 ]
 
 

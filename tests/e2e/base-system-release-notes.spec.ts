@@ -3,18 +3,12 @@
 // flow: BASE-F116
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import {
-  A,
-  api,
-  capture,
-  horizontalOverflow,
-  hostPage,
-  shown,
-  signedInSpanish,
-  testid,
-  THREE_SIZES,
-  untilStill,
-} from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, signedInSpanish } from './login';
+import { horizontalOverflow, shown, testid, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 
 interface Note {
   id: string;

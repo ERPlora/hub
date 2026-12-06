@@ -5,9 +5,10 @@
 // that change, though the assistant sends each photo by its id alone. Each card is cancelled: nothing changes.
 import { expect, type Page, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { A } from './stack';
 import { literally, seenUnder } from './assistant-card-helpers';
 import { askForACard, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
-import { A, api } from './helpers';
 import { post } from './pricing-helpers';
 import { panelSpec } from './provider-helpers';
 import { photo, type Site, siteAsFound } from './website-helpers';

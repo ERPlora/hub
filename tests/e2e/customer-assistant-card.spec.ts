@@ -8,10 +8,14 @@
 // flow: CUSTOMER-F05 CUSTOMER-F06 CUSTOMER-F13 CUSTOMER-F19 CUSTOMER-F27 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { AN_ID, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { cleanUp as cleanCustomers, e2eName, PREFIX } from './customer-helpers';
-import { A, api, capture, psql, untilStill } from './helpers';
 import { post } from './pricing-helpers';
 
 /** A business is born with every app off; Sales is the one that names an open order. */

@@ -8,7 +8,14 @@
 // flow: DEMO-F01 DEMO-F02 DEMO-F03 DEMO-F04 DEMO-F05 DEMO-F06
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, horizontalOverflow, hostPage, settled, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { settled } from './still';
 import { createItem, listReady, row, rowNames, rowOf } from './demo-items';
 import { loadsMore, scrollToEnd } from './infinite-scroll-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';

@@ -6,7 +6,12 @@
 // reports the browser would POST to `/csp-report/`.
 import { expect, test } from '@playwright/test';
 
-import { A, login, onSaas, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { onSaas } from './problems';
+import { A } from './stack';
 import { createItem, listReady, rowOf } from './demo-items';
 
 test('CSP header with nonce, strict-dynamic, Trusted Types and connect-src ipc:; zero violations on every demo screen', async ({ page, context }) => {

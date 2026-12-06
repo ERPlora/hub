@@ -6,7 +6,11 @@
 // flow: ui-datatable-search
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
-import { A, hostPage, shot, shown, untilStill } from './helpers';
+import { shot } from './captures';
+import { hostPage } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { listReady } from './demo-items';
 import { decodeSubs } from './live-streams';
 

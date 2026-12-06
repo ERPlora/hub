@@ -5,7 +5,11 @@
 // longest menu the owner can have (API included), in English and Spanish.
 import { type Browser, type Locator, type Page, expect, test } from '@playwright/test';
 
-import { A, api, capture, login, record, shown, signedInSpanish } from './helpers';
+import { capture, record } from './captures';
+import { api } from './hub-api';
+import { login, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 
 interface Size {
   label: string;

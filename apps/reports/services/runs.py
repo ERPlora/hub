@@ -25,6 +25,7 @@ from apps.reports.queries import BLOCK_NOT_FOUND, find_block, find_report
 from apps.reports.schemas import BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, SourceIn
 from base import operations as platform
 from base import outbound
+from base.assistant import once
 from base.business import business_zone
 from base.queries.catalog_images import business_language
 from base.queries.people import hub_user_of
@@ -70,7 +71,8 @@ class _Ready:
 )
 def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
     """A block asked for in words (new, or changed when ``block_id`` comes), its code written on the Hub's side,
-    calculated and kept, with what the assistant hears of it (``told``): its outputs, or why it failed."""
+    calculated and kept, with what the assistant hears of it (``told``): its outputs, or why it failed. Asked from the
+    chat (``for_call``), writing its code counts in the message the chat already spent."""
     ready = outbound.apart(_ready_to_ask, ctx, data)
     code, outcome = _written(ctx, data, ready)
     asked = {**data.model_dump(include={"request", "sources"}), "code": code}
@@ -120,8 +122,9 @@ def _written(ctx: OperationContext, data: BlockRunIn, ready: _Ready) -> tuple[st
     if ready.refused is not None or all(item.rows == 0 for item in ready.data):
         return kept, _calculate(ready, kept)
     asked = writer.Asked(request=data.request, data=ready.told, params=ready.params, before=ready.before)
+    chat = once.ForCall(**data.for_call.model_dump()) if data.for_call else None
     try:
-        written = writer.write(ctx.scope.key, asked, lambda code: _calculate(ready, code))
+        written = writer.write(ctx.scope.key, asked, lambda code: _calculate(ready, code), for_call=chat)
     except writer.NotWritten as failed:
         return kept, _failed(failed.reason, gettext(PLAIN.get(failed.reason, FAILED)))
     return written.code, {**written.outcome, "corrected": written.corrected}

@@ -44,6 +44,14 @@ def test_a_turn_is_its_words_its_tools_and_its_continuation(gateway):
     }
 
 
+def test_a_turn_that_does_the_work_of_a_chat_s_call_names_the_call_and_its_continuation(gateway):
+    gateway.reply(CHAT, json={"output": [], "continuation": "tok"})
+    ask(continuation=once.ForCall(continuation="chat-pass", call_id="call_7"))
+    [seen] = gateway.sent(CHAT)
+    assert seen.body["for_call"] == {"continuation": "chat-pass", "call_id": "call_7"}
+    assert "continuation" not in seen.body
+
+
 @pytest.mark.parametrize(
     ("status", "error", "code"),
     [

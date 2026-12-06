@@ -5,7 +5,12 @@
 // place it is offered. Saves are refused in the browser, so nothing is created.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { dialog } from './inventory-helpers';
 import { asTheApp } from './printing-helpers';
 import { stamp } from './sale-helpers';

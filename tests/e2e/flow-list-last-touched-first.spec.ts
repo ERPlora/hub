@@ -4,8 +4,12 @@
 // and a desk. Its automations are named «E2E FlowTouched …».
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
-import { A, api, capture, saveSessionForTheSweep, shown, signedInSpanish, THREE_SIZES } from './helpers';
 import { noHorizontalScroll } from './schedule-helpers';
 
 const TAG = 'E2E FlowTouched';

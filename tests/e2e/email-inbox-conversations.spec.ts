@@ -8,9 +8,9 @@
 // the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { shown } from './helpers';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { eachSpecOwnsTheInbox, ownerAt, sentEmails } from './email-inbox-helpers';
-import { capturedAtSizes, FLOW_VIEWPORTS } from './service-helpers';
+import { capturedAtSizes } from './service-helpers';
 
 const ACCOUNT = 'citas@salon.example';
 // A new address each run: a card made by an earlier run would be joined to it by its address.

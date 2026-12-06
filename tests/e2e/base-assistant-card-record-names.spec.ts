@@ -5,9 +5,13 @@
 // both «0,00 €»). Each card is cancelled: nothing changes, and the device gets its name back.
 import { expect, test } from '@playwright/test';
 
+import { turnOnMissing } from './app-commands';
+import { api } from './hub-api';
+import { login } from './login';
+import { OWNER } from './saas-sign-in';
+import { A } from './stack';
 import { askedFor, literally, seenUnder, thisDeviceNamed } from './assistant-card-helpers';
 import { card, leave, openPanelInSpanish } from './assistant-panel';
-import { A, api, login, OWNER, turnOnMissing } from './helpers';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();

@@ -9,7 +9,11 @@
 // flow: COMBO-F02, ui:Combo
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 
 const TAG = 'E2E VAT list';
 const VIEWPORTS = [

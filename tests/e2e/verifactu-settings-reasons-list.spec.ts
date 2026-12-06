@@ -6,7 +6,10 @@
 // flow: VERIFACTU-F08
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, login, saveSessionForTheSweep, shown, signedInSpanish, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 
 const SETTINGS = '/verifactu/settings';
 /** The least room a bullet needs before the text of its item. */

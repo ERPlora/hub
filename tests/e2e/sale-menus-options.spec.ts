@@ -8,7 +8,13 @@
 // kitchen tickets and fiscal documents — is deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, saveSessionForTheSweep, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { chargeByCard } from './sale-charge-helpers';
 import { cleanSales, drawerOff, expectFirstTile, openTillCart, restoreDrawer, sendRound, stamp } from './sale-helpers';
