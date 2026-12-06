@@ -1,7 +1,7 @@
 // More of the screen on view: the taller tablet's size, Chrome's address bar over a tablet in landscape, where a
-// window sits on the page, the icons it painted, one page header once a new size relays the shell out, the capture once
-// it settled and nothing runs past its right edge, the same at each of the three sizes every screen is seen at, and the
-// room a list row's text leaves above the row's line.
+// window sits on the page, the icons it painted, the room a list row's text leaves above the row's line, one page header
+// once a new size relays the shell out, the capture once it settled and nothing runs past its right edge, and the same
+// at each of the three sizes every screen is seen at.
 import { type ElementHandle, expect, type Locator, type Page } from '@playwright/test';
 
 import { capture, horizontalOverflow, shown, untilStill } from './helpers';
@@ -145,6 +145,20 @@ export async function iconStates(page: Page): Promise<{ name: string; painted: b
   );
 }
 
+/** The room, in px, between the last line of a list row's text (its `ion-label`) and the line drawn under the row: the
+ *  inset one under the item's inner box, or the full one under the whole item. */
+export async function roomAboveRowLine(row: Locator): Promise<number> {
+  return row.evaluate((item) => {
+    const boxes = [...(item.shadowRoot?.querySelectorAll('.item-native, .item-inner') ?? [])];
+    const lined = boxes.find((box) => Number.parseFloat(getComputedStyle(box).borderBottomWidth) > 0);
+    const label = item.querySelector(':scope > ion-label');
+    if (!lined || !label) throw new Error('Not a list row with a text and a line under it.');
+    const text = label.lastElementChild ?? label;
+    const line = lined.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(lined).borderBottomWidth);
+    return line - text.getBoundingClientRect().bottom;
+  });
+}
+
 /** The capture once the screen settled and nothing scrolls sideways. */
 export async function settledCapture(page: Page, name: string): Promise<void> {
   await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
@@ -177,18 +191,4 @@ export async function capturedAtEachSize(page: Page, name: string, what: string)
     await capture(page, `${name}-${size.width}x${size.height}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-}
-
-/** The room, in px, between the last line of a list row's text (its `ion-label`) and the line drawn under the row: the
- *  inset one under the item's inner box, or the full one under the whole item. */
-export async function roomAboveRowLine(row: Locator): Promise<number> {
-  return row.evaluate((item) => {
-    const boxes = [...(item.shadowRoot?.querySelectorAll('.item-native, .item-inner') ?? [])];
-    const lined = boxes.find((box) => Number.parseFloat(getComputedStyle(box).borderBottomWidth) > 0);
-    const label = item.querySelector(':scope > ion-label');
-    if (!lined || !label) throw new Error('Not a list row with a text and a line under it.');
-    const text = label.lastElementChild ?? label;
-    const line = lined.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(lined).borderBottomWidth);
-    return line - text.getBoundingClientRect().bottom;
-  });
 }
