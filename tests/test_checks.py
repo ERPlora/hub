@@ -240,28 +240,6 @@ def test_a_sound_frontend_change_passes_with_the_borrowed_dependencies(head_tree
     assert f"checks: pnpm exec vitest related --run --passWithNoTests {PROBE_TS}" in output, output[-4000:]
 
 
-#: A Vitest test that runs in Node and loads @ionic/vue, which vitest.setup.ts replaces with a mock built on the original,
-#: as tests/e2e/live-streams.test.ts does through @erplora/ui/sdk.
-NODE_PROBE = "apps/demo/frontend/probe-node.test.ts"
-NODE_PROBE_TEST = """// @vitest-environment node
-import * as ionic from '@ionic/vue';
-import { expect, test } from 'vitest';
-
-test('loads the original of a module the setup replaces', () => {
-  expect(ionic.IonButton).toBeDefined();
-});
-"""
-
-
-@needs_lent_frontend
-def test_a_vitest_test_in_node_that_loads_the_original_of_a_mocked_module_passes_in_the_hook_s_tree(head_tree):
-    (head_tree / NODE_PROBE).write_text(NODE_PROBE_TEST, encoding="utf-8")
-    done = checks(head_tree, "fast", "HEAD", CHECKS_DEPENDENCIES_FROM=str(LENDER))
-    output = done.stdout + done.stderr
-    assert done.returncode == 0, output[-8000:]
-    assert f"✓ {NODE_PROBE}" in output, output[-4000:]
-
-
 #: A Python test that reads the component library as it loads, as the assistant card's tests read its texts.
 READS_UI_TEST = """from pathlib import Path
 
@@ -413,6 +391,36 @@ def test_nothing_in_the_hook_s_tree_s_node_modules_resolves_into_the_lender_s_ch
     assert entries, "the hook's tree has an empty node_modules"
     lender = LENDER.resolve()
     assert sorted(str(entry.relative_to(tree)) for entry in entries if entry.resolve().is_relative_to(lender))[:5] == []
+
+
+#: A Vitest test that runs in Node and loads @ionic/vue, which vitest.setup.ts replaces with a mock built on the original,
+#: as tests/e2e/live-streams.test.ts does through @erplora/ui/sdk.
+NODE_PROBE = "apps/demo/frontend/probe-node.test.ts"
+NODE_PROBE_TEST = """// @vitest-environment node
+import * as ionic from '@ionic/vue';
+import { expect, test } from 'vitest';
+
+test('loads the original of a module the setup replaces', () => {
+  expect(ionic.IonButton).toBeDefined();
+});
+"""
+
+
+@needs_lent_frontend
+def test_a_vitest_test_in_node_that_loads_the_original_of_a_mocked_module_passes_in_the_hook_s_tree(borrowed_tree):
+    tree, lent = borrowed_tree
+    (tree / NODE_PROBE).write_text(NODE_PROBE_TEST, encoding="utf-8")
+    done = subprocess.run(
+        ["pnpm", "exec", "vitest", "run", NODE_PROBE],
+        cwd=tree,
+        env={**os.environ, **lent},
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    output = done.stdout + done.stderr
+    assert (done.returncode, "Tests  1 passed (1)" in output) == (0, True), output[-4000:]
 
 
 def test_uv_run_in_the_hook_s_tree_runs_on_the_lent_environment_as_it_is(borrowed_tree, tmp_path):
