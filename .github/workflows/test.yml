@@ -4,7 +4,8 @@ name: test
 # deploy.yml on main and pre before it deploys), in five jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
 # each spread over its runner's CPUs with pytest-xdist, on the tests the job select chose), frontend (the SPA's lint, typecheck, Vitest and build),
 # scripts (workflow and script lints and the script tests), smoke (the browser smoke) and reports_runner (the tests of
-# the reports runner, reports_runner/). The job `test` waits for the five: called as the job `test`, its check is
+# the reports runner, reports_runner/). frontend and smoke wait for select too, which skips both on a working branch that
+# changes only the server's own files. The job `test` waits for them all: called as the job `test`, its check is
 # "test / test", the one main and pre require.
 
 on:
@@ -26,6 +27,8 @@ jobs:
   # folders, its own test modules and the few files only some tests read (the size allow list, the e2e specs, the
   # WORKBOOKs), the tests of those apps and of the apps that depend on them, those test modules and the tests that read
   # those files, in as few shards as they need. Anything it cannot work out runs the whole suite, with a warning in the log.
+  # And whether frontend and smoke run: not on a branch that changes only the server's own files, which the frontend never
+  # reads; the merge queue, main and pre give no base, so they run both.
   select:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -34,6 +37,7 @@ jobs:
     outputs:
       paths: ${{ steps.affected.outputs.paths }}
       shards: ${{ steps.affected.outputs.shards }}
+      frontend: ${{ steps.affected.outputs.frontend }}
     steps:
       # The whole history, origin/main included: the branch is compared with where it left it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -154,6 +158,8 @@ jobs:
           bash .github/scripts/pytest-shard.sh "$SHARD_INDEX" "$SHARD_TOTAL" 20 -q -n 4 --durations=20 "${paths[@]}"
 
   frontend:
+    needs: [select]
+    if: ${{ needs.select.outputs.frontend == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -227,6 +233,8 @@ jobs:
   # The smoke's groups enter here one at a time, each after three green runs in a row of this job: --spec names the
   # specs already in. Every group is in, so the job runs every @smoke test, as on the Mac.
   smoke:
+    needs: [select]
+    if: ${{ needs.select.outputs.frontend == 'true' }}
     runs-on: ubuntu-24.04
     # Measured from 14 min 12 s to 16 min 34 s a run, the stack included: twice the slowest, as GitHub's runners vary
     # that much on the same commit. A spec that enters measures it again.
@@ -307,11 +315,11 @@ jobs:
         working-directory: reports_runner
         run: uv run --locked pytest -q
 
-  # The check main and pre require ("test / test"): green only when the five jobs are. It runs even
-  # when one fails or is skipped, so the check never ends up skipped (which counts as passed). Not in a
-  # cancelled run (a newer push to the branch replaces it): it would wait for a runner and hold the new run.
+  # The check main and pre require ("test / test"): green only when every job is, but frontend and smoke when select
+  # skipped them. It runs even when one fails or is skipped, so the check never ends up skipped (which counts as passed).
+  # Not in a cancelled run (a newer push to the branch replaces it): it would wait for a runner and hold the new run.
   test:
-    needs: [python, frontend, scripts, smoke, reports_runner]
+    needs: [select, python, frontend, scripts, smoke, reports_runner]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -321,12 +329,20 @@ jobs:
       - name: Every test job passed
         env:
           RESULTS: >-
-            python=${{ needs.python.result }} frontend=${{ needs.frontend.result }} scripts=${{ needs.scripts.result }}
-            smoke=${{ needs.smoke.result }} reports_runner=${{ needs.reports_runner.result }}
+            select=${{ needs.select.result }} python=${{ needs.python.result }} frontend=${{ needs.frontend.result }}
+            scripts=${{ needs.scripts.result }} smoke=${{ needs.smoke.result }}
+            reports_runner=${{ needs.reports_runner.result }}
+          # Only once select has passed and said the branch changes only the server's own files.
+          SKIPPED_BY_SELECTION: ${{ needs.select.outputs.frontend == 'false' && 'frontend smoke' || '' }}
         run: |
           failed=""
           for result in $RESULTS; do
-            if [ "${result#*=}" != success ]; then
+            job="${result%%=*}"
+            outcome="${result#*=}"
+            if [ "$outcome" = skipped ] && [[ " $SKIPPED_BY_SELECTION " == *" $job "* ]]; then
+              continue
+            fi
+            if [ "$outcome" != success ]; then
               failed="$failed $result"
             fi
           done
@@ -334,4 +350,4 @@ jobs:
             echo "::error::not every test job passed:$failed"
             exit 1
           fi
-          echo "python, frontend, scripts, smoke and reports_runner passed"
+          echo "every test job passed${SKIPPED_BY_SELECTION:+ (skipped by select: $SKIPPED_BY_SELECTION)}"

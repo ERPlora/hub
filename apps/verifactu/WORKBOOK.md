@@ -128,7 +128,7 @@ móvil, tarjetas con el número de factura como título) con «Seq», «Factura�
 Anulación), «F.» (F1…R5), «Emisor», «Total», «Entorno» (Pruebas / Producción) y «Estado» (Pendiente,
 Enviado, Aceptado, Aceptado con errores, Rechazado, en una pastilla de color; junto a un alta rechazada o aceptada
 con errores, «Pendiente de subsanar» o «Subsanado», que abre el registro que la subsana: VERIFACTU-F24). Buscador
-«Buscar factura, emisor o NIF…» (número de secuencia, número de factura, nombre o NIF del emisor). Filtros de estado,
+«Buscar factura o NIF…» (número de secuencia, número de factura, nombre o NIF del emisor). Filtros de estado,
 tipo, tipo de factura, subsanación («Pendientes de subsanar» o «Subsanados»), entorno, fecha y total (en euros),
 tras el embudo de la tabla con su contador; un total que no
 es un importe, o una fecha «hasta» anterior a la «desde», se dice bajo su campo y no filtra. Lo último sellado
@@ -908,7 +908,7 @@ Pasos:
 1. En **Recuperación**, pulsa «Consultar AEAT» («Trabajando…»).
 2. El sistema pregunta a la AEAT, por la pasarela, por los registros de ese emisor del mes en curso.
 3. La tabla «Últimos registros en la AEAT» se llena y sale «Operación completada.».
-4. En la tabla, busca por factura, huella o CSV («Buscar factura, huella o CSV…»), ordena por cualquier columna y
+4. En la tabla, busca por factura, huella o CSV («Buscar factura o CSV…»), ordena por cualquier columna y
    filtra por «Estado» (Correcto, Aceptado con errores, Anulado) o por «Fecha» desde el embudo; sin coincidencias,
    «Sin resultados»; sin consulta todavía, «Sin datos de la AEAT. Pulsa «Consultar AEAT».».
 Entra: el NIF del emisor; la respuesta de la AEAT.

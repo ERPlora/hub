@@ -43,7 +43,7 @@
       "deviceZone": "Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: {zone}."
     },
     "list": {
-      "search": "Buscar nº, cliente o servicio…",
+      "search": "Buscar cliente, servicio…",
       "empty": "Sin citas para este día.",
       "emptyWeek": "Sin citas esta semana.",
       "loadError": "Error cargando citas",

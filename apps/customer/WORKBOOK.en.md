@@ -102,13 +102,13 @@ already had and with **Export CSV** you take them to a spreadsheet. Tap a row to
 your notes, their advertising permission, their allergies and their purchases.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8c7fc3dc774a -->
+<!-- from WORKBOOK.md sha256:f44fcbe486df -->
 At the top, four figures: "Customers", "Active", "VIP" and "Revenue" (what the live cards have spent, only to whoever sees the business totals).
-Below, the table: "Name", "Email", "Phone", "Stage" and "Spent"; search "Search name, phone or email…"
-(it also searches tax ID and company); filters by stage, source, active and spent ("From / To", in the
+Below, the table: "Name", "Email", "Phone", "Stage" and "Spent"; search "Search name or phone…"
+(it also searches email, tax ID and company); filters by stage, source, active and spent ("From / To", in the
 business's currency); sort by any column but "Email" and "Phone"; 50 per page. Whoever does not see the
-customers' contact details gets the table without "Email" or "Phone" and the search "Search name, tax ID or
-company…", which does not look into the email or the phone. In the bar, **Add** and **Import CSV** for whoever
+customers' contact details gets the table without "Email" or "Phone" and the search "Search name or tax ID…"
+(it also searches the company), which does not look into the email or the phone. In the bar, **Add** and **Import CSV** for whoever
 may manage cards, and **Export CSV** for whoever may export. Tapping a row opens the card.
 
 #### Customer card

@@ -81,7 +81,7 @@ describe('WaitlistPage', () => {
     expect(s.cells(0).slice(0, 7)).toEqual(['10/15/2026', '9:00 PM', 'Luis Pérez', '+34 600 333 444', '2', 'No', 'Waiting']);
     expect(s.cells(1).slice(2, 7)).toEqual(['Deleted customer', '+34 600 333 444', '2', 'Yes', 'Waiting']);
     expect(s.cells(2)[6]).toBe('Converted');
-    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Search guest, phone or email…', 'Add guest']);
+    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Search guest or phone…', 'Add guest']);
   });
 
   it('paints the guest’s phone as Customers does, in the list and in the cards (+34 600 333 444)', async () => {

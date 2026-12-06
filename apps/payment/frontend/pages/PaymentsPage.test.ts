@@ -1,6 +1,6 @@
 // Payments → Payments (WORKBOOK «Pantallas · Pagos»; PAYMENT-F02 to F06): «Outgoing payments», the live
 // `payment.payment.list` with Reference, Date, Beneficiary, Amount and Status (and Method in the column chooser),
-// «Search reference or beneficiary…», filters per column (the reference and the beneficiary by fragment, the date from
+// «Search reference…», filters per column (the reference and the beneficiary by fragment, the date from
 // / to, the amount from / to in the business's currency, the status by list), newest payment date first, 50 a page.
 // Each row offers the step it can take, named by what it does (Approve, Mark as sent, Mark as completed), and «Cancel
 // payment» while not finished; none on a finished one, and only what the person may do. «New payment» opens the form; a
@@ -89,7 +89,7 @@ describe('PaymentsPage', () => {
     expect(s.list()).toEqual([{ sort: '-payment_date', limit: 50, offset: 0 }]);
     await s.show(page(ROWS));
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Outgoing payments');
-    expect(s.prop('searchPlaceholder')).toBe('Search reference or beneficiary…');
+    expect(s.prop('searchPlaceholder')).toBe('Search reference…');
     expect(s.prop<{ add: string }>('labels').add).toBe('New payment');
     expect(s.prop<Array<{ key: string; label: string; hidden?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.hidden])).toEqual([
       ['reference', 'Reference', false],
@@ -349,7 +349,7 @@ describe('PaymentsPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pagos salientes');
-    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar referencia o beneficiario…', 'Nuevo pago']);
+    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar referencia…', 'Nuevo pago']);
     expect(s.cells(0).slice(1, 5).map((cell) => cell.replace(/[\u00a0\u202f]/g, ' '))).toEqual(['13/07/2026', 'Proveedor Norte SL', '250,00 €', 'Borrador']);
     expect(s.cells(1)[4]).toContain('Aprobado por Boss');
     expect(s.offered(APPROVED)).toEqual(['Marcar como enviado', 'Cancelar pago']);

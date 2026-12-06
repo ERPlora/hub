@@ -12,15 +12,15 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 
 ## Recorrido
 
-1. INVENTORY-F06 — la categoría «Postres».
-2. INVENTORY-F01 — «Tarta de queso», 5,50 €, en «Postres».
-3. INVENTORY-F30 — una imagen de la librería para la tarta.
+1. INVENTORY-F06 — la categoría «Mariscos», que la plantilla no trae.
+2. INVENTORY-F01 — «Gambas a la plancha», 32,00 €, en «Mariscos».
+3. INVENTORY-F30 — una imagen de la librería para las gambas.
 4. INVENTORY-F31 — una foto propia del plato del día.
-5. INVENTORY-F35 — la tarta lleva leche, huevo y gluten.
-6. INVENTORY-F02 — la tarta sube a 6,00 €.
+5. INVENTORY-F35 — la «Tarta de queso» de la plantilla lleva leche, huevo y gluten; las gambas, crustáceos.
+6. INVENTORY-F02 — la tarta sube de 5,50 € a 6,00 €.
 7. INVENTORY-F08 — las categorías en el orden en que se verán en el TPV.
 8. INVENTORY-F20 — solo las bebidas embotelladas llevan stock.
-9. INVENTORY-F26 — las gambas se venden al peso.
+9. INVENTORY-F26 — las gambas se venden al peso: 32,00 € el kilo.
 10. INVENTORY-F05 — ningún producto queda sin IVA.
 11. INVENTORY-F03 — se desactiva un plato de temporada.
 12. MODIFIER-F01, MODIFIER-F02 — los grupos «Punto de la carne» y «Extras».

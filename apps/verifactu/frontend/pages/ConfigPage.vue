@@ -161,6 +161,7 @@ async function removeCertificate(): Promise<void> {
         v-if="config.erplora_route_available"
         :value="tab"
         mode="md"
+        scrollable
         @ion-change="tab = $event.detail.value as 'erplora' | 'own'"
       >
         <ion-segment-button

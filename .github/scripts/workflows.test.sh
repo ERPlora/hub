@@ -127,17 +127,17 @@ tjobs = test.get("jobs", {})
 TEST_JOBS = ("python", "frontend", "scripts", "smoke", "reports_runner")
 check("test.yml has the jobs select, python, frontend, scripts, smoke, reports_runner and test",
       {"select", *TEST_JOBS, "test"} <= set(tjobs))
-check("frontend, scripts, smoke and reports_runner wait for nothing",
-      all(not needs(tjobs.get(name, {})) for name in TEST_JOBS[1:]))
+check("scripts and reports_runner wait for nothing (frontend and smoke: test-verdict.test.sh)",
+      all(not needs(tjobs.get(name, {})) for name in ("scripts", "reports_runner")))
 check("python waits only for select, which chooses its tests", needs(tjobs.get("python", {})) == ["select"])
-check("test (the required check) needs python, frontend, scripts, smoke and reports_runner",
-      set(needs(tjobs.get("test", {}))) == set(TEST_JOBS))
+check("test (the required check) needs select, python, frontend, scripts, smoke and reports_runner",
+      set(needs(tjobs.get("test", {}))) == {"select", *TEST_JOBS})
 check("test reports a red or skipped job, not a cancelled run", str(tjobs.get("test", {}).get("if", "")) == "${{ !cancelled() }}")
 # A red shard of python's matrix (or a red job) only turns "test / test" red if test reads every job's result and
 # nothing turns a failure into a pass on the way: no continue-on-error, on a job or on a step (hub#1185).
 test_results = "\n".join(str((step.get("env") or {}).get("RESULTS", "")) for step in steps(tjobs.get("test", {})))
-check("test reads the result of python (every shard), frontend, scripts, smoke and reports_runner",
-      all(f"{name}=${{{{ needs.{name}.result }}}}" in test_results for name in TEST_JOBS))
+check("test reads the result of select, python (every shard), frontend, scripts, smoke and reports_runner",
+      all(f"{name}=${{{{ needs.{name}.result }}}}" in test_results for name in ("select", *TEST_JOBS)))
 check("no job or step of test.yml continues on error, so no red shard is hidden",
       not any("continue-on-error" in job or any("continue-on-error" in step for step in steps(job))
               for job in tjobs.values()))
@@ -220,9 +220,9 @@ check("select runs scripts/affected_tests.py with test.yml's base into the step'
       and select_run[6:] == [">>", '"$GITHUB_OUTPUT"'])
 whole_suite = select_run[5] if len(select_run) > 5 and select_run[4] == "--shards" else ""
 check("the whole suite runs in at least 2 shards", whole_suite.isdigit() and int(whole_suite) >= 2)
-check("select hands on the step's paths and shards",
+check("select hands on the step's paths, shards and whether the branch reaches the frontend",
       select_job.get("outputs") == {name: f"${{{{ steps.{select_step.get('id')}.outputs.{name} }}}}"
-                                    for name in ("paths", "shards")})
+                                    for name in ("paths", "shards", "frontend")})
 select_checkout = next((step for step in steps(select_job) if "actions/checkout" in str(step.get("uses", ""))), {})
 check("select checks out the whole history, origin/main included, to find where the branch left it",
       (select_checkout.get("with") or {}).get("fetch-depth") == 0 and select_job.get("permissions") == {"contents": "read"})
