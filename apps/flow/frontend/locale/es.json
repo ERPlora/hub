@@ -1397,6 +1397,7 @@
       "schedule__week__confirm": "Confirmar el horario de la semana",
       "schedule__week__get": "Leer el horario de la semana",
       "schedule__week__set_day": "Cambiar un día del horario de la semana",
+      "schedule__week__set_days": "Cambiar varios días del horario de la semana",
       "service__assignment__assign": "Asignar un servicio a un profesional",
       "service__assignment__eligible": "Buscar quién puede hacer un servicio",
       "service__assignment__list": "Buscar quién hace cada servicio",

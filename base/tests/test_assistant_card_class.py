@@ -405,6 +405,7 @@ NOT_DRAWN = {
     "sale.sale.refund:allocations",
     "sale.sale.refund:lines",
     "schedule.week.set_day:intervals",
+    "schedule.week.set_days:days",
     "staff.schedule.create:days",
     "staff.schedule.update:days",
     "tax.rule.bulk_create:rules",
@@ -529,6 +530,7 @@ SAID_BY_NOBODY = {
     "service.service.bulk_create:services": _ROWS,
     "staff.member.bulk_create:members": _ROWS,
     "schedule.special_day.bulk_create:special_days": "said by its card's summary: each day, its name and its hours",
+    "schedule.week.set_days:days": "said by its card's summary: each run of days with its hours",
     "staff.schedule.create:days": "said by its card's summary: each run of days with its hours",
     "staff.schedule.update:days": "said by its card's summary: each run of days with its hours",
 }

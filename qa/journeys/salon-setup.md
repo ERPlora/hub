@@ -24,7 +24,7 @@ Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios ha
 8. SCHEDULE-F05 — el horario de verano, como cambio temporal.
 9. SCHEDULE-F13 — el horario de verano, corregido.
 10. SCHEDULE-F06 — un día especial que sobra, borrado.
-11. SCHEDULE-F07 — los festivos del año, pedidos al asistente.
+11. SCHEDULE-F07, SCHEDULE-F14 — al asistente: los festivos del año y, en una frase, la semana con las horas que ya tiene (lunes a viernes de 9:00 a 18:00, sábado de 9:00 a 14:00, domingo cerrado), en una sola tarjeta.
 12. SERVICE-F07 — la categoría «Manicura», que la plantilla no trae.
 13. SERVICE-F01 — «Corte y peinado», 30 minutos, 25,00 €.
 14. SERVICE-F02 — pasa a 45 minutos.

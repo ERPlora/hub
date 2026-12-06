@@ -160,6 +160,9 @@ msgstr "Esas fechas se solapan con el cambio temporal «%(reason)s» (%(start)s 
 msgid "There are no weekly opening hours to confirm."
 msgstr "No hay horario semanal que confirmar."
 
+msgid "Each weekday can appear only once."
+msgstr "Cada día de la semana solo puede aparecer una vez."
+
 # How the assistant's card names each datum of a write (the titles of the schemas, as the screens say them)
 msgid "Opening intervals"
 msgstr "Tramos horarios"
@@ -169,6 +172,9 @@ msgstr "Día especial"
 
 msgid "Override"
 msgstr "Cambio temporal"
+
+msgid "Week"
+msgstr "Semana"
 
 msgid "Confirm your opening hours"
 msgstr "Confirma tu horario"
@@ -200,6 +206,14 @@ msgstr "Cambiar los ajustes"
 msgctxt "schedule card"
 msgid "When"
 msgstr "Cuándo"
+
+msgctxt "schedule card"
+msgid "Closed"
+msgstr "Cerrado"
+
+msgctxt "schedule card"
+msgid "Open 24 hours"
+msgstr "Abierto 24 horas"
 
 msgid "Usual week"
 msgstr "Semana habitual"

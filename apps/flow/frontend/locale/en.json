@@ -1397,6 +1397,7 @@
       "schedule__week__confirm": "Confirm the weekly opening hours",
       "schedule__week__get": "Read the weekly opening hours",
       "schedule__week__set_day": "Change a day of the weekly opening hours",
+      "schedule__week__set_days": "Change several days of the weekly opening hours",
       "service__assignment__assign": "Give a service to a professional",
       "service__assignment__eligible": "Look for who can do a service",
       "service__assignment__list": "Look for who does each service",

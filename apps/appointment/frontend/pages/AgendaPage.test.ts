@@ -3,13 +3,14 @@
 // appointments — every one of them, in windows of 100 —, the agenda's rows, the blocks and the bookings
 // to confirm; a tapped slot books there, an appointment opens its panel, a drag moves it, and the row
 // actions run. An employee sees her own agenda, and is told when her account has no staff record.
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LanesOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
 import type { SettingsOut } from '../operations/settings';
 
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
+import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 import {
   EMPLOYEE,
   itPaintsTheTabsItsSessionOpens,
@@ -23,8 +24,10 @@ import AgendaToolbar from '../components/AgendaToolbar.vue';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
 import AppointmentList from '../components/AppointmentList.vue';
 import DayGrid from '../components/DayGrid.vue';
+import GridZoom from '../components/GridZoom.vue';
 import SeriesList from '../components/SeriesList.vue';
 import WeekBoard from '../components/WeekBoard.vue';
+import { ZOOM_KEY } from '../composables/useGridZoom';
 import AgendaPage from './AgendaPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { errorFrame } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
@@ -82,6 +85,16 @@ async function setup(session = OWNER) {
   const today = () => toolbar().props('today') as string;
   return { ...m, toolbar, today };
 }
+
+/** Who may see the agenda but book nothing. */
+const EMPLOYEE_WITHOUT_BOOKING = {
+  ...EMPLOYEE,
+  permissions: EMPLOYEE.permissions.filter((p) => !p.startsWith('appointment.add_')),
+};
+
+// The browser's storage, where the agenda's size is kept (the test environment has none).
+beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
+afterEach(() => vi.unstubAllGlobals());
 
 describe('AgendaPage', () => {
   it('follows today’s appointments on the business’s clock, its rows, its blocks and what waits for confirmation', async () => {
@@ -209,6 +222,30 @@ describe('AgendaPage', () => {
     expect(s.params(LIST)[0]).toMatchObject({ date_from: '2026-10-19', date_to: '2026-10-25' });
     await s.result('appointment.agenda.lanes', LANES);
     expect(s.wrapper.findComponent(WeekBoard).props('days')).toHaveLength(7);
+  });
+
+  // APPOINTMENT-F29: the size of «By professional · Day», remembered on this device; the week board has none.
+  it('«By professional · Day» zooms in and out, and this device keeps the size', async () => {
+    const s = await setup();
+    s.toolbar().vm.$emit('update:view', 'staff');
+    await settle();
+    await s.result('appointment.agenda.lanes', LANES);
+    expect(s.wrapper.findComponent(DayGrid).props('pxPerMinute')).toBe(2);
+    s.wrapper.findComponent(GridZoom).vm.$emit('zoomIn');
+    await settle();
+    expect(s.wrapper.findComponent(DayGrid).props('pxPerMinute')).toBe(3);
+    expect(localStorage.getItem(ZOOM_KEY)).toBe('3');
+    expect(s.wrapper.findComponent(GridZoom).props()).toEqual({ canZoomIn: true, canZoomOut: true });
+    s.toolbar().vm.$emit('update:span', 'week');
+    await settle();
+    expect(s.wrapper.findComponent(GridZoom).exists()).toBe(false);
+
+    const again = await setup(EMPLOYEE_WITHOUT_BOOKING);
+    again.toolbar().vm.$emit('update:view', 'staff');
+    await settle();
+    await again.result('appointment.agenda.lanes', LANES);
+    expect(again.wrapper.findComponent(DayGrid).props('pxPerMinute'), 'without the right to book, too').toBe(3);
+    expect(again.wrapper.findComponent(GridZoom).exists()).toBe(true);
   });
 
   // When the agenda's rows cannot load, «By professional» says so with «Retry» instead of hiding the day's appointments

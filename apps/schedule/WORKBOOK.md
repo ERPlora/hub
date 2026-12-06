@@ -194,6 +194,7 @@ atrás la cierra sin preguntar (BASE-F05).
 | SCHEDULE-F11 | Dar el horario de unos días a Citas | hecho (lo leen Citas y Reservas) |
 | SCHEDULE-F12 | Partir de una semana por defecto al activar | hecho (al crear las tablas) |
 | SCHEDULE-F13 | Corregir un día especial o un cambio temporal | hecho (servidor y pantalla) |
+| SCHEDULE-F14 | Fijar el horario de varios días a la vez | hecho (asistente y API) |
 
 ### SCHEDULE-F01 Ver el horario de la semana
 Estado: hecho (servidor y pantalla)
@@ -250,8 +251,8 @@ se le ha enseñado.
 Sale: la semana marcada como confirmada, sin cambiar ni una hora, y un aviso `schedule.week.updated`. Desde
 entonces la semana rige también las reservas de mesa (SCHEDULE-F12). Confirmar dos veces no cambia nada ni
 avisa. «Confirma tu horario» queda «Hecho» en el Inicio sin recargar; también si en vez de confirmar se
-guarda un día (SCHEDULE-F02), aunque sea como cerrado. Cambiar «Semana empieza», un día especial o un
-cambio temporal no confirma la semana. El paso hecho sigue en la lista con la misma línea, que no nombra
+guarda un día (SCHEDULE-F02) o varios a la vez (SCHEDULE-F14), aunque sea como cerrado. Cambiar «Semana
+empieza», un día especial o un cambio temporal no confirma la semana. El paso hecho sigue en la lista con la misma línea, que no nombra
 ningún día ni ninguna hora: el asistente dice que está hecho y, si se le pregunta qué horario hay, lo lee
 en Horarios (SCHEDULE-F01), nunca del paso (BASE-F12).
 Si falla: arriba de la tabla: «No hay horario semanal que confirmar.» si no hay ningún día guardado (no se llega
@@ -444,6 +445,27 @@ otra persona lo borró mientras tanto, «Ese día especial no existe en este neg
 existe en este negocio.».
 Implicados: Citas, Reservas
 
+### SCHEDULE-F14 Fijar el horario de varios días a la vez
+Estado: hecho (asistente y API)
+Actor: propietario, administrador, responsable, asistente, API
+Pantalla: asistente
+Pasos:
+1. Dile al asistente el horario de varios días, o de la semana entera, en una frase («abrimos de martes a domingo de
+   12:00 a 23:30 y cerramos los lunes»).
+2. Sale una sola tarjeta para todos esos días, como se repasa la semana en Google Business Profile o en Square: cada
+   tanda de días seguidos con el mismo horario va en una línea, con sus días por su nombre y sus horas («Lunes ·
+   Cerrado», «Martes – Domingo · 12:00–23:30»); un día abierto 24 horas dice «Abierto 24 horas».
+3. Acepta la tarjeta: todos los días se guardan a la vez.
+Entra: de uno a siete días, cada uno una sola vez (el asistente también entiende «el lunes»), cada uno con lo mismo
+que un día de SCHEDULE-F02: cerrado, abierto 24 horas o sus tramos, hasta 12.
+Sale: los tramos de cada día enviado, que **sustituyen** a los anteriores; los días que no se envían se quedan como
+estaban. Un aviso `schedule.week.updated` por cada día, como si se guardaran uno a uno, y la semana queda confirmada
+(SCHEDULE-F03).
+Si falla: no se guarda ningún día. Un día con tramos que no valen se rechaza con los mensajes de SCHEDULE-F02, debajo
+de ese día (`days.<n>.intervals`); un día repetido (también «lunes» y «monday»), con «Cada día de la semana solo puede
+aparecer una vez.»; una lista vacía o de más de siete días, también se rechaza.
+Implicados: SCHEDULE-F02, SCHEDULE-F03, BASE-F97, BASE-F101
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien habla) y
@@ -473,6 +495,7 @@ de verano»). Lo que quien pregunta no puede ver no sale.
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Fija los tramos de un día de la semana | cambiar el horario | F02 | `schedule.week.set_day` |
+| Fija los tramos de varios días de la semana a la vez | cambiar el horario | F14 | `schedule.week.set_days` |
 | Confirma la semana guardada | cambiar el horario | F03 | `schedule.week.confirm` |
 | Crea un día especial | añadir | F04 | `schedule.special_day.create` |
 | Crea hasta 366 días especiales de golpe | añadir | F07 | `schedule.special_day.bulk_create` |
@@ -487,7 +510,7 @@ de verano»). Lo que quien pregunta no puede ver no sale.
 
 | Aviso | Cuándo | Qué lleva | Servicio |
 |---|---|---|---|
-| Semana cambiada | Guardar un día; confirmar la semana | El día (`weekday`) o nada al confirmar | `schedule.week.updated` |
+| Semana cambiada | Guardar un día (uno por día al guardar varios a la vez); confirmar la semana | El día (`weekday`) o nada al confirmar | `schedule.week.updated` |
 | Día especial nuevo | Crearlo (uno por día en la carga de golpe) | Cuál (`id`) y su fecha | `schedule.special_day.created` |
 | Día especial corregido | Corregirlo con algún cambio | Cuál (`id`) y su fecha | `schedule.special_day.updated` |
 | Día especial borrado | Borrarlo | Cuál (`id`) | `schedule.special_day.deleted` |
@@ -610,7 +633,7 @@ horario» de «Termina de configurar tu negocio» (SCHEDULE-F03).
 - **El paso del Inicio**: `ScheduleConfig.setup` declara el `setup`: clave `schedule.hours`, sobre
   `schedule.settings.get`, hecho con `hours_confirmed`, orden 101, sin `required` (nivel «Recomendado»),
   permiso `schedule.change`, ruta `/schedule/hours` y `refresh_on` `schedule.week.updated`, el único aviso de las
-  dos escrituras que ponen la marca (guardar un día y confirmar). La marca no se quita nunca (no hay operación que
+  escrituras que ponen la marca (guardar uno o varios días y confirmar). La marca no se quita nunca (no hay operación que
   borre un día de la semana), así que el paso no vuelve a pendiente. Sin paneles ni campana. Pruebas: `tests/test_apps.py` y `tests/test_integration_home.py` (con `base` real y dos hubs).
 
 ## Lo que queda fuera
