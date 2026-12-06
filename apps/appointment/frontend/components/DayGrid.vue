@@ -6,7 +6,7 @@
 // has none); tapping an appointment opens it; dragging one moves it to another time or column with pointer events (a
 // finger holds it 400 ms first, as Vagaro asks, so a scroll moves nothing). A drag snaps to the slot interval, lands in
 // the column under the pointer, never in the past or outside the window, and only what may still move drags; the
-// server decides.
+// server decides. Its size (APPOINTMENT-F29) is the page's: the pixels a minute takes down.
 import { InlineFeedback } from '@erplora/ui/components';
 import type { OutputOf } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
@@ -39,6 +39,8 @@ const props = defineProps<{
   canBook: boolean;
   /** May move appointments (each one also has to allow it). */
   canMove: boolean;
+  /** Pixels a minute takes down the grid (`useGridZoom`). */
+  pxPerMinute: number;
 }>();
 
 const emit = defineEmits<{
@@ -50,8 +52,6 @@ const emit = defineEmits<{
 const t = useT();
 const locale = useLocale();
 
-/** 120 px an hour, as the market's agendas: half an hour holds three lines, the customer and the service. */
-const PX_PER_MINUTE = 2;
 /** A line of an appointment or a blocked period (`line-height: 1rem`), and their padding above and below. */
 const LINE_PX = 16;
 const PADDING_PX = 6;
@@ -59,7 +59,7 @@ const UNASSIGNED = 'unassigned';
 
 const windowStart = computed(() => props.startHour * 60);
 const windowEnd = computed(() => props.endHour * 60);
-const height = computed(() => (windowEnd.value - windowStart.value) * PX_PER_MINUTE);
+const height = computed(() => (windowEnd.value - windowStart.value) * props.pxPerMinute);
 const hours = computed(() => Array.from({ length: props.endHour - props.startHour }, (_, i) => props.startHour + i));
 
 interface Lane {
@@ -132,7 +132,7 @@ function vertical(startMinute: number, minutes: number): Span | null {
   const from = Math.max(startMinute, windowStart.value);
   const to = Math.min(startMinute + minutes, windowEnd.value);
   if (to <= from) return null;
-  return { top: (from - windowStart.value) * PX_PER_MINUTE, height: (to - from) * PX_PER_MINUTE };
+  return { top: (from - windowStart.value) * props.pxPerMinute, height: (to - from) * props.pxPerMinute };
 }
 
 const px = (span: Span): Record<string, string> => ({ top: `${span.top}px`, height: `${span.height}px` });
@@ -148,7 +148,7 @@ const closedSpans = computed(() =>
 
 const scroller = ref<HTMLElement | null>(null);
 const startsAt = () => ({ day: props.day, zone: props.zone, now: props.now, closed: closed.value, windowStart: windowStart.value });
-useGridStart(scroller, startsAt, PX_PER_MINUTE);
+useGridStart(scroller, startsAt, () => props.pxPerMinute);
 
 const step = computed(() => Math.max(5, props.slotInterval));
 const slots = computed(() => {
@@ -189,7 +189,7 @@ function blockStyle(row: AppointmentRow): Record<string, string> {
   const across = placed.value.get(row.id) ?? { left: 0, width: 100 };
   const style = { ...px(spanOf(row) ?? { top: 0, height: 0 }), left: `${across.left}%`, width: `${across.width}%` };
   if (drag.value?.item.id !== row.id) return style;
-  return { ...style, transform: `translate(${drag.value.dx}px, ${movedMinutes(drag.value) * PX_PER_MINUTE}px)`, zIndex: '5' };
+  return { ...style, transform: `translate(${drag.value.dx}px, ${movedMinutes(drag.value) * props.pxPerMinute}px)`, zIndex: '5' };
 }
 
 const visibleRows = (lane: Lane) => props.appointments.filter((row) => laneKeyOf(row) === lane.key && spanOf(row));
@@ -216,7 +216,7 @@ const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit'
 // ── Dragging ──────────────────────────────────────────────────────────────────────────────────
 
 /** How far down a drag has gone, in minutes snapped to the slot interval. */
-const movedMinutes = ({ dy }: Dragged<AppointmentRow>): number => Math.round(dy / PX_PER_MINUTE / step.value) * step.value;
+const movedMinutes = ({ dy }: Dragged<AppointmentRow>): number => Math.round(dy / props.pxPerMinute / step.value) * step.value;
 
 /** The column under `x`: the first one past either end. */
 function laneAt(x: number): Lane | undefined {
@@ -293,7 +293,7 @@ const label = (row: AppointmentRow): string =>
             :key="hour"
             class="day-grid__hour"
             data-testid="appointment-grid-hour"
-            :style="{ height: `${60 * PX_PER_MINUTE}px` }"
+            :style="{ height: `${60 * pxPerMinute}px` }"
           >{{ formatTime(`${pad(hour)}:00`, locale) }}</span>
         </div>
         <div
@@ -304,7 +304,7 @@ const label = (row: AppointmentRow): string =>
           :data-lane="lane.key"
           role="group"
           :aria-label="lane.name"
-          :style="{ height: `${height}px`, backgroundSize: `100% ${60 * PX_PER_MINUTE}px` }"
+          :style="{ height: `${height}px`, backgroundSize: `100% ${60 * pxPerMinute}px` }"
         >
           <template v-if="canBook">
             <button
