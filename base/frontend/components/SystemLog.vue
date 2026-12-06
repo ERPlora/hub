@@ -28,7 +28,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
     label: t('base.system.log.columns.level'),
     cell: 'level',
     // «Información», the longest level, in its pill.
-    minWidth: '7rem',
+    minWidth: '6.5rem',
     sortValue: (row) => LEVELS.indexOf(row.level),
     filter: { type: 'select', options: LEVELS.map((value) => ({ value, label: t(`base.system.log.levels.${value}`) })) },
   },

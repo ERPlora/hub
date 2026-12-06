@@ -163,9 +163,9 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await page.goto(`${A}/system#logs`);
       await expect(testid(page, 'tab-logs')).toHaveClass(/segment-button-checked/);
       // What happened is on the screen at every size, never pushed past its right edge: on a phone, under its row.
-      const level = shown(page).locator('[data-testid="system-log-level"]', { hasText: 'Error' }).first();
-      await expect(level).toBeVisible();
-      const failed = shown(page).locator('tr.data-table__row', { has: level });
+      const errorLevel = page.locator('[data-testid="system-log-level"]', { hasText: 'Error' });
+      await expect(shown(page).locator(errorLevel).first()).toBeVisible();
+      const failed = shown(page).locator('tr.data-table__row', { has: errorLevel }).first();
       await expectInOpenedRow(page, failed, (opened) =>
         expect(opened.getByText('Invoicing could not take it: it is in Failed events.').first()).toBeInViewport(ONE_LOOK),
       );
