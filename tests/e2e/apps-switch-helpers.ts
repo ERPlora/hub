@@ -37,3 +37,9 @@ export async function expectSwitch(page: Page, id: string, state: { checked: boo
   await expect(appSwitch(page, id)).toHaveJSProperty('disabled', state.disabled);
   if (state.note !== undefined) await expect(appNote(page, id)).toHaveText(state.note);
 }
+
+/** `id`'s row reads `text` as its state, in the row or, where its column does not fit, under it. */
+export async function expectAppState(page: Page, id: string, text: string): Promise<void> {
+  await reachSwitch(page, id);
+  await expect(inRowOrUnder(page, id, '[data-testid="apps-state"]')).toHaveText(text);
+}
