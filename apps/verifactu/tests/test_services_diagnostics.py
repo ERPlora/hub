@@ -5,7 +5,8 @@ from django.utils import translation
 
 from apps.invoice.models import Invoice
 from apps.verifactu import gateway
-from apps.verifactu.models import Config, Record
+from apps.verifactu.models.config import Config
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, run
 from apps.verifactu.tests.write_checks import code_of
 

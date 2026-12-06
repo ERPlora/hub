@@ -228,7 +228,7 @@ def put_photo(client, hub, version, **blocks):
 
 @HUB_DB
 def test_a_photo_applies_while_verifactu_is_off_and_its_block_waits_until_it_is_on(client, registered_a):
-    from apps.verifactu.models import Config
+    from apps.verifactu.models.config import Config
 
     approved = {"status": "approved", "updated_at": "2026-10-15T10:00:00Z", "reason": ""}
     set_rows(staff="on*")

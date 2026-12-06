@@ -13,7 +13,8 @@ import pytest
 from django.utils import timezone
 from live.models import OutboxEvent
 
-from apps.verifactu.models import Chain, Record
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, manual
 from base import catalog, worker
 from base.catalog.register_apps import RegisterResult

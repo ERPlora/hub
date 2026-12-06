@@ -11,7 +11,7 @@ from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.verifactu import certificates, gateway
-from apps.verifactu.models import OwnCertificate
+from apps.verifactu.models.config import OwnCertificate
 from apps.verifactu.tests.conftest import FIXTURES, b64, make_p12, manual, run
 
 ISSUER_NIF = "B12345674"

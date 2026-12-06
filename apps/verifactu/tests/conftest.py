@@ -29,7 +29,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get
 
 from apps.verifactu import certificates, gateway
-from apps.verifactu.models import OwnCertificate
+from apps.verifactu.models.config import OwnCertificate
 from base import scheduler
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import (

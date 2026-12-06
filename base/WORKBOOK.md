@@ -2877,8 +2877,8 @@ Pantalla: Asistente
 Pasos:
   1. Con la sesión abierta, pulsa los destellos «Asistente» de la barra de arriba, al lado de la campana. Volver a
      pulsarlos lo cierra. En una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto, que le deja
-     unos 460 px), los destellos y «Mis apps» van en «⋮» («Más acciones»), para que el título
-     se lea entero, y la campana y el «?» de la ayuda se quedan a la vista: ahí, «Asistente» abre el panel en cuanto el
+     unos 460 px), los destellos, «Mis apps» y el «?» de la ayuda van en «⋮» («Más acciones»), para que el título
+     se lea entero, y la campana se queda a la vista: ahí, «Asistente» abre el panel en cuanto el
      menú termina de cerrarse, así que lo que se escribe enseguida va a la caja del chat y el Intro lo envía.
   2. El panel entra por la derecha. En una tableta o un ordenador ocupa una columna al lado de la pantalla y la
      empuja: se puede seguir trabajando con el panel abierto, y la pantalla se coloca por el ancho que le queda (en la
@@ -4029,7 +4029,9 @@ de ayuda
 Pasos:
   1. En un módulo con la ayuda lista y en las pantallas propias del Hub (Inicio, Empleados, la ficha de una persona, lo
      que permite un rol, Archivos, Apps, Sistema, Ajustes, Mi perfil y Soporte), arriba a la derecha, junto al asistente, está el
-     botón «?» («Ayuda»), también al volver atrás. No sale en un módulo cuya ayuda aún no está lista, en una pantalla sin
+     botón «?» («Ayuda»), también al volver atrás. En una pantalla estrecha (el móvil, o la tableta con el panel del
+     asistente abierto) es la fila «Ayuda» de «⋮» («Más acciones»), la última, y abre la ayuda en cuanto el menú termina
+     de cerrarse. No sale en un módulo cuya ayuda aún no está lista, en una pantalla sin
      ayuda (la documentación de la API), en la de «Sin acceso» ni a quien no puede ver el Inicio.
   2. Al pulsarlo se abre la ventana «Ayuda · <módulo>», con el icono del módulo («Ayuda · ERPlora» en una pantalla del
      Hub), centrada en una tableta o un ordenador y desde abajo en un móvil. Nunca se abre sola, y se cierra al pasar a
@@ -5357,9 +5359,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez; la
   ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
-  `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpEntry.vue`
-  pinta el «?» en la barra de la página visible y abre `HelpWindow.vue` (con `HelpContent.vue` y `HelpFlowList.vue`, en
-  `base/frontend/components/`); `base/frontend/lib/help.ts` guarda lo leído por módulo e idioma hasta que se recarga la
+  `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`
+  pinta el «?» como la última pieza de base en la barra (`TopbarChrome.vue`, que el shell pliega en «⋮» en una pantalla
+  estrecha) y `HelpEntry.vue`, junto al panel, abre `HelpWindow.vue` (con `HelpContent.vue` y `HelpFlowList.vue`, en
+  `base/frontend/components/`); los dos leen de `base/frontend/lib/help.ts` qué ayuda tiene la pantalla y si está abierta; `base/frontend/lib/help.ts` guarda lo leído por módulo e idioma hasta que se recarga la
   página, y `tests/e2e/base-help.spec.ts` la recorre en tres tamaños (`tests/e2e/base-help-video.spec.ts`, con el
   vídeo de Inventario en el reproductor de YouTube de verdad). El idioma es `ctx.language`:
   el original, `SOURCE_LANGUAGE` (`es`), se lee de `WORKBOOK.md`, y cualquier otro de `WORKBOOK.<idioma>.md` solo si

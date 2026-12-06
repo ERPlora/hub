@@ -15,7 +15,8 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.verifactu import events, gateway
-from apps.verifactu.models import Environment, Event
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Environment
 from apps.verifactu.queries.country import refuse_outside_spain
 from apps.verifactu.queries.records import find_invoice, summary
 from apps.verifactu.queries.route import (

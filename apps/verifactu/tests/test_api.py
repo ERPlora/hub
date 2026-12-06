@@ -12,7 +12,8 @@ from live.ninja import ensure_api_parity
 
 from apps.verifactu import certificates
 from apps.verifactu.api import router
-from apps.verifactu.models import OwnCertificate, Record
+from apps.verifactu.models.config import OwnCertificate
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HOST, HUB_DB, A, B, b64, make_p12, manual
 from config.api import api
 

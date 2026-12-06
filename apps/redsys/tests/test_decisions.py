@@ -11,7 +11,7 @@ from live.models import OutboxEvent
 from apps.redsys.models import Payment, Refund
 from apps.sale.models.orders import Order
 from apps.sale.models.sales import Sale
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import ISSUER
 from base.models import Membership
 from base.permissions import access_for

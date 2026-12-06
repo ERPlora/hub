@@ -17,7 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import Scope
 from live.errors import Conflict
 
-from apps.verifactu.models import Config, Environment
+from apps.verifactu.models.config import Config, Environment
 from base import operations as platform
 
 #: What keeps a business on ERPlora's route from going live while the route is closed to it.

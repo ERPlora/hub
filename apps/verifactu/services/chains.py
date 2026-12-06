@@ -10,7 +10,9 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.verifactu import aeat, chain, events
-from apps.verifactu.models import Chain, Event, Record
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.records import Record
 from apps.verifactu.queries.country import refuse_outside_spain
 from apps.verifactu.queries.route import config_row, issuer_identity
 from apps.verifactu.schemas.chains import (

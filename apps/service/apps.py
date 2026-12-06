@@ -164,6 +164,8 @@ class ServiceConfig(LiveAppConfig):
             "SERVICE-F13": {"es": ["oD_kZLu2xYQ"], "en": ["3XPQhS5SNrc"]},
             "SERVICE-F31": {"es": ["zX1YGJDGZgs"], "en": ["P2zoniTyTbU"]},
             "SERVICE-F32": {"es": ["zX1YGJDGZgs"], "en": ["P2zoniTyTbU"]},
+            "SERVICE-F34": {"es": ["iwYWp1dXD4M"], "en": ["ySTtkglGMOk"]},
+            "SERVICE-F35": {"es": ["iwYWp1dXD4M"], "en": ["ySTtkglGMOk"]},
         },
     )
 

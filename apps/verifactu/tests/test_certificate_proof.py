@@ -18,7 +18,10 @@ from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.verifactu import aeat, certificates, gateway
-from apps.verifactu.models import Event, OwnCertificate, Record, SendControl
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import OwnCertificate
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, answering, b64, codes, make_p12, run, ticket
 
 pytestmark = HUB_DB

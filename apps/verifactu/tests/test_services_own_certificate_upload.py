@@ -9,7 +9,9 @@ from django.utils import timezone
 from live.errors import Conflict, PermissionDenied
 
 from apps.verifactu import certificates, gateway, queries
-from apps.verifactu.models import Event, OwnCertificate, Record
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import OwnCertificate
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, A, answering, b64, ctx_for, make_p12, run
 from apps.verifactu.tests.write_checks import ISSUER_NIF, code_of, create, outbox, query_reply, ticket, upload
 
