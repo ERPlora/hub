@@ -76,7 +76,14 @@ const blocked = computed(() => blockingError(error.value));
 const options = (values: readonly string[], prefix: string) => values.map((value) => ({ value, label: t(`${prefix}.${value}`) }));
 
 const columns = computed<DataTableColumn<TicketRowOut>[]>(() => [
-  { key: 'number', label: t('kitchen.tickets.columns.number'), sortable: true, format: (_, r) => `#${r.short_number} ${r.label}`.trim() },
+  {
+    key: 'number',
+    label: t('kitchen.tickets.columns.number'),
+    sortable: true,
+    // Room for a long destination to read whole («#0013 Terraza exterior 12») before another column stays.
+    minWidth: '13rem',
+    format: (_, r) => `#${r.short_number} ${r.label}`.trim(),
+  },
   {
     key: 'order_type',
     label: t('kitchen.tickets.columns.type'),
