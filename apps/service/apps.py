@@ -157,6 +157,7 @@ class ServiceConfig(LiveAppConfig):
             "SERVICE-F02": {"es": ["LbOhuQ82bpw"], "en": ["RncbXpYLq-I"]},
             "SERVICE-F03": {"es": ["Vr7GaLsXYy0"], "en": ["Ul5ANHNCxTo"]},
             "SERVICE-F04": {"es": ["LbOhuQ82bpw"], "en": ["RncbXpYLq-I"]},
+            "SERVICE-F05": {"es": ["RWYUlcw0l1E"], "en": ["Qsj0GNWpM4s"]},
             "SERVICE-F07": {"es": ["lSNrQpprRDU"], "en": ["VXDOqc0EWU8"]},
             "SERVICE-F08": {"es": ["lSNrQpprRDU"], "en": ["VXDOqc0EWU8"]},
             "SERVICE-F12": {"es": ["oD_kZLu2xYQ"], "en": ["3XPQhS5SNrc"]},
