@@ -216,7 +216,7 @@ ERPlora files on behalf of businesses, the tab "ERPlora files for you" lets you 
 once signed, send it for review, and says what status it is in. Only whoever sets up VeriFactu uploads or sends anything.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1c3f995f1be8 -->
+<!-- from WORKBOOK.md sha256:8773bf3e4bb1 -->
 Menu **VeriFactu → Configuration**. Title "VeriFactu configuration". With ERPlora's route available, two tabs,
 the two routes:
 - **"ERPlora files for you"** (opens by default): "Representation
@@ -256,6 +256,9 @@ notice is the same as with the tabs. The encryption note does not mention ERPlor
 In a business outside Spain, on top shows "VeriFactu is only for businesses in Spain." as the only reason: "ERPlora
 files for you", if available, shows neither the authorisation nor the procedure, and the certificate only shows its
 status, without uploading or removing it.
+In ERPlora's own business, with ERPlora's issuer, "ERPlora files for you" asks for no authorisation: it says "ERPlora
+files its own billing records with the tax agency, under its own seal: there is no authorisation to sign.", without
+the authorisation's status or the procedure.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:1f32e4961e0a -->
@@ -266,7 +269,7 @@ the AEAT without sending anything, create a test invoice while in testing and re
 ERPlora signs for the version of the system you run, with the identifying data every record carries.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bcc7de3e4474 -->
+<!-- from WORKBOOK.md sha256:082815cc9ee5 -->
 Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
 - **"Sending"**: with ERPlora's route available, a sentence with its icon says which route the records go out by
   and what is missing (VERIFACTU-F04), with "Open Configuration": with your certificate, "You file directly with the
@@ -275,7 +278,8 @@ Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
   your signed authorisation is approved."; by ERPlora in testing without it, "ERPlora files your test records with
   its seal. To go live, upload your business certificate or get ERPlora to approve your signed authorisation."; by
   ERPlora in production without it, "ERPlora files on your behalf with its seal, but your signed authorisation is not
-  approved: your records wait until it is.". Below, "AEAT environment" with the pill "Testing (AEAT test)" or "Production" and, as the case may be, "Go live" (with
+  approved: your records wait until it is."; in ERPlora's own business, with ERPlora's issuer, "ERPlora files its own
+  billing records with the tax agency, under its own seal: there is no authorisation to sign.". Below, "AEAT environment" with the pill "Testing (AEAT test)" or "Production" and, as the case may be, "Go live" (with
   "It cannot go live yet:" and what is missing, if something is missing) or "Back to testing" with its explanation
   and its confirmation; in production, "New sales and invoices are refused until this is fixed:" and the reason, if
   there is no route to the AEAT, and "Records are waiting:" and why, if they wait.
@@ -446,7 +450,7 @@ door is refused.
 Involved: VERIFACTU-F04, VERIFACTU-F08
 
 ### VERIFACTU-F04 Know who files: my certificate or ERPlora
-<!-- from WORKBOOK.md sha256:6b1deb04a7b2 -->
+<!-- from WORKBOOK.md sha256:ffa0e7b9f846 -->
 Status: done — the route is not chosen: the certificate decides it and it is fixed on going live
 Actor: administrator
 Screen: Settings
@@ -465,7 +469,10 @@ Steps:
    possible with the own certificate. Testing without a certificate, demos included, keeps
    going out with the seal, and whoever is already live through it keeps sending and cancelling through it. ERPlora's
    own business is not affected: it always files with the seal.
-5. In a business outside Spain, on top it says "VeriFactu is only for businesses in Spain.".
+5. In ERPlora's own business, with ERPlora's issuer, the seal presents its own records in its own name, without an
+   authorisation: "Sending" says so and waits for no authorisation, the same rule by which "Test the connection"
+   answers that it can send.
+6. In a business outside Spain, on top it says "VeriFactu is only for businesses in Spain.".
 In: the uploaded certificate (VERIFACTU-F02, F03), the environment and, from the account, the authorisation's status.
 Out: the route each record goes out by, in `verifactu.config.get` (`route`); on going live, kept.
 If it fails: there is nothing to choose and nothing to refuse. What is missing to send is said by "Records are
@@ -473,7 +480,7 @@ waiting:", and what is missing to go live, by the list "It cannot go live yet:",
 Involved: VERIFACTU-F02, VERIFACTU-F03, VERIFACTU-F05, VERIFACTU-F08
 
 ### VERIFACTU-F05 Sign and upload the representation authorisation so ERPlora files
-<!-- from WORKBOOK.md sha256:0a67eb208434 -->
+<!-- from WORKBOOK.md sha256:16dafd1a97bc -->
 Status: done — uploaded in the Hub, reviewed by staff in the SaaS and the status comes back in the snapshot
 Actor: administrator ("configure" permission)
 Screen: Configuration
@@ -494,7 +501,9 @@ Steps:
    (with the reason) or "Revoked".
 7. In a business outside Spain it is not offered: on top it says "VeriFactu is only for businesses in Spain." and
    the tab shows neither the authorisation nor the procedure.
-8. To whoever asks the assistant for ERPlora to file on the business's behalf, the assistant explains these steps.
+8. In ERPlora's own business, with ERPlora's issuer, it is not offered: ERPlora files its own records and the tab
+   says so, without the authorisation or the procedure.
+9. To whoever asks the assistant for ERPlora to file on the business's behalf, the assistant explains these steps.
    Where ERPlora does not file on behalf of businesses, it does not offer them: it says "ERPlora does not file on
    behalf of businesses for now: file with your own certificate." and explains how to upload it in the "My certificate" tab.
 In: Invoicing's issuer (the taxpayer), the representative, the document type and the PDFs in base64

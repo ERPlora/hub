@@ -36,6 +36,10 @@ class ConfigOut(Schema):
     erplora_route_available: bool = Field(
         description="ERPlora's route is open to this business here; if not, only the own certificate goes live."
     )
+    presents_own_records: bool = Field(
+        description="ERPlora's own business, whose records ERPlora's seal presents in its own name: there is no "
+        "signed authorisation to sign or wait for."
+    )
     production_since: dt.datetime | None = Field(description="When it went live.")
     production_open: bool = Field(description="This server lets a business go live.")
     can_go_back: bool = Field(
