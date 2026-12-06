@@ -205,14 +205,14 @@ issuer.
 The "Printing" tab: a single row, "Printers and ticket", which opens the Printing app.
 
 ### Settings · Data and backups
-<!-- from WORKBOOK.md sha256:310fe5f2b892 -->
+<!-- from WORKBOOK.md sha256:680c3f437e08 -->
 The "Data and backups" tab of "Settings", the last one, after "General", "Business" and "Printing". On top, a
 selector with "Import" (what opens), "Export" and "Reset";
 the one chosen stays in the link, so it can be shared and Back leaves Settings.
 
 - **Import**: "Choose what to load", with "Upload from file" and the table of the templates, with
-  "Search templates"; each by its name, with its description, its language, its country, its version, what it brings
-  and "Use template" (on the phone, the name and the language; the rest, when the row opens).
+  "Search templates"; each with its description, its language, its country, its version, what it brings and "Use
+  template".
   Then "Review what it brings" and the "Import report".
 - **Export**: the file's name and language, "What is this file for?", the apps with their "App" and "Data"
   boxes, and "Export".

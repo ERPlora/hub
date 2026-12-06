@@ -205,8 +205,7 @@ con «Importar» (lo que se abre), «Exportar» y
 «Restablecer»; lo elegido queda en el enlace, así que se puede compartir y Atrás sale de Ajustes.
 
 - **Importar**: «Elige qué cargar», con «Subir desde archivo» y la tabla de las plantillas, con
-  «Buscar plantillas»; cada una por su nombre, con su descripción, su idioma, su país, su versión, lo que trae y
-  «Usar plantilla» (en el teléfono, el nombre y el idioma; lo demás, al abrir la fila). Después,
+  «Buscar plantillas»; cada una con su descripción, su idioma, su país, su versión, lo que trae y «Usar plantilla». Después,
   «Revisa lo que trae» y el «Informe de la importación».
 - **Exportar**: el nombre y el idioma del archivo, «¿Para qué es este archivo?», las apps con sus casillas
   «App» y «Datos», y «Exportar».
