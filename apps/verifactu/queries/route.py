@@ -119,23 +119,39 @@ def sending_route(config: Config, environment: str, scope: Scope | None) -> str:
     return erplora_route.route_for(config, environment, scope, certificate_valid())
 
 
+def presents_own_records(scope: Scope | None) -> bool:
+    """Whether ERPlora's seal presents ERPlora's own records on ERPlora's own hub (``scope``), where it represents
+    nobody, so no signed authorisation applies. ``None``, no hub's, never is: a business typing ERPlora's tax ID is no
+    exemption."""
+    return (
+        scope is not None
+        and platform.is_platform_hub(scope)
+        and issuer_identity()[0] == settings.PLATFORM_ISSUER_TAX_ID
+    )
+
+
+def setup_step_description() -> str:
+    """What the Home's step «Set up VeriFactu» says to the business at work: nothing to sign where ERPlora presents its
+    own records; otherwise the ways VeriFactu → Configuration offers."""
+    scope = platform.current_business_scope()
+    if presents_own_records(scope):
+        return str(erplora_route.STEP_OWN_RECORDS)
+    if erplora_route.available(scope):
+        return str(erplora_route.STEP_AUTHORISATION_OR_CERTIFICATE)
+    return str(erplora_route.STEP_CERTIFICATE)
+
+
 def _route_sending_problem(config: Config, environment: str, scope: Scope | None) -> str:
     """What the route of ``environment`` lacks to carry a record to its AEAT: on the own route, a valid certificate
     and, in production, one this server can open; on ERPlora's in production, being open to a business not live
-    through it yet and the approved signed authorisation, but for ERPlora's own records on ERPlora's own hub
-    (``scope``; ``None``, no hub's, never is: a business typing ERPlora's tax ID is no exemption)."""
+    through it yet and the approved signed authorisation, but for ERPlora's own records (``presents_own_records``)."""
     production = environment == Environment.PRODUCTION
     route = sending_route(config, environment, scope)
     if route == Config.Route.OWN:
         if not certificate_valid():
             return "own_certificate_missing"
         return "own_certificate_unreadable" if production and not own_certificate_readable(route) else ""
-    if not production or (
-        scope is not None
-        and platform.is_platform_hub(scope)
-        and issuer_identity()[0] == settings.PLATFORM_ISSUER_TAX_ID
-    ):
-        # ERPlora's seal presents ERPlora's own records on its own hub: it represents nobody.
+    if not production or presents_own_records(scope):
         return ""
     if erplora_route.closed(config, route, scope):
         return erplora_route.CLOSED

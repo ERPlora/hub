@@ -1,11 +1,12 @@
 // What `verifactu.config.get` answers for a business in testing on ERPlora's route, nothing signed nor uploaded yet:
 // the starting point of the Configuration and Settings pages' tests, each overriding what it looks at.
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 
 export const CONFIG: ConfigOut = {
   environment: 'testing',
   route: 'erplora',
   erplora_route_available: true,
+  presents_own_records: false,
   production_since: null,
   production_open: false,
   can_go_back: true,

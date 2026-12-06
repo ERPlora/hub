@@ -37,8 +37,12 @@ PERMISSIONS = [
 ]
 
 
-#: What the Home's step may say, with ERPlora's route open to the business and with it closed.
-DESCRIPTIONS = (erplora_route.STEP_AUTHORISATION_OR_CERTIFICATE, erplora_route.STEP_CERTIFICATE)
+#: What the Home's step may say, with ERPlora's route open to the business, with it closed and on ERPlora's own hub.
+DESCRIPTIONS = (
+    erplora_route.STEP_AUTHORISATION_OR_CERTIFICATE,
+    erplora_route.STEP_CERTIFICATE,
+    erplora_route.STEP_OWN_RECORDS,
+)
 
 
 def verifactu():
