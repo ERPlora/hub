@@ -101,9 +101,15 @@ def action_words(name: str, p: Phrasing) -> str:
     return curated or f"{p.words['verbs'].get(verb) or _humanize(verb)} ({_humanize(entity)})"
 
 
+def event_words(name: str, language: str) -> str | None:
+    """«a sale is charged»: an event as these screens name it in ``language``; ``None`` for one without a phrase.
+    System names the events with them too (``base.event_words``)."""
+    return screen_words(language)["events"].get(name.replace(".", "__"))
+
+
 def event_label(name: str, p: Phrasing) -> str:
     """«a sale is charged», or «Customers: group deleted» for an event without a phrase."""
-    curated = p.words["events"].get(name.replace(".", "__"))
+    curated = event_words(name, p.language)
     if curated:
         return curated
     app, entity, fact = ([*name.split(".", 2), "", ""])[:3]
