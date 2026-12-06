@@ -60,7 +60,8 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     format: (value: unknown) => formatDateTime(value as string, locale.value),
     filter: { type: 'daterange' },
   },
-  { key: 'approved_by', label: t('base.approvals.columns.approvedBy'), priority: 2 },
+  // «Autorizado por» whole in its head.
+  { key: 'approved_by', label: t('base.approvals.columns.approvedBy'), priority: 2, minWidth: '6.5rem' },
   { key: 'requested_by', label: t('base.approvals.columns.requestedBy'), priority: 4 },
   {
     key: 'way',
