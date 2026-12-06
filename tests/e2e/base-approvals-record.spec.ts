@@ -13,6 +13,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { createItem } from './demo-items';
 import { A, api, capture, OWNER, psql, saveSessionForTheSweep, shown, signedInSpanish, testid, THREE_SIZES, usernamesOf } from './helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { clearFilters, filterBy } from './service-helpers';
@@ -31,7 +32,7 @@ let page: Page;
 let started = '';
 let itemId = '';
 
-const rows = () => shown(page).locator('[data-testid="approvals-row"], [data-testid="approvals-card"]');
+const rows = () => shown(page).locator('[data-testid="approvals-row"]');
 
 /** The record just opened: a goto to the same address with a hash would keep what was searched and filtered. */
 async function open(): Promise<void> {
@@ -84,8 +85,11 @@ test('BASE-F85: what the owner did by their role is a row with their name, its f
     await searchFor(LINE_TEXT);
     await expect(rows()).toHaveCount(1);
     await expect(rows()).toContainText(SAID);
-    await expect(rows()).toContainText('Su rol');
-    await expect(rows().getByTestId('approvals-used')).toHaveText('Hecha');
+    // How and its state: in the row, or under it where they do not fit.
+    await expectInOpenedRow(page, rows(), async (opened) => {
+      await expect(opened.getByText('Su rol', { exact: true })).toBeVisible(ONE_LOOK);
+      await expect(opened.getByTestId('approvals-used')).toHaveText('Hecha', ONE_LOOK);
+    });
     await capture(page, `${KEY}-row-${size.label}`);
     await searchFor('');
     await expect(rows().first()).toBeVisible();

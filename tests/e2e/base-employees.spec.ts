@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, collectProblems, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, untilStill } from './helpers';
+import { A, api, collectProblems, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, untilStill } from './helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 
 const VIEWPORTS = {
   390: { width: 390, height: 844 },
@@ -85,11 +86,16 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     // «Staff»: the plan's places, invitations on erplora.com, and how each person gets in.
     await expect(testid(page, 'people-seats')).toBeVisible();
     await expect(testid(page, 'people-invite')).toHaveAttribute('href', /\/members$/);
-    const people = shown(page).locator('[data-testid="people-row"], [data-testid="people-card"]');
+    const people = shown(page).locator('[data-testid="people-row"]');
     await expect(people.first()).toBeVisible();
-    await expect(shown(page).getByText('Account').first()).toBeVisible();
-    // The owner sees the team's contact details: each person's address (BASE-F119).
-    await expect(shown(page).getByText('employee@example.com', { exact: true }).first()).toBeVisible();
+    // How the employee gets in and, as the owner sees the team's contact details, their address (BASE-F119): in the
+    // row, or under it on a phone.
+    const staff = await api<{ people: { id: string; role: string }[] }>(context, A, 'GET', '/people');
+    const employee = staff.data.people.find((one) => one.role === 'hub_employee')!;
+    await expectInOpenedRow(page, people.and(shown(page).locator(`[data-id="${employee.id}"]`)), async (opened) => {
+      await expect(opened.getByText(/Account/).first()).toBeVisible(ONE_LOOK);
+      await expect(opened.getByText('employee@example.com', { exact: true })).toBeVisible(ONE_LOOK);
+    });
     await snap(page, 'BASE-G142', width);
     // The side menu: whoever runs the business sees every entry with a screen; «API» only with the docs shown.
     await expect.poll(() => menuIds(page)).toEqual(OWNER_MENU);
@@ -97,7 +103,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     // «Roles»: the five of erplora.com.
     await tab(page, 'roles');
     await expect(page).toHaveURL(/\/employees#roles$/);
-    await expect(shown(page).locator('[data-testid="roles-row"], [data-testid="roles-card"]')).toHaveCount(5);
+    await expect(shown(page).locator('[data-testid="roles-row"]')).toHaveCount(5);
     await expect(testid(page, 'roles-change')).toHaveAttribute('href', /\/members$/);
     await snap(page, 'BASE-G143', width);
     await noProblems(problems);
@@ -172,7 +178,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     hideTheDocs();
     const { context, page } = await signedIn(browser, viewport, '/employees#apikeys', true);
     const problems = await collectProblems(page);
-    await expect(shown(page).locator('[data-testid="people-row"], [data-testid="people-card"]').first()).toBeVisible();
+    await expect(shown(page).locator('[data-testid="people-row"]').first()).toBeVisible();
     await expect(shown(page).locator('ion-segment-button[data-testid^="tab-"]')).toHaveCount(2);
     await expect(testid(page, 'tab-personal')).toHaveClass(/segment-button-checked/);
     await expect(testid(page, 'tab-apikeys')).toHaveCount(0);
@@ -212,8 +218,10 @@ test("a person's page, a badge given and taken away once, seen at 390, 834 and 1
   await visit.context.close();
   const { context, page } = await signedIn(browser, VIEWPORTS[390], '/employees');
   const problems = await collectProblems(page);
-  const employee = shown(page).locator('[data-testid="people-row"], [data-testid="people-card"]').filter({ hasText: 'Employee' });
-  await employee.first().click();
+  // On a phone the row shows the person and their state; their role waits under it.
+  const staff = await api<{ people: { id: string; role: string }[] }>(context, A, 'GET', '/people');
+  const employeeId = staff.data.people.find((one) => one.role === 'hub_employee')!.id;
+  await shown(page).locator(`[data-testid="people-row"][data-id="${employeeId}"]`).click();
   await expect(page).toHaveURL(/\/employees\/[^/#]+$/);
   await expect(testid(page, 'person-pin')).toContainText('No PIN');
   await testid(page, 'person-badge-input').locator('input').fill(BADGE);

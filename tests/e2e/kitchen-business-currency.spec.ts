@@ -8,6 +8,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
 import { createProduct } from './inventory-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { stamp } from './sale-helpers';
 import { post, settled } from './service-helpers';
 
@@ -47,11 +48,11 @@ function cleanUp(): void {
   psql(`delete from inventory_product where sku like 'E2E-KCUR-%'`);
 }
 
-/** The run's ticket in Kitchen → Tickets, looked up by its destination. */
+/** The run's ticket in Kitchen → Tickets, searched by its destination. */
 async function ticketRow(page: Page): Promise<Locator> {
   await page.goto(`${A}/kitchen/tickets`);
   await shown(page).locator('[data-testid=kitchen-tickets-search] input').fill(LABEL);
-  const row = shown(page).locator('[data-testid=kitchen-tickets-row]').filter({ hasText: ticket.number }).first();
+  const row = shown(page).locator(`[data-testid=kitchen-tickets-row][data-id="${ticket.id}"]`);
   await expect(row).toBeVisible();
   return row;
 }
@@ -79,8 +80,11 @@ test(`KITCHEN-F21 a business in Poland reads the Total of Kitchen → Tickets in
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     const row = await ticketRow(page);
-    await expect(row, size.name).toContainText(ZLOTY);
-    await expect(row, size.name).not.toContainText('€');
+    // The Total: in the row, or under it on a phone.
+    await expectInOpenedRow(page, row, async (opened) => {
+      await expect(opened.getByText(ZLOTY), size.name).toBeVisible(ONE_LOOK);
+      await expect(opened.getByText('€'), size.name).toHaveCount(0, ONE_LOOK);
+    });
     await settled(page);
     await page.screenshot({ path: shot(`${KEY}-${size.name}`) });
   }
