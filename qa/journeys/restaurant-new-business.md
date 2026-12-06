@@ -29,8 +29,9 @@ Para qué: el primer día de un restaurante en ERPlora, desde que su dueño lo c
 14. TAX-F17 — los tipos de IVA del país del negocio.
 15. CASH_REGISTER-F01 — una sola caja, la de la barra.
 16. TIP-F01 — el propietario pide propina al cobrar y, con tarjeta, sugiere 2,00 € en lugar del 10 %.
-17. SCHEDULE-F03 — la semana por defecto, de martes a domingo.
-18. TABLE-F02 — las mesas que faltan, desde Inicio.
-19. BASE-F12, BASE-F103 — el asistente repasa lo que queda por configurar.
-20. BASE-F06, BASE-F07 — Caja y Ventas, arriba del tablero.
-21. BASE-F05 — Ventas, desde «Mis apps».
+17. SCHEDULE-F03 — «Confirma tu horario», desde Inicio: la semana por defecto no es la de un restaurante, así que se edita en vez de confirmarla.
+18. SCHEDULE-F02 — todos los días, comidas de 13:00 a 16:30 y cenas de 20:00 a 23:30, para que las reservas de hoy y las cenas del viernes de `restaurant-reservations.md` entren cualquier día de la semana.
+19. TABLE-F02 — las mesas que faltan, desde Inicio.
+20. BASE-F12, BASE-F103 — el asistente repasa lo que queda por configurar.
+21. BASE-F06, BASE-F07 — Caja y Ventas, arriba del tablero.
+22. BASE-F05 — Ventas, desde «Mis apps».

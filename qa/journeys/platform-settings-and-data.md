@@ -15,7 +15,7 @@ Para qué: sacar una copia del negocio, traer datos con un fichero propio, desha
 
 1. BASE-F48 — Ajustes y sus pestañas.
 2. BASE-F35 — una copia de seguridad.
-3. BASE-F36 — solo la carta y los clientes, como plantilla.
+3. BASE-F36 — solo la carta o los servicios, como plantilla; los clientes ya van en la copia del paso 2.
 4. INVENTORY-F33 — las fotos de los productos viajan en la plantilla.
 5. BASE-F30 — el fichero propio, subido.
 6. BASE-F31 — lo que trae, revisado y cargado.
