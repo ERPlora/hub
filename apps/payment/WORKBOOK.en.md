@@ -91,7 +91,7 @@ table). Search box
 behind the toolbar's funnel — reference and beneficiary by a piece of the text, the date "from / to", the
 amount "from / to" in the business's currency, the status from a list; they apply with "Apply" and the funnel counts the ones
 in use —, sorting by column and 50 rows per page. It is the same table on the phone: when it does not fit, the
-reference, the amount and the status stay, and the date and the beneficiary wait under the opened row. It is sorted by the
+date and the beneficiary leave first and the status and the amount last; what leaves waits under the opened row. It is sorted by the
 **payment date**, the most recent on top (not by the date it was entered).
 
 Each row offers the action that is due, named after what it does: **Approve** (Draft), **Mark as sent**
