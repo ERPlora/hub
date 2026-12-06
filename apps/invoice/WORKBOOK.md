@@ -114,9 +114,9 @@ completa; con **+** emites una factura a mano. Un empleado ve solo las suyas: la
 propietario y el administrador ven las de todos.
 
 #### Detalle
-Menú **Facturación → Facturas**. Tabla paginada de 50 en 50 (vista de tabla o de tarjetas; en el móvil,
-tarjetas con el número como título) con «Número», «Cliente», «Total», «Estado», «Fecha» y «Tipo»; cada
-columna se ordena. Una emitida que no se ha cobrado y cuyo vencimiento ya pasó dice «Vencida» en lugar de «Emitida».
+Menú **Facturación → Facturas**. Tabla paginada de 50 en 50 con «Número», «Cliente», «Total», «Estado», «Fecha» y
+«Tipo»; cada columna se ordena. En una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se van el tipo,
+la fecha y el cliente; el total y el estado se quedan junto al número). Una emitida que no se ha cobrado y cuyo vencimiento ya pasó dice «Vencida» en lugar de «Emitida».
 «Descargar en Excel», para quien ve las facturas de todos, guarda la lista tal como está filtrada (INVOICE-F24).
 Buscador «Buscar facturas…» (número, nombre o NIF del cliente) y filtros de «Estado»
 («Emitida», que son las no cobradas, vencidas o no; «Vencida», «Pagada» y «Cancelada»),
@@ -226,9 +226,9 @@ correo o apuntar lo que contestó el cliente; uno aceptado se convierte en factu
 uno nuevo en su hoja. No son facturas: no gastan número de ninguna serie de facturas ni llegan a VeriFactu.
 
 #### Detalle
-Menú **Facturación → Presupuestos** (con permiso de ver presupuestos). Tabla paginada de 50 en 50 (vista de tabla o de
-tarjetas; en el móvil, tarjetas con el número como título) con «Número», «Cliente», «Total», «Estado», «Fecha» y
-«Válido hasta»; cada columna se ordena. Sin ordenar, lo más reciente sale arriba. Buscador «Buscar presupuestos…»
+Menú **Facturación → Presupuestos** (con permiso de ver presupuestos). Tabla paginada de 50 en 50 con «Número»,
+«Cliente», «Total», «Estado», «Fecha» y «Válido hasta»; cada columna se ordena. En una pantalla estrecha, lo que no cabe
+se ve al abrir la fila (en el teléfono, el total se queda junto al número). Sin ordenar, lo más reciente sale arriba. Buscador «Buscar presupuestos…»
 (número o cliente) y filtros de «Estado» («Borrador», los que aún no se han dado al cliente; «Pendiente», que son todos
 los que esperan respuesta, caducados o no; «Caducado», «Aceptado», «Rechazado», «Facturado en parte» y «Facturado») y
 «Fecha» (entre dos días).
@@ -346,9 +346,9 @@ por el que va. Se crean solas con tu primera venta: crea o cambia una solo si qu
 seguir la numeración que traías de otro sistema. Solo la ve quien lleva las series.
 
 #### Detalle
-Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código», «Nombre», «Tipo», «Año», «Prefijo», «Formato» (vacío se lee `PREFIJO-AAAA-NNNNNN`), «Nº
-actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». Por debajo de 1280 px abre en
-tarjetas. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
+Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (vacío se lee
+`PREFIJO-AAAA-NNNNNN`), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
+prefijo y el formato se ven al abrir la fila; en el teléfono, también lo que va después del nombre. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
 {código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
 campana que en **Facturas**, una sola vez, y ninguno en la pantalla.
 Vacía: «Aún no hay series. Se crean solas con tu primera venta; crea una solo para cambiar el prefijo o seguir

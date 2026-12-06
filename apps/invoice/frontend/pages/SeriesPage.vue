@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the intro, then the live
-// `invoice.series.list` in a server-side DataTable — Code, Name, Type, Year, Prefix, Format (empty reads
-// PREFIX-YYYY-NNNNNN), Current no., Active and Default —, this year's first, search «Search code, name…».
+// `invoice.series.list` in a server-side DataTable — Code («FACT · 2026», with its year), Name, Type, Prefix, Format
+// (empty reads PREFIX-YYYY-NNNNNN), Current no., Active and Default —, this year's first, search «Search code, name…».
 // «+» opens «New numbering series» and «Edit»
 // (or the row) «Edit series <code>», for whoever keeps the series; anyone else only looks. A new series
 // starts on the business's year (`invoice.numbering.status`). Changes come back through the stream.
@@ -33,15 +33,27 @@ const tableError = computed(() => (status.value === 'error' ? error.value?.messa
 const yesNo = (value: unknown): string => (value ? t('invoice.yes') : t('invoice.no'));
 
 const columns = computed<DataTableColumn<SeriesOut>[]>(() => [
-  { key: 'code', label: t('invoice.series.columns.code'), sortable: true, priority: 1, minWidth: '4.5rem' },
-  { key: 'name', label: t('invoice.series.columns.name'), sortable: true, minWidth: '9rem', format: (_, row) => row.display_name || '—' },
-  { key: 'invoice_type', label: t('invoice.series.columns.type'), sortable: true, minWidth: '7rem', format: (_, row) => t(`invoice.typeNames.${row.invoice_type}`) },
-  { key: 'year', label: t('invoice.series.columns.year'), sortable: true, align: 'right', minWidth: '3.5rem' },
-  { key: 'prefix', label: t('invoice.series.columns.prefix'), sortable: true, minWidth: '4.5rem', format: (value) => (value ? String(value) : '—') },
-  { key: 'format', label: t('invoice.series.columns.format'), minWidth: '9.75rem', format: (value) => (value ? String(value) : t('invoice.series.defaultFormat')) },
-  { key: 'current_number', label: t('invoice.series.columns.number'), sortable: true, align: 'right', minWidth: '6.5rem' },
-  { key: 'is_active', label: t('invoice.series.columns.active'), sortable: true, minWidth: '4.5rem', format: yesNo },
-  { key: 'is_default', label: t('invoice.series.columns.default'), sortable: true, minWidth: '4.75rem', format: (value) => (value ? t('invoice.yes') : '—') },
+  { key: 'code', label: t('invoice.series.columns.code'), sortable: true, format: (_, row) => `${row.code} · ${row.year}` },
+  { key: 'name', label: t('invoice.series.columns.name'), sortable: true, priority: 1, minWidth: '8rem', format: (_, row) => row.display_name || '—' },
+  {
+    key: 'invoice_type',
+    label: t('invoice.series.columns.type'),
+    sortable: true,
+    priority: 2,
+    minWidth: '7rem',
+    format: (_, row) => t(`invoice.typeNames.${row.invoice_type}`),
+  },
+  { key: 'prefix', label: t('invoice.series.columns.prefix'), sortable: true, priority: 6, format: (value) => (value ? String(value) : '—') },
+  {
+    key: 'format',
+    label: t('invoice.series.columns.format'),
+    priority: 7,
+    minWidth: '9.75rem',
+    format: (value) => (value ? String(value) : t('invoice.series.defaultFormat')),
+  },
+  { key: 'current_number', label: t('invoice.series.columns.number'), sortable: true, priority: 5, align: 'right', minWidth: '7.5rem' },
+  { key: 'is_active', label: t('invoice.series.columns.active'), sortable: true, priority: 4, format: yesNo },
+  { key: 'is_default', label: t('invoice.series.columns.default'), sortable: true, priority: 3, minWidth: '5.75rem', format: (value) => (value ? t('invoice.yes') : '—') },
 ]);
 
 const actions = computed<DataTableAction<SeriesOut>[]>(() =>

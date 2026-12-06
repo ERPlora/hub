@@ -1,11 +1,12 @@
 // Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the live `invoice.series.list` in a
-// server-side DataTable — Code, Name, Type, Year, Prefix, Format (empty reads PREFIX-YYYY-NNNNNN), Current no.,
-// Active and Default —, this year's first, search «Search code, name…»; in cards under 1280 px. «+» opens «New
+// server-side DataTable — Code («FACT · 2026», with its year), Name, Type, Prefix, Format (empty reads
+// PREFIX-YYYY-NNNNNN), Current no., Active and Default —, this year's first, search «Search code, name…». «+» opens «New
 // numbering series» and «Edit» (or the row) «Edit series <code>», for whoever keeps the series; anyone else only
 // looks. Every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { liveTable } from '../__tests__/live-table';
 import { answerIssuer, EMPLOYEE, errorFrame, flush, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
@@ -56,29 +57,43 @@ describe('SeriesPage', () => {
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Invoicing');
   });
 
-  it('paints its nine columns, in cards under 1280 px', async () => {
+  it('paints its eight columns, the code with its year naming each series', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
       ['code', 'Code'],
       ['name', 'Name'],
       ['invoice_type', 'Type'],
-      ['year', 'Year'],
       ['prefix', 'Prefix'],
       ['format', 'Format'],
       ['current_number', 'Current no.'],
       ['is_active', 'Active'],
       ['is_default', 'Default'],
     ]);
-    // The window of the test is narrower than 1280 px: the rows come as cards. What each cell says is its
-    // column's own text of the row.
-    type Column = { key: string; format?: (value: unknown, row: SeriesOut) => string };
-    const text = (row: SeriesOut) =>
-      s.prop<Column[]>('columns').map((c) => (c.format ? c.format(row[c.key as keyof SeriesOut], row) : String(row[c.key as keyof SeriesOut])));
-    expect(text(PAGE.rows[0])).toEqual(['FACT', 'Invoices', 'Invoice (F1)', '2026', 'FACT', 'PREFIX-YYYY-NNNNNN', '12', 'Yes', 'Yes']);
-    expect(text(PAGE.rows[1])).toEqual(['TICKET', 'POS tickets', 'Ticket (F2)', '2026', 'TICKET', 'T{seq:05d}', '0', 'No', '—']);
-    expect(s.rows()).toHaveLength(2);
-    expect([s.prop('cardBreakpoint'), s.prop('searchPlaceholder')]).toEqual([1280, 'Search code, name…']);
+    expect(rowCells(s.wrapper, 'FACT')).toEqual(['FACT · 2026', 'Invoices', 'Invoice (F1)', 'FACT', 'PREFIX-YYYY-NNNNNN', '12', 'Yes', 'Yes']);
+    expect(rowCells(s.wrapper, 'TICKET')).toEqual(['TICKET · 2026', 'POS tickets', 'Ticket (F2)', 'TICKET', 'T{seq:05d}', '0', 'No', '—']);
+    expect(s.wrapper.find('[aria-label="Edit: FACT · 2026"]').exists()).toBe(true);
+    expect(s.prop('searchPlaceholder')).toBe('Search code, name…');
+  });
+
+  describe('a narrower list', () => {
+    afterEach(() => vi.restoreAllMocks());
+    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
+
+    it('on a tablet, gives up the format and the prefix, and keeps what tells the series apart', async () => {
+      boxOf(786);
+      const s = await setup();
+      await s.show(PAGE);
+      expect(columnHeaders(s.wrapper)).toEqual(['Code', 'Name', 'Type', 'Current no.', 'Active', 'Default']);
+      expect(Object.keys(await openRow(s.wrapper, 'FACT'))).toEqual(['Prefix', 'Format']);
+    });
+
+    it('on a phone, keeps its name beside the code', async () => {
+      boxOf(356);
+      const s = await setup();
+      await s.show(PAGE);
+      expect(columnHeaders(s.wrapper)).toEqual(['Code', 'Name']);
+    });
   });
 
   it('«+» opens «New numbering series»; «Edit» or the row opens that series', async () => {
@@ -133,7 +148,7 @@ describe('SeriesPage', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(PAGE);
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Código', 'Nombre', 'Tipo', 'Año', 'Prefijo', 'Formato', 'Nº actual', 'Activa', 'Predet.']);
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Código', 'Nombre', 'Tipo', 'Prefijo', 'Formato', 'Nº actual', 'Activa', 'Predet.']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar código, nombre…');
   });
 });

@@ -49,20 +49,23 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
-  { key: 'number', label: t('invoice.quotes.list.columns.number'), sortable: true, priority: 1, minWidth: '9rem' },
-  { key: 'customer_name', label: t('invoice.quotes.list.columns.customer'), sortable: true, minWidth: '10rem' },
+  // A whole «PRE-2026-000002»: cut, two quotes read the same.
+  { key: 'number', label: t('invoice.quotes.list.columns.number'), sortable: true, minWidth: '10rem' },
+  { key: 'customer_name', label: t('invoice.quotes.list.columns.customer'), sortable: true, priority: 3, minWidth: '10rem' },
   {
     key: 'total_amount',
     label: t('invoice.quotes.list.columns.total'),
     sortable: true,
+    priority: 1,
     align: 'right',
-    minWidth: '7rem',
+    minWidth: '6.25rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value, moneyOf(row)),
   },
   {
     key: 'status',
     label: t('invoice.quotes.list.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     minWidth: '7rem',
     format: (_, row) => t(`invoice.quotes.status.${quoteStatus(row)}`),
@@ -72,7 +75,8 @@ const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
     key: 'date',
     label: t('invoice.quotes.list.columns.date'),
     sortable: true,
-    minWidth: '7rem',
+    priority: 4,
+    minWidth: '6rem',
     format: (_, row) => formatDate(row.date, locale.value),
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
@@ -80,8 +84,8 @@ const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
     key: 'valid_until',
     label: t('invoice.quotes.list.columns.validUntil'),
     sortable: true,
-    priority: 20,
-    minWidth: '7rem',
+    priority: 5,
+    minWidth: '8rem',
     format: (_, row) => formatDate(row.valid_until, locale.value),
   },
 ]);
