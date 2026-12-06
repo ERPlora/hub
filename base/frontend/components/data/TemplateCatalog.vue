@@ -40,16 +40,16 @@ const rows = computed<Row[]>(() =>
 
 const columns = computed<DataTableColumn<Row>[]>(() => [
   { key: 'name', label: t('base.data.review.name') },
-  { key: 'description', label: '', priority: 20 },
-  { key: 'language_name', label: t('base.data.import.language') },
-  { key: 'country_name', label: t('base.data.import.country') },
+  { key: 'description', label: t('base.data.import.description'), priority: 5, minWidth: '14rem' },
+  { key: 'language_name', label: t('base.data.import.language'), priority: 1 },
+  { key: 'country_name', label: t('base.data.import.country'), priority: 3 },
   {
     key: 'version',
     label: t('base.data.import.version'),
-    priority: 20,
+    priority: 4,
     format: (value) => t('base.data.import.versionValue', { version: String(value) }),
   },
-  { key: 'brings', label: t('base.data.import.brings') },
+  { key: 'brings', label: t('base.data.import.brings'), priority: 2, minWidth: '12rem' },
 ]);
 
 const actions = computed<DataTableAction<Row>[]>(() => [

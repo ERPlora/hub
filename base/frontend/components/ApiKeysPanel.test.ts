@@ -1,6 +1,8 @@
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
+import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import type { ApiAction, ApiKeyList, ApiKeyRow } from '../operations/api_keys';
 import ApiKeysPanel from './ApiKeysPanel.vue';
 
@@ -122,6 +124,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
@@ -381,6 +384,21 @@ describe('ApiKeysPanel', () => {
     (byTestId('api-key-revoke-submit') as HTMLElement).click();
     await flush();
     expect(document.body.textContent).toContain('That key was revoked: it never works again.');
+  });
+});
+
+describe('ApiKeysPanel as the screen narrows', () => {
+  it('keeps the name and its actions; the state and the last use stay longest, the token leaves first', async () => {
+    layOutTables(700);
+    const tablet = await open();
+    await tablet.result(tablet.call, 'base.api_key.list', LIST);
+    expect(columnHeaders(tablet.wrapper)).toEqual(['Name', 'State', 'Last use']);
+    vi.restoreAllMocks();
+    layOutTables(PHONE_BOX_PX);
+    const phone = await open();
+    await phone.result(phone.call, 'base.api_key.list', LIST);
+    expect(columnHeaders(phone.wrapper)).toEqual(['Name']);
+    expect(Object.keys(await openRow(phone.wrapper, LIST.keys[0].id))).toEqual(['Token', 'Permissions', 'State', 'Created by', 'Created', 'Last use', 'Limit']);
   });
 });
 

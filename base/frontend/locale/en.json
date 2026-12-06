@@ -311,6 +311,7 @@
         "noMatch": "No template matches your search.",
         "loadError": "The templates could not be loaded right now. You can still import a file.",
         "use": "Use template",
+        "description": "Description",
         "language": "Language",
         "country": "Country",
         "version": "Version",

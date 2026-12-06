@@ -58,14 +58,14 @@ function scopesText(row: ApiKeyRow): string {
 }
 
 const columns = computed<DataTableColumn<ApiKeyRow>[]>(() => [
-  { key: 'name', label: t('base.apiKeys.columns.name'), minWidth: '10rem' },
-  { key: 'prefix', label: t('base.apiKeys.columns.token'), format: (value) => `${value as string}…`, minWidth: '13rem', sortable: false },
-  { key: 'scopes', label: t('base.apiKeys.columns.permissions'), cell: 'scopes', sortValue: scopesText, minWidth: '10rem' },
-  { key: 'revoked_at', label: t('base.apiKeys.columns.state'), cell: 'state', minWidth: '8rem' },
-  { key: 'created_by', label: t('base.apiKeys.columns.createdBy'), format: (value) => (value as string) || '—', minWidth: '8rem' },
-  { key: 'created_at', label: t('base.apiKeys.columns.created'), format: (value) => when(value as string), minWidth: '11rem' },
-  { key: 'last_used_at', label: t('base.apiKeys.columns.lastUsed'), format: (value) => when(value as string | null), minWidth: '11rem' },
-  { key: 'rate_per_minute', label: t('base.apiKeys.columns.limit'), format: (value) => `${value as number}/min`, align: 'right', minWidth: '7rem' },
+  { key: 'name', label: t('base.apiKeys.columns.name') },
+  { key: 'prefix', label: t('base.apiKeys.columns.token'), format: (value) => `${value as string}…`, priority: 7, minWidth: '13rem', sortable: false },
+  { key: 'scopes', label: t('base.apiKeys.columns.permissions'), cell: 'scopes', sortValue: scopesText, priority: 3, minWidth: '10rem' },
+  { key: 'revoked_at', label: t('base.apiKeys.columns.state'), cell: 'state', priority: 1, minWidth: '8rem' },
+  { key: 'created_by', label: t('base.apiKeys.columns.createdBy'), format: (value) => (value as string) || '—', priority: 5, minWidth: '8rem' },
+  { key: 'created_at', label: t('base.apiKeys.columns.created'), format: (value) => when(value as string), priority: 6, minWidth: '11rem' },
+  { key: 'last_used_at', label: t('base.apiKeys.columns.lastUsed'), format: (value) => when(value as string | null), priority: 2, minWidth: '11rem' },
+  { key: 'rate_per_minute', label: t('base.apiKeys.columns.limit'), format: (value) => `${value as number}/min`, align: 'right', priority: 4, minWidth: '7rem' },
 ]);
 
 const actions = computed<DataTableAction<ApiKeyRow>[]>(() => [

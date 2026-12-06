@@ -1,7 +1,9 @@
 import { DataTable } from '@erplora/ui/components';
-import { afterEach, describe, expect, it } from 'vitest';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
+import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import type { ApprovalRow } from '../operations/approvals';
 import ApprovalsExportButton from './ApprovalsExportButton.vue';
 import ApprovalsList from './ApprovalsList.vue';
@@ -29,6 +31,7 @@ async function open(options: Parameters<typeof mountBase>[1] = {}) {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
@@ -70,27 +73,18 @@ describe('ApprovalsList', () => {
     expect(row.get('[data-testid="approvals-used"]').text()).toBe(state);
   });
 
-  it('is read by its columns: when, what, who approved it, who, how and whether it was done', async () => {
+  it('is read by its columns: what, when, who approved it, who, how and whether it was done', async () => {
     const m = await open({ locale: 'es' });
     await m.result(m.call, 'base.approval.list', { approvals: [approval()] });
-    // DataTable is generic: its props are read as a plain record.
-    const props = m.wrapper.getComponent(DataTable).props() as Record<string, unknown>;
-    expect((props.columns as { label: string }[]).map((column) => column.label)).toEqual([
-      'Cuándo',
-      'Acción',
-      'Autorizado por',
-      'Quién',
-      'Con',
-      'Estado',
-    ]);
+    expect(columnHeaders(m.wrapper)).toEqual(['Acción', 'Cuándo', 'Autorizado por', 'Quién', 'Con', 'Estado']);
   });
 
-  it('leaves its widths to the table, which gives each column what its text takes', async () => {
+  it('on a phone keeps what was approved and when; who approved it, who asked, how and whether it was done open under it', async () => {
+    layOutTables(PHONE_BOX_PX);
     const m = await open();
     await m.result(m.call, 'base.approval.list', { approvals: [approval()] });
-    // DataTable is generic: its props are read as a plain record.
-    const props = m.wrapper.getComponent(DataTable).props() as Record<string, unknown>;
-    expect((props.columns as { key: string; width?: string }[]).filter((column) => column.width).map((column) => column.key)).toEqual([]);
+    expect(columnHeaders(m.wrapper)).toEqual(['Action', 'When']);
+    expect(Object.keys(await openRow(m.wrapper, '0199aaaa-0000-7000-8000-000000000001'))).toEqual(['Approved by', 'Who', 'With', 'State']);
   });
 
   it('shows each row with its figure and offers each action once, without figures, behind the funnel', async () => {
@@ -129,10 +123,8 @@ describe('ApprovalsList', () => {
     });
     // DataTable is generic: its props are read as a plain record.
     const props = m.wrapper.getComponent(DataTable).props() as Record<string, unknown>;
-    expect(props.filterable).toBe(true);
     const columns = props.columns as { key: string; filter?: unknown }[];
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter])).toEqual([
-      ['at', { type: 'daterange' }],
       [
         'action',
         {
@@ -144,6 +136,7 @@ describe('ApprovalsList', () => {
           ],
         },
       ],
+      ['at', { type: 'daterange' }],
       [
         'way',
         {

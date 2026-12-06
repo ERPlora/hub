@@ -49,13 +49,13 @@ const seatsText = computed(() => {
 const access = (row: Person) => accessKeys(row.ways).map((key) => t(key)).join(' + ');
 
 const columns = computed<DataTableColumn<Person>[]>(() => [
-  { key: 'name', label: t('base.people.columns.person'), cell: 'person', minWidth: '12rem' },
+  { key: 'name', label: t('base.people.columns.person'), cell: 'person' },
   ...(seesContact.value
-    ? [{ key: 'email', label: t('base.people.columns.email'), minWidth: '12rem', format: (value: unknown) => (value as string) || '—' }]
+    ? [{ key: 'email', label: t('base.people.columns.email'), priority: 4, minWidth: '12rem', format: (value: unknown) => (value as string) || '—' }]
     : []),
-  { key: 'role', label: t('base.people.columns.role'), format: (_: unknown, row: Person) => t(roleKey(row.role)), minWidth: '10rem' },
-  { key: 'access', label: t('base.people.columns.access'), cell: 'access', sortValue: access, minWidth: '12rem' },
-  { key: 'entered', label: t('base.people.columns.status'), cell: 'status', minWidth: '10rem' },
+  { key: 'role', label: t('base.people.columns.role'), priority: 2, format: (_: unknown, row: Person) => t(roleKey(row.role)), minWidth: '8rem' },
+  { key: 'access', label: t('base.people.columns.access'), priority: 3, cell: 'access', sortValue: access, minWidth: '12rem' },
+  { key: 'entered', label: t('base.people.columns.status'), priority: 1, cell: 'status', minWidth: '10rem' },
 ]);
 
 function open(row: Person): void {
