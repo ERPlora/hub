@@ -9,8 +9,11 @@ import { expect, test } from '@playwright/test';
 
 import { cleanUp, createCard, e2eName } from './customer-helpers';
 import { choose, lookUp, newAutomationIn, withAppsOn } from './flow-helpers';
-import { A, api, capture, horizontalOverflow } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { horizontalOverflow } from './page-on-view';
 import { THREE_SIZES } from './screen';
+import { A } from './stack';
 
 test.afterAll(() => cleanUp());
 
