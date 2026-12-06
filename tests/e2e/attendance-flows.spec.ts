@@ -192,8 +192,8 @@ for (const vp of VIEWPORTS) {
         await expect(scroll, `the list of days at ${vp.label}`).toHaveCount(1);
         await expect(scroll, `the list of days fits its box at ${vp.label}`).not.toHaveClass(/(^|\s)data-table__scroll--overflow(\s|$)/);
         // In the list, each day with its person's whole name is read, never cut to «E2EAtt834B…».
-        for (const id of [beaDay.id, cidDay.id]) {
-          const name = recordRow(page, id).locator('th .data-table__text');
+        for (const [id, who] of [[beaDay.id, bea], [cidDay.id, cid]]) {
+          const name = recordRow(page, id).locator('td .data-table__text', { hasText: `${who} Clock` });
           expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth), `the name of ${id} fits at ${vp.label}`).toBeLessThanOrEqual(0);
           // …and its whole status, on one line and inside its cell («Needs review», never «Needs / review»
           // nor «Needs revie» under the row's actions).
