@@ -410,10 +410,12 @@ function beginRefund(row: SaleRow): void {
 .sales-page__notice {
   margin-bottom: 0.75rem;
 }
-/* As wide as its cell, never as its longest word: a pill that does not fit ends in «…» inside the cell. */
+/* As wide as its cell, never as its longest word: a word longer than the cell breaks inside the pill. A flex item keeps
+   its longest word's width unless its minimum is 0. */
 .sales-page__status {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.25;
 }
 .sales-page__pending {
