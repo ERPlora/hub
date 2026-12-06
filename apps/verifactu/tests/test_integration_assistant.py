@@ -17,7 +17,7 @@ from live import assistant as shared
 from live.operations import get, registry
 from pydantic import BaseModel, SecretBytes, SecretStr
 
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for, manual
 from base import assistant
 from base.tests.test_assistant import technical_names

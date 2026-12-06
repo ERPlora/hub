@@ -9,7 +9,10 @@ import pytest
 from live.errors import PermissionDenied
 
 from apps.verifactu import gateway
-from apps.verifactu.models import AeatRecord, Chain, Event, Record
+from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, ctx_for, paged, run
 from apps.verifactu.tests.write_checks import ISSUER_NIF, code_of, create, query_reply, ticket
 

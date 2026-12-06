@@ -11,7 +11,7 @@ import pytest
 from django.db import connections
 
 from apps.verifactu import gateway
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, answering, manual, run
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import at_once
@@ -95,7 +95,7 @@ def test_a_chain_held_too_long_leaves_the_document_pending_and_its_reaction_seal
     Invoicing keeps the document «pending» and VeriFactu's reaction to its notice seals it once the lock is free."""
     from apps.invoice.services import issuing as invoicing
     from apps.invoice.models import Invoice
-    from apps.verifactu.models import Chain
+    from apps.verifactu.models.chains import Chain
     from apps.verifactu.tests.conftest import deliver
 
     tickets(1)  # the chain's head exists, committed

@@ -16,7 +16,8 @@ from apps.invoice.tests.test_document_template_logo import name_of, png, set_log
 from apps.sale.models.sales import Sale
 from apps.sale.queries.receipt_codes import CODE_LIFETIME, receipt_code
 from apps.verifactu.chain import QR_HOSTS, TESTING
-from apps.verifactu.models import Config, Record
+from apps.verifactu.models.config import Config
+from apps.verifactu.models.records import Record
 from base import activation, page_images
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HOST, A, B

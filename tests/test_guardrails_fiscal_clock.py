@@ -18,7 +18,7 @@ from django.utils import timezone
 from apps.invoice.models import Invoice
 from apps.tax.models import TaxCategory
 from apps.tax.tests.conftest import turn_the_rate_at_midnight
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, run
 from base.tenancy.context import use_hub
 from control.models.hubs import Hub

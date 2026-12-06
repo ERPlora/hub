@@ -5,7 +5,8 @@ queue sends its own records only: what one business sealed is never the previous
 with the other's pass.
 """
 
-from apps.verifactu.models import Chain, Record
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ISSUER, B, answering, ctx_for, run
 
 pytestmark = HUB_DB

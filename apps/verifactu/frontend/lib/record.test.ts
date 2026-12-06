@@ -16,7 +16,7 @@ import {
 } from './record';
 
 describe('record helpers', () => {
-  it('know the closed lists of the server (apps/verifactu/models.py)', () => {
+  it('know the closed lists of the server (apps/verifactu/models/)', () => {
     expect(STATUSES).toEqual(['pending', 'sent', 'accepted', 'accepted_with_errors', 'rejected']);
     expect(RECORD_TYPES).toEqual(['alta', 'anulacion']);
     expect(ENVIRONMENTS).toEqual(['testing', 'production']);

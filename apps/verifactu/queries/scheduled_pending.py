@@ -18,7 +18,8 @@ from django.db.models import Min
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.verifactu.models import Record, SendControl
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.records import Record
 from apps.verifactu.schemas.fields import NoInput
 from base.schemas.scheduler import PendingOut
 

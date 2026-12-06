@@ -15,7 +15,7 @@ from apps.redsys.models import Payment
 from apps.sale.models.orders import OrderLine
 from apps.sale.models.sales import Sale
 from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import ISSUER
 
 from .conftest import HUB_DB, notice_of, notify, paying, run, settings_saved, started

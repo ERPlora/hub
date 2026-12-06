@@ -1,5 +1,5 @@
 // What the VeriFactu screens say about a record, the same in the list, the detail and the queue: the closed lists
-// the server knows (apps/verifactu/models.py) and the tone of a status, an environment and a severity.
+// the server knows (apps/verifactu/models/) and the tone of a status, an environment and a severity.
 import type { StatusPillTone } from '@erplora/ui/components';
 
 import type { AeatState, Environment, EventKind, InvoiceType, RecordStatus, RecordType, Severity } from '../operations';

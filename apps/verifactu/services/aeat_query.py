@@ -11,7 +11,10 @@ from live.outbox import record_event
 
 from apps.verifactu import aeat, certificates, chain, envelope, events, gateway, producer, xsd
 from apps.verifactu.envelope import InvoiceRef
-from apps.verifactu.models import AeatRecord, Config, Event, Record, wait_reason_text
+from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Config
+from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.queries.aeat_records import aeat_row
 from apps.verifactu.queries.country import refuse_outside_spain
 from apps.verifactu.queries.route import config_row, issuer_identity, own_certificate_material, presenter, sending_route

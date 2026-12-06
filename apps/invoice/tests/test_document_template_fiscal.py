@@ -9,7 +9,8 @@ from apps.invoice.tests.conftest import HUB_DB, run
 from apps.invoice.tests.test_document_rows_fiscal import BOOK, CONSULTING, issued_and_undone
 from apps.invoice.tests.test_issuing_snapshot import RECIPIENT, at_hour
 from apps.invoice.tests.test_issuing_snapshot import stamped_on_the_stopped_clock
-from apps.verifactu.models import Chain, Record
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.records import Record
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves", "stamped_on_the_stopped_clock")]
 __all__ = ["stamped_on_the_stopped_clock"]
