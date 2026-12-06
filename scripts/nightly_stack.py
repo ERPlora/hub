@@ -297,7 +297,12 @@ class Night:
         urls = (f"http://127.0.0.1:{self.hub_port}/healthz",
                 f"http://localhost:{self.hub_port + 5}/static/spa/@vite/client",
                 f"http://127.0.0.1:{self.saas_port}/healthz")
-        while not (all(answers(url) for url in urls) and os.path.exists(f"{self.fake_mail}/ready")):
+        # Two waits, so that servers that have answered are not asked again while the mail servers get ready.
+        return (self.wait_until(lambda: all(answers(url) for url in urls), deadline)
+                and self.wait_until(lambda: os.path.exists(f"{self.fake_mail}/ready"), deadline))
+
+    def wait_until(self, condition, deadline: float) -> bool:
+        while not condition():
             if any(server.poll() is not None for server in self.started):
                 say("a server exited before answering: see hub.log, saas.log and fake-mail.log")
                 return False
