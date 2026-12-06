@@ -91,6 +91,9 @@ async function captureLinkedPages(page: Page): Promise<void> {
   await page.goto('/');
   const panel = shown(page).getByTestId('expense-panel');
   await expect(panel).toBeVisible();
+  await expect(panel.getByTestId('expense-panel-balance')).toHaveAttribute('data-state', 'ready');
+  await expect(panel.getByTestId('expense-panel-review')).toContainText('0 por revisar');
+  await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
   await panel.scrollIntoViewIfNeeded();
   await snapAtSizes(page, 'expense-home');
 }
@@ -103,7 +106,9 @@ async function captureConfirmed(page: Page, size: { width: number; scheme: strin
   await expect(shown(page).getByTestId('expense-readonly')).toBeVisible();
   await expect(shown(page).getByTestId('expense-confirm')).toHaveCount(0);
   if (!corrected) {
-    await shown(page).getByTestId('expense-edit').click();
+    const edit = page.getByTestId('expense-edit');
+    if (!await edit.isVisible()) await page.getByTestId('topbar-more').click();
+    await edit.click();
     await shown(page).getByTestId('expense-form-number').locator('input').fill('E2E-2026-01-EDIT');
     await shown(page).getByTestId('expense-save').click();
     await expect(shown(page).getByTestId('expense-readonly-number')).toContainText('E2E-2026-01-EDIT');
