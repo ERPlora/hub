@@ -170,7 +170,7 @@ what the owner writes, as written.
 | No permission | Without the permission to see it: «Only the owner or an admin can change the website.» With the one to see it (manager): the status, **Share and QR** and that same notice, without the editor. |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:af3fecbe2dcf -->
+<!-- from WORKBOOK.md sha256:4af1a06fea47 -->
 
 | ID | Flow | State |
 |---|---|---|
@@ -186,6 +186,7 @@ what the owner writes, as written.
 | WEBSITE-F10 | Visit the public page | done |
 | WEBSITE-F11 | Show a photo gallery | done |
 | WEBSITE-F12 | Show the Google reviews | done |
+| WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
 <!-- from WORKBOOK.md sha256:281d13b37d73 -->
@@ -264,7 +265,7 @@ anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:f69bcbafce2d -->
+<!-- from WORKBOOK.md sha256:6a1e20387b01 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -288,7 +289,7 @@ If it fails: without Inventory or Services on, the note «Turn on Inventory or S
 services here.»; if the saved source is an app that was turned off, «Inventory is not on in this business: your page
 shows no catalog until you turn it on or choose another source.» (or Services) and the page has no catalog, never an
 error; if the categories cannot be read, «The categories could not be loaded» under the selector.
-Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10
+Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 See the preview
 <!-- from WORKBOOK.md sha256:d7153d07ee3b -->
@@ -362,7 +363,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:3cbac1136a22 -->
+<!-- from WORKBOOK.md sha256:1f7d2a1201f2 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -389,7 +390,7 @@ makes more than 60 reads a minute from one connection waits a moment. On the bus
 same page: **Log in** and the chat button lead to its address on erplora.com and, with no page to show, the domain
 says there is nothing there. With the Chat off, without it or if it does not answer, the page comes without the button,
 never with an error.
-Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, BASE-F110, HUBS-F17, CHAT-F05
+Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
 
 ### WEBSITE-F11 Show a photo gallery
 <!-- from WORKBOOK.md sha256:a2cf25adf8c6 -->
@@ -435,6 +436,25 @@ place: «Google did not answer for this place. Check the link: it will be tried 
 tried again after 10 minutes; without Google's key on the server: «Google reviews are not available yet: your link is
 kept and they will show as soon as they are.».
 Involved: WEBSITE-F01, WEBSITE-F07, WEBSITE-F10
+
+### WEBSITE-F13 Read the dishes in the visitor's language
+<!-- from WORKBOOK.md sha256:8f3c870172ac -->
+Status: not done — the catalog shows the products as they were written (hub#2312)
+Actor: anyone, without an account
+Screen: The public page
+Steps:
+1. A customer with their browser in English opens the page of a Spanish restaurant (WEBSITE-F10).
+2. In the catalog, each product the business translated (INVENTORY-F37) shows with its name and its description in
+   English, and each translated category, with its name in English in its pill and in its heading. What is not
+   translated shows as it was written.
+3. With the browser in the business's language, the products show as they were written. With the browser in a language
+   the Hub does not speak (German, French), the page shows in English, and so do the translated products.
+In: the published catalog, refreshed when the page opens, and the translations from Inventory.
+Out: the catalog in the language the page already shows in (the browser's, English or Spanish), with the photo, the
+allergens and the prices as always. A new or changed translation shows on the next visit, like any change of the
+product, without publishing again. The services (Services) show as they were written.
+If it fails: without a translation, the text that was written, never a gap nor an error.
+Involved: INVENTORY-F37, WEBSITE-F05, WEBSITE-F10, ONLINE_ORDER-F18
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:6a3f8d6826bc -->

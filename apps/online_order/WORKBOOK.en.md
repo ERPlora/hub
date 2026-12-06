@@ -219,7 +219,7 @@ under the business's name, with no menu or order; the orders that phone already 
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:bdf63c700b17 -->
+<!-- from WORKBOOK.md sha256:61335b7053ff -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -240,6 +240,7 @@ under the business's name, with no menu or order; the orders that phone already 
 | ONLINE_ORDER-F15 | Accept or reject a delivery order | done |
 | ONLINE_ORDER-F16 | The customer sees whether their delivery order was accepted | done |
 | ONLINE_ORDER-F17 | Erase a customer's personal data (GDPR) | done |
+| ONLINE_ORDER-F18 | The customer reads the menu in their language | not done — the menu shows the dishes as they were written (hub#2312) |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
 <!-- from WORKBOOK.md sha256:93ae516cefa9 -->
@@ -283,7 +284,7 @@ API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:1f5393fbec12 -->
+<!-- from WORKBOOK.md sha256:dd54475d3750 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -303,7 +304,7 @@ Out: nothing; it only reads. The page shows no costs, stock, taxes or anything a
 If it fails: a QR that no longer works (regenerated, or of a deleted table) shows "This QR is no longer active" with
 "Ask the staff for help.", and nothing of the business; with no dishes on sale, "No dishes on the menu yet"; if the
 menu does not load, "The menu could not be loaded." with "Retry".
-Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04
+Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
 <!-- from WORKBOOK.md sha256:dade6580d613 -->
@@ -631,6 +632,25 @@ In: Customers' notice of erased data, with the card's id.
 Out: that card's orders without an address. Repeated, it changes nothing.
 If it fails: does not apply; the system does it on its own, and a notice not handled is tried again.
 Involved: ONLINE_ORDER-F15, ONLINE_ORDER-F16, CUSTOMER-F16
+
+### ONLINE_ORDER-F18 The customer reads the menu in their language
+<!-- from WORKBOOK.md sha256:e3c72fb2fbbf -->
+Status: not done — the menu shows the dishes as they were written (hub#2312)
+Actor: customer (no session)
+Screen: Table page, Ordering page
+Steps:
+1. A customer with their phone in English opens the menu of a Spanish restaurant from their table's QR
+   (ONLINE_ORDER-F03) or from the address for ordering (ONLINE_ORDER-F09, ONLINE_ORDER-F14).
+2. Each dish the business translated (INVENTORY-F37) shows with its name and its description in English, also when it
+   is tapped and in **See order**, and each translated category, with its name in English. What is not translated
+   shows as it was written.
+3. They order as always.
+In: the menu and the translations from Inventory.
+Out: the menu in the language the page already shows in (the phone's, Spanish or English). The order carries the dish,
+not the text the customer read: the check, Kitchen's ticket and the receipt show the name the business wrote. The
+add-ons and the set menus show as they were written.
+If it fails: without a translation, the text that was written, never a gap nor an error.
+Involved: INVENTORY-F37, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:573fa44af031 -->
