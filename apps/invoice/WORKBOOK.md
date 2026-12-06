@@ -336,9 +336,10 @@ presupuesto y, con cambios, pregunta antes. Cargando: la forma de la hoja con l�
 dice «No se ha podido leer la ficha del cliente: escribe sus datos.».
 
 #### Numeración de presupuestos
-Ventana con el «Prefijo» y el «Formato del número» de los presupuestos de este año, con la ayuda del formato de las
-series debajo, y «Siguiente número: PRE-2026-000001». «Guardar» está en gris hasta que algo cambia; al guardar se cierra y
-un aviso dice «Numeración de presupuestos guardada: el próximo presupuesto será {número}». Un rechazo sale bajo su campo.
+Ventana con el «Prefijo» y el «Formato del número» de los presupuestos de este año, que se elige de la misma lista que el
+de una serie o se escribe en «Otro formato», con la ayuda del formato debajo, y «Siguiente número: PRE-2026-000001».
+«Guardar» está en gris hasta que algo cambia; al guardar se cierra y un aviso dice «Numeración de presupuestos guardada:
+el próximo presupuesto será {número}». Un rechazo sale bajo su campo.
 
 ### Series
 Las series con las que se numeran tus documentos, cada una con su código, su tipo, su año, su prefijo y el número
@@ -835,10 +836,12 @@ Pantalla: Series
 Pasos:
 1. En **Facturación → Series**, pulsa **+**: se abre «Nueva serie de numeración».
 2. Escribe «Código» (mayúsculas, dígitos, guion o guion bajo), «Nombre», «Tipo de factura» (de F1 a R5),
-   «Año» (de entrada, el del negocio), «Prefijo» (vacío = el código), si quieres «Formato del número»
-   (los marcadores que admite salen debajo del campo; vacío, el número sale como «FACT-2026-000001») y
+   «Año» (de entrada, el del negocio), «Prefijo» (vacío = el código), si quieres «Formato del número» y
    «Siguiente número» (1 de entrada; otro para continuar la numeración de otro
-   sistema). Elige «Activa» y «Serie predeterminada».
+   sistema). Elige «Activa» y «Serie predeterminada». El formato se elige de una lista que dice el número
+   que saldría con el prefijo y el año: «FACT-2026-000001», el de entrada, «FACT-2026-0001», «FACT/2026/0001»
+   o «FACT20260001». Todos llevan el año y el prefijo, para que no se repitan números entre años ni entre
+   series. «Otro formato» abre un campo donde se escribe con los marcadores que salen debajo.
 3. Pulsa «Crear serie». La ventana se cierra y la serie aparece con «Nº actual» uno menos que el
    siguiente número.
 Entra: lo que escribe la persona.
@@ -865,8 +868,9 @@ Pasos:
 1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
    «Prefijo», «Formato del número» y «Siguiente número». «Código», «Tipo de factura» y «Año» están
-   bloqueados. «Nombre» dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la
-   mira («Facturas» en español, «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
+   bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
+   dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
+   «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
 3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
@@ -1359,7 +1363,8 @@ Pasos:
    qué número saldrá el próximo presupuesto o pídele que cambie el prefijo («que los presupuestos empiecen por OF»), o
    hazlo por la API.
 2. El prefijo es PRE de entrada y el formato, el de las series de facturas, con PRE-2026-000001 de primer número. El
-   formato se escribe como el de una serie, con el año y la secuencia: la ayuda de la ventana dice cómo.
+   formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
+   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo.
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
@@ -2483,8 +2488,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   «Enviado a <impresora>.», el trabajo «Factura <número>»); la ayuda los enseña con un ejemplo (FACT-2026-000003,
   RECT-2026-000001, FACT, Oficina) o sin el hueco.
 - Los marcadores del formato de una serie (`{prefix}`, `{code}`, `{year}`, `{seq}` y `{seq:01d}`…`{seq:09d}`; vacío,
-  `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo; el número es el `NumSerieFactura` de VeriFactu, solo
-  ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
+  `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo de «Otro formato»; la lista de formatos habituales, con
+  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; el número es el `NumSerieFactura` de
+  VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
   (hub#1196, INVOICE-F16); un rechazo sin campo del emisor se queda hasta el siguiente intento (hub#854,
