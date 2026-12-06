@@ -104,10 +104,10 @@ function stepTitle(step: TestStepOut): string {
   return own ? describeStep(own, props.document.steps, props.catalog, phrasing.value) : phrasing.value.t(`flow.steps.add.${step.kind}`);
 }
 
-const names = (fields: readonly string[]): string => fields.map((field) => fieldLabel(field, phrasing.value)).join(', ');
+const names = (step: TestStepOut, fields: readonly string[]): string => fields.map((field) => fieldLabel(field, phrasing.value, step.operation)).join(', ');
 
 /** «Cancel a reservation › On behalf of the customer»: a datum an «Ask the assistant» step fixes. */
-const pinnedLabel = (row: PinnedOut): string => `${actionLabel(row.tool, props.catalog, phrasing.value)} › ${fieldLabel(row.field, phrasing.value)}`;
+const pinnedLabel = (row: PinnedOut): string => `${actionLabel(row.tool, props.catalog, phrasing.value)} › ${fieldLabel(row.field, phrasing.value, row.tool)}`;
 const pinnedIn = (step: TestStepOut, state: PinnedOut['state']): PinnedOut[] => (step.pinned ?? []).filter((row) => row.state === state);
 /** The fixed data that would be filled in, each in the card's words; one the card leaves out has no row. */
 const pinnedSaid = (step: TestStepOut) => pinnedIn(step, 'filled').filter((row): row is PinnedOut & { said: AssistantField } => row.said !== null);
@@ -120,7 +120,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
     tool,
     text: phrasing.value.t('flow.test.pinnedEmpty', {
       action: actionLabel(tool, props.catalog, phrasing.value),
-      fields: empty.filter((row) => row.tool === tool).map((row) => quoted(fieldLabel(row.field, phrasing.value), phrasing.value)).join(', '),
+      fields: empty.filter((row) => row.tool === tool).map((row) => quoted(fieldLabel(row.field, phrasing.value, tool), phrasing.value)).join(', '),
     }),
   }));
 }
@@ -177,7 +177,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
           :key="field"
           class="flow-test__value"
         >
-          <span class="flow-test__key">{{ fieldLabel(String(field), phrasing) }}</span>
+          <span class="flow-test__key">{{ fieldLabel(String(field), phrasing, step.operation) }}</span>
           <span>{{ said(step, String(field), value) }}</span>
         </div>
         <div
@@ -203,16 +203,16 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
         <span
           v-if="step.empty.length"
           class="flow-test__bad"
-        >{{ $t('flow.test.empty', { fields: names(step.empty) }) }}</span>
+        >{{ $t('flow.test.empty', { fields: names(step, step.empty) }) }}</span>
         <span
           v-if="step.unknown.length"
           class="flow-test__note"
-        >{{ $t('flow.test.unknown', { fields: names(step.unknown) }) }}</span>
+        >{{ $t('flow.test.unknown', { fields: names(step, step.unknown) }) }}</span>
         <span
           v-for="(message, field) in step.errors"
           :key="field"
           class="flow-test__bad"
-        >{{ fieldLabel(String(field), phrasing) }}: {{ message }}</span>
+        >{{ fieldLabel(String(field), phrasing, step.operation) }}: {{ message }}</span>
         <ul
           v-if="step.failed.length"
           class="flow-test__clauses"

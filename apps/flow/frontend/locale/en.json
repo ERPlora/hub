@@ -3144,6 +3144,20 @@
       "report_id": "Report",
       "saved_by": "Saved by"
     },
+    "fieldsOf": {
+      "email_inbox__conversation": {
+        "order": "Order"
+      },
+      "email_inbox__message": {
+        "to": "To"
+      },
+      "inventory__category": {
+        "order": "Order"
+      },
+      "staff__role": {
+        "order": "Order"
+      }
+    },
     "choices": {
       "action": {
         "cancelled": "Cancelled",

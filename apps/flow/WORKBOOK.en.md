@@ -100,7 +100,7 @@ gallery**, with ready-made automations to start from and the ones other apps bri
 and each row open the editor, and **How does this work?** opens the guide.
 
 #### What it shows, from top to bottom
-<!-- from WORKBOOK.md sha256:07894db181e9 -->
+<!-- from WORKBOOK.md sha256:3d0d4e13ae08 -->
 Menu **Automations**, a single entry. From top to bottom:
 
 - The **New automation** button, top right: only its **+**, with its name on hover.
@@ -124,7 +124,8 @@ Menu **Automations**, a single entry. From top to bottom:
   does anything. It has the **How does this work?** button and the cards in "Any business", "Hair and beauty"
   and "Bars and restaurants"; below, a **Comes with …** section for each app that brings ready-made
   automations (today, "Appointments", "Online booking" and "WhatsApp inbox"), with its cards, their state
-  ("Active", "Paused", "New version") and **Turn it on**, **Pause it**, **See it** and **Restore the factory
+  ("Active", "Paused", "New version", each label on a single line at the three sizes: what gives way is the card's
+  text) and **Turn it on**, **Pause it**, **See it** and **Restore the factory
   one** (FLOW-F33 to F35); at the end, the line of what is missing ("Some automations are hidden: they need
   Tasks.") (FLOW-F04).
 
@@ -425,7 +426,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:513d42aa3f1f -->
+<!-- from WORKBOOK.md sha256:340c6bf28f96 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -499,7 +500,10 @@ Steps:
 In: the actions and queries of the active apps, the last real notice of that kind and what the previous
 steps leave. Data are named in the screen's language ("Sale number", "Customer phone") and with the word of the
 app they belong to ("Section", as in Sales & POS; "Override", as in Schedule), never with their internal name;
-so are the actions and the queries ("Create an opening hours override", never an "exception").
+so are the actions and the queries ("Create an opening hours override", never an "exception"). A piece of data
+whose name means something else in another app goes by its own app's word, what a step leaves too: who an email was
+sent to is "To" (in Spanish «Para», as in any mail program, never the «Hasta» of a range of dates), and the order of
+the email conversations and of a category or a role is "Order" (in Spanish «Orden», never the «Pedido» of a sale).
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of

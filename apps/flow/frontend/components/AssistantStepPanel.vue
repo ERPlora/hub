@@ -98,7 +98,7 @@ const pins = computed(() =>
         tool,
         field,
         value,
-        label: `${label(tool)} › ${fieldLabel(field, phrasing.value)}`,
+        label: `${label(tool)} › ${fieldLabel(field, phrasing.value, tool)}`,
         options: known ? fieldOptions(tool, known, phrasing.value) : undefined,
         locked: byApp(tool, field),
       };
@@ -111,7 +111,7 @@ const pinnable = computed<ComboOption[]>(() =>
   props.step.tools.flatMap((tool) =>
     (props.catalog?.actions.find((action) => action.name === tool)?.fields ?? [])
       .filter((field) => !(field.name in (props.step.pinned?.[tool] ?? {})))
-      .map((field) => ({ id: `${tool}|${field.name}`, label: fieldLabel(field.name, phrasing.value), hint: label(tool) })),
+      .map((field) => ({ id: `${tool}|${field.name}`, label: fieldLabel(field.name, phrasing.value, tool), hint: label(tool) })),
   ),
 );
 
