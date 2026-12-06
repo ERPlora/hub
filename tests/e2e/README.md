@@ -46,6 +46,7 @@ una línea de import; lo que no importa ninguno de ellos está en los demás mó
 | `dev-server.ts` | el `runserver` y su Vite: si contestan, quién escucha en un puerto y arrancarlo otra vez |
 | `topbar.ts` | la barra de arriba: «Mis apps», el asistente y `compactBar` |
 | `router.ts` | abrir una pantalla desde dentro del Hub, como uno de sus enlaces, sin cargar la página (`openInside`) |
+| `busy-page.ts` | abrir una página del negocio de la pila y volver a abrirla mientras el Hub contesta que está ocupado (503 «Too many requests» en texto plano, el límite de una transacción del plan Gratis), como hace `api` con una petición (`openWhenFree`) |
 | `live-streams.ts` | los `/api/live` que abre una página, con `decodeSubs` |
 | `backup-file.ts` | la copia del negocio: el dueño de `a` de toda la spec con sus apps encendidas y, al acabar, apagadas otra vez (`ownerWith`, `letGo`), la captura cuando la pantalla está quieta y sin desborde (`snap`), cargar el archivo desde Importar (`importBack`) y las filas de una parte del archivo (`rowsIn`) |
 | `outbox-relay.ts` | el relevo del outbox que el worker hace en cada vuelta, jugado por la spec en la BD de un hub (`relayPass`): el worker de la pila del e2e no releva nada, así que lo que una app deja para otra (la ronda que Ventas manda a Cocina) espera a que la spec lo corra |
