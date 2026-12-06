@@ -54,7 +54,7 @@ describe('AppointmentList', () => {
     expect(s.cells(1).slice(2, 5)).toEqual(['Deleted customer', 'Haircut, Colour', 'Unassigned']);
     expect(s.cells(2)[5]).toContain('Charged');
     expect(s.prop('searchKeys')).toEqual(['number', 'customer_name', 'service_names', 'staff_name']);
-    expect(s.prop('searchPlaceholder')).toBe('Search no., customer or service…');
+    expect(s.prop('searchPlaceholder')).toBe('Search customer, service…');
   });
 
   // The bookings to confirm span months (hub#2640): a weekday and its number alone would not say which day.

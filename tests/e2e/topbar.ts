@@ -1,10 +1,16 @@
-// The end of the hub's topbar, as a person reaches it. From a tablet «My apps», the assistant's sparkles and the bell
-// are buttons on the bar. On a narrow page (767 px or less: a phone, or a tablet beside the docked assistant) the bar
-// keeps two buttons at its end, the shell's «⋮» and the bell: «My apps» and the assistant are rows of «⋮», and each one
-// opens once the menu has gone. The bar folds by its own width, not the window's.
+// The end of the hub's topbar, as a person reaches it. From a tablet «My apps», the assistant's sparkles, the help's
+// «?» and the bell are buttons on the bar. On a narrow page (767 px or less: a phone, or a tablet beside the docked
+// assistant) the bar keeps two buttons at its end, the shell's «⋮» and the bell: «My apps», the assistant and the help
+// are rows of «⋮», and each one opens once the menu has gone. The bar folds by its own width, not the window's.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { MY_APPS_DOOR, shown } from './helpers';
+import { shown } from './page-on-view';
+
+/** What opens «My apps» on the hub's topbar: its ⠿ button from a tablet, the shell's «⋮» on a phone. */
+export const MY_APPS_DOOR = '[data-testid=topbar-apps], [data-testid=topbar-more]';
+
+/** The way to «My apps»: there once the authenticated shell is painted (every page of the stack has its own). */
+export const topbarApps = (page: Page): Locator => page.locator(MY_APPS_DOOR).first();
 
 /** The topbar of the screen on view. */
 export const topbar = (page: Page): Locator => shown(page).locator('ion-header.app-topbar');
@@ -43,7 +49,7 @@ async function pickFromMore(page: Page, id: string): Promise<void> {
 
 /**
  * Expects the view's action `id` on its bar. On a narrow page the bar folds the view's actions into «⋮» when they do not fit
- * beside its other buttons (a help window's «?», the bell): there it is looked for in the open menu, closed after.
+ * beside its other button, the bell: there it is looked for in the open menu, closed after.
  */
 export async function expectBarAction(page: Page, id: string): Promise<void> {
   if (!(await compactBar(page)) || !(await topbarMore(page).isVisible())) {
@@ -81,6 +87,24 @@ export async function openAssistant(page: Page): Promise<Locator> {
   await expect(panel).toHaveAttribute('data-open', 'true');
   await expect(panel.locator('[data-testid=assistant-input] textarea')).toBeVisible();
   return panel;
+}
+
+/** Presses the help's «?» of the screen on view (its row of «⋮» on a narrow page): it opens the help window. */
+export async function pressHelp(page: Page): Promise<void> {
+  if (await compactBar(page)) await pickFromMore(page, 'help-button');
+  else await topbar(page).locator('[data-testid=help-button]').click();
+}
+
+/** The buttons at the end of the bar as they read from the left, as `data-testid`s, without the rows of an open «⋮». */
+export function endOfTheBar(page: Page): Promise<(string | null)[]> {
+  return topbar(page)
+    .locator('ion-buttons[slot=end]')
+    .evaluate((group) =>
+      [...group.querySelectorAll('ion-button')]
+        .filter((button) => !button.closest('ion-popover') && button.getBoundingClientRect().width > 0)
+        .sort((one, other) => one.getBoundingClientRect().left - other.getBoundingClientRect().left)
+        .map((button) => button.getAttribute('data-testid')),
+    );
 }
 
 /** Presses «My apps» (its row of «⋮» on a narrow page). */
@@ -182,7 +206,7 @@ export async function expectTitleCentred(page: Page, label: string): Promise<{ t
 }
 
 /** On a narrow page, the title's words whole and as centred as the buttons let them: on the centre of its bar, or right beside
- *  «⋮», the first of them, once the help and the bell take the room they need. */
+ *  «⋮», the first of them, once «⋮» and the bell take the room they need. */
 export async function expectTitleWhole(page: Page, label: string): Promise<void> {
   const { words, split, shortened } = await titleOnTheBar(page);
   const toolbar = (await topbar(page).locator('ion-toolbar').boundingBox())!;

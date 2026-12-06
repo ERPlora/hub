@@ -7,7 +7,13 @@
 // whole, inside the cell and never over the chip, at 390 (under the row, opened with its arrow), 820, 834 and 1440.
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, record, shown } from './helpers';
+import { capture, record } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { chipBesideBadge, chipFit, cleanInventory, createProduct, type Product, productsReady, settled, stamp } from './inventory-helpers';
 import { chipBesideBadge, chipFit, cleanInventory, createProduct, type Product, productRowById, productsReady, settled, stamp } from './inventory-helpers';
 import { openRowUnder } from './opened-row';
 

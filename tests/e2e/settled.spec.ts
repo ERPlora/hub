@@ -1,5 +1,5 @@
 // flow: hub-e2e-capture — the harness's `settled()` and Ionic's animations
-// The harness's `settled()` (helpers.ts; service-helpers.ts and schedule-helpers.ts hand out the same one), the wait the
+// The harness's `settled()` (still.ts; service-helpers.ts and schedule-helpers.ts hand out the same one), the wait the
 // captures and measurements of the specs take: once it returns, nothing on the screen moves any more. Ionic animates
 // its overlays (`ion-modal`, `ion-popover`) with Web Animations on elements of their shadow roots, which
 // `document.getAnimations()` leaves out, and a toast enters with CSS transitions on its own element in the document:
@@ -7,7 +7,13 @@
 // erplora.com's e2e waits the same way.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, settled as baseSettled, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { settled as baseSettled } from './still';
 import { createItem } from './demo-items';
 import { repeatedTop } from './detectors';
 import { signedIn, snap } from './cart-checkout-helpers';
@@ -150,7 +156,7 @@ test('hub-e2e-capture: settled() keeps waiting when the page reloads under it', 
   expect(await stillMoving(page)).toEqual([]);
 });
 
-test('hub-e2e-capture: the settled() of service-helpers.ts and of schedule-helpers.ts is the one of helpers.ts', () => {
+test('hub-e2e-capture: the settled() of service-helpers.ts and of schedule-helpers.ts is the one of still.ts', () => {
   expect(settled).toBe(baseSettled);
   expect(scheduleSettled).toBe(baseSettled);
 });

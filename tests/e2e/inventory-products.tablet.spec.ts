@@ -3,7 +3,13 @@
 // box. The rest of Products is inventory-products.spec.ts.
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, record, shown } from './helpers';
+import { capture, record } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { cleanInventory, createProduct, productsReady, searchProducts, settledChipFit, stamp } from './inventory-helpers';
 import { cleanInventory, createProduct, productsReady, settledChipFit, stamp } from './inventory-helpers';
 
 test.afterAll(() => {

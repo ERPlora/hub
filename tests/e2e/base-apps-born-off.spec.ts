@@ -16,10 +16,13 @@
 // flow: BASE-F31 VERIFACTU-F01
 import { expect, test } from '@playwright/test';
 
-import { flipApp } from './apps-switch-helpers';
+import { appRow, flipApp } from './apps-switch-helpers';
 import { hubAApps, snapsAs, templateLoad, VIEWPORTS } from './base-template-helpers';
-import { A, api, appRow, hostPage, registerBusinessIn, registrationOf, shown, testid } from './helpers';
-import { emptyOfTemplateData } from './business';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { shown, testid } from './page-on-view';
+import { A } from './stack';
+import { emptyOfTemplateData, registerBusinessIn, registrationOf } from './business';
 
 const TEMPLATE = 'restaurant.en';
 const hubA = hubAApps('e2e_base_apps_born_off_rows');

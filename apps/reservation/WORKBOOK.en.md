@@ -117,7 +117,7 @@ whole book by name, phone or email; by the phone and the email, only for whoever
 details.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:95ce996f9217 -->
+<!-- from WORKBOOK.md sha256:335d95dfea8c -->
 Menu **Reservations → Reservations**. At the top, the **day bar**: "Previous day", the date, "Next day"
 and "Today" when on another day; the day in words; and three figures: **covers** (people coming, without
 the cancelled ones nor the no-shows), **bookings** and **next slot** (the first one that has not ended,
@@ -126,7 +126,7 @@ with how many reservations are "left" or "Full"; or "No more service today", "No
 
 Below, the day's table by time: Guest, Date, Time, Phone (as in Customers: the country prefix and the
 digits in groups), Party, Table, Status (a cancelled one says why next to it: "Reason: …" with what was
-typed, or "Released: never confirmed"; a long one, shortened with "…"); search box "Search guest, phone or email…" that searches the
+typed, or "Released: never confirmed"; a long one, shortened with "…"); search box "Search guest or phone…" that searches the
 **whole** book, also by the digits of the phone without the prefix (results by day and time); filters by
 time, guests, table and status. On a narrow screen it is the same table: the guest and their actions stay, the other
 columns leave one at a time (the phone and the date first; the time and the status last) and show when the row is

@@ -6,8 +6,14 @@
 // viewports. The week and the settings the hub had before the file are put back after it (`afterAll`).
 import { expect, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { pickTime } from './date-time-fields';
-import { A, api, EMPLOYEE, login, psql, shot, shown, testid } from './helpers';
 import { DEFAULT_WEEK, noHorizontalScroll, restoreWeek, rowTexts, snapshotWeek, VIEWPORTS, weekReady } from './schedule-helpers';
 import { openRowUnder } from './opened-row';
 

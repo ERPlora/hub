@@ -3,7 +3,7 @@
 // ID» (filled with Invoicing's issuer) and the current environment; «Chain integrity» with the last verdict and the
 // note of what it checks; «Validate chain», «Query AEAT» (whoever may send) and «Recover chain from AEAT» (asks
 // first; owner and admin); «Latest records at the AEAT» (the last photo, in a server-side DataTable as the old one:
-// search «Search invoice, fingerprint or CSV…», every column sorts, State and Date in the table's funnel); and
+// search «Search invoice or CSV…», every column sorts, State and Date in the table's funnel); and
 // «Continue chain manually (migration)» (the last fingerprint, 64 hex, with its invoice number and date; asks first;
 // owner and admin). Without a tax ID the buttons are off. Every action ends in «Operation completed.» or its
 // refusal, in the server's words.

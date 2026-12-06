@@ -14,7 +14,10 @@ from live.context import system_context
 from live.models import OutboxEvent
 
 from apps.verifactu import gateway, xsd
-from apps.verifactu.models import Config, Event, OwnCertificate, Record, SendControl
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import Config, OwnCertificate
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, A, aeat_holds, answering, run
 from apps.verifactu.tests.write_checks import (
     ISSUER_NIF,

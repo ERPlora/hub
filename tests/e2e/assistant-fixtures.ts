@@ -28,7 +28,7 @@ export interface PrintingPage {
   pdf: (options: { format: string; printBackground: boolean }) => Promise<Buffer>;
 }
 
-/** The screenshot of that page, in a type: the e2e's `capture()` (helpers.ts), which every screenshot goes through. */
+/** The screenshot of that page, in a type: the e2e's `capture()` (captures.ts), which every screenshot goes through. */
 export type Shoot = (options: { type: 'jpeg' | 'png'; quality?: number }) => Promise<Buffer>;
 
 const xml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

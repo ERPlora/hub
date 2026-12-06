@@ -3,7 +3,11 @@
 // `cleanPricing()` removes exactly that, in every app it touched, before and after the spec.
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { A, api, capture, psql, shot, shown, THREE_SIZES as VIEWPORTS } from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 
 export const TAG = 'E2E Pricing';
 export const CODE = 'E2EPF';

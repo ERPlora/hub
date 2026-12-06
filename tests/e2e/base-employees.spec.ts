@@ -5,7 +5,14 @@ import { readFileSync } from 'node:fs';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, api, collectProblems, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, untilStill } from './helpers';
+import { shot } from './captures';
+import { hostPage } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { collectProblems } from './problems';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 
 const VIEWPORTS = {

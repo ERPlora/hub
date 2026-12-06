@@ -35,7 +35,7 @@ from apps.kitchen.models.tickets import Ticket
 from apps.kitchen.tests.conftest import add_printers
 from apps.printing.models import PrintJob
 from apps.sale.tests.conftest import db_dsn
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from base import activation, relay
 from base.models.activation import AppActivation
 from base.models.relay import EventDelivery

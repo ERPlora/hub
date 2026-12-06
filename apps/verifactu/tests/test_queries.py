@@ -16,14 +16,11 @@ from live.context import system_context
 from pydantic import ValidationError
 
 from apps.verifactu import certificates, queries
-from apps.verifactu.models import (
-    AeatRecord,
-    Config,
-    Event,
-    OwnCertificate,
-    Record,
-    SendControl,
-)
+from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import Config, OwnCertificate
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     A,

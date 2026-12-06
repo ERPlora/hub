@@ -13,7 +13,9 @@
 // flow: FLOW-F36 FLOW-F38 FLOW-F29
 import { expect, test } from '@playwright/test';
 
-import { capture, psql, shown } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { approve, signedIn } from './flow-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { relay, workerAsks } from './provider-helpers';

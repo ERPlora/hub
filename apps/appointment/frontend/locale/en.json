@@ -43,7 +43,7 @@
       "deviceZone": "This device is on a different time zone. The agenda always shows the business clock: {zone}."
     },
     "list": {
-      "search": "Search no., customer or service…",
+      "search": "Search customer, service…",
       "empty": "No appointments for this day.",
       "emptyWeek": "No appointments this week.",
       "loadError": "Error loading appointments",

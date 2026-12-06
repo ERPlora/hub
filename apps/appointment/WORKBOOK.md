@@ -104,8 +104,8 @@ Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para 
 conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos). En **Lista** y en **Por
 profesional**, además, **Día · Semana**.
 
-- **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar nº, cliente
-  o servicio…» y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
+- **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar cliente,
+  servicio…» (busca también el número y el profesional) y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
   Historial y Borrar**. La que no aplica al estado de la cita sale en gris, no se esconde; **Cobrar**
   sale en gris si la cita ya está cobrada y se llama **Ir a la cuenta** mientras su cuenta sigue abierta
   en el TPV (entonces No-show, Cancelar y Borrar salen en gris). Las acciones nombran la cita por su hora y su

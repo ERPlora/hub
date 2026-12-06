@@ -4,7 +4,9 @@
 // each with «Add» (the page opens «New printer» with it filled in) or «Already added». It says why it found
 // nothing: a browser cannot look, the device denied the permission, the app is not linked to this business,
 // the scan failed, or nothing answered, with «Search again» where searching again can help. «Add by its
-// address» is always there: the way in when the scan cannot see the printer.
+// address» is always there: the way in when the scan cannot see the printer. When the app can set up a brand
+// of network printer, «Set up my network printer» (PRINTING-F25) is the way in for a new one at its factory
+// address, which the scan cannot see either.
 import { EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
@@ -13,14 +15,16 @@ import { shallowRef, watch } from 'vue';
 import { useT } from '../composables/useT';
 import { type DiscoveryResult, discoverPrinters, nativeInvoke, type PrinterDraft } from '../lib/discovery';
 import { printerAddress } from '../lib/format';
+import { type SetupBrand, setupBrands } from '../lib/setup';
 
 const props = defineProps<{ known: readonly string[] }>();
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{ add: [draft: PrinterDraft]; manual: [] }>();
+const emit = defineEmits<{ add: [draft: PrinterDraft]; manual: []; setUp: [brands: SetupBrand[]] }>();
 
 const t = useT();
 const searching = shallowRef(false);
 const result = shallowRef<DiscoveryResult | null>(null);
+const brands = shallowRef<SetupBrand[]>([]);
 
 async function search(): Promise<void> {
   searching.value = true;
@@ -37,6 +41,7 @@ watch(
     if (!now) return;
     result.value = null;
     void search();
+    void setupBrands(nativeInvoke()).then((answer) => (brands.value = answer));
   },
   { immediate: true },
 );
@@ -142,7 +147,7 @@ const canSearchAgain = (r: DiscoveryResult | null) => !!r && r.kind !== 'browser
           v-if="canSearchAgain(result)"
           fill="outline"
           size="small"
-          class="printing-discover__again"
+          class="printing-discover__action"
           data-testid="printing-discover-again"
           @click="search()"
         >
@@ -153,6 +158,16 @@ const canSearchAgain = (r: DiscoveryResult | null) => !!r && r.kind !== 'browser
           {{ $t('printing.discover.again') }}
         </ion-button>
       </template>
+      <ion-button
+        v-if="brands.length > 0"
+        fill="outline"
+        size="small"
+        class="printing-discover__action"
+        data-testid="printing-discover-set-up"
+        @click="emit('setUp', brands)"
+      >
+        {{ $t('printing.setUp.action') }}
+      </ion-button>
     </div>
   </FormModal>
 </template>
@@ -171,7 +186,7 @@ const canSearchAgain = (r: DiscoveryResult | null) => !!r && r.kind !== 'browser
 .printing-discover__list {
   padding: 0;
 }
-.printing-discover__again {
+.printing-discover__action {
   justify-self: start;
 }
 </style>

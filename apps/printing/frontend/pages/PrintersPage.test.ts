@@ -21,6 +21,7 @@ import {
 import { printer } from '../__tests__/printers';
 import DiscoverPrintersModal from '../components/DiscoverPrintersModal.vue';
 import PrinterModal from '../components/PrinterModal.vue';
+import SetUpPrinterModal from '../components/SetUpPrinterModal.vue';
 import QueueSummary from '../components/QueueSummary.vue';
 import type { PrinterOut } from '../operations/printers';
 import PrintersPage from './PrintersPage.vue';
@@ -228,6 +229,45 @@ describe('PrintersPage: search printers (PRINTING-F02)', () => {
     await flush();
     expect(s.wrapper.findComponent(DiscoverPrintersModal).props('open')).toBe(false);
     expect(s.wrapper.findComponent(PrinterModal).props()).toMatchObject({ open: true, printer: null, draft: null });
+  });
+});
+
+describe('PrintersPage: set up my network printer (PRINTING-F25)', () => {
+  const BRANDS = [{ id: 'iggual', name: 'Iggual' }];
+  const SET_UP = { name: 'Iggual (192.168.100.174)', kind: 'network', address: '192.168.100.174', port: 9100, paper_width: 80 } as const;
+
+  /** The printers page with «Set up my network printer» chosen in the search. */
+  async function setUpOpen() {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    await s.find('printing-printers-discover').trigger('click');
+    s.wrapper.findComponent(DiscoverPrintersModal).vm.$emit('setUp', BRANDS);
+    await flush();
+    return s;
+  }
+
+  it('«Set up my network printer» in the search opens its window with the brands and the printers already added', async () => {
+    const s = await setUpOpen();
+    expect(s.wrapper.findComponent(DiscoverPrintersModal).props('open')).toBe(false);
+    expect(s.wrapper.findComponent(SetUpPrinterModal).props()).toMatchObject({
+      open: true,
+      brands: BRANDS,
+      known: [KITCHEN.target, OFFICE.target, TILL.target],
+    });
+  });
+
+  it('a printer set up opens «New printer» filled in at its new address, and says so', async () => {
+    const s = await setUpOpen();
+    s.wrapper.findComponent(SetUpPrinterModal).vm.$emit('ready', SET_UP);
+    await flush();
+    expect(s.wrapper.findComponent(SetUpPrinterModal).props('open')).toBe(false);
+    expect(s.wrapper.findComponent(PrinterModal).props()).toMatchObject({ open: true, printer: null, draft: SET_UP });
+    expect(toastSuccess).toHaveBeenCalledWith('Printer ready at 192.168.100.174: give it its role and save it.');
+  });
+
+  it('the employee, who cannot change printers, has no such window', async () => {
+    const employee = await setup({ session: EMPLOYEE });
+    expect(employee.wrapper.findComponent(SetUpPrinterModal).exists()).toBe(false);
   });
 });
 

@@ -1162,7 +1162,7 @@
       }
     },
     "approvals": {
-      "search": "Buscar por persona o acción…",
+      "search": "Buscar persona o acción…",
       "empty": "Todavía no hay ninguna acción de este tipo en este negocio.",
       "error": "No se pudo cargar el registro de aprobaciones.",
       "used": "Hecha",

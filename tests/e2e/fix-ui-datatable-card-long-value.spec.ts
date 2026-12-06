@@ -4,7 +4,12 @@
 // and opened there it wraps inside its field, whole.
 import { type Browser, expect, type Locator, test } from '@playwright/test';
 
-import { A, api, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { settled, VIEWPORTS } from './schedule-helpers';
 import { openRowUnder } from './opened-row';
 

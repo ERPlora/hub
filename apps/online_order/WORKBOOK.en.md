@@ -133,10 +133,11 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:0291c2f809c9 -->
+<!-- from WORKBOOK.md sha256:8ac5df81f60a -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
-here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · Dec 2, 2026, 1:30 PM" for
-a pickup order and "Delivery · Dec 2, 2026, 9:30 PM" for a delivery one), Customer (the name and phone of who ordered
+here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
+a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
+sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
 "Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
@@ -221,7 +222,7 @@ under the business's name, with no menu or order; the orders that phone already 
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:bdf63c700b17 -->
+<!-- from WORKBOOK.md sha256:61335b7053ff -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -242,6 +243,7 @@ under the business's name, with no menu or order; the orders that phone already 
 | ONLINE_ORDER-F15 | Accept or reject a delivery order | done |
 | ONLINE_ORDER-F16 | The customer sees whether their delivery order was accepted | done |
 | ONLINE_ORDER-F17 | Erase a customer's personal data (GDPR) | done |
+| ONLINE_ORDER-F18 | The customer reads the menu in their language | not done — the menu shows the dishes as they were written (hub#2312) |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
 <!-- from WORKBOOK.md sha256:93ae516cefa9 -->
@@ -285,7 +287,7 @@ API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:1f5393fbec12 -->
+<!-- from WORKBOOK.md sha256:dd54475d3750 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -305,7 +307,7 @@ Out: nothing; it only reads. The page shows no costs, stock, taxes or anything a
 If it fails: a QR that no longer works (regenerated, or of a deleted table) shows "This QR is no longer active" with
 "Ask the staff for help.", and nothing of the business; with no dishes on sale, "No dishes on the menu yet"; if the
 menu does not load, "The menu could not be loaded." with "Retry".
-Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04
+Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
 <!-- from WORKBOOK.md sha256:dade6580d613 -->
@@ -442,12 +444,12 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F10 Accept or reject a pickup order
-<!-- from WORKBOOK.md sha256:1225f51959e0 -->
+<!-- from WORKBOOK.md sha256:43e3a1d34d1e -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
-1. The pickup order waits in **Orders** with "Pickup · Dec 2, 2026, 1:30 PM", the customer's name and phone, what it asks for and its
+1. The pickup order waits in **Orders** with "Pickup · 1:30 PM", the customer's name and phone, what it asks for and its
    total; the notification centre counts it with the tables'. It always waits: "Accept orders automatically" is the
    tables'.
 2. Taps **Accept**: a takeaway check of Sales opens, titled with the customer's name and the pickup time ("Ana García ·
@@ -569,12 +571,12 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:59feb50c6fd4 -->
+<!-- from WORKBOOK.md sha256:ee97f7956899 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
-1. The order waits in **Orders** with "Delivery · Dec 2, 2026, 9:30 PM", the customer's name and phone with their
+1. The order waits in **Orders** with "Delivery · 9:30 PM", the customer's name and phone with their
    address ("Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
    charge ("Delivery €2.50"; "Free delivery" if its zone charges nothing), and its total with the delivery charge; the
    notification centre counts it with the others. It always waits, like the pickup one.
@@ -633,6 +635,25 @@ In: Customers' notice of erased data, with the card's id.
 Out: that card's orders without an address. Repeated, it changes nothing.
 If it fails: does not apply; the system does it on its own, and a notice not handled is tried again.
 Involved: ONLINE_ORDER-F15, ONLINE_ORDER-F16, CUSTOMER-F16
+
+### ONLINE_ORDER-F18 The customer reads the menu in their language
+<!-- from WORKBOOK.md sha256:5ec008d24d73 -->
+Status: not done — the menu shows the dishes as they were written (hub#2312)
+Actor: customer (no session)
+Screen: Table page, Ordering page
+Steps:
+1. A customer with their phone in English opens the menu of a Spanish restaurant from their table's QR
+   (ONLINE_ORDER-F03) or from the address for ordering (ONLINE_ORDER-F09, ONLINE_ORDER-F14).
+2. Each dish the business translated (INVENTORY-F38) shows with its name and its description in English, also when it
+   is tapped and in **See order**, and each translated category, with its name in English. What is not translated
+   shows as it was written.
+3. They order as always.
+In: the menu and the translations from Inventory.
+Out: the menu in the language the page already shows in (the phone's, Spanish or English). The order carries the dish,
+not the text the customer read: the check, Kitchen's ticket and the receipt show the name the business wrote. The
+add-ons and the set menus show as they were written.
+If it fails: without a translation, the text that was written, never a gap nor an error.
+Involved: INVENTORY-F38, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:573fa44af031 -->

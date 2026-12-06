@@ -8,7 +8,13 @@
 // `afterAll` deletes exactly them.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 
 const STAMP = Date.now().toString(36).toUpperCase();
 const GROUP = `E2E Mod Over ${STAMP}`;

@@ -1,4 +1,4 @@
-// `login()` (helpers.ts) against a fake page that runs on a clock of its own, so what it does over minutes takes no
+// `login()` (login.ts) against a fake page that runs on a clock of its own, so what it does over minutes takes no
 // real time: the page, its clock and the folder its SaaS mails the sign-in code to. helpers-login.test.ts tries the
 // hub's side of the login on it, and helpers-login.saas.test.ts the SaaS's steps.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { type Page, type TestInfo, test } from '@playwright/test';
 import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest';
 
-// The folder the fake SaaS mails its codes to, which helpers.ts reads as it loads (`MAIL_DIR`). Hoisted above the
+// The folder the fake SaaS mails its codes to, which saas-sign-in.ts reads as it loads (`MAIL_DIR`). Hoisted above the
 // imports, so no import is at hand here: the folder itself is made in `beforeAll`.
 const MAIL = vi.hoisted(() => {
   const dir = `${(process.env.TMPDIR ?? '/tmp').replace(/\/?$/, '/')}helpers-login-mail-${process.pid}-${Date.now()}`;
@@ -15,7 +15,8 @@ const MAIL = vi.hoisted(() => {
   return dir;
 });
 
-import { login, OWNER, SAAS_CODE, SAAS_SIGN_IN } from './helpers';
+import { login } from './login';
+import { OWNER, SAAS_CODE, SAAS_SIGN_IN } from './saas-sign-in';
 
 export const HUB = 'http://bar.localhost:8000';
 /** The config's time for a test (playwright.config.ts). */

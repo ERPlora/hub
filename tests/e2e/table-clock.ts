@@ -47,7 +47,8 @@ const parts = new Intl.DateTimeFormat('en-CA', {
 });
 
 const weekdayOf = (date: string): number => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
-const clock = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+/** `HH:MM` of `minutes` since midnight. */
+export const clock = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 /** The business's wall clock at `now` (Madrid, hub `a`'s zone): its date and the minutes since its midnight. */
 function wall(now: Date): { date: string; minutes: number } {

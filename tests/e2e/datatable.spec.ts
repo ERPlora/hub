@@ -5,7 +5,12 @@
 // what fits, and the end of the page brings the next rows.
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 
-import { A, api, capture, login, record, shot, shown } from './helpers';
+import { record, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { createItem, listReady, rowNames } from './demo-items';
 import { chooseColumn, columnHeaders, createItem, listReady, openRow, rowNames } from './demo-items';
 import { decodeSubs } from './live-streams';
 import { loadsMore, scrollToEnd } from './infinite-scroll-helpers';

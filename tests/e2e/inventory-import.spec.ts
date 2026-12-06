@@ -11,7 +11,10 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
-import { A, login, shot, shown } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanInventory, createProduct, dialog, fill, pickCombo, productBySku, productsReady, savedCategoryRow, shootFlow, stamp } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 

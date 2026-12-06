@@ -1,6 +1,6 @@
 // Online booking → Bookings (WORKBOOK «Reservas»; ONLINE_BOOKING-F02 to F06, F08): the live
 // `online_booking.booking.list` in a server-side DataTable — Customer (with her phone), No., Service,
-// Professional, Date, Time, Status and Booked —, the newest first, «Search no., customer, phone, service…»,
+// Professional, Date, Time, Status and Booked —, the newest first, «Search customer or phone…»,
 // column filters, 50 a page. Per row Confirm, Complete, No-show, Cancel (with its dialog and
 // reason) and Delete (with its confirmation, only for who may delete), greyed out when the state does not
 // allow them (the diary's rules). Changes come back through the stream.
@@ -75,7 +75,7 @@ describe('BookingsPage', () => {
     expect(s.list()).toEqual([{ sort: 'booked_at', dir: 'desc', limit: 50, offset: 0 }]);
     await s.show(page(ROWS));
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'ob-bookings', total: 2 });
-    expect(s.prop('searchPlaceholder')).toBe('Search no., customer, phone, service…');
+    expect(s.prop('searchPlaceholder')).toBe('Search customer or phone…');
     expect(s.prop('addable')).toBe(false);
     const shell = s.wrapper.findComponent(AppPage);
     expect(shell.props('title')).toBe('Online booking');
@@ -130,7 +130,7 @@ describe('BookingsPage', () => {
   it('promises the phone in its search only to whoever sees the customers\' contact details', async () => {
     const s = await setup({ session: WITHOUT_CONTACT });
     await s.show(page([booking('b1', { customer_phone: null, customer_email: null })]));
-    expect(s.prop('searchPlaceholder')).toBe('Search no., customer, service…');
+    expect(s.prop('searchPlaceholder')).toBe('Search customer, service…');
     expect(s.wrapper.find('.ob-customer').text()).toBe('Lucía Pérez');
   });
 

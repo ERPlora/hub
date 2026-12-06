@@ -13,12 +13,14 @@
 // flow: WHATSAPP_INBOX-F14 WHATSAPP_INBOX-F16 WHATSAPP_INBOX-F21 WHATSAPP_INBOX-F22 CUSTOMER-F26 FLOW-F33 APPOINTMENT-F18
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { aMonday, salonCleanUp } from './appointment-helpers';
 import { emptyMonth } from './assistant-real';
 import { cardDeletes } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { confirmDialog, parkedEvent, signedIn } from './flow-helpers';
-import { capture, psql, shown } from './helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { chats, relay } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';

@@ -9,7 +9,14 @@
 // and `afterAll` deletes exactly them.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, horizontalOverflow, hostPage, login, painted, psql, shown, testid, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { horizontalOverflow, shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { painted, untilStill } from './still';
 import { rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 

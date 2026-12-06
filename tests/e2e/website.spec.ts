@@ -12,7 +12,13 @@ import { join } from 'node:path';
 
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, HUB_DIR, hostPage, SAAS, settled } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { A, SAAS } from './stack';
+import { settled } from './still';
 import { atRest, field, openSection, save, seedServices, setToggle } from './website-helpers';
 
 const WIDTHS = {

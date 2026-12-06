@@ -7,7 +7,13 @@
 // creates is deleted after it and `a`'s registration put back, also when a test fails.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, horizontalOverflow, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { settled } from './service-helpers';
 import { expectRowShows } from './opened-row';
 

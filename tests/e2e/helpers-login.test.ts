@@ -1,6 +1,6 @@
 // @vitest-environment node
 // flow: ninguno — e2e harness (hub#1317, hub#1342)
-// `login()` (helpers.ts) against the fake page of helpers-login-fake-page.ts, on the hub's side; its steps on the
+// `login()` (login.ts) against the fake page of helpers-login-fake-page.ts, on the hub's side; its steps on the
 // SaaS's sign-in are in helpers-login.saas.test.ts.
 //
 // The SaaS's jump interrupting its `page.goto` to the hub (hub#1317). A spec that signs an owner up leaves the page on
@@ -16,7 +16,7 @@
 // answered an error, or it went to an address that is neither the hub nor the SaaS.
 import { describe, expect, it } from 'vitest';
 
-// Before ./helpers: the fake page points helpers.ts at a mail folder of its own as helpers.ts loads.
+// Before ./login: the fake page points saas-sign-in.ts at a mail folder of its own as saas-sign-in.ts loads.
 import {
   endsOnNextAtTheSecondTry,
   type Goto,
@@ -30,7 +30,9 @@ import {
   target,
   TEST_TIME,
 } from './helpers-login-fake-page';
-import { login, OWNER, SAAS } from './helpers';
+import { login } from './login';
+import { OWNER } from './saas-sign-in';
+import { SAAS } from './stack';
 
 const hubLogin = `${SAAS}/hub-login/?hub=bar&next=%2F&state=s`;
 /** The SaaS's `/hub-login/` of the jump, which posts its code back to the hub a while later. */

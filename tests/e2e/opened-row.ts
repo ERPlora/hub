@@ -2,7 +2,8 @@
 // row its arrow opens below it.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { settled, shown } from './helpers';
+import { shown } from './page-on-view';
+import { settled } from './still';
 
 /** What waits under `row`, opened with its arrow (left open if it already is). Only for a row that has an arrow. */
 export async function openRowUnder(page: Page, row: Locator): Promise<Locator> {

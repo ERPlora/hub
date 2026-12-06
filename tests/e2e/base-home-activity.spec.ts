@@ -6,7 +6,11 @@
 // flow: BASE-F09
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, exposeMovingInPage, horizontalOverflow, login, shot, shown, THREE_SIZES, untilStill } from './helpers';
+import { capture, shot } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
+import { exposeMovingInPage, untilStill } from './still';
 import { cleanInventory, createProduct, pick, type Product } from './inventory-helpers';
 import { openedRow } from './opened-row';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
@@ -136,7 +140,7 @@ async function toolbarAt(page: Page, size: Size): Promise<Toolbar> {
       if (!pane || typeof pane.when !== 'string') return true;
       return pane.classList.contains('split-pane-visible') === matchMedia(breakpoints[pane.when] ?? pane.when).matches;
     };
-    // detectors.ts's `movingInPage`, put in the page by `exposeMovingInPage` (helpers.ts): the one detector of the e2e.
+    // detectors.ts's `movingInPage`, put in the page by `exposeMovingInPage` (still.ts): the one detector of the e2e.
     const animating = () => (window as unknown as { __movingInPage: () => string[] }).__movingInPage().length > 0;
     (window as unknown as { __toolbar: Promise<unknown> }).__toolbar = new Promise((resolve) => {
       let last: string | undefined;

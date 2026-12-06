@@ -2,7 +2,7 @@
 // no «Load more» button to press.
 import type { Page } from '@playwright/test';
 
-import { shown } from './helpers';
+import { shown } from './page-on-view';
 
 const infinite = (page: Page) => shown(page).locator('ion-infinite-scroll');
 

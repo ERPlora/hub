@@ -4,7 +4,10 @@
 // Measured at the tablet's two orientations, where Products is a list with its head.
 import { expect, type Locator, test } from '@playwright/test';
 
-import { A, capture, hostPage, shown } from './helpers';
+import { capture } from './captures';
+import { hostPage } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanInventory, createProduct, productsReady, stamp } from './inventory-helpers';
 
 const RUN = stamp();

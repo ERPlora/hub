@@ -7,19 +7,13 @@ import { join } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
-import {
-  A,
-  api,
-  ARTIFACTS,
-  capture,
-  horizontalOverflow,
-  hostPage,
-  saveSessionForTheSweep,
-  shot,
-  shown,
-  signedInSpanish,
-  untilStill,
-} from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { ARTIFACTS } from './paths';
+import { A } from './stack';
+import { untilStill } from './still';
 import { emptyOfTemplateData } from './business';
 
 // A control that never comes fails in half a minute and says which, instead of eating the whole test.

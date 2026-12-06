@@ -33,7 +33,7 @@ from apps.invoice.tests.printed import (
     words,
     words_of_page,
 )
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from base import pdf
 from base.models import Hub
 from base.tenancy.context import use_hub

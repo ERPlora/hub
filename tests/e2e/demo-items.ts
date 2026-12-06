@@ -1,7 +1,8 @@
 // The demo app's items as the specs make and read them: through the API and on the list.
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { api, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
 import { openRowUnder } from './opened-row';
 
 export interface Item {
@@ -128,4 +129,18 @@ export async function watchForRow(page: Page, name: string): Promise<void> {
 
 export async function appearedAt(page: Page, name: string): Promise<number | undefined> {
   return page.evaluate((wanted) => (window as unknown as { __rowSeen?: Record<string, number> }).__rowSeen?.[wanted], name);
+}
+
+/** Deletes every demo item, through the API. */
+export async function clearItems(context: BrowserContext, origin: string): Promise<number> {
+  let deleted = 0;
+  for (;;) {
+    const page = await api<{ rows: { id: string }[] }>(context, origin, 'GET', '/demo/items?limit=100');
+    if (page.data.rows.length === 0) return deleted;
+    for (const row of page.data.rows) {
+      const res = await api(context, origin, 'POST', '/demo/items/delete', { id: row.id });
+      expect(res.status).toBeLessThan(300);
+      deleted += 1;
+    }
+  }
 }

@@ -127,8 +127,9 @@ y va a cocina, o lo rechazas.
 
 #### Detalle
 Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
-mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 2 dic 2026, 13:30» en
-un encargo para recoger y «A domicilio · 2 dic 2026, 21:30» en uno a domicilio), Cliente (el nombre y el teléfono de
+mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 13:30» en
+un encargo para recoger y «A domicilio · 21:30» en uno a domicilio: la hora sola, porque es para el día en que se
+envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
 postal: «Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001», solo «Cliente borrado» si se borraron sus datos
 (ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
@@ -225,6 +226,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 | ONLINE_ORDER-F15 | Aceptar o rechazar un encargo a domicilio | hecho |
 | ONLINE_ORDER-F16 | El cliente ve si su encargo a domicilio se ha aceptado | hecho |
 | ONLINE_ORDER-F17 | Borrar los datos personales de un cliente (RGPD) | hecho |
+| ONLINE_ORDER-F18 | El cliente lee la carta en su idioma | no hecho — la carta enseña los platos como se escribieron (hub#2312) |
 
 ### ONLINE_ORDER-F01 Generar o regenerar el QR de una mesa
 Estado: hecho
@@ -282,7 +284,7 @@ Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) enseña «Este QR ya no está activo» con «Pide ayuda
 al personal.», y nada del negocio; sin platos a la venta, «Aún no hay platos en la carta»; si la carta no carga, «No se
 ha podido cargar la carta.» con «Reintentar».
-Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04
+Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 El cliente pide desde su mesa
 Estado: hecho
@@ -415,7 +417,7 @@ Estado: hecho
 Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
 Pantalla: Pedidos
 Pasos:
-1. El encargo espera en **Pedidos** con «Para recoger · 2 dic 2026, 13:30», el nombre y el teléfono del cliente, lo que pide y
+1. El encargo espera en **Pedidos** con «Para recoger · 13:30», el nombre y el teléfono del cliente, lo que pide y
    su total; el centro de avisos lo cuenta con los de las mesas. Siempre espera: «Aceptar los pedidos automáticamente»
    es de las mesas.
 2. Pulsa **Aceptar**: se abre una cuenta de Ventas para llevar titulada con el nombre del cliente y la hora de recogida
@@ -535,7 +537,7 @@ Estado: hecho
 Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
 Pantalla: Pedidos
 Pasos:
-1. El encargo espera en **Pedidos** con «A domicilio · 2 dic 2026, 21:30», el nombre y el teléfono del cliente con su
+1. El encargo espera en **Pedidos** con «A domicilio · 21:30», el nombre y el teléfono del cliente con su
    dirección («Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001»), lo que pide, que acaba en el envío
    («Envío 2,50 €»; «Envío gratis» si su zona no lo cobra), y su total con el envío; el centro de avisos lo cuenta con
    los demás. Siempre espera, como el de recoger.
@@ -592,6 +594,23 @@ Entra: el aviso de datos borrados de Clientes, con el id de la ficha.
 Sale: los encargos de esa ficha sin dirección. Repetido, no cambia nada.
 Si falla: no aplica; lo hace el sistema solo, y un aviso que no se atiende se vuelve a intentar.
 Implicados: ONLINE_ORDER-F15, ONLINE_ORDER-F16, CUSTOMER-F16
+
+### ONLINE_ORDER-F18 El cliente lee la carta en su idioma
+Estado: no hecho — la carta enseña los platos como se escribieron (hub#2312)
+Actor: cliente (sin sesión)
+Pantalla: Página de la mesa, Página para encargar
+Pasos:
+1. Un cliente con el móvil en inglés abre la carta de un restaurante español desde el QR de su mesa (ONLINE_ORDER-F03) o
+   desde la dirección para encargar (ONLINE_ORDER-F09, ONLINE_ORDER-F14).
+2. Cada plato que el negocio tradujo (INVENTORY-F38) sale con su nombre y su descripción en inglés, también al tocarlo y
+   en **Ver pedido**, y cada categoría traducida, con su nombre en inglés. Lo que no está traducido sale como se escribió.
+3. Pide como siempre.
+Entra: la carta y las traducciones de Inventario.
+Sale: la carta en el idioma en que ya sale la página (el del móvil, español o inglés). El pedido lleva el plato, no el
+texto que leyó el cliente: la cuenta, la comanda de Cocina y el tique salen con el nombre que escribió el negocio. Los
+suplementos y los menús salen como se escribieron.
+Si falla: sin traducción, el texto que se escribió, nunca un hueco ni un error.
+Implicados: INVENTORY-F38, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
 
 ## Servicios: lo que entra y lo que sale
 

@@ -3,7 +3,12 @@
 // as a person does: what still does not fit its box waits under the row, and the actions stay in view at every width.
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { settled, VIEWPORTS } from './schedule-helpers';
 
 const TAG = 'E2EStk';

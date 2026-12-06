@@ -11,7 +11,13 @@
 // Screenshots of the till in the three viewports. What this file creates is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, EMPLOYEE, api, capture, hostPage, login, psql, shot, shown } from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { capturedFitting } from './screen';
 import { offersRowAction } from './service-helpers';
 import { cleanUp as cleanCustomers, createCard, e2eName, spanishMobile } from './customer-helpers';

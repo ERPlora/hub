@@ -1162,7 +1162,7 @@
       }
     },
     "approvals": {
-      "search": "Search by person or action…",
+      "search": "Search person or action…",
       "empty": "There is no action of this kind in this business yet.",
       "error": "Could not load the record of approvals.",
       "used": "Done",

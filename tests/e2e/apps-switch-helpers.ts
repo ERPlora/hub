@@ -2,7 +2,10 @@
 // person flips it.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { appRow } from './helpers';
+import { shown } from './page-on-view';
+
+/** `id`'s row in the Apps screen. */
+export const appRow = (page: Page, id: string): Locator => shown(page).locator(`[data-testid="apps-row"][data-id="${id}"]`);
 
 /** The `ion-toggle` of `id`'s row. */
 export const appSwitch = (page: Page, id: string): Locator => appRow(page, id).locator('ion-toggle');

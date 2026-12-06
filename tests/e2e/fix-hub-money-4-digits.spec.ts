@@ -5,7 +5,11 @@
 // What this file creates is deleted after it (`cleanSales()` takes the ticket and its record with the sale).
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { openedRow } from './opened-row';

@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import pytest
 from django.utils import timezone
 
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.test_fiscal_backlog import record
 from base import activation, hub_visits, metrics, scheduler, visit_readings
 from base.hub_visits import HubVisits

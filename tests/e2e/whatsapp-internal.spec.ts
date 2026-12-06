@@ -11,9 +11,12 @@
 // The final screen in three sizes. What it creates is deleted after the file.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, shot, shown } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { internalCall } from './internal-door';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, restorePhoto, waId } from './whatsapp-helpers';
 
 /** The name of the final screen's shots. */

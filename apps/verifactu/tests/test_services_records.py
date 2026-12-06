@@ -10,7 +10,10 @@ from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.invoice.models import Invoice
 from apps.verifactu import chain, xsd
-from apps.verifactu.models import Chain, Config, Event, Record
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.config import Config
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, RECIPIENT, A, ctx_for, deliver, manual, run
 from apps.verifactu.tests.write_checks import ISSUER_NIF, code_of, create, open_production, outbox, ticket
 

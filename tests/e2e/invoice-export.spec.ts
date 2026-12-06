@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
-import { A, EMPLOYEE, login, shown } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { cleanInvoices, flowShots, issueByHand, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 

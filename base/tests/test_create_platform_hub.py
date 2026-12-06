@@ -20,7 +20,7 @@ from live.slugs import validate_hub_slug
 
 from apps.invoice.models import Issuer
 from apps.invoice.tests.conftest import ISSUER, run
-from apps.verifactu.models import Config, Environment
+from apps.verifactu.models.config import Config, Environment
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB
 

@@ -7,8 +7,11 @@
 // filters behind the table's funnel, with its count, at every width.
 import { expect, test } from '@playwright/test';
 
+import { record, shot } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
-import { A, capture, horizontalOverflow, login, record, shot, shown } from './helpers';
 import { expectNameWhole } from './name-cell';
 import { openRowUnder } from './opened-row';
 

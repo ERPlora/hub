@@ -8,7 +8,10 @@
 // fails.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, psql, registerBusinessIn } from './helpers';
+import { registerBusinessIn } from './business';
+import { capture } from './captures';
+import { psql } from './psql';
+import { A } from './stack';
 import { atRest, publicPriceLabel, publishedSiteSpec } from './website-helpers';
 
 const KEY = 'FIX-HUB-WEBSITE-PRICES-IN-EUR-WHATEVER-THE-COUNTRY';

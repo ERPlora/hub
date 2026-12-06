@@ -3,7 +3,8 @@
 // at the three sizes, in light and in dark.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, horizontalOverflow, shown, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { boardWidget, panelValue, spanishOwnerWithPanels } from './home-helpers';
 
 /** Sales and Inventory, on in the seeded business: three figures with a colour (two of inventory), and a chart. */

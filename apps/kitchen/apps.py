@@ -135,6 +135,7 @@ class KitchenConfig(LiveAppConfig):
             "KITCHEN-F21": {"es": ["W_n1BO7-JAo"], "en": ["DcjXI7skkTM"]},
             "KITCHEN-F22": {"es": ["W_n1BO7-JAo"], "en": ["DcjXI7skkTM"]},
             "KITCHEN-F23": {"es": ["W_n1BO7-JAo"], "en": ["DcjXI7skkTM"]},
+            "KITCHEN-F25": {"es": ["vsJb8JjxaLc"], "en": ["TIRYmfyjBgw"]},
         },
     )
 

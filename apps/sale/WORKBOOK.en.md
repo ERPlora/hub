@@ -214,7 +214,7 @@ administrator see everyone's.
 <!-- from WORKBOOK.md sha256:a4eed32ace70 -->
 Title "Sales", period ("Today", "7 days", "30 days", "All"), six figures ("Tickets", "Revenue", "Avg.
 ticket", "VAT", "Discounts", "Voided") and the table (Date, Number, Customer, Payment, Status, Total) with
-the search "Search number or customer…", filters and 50 per page; on a narrow screen, what does not fit shows when the
+the search "Search no. or customer…", filters and 50 per page; on a narrow screen, what does not fit shows when the
 row is opened with its arrow (the number, the payment and the customer go first, then the status and the total; on a
 phone the date stays). Per row: "Document",
 "Reprint", "Void" and "Refund", each where it applies; whoever lacks the permission to void or to refund

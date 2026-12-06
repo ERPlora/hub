@@ -5,7 +5,11 @@
 // file opens is deleted after it.
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, login, saveSessionForTheSweep, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { dialog, fill } from './inventory-helpers';
 import { rowAction } from './service-helpers';

@@ -4,8 +4,12 @@ import { execFileSync } from 'node:child_process';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { hostPage } from './login';
+import { shown, testid } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
 import { appRowsWriter } from './app-rows-helpers';
-import { A, HUB_DIR, hostPage, psql, shown, testid } from './helpers';
 import { cleanInvoices, snapshotSeries } from './invoice-helpers';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
 

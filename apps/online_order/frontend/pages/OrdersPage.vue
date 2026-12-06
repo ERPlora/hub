@@ -40,7 +40,8 @@ const AHEAD = { takeaway: 'Pickup', delivery: 'Delivery' } as const;
 
 function tableOf(row: WaitingOrderOut): string {
   if (row.channel !== 'dine_in') {
-    const time = formatDateTime(row.pickup_at, locale.value, { timeZone: zone.value });
+    // The hour alone, on the business's clock: an order ahead is for the day it was sent, which «Sent» gives.
+    const time = formatDateTime(row.pickup_at, locale.value, { timeZone: zone.value, only: 'time' });
     return t(`online_order.orders.${row.channel === 'delivery' ? 'deliveryAt' : 'pickupAt'}`, { time });
   }
   if (row.number === null) return t('online_order.orders.deletedTable');
@@ -67,7 +68,9 @@ function summaryOf(row: WaitingOrderOut): string {
 }
 
 const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
-  { key: 'table', label: t('online_order.orders.columns.table'), format: (_, row) => tableOf(row) },
+  // The hour of an order ahead is what it is decided by: the column keeps the room of «Delivery · 12:30 PM», and the
+  // list gives up «Sent» before it cuts it.
+  { key: 'table', label: t('online_order.orders.columns.table'), minWidth: '9rem', format: (_, row) => tableOf(row) },
   {
     key: 'customer',
     label: t('online_order.orders.columns.customer'),

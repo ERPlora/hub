@@ -75,8 +75,8 @@ y, desde su fila, confírmala, complétala, márcala como no-show, cancélala o 
 de tu agenda.
 
 #### Detalle
-Tabla de 50 filas por página con buscador («Buscar nº, cliente, teléfono, servicio…»; a quien no ve el contacto
-de los clientes, «Buscar nº, cliente, servicio…», que no mira el teléfono ni el email) y filtros por columna
+Tabla de 50 filas por página con buscador («Buscar cliente o teléfono…»; a quien no ve el contacto
+de los clientes, «Buscar cliente, servicio…», que no mira el teléfono ni el email) y filtros por columna
 detrás del botón de filtros de la barra: Nº, Cliente, Servicio, Profesional, Fecha
 (un día) y Estado. Columnas: **Cliente** (con su teléfono, si quien mira ve el contacto de los clientes),
 **Nº** (`APT-…`), **Servicio**, **Profesional**, **Fecha**, **Hora**, **Estado** y **Reservada** (cuándo la pidió).

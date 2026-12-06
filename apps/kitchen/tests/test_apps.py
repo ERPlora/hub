@@ -189,6 +189,7 @@ TASK_VIDEOS = [
     (("KITCHEN-F01", "KITCHEN-F02", "KITCHEN-F03"), "v3Puf35Z5GI", "JiZOKyJrxao"),
     (("KITCHEN-F04",), "7iCI2JEd3Kc", "nLW-JNwjaHg"),
     (("KITCHEN-F23", "KITCHEN-F21", "KITCHEN-F22"), "W_n1BO7-JAo", "DcjXI7skkTM"),
+    (("KITCHEN-F25",), "vsJb8JjxaLc", "TIRYmfyjBgw"),
 ]
 
 

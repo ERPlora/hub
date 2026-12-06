@@ -106,11 +106,11 @@ publicidad, sus alergias y sus compras.
 
 #### Detalle
 Arriba, cuatro cifras: «Clientes», «Activos», «VIP» e «Ingresos» (lo gastado por las fichas vivas, solo a quien ve los totales del negocio).
-Debajo, la tabla: «Nombre», «Email», «Teléfono», «Etapa» y «Gastado»; buscador «Buscar nombre,
-teléfono o email…» (busca también NIF y empresa); filtros por etapa, origen, activo y gastado
+Debajo, la tabla: «Nombre», «Email», «Teléfono», «Etapa» y «Gastado»; buscador «Buscar nombre
+o teléfono…» (busca también email, NIF y empresa); filtros por etapa, origen, activo y gastado
 («Desde / Hasta», en la moneda del negocio); orden por cualquier columna menos «Email» y «Teléfono»; 50 por página.
-Quien no ve el contacto de los clientes tiene la tabla sin «Email» ni «Teléfono» y el buscador «Buscar nombre, NIF o
-empresa…», que no mira el email ni el teléfono. En la barra, **Añadir** e
+Quien no ve el contacto de los clientes tiene la tabla sin «Email» ni «Teléfono» y el buscador «Buscar nombre o
+NIF…» (busca también la empresa), que no mira el email ni el teléfono. En la barra, **Añadir** e
 **Importar CSV** a quien puede gestionar fichas, y **Exportar CSV** a quien puede exportar. Tocar
 una fila abre la ficha.
 

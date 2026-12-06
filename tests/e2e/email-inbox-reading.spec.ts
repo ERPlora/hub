@@ -10,7 +10,8 @@
 // Settings». Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { psql, shown } from './helpers';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
 import {
   allDelivered,
   chatMessage,
@@ -22,7 +23,7 @@ import {
   readMailboxes,
   sentEmails,
 } from './email-inbox-helpers';
-import { capturedAtSizes, FLOW_VIEWPORTS } from './service-helpers';
+import { capturedAtSizes } from './service-helpers';
 
 test.describe.configure({ mode: 'serial' });
 

@@ -124,7 +124,7 @@ con cuántas reservas quedan «libres» o «Lleno»; o «No queda servicio hoy»
 
 Debajo, la tabla del día por hora: Cliente, Fecha, Hora, Teléfono (como en Clientes: el prefijo del país
 y las cifras en grupos), Pax, Mesa, Estado (una cancelada dice al lado por qué: «Motivo: …» con lo que se
-escribió, o «Liberada: nunca se confirmó»; uno largo, acortado con «…»); buscador «Buscar cliente, teléfono o correo…» que busca en
+escribió, o «Liberada: nunca se confirmó»; uno largo, acortado con «…»); buscador «Buscar cliente o teléfono…» que busca en
 **todo** el libro, también por las cifras del teléfono sin prefijo (resultados por día y hora);
 filtros por hora, comensales, mesa y estado. En una pantalla estrecha es la misma tabla: el cliente y sus acciones
 se quedan, las demás columnas salen una a una (primero el teléfono y la fecha; las últimas, la hora y el estado) y se

@@ -290,6 +290,8 @@ TASK_VIDEOS = [
     (("RESERVATION-F02",), "AL8cmSYK11k", "ZOUn-FIILR4"),
     (("RESERVATION-F03", "RESERVATION-F04"), "bdFYu4Joc3w", "Frt5bMCp6lo"),
     (("RESERVATION-F01",), "Uh7w8mGy74A", "srqIM-3_ITY"),
+    (("RESERVATION-F11", "RESERVATION-F12"), "5WUSBV_1p50", "RKBgX9jyB-k"),
+    (("RESERVATION-F16",), "To0s_F1PAQU", "NflhSbp6Uww"),
 ]
 
 

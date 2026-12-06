@@ -194,6 +194,8 @@ TASK_VIDEOS = [
     (("STAFF-F17", "STAFF-F18", "STAFF-F19"), "0LsycLDgSbE", "TZviOQ5zg_o"),
     (("STAFF-F24",), "I5v2868sR3w", "XOdtwmIA5qk"),
     (("STAFF-F05", "STAFF-F02"), "08Ll0QjspRs", "h4rilfvjTsM"),
+    (("STAFF-F21",), "_8TazUnxNlY", "YXnATic10EM"),
+    (("STAFF-F13", "STAFF-F14", "STAFF-F15"), "acK1UkFGBbQ", "5qDRdTeDaQM"),
 ]
 
 

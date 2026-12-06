@@ -62,7 +62,7 @@
     },
     "records": {
       "title": "Registros VeriFactu",
-      "search": "Buscar factura, emisor o NIF…",
+      "search": "Buscar factura o NIF…",
       "empty": "Todavía no hay registros. Cada factura que emitas se sella y aparece aquí.",
       "noResults": "Sin resultados",
       "noResultsMessage": "Nada coincide con la búsqueda o los filtros.",
@@ -229,7 +229,7 @@
       "working": "Trabajando…",
       "aeatTitle": "Últimos registros en la AEAT",
       "aeatEmpty": "Sin datos de la AEAT. Pulsa «Consultar AEAT».",
-      "aeatSearch": "Buscar factura, huella o CSV…",
+      "aeatSearch": "Buscar factura o CSV…",
       "aeatLoadError": "No se han podido cargar los registros de la AEAT.",
       "aeatEntity": {
         "one": "registro en la AEAT",

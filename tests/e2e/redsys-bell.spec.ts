@@ -8,8 +8,12 @@ import { writeFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { closeActionCenter, featureNotice, noticeButton, serverCounter } from './action-center';
-import { A, capture, horizontalOverflow, login, shown, untilStill } from './helpers';
 import { forgetPayments, insertPayment, insertRefund } from './redsys-payments';
 import { spanishContext } from './home-helpers';
 import { withRetry } from './retry';

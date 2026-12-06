@@ -11,7 +11,13 @@
 // without one Sales refuses the charge with `sale.no_tax_rule`; the run mounts it and deletes it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { chargeByApi, cleanSales, stamp } from './sale-helpers';

@@ -6,7 +6,12 @@
 // `a`'s registration put back, also when a test fails.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { createProduct } from './inventory-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { stamp } from './sale-helpers';

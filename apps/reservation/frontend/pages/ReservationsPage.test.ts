@@ -1,6 +1,6 @@
 // Reservations → Reservations (WORKBOOK «Pantallas · Reservas»; RESERVATION-F05 to F12, F20): the book of a
 // day on the business's clock — the day bar with its figures, the reservations by time with Guest, Date, Time,
-// Phone, Party, Table and Status; «Search guest, phone or email…» looks through the whole book;
+// Phone, Party, Table and Status; «Search guest or phone…» looks through the whole book;
 // «New reservation»; per row Confirm, Seat, Complete, Cancel, No-show, Edit and Delete as its status and
 // the person allow. Empty: «No reservations this day» with «New reservation»; searching without matches,
 // «Clear filters».
@@ -97,7 +97,7 @@ describe('ReservationsPage', () => {
     ]);
     expect(s.cells(0)).toEqual(['Ana García', '10/15/2026', '9:00 PM', '+34 600 111 222', '4', '5 (Terrace)', 'Pending']);
     expect(s.cells(1)).toEqual(['Deleted customer', '10/15/2026', '1:30 PM', '+34 600 111 222', '2', '—', 'Seated']);
-    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Search guest, phone or email…', 'New reservation']);
+    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Search guest or phone…', 'New reservation']);
     expect(s.wrapper.findComponent(DayBar).props()).toMatchObject({ day: '2026-10-15', today: '2026-10-15', now: '12:00' });
   });
 
@@ -246,7 +246,7 @@ describe('ReservationsPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show([PENDING]);
     expect(s.cells(0)).toEqual(['Ana García', '15/10/2026', '21:00', '+34 600 111 222', '4', '5 (Terrace)', 'Pendiente']);
-    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar cliente, teléfono o correo…', 'Nueva reserva']);
+    expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar cliente o teléfono…', 'Nueva reserva']);
   });
 });
 

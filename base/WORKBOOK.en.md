@@ -423,7 +423,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:41d84c2fd553 -->
+<!-- from WORKBOOK.md sha256:72fdf5e89c43 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -504,7 +504,7 @@ On the Employees screens and the API documentation:
 | BASE-F76 | Delete a file or a folder | done |
 | BASE-F77 | Reach the plan's limit of people | done |
 | BASE-F78 | Remove a person's PIN | done |
-| BASE-F79 | Give a person a badge or take it away | done |
+| BASE-F79 | Give a person a badge | done |
 | BASE-F80 | Bring back a person who left the business | done |
 | BASE-F81 | Understand how each person gets in | done |
 | BASE-F82 | See the business's roles and what each one allows | done |
@@ -556,6 +556,7 @@ On the Employees screens and the API documentation:
 | BASE-F133 | Turn this device's notices back on (Android app) | done |
 | BASE-F134 | Put up the business's logo | done |
 | BASE-F135 | Talk to support in the chat | done |
+| BASE-F137 | Take a person's badge away | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -1035,7 +1036,7 @@ businesses in Spain."). Any other failure shows in a notice with the app's name 
 Involved: APPS-F07, VERIFACTU-F01, BASE-F19, BASE-F20
 
 ### BASE-F19 Know what else comes with an app
-<!-- from WORKBOOK.md sha256:0d66e110a769 -->
+<!-- from WORKBOOK.md sha256:e68d1204ea69 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1050,11 +1051,14 @@ Steps:
   4. On confirming with "Turn on", the notice also names the ones turned on with it: "Reservations is on. Also
      turned on: Tables.". The ones that come this way do not count towards the plan's limit of apps: only the
      chosen one does.
+  5. With the assistant, what comes with an app is told by the card to turn it on: before the yes, it
+     names the ones it needs that are off ("Reservations needs Schedules and Tables: they turn on with it."). Outside
+     that card it does not know what each app brings: it says so and sends to the "Comes with" column of "Add apps".
 In: what each app needs and which ones are off.
 Out: nothing saved while asking; on confirming, the app and the ones it needs running (BASE-F18).
 If it fails: if a paid app brings another paid one that has not been subscribed to, the two are subscribed to
 together: until then, "Needs a subscription". With "Cancel", nothing changes.
-Involved: none
+Involved: BASE-F24
 
 ### BASE-F20 Try to use an app that needs a subscription
 <!-- from WORKBOOK.md sha256:314199041c77 -->
@@ -1655,7 +1659,7 @@ never have one: instead it says "This is ERPlora's own business: it has no plan.
 Involved: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F135, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Know which version is running and when it was updated
-<!-- from WORKBOOK.md sha256:613187a95102 -->
+<!-- from WORKBOOK.md sha256:0fc075803de9 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Updates
@@ -1666,12 +1670,13 @@ Steps:
      published.": never a made-up date.
   3. This hub updates itself when we publish a new version, without stopping the service: there is nothing to
      install, and there is no button to update.
-  4. Whoever does not run the business sees the title, without the version.
+  4. Whoever does not run the business does not get here, as with the rest of "System": it is not in
+     their side menu and the tab's address tells them they have no access.
 In: the version running and when it was published.
 Out: nothing saved.
 If it fails: "We could not read the system" — "The figures and the logs are not available right now. You can
 try again." with "Retry".
-Involved: BASE-F116
+Involved: BASE-F39, BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
 <!-- from WORKBOOK.md sha256:119e15022993 -->
@@ -2545,8 +2550,8 @@ If it fails: "The PIN could not be removed."; only the owner changes the owner's
 the owner's way in.".
 Involved: BASE-F81, BASE-F55
 
-### BASE-F79 Give a person a badge or take it away
-<!-- from WORKBOOK.md sha256:4a552876a64d -->
+### BASE-F79 Give a person a badge
+<!-- from WORKBOOK.md sha256:d2763d7ab27e -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page
@@ -2555,15 +2560,29 @@ Steps:
      also type the number, for a key fob or an engraved tag.".
   2. They pass the card over the reader (or type the number) and tap "Save badge": "Badge saved." and "Has a badge
      since Nov 24, 2026, 10:30 AM.".
-  3. To take it away, "Remove the badge": "Badge removed." and "No badge.".
+  3. The assistant gives no badges, because a badge is a card passed over the reader: it says so and sends to the
+     person's page.
 In: the person and their badge.
-Out: the person's badge, kept without its number (only what lets it be recognised). Events `base.person.badge_set`
-and `base.person.badge_removed`.
+Out: the person's badge, kept without its number (only what lets it be recognised). Event `base.person.badge_set`.
 If it fails: "A badge has 4 to 64 characters: letters, digits, “-” and “_”.", "Somebody else already carries that
 badge. A badge says who is at the till: two people cannot share it.", "Too many badges tried. Wait a few minutes
-and try again.", "The badge could not be saved." or "The badge could not be removed.". Nobody registers their own:
-"Nobody registers their own badge: ask another administrator.".
-Involved: BASE-F56, BASE-F81
+and try again." or "The badge could not be saved.". Nobody registers their own: "Nobody registers their own badge:
+ask another administrator.".
+Involved: BASE-F56, BASE-F81, BASE-F137
+
+### BASE-F137 Take a person's badge away
+<!-- from WORKBOOK.md sha256:2fcf87d07c68 -->
+Status: done
+Actor: owner, administrator, assistant
+Screen: A person's page; assistant
+Steps:
+  1. On the page of a person with a badge, "Remove the badge": "Badge removed." and "No badge.". That card no longer
+     opens the till; their PIN and their account stay as they were.
+  2. With the assistant: "Luis lost his card, take his badge away".
+In: the person.
+Out: the person without a badge. Event `base.person.badge_removed`.
+If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.".
+Involved: BASE-F79, BASE-F81
 
 ### BASE-F80 Bring back a person who left the business
 <!-- from WORKBOOK.md sha256:c83ff036864d -->
@@ -2582,7 +2601,7 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:3a38527acc66 -->
+<!-- from WORKBOOK.md sha256:c51a7fa61b46 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
@@ -2598,7 +2617,7 @@ Steps:
 In: the people of the business.
 Out: nothing saved. It updates by itself when somebody chooses or loses their PIN or their badge.
 If it fails: "The people of this business could not be loaded." with "Retry".
-Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119
+Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
 <!-- from WORKBOOK.md sha256:3357e1cc9a59 -->
@@ -2843,7 +2862,7 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:99608837f44a -->
+<!-- from WORKBOOK.md sha256:eb15e4df108a -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
@@ -2860,7 +2879,7 @@ Steps:
      asked of the assistant, with whoever said yes. They say "Their role" in "With" and leave "Approved by"
      empty. A row per action: one that was refused or failed does not show, nor the retry of one already done, nor one
      that changed nothing, nor what the system or an automation does.
-  4. They search with "Search by person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
+  4. They search with "Search person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
      "Action" (the ones on the record, each once and without figures), "When" (a day or a few days in a row), "With"
      and "State".
   5. "Export CSV" downloads a file with the actions the search and the filters keep, also the older ones the list no
@@ -2874,7 +2893,7 @@ and nothing is downloaded.
 Involved: BASE-F84, BASE-F100, BASE-F128, SALE-F30, SALE-F31, BASE-F112 (inside the app)
 
 ### BASE-F86 Create an API key and copy its token
-<!-- from WORKBOOK.md sha256:f7d494248954 -->
+<!-- from WORKBOOK.md sha256:cec11afe25f2 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · API keys
@@ -2892,7 +2911,10 @@ Steps:
      "Copied"). "Done" closes it.
   4. What a key may do is four actions, on every app (also the ones added later) or app by app: read, create,
      update and delete, each on its own. A key with "Read" on Inventory reads its products; creating, updating or
-     deleting one, or opening another app, is refused.
+     deleting one, or opening another app, is refused. On each app, a key only reaches what that app publishes for
+     other systems, which is what the API documentation lists: with "Read" on every app, it does not read
+     what an app does not publish, such as the records of Customers, which publishes a record's consent and its
+     orders.
   5. A key is never given more than whoever makes it may do: on an app, an action they may do in none of its calls;
      on every app, an action they may not do on some app that publishes it.
 In: the name, the pace and what it may do.
@@ -2992,15 +3014,15 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:8c6162c03908 -->
+<!-- from WORKBOOK.md sha256:99f3df71ed87 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. With the session open, they tap the "Assistant" sparkles in the top bar, next to the bell. Tapping them again
      closes it. On a narrow screen (a phone, or a tablet with the assistant's panel open, which leaves it about
-     460 px), the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
-     bell and the help's "?" stay in sight: there, "Assistant" opens the panel as soon as the menu has finished
+     460 px), the sparkles, "My apps" and the help's "?" go in "⋮" ("More actions"), so the title reads whole, and the
+     bell stays in sight: there, "Assistant" opens the panel as soon as the menu has finished
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
      they can keep working with the panel open, and the screen lays itself out by the width it has left (on the
@@ -4166,15 +4188,17 @@ hub#1355, hub#1356, hub#1364, hub#1365, hub#1373, hub#1375, hub#1429, hub#1431, 
 hub#1458, hub#1459, hub#1473, hub#1474, hub#1495, hub#1505, aws#77
 
 ### BASE-F115 See the help of the screen in view
-<!-- from WORKBOOK.md sha256:7b101211b18e -->
+<!-- from WORKBOOK.md sha256:dd1b5938d8a2 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: the top bar of a module whose help is ready or of a screen of the Hub ("?" button, "Help") and the help window
 Steps:
   1. In a module whose help is ready and on the Hub's own screens (Home, Employees, a person's page, what a role allows,
      Files, Apps, System, Settings, My profile and Support), at the top right, next to the assistant, is the "?" button ("Help"),
-     going back too. It is not in a module whose help is not ready yet, on a screen without help (the API's
-     documentation), on the "No access" one, nor for whoever cannot see the Home.
+     going back too. On a narrow screen (a phone, or a tablet with the assistant's panel open) it is the "Help" row of
+     "⋮" ("More actions"), the last one, and it opens the help as soon as the menu has finished closing. It is not in a
+     module whose help is not ready yet, on a screen without help (the API's documentation), on the "No access" one,
+     nor for whoever cannot see the Home.
   2. Tapping it opens the "Help · <module>" window, with the module's icon ("Help · ERPlora" on a screen of the Hub),
      centred on a tablet or a computer and from the bottom on a phone. It never opens by itself, and it closes when the
      person moves to another module.

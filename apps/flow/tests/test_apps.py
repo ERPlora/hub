@@ -337,6 +337,13 @@ TASK_VIDEOS = [
     (("FLOW-F15", "FLOW-F16"), "01L8dfo7kt8", "Hvd4w9HTfEs"),
     (("FLOW-F12",), "sadTUoif9WM", "bnK30N45oRM"),
     (("FLOW-F35",), "DGub4fEPBzE", "XOpfDSEqGQg"),
+    (("FLOW-F04",), "KdyrsnAob04", "tiQFY0PelRI"),
+    (("FLOW-F33", "FLOW-F03", "FLOW-F34"), "hS1JnwqhazQ", "rgUpHImGgqo"),
+    (("FLOW-F06", "FLOW-F07"), "kQOTaBEa8RA", "1S10qfeVOsU"),
+    (("FLOW-F29",), "2p5vlYMyigE", "lwZwDu24gjc"),
+    (("FLOW-F09", "FLOW-F10", "FLOW-F14"), "lBF8f3kE-RI", "VV7E694ofOg"),
+    (("FLOW-F24", "FLOW-F16"), "FWKrFLyO27Q", "AO3r6TmVNvM"),
+    (("FLOW-F08",), "nA4uhWRGg8k", "Pe0hL47mrTU"),
 ]
 
 

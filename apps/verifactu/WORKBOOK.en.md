@@ -122,12 +122,12 @@ invoice, the fingerprint chain, the QR, the AEAT's answer and, if it has not arr
 depending on its status and your permission, you send it now, correct it or cancel it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:3cdb21107627 -->
+<!-- from WORKBOOK.md sha256:58a39a9ea321 -->
 Menu **VeriFactu → Records**. Title "VeriFactu records". Table of 50 by 50 (when it does not fit, the status and the
 total are the last to leave, and what leaves waits under the opened row) with "Invoice", "Seq", "Date", "Type" (Registration / Cancellation), "F."
 (F1…R5), "Issuer", "Total", "Environment" (Testing / Production) and "Status" (Pending, Sent, Accepted, Accepted
 with errors, Rejected, in a coloured pill; beside a registration rejected or accepted with errors, "Pending
-correction" or "Corrected", which opens the record that corrects it: VERIFACTU-F24). Search box "Search invoice, issuer or tax ID…" (sequence number, invoice
+correction" or "Corrected", which opens the record that corrects it: VERIFACTU-F24). Search box "Search invoice or tax ID…" (sequence number, invoice
 number, issuer's name or tax ID). Filters of status, type, invoice type, correction ("Pending correction" or
 "Corrected"), environment, date and total (in euros),
 behind the table's funnel with its counter; a total that is not an amount, or a "to" date before the "from" one, is
@@ -939,7 +939,7 @@ If it fails: with no records of that tax ID, "There are no records of that issue
 Involved: VERIFACTU-F28
 
 ### VERIFACTU-F27 Look up what the AEAT has
-<!-- from WORKBOOK.md sha256:1d3ec9e3ea32 -->
+<!-- from WORKBOOK.md sha256:59aa718b3347 -->
 Status: done — through the SaaS gateway (`/internal/verifactu/query`)
 Actor: employee, manager, administrator
 Screen: Recovery
@@ -947,7 +947,7 @@ Steps:
 1. In **Recovery**, tap "Query AEAT" ("Working…").
 2. The system asks the AEAT, through the gateway, for that issuer's records of the current month.
 3. The table "Latest records at the AEAT" fills up and "Operation completed." shows.
-4. In the table, search by invoice, fingerprint or CSV ("Search invoice, fingerprint or CSV…"), sort by any column
+4. In the table, search by invoice, fingerprint or CSV ("Search invoice or CSV…"), sort by any column
    and filter by "Status" (Registered, Accepted with errors, Cancelled) or by "Date" from the funnel; with no
    matches, "No results"; with no query yet, "No AEAT data. Press «Query AEAT».".
 In: the issuer's tax ID; the AEAT's answer.

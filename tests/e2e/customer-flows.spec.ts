@@ -10,6 +10,12 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   cardOf,
   cleanUp,
@@ -18,13 +24,11 @@ import {
   customersReady,
   e2eName,
   FLOW_VIEWPORTS,
-  horizontalOverflow,
   inputOf,
   rowNamed,
   searchList,
   spanishMobile,
 } from './customer-helpers';
-import { A, api, login, psql, shot, shown } from './helpers';
 import { toastSaying, toasts } from './toast-helpers';
 
 test.afterAll(() => cleanUp());

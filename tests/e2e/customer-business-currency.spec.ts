@@ -9,8 +9,13 @@
 // What the run creates is deleted after it and `a`'s registration put back, also when a test fails.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { hostPage, login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile, type Card } from './customer-helpers';
-import { A, horizontalOverflow, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
 import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { settled } from './service-helpers';
 

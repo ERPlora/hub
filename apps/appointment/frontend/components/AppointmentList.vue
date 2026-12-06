@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The agenda's «List» (WORKBOOK «Agenda»; the old `ok-data-table`): Time, No., Customer, Service,
-// Professional and Status, «Search no., customer or service…». Per row: Charge, Edit,
+// Professional and Status, «Search customer, service…». Per row: Charge, Edit,
 // Confirm, Start, Complete, No-show, Cancel, History and Delete — the one the row's state does not allow
 // is greyed out, never hidden (`lib/states.ts`, the server's rules); Delete exists only for who may
 // delete. The rows are the day's (or the week's) appointments, all of them: the page reads them live.

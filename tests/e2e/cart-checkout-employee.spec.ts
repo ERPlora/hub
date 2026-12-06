@@ -5,7 +5,8 @@
 // flow: CART_CHECKOUT-F12
 import { expect, test } from '@playwright/test';
 
-import { EMPLOYEE, shown } from './helpers';
+import { shown } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
 import { cleanUp, code, FLOW_VIEWPORTS, listShown, orderFrom, rowOf, signedIn, snap } from './cart-checkout-helpers';
 
 test.beforeAll(cleanUp);

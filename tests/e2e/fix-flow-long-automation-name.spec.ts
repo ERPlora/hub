@@ -6,7 +6,12 @@
 // deleted after it.
 import { expect, type Locator, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, saveSessionForTheSweep, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { signedIn } from './task-helpers';
 import { linesOf, splitWords } from './words';
 

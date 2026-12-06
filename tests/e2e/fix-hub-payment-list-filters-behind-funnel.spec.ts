@@ -5,8 +5,14 @@
 // Status), and «Apply» still filters the list by status, by date and by amount in euros.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { pickDay } from './date-time-fields';
-import { A, api, login, psql, shot, shown, untilStill } from './helpers';
 
 const KEY = 'FIX-HUB-PAYMENT-LIST-FILTERS-BEHIND-FUNNEL';
 const TABLE = 'payment-payments';

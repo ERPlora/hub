@@ -21,7 +21,9 @@ from live.context import system_context
 from live.operations import get
 
 from apps.verifactu import gateway, xsd
-from apps.verifactu.models import Environment, Record, SendControl, backoff
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import Environment
+from apps.verifactu.models.records import Record, backoff
 from apps.verifactu.queries import scheduled_pending
 from apps.verifactu.services import sending
 from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, A, answering, ctx_for, run, ticket

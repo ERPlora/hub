@@ -7,9 +7,12 @@
 // flow: none — the Hub's COOP, which WHATSAPP_INBOX-F01/F02 need
 import { expect, test } from '@playwright/test';
 
-import { A, login, shot, topbarApps } from './helpers';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
-import { STACK } from './stack';
+import { shot } from './captures';
+import { login } from './login';
+import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { topbarApps } from './topbar';
+import { noHorizontalScroll, settled } from './service-helpers';
+import { A, STACK } from './stack';
 
 interface Posted {
   origin: string;

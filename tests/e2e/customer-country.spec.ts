@@ -4,8 +4,11 @@
 // without a country. The list is seen open at 390×844, 834×1112 and 1440×900.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cardOf, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, idFromUrl, inputOf, rowNamed, searchList } from './customer-helpers';
-import { A, login, shot, shown } from './helpers';
 import { toastSaying } from './toast-helpers';
 
 test.afterAll(() => cleanUp());

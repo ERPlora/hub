@@ -66,7 +66,7 @@
         "status": "Status",
         "source": "Booked through"
       },
-      "search": "Search guest, phone or email…",
+      "search": "Search guest or phone…",
       "new": "New reservation",
       "entity": {
         "one": "reservation",
@@ -162,7 +162,7 @@
         "waiting": "Waiting",
         "converted": "Converted"
       },
-      "search": "Search guest, phone or email…",
+      "search": "Search guest or phone…",
       "add": "Add guest",
       "entity": {
         "one": "entry",

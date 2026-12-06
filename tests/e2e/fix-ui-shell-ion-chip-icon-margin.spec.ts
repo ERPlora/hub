@@ -10,7 +10,14 @@
 // flow: ui-shell-ion-chip-icon-margin
 import { expect, type Locator, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, record, shown, untilStill } from './helpers';
+import { capture, record } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
+import { cleanInventory, createProduct, dialog, productsReady, stamp, VIEWPORTS } from './inventory-helpers';
 import { cleanInventory, createProduct, dialog, productRowById, productsReady, stamp, VIEWPORTS } from './inventory-helpers';
 import { openedRow } from './opened-row';
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // VeriFactu → Records (VERIFACTU-F16, F18; the old `erp-verifactu-records`): the live `verifactu.record.list` in a
 // server-side DataTable — Invoice, Seq, Date, Type (Registration / Cancellation), F., Issuer, Total, Environment and
-// Status (a coloured pill) —, the last sealed first, 50 a page, search «Search invoice, issuer or tax ID…» and the
+// Status (a coloured pill) —, the last sealed first, 50 a page, search «Search invoice or tax ID…» and the
 // filters behind the table's funnel (Date, Type, Total, Environment and Status on their columns, then the
 // invoice type and the correction; the total typed in the business's money and read as every amount filter of the
 // Hub reads it). Beside its status, a registration the AEAT rejected (or

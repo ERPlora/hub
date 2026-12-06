@@ -8,7 +8,11 @@
 // flow: SALE-F01
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, EMPLOYEE, login, shot, untilStill } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { toastSaying } from './toast-helpers';
 
 const VIEWPORTS = [
