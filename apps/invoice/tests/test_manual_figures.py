@@ -169,6 +169,7 @@ def test_another_invoice_issued_after_the_card_takes_its_number_and_the_yes_show
     [
         ({"lines": HOUR, "series_code": "TICKET", "withholding_rate": 15}, "invoice.withholding_on_ticket"),
         ({"lines": HOUR, "issue_date": "2999-01-01", **RECIPIENT}, "invoice.issue_date_in_future"),
+        ({"lines": HOUR, "series_code": "RECT", **RECIPIENT}, "invoice.series_not_issuable"),
     ],
 )
 def test_what_issuing_would_refuse_shows_no_card_and_the_model_hears_why(issuer, arguments, code):
@@ -177,3 +178,14 @@ def test_what_issuing_would_refuse_shows_no_card_and_the_model_hears_why(issuer,
     assert (plan["confirm"], plan["pending"], plan["executed"]) == (None, [], [])
     assert json.loads(plan["append"][0]["content"])["error"]["code"] == code
     assert not Invoice.objects.exists()
+
+
+def test_a_date_before_the_last_invoice_of_its_series_shows_no_card(issuer, at):
+    at(("Europe/Madrid", dt.datetime(2026, 6, 15, 10, tzinfo=dt.UTC)))
+    run(CREATE, {"lines": HOUR, **RECIPIENT})
+
+    plan = turn(call({"lines": HOUR, "issue_date": "2026-06-14", **RECIPIENT}))
+
+    assert (plan["confirm"], plan["pending"]) == (None, [])
+    assert json.loads(plan["append"][0]["content"])["error"]["code"] == "invoice.issue_date_before_last"
+    assert Invoice.objects.count() == 1

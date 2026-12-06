@@ -604,8 +604,8 @@ encima de la hoja se avisa «No se pudo leer el territorio fiscal del negocio: e
 factura se emite igual, con el impuesto del territorio. Si la moneda no se puede leer, la hoja lo dice («No se ha podido
 leer la moneda del negocio», con el motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Emitir
 factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?». Pedida al asistente,
-lo que la emisión rechazaría (una retención en un tique, una fecha posterior a hoy, una serie inactiva…) no saca la
-tarjeta: no se emite nada y el asistente dice por qué.
+lo que la emisión rechazaría (una retención en un tique, una fecha posterior a hoy o anterior a la última factura de su
+serie, una serie de rectificativas…) no saca la tarjeta: no se emite nada y el asistente dice por qué.
 Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique

@@ -545,7 +545,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:0c756101629a -->
+<!-- from WORKBOOK.md sha256:4f489c7dc3df -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -626,8 +626,8 @@ and above the sheet it warns "Could not read the business’s tax territory: typ
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
 lights up. Leaving the sheet with something written asks "Discard the changes?" first. Asked of the assistant, what
-issuing would refuse (a withholding on a ticket, a date after today, an inactive series…) brings no card: nothing is
-issued and the assistant says why.
+issuing would refuse (a withholding on a ticket, a date after today or before the last invoice of its series, a
+rectifying series…) brings no card: nothing is issued and the assistant says why.
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
