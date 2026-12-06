@@ -936,7 +936,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   ofrecidas. `combo.combo.get` añade `page_url`, la dirección de la página con el host por el que llegó la petición
   (`base.qr.public_url`, como Chat y Pedidos online). La publicación no viaja en una exportación del negocio
   (`blueprint.MENU_FIELDS`) ni vuelve desde una copia aparte (`queries.recovery.COMBO_FIELDS`): esos menús nacen sin
-  publicar. Pruebas: `tests/test_publishing.py`, `tests/test_queries_public.py` y, en el navegador,
+  publicar. Pruebas: `tests/test_publishing.py`, `tests/test_queries_page.py`, `tests/test_queries_public.py`,
+  `tests/test_schemas_public.py` y, en el navegador,
   `tests/e2e/combo-public-menu.spec.ts`.
 - El admin de Django del Hub tiene **CRUD completo** sobre los tres modelos (PLAN §17); una
   escritura cruda del admin no deja aviso.

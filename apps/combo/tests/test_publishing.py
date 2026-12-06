@@ -1,12 +1,7 @@
 """Publishing a menu on the menus' public page or taking it off (COMBO-F16): a switch of the menu builder that saves on
-the spot, and one tap on the assistant's card, like putting it on sale. The builder reads the page's address with the
-menu."""
-
-from dataclasses import replace
+the spot, and one tap on the assistant's card, like putting it on sale."""
 
 import pytest
-from django.conf import settings
-from django.test import RequestFactory
 from live import assistant as shared
 from live.errors import NotFound, PermissionDenied
 from live.models import OutboxEvent
@@ -17,7 +12,7 @@ from base import assistant
 from base.models import Membership
 from base.tests.test_assistant_asks import TOP, offered_to, place_of_no_ask
 
-from .conftest import HOST, HUB_DB, A, ctx_for, make_combo, run
+from .conftest import HUB_DB, ctx_for, make_combo, run
 
 pytestmark = HUB_DB
 
@@ -72,22 +67,6 @@ def test_the_menus_change_publishes_it_too_when_it_is_sent():
     run("combo.combo.update", {"id": str(combo.id), "is_published": True})
     combo.refresh_from_db()
     assert combo.is_published is True
-
-
-# The page's address, read with the menu
-
-
-def test_the_menu_says_the_address_of_the_menus_page_on_the_host_it_was_asked_from():
-    combo = make_combo("Menu of the day")
-    ctx = replace(ctx_for(), request=RequestFactory().get("/", HTTP_HOST=HOST))
-    read = run("combo.combo.get", {"id": str(combo.id)}, ctx)
-    assert read.page_url == f"http://{HOST}/p/{A.key}/menu"
-
-
-def test_without_a_request_the_address_is_the_business_s_own():
-    combo = make_combo("Menu of the day")
-    read = run("combo.combo.get", {"id": str(combo.id)})
-    assert read.page_url == f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/p/{A.key}/menu"
 
 
 # The assistant's card

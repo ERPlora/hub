@@ -120,14 +120,6 @@ def test_a_published_menu_the_till_cannot_complete_is_not_shown():
     assert read().menus == []
 
 
-def test_nothing_of_the_team_reaches_the_visitor():
-    published(menu_of_the_day()[0])
-    menu = read().model_dump()["menus"][0]
-    assert set(menu) == {"id", "name", "price", "image_url", "groups"}
-    assert set(menu["groups"][0]) == {"id", "name", "options"}
-    assert set(menu["groups"][0]["options"][0]) == {"id", "product_name", "price_delta", "allergens"}
-
-
 def test_another_business_s_published_menu_opens_nothing_here(hub_b):
     with use_hub(hub_b):
         combo = published(make_combo("Their menu"))
