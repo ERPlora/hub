@@ -420,7 +420,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:72fdf5e89c43 -->
+<!-- from WORKBOOK.md sha256:f3a17a59e99a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -553,6 +553,7 @@ On the Employees screens and the API documentation:
 | BASE-F133 | Turn this device's notices back on (Android app) | done |
 | BASE-F134 | Put up the business's logo | done |
 | BASE-F135 | Talk to support in the chat | done |
+| BASE-F136 | See an app's documents in Files | done |
 | BASE-F137 | Take a person's badge away | done |
 
 ### BASE-F01 See what the business still has to set up
@@ -2380,7 +2381,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:1cc17e3e7bb0 -->
+<!-- from WORKBOOK.md sha256:4daa32721895 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2398,7 +2399,7 @@ Steps:
   6. The folder brings itself up to date when someone on the team uploads, moves, renames or deletes something, from
      any device.
 In: the files and folders of this business, never another's. The folders the apps use for their own things (the
-website's images) do not show here.
+website's images) do not show here, but the one an app shows read only (BASE-F136).
 Out: nothing saved.
 If it fails: "The files could not be loaded" with the reason ("The file store did not answer. Try again in a
 moment." or "Check the connection and try again.") and "Retry"; a failure never shows as "No files".
@@ -2510,6 +2511,24 @@ If it fails: "Could not delete:" and the reason, "That file or folder no longer 
 session has expired. Sign in again and try once more.". Whoever does not administer the business does not see
 "Delete" and, if they try anyway, reads "Only an administrator can change the files.".
 Involved: none
+
+### BASE-F136 See an app's documents in Files
+<!-- from WORKBOOK.md sha256:a6fd4135a721 -->
+Status: done
+Actor: owner, administrator, manager, employee (each, those of the apps they can see)
+Screen: Files
+Steps:
+  1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
+     can see (today, the Expenses one).
+  2. Opening one shows its subfolders and its documents with their name, size and date, like the others.
+  3. A document opens or downloads from Files, and its shortcut leads to the record it comes from in its app.
+  4. Nothing can be uploaded, renamed, moved or deleted in them: that is done from the app.
+In: the folders the apps turned on declare, with what each app's query lists, only to whoever holds that app's
+permission to see.
+Out: nothing saved.
+If it fails: the same reason as when opening the business's files; the folder of an app turned off or that the person cannot see, "That folder no
+longer exists. Refresh the list.".
+Involved: BASE-F72, BASE-F74, EXPENSE-F14
 
 ### BASE-F77 Reach the plan's limit of people
 <!-- from WORKBOOK.md sha256:1f393ea46e21 -->

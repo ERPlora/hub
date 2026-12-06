@@ -31,6 +31,7 @@ dependencies = [
     "quotequail>=0.5.4",
     "inscriptis>=2.7",
     "python-redsys>=2.2.1",
+    "pypdfium2>=5.15.2",
 ]
 
 [dependency-groups]
@@ -52,8 +53,7 @@ dev = [
     "complexipy>=9.0.0",
     # Opens in the tests the Excel files the Hub writes.
     "openpyxl>=3.1.5",
-    # Open in the tests the PDFs the Hub prints and read the QR on them.
-    "pypdfium2>=5.15.2",
+    # Reads in the tests the QR on the PDFs the Hub prints.
     "zxing-cpp>=3.2.0",
     "aiosmtpd>=1.4",
 ]
@@ -225,7 +225,7 @@ type = "forbidden"
 source_modules = ["apps.appointment"]
 forbidden_modules = [
     "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo", "apps.demo",
-    "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
+    "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
     "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
     "apps.reports", "apps.reservation", "apps.sale", "apps.table", "apps.task", "apps.tax", "apps.tip",
     "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -240,10 +240,11 @@ type = "forbidden"
 source_modules = ["apps.attendance"]
 forbidden_modules = [
     "apps.appointment", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo", "apps.customer",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.table", "apps.task",
-    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.table",
+    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -255,11 +256,11 @@ type = "forbidden"
 source_modules = ["apps.cart_checkout"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cash_register", "apps.chat", "apps.combo", "apps.customer",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -271,10 +272,11 @@ type = "forbidden"
 source_modules = ["apps.cash_register"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.chat", "apps.combo", "apps.customer",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
-    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.table",
+    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -286,7 +288,7 @@ type = "forbidden"
 source_modules = ["apps.combo"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.customer",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier",
     "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
     "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
     "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -301,11 +303,11 @@ type = "forbidden"
 source_modules = ["apps.customer"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -317,11 +319,11 @@ type = "forbidden"
 source_modules = ["apps.demo"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -333,10 +335,27 @@ type = "forbidden"
 source_modules = ["apps.email_inbox"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier", "apps.online_booking",
-    "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys", "apps.reports",
-    "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
-    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
+    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
+    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
+    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
+]
+allow_indirect_imports = true
+ignore_imports = ["**.tests.** -> **"]
+
+[[tool.importlinter.contracts]]
+id = "app-expense"
+name = "apps.expense imports only itself, base, live and the apps it requires"
+type = "forbidden"
+source_modules = ["apps.expense"]
+forbidden_modules = [
+    "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier",
+    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
+    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
+    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -348,10 +367,11 @@ type = "forbidden"
 source_modules = ["apps.chat"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.combo", "apps.customer",
-    "apps.demo", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier", "apps.online_booking",
-    "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys", "apps.reports",
-    "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
-    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
+    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
+    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
+    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -363,11 +383,11 @@ type = "forbidden"
 source_modules = ["apps.flow"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -379,10 +399,11 @@ type = "forbidden"
 source_modules = ["apps.inventory"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -394,7 +415,7 @@ type = "forbidden"
 source_modules = ["apps.invoice"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier",
     "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
     "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
     "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -409,7 +430,7 @@ type = "forbidden"
 source_modules = ["apps.kitchen"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.invoice", "apps.modifier",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.invoice", "apps.modifier",
     "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
     "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
     "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -424,7 +445,7 @@ type = "forbidden"
 source_modules = ["apps.modifier"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.invoice", "apps.kitchen",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.invoice", "apps.kitchen",
     "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
     "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
     "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -439,7 +460,7 @@ type = "forbidden"
 source_modules = ["apps.online_booking"]
 forbidden_modules = [
     "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo", "apps.demo",
-    "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
+    "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
     "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys", "apps.reports",
     "apps.reservation", "apps.sale", "apps.schedule", "apps.table", "apps.task", "apps.tax", "apps.tip",
     "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -454,7 +475,7 @@ type = "forbidden"
 source_modules = ["apps.online_order"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier",
     "apps.online_booking", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys", "apps.reports",
     "apps.reservation", "apps.service", "apps.staff", "apps.task", "apps.tax", "apps.tip", "apps.verifactu",
     "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -469,11 +490,11 @@ type = "forbidden"
 source_modules = ["apps.payment"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -485,7 +506,7 @@ type = "forbidden"
 source_modules = ["apps.pricing"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier",
     "apps.online_booking", "apps.online_order", "apps.payment", "apps.printing", "apps.redsys", "apps.reports",
     "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
     "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -500,11 +521,11 @@ type = "forbidden"
 source_modules = ["apps.printing"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -516,10 +537,11 @@ type = "forbidden"
 source_modules = ["apps.redsys"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
-    "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
-    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.printing", "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.table",
+    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -531,11 +553,11 @@ type = "forbidden"
 source_modules = ["apps.reports"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
-    "apps.redsys", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.printing", "apps.redsys", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -547,10 +569,10 @@ type = "forbidden"
 source_modules = ["apps.reservation"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.sale", "apps.service", "apps.staff", "apps.task", "apps.tax", "apps.tip", "apps.verifactu",
-    "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.sale", "apps.service", "apps.staff", "apps.task", "apps.tax", "apps.tip",
+    "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -562,7 +584,7 @@ type = "forbidden"
 source_modules = ["apps.sale"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier",
     "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
     "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
     "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
@@ -577,11 +599,11 @@ type = "forbidden"
 source_modules = ["apps.schedule"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
-    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.printing", "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -593,10 +615,10 @@ type = "forbidden"
 source_modules = ["apps.service"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.table", "apps.task", "apps.tip",
-    "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.table", "apps.task",
+    "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -608,11 +630,11 @@ type = "forbidden"
 source_modules = ["apps.staff"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
-    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.printing", "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -624,10 +646,10 @@ type = "forbidden"
 source_modules = ["apps.table"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.task", "apps.tax",
-    "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.staff", "apps.task",
+    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -639,10 +661,11 @@ type = "forbidden"
 source_modules = ["apps.task"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
-    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.table",
-    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.printing", "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service",
+    "apps.table", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -654,11 +677,11 @@ type = "forbidden"
 source_modules = ["apps.tax"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
-    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
-    "apps.table", "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.printing", "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service",
+    "apps.staff", "apps.table", "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -671,10 +694,10 @@ type = "forbidden"
 source_modules = ["apps.tip"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.chat", "apps.combo", "apps.customer",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.table", "apps.task", "apps.tax",
-    "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.schedule", "apps.service", "apps.table", "apps.task",
+    "apps.tax", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -686,10 +709,11 @@ type = "forbidden"
 source_modules = ["apps.verifactu"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -701,11 +725,11 @@ type = "forbidden"
 source_modules = ["apps.website"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.customer", "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
-    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
-    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
-    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice",
+    "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing",
+    "apps.printing", "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service",
+    "apps.staff", "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.whatsapp_inbox", "config",
+    "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -717,10 +741,10 @@ type = "forbidden"
 source_modules = ["apps.whatsapp_inbox"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.chat", "apps.combo",
-    "apps.demo", "apps.email_inbox", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier",
-    "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.redsys",
-    "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "config", "control", "shared",
+    "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
+    "apps.modifier", "apps.online_booking", "apps.online_order", "apps.payment", "apps.pricing", "apps.printing",
+    "apps.redsys", "apps.reports", "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
