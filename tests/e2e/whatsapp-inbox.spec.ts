@@ -284,8 +284,10 @@ test('who waits, the month spent and a number to reconnect are said, and go by t
   await expect(rowOf(page, answered)).toHaveCount(0);
   await expect(rowOf(page, waiting)).toBeVisible();
   await expect(rowOf(page, opened)).toBeVisible();
+  // By its id at every width: on a phone the number waits under the row.
+  const openedId = await rowOf(page, opened).getAttribute('data-id');
   await flowShots(page, 'WHATSAPP_INBOX-F09', async (p) => {
-    await expect(rowOf(p, opened)).toBeVisible();
+    await expect(shown(p).locator(`[data-testid=whatsapp-inbox-row][data-id="${openedId}"]`)).toBeVisible();
   });
   // «With unread» is another question: the conversation read but not answered yet is not there.
   await filterInbox(page, 'unread', 'With unread');

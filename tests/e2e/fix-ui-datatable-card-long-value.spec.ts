@@ -1,7 +1,7 @@
 // flow: ui:DataTable — a value with no spaces (a 54-character email in Staff › Members) must not run past the right
-// edge of its cell and be cut with no «…» (hub#91). In the table it ends in «…» inside its own cell, with the whole
-// value in its title; where it does not fit (a phone) it waits under the row, and opened there it wraps inside its
-// field, whole.
+// edge of its cell and be cut with no «…» (hub#91). In the table it reads whole where its column has room, or ends in
+// «…» inside its own cell, with the whole value in its title; where it does not fit (a phone) it waits under the row,
+// and opened there it wraps inside its field, whole.
 import { type Browser, expect, type Locator, test } from '@playwright/test';
 
 import { A, api, login, psql, shot, shown } from './helpers';
@@ -93,10 +93,9 @@ for (const vp of VIEWPORTS) {
       if (seen!.underRow) {
         // Under the row it wraps: the whole value is read, nothing cut.
         expect(seen!.clipped, 'under the row the 54 characters are whole').toBe(false);
-      } else {
-        // In the row the box that cuts the text is the value's own (never the cell), and it says so with «…».
+      } else if (seen!.clipped) {
+        // In a row too narrow for it the box that cuts the text is the value's own (never the cell), and it says so with «…».
         expect(seen!.clipperIsHolder, 'the cell itself is not what cuts the email').toBe(false);
-        expect(seen!.clipped, 'the 54 characters do not fit the column: «…»').toBe(true);
         expect(seen!.ellipsis).toBe('ellipsis');
         expect(seen!.title).toBe(EMAIL);
       }
