@@ -599,7 +599,7 @@ def test_a_worker_that_stops_during_the_archive_marks_nothing(business, dumps_bu
 #: document; and a customer's card, consents and health notes are the customer's, not the purchase's.
 NOT_ARCHIVED = {
     "sale": {"Department", "Order", "OrderLine", "PaymentMethod", "QuickNote", "SaleCounter", "Settings", "VoucherSession"},
-    "invoice": {"DocumentTemplate", "InvoiceEmail", "Quote", "QuoteLine", "QuoteSeries"},
+    "invoice": {"DocumentTemplate", "InvoiceEmail", "Quote", "QuoteLine", "QuoteLineInvoicing", "QuoteSeries"},
     "verifactu": {"AeatRecord", "Config", "OwnCertificate", "SendControl"},
     "payment": {"PaymentCounter"},
     "cash_register": {"SessionCounter", "Settings"},

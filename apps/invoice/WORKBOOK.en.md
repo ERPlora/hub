@@ -743,7 +743,7 @@ cannot, the void goes ahead and both stay "pending", in sight, until "Issue now"
 Involved: SALE-F30
 
 ### INVOICE-F08 Rectify an invoice by hand
-<!-- from WORKBOOK.md sha256:21b90c51e78c -->
+<!-- from WORKBOOK.md sha256:0acb64ac6615 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Rectify
@@ -780,7 +780,8 @@ not); if the original carried a withholding, the same one the other way round (a
 collected); the original becomes "Cancelled" (announces `invoice.invoice.issued` and
 `invoice.invoice.rectified`). It moves no money nor till. If the original already had rectifying invoices
 by differences (partial refunds), this one rectifies exactly what is left, with one line per tax key at
-its own rate.
+its own rate. If the original came from a quote (or is the F3 that replaced a ticket that came from one), what it
+invoiced of each item is left to invoice again in it (INVOICE-F35).
 If it fails: inside the window, translated. A date that is not today's (API or assistant): "A rectifying
 invoice is dated the day it is issued…" and nothing is issued. On a rectifying invoice or a cancelled
 one, the window only says why. On a replaced ticket, "This ticket was already replaced by a full invoice:
@@ -791,7 +792,7 @@ same notices and the confirmation does not come; if another rectifying invoice i
 preview and your confirmation, yours is not issued: the confirmation comes again with the next number,
 and it is issued with it once you confirm; if another device rectifies that invoice before
 you confirm, no other is issued: "The invoice is already cancelled." comes.
-Involved: SALE-F31, INVOICE-F38
+Involved: SALE-F31, INVOICE-F38, INVOICE-F35
 
 ### INVOICE-F09 The rectifying invoice when refunding a whole sale
 <!-- from WORKBOOK.md sha256:8865f5c99f3e -->
@@ -1365,7 +1366,7 @@ missing or not valid, as when making it. One that does not exist, "Quote not fou
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
-<!-- from WORKBOOK.md sha256:280ad60087b0 -->
+<!-- from WORKBOOK.md sha256:85c3348815d2 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1378,7 +1379,8 @@ Steps:
 In: the quote.
 Out: the status, and when and by whom it was marked; announces `invoice.quote.accepted` or `invoice.quote.rejected`. An
 accepted or rejected quote is no longer changed. The "Partially invoiced" and "Invoiced" statuses are set by converting
-it into an invoice (INVOICE-F35).
+it into an invoice, and rectifying one of its invoices in full takes it back to "Partially invoiced" or "Accepted"
+(INVOICE-F35).
 If it fails: only a draft or pending one is marked, also once it has expired (the customer may answer late, and to one
 handed over in person, without marking it as sent). One that no longer is: "This quote can no longer be answered: only
 a draft or pending quote is accepted or rejected. Nothing was changed.". If what was written cannot be saved, it is not
@@ -1493,7 +1495,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:c5990a6fc8d0 -->
+<!-- from WORKBOOK.md sha256:9813e89c81fe -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1521,6 +1523,10 @@ Steps:
 7. The invoice may also carry more than what is left to invoice, as for a job that took longer or something unforeseen:
    raise the quantity of an item above what it lacks or add a row that is not in the quote. The item counts its whole
    quantity as invoiced and the new row counts on none; once no item lacks anything, the quote becomes "Invoiced".
+8. If one of its invoices is later rectified in full, or the full invoice that replaced its ticket, what that invoice
+   invoiced of each item is missing again: the quote becomes "Partially invoiced" and "Convert into invoice" brings it
+   back, or "Accepted" if none of its invoices is left uncancelled. It still says the number of each of its invoices,
+   the cancelled one too.
 In: the accepted or partially invoiced quote and what the invoice needs that the quote does not carry. Without a customer
 card, its quote's; with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without rows,
 what is left to invoice of the quote; without "Attention of", footnote or blocks, the quote's. The sheet always sends its
@@ -1531,8 +1537,9 @@ out as on a manual invoice; and the quote linked with it both ways: the quote sa
 it and each invoice, that of the quote it comes from. Each item of the invoice with a `quote_position` adds its quantity
 to what is already invoiced of that item of the quote, also beyond what it lacked; the quote is left "Partially
 invoiced" if some item still lacks something, or "Invoiced" if not. Announces `invoice.quote.invoiced` for each invoice.
-What happens to the invoice afterwards (collecting it, rectifying it) does not change what is already invoiced of the
-quote.
+Collecting the invoice does not change the quote. Rectifying it in full (or the F3 that replaced its ticket) takes off
+each item what that invoice added to it: the quote is left "Partially invoiced", or "Accepted" if none of its invoices
+is still uncancelled, and its list and its sheet refresh with `invoice.invoice.rectified`.
 If it fails: only an "Accepted" or "Partially invoiced" one is converted: a draft, pending, rejected or already invoiced
 one, "Only an accepted or partially invoiced quote is turned into an invoice. Nothing was issued.". A row that says it
 comes from something that is not an item of that quote, "That row is not an item of this quote.". The rest, as when
@@ -1540,7 +1547,7 @@ issuing a manual invoice: on an invoice series, without the customer's name, tax
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
 details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
 issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
-Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Write a quote on its sheet
 <!-- from WORKBOOK.md sha256:3ba8f6e3f2c1 -->

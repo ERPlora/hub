@@ -1478,6 +1478,12 @@ msgstr "línea de presupuesto"
 msgid "quote lines"
 msgstr "líneas de presupuesto"
 
+msgid "quantity invoiced of a quote line"
+msgstr "cantidad facturada de una línea de presupuesto"
+
+msgid "quantities invoiced of quote lines"
+msgstr "cantidades facturadas de líneas de presupuesto"
+
 msgid "Enter the customer's name or choose their card."
 msgstr "Escribe el nombre del cliente o elige su ficha."
 

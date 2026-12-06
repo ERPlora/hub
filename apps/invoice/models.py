@@ -10,7 +10,8 @@
   recipient and its sale's number, seller and staff record; only ``status``, ``paid_at`` and ``template`` change.
 - ``InvoiceLine`` is a row of a document: an item, its money squared (base + tax = total), or a section or a note.
 - ``InvoiceEmail`` (``models_email.py``) is one email of a document, kept beside it.
-- ``QuoteSeries``, ``Quote`` and ``QuoteLine`` (``models_quote.py``): the quotes, which are not fiscal documents.
+- ``QuoteSeries``, ``Quote``, ``QuoteLine`` and ``QuoteLineInvoicing`` (``models_quote.py``): the quotes, which are not
+  fiscal documents.
 
 Money is in whole cents with a sign (a rectifying document is negative); quantities have three decimals, as the sale's.
 """
@@ -28,6 +29,7 @@ from apps.invoice.line_kinds import INVOICE_FIGURES, figures_only_on_items, kind
 from apps.invoice.models_email import InvoiceEmail as InvoiceEmail
 from apps.invoice.models_quote import Quote as Quote
 from apps.invoice.models_quote import QuoteLine as QuoteLine
+from apps.invoice.models_quote import QuoteLineInvoicing as QuoteLineInvoicing
 from apps.invoice.models_quote import QuoteSeries as QuoteSeries
 from apps.invoice.models_template import DocumentTemplate as DocumentTemplate, Templated
 from apps.invoice.payment_details import IBAN_MAX, METHOD_MAX
