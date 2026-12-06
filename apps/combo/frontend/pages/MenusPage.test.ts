@@ -73,10 +73,10 @@ describe('MenusPage', () => {
     const s = await setup();
     const url = '/p/catalog/hospitality/menu_dia.webp';
     const daily = menu({ image: 'catalog:hospitality/menu_dia', image_url: url });
-    const pack = menu({ id: 'm2', name: 'Sandwich pack', image_url: null });
+    const pack = menu({ id: 'm2', name: 'Sandwich pack', image_url: '' });
     await s.show(page([daily, pack]));
     const name = s.prop<Array<DataTableColumn<ComboOut>>>('columns')[0];
-    expect([name.identity?.image?.(daily), name.identity?.image?.(pack), name.identity?.icon(pack)]).toEqual([url, null, 'ion:layers-outline']);
+    expect([name.identity?.image?.(daily), name.identity?.image?.(pack), name.identity?.icon(pack)]).toEqual([url, '', 'ion:layers-outline']);
     expect(columnHeaders(s.wrapper)[0]).toBe('Name');
     const [withPhoto, withoutPhoto] = s.rows().map((row) => row.get(':scope > th'));
     expect(withPhoto.findAll('img').map((img) => img.attributes('src'))).toEqual([url]);

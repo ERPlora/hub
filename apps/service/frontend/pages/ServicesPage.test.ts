@@ -117,10 +117,10 @@ describe('ServicesPage', () => {
     const s = await setup();
     const url = '/p/catalog/beauty_hair/corte_mujer.webp';
     const haircut = service('s1', { image: 'catalog:beauty_hair/corte_mujer', image_url: url });
-    const shave = service('s2', { name: 'Shave', image_url: null });
+    const shave = service('s2', { name: 'Shave', image_url: '' });
     await s.show(page([haircut, shave]));
     const name = s.prop<Array<DataTableColumn<ServiceOut>>>('columns')[0];
-    expect([name.identity?.image?.(haircut), name.identity?.image?.(shave), name.identity?.icon(shave)]).toEqual([url, null, 'ion:briefcase-outline']);
+    expect([name.identity?.image?.(haircut), name.identity?.image?.(shave), name.identity?.icon(shave)]).toEqual([url, '', 'ion:briefcase-outline']);
     const [withPhoto, withoutPhoto] = s.rows();
     expect(withPhoto.find('th').findAll('img').map((img) => img.attributes('src')), 'in the name’s cell, not a column of its own').toEqual([url]);
     expect(withPhoto.find('th').text()).toBe('Haircut');
