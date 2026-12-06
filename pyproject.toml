@@ -31,6 +31,7 @@ dependencies = [
     "quotequail>=0.5.4",
     "inscriptis>=2.7",
     "python-redsys>=2.2.1",
+    "pypdfium2>=5.15.2",
 ]
 
 [dependency-groups]
@@ -52,8 +53,7 @@ dev = [
     "complexipy>=9.0.0",
     # Opens in the tests the Excel files the Hub writes.
     "openpyxl>=3.1.5",
-    # Open in the tests the PDFs the Hub prints and read the QR on them.
-    "pypdfium2>=5.15.2",
+    # Reads in the tests the QR on the PDFs the Hub prints.
     "zxing-cpp>=3.2.0",
     "aiosmtpd>=1.4",
 ]
