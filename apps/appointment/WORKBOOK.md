@@ -244,6 +244,8 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | APPOINTMENT-F27 | Ver la agenda de la semana | hecho |
 | APPOINTMENT-F28 | Recibir el aviso del sistema de una cita nueva o cancelada | hecho |
 | APPOINTMENT-F29 | Cambiar el tamaño de la agenda por profesional | hecho |
+| APPOINTMENT-F30 | Dar otra cita mientras actúa un tinte | hecho |
+| APPOINTMENT-F31 | Ver y ajustar la exposición de una cita en la agenda | no hecho — la rejilla aún no pinta la exposición más clara ni se puede cambiar o quitar en una cita concreta |
 
 Quien pide algo en nombre de la clienta sin ser una persona del equipo (un paso de una automatización, la
 conversación de WhatsApp, la reserva online) se juzga y se contesta **como la clienta**: no tiene las
@@ -274,7 +276,7 @@ Pasos:
 Entra: la ficha de la clienta (Clientes), los servicios con su precio y duración (Servicios), el
 profesional y quién hace qué (Personal y Servicios), el horario del negocio (Horarios) y el turno y las
 ausencias del profesional (Personal).
-Sale: la cita con el nombre, el teléfono y el email de la clienta y el nombre, precio y duración de
+Sale: la cita con el nombre, el teléfono y el email de la clienta y el nombre, precio, duración y exposición de
 cada servicio **congelados** (cambiar el catálogo después no cambia la cita), su línea «Reservada» en
 el historial y el aviso de cita creada (`appointment.appointment.created`), el mismo para una cita
 suelta, una del lote y una de la serie.
@@ -310,6 +312,7 @@ Pasos:
    deja también el suyo antes de la siguiente cita: con 15 minutos de margen, tras una cita de 10:00 a 10:30 la
    primera hora libre es las 10:45. El margen solo aparta otras citas: no tiene que caber en el horario, un bloqueo
    no lo corta y no se pinta en la agenda. Al reservar, mover o recuperar una cita se juzga igual.
+   Durante la **exposición** de un servicio (SERVICE-F37) la profesional sale libre para otra cita (APPOINTMENT-F30).
 4. Con las horas llegan los **tramos del día** en que trabaja el profesional, en orden: el horario del negocio
    cruzado con su turno y sin sus ausencias, dentro de la ventana del calendario (sin turno, el día menos sus
    ausencias). Los bloqueos y las citas no los parten (eso ya lo dicen las horas libres) y dos tramos seguidos
@@ -320,8 +323,8 @@ Pasos:
    profesionales la tienen libre, y los tramos son los del horario del negocio: no hay un turno que enseñar.
 7. Al preguntar si una hora concreta se puede reservar, se contesta por qué no; con qué citas choca se
    dice solo a quien puede ver esa agenda (a un empleado, de un compañero, solo «ya tiene una cita»).
-Entra: el horario del negocio, el turno y las ausencias, los bloqueos, las citas, el margen de cada servicio y los
-ajustes.
+Entra: el horario del negocio, el turno y las ausencias, los bloqueos, las citas, el margen y la exposición de cada
+servicio y los ajustes.
 Sale: la lista de horas y los tramos del día en que trabaja el profesional; no guarda nada.
 Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igualmente.» con
 **Reintentar**; la hora elegida se juzga al guardar. Sin horas: «No quedan horas libres ese día para este
@@ -847,6 +850,51 @@ Si falla: un navegador que no guarda nada (el modo privado) cambia el tamaño ig
 el tamaño de siempre.
 Implicados: ninguno
 
+### APPOINTMENT-F30 Dar otra cita mientras actúa un tinte
+Estado: hecho
+Actor: empleado, responsable, asistente, clienta
+Pantalla: Agenda (alta y edición)
+Pasos:
+1. El «Tinte» tiene 60 minutos: 15 de aplicación, 30 de exposición y 15 de acabado (SERVICE-F37). Lucía tiene tinte con
+   Ana el jueves a las 10:00.
+2. Pulsa **Añadir cita** para otra clienta, elige «Corte» (30 minutos), a Ana y el jueves.
+3. En las **Horas libres** sale las 10:15: el corte cabe entero en la exposición de Lucía (de 10:15 a 10:45). No sale
+   las 10:30, porque el corte acabaría a las 11:00 y Ana vuelve con Lucía a las 10:45 para el acabado.
+4. Toca las 10:15 y pulsa **Añadir cita**: entra sin preguntar por un solape, porque Ana está libre en ese rato.
+5. Lo mismo se ve en la reserva online (ONLINE_BOOKING-F01), en la conversación de WhatsApp que reserva sola y al
+   preguntar al asistente «¿a qué hora puede coger Ana un corte el jueves?».
+Entra: los servicios de cada cita con su exposición y su acabado, congelados al reservarla (APPOINTMENT-F01).
+Sale: la cita nueva, como cualquier otra (APPOINTMENT-F01).
+Lo que cuenta:
+- Durante la exposición, la profesional no está ocupada: otra cita suya puede empezar, terminar o caber entera en ese
+  rato. La clienta sigue en su cita de principio a fin, y su hora, su duración y su ficha no cambian.
+- La exposición deja libre a la profesional solo para otras citas: el horario del negocio, su turno, sus ausencias y
+  los bloqueos se juzgan con la cita entera.
+- Con varios servicios en una cita, van uno detrás de otro en el orden en que se reservaron, y cada uno deja libre su
+  propia exposición. El margen después de la cita (APPOINTMENT-F02) sigue contando desde su fin.
+- Si la cita dura menos que sus servicios (se cambió la duración), la exposición que cae fuera de la cita no cuenta; si
+  dura más, el tiempo añadido es de la profesional.
+- Mover una cita (APPOINTMENT-F04) lleva su exposición a la hora nueva; cambiarle los servicios toma la de los
+  servicios nuevos.
+Si falla: lo mismo que al reservar (APPOINTMENT-F01): si la cita nueva pisa la aplicación o el acabado de otra, es un
+solape.
+Implicados: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, ONLINE_BOOKING-F01,
+WHATSAPP_INBOX-F14
+
+### APPOINTMENT-F31 Ver y ajustar la exposición de una cita en la agenda
+Estado: no hecho — la rejilla aún no pinta la exposición más clara ni se puede cambiar o quitar en una cita concreta
+Actor: empleado, responsable
+Pantalla: Agenda
+Pasos:
+1. En «Por profesional», la cita del tinte pinta su exposición en un tono más claro: se ve de un vistazo que la
+   profesional está libre en ese rato.
+2. Desde la ficha de la cita se cambian los minutos de exposición de uno de sus servicios, o se quita, solo para esa
+   cita.
+Entra: la cita con la exposición de sus servicios.
+Sale: la exposición de esa cita cambiada; el servicio del catálogo no cambia.
+Si falla: lo mismo que al mover la cita (APPOINTMENT-F04).
+Implicados: APPOINTMENT-F30, SERVICE-F37
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
@@ -868,8 +916,8 @@ elija.
 | Cuántas reservas de clientas esperan confirmación | ver citas | F03, F18 | `appointment.appointment.count_to_confirm` |
 | Lo que la clienta reservó o canceló ella misma en las últimas 24 horas, lo más nuevo primero | ver citas (todas o las suyas) | F28 | `appointment.appointment.notices` |
 | Los profesionales de la agenda (los reservables y los que conservan citas) | ver citas | F01, F04, F25, F27 | `appointment.agenda.lanes` |
-| Las horas libres de un día y los tramos en que trabaja el profesional | ver disponibilidad | F02, F18 | `appointment.availability.slots` |
-| Si una hora concreta se puede reservar y por qué no | ver disponibilidad | F02 | `appointment.availability.check` |
+| Las horas libres de un día y los tramos en que trabaja el profesional | ver disponibilidad | F02, F18, F30 | `appointment.availability.slots` |
+| Si una hora concreta se puede reservar y por qué no | ver disponibilidad | F02, F30 | `appointment.availability.check` |
 | Los bloqueos de un rango | ver disponibilidad | F16 | `appointment.blocked_time.list` |
 | Las series, con búsqueda y filtros | ver citas | F12–F15 | `appointment.recurring.list` |
 | Una serie con lo que alcanza un cambio desde una fecha | ver citas | F14 | `appointment.recurring.get` |
@@ -879,7 +927,7 @@ elija.
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Reserva una cita | reservar (o reservarse) | F01, F18 | `appointment.appointment.create` |
+| Reserva una cita | reservar (o reservarse) | F01, F18, F30 | `appointment.appointment.create` |
 | Reserva hasta 50 citas, todas o ninguna | reservar | F21 | `appointment.appointment.bulk_create` |
 | Mueve una cita, le cambia profesional o servicios | cambiar citas (o las suyas) | F04, F06 | `appointment.appointment.reschedule` |
 | Cambia notas, contacto (y, si se envía, la hora) | cambiar citas | F22 | `appointment.appointment.update` |
@@ -1078,6 +1126,13 @@ agenda tuya que enseñar.».
   reserva que juzga hasta su fin más el suyo (`Agenda.margin`, `margin_of`). Lo comparten las horas libres, la
   comprobación de una hora, reservar (también en lote), mover, la serie y recuperar una cita; el margen choca solo
   con otras citas (`overlap`), nunca con el horario ni con un bloqueo.
+- **Exposición de cada servicio** (APPOINTMENT-F30): cada línea de la cita congela al reservarse sus minutos de
+  exposición y de acabado (`AppointmentService.processing_minutes` y `finishing_minutes`, de `Service`; `lines_for`
+  los deja en 0 si no caben en la duración propia del profesional). `engine.processing` los pasa a tramos de minutos
+  desde el inicio de la cita, línea tras línea por su posición, y `engine.overlapping` quita esos tramos de lo que la
+  cita ocupa (`Period.processing`) y de lo que ocupa la reserva que juzga (`Agenda.processing`), después de sumarle
+  el margen. Lo lee `queries.booking.keeps_of` (el margen y la exposición de una reserva) en los mismos sitios que el
+  margen; el horario, el turno y los bloqueos se juzgan con la cita entera.
 - **Borrar en el admin del Hub**: «Eliminar» de una cita o de una serie (su página y «Eliminar
   seleccionados») bloquea antes las filas (`lock_appointments`, `lock_series`, por id), así que espera a la
   escritura en curso y se lleva lo que añadió (historial, líneas, la serie en que se parte) o responde «No
@@ -1183,6 +1238,8 @@ Lo que no entra, a propósito o hasta otra fase:
   que la regla «nada a medias ni simulado» prohíbe. Los mensajes son de la app de WhatsApp y de las
   automatizaciones.
 - **Pantalla de bloqueos**: se crean por el asistente o la API y la rejilla los pinta.
+- **La exposición en la rejilla y en una cita concreta** (APPOINTMENT-F31): la rejilla pinta la cita entera igual y
+  la exposición solo se cambia en el servicio.
 - **Depósitos o cargo por no presentarse** (hub#2866), **lista de espera** (hub#2865), **salas o equipos**
   (hub#2864), **reservas de grupo** y **calendario externo**: fuera del MVP.
 
@@ -1211,5 +1268,6 @@ leída, (S) solo el extracto del buscador).
 | Archivar un servicio con citas o series | **Nada en cascada**: lo reservado lo conserva y se cobra; deja de ofrecerse | Fresha (F) …/catalog/77-archive-and-delete-items-in-your-service-menu · Phorest (F) support.phorest.com/hc/en-us/articles/360017513980 · Acuity (S) help.acuityscheduling.com/hc/en-us/articles/16676922487949 · Booksy (S) · Microsoft Bookings (S) · Square (S) community.squareup.com/t5/Appointments-Bookings/Archive-Services/td-p/807764 · TimeTap (S) support.timetap.com/hc/en-us/articles/24826811849879 · Healthie (S) help.gethealthie.com/article/1115-delete-an-appointment-type |
 | ¿Cancelar pide motivo y confirmación? | **Confirmación con motivo opcional** | Fresha (F) …/calendar/545-manage-cancellation-reasons · Timely (S) …/27782511092759 · Phorest (S) support.phorest.com/hc/en-us/articles/360016486739 · Mangomint (F) …/cancel-or-delete-an-appointment · Vagaro (S) support.vagaro.com/hc/en-us/articles/360009686934 |
 | Solape con otra cita del profesional | En el mostrador **avisa y deja «Reservar igual»** (ajuste encendido de fábrica; apagado, bloqueo); la reserva de la clienta **nunca** solapa | Fresha (S) fresha.com/for-business/features/scheduling · Vagaro (S) support.vagaro.com/hc/en-us/articles/204347690 · Mangomint (S) mangomint.com/learn/faq-calendar-and-appointments · Timely (S) help.gettimely.com/hc/en-gb/articles/360060705974 · Mindbody (S) Repeating-Appointments |
+| Tiempo de exposición en el que la profesional atiende a otra clienta | **Del servicio, partido en aplicación, exposición y acabado** (la aplicación es el resto de la duración); en la exposición la profesional sale libre para otras citas (agenda, reserva online, WhatsApp) y la clienta sigue en su cita | Treatwell (F) help.treatwell.co.uk/connect/1000343-how-do-i-add-or-amend-my-services · Square (F) api.squareup.com/help/gb/en/article/6756 · Fresha (F) fresha.com/help-center/knowledge-base/catalog/101630-add-extra-time-to-services-and-appointments-1 · Timely (F) help.gettimely.com/hc/en-gb/articles/38519721156759-How-to-add-processing-time-to-your-services · Phorest (S) support.phorest.com/hc/en-us/articles/10407568273810 · Rosy (S) support.rosysalonsoftware.com/scheduling/blocked-service-times-vs-a-la-carte-service-times · Booksy (S) booksy.com/biz/en-us/blog/how-to-handle-double-booking · Zenoti (S) zenoti.com/thecheckin/best-hair-salon-scheduling-apps-2026 |
 | Margen para limpiar o preparar entre citas | **Del servicio y después de la cita**, una sola vez: el mayor de sus servicios; la clienta no puede reservar en ese rato y no se pinta como cita | Treatwell (F) help.treatwell.co.uk/connect/1000343-how-do-i-add-or-amend-my-services · Square (F) community.squareup.com/t5/Questions-How-To/How-do-I-create-a-30-minute-gap-between-appointments-to-prepare/m-p/123304 · Fresha (F) fresha.com/help-center/knowledge-base/catalog/101630-add-extra-time-to-services-and-appointments-1 |
 | ¿Se cancela, se marca no presentada o se borra una cita con su cuenta abierta (sin cobrar) en el TPV? ¿Y volver a pulsar Cobrar? | **Se rechaza** hasta cobrar o anular la cuenta en el TPV (8 de 11: cancelar no toca la caja a escondidas); volver a cobrar **va a la misma cuenta** | Timely (F) help.gettimely.com/hc/en-gb/articles/1500002197102 · Jane (F) jane.app/guide/cancel-or-delete-an-appointment-from-the-schedule · Mangomint (F) mangomint.com/learn/discard-an-existing-checkout/ y mangomint.com/learn/save-a-checkout-for-later/ · Fresha (F) fresha.com/help-center/knowledge-base/calendar/600-update-appointment-statuses · Vagaro (F) support.vagaro.com/hc/en-us/articles/360013133794 · Zenoti (F) help.zenoti.com/en/appointments/daily-tasks/faq-and-troubleshooting.html · ezyVet (S) docs.ezyvet.com (appointments troubleshooting) · Toast (F) doc.toasttab.com/doc/platformguide/adminVoidingOrders.html · Square (F, no deja una cita en dos tickets) community.squareup.com/t5/Appointments-Bookings/Can-t-save-appointments-to-open-ticket-now/m-p/752438 · en contra: Odoo y Rendezvous anulan solos un borrador que solo lleva esa cita |

@@ -109,7 +109,9 @@ archivados); vista de lista o de tarjetas; 50 por página.
 con sus decimales: «Precio (EUR)» y «22,50» en España, «Precio (JPY)» y «1500» en Japón; solo «Precio»
 mientras el negocio no contesta; al salir del campo se reescribe con la notación del idioma, y no antes de
 que conteste), **Duración (min)**, **Margen después (min)** (el tiempo libre que deja cada cita para limpiar o
-preparar; vacío, el de los Ajustes), **Categoría** («Sin categoría» o
+preparar; vacío, el de los Ajustes), **Exposición (min)** (el rato en que el producto actúa y la profesional queda
+libre para otra cita; vacío, sin exposición) y, con exposición, **Acabado (min)** (lo que queda del servicio después de
+la exposición; la aplicación es el resto de la duración; SERVICE-F37), **Categoría** («Sin categoría» o
 una de la lista) y **Categoría fiscal** (sin opción vacía; viene elegida la de los Ajustes) y el
 botón **Crear servicio**. Tocar una fila (o su **Editar**) abre «Editando servicio — <nombre>» con el
 botón **Guardar cambios** y, debajo, **Profesionales que lo hacen** (SERVICE-F31, F32). Por fila:
@@ -256,6 +258,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SERVICE-F34 | Elegir la imagen de un servicio desde la librería | hecho |
 | SERVICE-F35 | Subir una foto propia del servicio | hecho |
 | SERVICE-F36 | Decir después qué venta cobró un bono | hecho (asistente y API); en **Bonos vendidos**, no (ver «Lo que queda fuera») |
+| SERVICE-F37 | Poner tiempo de exposición a un servicio | hecho |
 
 ### SERVICE-F01 Dar de alta un servicio
 Estado: hecho
@@ -304,11 +307,12 @@ Actor: responsable, asistente
 Pantalla: Servicios
 Pasos:
 1. Toca la fila del servicio o su **Editar**: se abre «Editando servicio — Corte de mujer» con sus datos.
-2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Categoría o Categoría fiscal (esta no se puede vaciar).
+2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Exposición, Acabado (SERVICE-F37), Categoría o Categoría
+   fiscal (esta no se puede vaciar).
 3. Pulsa **Guardar cambios**: el formulario se cierra y la tabla se pone al día sola.
 Entra: el servicio completo.
 Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se tocó. Las citas ya
-reservadas conservan el nombre, el precio y la duración que tenían; los bonos ya vendidos no cambian.
+reservadas conservan el nombre, el precio, la duración y la exposición que tenían; los bonos ya vendidos no cambian.
 Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; un servicio que ya no existe,
 «Ese servicio no existe en este negocio.». Un servicio cuya categoría se eliminó sale «Sin categoría» y se guarda sin problema.
 Cambiar el coste interno es de quien ve los costes: a quien no los ve se le rechaza como una operación sin permiso.
@@ -1036,6 +1040,32 @@ venta.», «A esa línea le quedan … para pagar bonos: no puede pagar uno de �
 venta se anuló: no pagó ningún bono.»; quien no puede cobrar no puede decirlo. Nada cambia.
 Implicados: SERVICE-F14, SERVICE-F17, SERVICE-F24, SALE-F28, STAFF-F21
 
+### SERVICE-F37 Poner tiempo de exposición a un servicio
+Estado: hecho
+Actor: responsable, asistente
+Pantalla: Servicios
+Pasos:
+1. Abre el servicio, por ejemplo «Tinte», de 60 minutos (o dalo de alta, SERVICE-F01).
+2. Escribe la **Exposición (min)**, el rato en que el color actúa y la profesional no hace nada con esa clienta: 30.
+3. Aparece **Acabado (min)**: escribe lo que queda del servicio después de la exposición (el aclarado y el secado), 15,
+   o déjalo vacío si la exposición termina el servicio. La **aplicación** es el resto: 60 − 30 − 15 = 15 minutos.
+4. Pulsa **Guardar cambios** (o **Crear servicio**).
+5. Por el asistente: «ponle 30 minutos de exposición al tinte y 15 de acabado»; la tarjeta dice el servicio y los
+   minutos de exposición y de acabado con los que queda.
+Entra: el servicio con su duración.
+Sale: el servicio con su exposición y su acabado (`service.service.updated`, o `created` en el alta). Desde ese
+momento, cada cita nueva del servicio deja libre a la profesional durante la exposición: la agenda, la reserva online,
+WhatsApp y el asistente la ofrecen para otra cita en ese rato (APPOINTMENT-F30); la clienta sigue ocupada en su cita
+de principio a fin. Cada cita guarda los minutos de su reserva, como guarda el precio y la duración: cambiar después el
+servicio no cambia las citas ya reservadas. Si una profesional tiene su propia duración del servicio (SERVICE-F31), la
+exposición y el acabado son los mismos y la aplicación es lo que queda; si su duración no deja al menos un minuto de
+aplicación, sus citas de ese servicio la tienen ocupada entera. Exposición vacía o 0 quita la exposición, y con ella el
+acabado.
+Si falla: debajo de la exposición, «La exposición y el acabado tienen que dejar al menos un minuto de aplicación dentro de
+la duración.» (también si se acorta la duración por debajo de ellos); un acabado sin exposición, por el asistente o la
+API, «El acabado va después de la exposición: pon primero el tiempo de exposición.». Nada cambia.
+Implicados: SERVICE-F01, SERVICE-F02, SERVICE-F31, APPOINTMENT-F30, ONLINE_BOOKING-F01
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
@@ -1087,9 +1117,9 @@ sesión, se pueden seguir en vivo.
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Da de alta un servicio | dar de alta servicios | F01, F03 | `service.service.create` |
+| Da de alta un servicio | dar de alta servicios | F01, F03, F37 | `service.service.create` |
 | Da de alta hasta 500 servicios de golpe | editar servicios | F06 | `service.service.bulk_create` |
-| Cambia un servicio (solo lo enviado) | editar servicios | F02, F03 | `service.service.update` |
+| Cambia un servicio (solo lo enviado) | editar servicios | F02, F03, F37 | `service.service.update` |
 | Archiva un servicio | archivar servicios | F04 | `service.service.archive` |
 | Restaura un servicio archivado | editar servicios | F05 | `service.service.restore` |
 | Pone la foto de un servicio, de la librería, o se la quita | editar servicios | F34 | `service.service.set_image` |
