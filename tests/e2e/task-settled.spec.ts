@@ -9,6 +9,7 @@
 import { type CDPSession, expect, type Page, test } from '@playwright/test';
 
 import { A, capture, exposeMovingInPage, shown, untilStill } from './helpers';
+import { expectRowShows } from './opened-row';
 import { rowAction } from './service-helpers';
 import { cleanUp, FLOW_VIEWPORTS, named, post, rowOf, signedIn, snap, VIEWPORTS } from './task-helpers';
 import { toastSaying } from './toast-helpers';
@@ -56,7 +57,8 @@ test('task-e2e-wait: after snap() the «Task started» notice has stopped enteri
       await playbackRate(devtools, 1);
       await page.goto(`${A}/task/tasks`);
       await shown(page).locator('[data-testid=task-tasks-search] input').fill(stamp);
-      await expect(rowOf(page, 'task-tasks', title)).toContainText('To Do');
+      await expect(rowOf(page, 'task-tasks', title)).toBeVisible();
+      await expectRowShows(page, 'task-tasks', task.id, 'To Do');
       await untilStill(page);
 
       const release = await holdStart(page);

@@ -12,6 +12,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { A, api, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
 import { createProduct, dialog, post, ready, row, search, stamp } from './pricing-helpers';
+import { expectRowShows } from './opened-row';
 import { rowAction, settled } from './service-helpers';
 
 const KEY = 'FIX-HUB-PRICING-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
@@ -58,12 +59,13 @@ function cleanUp(): void {
 /** The id of the run's list (made through the screen in the first test). */
 const listId = (): string => psql(`select id from pricing_pricelist where code = '${CODE}'`);
 
-/** The run's list in Price Lists → «Price lists», looked up by its code. */
+/** The run's list in Price Lists → «Price lists», searched by its code and found by its id: on a phone the code
+ *  waits under the row. */
 async function listRow(page: Page) {
   await page.goto(`${A}/pricing/lists`);
   await ready(page, 'pricing-lists');
   await search(page, 'pricing-lists', CODE);
-  const found = row(page, 'pricing-lists', CODE).first();
+  const found = shown(page).locator(`[data-testid=pricing-lists-row][data-id="${listId()}"]`);
   await expect(found).toBeVisible();
   return found;
 }
@@ -108,8 +110,8 @@ test(`pricing-business-currency in Poland «New price list» proposes PLN and th
   expect(psql(`select currency from pricing_pricelist where code = '${CODE}'`)).toBe('PLN');
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
-    const found = await listRow(page);
-    await expect(found, size.name).toContainText('PLN');
+    await listRow(page);
+    await expectRowShows(page, 'pricing-lists', listId(), 'PLN');
     await settled(page);
     await page.screenshot({ path: shot(`${KEY}-lists-${size.name}`) });
   }

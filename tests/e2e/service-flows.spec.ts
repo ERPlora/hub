@@ -25,7 +25,7 @@ import {
   rowAction,
   settled,
 } from './service-helpers';
-import { expectInOpenedRow, ONE_LOOK } from './opened-row';
+import { expectInOpenedRow, expectRowShows, ONE_LOOK } from './opened-row';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -235,9 +235,10 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await page.locator('[data-testid=service-package-form-submit]').click();
       await expect(page.locator('ion-modal[data-testid=service-package-form]')).toBeHidden();
       const packageRow = view.locator('[data-testid=service-packages-row]', { hasText: bono });
-      await expect(packageRow).toContainText('€90.00');
-      await expect(packageRow).toContainText('Active');
       const packageId = psql(`select id from service_package where name = '${bono}'`);
+      // The price and the status in the row or, on a phone, under it.
+      await expectRowShows(page, 'service-packages', packageId, '€90.00');
+      await expectRowShows(page, 'service-packages', packageId, 'Active');
 
       // SERVICE-F13: editing changes its terms but never its lines.
       await packageRow.getByText(bono).first().click();
@@ -306,7 +307,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await expect(page.locator('ion-modal[data-testid=service-packages-delete]')).toBeHidden();
       await expect(packageRow).toHaveCount(0);
       await filterBy(page, 'service-packages', 'status', 'Deleted');
-      await expect(packageRow).toContainText('Deleted');
+      await expectRowShows(page, 'service-packages', packageId, 'Deleted');
       await noHorizontalScroll(page, `packages ${vp.label}`);
     } finally {
       await api(context, A, 'POST', '/service/settings', { default_duration: settings.data.default_duration });

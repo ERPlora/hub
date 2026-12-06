@@ -6,7 +6,8 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cutLabels } from './field-labels';
 import { A, capture, login, psql, shown, signedInSpanish } from './helpers';
-import { fill, pickCombo, presentedDialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
+import { fill, pickCombo, presentedDialog, productsReady, searchProducts, stamp } from './inventory-helpers';
+import { expectRowShows } from './opened-row';
 import { WINDOW_SIZES } from './screen';
 
 const TEXTS = {
@@ -83,10 +84,11 @@ async function newProductWithoutSku(page: Page, lang: Lang, size: (typeof WINDOW
   await save.click();
   await expect(form).toBeHidden();
 
-  const sku = psql(`select sku from inventory_product where name = '${name}' and not is_deleted`).trim();
+  const [id, sku] = psql(`select id || ' ' || sku from inventory_product where name = '${name}' and not is_deleted`).trim().split(' ');
   expect(sku).toMatch(/^[1-9][0-9]{4,8}$/);
   await searchProducts(page, name);
-  await expect(productRow(page, sku)).toBeVisible();
+  // The SKU in the row or, on a phone, under it.
+  await expectRowShows(page, 'inventory-products', id, sku);
 }
 
 for (const size of WINDOW_SIZES) {
