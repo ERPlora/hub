@@ -407,6 +407,9 @@ msgstr "Pega el enlace de tu negocio en Google Maps, o su Place ID."
 msgid "Google reviews"
 msgstr "Reseñas de Google"
 
+msgid "former logo"
+msgstr "logo anterior"
+
 #: choices.py:39
 msgctxt "assistant card"
 msgid "Top bar"
@@ -518,10 +521,6 @@ msgstr "Línea {n} de la dirección"
 msgctxt "website"
 msgid "Business name"
 msgstr "Nombre del negocio"
-
-msgctxt "website"
-msgid "Logo"
-msgstr "Logotipo"
 
 msgctxt "website"
 msgid "Title"

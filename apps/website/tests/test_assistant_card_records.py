@@ -1,4 +1,4 @@
-"""The card of a save of the website (hub#679) says each image it keeps — the logo, the cover, the photo of «About us»,
+"""The card of a save of the website (hub#679) says each image it keeps — the cover, the photo of «About us»,
 each photo of the gallery — by the name of its file, as it was uploaded, and each category of the catalog by its name,
 read as whoever asks, never by its id; one this person may not read or that is not there is left out. Each value of a
 closed list of the theme or the content (the palette, the page's background, what the catalog shows, the days of the
@@ -64,14 +64,11 @@ def an_image(filename: str, shade: int = 0, ctx=None) -> dict:
 
 
 def test_each_image_of_the_site_is_said_by_the_name_of_its_file(hub_files):
-    """The case the issue names, «website.site.save:content.topbar.logo.id»: «logo-pepe.png», never its id."""
-    logo, cover, photo = an_image("logo-pepe.png", 1), an_image("portada.jpg", 2), an_image("cocina.webp", 3)
+    """«website.site.save:content.hero.cover.id» is «portada.jpg», never its id."""
+    cover, photo = an_image("portada.jpg", 2), an_image("cocina.webp", 3)
     first, second = an_image("sala.png", 4), an_image("terraza.png", 5)
-    content = full_content(
-        topbar={"logo": logo}, hero={"cover": cover}, about={"image": photo}, gallery={"images": [first, second]}
-    )
+    content = full_content(hero={"cover": cover}, about={"image": photo}, gallery={"images": [first, second]})
     shown = said(a_save(content))["content"]
-    assert shown["topbar"]["logo"]["id"] == "logo-pepe.png"
     assert shown["hero"]["cover"]["id"] == "portada.jpg"
     assert shown["about"]["image"]["id"] == "cocina.webp"
     assert [image["id"] for image in shown["gallery"]["images"]] == ["sala.png", "terraza.png"]
@@ -80,34 +77,34 @@ def test_each_image_of_the_site_is_said_by_the_name_of_its_file(hub_files):
 
 def test_the_same_image_uploaded_again_keeps_the_name_it_was_first_uploaded_with(hub_files):
     """The same bytes are the same upload (website.image.upload keeps one file): its first name stays."""
-    logo = an_image("logo.png", 1)
+    photo = an_image("cocina.png", 1)
     again = an_image("otro-nombre.png", 1)
-    assert again["id"] == logo["id"]
-    assert said(a_save(full_content(topbar={"logo": again})))["content"]["topbar"]["logo"]["id"] == "logo.png"
+    assert again["id"] == photo["id"]
+    assert said(a_save(full_content(about={"image": again})))["content"]["about"]["image"]["id"] == "cocina.png"
 
 
 def test_an_image_uploaded_before_its_name_was_kept_is_said_by_its_format_and_size(hub_files):
     """An upload of before hub#679 has no name of its file: the card says what it is, «PNG 4 × 3», not its id."""
-    logo = an_image("logo.png", 1)
-    Image.objects.filter(pk=logo["id"]).update(filename="")
-    assert said(a_save(full_content(topbar={"logo": logo})))["content"]["topbar"]["logo"]["id"] == "PNG 4 × 3"
+    photo = an_image("cocina.png", 1)
+    Image.objects.filter(pk=photo["id"]).update(filename="")
+    assert said(a_save(full_content(about={"image": photo})))["content"]["about"]["image"]["id"] == "PNG 4 × 3"
 
 
 def test_an_image_of_another_business_or_not_there_is_left_out(hub_files, hub_b):
     """Read as whoever asks, in their business: an upload of B, or an id nobody uploaded, is no name for a card of A."""
     with use_hub(hub_b):
         theirs = an_image("suyo.png", 1, ctx=ctx_for(scope=B))
-    content = full_content(topbar={"logo": theirs}, hero={"cover": {"id": A_MISSING_ID, "url": ""}})
+    content = full_content(about={"image": theirs}, hero={"cover": {"id": A_MISSING_ID, "url": ""}})
     shown = said(a_save(content))["content"]
-    assert "id" not in shown["topbar"]["logo"]
+    assert "id" not in shown["about"]["image"]
     assert "id" not in shown["hero"]["cover"]
     assert not AN_ID.search(json.dumps(shown))
 
 
 def test_an_image_is_left_out_for_whoever_may_not_read_the_website(hub_files):
-    logo = an_image("logo.png", 1)
+    photo = an_image("cocina.png", 1)
     nobody = ctx_for(permissions=frozenset())
-    assert "id" not in said(a_save(full_content(topbar={"logo": logo})), ctx=nobody)["content"]["topbar"]["logo"]
+    assert "id" not in said(a_save(full_content(about={"image": photo})), ctx=nobody)["content"]["about"]["image"]
 
 
 # ── A category of the catalog by its name ─────────────────────────────────────────────────────────────────────────────

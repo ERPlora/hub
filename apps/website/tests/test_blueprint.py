@@ -27,7 +27,7 @@ from base.tests.blueprint_round_trip import app_report, call, ctx, data_of, expo
 __all__ = ["ctx", "in_business_a"]
 pytestmark = HUB_DB
 
-IMAGE_FIELDS = (("topbar", "logo"), ("hero", "cover"), ("about", "image"))
+IMAGE_FIELDS = (("hero", "cover"), ("about", "image"))
 THEME = {"palette": "forest", "custom": {"primary": "#aa0000", "accent": "#112233"}, "mode": "dark"}
 
 
@@ -39,14 +39,12 @@ def our_catalog(ctx) -> uuid.UUID:
 
 
 def our_page(ctx, hair: uuid.UUID) -> dict[str, uuid.UUID]:
-    """A page saved with a logo, a cover, a photo beside «About us» that the gallery shows too, and a catalog of «Hair»;
-    the ids of its images, by the name of their file."""
-    logo = upload(png_bytes(40, 20, colour=(10, 20, 30)), filename="logo.png")
+    """A page saved with a cover, a photo beside «About us» that the gallery shows too, and a catalog of «Hair»; the ids
+    of its images, by the name of their file."""
     cover = upload(png_bytes(64, 48, colour=(40, 50, 60), fmt="JPEG"), content_type="image/jpeg", filename="cover.jpg")
     terrace = upload(png_bytes(30, 30, colour=(70, 80, 90)), filename="terrace.png")
     room = upload(png_bytes(24, 36, colour=(100, 110, 120)), filename="dining-room.png")
     content = full_content(
-        topbar={"logo": {"id": str(logo.id)}},
         hero={"cover": {"id": str(cover.id)}},
         about={"image": {"id": str(terrace.id)}},
         catalog={"source": "service", "category_ids": [str(hair)]},
@@ -54,7 +52,7 @@ def our_page(ctx, hair: uuid.UUID) -> dict[str, uuid.UUID]:
         reviews={"place_ref": PLACE_ID},
     )
     call(ctx, "website.site.save", template="modern", theme=THEME, content=content)
-    return {"logo.png": logo.id, "cover.jpg": cover.id, "terrace.png": terrace.id, "dining-room.png": room.id}
+    return {"cover.jpg": cover.id, "terrace.png": terrace.id, "dining-room.png": room.id}
 
 
 def _named(ref: dict | None) -> str | None:
@@ -125,8 +123,7 @@ def test_a_backup_brings_the_page_back_to_a_new_business_as_a_draft_with_its_ima
     site = Site.objects.get()
     assert (site.published_version, site.is_live, site.published_content, site.reviews_snapshot) == (0, False, {}, {})
     assert sorted((image.filename, image.content_type) for image in Image.objects.all()) == [
-        ("cover.jpg", "image/webp"), ("dining-room.png", "image/webp"), ("logo.png", "image/webp"),
-        ("terrace.png", "image/webp"),
+        ("cover.jpg", "image/webp"), ("dining-room.png", "image/webp"), ("terrace.png", "image/webp"),
     ]  # fmt: skip
     assert (site_part(report)["created"], site_part(report)["already"], site_part(report)["problems"]) == (1, 0, [])
 
@@ -139,7 +136,8 @@ def test_the_file_carries_each_image_inside_as_a_webp_and_each_category_by_its_n
     [row] = bundle.data["website.site"]
     content = row["content"]
     assert (row["template"], row["theme"]) == ("modern", THEME)
-    assert content["topbar"]["logo"] == {"file": f"website/img/{ids['logo.png'].hex}.webp", "name": "logo.png"}
+    assert content["hero"]["cover"] == {"file": f"website/img/{ids['cover.jpg'].hex}.webp", "name": "cover.jpg"}
+    assert content["topbar"] == {"name": "Pepe's Bistro"}
     assert [ref["name"] for ref in content["gallery"]["images"]] == ["dining-room.png", "terrace.png"]
     assert (content["catalog"]["categories"], "category_ids" in content["catalog"]) == (["Hair"], False)
     assert sorted(bundle.media) == sorted(f"website/img/{pk.hex}.webp" for pk in ids.values())
@@ -183,6 +181,22 @@ def test_a_category_the_loading_business_does_not_have_is_left_out_and_told(ctx,
     assert len(site_part(report)["problems"]) == 1
 
 
+def test_a_file_of_before_whose_bar_had_a_logo_of_its_own_loads_without_it(ctx, hub_files):
+    # The bar shows the business's logo now: a file made before still loads, and its bar's own logo stays out.
+    our_page(ctx, our_catalog(ctx))
+    bundle = blueprint.archive.read_base64(exported(ctx, ["website", "service"]))
+    [row] = bundle.data["website.site"]
+    row["content"]["topbar"]["logo"] = {"file": "website/img/0123456789abcdef.webp", "name": "logo.png"}
+    file = base64.b64encode(blueprint.archive.write_zip(bundle)).decode("ascii")
+    born_again(ctx)
+
+    report = loaded_back(ctx, file)
+
+    assert (site_part(report)["created"], site_part(report)["problems"]) == (1, [])
+    assert Site.objects.get().content["topbar"] == {"name": "Pepe's Bistro"}
+    assert "logo.png" not in {image.filename for image in Image.objects.all()}
+
+
 def test_an_image_the_file_does_not_carry_is_left_out_and_told(ctx, hub_files):
     ids = our_page(ctx, our_catalog(ctx))
     file = without_media(exported(ctx, ["website", "service"]), f"website/img/{ids['terrace.png'].hex}.webp")
@@ -192,7 +206,7 @@ def test_an_image_the_file_does_not_carry_is_left_out_and_told(ctx, hub_files):
 
     page = the_page(ctx)["content"]
     assert (page["about"]["image"], page["gallery"]["images"]) == (None, ["dining-room.png"])
-    assert page["topbar"]["logo"] == "logo.png"
+    assert page["hero"]["cover"] == "cover.jpg"
     assert site_part(report)["created"] == 1
     assert len(site_part(report)["problems"]) == 1 and "terrace.png" in site_part(report)["problems"][0]
 
