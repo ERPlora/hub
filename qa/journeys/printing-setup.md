@@ -22,9 +22,10 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 5. PRINTING-F06 — cómo imprime el negocio.
 6. BASE-F134, PRINTING-F24 — el logo del negocio, que sale en blanco y negro en el tique y en la cuenta.
 7. PRINTING-F04 — la de la barra saca los tiques y las cuentas; la de la cocina, las comandas.
-8. PRINTING-F15 — el texto del tique, que se escribe en Ventas.
-9. PRINTING-F01 — cómo va la impresión, desde Inicio.
-10. INVENTORY-F25, PRINTING-F12 — la etiqueta del código de barras de un producto.
-11. PRINTING-F16 — que el asistente reimprima el último tique.
-12. PRINTING-F14 — con la impresora apagada, un trabajo atascado.
-13. PRINTING-F22 — la tableta de la terraza cobra: su tique sale por su impresora y abre su cajón, no el de la barra.
+8. PRINTING-F15 — la nota del texto del tique lleva a los ajustes de Ventas; también hablando, este paso se hace en pantalla.
+9. SALE-F34 — allí, el pie del tique «Gracias por su visita»; hablando, se le pide al asistente.
+10. PRINTING-F01 — cómo va la impresión, desde Inicio.
+11. INVENTORY-F25, PRINTING-F12 — la etiqueta del código de barras de un producto.
+12. PRINTING-F16 — que el asistente reimprima el último tique.
+13. PRINTING-F14 — con la impresora apagada, un trabajo atascado.
+14. PRINTING-F22 — la tableta de la terraza cobra: su tique sale por su impresora y abre su cajón, no el de la barra.
