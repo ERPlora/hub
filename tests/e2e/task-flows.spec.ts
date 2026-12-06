@@ -227,7 +227,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       });
 
       await test.step('TASK-F11 delete a task with its subtasks and comments', async () => {
-        await rowOf(page, 'task-tasks', renamed).click();
+        await rowOf(page, 'task-tasks', renamed).locator('th').click();
         await expect(sheet.locator('[data-testid=task-sheet-title]')).toContainText(renamed);
         await sheet.locator('[data-testid=task-sheet-delete]').click();
         const confirm = page.locator('[data-testid=task-sheet-delete-confirm-submit]');
@@ -244,7 +244,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       await test.step('TASK-F13 open and change a project', async () => {
         await post(context, '/task/tasks', { title: label('In the project'), project: code });
         await page.goto(`${A}/task/projects`);
-        await rowOf(page, 'task-projects', projectName).click();
+        await rowOf(page, 'task-projects', projectName).locator('th').click();
         await expect(projectSheet.locator('[data-testid=task-project-sheet-code]')).toContainText(code);
         await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-heading]')).toHaveText('Tasks in this project (1)');
         const nameInput = projectSheet.locator('[data-testid=task-project-sheet-name] input');

@@ -382,7 +382,7 @@ test('PAYMENT-F08: a row opens «Editing method — {name}» with the whole acco
     });
     const name = page.locator('[data-testid=payment-method-form-name] input');
     const account = page.locator('[data-testid=payment-method-form-account] input');
-    await rowOf(page, 'payment-methods', bank.id).click();
+    await rowOf(page, 'payment-methods', bank.id).locator('th').click();
     const form = page.locator('ion-modal[data-testid=payment-method-form]');
     await expect(form.locator('ion-title')).toHaveText(`Editing method — ${bank.name}`);
     await expect(account).toBeDisabled();
