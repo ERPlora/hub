@@ -62,7 +62,6 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     key: 'display_name',
     label: t('tax.categories.columns.name'),
     sortable: true,
-    minWidth: '13rem',
     format: (_, row) => categoryDisplayName(row),
     filter: { type: 'text', maxlength: 255 },
   },

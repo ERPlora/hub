@@ -98,7 +98,7 @@ const amountFilter = (range: keyof typeof AMOUNT_RANGES) => ({ type: 'range' as 
 /** «Analyze»: the list shows every session, so the report's period is the whole time. */
 const SESSION_DAYS = ['opened_from', 'opened_to'] as const;
 const columns = computed<DataTableColumn<SessionRow>[]>(() => [
-  { key: 'number', label: t('cash_register.sessions.columns.number'), sortable: true, minWidth: '8.5rem', filter: { type: 'text', maxlength: 24 } },
+  { key: 'number', label: t('cash_register.sessions.columns.number'), sortable: true, filter: { type: 'text', maxlength: 24 } },
   { key: 'opened_at', label: t('cash_register.sessions.columns.openedAt'), sortable: true, priority: 3, minWidth: '11rem', format: (_, row) => formatDateTime(row.opened_at, locale.value) },
   {
     key: 'status',

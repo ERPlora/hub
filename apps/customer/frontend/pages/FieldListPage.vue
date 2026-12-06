@@ -50,8 +50,7 @@ list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<FieldRow>[]>(() => [
-  // Narrow enough that one more column still fits beside it, and the row's buttons, on a phone.
-  { key: 'name', label: t('customer.fields.columns.name'), sortable: true, minWidth: '7rem' },
+  { key: 'name', label: t('customer.fields.columns.name'), sortable: true },
   {
     key: 'field_type',
     label: t('customer.fields.columns.type'),

@@ -307,12 +307,12 @@ describe('CategoriesPage: who may create (TAX-F02)', () => {
 });
 
 describe('CategoriesPage: the rest', () => {
-  it('on a phone keeps the whole name and the rate today; the rest waits under the row', async () => {
+  it('on a phone keeps the name, whether it is active and the rate today; the rest waits under the row', async () => {
     layOutPhone();
     const s = await setup();
     await s.show(PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Rate today']);
-    expect(await openRow(s.wrapper, 'service.health')).toEqual({ Key: 'service.health', Description: 'Exempt (art. 20)', Origin: 'System', Active: 'Yes' });
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Active', 'Rate today']);
+    expect(await openRow(s.wrapper, 'service.health')).toEqual({ Key: 'service.health', Description: 'Exempt (art. 20)', Origin: 'System' });
   });
 
   it('has no OutfitKit tag and formats nothing by hand', () => {

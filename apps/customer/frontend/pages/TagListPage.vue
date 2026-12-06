@@ -47,8 +47,7 @@ list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<TagRow>[]>(() => [
-  // Narrow enough that one more column still fits beside it, and the row's buttons, on a phone.
-  { key: 'name', label: t('customer.tags.columns.name'), sortable: true, minWidth: '7rem' },
+  { key: 'name', label: t('customer.tags.columns.name'), sortable: true },
   { key: 'color', label: t('customer.tags.columns.color'), sortable: true, priority: 2, minWidth: '7rem', cell: 'color' },
   { key: 'customer_count', label: t('customer.tags.columns.customers'), sortable: true, align: 'right', priority: 1, minWidth: '6.25rem' },
   {

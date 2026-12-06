@@ -183,16 +183,15 @@ describe('RulesPage: the live list', () => {
 });
 
 describe('RulesPage on a phone', () => {
-  it('keeps the whole category and the %; the qualification comes next, and every other field waits under the row', async () => {
+  it('keeps the category, the % and the qualification; every other field waits under the row', async () => {
     layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Category', '%']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Category', '%', 'Qualification']);
     expect(await openRow(s.wrapper, 'r3')).toEqual({
       Country: 'ES',
       Region: 'ES-CN',
       Type: 'VAT',
-      Qualification: 'Exempt · E1',
       'Valid from': 'Sep 1, 2012',
       'Valid to': 'Dec 31, 2026',
       Active: 'Yes',
@@ -200,7 +199,7 @@ describe('RulesPage on a phone', () => {
     layOutTables(420);
     const wider = await setup({ session: EMPLOYEE });
     await wider.show(PAGE);
-    expect(columnHeaders(wider.wrapper)).toEqual(['Category', '%', 'Qualification']);
+    expect(columnHeaders(wider.wrapper), 'a wider box gives the type next').toEqual(['Category', '%', 'Type', 'Qualification']);
   });
 });
 

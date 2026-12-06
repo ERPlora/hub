@@ -71,8 +71,7 @@ const inactive = computed(() => error.value?.code === 'app_inactive');
 const exportFilters = computed(() => query.value);
 
 const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
-  // Narrow enough that one more column still fits beside it, and the row's buttons, on a phone.
-  { key: 'name', label: t('customer.list.columns.name'), sortable: true, minWidth: '6.75rem' },
+  { key: 'name', label: t('customer.list.columns.name'), sortable: true },
   ...(canContact.value
     ? [
         { key: 'email', label: t('customer.list.columns.email'), priority: 4, minWidth: '14rem' },

@@ -63,7 +63,7 @@ const options = (codes: readonly string[], label: (code: string) => string) => c
 const recordType = (code: string): string => t(`verifactu.recordType.${code}`);
 
 const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
-  { key: 'invoice_number', label: t('verifactu.records.columns.invoice'), sortable: true, minWidth: '11.5rem' },
+  { key: 'invoice_number', label: t('verifactu.records.columns.invoice'), sortable: true },
   { key: 'sequence', label: t('verifactu.records.columns.seq'), sortable: true, priority: 7, minWidth: '3.5rem' },
   {
     key: 'issue_date',

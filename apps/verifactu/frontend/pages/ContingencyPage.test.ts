@@ -54,16 +54,16 @@ describe('ContingencyPage', () => {
     expect(rowCells(s.wrapper, ROW.id).slice(0, 4).map(plain)).toEqual(['TICKET-2026-000001', 'Testing (AEAT test)', '2', 'Pending']);
   });
 
-  it('on a phone keeps the whole invoice number; as the box widens its status and its next attempt come back first', async () => {
+  it('on a phone keeps the invoice number and its status; as the box widens its attempts and its next attempt come back', async () => {
     layOutPhone();
     const s = await setup({ session: ACCOUNTANT });
     await s.result(OP, { rows: [ROW], total: 1, limit: 50, offset: 0 });
-    expect(columnHeaders(s.wrapper)).toEqual(['Invoice']);
-    expect(Object.keys(await openRow(s.wrapper, ROW.id))).toEqual(['Environment', 'Attempts', 'Status', 'Next attempt', 'Last error']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, ROW.id))).toEqual(['Environment', 'Attempts', 'Next attempt', 'Last error']);
     layOutTables(560);
     const wider = await setup({ session: ACCOUNTANT });
     await wider.result(OP, { rows: [ROW], total: 1, limit: 50, offset: 0 });
-    expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Status', 'Next attempt']);
+    expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Attempts', 'Status', 'Next attempt']);
   });
 
   it('a record the gateway refused promises no next attempt', async () => {

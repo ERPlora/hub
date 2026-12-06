@@ -131,16 +131,16 @@ describe('RecordsPage', () => {
     expect(text('TICKET-2026-000001').slice(3)).toEqual(['Cancellation', '—', 'Peluquería Ana SL', '—', 'Testing (AEAT test)', 'Rejected']);
   });
 
-  it('on a phone keeps the invoice; as the box widens its status and its total come back first', async () => {
+  it('on a phone keeps the invoice and its status; as the box widens its date and its total come back', async () => {
     layOutPhone();
     const s = await setup();
     await s.show(PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Invoice']);
-    expect(Object.keys(await openRow(s.wrapper, 'TICKET-2026-000002'))).toEqual(['Seq', 'Date', 'Type', 'F.', 'Issuer', 'Total', 'Environment', 'Status']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, 'TICKET-2026-000002'))).toEqual(['Seq', 'Date', 'Type', 'F.', 'Issuer', 'Total', 'Environment']);
     layOutTables(600);
     const wider = await setup();
     await wider.show(PAGE);
-    expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Total', 'Status']);
+    expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Date', 'Total', 'Status']);
   });
 
   it('searches, sorts and filters on the server', async () => {

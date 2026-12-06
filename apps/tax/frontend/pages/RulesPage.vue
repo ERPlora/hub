@@ -101,7 +101,6 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     key: 'tax_category_key',
     label: t('tax.rules.columns.category'),
     sortable: true,
-    minWidth: '13rem',
     format: (_, row) => ruleName(row),
     filter: { type: 'lookup', load: findCategories },
   },
