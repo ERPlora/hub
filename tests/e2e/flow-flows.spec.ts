@@ -272,7 +272,7 @@ for (const viewport of VIEWPORTS) {
       // shot waits until it rests.
       await expect
         .poll(() =>
-          row.locator('ion-toggle').evaluate((toggle) => {
+          state.locator('ion-toggle').evaluate((toggle) => {
             const knob = toggle.shadowRoot?.querySelector('.toggle-icon-wrapper');
             return !!knob && new DOMMatrix(getComputedStyle(knob).transform).m41 > 0;
           }),
