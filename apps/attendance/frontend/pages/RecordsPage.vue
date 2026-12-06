@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Time clock → Records (WORKBOOK «Pantallas · Registros»; ATTENDANCE-F06, F07, F08, F09, F10, F11), the old
-// `erp-attendance-records`: the working days of the chosen month in a server-side DataTable — Date,
-// Person, Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, 50 a page,
+// `erp-attendance-records`: the working days of the chosen month in a server-side DataTable — Date (with the
+// Person, for a manager), Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, 50 a page,
 // with «Correct» (whoever may correct) and «History» on each row and «Export CSV» above. The server
 // limits an employee to their own days (no Person, no search); a manager sees the team, filters by
 // Person (searched on the server), Month (the four years the law keeps) and Status, and «Clocked in
@@ -114,30 +114,37 @@ const worked = (row: RecordOut): number | null =>
 const breakMinutes = (row: RecordOut): number =>
   Math.floor(liveSeconds(row.break_seconds, row.as_of, now.value, running(row) && !!row.break_started_at) / 60);
 
+/** What names a working day: its day and, for whoever sees the team, whose it is. */
+function dayOf(row: RecordOut): string {
+  const day = formatDay(row.work_date, locale.value);
+  return team.value ? `${day} · ${row.member_name}` : day;
+}
+
 const columns = computed<DataTableColumn<RecordOut>[]>(() => [
-  { key: 'work_date', label: t('attendance.records.columns.date'), sortable: true, priority: 1, format: (_, row) => formatDay(row.work_date, locale.value) },
-  ...(team.value
-    ? [
-        // A whole name, so two people of the team never read the same («María G…»).
-        { key: 'member_name', label: t('attendance.records.columns.person'), sortable: true, priority: 1, minWidth: '10rem' } as DataTableColumn<RecordOut>,
-      ]
-    : []),
-  { key: 'clock_in_at', label: t('attendance.records.columns.in'), sortable: true, format: (_, row) => timeOfDay(row.clock_in_at, row.work_date, locale.value, zone.value) },
-  { key: 'clock_out_at', label: t('attendance.records.columns.out'), sortable: true, format: (_, row) => timeOfDay(row.clock_out_at, row.work_date, locale.value, zone.value) },
-  // Leaves the table before the rest when the list is narrow (the worked time already takes the breaks off); it
-  // waits under its row.
-  { key: 'break_minutes', label: t('attendance.records.columns.breaks'), align: 'right', priority: 20, format: (_, row) => String(breakMinutes(row)) },
-  { key: 'worked', label: t('attendance.records.columns.worked'), align: 'right', cell: 'worked' },
+  {
+    key: 'work_date',
+    label: team.value ? t('attendance.records.columns.datePerson') : t('attendance.records.columns.date'),
+    sortable: true,
+    // Room for the day and a whole name, so two people of the team never read the same («María G…»).
+    ...(team.value ? { minWidth: '16rem' } : {}),
+    format: (_, row) => dayOf(row),
+  },
+  { key: 'clock_in_at', label: t('attendance.records.columns.in'), sortable: true, priority: 3, minWidth: '6.5rem', format: (_, row) => timeOfDay(row.clock_in_at, row.work_date, locale.value, zone.value) },
+  { key: 'clock_out_at', label: t('attendance.records.columns.out'), sortable: true, priority: 4, minWidth: '6.5rem', format: (_, row) => timeOfDay(row.clock_out_at, row.work_date, locale.value, zone.value) },
+  // Leaves the table first (the worked time already takes the breaks off).
+  { key: 'break_minutes', label: t('attendance.records.columns.breaks'), align: 'right', priority: 6, minWidth: '7rem', format: (_, row) => String(breakMinutes(row)) },
+  { key: 'worked', label: t('attendance.records.columns.worked'), align: 'right', priority: 2, minWidth: '6.5rem', cell: 'worked' },
   {
     key: 'status',
     label: t('attendance.records.columns.status'),
     sortable: true,
+    priority: 1,
     cell: 'status',
     // Room for «Needs review» / «Por revisar» on one line.
     minWidth: '7.5rem',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`attendance.status.${value}`) })) },
   },
-  { key: 'location', label: t('attendance.records.columns.location'), cell: 'location', priority: 20 },
+  { key: 'location', label: t('attendance.records.columns.location'), priority: 5, minWidth: '6rem', cell: 'location' },
 ]);
 
 const actions = computed<DataTableAction<RecordOut>[]>(() => [

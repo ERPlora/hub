@@ -1,9 +1,6 @@
-// flow: ui:DataTable — the pinned row actions («⋮») never cover the last column of a list (hub#94). A list
-// that offers cards gives up, in this order, its `low` columns, its row actions and then the list itself: it never stays
-// a list scrolled sideways under «⋮». Only a list WITHOUT cards may scroll inside its box, and then it
-// says so (`.data-table__scroll--overflow`, the shadow of the pinned edge).
-// The list is Time clock › Records with every column picked back in the column chooser, as a person
-// does: at 834px it does not fit even folded, so it becomes cards instead of a list with «Location» under «⋮».
+// flow: ui:DataTable — the row actions («⋮») never cover the last column of a list (hub#94), and the list never scrolls
+// sideways under them. The list is Time clock › Records with every column put back in the table in the column chooser,
+// as a person does: what still does not fit its box waits under the row, and the actions stay in view at every width.
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, login, psql, shot, shown } from './helpers';
@@ -51,45 +48,51 @@ async function seedDays(page: Page, label: string): Promise<void> {
   );
 }
 
-/** Picks every column back in the list's column chooser (the person's own choice). */
-async function pickEveryColumn(page: Page, table: Locator): Promise<void> {
-  await table.locator('ion-select.data-table__columns-select').click();
-  const options = page.locator('ion-popover ion-checkbox');
+/** Puts every column in the table in the list's column chooser (the person's own choice), one after the other. */
+async function pickEveryColumn(page: Page): Promise<void> {
+  await shown(page).locator('[data-testid=attendance-records-columns]').click();
+  const modal = page.locator('ion-modal[data-testid=attendance-records-columns-modal]');
+  const options = modal.locator('ion-checkbox');
   await expect(options.first()).toBeVisible();
   for (const option of await options.all()) {
-    if ((await option.getAttribute('aria-checked')) !== 'true' && !(await option.evaluate((el) => (el as HTMLInputElement).checked))) await option.click();
+    if ((await option.getAttribute('aria-checked')) !== 'true') await option.click();
   }
-  await page.keyboard.press('Escape');
-  await expect(options.first()).toBeHidden();
+  await modal.locator('[data-testid=attendance-records-columns-close]').click();
+  await expect(modal).toBeHidden();
 }
 
-/** What the list paints: cards or a list, whether it scrolls sideways, and per visible row how far the
- *  content of its last data cell runs under the pinned actions (px; <= 0 = clear of them). */
+/** What the list paints: whether it is wider than its box, whether each row's actions sit inside the box, and per
+ *  visible row how far what its last data cell paints runs under the actions (px; <= 0 = clear of them). A cell clips
+ *  its text, so what it paints ends at its own edge at most. */
 async function probe(table: Locator) {
   return table.evaluate((root) => {
-    const scroll = root.querySelector('.data-table__scroll');
+    const scroll = root.querySelector('.data-table__scroll') as HTMLElement;
+    const box = scroll.getBoundingClientRect();
     const covered: number[] = [];
-    for (const row of root.querySelectorAll('.data-table__row--data')) {
+    let actionsOutside = 0;
+    const rows = root.querySelectorAll('.data-table__row');
+    for (const row of rows) {
       const actions = row.querySelector('.data-table__cell--actions');
-      const cells = [...row.querySelectorAll(':scope > [role=cell]:not(.data-table__cell--actions)')];
+      const cells = [...row.querySelectorAll(':scope > th, :scope > td.data-table__cell:not(.data-table__cell--actions):not(.data-table__cell--expand)')];
       const last = cells[cells.length - 1];
       if (!actions || !last) continue;
+      if (actions.getBoundingClientRect().right > box.right + 0.5) actionsOutside += 1;
       const content = document.createRange();
       content.selectNodeContents(last);
-      const right = Math.max(...[...content.getClientRects()].map((r) => r.right), -Infinity);
+      const right = Math.min(Math.max(...[...content.getClientRects()].map((r) => r.right), -Infinity), last.getBoundingClientRect().right);
       if (Number.isFinite(right)) covered.push(Math.round((right - actions.getBoundingClientRect().left) * 10) / 10);
     }
     return {
-      cards: !!root.querySelector('.data-table__cards'),
-      overflow: !!scroll?.classList.contains('data-table__scroll--overflow'),
+      sideways: scroll.scrollWidth > scroll.clientWidth + 1,
+      actionsOutside,
       covered: covered.filter((px) => px > 0),
-      rows: root.querySelectorAll('.data-table__row--data, .data-table__card').length,
+      rows: rows.length,
     };
   });
 }
 
 for (const vp of VIEWPORTS) {
-  test(`ui:DataTable at ${vp.label}: the pinned «⋮» never covers the last column of a list that offers cards`, async ({ browser }) => {
+  test(`ui:DataTable at ${vp.label}: the row actions stay in view and never cover the last column, even with every column picked`, async ({ browser }) => {
     const owner = await signedIn(browser, { width: vp.width, height: vp.height });
     try {
       const page = owner.page;
@@ -98,16 +101,16 @@ for (const vp of VIEWPORTS) {
       const view = shown(page);
       await expect(view.locator(`[data-testid=attendance-records-row]`, { hasText: `${TAG}${vp.label}Cid Clock` }).first()).toBeVisible();
       const table = view.locator('.data-table').first();
-      if (vp.width > 640) {
-        await pickEveryColumn(page, table);
-        await expect(table.locator('[role=columnheader]', { hasText: 'Location' }).or(table.locator('.data-table__cards'))).toBeVisible();
-      }
+      await pickEveryColumn(page);
       await settled(page);
-      // The ladder settles in a few frames after the last resize; the list never ends under «⋮».
-      await expect.poll(() => probe(table).then(({ overflow, covered }) => ({ overflow, covered }))).toEqual({ overflow: false, covered: [] });
+      // What fits settles in a few frames after the last resize; the list never ends under «⋮».
+      await expect.poll(() => probe(table).then(({ sideways, actionsOutside, covered }) => ({ sideways, actionsOutside, covered }))).toEqual({
+        sideways: false,
+        actionsOutside: 0,
+        covered: [],
+      });
       const seen = await probe(table);
       expect(seen.rows, 'the seeded days are on screen').toBeGreaterThanOrEqual(2);
-      expect(seen.cards, `a list too wide for its box hands over to the cards at ${vp.label}`).toBe(vp.width < 1440);
       await page.screenshot({ path: shot(`FIX-UI-DATATABLE-STICKY-ACTIONS-OVERLAP-${vp.label}`) });
     } finally {
       await owner.context.close();

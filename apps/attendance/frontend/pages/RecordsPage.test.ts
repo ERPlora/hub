@@ -4,6 +4,7 @@
 // on each row and «Export CSV» above. An employee sees only their own (no Person, no Correct); a manager
 // sees the team, filters by Person (with a search), Month and Status, and «Clocked in now» on top.
 import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -14,7 +15,8 @@ import PresenceCard from '../components/PresenceCard.vue';
 import type { RecordOut } from '../operations';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
+import { accessibleName, rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
 
 const download = vi.hoisted(() => ({ saveCsv: vi.fn() }));
 vi.mock('../lib/download', () => ({ saveCsv: download.saveCsv }));
@@ -74,7 +76,7 @@ async function setup(options: MountOptions = {}, timezone = 'Europe/Madrid') {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="attendance-records-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   return { ...m, table, prop, rows, cells, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -84,8 +86,8 @@ describe("RecordsPage on the business's clock (hub#779)", () => {
     await s.show(page(ROWS));
     // 07:00 UTC of the open day, and 07:02 and 15:05 of the closed one, in the Canaries in October (UTC+1), an hour
     // less than in Madrid.
-    expect(s.cells(0).slice(2, 4)).toEqual(['08:00', '—']);
-    expect(s.cells(1).slice(2, 4)).toEqual(['08:02', '16:05']);
+    expect(s.cells(0).slice(1, 3)).toEqual(['08:00', '—']);
+    expect(s.cells(1).slice(1, 3)).toEqual(['08:02', '16:05']);
   });
 
   it('starts on the month of the business, once it says its zone', async () => {
@@ -117,12 +119,11 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     expect(s.wrapper.findComponent(PresenceCard).exists()).toBe(true);
   });
 
-  it('paints Date, Person, Clock-in, Clock-out, Breaks, Worked, Status and Location', async () => {
+  it('paints Date · Person, Clock-in, Clock-out, Breaks, Worked, Status and Location', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['work_date', 'Date'],
-      ['member_name', 'Person'],
+      ['work_date', 'Date · Person'],
       ['clock_in_at', 'Clock-in'],
       ['clock_out_at', 'Clock-out'],
       ['break_minutes', 'Breaks (min)'],
@@ -131,7 +132,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
       ['location', 'Location'],
     ]);
     const closed = s.cells(1);
-    expect(closed.slice(0, 7)).toEqual(['Mon, Oct 5', 'Ana López', '09:02', '17:05', '30', '7:32', 'Closed']);
+    expect(closed.slice(0, 6)).toEqual(['Mon, Oct 5 · Ana López', '09:02', '17:05', '30', '7:32', 'Closed']);
     expect(s.rows()[1].find('[data-testid="attendance-records-location-in"]').attributes('aria-label')).toBe(
       'Clock-in inside the workplace radius',
     );
@@ -139,10 +140,27 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
       'Clock-out outside the workplace radius',
     );
     const open = s.cells(0);
-    expect(open[3]).toBe('—');
-    expect(open[5]).toContain('1:30');
-    expect(open[5]).toContain('In progress');
-    expect(open[6]).toBe('Open');
+    expect(open[2]).toBe('—');
+    expect(open[4]).toContain('1:30');
+    expect(open[4]).toContain('In progress');
+    expect(open[5]).toBe('Open');
+  });
+
+  it('each row button names the day and the person it is for', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(rowButtonNames(s.wrapper.element, 'attendance-records-row-r1')).toEqual({
+      correct: 'Correct: Mon, Oct 5 · Ana López',
+      history: 'History: Mon, Oct 5 · Ana López',
+    });
+  });
+
+  it('on a phone, the day and the person; the rest waits under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date · Person']);
+    expect(await openRow(s.wrapper, 'r1')).toMatchObject({ 'Clock-in': '09:02', 'Clock-out': '17:05', Worked: '7:32', Status: 'Closed' });
   });
 
   /** The open day's worked time a minute after the list shows. */
@@ -151,7 +169,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     await s.show(page(ROWS));
     vi.advanceTimersByTime(60_000);
     await flush();
-    return s.cells(0)[5];
+    return s.cells(0)[4];
   }
 
   it('the worked time of an open day runs on by the minute', async () => {
@@ -253,6 +271,14 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
     expect(s.wrapper.findComponent(PresenceCard).exists()).toBe(false);
     expect(s.find('attendance-records-person').exists()).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['history']);
+  });
+
+  it('on a phone, the day and its status; the rest waits under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page([ROWS[1]]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Status']);
+    expect(s.cells(0)).toEqual(['Mon, Oct 5', 'Closed']);
   });
 
   it('speaks Spanish', async () => {
