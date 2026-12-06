@@ -90,7 +90,9 @@ Configuración inicial, paso a paso:
 Aquí están tus menús, con su foto, su precio cerrado, si se toman en el local o se venden para llevar y si están a la
 venta. Con **+** creas uno; en su fila, «Editar datos» lo cambia y «Retirar» lo quita de la venta con sus platos. Toca
 un menú para abrir su constructor: ahí añades sus platos, en cada plato las elecciones con su suplemento, y marcas lo
-que hoy está agotado. Arriba del constructor, un aviso dice si el menú ya sale en el TPV o qué le falta.
+que hoy está agotado. Arriba del constructor, un aviso dice si el menú ya sale en el TPV o qué le falta, y con
+«Publicar en internet» el menú sale en la página de los menús del negocio, que el cliente abre desde su móvil sin
+iniciar sesión.
 
 #### Detalle
 Menú **Menús**. Tabla de menús con el buscador «Buscar un menú…» (busca por nombre y por nombre de
@@ -137,7 +139,7 @@ Al final, el formulario «Añadir un plato» (Nombre del plato, «Elecciones mí
 máximas», la casilla «Se puede elegir la misma opción más de una vez» y «Guardar»), que pasa a
 «Plato · {nombre}» al editar uno.
 
-### Página de los menús
+#### Página de los menús (el cliente, sin sesión)
 La que ve el cliente en su móvil, sin iniciar sesión, en `/p/<negocio>/menu` de la dirección del negocio
 (`https://bar-pepe.erplora.com/p/bar-pepe/menu`): el logo y el nombre del negocio con «Nuestros menús» y, debajo, cada
 menú publicado que el TPV ofrece ahora, con su foto, su nombre, su precio cerrado y sus platos con lo que se puede
@@ -599,9 +601,8 @@ Pantalla: Constructor del menú
 Pasos:
 1. Abre el menú (toca su fila en Menús).
 2. Activa «Publicar en internet». Se guarda al momento, sin pulsar «Guardar».
-3. Debajo del interruptor sale la dirección de la página de los menús del negocio
-   (`https://bar-pepe.erplora.com/p/bar-pepe/menu`); tócala para ver en otra pestaña lo que ve el cliente
-   (COMBO-F17). Es la misma para todos los menús: cada menú publicado sale en ella.
+3. Debajo del interruptor sale la dirección de la página de los menús del negocio; tócala para ver en otra pestaña lo
+   que ve el cliente. Es la misma para todos los menús: cada menú publicado sale en ella.
 4. Para dejar de enseñarlo, desactiva el interruptor: deja de salir en la página en cuanto se vuelve a abrir. Sin
    ningún menú publicado, la dirección responde como una página que no existe.
 5. Por el asistente, «publica el menú del día en la web» o «quita el menú infantil de internet» sale en una tarjeta de
@@ -619,9 +620,9 @@ Implicados: COMBO-F03, COMBO-F04, COMBO-F17
 ### COMBO-F17 Ver los menús publicados desde el móvil, sin sesión
 Estado: hecho
 Actor: cliente (sin sesión)
-Pantalla: Página de los menús
+Pantalla: Página de los menús (`/p/<negocio>/menu`, en la dirección del negocio)
 Pasos:
-1. El cliente abre la dirección de los menús (`/p/<negocio>/menu`) desde un enlace, sin iniciar sesión.
+1. El cliente abre la dirección de los menús del negocio desde un enlace, sin iniciar sesión.
 2. Arriba, el logo y el nombre del negocio con «Nuestros menús». Debajo, cada menú publicado que el TPV ofrece ahora,
    en el orden de la lista de menús: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y
    cada plato («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si

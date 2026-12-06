@@ -84,12 +84,13 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Menus
-<!-- from WORKBOOK.md sha256:35f7243cd415 -->
+<!-- from WORKBOOK.md sha256:605d0b56768e -->
 Here are your menus, with their photo, their closed price, whether they are eaten in or sold to take away and whether
 they are on sale. With **+** you create one; on its row, "Edit details" changes it and "Withdraw" takes it off sale
 with its courses. Tap a menu to open its builder: there you add its courses, in each course the choices with their
 supplement, and you mark what is sold out today. At the top of the builder, a notice says whether the menu is already
-on the till or what it lacks.
+on the till or what it lacks, and with "Publish online" the menu shows on the business's menus page, which the
+customer opens from their phone without signing in.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:145f270cfc64 -->
@@ -137,8 +138,8 @@ At the end, the "Add a course" form (Course name, "Minimum picks", "Maximum pick
 same option may be picked more than once" and "Save"), which becomes "Course · {name}" when editing
 one.
 
-### Menus page
-<!-- from WORKBOOK.md sha256:1869c810ed79 -->
+#### Menus page (the customer, without a session)
+<!-- from WORKBOOK.md sha256:d07398d3805e -->
 The one the customer sees on their phone, without signing in, at `/p/<business>/menu` of the business's address
 (`https://bar-pepe.erplora.com/p/bar-pepe/menu`): the business's logo and name with "Our menus" and, below, each
 published menu the till offers now, with its photo, its name, its closed price and its courses with what can be picked
@@ -616,16 +617,15 @@ it since, like everything it no longer has.
 Involved: BASE-F114, INVENTORY-F01, INVENTORY-F34, COMBO-F02, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F12, COMBO-F13, COMBO-F14, COMBO-F16
 
 ### COMBO-F16 Publish a menu online
-<!-- from WORKBOOK.md sha256:0eb6e2835ce9 -->
+<!-- from WORKBOOK.md sha256:745a3884320c -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
 Steps:
 1. Open the menu (tap its row in Menus).
 2. Turn on "Publish online". It is saved at once, without pressing "Save".
-3. Under the switch shows the address of the business's menus page
-   (`https://bar-pepe.erplora.com/p/bar-pepe/menu`); tap it to see in another tab what the customer sees
-   (COMBO-F17). It is the same for every menu: each published menu shows on it.
+3. Under the switch shows the address of the business's menus page; tap it to see in another tab what the customer
+   sees. It is the same for every menu: each published menu shows on it.
 4. To stop showing it, turn the switch off: it stops showing on the page as soon as the page is opened again. With no
    menu published, the address answers as a page that does not exist.
 5. Through the assistant, "publish the menu of the day online" or "take the kids' menu off the internet" comes in a
@@ -641,12 +641,12 @@ the assistant does not offer it. Through the assistant, a name that fits several
 Involved: COMBO-F03, COMBO-F04, COMBO-F17
 
 ### COMBO-F17 See the published menus from a phone, without a session
-<!-- from WORKBOOK.md sha256:7f1bd7ce50f5 -->
+<!-- from WORKBOOK.md sha256:13187848cf94 -->
 Status: done
 Actor: customer (without a session)
-Screen: Menus page
+Screen: Menus page (`/p/<business>/menu`, on the business's address)
 Steps:
-1. The customer opens the menus address (`/p/<business>/menu`) from a link, without signing in.
+1. The customer opens the business's menus address from a link, without signing in.
 2. At the top, the business's logo and name with "Our menus". Below, each published menu the till offers now, in the
    order of the list of menus: its photo, its name and its closed price in the business's currency ("€13.90"); and
    each course ("Starters", "Mains"…) with what can be picked today, each choice with its supplement with its sign if
