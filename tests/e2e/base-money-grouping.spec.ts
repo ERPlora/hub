@@ -244,7 +244,7 @@ for (const language of LANGUAGES) {
       const view = shown(page);
       await view.locator('[data-testid=modifier-groups-row], [data-testid=modifier-groups-empty]').first().waitFor({ state: 'visible' });
       await view.locator('[data-testid=modifier-groups-search] input').fill(RUN);
-      await view.locator(`[data-testid=modifier-groups-row][data-id="${groupId}"]`).locator('[role=cell]').first().click();
+      await view.locator(`[data-testid=modifier-groups-row][data-id="${groupId}"] th`).click();
       const sheet = dialog(page, 'modifier-sheet');
       await expect(sheet).toBeVisible();
       const cheese = sheet.locator('[data-testid^=modifier-sheet-options-row-]').filter({ hasText: 'Cheese' });

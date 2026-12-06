@@ -51,7 +51,7 @@ describe('what an app refuses is said beforehand (hub#618, hub#694)', () => {
   it('who does not run the business can do nothing about it: not the reason, only that it is not available', async () => {
     const m = await open('/apps#all', { session: EMPLOYEE });
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [OFF_HERE, app('invoice', { name: 'Invoicing', refusal: NEVER_OFF })] });
-    expect(m.wrapper.find('.data-table__cell-note, .data-table__card-note').exists()).toBe(false);
+    expect(m.wrapper.find('.data-table__cell-note').exists()).toBe(false);
     expect(state(m, 'verifactu').text()).toBe('Not available');
   });
 });

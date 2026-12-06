@@ -17,7 +17,8 @@ import { join } from 'node:path';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, HUB_DIR, hostPage, shown } from './helpers';
-import { productRow, productsReady, searchProducts, VIEWPORTS } from './inventory-helpers';
+import { productRowById, productsReady, searchProducts, VIEWPORTS } from './inventory-helpers';
+import { openedRow } from './opened-row';
 
 test.use({ actionTimeout: 30_000 });
 
@@ -146,8 +147,9 @@ for (const viewport of VIEWPORTS) {
     await productsReady(page);
     for (const product of PRODUCTS.slice(0, 3)) {
       await searchProducts(page, product.sku);
-      await expect(productRow(page, product.sku)).toContainText(product.name);
-      await expect(productRow(page, product.sku)).not.toContainText('Not configured');
+      const row = productRowById(page, loaded.get(product.sku)!.id);
+      await expect(row).toContainText(product.name);
+      await expect((await openedRow(page, row)).getByText('Not configured')).toHaveCount(0);
     }
     await searchProducts(page, '');
     await expect(shown(page).locator('[data-testid=inventory-products-row]').first()).toBeVisible();

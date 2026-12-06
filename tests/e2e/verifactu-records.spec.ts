@@ -231,12 +231,12 @@ test('VERIFACTU-F24: a rejection is listed «Pending correction» and, corrected
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await expect(link).toBeVisible();
     await link.scrollIntoViewIfNeeded();
-    const cell = await correctionCell(rejected);
+    const cell = await correctionCell(page, rejected);
     recordMetrics(`hub-865-records-corrected-${viewport.label}`, cell);
     layouts.push(expectCorrectionBeside(cell, viewport.label));
     await capture(page, `VERIFACTU-F24-records-corrected-${viewport.label}`);
   }
-  // Both ways are measured: a narrow table cell stacks them (1440), a card and the wide cell put them side by side.
+  // Both ways are measured: a narrow table cell stacks them (1440), a wide cell puts them side by side.
   expect(layouts).toEqual(['stacked', 'side by side', 'side by side', 'side by side']);
   await page.setViewportSize({ width: 1440, height: 900 });
   // From the keyboard: Tab from its row reaches «Corrected», and Space opens the record that corrects it, as the click

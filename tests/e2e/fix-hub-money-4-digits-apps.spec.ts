@@ -8,6 +8,7 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page, tes
 
 import { A, api, capture, login, psql, shown } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { openedRow } from './opened-row';
 import { chargeByApi, cleanSales, stamp } from './sale-helpers';
 import { cleanUp as cleanServices, named, post } from './service-helpers';
 
@@ -69,7 +70,7 @@ test.beforeAll(async ({ browser }) => {
     run.member = (await post<{ id: string }>(context, '/staff/members', { first_name: `${MEMBER} Ana`, last_name: 'Thousands', hourly_rate: AMOUNT })).id;
     run.menu = (await post<{ id: string }>(context, '/combo/combos', { name: MENU, price: AMOUNT, tax_category_key: 'restaurant.food' })).id;
     run.service = (await post<{ id: string }>(context, '/service/services', { name: SERVICE, price: AMOUNT, tax_category_key: 'service.generic' })).id;
-    run.ticket = (await post<{ number: string }>(context, '/kitchen/tickets', { label: TICKET_LABEL, items: [{ product_id: dish.id, quantity: '1' }] })).number;
+    run.ticket = (await post<{ id: string }>(context, '/kitchen/tickets', { label: TICKET_LABEL, items: [{ product_id: dish.id, quantity: '1' }] })).id;
     run.check = await chargedCheck(context);
     await closeLeftOpen(context);
     const session = await post<{ id: string; number: string }>(context, '/cash_register/sessions/open', { opening_balance: AMOUNT });
@@ -132,11 +133,13 @@ async function spanishOwner(browser: Browser, viewport: { width: number; height:
   return { context, page };
 }
 
-async function groupedIn(row: Locator, where: string): Promise<void> {
+/** `row`, and under it where the amount does not fit, paints the amount grouped. */
+async function groupedIn(page: Page, row: Locator, where: string): Promise<void> {
   // A screen on a busy machine takes longer than an assertion's 10 s to load its list (as `actionTimeout` above).
   await expect(row, where).toBeVisible({ timeout: 30_000 });
-  await expect(row, where).toContainText(GROUPED);
-  await expect(row, where).not.toContainText(UNGROUPED);
+  const opened = await openedRow(page, row);
+  await expect(opened.getByText(GROUPED).first(), where).toBeVisible();
+  await expect(opened.getByText(UNGROUPED), where).toHaveCount(0);
 }
 
 /** The screens, each with the row that holds the run's amount. */
@@ -156,7 +159,7 @@ const SCREENS: { app: string; issue: string; path: string; row: (page: Page) => 
     path: '/inventory/products',
     row: async (page) => {
       await shown(page).locator('[data-testid=inventory-products-search] input').fill(SKU);
-      return shown(page).locator('[data-testid=inventory-products-row]', { hasText: SKU });
+      return shown(page).locator(`[data-testid=inventory-products-row][data-id="${dish.id}"]`);
     },
   },
   {
@@ -180,7 +183,7 @@ const SCREENS: { app: string; issue: string; path: string; row: (page: Page) => 
     path: '/kitchen/tickets',
     row: async (page) => {
       await shown(page).locator('[data-testid=kitchen-tickets-search] input').fill(TICKET_LABEL);
-      return shown(page).locator('[data-testid=kitchen-tickets-row]').filter({ hasText: run.ticket }).first();
+      return shown(page).locator(`[data-testid=kitchen-tickets-row][data-id="${run.ticket}"]`);
     },
   },
   {
@@ -209,7 +212,7 @@ for (const size of SIZES) {
     try {
       for (const screen of SCREENS) {
         await page.goto(`${A}${screen.path}`);
-        await groupedIn(await screen.row(page), `${screen.issue} ${screen.app} at ${size.label}`);
+        await groupedIn(page, await screen.row(page), `${screen.issue} ${screen.app} at ${size.label}`);
         await capture(page, `${KEY}-${screen.app}-${size.label}`);
       }
     } finally {

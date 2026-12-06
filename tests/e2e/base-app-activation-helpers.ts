@@ -89,7 +89,7 @@ export async function namesCutShort(page: Page): Promise<string[]> {
     .evaluateAll((names) =>
       names.flatMap((box) => {
         const text = box.lastElementChild as HTMLElement | null;
-        const cell = box.closest('[role="cell"]') as HTMLElement | null;
+        const cell = box.closest('td, th') as HTMLElement | null;
         if (!text || !cell || !text.textContent?.trim()) return [];
         const edge = cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight) + 1;
         const ellipsis = getComputedStyle(text).textOverflow === 'ellipsis' && text.scrollWidth > text.clientWidth;
