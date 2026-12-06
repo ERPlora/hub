@@ -12,6 +12,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture, psql } from './helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { approve, signedIn } from './flow-helpers';
 import { askedOnce, chats, workerAsks } from './provider-helpers';
 import { guestRowInTheBook, madridDay } from './reservation-helpers';
@@ -51,6 +52,10 @@ test.beforeAll(keepPhoto);
 const provider = answerSpec(() => bookingCleanUp(BOOK));
 test.afterAll(restorePhoto);
 
+/** `row` shows `text`, in the row or, where its column does not fit, under it. */
+const expectShows = (page: Page, row: Locator, text: string) =>
+  expectInOpenedRow(page, row, (opened) => expect(opened.filter({ hasText: text }).first()).toBeVisible(ONE_LOOK));
+
 for (const viewport of VIEWPORTS) {
   test(`RESERVATION-F17 RESERVATION-F18 a table booked, moved and cancelled by WhatsApp shows in the Reservations book at ${viewport.label}`, async ({ browser }) => {
     // Three requests, each three ticks of the relay (a `manage.py shell` of its own) and a turn of the assistant.
@@ -67,7 +72,7 @@ for (const viewport of VIEWPORTS) {
       const row = await bookRow(page);
       await expect(row).toHaveCount(1);
       await expect(row).toContainText('9:00 PM');
-      await expect(row).toContainText('Pending');
+      await expectShows(page, row, 'Pending');
       const id = (await row.getAttribute('data-id'))!;
       // Booked through WhatsApp, on the card WhatsApp made for that number, with that number.
       expect(
@@ -85,14 +90,14 @@ for (const viewport of VIEWPORTS) {
       await askAndApprove(page, phone, `Can we come at 22:00?\nE2E-ASK reservation__reservation__update ${JSON.stringify(move)}`, viewport.label, GUEST);
       const moved = await bookRow(page);
       await expect(moved).toContainText('10:00 PM');
-      await expect(moved).toContainText('Pending');
+      await expectShows(page, moved, 'Pending');
       await expect(moved).not.toContainText('9:00 PM');
 
       // F18: they cannot come; after the yes, the book shows it cancelled.
       const cancel = { id, reason: 'The guest asked by WhatsApp' };
       await askAndApprove(page, phone, `We can't make it, please cancel\nE2E-ASK reservation__reservation__cancel ${JSON.stringify(cancel)}`, viewport.label, GUEST);
       const cancelled = await bookRow(page);
-      await expect(cancelled).toContainText('Cancelled');
+      await expectShows(page, cancelled, 'Cancelled');
       await expect(cancelled).toContainText('10:00 PM');
       await cancelled.scrollIntoViewIfNeeded();
       await noHorizontalScroll(page, viewport.label);
