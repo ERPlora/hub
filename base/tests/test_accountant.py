@@ -23,8 +23,8 @@ pytestmark = HUB_DB
 
 ACCOUNTANT = Membership.Role.ACCOUNTANT
 
-#: Everything the role holds: reading the sales of everyone with the business's totals, the invoices, the taxes and
-#: VeriFactu, besides the Home every person of the business has.
+#: Everything the role holds: reading the sales of everyone with the business's totals, the invoices, the taxes,
+#: VeriFactu and the expenses with their balance, besides the Home every person of the business has.
 GRANTS = {
     "base.view_home",
     "base.view_business_totals",
@@ -35,6 +35,8 @@ GRANTS = {
     "invoice.view_all_invoices",
     "tax.view",
     "verifactu.view_record",
+    "expense.view",
+    "expense.view_balance",
 }
 
 #: The only commands its permissions reach beyond what every person does for themselves (``base.view_home``: their
@@ -61,7 +63,7 @@ def test_the_role_is_hub_accountant_the_last_of_erplora_com_s():
     assert Membership.Role.values[-1] == ACCOUNTANT
 
 
-def test_it_holds_only_reading_the_sales_the_invoices_the_taxes_and_verifactu():
+def test_it_holds_only_reading_the_sales_the_invoices_the_taxes_verifactu_and_the_expenses():
     assert permissions_of_role(ACCOUNTANT) == GRANTS
 
 

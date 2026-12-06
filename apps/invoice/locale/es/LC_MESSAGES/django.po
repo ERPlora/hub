@@ -1675,5 +1675,5 @@ msgid "This year"
 msgstr "Este año"
 
 #: revenue_periods.py
-msgid "That month or year has not started yet."
-msgstr "Ese mes o ese año aún no ha empezado."
+msgid "That period has not started yet."
+msgstr "Ese periodo aún no ha empezado."

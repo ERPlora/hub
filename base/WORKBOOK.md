@@ -517,6 +517,7 @@ En la pantalla Archivos:
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
 | BASE-F135 | Hablar con soporte por el chat | hecho |
+| BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
@@ -2294,7 +2295,7 @@ Pasos:
   6. La carpeta se pone al día sola cuando alguien del equipo sube, mueve, renombra o elimina algo, desde cualquier
      dispositivo.
 Entra: los archivos y las carpetas de este negocio, nunca los de otro. Las carpetas que usan las apps para lo suyo
-(las imágenes de la web) no salen aquí.
+(las imágenes de la web) no salen aquí, salvo la que una app enseña de solo lectura (BASE-F136).
 Sale: nada guardado.
 Si falla: «No se pudieron cargar los archivos» con el motivo («El almacén de archivos no ha respondido. Inténtalo de
 nuevo en un momento.» o «Comprueba la conexión y vuelve a intentarlo.») y «Reintentar»; un fallo nunca sale como «Sin
@@ -2404,6 +2405,23 @@ Si falla: «No se pudo eliminar:» y el motivo, «Ese archivo o carpeta ya no ex
 ha caducado. Vuelve a entrar e inténtalo otra vez.». Quien no administra el negocio no ve «Eliminar» y, si lo intenta
 igual, lee «Solo un administrador puede modificar los archivos.».
 Implicados: ninguno
+
+### BASE-F136 Ver los documentos de una app en Archivos
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado (cada uno, las de las apps que puede ver)
+Pantalla: Archivos
+Pasos:
+  1. En **Archivos**, junto a las carpetas del negocio, salen las carpetas que enseñan las apps encendidas que la
+     persona puede ver (hoy, la de Gastos).
+  2. Al abrir una, se ven sus subcarpetas y sus documentos con su nombre, su tamaño y su fecha, como los demás.
+  3. Un documento se abre o se descarga desde Archivos, y su acceso lleva a la ficha de la que viene en su app.
+  4. No se puede subir, renombrar, mover ni borrar nada en ellas: eso se hace desde la app.
+Entra: las carpetas que declaran las apps encendidas, con lo que lista la consulta de cada app, solo a quien tiene el
+permiso de ver de esa app.
+Sale: nada guardado.
+Si falla: el mismo motivo que al abrir los archivos del negocio; la carpeta de una app apagada o que la persona no puede ver, «Esa carpeta ya no existe.
+Actualiza la lista.».
+Implicados: BASE-F72, BASE-F74, EXPENSE-F14
 
 ### BASE-F77 Llegar al tope de personas del plan
 Estado: hecho
@@ -5894,7 +5912,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.device.remove` | F70 |
 | `base.device.detail` | F69, F70, F97 |
 | `base.device.prune` | F71 |
-| `base.file.list` | F72 |
+| `base.file.list` | F72, F136 |
 | `base.file.upload`, `base.file.create_folder` | F73 |
 | `base.file.read` | F74 |
 | `base.file.move`, `base.file.rename` | F75 |
