@@ -60,6 +60,14 @@ function removeVat(index: number): void {
         :options="kindOptions"
         :readonly="readonly"
       />
+      <InlineFeedback
+        v-if="errors.kind"
+        class="expense-form__full"
+        tone="danger"
+        role="alert"
+      >
+        {{ errors.kind }}
+      </InlineFeedback>
       <ion-input
         class="expense-form__full"
         data-testid="expense-form-supplier"
@@ -71,6 +79,7 @@ function removeVat(index: number): void {
         :value="model.supplier_name"
         :readonly="readonly"
         :error-text="errors.supplier_name"
+        :aria-invalid="errors.supplier_name ? 'true' : 'false'"
         :class="{ 'ion-invalid ion-touched': errors.supplier_name }"
         @ion-input="input('supplier_name', $event)"
       />
@@ -86,6 +95,8 @@ function removeVat(index: number): void {
         :value="model.supplier_tax_id"
         :readonly="readonly"
         :error-text="errors.supplier_tax_id"
+        :aria-invalid="errors.supplier_tax_id ? 'true' : 'false'"
+        :class="{ 'ion-invalid ion-touched': errors.supplier_tax_id }"
         @ion-input="input('supplier_tax_id', $event)"
       />
       <ion-input
@@ -100,6 +111,8 @@ function removeVat(index: number): void {
         :value="model.number"
         :readonly="readonly"
         :error-text="errors.number"
+        :aria-invalid="errors.number ? 'true' : 'false'"
+        :class="{ 'ion-invalid ion-touched': errors.number }"
         @ion-input="input('number', $event)"
       />
       <DateField
@@ -119,6 +132,9 @@ function removeVat(index: number): void {
         :label="$t('expense.list.category')"
         :value="model.category"
         :disabled="readonly"
+        :error-text="errors.category"
+        :aria-invalid="errors.category ? 'true' : 'false'"
+        :class="{ 'ion-invalid ion-touched': errors.category }"
         @ion-change="change('category', String($event.detail.value ?? '') as ExpenseCategory)"
       >
         <ion-select-option value="">
@@ -205,6 +221,7 @@ function removeVat(index: number): void {
       </FieldGroup>
       <ion-input
         data-testid="expense-form-withholding-rate"
+        name="withholding_rate"
         mode="md"
         fill="outline"
         label-placement="stacked"
@@ -215,6 +232,9 @@ function removeVat(index: number): void {
         :label="$t('expense.form.withholdingRate')"
         :value="model.withholding_rate"
         :readonly="readonly"
+        :error-text="errors.withholding_rate"
+        :aria-invalid="errors.withholding_rate ? 'true' : 'false'"
+        :class="{ 'ion-invalid ion-touched': errors.withholding_rate }"
         @ion-input="input('withholding_rate', $event)"
       />
       <MoneyInput
@@ -254,6 +274,14 @@ function removeVat(index: number): void {
         :readonly="readonly"
         @update:model-value="change('paid', $event === 'true')"
       />
+      <InlineFeedback
+        v-if="errors.paid"
+        class="expense-form__full"
+        tone="danger"
+        role="alert"
+      >
+        {{ errors.paid }}
+      </InlineFeedback>
       <DateField
         v-if="!model.paid"
         v-model="model.due_date"

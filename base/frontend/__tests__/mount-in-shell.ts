@@ -117,7 +117,7 @@ export async function mountInShell(component: Component, options: ShellMountOpti
   if (options.api) harness.net.onApi(options.api);
   if (options.answers) answerPaths(harness, options.answers);
   const router = app.router ?? memoryRouter();
-  await router.push(options.path ?? app.path);
+  await router.push({ path: options.path ?? app.path, state: router.options.history.state });
   await router.isReady();
   // The session and the shell's config are provided app-wide, as createShell does.
   const shell = createApp({});

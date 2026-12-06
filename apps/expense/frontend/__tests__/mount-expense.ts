@@ -1,5 +1,6 @@
 import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
+import type { Router } from 'vue-router';
 
 import { type Answers, memoryRouter, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import type { Business } from '../../../../base/frontend/operations/business';
@@ -45,6 +46,7 @@ export interface MountOptions {
   session?: SessionMe;
   stubs?: Record<string, Component | boolean>;
   answers?: Answers;
+  router?: Router;
 }
 
 export async function mountExpense(component: Component, options: MountOptions = {}) {
@@ -52,7 +54,7 @@ export async function mountExpense(component: Component, options: MountOptions =
     path: '/expense',
     session: OWNER,
     messages: overBase(en, es),
-    router: memoryRouter(),
+    router: options.router ?? memoryRouter(),
     business: business(),
     inDocFrom: 'component',
   });

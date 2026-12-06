@@ -66,9 +66,25 @@ describe('ExpenseForm', () => {
   });
 
   it('puts server field errors beside their controls', async () => {
-    const s = await setup({}, { supplier_name: 'Required', vat_breakdown: 'Add a VAT line' });
-    expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { errorText?: string }).errorText).toBe('Required');
-    expect(s.wrapper.text()).toContain('Add a VAT line');
+    const errors = {
+      supplier_name: 'Required', supplier_tax_id: 'Invalid tax ID', number: 'Required',
+      issue_date: 'Invalid date', vat_breakdown: 'Add a VAT line', withholding_rate: 'Invalid rate',
+      kind: 'Choose a document type', category: 'Choose a category', paid: 'Choose a payment state',
+    };
+    const s = await setup({}, errors);
+    for (const [testid, message] of [
+      ['expense-form-supplier', 'Required'], ['expense-form-tax-id', 'Invalid tax ID'],
+      ['expense-form-number', 'Required'], ['expense-form-withholding-rate', 'Invalid rate'],
+      ['expense-form-category', 'Choose a category'],
+    ]) {
+      const field = s.wrapper.get(`[data-testid="${testid}"]`);
+      expect((field.element as HTMLElement & { errorText?: string }).errorText).toBe(message);
+      expect(field.classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
+      expect(field.attributes('aria-invalid')).toBe('true');
+    }
+    for (const message of ['Add a VAT line', 'Choose a document type', 'Choose a payment state']) {
+      expect(s.wrapper.text()).toContain(message);
+    }
   });
 
   it('keeps a confirmed expense read-only', async () => {

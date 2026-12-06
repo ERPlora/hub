@@ -115,6 +115,8 @@ async function submit(): Promise<void> {
           :label="$t('expense.suppliers.name')"
           :value="name"
           :error-text="fieldErrors.name"
+          :aria-invalid="fieldErrors.name ? 'true' : 'false'"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.name }"
           @ion-input="name = String($event.detail.value ?? '')"
         />
         <ion-input
@@ -128,6 +130,8 @@ async function submit(): Promise<void> {
           :label="$t('expense.suppliers.taxId')"
           :value="taxId"
           :error-text="fieldErrors.tax_id"
+          :aria-invalid="fieldErrors.tax_id ? 'true' : 'false'"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.tax_id }"
           @ion-input="taxId = String($event.detail.value ?? '')"
         />
       </template>
