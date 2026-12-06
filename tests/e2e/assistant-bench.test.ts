@@ -263,6 +263,23 @@ describe('benchModel', () => {
       vision: true,
     });
   });
+
+  it('names a model under test by its own provider and address, alone', () => {
+    const choice = answerChoice({
+      QA_ANSWER_KIND: 'openai',
+      QA_ANSWER_MODEL: 'qwen3.7-plus',
+      QA_ANSWER_BASE_URL: 'https://models.example.com/v1',
+      QA_ANSWER_KEY_ENV: 'DASHSCOPE_API_KEY',
+      QA_ANSWER_PRICE_IN: '0.276',
+      QA_ANSWER_PRICE_OUT: '1.101',
+    });
+    expect(benchModel(choice)).toMatchObject({
+      label: 'openai/qwen3.7-plus',
+      provider: 'qa-answer',
+      baseUrl: 'https://models.example.com/v1',
+      fallback: null,
+    });
+  });
 });
 
 describe('hubRunMeta', () => {

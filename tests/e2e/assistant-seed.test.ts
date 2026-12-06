@@ -120,6 +120,11 @@ describe('seedCommand', () => {
     expect(command.args.join(' ')).not.toContain('sk-ant-secret');
   });
 
+  it('seeds a model under test at its own address when QA_ANSWER_BASE_URL gives one', () => {
+    const env = { ...COMPARED, QA_ANSWER_BASE_URL: 'https://models.example.com/v1', ...KEYS };
+    expect(seedCommand(env, 'saas_e2e_8895').env.QA_SEED_BASE_URL).toBe('https://models.example.com/v1');
+  });
+
   it('refuses without a key the stack\'s SaaS reads, naming the variable and never a value', () => {
     expect(() => seedCommand({ OPENAI_API_KEY: 'sk-openai-secret', DASHSCOPE_API_KEY: 'sk-qwen-secret' }, 'saas_e2e_8895')).toThrow(/ANTHROPIC_API_KEY/);
     expect(() => seedCommand({ ANTHROPIC_API_KEY: 'sk-ant-secret', OPENAI_API_KEY: ' ' }, 'saas_e2e_8895')).toThrow(/OPENAI_API_KEY/);

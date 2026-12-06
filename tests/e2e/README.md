@@ -471,7 +471,7 @@ respuesta nunca se comprueba: la lee una persona en el informe. C35 pone el mes 
 # Las claves de pre, leídas dentro de cada orden: dos funciones de la terminal que no imprimen ni exportan nada
 pre_key() { aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString --output text |
   python3 -c "import sys, json; print(json.load(sys.stdin)['$1'])"; }
-with_keys() { env ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" "$@"; }
+with_keys() { ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" env "$@"; }
 # El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba):
 with_keys DB_NAME=saas_e2e_8895 ASSISTANT_SERVICE_PROVIDER=openai … uv run python manage.py runserver 127.0.0.1:8895
 # La batería, desde el worktree del Hub, con las variables de la pila exportadas:
