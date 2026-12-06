@@ -26,6 +26,7 @@ from .conftest import (
     run,
     wall,
     with_margin,
+    with_processing,
 )
 
 pytestmark = HUB_DB
@@ -318,3 +319,38 @@ def test_a_times_verdict_counts_its_real_end_the_nights_the_clock_changes(salon,
         {"start": wall(day, start), "duration_minutes": minutes, "staff": "Ana"},
     )
     assert (out.available, out.code) == (code is None, code)
+
+
+@pytest.mark.parametrize("for_customer", [False, True], ids=["front-desk", "customer"])
+def test_the_professional_is_offered_while_a_colour_processes(salon, for_customer):
+    make_settings(slot_interval=15, allow_overlapping=False)
+    make_day(0, ("10:00", "12:00"))
+    with_processing(salon.colour, 30, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(MONDAY, "10:00"))
+    assert starts(anas_haircut_on_monday(for_customer=for_customer)) == ["10:15", "11:00", "11:15", "11:30"]
+
+
+def test_a_colour_is_offered_where_its_processing_holds_another_appointment_with_each_ones_own_length(salon):
+    make_settings(slot_interval=15, allow_overlapping=False)
+    make_day(0, ("10:00", "12:00"))
+    with_processing(salon.colour, 30, 15)
+    # Bea's own colour of 45 minutes leaves no application: it keeps her the whole time.
+    assign(salon.colour, salon.bea, duration=45)
+    assign(salon.colour, salon.ana)
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:30"))
+    make_appointment(salon.lucia, salon.bea, [salon.cut], at(MONDAY, "10:30"))
+    out = run("appointment.availability.slots", {"date": MONDAY, "services": ["Colour"]})
+    offered = {f"{slot.start:%H:%M}": slot.staff_ids for slot in out.slots}
+    assert offered["10:15"] == [salon.ana.id]
+    assert "10:00" not in offered
+
+
+def test_whether_a_time_can_be_booked_counts_the_processing_time(salon):
+    make_settings(allow_overlapping=False)
+    make_day(0, ("09:00", "13:00"))
+    with_processing(salon.colour, 30, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(MONDAY, "10:00"))
+    asked = {"services": ["Haircut"], "staff": "Ana"}
+    assert run("appointment.availability.check", {**asked, "start": wall(MONDAY, "10:15")}).available
+    clash = run("appointment.availability.check", {**asked, "start": wall(MONDAY, "10:30")})
+    assert (clash.code, [item.number for item in clash.conflicts]) == ("overlap", ["APT-TEST-0001"])

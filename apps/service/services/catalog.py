@@ -37,6 +37,11 @@ CATEGORY_UNAVAILABLE = _(
 
 BULK_INVALID = _("Some services cannot be created: nothing was created.")
 
+PHASES_TOO_LONG = _(
+    "The processing and finishing time must leave at least one minute of application within the duration."
+)
+FINISHING_ALONE = _("A finishing time goes after a processing time: set the processing time first.")
+
 # The plain fields of a service an edit may change (the others need a lookup or may be emptied).
 SERVICE_PLAIN = (
     "name",
@@ -45,6 +50,8 @@ SERVICE_PLAIN = (
     "cost",
     "duration_minutes",
     "buffer_after",
+    "processing_minutes",
+    "finishing_minutes",
     "max_capacity",
     "description",
     "short_description",
@@ -68,6 +75,15 @@ def _service_category(category_id, said, field: str) -> Category | None:
         raise _refuse(
             CATEGORY_UNAVAILABLE, "service.category_unavailable", field
         ) from exc
+
+
+def _check_phases(service: Service, prefix: str = "") -> None:
+    """The processing and finishing time fit inside the duration with a minute of application, and finishing comes
+    only after processing (SERVICE-F37); refused under the field to fix."""
+    if service.finishing_minutes and not service.processing_minutes:
+        raise _refuse(FINISHING_ALONE, "service.finishing_without_processing", f"{prefix}finishing_minutes")
+    if service.processing_minutes + service.finishing_minutes >= service.duration_minutes:
+        raise _refuse(PHASES_TOO_LONG, "service.phases_too_long", f"{prefix}processing_minutes")
 
 
 def _hold_named(lines: list[tuple]) -> list[InvalidPayload]:
@@ -121,7 +137,7 @@ def _new_service(
         "buffer_after": settings.default_buffer_time,
         "allow_online_booking": settings.allow_online_booking,
     }
-    return Service(
+    service = Service(
         **(defaults | plain),
         min_price=data.min_price,
         max_price=data.max_price,
@@ -130,6 +146,8 @@ def _new_service(
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
     )
+    _check_phases(service, prefix)
+    return service
 
 
 def _announce_created(ctx: OperationContext, service: Service) -> None:
@@ -265,9 +283,12 @@ def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
     )
     if low is not None and high is not None and low > high:
         raise InvalidPayload(str(PRICE_RANGE_UPSIDE_DOWN), code="service.price_range")
+    if values.get("processing_minutes") == 0 and "finishing_minutes" not in values:
+        values["finishing_minutes"] = 0
     changes = _changes(service, values)
     if changes:
         _apply(service, changes, ctx)
+        _check_phases(service)
         service.save()
         record_event(ctx, events.SERVICE_UPDATED, {"id": str(service.id)})
     return load_service(service.id, ctx.scope)

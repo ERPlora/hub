@@ -2,7 +2,7 @@
 
 from apps.appointment.queries.agenda import load_agenda
 
-from .conftest import HUB_DB, MONDAY, at, ctx_for, make_appointment, make_block, with_margin
+from .conftest import HUB_DB, MONDAY, at, ctx_for, make_appointment, make_block, with_margin, with_processing
 
 pytestmark = HUB_DB
 
@@ -28,3 +28,14 @@ def test_each_appointment_keeps_the_largest_margin_its_services_have_today(salon
     with_margin(salon.cut, 5)
     make_appointment(salon.lucia, salon.ana, [], at(MONDAY, "16:00"), duration=30)
     assert [period.margin for period in load_agenda(ctx_for(), salon.ana, MONDAY, MONDAY).busy] == [15, 5, 15, 0]
+
+
+def test_each_appointment_frees_the_processing_time_it_was_booked_with(salon):
+    with_processing(salon.colour, 30, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.cut, salon.colour], at(MONDAY, "10:00"))
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "12:00"))
+    with_processing(salon.colour, 0)
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(MONDAY, "14:00"))
+    with_processing(salon.colour, 20)
+    busy = load_agenda(ctx_for(), salon.ana, MONDAY, MONDAY).busy
+    assert [period.processing for period in busy] == [((45, 30),), (), ()]

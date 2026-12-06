@@ -176,6 +176,12 @@ msgstr "duración (min)"
 msgid "buffer after (min)"
 msgstr "margen después (min)"
 
+msgid "processing time (min)"
+msgstr "exposición (min)"
+
+msgid "finishing time (min)"
+msgstr "acabado (min)"
+
 msgid "capacity"
 msgstr "capacidad"
 
@@ -395,6 +401,18 @@ msgstr ""
 
 msgid "The minimum price cannot be above the maximum price."
 msgstr "El precio mínimo no puede ser mayor que el máximo."
+
+msgid ""
+"The processing and finishing time must leave at least one minute of "
+"application within the duration."
+msgstr ""
+"La exposición y el acabado tienen que dejar al menos un minuto de aplicación "
+"dentro de la duración."
+
+msgid ""
+"A finishing time goes after a processing time: set the processing time first."
+msgstr ""
+"El acabado va después de la exposición: pon primero el tiempo de exposición."
 
 msgid "A service is repeated in the lines: each service goes once."
 msgstr "Hay un servicio repetido en las líneas: cada servicio va una sola vez."

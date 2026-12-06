@@ -6,6 +6,7 @@ from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict, NotFound
 
+from apps.appointment import engine
 from apps.appointment.schemas.references import ServiceRefIn
 from apps.service.models.catalog import Assignment, Service
 from apps.service.queries import catalog
@@ -84,8 +85,34 @@ def margin_of(services: Iterable[Service]) -> int:
     return max((service.buffer_after for service in services), default=0)
 
 
+def _of(line, name: str):
+    """A value of a line as ``lines_for`` gives it, or of an appointment's own (an ``AppointmentService``)."""
+    return line[name] if isinstance(line, dict) else getattr(line, name)
+
+
+def keeps_of(lines: Iterable) -> engine.Keeps:
+    """What a booking of ``lines`` keeps its professional for besides its span: the largest margin of its services, once,
+    and the processing time of each one in turn (``engine.processing``)."""
+    lines = list(lines)
+    return engine.Keeps(
+        margin=margin_of(_of(line, "service") for line in lines),
+        processing=engine.processing(
+            (_of(line, "duration_minutes"), _of(line, "processing_minutes"), _of(line, "finishing_minutes"))
+            for line in lines
+        ),
+    )
+
+
+def _phases(service: Service, minutes: int) -> tuple[int, int]:
+    """The service's processing and finishing minutes while ``minutes`` leaves a minute of application; else none."""
+    if service.processing_minutes + service.finishing_minutes < minutes:
+        return service.processing_minutes, service.finishing_minutes
+    return 0, 0
+
+
 def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
-    """Each service as the booking freezes it: its name, and the professional's own price and length if set."""
+    """Each service as the booking freezes it: its name, the professional's own price and length if set, and its
+    processing time inside that length."""
     own = (
         {
             a.service_id: a
@@ -99,6 +126,12 @@ def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
     out = []
     for position, service in enumerate(services):
         assignment = own.get(service.id)
+        minutes = (
+            assignment.custom_duration
+            if assignment and assignment.custom_duration is not None
+            else service.duration_minutes
+        )
+        processing, finishing = _phases(service, minutes)
         out.append(
             {
                 "service": service,
@@ -106,11 +139,9 @@ def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
                 "price": assignment.custom_price
                 if assignment and assignment.custom_price is not None
                 else service.price,
-                "duration_minutes": (
-                    assignment.custom_duration
-                    if assignment and assignment.custom_duration is not None
-                    else service.duration_minutes
-                ),
+                "duration_minutes": minutes,
+                "processing_minutes": processing,
+                "finishing_minutes": finishing,
                 "position": position,
             }
         )

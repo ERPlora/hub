@@ -3,12 +3,12 @@
 import datetime as dt
 from dataclasses import replace
 
-from django.db.models import Max, Q
+from django.db.models import Max, Prefetch, Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 
 from apps.appointment import engine
-from apps.appointment.models.appointments import Appointment
+from apps.appointment.models.appointments import Appointment, AppointmentService
 from apps.appointment.models.blocked_times import BlockedTime
 from apps.appointment.models.settings import Settings
 from apps.schedule.queries.hours import hours_for_range
@@ -18,6 +18,7 @@ from apps.staff.queries.availability import member_availability
 from apps.staff.schemas.availability import AvailabilityIn
 from base.business import business_zone
 
+from .booking import keeps_of
 from .business import current_settings, day_bounds, rules_of
 from .reads import BUSY
 
@@ -132,18 +133,24 @@ def load_agenda(  # noqa: PLR0913
 
 
 def _busy(member: Member, start: dt.datetime, end: dt.datetime, exclude: tuple) -> list[engine.Period]:
-    """The appointments that keep ``member`` between ``start`` and ``end``, each with its margin: the largest its
-    services have in the catalog today."""
+    """The appointments that keep ``member`` between ``start`` and ``end``, each with its margin, the largest its
+    services have in the catalog today, and the processing time its lines were booked with."""
     rows = (
         Appointment.objects.filter(deleted_at__isnull=True)
         .filter(staff=member, status__in=BUSY, start__lt=end, end__gt=start)
         .exclude(pk__in=exclude)
         .annotate(margin=Max("lines__service__buffer_after"))
+        .prefetch_related(Prefetch("lines", queryset=AppointmentService.objects.select_related("service")))
         .order_by("start", "id")
     )
     return [
         engine.Period(
-            item.start, item.end, id=item.id, label=f"{item.number} {item.customer_name}", margin=item.margin or 0
+            item.start,
+            item.end,
+            id=item.id,
+            label=f"{item.number} {item.customer_name}",
+            margin=item.margin or 0,
+            processing=keeps_of(item.lines.all()).processing,
         )
         for item in rows
     ]

@@ -53,6 +53,15 @@ def test_a_service_is_born_offered_for_an_hour_at_a_fixed_price():
     assert str(service) == "Colour"
 
 
+def test_a_service_processes_inside_its_duration_and_finishes_only_after_processing():
+    assert refused(model=Service, name="Too long", duration_minutes=60, processing_minutes=45, finishing_minutes=15)
+    assert refused(model=Service, name="No application", duration_minutes=30, processing_minutes=30)
+    assert refused(model=Service, name="Finish alone", duration_minutes=60, finishing_minutes=10)
+    colour = make_service("Colour", duration_minutes=60, processing_minutes=30, finishing_minutes=15)
+    assert (colour.processing_minutes, colour.finishing_minutes) == (30, 15)
+    assert (make_service("Cut").processing_minutes, make_service("Fringe").finishing_minutes) == (0, 0)
+
+
 def test_a_service_takes_time_serves_someone_and_its_minimum_price_is_not_above_its_maximum():
     assert refused(model=Service, name="Zero", duration_minutes=0)
     assert refused(model=Service, name="Nobody", max_capacity=0)

@@ -57,6 +57,7 @@ def agenda(
     blocks=(),
     busy=(),
     margin=0,
+    processing=(),
     **rules,
 ) -> Agenda:
     return Agenda(
@@ -67,6 +68,7 @@ def agenda(
         blocks=list(blocks),
         busy=list(busy),
         margin=margin,
+        processing=tuple(processing),
     )
 
 
@@ -235,6 +237,71 @@ def test_free_times_leave_the_margin_after_each_appointment_and_their_own():
         slot_interval=15,
     )
     assert starts(engine.slots(diary, MONDAY, 30, now=NOW, customer=True)) == ["10:45"]
+
+
+
+# The processing time of a service: the professional is free while it acts
+
+
+def test_the_processing_time_is_counted_from_the_start_service_after_service():
+    # A colour of 60 (15 applying, 30 processing, 15 finishing) and a cut of 30 with none, then a toner of 40 that
+    # processes 20 and finishes 5.
+    assert engine.processing([(60, 30, 15), (30, 0, 0), (40, 20, 5)]) == ((15, 30), (105, 20))
+    assert engine.processing([(60, 0, 0)]) == ()
+
+
+def test_another_appointment_fits_inside_the_processing_time_of_a_colour():
+    colour = Period(at(MONDAY, "10:00"), at(MONDAY, "11:00"), processing=((15, 30),))
+    diary = agenda(busy=[colour], allow_overlap=False)
+    assert verdict(diary, at(MONDAY, "10:15")) is None
+    assert verdict(diary, at(MONDAY, "10:30")) == "overlap"
+    assert verdict(diary, at(MONDAY, "10:00")) == "overlap"
+    assert engine.overlapping(diary, at(MONDAY, "10:15"), at(MONDAY, "10:45")) == []
+
+
+def test_the_customer_is_offered_the_professional_while_the_colour_processes():
+    colour = Period(at(MONDAY, "10:00"), at(MONDAY, "11:00"), processing=((15, 30),))
+    diary = agenda(busy=[colour], calendar_start_hour=10, calendar_end_hour=12, slot_interval=15)
+    assert starts(engine.slots(diary, MONDAY, 30, now=NOW, customer=True)) == ["10:15", "11:00", "11:15", "11:30"]
+
+
+def test_the_booking_judged_frees_its_own_processing_time_for_the_appointment_already_there():
+    cut = Period(at(MONDAY, "10:20"), at(MONDAY, "10:40"))
+    diary = agenda(busy=[cut], allow_overlap=False, processing=((15, 30),))
+    assert verdict(diary, at(MONDAY, "10:00"), 60) is None
+    assert verdict(diary, at(MONDAY, "10:10"), 60) == "overlap"
+
+
+def test_two_processing_times_overlap_freely():
+    colour = Period(at(MONDAY, "10:00"), at(MONDAY, "11:00"), processing=((15, 30),))
+    diary = agenda(busy=[colour], allow_overlap=False, processing=((0, 30),))
+    assert verdict(diary, at(MONDAY, "10:15"), 30) is None
+
+
+def test_the_margin_still_counts_after_an_appointment_that_ends_processing():
+    mask = Period(at(MONDAY, "10:00"), at(MONDAY, "10:30"), margin=15, processing=((10, 20),))
+    diary = agenda(busy=[mask], allow_overlap=False)
+    assert verdict(diary, at(MONDAY, "10:10"), 20) is None
+    assert verdict(diary, at(MONDAY, "10:30"), 10) == "overlap"
+    assert verdict(diary, at(MONDAY, "10:45"), 10) is None
+
+
+def test_a_processing_time_past_a_shortened_appointment_does_not_free_its_margin():
+    shortened = Period(at(MONDAY, "10:00"), at(MONDAY, "10:20"), margin=15, processing=((15, 30),))
+    diary = agenda(busy=[shortened], allow_overlap=False)
+    assert verdict(diary, at(MONDAY, "10:15"), 5) is None
+    assert verdict(diary, at(MONDAY, "10:20"), 10) == "overlap"
+
+
+def test_the_processing_time_frees_the_professional_from_other_appointments_only():
+    diary = agenda(
+        business=[open_day(MONDAY, ("09:00", "10:30"))],
+        blocks=[Period(at(MONDAY, "10:15"), at(MONDAY, "10:30"))],
+        processing=((15, 30),),
+    )
+    assert verdict(diary, at(MONDAY, "10:00"), 60) == "outside_schedule"
+    assert verdict(diary, at(MONDAY, "09:00"), 60) is None
+    assert verdict(diary, at(MONDAY, "09:30"), 60) == "blocked"
 
 
 # Notice, advance and the past

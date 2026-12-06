@@ -22,7 +22,7 @@ from apps.customer.models import Customer
 from apps.service.models.catalog import Service
 from apps.staff.models import Member
 
-from .conftest import A, HUB_DB, MONDAY, at, make_appointment, make_series, make_settings, run, with_margin
+from .conftest import A, HUB_DB, MONDAY, at, make_appointment, make_series, make_settings, run, with_margin, with_processing
 from .write_checks import book
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -324,3 +324,15 @@ def test_restoring_a_series_is_the_platforms_alone(salon):
     with pytest.raises(PermissionDenied):
         run(RESTORE_SERIES, {"id": str(gone.id)}, role="hub_admin")
     assert Recurring.objects.get(pk=gone.id).deleted_at is not None
+
+
+def test_one_that_fits_inside_a_processing_time_comes_back_and_so_does_one_whose_own_holds_another(salon):
+    with_processing(salon.colour, 30, 15)
+    make_settings(allow_overlapping=False)
+    colour = [{"service_id": str(salon.colour.id)}]
+    cut_gone = deleted(salon, "10:15")
+    book(salon, "10:00", services=colour)
+    assert restore(cut_gone.id).id == cut_gone.id
+    colour_gone = deleted(salon, "14:00", services=colour)
+    book(salon, "14:15")
+    assert restore(colour_gone.id).id == colour_gone.id

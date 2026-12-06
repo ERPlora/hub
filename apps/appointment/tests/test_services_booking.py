@@ -9,6 +9,7 @@ import pytest
 from django.utils import timezone
 from live.errors import NotFound
 
+from apps.appointment.models.appointments import AppointmentService
 from apps.appointment.models.numbering import Counter
 
 from .conftest import (
@@ -24,6 +25,7 @@ from .conftest import (
     run,
     wall,
     with_margin,
+    with_processing,
 )
 from .write_checks import actions, book, events, refused
 
@@ -249,3 +251,28 @@ def test_every_booking_tells_the_same_created_event_one_per_appointment(salon):
         ("customer_id", "customer_name", "id", "number", "staff_id", "start")
     }
     assert {payload["customer_name"] for payload in created} == {"Lucía Pérez"}
+
+
+def test_a_booking_fits_inside_the_processing_time_of_another_and_freezes_its_own(salon):
+    with_processing(salon.colour, 30, 15)
+    colour = book(salon, "10:00", services=[{"service_id": str(salon.colour.id)}])
+    line = AppointmentService.objects.get(appointment_id=colour.id)
+    assert (line.duration_minutes, line.processing_minutes, line.finishing_minutes) == (60, 30, 15)
+    # Neither the customer nor the front desk is asked about an overlap: Ana is free while the colour acts.
+    assert book(salon, "10:15", source="online").number
+    refused("appointment.slot_taken", lambda: book(salon, "10:30", source="online"))
+    refused("appointment.overlap_needs_confirmation", lambda: book(salon, "10:00"))
+
+
+def test_a_batch_frees_the_processing_time_of_its_own_times(salon):
+    with_processing(salon.colour, 30, 15)
+    make_settings(allow_overlapping=False)
+    data = {
+        "customer_id": str(salon.lucia.id),
+        "services": [{"service_id": str(salon.colour.id)}],
+        "staff_id": str(salon.ana.id),
+    }
+    batch = "appointment.appointment.bulk_create"
+    # The second colour is applied while the first one processes, and processes while the first one finishes.
+    assert len(run(batch, {**data, "starts": [wall(MONDAY, "10:00"), wall(MONDAY, "10:15")]}).rows) == 2
+    refused("appointment.slot_taken", lambda: run(batch, {**data, "starts": [wall(MONDAY, "12:00"), wall(MONDAY, "12:45")]}))

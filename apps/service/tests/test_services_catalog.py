@@ -253,3 +253,71 @@ def test_no_event_without_a_change(tax):
     cut = make_service("Cut", tax=tax)
     run("service.service.update", {"id": str(cut.id)})
     assert events() == []
+
+
+# The processing time of a service (SERVICE-F37)
+
+
+def test_a_service_is_created_with_its_processing_and_finishing_time(tax):
+    out = run(
+        "service.service.create",
+        {
+            "name": "Colour", "price": 4500, "tax_category_key": tax.key,
+            "duration_minutes": 60, "processing_minutes": 30, "finishing_minutes": 15,
+        },
+    )
+    assert (out.duration_minutes, out.processing_minutes, out.finishing_minutes) == (60, 30, 15)
+    assert Service.objects.values_list("processing_minutes", "finishing_minutes").get() == (30, 15)
+    plain = run("service.service.create", {"name": "Cut", "price": 2000, "tax_category_key": tax.key})
+    assert (plain.processing_minutes, plain.finishing_minutes) == (0, 0)
+
+
+@pytest.mark.parametrize(
+    ("said", "field", "code"),
+    [
+        ({"duration_minutes": 60, "processing_minutes": 45, "finishing_minutes": 15}, "processing_minutes",
+         "service.phases_too_long"),
+        ({"processing_minutes": 60}, "processing_minutes", "service.phases_too_long"),
+        ({"duration_minutes": 60, "finishing_minutes": 10}, "finishing_minutes", "service.finishing_without_processing"),
+    ],
+    ids=["no-application-left", "the-settings-duration-is-too-short", "finishing-alone"],
+)
+def test_a_processing_time_that_does_not_fit_is_refused_under_its_field(tax, said, field, code):
+    with pytest.raises(InvalidPayload) as refused:
+        run("service.service.create", {"name": "Colour", "price": 4500, "tax_category_key": tax.key, **said})
+    assert (refused.value.code, list(refused.value.fields)) == (code, [field])
+    assert not Service.objects.exists()
+
+
+def test_a_bulk_create_refuses_the_line_whose_processing_does_not_fit(tax):
+    with pytest.raises(InvalidPayload) as refused:
+        run(
+            "service.service.bulk_create",
+            {"services": [
+                {"name": "Cut", "price": 2000, "tax_category_key": tax.key},
+                {"name": "Colour", "price": 4500, "tax_category_key": tax.key, "duration_minutes": 30,
+                 "processing_minutes": 30},
+            ]},
+        )
+    assert list(refused.value.fields) == ["services.1.processing_minutes"]
+    assert not Service.objects.exists()
+
+
+def test_an_edit_sets_the_processing_time_and_keeps_it_inside_the_duration(tax):
+    colour = make_service("Colour", tax=tax, duration_minutes=60)
+    out = run("service.service.update", {"id": str(colour.id), "processing_minutes": 30, "finishing_minutes": 15})
+    assert (out.processing_minutes, out.finishing_minutes) == (30, 15)
+    with pytest.raises(InvalidPayload) as refused:
+        run("service.service.update", {"id": str(colour.id), "duration_minutes": 45})
+    assert (refused.value.code, list(refused.value.fields)) == ("service.phases_too_long", ["processing_minutes"])
+    colour.refresh_from_db()
+    assert (colour.duration_minutes, colour.processing_minutes) == (60, 30)
+
+
+def test_taking_the_processing_time_away_takes_its_finishing_too(tax):
+    colour = make_service("Colour", tax=tax, duration_minutes=60, processing_minutes=30, finishing_minutes=15)
+    out = run("service.service.update", {"id": str(colour.id), "processing_minutes": 0})
+    assert (out.processing_minutes, out.finishing_minutes) == (0, 0)
+    with pytest.raises(InvalidPayload) as refused:
+        run("service.service.update", {"id": str(colour.id), "finishing_minutes": 10})
+    assert refused.value.code == "service.finishing_without_processing"

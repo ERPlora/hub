@@ -124,6 +124,15 @@ class ServiceIn(In):
         description="Minutes the professional is kept free after each appointment of it, to clean or get ready; "
         "without it, the settings' default buffer.",
     )
+    processing_minutes: Buffer = Field(
+        0,
+        description="Minutes of its duration a product acts on the customer (a colour processing) while the professional "
+        "is free for another appointment; they come after the application, the minutes the other two leave. 0: none.",
+    )
+    finishing_minutes: Buffer = Field(
+        0,
+        description="Minutes of its duration after the processing time (rinsing, drying); only with a processing time.",
+    )
     max_capacity: int = Field(
         1, ge=1, le=1000, description="How many customers one slot serves."
     )
@@ -181,6 +190,14 @@ class ServicePatchIn(ServiceRefIn):
     buffer_after: Buffer | None = Field(
         None, description="New buffer after each appointment, in minutes."
     )
+    processing_minutes: Buffer | None = Field(
+        None,
+        description="New processing time in minutes: the professional is free for another appointment while the product "
+        "acts; 0 takes it away, and its finishing time with it.",
+    )
+    finishing_minutes: Buffer | None = Field(
+        None, description="New finishing time in minutes, after the processing time."
+    )
     max_capacity: int | None = Field(None, ge=1, le=1000, description="New capacity.")
     category_id: UUID | None = Field(
         None, description="New category by id; null leaves it without a category.", json_schema_extra=A_CATEGORY
@@ -226,6 +243,8 @@ class ServiceOut(Schema):
     cost: int | None = Field(description="Internal cost in cents; null for whoever does not see the costs.", json_schema_extra={"money": True, **COSTS})
     duration_minutes: int
     buffer_after: int
+    processing_minutes: int = Field(description="Minutes, after the application, the professional is free while it acts.")
+    finishing_minutes: int = Field(description="Minutes after the processing time.")
     max_capacity: int
     is_bookable: bool
     requires_confirmation: bool

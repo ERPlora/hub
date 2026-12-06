@@ -30,6 +30,7 @@ from .conftest import (
     run,
     wall,
     with_margin,
+    with_processing,
 )
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -463,3 +464,10 @@ def test_a_last_date_before_the_change_or_the_series_start_is_refused_on_its_fie
         )
     assert "end_date" in refused.value.fields
     assert Recurring.objects.count() == 1
+
+
+def test_a_date_whose_processing_time_holds_another_appointment_is_booked(salon):
+    with_processing(salon.colour, 30, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:15"))
+    out = create(salon, max_occurrences=1, services=[{"service_id": str(salon.colour.id)}])
+    assert (out.skipped, occurrences(out.recurring.id)) == ([], [MONDAY])

@@ -8,7 +8,20 @@ from live.operations import get
 
 from apps.appointment.models.appointments import Appointment, History
 
-from .conftest import HUB_DB, MONDAY, assign, at, ctx_for, make_appointment, make_customer, make_settings, run, wall, with_margin
+from .conftest import (
+    HUB_DB,
+    MONDAY,
+    assign,
+    at,
+    ctx_for,
+    make_appointment,
+    make_customer,
+    make_settings,
+    run,
+    wall,
+    with_margin,
+    with_processing,
+)
 from .write_checks import actions, book, events, refused
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -188,3 +201,17 @@ def test_the_notes_of_an_appointment_the_agenda_cannot_edit_still_change(salon):
             "Pays cash",
         )
     assert len(events("appointment.appointment.updated")) == len(others)
+
+
+def test_a_move_takes_its_processing_time_along_and_new_services_bring_theirs(salon):
+    with_processing(salon.colour, 30, 15)
+    make_settings(allow_overlapping=False)
+    book(salon, "10:15")
+    colour = book(salon, "12:00", services=[{"service_id": str(salon.colour.id)}])
+    move = "appointment.appointment.reschedule"
+    refused("appointment.slot_taken", lambda: run(move, {"id": str(colour.id), "start": wall(MONDAY, "10:15")}))
+    assert run(move, {"id": str(colour.id), "start": wall(MONDAY, "10:00")}).start == at(MONDAY, "10:00")
+    cut = book(salon, "16:00")
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "16:15"))
+    colours = [{"service_id": str(salon.colour.id)}]
+    assert [line.name for line in run(move, {"id": str(cut.id), "services": colours}).services] == ["Colour"]

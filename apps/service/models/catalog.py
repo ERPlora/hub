@@ -127,6 +127,10 @@ class Service(UUIDModel):
     cost = models.PositiveBigIntegerField(_("cost"), default=0)
     duration_minutes = models.PositiveIntegerField(_("duration (min)"), default=60)
     buffer_after = models.PositiveIntegerField(_("buffer after (min)"), default=0)
+    # Inside the duration: application (the rest), processing (the professional is free for another appointment) and
+    # finishing. ``db_default``: a process still on the previous code inserts without them.
+    processing_minutes = models.PositiveIntegerField(_("processing time (min)"), default=0, db_default=0)
+    finishing_minutes = models.PositiveIntegerField(_("finishing time (min)"), default=0, db_default=0)
     max_capacity = models.PositiveIntegerField(_("capacity"), default=1)
     is_bookable = models.BooleanField(_("bookable"), default=True)
     requires_confirmation = models.BooleanField(
@@ -190,6 +194,11 @@ class Service(UUIDModel):
             ),
             models.CheckConstraint(
                 condition=Q(duration_minutes__gte=1), name="service_service_duration"
+            ),
+            models.CheckConstraint(
+                condition=Q(duration_minutes__gt=F("processing_minutes") + F("finishing_minutes"))
+                & (Q(processing_minutes__gt=0) | Q(finishing_minutes=0)),
+                name="service_service_phases",
             ),
             models.CheckConstraint(
                 condition=Q(max_capacity__gte=1), name="service_service_capacity"

@@ -254,6 +254,14 @@ def with_margin(service, minutes: int):
     return service
 
 
+def with_processing(service, minutes: int, finishing: int = 0):
+    """``service`` frees its professional for ``minutes`` after its application, then finishes for ``finishing``."""
+    service.processing_minutes = minutes
+    service.finishing_minutes = finishing
+    service.save(update_fields=["processing_minutes", "finishing_minutes"])
+    return service
+
+
 def make_member(first_name: str = "Ana", last_name: str = "López", **fields):
     from apps.staff.models import Member
 
@@ -369,6 +377,8 @@ def make_appointment(
             name=service.name,
             price=service.price,
             duration_minutes=service.duration_minutes,
+            processing_minutes=service.processing_minutes,
+            finishing_minutes=service.finishing_minutes,
             position=position,
         )
     return appointment

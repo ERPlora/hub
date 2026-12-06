@@ -141,7 +141,7 @@ class Appointment(Audited):
 
 
 class AppointmentService(UUIDModel):
-    """A service of an appointment as it was booked: its name, price and length, frozen."""
+    """A service of an appointment as it was booked: its name, price, length and processing time, frozen."""
 
     appointment = models.ForeignKey(
         Appointment,
@@ -158,6 +158,10 @@ class AppointmentService(UUIDModel):
     name = models.CharField(_("name"), max_length=200)
     price = models.PositiveBigIntegerField(_("price"))
     duration_minutes = models.PositiveIntegerField(_("duration (min)"))
+    # The service's processing and finishing minutes inside this length, frozen; ``db_default``: a process still on the
+    # previous code inserts without them.
+    processing_minutes = models.PositiveIntegerField(_("processing time (min)"), default=0, db_default=0)
+    finishing_minutes = models.PositiveIntegerField(_("finishing time (min)"), default=0, db_default=0)
     position = models.PositiveSmallIntegerField(_("position"), default=0)
 
     class Meta:
@@ -167,6 +171,10 @@ class AppointmentService(UUIDModel):
         constraints = [
             models.UniqueConstraint(
                 fields=["appointment", "position"], name="appointment_line_position"
+            ),
+            models.CheckConstraint(
+                condition=Q(duration_minutes__gt=F("processing_minutes") + F("finishing_minutes")),
+                name="appointment_line_phases",
             ),
         ]
 

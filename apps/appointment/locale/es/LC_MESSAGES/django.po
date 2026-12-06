@@ -150,6 +150,12 @@ msgstr "hora"
 msgid "duration (min)"
 msgstr "duración (min)"
 
+msgid "processing time (min)"
+msgstr "exposición (min)"
+
+msgid "finishing time (min)"
+msgstr "acabado (min)"
+
 msgid "starts on"
 msgstr "empieza el"
 

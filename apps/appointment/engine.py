@@ -7,6 +7,9 @@
   ``outside_staff_hours`` (the professional's shift and time off), ``blocked`` and ``overlap``.
 - **The margin after an appointment** keeps its professional from another appointment, never from the hours or a
   block: an appointment is taken up to its end plus its margin, and the booking judged up to its end plus its own.
+- **The processing time of its services** (a colour acting) frees its professional for another appointment, never from
+  the hours or a block: what an appointment takes, margin included, leaves out its processing spans, and so does what
+  the booking judged takes. The customer stays in her appointment from start to end.
 - **The business's hours** come from Schedules per day, as wall-clock spans: a booking fits when it
   lies inside one span of its day or of the eve (past midnight), and it may end at closing. A day no
   rule reaches (``restricted`` false) refuses nothing, as the current product did.
@@ -27,7 +30,7 @@
 """
 
 import datetime as dt
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -50,6 +53,8 @@ MAX_DATES = 10_000
 
 Span = tuple[dt.datetime, dt.datetime]
 Hours = tuple[dt.time, dt.time]
+#: When a booking frees its professional: (minutes from its start, minutes long) of each processing time.
+Processing = tuple[tuple[int, int], ...]
 
 
 class NonexistentTime(ValueError):
@@ -100,6 +105,17 @@ class Period:
     label: str = ""
     #: Minutes after its end an appointment still keeps its professional (the largest margin of its services).
     margin: int = 0
+    #: When, inside it, an appointment frees its professional (its services' processing time).
+    processing: Processing = ()
+
+
+@dataclass(frozen=True)
+class Keeps:
+    """What a booking keeps its professional for besides its span: ``margin`` minutes after it, and inside it the
+    ``processing`` spans it frees."""
+
+    margin: int = 0
+    processing: Processing = ()
 
 
 @dataclass(frozen=True)
@@ -115,6 +131,8 @@ class Agenda:
     busy: Sequence[Period] = ()
     #: Minutes after its end the booking judged keeps its professional (the largest margin of its services).
     margin: int = 0
+    #: When, inside it, the booking judged frees its professional (its services' processing time).
+    processing: Processing = ()
 
 
 @dataclass(frozen=True)
@@ -165,12 +183,38 @@ def _touches(start: dt.datetime, end: dt.datetime, period: Period) -> bool:
     return period.start < end and start < period.end
 
 
+def processing(phases: Iterable[tuple[int, int, int]]) -> Processing:
+    """When a booking frees its professional, from each service's ``(minutes, processing, finishing)`` one after the
+    other: each processing time comes after its service's application, the minutes left by the other two."""
+    spans = []
+    offset = 0
+    for minutes, acting, finishing in phases:
+        if acting:
+            spans.append((offset + minutes - acting - finishing, acting))
+        offset += minutes
+    return tuple(spans)
+
+
+def _held(start: dt.datetime, end: dt.datetime, margin: int, acting: Processing) -> list[Span]:
+    """What ``[start, end)`` keeps its professional for: up to its end plus ``margin``, without the processing spans
+    that fall inside it. In UTC, as ``ends_at``."""
+    finish = end.astimezone(dt.UTC)
+    free = [(ends_at(start, offset), min(ends_at(start, offset + minutes), finish)) for offset, minutes in acting]
+    return _without([(start.astimezone(dt.UTC), ends_at(end, margin))], free)
+
+
 def overlapping(agenda: Agenda, start: dt.datetime, end: dt.datetime) -> list[Period]:
-    """The other appointments of the professional that ``[start, end)`` touches, each with its margin and
-    ``[start, end)`` with the agenda's."""
-    until = ends_at(end, agenda.margin)
+    """The other appointments of the professional that ``[start, end)`` touches, each with its margin and processing
+    time and ``[start, end)`` with the agenda's."""
+    mine = _held(start, end, agenda.margin, agenda.processing)
     return [
-        period for period in agenda.busy if period.start < until and start < ends_at(period.end, period.margin)
+        period
+        for period in agenda.busy
+        if any(
+            other_start < my_end and my_start < other_end
+            for my_start, my_end in mine
+            for other_start, other_end in _held(period.start, period.end, period.margin, period.processing)
+        )
     ]
 
 

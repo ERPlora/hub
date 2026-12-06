@@ -12,7 +12,7 @@ from apps.appointment import engine, events
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.queries.access import CHANGE_OWN, may_change
 from apps.appointment.queries.agenda import agenda_for
-from apps.appointment.queries.booking import check_member, lines_for, margin_of, resolve_services
+from apps.appointment.queries.booking import check_member, keeps_of, lines_for, resolve_services
 from apps.appointment.queries.business import read_moment
 from apps.appointment.queries.reads import APPOINTMENT_NOT_FOUND, MOVABLE, find_appointment, load_detail
 from apps.appointment.schemas.appointments import AppointmentOut
@@ -108,7 +108,7 @@ def _move(  # noqa: C901, PLR0913
         new_end,
         customer=by_customer or strict,
         confirm_overlap=confirm_overlap,
-        margin=margin_of(services),
+        keeps=keeps_of(new_lines if new_lines is not None else current),
         agenda=agenda_for(ctx, member, new_start, new_end, exclude=(appointment.id,)),
     )
     changes = []

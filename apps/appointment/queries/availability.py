@@ -14,15 +14,16 @@ from apps.staff.queries.reads import resolve_member
 from base.business import business_zone, zone_name
 
 from .agenda import agenda_for, conflicts_of, load_agenda, verdict_message
-from .booking import MAX_PROFESSIONALS, bookable_members, lines_for, margin_of, resolve_services
+from .booking import MAX_PROFESSIONALS, bookable_members, keeps_of, lines_for, resolve_services
 from .business import current_settings, now, read_moment
 from .ownership import sees_whose
 
 
 def _who_and_how_long(
     services_refs, staff_id, staff, minutes
-) -> tuple[list[Service], list[Member], dict]:
-    """The services, the professionals to look at and each one's length (``minutes`` wins)."""
+) -> tuple[list[Service], list[Member], dict, dict]:
+    """The services, the professionals to look at, each one's length (``minutes`` wins) and what each one's booking
+    keeps them for (``keeps_of``: the margin, and the processing time inside their own length)."""
     services = resolve_services(services_refs) if services_refs else []
     if staff_id or staff:
         members = [resolve_member(staff_id, staff)]
@@ -34,12 +35,12 @@ def _who_and_how_long(
                 status=Member.Status.ACTIVE, is_bookable=True
             ).order_by("first_name", "last_name", "id")[:MAX_PROFESSIONALS]
         )
+    lines = {member.id: lines_for(member, services) for member in members}
     lengths = {
-        member.id: minutes
-        or sum(line["duration_minutes"] for line in lines_for(member, services))
+        member.id: minutes or sum(line["duration_minutes"] for line in lines[member.id])
         for member in members
     }
-    return services, members, lengths
+    return services, members, lengths, {member.id: keeps_of(lines[member.id]) for member in members}
 
 
 def _windows(agenda: engine.Agenda, day: dt.date, *, professional: bool) -> list[dict]:
@@ -75,17 +76,17 @@ def _windows(agenda: engine.Agenda, day: dt.date, *, professional: bool) -> list
     },
 )
 def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
-    services, members, lengths = _who_and_how_long(
+    services, members, lengths, keeps = _who_and_how_long(
         data.service_refs(), data.staff_id, data.staff, data.duration_minutes
     )
     settings = current_settings()
     moment = now()
-    margin = margin_of(services)
     found: dict[dt.datetime, dict] = {}
     for member in members:
         agenda = replace(
             load_agenda(ctx, member, data.date, data.date, exclude=(data.exclude_id,), settings=settings),
-            margin=margin,
+            margin=keeps[member.id].margin,
+            processing=keeps[member.id].processing,
         )
         for slot in engine.slots(
             agenda,
@@ -179,11 +180,15 @@ def availability_check(ctx: OperationContext, data: CheckIn) -> dict:
     )
     refs = data.service_refs()
     services = resolve_services(refs) if refs else []
-    minutes = data.duration_minutes or sum(
-        line["duration_minutes"] for line in lines_for(member, services)
-    )
+    lines = lines_for(member, services)
+    minutes = data.duration_minutes or sum(line["duration_minutes"] for line in lines)
     end = engine.ends_at(start, minutes)
-    agenda = replace(agenda_for(ctx, member, start, end, exclude=(data.exclude_id,)), margin=margin_of(services))
+    keeps = keeps_of(lines)
+    agenda = replace(
+        agenda_for(ctx, member, start, end, exclude=(data.exclude_id,)),
+        margin=keeps.margin,
+        processing=keeps.processing,
+    )
     code = engine.verdict(agenda, start, end, now=now(), customer=data.for_customer)
     return {
         "available": code is None,

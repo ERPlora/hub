@@ -192,19 +192,19 @@ def _judge(  # noqa: PLR0913
     *,
     customer: bool,
     confirm_overlap: bool,
-    margin: int = 0,
+    keeps: engine.Keeps,
     agenda: engine.Agenda | None = None,
 ) -> engine.Agenda:
     """Refuses ``[start, end)`` with its reason (409), or asks to confirm an overlap; returns the agenda read.
 
     ``customer``: judged by the customer's rules; a caller who is not a person always is (``by_person``).
-    ``margin``: the minutes its services keep the professional after it (``margin_of``). ``agenda``: the one already
-    read (a batch, or a move that leaves its own appointment out); else the one of the days it touches.
+    ``keeps``: the margin after it and the processing time inside it of its services (``keeps_of``). ``agenda``: the
+    one already read (a batch, or a move that leaves its own appointment out); else the one of the days it touches.
     """
     customer = customer or not by_person(ctx)
     if agenda is None:
         agenda = agenda_for(ctx, member, start, end)
-    agenda = replace(agenda, margin=margin)
+    agenda = replace(agenda, margin=keeps.margin, processing=keeps.processing)
     code = engine.verdict(agenda, start, end, now=now(), customer=customer)
     if code:
         _refuse(code)
@@ -230,6 +230,8 @@ def _save_lines(appointment: Appointment, lines: list[dict]) -> None:
             name=line["name"],
             price=line["price"],
             duration_minutes=line["duration_minutes"],
+            processing_minutes=line["processing_minutes"],
+            finishing_minutes=line["finishing_minutes"],
             position=line["position"],
         )
         for line in lines

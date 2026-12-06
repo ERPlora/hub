@@ -8,7 +8,7 @@ from live.operations import operation
 
 from apps.appointment import events
 from apps.appointment.models.appointments import Appointment
-from apps.appointment.queries.booking import margin_of, resolve_services
+from apps.appointment.queries.booking import keeps_of, resolve_services
 from apps.appointment.queries.reads import APPOINTMENT_NOT_FOUND, MOVABLE, find_appointment, load_detail
 from apps.appointment.schemas.appointments import AppointmentIdIn, AppointmentOut, AppointmentRefIn
 from apps.appointment.schemas.changes import BulkDeletedOut, BulkDeleteIn
@@ -156,8 +156,7 @@ def _refuse_unless_restorable(ctx: OperationContext, appointment: Appointment) -
         raise Conflict(str(OCCURRENCE_BOOKED), code="appointment.occurrence_booked")
     if appointment.status not in MOVABLE:
         return
-    services = resolve_services([ServiceRefIn(service_id=line.service_id) for line in appointment.lines.all()])
+    lines = list(appointment.lines.select_related("service").order_by("position", "id"))
+    services = resolve_services([ServiceRefIn(service_id=line.service_id) for line in lines])
     member = _member_for_booking(ctx, appointment.staff_id, None, services) if appointment.staff_id else None
-    _judge(
-        ctx, member, appointment.start, appointment.end, customer=True, confirm_overlap=False, margin=margin_of(services)
-    )
+    _judge(ctx, member, appointment.start, appointment.end, customer=True, confirm_overlap=False, keeps=keeps_of(lines))
