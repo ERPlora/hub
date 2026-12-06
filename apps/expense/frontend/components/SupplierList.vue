@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { DataTable, EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { useCommand, useLive } from '@erplora/ui/sdk';
+import { toastSuccess, useSession } from '@erplora/ui/shell';
+import { IonInput } from '@ionic/vue';
+import { computed, ref } from 'vue';
+
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import type { Supplier } from '../operations/expense';
+
+const { t } = useBaseI18n();
+const session = useSession();
+const canManage = computed(() => session.can('expense.manage'));
+const search = ref('');
+const page = ref(0);
+const { data, status, error, refresh } = useLive('expense.supplier.list', () => ({
+  search: search.value.trim() || undefined,
+  limit: 50,
+  offset: page.value * 50,
+}));
+const save = useCommand('expense.supplier.update');
+const open = ref(false);
+const editing = ref<Supplier>();
+const name = ref('');
+const taxId = ref('');
+const columns = computed(() => [
+  { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' } },
+  { key: 'tax_id', label: t('expense.suppliers.taxId') },
+  { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right' as const },
+]);
+const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
+const modalError = computed(() => {
+  const failure = save.error.value;
+  if (!failure) return null;
+  return failure.code === 'expense.supplier_exists' ? { ...failure, fields: { tax_id: failure.message } } : failure;
+});
+
+function edit(row: Supplier): void {
+  if (!canManage.value) return;
+  editing.value = row;
+  name.value = row.name;
+  taxId.value = row.tax_id;
+  save.error.value = null;
+  open.value = true;
+}
+
+async function submit(): Promise<void> {
+  if (!editing.value) return;
+  try {
+    await save.run({ id: editing.value.id, name: name.value, tax_id: taxId.value });
+    open.value = false;
+    toastSuccess(t('expense.suppliers.saved'));
+  } catch {
+    // FormModal keeps the refusal beside its fields.
+  }
+}
+</script>
+
+<template>
+  <section data-testid="expense-suppliers">
+    <InlineFeedback
+      v-if="error?.code === 'app_inactive'"
+      tone="warning"
+      :heading="$t('expense.live.appInactive')"
+    >
+      {{ error.message }}
+    </InlineFeedback>
+    <DataTable
+      v-else
+      v-model:search="search"
+      testid="expense-suppliers-table"
+      server-side
+      searchable
+      :rows="data?.rows ?? []"
+      :total="data?.total ?? 0"
+      :page="page"
+      :page-size="50"
+      :columns="columns"
+      :actions="actions"
+      :views="['table', 'cards']"
+      :row-clickable="canManage"
+      :loading="!data && status === 'loading'"
+      :error="status === 'error' ? error?.message : undefined"
+      :search-placeholder="$t('expense.suppliers.search')"
+      :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
+      @page-change="page = $event"
+      @row-click="edit"
+      @action="edit($event.row)"
+      @retry="refresh()"
+    >
+      <template #empty>
+        <EmptyState
+          icon="ion:people-outline"
+          :heading="search ? $t('expense.list.noResultsHeading') : $t('expense.suppliers.empty')"
+          :message="search ? $t('expense.suppliers.noResults') : undefined"
+        />
+      </template>
+    </DataTable>
+    <FormModal
+      v-model:open="open"
+      testid="expense-supplier-form"
+      :title="$t('expense.suppliers.edit')"
+      :submit-label="$t('expense.suppliers.save')"
+      :pending="save.pending.value"
+      :error="modalError"
+      @submit="submit"
+    >
+      <template #default="{ fieldErrors }">
+        <ion-input
+          data-testid="expense-supplier-name"
+          data-autofocus
+          name="name"
+          mode="md"
+          fill="outline"
+          label-placement="stacked"
+          :label="$t('expense.suppliers.name')"
+          :value="name"
+          :error-text="fieldErrors.name"
+          :aria-invalid="fieldErrors.name ? 'true' : 'false'"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.name }"
+          @ion-input="name = String($event.detail.value ?? '')"
+        />
+        <ion-input
+          data-testid="expense-supplier-tax-id"
+          name="tax_id"
+          mode="md"
+          fill="outline"
+          label-placement="stacked"
+          autocapitalize="characters"
+          :spellcheck="false"
+          :label="$t('expense.suppliers.taxId')"
+          :value="taxId"
+          :error-text="fieldErrors.tax_id"
+          :aria-invalid="fieldErrors.tax_id ? 'true' : 'false'"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.tax_id }"
+          @ion-input="taxId = String($event.detail.value ?? '')"
+        />
+      </template>
+    </FormModal>
+  </section>
+</template>

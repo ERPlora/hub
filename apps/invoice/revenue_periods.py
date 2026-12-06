@@ -1,6 +1,6 @@
 """The periods of the revenue report (INVOICE-F44, INVOICE-F45), relative to the business's day so a panel declared once
-always reads the right month, and a given month or year (INVOICE-F46): where a period starts and ends, the last day
-counted so far and the same stretch of the period before it."""
+always reads the right month, and a given month, quarter, half or year (INVOICE-F46): where a period starts and ends, the
+last day counted so far and the same stretch of the period before it."""
 
 import calendar
 import datetime as dt
@@ -21,12 +21,15 @@ PERIOD_NAMES = (
     ("this_year", _("This year")),
 )
 
-#: A given month («2026-10») or year («2025»), asked instead of one of the report's periods.
-GIVEN = r"^2\d{3}(-(0[1-9]|1[0-2]))?$"
-#: A month or a year asked that has not started yet on the business's calendar: it has nothing to count.
+#: A given month («2026-10»), quarter («2026-Q1»), half («2026-H2») or year («2025»), asked instead of one of the
+#: report's periods.
+GIVEN = r"^2\d{3}(-(0[1-9]|1[0-2]|Q[1-4]|H[12]))?$"
+#: A period asked that has not started yet on the business's calendar: it has nothing to count.
 NOT_STARTED = "invoice.revenue_not_started"
 #: How many months each period spans, which is also how far back the period before it starts.
 _MONTHS = {"this_month": 1, "last_month": 1, "this_quarter": 3, "this_year": 12}
+#: How many months a given quarter («Q») or half («H») spans.
+_SPANS = {"Q": 3, "H": 6}
 
 
 @dataclass(frozen=True)
@@ -57,18 +60,30 @@ def _start(period: str, today: dt.date) -> dt.date:
 
 
 def resolve(period: str, today: dt.date) -> Resolved:
-    """``period`` as of the business's ``today``: one of the report's, or a given month or year, compared with the month
-    or the year before; a finished period is counted whole."""
+    """``period`` as of the business's ``today``: one of the report's, or a given month, quarter, half or year, compared
+    with the one before; a finished period is counted whole."""
     if period in _MONTHS:
         return _spanning(_start(period, today), _MONTHS[period], today)
     if not re.match(GIVEN, period):
         raise ValueError(f"unknown revenue period: {period}")
-    year, _dash, month = period.partition("-")
-    start = dt.date(int(year), int(month or 1), 1)
+    year, _dash, part = period.partition("-")
+    first_month, months = _given(part)
+    start = dt.date(int(year), first_month, 1)
     if start > today:
-        message = str(_("That month or year has not started yet."))
+        message = str(_("That period has not started yet."))
         raise InvalidPayload(message, code=NOT_STARTED, fields={"period": message})
-    return _spanning(start, 1 if month else 12, today)
+    return _spanning(start, months, today)
+
+
+def _given(part: str) -> tuple[int, int]:
+    """The first month and how many months a given period spans, from what follows its year: a month, a quarter, a
+    half or nothing, the whole year."""
+    if not part:
+        return 1, 12
+    if part[0] in _SPANS:
+        months = _SPANS[part[0]]
+        return (int(part[1]) - 1) * months + 1, months
+    return int(part), 1
 
 
 def _spanning(start: dt.date, months: int, today: dt.date) -> Resolved:

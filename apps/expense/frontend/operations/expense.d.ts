@@ -1,0 +1,143 @@
+export type ExpenseStatus = 'reading' | 'to_review' | 'confirmed';
+export type ExpenseKind = 'invoice' | 'receipt';
+export type ExpenseCategory = 'goods' | 'supplies' | 'rent' | 'services' | 'repairs' | 'insurance' | 'marketing' | 'transport' | 'bank_fees' | 'other';
+export type ReadingFailure = 'quota' | 'unsupported' | 'too_large' | 'unreadable' | 'unavailable' | '';
+export type BalancePeriod = 'this_month' | 'last_month' | 'this_quarter' | 'this_year'
+  | `${number}-${number}` | `${number}-Q${number}` | `${number}-H${number}` | `${number}`;
+export type PreviewKind = 'image' | 'pdf' | 'text' | 'table' | 'json' | 'audio' | 'video' | '';
+
+export interface TaxLine {
+  base: number;
+  rate: string;
+  tax: number;
+}
+
+export interface ExpenseRow {
+  id: string;
+  status: ExpenseStatus;
+  kind: ExpenseKind;
+  supplier_name: string;
+  supplier_tax_id: string;
+  number: string;
+  issue_date: string | null;
+  base: number;
+  vat: number;
+  total: number;
+  category: ExpenseCategory | '';
+  paid: boolean;
+  due_date: string | null;
+  registry_year: number | null;
+  registry_number: number | null;
+  reading_failure: ReadingFailure;
+  possible_duplicate: boolean;
+  file_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExpenseDetail extends ExpenseRow {
+  supplier: { id: string; name: string; tax_id: string } | null;
+  vat_breakdown: TaxLine[];
+  withholding_rate: string | null;
+  withholding_amount: number;
+  duplicates: { id: string; status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null; total: number }[];
+  document: { name: string; content_type: string; size: number };
+  confirmed_at: string | null;
+}
+
+export interface ExpensePage {
+  rows: ExpenseRow[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface ExpenseListInput {
+  limit?: number;
+  offset?: number;
+  search?: string;
+  status?: ExpenseStatus;
+  kind?: ExpenseKind;
+  category?: ExpenseCategory;
+  paid?: boolean;
+  supplier_id?: string;
+  date_from?: string;
+  date_to?: string;
+}
+
+export interface ExpensePatchInput {
+  id: string;
+  kind?: ExpenseKind;
+  supplier_name?: string;
+  supplier_tax_id?: string;
+  number?: string;
+  issue_date?: string | null;
+  vat_breakdown?: { base: number | null; rate: string; tax: number | null }[];
+  withholding_rate?: string | null;
+  withholding_amount?: number | null;
+  total?: number | null;
+  category?: ExpenseCategory | null;
+  paid?: boolean;
+  due_date?: string | null;
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  tax_id: string;
+  expense_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Balance {
+  period: BalancePeriod;
+  date_from: string;
+  date_to: string;
+  income: number | null;
+  expenses: number | null;
+  result: number | null;
+  vat_output: number | null;
+  vat_input: number | null;
+  vat_due: number | null;
+  vat_to_offset: number | null;
+  payable: number | null;
+  payable_count: number;
+  expense_count: number;
+}
+
+export interface BalanceBreakdown {
+  period: BalancePeriod;
+  date_from: string;
+  date_to: string;
+  categories: { category: ExpenseCategory | ''; amount: number | null; count: number }[];
+  upcoming: { id: string; supplier_name: string; number: string; due_date: string; total: number | null; overdue: boolean }[];
+}
+
+declare module '@erplora/ui/sdk' {
+  interface Operations {
+    'expense.expense.list': { input: ExpenseListInput; output: ExpensePage };
+    'expense.expense.get': { input: { id: string }; output: ExpenseDetail };
+    'expense.expense.file': {
+      input: { id: string; inline?: boolean };
+      output: { name: string; content_type: string; size: number; preview: PreviewKind; key: string };
+    };
+    'expense.expense.upload': {
+      input: { name: string; content_base64: string };
+      output: { expense: ExpenseDetail; existing: boolean };
+    };
+    'expense.expense.update': { input: ExpensePatchInput; output: ExpenseDetail };
+    'expense.expense.confirm': { input: { id: string; other_invoice?: boolean }; output: ExpenseDetail };
+    'expense.expense.discard': { input: { id: string }; output: { id: string } };
+    'expense.expense.mark_paid': { input: { id: string }; output: ExpenseDetail };
+    'expense.reading.retry': { input: { id: string }; output: ExpenseDetail };
+    'expense.supplier.list': {
+      input: { limit?: number; offset?: number; search?: string };
+      output: { rows: Supplier[]; total: number; limit: number; offset: number };
+    };
+    'expense.supplier.get': { input: { id: string }; output: Supplier };
+    'expense.supplier.update': { input: { id: string; name?: string; tax_id?: string }; output: Supplier };
+    'expense.balance.summary': { input: { period?: BalancePeriod }; output: Balance };
+    'expense.balance.breakdown': { input: { period?: BalancePeriod }; output: BalanceBreakdown };
+  }
+}

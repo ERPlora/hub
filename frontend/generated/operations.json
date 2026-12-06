@@ -3674,5 +3674,65 @@
   "reports.block.unpin": {
     "method": "post",
     "path": "/api/reports/blocks/unpin"
+  },
+  "expense.expense.list": {
+    "method": "get",
+    "path": "/api/expense/expenses"
+  },
+  "expense.expense.get": {
+    "method": "get",
+    "path": "/api/expense/expenses/detail"
+  },
+  "expense.expense.file": {
+    "method": "get",
+    "path": "/api/expense/expenses/file"
+  },
+  "expense.expense.upload": {
+    "method": "post",
+    "path": "/api/expense/expenses/upload"
+  },
+  "expense.expense.update": {
+    "method": "post",
+    "path": "/api/expense/expenses/update"
+  },
+  "expense.expense.confirm": {
+    "method": "post",
+    "path": "/api/expense/expenses/confirm"
+  },
+  "expense.expense.discard": {
+    "method": "post",
+    "path": "/api/expense/expenses/discard"
+  },
+  "expense.expense.mark_paid": {
+    "method": "post",
+    "path": "/api/expense/expenses/mark_paid"
+  },
+  "expense.reading.retry": {
+    "method": "post",
+    "path": "/api/expense/expenses/read_again"
+  },
+  "expense.supplier.list": {
+    "method": "get",
+    "path": "/api/expense/suppliers"
+  },
+  "expense.supplier.get": {
+    "method": "get",
+    "path": "/api/expense/suppliers/detail"
+  },
+  "expense.supplier.update": {
+    "method": "post",
+    "path": "/api/expense/suppliers/update"
+  },
+  "expense.balance.summary": {
+    "method": "get",
+    "path": "/api/expense/balance"
+  },
+  "expense.balance.breakdown": {
+    "method": "get",
+    "path": "/api/expense/balance/breakdown"
+  },
+  "expense.folder.list": {
+    "method": "get",
+    "path": "/api/expense/folder"
   }
 }

@@ -4,6 +4,7 @@ ends, the last day counted so far, and the same stretch of the period before it,
 import datetime as dt
 
 import pytest
+from django.utils import translation
 from live.errors import InvalidPayload
 
 from apps.invoice.revenue_periods import NOT_STARTED, resolve
@@ -66,23 +67,39 @@ def test_a_given_month_or_year_is_resolved_on_the_business_day(period, today, ex
     assert stretches(resolve(period, today)) == expected
 
 
-@pytest.mark.parametrize("period", ["2027", "2027-01", "2026-12"])
-def test_a_month_or_a_year_that_has_not_started_is_refused(period):
-    with pytest.raises(InvalidPayload) as refused:
+@pytest.mark.parametrize(
+    ("period", "today", "expected"),
+    [
+        # The first quarter, finished: whole, against the whole last quarter of the year before.
+        ("2026-Q1", D(2026, 12, 18), (D(2026, 1, 1), D(2026, 3, 31), D(2026, 3, 31), D(2025, 10, 1), D(2025, 12, 31), D(2025, 12, 31))),
+        # The quarter under way runs up to today, against the same days of the quarter before.
+        ("2026-Q4", D(2026, 12, 18), (D(2026, 10, 1), D(2026, 12, 31), D(2026, 12, 18), D(2026, 7, 1), D(2026, 9, 30), D(2026, 9, 18))),
+        ("2025-Q3", D(2026, 12, 18), (D(2025, 7, 1), D(2025, 9, 30), D(2025, 9, 30), D(2025, 4, 1), D(2025, 6, 30), D(2025, 6, 30))),
+        # The first half's half before is the second of the year before.
+        ("2026-H1", D(2026, 12, 18), (D(2026, 1, 1), D(2026, 6, 30), D(2026, 6, 30), D(2025, 7, 1), D(2025, 12, 31), D(2025, 12, 31))),
+        ("2026-H2", D(2026, 12, 18), (D(2026, 7, 1), D(2026, 12, 31), D(2026, 12, 18), D(2026, 1, 1), D(2026, 6, 30), D(2026, 6, 18))),
+        ("2025-H2", D(2026, 12, 18), (D(2025, 7, 1), D(2025, 12, 31), D(2025, 12, 31), D(2025, 1, 1), D(2025, 6, 30), D(2025, 6, 30))),
+    ],
+)
+def test_a_given_quarter_or_half_is_resolved_on_the_business_day(period, today, expected):
+    assert stretches(resolve(period, today)) == expected
+
+
+@pytest.mark.parametrize("period", ["2027", "2027-01", "2026-12", "2027-Q1", "2027-H1"])
+def test_a_period_that_has_not_started_is_refused(period):
+    with translation.override("en"), pytest.raises(InvalidPayload) as refused:
         resolve(period, D(2026, 11, 30))
     assert refused.value.code == NOT_STARTED == "invoice.revenue_not_started"
-    assert set(refused.value.fields) == {"period"}
+    assert refused.value.fields == {"period": "That period has not started yet."}
 
 
-@pytest.mark.parametrize("period", ["next_week", "2026-13", "2026-1", "1999", "26-10"])
+@pytest.mark.parametrize("period", ["next_week", "2026-13", "2026-1", "1999", "26-10", "2026-Q5", "2026-Q0", "2026-H3", "2026Q1", "2026-S1"])
 def test_an_unknown_period_is_refused(period):
     with pytest.raises(ValueError, match=period):
         resolve(period, D(2026, 12, 18))
 
 
 def test_every_period_has_the_name_its_screen_gives_it():
-    from django.utils import translation
-
     from apps.invoice.revenue_periods import PERIOD_NAMES, PERIODS
 
     assert [code for code, _ in PERIOD_NAMES] == list(PERIODS)
