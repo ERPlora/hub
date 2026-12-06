@@ -129,9 +129,10 @@ class StaffConfig(LiveAppConfig):
         videos={"es": "7taPYc-k-qs", "en": "nJ9BqRfPEjk"},
         flow_videos={
             "STAFF-F01": {"es": ["Gk4r1B106fg"], "en": ["nwm7h2QLwqg"]},
-            "STAFF-F02": {"es": ["Gk4r1B106fg"], "en": ["nwm7h2QLwqg"]},
+            "STAFF-F02": {"es": ["Gk4r1B106fg", "08Ll0QjspRs"], "en": ["nwm7h2QLwqg", "h4rilfvjTsM"]},
             "STAFF-F03": {"es": ["LtnOnUQgr4A"], "en": ["HJOfAE_-p5c"]},
             "STAFF-F04": {"es": ["sLq3eX0EGo0"], "en": ["P--8qxE9jec"]},
+            "STAFF-F05": {"es": ["08Ll0QjspRs"], "en": ["h4rilfvjTsM"]},
             "STAFF-F06": {"es": ["Gk4r1B106fg"], "en": ["nwm7h2QLwqg"]},
             "STAFF-F08": {"es": ["wTNTqelgVUc"], "en": ["uAYP1JX9JFA"]},
             "STAFF-F17": {"es": ["0LsycLDgSbE"], "en": ["TZviOQ5zg_o"]},

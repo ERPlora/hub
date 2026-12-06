@@ -125,6 +125,7 @@ class ReservationConfig(LiveAppConfig):
     help = Help(
         videos={"es": "6-9Ca12M6o0", "en": "WlNYEi3jCjU"},
         flow_videos={
+            "RESERVATION-F01": {"es": ["Uh7w8mGy74A"], "en": ["srqIM-3_ITY"]},
             "RESERVATION-F02": {"es": ["AL8cmSYK11k"], "en": ["ZOUn-FIILR4"]},
             "RESERVATION-F03": {"es": ["bdFYu4Joc3w"], "en": ["Frt5bMCp6lo"]},
             "RESERVATION-F04": {"es": ["bdFYu4Joc3w"], "en": ["Frt5bMCp6lo"]},

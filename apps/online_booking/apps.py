@@ -81,5 +81,7 @@ class OnlineBookingConfig(LiveAppConfig):
         flow_videos={
             "ONLINE_BOOKING-F01": {"es": ["yeM0K-_rEaY"], "en": ["msNJQYsx-rg"]},
             "ONLINE_BOOKING-F07": {"es": ["zY4sujWM2k8"], "en": ["f_w8NuRupjw"]},
+            "ONLINE_BOOKING-F10": {"es": ["2m2VVG3G5I8"], "en": ["Jp682R2ZYFc"]},
+            "ONLINE_BOOKING-F11": {"es": ["2m2VVG3G5I8"], "en": ["Jp682R2ZYFc"]},
         },
     )
