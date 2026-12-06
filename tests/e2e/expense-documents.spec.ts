@@ -84,10 +84,8 @@ async function captureLinkedPages(page: Page): Promise<void> {
   await page.goto('/expense?tab=suppliers');
   await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
   await snapAtSizes(page, 'expense-suppliers');
-  await page.goto('/files');
-  const folder = shown(page).getByTestId('files-app-expense');
-  await expect(folder).toBeVisible();
-  await folder.scrollIntoViewIfNeeded();
+  await page.goto('/files?shown_by=expense');
+  await expect(shown(page).getByTestId('files-manager')).toContainText('expense-e2e.pdf');
   await snapAtSizes(page, 'expense-files');
   await page.goto('/');
   const panel = shown(page).getByTestId('expense-panel');
