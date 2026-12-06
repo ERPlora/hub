@@ -3,7 +3,7 @@
 // of the business's zone.
 import { describe, expect, it } from 'vitest';
 
-import { addDays, formatDay, formatDayInSentence, formatShortDate, formatTime, todayIn, wallNowIn, weekdayOf } from './clock';
+import { addDays, formatDay, formatDayInSentence, formatShortDate, formatTime, todayIn, weekdayOf } from './clock';
 
 // Wednesday 14 October 2026, 23:30 UTC = Thursday 15, 01:30 in Madrid.
 const LATE = new Date('2026-10-14T23:30:00Z');
@@ -12,7 +12,6 @@ describe('the book’s clock', () => {
   it('asks today and now of the business’s zone, not the device’s', () => {
     expect(todayIn('Europe/Madrid', LATE)).toBe('2026-10-15');
     expect(todayIn('UTC', LATE)).toBe('2026-10-14');
-    expect(wallNowIn('Europe/Madrid', LATE)).toBe('2026-10-15T01:30');
   });
 
   it('steps days on the calendar across months and the change of time', () => {

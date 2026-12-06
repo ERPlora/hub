@@ -30,11 +30,10 @@ type Day = { id: string; clock_in_at: string; clock_out_at: string | null; work_
 
 const clock = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hourCycle: 'h23', ...options });
-/** An instant as the screens say it on the business's clock. */
-const hour = (iso: string): string => clock({ hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-/** The same, with its day: `15/10/2026, 09:30`, as Tasks says a moment. */
-const moment = (iso: string): string =>
-  clock({ day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+/** An instant as the screens say it on the business's clock, as a time field writes it («9:30 AM»). */
+const hour = (iso: string): string => timeAsShown(wall(iso, 'T').slice(11));
+/** The same, with its day: `15/10/2026, 9:30 AM`, as Tasks says a moment. */
+const moment = (iso: string): string => `${clock({ day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))}, ${hour(iso)}`;
 /** The same in the form of the CSV and of a `datetime-local` field, `YYYY-MM-DD<separator>HH:MM`. */
 function wall(iso: string, separator: string): string {
   const parts = Object.fromEntries(

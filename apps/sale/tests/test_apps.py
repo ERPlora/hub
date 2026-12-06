@@ -371,6 +371,8 @@ TASK_VIDEOS = [
     (("SALE-F34",), "hGVDzQ5E0E0", "ZsUbgRPTcXs"),
     (("SALE-F35",), "xcjU2omEAI0", "EmgHg4RKKH0"),
     (("SALE-F36",), "vWyct5l3cNE", "j5pACMwpr98"),
+    (("SALE-F18",), "yZSiCnFPh8A", "0tmaLgyoP_w"),
+    (("SALE-F19",), "fSLSig0-6Mc", "TRR5KOsey3c"),
 ]
 
 

@@ -19,7 +19,6 @@ import {
   wallLength,
   todayIn,
   wallInput,
-  wallNowIn,
   weekDays,
   weekStart,
 } from './clock';
@@ -45,10 +44,6 @@ describe('the business clock', () => {
     const lateInUtc = new Date('2026-10-18T23:30:00Z');
     expect(todayIn('Europe/Madrid', lateInUtc)).toBe('2026-10-19');
     expect(todayIn('America/New_York', lateInUtc)).toBe('2026-10-18');
-  });
-
-  it('says the business’s wall clock now', () => {
-    expect(wallNowIn('Europe/Madrid', new Date('2026-10-18T23:30:00Z'))).toBe('2026-10-19T01:30');
   });
 
   it('steps days on the calendar, and a week starts on Monday', () => {

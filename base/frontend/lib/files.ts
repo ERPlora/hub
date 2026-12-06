@@ -59,7 +59,7 @@ export function cellText(value: SheetCell, locale: string, words: { yes: string;
   if (value instanceof Date) {
     const day = { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } as const;
     const timed = value.getUTCHours() || value.getUTCMinutes() || value.getUTCSeconds();
-    return new Intl.DateTimeFormat(locale, timed ? { ...day, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : day).format(value);
+    return new Intl.DateTimeFormat(locale, timed ? { ...day, hour: 'numeric', minute: '2-digit' } : day).format(value);
   }
   return value;
 }

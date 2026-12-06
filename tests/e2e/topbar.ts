@@ -122,19 +122,58 @@ export interface Box {
   height: number;
 }
 
-/** The title on the bar of the screen on view: its box, its words inside it and whether the bar cuts them with «…». */
-function titleOnTheBar(page: Page): Promise<{ box: Box; words: Box; cut: boolean }> {
+/** The title on the bar of the screen on view, as it reads. */
+export interface BarTitle {
+  /** Ionic's box of the title, and the box of its words inside it. */
+  box: Box;
+  words: Box;
+  /** The title's text as written, section included. */
+  text: string;
+  /** Its tooltip: the whole title, with its section. */
+  tooltip: string;
+  /** The words that break over two lines: none, in a bar that keeps them whole. */
+  split: string[];
+  /** Whether the bar shortens it (a word wider than its room, or more than its lines), and whether it draws «…» there. */
+  shortened: boolean;
+  dots: boolean;
+}
+
+/** The title on the bar of the screen on view: its boxes, its words broken over two lines and whether the bar shortens it. */
+export function titleOnTheBar(page: Page): Promise<BarTitle> {
   return topbar(page)
     .locator('ion-title')
     .evaluate((el) => {
       const inner = el.shadowRoot?.querySelector('.toolbar-title') ?? el;
+      const text = el.querySelector<HTMLElement>('.topbar-title') ?? (el as HTMLElement);
+      const range = document.createRange();
+      const lines = (): number => new Set([...range.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top))).size;
       const around = (node: Node): Box => {
-        const range = document.createRange();
         range.selectNodeContents(node);
         const { x, y, width, height } = (range.getClientRects().length ? range : inner).getBoundingClientRect();
         return { x, y, width, height };
       };
-      return { box: around(inner), words: around(el), cut: inner.scrollWidth > inner.clientWidth };
+      const split: string[] = [];
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          if (lines() > 1) split.push(word[0]);
+        }
+      }
+      const wide = text.scrollWidth > text.clientWidth + 1;
+      const tall = text.scrollHeight > text.clientHeight + 1;
+      const style = getComputedStyle(text);
+      const clamped = style.getPropertyValue('-webkit-line-clamp') !== 'none';
+      return {
+        box: around(inner),
+        words: around(el),
+        text: (text.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        tooltip: el.getAttribute('title') ?? '',
+        split,
+        shortened: wide || tall || inner.scrollWidth > inner.clientWidth,
+        dots: (!wide || style.textOverflow === 'ellipsis') && (!tall || clamped),
+      };
     });
 }
 
@@ -151,11 +190,25 @@ export async function expectTitleCentred(page: Page, label: string): Promise<{ t
 /** On a narrow page, the title's words whole and as centred as the buttons let them: on the centre of its bar, or right beside
  *  «⋮», the first of them, once the help and the bell take the room they need. */
 export async function expectTitleWhole(page: Page, label: string): Promise<void> {
-  const { words, cut } = await titleOnTheBar(page);
+  const { words, split, shortened } = await titleOnTheBar(page);
   const toolbar = (await topbar(page).locator('ion-toolbar').boundingBox())!;
   const gap = (await topbarMore(page).boundingBox())!.x - (words.x + words.width);
-  expect(cut, `${label}: the title is whole`).toBe(false);
+  expect(split, `${label}: no word of the title broken over two lines`).toEqual([]);
+  expect(shortened, `${label}: the title is whole`).toBe(false);
   expect(gap, `${label}: the title ends before the buttons`).toBeGreaterThanOrEqual(0);
   const asCentred = Math.abs(centre(words) - centre(toolbar)) <= 4 || gap <= 8;
   expect(asCentred, `${label}: the title is as centred as the buttons let it (${Math.round(gap)} px from them)`).toBe(true);
+}
+
+/** The title of the bar in whole words: none broken over two lines. When the bar has no room for it, it ends in «…»
+ *  and its tooltip holds `title` whole. */
+export async function expectTitleInWholeWords(page: Page, label: string, title: string): Promise<BarTitle> {
+  const read = await titleOnTheBar(page);
+  expect(read.text, `${label}: the title on the bar`).toContain(title);
+  expect(read.split, `${label}: no word of «${read.text}» broken over two lines`).toEqual([]);
+  if (read.shortened) {
+    expect(read.dots, `${label}: «${read.text}» shortened, with «…»`).toBe(true);
+    expect(read.tooltip, `${label}: the tooltip of «${read.text}», whole`).toContain(title);
+  }
+  return read;
 }

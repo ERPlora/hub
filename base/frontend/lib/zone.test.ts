@@ -1,11 +1,11 @@
 // hub#687: the business's clock on a screen, as `base.business.get` says it (the hub's zone): followed live, one
 // subscription for the whole tab however many pieces ask, and unknown until the business answers: never a zone written
 // by hand.
-import { afterEach, describe, expect, it } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, effectScope, h } from 'vue';
 
 import { business, BYE, errorFrame, flush, HELLO, mountBase } from '../__tests__/mount-base';
-import { todayIn, useBusinessClock, useBusinessZone } from './zone';
+import { todayIn, useBusinessClock, useBusinessZone, useWallNow, wallClockIn } from './zone';
 
 const Probe = defineComponent({
   setup() {
@@ -28,6 +28,39 @@ describe('todayIn', () => {
   it('is the device’s day while the zone is not known, or is none the browser knows', () => {
     const device = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(NIGHT);
     expect([todayIn(undefined, NIGHT), todayIn('Mars/Olympus', NIGHT)]).toEqual([device, device]);
+  });
+});
+
+describe('wallClockIn', () => {
+  const NIGHT = new Date('2026-11-24T23:30:00Z');
+
+  it('is the day and the 24-hour time the clock of the zone shows, as a datetime-local field takes them', () => {
+    expect([wallClockIn('Atlantic/Canary', NIGHT), wallClockIn('Europe/Madrid', NIGHT)]).toEqual(['2026-11-24T23:30', '2026-11-25T00:30']);
+    expect(wallClockIn('America/New_York', Date.parse('2026-11-24T17:05:00Z'))).toBe('2026-11-24T12:05');
+  });
+
+  it('is the device’s clock while the zone is not known, or is none the browser knows', () => {
+    const device = new Date(NIGHT.getTime() - NIGHT.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    expect([wallClockIn(undefined, NIGHT), wallClockIn('Mars/Olympus', NIGHT)]).toEqual([device, device]);
+  });
+});
+
+describe('useWallNow', () => {
+  it('is the time, today and now on the clock of the zone, a minute later each minute, and stops when what asked for it goes', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      // 22:59 UTC is a minute to midnight in Madrid in December (UTC+1).
+      vi.setSystemTime(new Date('2026-12-06T22:59:30Z'));
+      const scope = effectScope();
+      const { clock, today, now } = scope.run(() => useWallNow(() => 'Europe/Madrid'))!;
+      expect([clock.value.toISOString(), today.value, now.value]).toEqual(['2026-12-06T22:59:30.000Z', '2026-12-06', '2026-12-06T23:59']);
+      vi.advanceTimersByTime(60_000);
+      expect([clock.value.toISOString(), today.value, now.value]).toEqual(['2026-12-06T23:00:30.000Z', '2026-12-07', '2026-12-07T00:00']);
+      scope.stop();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

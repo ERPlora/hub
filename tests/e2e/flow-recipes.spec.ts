@@ -13,24 +13,17 @@ import { shot } from './captures';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { confirmDialog, signedIn } from './flow-helpers';
+import { confirmDialog, deleteRecipeFlow, OLDER_RECIPE as OLDER, RECIPE as REF, signedIn } from './flow-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 
-const REF = 'appointment/customer_cancelled';
-const OLDER = '0'.repeat(64);
 const FACTORY = 'Fill the gap when a customer cancels';
 
 const card = (page: Page, part: string) => shown(page).locator(`[data-testid="flow-recipe-${part}-${REF}"]`);
 const built = (column: string): string =>
   psql(`select ${column} from flow_flow where recipe = '${REF}' and deleted_at is null`);
 
-function cleanUp(): void {
-  const flows = `select id from flow_flow where recipe = '${REF}'`;
-  psql([`delete from flow_flowrun where flow_id in (${flows})`, `delete from flow_flow where id in (${flows})`].join('; '));
-}
-
-test.beforeEach(cleanUp);
-test.afterAll(cleanUp);
+test.beforeEach(deleteRecipeFlow);
+test.afterAll(deleteRecipeFlow);
 
 for (const viewport of VIEWPORTS) {
   test(`the ready-made automations the apps bring at ${viewport.label}`, async ({ browser }) => {

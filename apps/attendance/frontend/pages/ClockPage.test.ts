@@ -2,7 +2,7 @@
 // is <time>», the state of the day, the running time since the clock-in, the one button of the moment
 // (Clock in, or Start/End break and Clock out), «Today» (Worked and Breaks, running) and «Recent days».
 // Everything comes live (`attendance.record.current`, `attendance.settings.get`); a command answers with
-// the server's time («Clocked in at 09:00.») or the server's refusal, and the screen follows the stream.
+// the server's time («Clocked in at 9:00 AM.») or the server's refusal, and the screen follows the stream.
 // Whether this device is the counter POS or someone's own phone is the platform's (`base.device.current`,
 // BASE-F62), followed live as the other two.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -107,7 +107,7 @@ async function setup(
     await m.result('attendance.settings.get', settings);
     await m.result('base.device.current', thisDevice(device.mode));
   }
-  const text = (id: string) => m.find(id).exists() ? m.find(id).text() : null;
+  const text = (id: string) => m.find(id).exists() ? m.find(id).text().replace(/\s+/g, ' ') : null;
   const has = (id: string) => m.find(id).exists();
   return { ...m, text, has };
 }
@@ -121,7 +121,7 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
   it('greets by the staff record’s name, tells the time and offers «Clock in»', async () => {
     const s = await setup();
     expect(s.text('attendance-clock-greeting')).toBe('Hello, Ana López');
-    expect(s.text('attendance-clock-now')).toBe('It is 10:30');
+    expect(s.text('attendance-clock-now')).toBe('It is 10:30 AM');
     expect(s.text('attendance-clock-status')).toBe('You are clocked out');
     expect(s.text('attendance-clock-in')).toContain('Clock in');
     expect([s.has('attendance-clock-out'), s.has('attendance-break-start'), s.has('attendance-clock-timer')]).toEqual([false, false, false]);
@@ -136,26 +136,26 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
 
   it('an open day: since when, the running time and today’s worked time tick by themselves', async () => {
     const s = await setup(OPEN);
-    expect(s.text('attendance-clock-status')).toBe('Clocked in since 09:00');
+    expect(s.text('attendance-clock-status')).toBe('Clocked in since 9:00 AM');
     expect(s.text('attendance-clock-timer')).toBe('1:30:00');
     expect(s.text('attendance-clock-today-worked')).toContain('1:30');
     vi.advanceTimersByTime(61_000);
     await flush();
     expect(s.text('attendance-clock-timer')).toBe('1:31:01');
-    expect(s.text('attendance-clock-now')).toBe('It is 10:31');
+    expect(s.text('attendance-clock-now')).toBe('It is 10:31 AM');
     expect(s.text('attendance-clock-today-worked')).toContain('1:31');
     expect([s.has('attendance-break-start'), s.has('attendance-clock-out'), s.has('attendance-clock-in')]).toEqual([true, true, false]);
   });
 
   it('lists the recent days with their times, worked time and status', async () => {
     const s = await setup(OPEN);
-    const rows = s.wrapper.findAll('[data-testid="attendance-clock-recent-row"]').map((row) => row.text());
+    const rows = s.wrapper.findAll('[data-testid="attendance-clock-recent-row"]').map((row) => row.text().replace(/\s+/g, ' '));
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toContain('09:00 – …');
+    expect(rows[0]).toContain('9:00 AM – …');
     // A status reads the same here as in Records (its column and its filter).
     expect(rows[0]).toContain('Open');
     expect(rows[0]).not.toContain('In progress');
-    expect(rows[1]).toContain('09:00 – 17:00');
+    expect(rows[1]).toContain('9:00 AM – 5:00 PM');
     expect(rows[1]).toContain('7:30');
     expect(rows[1]).toContain('Closed');
   });
@@ -167,7 +167,7 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
         today: { date: '2026-10-06', worked_seconds: 3600, break_seconds: 1800, running: 'break' },
       }),
     );
-    expect(s.text('attendance-clock-status')).toBe('On break since 10:00');
+    expect(s.text('attendance-clock-status')).toBe('On break since 10:00 AM');
     expect(s.has('attendance-break-end')).toBe(true);
     vi.advanceTimersByTime(60_000);
     await flush();
@@ -182,7 +182,7 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
     await flush();
     // The device mode is the server's to know: never in the payload.
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/attendance/clock_in', query: {}, body: {} }]);
-    expect(s.text('attendance-clock-message')).toBe('Clocked in at 09:00.');
+    expect(s.text('attendance-clock-message')).toBe('Clocked in at 9:00 AM.');
   });
 
   it('a refusal says the server’s words', async () => {
@@ -204,10 +204,10 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
     });
     await click(s.find('attendance-break-start').element);
     await flush();
-    expect(s.text('attendance-clock-message')).toBe('Break started at 10:30.');
+    expect(s.text('attendance-clock-message')).toBe('Break started at 10:30 AM.');
     await click(s.find('attendance-clock-out').element);
     await flush();
-    expect(s.text('attendance-clock-message')).toBe('Clocked out at 17:00.');
+    expect(s.text('attendance-clock-message')).toBe('Clocked out at 5:00 PM.');
     expect(s.sent().map((c) => [c.path, c.body])).toEqual([
       ['/api/attendance/breaks/start', {}],
       ['/api/attendance/clock_out', {}],
@@ -225,7 +225,7 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
     await click(s.find('attendance-break-end').element);
     await flush();
     // The stream has not spoken yet: the answer of the command already rules the buttons.
-    expect(s.text('attendance-clock-status')).toBe('Clocked in since 09:00');
+    expect(s.text('attendance-clock-status')).toBe('Clocked in since 9:00 AM');
     expect([s.has('attendance-break-end'), s.has('attendance-break-start')]).toEqual([false, true]);
     // The stream's next result takes over again.
     await s.result('attendance.record.current', current(), {}, 2);
@@ -236,7 +236,7 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
     // The device is ten minutes behind the server.
     vi.setSystemTime(new Date('2026-10-06T08:20:00Z'));
     const s = await setup(OPEN);
-    expect(s.text('attendance-clock-now')).toBe('It is 10:30');
+    expect(s.text('attendance-clock-now')).toBe('It is 10:30 AM');
     expect(s.text('attendance-clock-timer')).toBe('1:30:00');
     expect(s.text('attendance-clock-today-worked')).toContain('1:30');
     vi.advanceTimersByTime(60_000);
@@ -258,7 +258,7 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
     answer(Response.json(day()));
     await flush();
     expect(s.sent()).toHaveLength(1);
-    expect(s.text('attendance-clock-message')).toBe('Clocked in at 09:00.');
+    expect(s.text('attendance-clock-message')).toBe('Clocked in at 9:00 AM.');
   });
 
   it('a stream failure takes the screen with «Retry»', async () => {
@@ -272,10 +272,10 @@ describe('ClockPage (ATTENDANCE-F01, F02)', () => {
   it('speaks Spanish', async () => {
     const s = await setup(OPEN, SETTINGS, 'es');
     expect(s.text('attendance-clock-greeting')).toBe('Hola, Ana López');
-    expect(s.text('attendance-clock-status')).toBe('Dentro desde las 09:00');
+    expect(s.text('attendance-clock-status')).toBe('Dentro desde las 9:00');
     expect(s.text('attendance-clock-out')).toContain('Fichar salida');
     // «Abierta», as Records names it, never «En curso».
-    const rows = s.wrapper.findAll('[data-testid="attendance-clock-recent-row"]').map((row) => row.text());
+    const rows = s.wrapper.findAll('[data-testid="attendance-clock-recent-row"]').map((row) => row.text().replace(/\s+/g, ' '));
     expect(rows[0]).toContain('Abierta');
     expect(rows[0]).not.toContain('En curso');
   });
@@ -363,22 +363,22 @@ describe("ClockPage on the business's clock (hub#779)", () => {
     // 07:00 and 08:30 UTC are 08:00 and 09:30 in the Canaries in October (UTC+1), an hour less than in Madrid.
     const open = day({ clock_in_at: '2026-10-06T07:00:00Z' });
     const s = await setup(current({ open, recent: [open] }), SETTINGS, 'en', 'Atlantic/Canary');
-    expect(s.text('attendance-clock-now')).toBe('It is 09:30');
-    expect(s.text('attendance-clock-status')).toBe('Clocked in since 08:00');
-    expect(s.wrapper.findAll('[data-testid="attendance-clock-recent-row"]')[0].text()).toContain('08:00 – …');
+    expect(s.text('attendance-clock-now')).toBe('It is 9:30 AM');
+    expect(s.text('attendance-clock-status')).toBe('Clocked in since 8:00 AM');
+    expect(s.wrapper.findAll('[data-testid="attendance-clock-recent-row"]')[0].text().replace(/\s+/g, ' ')).toContain('8:00 AM – …');
   });
 
   it('says since when a break started, when a day ended and what the server answered, on it', async () => {
     const onBreak = day({ break_started_at: '2026-10-06T08:00:00Z', break_count: 1, break_seconds: 1800 });
     const closed = day({ id: 'r0', work_date: '2026-10-05', clock_in_at: '2026-10-05T07:00:00Z', clock_out_at: '2026-10-05T15:00:00Z', status: 'closed' });
     const s = await setup(current({ open: onBreak, recent: [closed] }), SETTINGS, 'en', 'Atlantic/Canary');
-    expect(s.text('attendance-clock-status')).toBe('On break since 09:00');
-    expect(s.find('attendance-clock-recent-row').text()).toContain('08:00 – 16:00');
+    expect(s.text('attendance-clock-status')).toBe('On break since 9:00 AM');
+    expect(s.find('attendance-clock-recent-row').text().replace(/\s+/g, ' ')).toContain('8:00 AM – 4:00 PM');
     const out = await setup(current(), SETTINGS, 'en', 'Atlantic/Canary');
     out.answerBy({ '/api/attendance/clock_in': [200, day()] });
     await click(out.find('attendance-clock-in').element);
     await flush();
-    expect(out.text('attendance-clock-message')).toBe('Clocked in at 08:00.');
+    expect(out.text('attendance-clock-message')).toBe('Clocked in at 8:00 AM.');
   });
 });
 

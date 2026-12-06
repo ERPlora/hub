@@ -60,6 +60,11 @@ const SWITCHED: ReadonlyArray<{ screen: string; open: string[]; whole?: string }
 /** How long a step that waits on the browser may take: a navigation, a scan of the page, a screenshot. */
 const STEP_MS = 30_000;
 
+/** The JavaScript a screen's page may hold, in MB: a page of its own holds a fraction of it. One page that loaded the
+ *  Hub screen after screen piled up gigabytes in its renderer, until Chrome cut every load of that page and its screen
+ *  never showed (hub#2874). */
+const PAGE_HEAP_MB = 400;
+
 /** The cuts of the walk already seen that wait on their issue: its fix removes the line. */
 const DECLARED: readonly DeclaredCut[] = [
   {
@@ -123,19 +128,34 @@ async function measured(page: Page, screen: string, whole?: string, sizes: reado
     out.push(...cuts);
     if (size.assistant) await withinTime(`closing the assistant beside ${where}`, undocked(page), STEP_MS);
   }
+  const held = await withinTime(`the memory of ${screen}`, heldMegabytes(page), STEP_MS);
+  expect(held, `the JavaScript the page of ${screen} holds, in MB`).toBeLessThan(PAGE_HEAP_MB);
   return out;
 }
 
-/** Opens `address`, with a time limit: Playwright sets none on a navigation in this suite. */
-const opened = (page: Page, address: string): Promise<unknown> =>
-  withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
+async function heldMegabytes(page: Page): Promise<number> {
+  const devtools = await page.context().newCDPSession(page);
+  try {
+    const { usedSize } = await devtools.send('Runtime.getHeapUsage');
+    return Math.round(usedSize / 1e6);
+  } finally {
+    await devtools.detach();
+  }
+}
+
+/** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), with a time limit: Playwright sets
+ *  none on a navigation in this suite. */
+async function opened(address: string): Promise<void> {
+  await withinTime(`closing the page before ${address}`, page.close(), STEP_MS);
+  page = await withinTime(`a new page for ${address}`, context.newPage(), STEP_MS);
+  await withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
+}
 
 /** The texts cut on the agenda «By professional», by day and by week, on the booked day, at each of `sizes`. */
-async function agendaCuts(page: Page, sizes: readonly Size[]): Promise<SeenCut[]> {
+async function agendaCuts(sizes: readonly Size[]): Promise<SeenCut[]> {
   const seen: SeenCut[] = [];
   for (const switched of SWITCHED) {
-    await page.setViewportSize(SIZES[0]);
-    await opened(page, addressOf('/appointment/agenda'));
+    await opened(addressOf('/appointment/agenda'));
     for (const testid of switched.open) await page.locator(`[data-testid=${testid}]:visible`).click({ timeout: STEP_MS });
     seen.push(...(await measured(page, switched.screen, switched.whole, sizes)));
   }
@@ -161,7 +181,7 @@ test.afterAll(async () => {
 
 test('the agenda «By professional», by day and by week, reads its customers and services whole at the three sizes @smoke', async () => {
   test.setTimeout(180_000);
-  const seen = await agendaCuts(page, SIZES);
+  const seen = await agendaCuts(SIZES);
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
@@ -170,20 +190,19 @@ test('every screen of one record the seed fills reads its texts whole, in Spanis
   expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
   const seen: SeenCut[] = [];
   for (const screen of recordScreens) {
-    await page.setViewportSize(SIZES[0]);
-    await opened(page, screen);
+    await opened(screen);
     seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
   }
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
 test('every screen of the salon and restaurant journeys reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
-  test.setTimeout(800_000);
-  await opened(page, '/');
+  test.setTimeout(1_200_000);
+  await opened('/');
   const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), journeyApps());
-  const seen = await agendaCuts(page, NIGHT_SIZES);
+  const seen = await agendaCuts(NIGHT_SIZES);
   for (const screen of screens) {
-    await opened(page, addressOf(screen));
+    await opened(addressOf(screen));
     seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
   }
   const { undeclared, gone } = againstDeclared(seen, DECLARED);

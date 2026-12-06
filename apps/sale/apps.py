@@ -160,6 +160,8 @@ class SaleConfig(LiveAppConfig):
             "SALE-F15": {"es": ["ADneSwlsnlg"], "en": ["8vLwV_6ILUQ"]},
             "SALE-F16": {"es": ["pFFSYoohjuk"], "en": ["_eMbZDJpfyw"]},
             "SALE-F17": {"es": ["NjZnHKLUZuo"], "en": ["vSfuoQaudRw"]},
+            "SALE-F18": {"es": ["yZSiCnFPh8A"], "en": ["0tmaLgyoP_w"]},
+            "SALE-F19": {"es": ["fSLSig0-6Mc"], "en": ["TRR5KOsey3c"]},
             "SALE-F20": {
                 "es": ["C0jWNygnU0U", "GHkILBVV-Sk", "gtqSJWbcjQE"],
                 "en": ["3IQxiU3BnHU", "8IBXwlE-urA", "hRnc17QyZPA"],
