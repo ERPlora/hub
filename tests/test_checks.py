@@ -510,6 +510,21 @@ def test_the_frontend_checks_fail_naming_what_the_tree_lacks_and_did_not_borrow(
     assert named == lacking, output[-4000:]
 
 
+def test_without_pnpm_the_frontend_checks_name_the_node_modules_the_tree_could_not_install(tmp_path, monkeypatch, capsys):
+    """A machine without pnpm, as the CI's Python job: the command names what the tree lacks instead of stopping on a
+    traceback."""
+    helper = load_helper()
+    lender = tmp_path / "checkout"
+    (lender / "node_modules").mkdir(parents=True)
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    monkeypatch.chdir(tree)
+    monkeypatch.setenv("PATH", str(tmp_path / "no-programs"))
+    helper.install(lender)
+    assert helper.frontend_failed([PROBE_TS], [], {}) is True
+    assert f"node_modules: run {FIXES['node_modules']}" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize(
     "probe, text",
     [

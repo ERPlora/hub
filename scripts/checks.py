@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -119,6 +120,9 @@ def install(lender: Path) -> None:
     if Path("node_modules").exists() or not (lender / "node_modules").is_dir():
         return
     command = ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"]
+    if shutil.which(command[0]) is None:
+        print("checks: pnpm is not installed, so the tree has no node_modules of its own", flush=True)
+        return
     done = subprocess.run(command, capture_output=True, text=True, check=False)
     if done.returncode != 0:
         print(f"checks: {' '.join(command)} failed:\n{done.stdout}{done.stderr}", flush=True)
