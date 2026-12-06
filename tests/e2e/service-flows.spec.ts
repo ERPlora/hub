@@ -136,8 +136,10 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await capture('SERVICE-F02');
       await page.locator('[data-testid=service-form-submit]').click();
       await expect(page.locator('ion-modal[data-testid=service-form]')).toBeHidden();
-      await expect(row).toContainText('€25.00');
-      await expect(row).toContainText('From');
+      await expectInOpenedRow(page, row, async (opened) => {
+        await expect(opened.getByText('€25.00').first()).toBeVisible(ONE_LOOK);
+        await expect(opened.getByText('From').first()).toBeVisible(ONE_LOOK);
+      });
       await noHorizontalScroll(page, `services ${vp.label}`);
       await capture('SERVICE-F03');
 
@@ -174,13 +176,13 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await panel.locator('[data-testid=service-services-filters-close]').click();
       await expect(panel).toBeHidden();
       await filterBy(page, 'service-services', 'status', 'Archived');
-      await expect(row).toContainText('Archived');
+      await expectInOpenedRow(page, row, (opened) => expect(opened.getByText('Archived', { exact: true }).first()).toBeVisible(ONE_LOOK));
       await capture('SERVICE-F05');
       await rowAction(page, 'service-services', serviceId, 'restore');
       await expect(row).toHaveCount(0);
       expect(psql(`select is_active from service_service where id = '${serviceId}'`)).toBe('t');
       await clearFilters(page, 'service-services');
-      await expect(row).toContainText('Active');
+      await expectInOpenedRow(page, row, (opened) => expect(opened.getByText('Active', { exact: true }).first()).toBeVisible(ONE_LOOK));
 
       // SERVICE-F08: deleting the category says how many services it leaves without one.
       await page.goto(`${A}/service/categories`);

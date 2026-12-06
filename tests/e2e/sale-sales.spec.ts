@@ -16,7 +16,7 @@ import { cleanInventory, createProduct, pick } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { refundAll } from './sale-approval-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, type SaleOut, shots, stamp } from './sale-helpers';
-import { openedRow } from './opened-row';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 
 const SKU = `E2E-SAL-${stamp()}`;
 let cash: SaleOut;
@@ -143,7 +143,7 @@ test('SALE-F28 and F03: a sale paid in cash and by card says both under «Paymen
   await payment.locator(`[data-testid=sales-table-filter-payment_method_name-option][data-value="${cashName}"]`).click();
   await panel.locator('[data-testid=sales-table-filters-apply]').click();
   await expect(row(page, card)).toHaveCount(0);
-  await expect(row(page, split)).toContainText(BOTH_METHODS);
+  await expectInOpenedRow(page, row(page, split), (opened) => expect(opened.getByText(BOTH_METHODS).first()).toBeVisible(ONE_LOOK));
   await expect(row(page, cash)).toBeVisible();
 });
 
