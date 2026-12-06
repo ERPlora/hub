@@ -4,11 +4,11 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { appRow } from './helpers';
 
-/** The `ion-toggle` of `id`'s row, in the list or on its card. */
+/** The `ion-toggle` of `id`'s row. */
 export const appSwitch = (page: Page, id: string): Locator => appRow(page, id).locator('ion-toggle');
 
-/** Why `id`'s switch cannot move, or what went wrong: under its state in the list, a line of its card. */
-export const appNote = (page: Page, id: string): Locator => appRow(page, id).locator('.data-table__cell-note, .data-table__card-note');
+/** Why `id`'s switch cannot move, or what went wrong: under the switch, in its row. */
+export const appNote = (page: Page, id: string): Locator => appRow(page, id).locator('.data-table__cell-note');
 
 /** Flips `id`'s switch as a person does: a tap on it. */
 export async function flipApp(page: Page, id: string): Promise<void> {

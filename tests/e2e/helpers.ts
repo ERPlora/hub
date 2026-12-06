@@ -176,9 +176,9 @@ const notAttached = (error: unknown): boolean => error instanceof Error && error
 /**
  * Scrolls to what `target` finds once it has stayed attached to the page through the scroll. Playwright's
  * `scrollIntoViewIfNeeded` takes the element once and keeps it (a click looks for it again; a scroll does not): right
- * after `page.setViewportSize`, a DataTable switches between its cards and its rows a frame or more later (its phone
- * breakpoint's `matchMedia`, #274), so a spec that checked the text in what the size before painted scrolls to an
- * element the list is replacing and fails with «Element is not attached to the DOM» (hub#1303). This looks for it
+ * after `page.setViewportSize`, a DataTable fits its columns to its new width a frame or more later (its box's
+ * `ResizeObserver`), so a spec that checked the text in what the size before painted scrolls to a cell the table is
+ * moving into or out of its opened row and fails with «Element is not attached to the DOM». This looks for it
  * again, as many times as the page paints it again (up to `SCROLL_REPAINTS`, then it fails saying so); any other error
  * fails the spec as before.
  */
