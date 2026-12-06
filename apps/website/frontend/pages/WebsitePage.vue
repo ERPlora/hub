@@ -31,6 +31,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import CategoryPicker from '../components/CategoryPicker.vue';
 import GalleryEditor from '../components/GalleryEditor.vue';
+import HeaderLogo from '../components/HeaderLogo.vue';
 import HoursEditor from '../components/HoursEditor.vue';
 import PalettePicker from '../components/PalettePicker.vue';
 import PreviewFrame from '../components/PreviewFrame.vue';
@@ -73,7 +74,7 @@ const upload = makeUploader((input) => uploadImage.run(input));
 /** The form: a copy of the site's draft, edited here; `saved` is what the server holds of it. */
 const draft = ref<SaveIn | null>(null);
 const saved = ref<SaveIn | null>(null);
-const previewKey = usePreviewReload(saved);
+const previewKey = usePreviewReload(saved, computed(() => site.value?.logo_url ?? null));
 /** The sections unfolded in the form. Kept here: Vue sets the group's `value` again on every render, and a constant
  * there folded the section being typed in at each keystroke (the field lost the focus, the page jumped). */
 const openSections = ref<string[]>(['topbar', 'hero']);
@@ -469,11 +470,9 @@ function setHoursShown(shown: boolean): void {
                       @ion-input="draft.content.topbar.name = text($event.detail.value)"
                     />
                   </ion-item>
-                  <ImageUpload
-                    v-model="draft.content.topbar.logo"
-                    :label="t('website.fields.logo')"
-                    :upload="upload"
-                    testid="website-image-logo"
+                  <HeaderLogo
+                    :url="site?.logo_url ?? ''"
+                    :from="site?.logo_from ?? 'none'"
                   />
                 </ion-list>
               </ion-accordion>

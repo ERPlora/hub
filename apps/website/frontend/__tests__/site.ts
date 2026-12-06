@@ -6,7 +6,7 @@ export const SITE: SiteOut = {
   template: 'classic',
   theme: { palette: 'ocean', custom: null, mode: 'auto' },
   content: {
-    topbar: { name: 'Pepe', logo: null },
+    topbar: { name: 'Pepe' },
     hero: { title: 'Fresh food', tagline: '', cover: null },
     about: { hidden: false, title: '', text: '', image: null },
     catalog: { hidden: false, title: '', source: null, category_ids: [], show_prices: true },
@@ -31,4 +31,6 @@ export const SITE: SiteOut = {
   updated_at: null,
   public_url: 'https://a.erplora.com/',
   reviews: { state: 'empty', rating: null, count: 0, fetched_at: null },
+  logo_url: '',
+  logo_from: 'none',
 };

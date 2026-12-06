@@ -171,7 +171,7 @@ describe('WebsitePage', () => {
     await s.wrapper.get('[data-testid="website-save"]').trigger('click');
     await settle();
     // The server keeps «Pepe» (it trims) and the site comes back live with it: the field keeps the space being typed.
-    await s.show({ ...SITE, content: { ...SITE.content, topbar: { name: 'Pepe', logo: null } } }, 2);
+    await s.show({ ...SITE, content: { ...SITE.content, topbar: { name: 'Pepe' } } }, 2);
     expect(s.control('website-field-topbar-name').value).toBe('Pepe ');
     expect(s.testid('website-save-state').text()).toBe('All changes saved');
     // Someone else's change does come in when nothing is pending here.

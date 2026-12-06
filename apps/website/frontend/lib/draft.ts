@@ -18,8 +18,7 @@ function unnamed(image: ImageRef): ImageRef {
 
 export function toDraft(site: SiteOut): SaveIn {
   const copy = copyOf({ template: site.template, theme: site.theme, content: site.content });
-  const { topbar, hero, about, gallery } = copy.content;
-  topbar.logo = topbar.logo && unnamed(topbar.logo);
+  const { hero, about, gallery } = copy.content;
   hero.cover = hero.cover && unnamed(hero.cover);
   about.image = about.image && unnamed(about.image);
   gallery.images = gallery.images.map(unnamed);

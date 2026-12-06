@@ -94,10 +94,17 @@
       "location": "Ubicación",
       "footer": "Pie de página"
     },
+    "logo": {
+      "business": "La página muestra el logo de tu negocio.",
+      "site": "Hasta que subas el logo de tu negocio, la página conserva el que tenía.",
+      "none": "Tu negocio aún no tiene logo: súbelo y la página lo mostrará.",
+      "change": "Cambiar el logo",
+      "upload": "Subir el logo"
+    },
     "fields": {
       "name": "Nombre del negocio",
       "nameHelp": "Déjalo vacío para usar el de Ajustes › Negocio.",
-      "logo": "Logotipo",
+      "logo": "Logo",
       "title": "Título",
       "tagline": "Lema",
       "cover": "Foto de portada",

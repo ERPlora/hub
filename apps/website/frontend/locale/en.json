@@ -94,6 +94,13 @@
       "location": "Location",
       "footer": "Footer"
     },
+    "logo": {
+      "business": "The page shows your business's logo.",
+      "site": "Until you upload your business's logo, the page keeps the one it had.",
+      "none": "Your business has no logo yet: upload it and the page will show it.",
+      "change": "Change the logo",
+      "upload": "Upload the logo"
+    },
     "fields": {
       "name": "Business name",
       "nameHelp": "Leave it empty to use the one in Settings › Business.",

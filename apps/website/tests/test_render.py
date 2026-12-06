@@ -224,7 +224,8 @@ def test_the_bar_paints_the_logo_it_is_given_never_one_the_content_still_names()
     # before, with a logo of its own in the bar, paints the one it is given.
     kept_before = full_content(topbar={"logo": {"id": str(uuid.uuid4()), "url": IMAGE_URL}})
     assert f'src="{IMAGE_URL}"' not in render(content=kept_before)
-    assert render(content=kept_before, logo=GALLERY_URLS[0]).count(f'class="ws-logo') == 1
+    given = render(content=kept_before, logo=GALLERY_URLS[0])
+    assert re.findall(r'<img class="ws-logo[^"]*" src="([^"]+)"', given) == [GALLERY_URLS[0]]
 
 
 def style_of(html: str) -> str:

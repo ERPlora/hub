@@ -42,8 +42,10 @@ export interface Theme {
 
 export interface TopbarSection {
   name: string;
-  logo: ImageRef | null;
 }
+
+/** Where the top bar's logo comes from: the business's (Settings › Business), the site's own of before, or none. */
+export type LogoFrom = 'business' | 'site' | 'none';
 
 export interface HeroSection {
   title: string;
@@ -152,6 +154,8 @@ export interface SiteOut extends SaveIn {
   updated_at: string | null;
   public_url: string;
   reviews: ReviewsStatusOut;
+  logo_url: string;
+  logo_from: LogoFrom;
 }
 
 export interface PreviewOut {
@@ -254,6 +258,7 @@ export interface PublicSiteOut {
   template: WebsiteTemplate;
   theme: Theme;
   content: Content;
+  logo_url: string;
 }
 
 declare module '@erplora/ui/sdk' {
