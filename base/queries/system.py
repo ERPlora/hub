@@ -10,7 +10,7 @@ from live.errors import NotFound
 from live.models import OutboxEvent
 from live.operations import AI, operation
 
-from base import system
+from base import event_words, system
 from base.apps_on import active_apps
 from base.models.relay import EventDelivery
 from base.permissions import ADMINISTER_HUB
@@ -80,14 +80,14 @@ def event_list(ctx: OperationContext, data: EventListIn) -> dict:
             "app_label"
         ):
             deliveries.setdefault(delivery.event_id, []).append(delivery)
-        return {"entries": [_log_entry(event, deliveries.get(event.pk, [])) for event in recent]}
+        return {"entries": [_log_entry(event, deliveries.get(event.pk, []), ctx.language) for event in recent]}
 
 
-def _log_entry(event: OutboxEvent, deliveries: list[EventDelivery]) -> dict:
+def _log_entry(event: OutboxEvent, deliveries: list[EventDelivery], language: str) -> dict:
     app = event.name.split(".", 1)[0]
     if not deliveries:
         detail = gettext("No app listens to it.") if event.delivered_at else gettext("Waiting to be handed to the apps.")
-        return _entry(event, app, "info", detail)
+        return _entry(event, app, "info", detail, language)
     statuses = {delivery.status for delivery in deliveries}
     if EventDelivery.Status.DEAD in statuses:
         level = "error"
@@ -95,14 +95,15 @@ def _log_entry(event: OutboxEvent, deliveries: list[EventDelivery]) -> dict:
         level = "warning"
     else:
         level = "info"
-    return _entry(event, app, level, " ".join(_delivery_detail(delivery) for delivery in deliveries))
+    return _entry(event, app, level, " ".join(_delivery_detail(delivery) for delivery in deliveries), language)
 
 
-def _entry(event: OutboxEvent, app: str, level: str, detail: str) -> dict:
+def _entry(event: OutboxEvent, app: str, level: str, detail: str, language: str) -> dict:
     return {
         "id": event.pk,
         "at": event.created_at,
         "level": level,
+        "label": event_words.said(event.name, language),
         "name": event.name,
         "app": app,
         "app_name": system.app_name(app),
@@ -160,7 +161,7 @@ def failed_event_list(ctx: OperationContext, data: FailedEventListIn) -> dict:
             data.offset : data.offset + data.limit
         ]
         on = active_apps(ctx.scope)
-        return {"items": [_failed_event(delivery, on) for delivery in page], "total": failed.count()}
+        return {"items": [_failed_event(delivery, on, ctx.language) for delivery in page], "total": failed.count()}
 
 
 @operation(
@@ -190,14 +191,15 @@ def failed_event_detail(ctx: OperationContext, data: FailedEventIn) -> dict:
     if delivery is None:
         raise NotFound(gettext("That failed event is no longer in the queue: refresh the list."))
     with translation.override(ctx.language):
-        return _failed_event(delivery, active_apps(ctx.scope))
+        return _failed_event(delivery, active_apps(ctx.scope), ctx.language)
 
 
-def _failed_event(delivery: EventDelivery, on: frozenset[str]) -> dict:
+def _failed_event(delivery: EventDelivery, on: frozenset[str], language: str) -> dict:
     source = delivery.event.name.split(".", 1)[0]
     return {
         "id": delivery.pk,
         "event_id": delivery.event_id,
+        "label": event_words.said(delivery.event.name, language),
         "name": delivery.event.name,
         "source_app": source,
         "source_app_name": system.app_name(source),

@@ -14,6 +14,8 @@ import {
   pinnable,
   tableOfChart,
   tableCell,
+  tableCells,
+  type TableOutput,
 } from './outputs';
 
 const CHART: ChartOutput = { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [10, null] };
@@ -69,6 +71,21 @@ describe('report outputs', () => {
     expect(tableCell(1234.5, 'es')).toBe('1.234,5');
     expect(tableCell(null, 'en')).toBe('—');
     expect(tableCell({ id: 1 }, 'en')).toBe('{"id":1}');
+  });
+
+  it('writes a column marked as amounts or percentages as its figures are written, and the rest as table values', () => {
+    const money = { currency: 'EUR', decimals: 2 };
+    const table: TableOutput = {
+      type: 'table',
+      columns: ['Method', 'Amount', 'Share', 'Tickets'],
+      rows: [['Card', 665.6, 97.1, 12], ['Cash', null, 2.9, 1]],
+      formats: { Amount: 'currency', Share: 'percent' },
+    };
+    expect(tableCells(table, 'es', money)).toEqual([
+      [{ text: 'Card', number: false }, { text: '665,60\u00a0€', number: true }, { text: '97,1 %', number: true }, { text: '12', number: true }],
+      [{ text: 'Cash', number: false }, { text: '—', number: false }, { text: '2,9 %', number: true }, { text: '1', number: true }],
+    ]);
+    expect(tableCells({ ...table, formats: undefined }, 'en', money)[0][1]).toEqual({ text: '665.6', number: true });
   });
 
   it('chooses the recovery that belongs to each calculation error', () => {

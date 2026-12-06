@@ -78,13 +78,16 @@ def test_a_code_that_fails_again_leaves_its_failure(door):
     assert (written.code, written.outcome, written.corrected) == ("still wrong", WRONG, False)
 
 
-def test_a_change_gives_the_model_the_block_s_request_and_code_to_rewrite(door):
+def test_a_change_asks_the_model_to_start_from_the_block_s_code_and_apply_only_the_change(door):
+    """What the block calculates stays what it answered: the change is said apart, never as a new thing to calculate."""
     fake = door(code("show.text('Sorted')"))
-    changing = writer.Asked(**{**ASKED.__dict__, "request": "Sales by day, lowest first", "before": ("Sales by day", "OLD")})
+    changing = writer.Asked(**{**ASKED.__dict__, "request": "lowest first", "before": ("Sales by day", "OLD")})
     writer.write("a", changing, lambda text: DONE)
     asked = fake.sent[0]["messages"][0]["content"]
-    assert "Sales by day, lowest first" in asked and "«Sales by day»" in asked and "OLD" in asked
-    assert "keep all the change does not touch" in asked
+    assert asked.startswith("Calculate: Sales by day\n") and "Calculate: lowest first" not in asked
+    assert "OLD" in asked and "«lowest first»" in asked
+    for said in ("Start from this code", "apply only this change", "same sources", "what it calculates", "same kind of output"):
+        assert said in asked, said
 
 
 @pytest.mark.parametrize(
@@ -100,3 +103,8 @@ def test_without_a_code_nothing_is_run_and_the_reason_is_said(door, answer, reas
     with pytest.raises(writer.NotWritten) as failed:
         writer.write("a", ASKED, lambda text: pytest.fail("nothing is run without a code"))
     assert failed.value.reason == reason
+
+
+def test_the_model_marks_the_columns_of_amounts_and_percentages_of_a_table_and_keeps_them_numbers():
+    for said in ('show.table(dataframe, formats={"<column>": "currency" | "percent"})', "kept as numbers"):
+        assert said in writer.WRITE, said

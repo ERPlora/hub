@@ -336,9 +336,10 @@ presupuesto y, con cambios, pregunta antes. Cargando: la forma de la hoja con l�
 dice «No se ha podido leer la ficha del cliente: escribe sus datos.».
 
 #### Numeración de presupuestos
-Ventana con el «Prefijo» y el «Formato del número» de los presupuestos de este año, con la ayuda del formato de las
-series debajo, y «Siguiente número: PRE-2026-000001». «Guardar» está en gris hasta que algo cambia; al guardar se cierra y
-un aviso dice «Numeración de presupuestos guardada: el próximo presupuesto será {número}». Un rechazo sale bajo su campo.
+Ventana con el «Prefijo» y el «Formato del número» de los presupuestos de este año, que se elige de la misma lista que el
+de una serie o se escribe en «Otro formato», con la ayuda del formato debajo, y «Siguiente número: PRE-2026-000001».
+«Guardar» está en gris hasta que algo cambia; al guardar se cierra y un aviso dice «Numeración de presupuestos guardada:
+el próximo presupuesto será {número}». Un rechazo sale bajo su campo.
 
 ### Series
 Las series con las que se numeran tus documentos, cada una con su código, su tipo, su año, su prefijo y el número
@@ -556,6 +557,13 @@ Pasos:
 9. La retención se ve en su A4, después del total: en una factura de 100 € más el 21 % de IVA con retención del 15 %,
    «TOTAL» 121,00 €, «Retención IRPF 15 %» -15,00 € y «Total a pagar» 106,00 €. La lista enseña el total de la
    factura.
+10. Con el asistente («hazle una factura a Carpintería Lema por dos horas de trabajo a 50 €»), antes de emitir nada sale
+   «¿Ejecutar esta acción?» con los datos de la factura y, en «Lo que va a pasar», la que va a salir: el «Siguiente
+   número» de su serie (la dicha, si no la predeterminada del año, si no «FACT»; no queda reservado), la «Fecha de
+   emisión» (hoy si no se ha dicho otra), la «Base imponible», el «Impuesto» y el «Total», calculados como al emitirla,
+   y, si lleva retención, la «Retención de IRPF» y el «Total a pagar». Escribe «CONFIRMAR» y pulsa «Ejecutar»: se emite
+   esa misma factura. Si otra factura toma ese número antes, no se emite nada y la tarjeta vuelve a salir con el
+   siguiente.
 Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
@@ -596,7 +604,9 @@ servidor no contesta, encima de la hoja sale «No se pudo crear la factura», qu
 encima de la hoja se avisa «No se pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea.»; la
 factura se emite igual, con el impuesto del territorio. Si la moneda no se puede leer, la hoja lo dice («No se ha podido
 leer la moneda del negocio», con el motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Emitir
-factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?».
+factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?». Pedida al asistente,
+lo que la emisión rechazaría (una retención en un tique, una fecha posterior a hoy o anterior a la última factura de su
+serie, una serie de rectificativas…) no saca la tarjeta: no se emite nada y el asistente dice por qué.
 Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique
@@ -826,10 +836,12 @@ Pantalla: Series
 Pasos:
 1. En **Facturación → Series**, pulsa **+**: se abre «Nueva serie de numeración».
 2. Escribe «Código» (mayúsculas, dígitos, guion o guion bajo), «Nombre», «Tipo de factura» (de F1 a R5),
-   «Año» (de entrada, el del negocio), «Prefijo» (vacío = el código), si quieres «Formato del número»
-   (los marcadores que admite salen debajo del campo; vacío, el número sale como «FACT-2026-000001») y
+   «Año» (de entrada, el del negocio), «Prefijo» (vacío = el código), si quieres «Formato del número» y
    «Siguiente número» (1 de entrada; otro para continuar la numeración de otro
-   sistema). Elige «Activa» y «Serie predeterminada».
+   sistema). Elige «Activa» y «Serie predeterminada». El formato se elige de una lista que dice el número
+   que saldría con el prefijo y el año: «FACT-2026-000001», el de entrada, «FACT-2026-0001», «FACT/2026/0001»
+   o «FACT20260001». Todos llevan el año y el prefijo, para que no se repitan números entre años ni entre
+   series. «Otro formato» abre un campo donde se escribe con los marcadores que salen debajo.
 3. Pulsa «Crear serie». La ventana se cierra y la serie aparece con «Nº actual» uno menos que el
    siguiente número.
 Entra: lo que escribe la persona.
@@ -856,8 +868,9 @@ Pasos:
 1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
    «Prefijo», «Formato del número» y «Siguiente número». «Código», «Tipo de factura» y «Año» están
-   bloqueados. «Nombre» dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la
-   mira («Facturas» en español, «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
+   bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
+   dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
+   «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
 3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
@@ -1350,7 +1363,8 @@ Pasos:
    qué número saldrá el próximo presupuesto o pídele que cambie el prefijo («que los presupuestos empiecen por OF»), o
    hazlo por la API.
 2. El prefijo es PRE de entrada y el formato, el de las series de facturas, con PRE-2026-000001 de primer número. El
-   formato se escribe como el de una serie, con el año y la secuencia: la ayuda de la ventana dice cómo.
+   formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
+   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo.
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
@@ -1771,13 +1785,14 @@ Pasos:
 2. Contesta con las cifras del periodo, las mismas del informe de ingresos: los ingresos sin IVA y cómo van frente al
    mismo tramo del periodo anterior, lo rectificado, el IVA y el total con IVA; y, si se le pide, el reparto por tipo de
    IVA o los mejores clientes.
-3. Para un mes o un año concretos («¿cuánto facturamos en octubre?», «¿y el año pasado?») contesta lo mismo de ese mes
-   o de ese año, en el calendario del negocio, comparado con el mes o el año anterior: octubre frente a septiembre, el
-   año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre, preguntado en diciembre, es el
-   de este año); el mes o el año en curso cuentan hasta hoy.
+3. Para un mes, un trimestre, un semestre o un año concretos («¿cuánto facturamos en octubre?», «¿y en el primer
+   trimestre?», «¿y el año pasado?») contesta lo mismo de ese periodo, en el calendario del negocio, comparado con el
+   anterior: octubre frente a septiembre, el primer trimestre frente al último del año anterior, el segundo semestre
+   frente al primero, el año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre,
+   preguntado en diciembre, es el de este año); el periodo en curso cuenta hasta hoy.
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál; si el mes o el año aún no ha empezado, lo dice. A quien no ve las
+Si falla: si no entiende el periodo, pregunta cuál; si el periodo aún no ha empezado, lo dice. A quien no ve las
 facturas de todos y los totales del negocio (un empleado) le dice que no tiene permiso para ver los ingresos del negocio.
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
@@ -2474,8 +2489,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   «Enviado a <impresora>.», el trabajo «Factura <número>»); la ayuda los enseña con un ejemplo (FACT-2026-000003,
   RECT-2026-000001, FACT, Oficina) o sin el hueco.
 - Los marcadores del formato de una serie (`{prefix}`, `{code}`, `{year}`, `{seq}` y `{seq:01d}`…`{seq:09d}`; vacío,
-  `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo; el número es el `NumSerieFactura` de VeriFactu, solo
-  ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
+  `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo de «Otro formato»; la lista de formatos habituales, con
+  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; el número es el `NumSerieFactura` de
+  VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
   (hub#1196, INVOICE-F16); un rechazo sin campo del emisor se queda hasta el siguiente intento (hub#854,

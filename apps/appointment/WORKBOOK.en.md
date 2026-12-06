@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:55374b4d68e8 -->
+<!-- from WORKBOOK.md sha256:7837afd8b8ad -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
@@ -113,13 +113,16 @@ professional**, also **Day · Week**.
   the customer first.
 - **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
   "Unassigned" column if there are appointments without a professional (two appointments that overlap share the
-  column, side by side); the calendar hours run downwards, at the scale of the usual agendas. The agenda takes the
+  column, side by side); the calendar hours run downwards, at the scale of the usual agendas, which the magnifier
+  above the agenda changes: **Zoom out** shows more hours and **Zoom in**, more of each appointment
+  (APPOINTMENT-F29). The agenda takes the
   height the screen leaves and scrolls inside, with the professionals' names at the top and the hours on the left
   always in view (on the phone, or with many professionals, sideways too); today it opens half an hour before the
   business's time and another day, at the hour it opens. What the business has closed or blocked is shaded (what is
   closed, according to Schedules; there you cannot tap to book). Each column is wide enough for the customer's name on
-  one line, and each appointment puts the customer and, below, the services, on the lines its length holds (three in
-  a half-hour appointment, so the customer and their service read whole). What does not fit, in a shorter
+  one line, and each appointment puts the customer and, below, the services, on the lines its length holds (at the
+  usual size, three in a half-hour appointment, so the customer and their service read whole). What does not fit, in
+  a shorter
   appointment, ends in "…", and the whole appointment (time, customer and services) shows on its card when tapping it
   and, with a mouse, when hovering over it. A professional who no longer takes appointments (not bookable, inactive,
   left) keeps their column, behind the bookable ones, on the days they still have appointments, and above the agenda
@@ -224,7 +227,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:360a4015177b -->
+<!-- from WORKBOOK.md sha256:c6749d8196ef -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -256,6 +259,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | APPOINTMENT-F26 | A service is archived with appointments or series that use it | done |
 | APPOINTMENT-F27 | See the week's agenda | done |
 | APPOINTMENT-F28 | Get the system notice of a new or cancelled appointment | done |
+| APPOINTMENT-F29 | Change the size of the agenda by professional | done |
 
 Whoever asks for something on behalf of the customer without being a person of the team (a step of an
 automation, the WhatsApp conversation, online booking) is judged and answered **as the customer**: they do
@@ -882,6 +886,27 @@ again and the device does not repeat a notice it already gave; the first day of 
 the ones that were already there, without notifying them all at once. In a browser there is no system
 notice: what is waiting is seen in the Agenda. On Android, with notices denied, none shows. A customer
 whose data were erased shows without a name ("New appointment").
+Involved: none
+
+### APPOINTMENT-F29 Change the size of the agenda by professional
+<!-- from WORKBOOK.md sha256:a95d05dc1ec9 -->
+Status: done
+Actor: employee, manager
+Screen: Agenda (By professional · Day)
+Operations: none
+Steps:
+1. In "By professional · Day", next to the magnifier above the agenda, tap **Zoom in** to see more of each
+   appointment (in a half-hour one the customer and their service read whole even when they are long) or **Zoom
+   out** to see more hours on the screen, up to the whole day at a glance.
+2. There are four sizes; the button that cannot go any further is greyed out. The hours, the appointments, what is
+   blocked and what is closed change size together, and the hour that was at the top of the agenda stays at the top.
+3. Tapping a slot, opening an appointment and dragging it work the same at any size.
+4. This device remembers the last size and the agenda opens that way next time. Each device keeps its own: the
+   front-desk tablet and the phone can have different ones.
+In: nothing (it only changes how the agenda looks).
+Out: nothing.
+If it fails: a browser that keeps nothing (private mode) changes the size all the same, but opens the agenda at the
+usual size each time.
 Involved: none
 
 ## Services: what goes in and what comes out

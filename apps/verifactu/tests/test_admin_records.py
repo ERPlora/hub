@@ -1,48 +1,29 @@
 """Django admin of the verifactu app, for the platform's staff (hubs.erplora.com), at the service of support: a
 record not sent is not a record registered; support fixes a sending problem, it never deletes a sale.
 
-Nothing fiscal is typed: what was sealed is shown whole and read-only, never added, changed nor deleted, and a record
-the AEAT registered stays as it is. What support changes, it changes through the module's operations, for the hub
-chosen in the admin session: resend, reschedule, ask the AEAT (a record leaves the queue only when the AEAT holds
-it) and correct a rejection with a new record. The configuration (its route fixed on going live, the SaaS's photo,
-the environment) and the certificate are never typed here.
+What support changes, it changes through the module's operations, for the hub chosen in the admin session:
+resend, reschedule, ask the AEAT (a record leaves the queue only when the AEAT holds it) and correct a
+rejection with a new record; a record the AEAT registered stays as it is.
 """
 
 import pytest
-from django.contrib import admin
 from django.contrib.admin.utils import flatten_fieldsets
-from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
-from django.contrib.messages.storage.fallback import FallbackStorage
-from django.contrib.sessions.backends.db import SessionStore
-from django.test import RequestFactory
 from django.utils import timezone, translation
 from django.utils.html import escape
 from live.context import system_context
-from live.errors import PermissionDenied
 
 from apps.verifactu import gateway
-from apps.verifactu.admin import (
-    CHAINS_RESCHEDULED,
-    CORRECTED,
-    RESCHEDULED,
-    AeatRecordAdmin,
-    ChainAdmin,
-    ConfigAdmin,
-    EventAdmin,
-    OwnCertificateAdmin,
-    RecordAdmin,
-    SendControlAdmin,
-    _staff_context,
-)
-from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.admin_chains import CHAINS_RESCHEDULED
+from apps.verifactu.admin_records import CORRECTED, RESCHEDULED, RecordAdmin
 from apps.verifactu.models.audit import Event
-from apps.verifactu.models.chains import Chain, SendControl
-from apps.verifactu.models.config import Config, OwnCertificate
 from apps.verifactu.models.records import Record, wait_reason_text
+from apps.verifactu.tests.admin_checks import accepted, failed_once, model_admin, record, said, signed_in
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     ISSUER,
+    PLATFORM,
+    RECORDS,
     A,
     B,
     aeat_answer,
@@ -53,56 +34,8 @@ from apps.verifactu.tests.conftest import (
     records_of,
     run,
 )
-from base.admin import ADMIN_HUB_SESSION_KEY
 
 pytestmark = HUB_DB
-
-PLATFORM = "hubs.localhost:8000"
-RECORDS = "/admin/verifactu/record/"
-
-
-@pytest.fixture
-def staff(db):
-    users = get_user_model().objects
-    return users.filter(username="staff").first() or users.create_superuser("staff", password="pw")
-
-
-@pytest.fixture
-def request_of(staff):
-    def make(hub: str | None = A.key):
-        request = RequestFactory().post(RECORDS)
-        request.user = staff
-        request.session = SessionStore()
-        if hub:
-            request.session[ADMIN_HUB_SESSION_KEY] = hub
-        request._messages = FallbackStorage(request)
-        return request
-
-    return make
-
-
-def signed_in(client, staff, hub: str = A.key):
-    """The staff's admin session with ``hub`` chosen, as ``/admin/hub/<slug>/`` leaves it: its pages open that
-    business's own database."""
-    client.force_login(staff)
-    session = client.session
-    session[ADMIN_HUB_SESSION_KEY] = hub
-    session.save()
-    return client
-
-
-def model_admin(admin_class, model):
-    return admin_class(model, admin.site)
-
-
-def record() -> Record:
-    invoice = manual(series_code="TICKET")
-    created = run("verifactu.record.create", {"invoice_id": str(invoice.id)})
-    return Record.objects.get(pk=created.record.id)
-
-
-def said(request) -> list[str]:
-    return [str(message) for message in request._messages]
 
 
 def rejecting(payload) -> gateway.Reply:
@@ -110,43 +43,6 @@ def rejecting(payload) -> gateway.Reply:
     body = aeat_answer("alta_2007_aceptado_con_errores_2026-08-02.xml", records_of(payload["envelope"]))
     body = body.replace(">AceptadoConErrores<", ">Incorrecto<").replace(">2007<", ">1189<")
     return gateway.Reply(kind=gateway.ANSWERED, aeat_status=200, aeat_body=body)
-
-
-def test_every_model_is_registered():
-    for model in (Config, Chain, SendControl, Record, Event, AeatRecord, OwnCertificate):
-        assert model in admin.site._registry, model
-
-
-def test_the_own_certificate_shows_its_holder_kind_and_expiry_and_never_its_material(
-    request_of,
-):
-    request = request_of()
-    instance = model_admin(OwnCertificateAdmin, OwnCertificate)
-    shown = set(instance.get_fields(request)) | set(instance.list_display)
-    assert {"holder", "holder_tax_id", "kind", "expires_at"} <= shown
-    assert "sealed_blob" not in shown
-
-
-@pytest.mark.parametrize(
-    ("admin_class", "model"),
-    [
-        (OwnCertificateAdmin, OwnCertificate),
-        (ChainAdmin, Chain),
-        (SendControlAdmin, SendControl),
-        (RecordAdmin, Record),
-        (EventAdmin, Event),
-        (AeatRecordAdmin, AeatRecord),
-    ],
-)
-def test_nothing_fiscal_is_typed_added_changed_nor_deleted(admin_class, model, request_of):
-    # The route, the environment and the SaaS's photo move only through their operations (their guards are the
-    # law's: no filing under ERPlora's seal without the approved authorisation); what was sealed never changes.
-    request = request_of()
-    instance = model_admin(admin_class, model)
-    assert instance.has_view_permission(request) is True
-    assert instance.has_add_permission(request) is False
-    assert instance.has_change_permission(request) is False
-    assert instance.has_delete_permission(request) is False
 
 
 def test_the_records_list_shows_what_the_records_screen_showed(client, staff, issuer):
@@ -183,15 +79,6 @@ def test_the_records_list_groups_the_thousands_of_a_total(client, staff, issuer)
         response = client.get(RECORDS, HTTP_HOST=PLATFORM, HTTP_ACCEPT_LANGUAGE=language)
         assert response.status_code == 200
         assert total in response.content.decode().replace("\u00a0", " ")
-
-
-@pytest.mark.parametrize(
-    "model", ["config", "owncertificate", "chain", "sendcontrol", "record", "event", "aeatrecord"]
-)
-def test_every_list_opens(client, staff, issuer, model):
-    record()
-    signed_in(client, staff)
-    assert client.get(f"/admin/verifactu/{model}/", HTTP_HOST=PLATFORM).status_code == 200
 
 
 def test_a_record_opens_read_only_and_is_never_saved(client, staff, issuer):
@@ -345,25 +232,7 @@ def test_the_staff_resends_from_the_records_list_of_the_chosen_hub(
     assert [str(message) for message in get_messages(response.wsgi_request)] == [
         "Resend finished: 1 accepted, 0 rejected, 0 still waiting."
     ]
-
-
-def test_without_staff_the_records_are_forbidden(client, make_user):
-    client.force_login(make_user("ana", host=A.key, role="hub_owner"))
-    assert client.get(RECORDS, HTTP_HOST=PLATFORM).status_code == 403
-
-
 # Support's actions on what is not registered yet
-
-
-def failed_once(gateway_answers) -> Record:
-    """A ticket whose submission could not reach the AEAT: pending, waiting its backoff (5 minutes)."""
-    gateway_answers.set(gateway.Reply(kind=gateway.UNREACHABLE, message="connection refused"))
-    sealed = record()
-    run("verifactu.contingency.process")
-    sealed.refresh_from_db()
-    assert (sealed.status, sealed.wait_reason) == ("pending", "unreachable")
-    assert sealed.next_attempt_at > timezone.now()
-    return sealed
 
 
 def left_without_answer(gateway_answers, count: int = 1) -> list[Record]:
@@ -391,15 +260,6 @@ def rejected_together(gateway_answers, count: int) -> list[Record]:
     for item in sealed:
         item.refresh_from_db()
         assert item.status == "rejected"
-    return sealed
-
-
-def accepted(gateway_answers) -> Record:
-    gateway_answers.set(answering())
-    sealed = record()
-    run("verifactu.record.transmit", {"record_id": str(sealed.pk)})
-    sealed.refresh_from_db()
-    assert sealed.status == "accepted"
     return sealed
 
 
@@ -644,58 +504,6 @@ def test_the_staff_asks_the_aeat_from_the_records_list(client, staff, issuer, ga
     )
     assert response.status_code == 302
     assert Record.objects.get(pk=sealed.pk).status == "accepted"
-
-
-# The send control of a chain: its queue is rescheduled by the operation, never typed
-
-
-def test_a_chain_is_rescheduled_from_its_send_control(issuer, gateway_answers, request_of):
-    sealed = failed_once(gateway_answers)
-    request = request_of()
-    model_admin(SendControlAdmin, SendControl).reschedule_chain(request, SendControl.objects.all())
-    sealed.refresh_from_db()
-    assert sealed.next_attempt_at <= timezone.now()
-    assert said(request) == ["Rescheduled: 1 chain goes out with the next pass."]
-
-
-@pytest.mark.parametrize(
-    ("language", "notice"),
-    [
-        ("en", "Rescheduled: 2 chains go out with the next pass."),
-        ("es", "Reprogramado: 2 cadenas salen en la próxima pasada."),
-    ],
-)
-def test_rescheduling_several_chains_says_them_in_the_plural(
-    issuer, gateway_answers, request_of, language, notice
-):
-    # Never «chain(s)» with the parentheses, whatever the number; the number is the chains', not a fixed one.
-    failed_once(gateway_answers)
-    run("invoice.issuer.update", {**ISSUER, "tax_id": "A58818501"})  # another issuer: its own chain
-    failed_once(gateway_answers)
-    assert SendControl.objects.count() == 2
-    request = request_of()
-    with translation.override(language):
-        model_admin(SendControlAdmin, SendControl).reschedule_chain(request, SendControl.objects.all())
-    assert said(request) == [notice]
-
-
-def test_a_chain_with_nothing_waiting_says_so(issuer, gateway_answers, request_of):
-    sealed = accepted(gateway_answers)
-    request = request_of()
-    model_admin(SendControlAdmin, SendControl).reschedule_chain(request, SendControl.objects.all())
-    assert said(request) == [f"{sealed.issuer_nif} (testing): nothing is waiting in its queue."]
-
-
-def test_the_send_controls_only_action_is_reschedule(request_of):
-    actions = model_admin(SendControlAdmin, SendControl).get_actions(request_of())
-    assert list(actions) == ["reschedule_chain"]
-    with translation.override("es"):
-        assert (
-            str(actions["reschedule_chain"].description)
-            == "Reprogramar su cola: enviar en la próxima pasada"
-        )
-
-
 # Filters and the record's page
 
 
@@ -765,56 +573,6 @@ def test_reschedule_of_a_record_the_gateway_refused_puts_it_back_in_the_queue(
     assert refused.next_attempt_at <= timezone.now()
     assert refused.attempts == 1
     assert said(request) == ["Rescheduled: 1 record goes out with the next pass."]
-
-
-# The configuration: seen whole, never typed
-
-
-@pytest.fixture
-def config(issuer):
-    return Config.objects.create()
-
-
-def test_the_configuration_is_seen_whole_and_nothing_is_typed(config, request_of):
-    request = request_of()
-    instance = model_admin(ConfigAdmin, Config)
-    assert instance.has_change_permission(request, config) is False
-    assert instance.has_add_permission(request) is False
-    assert instance.has_delete_permission(request, config) is False
-    readonly = set(instance.get_readonly_fields(request, config))
-    assert {
-        "route",
-        "environment",
-        "representation_status",
-        "representation_updated_at",
-        "representation_reason",
-        "hub_status",
-        "hub_id",
-        "synced_version",
-        "synced_at",
-    } <= readonly
-    # The retired live option is not shown: its column only waits to be dropped.
-    assert "live_paid" not in instance.list_display
-    assert "live_paid" not in readonly
-    assert "live_paid" not in instance.get_fields(request, config)
-
-
-def test_support_runs_nothing_that_configures_the_business(config, request_of):
-    # Going live, the certificate and the environment are the business's: nothing support runs here needs them.
-    with pytest.raises(PermissionDenied):
-        run("verifactu.config.go_live", ctx=_staff_context(request_of()))
-
-
-def test_the_route_is_never_typed_in_the_admin(client, staff, config):
-    # It is fixed when the business goes live: the page shows it and a POST changes nothing.
-    client.force_login(staff)
-    client.get(f"/admin/hub/{A.key}/", HTTP_HOST=PLATFORM)
-    page = f"/admin/verifactu/config/{config.pk}/change/"
-    assert client.get(page, HTTP_HOST=PLATFORM).status_code == 200
-    response = client.post(page, {"route": "own", "_save": "Save"}, HTTP_HOST=PLATFORM)
-    assert response.status_code == 403
-    config.refresh_from_db()
-    assert config.route == Config.Route.ERPLORA
 
 
 TICKET = {

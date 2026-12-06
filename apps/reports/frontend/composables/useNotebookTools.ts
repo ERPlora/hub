@@ -28,7 +28,8 @@ export function useNotebookTools(options: Options) {
   const client = useLiveClient();
   const t = useT();
   const specs = shallowRef<ToolOut[]>([]);
-  const target = shallowRef<string | null>(null);
+  /** The notebook's own request running: the block it changes, `null` for a new one; `undefined` when none runs. */
+  const asking = shallowRef<string | null | undefined>(undefined);
 
   async function load(): Promise<void> {
     if (!options.canManage()) return;
@@ -46,7 +47,7 @@ export function useNotebookTools(options: Options) {
     const input = {
       ...args,
       report_id: options.reportId(),
-      block_id: args.block_id ?? target.value ?? undefined,
+      block_id: args.block_id ?? asking.value ?? undefined,
       for_call: call.continuation ? { continuation: call.continuation, call_id: call.call_id } : undefined,
     } as unknown as BlockRunIn;
     const answer = await client.api.call('reports.block.run', input);
@@ -60,9 +61,15 @@ export function useNotebookTools(options: Options) {
   }
 
   const answers = { run_block: run, cannot_answer: cannot };
-  const tools = computed(() => offer(specs.value, target.value, answers));
-  useAssistantPageTools(() => (options.canManage() ? tools.value : []));
+  const tools = computed(() => offer(specs.value, asking.value ?? null, answers));
+  // Only a request made in the notebook brings its tools, and the Hub offers them alone: the chat elsewhere keeps its own.
+  useAssistantPageTools(() => (options.canManage() && asking.value !== undefined ? tools.value : []));
   onMounted(load);
 
-  return { tools, setTarget: (id: string | null) => (target.value = id), reload: load };
+  return {
+    tools,
+    offer: (id: string | null) => (asking.value = id),
+    withdraw: () => (asking.value = undefined),
+    reload: load,
+  };
 }

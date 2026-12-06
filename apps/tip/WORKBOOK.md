@@ -173,8 +173,9 @@ lo que aún te debe. Con **+** declaras las propinas en efectivo que te dieron e
 
 #### Detalle
 Las propias, de hoy y de la semana (TIP-F14): para cada una, «Total», «Con tarjeta», «En efectivo» y «Otras formas».
-Debajo, «Pagos»: «Pagado» y «Pendiente», lo que el negocio ya le pagó y lo que aún le debe (TIP-F12). En la barra, **+** «Declarar propinas del turno» (TIP-F07). Vacía: «Todavía
-no tienes propinas esta semana.».
+Debajo, «Pagos»: «Pagado» y «Pendiente», lo que el negocio ya le pagó y lo que aún le debe (TIP-F12). En la barra,
+**+** «Declarar propinas del turno» (TIP-F07); en el teléfono va en el «⋮» de la barra, como una fila con su **+** y su
+nombre. Vacía: «Todavía no tienes propinas esta semana.».
 
 ### Ajustes
 Aquí decides si la hoja Cobro pide propina y qué propone. Cada forma de pago que ofrece el TPV lleva tres sugerencias,

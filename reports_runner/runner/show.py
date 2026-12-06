@@ -32,6 +32,14 @@ def column_name(name) -> str:
     return str(name)
 
 
+def column_formats(formats: dict, names: list[str]) -> dict[str, str]:
+    marked = {column_name(name): one_of("format", value, FIGURE_FORMATS) for name, value in formats.items()}
+    for name in marked:
+        if name not in names:
+            raise ValueError(f"formats names {name!r}, a column the table does not have: {', '.join(names)}")
+    return marked
+
+
 def as_frame(data, columns) -> pd.DataFrame:
     if isinstance(data, pd.Series):
         # A Series's index is its labels, whatever they are (9 and 13 o'clock too), unless it is the default one.
@@ -75,12 +83,15 @@ class Show:
             "format": one_of("format", format, FIGURE_FORMATS),
         })
 
-    def table(self, data, columns=None) -> None:
+    def table(self, data, columns=None, formats=None) -> None:
+        """``formats`` marks the columns that hold amounts or percentages, by name, with the formats of a figure."""
         frame = as_frame(data, columns)
+        names = [column_name(name) for name in frame.columns]
         self.outputs.append({
             "type": "table",
-            "columns": [column_name(name) for name in frame.columns],
+            "columns": names,
             "rows": jsonable(frame.to_numpy(dtype=object).tolist()),
+            "formats": column_formats(formats or {}, names),
         })
 
     def chart(self, data, kind="bar", title="") -> None:

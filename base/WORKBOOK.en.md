@@ -422,7 +422,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:72fdf5e89c43 -->
+<!-- from WORKBOOK.md sha256:f3a17a59e99a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -555,6 +555,7 @@ On the Employees screens and the API documentation:
 | BASE-F133 | Turn this device's notices back on (Android app) | done |
 | BASE-F134 | Put up the business's logo | done |
 | BASE-F135 | Talk to support in the chat | done |
+| BASE-F136 | See an app's documents in Files | done |
 | BASE-F137 | Take a person's badge away | done |
 
 ### BASE-F01 See what the business still has to set up
@@ -1679,17 +1680,20 @@ try again." with "Retry".
 Involved: BASE-F39, BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
-<!-- from WORKBOOK.md sha256:119e15022993 -->
+<!-- from WORKBOOK.md sha256:6fe4dea0d5ef -->
 Status: done
 Actor: owner, administrator
 Screen: System · Logs
 Steps:
   1. They open the "Logs" tab: the title is "Event log".
   2. They see the last 50 events between the business's apps, newest first, with "Time", "Level" ("Info",
-     "Warning" or "Error", in a pill) and "Event": its name, the app that recorded it and what happened to it in
-     their language (delivered, waiting, in "Failed events"…). Never what it carried.
-  3. They search with "Search event…", filter by level and go 20 at a time. On a phone, each event keeps its time and
-     its level in sight, and what happened shows whole when the row is opened.
+     "Warning" or "Error", in a pill) and "Event": what happened, in their language ("A sale is charged"), the app
+     that recorded it ("ERPlora" when the Hub itself recorded it), what happened to it (delivered, waiting, in
+     "Failed events"…) and, under it and small, its internal name for whoever has to look it up. Never what it
+     carried.
+  3. They search with "Search event…" (by what happened or by its internal name), filter by level and go 20 at a
+     time. On a phone, each event keeps its time and its level in sight, and what happened shows whole when the row
+     is opened.
   4. The log gets up to date by itself when a notice fails, is resent or is discarded; the rest, when the tab
      opens again.
 In: the last events of this business, never another's.
@@ -1699,7 +1703,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: none
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:75c3f078c4a3 -->
+<!-- from WORKBOOK.md sha256:ce2354f2e00b -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1708,10 +1712,12 @@ Steps:
   2. While it loads: "Loading the failed events…". With events: "Fix the cause (a permission, an app that is
      off…) and resend. The event is never edited: if the cause is still there, it fails again and comes back
      here.".
-  3. Each notice is a card with its name, how many times it was tried, from which app to which it was going (for
-     instance, from "Sales & POS" to "Invoicing"), when it happened and its last error as it is, with "Resend" and
-     "Discard". On top, "Resend all". If the app it was for is no longer on, the card says it cannot be resent
-     until it is turned on, with no "Resend".
+  3. Each notice is a card headed by what happened, in their language ("A sale is charged"), with its internal
+     name under it and small, how many times it was tried, from which app to which it was going (for instance, from
+     "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), when it happened and its last error as it is, with
+     "Resend" and "Discard". The assistant names it the same way on its card when resending or discarding it
+     ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the card says it cannot be
+     resent until it is turned on, with no "Resend".
   4. The 100 most recent show; with more, the screen says how many show out of how many.
   5. The list and the bell get up to date by themselves when a notice fails, is resent or is discarded, and also when
      the app it was for does what it asked another way: if Invoicing issues a sale's document with "Issue now",
@@ -1762,14 +1768,15 @@ If it fails: "Could not resend:" and the reason, as in "Resend a failed event".
 Involved: BASE-F44
 
 ### BASE-F46 Discard a failed event
-<!-- from WORKBOOK.md sha256:6567006cfb22 -->
+<!-- from WORKBOOK.md sha256:5690badb94ee -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
 Steps:
   1. They decide a notice must never be delivered (it is repeated, it was done by hand) and tap "Discard" on its
      card.
-  2. The "Discard this event for good?" window opens: it says which notice will never reach which app and that
+  2. The "Discard this event for good?" window opens: it says which notice, by what happened ("A sale is
+     charged"), will never reach which app and that
      who discarded it, when and why are kept, warns "If it was a sale for Invoicing, that sale stays without its
      invoice." and asks "Why (optional)".
   3. They tap "Discard for good" (or "Cancel": nothing happens).
@@ -2378,7 +2385,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:1cc17e3e7bb0 -->
+<!-- from WORKBOOK.md sha256:4daa32721895 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2396,7 +2403,7 @@ Steps:
   6. The folder brings itself up to date when someone on the team uploads, moves, renames or deletes something, from
      any device.
 In: the files and folders of this business, never another's. The folders the apps use for their own things (the
-website's images) do not show here.
+website's images) do not show here, but the one an app shows read only (BASE-F136).
 Out: nothing saved.
 If it fails: "The files could not be loaded" with the reason ("The file store did not answer. Try again in a
 moment." or "Check the connection and try again.") and "Retry"; a failure never shows as "No files".
@@ -2508,6 +2515,24 @@ If it fails: "Could not delete:" and the reason, "That file or folder no longer 
 session has expired. Sign in again and try once more.". Whoever does not administer the business does not see
 "Delete" and, if they try anyway, reads "Only an administrator can change the files.".
 Involved: none
+
+### BASE-F136 See an app's documents in Files
+<!-- from WORKBOOK.md sha256:a6fd4135a721 -->
+Status: done
+Actor: owner, administrator, manager, employee (each, those of the apps they can see)
+Screen: Files
+Steps:
+  1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
+     can see (today, the Expenses one).
+  2. Opening one shows its subfolders and its documents with their name, size and date, like the others.
+  3. A document opens or downloads from Files, and its shortcut leads to the record it comes from in its app.
+  4. Nothing can be uploaded, renamed, moved or deleted in them: that is done from the app.
+In: the folders the apps turned on declare, with what each app's query lists, only to whoever holds that app's
+permission to see.
+Out: nothing saved.
+If it fails: the same reason as when opening the business's files; the folder of an app turned off or that the person cannot see, "That folder no
+longer exists. Refresh the list.".
+Involved: BASE-F72, BASE-F74, EXPENSE-F14
 
 ### BASE-F77 Reach the plan's limit of people
 <!-- from WORKBOOK.md sha256:1f393ea46e21 -->
@@ -3098,7 +3123,7 @@ again.".
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:e4f9686d9ed8 -->
+<!-- from WORKBOOK.md sha256:49366edb8381 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3112,8 +3137,9 @@ Steps:
   3. The assistant does not read the copy of a business: if the person asks it to load it, the assistant loads it
      with its card, as Import does (BASE-F31, BASE-F97). Any attachment, a photo or a PDF too, it keeps in Files when
      asked: it uploads it to the folder with its card, which says it by its name, and the very same file is in the
-     folder, as with "Upload file" (BASE-F73). If the page was reloaded before saying "yes", it loads and keeps
-     nothing and asks for it to be attached again.
+     folder, as with "Upload file" (BASE-F73). It also attaches it to an email it writes from the Email inbox, with
+     the email's card, which names it among the attachments (EMAIL_INBOX-F19). If the page was reloaded before saying
+     "yes", it loads, keeps and attaches nothing and asks for it to be attached again.
   4. To dictate, they tap "Dictate by voice" (it only shows if the device can record). The browser (in the installed
      app, the device) asks for permission to use the microphone; while it asks, another tap does not open a second
      recording. While it records, the button turns red and is called "Stop recording"; after two minutes it stops by
@@ -3124,19 +3150,19 @@ Steps:
 In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question) or the
 recording.
 Out: the file travels with the question to erplora.com, which reads it; the copy of a business stays in the
-business: erplora.com only gets its name. What is loaded or kept in Files is the file the person attached, as it
-is. The recording goes through the business to erplora.com's transcription.
+business: erplora.com only gets its name. What is loaded, kept in Files or attached to an email is the file the person
+attached, as it is. The recording goes through the business to erplora.com's transcription.
 The browser never talks to erplora.com directly.
 If it fails: in one line over the box, and the file is not attached: "menu.pdf is too large: 8 MB at most per file.",
 "The file could not be read: the file is larger than 20 MB." (the copy of a business, as in Import), "The files of
 one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PDF, Word, Excel, text or CSV." or
-"menu.pdf could not be read.". A file no longer in the conversation is neither loaded nor kept: "There is no file
+"menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
 «copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
 your browser to dictate." and, in the installed app (Android or Windows), where there is no browser, "Microphone
 access is blocked. Allow it in your device settings to dictate."; a recording too long, "The recording is too long:
 dictate a shorter message."; no voice, "Nothing was heard. Try again closer to the microphone."; and if it cannot be
 transcribed, "The audio could not be transcribed. Try again.".
-Involved: BASE-F73, BASE-F93, BASE-F97
+Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
 <!-- from WORKBOOK.md sha256:a3d37589da50 -->

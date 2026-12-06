@@ -1181,9 +1181,12 @@ que manda la cuenta (`verifactu.sync_config`) no es de ningún papel: solo del s
 
 `apps.py`, `models/` (`config.py`: `Config` y `OwnCertificate`; `chains.py`: `Chain` y `SendControl`; `records.py`:
 `Record`; `audit.py`: `Event`; `aeat_records.py`: `AeatRecord`), `migrations/`,
-`schemas/`, `services/`, `queries/`, `api.py`, `live.py`, `events.py`, `admin.py`, `locale/`,
-`frontend/` y, puros y sin ORM: `chain.py` (formatos, huella, QR), `envelope.py` (el XML: `RegistroAlta`,
-`RegistroAnulacion`, el sobre y la consulta), `xsd.py` (validación con los esquemas de `xsd/`), `aeat.py`
+`schemas/`, `services/`, `queries/`, `api.py`, `live.py`, `events.py`, `admin.py` (registra sus partes: lo común
+en `admin_support.py`, y las páginas en `admin_config.py`, `admin_chains.py` y `admin_records.py`), `locale/`,
+`frontend/` y, puros y sin ORM: `chain.py` (formatos, huella, QR), `envelope.py` (el XML: lo que declara un
+registro, el sobre y la consulta; el registro, `RegistroAlta` y `RegistroAnulacion`, en `envelope_records.py`, con
+su desglose en `envelope_breakdown.py` y sus destinatarios en `envelope_recipient.py`), `xsd.py` (validación con
+los esquemas de `xsd/`), `aeat.py`
 (lectura de las respuestas de la AEAT y de la consulta), `gateway.py` (cliente de la pasarela del SaaS),
 `certificates.py` (abre e inspecciona el certificado propio y lo cifra y descifra; la fila la leen y escriben
 `queries/` y `services/`) y
@@ -1272,8 +1275,9 @@ negocio, y una automatización sin nadie detrás, no ven esa línea. La marca de
 
 ### El XML y la validación
 
-- `envelope.py` porta **byte a byte** `aeat::build_soap` del motor actual, verificado contra la preproducción
-  de la AEAT: los 19 sobres reales aceptados (`*_sent_*`) se reconstruyen idénticos en `test_envelope.py`.
+- `envelope.py` y sus partes portan **byte a byte** `aeat::build_soap` del motor actual, verificado contra la
+  preproducción de la AEAT: los 19 sobres reales aceptados (`*_sent_*`) se reconstruyen idénticos en
+  `test_envelope.py`.
   Añade lo que el motor no emitía: `FechaOperacion` (si difiere de la de expedición), `Subsanacion` y
   `RechazoPrevio` (`X` / `S` en el alta; `S` en una anulación tras otra anulación rechazada, §9.2.2). El desglose sale de `Invoice.tax_breakdown` (una entrada por clave fiscal): `tax` →
   `Impuesto` (`vat` 01, `ipsi` 02, `igic` 03, `other` 05), `regime` → `ClaveRegimen` (vacío = 01),

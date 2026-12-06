@@ -12,30 +12,17 @@ from pathlib import Path
 
 import pytest
 
-from apps.verifactu import envelope, xsd
+from apps.verifactu import envelope, envelope_records, xsd
 from apps.verifactu.envelope import (
     AltaData,
     AnulacionData,
     ChainLink,
     InvoiceRef,
-    SystemInfo,
 )
+from apps.verifactu.tests.envelope_tickets import DAY, SYSTEM, TS
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SCHEMAS = Path(xsd.__file__).parent / "xsd"
-SYSTEM = SystemInfo(
-    name="ERPLORA CLOUD SL",
-    nif="B27593136",
-    system_name="ERPlora Hub",
-    system_id="EC",
-    version="dev",
-    installation="a",
-    only_verifactu="S",
-    multi_ot="S",
-    multiple_ot="N",
-)
-DAY = dt.date(2026, 10, 14)
-TS = "2026-10-14T10:00:00+02:00"
 VAT21 = {
     "tax": "vat",
     "regime": "01",
@@ -107,7 +94,7 @@ def alta(**more) -> str:
     previous = ChainLink(
         "B12345674", "TICKET-2026-000000", dt.date(2026, 10, 13), "B" * 64
     )
-    return envelope.registro_alta(
+    return envelope_records.registro_alta(
         AltaData(**fields),
         previous=previous,
         system=SYSTEM,
@@ -172,7 +159,7 @@ def test_every_kind_of_record_this_app_builds_validates():
             tax_amount=262,
             total_amount=4262,
         ),
-        envelope.registro_anulacion(
+        envelope_records.registro_anulacion(
             AnulacionData("B12345674", "TICKET-2026-000001", DAY),
             previous=None,
             system=SYSTEM,

@@ -71,8 +71,9 @@ def _save_method(method: PaymentMethod, **kwargs) -> None:
                 "añade la tarjeta de empresa para los pagos salientes",
             ),
         },
-        "description": "Create an account the business pays its outgoing payments from (a bank account, the "
-        "company card, the cash drawer), with its unique name, its type and an optional account reference. "
+        "description": "Create an account the business pays its outgoing payments from, to suppliers and others (a "
+        "bank account, the company card, the cash drawer), with its unique name, its type and an optional account "
+        "reference. "
         "Not a tender of the till: those are Sales' payment methods.",
         "risk": "normal",
     },

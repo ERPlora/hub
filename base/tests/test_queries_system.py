@@ -108,13 +108,26 @@ def test_the_log_is_this_hubs_newest_first_with_a_level_and_what_happened(hub_b)
 
     entries = run("base.event.list", ADMIN)["entries"]
 
-    assert [(e["name"], e["app"], e["app_name"], e["level"], e["detail"]) for e in entries] == [
-        ("sale.sale.completed", "sale", "Sales & POS", "info", "Waiting to be handed to the apps."),
-        ("customer.customer.created", "customer", "Customers", "info", "No app listens to it."),
-        ("sale.sale.completed", "sale", "Sales & POS", "error", "Invoicing could not take it: it is in Failed events."),
-        ("sale.sale.completed", "sale", "Sales & POS", "warning", "Invoicing failed 2 times; it is retried by itself."),
-        ("sale.sale.completed", "sale", "Sales & POS", "info", "Delivered to Invoicing."),
+    assert [(e["label"], e["name"], e["app_name"], e["level"], e["detail"]) for e in entries] == [
+        ("A sale is charged", "sale.sale.completed", "Sales & POS", "info", "Waiting to be handed to the apps."),
+        ("A customer card is created", "customer.customer.created", "Customers", "info", "No app listens to it."),
+        (
+            "A sale is charged",
+            "sale.sale.completed",
+            "Sales & POS",
+            "error",
+            "Invoicing could not take it: it is in Failed events.",
+        ),
+        (
+            "A sale is charged",
+            "sale.sale.completed",
+            "Sales & POS",
+            "warning",
+            "Invoicing failed 2 times; it is retried by itself.",
+        ),
+        ("A sale is charged", "sale.sale.completed", "Sales & POS", "info", "Delivered to Invoicing."),
     ]
+    assert [e["app"] for e in entries] == ["sale", "customer", "sale", "sale", "sale"]
     assert entries[2]["id"] == str(dead.id)
     # The error itself stays in Failed events: the log only says where it went.
     assert all("no issuer" not in e["detail"] for e in entries)
@@ -150,7 +163,11 @@ def test_the_log_speaks_the_persons_language():
 
     [entry] = run("base.event.list", ADMIN, language="es")["entries"]
 
-    assert (entry["app_name"], entry["detail"]) == ("Ventas / TPV", "Entregado a Facturación.")
+    assert (entry["label"], entry["app_name"], entry["detail"]) == (
+        "Se cobra una venta",
+        "Ventas / TPV",
+        "Entregado a Facturación.",
+    )
 
 
 def test_an_event_of_an_app_that_is_gone_keeps_its_label():
@@ -159,7 +176,27 @@ def test_an_event_of_an_app_that_is_gone_keeps_its_label():
 
     [entry] = run("base.event.list", ADMIN)["entries"]
 
-    assert (entry["app"], entry["app_name"], entry["detail"]) == ("oldapp", "oldapp", "Delivered to oldapp.")
+    assert (entry["label"], entry["app"], entry["app_name"], entry["detail"]) == (
+        "oldapp.thing.done",
+        "oldapp",
+        "oldapp",
+        "Delivered to oldapp.",
+    )
+
+
+def test_what_the_hub_itself_records_is_said_by_erplora_in_the_log_and_in_failed_events():
+    """Base is the part of the Hub that is no app: whoever runs the business never turned on an app called «Base»."""
+    delivery(event(name="base.device.renamed"), app="flow")
+
+    [entry] = run("base.event.list", ADMIN, language="es")["entries"]
+    [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
+
+    assert (entry["app"], entry["app_name"]) == ("base", "ERPlora")
+    assert (item["source_app"], item["source_app_name"], item["target_app_name"]) == (
+        "base",
+        "ERPlora",
+        "Automatizaciones",
+    )
 
 
 # ── base.failed_event.list: what the relay gave up on ──────────────────────────────────────────────────────
@@ -183,6 +220,7 @@ def test_the_failed_events_of_this_hub_newest_first_with_what_failed(hub_b):
     assert first == {
         "id": str(older.id),
         "event_id": str(older.event_id),
+        "label": "A sale is charged",
         "name": "sale.sale.completed",
         "source_app": "sale",
         "source_app_name": "Sales & POS",
@@ -193,6 +231,14 @@ def test_the_failed_events_of_this_hub_newest_first_with_what_failed(hub_b):
         "last_error": "Conflict: Set up the issuer first.",
         "retryable": True,
     }
+
+
+def test_a_failed_event_is_said_in_the_persons_language():
+    delivery(event(name="cash_register.session.closed"), app="reports")
+
+    [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
+
+    assert (item["label"], item["name"]) == ("Se cierra una caja", "cash_register.session.closed")
 
 
 def test_one_failed_event_is_read_by_its_id_as_the_list_shows_it_and_only_this_hubs(hub_b):

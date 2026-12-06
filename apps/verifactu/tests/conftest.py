@@ -23,6 +23,10 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+from django.contrib.auth import get_user_model
+from django.contrib.messages.storage.fallback import FallbackStorage
+from django.contrib.sessions.backends.db import SessionStore
+from django.test import RequestFactory
 from django.utils import translation
 from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
@@ -31,6 +35,7 @@ from live.operations import get
 from apps.verifactu import certificates, gateway
 from apps.verifactu.models.config import OwnCertificate
 from base import scheduler
+from base.admin import ADMIN_HUB_SESSION_KEY
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import (
     HOST,
@@ -43,6 +48,10 @@ from base.tenancy.tests.business import (
     in_business_a,
 )
 from base.tenancy.tests.concurrency import plan_with_room
+
+# pytest explains a failed assert only in test files unless told: the admin tests' shared checks live in their own
+# module.
+pytest.register_assert_rewrite("apps.verifactu.tests.admin_checks")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 ISSUER = {
@@ -58,6 +67,8 @@ RECIPIENT = {
     "customer_tax_id": "B12345674",
     "customer_address": "Calle Luna 3, Madrid",
 }
+PLATFORM = "hubs.localhost:8000"
+RECORDS = "/admin/verifactu/record/"
 
 
 def ctx_for(
@@ -243,6 +254,26 @@ def db_dsn(django_db_setup):
 @pytest.fixture
 def issuer(db):
     return run("invoice.issuer.update", ISSUER)
+
+
+@pytest.fixture
+def staff(db):
+    users = get_user_model().objects
+    return users.filter(username="staff").first() or users.create_superuser("staff", password="pw")
+
+
+@pytest.fixture
+def request_of(staff):
+    def make(hub: str | None = A.key):
+        request = RequestFactory().post(RECORDS)
+        request.user = staff
+        request.session = SessionStore()
+        if hub:
+            request.session[ADMIN_HUB_SESSION_KEY] = hub
+        request._messages = FallbackStorage(request)
+        return request
+
+    return make
 
 
 @pytest.fixture

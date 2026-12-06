@@ -112,6 +112,17 @@ def as_table(output: dict[str, Any]) -> tuple[list[str], list[list[Any]]]:
     return [str(CATEGORY), str(VALUE)], rows
 
 
+def column_formats(output: dict[str, Any]) -> dict[int, str]:
+    """The format its code gave each column of a table that holds amounts or percentages, by the column's place."""
+    formats = output.get("formats") or {}
+    columns, _ = as_table(output)
+    return {at: formats[column] for at, column in enumerate(columns) if column in formats}
+
+
+def is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
 def figure_text(figure: dict[str, Any], seen: Seen) -> str:
     """A figure as the language of whoever exports writes it: an amount in the business's currency with its decimals, a
     percentage (21 is 21 %) and a number with up to three decimals."""

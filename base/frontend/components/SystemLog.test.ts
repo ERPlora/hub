@@ -15,6 +15,7 @@ function entry(id: string, over: Partial<EventLogEntry> = {}): EventLogEntry {
     id,
     at: '2026-10-23T18:50:00Z',
     level: 'info',
+    label: 'A sale is charged',
     name: 'sale.sale.completed',
     app: 'sale',
     app_name: 'Sales & POS',
@@ -50,14 +51,18 @@ describe('SystemLog', () => {
     ]);
     expect(prop(m, 'pageSize')).toBe(20);
     expect(prop(m, 'searchPlaceholder')).toBe('Search event…');
-    expect(prop(m, 'searchKeys')).toEqual(['name', 'app_name', 'detail']);
+    expect(prop(m, 'searchKeys')).toEqual(['label', 'name', 'app_name', 'detail']);
     const level = prop<unknown[]>(m, 'columns')[1] as { filter: { type: string; options: { value: string; label: string }[] } };
     expect(level.filter.options).toEqual([
       { value: 'info', label: 'Info' },
       { value: 'warning', label: 'Warning' },
       { value: 'error', label: 'Error' },
     ]);
-    expect(m.wrapper.text()).toContain('sale.sale.completed');
+    expect(m.wrapper.findAll('[data-testid="system-log-label"]').map((label) => label.text())).toEqual([
+      'A sale is charged',
+      'A sale is charged',
+    ]);
+    expect(m.wrapper.find('[data-testid="system-log-name"]').text()).toBe('sale.sale.completed');
     expect(m.wrapper.text()).toContain('Sales & POS');
     expect(m.wrapper.text()).toContain('Invoicing could not take it: it is in Failed events.');
   });

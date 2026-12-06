@@ -208,6 +208,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | CUSTOMER-F31 | Ver las cifras de los clientes | hecho | común |
 | CUSTOMER-F32 | Apuntar alergias o la prueba de sensibilidad con su permiso | hecho | peluquería |
 | CUSTOMER-F33 | Recuperar una ficha eliminada | hecho | común |
+| CUSTOMER-F34 | Encontrar a quién cumple años un día | hecho | común |
 
 «Hecho»: servidor y páginas con sus tests (de las páginas y de extremo a extremo en Chrome).
 
@@ -969,6 +970,25 @@ Sobre una ficha viva no falla: responde bien y vuelve a avisar. Lo que se cobró
 Implicados: BASE-F114, CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06, CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16,
 CUSTOMER-F29
 
+### CUSTOMER-F34 Encontrar a quién cumple años un día
+Estado: hecho
+Actor: todos, por el asistente o la API; una automatización, con el permiso de ver clientes
+Pantalla: ninguna
+Pasos:
+1. Se le pregunta al asistente («¿quién cumple años hoy?», «¿qué clientas cumplen años el 14 de marzo?») o se pide la
+   lista de clientes por la API con el día del cumpleaños.
+2. Salen las fichas cuyo cumpleaños cae ese día: el mismo mes y el mismo día, sea cual sea el año, también un cumpleaños
+   guardado sin año. «Hoy» es el día del negocio, en su huso horario.
+3. Una automatización que arranca cada día (FLOW-F10) con un paso «Pedírselo al asistente» que puede usar la lista de
+   clientes (FLOW-F37) encuentra así a quién felicitar.
+Entra: el día (`birthday_on`, una fecha cuyo año no cuenta) y, si hace falta, la búsqueda, los demás filtros, el orden y
+las páginas de la lista (CUSTOMER-F02). La exportación a CSV por la API admite el mismo filtro (CUSTOMER-F09).
+Sale: nada; solo lectura. Las fichas que casan, con las columnas y en el orden de la lista; sin ninguna, la lista vacía.
+Si falla: una fecha que no existe (un 30 de febrero) se rechaza como dato no válido, sin buscar nada. Las fichas
+eliminadas, unidas a otra o con los datos borrados no salen; las marcadas como no activas, sí. Un cumpleaños del 29 de
+febrero solo sale el 29 de febrero.
+Implicados: CUSTOMER-F02, FLOW-F37
+
 ## Qué comparten los verticales
 
 Tocar una pieza de esta tabla afecta a la peluquería, al restaurante **y** al negocio que solo factura.
@@ -1017,7 +1037,7 @@ nada y sale la tarjeta nueva.
 
 | Qué da | Quién puede | Flujos | En vivo | Servicio |
 |---|---|---|---|---|
-| Las fichas, con búsqueda, filtros, orden y páginas | ver | F02, F17 | sí | `customer.customer.list` |
+| Las fichas, con búsqueda, filtros (también el día del cumpleaños), orden y páginas | ver | F02, F17, F34 | sí | `customer.customer.list` |
 | La ficha completa, con su cumpleaños y su aniversario, grupos, etiquetas, campos y consentimiento por canal | ver | F03, F30 | sí | `customer.customer.detail` |
 | Las cifras: clientes, activos, VIP e ingresos | ver | F02, F31 | sí | `customer.customer.stats` |
 | Las fichas que llevan un número de teléfono | ver, y ver el contacto de los clientes | F10, F12, F18 | no | `customer.customer.by_phone` |

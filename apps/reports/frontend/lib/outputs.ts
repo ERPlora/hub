@@ -62,6 +62,25 @@ export function tableCell(value: unknown, locale: string): string {
   return String(value);
 }
 
+export interface TableCellView {
+  text: string;
+  number: boolean;
+}
+
+/** The cells of a table as the person reads them: a column its code marked as amounts or percentages, as a figure of
+ *  that format is written. */
+export function tableCells(output: TableOutput, locale: string, money?: Money): TableCellView[][] {
+  const formats = output.columns.map((column) => output.formats?.[column]);
+  return output.rows.map((row) =>
+    row.map((value, at) => {
+      const format = formats[at];
+      if (typeof value !== 'number') return { text: tableCell(value, locale), number: false };
+      const text = format ? figureText({ type: 'figure', label: '', value, format }, locale, money) : tableCell(value, locale);
+      return { text, number: true };
+    }),
+  );
+}
+
 /** What a block that failed offers, by why it failed: nothing a retry mends (its data out of reach, the plan's
  *  messages spent), a change (too slow, too much data), or a retry. */
 export function errorAction(reason: string | undefined): Recovery {

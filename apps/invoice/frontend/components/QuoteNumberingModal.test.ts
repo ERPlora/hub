@@ -25,7 +25,8 @@ describe('QuoteNumberingModal', () => {
     expect(s.inDoc('quote-numbering')?.getAttribute('aria-label')).toBe('Quote numbering');
     expect([s.field('prefix').value, s.field('format').value]).toEqual(['PRE', '']);
     expect([s.field('prefix').label, s.field('format').label]).toEqual(['Prefix', 'Number format']);
-    expect(s.field('format').helperText).toContain('Leave it empty for PREFIX-YYYY-NNNNNN.');
+    expect(s.field('format').querySelector('ion-select-option')?.textContent?.trim()).toBe('PRE-2026-000001 (default)');
+    expect(s.inDoc('quote-numbering-format-other')).toBeNull();
     expect(s.find('quote-numbering-next').text()).toBe('Next number: PRE-2026-000004');
   });
 
@@ -47,13 +48,32 @@ describe('QuoteNumberingModal', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
+  it('saves a format chosen from the list, said with the prefix being written', async () => {
+    const s = await setup();
+    await ionValue(s.field('prefix'), 'OF', 'ionInput');
+    expect(s.field('format').querySelectorAll('ion-select-option')[2]?.textContent?.trim()).toBe('OF/2026/0001');
+    await ionValue(s.field('format'), '{prefix}/{year}/{seq:04d}');
+    s.answer(200, { ...NUMBERING, prefix: 'OF', format: '{prefix}/{year}/{seq:04d}', next_number: 'OF/2026/0004' });
+    await click(s.submit());
+    expect(s.sent()[0]?.body).toEqual({ prefix: 'OF', format: '{prefix}/{year}/{seq:04d}' });
+  });
+
+  it('a saved format out of the list arrives under «Other format», written out', async () => {
+    const m = await mountInvoice(QuoteNumberingModal, { props: { open: true } });
+    await m.live();
+    await m.result(OP, { ...NUMBERING, format: 'OF{year}-{seq:04d}' });
+    const field = (id: string) => m.inDoc(`quote-numbering-${id}`) as HTMLElement & { value?: string };
+    expect([field('format').value, field('format-other').value]).toEqual(['other', 'OF{year}-{seq:04d}']);
+  });
+
   it('a refusal stays in the window under its field', async () => {
     const s = await setup();
-    await ionValue(s.field('format'), 'PRE-{seq}', 'ionInput');
+    await ionValue(s.field('format'), 'other');
+    await ionValue(s.field('format-other'), 'PRE-{seq}', 'ionInput');
     const refusal = 'The format needs the year and a sequence.';
     s.answer(422, { error: { code: 'validation_error', message: refusal, fields: { format: refusal } } });
     await click(s.submit());
-    expect(s.field('format').errorText).toBe(refusal);
+    expect(s.field('format-other').errorText).toBe(refusal);
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 });

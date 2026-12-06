@@ -149,6 +149,22 @@ describe('NotebookPage', () => {
     expect(answer.text()).not.toContain('**');
   });
 
+  it('never repeats the question in the answer of the assistant, while it is calculating or after it ends without words', async () => {
+    const asked = 'Sales by payment method in a table';
+    mocks.state.busy = true;
+    mocks.state.thread.bubbles.push(
+      { id: 'question', role: 'user', text: asked },
+      { id: 'answer', role: 'assistant', text: '', question: asked },
+    );
+    const m = await setup();
+    const said = () => m.wrapper.findAll('.notebook__bubble').map((bubble) => bubble.text());
+    expect(said()).toEqual([asked]);
+    mocks.state.busy = false;
+    mocks.state.thread.bubbles[1].error = 'assistant.unavailable';
+    await flush();
+    expect(said()).toEqual([asked]);
+  });
+
   it('shows a calculating block while its assistant turn is running', async () => {
     const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
     let finish: () => void = () => {};
@@ -164,14 +180,16 @@ describe('NotebookPage', () => {
     expect(m.find('notebook-pending').exists()).toBe(false);
   });
 
-  it('says a request answered without a block failed, and «Retry» asks it again', async () => {
+  it('says plainly a request got no block, with the suggested questions, and «Retry» asks it again', async () => {
     const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
     mocks.ask.mockImplementation(async () => {
       mocks.state.thread.bubbles.push({ id: 'a1', role: 'assistant', text: 'You sold €471.30 this month.' });
     });
     await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
     await flush();
-    expect(m.find('notebook-turn-error').exists()).toBe(true);
+    expect(m.find('notebook-no-block').text()).toContain('How much did I sell this month?');
+    expect(m.find('notebook-notice-suggestion-1').exists()).toBe(true);
+    expect(m.find('notebook-turn-error').exists()).toBe(false);
     await m.find('notebook-turn-retry').trigger('click');
     await flush();
     expect(mocks.ask.mock.calls).toEqual([['How much did I sell this month?'], ['How much did I sell this month?']]);

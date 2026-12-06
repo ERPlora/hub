@@ -345,9 +345,9 @@ be loaded". If the customer's card cannot be read, a notice says "The customer's
 details.".
 
 #### Quote numbering
-<!-- from WORKBOOK.md sha256:ff8ab1acb005 -->
-A window with the "Prefix" and the "Number format" of this year's quotes, with the series' format help under it, and
-"Next number: PRE-2026-000001". "Save" is grey until something changes; on saving the window closes and a notice says
+<!-- from WORKBOOK.md sha256:28507fe987a0 -->
+A window with the "Prefix" and the "Number format" of this year's quotes, chosen from the same list as a series' or
+written in "Other format", with the format help under it, and "Next number: PRE-2026-000001". "Save" is grey until something changes; on saving the window closes and a notice says
 "Quote numbering saved: the next quote will be {number}". A refusal shows under its field.
 
 ### Series
@@ -546,7 +546,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:f37bc255a9c4 -->
+<!-- from WORKBOOK.md sha256:4f489c7dc3df -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -578,6 +578,13 @@ Steps:
    detail say "Overdue" and, once marked as paid, "Paid".
 9. The withholding shows on its A4, after the total: on an invoice of €100 plus 21% VAT with 15% withheld, "TOTAL"
    €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's total.
+10. With the assistant ("make an invoice for Carpintería Lema for two hours of work at 50 €"), before anything is issued
+   "Run this action?" comes with the invoice's details and, in "What will happen", the invoice about to come out: the
+   "Next number" of its series (the one said, else the year's default one, else "FACT"; it is not reserved), the "Issue
+   date" (today unless another one was said), the "Tax base", the "Tax" and the "Total", worked out as issuing works
+   them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRM" and tap
+   "Run it": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
+   again with the next one.
 In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
@@ -619,7 +626,9 @@ sheet, and "Retry". If the tax territory cannot be read, the rate column is call
 and above the sheet it warns "Could not read the business’s tax territory: type the rate of each line."; the invoice is
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
-lights up. Leaving the sheet with something written asks "Discard the changes?" first.
+lights up. Leaving the sheet with something written asks "Discard the changes?" first. Asked of the assistant, what
+issuing would refuse (a withholding on a ticket, a date after today or before the last invoice of its series, a
+rectifying series…) brings no card: nothing is issued and the assistant says why.
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
@@ -759,7 +768,7 @@ Steps:
    "Number" and the "Reason" and, in "What will happen", the rectifying invoice about to be born: the "Type of rectifying invoice" by its name, never by its code alone
    ("Rectifying invoice: other causes (R4)"; also when the assistant asks for it when rectifying), the series' "Next number"
    (not reserved either) and the "Tax base", the "Tax" and the "Total", negative, in the business's
-   currency. Type "CONFIRM" and tap "Run". That same rectifying invoice is issued, in your name, just as
+   currency. Type "CONFIRM" and tap "Run it". That same rectifying invoice is issued, in your name, just as
    from the window: in **Invoices** the original shows "Cancelled" and there is a new "Rectifying" dated
    today.
 6. If you tap "Cancel", nothing is issued: the invoice stays "Issued" and the assistant says it was not
@@ -853,17 +862,20 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: none
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:b2b766a5beba -->
+<!-- from WORKBOOK.md sha256:a73542074239 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
 Steps:
 1. In **Invoicing → Series**, tap **+**: "New numbering series" opens.
 2. Type "Code" (capitals, digits, hyphen or underscore), "Name", "Invoice type" (from F1 to R5), "Year"
-   (at first, the business's), "Prefix" (empty = the code), if you want "Number format" (the
-   placeholders it takes show under the field; empty, the number comes out like "FACT-2026-000001") and
-   "Next number" (1 at first; another to continue the numbering of another system). Choose "Active"
-   and "Default series".
+   (at first, the business's), "Prefix" (empty = the code), if you want "Number format" and "Next
+   number" (1 at first; another to continue the numbering of another system). Choose "Active" and
+   "Default series". The format is chosen from a list that says the number it would give with the prefix
+   and the year: "FACT-2026-000001", the one at first, "FACT-2026-0001", "FACT/2026/0001" or
+   "FACT20260001". All of them carry the year and the prefix, so that numbers are not repeated between
+   years or between series. "Other format" opens a field where it is written with the placeholders shown
+   under it.
 3. Tap "Create series". The window closes and the series appears with "Current no." one less than the
    next number.
 In: what the person types.
@@ -884,16 +896,17 @@ refused too.
 Involved: none
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:c479e2eb3ede -->
+<!-- from WORKBOOK.md sha256:813bc125b29a -->
 Status: done
 Actor: manager, administrator
 Screen: Series
 Steps:
 1. In **Series**, tap "Edit" on the row (or the whole row): "Edit series FACT" opens.
 2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix", "Number
-   format" and "Next number". "Code", "Invoice type" and "Year" are locked. "Name" says the same as the
-   list: a series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish,
-   "Invoices" in English) and, left untouched, saving does not change it.
+   format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
+   chosen; any other comes in "Other format", written in its field. "Name" says the same as the list: a
+   series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
+   English) and, left untouched, saving does not change it.
 3. Look at "Next number": it is exactly the number the next document will carry, computed by the server
    without using it up.
 4. Tap "Save"; the window closes and the table updates.
@@ -1057,7 +1070,7 @@ Steps:
 2. Confirm in "Mark FACT-2026-000001 as paid?" ("The payment is recorded with the current date and time.") with
    "Mark as paid", or go back with "Cancel".
 3. The invoice becomes "Paid" and the detail shows "Paid on" with the date and the time.
-4. With the assistant, "Run this action?" comes with the invoice by its number; tap "Run" and it becomes
+4. With the assistant, "Run this action?" comes with the invoice by its number; tap "Run it" and it becomes
    "Paid" as from the screen, or "Cancel" and nothing changes.
 In: the chosen invoice.
 Out: the status "Paid" and the payment date (announces `invoice.invoice.paid`). No amount changes and the
@@ -1400,7 +1413,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:c6623ab8b02e -->
+<!-- from WORKBOOK.md sha256:85ae055717c3 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1408,7 +1421,8 @@ Steps:
 1. In **Quotes**, the "Quote numbering" button, which says the next number; or ask the assistant which number the next
    quote will get, or ask it to change the prefix ("make our quotes start with OF"), or do it through the API.
 2. The prefix is PRE to begin with and the format, that of the invoice series, with PRE-2026-000001 as the first
-   number. The format is written as a series' is, with the year and the sequence: the window's help says how.
+   number. The format is chosen as a series' is, from the list that says the number it would give with the prefix,
+   or written in "Other format", with the year and the sequence: the help under the field says how.
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
@@ -1835,7 +1849,7 @@ invoices has no tab and the API answers that they have no permission.
 Involved: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Ask the assistant how much the business has invoiced
-<!-- from WORKBOOK.md sha256:a5c5e2a230bd -->
+<!-- from WORKBOOK.md sha256:a3414dd211cb -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: assistant
@@ -1845,14 +1859,15 @@ Steps:
 2. It answers with the figures of the period, the same as the revenue report: the revenue without VAT and how it goes
    against the same stretch of the previous period, what was rectified, the VAT and the total with VAT; and, if asked,
    the split by VAT rate or the top customers.
-3. For a given month or year ("how much did we invoice in October?", "and last year?") it answers the same for that
-   month or year, on the business's calendar, compared with the month or the year before: October against September,
-   last year against the one before. A month without a year is the latest one that has started (October, asked in
-   December, is this year's); the month or the year under way count up to today.
+3. For a given month, quarter, half-year or year ("how much did we invoice in October?", "and in the first
+   quarter?", "and last year?") it answers the same for that period, on the business's calendar, compared with the one
+   before: October against September, the first quarter against the last one of the year before, the second half-year
+   against the first, last year against the one before. A month without a year is the latest one that has started
+   (October, asked in December, is this year's); the period under way counts up to today.
 In: what the person asks; the same documents the revenue report counts.
 Out: the answer; nothing saved.
-If it fails: if it does not understand the period, it asks which one; if the month or the year has not started yet, it
-says so. To whoever does not see everyone's invoices and the business totals (an employee) it says they have no
+If it fails: if it does not understand the period, it asks which one; if the period has not started yet, it says
+so. To whoever does not see everyone's invoices and the business totals (an employee) it says they have no
 permission to see the business's revenue.
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119
 

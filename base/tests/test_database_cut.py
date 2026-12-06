@@ -547,6 +547,7 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "email_inbox.attachment.fetch",
         "email_inbox.message.retry",
         "email_inbox.message.send",
+        "expense.reading.retry",
         "flow.flow.run",
         "flow.question.answer",
         "flow.run.retry",

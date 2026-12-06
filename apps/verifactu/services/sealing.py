@@ -10,7 +10,7 @@ from live.errors import Conflict
 from live.outbox import record_event
 
 from apps.invoice.models import Invoice
-from apps.verifactu import chain, envelope, events, producer, xsd
+from apps.verifactu import chain, envelope, envelope_breakdown, envelope_records, events, producer, xsd
 from apps.verifactu.envelope import AltaData, AnulacionData, ChainLink, InvoiceRef
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.config import Config, Environment
@@ -76,8 +76,8 @@ def _check_declarable(invoice: Invoice) -> None:
         raise _impossible("DescripcionOperacion")
     if not entries:
         raise _impossible("Desglose")
-    if len(entries) > envelope.MAX_BREAKDOWN_LINES:
-        raise _impossible(f"Desglose: {len(entries)} > {envelope.MAX_BREAKDOWN_LINES}")
+    if len(entries) > envelope_breakdown.MAX_BREAKDOWN_LINES:
+        raise _impossible(f"Desglose: {len(entries)} > {envelope_breakdown.MAX_BREAKDOWN_LINES}")
     tolerance = max(1, invoice.lines.count())
     base = tax = 0
     for entry in entries:
@@ -123,10 +123,10 @@ def _alta_fields(invoice: Invoice) -> dict:
         else None,
         "invoice_type": invoice.invoice_type,
         "rectification_kind": invoice.rectification_kind
-        if invoice.invoice_type in envelope.RECTIFYING_TYPES
+        if invoice.invoice_type in envelope_records.RECTIFYING_TYPES
         else "",
         "rectified": _ref(invoice.rectifies)
-        if invoice.invoice_type in envelope.RECTIFYING_TYPES
+        if invoice.invoice_type in envelope_records.RECTIFYING_TYPES
         else [],
         "substituted": _ref(invoice.substitutes)
         if invoice.invoice_type == "F3"
@@ -160,7 +160,7 @@ def _xml_of(record: Record, system: producer.SystemInfo) -> str:
             record.issue_date,
             record.previous_rejection,
         )
-        return envelope.registro_anulacion(
+        return envelope_records.registro_anulacion(
             data,
             previous=previous,
             system=system,
@@ -188,7 +188,7 @@ def _xml_of(record: Record, system: producer.SystemInfo) -> str:
         correction=record.correction,
         previous_rejection=record.previous_rejection,
     )
-    return envelope.registro_alta(
+    return envelope_records.registro_alta(
         data,
         previous=previous,
         system=system,

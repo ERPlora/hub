@@ -87,6 +87,13 @@ TABLE = {
         ["Tea", None, None, False, None],
     ],
 }
+#: A table whose code marked its amounts and percentages, with what a calculation leaves of them.
+AMOUNTS = {
+    "type": "table",
+    "columns": ["Method", "Amount", "Share"],
+    "rows": [["Card", 665.6, 97.1], ["Cash", 19.8, None]],
+    "formats": {"Amount": "currency", "Share": "percent"},
+}
 IMAGE = {"type": "image", "media_type": "image/png", "data": png()}
 SALES = [
     {"type": "text", "text": "You sold 1,250.50."},

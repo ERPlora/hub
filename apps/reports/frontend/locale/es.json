@@ -67,6 +67,7 @@
       "suggestions": "Preguntas sugeridas",
       "conversation": "Conversación",
       "cannot": "Eso no se puede contestar con los datos del negocio. Prueba con una de estas:",
+      "noBlock": "Esa pregunta no ha dado ningún bloque. Pregúntala de otra forma o prueba con una de estas:",
       "quota": "Has usado los mensajes del asistente de tu plan este mes.",
       "seePlans": "Ver planes",
       "turnFailed": "El asistente no ha podido contestar. Inténtalo de nuevo.",

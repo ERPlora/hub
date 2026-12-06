@@ -1,0 +1,29 @@
+---
+title: Registrar los documentos recibidos y revisar el mes
+vertical: any
+roles: propietario, administrador, responsable, gestoría
+---
+
+Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar su efecto en la actividad del mes.
+
+## Punto de partida
+
+- Gastos y su dependencia Facturación están activas.
+- La persona tiene acceso al negocio y documentos de proveedores distintos, alguno pendiente de pago.
+
+## Recorrido
+
+1. EXPENSE-F01, EXPENSE-F02 — una tanda con documentos de varios proveedores.
+2. EXPENSE-F03, EXPENSE-F16 — las lecturas terminan con datos propuestos o con un motivo recuperable.
+3. EXPENSE-F10 — la persona distingue la cola y los gastos del mes.
+4. EXPENSE-F04, EXPENSE-F06 — la tanda queda revisada, incluido un documento completado a mano.
+5. EXPENSE-F05 — uno de los documentos coincide con otro ya recibido.
+6. EXPENSE-F07 — se retira el documento que no debe entrar en el registro.
+7. EXPENSE-F09 — uno de los gastos confirmados ya está cobrado por el proveedor.
+8. EXPENSE-F08 — otro gasto confirmado se corrige y conserva su número de registro.
+9. EXPENSE-F11 — la ficha del proveedor queda con sus datos fiscales correctos.
+10. EXPENSE-F17 — un documento sin lectura disponible vuelve a la cola.
+11. EXPENSE-F12 — se contrastan el periodo, las categorías y los vencimientos.
+12. EXPENSE-F13 — el resumen del mes queda accesible desde Inicio.
+13. BASE-F136, EXPENSE-F14 — los documentos confirmados se localizan también desde Archivos.
+14. EXPENSE-F15 — la misma consulta y un cambio se resuelven hablando con el asistente.

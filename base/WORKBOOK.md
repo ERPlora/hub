@@ -518,6 +518,7 @@ En la pantalla Archivos:
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
 | BASE-F135 | Hablar con soporte por el chat | hecho |
+| BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
@@ -1613,10 +1614,11 @@ Pantalla: Sistema · Registros
 Pasos:
   1. Abre la pestaña «Registros»: el título es «Registro de eventos».
   2. Ve los 50 últimos sucesos entre las apps del negocio, el más reciente primero, con «Hora», «Nivel»
-     («Información», «Aviso» o «Error», en una pastilla) y «Evento»: su nombre, la app que lo anotó y qué ha pasado
-     con él en su idioma (entregado, esperando, en «Eventos caídos»…). Nunca lo que llevaba dentro.
-  3. Busca con «Buscar evento…», filtra por nivel y va de 20 en 20. En el móvil, cada suceso deja a la vista su hora
-     y su nivel, y lo que pasó se ve entero al abrir la fila.
+     («Información», «Aviso» o «Error», en una pastilla) y «Evento»: qué pasó, en su idioma («Se cobra una venta»), la
+     app que lo anotó («ERPlora» cuando lo anotó el propio Hub), qué ha pasado con él (entregado, esperando, en «Eventos
+     caídos»…) y, debajo y pequeño, su nombre interno para quien tenga que buscarlo. Nunca lo que llevaba dentro.
+  3. Busca con «Buscar evento…» (por lo que pasó o por su nombre interno), filtra por nivel y va de 20 en 20. En el
+     móvil, cada suceso deja a la vista su hora y su nivel, y lo que pasó se ve entero al abrir la fila.
   4. El registro se pone al día solo cuando un aviso cae, se reenvía o se descarta; lo demás, al volver a abrir la
      pestaña.
 Entra: los últimos sucesos de este negocio, nunca los de otro.
@@ -1633,10 +1635,12 @@ Pasos:
   1. Llega desde el aviso de los eventos caídos de la campana o pulsando la pestaña «Eventos caídos».
   2. Mientras carga: «Cargando los eventos caídos…». Con eventos: «Arregla la causa (un permiso, una app parada…) y
      reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
-  3. Cada aviso es una tarjeta con su nombre, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de
-     «Ventas / TPV» para «Facturación»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
-     Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar
-     hasta activarla, sin «Reenviar».
+  3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
+     debajo y pequeño, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de «Ventas / TPV» para
+     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
+     El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar
+     todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin
+     «Reenviar».
   4. Salen los 100 más recientes; con más, la pantalla dice cuántos se ven de cuántos.
   5. La lista y la campana se ponen al día solas cuando un aviso cae, se reenvía o se descarta, y también cuando la
      app a la que iba hace por otro camino lo que pedía: si Facturación emite con «Emitir ahora» el documento de una
@@ -1691,9 +1695,9 @@ Pantalla: Sistema · Eventos caídos
 Pasos:
   1. Decide que un aviso no debe entregarse nunca (está repetido, ya se hizo a mano) y pulsa «Descartar» en su
      tarjeta.
-  2. Se abre la ventana «¿Descartar este evento para siempre?», que dice qué aviso no llegará nunca a qué app y que
-     se guarda quién lo descartó, cuándo y por qué, avisa «Si era una venta para Facturación, esa venta se queda sin
-     factura.» y pide «Por qué (opcional)».
+  2. Se abre la ventana «¿Descartar este evento para siempre?», que dice qué aviso, por lo que pasó («Se cobra una
+     venta»), no llegará nunca a qué app y que se guarda quién lo descartó, cuándo y por qué, avisa «Si era una venta
+     para Facturación, esa venta se queda sin factura.» y pide «Por qué (opcional)».
   3. Pulsa «Descartar para siempre» (o «Cancelar»: no pasa nada).
   4. Sale «Evento descartado (se guarda para auditoría).», la tarjeta desaparece y la campana baja.
 Entra: el aviso elegido y, si quiere, por qué.
@@ -2295,7 +2299,7 @@ Pasos:
   6. La carpeta se pone al día sola cuando alguien del equipo sube, mueve, renombra o elimina algo, desde cualquier
      dispositivo.
 Entra: los archivos y las carpetas de este negocio, nunca los de otro. Las carpetas que usan las apps para lo suyo
-(las imágenes de la web) no salen aquí.
+(las imágenes de la web) no salen aquí, salvo la que una app enseña de solo lectura (BASE-F136).
 Sale: nada guardado.
 Si falla: «No se pudieron cargar los archivos» con el motivo («El almacén de archivos no ha respondido. Inténtalo de
 nuevo en un momento.» o «Comprueba la conexión y vuelve a intentarlo.») y «Reintentar»; un fallo nunca sale como «Sin
@@ -2405,6 +2409,23 @@ Si falla: «No se pudo eliminar:» y el motivo, «Ese archivo o carpeta ya no ex
 ha caducado. Vuelve a entrar e inténtalo otra vez.». Quien no administra el negocio no ve «Eliminar» y, si lo intenta
 igual, lee «Solo un administrador puede modificar los archivos.».
 Implicados: ninguno
+
+### BASE-F136 Ver los documentos de una app en Archivos
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado (cada uno, las de las apps que puede ver)
+Pantalla: Archivos
+Pasos:
+  1. En **Archivos**, junto a las carpetas del negocio, salen las carpetas que enseñan las apps encendidas que la
+     persona puede ver (hoy, la de Gastos).
+  2. Al abrir una, se ven sus subcarpetas y sus documentos con su nombre, su tamaño y su fecha, como los demás.
+  3. Un documento se abre o se descarga desde Archivos, y su acceso lleva a la ficha de la que viene en su app.
+  4. No se puede subir, renombrar, mover ni borrar nada en ellas: eso se hace desde la app.
+Entra: las carpetas que declaran las apps encendidas, con lo que lista la consulta de cada app, solo a quien tiene el
+permiso de ver de esa app.
+Sale: nada guardado.
+Si falla: el mismo motivo que al abrir los archivos del negocio; la carpeta de una app apagada o que la persona no puede ver, «Esa carpeta ya no existe.
+Actualiza la lista.».
+Implicados: BASE-F72, BASE-F74, EXPENSE-F14
 
 ### BASE-F77 Llegar al tope de personas del plan
 Estado: hecho
@@ -2988,8 +3009,9 @@ Pasos:
   3. La copia de un negocio no la lee el asistente: si la persona le pide cargarla, el asistente la carga con su
      tarjeta, como Importar (BASE-F31, BASE-F97). Cualquier adjunto, también una foto o un PDF, lo guarda en Archivos
      si se le pide: lo sube a la carpeta con su tarjeta, que lo dice por su nombre, y en la carpeta queda el mismo
-     archivo, como con «Subir archivo» (BASE-F73). Si la página se recargó antes de decir «sí», no carga ni guarda
-     nada y pide adjuntarlo otra vez.
+     archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
+     correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
+     antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
   4. Para dictar, pulsa «Dictar por voz» (solo sale si el dispositivo puede grabar). El navegador (en la app
      instalada, el dispositivo) pide permiso para el micrófono; mientras lo pide, otra pulsación no abre una segunda
      grabación. Mientras graba, el botón se pone rojo y se llama «Detener la grabación»; a los dos minutos para solo.
@@ -2999,20 +3021,21 @@ Pasos:
 Entra: los archivos (8 MB cada uno; la copia de un negocio, 20 MB como en Importar; y 20 MB entre todos los de una
 pregunta) o la grabación.
 Sale: el archivo viaja con la pregunta a erplora.com, que lo lee; la copia de un negocio se queda en el negocio:
-erplora.com solo recibe su nombre. Lo que se carga o se guarda en Archivos es el archivo que adjuntó la persona, tal
-cual. La grabación pasa por el negocio a la transcripción de erplora.com. El navegador
+erplora.com solo recibe su nombre. Lo que se carga, se guarda en Archivos o va adjunto a un correo es el archivo que
+adjuntó la persona, tal cual. La grabación pasa por el negocio a la transcripción de erplora.com. El navegador
 nunca habla directamente con erplora.com.
 Si falla: en una línea sobre el cuadro, y el archivo no se adjunta: «menu.pdf es demasiado grande: 8 MB como mucho
 por archivo.», «No se pudo leer el fichero: el fichero pasa de 20 MB.» (la copia de un negocio, como Importar), «Los
 archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjuntar: imágenes, PDF, Word, Excel, texto
-o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga ni se guarda: «No hay ningún
-archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el micrófono denegado, «El acceso al
-micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app instalada (Android o Windows), donde
-no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para dictar.»; una
+o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
+se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
+micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app
+instalada (Android o Windows), donde no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes
+del dispositivo para dictar.»; una
 grabación demasiado larga, «La grabación es demasiado larga: dicta un mensaje más corto.»; sin voz, «No se ha oído
 nada. Inténtalo de nuevo más cerca del micrófono.»; y si no se puede transcribir, «No se ha podido transcribir el
 audio. Inténtalo de nuevo.».
-Implicados: BASE-F73, BASE-F93, BASE-F97
+Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
 Estado: hecho
@@ -5895,7 +5918,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.device.remove` | F70 |
 | `base.device.detail` | F69, F70, F97 |
 | `base.device.prune` | F71 |
-| `base.file.list` | F72 |
+| `base.file.list` | F72, F136 |
 | `base.file.upload`, `base.file.create_folder` | F73 |
 | `base.file.read` | F74 |
 | `base.file.move`, `base.file.rename` | F75 |

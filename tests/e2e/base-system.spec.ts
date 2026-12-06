@@ -64,15 +64,15 @@ function foundNoRoom(hubId: string, count: number): void {
   );
 }
 
-/** A failed event of `hub`, as the relay leaves it after its last attempt: `sale.sale.completed` that Invoicing could
- *  not take, with `error` as its last error. */
-function plantFailed(hub: string, error: string): void {
+/** A failed event of `hub`, as the relay leaves it after its last attempt: by default `sale.sale.completed` that
+ *  Invoicing could not take, with `error` as its last error. */
+function plantFailed(hub: string, error: string, { name = 'sale.sale.completed', app = 'invoice' } = {}): void {
   psql(
     [
       'with e as (insert into live_outboxevent (id, scope_kind, scope_key, name, payload, actor, created_at, delivered_at) ' +
-        `values (gen_random_uuid(), 'host', '${hub}', 'sale.sale.completed', '{\\"e2e\\": \\"${TAG}\\"}', 'e2e', now(), now()) returning id)`,
+        `values (gen_random_uuid(), 'host', '${hub}', '${name}', '{\\"e2e\\": \\"${TAG}\\"}', 'e2e', now(), now()) returning id)`,
       'insert into base_eventdelivery (id, event_id, app_label, depth, status, attempts, next_attempt_at, last_error, delivered_at) ' +
-        `select gen_random_uuid(), e.id, 'invoice', 0, 'dead', 8, now(), '${error}', null from e`,
+        `select gen_random_uuid(), e.id, '${app}', 0, 'dead', 8, now(), '${error}', null from e`,
     ].join(' '),
     hub,
   );
@@ -164,6 +164,7 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expect(testid(page, 'system-release-loading')).toHaveCount(0);
 
       // Logs: the hub's last events between apps, searchable.
+      plantFailed('a', 'Conflict: no such device.', { name: 'base.device.renamed', app: 'flow' });
       plantFailed('a', 'Conflict: Set up the issuer first.');
       await page.goto(`${A}/system#logs`);
       await expect(testid(page, 'tab-logs')).toHaveClass(/segment-button-checked/);
@@ -174,7 +175,18 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expectInOpenedRow(page, failed, (opened) =>
         expect(opened.getByText('Invoicing could not take it: it is in Failed events.').first()).toBeInViewport(ONE_LOOK),
       );
+      // Each event by what happened, in words; its internal name only small, under it.
+      await expectInOpenedRow(page, shown(page).locator('tr.data-table__row').first(), async (opened) => {
+        await expect(opened.locator('[data-testid="system-log-label"]').first()).toHaveText('A sale is charged', ONE_LOOK);
+        await expect(opened.locator('[data-testid="system-log-name"]').first()).toHaveText('sale.sale.completed', ONE_LOOK);
+      });
       await snap(page, 'BASE-G90', width);
+
+      // An event is found by its internal name too; what the Hub itself recorded is said by ERPlora, never by «Base».
+      await shown(page).locator('.system-log .data-table__search input').fill('base.device.renamed');
+      await expectInOpenedRow(page, shown(page).locator('tr.data-table__row').first(), (opened) =>
+        expect(opened.locator('.system-log-event', { hasText: 'base.device.renamed' })).toContainText('· ERPlora', ONE_LOOK),
+      );
 
       // The old `#backups` is no tab any more: Settings › Data.
       await page.goto(`${A}/system#backups`);
@@ -371,6 +383,8 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expect(shown(page).getByText('E2E of b')).toHaveCount(0);
       await expect(rows(page).first()).toContainText('From Sales & POS to Invoicing');
       await expect(rows(page).first()).toContainText('Attempts: 8');
+      await expect(rows(page).first().getByTestId('failed-event-label')).toHaveText('A sale is charged');
+      await expect(rows(page).first().getByTestId('failed-event-name')).toHaveText('sale.sale.completed');
       await expect(testid(page, 'failed-events-retry-all')).toBeEnabled();
       await snap(page, 'BASE-G91', width);
 
@@ -384,7 +398,7 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await rows(page).first().getByTestId('failed-event-discard').click();
       const dialog = page.locator('[data-testid="failed-event-discard-dialog"]');
       await expect(dialog).toBeVisible();
-      await expect(dialog).toContainText('will never reach Invoicing again');
+      await expect(dialog).toContainText('“A sale is charged” will never reach Invoicing again');
       await dialog.locator('[data-testid="failed-event-discard-reason"] textarea').fill('Invoiced by hand.');
       await expectTextClearOfLabel(dialog.locator('p').last(), dialog.getByTestId('failed-event-discard-reason'), `discarding an event at ${width}`);
       await untilStill(page);

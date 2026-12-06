@@ -1548,6 +1548,7 @@
           "set_active": "Change",
           "set_appointment": "Change",
           "set_day": "Change",
+          "set_days": "Change",
           "set_default": "Change",
           "set_discount": "Change",
           "set_discount_over_limit": "Change",

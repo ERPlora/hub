@@ -36,6 +36,11 @@ def test_a_block_s_table_with_its_figures_and_dates_as_the_calculation_gives_the
     ]
 
 
+def test_amounts_and_percentages_go_as_the_numbers_the_calculation_gives_never_as_text():
+    marked = {**TABLE, "formats": {"Units": "currency"}}
+    assert rows_of(csv_file.block_csv(block(marked), "es"))[1][2] == "1250.5"
+
+
 def test_the_table_wins_over_the_chart_whatever_their_order():
     assert rows_of(csv_file.block_csv(block(CHART, TABLE), "en"))[0][0] == "Product"
 

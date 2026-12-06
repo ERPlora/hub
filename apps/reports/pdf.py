@@ -66,7 +66,8 @@ def _part(output: dict[str, Any], seen: exporting.Seen) -> dict[str, Any] | None
         return {"kind": "figures", "figures": [{"label": output["label"], "value": exporting.figure_text(output, seen)}]}
     if kind in {"table", "chart"}:
         columns, rows = exporting.as_table(output)
-        cells = [[_cell(value, seen.language) for value in row] for row in rows]
+        formats = exporting.column_formats(output)
+        cells = [[_cell(value, formats.get(at), seen) for at, value in enumerate(row)] for row in rows]
         headers = [{"text": column, "number": _figures(cells, at)} for at, column in enumerate(columns)]
         return {"kind": "table", "caption": output.get("title", ""), "columns": headers, "rows": cells}
     if kind == "image":
@@ -74,9 +75,12 @@ def _part(output: dict[str, Any], seen: exporting.Seen) -> dict[str, Any] | None
     return None
 
 
-def _cell(value: Any, language: str) -> dict[str, Any]:
-    number = isinstance(value, int | float) and not isinstance(value, bool)
-    return {"text": exporting.cell_text(value, language), "number": number}
+def _cell(value: Any, number_format: str | None, seen: exporting.Seen) -> dict[str, Any]:
+    """A cell; in a column of amounts or percentages, written as a figure of its format is."""
+    number = exporting.is_number(value)
+    if number and number_format:
+        return {"text": exporting.figure_text({"value": value, "format": number_format}, seen), "number": True}
+    return {"text": exporting.cell_text(value, seen.language), "number": number}
 
 
 def _figures(rows: list[list[dict[str, Any]]], at: int) -> bool:

@@ -112,13 +112,15 @@ profesional**, además, **Día · Semana**.
   cliente («Cobrar: 10:00 · Lucía Pérez»); lo que no cabe en el teléfono sale al abrir la fila, primero el cliente.
 - **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
   reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
-  una al lado de la otra); las horas del calendario van hacia abajo, a la escala de las agendas habituales. La agenda
+  una al lado de la otra); las horas del calendario van hacia abajo, a la escala de las agendas habituales, que la lupa
+  de encima de la agenda cambia: **Alejar** enseña más horas y **Acercar**, más de cada cita (APPOINTMENT-F29). La agenda
   ocupa el alto que deja la pantalla y se desplaza por dentro, con los nombres de los profesionales arriba y las horas
   a la izquierda siempre a la vista (en el teléfono, o con muchos profesionales, también de lado); hoy se abre media
   hora antes de la hora del negocio y otro día, a la hora a la que abre. Lo que el negocio tiene cerrado o bloqueado
   sale sombreado (lo cerrado, según Horarios; ahí no se puede tocar para reservar). Cada columna es lo bastante ancha
   para el nombre de la clienta en una línea, y cada cita pone la clienta y, debajo, los servicios, en las líneas que
-  caben en su duración (tres en una de media hora, así que la clienta y su servicio se leen enteros). Lo que no cabe,
+  caben en su duración (en el tamaño de siempre, tres en una de media hora, así que la clienta y su servicio se leen
+  enteros). Lo que no cabe,
   en una cita más corta, termina en «…», y la cita entera (hora, clienta y servicios) sale en su ficha al tocarla y,
   con ratón, al pasar por encima. Un profesional que ya no admite citas (no reservable, inactivo, de baja) conserva su columna,
   detrás de los reservables, los días en que aún tiene citas, y encima de la agenda un aviso «Ana ya no admite citas
@@ -244,6 +246,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | APPOINTMENT-F26 | Un servicio se archiva con citas o series que lo usan | hecho |
 | APPOINTMENT-F27 | Ver la agenda de la semana | hecho |
 | APPOINTMENT-F28 | Recibir el aviso del sistema de una cita nueva o cancelada | hecho |
+| APPOINTMENT-F29 | Cambiar el tamaño de la agenda por profesional | hecho |
 
 Quien pide algo en nombre de la clienta sin ser una persona del equipo (un paso de una automatización, la
 conversación de WhatsApp, la reserva online) se juzga y se contesta **como la clienta**: no tiene las
@@ -827,6 +830,26 @@ Agenda. En Android, con los avisos negados no sale ninguno. Una clienta cuyos da
 nombre («Nueva cita»).
 Implicados: ninguno
 
+### APPOINTMENT-F29 Cambiar el tamaño de la agenda por profesional
+Estado: hecho
+Actor: empleado, responsable
+Pantalla: Agenda (Por profesional · Día)
+Operaciones: ninguna
+Pasos:
+1. En «Por profesional · Día», junto a la lupa de encima de la agenda, pulsa **Acercar** para ver más de cada cita
+   (en una de media hora se leen enteros la clienta y su servicio aunque sean largos) o **Alejar** para ver más
+   horas en la pantalla, hasta el día entero de un vistazo.
+2. Hay cuatro tamaños; el botón que ya no puede ir más allá sale en gris. Las horas, las citas, lo bloqueado y lo
+   cerrado cambian de tamaño juntos, y la hora que estaba arriba de la agenda sigue arriba.
+3. Tocar un hueco, abrir una cita y arrastrarla funcionan igual en cualquier tamaño.
+4. Este dispositivo recuerda el último tamaño y la agenda se abre así la próxima vez. Cada dispositivo guarda el
+   suyo: la tableta del mostrador y el teléfono pueden ir distintos.
+Entra: nada (solo cambia cómo se ve la agenda).
+Sale: nada.
+Si falla: un navegador que no guarda nada (el modo privado) cambia el tamaño igual, pero cada vez abre la agenda en
+el tamaño de siempre.
+Implicados: ninguno
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
@@ -1137,6 +1160,11 @@ cada flujo hecho con pantalla, su título, sus pasos y «Si falla», sin nombres
 - La rejilla del día y el tablero de la semana son componentes propios (`DayGrid.vue`,
   `WeekBoard.vue`) mientras `@erplora/ui` no tenga el `Scheduler` (port de `ok-scheduler`, pedido en
   `UI-REQUESTS.md`).
+- El tamaño de la rejilla del día (APPOINTMENT-F29) son los píxeles de cada minuto: 1, 2, 3 o 4 (60 a 240 por hora,
+  120 de fábrica). Lo lleva `composables/useGridZoom.ts`, que lo guarda en el `localStorage` del dispositivo con la
+  clave `appointment.agenda.zoom` (como Cocina guarda su estación), y lo pintan los botones de `GridZoom.vue`;
+  `useGridStart.ts` deja arriba la misma hora al cambiarlo. «Cambiar de negocio» borra lo que el Hub guardó en el
+  dispositivo, también este tamaño.
 - El cliente se elige con `CustomerSearch` de Clientes (por su ruta pública).
 - El panel de la cita (`AppointmentFormModal.vue`) es un `FormModal` ancho (`size="xl"`, a pantalla completa en el
   móvil): `FreeSlots.vue` reparte las horas libres en pestañas por tramo (`lib/free-times.ts`), `DurationPicker.vue`

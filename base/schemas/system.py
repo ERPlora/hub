@@ -34,7 +34,9 @@ class EventLogEntryOut(Schema):
     id: UUID
     at: dt.datetime
     level: Literal["info", "warning", "error"]
-    #: The event's own name (``sale.sale.completed``).
+    #: The event in the person's words («A sale is charged»); its own name when nobody wrote them.
+    label: str
+    #: The event's own name (``sale.sale.completed``), for whoever has to look it up.
     name: str
     #: The app that recorded it, and its name as the business knows it.
     app: str

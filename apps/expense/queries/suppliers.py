@@ -1,0 +1,76 @@
+"""Reading the suppliers (``READ ONLY``): their list with how many expenses each has, and one of them."""
+
+from uuid import UUID
+
+from django.db.models import Count, QuerySet
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import NotFound
+from live.operations import operation
+
+from apps.expense.models import Supplier
+from apps.expense.queries.expenses import VIEW
+from apps.expense.schemas import SupplierListIn, SupplierOut, SupplierPage, SupplierRefIn
+from base.text_search import contains_text
+
+SUPPLIER_GONE = _("This supplier no longer exists.")
+
+
+@operation(
+    "expense.supplier.list",
+    kind="query",
+    permission=VIEW,
+    input=SupplierListIn,
+    output=SupplierPage,
+    expose_api=True,
+    ai={
+        "description": "Lists the suppliers whose invoices or receipts the business received, by name, with their tax "
+        "ID and how many expenses each has; searches the name or the tax ID, a page at a time.",
+        "asks": {
+            "en": ("which suppliers have sent us invoices?", "what is the tax ID of our electricity supplier?"),
+            "es": ("¿qué proveedores tengo dados de alta?", "¿cuál es el NIF de nuestro proveedor de la luz?"),
+        },
+    },
+)
+def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
+    rows = counted()
+    if params.search:
+        rows = rows.filter(contains_text(params.search, "name", "tax_id"))
+    rows = rows.order_by("name", "id")
+    return {
+        "rows": list(rows[params.offset : params.offset + params.limit]),
+        "total": rows.count(),
+        "limit": params.limit,
+        "offset": params.offset,
+    }
+
+
+@operation(
+    "expense.supplier.get",
+    kind="query",
+    permission=VIEW,
+    input=SupplierRefIn,
+    output=SupplierOut,
+    ai={
+        "description": "Returns one supplier by its id: its name, its tax ID and how many expenses it has.",
+        "asks": {
+            "en": ("how many bills do we have from that supplier?", "show me that supplier's details"),
+            "es": ("¿cuántos gastos tenemos de ese proveedor?", "enséñame la ficha de ese proveedor"),
+        },
+    },
+)
+def supplier_get(ctx: OperationContext, data: SupplierRefIn) -> Supplier:
+    return find_supplier(data.id, rows=counted())
+
+
+def counted() -> QuerySet[Supplier]:
+    return Supplier.objects.annotate(expense_count=Count("expenses"))
+
+
+def find_supplier(supplier_id: UUID, *, lock: bool = False, rows: QuerySet[Supplier] | None = None) -> Supplier:
+    """The supplier ``supplier_id``, its row locked until the end of the command's transaction when ``lock``."""
+    found = (Supplier.objects.all() if rows is None else rows).filter(pk=supplier_id)
+    supplier = (found.select_for_update(of=("self",)) if lock else found).first()
+    if supplier is None:
+        raise NotFound(str(SUPPLIER_GONE))
+    return supplier

@@ -9,6 +9,9 @@ from pydantic import Field
 
 from base.schemas.assistant import names
 
+#: The assistant's card names a failed event as System does: by its words, never by its id.
+SAID = names("base.failed_event.detail", name=("label",))
+
 
 class FailedEventListIn(Schema):
     """A page of the failed events of the hub of the request, newest first."""
@@ -23,6 +26,9 @@ class FailedEventOut(Schema):
     #: The delivery's id: what is resent or discarded.
     id: UUID
     event_id: UUID
+    #: The event in the person's words («A sale is charged»); its own name when nobody wrote them.
+    label: str
+    #: The event's own name (``sale.sale.completed``), for whoever has to look it up.
     name: str
     source_app: str
     source_app_name: str
@@ -45,11 +51,11 @@ class FailedEventListOut(Schema):
 class FailedEventIn(Schema):
     """A failed event of the hub of the request, by its id."""
 
-    id: UUID = Field(title=gettext_noop("Failed event"), json_schema_extra=names("base.failed_event.detail"))
+    id: UUID = Field(title=gettext_noop("Failed event"), json_schema_extra=SAID)
 
 
 class FailedEventDiscardIn(Schema):
-    id: UUID = Field(title=gettext_noop("Failed event"), json_schema_extra=names("base.failed_event.detail"))
+    id: UUID = Field(title=gettext_noop("Failed event"), json_schema_extra=SAID)
     #: Why it is discarded (optional): kept with who and when.
     reason: str = Field(default="", max_length=500)
 
