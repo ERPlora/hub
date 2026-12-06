@@ -538,7 +538,7 @@
     },
     "events": {
       "base__hub__registered": "se da de alta el negocio",
-      "base__hub__state_applied": "erplora.com pone al día el negocio",
+      "base__hub__state_applied": "el negocio se pone al día desde erplora.com",
       "base__hub__cancelled": "se da de baja el negocio",
       "base__hub__restored": "se reactiva el negocio",
       "base__hub__purged": "se borra el negocio para siempre",

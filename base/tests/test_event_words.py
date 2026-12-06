@@ -34,3 +34,14 @@ def test_every_event_a_business_can_record_has_its_words_in_english_and_in_spani
         if not (event_words.words(name, language) or "").strip()
     )
     assert without_words == []
+
+
+def test_saying_an_event_never_respells_the_site():
+    """The capital goes on a phrase's first word, so no phrase starts with «erplora.com»: it would read «Erplora.com»."""
+    respelled = sorted(
+        f"{name} ({language})"
+        for name in declared_events()
+        for language in ("en", "es")
+        if "Erplora" in event_words.said(name, language)
+    )
+    assert respelled == []

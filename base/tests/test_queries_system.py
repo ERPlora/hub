@@ -127,7 +127,7 @@ def test_the_log_is_this_hubs_newest_first_with_a_level_and_what_happened(hub_b)
         ),
         ("A sale is charged", "sale.sale.completed", "Sales & POS", "info", "Delivered to Invoicing."),
     ]
-    assert {e["app"] for e in entries} == {"sale", "customer"}
+    assert [e["app"] for e in entries] == ["sale", "customer", "sale", "sale", "sale"]
     assert entries[2]["id"] == str(dead.id)
     # The error itself stays in Failed events: the log only says where it went.
     assert all("no issuer" not in e["detail"] for e in entries)

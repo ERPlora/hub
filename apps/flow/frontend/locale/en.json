@@ -538,7 +538,7 @@
     },
     "events": {
       "base__hub__registered": "the business is registered",
-      "base__hub__state_applied": "erplora.com brings the business up to date",
+      "base__hub__state_applied": "the business is brought up to date from erplora.com",
       "base__hub__cancelled": "the business is cancelled",
       "base__hub__restored": "the business is reactivated",
       "base__hub__purged": "the business is deleted for good",
