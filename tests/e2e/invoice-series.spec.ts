@@ -8,7 +8,10 @@
 // What this file creates is deleted after it, and the hub's numbering is left as found.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, shown, signedInSpanish } from './helpers';
+import { api } from './hub-api';
+import { login, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanInvoices, openDialog, ensureIssuer, flowShots, issueByHand, snapshotSeries } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 

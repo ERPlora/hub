@@ -13,7 +13,7 @@ from live.errors import Conflict
 from live.operations import get
 
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for, run
-from apps.verifactu.tests.test_services import create, ticket
+from apps.verifactu.tests.write_checks import create, ticket
 from base import assistant
 from base.tests.test_assistant_asks import offered_to
 

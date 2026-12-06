@@ -74,7 +74,7 @@ async function download(): Promise<void> {
             #actions
           >
             <RouterLink
-              to="/settings"
+              to="/settings#general"
               class="api-docs__link"
               data-testid="api-docs-show"
             >

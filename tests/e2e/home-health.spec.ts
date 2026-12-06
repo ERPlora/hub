@@ -6,7 +6,11 @@
 // the number run as its door does (whatsapp-helpers.ts); `a`'s photo is kept first and put back last.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, EMPLOYEE, hostPage, saveSessionForTheSweep, shown, THREE_SIZES, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { hostPage, saveSessionForTheSweep } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { spanishContext, spanishHome } from './home-helpers';
 import { capturedFitting } from './screen';
 import { keepPhoto, pushChannel, restorePhoto } from './whatsapp-helpers';

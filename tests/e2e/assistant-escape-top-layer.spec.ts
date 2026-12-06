@@ -4,8 +4,10 @@
 // menu is still opening and the focus is not in it yet; with nothing over it, Escape closes the panel.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { hostPage, signedInSpanish } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 import { panel } from './assistant-panel';
-import { A, hostPage, shown, signedInSpanish, THREE_SIZES } from './helpers';
 import { openAssistant, topbarMore } from './topbar';
 
 const [PHONE, TABLET, DESK] = THREE_SIZES;

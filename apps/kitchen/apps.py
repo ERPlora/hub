@@ -132,6 +132,10 @@ class KitchenConfig(LiveAppConfig):
             "KITCHEN-F12": {"es": ["Y8_ivChjSPI"], "en": ["IH2ppGCdFts"]},
             "KITCHEN-F13": {"es": ["8NFM7vaJ5p4"], "en": ["h3M9UuelYn4"]},
             "KITCHEN-F14": {"es": ["zRBB-uH4PMU"], "en": ["U2OSH7MKZSA"]},
+            "KITCHEN-F21": {"es": ["W_n1BO7-JAo"], "en": ["DcjXI7skkTM"]},
+            "KITCHEN-F22": {"es": ["W_n1BO7-JAo"], "en": ["DcjXI7skkTM"]},
+            "KITCHEN-F23": {"es": ["W_n1BO7-JAo"], "en": ["DcjXI7skkTM"]},
+            "KITCHEN-F25": {"es": ["vsJb8JjxaLc"], "en": ["TIRYmfyjBgw"]},
         },
     )
 

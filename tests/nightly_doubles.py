@@ -42,7 +42,7 @@ NOTHING_RUNS = r"^(uv|pnpm|node|e2e|runserver|database|drop) "
 # FAKE_SERVER_KEEPS_TERM makes it ignore TERM); `run python tests/e2e/panel/<seed>.py` exits with FAKE_SEED_EXIT; any
 # other `run python manage.py <command>` exits with FAKE_MANAGE_EXIT. `run python -m apps.email_inbox.tests.fake_mail`
 # logs its arguments, writes `ready` into its --state-dir and sleeps like a server (FAKE_MAIL_EXITS makes it exit at once,
-# FAKE_MAIL_NEVER_READY never writes `ready`).
+# FAKE_MAIL_NEVER_READY never writes `ready`, FAKE_MAIL_READY_WHEN=<file> writes it only once <file> exists).
 FAKE_UV = r"""#!/usr/bin/env bash
 where="$(basename "$PWD")"
 case "$*" in
@@ -52,6 +52,7 @@ case "$*" in
     [ -z "${FAKE_MAIL_EXITS:-}" ] || exit 1
     while [ $# -gt 1 ]; do [ "$1" != --state-dir ] || state="$2"; shift; done
     echo "$$" >> "$FAKE_PIDS"
+    while [ -n "${FAKE_MAIL_READY_WHEN:-}" ] && [ ! -e "$FAKE_MAIL_READY_WHEN" ]; do sleep 0.1; done
     [ -n "${FAKE_MAIL_NEVER_READY:-}" ] || { mkdir -p "$state" && echo '{}' > "$state/ready"; }
     exec sleep 120 ;;
   sync | "sync "*)

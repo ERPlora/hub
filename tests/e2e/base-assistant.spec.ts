@@ -9,6 +9,13 @@ import {  } from 'node:child_process';
 
 import { expect, test } from '@playwright/test';
 
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { upgradeLandsInside } from './plan-upgrade';
+import { untilStill } from './still';
+import { A } from './stack';
 import {
   answers,
   ask,
@@ -32,8 +39,6 @@ import {
 import { userMenu } from './access-door';
 import { CLAIM_ANSWER, DICTATION, DONE, GREETING, LINK_ANSWER } from './assistant-provider';
 import { saasSql } from './assistant-real';
-import { A, api, capture, login, saveSessionForTheSweep, shot, shown, THREE_SIZES as VIEWPORTS, untilStill, upgradeLandsInside } from './helpers';
-import {  } from './stack';
 import { chats, panelSpec, spend } from './provider-helpers';
 import { pressAssistant, topbarMore, topbarMoreMenu } from './topbar';
 
@@ -51,12 +56,12 @@ test('the sparkles open the panel on the right (on a phone, from «⋮»): docke
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await home(page);
     if (vp.width < 768) {
-      // The sparkles and «My apps» folded into «⋮», so the title stays centred; the bell stays on the bar.
+      // The sparkles, «My apps» and the help folded into «⋮», so the title stays centred; the bell stays on the bar.
       await expect(shown(page).locator('[data-testid="assistant-button"]')).toHaveCount(0);
       await expect(shown(page).locator('[data-testid="action-bell"]')).toBeVisible();
       await topbarMore(page).click();
       await expect(topbarMoreMenu(page).locator('[data-testid="assistant-button"]')).toHaveText('Assistant');
-      await expect(topbarMoreMenu(page).locator('ion-button')).toHaveCount(2);
+      await expect(topbarMoreMenu(page).locator('ion-button')).toHaveCount(3);
       await untilStill(page);
       await page.screenshot({ path: shot(`APP-BASE-9-BASE-G110-more-${vp.label}`) });
       await page.keyboard.press('Escape');

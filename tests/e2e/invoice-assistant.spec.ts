@@ -19,10 +19,17 @@
 
 import { type BrowserContext, expect, test } from '@playwright/test';
 
+import { registerBusinessIn, registrationOf } from './business';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { CANNOT_RECTIFY, NOT_DONE, type Provider } from './assistant-provider';
 import { ask, askForACard, cancelAtComputerSize, cancelInSpanish, card, confirmedWithTheWord, decide, lastAnswer, openPanel, panel, previewBlock, receipts, type SentCard, sentCard } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
-import { A, api, capture, login, psql, registerBusinessIn, registrationOf, shot, shown, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
 import { a4, cleanInvoices, ensureIssuer, type InvoiceOut, invoiceOf, issuedIds, snapshotSeries } from './invoice-helpers';
 import { seededProvider } from './provider-helpers';
 import { stamp } from './sale-helpers';

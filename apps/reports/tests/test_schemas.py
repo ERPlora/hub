@@ -10,6 +10,7 @@ from live.operations import registry
 from apps.reports.schemas import (
     BlockAskIn,
     BlockKeptIn,
+    BlockRunIn,
     ImageOut,
     PeriodIn,
     ReportCreateIn,
@@ -60,6 +61,18 @@ def test_a_block_asks_with_its_words_and_one_to_four_sources_never_a_code():
         with pytest.raises(pydantic.ValidationError) as refused:
             BlockAskIn(request="Sales", sources=sources)
         assert fields(refused.value) == {"sources"}
+
+
+def test_the_chat_s_call_a_block_is_asked_from_needs_its_continuation_and_its_id():
+    asked = {"report_id": "0193e1c2-7a4b-7c3d-9e8f-0a1b2c3d4e5f", "request": "Sales", "sources": [{"key": "sales"}]}
+    assert BlockRunIn(**asked).for_call is None
+    chat = BlockRunIn(**asked, for_call={"continuation": "chat-pass", "call_id": "call_7"}).for_call
+    assert (chat.continuation, chat.call_id) == ("chat-pass", "call_7")
+    assert "for_call" not in BlockAskIn.model_fields
+    for missing in ("continuation", "call_id"):
+        with pytest.raises(pydantic.ValidationError) as refused:
+            BlockRunIn(**asked, for_call={"continuation": "chat-pass", "call_id": "call_7", missing: ""})
+        assert fields(refused.value) == {f"for_call.{missing}"}
 
 
 @pytest.mark.parametrize("value", [" ", "x" * 501])

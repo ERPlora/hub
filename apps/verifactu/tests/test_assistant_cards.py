@@ -11,7 +11,8 @@ from django.conf import settings
 from live.operations import get
 
 from apps.invoice.models import Invoice
-from apps.verifactu.models import Event, Record
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for, run
 from base import assistant
 from base.tests.test_assistant import named_actions, verb

@@ -30,6 +30,9 @@ export interface PrinterDraft {
   paper_width: PaperWidth;
 }
 
+/** Where a printer is reached: what makes its target. */
+type Where = Pick<PrinterDraft, 'kind' | 'address' | 'port'>;
+
 /** A printer found that can be added, and whether the business already has it. */
 export interface Candidate {
   id: string;
@@ -46,7 +49,7 @@ export type DiscoveryResult =
   | { kind: 'failed' };
 
 /** The refusal of a command the app keeps for the business it is linked to (`hub_link.rs`). */
-const NOT_THE_LINKED_HUB = 'not_the_linked_hub';
+export const NOT_THE_LINKED_HUB = 'not_the_linked_hub';
 /** The longest printer name the server keeps. */
 const MAX_NAME = 100;
 
@@ -87,8 +90,14 @@ export function draftOf(found: FoundPrinter): PrinterDraft | null {
 }
 
 /** The target the server keeps for this printer (`Printer.target`), to know a printer already added. */
-export function targetOf(draft: PrinterDraft): string {
+export function targetOf(draft: Where): string {
   return draft.kind === 'network' ? `network:${draft.address}:${draft.port}` : `${draft.kind}:${draft.address}`;
+}
+
+/** Whether the business already has a printer at the target of `draft`; `known`: its printers' targets. */
+export function isAdded(draft: Where, known: readonly string[]): boolean {
+  const target = targetOf(draft).toUpperCase();
+  return known.some((have) => have.toUpperCase() === target);
 }
 
 /** Asks the app what it reaches. `known`: the targets of the business's printers. */
@@ -103,11 +112,10 @@ export async function discoverPrinters(invoke: Invoke | null, known: readonly st
   const answer = outcome as { status?: string; printers?: FoundPrinter[] } | null;
   if (answer?.status === 'local_network_permission_denied') return { kind: 'denied' };
   if (answer?.status !== 'scanned' || !Array.isArray(answer.printers)) return { kind: 'failed' };
-  const have = new Set(known.map((target) => target.toUpperCase()));
   const printers: Candidate[] = [];
   for (const found of answer.printers) {
     const draft = draftOf(found);
-    if (draft) printers.push({ id: found.id, name: draft.name, added: have.has(targetOf(draft).toUpperCase()), draft });
+    if (draft) printers.push({ id: found.id, name: draft.name, added: isAdded(draft, known), draft });
   }
   return { kind: 'found', printers };
 }

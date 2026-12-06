@@ -6,7 +6,12 @@ import { spawnSync } from 'node:child_process';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, HUB_DIR, login, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { refundAll } from './sale-approval-helpers';

@@ -123,14 +123,26 @@ def test_navigation_is_four_sections_and_the_settings_with_registered_icons():
     ]
 
 
-def test_its_help_window_has_no_tour_yet():
-    assert table().help.videos == {}
+def test_its_help_window_plays_the_app_s_tour_in_spanish_and_in_english():
+    assert table().help.videos == {"es": "pob-_X6VnrU", "en": "PNISQhrQfpk"}
 
 
 #: The short video of each task, with the flows it shows: its Spanish and its English one.
 TASK_VIDEOS = [
     (("TABLE-F01", "TABLE-F06"), "0S_fWROlNYc", "Wsv-T4bTWww"),
     (("TABLE-F02", "TABLE-F04"), "3UpXXiCV5Lk", "DiPULg6x8T4"),
+    (("TABLE-F10",), "fSLSig0-6Mc", "TRR5KOsey3c"),
+    (("TABLE-F14",), "8_NT_S0ktV0", "hPfiOSNmsOY"),
+    (("TABLE-F15",), "IIHWAfbOURw", "cPI6TpSOsy8"),
+    (("TABLE-F17",), "HC3CzPkPcwE", "ZZHgAWNVYQQ"),
+    (("TABLE-F13", "TABLE-F24"), "Iv6CfDrQbK0", "cWUDiksv6q4"),
+    (("TABLE-F05",), "PKkiMwdBFvY", "NZ1yF9NINs0"),
+    (("TABLE-F03",), "efd8zwWGTfs", "-VJi4f3UU0Y"),
+    (("TABLE-F22", "TABLE-F21"), "_9-HirJTuv4", "UNyeVlmuBXE"),
+    (("TABLE-F11",), "c2M1wmqMj8I", "VhSCRqJJZUg"),
+    (("TABLE-F28",), "5WUSBV_1p50", "RKBgX9jyB-k"),
+    (("TABLE-F16",), "OX_GVfF3_XE", "6rX8ps1Zqwc"),
+    (("TABLE-F32",), "W_dsK3zseSY", "LYCIOV9BH_c"),
 ]
 
 

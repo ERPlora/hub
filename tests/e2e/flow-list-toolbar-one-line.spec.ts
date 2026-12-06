@@ -7,9 +7,11 @@
 // Its automations are named «E2E FlowBar …».
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
 import { cutLabels } from './field-labels';
 import { deleteFlowsNamed, filterList, manualFlow, signedIn } from './flow-helpers';
-import { capture, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
 import { noHorizontalScroll } from './schedule-helpers';
 import { WINDOW_SIZES } from './screen';
 

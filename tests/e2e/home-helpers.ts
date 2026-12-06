@@ -2,7 +2,10 @@
 // and a step's row in it, and the panels of its widget board.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, type ViewportSize } from '@playwright/test';
 
-import { A, type Credentials, login, OWNER, shown } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { type Credentials, OWNER } from './saas-sign-in';
+import { A } from './stack';
 import { capturedFitting } from './screen';
 
 /** The setup card of the Home on view. */

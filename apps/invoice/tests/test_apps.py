@@ -444,6 +444,9 @@ TASK_VIDEOS = [
     (("INVOICE-F17", "INVOICE-F18"), "Yc8UiKuP1s8", "73SPPT0_dSY"),
     (("INVOICE-F08",), "bUVP4k5SZs8", "b8EAicT5vjo"),
     (("INVOICE-F21",), "3jb2tjLO8w8", "ASShGRv53hc"),
+    (("INVOICE-F12", "INVOICE-F13", "INVOICE-F14"), "sBkI_RVM9rU", "u_HuuvHPZjM"),
+    (("INVOICE-F16",), "0JY33Jw5W8A", "UXjNIZTiPp0"),
+    (("INVOICE-F19",), "l_DN3HCpoO8", "MMXWqJ0AFGo"),
 ]
 
 

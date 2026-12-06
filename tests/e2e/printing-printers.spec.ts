@@ -1,17 +1,25 @@
-// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19, F23; apps/printing/WORKBOOK.md): the owner
+// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19, F23, F25; apps/printing/WORKBOOK.md): the owner
 // adds a network printer through its window, sends it a test page (it waits in the queue, and the summary says
 // so and names the printer each role prints on), the device fails it (the printer shows «With errors» and its
 // last error), the owner changes its role and deactivates it; «Search printers» says a browser cannot look,
 // and inside the app (its bridge answered by the test: no network scan here) opens «New printer» filled in with
-// what the device found; the employee sees the printers and tests, without adding or editing. The owner tests the
+// what the device found, and from it sets up a network printer at its factory address, which comes back at a new one and
+// opens «New printer» filled in; the employee sees the printers and tests, without adding or editing. The owner tests the
 // cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test and picks the
 // line that shows € right. Screenshots of every flow in the three viewports. The printers and jobs made here are
 // deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, login, psql, settled, shown, testid } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { settled } from './still';
 import { dialog, fill, pick } from './inventory-helpers';
-import { claim, editPrinter, fail, flowShots, forgetDevices, printersReady } from './printing-helpers';
+import { claim, editPrinter, fail, fleetShots, flowShots, forgetDevices, printersReady } from './printing-helpers';
 import { shots, stamp } from './sale-helpers';
 import { offersRowAction, rowAction, rowActionIcon } from './service-helpers';
 import { toastSaying } from './toast-helpers';
@@ -23,6 +31,8 @@ const RUN = stamp();
 const TILL = `e2e Till ${RUN}`;
 const FOUND = `e2e Found ${RUN}`;
 const FOUND_ADDRESS = '192.168.77.21';
+const SET_UP = `e2e Iggual ${RUN}`;
+const SET_UP_ADDRESS = '192.168.77.174';
 /** The device the API plays (PRINTING-F18): the owner's first claim from it sets it up. */
 const DEVICE = `e2e printers device ${RUN}`;
 
@@ -224,6 +234,46 @@ test('PRINTING-F02: inside the app «Search printers» lists what the device fou
   await shown(page).locator('[data-testid=printing-printers-discover]').click();
   await expect(modal.locator('[data-testid=printing-discover-row-0-added]')).toBeVisible();
   await expect(modal.locator('[data-testid=printing-discover-row-0-add]')).toHaveCount(0);
+});
+
+test('PRINTING-F25: inside the app a new network printer is switched to automatic and opens «New printer» filled in', async ({ page, context }) => {
+  // The app's set-up commands (ERPlora/app `discovery::setup`), answered here: an Iggual at its factory address,
+  // which the search cannot see, comes back at the address the router gives it.
+  await context.addInitScript((address) => {
+    const answers: Record<string, unknown> = {
+      erplora_discover_printers: { status: 'scanned', printers: [] },
+      erplora_printer_setup_brands: [{ id: 'iggual', name: 'Iggual' }],
+      erplora_find_printers_to_set_up: [{ mac: '00:52:2C:AA:32:C5', ip: '192.168.1.100', automatic: false }],
+      erplora_set_up_network_printer: { id: `network:${address}:9100`, name: `Iggual (${address})`, type: 'network', paper_width: 80 },
+    };
+    const invoke = (command: string) => (command in answers ? Promise.resolve(answers[command]) : Promise.reject('unknown_command'));
+    (window as unknown as { __TAURI__: unknown }).__TAURI__ = { core: { invoke } };
+  }, SET_UP_ADDRESS);
+  await login(page, A, '/printing/printers');
+  await printersReady(page);
+  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  const discover = dialog(page, 'printing-discover');
+  await expect(discover.locator('[data-testid=printing-discover-empty]')).toBeVisible();
+  await fleetShots(page, 'APP-PRINTING-F25-search', async () => {
+    await expect(discover.locator('[data-testid=printing-discover-set-up]')).toBeVisible();
+  });
+  await discover.locator('[data-testid=printing-discover-set-up]').click();
+  const setup = dialog(page, 'printing-setup');
+  await expect(setup.locator('[data-testid=printing-setup-row]')).toContainText('Iggual · 192.168.1.100');
+  await expect(setup.locator('[data-testid=printing-setup-row]')).toContainText('00:52:2C:AA:32:C5');
+  await fleetShots(page, 'APP-PRINTING-F25-setup', async () => {
+    await expect(setup.locator('[data-testid=printing-setup-row-0-setup]')).toBeVisible();
+  });
+  await setup.locator('[data-testid=printing-setup-row-0-setup]').click();
+  await expect(toastSaying(page, new RegExp(`(Printer ready at|Impresora lista en) ${SET_UP_ADDRESS}`))).toBeVisible();
+  const form = dialog(page, 'printing-printer');
+  await expect(form).toBeVisible();
+  await expect(form.locator('[data-testid=printing-printer-name] input')).toHaveValue(`Iggual (${SET_UP_ADDRESS})`);
+  await expect(form.locator('[data-testid=printing-printer-address] input')).toHaveValue(SET_UP_ADDRESS);
+  await fill(form, 'printing-printer-name', SET_UP);
+  await form.locator('[data-testid=printing-printer-submit]').click();
+  await expect(form).toBeHidden();
+  await expect.poll(async () => (await byName(context, SET_UP))?.target).toBe(`network:${SET_UP_ADDRESS}:9100`);
 });
 
 test('PRINTING-F03: the employee does not open the printers: «No access» by their address, with no add', async ({ page }) => {

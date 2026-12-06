@@ -1,6 +1,8 @@
 // How the time clock paints instants, days and durations (the old module's duration.ts and zone.ts):
 // every wall-clock time and calendar day is on the clock it is given, the BUSINESS's (hub#779), never a zone written
-// here; durations come from the server in seconds as of `as_of` and run on from there.
+// here; durations come from the server in seconds as of `as_of` and run on from there. Whitespace is normalised: ICU
+// versions differ on the space before «PM».
+import { formatTimeOfDay } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -21,41 +23,49 @@ import {
 
 const MADRID = 'Europe/Madrid';
 const CANARY = 'Atlantic/Canary';
+const plain = (text: string) => text.replace(/\s/g, ' ');
+const en = (timeZone: string | undefined) => ({ locale: 'en', timeZone });
+const es = (timeZone: string | undefined) => ({ locale: 'es', timeZone });
 
 describe("the business's zone (hub#779)", () => {
   // In the Canaries on UTC in November, Madrid an hour ahead: 23:30 there is already tomorrow in Madrid.
   const NIGHT = '2026-11-02T23:30:00Z';
 
   it('tells every hour and day on the clock it is given, whatever else the deployment or the device are on', () => {
-    expect(formatTime(NIGHT, CANARY)).toBe('23:30');
-    expect(formatTime(NIGHT, MADRID)).toBe('00:30');
+    expect(formatTime(NIGHT, es(CANARY))).toBe('23:30');
+    expect(formatTime(NIGHT, es(MADRID))).toBe('0:30');
     expect(localDate(NIGHT, CANARY)).toBe('2026-11-02');
-    expect(formatDayTime(NIGHT, 'es', CANARY)).toBe('lun, 2 nov · 23:30');
+    expect(formatDayTime(NIGHT, es(CANARY))).toBe('lun, 2 nov · 23:30');
     expect(toLocalInput(NIGHT, CANARY)).toBe('2026-11-02T23:30');
     expect(monthOf(Date.parse('2026-10-31T23:30:00Z'), CANARY)).toBe('2026-10');
     expect(monthOf(Date.parse('2026-10-31T23:30:00Z'), MADRID)).toBe('2026-11');
-    expect(timeOfDay(NIGHT, '2026-11-02', 'en', CANARY)).toBe('23:30');
+    expect(plain(timeOfDay(NIGHT, '2026-11-02', en(CANARY)))).toBe('11:30 PM');
     // A night shift's day: 23:30 UTC of the 3rd is the 3rd in the Canaries, already the 4th in Madrid.
-    expect(timeOfDay('2026-11-03T23:30:00Z', '2026-11-02', 'es', CANARY)).toBe('23:30 (3/11)');
+    expect(timeOfDay('2026-11-03T23:30:00Z', '2026-11-02', es(CANARY))).toBe('23:30 (3/11)');
   });
 
   it('until the business answers it is on the device, never a zone written by hand', () => {
-    const device = new Intl.DateTimeFormat('en-US', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
-    expect(formatTime(NIGHT, undefined)).toBe(device.format(new Date(NIGHT)));
+    const device = new Intl.DateTimeFormat('en', { timeStyle: 'short' });
+    expect(formatTime(NIGHT, en(undefined))).toBe(device.format(new Date(NIGHT)));
   });
 });
 
 describe('formatTime', () => {
-  it('is the business wall clock HH:MM, 24 h, whatever the locale', () => {
+  it('is the business wall clock as the reader’s language writes it, the text a time field shows (hub#3048)', () => {
     // 07:02 UTC is 09:02 in Madrid in October (UTC+2) and 08:02 in January (UTC+1).
-    expect(formatTime('2026-10-05T07:02:41Z', MADRID)).toBe('09:02');
-    expect(formatTime('2026-01-05T07:02:41Z', MADRID)).toBe('08:02');
-    expect(formatTime('2026-10-05T22:30:00Z', MADRID)).toBe('00:30');
+    expect(formatTime('2026-10-05T07:02:41Z', es(MADRID))).toBe('9:02');
+    expect(formatTime('2026-01-05T07:02:41Z', es(MADRID))).toBe('8:02');
+    expect(plain(formatTime('2026-10-05T07:02:41Z', en(MADRID)))).toBe('9:02 AM');
+    expect(plain(formatTime('2026-10-05T15:30:00Z', en(MADRID)))).toBe('5:30 PM');
+    expect(plain(formatTime('2026-10-05T22:30:00Z', en(MADRID)))).toBe('12:30 AM');
+    for (const locale of ['en', 'es']) {
+      expect(formatTime('2026-10-05T15:30:00Z', { locale, timeZone: MADRID }), locale).toBe(formatTimeOfDay('17:30', locale));
+    }
   });
 
   it('is empty for a missing or unreadable instant', () => {
-    expect(formatTime(null, MADRID)).toBe('');
-    expect(formatTime('not a date', MADRID)).toBe('');
+    expect(formatTime(null, es(MADRID))).toBe('');
+    expect(formatTime('not a date', es(MADRID))).toBe('');
   });
 });
 
@@ -88,19 +98,20 @@ describe('days', () => {
   });
 
   it('timeOfDay adds the day when it is not the day of the clock-in (a night shift)', () => {
-    expect(timeOfDay('2026-10-05T20:00:00Z', '2026-10-05', 'en', MADRID)).toBe('22:00');
-    expect(timeOfDay('2026-10-06T04:00:00Z', '2026-10-05', 'en', MADRID)).toBe('06:00 (10/06)');
-    expect(timeOfDay('2026-10-06T04:00:00Z', '2026-10-05', 'es', MADRID)).toBe('06:00 (6/10)');
-    expect(timeOfDay(null, '2026-10-05', 'en', MADRID)).toBe('—');
+    expect(plain(timeOfDay('2026-10-05T20:00:00Z', '2026-10-05', en(MADRID)))).toBe('10:00 PM');
+    expect(timeOfDay('2026-10-05T20:00:00Z', '2026-10-05', es(MADRID))).toBe('22:00');
+    expect(plain(timeOfDay('2026-10-06T04:00:00Z', '2026-10-05', en(MADRID)))).toBe('6:00 AM (10/06)');
+    expect(timeOfDay('2026-10-06T04:00:00Z', '2026-10-05', es(MADRID))).toBe('6:00 (6/10)');
+    expect(timeOfDay(null, '2026-10-05', en(MADRID))).toBe('—');
   });
 
   it('formatDayTime is the business day and time of an instant, as the rest of the screen writes them (hub#2045)', () => {
-    expect(formatDayTime('2026-11-21T20:00:00Z', 'es', MADRID)).toBe('sáb, 21 nov · 21:00');
-    expect(formatDayTime('2026-11-21T20:00:00Z', 'en', MADRID)).toBe('Sat, Nov 21 · 21:00');
+    expect(formatDayTime('2026-11-21T20:00:00Z', es(MADRID))).toBe('sáb, 21 nov · 21:00');
+    expect(plain(formatDayTime('2026-11-21T20:00:00Z', en(MADRID)))).toBe('Sat, Nov 21 · 9:00 PM');
     // 23:30 UTC on the 2nd is still the 2nd in the Canaries and already the 3rd in Madrid.
-    expect(formatDayTime('2026-11-02T23:30:00Z', 'es', CANARY)).toBe('lun, 2 nov · 23:30');
-    expect(formatDayTime('2026-11-02T23:30:00Z', 'es', MADRID)).toBe('mar, 3 nov · 00:30');
-    expect(formatDayTime(null, 'es', MADRID)).toBe('—');
+    expect(formatDayTime('2026-11-02T23:30:00Z', es(CANARY))).toBe('lun, 2 nov · 23:30');
+    expect(formatDayTime('2026-11-02T23:30:00Z', es(MADRID))).toBe('mar, 3 nov · 0:30');
+    expect(formatDayTime(null, es(MADRID))).toBe('—');
   });
 
   it('toLocalInput fills a datetime-local field in business time', () => {

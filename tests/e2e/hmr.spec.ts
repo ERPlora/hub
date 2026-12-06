@@ -6,10 +6,14 @@ import { join } from 'node:path';
 
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 
-import { A, HUB_DIR, login, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { HUB_DIR } from './paths';
 import { createItem, listReady, row } from './demo-items';
 import { healthy, waitFor } from './dev-server';
-import { STACK } from './stack';
+import { A, STACK } from './stack';
 
 const VUE = join(HUB_DIR, 'apps/demo/frontend/pages/ItemListPage.vue');
 const PY = join(HUB_DIR, 'apps/demo/queries.py');

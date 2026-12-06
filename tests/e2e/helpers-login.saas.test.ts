@@ -1,6 +1,6 @@
 // @vitest-environment node
 // flow: ninguno — e2e harness (hub#1370)
-// `login()` (helpers.ts) against the fake page of helpers-login-fake-page.ts, through the SaaS's sign-in; the jump
+// `login()` (login.ts) against the fake page of helpers-login-fake-page.ts, through the SaaS's sign-in; the jump
 // to the hub and the hub's shell are in helpers-login.test.ts.
 //
 // The SaaS taking its time at a step of its sign-in (hub#1370): its form, its answer to the sign-in and the code form,
@@ -9,7 +9,7 @@
 // no answer), a code asked for with no mail written, its document answering an error, or the page going elsewhere.
 import { describe, expect, it, vi } from 'vitest';
 
-// Before ./helpers: the fake page points helpers.ts at a mail folder of its own as helpers.ts loads.
+// Before ./login: the fake page points saas-sign-in.ts at a mail folder of its own as saas-sign-in.ts loads.
 import {
   type Answer,
   endsOnNextAtTheSecondTry,
@@ -23,7 +23,9 @@ import {
   target,
   TEST_TIME,
 } from './helpers-login-fake-page';
-import { login, OWNER, SAAS } from './helpers';
+import { login } from './login';
+import { OWNER } from './saas-sign-in';
+import { SAAS } from './stack';
 
 const launch = `${SAAS}/launch?next=%2Fhub-login%2F`;
 const verifyEmail = `${SAAS}/verify-email?next=%2Fhub-login%2F`;

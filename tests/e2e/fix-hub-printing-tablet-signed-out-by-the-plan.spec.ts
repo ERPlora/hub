@@ -9,7 +9,10 @@
 // «e2e Signed out …», deleted before and after.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, psql, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { fleetShots, onTheFreePlan, ownerOn, printHostHello, setUpFromItself, signedIn } from './printing-helpers';
 import { stamp } from './sale-helpers';
 

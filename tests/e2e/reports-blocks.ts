@@ -2,7 +2,7 @@
 // an item of that block's menu.
 import { expect, type Page } from '@playwright/test';
 
-import { testid } from './helpers';
+import { testid } from './page-on-view';
 import { pressBarAction } from './topbar';
 
 export function answerBlock(reportId: string) {

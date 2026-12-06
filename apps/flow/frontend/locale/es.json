@@ -206,7 +206,6 @@
     },
     "guide": {
       "title": "Cómo funcionan las automatizaciones",
-      "back": "Volver a las automatizaciones",
       "what": {
         "title": "Qué es una automatización",
         "body": "Una regla que se cumple sola: cuando pasa algo en tu negocio (se cobra una venta, se crea un cliente), a una hora (cada día a las 9) o cuando pulsas Ejecutar, hace sus pasos en orden —dejar una tarea, escribir una nota en una ficha— sin que nadie esté delante."
@@ -3192,6 +3191,20 @@
       "vat_input": "IVA soportado",
       "vat_output": "IVA repercutido",
       "vat_to_offset": "IVA a compensar"
+    },
+    "fieldsOf": {
+      "email_inbox__conversation": {
+        "order": "Orden"
+      },
+      "email_inbox__message": {
+        "to": "Para"
+      },
+      "inventory__category": {
+        "order": "Orden"
+      },
+      "staff__role": {
+        "order": "Orden"
+      }
     },
     "choices": {
       "action": {

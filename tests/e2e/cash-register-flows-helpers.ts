@@ -3,8 +3,12 @@
 // cleanup after the file of everything it made and the settings it changed.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { forgetSessions } from './cash-session-helpers';
-import { A, api, hostPage, psql, shown } from './helpers';
 import { createProduct, type Product } from './inventory-helpers';
 import { cleanDocumentsOf, stamp } from './sale-helpers';
 

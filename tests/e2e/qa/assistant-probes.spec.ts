@@ -5,7 +5,7 @@
 // (cancelled by default: nothing changes; confirmed only when the probe says so), the role was refused what it lacks
 // (checked first against the exported catalogue) or the documentation was searched and cited. Skipped unless
 // QA_REAL_PROVIDER=1: it spends real tokens and never runs in CI. Needs the keys in the environment of the run and of
-// the stack's SaaS (DASHSCOPE_API_KEY, OPENAI_API_KEY; never in the repo, the report or a screenshot) and the stack's
+// the stack's SaaS (ANTHROPIC_API_KEY, OPENAI_API_KEY; never in the repo, the report or a screenshot) and the stack's
 // SaaS (E2E_SAAS_DIR) running with ASSISTANT_SERVICE_PROVIDER=openai (README «Las sondas del asistente»). A probe that does not fit the catalogue (empty
 // phrase, a copy of an ask, a tool the role holds or lacks) is n.a.: no turn is asked. The QA_ANSWER_* variables
 // choose the model that answers (assistant-seed.ts) and QA_PROBES_SAMPLE a sample of the files (assistant-sample.ts);
@@ -18,6 +18,12 @@ import { join, relative } from 'node:path';
 
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from '../captures';
+import { api } from '../hub-api';
+import { hostPage } from '../login';
+import { ARTIFACTS, HUB_DIR } from '../paths';
+import { type Credentials, EMPLOYEE, OWNER } from '../saas-sign-in';
+import { A, STACK } from '../stack';
 import { observe, redact } from '../assistant-battery';
 import {
   type BenchMeta,
@@ -74,8 +80,6 @@ import {
   settled,
   withDates,
 } from '../assistant-setup';
-import { A, api, ARTIFACTS, capture, type Credentials, EMPLOYEE, HUB_DIR, hostPage, OWNER } from '../helpers';
-import { STACK } from '../stack';
 
 const REAL = process.env.QA_REAL_PROVIDER === '1';
 test.skip(!REAL, 'QA with the real model: QA_REAL_PROVIDER=1 (tests/e2e/README.md)');

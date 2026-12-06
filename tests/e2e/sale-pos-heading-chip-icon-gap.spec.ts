@@ -6,7 +6,12 @@
 // «Require a customer» goes back to what it was.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, record, shown } from './helpers';
+import { capture, record } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanUp as cleanCustomers, createCard, e2eName, spanishMobile } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { addToTill, checkAtEachSize, cleanSales, stamp, tillIn, tillReady, zoneWithTable } from './sale-helpers';

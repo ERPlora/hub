@@ -10,7 +10,7 @@ from live import assistant as shared
 from live.operations import get
 
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for
-from apps.verifactu.tests.test_services import create, ticket
+from apps.verifactu.tests.write_checks import create, ticket
 from base.models import Hub
 from base.tenancy.tests.business import A
 

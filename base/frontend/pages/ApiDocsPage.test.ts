@@ -70,7 +70,7 @@ describe('ApiDocsPage', () => {
     const m = await open(() => refusal('base.api_docs_hidden', 409), { settings: HIDDEN });
     expect(m.net.api).toHaveLength(0);
     expect(m.wrapper.text()).toContain('The API documentation is hidden in this business.');
-    expect(m.wrapper.get('[data-testid="api-docs-show"]').attributes('href')).toBe('/settings');
+    expect(m.wrapper.get('[data-testid="api-docs-show"]').attributes('href')).toBe('/settings#general');
     const other = await open(() => refusal('base.api_docs_hidden', 409), { settings: HIDDEN, session: EMPLOYEE });
     expect(other.net.api).toHaveLength(0);
     expect(other.wrapper.find('[data-testid="api-docs-show"]').exists()).toBe(false);

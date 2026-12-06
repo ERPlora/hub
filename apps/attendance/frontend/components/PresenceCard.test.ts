@@ -33,7 +33,7 @@ describe('PresenceCard (ATTENDANCE-F11)', () => {
     await s.result('attendance.presence.list', page([ANA, BEA]));
     expect(s.find('attendance-presence-count').text()).toBe('2 clocked in');
     const rows = s.wrapper.findAll('[data-testid="attendance-presence-row"]').map((r) => r.text().replace(/\s+/g, ' '));
-    expect(rows).toEqual(['Ana López since 09:00', 'Bea Ruiz since 09:00 On break']);
+    expect(rows).toEqual(['Ana López since 9:00 AM', 'Bea Ruiz since 9:00 AM On break']);
     await s.result('attendance.presence.list', page([ANA]), {}, 2);
     expect(s.find('attendance-presence-count').text()).toBe('1 clocked in');
   });
@@ -42,7 +42,7 @@ describe('PresenceCard (ATTENDANCE-F11)', () => {
     const s = await setup('en', 'Atlantic/Canary');
     await s.result('attendance.presence.list', page([ANA]));
     // 07:00 UTC is 08:00 in the Canaries in October (UTC+1), 09:00 in Madrid.
-    expect(s.find('attendance-presence-row').text().replace(/\s+/g, ' ')).toBe('Ana López since 08:00');
+    expect(s.find('attendance-presence-row').text().replace(/\s+/g, ' ')).toBe('Ana López since 8:00 AM');
   });
 
   it('says when nobody is in', async () => {
@@ -62,7 +62,7 @@ describe('PresenceCard (ATTENDANCE-F11)', () => {
     const s = await setup('es');
     await s.result('attendance.presence.list', page([BEA]));
     expect(s.find('attendance-presence').text()).toContain('Fichados ahora');
-    expect(s.find('attendance-presence-row').text().replace(/\s+/g, ' ')).toBe('Bea Ruiz desde las 09:00 En pausa');
+    expect(s.find('attendance-presence-row').text().replace(/\s+/g, ' ')).toBe('Bea Ruiz desde las 9:00 En pausa');
   });
 
   it('agrees the count with its number in Spanish (hub#2045)', async () => {

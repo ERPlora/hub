@@ -6,7 +6,11 @@
 // by the test, which keeps Android's answer; Hub, live stream and database are real. Each state at the three sizes.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, saveSessionForTheSweep, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 
 const KEY = 'BASE-F133-device-notices';
 const CARD = '[data-testid="system-device-notices"]';

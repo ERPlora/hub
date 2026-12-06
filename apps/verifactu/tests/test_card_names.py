@@ -10,7 +10,7 @@ from live.context import OperationContext, Scope
 from live.models import OutboxEvent
 from live.operations import get
 
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ISSUER, A, B, ctx_for, run
 from base import assistant
 from base.tests.test_assistant_card_values_references import AN_ID

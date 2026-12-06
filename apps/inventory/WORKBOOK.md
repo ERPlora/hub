@@ -67,6 +67,25 @@ pero no la cantidad restante en el TPV, que aquí no existe. Además:
   Odoo, el mapeo con columnas obligatorias de WooCommerce y Lightspeed, y el resumen de Shopify.
 - **Borrar una categoría desvincula sus artículos; no los borra ni lo impide**: Shopify,
   WooCommerce, Square, Lightspeed, Toast y Vagaro.
+- **El orden de las categorías del TPV se cambia en una vista aparte con la lista entera, arrastrando cada una a su
+  sitio, y se guarda de una vez** (F37): Square, con «Rearrange» en Categorías
+  ([comunidad de Square](https://community.squareup.com/t5/Online-Store/How-to-manually-reorder-categories-in-Square-Online-after-UI/td-p/823489)),
+  Toast, con «Set menu display order» y el asa de seis puntos
+  ([Toast](https://support.toasttab.com/en/article/Creating-Menus-Groups-and-Items-in-the-Menu-Builder)), Clover,
+  arrastrando en Inventario › Categorías
+  ([Menufy sobre Clover](https://support.menufy.com/hc/en-us/articles/10368801455629-Sorting-Categories-Items-and-Modifiers-in-the-Clover-Inventory)),
+  que en su API guarda el orden de todas de una vez
+  ([Clover](https://docs.clover.com/reference/categoryupdatecategorysortorders)), Odoo, arrastrando las categorías
+  del TPV en su configuración
+  ([foro de Odoo](https://odoo.com/forum/help-1/change-sequence-of-the-products-listed-in-pos-frontend-266208)),
+  SumUp, que sube y baja cada categoría en su lista
+  ([SumUp](https://help.sumup.com/en-GB/pos/articles/75000046280-products-how-to-change-the-order-of-a-category-in-the-product-list-)),
+  Zettle, que ordena sus páginas donde las crea
+  ([Zettle](https://paypal.com/uk/cshelp/article/what-is-zettle-pos-HELP1056)), y Shopify, que solo deja arrastrar
+  con el orden manual elegido, nunca sobre una lista ordenada por otra cosa
+  ([Shopify](https://help.shopify.com/en/manual/products/collections/collection-layout)). Arrastrar lleva al lado
+  «Subir» y «Bajar», como en Menús: WCAG 2.5.7 pide poder hacerlo sin arrastrar
+  ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements)).
 - **Un menú o un pack mueve el stock de sus componentes, nunca el suyo**: el kit de Odoo, Shopify
   Bundles, WooCommerce Product Bundles y Square.
 - **Libro de movimientos que no se edita y recuento absoluto con motivo**; **cantidades exactas
@@ -296,6 +315,8 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F34 | Recuperar un producto eliminado | hecho |
 | INVENTORY-F35 | Declarar los alérgenos de un producto | hecho |
 | INVENTORY-F36 | Mostrar u ocultar un producto en la página web | hecho |
+| INVENTORY-F37 | Ordenar las categorías del TPV | no hecho — la pantalla de Categorías no enseña ni cambia la posición de las categorías: solo el asistente o la API la cambian (hub#2224) |
+| INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV | hecho |
 | INVENTORY-F10 | Importar categorías desde un CSV | hecho |
@@ -415,7 +436,7 @@ quien no los ve se le rechaza como una operación sin permiso, y el resto de un 
 Si al abrir el panel no se pueden leer la moneda del negocio, las categorías fiscales o las categorías, cada campo lo
 dice con el motivo, también mientras la conexión se recupera sola; la moneda, además, con «Reintentar». Lo guardado del
 producto no se pierde: al guardar solo se envía lo que se ha cambiado.
-Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119
+Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Activar y desactivar un producto
 Estado: hecho
@@ -491,7 +512,7 @@ Ventas la lee para la tira de categorías del TPV, y Cocina para elegir qué env
 Una categoría no se desactiva: se crea, se edita o se elimina.
 Si falla: «Guardar» está apagado sin Nombre. Un rechazo sale dentro del panel, con su
 motivo.
-Implicados: KITCHEN-F04, SALE-F01, TAX-F01
+Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Eliminar una categoría
 Estado: hecho
@@ -541,7 +562,7 @@ plantilla del sector) y, a igual posición, por nombre; una categoría creada si
 siguiente a la última (INVENTORY-F06, F10). Los productos, por nombre.
 Si falla: los rechazos del formulario; si algo falla no se guarda ni el producto ni sus
 categorías. Un producto sin categoría se vende igual: sale en «Todos».
-Implicados: KITCHEN-F04, SALE-F01
+Implicados: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Importar productos desde un CSV
 Estado: hecho
@@ -1289,6 +1310,65 @@ se queda como estaba, y un archivo que no lo dice trae sus productos visibles.
 Si falla: el motivo sale encima de la tabla o dentro del formulario («No se pudo actualizar el producto» o el que dé
 la app). Quien no puede cambiar productos ve la línea de la ficha, pero no las acciones ni el formulario.
 Implicados: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
+
+### INVENTORY-F37 Ordenar las categorías del TPV
+Estado: no hecho — la pantalla de Categorías no enseña ni cambia la posición de las categorías: solo el asistente o la
+API la cambian (hub#2224)
+Actor: administrador, responsable, asistente, API
+Pantalla: Categorías
+Pasos:
+1. Al abrir **Categorías**, la tabla sale en el orden del TPV: por la posición de cada categoría y, a igual posición,
+   por nombre. Tocar la cabecera de una columna la ordena por esa columna, como en las demás tablas.
+2. El botón con el icono de ordenar, «Ordenar categorías» (sin texto: su nombre va como etiqueta y como título), abre la
+   ventana «Ordenar categorías»: todas las categorías en el orden del TPV, una por fila, cada una con su asa para
+   arrastrarla y sus botones «Subir» y «Bajar» (la primera no sube y la última no baja). El botón sale a quien puede
+   cambiar categorías y cuando hay dos o más.
+3. Arrastra cada categoría por su asa hasta su sitio, o muévela con «Subir» y «Bajar», que hacen lo mismo con un toque o
+   con el teclado, sin arrastrar.
+4. Pulsa «Guardar»: el orden se guarda entero de una vez y la tabla y la tira de categorías del TPV lo enseñan sin
+   recargar. «Cancelar» o la «×» cierran la ventana sin cambiar nada; con algo movido, el botón atrás del móvil
+   pregunta antes «¿Descartar los cambios?», como en la ventana de la categoría.
+Entra: todas las categorías del negocio en el orden nuevo (`inventory.category.reorder`, con el permiso de cambiar
+categorías). El asistente y la API ordenan con la misma acción, nombrando cada categoría por su nombre o su
+identificador, y la tarjeta de confirmación las enseña en el orden nuevo («Orden: Entrantes, Principales, Postres,
+Bebidas»). Mover una sola sigue siendo cambiar su posición (INVENTORY-F06).
+Sale: cada categoría con la posición de su sitio en la lista, todas en el mismo paso: se guardan todas o ninguna.
+Inventario avisa una vez (`inventory.category.reordered`), y las pantallas abiertas y el TPV lo recogen. Una categoría
+nueva sigue entrando la última (INVENTORY-F06), y las que llegan al importar (INVENTORY-F10) o con la plantilla del
+sector (INVENTORY-F12) entran como hasta ahora y se ordenan aquí después; los productos y su orden no cambian.
+Si falla: si mientras la ventana estaba abierta alguien crea o elimina una categoría, no se guarda nada y la ventana
+dice «Las categorías han cambiado mientras las ordenabas: revisa el orden y vuelve a guardar.» con la lista de ahora.
+Otro rechazo sale dentro de la ventana con su motivo y el orden movido se queda para guardarlo otra vez. Quien no puede
+cambiar categorías no ve el botón, y la acción se lo niega también por el asistente y la API.
+Implicados: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01
+
+### INVENTORY-F38 Traducir un producto o una categoría para la carta pública
+Estado: no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312)
+Actor: administrador, responsable, asistente, API
+Pantalla: Productos, Ficha del producto, Categorías
+Pasos:
+1. Un restaurante recibe clientes extranjeros y quiere que lean sus platos en su idioma. En **Productos**, abre el alta
+   con **+** o «Editar». Debajo de «Descripción» sale el bloque «En inglés» (en un negocio en inglés, «En español»), con
+   su «Nombre» y su «Descripción», vacíos hasta que se escriben, y la nota «Lo ven los clientes con el móvil en ese
+   idioma, en tu página web y en la carta para pedir.».
+2. Escribe el nombre y, si quieres, la descripción en ese idioma y pulsa «Guardar» o «Guardar cambios». Lo que se deja
+   vacío sale como se escribió.
+3. En **Categorías**, el formulario lleva igual el «Nombre» en el otro idioma, debajo del Nombre.
+4. La ficha del producto dice «En inglés: Galician-style octopus», o «Sin traducir al inglés» si no tiene nombre en ese
+   idioma.
+Entra: el producto o la categoría y su texto en el otro idioma de los dos que hablan el Hub y sus páginas públicas
+(español e inglés): el que no es el idioma del negocio.
+Sale: el producto o la categoría con su traducción, en el mismo paso que el resto del formulario: o se guarda todo o
+nada; Inventario avisa del cambio como de cualquier otro. La carta de la página web (WEBSITE-F13) y la carta para pedir
+(ONLINE_ORDER-F18) la enseñan a quien tiene el móvil en ese idioma. El TPV, Cocina, las comandas, los tiques y las
+facturas siguen con el nombre que se escribió: la traducción es solo para el cliente que lee la carta. Cambiar el nombre
+no borra la traducción. Lo mismo se hace por el asistente o la API, con los mismos permisos: «pon en inglés el nombre del
+pulpo» pide antes la tarjeta de confirmación con el texto que va a guardar. Una copia de seguridad o una plantilla de
+«Datos y copias» (BASE-F35) lleva las traducciones, y al cargarla (BASE-F31) vuelven con su producto o su categoría.
+Si falla: un nombre traducido más largo que el del producto (200 caracteres) o el de la categoría (100) se rechaza
+dentro del panel con su motivo, y no se guarda nada. Quien solo puede ver productos lee la línea de la ficha, pero no
+tiene el formulario.
+Implicados: INVENTORY-F02, INVENTORY-F06, WEBSITE-F13, ONLINE_ORDER-F18
 
 ## Qué comparten los verticales
 

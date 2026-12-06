@@ -108,12 +108,24 @@ class FlowConfig(LiveAppConfig):
     ]
     help = Help(
         flow_videos={
+            "FLOW-F03": {"es": ["hS1JnwqhazQ"], "en": ["rgUpHImGgqo"]},
+            "FLOW-F04": {"es": ["KdyrsnAob04"], "en": ["tiQFY0PelRI"]},
+            "FLOW-F06": {"es": ["kQOTaBEa8RA"], "en": ["1S10qfeVOsU"]},
+            "FLOW-F07": {"es": ["kQOTaBEa8RA"], "en": ["1S10qfeVOsU"]},
+            "FLOW-F08": {"es": ["nA4uhWRGg8k"], "en": ["Pe0hL47mrTU"]},
+            "FLOW-F09": {"es": ["lBF8f3kE-RI"], "en": ["VV7E694ofOg"]},
+            "FLOW-F10": {"es": ["lBF8f3kE-RI"], "en": ["VV7E694ofOg"]},
             "FLOW-F11": {"es": ["nsf883pzXH8"], "en": ["69FcCkAcanY"]},
             "FLOW-F12": {"es": ["sadTUoif9WM"], "en": ["bnK30N45oRM"]},
             "FLOW-F13": {"es": ["k-whftpZ9jo"], "en": ["PeHMnFjK6xM"]},
+            "FLOW-F14": {"es": ["lBF8f3kE-RI"], "en": ["VV7E694ofOg"]},
             "FLOW-F15": {"es": ["01L8dfo7kt8"], "en": ["Hvd4w9HTfEs"]},
-            "FLOW-F16": {"es": ["01L8dfo7kt8"], "en": ["Hvd4w9HTfEs"]},
+            "FLOW-F16": {"es": ["01L8dfo7kt8", "FWKrFLyO27Q"], "en": ["Hvd4w9HTfEs", "AO3r6TmVNvM"]},
+            "FLOW-F24": {"es": ["FWKrFLyO27Q"], "en": ["AO3r6TmVNvM"]},
             "FLOW-F25": {"es": ["nsf883pzXH8"], "en": ["69FcCkAcanY"]},
+            "FLOW-F29": {"es": ["2p5vlYMyigE"], "en": ["lwZwDu24gjc"]},
+            "FLOW-F33": {"es": ["hS1JnwqhazQ"], "en": ["rgUpHImGgqo"]},
+            "FLOW-F34": {"es": ["hS1JnwqhazQ"], "en": ["rgUpHImGgqo"]},
             "FLOW-F35": {"es": ["DGub4fEPBzE"], "en": ["XOpfDSEqGQg"]},
         },
     )

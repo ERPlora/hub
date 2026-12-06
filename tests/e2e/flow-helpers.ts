@@ -5,11 +5,16 @@ import { execFileSync } from 'node:child_process';
 
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { type Credentials, OWNER } from './saas-sign-in';
+import { A } from './stack';
 import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
-import {
-  A, api, capture, type Credentials, horizontalOverflow, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown, turnOffTurnedOn,
-  turnOnMissing,
-} from './helpers';
 import { settledCapture } from './screen';
 import { toastSaying } from './toast-helpers';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
@@ -148,6 +153,16 @@ export async function confirmDialog(page: Page, title: string, beforeConfirm?: (
 }
 
 export const idFromUrl = (page: Page): string => new URL(page.url()).pathname.split('/').at(-1)!;
+
+/** The ready-made automation Appointments brings, and a version of it no app brings: built from an older one. */
+export const RECIPE = 'appointment/customer_cancelled';
+export const OLDER_RECIPE = '0'.repeat(64);
+
+/** Deletes the automation of hub `a` built from `RECIPE`, with its runs: a business has one per recipe. */
+export function deleteRecipeFlow(): void {
+  const flows = `select id from flow_flow where recipe = '${RECIPE}'`;
+  psql([`delete from flow_flowrun where flow_id in (${flows})`, `delete from flow_flow where id in (${flows})`].join('; '));
+}
 
 /** Deletes the automations of hub `a` whose name starts with `tag`, with their runs. */
 export function deleteFlowsNamed(tag: string): void {

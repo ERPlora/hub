@@ -12,7 +12,11 @@ import { join } from 'node:path';
 
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, HUB_DIR, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { api } from './hub-api';
+import { signedInSpanish } from './login';
+import { HUB_DIR } from './paths';
+import { A } from './stack';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
 
 const DIR = process.env.E2E_FAKE_MAIL_DIR ?? '/tmp/fake-mail';

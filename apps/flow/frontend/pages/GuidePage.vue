@@ -1,12 +1,9 @@
 <script setup lang="ts">
 // The guide (WORKBOOK FLOW-F08; the old module's `erp-flows-guide`): «How automations work» in five
 // parts — what one is, the first one step by step, why permissions need a yes, how to know it
-// worked, and what it cannot do yet —, with its texts inside the app. «Back to the automations» returns.
-import { AppPage, HubIcon } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
-import { useRouter } from 'vue-router';
+// worked, and what it cannot do yet —, with its texts inside the app. The bar's Back returns to the automations.
+import { AppPage } from '@erplora/ui/shell';
 
-const router = useRouter();
 const FIRST_STEPS = 5;
 const LIMITS = 4;
 </script>
@@ -52,14 +49,6 @@ const LIMITS = 4;
           </li>
         </ul>
       </section>
-      <IonButton
-        mode="md"
-        fill="outline"
-        data-testid="flow-guide-back"
-        @click="router.push('/flow/automations')"
-      >
-        <HubIcon name="ion:arrow-back-outline" />{{ $t('flow.guide.back') }}
-      </IonButton>
     </div>
   </AppPage>
 </template>
@@ -81,8 +70,5 @@ const LIMITS = 4;
 .flow-guide ul {
   margin: 0;
   line-height: 1.5;
-}
-.flow-guide > ion-button {
-  align-self: flex-start;
 }
 </style>

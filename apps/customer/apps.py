@@ -127,10 +127,12 @@ class CustomerConfig(LiveAppConfig):
             "CUSTOMER-F13": {"es": ["FYTeu4vFu_A"], "en": ["9I9ZK8qv3LA"]},
             "CUSTOMER-F14": {"es": ["HOxJQoIca8Q"], "en": ["A2ny2_gcsO8"]},
             "CUSTOMER-F15": {"es": ["HOxJQoIca8Q"], "en": ["A2ny2_gcsO8"]},
+            "CUSTOMER-F16": {"es": ["AKBG2a1EoL4"], "en": ["4MVQPD6WbxE"]},
             "CUSTOMER-F23": {"es": ["05K2nQZ_7cQ"], "en": ["pAh0BU7ll1s"]},
             "CUSTOMER-F27": {"es": ["qcRUx6geFOM"], "en": ["PqBsh6c9Tws"]},
             "CUSTOMER-F28": {"es": ["j99LxL3KfoA"], "en": ["NaUVuAl9Obw"]},
             "CUSTOMER-F29": {"es": ["yptV7z91fyM"], "en": ["UoSCsyIBwto"]},
+            "CUSTOMER-F32": {"es": ["ALlhXdz_DWA"], "en": ["zsQt4kSH9_g"]},
         },
     )
 

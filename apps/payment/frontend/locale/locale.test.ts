@@ -41,7 +41,7 @@ describe('payment catalogues (en source + es)', () => {
       ['payment.status.completed', 'Completed', 'Completado'],
       ['payment.status.cancelled', 'Cancelled', 'Cancelado'],
       ['payment.payments.new', 'New payment', 'Nuevo pago'],
-      ['payment.payments.search', 'Search reference or beneficiary…', 'Buscar referencia o beneficiario…'],
+      ['payment.payments.search', 'Search reference…', 'Buscar referencia…'],
       ['payment.payments.empty', 'No payments.', 'Sin pagos.'],
       ['payment.payments.cancelForm.reason', 'Cancellation reason', 'Motivo de cancelación'],
       ['payment.money.notPositive', 'The amount of a payment must be greater than 0.', 'El importe de un pago tiene que ser mayor que 0.'],

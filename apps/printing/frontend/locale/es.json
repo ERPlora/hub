@@ -223,6 +223,22 @@
       "manual": "Añadir por su dirección",
       "close": "Cerrar"
     },
+    "setUp": {
+      "action": "Configurar mi impresora de red",
+      "title": "Configurar mi impresora de red",
+      "brand": "Marca",
+      "searching": "Buscando impresoras {brand}…",
+      "fixed": "Dirección fija · MAC {mac}",
+      "automatic": "Dirección automática · MAC {mac}",
+      "setUp": "Configurar",
+      "working": "Poniendo la impresora en automático… tarda unos segundos.",
+      "empty": "No ha contestado ninguna impresora {brand}.",
+      "emptyHint": "Comprueba que está encendida y conectada al router con su cable.",
+      "already": "La impresora está lista: el negocio ya la tenía en {address}.",
+      "unreachable": "La impresora no ha vuelto con su dirección nueva. Imprime su hoja de configuración con el botón de la impresora y sigue su manual para ponerla en automático.",
+      "failed": "Este dispositivo no ha podido hablar con la impresora.",
+      "ready": "Impresora lista en {address}: dale su función y guárdala."
+    },
     "summary": {
       "heading": "Cola de impresión",
       "loadError": "No se pudo leer la cola de impresión.",

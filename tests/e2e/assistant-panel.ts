@@ -3,8 +3,14 @@
 // hooks of a spec of the panel are in provider-helpers.ts, those of a spec of the card in assistant-card-helpers.ts.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { login } from './login';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { exposeMovingInPage, untilStill } from './still';
 import { DONE } from './assistant-provider';
-import { A, capture, EMPLOYEE, exposeMovingInPage, login, THREE_SIZES as VIEWPORTS, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
 import { assistantDoor, openAssistant } from './topbar';
 
 // ── The panel ──
@@ -188,7 +194,7 @@ export async function confirmationReady(page: Page): Promise<void> {
 /** The dangerous card's «Confirmation» as its capture must show it: focused, its label floated and, in the same frame,
  *  nothing moving on the page, the label's move included (rv-ui-35: the first size caught the first frame of the label's
  *  move, with a gap in the outline). Stillness is asked of the e2e's one detector, put in the page by
- *  `exposeMovingInPage` (helpers.ts), never of the label's own animations; and, as the detector leaves endless moves out
+ *  `exposeMovingInPage` (still.ts), never of the label's own animations; and, as the detector leaves endless moves out
  *  (a spinner's), the label must also look the same two frames apart. */
 export async function confirmationSettled(page: Page): Promise<boolean> {
   await exposeMovingInPage(page);

@@ -8,8 +8,12 @@
 // numbering goes back as it was and what the run makes is deleted.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
-import { A, api, capture, horizontalOverflow, login, shown } from './helpers';
 import { a4, cleanInvoices, convertQuote, deleteQuotes, pickInMenu, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { compactBar, pressBarAction } from './topbar';

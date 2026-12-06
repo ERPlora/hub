@@ -10,13 +10,16 @@
 // deleted in Customers, finds it among the vouchers with no customer (F30). What it creates is «E2E Svc …».
 import { expect, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { voucherWithNoCustomer } from './service-helpers';
-import { A, api, psql, shot, shown } from './helpers';
 import {
   cleanUp,
   clearFilters,
   filterBy,
-  FLOW_VIEWPORTS,
   named,
   noHorizontalScroll,
   ownerPage,

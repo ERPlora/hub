@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 
 import { expect } from '@playwright/test';
 
-import { HUB_DIR } from './helpers';
+import { HUB_DIR } from './paths';
 
 function relayCode(waitForOutbound: boolean): string {
   return [

@@ -14,7 +14,9 @@ from apps.invoice.models import Issuer
 from base import operations as platform
 from base.business import business_zone
 from apps.verifactu import certificates, erplora_route, gateway, producer
-from apps.verifactu.models import Config, Environment, OwnCertificate, Record, SendControl, wait_reason_text
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import Config, Environment, OwnCertificate
+from apps.verifactu.models.records import Record, wait_reason_text
 
 from .country import OUTSIDE_SPAIN, outside_spain
 

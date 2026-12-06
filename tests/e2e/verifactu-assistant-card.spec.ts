@@ -7,9 +7,10 @@
 // flow: VERIFACTU-F10 VERIFACTU-F11 BASE-F97
 import { expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { psql } from './psql';
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { capture, psql } from './helpers';
 
 cardSpec(['verifactu'], () => undefined);
 

@@ -3,6 +3,7 @@ import { ref } from 'vue';
 
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 
+import { PAGE_CALL } from '../__tests__/page-tools';
 import { EUR, PAINTING } from '../__tests__/proposals';
 import { say as t } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
@@ -33,7 +34,7 @@ function setup(options: { payment?: string; customer?: ReturnType<typeof quoteCu
     { lines: { lines, money, defaultRate: ref('21') }, blocks, ...(options.customer ? { customer: options.customer } : {}) },
     { t, locale: () => 'en', ...(payment === undefined ? {} : { payment: () => payment }) },
   );
-  const run = (args: Record<string, unknown>, stop = signal) => proposals.tool.run(args, stop);
+  const run = (args: Record<string, unknown>, stop = signal) => proposals.tool.run(args, stop, PAGE_CALL);
   const total = () => sheetFigures(lines.value, money.value).total;
   return { lines, blocks, proposals, run, total };
 }

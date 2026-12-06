@@ -4,22 +4,15 @@ import { join } from 'node:path';
 
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { dropPlanFromPhoto, restorePhotoFrom } from './business';
-import {
-  A,
-  api,
-  capture,
-  horizontalOverflow,
-  hostPage,
-  HUB_DIR,
-  psql,
-  type Registration,
-  registerBusinessIn,
-  registrationOf,
-  scrolledTo,
-  settled,
-  THREE_SIZES,
-} from './helpers';
+import { dropPlanFromPhoto, registerBusinessIn, type Registration, registrationOf, restorePhotoFrom } from './business';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { horizontalOverflow, scrolledTo, THREE_SIZES } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
+import { settled } from './still';
 import { cleanInventory } from './inventory-helpers';
 
 /** The site as `GET /website/site` answers it: what a spec puts back after. */
@@ -79,7 +72,7 @@ export const WIDE = { width: 1440, height: 900 };
 
 /**
  * The page at rest for its capture: no focus ring (the website's own step), then the harness's one wait, `settled`
- * (helpers.ts): nothing moving, in the document or in any shadow root (Bootstrap's buttons fade 150 ms, the dev server
+ * (still.ts): nothing moving, in the document or in any shadow root (Bootstrap's buttons fade 150 ms, the dev server
  * injects the stylesheets after the first paint, and in the editor Ionic animates its dialogs in theirs and a toast in the document),
  * and the page painted as it is now.
  */

@@ -20,9 +20,9 @@ Para qué: lo que se tuerce en un servicio con la sala llena: mesas que cambian,
 5. SALE-F22 — uno de ellos paga solo lo suyo.
 6. TABLE-F32 — la cuenta que queda, a nombre de un cliente con ficha.
 7. TABLE-F13, SALE-F17 — un grupo se pasa a la barra: su cuenta se aparca.
-8. TABLE-F24 — vuelven a una mesa: la cuenta aparcada se sienta en la 3.
+8. TABLE-F24 — vuelven a una mesa: la cuenta aparcada se sienta en la 11, libre (en la 3 sigue Marcos).
 9. TABLE-F12 — una cuenta abierta en la barra se lleva a la mesa 2.
-10. SALE-F14, BASE-F84 — un 10 % de descuento a la mesa 2, con el PIN del responsable.
+10. SALE-F14, BASE-F84 — el empleado da un 10 % de descuento a la mesa 2, más que el 5 % que deja el TPV (`restaurant-menu-setup.md`): lo aprueba el responsable con su PIN.
 11. SALE-F15 — se invita el café.
 12. SALE-F20, KITCHEN-F29 — un plato enviado por error se anula y la cocina recibe el aviso.
 13. KITCHEN-F12 — en la cocina, un plato marcado listo por error vuelve atrás.

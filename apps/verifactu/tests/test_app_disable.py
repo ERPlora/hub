@@ -17,7 +17,7 @@ from live.context import OperationContext, Scope
 from live.errors import Conflict
 from live.operations import get
 
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, A, business_in, ctx_for, run
 from base import activation
 from base.models.activation import AppActivation

@@ -4,7 +4,12 @@
 // `HUB-2409-<language>-<width>`. The categories this file creates are deleted after it.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, psql, shown, turnOn } from './helpers';
+import { turnOn } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { asOwnerAtTheTill, restoreDrawer, tillIn } from './sale-helpers';
 
 const SIZES = [

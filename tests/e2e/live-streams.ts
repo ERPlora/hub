@@ -5,8 +5,9 @@
 // enough. The browser's DevTools read the stream as it arrives, with the page untouched.
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
 import { createSseParser, type SseParser } from '../../packages/ui/src/sdk/sse-parser';
-import { saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
 
 /** A `/api/live` the page opened: when, the operations it carries and the subscriptions the Hub has answered so far. */
 export interface LiveStream {

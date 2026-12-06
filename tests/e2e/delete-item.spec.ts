@@ -3,7 +3,12 @@
 // same detail open says «This item no longer exists.» by itself, without the item nor its actions.
 import { expect, test } from '@playwright/test';
 
-import { A, api, login, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady, rowOf } from './demo-items';
 import { recordResponses, responseEnd } from './resource-timing';
 

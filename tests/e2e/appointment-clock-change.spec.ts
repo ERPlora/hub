@@ -6,7 +6,11 @@
 // before and after; the settings of Citas are read first and put back by API at the end.
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { ownerPage, post, VIEWPORTS } from './service-helpers';
 
 const TAG = 'E2E Dst';

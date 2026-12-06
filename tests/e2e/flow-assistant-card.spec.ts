@@ -9,9 +9,14 @@
 
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cardSpec, literally, seenUnder } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, psql, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
 
 const KEY = 'FIX-HUB-FLOW-ASSISTANT-CARD-SAYS-ITS-CODES';
 const TAG = 'E2EFac';

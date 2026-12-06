@@ -9,7 +9,12 @@
 // VeriFactu's configuration and in `a`'s photo is put back after it (or removed, if the run made it).
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, horizontalOverflow, psql, shot, untilStill } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { horizontalOverflow } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { boardWidget, panelError, panelTitle, panelValue, setupCard, setupStep, spanishOwnerWithPanels as spanishOwner } from './home-helpers';
 import { keepVerifactu, pushPhoto, putVerifactuBack } from './verifactu-helpers';
 

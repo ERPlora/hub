@@ -2,6 +2,8 @@
 // date. The time of day is the library's (`formatTimeOfDay`), the same a time field shows.
 import { formatTimeOfDay } from '@erplora/ui/components';
 
+import { wallClockIn } from '../../../../base/frontend/lib/zone';
+
 export interface ListTimeOptions {
   /** The reader's language (`en`, `es`). */
   locale: string;
@@ -38,10 +40,7 @@ export function listTime(value: string | null | undefined, options: ListTimeOpti
   if (Number.isNaN(instant.getTime())) return value;
   const day = dayOf(instant, options.timeZone);
   const today = dayOf(options.now ?? new Date(), options.timeZone);
-  if (day === today) {
-    const time = part(instant, options.timeZone, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    return formatTimeOfDay(time, options.locale || 'en');
-  }
+  if (day === today) return formatTimeOfDay(wallClockIn(options.timeZone, instant).slice(11), options.locale || 'en');
   if (day === dayBefore(today)) return options.yesterday;
   return shortDate(instant, options, day.slice(0, 4) !== today.slice(0, 4));
 }

@@ -1,16 +1,13 @@
 // The short video of a task in a module's help window, the same in every module that declares one.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import {
-  A,
-  capture,
-  horizontalOverflow,
-  saveSessionForTheSweep,
-  settled,
-  signedInSpanish,
-  turnOffTurnedOn,
-  turnOnMissing,
-} from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { A } from './stack';
+import { settled } from './still';
+import { expectBarAction, pressHelp } from './topbar';
 
 /** The address the help's player opens for `video`, with the subtitles and the player in Spanish. */
 export const embed = (video: string): string =>
@@ -54,9 +51,9 @@ export const taskBody = (page: Page, task: string): Locator =>
  */
 export async function openTask(page: Page, path: string, task: string, requests: string[]): Promise<Locator> {
   await page.goto(path);
-  await expect(page.getByTestId('help-button')).toBeVisible();
+  await expectBarAction(page, 'help-button');
   requests.length = 0;
-  await page.getByTestId('help-button').click();
+  await pressHelp(page);
   await expect(page.getByTestId('help-content')).toBeVisible();
   await page.getByTestId(task).click();
   await expect(taskBody(page, task)).toBeVisible();

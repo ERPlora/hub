@@ -104,11 +104,11 @@ def door(monkeypatch) -> Door:
 
 
 def ask(report: Report, ctx, *, code: str = CODE, codes=None, block_id=None, request: str = "How many customers",
-        key="customers", params=None):
+        key="customers", params=None, for_call=None):
     """The chat's request for a block, in words, with the code(s) the door will answer for it."""
     once.turn.codes.extend(codes or [code])
     data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
-            "sources": [{"key": key, "params": params or {}}]}
+            "sources": [{"key": key, "params": params or {}}], "for_call": for_call}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
 
@@ -153,6 +153,25 @@ def test_a_code_that_fails_is_corrected_on_the_hub_in_the_same_request(function,
     assert (block.result.status, block.result.corrected, told(block)["ok"]) == ("done", True, True)
     assert door.sent[1]["continuation"] == "next-1" and "KeyError" in door.sent[1]["messages"][-1]["content"]
     assert (Block.objects.count(), Block.objects.get().code) == (1, CODE)
+
+
+def test_a_block_asked_in_the_chat_is_calculated_within_the_message_the_chat_already_spent(function, door, ana):
+    """The first turn of the calculation names the chat's call and its continuation (``for_call``), so erplora.com
+    counts it in the person's request; the correction answers its own tool with its own continuation."""
+    Customer.objects.create(name="Ana García")
+    function(failed(), done())
+    chat = {"continuation": "chat-pass", "call_id": "call_7"}
+    ask(notebook(), person_ctx(ana), codes=['data["customers"]["total"]', CODE], for_call=chat)
+    first, correction = door.sent
+    assert first["continuation"] == once.ForCall(continuation="chat-pass", call_id="call_7")
+    assert correction["continuation"] == "next-1"
+
+
+def test_a_block_asked_without_the_chat_s_call_is_a_turn_of_its_own(function, door, ana):
+    Customer.objects.create(name="Ana García")
+    function(done())
+    ask(notebook(), person_ctx(ana))
+    assert door.sent[0]["continuation"] is None
 
 
 def test_a_code_that_fails_again_is_said_in_plain_words_and_its_error_stays_on_the_hub(function, ana):

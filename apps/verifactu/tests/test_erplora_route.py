@@ -20,7 +20,9 @@ from live.context import system_context
 from live.errors import Conflict, OperationError
 
 from apps.verifactu import certificates, erplora_route
-from apps.verifactu.models import Config, Environment, Record, SendControl
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import Config, Environment
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import (
     HOST,
     HUB_DB,

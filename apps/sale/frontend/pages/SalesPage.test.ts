@@ -2,7 +2,7 @@
 // begin with, 7 days, 30 days, All) counted from the hub's business day, the six figures of the period
 // (the whole business's or one's own sales'), and the live `sale.sale.list` in a server-side DataTable —
 // Date, Number, Customer, Payment, Status («<amount> left to refund» under a sale partly refunded),
-// Total —, search «Search number or customer…», the filters behind the table's funnel, table or cards, 50 a page.
+// Total —, search «Search no. or customer…», the filters behind the table's funnel, table or cards, 50 a page.
 // The list re-runs by itself on charges, voids and refunds: nothing here refetches. Its row actions are in
 // SalesPage.actions.test.ts.
 import { EmptyState, formatDateTime } from '@erplora/ui/components';
@@ -50,7 +50,7 @@ describe('SalesPage: the screen', () => {
       sort: 'created_at',
       sortDir: 'desc',
     });
-    expect(s.prop('searchPlaceholder')).toBe('Search number or customer…');
+    expect(s.prop('searchPlaceholder')).toBe('Search no. or customer…');
     expect(s.prop('entityLabel')).toEqual({ one: 'sale', many: 'sales' });
   });
 

@@ -18,7 +18,11 @@ import { join } from 'node:path';
 
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 
-import { A, ARTIFACTS, login, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { ARTIFACTS } from './paths';
+import { A } from './stack';
 import { createItem, listReady, rowOf } from './demo-items';
 import { openApps } from './topbar';
 

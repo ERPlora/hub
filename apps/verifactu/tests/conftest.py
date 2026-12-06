@@ -28,8 +28,8 @@ from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get
 
-from apps.verifactu import gateway
-from apps.verifactu.models import OwnCertificate
+from apps.verifactu import certificates, gateway
+from apps.verifactu.models.config import OwnCertificate
 from base import scheduler
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import (
@@ -243,6 +243,18 @@ def db_dsn(django_db_setup):
 @pytest.fixture
 def issuer(db):
     return run("invoice.issuer.update", ISSUER)
+
+
+@pytest.fixture
+def certificate_key(settings):
+    """The key that keeps the own certificates, as on a server set up (a test without it says so)."""
+    settings.FISCAL_CERTIFICATE_KEY = certificates.generate_key()
+
+
+@pytest.fixture
+def storage(settings):
+    settings.FISCAL_CERTIFICATE_KEY = certificates.generate_key()
+    return settings
 
 
 @pytest.fixture

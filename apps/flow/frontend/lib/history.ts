@@ -67,7 +67,7 @@ const LINES: Partial<Record<LogEntry['outcome'], Line>> = {
   assistant_answered: (_, w) => w.p.t('flow.history.log.assistantAnswered'),
   assistant_proposed: (entry, w) => w.p.t('flow.history.log.assistantProposed', { action: action(entry, w), date: until(entry, w) }),
   assistant_pinned_empty: (entry, w) =>
-    w.p.t('flow.history.log.assistantPinnedEmpty', { action: action(entry, w), fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, w.p), w.p)).join(', ') }),
+    w.p.t('flow.history.log.assistantPinnedEmpty', { action: action(entry, w), fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, w.p, entry.operation), w.p)).join(', ') }),
   skipped: (entry, w) => w.p.t('flow.history.log.skipped', { clauses: clauses(entry, w) }),
 };
 
