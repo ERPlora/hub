@@ -48,13 +48,13 @@ const actions = computed<DataTableAction<AccountOut>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<AccountOut>[]>(() => [
-  { key: 'address', label: t('email_inbox.settings.columns.account'), priority: 1, cell: 'account' },
-  { key: 'status', label: t('email_inbox.settings.columns.status'), cell: 'status', format: (v) => t(`email_inbox.settings.status.${String(v)}`) },
-  { key: 'people', label: t('email_inbox.settings.columns.people'), format: (_, row) => (row.people ?? []).map((person) => person.name).join(', ') },
+  { key: 'address', label: t('email_inbox.settings.columns.account'), cell: 'account' },
+  { key: 'status', label: t('email_inbox.settings.columns.status'), priority: 2, cell: 'status', format: (v) => t(`email_inbox.settings.status.${String(v)}`) },
+  { key: 'people', label: t('email_inbox.settings.columns.people'), priority: 3, format: (_, row) => (row.people ?? []).map((person) => person.name).join(', ') },
   {
     key: 'synced_at',
     label: t('email_inbox.settings.columns.lastRead'),
-    priority: 20,
+    priority: 4,
     format: (value) => (value ? formatDateTime(String(value), locale.value, { timeZone: zone.value }) : '—'),
   },
 ]);
