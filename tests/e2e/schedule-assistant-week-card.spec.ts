@@ -8,8 +8,10 @@ import { expect, test } from '@playwright/test';
 
 import { cardSpec, fieldsOf, literally, VIEWPORTS } from './assistant-card-helpers';
 import { captureStill, card, decide, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, horizontalOverflow } from './helpers';
+import { api } from './hub-api';
+import { horizontalOverflow } from './page-on-view';
 import { cleanupExceptions, restoreWeek, snapshotWeek } from './schedule-helpers';
+import { A } from './stack';
 
 const NOON = [{ open_time: '12:00', close_time: '23:30' }];
 const WEEK = { days: [{ weekday: 0, is_closed: true }, ...[1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, intervals: NOON }))] };

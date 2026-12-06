@@ -55,9 +55,10 @@ def set_day(ctx: OperationContext, data: SetDayIn) -> dict:
     input=SetDaysIn,
     output=WeekOut,
     ai={
-        "description": "Sets the opening hours of several days of the usual week at once (the whole week said in one "
-        "go), each day closed or with its intervals as for one day; the days not sent keep theirs. One confirmation "
-        "for all of them.",
+        # Without the word «week»: with it this tool is offered for any request that says «this week».
+        "description": "Sets the usual opening hours of several days at once (Monday to Sunday said in one go), each "
+        "day closed or with its intervals as for one day; the days not sent keep theirs. One confirmation for all of "
+        "them.",
         "risk": "normal", "summary": assistant_cards.week_days,
         "asks": {
             "en": (
