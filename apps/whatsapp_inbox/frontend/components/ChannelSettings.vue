@@ -56,11 +56,11 @@ const { data: templates, status, refresh } = useLiveList(
 table.followResult(templates);
 
 const columns = computed<DataTableColumn<TemplateOut>[]>(() => [
-  { key: 'name', label: t('whatsapp_inbox.templates.columns.name'), priority: 1 },
-  { key: 'language', label: t('whatsapp_inbox.templates.columns.language') },
-  { key: 'category', label: t('whatsapp_inbox.templates.columns.category'), format: (value) => t(`whatsapp_inbox.templates.categories.${String(value)}`) },
-  { key: 'status', label: t('whatsapp_inbox.templates.columns.status'), format: (value, row) => statusText(String(value), row) },
-  { key: 'body', label: t('whatsapp_inbox.templates.columns.body'), priority: 20, format: (value, row) => bodyText(String(value), row) },
+  { key: 'name', label: t('whatsapp_inbox.templates.columns.name') },
+  { key: 'language', label: t('whatsapp_inbox.templates.columns.language'), priority: 4 },
+  { key: 'category', label: t('whatsapp_inbox.templates.columns.category'), priority: 3, format: (value) => t(`whatsapp_inbox.templates.categories.${String(value)}`) },
+  { key: 'status', label: t('whatsapp_inbox.templates.columns.status'), priority: 2, format: (value, row) => statusText(String(value), row) },
+  { key: 'body', label: t('whatsapp_inbox.templates.columns.body'), priority: 5, format: (value, row) => bodyText(String(value), row) },
 ]);
 
 const FILE_HEADERS: readonly string[] = ['IMAGE', 'VIDEO', 'DOCUMENT'];

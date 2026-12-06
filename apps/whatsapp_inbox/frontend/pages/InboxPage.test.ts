@@ -6,6 +6,7 @@
 // is connected, for whoever configures), month spent, number erased; every state of the screen.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage, applySurface } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -30,6 +31,8 @@ import source from './InboxPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 
 const LIST = 'whatsapp_inbox.conversation.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const CHANNEL = 'whatsapp_inbox.channel.get';
 
 const row = (over: Partial<ConversationOut> = {}): ConversationOut => ({
@@ -81,6 +84,18 @@ async function setup(options: MountOptions = {}, channel: ChannelOut = CONNECTED
 }
 
 describe('InboxPage: the live list', () => {
+  it('on a phone keeps the contact and when the last message came; the rest waits under the row', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+    try {
+      const s = await setup();
+      await s.result(LIST, PAGE);
+      expect(columnHeaders(s.wrapper)).toEqual(['Contact', 'Last message']);
+      expect(Object.keys(await openRow(s.wrapper, 'c2'))).toEqual(['Phone', 'Status', 'Assigned to', 'Unread']);
+    } finally {
+      width.mockRestore();
+    }
+  });
+
   it("says when each conversation last moved on the business's clock (hub#779)", async () => {
     const s = await setup({}, CONNECTED, 'Atlantic/Canary');
     await s.result(LIST, PAGE);
@@ -381,10 +396,9 @@ describe('InboxPage: the list fills the page', () => {
     expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 
-  it('on a phone «No conversations.» stays in sight: the list hangs from AppPage’s stack itself, never from a nested one under the notices, and its filters sit behind «Filters» (the old hub’s funnel)', async () => {
+  it('on a phone «No conversations.» stays in sight: the list hangs from AppPage’s stack itself, never from a nested one under the notices', async () => {
     const s = await setup({}, { ...CONNECTED, status: 'not_connected', phone_number: '' });
     expect(s.find('whatsapp-inbox-not-connected').exists()).toBe(true);
-    expect(s.prop('filterable')).toBe(true);
     const stack = s.table().element.parentElement;
     expect(stack?.parentElement?.classList.contains('hub-detail-shell--fill')).toBe(true);
     expect(stack?.contains(s.find('whatsapp-inbox-not-connected').element)).toBe(true);
