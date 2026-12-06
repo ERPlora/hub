@@ -145,7 +145,7 @@ function setResult(result: 'first' | 'count'): void {
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
-    label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value),
+    label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value, operation),
     required: field.required,
     helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
     options: fieldOptions(operation, field, phrasing.value),
@@ -602,7 +602,7 @@ const summary = computed(() => {
               :key="field.name"
               :value="field.name"
             >
-              {{ fieldLabel(field.name, phrasing) }}
+              {{ fieldLabel(field.name, phrasing, action?.name) }}
             </IonSelectOption>
           </IonSelect>
         </div>
