@@ -1,7 +1,9 @@
 // Cash register › Settings, as a spec saves them through the API and walks its drawers.
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { A, api, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { dialog } from './inventory-helpers';
 
 export async function settings(context: BrowserContext, values: Record<string, unknown>): Promise<void> {

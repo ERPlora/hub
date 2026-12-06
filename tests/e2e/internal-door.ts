@@ -14,3 +14,6 @@ export async function internalCall(method: 'PUT' | 'POST', path: string, body: s
   if (secret !== null) headers['X-Erplora-Signature'] = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
   return fetch(`http://127.0.0.1:${STACK.hubPort}${path}`, { method, headers, body });
 }
+
+/** `PUT <path>` on the Hub's `/internal` door, with `body` signed the way erplora.com signs it. */
+export const internalPut = (path: string, body: string): Promise<Response> => internalCall('PUT', path, body);

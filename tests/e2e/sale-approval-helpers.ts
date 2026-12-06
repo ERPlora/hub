@@ -2,9 +2,11 @@
 // owner in Sales, a sale found there, its whole refund filled in and the cashier leaving.
 import { type Browser, expect, type Locator, type Page } from '@playwright/test';
 
+import { hostPage } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import type { Side } from './approval-helpers';
 import { usernameOf } from './business';
-import { A, hostPage, shown } from './helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { drawerOff, type SaleOut } from './sale-helpers';
 

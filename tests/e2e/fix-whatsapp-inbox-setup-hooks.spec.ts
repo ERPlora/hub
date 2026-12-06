@@ -8,11 +8,13 @@
 // was. What it creates (`e2e.` numbers and names, the number's row) is removed before and after.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { bellSays, bellTotal, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
-import { A, api, psql, shown } from './helpers';
 import { capturedFitting } from './screen';
 import { homeRead, spanishOwnerOnMyApps as spanishOwner, streamsQuiet as settled } from './home-helpers';
-import { FLOW_VIEWPORTS } from './service-helpers';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, pushChannel, receive, restorePhoto } from './whatsapp-helpers';
 
 const KEY = 'FIX-WHATSAPP_INBOX-SETUP-HOOKS';

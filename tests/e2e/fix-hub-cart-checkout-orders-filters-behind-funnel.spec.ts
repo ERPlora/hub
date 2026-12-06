@@ -6,7 +6,10 @@
 // «Esto no es un importe. Escribe una cifra, por ejemplo 12,50.», or the two readings of «1.250») and filters nothing.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, record, shot, shown, untilStill } from './helpers';
+import { record, shot } from './captures';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cleanUp, code, listShown, type Order, orderFrom, post, rowOf, signedIn, VIEWPORTS } from './cart-checkout-helpers';
 import { pick } from './inventory-helpers';
 

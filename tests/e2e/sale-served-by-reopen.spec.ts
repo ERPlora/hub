@@ -7,7 +7,12 @@
 // team members) is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { checkAtEachSize, cleanSales, dishForTheTill, linesOf, restoreDrawer, stamp, zoneWithTable } from './sale-helpers';
 import { toastSaying } from './toast-helpers';

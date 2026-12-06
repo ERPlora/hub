@@ -5,7 +5,9 @@
 // the same at 1280×665 and at the fleet's three sizes, with a screenshot at each. It saves nothing.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { signedInSpanish } from './login';
+import { shown } from './page-on-view';
 import { presentedDialog } from './inventory-helpers';
 import {
   CHROME_LANDSCAPE,

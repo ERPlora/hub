@@ -10,7 +10,11 @@
 // flow: ui:AppTopbar ui:ConfirmDialog ui:YouTubeEmbed INVOICE-F19 BASE-F115
 import { expect, type Locator, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, shown, signedInSpanish, untilStill } from './helpers';
+import { capture } from './captures';
+import { signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { openTask } from './help-video-helpers';
 import { a4, cleanInvoices, issueManualInvoice, readyToInvoice } from './invoice-helpers';
 import { pressBarAction } from './topbar';

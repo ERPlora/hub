@@ -5,7 +5,8 @@
 // deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { saveSessionForTheSweep, shown } from './helpers';
+import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { capture } from './kitchen-helpers';
 import { liveStreamsSettled, watchLiveStreams } from './live-streams';

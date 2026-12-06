@@ -6,7 +6,9 @@
 // is deleted after it.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, shown } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import type { Product } from './inventory-helpers';
 import { checkWithDish, cleanTill, dishForTheTill, stamp, VIEWPORTS } from './sale-helpers';
 

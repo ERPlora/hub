@@ -4,7 +4,12 @@
 // The employee's page at the three sizes, captured.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, type Credentials, EMPLOYEE, hostPage, OWNER, shown, THREE_SIZES, untilStill } from './helpers';
+import { capture } from './captures';
+import { hostPage } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { type Credentials, EMPLOYEE, OWNER } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 
 async function signedIn(browser: Browser, credentials: Credentials, next: string) {
   return hostPage(browser, A, { next, credentials });

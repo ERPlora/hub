@@ -5,7 +5,11 @@
 // `permission_denied`. The owner is the positive control: the same hooks are there for who may manage.
 import { type Browser, expect, test } from '@playwright/test';
 
-import { A, api, type Credentials, EMPLOYEE, shot, shown, testid } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { shown, testid } from './page-on-view';
+import { type Credentials, EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { signedIn as signedInAt } from './flow-helpers';
 import { staffCleanUp } from './staff-helpers';
 

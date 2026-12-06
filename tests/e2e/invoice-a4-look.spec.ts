@@ -4,7 +4,12 @@
 // flow: INVOICE-F17, INVOICE-F18, INVOICE-F31, INVOICE-F33, INVOICE-F39
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, login, psql, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { a4, cleanInvoices, issueByHand, openInvoice, readyToInvoice, uploadTemplateLogo } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 

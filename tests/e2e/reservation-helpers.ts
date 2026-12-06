@@ -3,9 +3,12 @@
 // how a spec of an automation that acts on reservations takes away what it made.
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { emptyMonth } from './assistant-real';
 import { cardDeletes } from './customer-helpers';
-import { A, api, psql, shown } from './helpers';
 import { post } from './service-helpers';
 
 /** A day of the business and its weekday, Monday 0 (as the book's slots count). */

@@ -4,7 +4,11 @@
 // list/cards ion-segment switches the view and back; on a phone the end of the cards brings the next rows.
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 
-import { A, api, login, record, shot, shown } from './helpers';
+import { record, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady, rowNames } from './demo-items';
 import { decodeSubs } from './live-streams';
 import { loadsMore, scrollToEnd } from './infinite-scroll-helpers';

@@ -5,7 +5,9 @@
 // specs expect `/` of `a` to jump to the login.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { A } from './stack';
 import {
   createProduct,
   dialog,

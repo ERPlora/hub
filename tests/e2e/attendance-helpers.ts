@@ -1,7 +1,7 @@
 // What the e2e of Attendance share: clocking in from the clock screen and removing the people a spec made.
 import { expect, type Locator } from '@playwright/test';
 
-import { psql } from './helpers';
+import { psql } from './psql';
 
 /** Removes the working days, with their breaks and corrections, and the staff records of the people whose first name
  *  starts with `tag`. */

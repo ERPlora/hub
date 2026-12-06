@@ -5,7 +5,14 @@
 // action is service-helpers.ts's `rowAction`.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { A, api, capture, type Credentials, horizontalOverflow, login, psql, settled, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { type Credentials } from './saas-sign-in';
+import { A } from './stack';
+import { settled } from './still';
 
 /** Every session code a cart_checkout spec gives starts like this. */
 export const TAG = 'e2e-cc';

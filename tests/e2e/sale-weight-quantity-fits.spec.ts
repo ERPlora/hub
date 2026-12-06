@@ -7,7 +7,10 @@
 // and the line keeps its weight. What a run creates, its product `E2E-WEIGHT-<run>` and its check, is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, login, saveSessionForTheSweep, shown } from './helpers';
+import { capture } from './captures';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createProduct, type Product } from './inventory-helpers';
 import { cleanTill, drawerOff, openTillCart, stamp, tillIn, tillIsPhone } from './sale-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';

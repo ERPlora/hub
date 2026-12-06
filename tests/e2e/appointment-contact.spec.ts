@@ -5,11 +5,17 @@
 // (apps/appointment/tests/test_customer_contact.py).
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { aMonday, salonCleanUp } from './appointment-helpers';
 import { cardDeletes, FLOW_VIEWPORTS, spanishMobile } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { signedIn } from './flow-helpers';
-import { A, api, capture, EMPLOYEE, psql, saveSessionForTheSweep, shown } from './helpers';
 import { post } from './service-helpers';
 import { recordOf } from './staff-helpers';
 

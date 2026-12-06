@@ -12,7 +12,13 @@
 // flow: COMBO-F02, INVOICE-F08, TABLE-F02
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, painted, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { painted } from './still';
 import { cleanInvoices, issuedIds, openDialog, readyToInvoice } from './invoice-helpers';
 import { pressBarAction } from './topbar';
 

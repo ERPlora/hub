@@ -4,7 +4,9 @@
 // `a`, a visitor without a session and the same three sizes.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, psql } from './helpers';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   field,
   getSite,
