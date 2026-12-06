@@ -76,6 +76,14 @@ describe('ConfigPage', () => {
     expect(returned.find('verifactu-config-grant-reason').text()).toContain('Unsigned page 2');
   });
 
+  it('on ERPlora’s own business asks for no authorisation: ERPlora files its own records', async () => {
+    const s = await setup({ environment: 'production', can_go_back: false, presents_own_records: true });
+    expect(s.find('verifactu-config-own-records').text()).toContain('there is no authorisation to sign');
+    expect(s.find('verifactu-config-grant').exists()).toBe(false);
+    expect(s.find('verifactu-grant-form').exists()).toBe(false);
+    expect(s.find('verifactu-config-not-synced').exists()).toBe(false);
+  });
+
   it('«My certificate» says whether it is loaded, whose it is and when it expires', async () => {
     const s = await ownTab({ own_certificate: { ...LOADED, expires_in_days: 17, expires_soon: true, expires_at: '2026-11-01T10:00:00Z' } });
     const cert = s.find('verifactu-config-cert').text();

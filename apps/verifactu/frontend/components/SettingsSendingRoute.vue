@@ -13,6 +13,7 @@ const props = defineProps<{
 
 const SENTENCES = {
   own: { key: 'verifactu.settings.ownOn', icon: 'ion:key-outline' },
+  ownRecords: { key: 'verifactu.ownRecords', icon: 'ion:shield-checkmark-outline' },
   erploraApproved: { key: 'verifactu.settings.erploraApproved', icon: 'ion:shield-checkmark-outline' },
   erploraTesting: { key: 'verifactu.settings.erploraTesting', icon: 'ion:flask-outline' },
   erploraWaiting: { key: 'verifactu.settings.erploraWaiting', icon: 'ion:alert-circle-outline' },
@@ -20,6 +21,7 @@ const SENTENCES = {
 
 const state = computed<keyof typeof SENTENCES>(() => {
   if (props.config.route === 'own') return 'own';
+  if (props.config.presents_own_records) return 'ownRecords';
   if (props.config.representation.status === 'approved') return 'erploraApproved';
   return props.config.environment === 'testing' ? 'erploraTesting' : 'erploraWaiting';
 });

@@ -1357,6 +1357,14 @@ msgstr ""
 msgid "Upload your business certificate to send your invoices to the AEAT."
 msgstr "Sube el certificado del negocio para enviar tus facturas a la AEAT."
 
+#: erplora_route.py
+msgid ""
+"ERPlora sends its own invoices to the AEAT with its seal: there is no "
+"authorisation to sign."
+msgstr ""
+"ERPlora envía sus propias facturas a la AEAT con su sello: no hay ninguna "
+"autorización que firmar."
+
 #: models.py
 msgid "Not tested by the AEAT yet"
 msgstr "Sin probar todavía por la AEAT"

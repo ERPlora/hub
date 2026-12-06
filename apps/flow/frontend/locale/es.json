@@ -2918,6 +2918,7 @@
       "rejected": "Rechazados",
       "route_ready_for_production": "Ruta lista para producción",
       "erplora_route_available": "Vía de ERPlora disponible",
+      "presents_own_records": "ERPlora presenta sus propios registros",
       "categories": "Categorías",
       "data_base64": "Fichero",
       "size": "Tamaño",

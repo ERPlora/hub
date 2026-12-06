@@ -255,12 +255,12 @@ export interface ConfigOut {
   route: Route;
   /** ERPlora's route is open to this business here; when not, only the own certificate goes live. */
   erplora_route_available: boolean;
+  /** ERPlora's own business, whose records its seal presents in its own name: no authorisation to sign or wait for. */
+  presents_own_records: boolean;
   production_since: string | null;
-  production_open: boolean;
-  can_go_back: boolean;
+  production_open: boolean; can_go_back: boolean;
   gateway_configured: boolean;
-  issuer_nif: string;
-  issuer_name: string;
+  issuer_nif: string; issuer_name: string;
   producer: {
     name: string;
     nif: string;

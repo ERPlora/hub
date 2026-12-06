@@ -38,6 +38,19 @@ describe('SettingsSendingRoute', () => {
     expect(s.find('verifactu-settings-route-hint').attributes('data-route')).toBe('erploraWaiting');
   });
 
+  it('on ERPlora’s own business says ERPlora files its own records, with nothing to sign or wait for', async () => {
+    const own = { ...CONFIG, environment: 'production' as const, can_go_back: false, presents_own_records: true };
+    const s = await setup(own);
+    expect(s.find('verifactu-settings-route-hint').attributes('data-route')).toBe('ownRecords');
+    expect(s.find('verifactu-settings-route-hint').text()).toContain(
+      'ERPlora files its own billing records with the tax agency, under its own seal: there is no authorisation to sign.',
+    );
+    const es = await setup(own, 'es');
+    expect(es.find('verifactu-settings-route-hint').text()).toContain(
+      'ERPlora remite sus propios registros de facturación a Hacienda con su propio sello: no hay ninguna autorización que firmar.',
+    );
+  });
+
   it('says it in Spanish too', async () => {
     const s = await setup({ ...CONFIG, route: 'own', own_certificate: LOADED_CERTIFICATE }, 'es');
     expect(s.find('verifactu-settings-route-hint').text()).toContain('Envías tú directamente a Hacienda con el certificado de tu negocio');

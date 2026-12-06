@@ -6,6 +6,7 @@ export const CONFIG: ConfigOut = {
   environment: 'testing',
   route: 'erplora',
   erplora_route_available: true,
+  presents_own_records: false,
   production_since: null,
   production_open: false,
   can_go_back: true,
