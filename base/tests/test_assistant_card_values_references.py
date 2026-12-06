@@ -233,8 +233,8 @@ def test_every_record_a_write_of_base_names_by_its_id_is_named_on_its_card(clien
         ("base.api_key.revoke", {"id": key}, {"id": "Tienda online"}),
         ("base.device.remove", {"id": device}, {"id": "Barra"}),
         ("base.device.rename", {"id": device, "name": "Caja"}, {"id": "Barra", "name": "Caja"}),
-        ("base.failed_event.retry", {"id": delivery}, {"id": "sale.sale.completed"}),
-        ("base.failed_event.discard", {"id": delivery, "reason": "Ya hecho"}, {"id": "sale.sale.completed", "reason": "Ya hecho"}),
+        ("base.failed_event.retry", {"id": delivery}, {"id": "Se cobra una venta"}),
+        ("base.failed_event.discard", {"id": delivery, "reason": "Ya hecho"}, {"id": "Se cobra una venta", "reason": "Ya hecho"}),
         ("base.import.undo", {"id": batch}, {"id": "Peluquería"}),
         ("base.blueprint.import", {"retry_of": batch}, {"retry_of": "Peluquería"}),
     ]

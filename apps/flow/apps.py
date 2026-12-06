@@ -166,6 +166,14 @@ class FlowConfig(LiveAppConfig):
         },
     ]
 
+    def ready(self) -> None:
+        # The words of the events, which System shows too: base imports no app, so this app hands them over. Imported
+        # here because phrasing reads the apps' registry, ready only now.
+        from apps.flow import phrasing
+        from base import event_words
+
+        event_words.provide(phrasing.event_words)
+
     def blueprint_datasets(self) -> list:
         """What of Automations travels in an export of the business (BASE-F35): its automations, paused and with no
         permission given."""
