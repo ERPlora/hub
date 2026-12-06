@@ -17,7 +17,7 @@
       "unavailable": "You do not have permission to see business figures"
     },
     "list": {
-      "search": "Search supplier, tax ID or number",
+      "search": "Search expenses",
       "loadError": "The expenses could not be loaded",
       "emptyHeading": "No expenses yet",
       "emptyMessage": "Upload a PDF or image, or take a photo.",
@@ -96,7 +96,7 @@
       "addVat": "Add another VAT rate",
       "removeVat": "Remove VAT rate {n}",
       "withholding": "Withholding (optional)",
-      "withholdingRate": "Withholding rate (%)",
+      "withholdingRate": "Withholding %",
       "withholdingAmount": "Amount withheld",
       "total": "Total",
       "payment": "Payment",

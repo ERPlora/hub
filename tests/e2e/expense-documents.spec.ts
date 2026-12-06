@@ -115,7 +115,11 @@ async function captureConfirmed(page: Page, size: { width: number; scheme: strin
   }
   await documentReady(page);
   await snap(page, `expense-review-${size.width}-${size.scheme}`);
-  if (size.scheme === 'light') await snap(page, `expense-confirmed-${size.width}-light`);
+  if (size.scheme === 'light' || size.width === 390) {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await snap(page, `expense-confirmed-${size.width}-light`);
+    if (size.scheme === 'dark') await page.emulateMedia({ colorScheme: 'dark' });
+  }
   return true;
 }
 
@@ -195,7 +199,8 @@ test('EXPENSE-F05/F06/F17: duplicate, pending and recoverable reading states', a
     await uploadDocument(page, context, 'expense-failure.pdf');
     await relayPassAndWait('a');
     expect(psql("select status || '|' || reading_failure from expense_expense where file_name = 'expense-failure.pdf'")).toBe('to_review|quota');
-    await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
+    await expect(shown(page).locator('.data-table')).toContainText('expense-failure.pdf');
+    await shown(page).getByText('expense-failure.pdf', { exact: true }).click();
     await expect(shown(page).getByTestId('expense-read-again')).toBeVisible();
     await expect(shown(page).getByTestId('expense-view-plans')).toBeVisible();
     await documentReady(page);

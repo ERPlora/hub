@@ -17,7 +17,7 @@
       "unavailable": "No tienes permiso para ver las cifras del negocio"
     },
     "list": {
-      "search": "Buscar proveedor, NIF o número",
+      "search": "Buscar gastos",
       "loadError": "No se pudieron cargar los gastos",
       "emptyHeading": "Todavía no hay gastos",
       "emptyMessage": "Sube un PDF o una imagen, o haz una foto.",
@@ -96,7 +96,7 @@
       "addVat": "Añadir otro tipo de IVA",
       "removeVat": "Quitar tipo de IVA {n}",
       "withholding": "Retención (opcional)",
-      "withholdingRate": "Porcentaje de retención (%)",
+      "withholdingRate": "% retención",
       "withholdingAmount": "Importe retenido",
       "total": "Total",
       "payment": "Pago",

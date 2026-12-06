@@ -7,10 +7,11 @@ import { draftOf, type ExpenseDraft } from '../lib/expenseDraft';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import ExpenseForm from './ExpenseForm.vue';
 
-async function setup(fields: Parameters<typeof expenseDetail>[0] = {}, errors = {}) {
+async function setup(fields: Parameters<typeof expenseDetail>[0] = {}, errors = {}, locale: 'en' | 'es' = 'en') {
   const mounted = await mountExpense(ExpenseForm, {
+    locale,
     props: {
-      modelValue: draftOf(expenseDetail(fields), 'en', { currency: 'EUR', decimals: 2 }),
+      modelValue: draftOf(expenseDetail(fields), locale, { currency: 'EUR', decimals: 2 }),
       errors,
       readonly: false,
     },
@@ -34,11 +35,17 @@ describe('ExpenseForm', () => {
     expect(s.wrapper.findAllComponents(MoneyInput).length).toBeGreaterThanOrEqual(4);
     expect(s.wrapper.findAllComponents(DateField)).toHaveLength(2);
     expect(s.wrapper.findAllComponents({ name: 'IonInput' }).some((input) => input.props('label') === 'VAT %')).toBe(true);
+    expect(s.wrapper.findAllComponents({ name: 'IonInput' }).some((input) => input.props('label') === 'Withholding %')).toBe(true);
     expect((s.wrapper.get('[data-testid="expense-form-kind"]').element as HTMLElement & { value?: string }).value).toBe('invoice');
     expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { value?: string }).value).toBe('Iberdrola');
     type(s.wrapper.get('[data-testid="expense-form-supplier"]'), 'New supplier');
     await flush();
     expect(latestDraft(s)).toMatchObject({ supplier_name: 'New supplier' });
+  });
+
+  it('uses a short withholding label in Spanish too', async () => {
+    const s = await setup({}, {}, 'es');
+    expect(s.wrapper.findAllComponents({ name: 'IonInput' }).some((input) => input.props('label') === '% retención')).toBe(true);
   });
 
   it('adds and removes VAT lines', async () => {
