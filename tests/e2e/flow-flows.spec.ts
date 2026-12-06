@@ -16,6 +16,7 @@ import { pickTime } from './date-time-fields';
 import { asSpanishOwner, flowFlowsAroundTheFile, fromCards, inSpanishEditor, search, TAG } from './flow-flows-helpers';
 import { choose, confirmDialog, filterList, idFromUrl, signedIn } from './flow-helpers';
 import { A, api, shot, shown } from './helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { rowAction } from './service-helpers';
 import { pick } from './task-helpers';
@@ -244,7 +245,8 @@ for (const viewport of VIEWPORTS) {
       await shown(page).locator('[data-testid=flow-list-search] input').fill(stamp);
       const row = shown(page).locator('[data-testid=flow-list-row]', { hasText: name });
       await expect(row).toContainText('Every Friday at 6:00 PM');
-      await expect(row).toContainText('Finished well');
+      // Its last run waits under the row where it does not fit (a phone).
+      await expectInOpenedRow(page, row, (opened) => expect(opened.getByText('Finished well').first()).toBeVisible(ONE_LOOK));
       await choose(page, 'flow-list-sort', 'Name');
       await filterList(page, 'flow-list', 'state', 'Only the paused ones');
       await expect(shown(page).locator('[data-testid=flow-list-nomatch]')).toContainText('Nothing here matches that.');

@@ -13,7 +13,8 @@
 import { expect, type Locator, test } from '@playwright/test';
 
 import { A, api, capture, login, psql, record, shown, untilStill } from './helpers';
-import { cleanInventory, createProduct, dialog, productsReady, stamp, VIEWPORTS } from './inventory-helpers';
+import { cleanInventory, createProduct, dialog, productRowById, productsReady, stamp, VIEWPORTS } from './inventory-helpers';
+import { openedRow } from './opened-row';
 
 const KEY = 'FIX-UI-SHELL-ION-CHIP-ICON-MARGIN-WIPED-BY-PREFLIGHT';
 
@@ -112,6 +113,8 @@ test('ui-shell-ion-chip-icon-margin — the «Not configured» chip keeps its ic
       await productsReady(page);
       // The session, for ui-clip-sweep.sh over this same page.
       if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
+      // The chip sits in Status, which waits under the row where it does not fit (a phone).
+      await openedRow(page, productRowById(page, product.id));
       const marker = shown(page).locator(`[data-testid=inventory-products-unconfigured-${product.id}]`);
       await expect(marker).toBeVisible();
       // The table refits to its box after a resize: `capture` waits until nothing moves, then the chip is measured.
