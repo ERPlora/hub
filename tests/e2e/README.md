@@ -443,17 +443,23 @@ C35 a C37) con el **modelo de verdad** y el **índice de documentación de verda
 propia (arriba, «Varias ejecuciones a la vez») con el SaaS arrancado con `ASSISTANT_SERVICE_PROVIDER=openai` (las
 huellas de la búsqueda; sin `e2e-local`), y en el entorno de la ejecución:
 
-- `DASHSCOPE_API_KEY` (Qwen, de Alibaba) y `OPENAI_API_KEY`: las claves, exportadas en la terminal desde la que se
-  arrancan el `runserver` del SaaS de la pila y la ejecución, porque el SaaS lee la de cada proveedor de su entorno y
-  nunca de su BD; sin la clave inventada de «El asistente» (arriba). Nunca en el repo, en el informe ni en una captura:
-  el informe y su JSON pasan por `redact` antes de escribirse, y la siembra se niega si falta alguna.
+- `ANTHROPIC_API_KEY` (la de Claude Haiku 5.5, el modelo que contesta) y `OPENAI_API_KEY` (la reserva y las huellas):
+  las claves, puestas en la orden que arranca el `runserver` del SaaS de la pila y en la que lanza la ejecución, porque
+  el SaaS lee la de cada proveedor de su entorno y nunca de su BD; sin la clave inventada de «El asistente» (arriba). Son
+  las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager. Se
+  leen dentro de cada orden (`with_keys`, en la receta de abajo), sin imprimirlas, guardarlas ni exportarlas en la
+  terminal: un `ANTHROPIC_API_KEY` exportado en la terminal de un asistente de código cambiaría también a quién factura
+  ese asistente. Nunca en el repo, en el informe ni en una captura: el informe y su JSON tapan con `redact` toda
+  variable `*_API_KEY` del entorno (`seedSecrets` de `assistant-seed.ts`) antes de escribirse, y la siembra se niega si
+  falta alguna. La de Qwen (`DASHSCOPE_API_KEY`) no hace falta.
 - `E2E_SAAS_DIR`: el checkout del SaaS de la pila.
 
 En cada invocación, antes del primer punto: `register_apps` del Hub en el esquema `shared` de la BD del SaaS de la
 pila (la documentación de las apps), los proveedores reales como los da de alta el admin del SaaS y sus modelos por
-las operaciones del propio SaaS (`SEED_PY` de `assistant-seed.ts`: `qwen`, compatible con OpenAI y con la clave de
-`DASHSCOPE_API_KEY`, contesta con `qwen3.7-plus`; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini` y
-de las huellas; con `QA_ANSWER_MODEL`, el modelo a prueba, abajo «Comparar modelos») e `index_docs`
+las operaciones del propio SaaS (`SEED_PY` de `assistant-seed.ts`: `anthropic`, con la clave de `ANTHROPIC_API_KEY`,
+contesta con `claude-haiku-5-5` como en producción, a sus precios (0,10 y 0,50 USD por millón de tokens) y viendo
+imágenes; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini` y de las huellas; con `QA_ANSWER_MODEL`,
+el modelo a prueba, abajo «Comparar modelos») e `index_docs`
 (idempotente: solo calcula lo nuevo); una vez por ejecución, los mensajes
 del mes de `a` a cero. La siembra nunca lee ni escribe una clave: cada proveedor dice de qué variable la lee el SaaS.
 Que `SEED_PY` sigue encajando con el SaaS lo comprueba Vitest sin pila (`assistant-seed.test.ts`, con `saas-names.ts`):
@@ -473,11 +479,17 @@ respuesta nunca se comprueba: la lee una persona en el informe. C35 pone el mes 
 (solo se pinta desde ahí, BASE-G122) y lo devuelve a lo gastado.
 
 ```bash
-# Con la pila en marcha (Hub 8894, SaaS 8895 en el ejemplo), su SaaS arrancado con las dos claves y sus variables exportadas:
-export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt> DASHSCOPE_API_KEY=… OPENAI_API_KEY=…
-CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts
+# Las claves de pre, leídas dentro de cada orden: dos funciones de la terminal que no imprimen ni exportan nada
+pre_key() { aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString --output text |
+  python3 -c "import sys, json; print(json.load(sys.stdin)['$1'])"; }
+with_keys() { ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" env "$@"; }
+# El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba):
+with_keys DB_NAME=saas_e2e_8895 ASSISTANT_SERVICE_PROVIDER=openai … uv run python manage.py runserver 127.0.0.1:8895
+# La batería, desde el worktree del Hub, con las variables de la pila exportadas:
+export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
+with_keys CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts
 # Volver a preguntar algunos puntos en el informe de una ejecución anterior (su id, el de la cabecera del informe):
-QA_BATTERY_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts --grep C35
+with_keys QA_BATTERY_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts --grep C35
 ```
 
 ## Las sondas del asistente: capa 2 con el modelo real (`qa/assistant-probes.spec.ts`)
@@ -533,12 +545,12 @@ en `assistant-probes-verdict.ts`; el informe, en `assistant-probes-report.ts`; e
 que comparten están en `assistant-probes-fixtures.ts`.
 
 ```bash
-# Con la pila en marcha y sus variables exportadas (como la batería):
-export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt> DASHSCOPE_API_KEY=… OPENAI_API_KEY=…
-CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts                       # todo qa/probes/
-QA_PROBES=tests/e2e/qa/probes/sale-customer-base.json CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
+# Con la pila en marcha, sus variables exportadas y las claves con `with_keys` (como la batería):
+export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
+with_keys CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts                       # todo qa/probes/
+with_keys QA_PROBES=tests/e2e/qa/probes/sale-customer-base.json CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
 # Repetir algunas sondas en el informe de una ejecución anterior:
-QA_PROBES_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts --grep employee.es
+with_keys QA_PROBES_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts --grep employee.es
 ```
 
 **El esqueleto** (`pnpm qa:probes`) saca el catálogo de un rol e idioma y escribe un fichero de sondas con la frase
@@ -566,9 +578,9 @@ deja un registro por turno que se puede comparar entre ejecuciones. Lo mismo val
 `tests/e2e/README.md`, «Sondas del asistente»): sus informes tienen el mismo formato y este mismo comando los compara.
 
 **Qué modelo contesta.** En producción, Claude Haiku 5.5 (`claude-haiku-5-5`), con Qwen 3.7 Plus de reserva: lo dejó la
-migración `assistant/0010_haiku_answers` del SaaS, y lo que se elija después en su admin manda. La pila no pregunta a
-ese: sin ninguna variable `QA_ANSWER_*` siembra Qwen (`qwen3.7-plus`) con `gpt-5.4-mini` de reserva, y para preguntar al
-de producción se le nombra como modelo a prueba. Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
+migración `assistant/0010_haiku_answers` del SaaS, y lo que se elija después en su admin manda. Sin ninguna variable
+`QA_ANSWER_*`, la pila siembra ese mismo modelo, con sus precios y viendo imágenes, y `gpt-5.4-mini` de reserva (la de
+OpenAI, cuya clave ya pide la búsqueda, en vez de Qwen). Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
 SaaS de la pila (`qa-answer`) y **sin reserva**: un turno en el que falla cuenta como fallo suyo, nunca como respuesta
 de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 
@@ -577,17 +589,18 @@ de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 | `QA_ANSWER_MODEL` | el id del modelo en la API del proveedor; activa la comparación |
 | `QA_ANSWER_KIND` | la API que habla: `openai`, `anthropic`, `gemini` o `deepseek` (un servicio compatible con OpenAI es `openai` con su dirección) |
 | `QA_ANSWER_BASE_URL` | opcional: su dirección (https); sin ella, la de su API |
-| `QA_ANSWER_KEY_ENV` | el **nombre** de la variable del entorno del SaaS de la que su proveedor lee la clave, nunca la clave: una de las del SaaS (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` o `DASHSCOPE_API_KEY`), exportada con la clave en la ejecución y en el SaaS |
+| `QA_ANSWER_KEY_ENV` | el **nombre** de la variable del entorno del SaaS de la que su proveedor lee la clave, nunca la clave: una de las del SaaS (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` o `DASHSCOPE_API_KEY`), puesta con la clave en la orden de la ejecución y en la del SaaS |
 | `QA_ANSWER_PRICE_IN`, `QA_ANSWER_PRICE_OUT` | USD por millón de tokens de entrada y de salida; se escriben en el modelo como en el admin |
 | `QA_ANSWER_VISION` | opcional: `1` si el modelo ve imágenes (la siembra marca «imágenes» en su modelo; sin ella, o con `0`, no las ve y una foto le llega como una nota) |
 | `QA_PROBES_SAMPLE`, `QA_PROBES_SEED` | cuántas sondas del corpus y con qué semilla (1 por defecto) |
 
 Si con `QA_ANSWER_MODEL` falta alguna variable, la ejecución se niega diciendo cuáles; sin ella, cualquier otra
-`QA_ANSWER_*` también la para (nunca contesta Qwen en silencio). La clave vive solo en el entorno, el SaaS la lee de
+`QA_ANSWER_*` también la para (nunca contesta Haiku en silencio). La clave vive solo en el entorno, el SaaS la lee de
 ahí (nunca llega a su BD) y se tapa en todo lo que se escribe. La búsqueda en la documentación sigue con `openai`
 (`OPENAI_API_KEY`). Para medir Qwen en las mismas condiciones que los demás, sin reserva, se le nombra como modelo a
 prueba: `QA_ANSWER_KIND=openai`, `QA_ANSWER_MODEL=qwen3.7-plus`, `QA_ANSWER_BASE_URL` con la dirección de Qwen
-(`QWEN_ADDRESS` de `assistant-seed.ts`) y `QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY`.
+(`https://ws-7mg25evt3ic2ow02.eu-central-1.maas.aliyuncs.com/compatible-mode/v1`) y `QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY`,
+con su clave en `DASHSCOPE_API_KEY`, en la misma orden.
 
 **La muestra** (`assistant-sample.ts`): `QA_PROBES_SAMPLE` sondas de los ficheros, primero una de cada app, rol, idioma
 y expectativa, y después cada una cerca de su parte del corpus. El mismo corpus y la misma semilla dan siempre las
@@ -637,11 +650,11 @@ las peticiones del turno (`rounds`), los tokens de entrada, salida y huellas, el
 - Una ejecución es de un modelo: volver a preguntar sondas (`QA_PROBES_RUN`) con otro modelo se niega.
 
 ```bash
-# El que siembra la pila (Qwen, con su reserva), 150 sondas con la semilla 7:
-QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
-# Otro modelo, las mismas 150 sondas, sin reserva (en una pila con su BD recién creada y su SaaS arrancado con
-# ANTHROPIC_API_KEY exportada):
-QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=<id> QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY ANTHROPIC_API_KEY=… \
+# El de producción, que siembra la pila (Claude Haiku 5.5, con su reserva), 150 sondas con la semilla 7:
+with_keys QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
+# Otro modelo de Anthropic, las mismas 150 sondas, sin reserva (en una pila con su BD recién creada y su SaaS
+# arrancado con `with_keys`):
+with_keys QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=<id> QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY \
   QA_ANSWER_PRICE_IN=<USD> QA_ANSWER_PRICE_OUT=<USD> QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 \
   CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
 # El resumen: por modelo, el acierto total, en lecturas y escrituras, por idioma y por app; los N/A; los fallos del
@@ -773,7 +786,8 @@ registro fiscal se queda en local), y cada escenario acaba comprobando que ning�
 del negocio. Ningún escenario llama a las herramientas que envían o consultan a la AEAT.
 
 Pide lo mismo que las sondas (pila propia, el SaaS con `ASSISTANT_SERVICE_PROVIDER=openai`, `E2E_SAAS_DIR`, las claves en
-el entorno de la ejecución y del SaaS y las variables `QA_ANSWER_*` del modelo a prueba), más la clave del dueño
+el entorno de la ejecución y del SaaS y, para otro modelo que el de producción, las variables `QA_ANSWER_*` del modelo a
+prueba), más la clave del dueño
 (`QA_OPENROUTER_API_KEY`, solo en la ejecución). Cada modelo, en una ejecución suya.
 
 ```bash
@@ -781,10 +795,10 @@ el entorno de la ejecución y del SaaS y las variables `QA_ANSWER_*` del modelo 
 QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 # Solo los doce de preguntar antes de actuar (los seis dichos a medias y sus controles); con el modelo, el mismo --grep:
 QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep '\-(half|whole) '
-# Con el modelo a prueba (aquí Qwen sin reserva), dos escenarios:
-export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt> DASHSCOPE_API_KEY=… OPENAI_API_KEY=… QA_OPENROUTER_API_KEY=…
-QA_ANSWER_KIND=openai QA_ANSWER_MODEL=qwen3.7-plus QA_ANSWER_BASE_URL=<QWEN_ADDRESS> QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY \
-  QA_ANSWER_PRICE_IN=0.276 QA_ANSWER_PRICE_OUT=1.101 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
+# Con el modelo de producción (Claude Haiku 5.5, con su reserva), dos escenarios; las claves, con `with_keys` (arriba,
+# en la batería) y la del dueño, en la misma orden:
+export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
+with_keys QA_OPENROUTER_API_KEY=… CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
 # Otros ficheros de escenarios, o repetir escenarios en el informe de una ejecución anterior:
 QA_SCENARIOS=<a.json>,<b.json> QA_SCENARIOS_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/<ejecución 1>/bench.json tests/e2e/.artifacts/qa/<ejecución 2>/bench.json
