@@ -14,6 +14,9 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
   },
 }));
 
+/** A call of a round that brought no continuation: nothing to hand over. */
+const PLAIN_CALL = { call_id: 'c1', continuation: null };
+
 const TOOLS = {
   tools: [
     { name: 'run_block', description: 'Run', parameters: { type: 'object' } },
@@ -48,7 +51,7 @@ describe('useNotebookTools', () => {
     const answer = { ...block(), told: '{"ok":true}' };
     m.answerBy({ '/api/reports/blocks/run': [200, answer] });
     const args = { request: 'Sales', sources: [{ key: 'sales', params: {} }] };
-    const heard = await caught.tools[0].run(args, new AbortController().signal);
+    const heard = await caught.tools[0].run(args, new AbortController().signal, PLAIN_CALL);
     expect(heard).toBe('{"ok":true}');
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/run')?.body).toEqual({ ...args, report_id: 'r1' });
     expect(m.calls.blocks).toEqual([answer]);
@@ -61,13 +64,21 @@ describe('useNotebookTools', () => {
     caught.tools = toValue(caught.source as never) as readonly AssistantPageTool[];
     expect(caught.tools[0].description).toContain('The person is changing block b1');
     m.answerBy({ '/api/reports/blocks/run': [200, { ...block(), told: 'changed' }] });
-    expect(await caught.tools[0].run({ request: 'By week', sources: [] }, new AbortController().signal)).toBe('changed');
+    expect(await caught.tools[0].run({ request: 'By week', sources: [] }, new AbortController().signal, PLAIN_CALL)).toBe('changed');
     expect(m.sent().at(-1)?.body).toEqual({ request: 'By week', sources: [], report_id: 'r1', block_id: 'b1' });
+  });
+
+  it("hands the chat's call over with the block, so its calculation counts in the message the chat spent", async () => {
+    const m = await setup();
+    m.answerBy({ '/api/reports/blocks/run': [200, { ...block(), told: 'ok' }] });
+    const args = { request: 'Sales', sources: [] };
+    await caught.tools[0].run(args, new AbortController().signal, { call_id: 'call_7', continuation: 'chat-pass' });
+    expect(m.sent().at(-1)?.body).toEqual({ ...args, report_id: 'r1', for_call: { continuation: 'chat-pass', call_id: 'call_7' } });
   });
 
   it('tells the notebook what cannot be answered without creating a block', async () => {
     const m = await setup();
-    const heard = await caught.tools[1].run({ request: 'Weather tomorrow' }, new AbortController().signal);
+    const heard = await caught.tools[1].run({ request: 'Weather tomorrow' }, new AbortController().signal, PLAIN_CALL);
     expect(typeof heard).toBe('string');
     expect(m.calls).toEqual({ blocks: [], cannot: ['Weather tomorrow'] });
     expect(m.sent().filter((call) => call.path === '/api/reports/blocks/run')).toEqual([]);

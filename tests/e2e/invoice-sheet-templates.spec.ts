@@ -9,7 +9,13 @@ import { readFileSync } from 'node:fs';
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-import { A, api, capture, EMPLOYEE, horizontalOverflow, login, psql, shown, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { a4, cleanInvoices, fillCompanyInvoice, issueSheet, openDialog, pickInMenu, readyToInvoice, testImage } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { compactBar, pressBarAction } from './topbar';

@@ -53,12 +53,15 @@
 // through its apps' API with the owner's session, as in the other specs, but for what no person does.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { psql } from './psql';
+import { OWNER } from './saas-sign-in';
+import { aProduct, aService, inA, made } from './base-recover-from-copy-helpers';
 import { nameOf } from './business';
 import { WORKER_START_TIMEOUT_MS } from './global-setup';
-import { capture, OWNER, psql } from './helpers';
 import { GENERIC } from './inventory-helpers';
 import { openShell, type Shell } from './manage-shell';
-import { ownerPage, post, rowAction } from './service-helpers';
+import { ownerPage, rowAction } from './service-helpers';
 import { STACK } from './stack';
 
 const KEY = 'BASE-F114-RECOVER';
@@ -73,15 +76,6 @@ const SIZES = [
 const HUBS = `${PLATFORM}/admin/control/hub/`;
 const TEMPORARY = 'e2e-recover-temporary';
 const RUN = Date.now().toString(36);
-
-/** POST `path` of `a`'s API with the owner's session in `business`; the id of what it made, if it made one. */
-async function inA(business: BrowserContext, path: string, body: Record<string, unknown>, status = 200): Promise<string> {
-  return (await post<{ id?: string }>(business, path, body, status)).id ?? '';
-}
-
-/** What `path` of `a`'s API makes (201) with `body`; its id. */
-const made = (business: BrowserContext, path: string, body: Record<string, unknown>): Promise<string> =>
-  inA(business, path, body, 201);
 
 /** What the platform runs in `a` as the system, each operation with its input: the worker's relay (the stack's worker
  *  relays nothing) and what no person does. */
@@ -100,17 +94,6 @@ async function bySystem(calls: [string, Record<string, unknown>][]): Promise<voi
       '        op(ctx, op.input(**data))',
     ].join('\n'),
   );
-}
-
-/** A product of `a` made by Inventory's create, in `category`; its id. */
-function aProduct(business: BrowserContext, name: string, sku: string, category: string): Promise<string> {
-  return made(business, '/inventory/products', { name, sku, price: 250, tax_category_key: GENERIC, category_ids: [category] });
-}
-
-/** A service of `a` made by Services' create, in `category`; its id. */
-function aService(business: BrowserContext, name: string, category: string): Promise<string> {
-  const service = { name, price: 2500, duration_minutes: 45, category_id: category, tax_category_key: 'service.generic' };
-  return made(business, '/service/services', service);
 }
 
 /** A Monday one to two weeks ahead at `hhmm` on the business's wall clock (open by default, never in the past). */

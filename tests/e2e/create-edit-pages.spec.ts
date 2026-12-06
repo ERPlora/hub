@@ -4,7 +4,12 @@
 // message under its field; an edit sends only what changed.
 import { type Page, expect, test } from '@playwright/test';
 
-import { A, api, login, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, createViaPage, itemDetail, listReady, row, rowNames, rowOf } from './demo-items';
 
 const sameDocument = async (page: Page) =>

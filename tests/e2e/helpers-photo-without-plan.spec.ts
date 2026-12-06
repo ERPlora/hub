@@ -5,7 +5,7 @@
 // photo back as it found it at the end. No browser: only the registry's row of `a`.
 import { expect, test } from '@playwright/test';
 
-import { psql } from './helpers';
+import { psql } from './psql';
 import { dropPlanFromPhoto, restorePhotoFrom } from './business';
 
 /** Where `a`'s photo as the run finds it waits while this spec gives it a plan of its own. */

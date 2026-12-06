@@ -1,10 +1,16 @@
 // The business a spec runs on, emptied for it and put back after: what a template brings, the plan in its photo,
-// who is signed in on it and how its screens name a demo account.
+// its registration (the country it sells in), who is signed in on it, how its screens name a demo account and a
+// name no other run gave to what a spec makes in it.
 import { spawnSync } from 'node:child_process';
 
 import { type BrowserContext, expect } from '@playwright/test';
 
-import { A, api, type Credentials, HUB_DIR, psql } from './helpers';
+import { api } from './hub-api';
+import { internalPut } from './internal-door';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import type { Credentials } from './saas-sign-in';
+import { A } from './stack';
 
 /** Every row a template brings, through the server's own list of what travels (`base.blueprint.datasets`): each
  * dataset of an app that is on, last one loaded first (tables before their zones, a modifier group before the
@@ -87,4 +93,34 @@ export function dropPlanFromPhoto(backup: string): void {
 export function restorePhotoFrom(backup: string): void {
   if (psql(`select to_regclass('${backup}') is not null`) !== 't') return;
   psql(`update base_hub h set state = b.state from ${backup} b where b.id = h.id; drop table ${backup}`);
+}
+
+export const uniqueName = (prefix: string): string => `${prefix} ${Date.now().toString(36)}`;
+
+/** A hub's registration as erplora.com sent it (`base_hub`): read before a run moves its business, put back after. */
+export interface Registration {
+  id: string;
+  slug: string;
+  name: string;
+  country: string;
+  timezone: string;
+  language: string;
+  vertical: string | null;
+}
+
+/** The registration of the hub `slug` as the run finds it. */
+export function registrationOf(slug: string): Registration {
+  const [id, name, country, timezone, language, vertical] = psql(
+    `select id, name, country, timezone, language, coalesce(vertical, '') from base_hub where slug = '${slug}'`,
+  ).split('|');
+  return { id, slug, name, country, timezone, language, vertical: vertical || null };
+}
+
+/** erplora.com registers `registration`'s business in `country`, the way the SaaS does (`PUT /internal/hubs/{id}`,
+ *  signed): its currency is then its country's. */
+export async function registerBusinessIn(registration: Registration, country: string): Promise<void> {
+  const response = await internalPut(`/internal/hubs/${registration.id}`, JSON.stringify({ ...registration, country }));
+  const answer = await response.text();
+  expect(response.status, answer).toBe(200);
+  expect(psql(`select country from base_hub where slug = '${registration.slug}'`)).toBe(country);
 }

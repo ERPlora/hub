@@ -5,7 +5,11 @@
 // own key prefix and goes away.
 import { expect, test } from '@playwright/test';
 
-import { A, capture, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { FLOW_VIEWPORTS, freshCategory, pickCombo } from './tax-helpers';
 
 const KEY = 'ISSUE-664-COMBO-VAT-CATEGORY-IN-SPANISH';

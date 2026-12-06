@@ -279,6 +279,7 @@ def test_its_help_window_plays_the_app_s_tour_in_spanish_and_in_english():
 #: The short video of each task, with the flows it shows: its Spanish and its English one.
 TASK_VIDEOS = [
     (("WHATSAPP_INBOX-F16",), "bdZh9fc-kM8", "mEqjI-FsgX8"),
+    (("WHATSAPP_INBOX-F14", "WHATSAPP_INBOX-F17"), "9xHCJhfuBSQ", "HKld-uf0njI"),
 ]
 
 

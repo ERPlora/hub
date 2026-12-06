@@ -4,9 +4,14 @@
 // «My apps» sheet in the topbar, and Back on the list, the root of the app, as on every screen but Home.
 import { type Page, expect, test } from '@playwright/test';
 
-import { A, api, horizontalOverflow, login, MY_APPS_DOOR, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady } from './demo-items';
-import { openApps } from './topbar';
+import { MY_APPS_DOOR, openApps } from './topbar';
 
 const VIEWPORTS = [
   { label: '390', width: 390, height: 844 },

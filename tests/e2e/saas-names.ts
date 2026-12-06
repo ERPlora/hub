@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { REPO_DIR } from './helpers';
+import { REPO_DIR } from './paths';
 
 type Env = Record<string, string | undefined>;
 

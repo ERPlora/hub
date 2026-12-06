@@ -8,7 +8,11 @@
 // flow: ATTENDANCE-F04
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, shot, shown, untilStill } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 const KEY = 'FIX-HUB-ATTENDANCE-SETTINGS-LOCATION-DENIED-SAYS-BROWSER-INSIDE-THE-APP';

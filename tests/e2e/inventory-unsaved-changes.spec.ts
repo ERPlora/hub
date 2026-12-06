@@ -8,7 +8,10 @@
 // products the edit needs are made through the API and removed.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, login, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import {
   cleanInventory,
   createProduct,

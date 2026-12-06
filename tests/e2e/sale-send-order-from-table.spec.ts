@@ -7,7 +7,11 @@
 // product — is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, capture, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, type Product } from './inventory-helpers';
 import { checkWithDish, cleanSales, dishForTheTill, openTillCart, restoreDrawer, stamp, zoneWithTable } from './sale-helpers';
 import { toastSaying } from './toast-helpers';

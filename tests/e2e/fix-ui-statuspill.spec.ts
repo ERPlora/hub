@@ -7,7 +7,11 @@
 // flow: ui:DataTable
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { issuerNow, type IssuerOut, snapshotSeries } from './invoice-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';

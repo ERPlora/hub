@@ -155,6 +155,7 @@ class SaleConfig(LiveAppConfig):
             "SALE-F09": {"es": ["0z32wqTeTxo"], "en": ["J7Gam4c_joo"]},
             "SALE-F10": {"es": ["pvPGkpDjD0U"], "en": ["PuYZJC6ix7M"]},
             "SALE-F11": {"es": ["gtsNNFvYHIw"], "en": ["yViCguWhBP8"]},
+            "SALE-F12": {"es": ["SMaRABzKLgQ"], "en": ["boesNBQ8SxA"]},
             "SALE-F13": {"es": ["VkHmRSouS8U"], "en": ["yQGyb_bvMi8"]},
             "SALE-F14": {"es": ["kG1MT9VEMjo"], "en": ["B_-hW7QysXU"]},
             "SALE-F15": {"es": ["ADneSwlsnlg"], "en": ["8vLwV_6ILUQ"]},
@@ -167,6 +168,7 @@ class SaleConfig(LiveAppConfig):
                 "en": ["3IQxiU3BnHU", "8IBXwlE-urA", "hRnc17QyZPA"],
             },
             "SALE-F22": {"es": ["inL495Qixcs"], "en": ["usj-9J4Mc5I"]},
+            "SALE-F26": {"es": ["1OIOwXvr7r8"], "en": ["UdLT6tAQOKU"]},
             "SALE-F28": {"es": ["ySch12K0kvE"], "en": ["sTDSe44RBBk"]},
             "SALE-F29": {"es": ["YXPwAyex2vU"], "en": ["c-FdgtLo2gg"]},
             "SALE-F30": {"es": ["f2hi4kRxNjY"], "en": ["VGsi3kyPx_s"]},
@@ -177,6 +179,7 @@ class SaleConfig(LiveAppConfig):
             "SALE-F38": {"es": ["rMUY0K2Liuc"], "en": ["ebU9MAaBJR0"]},
             "SALE-F40": {"es": ["mVJl5E8XDAo"], "en": ["ocEV6ESKh78"]},
             "SALE-F41": {"es": ["mVJl5E8XDAo"], "en": ["ocEV6ESKh78"]},
+            "SALE-F42": {"es": ["SMaRABzKLgQ"], "en": ["boesNBQ8SxA"]},
         },
     )
     # The Home's panels, on the queries Sales' own screen reads, each refreshed by the events live.py re-runs its query

@@ -7,8 +7,10 @@
 // scroll; each size leaves its capture. Nothing is created.
 import { expect, type Page, test } from '@playwright/test';
 
+import { hostPage, signedInSpanish } from './login';
+import { A } from './stack';
+import { untilStill } from './still';
 import { actionBell } from './action-center';
-import { A, hostPage, signedInSpanish, untilStill } from './helpers';
 import { capturedFitting, THREE_SIZES } from './screen';
 import { expectTitleInWholeWords, titleOnTheBar, topbar } from './topbar';
 

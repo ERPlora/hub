@@ -4,7 +4,11 @@
 // loaded; and no `--ok-*` custom property left in the DataTable's computed styles.
 import { type Page, expect, test } from '@playwright/test';
 
-import { A, login, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady } from './demo-items';
 import { recordResponses, resourceUrls } from './resource-timing';
 

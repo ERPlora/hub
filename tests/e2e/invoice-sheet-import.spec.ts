@@ -10,9 +10,14 @@ import { writeFileSync } from 'node:fs';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { type AttachedFile, docxOf, SHEET_TYPE, WORD_TYPE, xlsxOf } from './assistant-fixtures';
 import { ask, lastAnswer, panel } from './assistant-panel';
-import { A, api, capture, psql, saveSessionForTheSweep, untilStill } from './helpers';
 import { closePanel, openNewQuote, quoteSheet as sheet, SIZES, TOOL } from './invoice-sheet-proposals';
 import { chats, panelSpec } from './provider-helpers';
 import { cutFigures } from './sheet-figures';

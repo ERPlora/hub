@@ -7,9 +7,13 @@
 // flow: SERVICE-F17 SERVICE-F32 MODIFIER-F04 MODIFIER-F05 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { AN_ID, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, psql, untilStill } from './helpers';
 import { createProduct, post, stamp } from './pricing-helpers';
 
 /** The apps the records need: a business is born with every app off. */

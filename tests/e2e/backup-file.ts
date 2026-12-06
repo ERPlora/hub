@@ -4,7 +4,12 @@ import { execFileSync } from 'node:child_process';
 
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, hostPage, shown, testid, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { hostPage } from './login';
+import { horizontalOverflow, shown, testid } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 
 /** The owner of `a`, signed in for the whole spec, and the apps the spec turned on. */
 export interface SpecOwner {

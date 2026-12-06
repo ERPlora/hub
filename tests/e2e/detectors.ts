@@ -1,5 +1,5 @@
 // The two detectors the e2e runs in the page itself: what moves on it, and whether a screenshot repeats the top of
-// the page at its bottom. The waits and the captures of helpers.ts use them.
+// the page at its bottom. The waits of still.ts and the captures of captures.ts use them.
 import type { Page } from '@playwright/test';
 
 /**

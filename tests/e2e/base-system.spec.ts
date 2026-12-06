@@ -4,9 +4,14 @@
 // flow: BASE-F40
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { hostPage } from './login';
+import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { bellSays, bellTotal, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
 import { expectTextClearOfLabel } from './field-labels';
-import { A, horizontalOverflow, hostPage, psql, shot, shown, THREE_SIZES, untilStill } from './helpers';
 
 /** What the run plants carries it in its payload, so it goes after. */
 const TAG = 'e2e-base-system';

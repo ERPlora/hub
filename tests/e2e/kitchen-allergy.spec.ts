@@ -2,7 +2,7 @@
 // does not and one without an allergy, on the display and in the ticket's detail, captured at the three sizes.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { shown } from './helpers';
+import { shown } from './page-on-view';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { capture } from './kitchen-helpers';
 import { cleanSales, stamp } from './sale-helpers';

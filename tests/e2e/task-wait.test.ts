@@ -1,22 +1,18 @@
 // flow: task-e2e-wait — the Tasks specs' wait
 // Before a capture, the Tasks specs (task-*.spec.ts) and their helpers wait with the harness's one wait,
-// `untilStill(page)` (helpers.ts), which asks the document and every open shadow root for what moves. A wait that
+// `untilStill(page)` (still.ts), which asks the document and every open shadow root for what moves. A wait that
 // counts only Ionic's modals and popovers between their «will» and «did» events lets a toast entering pass for still
 // (`task-settled.spec.ts` shows it with «Task started»), and the capture catches it half in. This keeps such a wait —
 // counting what moves itself, or sleeping a fixed time — out of the Tasks files, and keeps `snap()` on untilStill.
 // own-animation-waits.test.ts holds the same rule for every spec of the e2e.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
+import { E2E_DIR, read, sleeps } from './e2e-sources';
 
 /** The Tasks specs and their helpers (`task-*.ts`), not Vitest's own tests. */
 const taskFiles = (): string[] => readdirSync(E2E_DIR).filter((name) => /^task-.*\.ts$/.test(name) && !name.endsWith('.test.ts'));
-
-const read = (name: string): string => readFileSync(join(E2E_DIR, name), 'utf8');
 
 /**
  * The lines of `source` that count what moves themselves instead of waiting with `untilStill`: asking for animations
@@ -24,11 +20,6 @@ const read = (name: string): string => readFileSync(join(E2E_DIR, name), 'utf8')
  */
 function ownMotionCounts(source: string): string[] {
   return source.split('\n').filter((line) => /\bgetAnimations\(|__overlaysMoving|(?:Will|Did)(?:Present|Dismiss)\b/.test(line));
-}
-
-/** The lines of `source` that sleep a fixed time (`waitForTimeout(`). */
-function sleeps(source: string): string[] {
-  return source.split('\n').filter((line) => /\.waitForTimeout\(/.test(line));
 }
 
 /** The body of `snap()` in `source`, the capture of every flow of Tasks; empty when there is none. */
@@ -54,7 +45,7 @@ function captureNames(source: string, sizes: string[]): string[] {
 const offending = (find: (source: string) => string[]): string[] =>
   taskFiles().flatMap((name) => find(read(name)).map((line) => `${name}: ${line.trim()}`));
 
-describe('the Tasks specs wait with untilStill() of helpers.ts', () => {
+describe('the Tasks specs wait with untilStill() of still.ts', () => {
   it('there are Tasks specs and helpers to look at', () => {
     expect(taskFiles()).toEqual(
       expect.arrayContaining(['task-helpers.ts', 'task-flows.spec.ts', 'task-tasks.spec.ts', 'task-employee.spec.ts', 'task-settled.spec.ts']),

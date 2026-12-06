@@ -6,8 +6,9 @@
 // from its page too: its two reads, its action and whether the check can be paid. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { horizontalOverflow } from './page-on-view';
 import { eventsOpenIn, lookUp, option, stepsSaidAs, withAppsOn } from './flow-helpers';
-import { capture, horizontalOverflow } from './helpers';
 import { THREE_SIZES } from './screen';
 
 const LANGUAGES = [

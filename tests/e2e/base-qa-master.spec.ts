@@ -13,20 +13,16 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { closeActionCenter, openActionCenter } from './action-center';
 import { box, lastAnswer, panel, send } from './assistant-panel';
 import { GREETING, type Provider } from './assistant-provider';
-import {
-  api,
-  horizontalOverflow,
-  HUB_DIR,
-  login,
-  psql,
-  SAAS,
-  shot,
-  shown,
-  untilStill,
-} from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { untilStill } from './still';
 import { seededProvider } from './provider-helpers';
 import { type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
-import { STACK } from './stack';
+import { SAAS, STACK } from './stack';
 import { openApps, openAssistant } from './topbar';
 import { type Language, loadCatalog, normalText, rawKeys, wrongLanguage } from './translations';
 

@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process';
 // invoice that replaces it and gets the same one when she comes back; a code that cannot open a ticket says why.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, api, HUB_DIR, psql } from './helpers';
+import { api } from './hub-api';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, deliver, ensureIssuer, FLOW_VIEWPORTS, flowShots, snapshotSeries, uploadTemplateLogo } from './invoice-helpers';
 import { browserPrints, printedPageMargin, stubBrowserPrint } from './browser-print';

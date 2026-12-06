@@ -9,19 +9,14 @@
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import {
-  A,
-  api,
-  capture,
-  EMPLOYEE,
-  hostPage,
-  psql,
-  saveSessionForTheSweep,
-  shown,
-  signedInSpanish,
-  turnOffTurnedOn,
-  turnOnMissing,
-} from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { capturedAtEachSize, THREE_SIZES } from './screen';
 
 /** Redsys's public test terminal: its merchant code, terminal and signing key are published for anyone to test with. */

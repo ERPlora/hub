@@ -242,6 +242,11 @@ TASK_VIDEOS = [
     (("APPOINTMENT-F09",), "lyPRKIKNyzE", "_7B2JQ7NPCM"),
     (("APPOINTMENT-F27",), "CS_8cW8l4ro", "wF2fyfpId5Q"),
     (("APPOINTMENT-F19",), "apnOcQN7PlY", "YFmNll_QLbc"),
+    (("APPOINTMENT-F05", "APPOINTMENT-F11"), "TGfiiA1fHSU", "rnyEn0yCf3Q"),
+    (("APPOINTMENT-F17",), "1OIOwXvr7r8", "UdLT6tAQOKU"),
+    (("APPOINTMENT-F10",), "Au24PgoN4Ro", "DJqb3n0417Q"),
+    (("APPOINTMENT-F12", "APPOINTMENT-F13"), "L5eF5AjylpY", "q1V0O2QgoiI"),
+    (("APPOINTMENT-F14", "APPOINTMENT-F15"), "3plcs1hfAAQ", "jUk5lyG8UBY"),
 ]
 
 

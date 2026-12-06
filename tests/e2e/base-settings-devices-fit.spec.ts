@@ -5,7 +5,11 @@ import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, psql, saveSessionForTheSweep, settled, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { settled } from './still';
 import { THREE_SIZES } from './screen';
 import { cutTexts, measureInOneFont } from './text-cut';
 
