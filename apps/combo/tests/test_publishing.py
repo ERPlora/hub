@@ -10,16 +10,16 @@ from live.operations import get
 from apps.combo.models import Combo
 from base import assistant
 from base.models import Membership
-from base.tests.test_assistant_asks import TOP, offered_to, place_of_no_ask
+from base.tests import test_assistant_asks as asks
 
 from .conftest import HUB_DB, ctx_for, make_combo, run
-
-pytestmark = HUB_DB
 
 SET_PUBLISHED = "combo.combo.set_published"
 #: What an owner asks the assistant for, in each language.
 PUBLISH = ("publica el menú del día en la web", "es")
 TAKE_OFF = ("take the kids' menu off the internet", "en")
+
+pytestmark = HUB_DB
 
 
 def updated() -> list[dict]:
@@ -90,9 +90,9 @@ def test_its_card_is_one_tap_saying_the_menu_and_that_it_goes_online(language, m
 @pytest.mark.parametrize(("phrase", "language"), [PUBLISH, TAKE_OFF], ids=["es", "en"])
 def test_the_owners_request_offers_the_switch_ahead_of_the_menus_change(catalog_of, phrase, language):
     tools = catalog_of(Membership.Role.OWNER, language)
-    place = place_of_no_ask(tools, SET_PUBLISHED, phrase, language)
-    assert place is not None and place <= TOP, place
-    assert "combo.combo.update" not in offered_to(tools, phrase, language)[: place - 1]
+    place = asks.place_of_no_ask(tools, SET_PUBLISHED, phrase, language)
+    assert place is not None and place <= asks.TOP, place
+    assert "combo.combo.update" not in asks.offered_to(tools, phrase, language)[: place - 1]
 
 
 def test_the_menus_change_sends_the_model_to_the_switch_instead_of_offering_it():

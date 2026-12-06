@@ -9,6 +9,7 @@ import { IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import type { ComboViewOut } from '../operations-public';
+import './publish-switch.css';
 
 const props = defineProps<{ menu: ComboViewOut }>();
 
@@ -74,20 +75,3 @@ async function change(on: boolean): Promise<void> {
     </InlineFeedback>
   </div>
 </template>
-
-<style scoped>
-.combo-publish {
-  display: grid;
-  gap: 0.375rem;
-  min-width: 0;
-}
-.combo-publish__url {
-  overflow-wrap: anywhere;
-  font-size: 0.875rem;
-}
-.combo-publish__note {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--ep-text-muted);
-}
-</style>

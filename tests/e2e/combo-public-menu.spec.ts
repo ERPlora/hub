@@ -2,17 +2,17 @@
 // Publishing a menu online and its public page, in a hidden Chrome against the real Menus, Inventory and Taxes apps:
 //   - in the menu's builder, «Publicar en internet» saves on the spot and says the address of the menus' page under it;
 //   - a customer without a session opens that address in Spanish: the menu with its closed price, its courses, the
-//     supplement and the allergens of each dish, captured at 390, 834 and 1440 with no sideways scroll;
+//     photo, supplement and the allergens of each dish, captured at 375, 820 and 1440 with no sideways scroll;
 //   - switched off again, the address is a page that does not exist.
 // What this file creates is deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { api } from './hub-api';
 import { createProduct, stamp } from './inventory-helpers';
-import { login } from './login';
-import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
 import { psql } from './psql';
+import { capturedAtEachSize } from './screen';
 import { A } from './stack';
 
 test.describe.configure({ mode: 'serial' });
@@ -26,6 +26,7 @@ let menuId = '';
 async function owner(context: BrowserContext): Promise<Page> {
   const page = await context.newPage();
   await login(page, A, '/combo/menus');
+  await saveSessionForTheSweep(context);
   return page;
 }
 
@@ -49,6 +50,8 @@ test.beforeAll(async ({ browser }) => {
   const hake = await createProduct(context, { name: `Merluza ${RUN}`, sku: `${SKU}-2`, price: 1400, allergens: ['fish'] });
   const menu = await created<{ id: string }>(context, '/combo/combos', { name: NAME, price: 1350, tax_category_key: 'product.generic' });
   menuId = menu.id;
+  const photo = await api(context, A, 'POST', '/combo/combos/image', { id: menuId, image: 'catalog:hospitality/desayuno_continental' });
+  expect(photo.status, JSON.stringify(photo.data)).toBe(200);
   await addCourse(context, 'Primeros', [{ product: lentils.id }]);
   await addCourse(context, 'Segundos', [{ product: hake.id, delta: 200 }]);
   await context.close();
@@ -72,15 +75,6 @@ async function switchTo(page: Page, on: boolean): Promise<void> {
   await expect(toggle).toHaveJSProperty('checked', on);
 }
 
-async function atEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
-  for (const size of THREE_SIZES) {
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await ready();
-    await expect.poll(() => horizontalOverflow(page), { message: `${name} ${size.label}: no sideways scroll` }).toBeLessThanOrEqual(0);
-    await capture(page, `combo-public-${name}-${size.label}`);
-  }
-}
-
 test('COMBO-F16: the owner publishes the menu from its builder and reads the page’s address', async ({ browser }) => {
   const context = await browser.newContext({ baseURL: A, locale: 'es-ES' });
   const page = await owner(context);
@@ -91,7 +85,7 @@ test('COMBO-F16: the owner publishes the menu from its builder and reads the pag
   const link = shown(page).getByTestId('combo-publish-url');
   await expect(link).toHaveText(`${A}${PAGE}`);
   await expect(link).toHaveAttribute('target', '_blank');
-  await atEachSize(page, 'builder', () => expect(shown(page).getByTestId('combo-publish-url')).toBeVisible());
+  await capturedAtEachSize(page, 'combo-public-builder', 'combo-publish-url');
   await context.close();
 });
 
@@ -104,12 +98,13 @@ test('COMBO-F17: a customer without a session sees the published menu, its cours
   await expect(card.getByTestId(`combo-door-menu-${menuId}-name`)).toHaveText(NAME);
   await expect(card.getByTestId(`combo-door-menu-${menuId}-price`)).toHaveText(/13,50\s€/);
   await expect(card.locator('.combo-door-menu__course-name')).toHaveText(['Primeros', 'Segundos']);
+  await expect(card.locator('img')).toHaveAttribute('src', '/p/catalog/hospitality/desayuno_continental.webp');
   await expect(card).toContainText(`Lentejas ${RUN}`);
   await expect(card).toContainText('Alérgenos: Gluten');
   await expect(card).toContainText(/\+2,00\s€/);
   await expect(card).toContainText('Alérgenos: Pescado');
   await expect(card).not.toContainText('product.generic');
-  await atEachSize(page, 'page', () => expect(card).toBeVisible());
+  await capturedAtEachSize(page, 'combo-public-page', `combo-door-menu-${menuId}`);
   await context.close();
 });
 
@@ -125,6 +120,6 @@ test('COMBO-F16: switched off, the address is a page that does not exist', async
   const customer = await visitor.newPage();
   await customer.goto(`${A}${PAGE}`);
   await expect(customer.getByTestId('combo-door-not-found')).toContainText('Esta página no existe');
-  await atEachSize(customer, 'not-found', () => expect(customer.getByTestId('combo-door-not-found')).toBeVisible());
+  await capturedAtEachSize(customer, 'combo-public-not-found', 'combo-door-not-found');
   await visitor.close();
 });

@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { computed } from 'vue';
 
 import { click, mountInShell, overBase, settle } from '../__tests__/mount-combo';
+import { PUBLIC_MENU, text } from '../__tests__/public-menu';
+import PublicMenuCard from '../components/PublicMenuCard.vue';
 import { openDoor } from '../lib/door';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -18,29 +20,7 @@ import PublicMenuPage from './PublicMenuPage.vue';
 vi.mock('../lib/door', () => ({ openDoor: vi.fn() }));
 
 const VISITOR: SessionMe = { user: null, permissions: [], menu: [], apps: [], language: 'en' };
-const PAGE: PublicPageOut = {
-  business_name: 'Bar Pepe',
-  logo_url: '/p/media/bar-pepe/logo.webp',
-  menus: [
-    {
-      id: 'm1',
-      name: 'Menu of the day',
-      price: 1350,
-      image_url: '/p/catalog/menus/menu_day.webp',
-      groups: [
-        {
-          id: 'g1',
-          name: 'Starters',
-          options: [
-            { id: 'o1', product_name: 'Lentils', price_delta: 0, allergens: ['gluten', 'celery'] },
-            { id: 'o2', product_name: 'Salad', price_delta: -50, allergens: [] },
-          ],
-        },
-        { id: 'g2', name: 'Mains', options: [{ id: 'o3', product_name: 'Hake', price_delta: 200, allergens: ['fish'] }] },
-      ],
-    },
-  ],
-};
+const PAGE: PublicPageOut = { business_name: 'Bar Pepe', logo_url: '/p/media/bar-pepe/logo.webp', menus: [PUBLIC_MENU] };
 
 /** The business's door: each call answers the next of `answers` (the last repeats); a refusal is thrown. */
 function door(...answers: (PublicPageOut | ApiError)[]) {
@@ -68,15 +48,6 @@ async function open(locale: 'en' | 'es' = 'en') {
   return m;
 }
 
-const text = (element: Element | null | undefined) => element?.textContent?.replace(/[\u00a0\u202f]/g, ' ').trim();
-
-/** What a choice line says, piece by piece: the dish, its supplement and its allergens, as the page lays them apart. */
-const choice = (root: { inDoc: (id: string) => HTMLElement | null }, id: string) =>
-  [...(root.inDoc(`combo-door-choice-${id}`)?.querySelectorAll('.combo-door-menu__dish > span, .allergen-row') ?? [])]
-    .map(text)
-    .filter(Boolean)
-    .join(' ');
-
 afterEach(() => {
   vi.mocked(openDoor).mockReset();
 });
@@ -91,19 +62,14 @@ describe('PublicMenuPage', () => {
     expect(s.client.stream.subscriptions('combo.combo.get')).toEqual([]);
   });
 
-  it('shows whose page it is and each menu with its price, its courses, supplements and allergens', async () => {
+  it('shows whose page it is and a card per menu, in the business’s money', async () => {
     door(PAGE);
     const s = await open();
     expect(text(s.inDoc('combo-door-business-name'))).toBe('Bar Pepe');
+    expect(s.inDoc('combo-door-business-logo')?.getAttribute('src')).toBe('/p/media/bar-pepe/logo.webp');
     expect(text(s.inDoc('combo-door-title'))).toBe('Our menus');
-    const menu = s.inDoc('combo-door-menu-m1');
-    expect(text(menu?.querySelector('[data-testid="combo-door-menu-m1-name"]'))).toBe('Menu of the day');
-    expect(text(menu?.querySelector('[data-testid="combo-door-menu-m1-price"]'))).toBe('€13.50');
-    expect(menu?.querySelector('img')?.getAttribute('alt')).toBe('Photo of Menu of the day');
-    expect([...(menu?.querySelectorAll('.combo-door-menu__course-name') ?? [])].map(text)).toEqual(['Starters', 'Mains']);
-    expect(choice(s, 'o1')).toBe('Lentils Allergens: Gluten, Celery');
-    expect(choice(s, 'o2')).toBe('Salad -€0.50');
-    expect(choice(s, 'o3')).toBe('Hake +€2.00 Allergens: Fish');
+    const cards = s.wrapper.findAllComponents(PublicMenuCard);
+    expect(cards.map((card) => [card.props('menu').id, card.props('money')])).toEqual([['m1', { currency: 'EUR', decimals: 2 }]]);
   });
 
   it('says it is loading until the door answers', async () => {
@@ -146,6 +112,5 @@ describe('PublicMenuPage', () => {
     door(PAGE);
     const s = await open('es');
     expect(text(s.inDoc('combo-door-title'))).toBe('Nuestros menús');
-    expect(choice(s, 'o3')).toBe('Hake +2,00 € Alérgenos: Pescado');
   });
 });

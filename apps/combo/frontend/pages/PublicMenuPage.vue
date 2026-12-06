@@ -12,6 +12,7 @@ import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue'
 import PublicMenuCard from '../components/PublicMenuCard.vue';
 import { openDoor } from '../lib/door';
 import type { PublicPageOut } from '../operations-public';
+import '../components/public-menu.css';
 
 const door = openDoor(useLiveClient().config, String(useRoute().params.slug));
 const page = shallowRef<PublicPageOut | null>(null);
@@ -93,27 +94,3 @@ void load();
     </ion-content>
   </ion-page>
 </template>
-
-<style scoped>
-.combo-door {
-  display: grid;
-  gap: 1rem;
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 1rem;
-  box-sizing: border-box;
-}
-.combo-door__loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 2rem 0;
-}
-@media (min-width: 768px) {
-  .combo-door {
-    padding: 1.5rem;
-  }
-}
-</style>

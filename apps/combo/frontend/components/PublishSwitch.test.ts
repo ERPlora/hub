@@ -3,32 +3,15 @@
 // show it. A refusal puts the switch back and says why; without the right to manage menus it is seen and not moved.
 import { describe, expect, it } from 'vitest';
 
+import { MENU_VIEW } from '../__tests__/menu-view';
 import { EMPLOYEE, ionChecked, mountCombo, settle } from '../__tests__/mount-combo';
 import type { ComboViewOut } from '../operations-public';
 import PublishSwitch from './PublishSwitch.vue';
 
 type Toggle = HTMLElement & { checked?: boolean; disabled?: boolean };
 
-const URL = 'https://bar-pepe.erplora.com/p/bar-pepe/menu';
-const MENU: ComboViewOut = {
-  id: 'm1',
-  name: 'Menu of the day',
-  kitchen_name: '',
-  price: 1350,
-  supply_kind: 'service',
-  tax_category_key: 'restaurant.food',
-  tax_category_name: 'Restaurant — food',
-  sort_order: 0,
-  is_active: true,
-  is_published: false,
-  group_count: 3,
-  created_at: '2026-12-06T10:00:00Z',
-  updated_at: '2026-12-06T10:00:00Z',
-  groups: [],
-  sellable: true,
-  blockers: [],
-  page_url: URL,
-};
+const URL = MENU_VIEW.page_url;
+const MENU: ComboViewOut = { ...MENU_VIEW, groups: [], sellable: true, blockers: [] };
 
 async function setup(menu: Partial<ComboViewOut> = {}, options: Parameters<typeof mountCombo>[1] = {}) {
   const m = await mountCombo(PublishSwitch, { props: { menu: { ...MENU, ...menu } }, ...options });
