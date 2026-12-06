@@ -211,9 +211,15 @@ for (const vp of VIEWPORTS) {
           expect(wrapped, `the status of ${id} on one line at ${vp.label}`).toBeLessThanOrEqual(0);
           expect(spill, `the status of ${id} clear of the row's actions at ${vp.label}`).toBeLessThanOrEqual(0);
         }
-        // No header runs into the next one.
+        // No header's text runs into the next one's (the text itself, not its padded box).
         const heads = await view.locator('.data-table__table > thead th.data-table__cell--header:not(.data-table__cell--expand) span[title]').evaluateAll((spans) =>
-          spans.map((span) => ({ text: span.textContent?.trim() ?? '', box: span.getBoundingClientRect().toJSON() as DOMRect })).filter((head) => head.text),
+          spans
+            .map((span) => {
+              const range = document.createRange();
+              range.selectNodeContents(span);
+              return { text: span.textContent?.trim() ?? '', box: range.getBoundingClientRect().toJSON() as DOMRect };
+            })
+            .filter((head) => head.text),
         );
         for (let i = 1; i < heads.length; i += 1) {
           expect(heads[i].box.left - heads[i - 1].box.right, `«${heads[i - 1].text}» and «${heads[i].text}» apart at ${vp.label}`).toBeGreaterThanOrEqual(8);

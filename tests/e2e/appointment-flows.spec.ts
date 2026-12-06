@@ -17,7 +17,7 @@ import { pickDay, pickTime } from './date-time-fields';
 import { cutLabels } from './field-labels';
 import { A, api, psql, shot, shown } from './helpers';
 import { FLOW_VIEWPORTS, ownerPage, pick, post, rowAction, settled } from './service-helpers';
-import { openedRow } from './opened-row';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 
 const TAG = 'E2E Apf';
 const RUN = Date.now().toString(36);
@@ -124,7 +124,10 @@ async function chooseCustomer(page: Page, modal: string, who: Cast): Promise<voi
 
 /** Waits until the agenda's row of appointment `id` shows `status`: the live list has caught up with the change. */
 async function showsStatus(page: Page, id: string, status: string): Promise<void> {
-  await expect(shown(page).locator(`[data-testid=appointment-list-row][data-id="${id}"]`).first()).toContainText(status);
+  // In the row or under it where the status does not fit (a phone).
+  await expectInOpenedRow(page, shown(page).locator(`[data-testid=appointment-list-row][data-id="${id}"]`).first(), (opened) =>
+    expect(opened.getByText(status).first()).toBeVisible(ONE_LOOK),
+  );
 }
 
 /** The searched word of a name built by `named` («E2E Apf <word> …»). */
