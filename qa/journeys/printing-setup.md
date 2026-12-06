@@ -9,14 +9,14 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 ## Punto de partida
 
 - Un negocio con Ventas, Caja e Impresión; en un restaurante, también Cocina.
-- Dos impresoras en la red del local, una en la barra y otra en la cocina, y la app de ERPlora instalada en la
-  tableta de la barra.
+- Dos impresoras en la red del local, una en la barra y otra en la cocina (esta, una Iggual recién sacada de la caja,
+  con su dirección de fábrica), y la app de ERPlora instalada en la tableta de la barra.
 - Para la segunda caja, otra impresora de tiques y otra tableta con la app de ERPlora en la terraza.
 
 ## Recorrido
 
 1. PRINTING-F18, PRINTING-F21 — la tableta de la barra recoge los trabajos; después, Sistema la da por lista.
-2. PRINTING-F03 — la impresora de la barra y la de la cocina, por su dirección.
+2. PRINTING-F25, PRINTING-F03 — la de la cocina se pone en automático desde la tableta; la de la barra, por su dirección.
 3. PRINTING-F19 — su estado.
 4. PRINTING-F05, PRINTING-F23 — una prueba de impresión y, en la impresora de la barra, la del cajón.
 5. PRINTING-F06 — cómo imprime el negocio.
