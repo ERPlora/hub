@@ -7,7 +7,10 @@ import { writeFileSync } from 'node:fs';
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { A } from './stack';
 import { cleanInventory, createProduct, presentedDialog, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 

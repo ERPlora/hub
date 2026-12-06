@@ -7,10 +7,15 @@
 // and deleted after it.
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { signedIn } from './flow-helpers';
-import { A, api, capture, EMPLOYEE, psql, shown } from './helpers';
 import { cleanUpTagged, guestRowInTheBook, madridDay, openTheBook } from './reservation-helpers';
-import { FLOW_VIEWPORTS, ownerPage, post } from './service-helpers';
+import { ownerPage, post } from './service-helpers';
 
 const TAG = `E2E Rct ${Date.now().toString(36).toUpperCase()}`;
 /** The maximum of the book's slot this spec opens: how its clean-up knows it (slots have no name). */

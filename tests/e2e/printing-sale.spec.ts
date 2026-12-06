@@ -9,7 +9,11 @@
 // after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, psql, shown } from './helpers';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { a4, cleanInvoices, ensureIssuer, issueByHand, openInvoice, snapshotSeries } from './invoice-helpers';
 import { flowShots } from './printing-helpers';

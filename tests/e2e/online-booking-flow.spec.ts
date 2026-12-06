@@ -12,13 +12,17 @@
 // of Appointments and of this app are read first and put back by API at the end.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { aMonday } from './appointment-helpers';
 import { setBusinessLogo } from './business-logo';
 import { pickDay } from './date-time-fields';
 import { expectTextClearOfLabel } from './field-labels';
-import { A, api, psql, shot, shown } from './helpers';
 import { type Cast, cast, keepTheBusiness } from './online-booking-helpers';
-import { filterBy, FLOW_VIEWPORTS, noHorizontalScroll, ownerPage, rowAction, settled } from './service-helpers';
+import { filterBy, noHorizontalScroll, ownerPage, rowAction, settled } from './service-helpers';
 
 const TAG = 'E2E OB';
 const RUN = Date.now().toString(36);

@@ -3,8 +3,9 @@
 // invoices, sales and products it made are gone and the printers and the drawer are back as they were.
 import type { Browser } from '@playwright/test';
 
+import { login } from './login';
+import { A } from './stack';
 import { forgetSessions } from './cash-session-helpers';
-import { A, login } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { printersBackOn, printersOff } from './printing-helpers';

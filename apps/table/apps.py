@@ -142,10 +142,12 @@ class TableConfig(LiveAppConfig):
             "TABLE-F13": {"es": ["Iv6CfDrQbK0"], "en": ["cWUDiksv6q4"]},
             "TABLE-F14": {"es": ["8_NT_S0ktV0"], "en": ["hPfiOSNmsOY"]},
             "TABLE-F15": {"es": ["IIHWAfbOURw"], "en": ["cPI6TpSOsy8"]},
+            "TABLE-F16": {"es": ["OX_GVfF3_XE"], "en": ["6rX8ps1Zqwc"]},
             "TABLE-F17": {"es": ["HC3CzPkPcwE"], "en": ["ZZHgAWNVYQQ"]},
             "TABLE-F21": {"es": ["_9-HirJTuv4"], "en": ["UNyeVlmuBXE"]},
             "TABLE-F22": {"es": ["_9-HirJTuv4"], "en": ["UNyeVlmuBXE"]},
             "TABLE-F24": {"es": ["Iv6CfDrQbK0"], "en": ["cWUDiksv6q4"]},
             "TABLE-F28": {"es": ["5WUSBV_1p50"], "en": ["RKBgX9jyB-k"]},
+            "TABLE-F32": {"es": ["W_dsK3zseSY"], "en": ["LYCIOV9BH_c"]},
         },
     )

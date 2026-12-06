@@ -18,7 +18,12 @@ import { execFileSync } from 'node:child_process';
 
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { A, api, HUB_DIR, login, psql, shown } from './helpers';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   cleanInventory,
   createProduct,

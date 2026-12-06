@@ -4,7 +4,11 @@
 // to let the cursor go or it stays halfway up the screen, over an empty band, with the message just sent out of sight.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, login, OWNER, psql, shown, testid } from './helpers';
+import { login } from './login';
+import { shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { OWNER } from './saas-sign-in';
+import { A } from './stack';
 import { forgetConversation } from './support-agent';
 
 /** Ionic only keeps the keyboard's room in a phone's or a tablet's browser, which it tells by the user agent. */

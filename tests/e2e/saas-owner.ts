@@ -4,9 +4,13 @@
 // its own takes them from here (saas-owner.test.ts keeps it so); the Hub's API stays `api`'s (hub-api.test.ts).
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { api, APP_SET_UP_MS, type Credentials, login, MAIL_CLOCK_SLACK, MAIL_DIR, psql, SAAS } from './helpers';
+import { APP_SET_UP_MS } from './app-commands';
+import { api } from './hub-api';
+import { login } from './login';
+import { psql } from './psql';
+import { type Credentials, MAIL_CLOCK_SLACK, MAIL_DIR } from './saas-sign-in';
 import { readMailCode } from './mail';
-import { STACK } from './stack';
+import { SAAS, STACK } from './stack';
 
 /** The password of every account a spec signs up on the SaaS. */
 const SAAS_PASSWORD = 'Masa-madre-y-centeno-26';

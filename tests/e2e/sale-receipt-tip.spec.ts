@@ -5,7 +5,11 @@
 // deleted after it, and the settings and the apps it changed go back as they were.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, saveSessionForTheSweep, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { freshSession } from './cash-session-helpers';
 import { createProduct, type Product } from './inventory-helpers';
 import { openCharge } from './sale-charge-helpers';

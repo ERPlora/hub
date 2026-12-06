@@ -8,7 +8,13 @@
 // it parks nothing.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, type Credentials, EMPLOYEE, horizontalOverflow, login, OWNER, shot, shown, untilStill } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { type Credentials, EMPLOYEE, OWNER } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { boardValue as value, boardWidget as panel, panelsRead, panelTitle } from './home-helpers';
 import { staffCleanUp } from './staff-helpers';
 import { VIEWPORTS } from './inventory-helpers';

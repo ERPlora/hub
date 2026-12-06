@@ -5,7 +5,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
-import { capture, shown } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
 import { ownerPage, VIEWPORTS } from './service-helpers';
 
 const TAG = 'E2E Zoom';

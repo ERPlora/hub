@@ -4,7 +4,14 @@
 // its window says, and nothing scrolls sideways.
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, login, psql, shown, THREE_SIZES, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { dialog, presentedDialog } from './inventory-helpers';
 import { asTheApp } from './printing-helpers';
 import { pickMember, staffCleanUp } from './staff-helpers';

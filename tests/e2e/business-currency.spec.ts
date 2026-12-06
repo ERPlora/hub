@@ -8,7 +8,14 @@
 // registration put back.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown, untilStill } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { rowAction } from './service-helpers';
 import { createProduct, dialog, productsReady } from './inventory-helpers';
 import { a4, ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, issueSheet, snapshotSeries } from './invoice-helpers';

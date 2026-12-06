@@ -17,6 +17,11 @@ import { join, relative } from 'node:path';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { capture } from '../captures';
+import { hostPage } from '../login';
+import { ARTIFACTS, HUB_DIR, REPO_DIR } from '../paths';
+import { psql } from '../psql';
+import { A } from '../stack';
 import { QA_STAFF_EMAIL, redact } from '../assistant-battery';
 import { type BenchMeta, type BenchReport, hubRunMeta, parseUsage, USAGE_SQL } from '../assistant-bench';
 import { type AttachedFile, attachmentFile, renderWith } from '../assistant-fixtures';
@@ -34,7 +39,6 @@ import { cardLine, scenarioTurn } from '../assistant-scenario-turn';
 import { answerChoice } from '../assistant-seed';
 import { madridToday } from '../assistant-setup';
 import { copyCountStatement, dropCopyStatements, onServer, restoreStatements, snapshotStatements } from '../assistant-snapshot';
-import { A, ARTIFACTS, capture, HUB_DIR, hostPage, psql, REPO_DIR } from '../helpers';
 
 const REAL = process.env.QA_REAL_PROVIDER === '1';
 const GOLDEN = process.env.QA_SCENARIOS_GOLDEN === '1';

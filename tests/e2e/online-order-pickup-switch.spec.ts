@@ -6,7 +6,9 @@
 // flow: ONLINE_ORDER-F12
 import { expect, test } from '@playwright/test';
 
-import { A, psql, shown } from './helpers';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   endPhoneRun,
   type PhoneRun,

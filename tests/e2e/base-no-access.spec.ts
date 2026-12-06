@@ -4,7 +4,12 @@
 // widths; the owner, the positive control, opens the same screens. A screen of the employee's own work still opens.
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, hostPage, saveSessionForTheSweep, shown, testid, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, saveSessionForTheSweep } from './login';
+import { shown, testid, THREE_SIZES } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 
 type People = { people: { id: string; name: string; role: string; me: boolean }[] };
 

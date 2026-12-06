@@ -5,8 +5,9 @@
 // of dates. In English and in Spanish, at the three sizes. Nothing is saved.
 import { expect, type Locator, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { horizontalOverflow } from './page-on-view';
 import { choose, newAutomationIn, option, withAppsOn } from './flow-helpers';
-import { capture, horizontalOverflow } from './helpers';
 import { THREE_SIZES } from './screen';
 
 const LANGUAGES = [

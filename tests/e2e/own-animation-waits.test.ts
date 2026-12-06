@@ -1,6 +1,6 @@
 // @vitest-environment node
 // flow: e2e-capture — the e2e harness's one wait for «nothing moves»
-// Every wait for «nothing moves» in the e2e goes through the waits of helpers.ts (`settled`, `untilStill`) and their one
+// Every wait for «nothing moves» in the e2e goes through the waits of still.ts (`settled`, `untilStill`) and their one
 // detector, `movingInPage` (detectors.ts), which asks every open shadow root too. `document.getAnimations()` leaves
 // shadow roots out, and Ionic animates its dialogs and popovers there: a spec that asks for animations itself lets a dialog still
 // entering pass for still. The per-app guardrails (`<app>-wait.test.ts`)
@@ -47,7 +47,7 @@ const RATCHET = JSON.parse(readFileSync(join(E2E_DIR, 'own-animation-waits.json'
 const NAME = 'getAnimations';
 
 const WAIT_WITH_THE_DETECTOR =
-  'wait with settled(page) or untilStill(page) of helpers.ts, which also sees the shadow roots, instead of asking for ' +
+  'wait with settled(page) or untilStill(page) of still.ts, which also sees the shadow roots, instead of asking for ' +
   'getAnimations() yourself (and never raise a count in own-animation-waits.json)';
 
 const LOWER_THE_RATCHET =

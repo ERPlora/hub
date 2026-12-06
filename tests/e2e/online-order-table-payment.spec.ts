@@ -5,7 +5,10 @@
 // Redsys is never reached), Redsys's signed notice charges it and, back at the table, «Your payment» says it is confirmed.
 import { expect, test } from '@playwright/test';
 
-import { A, api, psql, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { endPhoneRun, publicCall, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';

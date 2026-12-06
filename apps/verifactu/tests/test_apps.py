@@ -451,6 +451,7 @@ def test_its_help_window_plays_the_app_s_tour_in_spanish_and_in_english():
 TASK_VIDEOS = [
     (("VERIFACTU-F17",), "DolfhjqSg-0", "qJ7C9MuQCjE"),
     (("VERIFACTU-F16",), "9nKulUelKG4", "Mr25smTLpg4"),
+    (("VERIFACTU-F04", "VERIFACTU-F12"), "gTZgE4yoLAI", "Wcwtfc4F3iE"),
 ]
 
 

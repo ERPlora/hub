@@ -6,7 +6,8 @@
 // each size.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { signedInSpanish } from './login';
 import {
   cleanInventory,
   createProduct,

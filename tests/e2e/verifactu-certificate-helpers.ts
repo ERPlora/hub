@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HUB_DIR } from './helpers';
+import { HUB_DIR } from './paths';
 
 /** The holder the certificates say. */
 export const HOLDER = 'E2E PELUQUERIA ANA SL';

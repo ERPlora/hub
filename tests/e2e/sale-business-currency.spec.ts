@@ -11,7 +11,11 @@
 // in złoty.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { rowAction } from './service-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';

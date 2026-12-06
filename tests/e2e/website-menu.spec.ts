@@ -7,10 +7,13 @@
 // and its products are put back after, also when a test fails: the other specs expect `/` of `a` to jump to the login.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, psql, scrolledTo } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { scrolledTo } from './page-on-view';
+import { psql } from './psql';
 import { createProduct, stamp } from './inventory-helpers';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
-import { STACK } from './stack';
+import { A, STACK } from './stack';
 import { atRest, menuSpecDone, ownerOfTheSite, photo, PUBLIC_SIZES, publishWithMenuOf, type Site, WIDE } from './website-helpers';
 
 const KEY = 'WEBSITE-MENU';

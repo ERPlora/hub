@@ -7,7 +7,12 @@
 // flow: ONLINE_ORDER-F13
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, saveSessionForTheSweep, scrolledTo, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
+import { scrolledTo, shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { deliveryOrders, letOnlineOrdersGo, ownerWithOnlineOrders } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { capturedFitting, THREE_SIZES } from './screen';

@@ -7,8 +7,12 @@
 // What it creates is removed after it by its ids (the task by its unique title).
 import { expect, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { expectInWords, grantAllAndSwitchOn, openRun } from './flow-helpers';
-import { A, api, psql, shot, shown } from './helpers';
 import { rowAction } from './service-helpers';
 import { signedIn, VIEWPORTS } from './task-helpers';
 

@@ -7,7 +7,12 @@
 // fleet's visual sweep reads (`E2E_SAVE_STORAGE_STATE`).
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, type Credentials, EMPLOYEE, login, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { type Credentials, EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { expectMarked, expectUnmarked, refuseWithTheSameWords } from './same-words-helpers';
 import { stamp, VIEWPORTS } from './sale-helpers';
 import { pickAccount } from './staff-helpers';

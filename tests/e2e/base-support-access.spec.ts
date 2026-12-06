@@ -5,7 +5,12 @@
 // entry leaves it. Each state at the three sizes; afterwards the business has it as it came: off and with no entries.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, EMPLOYEE, hostPage, login, psql, shown, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { hostPage, login } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 
 const CARD = '[data-testid="support-access-card"]';
 const TOGGLE = '[data-testid="support-access-toggle"]';

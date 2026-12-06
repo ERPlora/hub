@@ -2,7 +2,11 @@
 // Spanish: each value in its own column and an amount with a decimal comma in one cell.
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, signedInSpanish, testid } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { signedInSpanish } from './login';
+import { horizontalOverflow, testid } from './page-on-view';
+import { A } from './stack';
 
 const VIEWPORTS = [
   { width: 375, height: 667 },

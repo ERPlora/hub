@@ -12,10 +12,18 @@ import { createHmac } from 'node:crypto';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { pressPin, userMenu } from './access-door';
-import { api, capture, collectProblems, horizontalOverflow, login, MY_APPS_DOOR, psql, SAAS, settled, shot, shown, THREE_SIZES as SIZES, turnOn, untilStill } from './helpers';
+import { turnOn } from './app-commands';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown, THREE_SIZES as SIZES } from './page-on-view';
+import { collectProblems } from './problems';
+import { psql } from './psql';
+import { settled, untilStill } from './still';
+import { MY_APPS_DOOR } from './topbar';
 import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { cleanSales } from './sale-helpers';
-import { STACK } from './stack';
+import { SAAS, STACK } from './stack';
 
 const SAAS_STEP = 30_000;
 const OWNER_PIN = '4826';

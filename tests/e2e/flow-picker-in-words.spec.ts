@@ -7,8 +7,11 @@
 // hub#2629). Nothing is saved.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { choose, expectInWords, newAutomationIn } from './flow-helpers';
-import { A, capture, horizontalOverflow, login, shown } from './helpers';
 
 const SIZES = [
   { label: '375x667', width: 375, height: 667 },

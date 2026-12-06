@@ -8,8 +8,8 @@
 // draft kept. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
+import { shown } from './page-on-view';
 import { ownerAt } from './email-inbox-helpers';
-import { shown } from './helpers';
 import {
   atEachSize,
   BUSINESS,

@@ -8,8 +8,12 @@
 // flow: VERIFACTU-F32 BASE-F25
 import { expect, type Page, test } from '@playwright/test';
 
-import { appNote, expectSwitch } from './apps-switch-helpers';
-import { A, api, appRow, hostPage, psql, signedInSpanish, testid } from './helpers';
+import { appNote, appRow, expectSwitch } from './apps-switch-helpers';
+import { api } from './hub-api';
+import { hostPage, signedInSpanish } from './login';
+import { testid } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { settledCapture } from './screen';
 import { menuApps } from './topbar';
 

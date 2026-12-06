@@ -3,7 +3,10 @@
 // keeps its text and focus and warns «Updated elsewhere».
 import { expect, test } from '@playwright/test';
 
-import { A, login, record, shot, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { login } from './login';
+import { A } from './stack';
 import { createItem, itemDetail } from './demo-items';
 
 test('typing in the note survives a line and a note saved elsewhere; «Updated elsewhere» shows', async ({ context }) => {
