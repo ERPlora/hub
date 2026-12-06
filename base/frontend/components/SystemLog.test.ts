@@ -62,8 +62,9 @@ describe('SystemLog', () => {
     expect(m.wrapper.text()).toContain('Invoicing could not take it: it is in Failed events.');
   });
 
+  // The System page nests the log in its section: on a phone its box is narrower than a list page's.
   it('on a phone each event keeps its time and level, and opens with what happened whole, never past the screen’s edge', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutTables(PHONE_BOX_PX - 36);
     const m = await open();
     await m.result(m.call, OP, { entries: [entry('e1')] });
     expect(columnHeaders(m.wrapper)).toEqual(['Time', 'Level']);
