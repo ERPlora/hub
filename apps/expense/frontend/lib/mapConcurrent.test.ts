@@ -7,7 +7,7 @@ describe('mapConcurrent', () => {
     let active = 0;
     let maximum = 0;
     const waiting: ((value: number) => void)[] = [];
-    const running = mapConcurrent([0, 1, 2, 3], (value) => {
+    const running = mapConcurrent([0, 1, 2, 3], () => {
       active += 1;
       maximum = Math.max(maximum, active);
       return new Promise<number>((resolve) => waiting.push((result) => {
