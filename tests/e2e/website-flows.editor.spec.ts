@@ -4,6 +4,7 @@
 // `a`, a visitor without a session and the same three sizes.
 import { expect, type Page, test } from '@playwright/test';
 
+import { removeBusinessLogo, setBusinessLogo } from './business-logo';
 import { api } from './hub-api';
 import { psql } from './psql';
 import { A } from './stack';
@@ -109,38 +110,58 @@ test('WEBSITE-F03: «Show» puts a section on the page and takes it off; the bar
   expect((await getSite()).content.about).toMatchObject({ hidden: true, text: 'We bake with flour from the valley.' });
 });
 
+// flow: WEBSITE-F01
+test("WEBSITE-F01: the top bar shows the business's logo, uploaded once in Settings › Business, on the preview too", async () => {
+  const { page, context } = owner;
+  await reset(page);
+  await openSection(page, 'topbar');
+  await expect(page.getByTestId('website-logo-note')).toHaveText('Your business has no logo yet: upload it and the page will show it.');
+  await expect(page.getByTestId('website-image-logo')).toHaveCount(0);
+  const kept = await setBusinessLogo(context);
+  try {
+    // Live: the editor follows the business's logo, and the preview reloads with it, with no save of the draft.
+    await expect(page.getByTestId('website-logo-image')).toHaveAttribute('src', kept.url, { timeout: 15_000 });
+    await expect(page.getByTestId('website-logo-link')).toHaveAttribute('href', '/settings#business');
+    await expect(preview(page).locator('img.ws-logo')).toHaveAttribute('src', kept.url, { timeout: 15_000 });
+    await threeShots(page, 'F01-logo', () => page.getByTestId('website-logo'), () => showView(page, 'Edit'));
+  } finally {
+    await removeBusinessLogo(context);
+  }
+  await expect(page.getByTestId('website-logo-image')).toHaveCount(0, { timeout: 15_000 });
+});
+
 // flow: WEBSITE-F04
 test('WEBSITE-F04: an image is uploaded from its field, a file that is no image is refused, and «Remove» empties it', async () => {
   const { page } = owner;
   await reset(page);
-  await openSection(page, 'topbar');
-  await page.getByTestId('website-image-logo-file').setInputFiles({
+  await openSection(page, 'hero');
+  await page.getByTestId('website-image-cover-file').setInputFiles({
     name: 'fake.png',
     mimeType: 'image/png',
     buffer: Buffer.from('this is not a picture'),
   });
-  await expect(page.getByTestId('website-image-logo-error')).toHaveText('This file is not a PNG image.', { timeout: 15_000 });
-  await page.getByTestId('website-image-logo-file').setInputFiles({
-    name: 'logo.jpg',
+  await expect(page.getByTestId('website-image-cover-error')).toHaveText('This file is not a PNG image.', { timeout: 15_000 });
+  await page.getByTestId('website-image-cover-file').setInputFiles({
+    name: 'cover.jpg',
     mimeType: 'image/jpeg',
-    buffer: await photo(page, 'Logo', 20),
+    buffer: await photo(page, 'Cover', 20),
   });
-  const thumbnail = page.getByTestId('website-image-logo-image');
+  const thumbnail = page.getByTestId('website-image-cover-image');
   await expect(thumbnail).toBeVisible({ timeout: 15_000 });
   await expect(thumbnail).toHaveAttribute('src', /^\/p\/media\/[0-9a-f]{32}\/website\/img\/[0-9a-f]{16}\.jpg$/);
   await save(page);
-  const logo = (await getSite()).content.topbar.logo as { id: string; url: string };
-  expect(logo.url).toBe(await thumbnail.getAttribute('src'));
+  const cover = (await getSite()).content.hero.cover as { id: string; url: string };
+  expect(cover.url).toBe(await thumbnail.getAttribute('src'));
   // The Hub serves it, cached for a year.
-  const served = await owner.context.request.get(`${A}${logo.url}`);
+  const served = await owner.context.request.get(`${A}${cover.url}`);
   expect(served.status()).toBe(200);
   expect(served.headers()['content-type']).toBe('image/jpeg');
   expect(served.headers()['cache-control']).toContain('immutable');
-  await threeShots(page, 'F04', () => page.getByTestId('website-image-logo'), () => showView(page, 'Edit'));
-  await page.getByTestId('website-image-logo-remove').click();
-  await expect(page.getByTestId('website-image-logo-image')).toHaveCount(0);
+  await threeShots(page, 'F04', () => page.getByTestId('website-image-cover'), () => showView(page, 'Edit'));
+  await page.getByTestId('website-image-cover-remove').click();
+  await expect(page.getByTestId('website-image-cover-image')).toHaveCount(0);
   await save(page);
-  expect((await getSite()).content.topbar.logo).toBeNull();
+  expect((await getSite()).content.hero.cover).toBeNull();
 });
 
 // flow: WEBSITE-F04
@@ -161,41 +182,41 @@ test('WEBSITE-F04: with the plan’s space full, an image is refused under its f
       content_base64: Buffer.from('x').toString('base64'),
     });
     expect([byFiles.status, byFiles.data.error.code]).toEqual([409, 'base.file_no_space']);
-    await openSection(page, 'topbar');
-    const error = page.getByTestId('website-image-logo-error');
+    await openSection(page, 'hero');
+    const error = page.getByTestId('website-image-cover-error');
     // This run's own photos: one kept by an earlier run (the same file again) would take no more space.
     const run = Date.now().toString(36);
     let shown = 0;
     await threeShots(
       page,
       'F04-no-space',
-      () => page.getByTestId('website-image-logo'),
+      () => page.getByTestId('website-image-cover'),
       async () => {
         await showView(page, 'Edit');
         // A photo never kept before at each size; its own answer waited for, so the sentence read is never the one
         // left by the size before.
         const buffer = await photo(page, `Full ${run}-${(shown += 1)}`, 200);
         const answered = page.waitForResponse((r) => r.url().includes('/api/website/images') && r.request().method() === 'POST');
-        await page.getByTestId('website-image-logo-file').setInputFiles({ name: 'logo.jpg', mimeType: 'image/jpeg', buffer });
+        await page.getByTestId('website-image-cover-file').setInputFiles({ name: 'cover.jpg', mimeType: 'image/jpeg', buffer });
         expect((await answered).status()).toBe(409);
         await expect(error).toHaveText(byFiles.data.error.message, { timeout: 15_000 });
-        await expect(page.getByTestId('website-image-logo-image')).toHaveCount(0);
+        await expect(page.getByTestId('website-image-cover-image')).toHaveCount(0);
       },
       (label) => `FIX-HUB-WEBSITE-IMAGES-IGNORE-PLAN-STORAGE-CAP-${label}`,
     );
-    expect((await getSite()).content.topbar.logo).toBeNull();
+    expect((await getSite()).content.hero.cover).toBeNull();
   } finally {
     psql(`update base_hub set state = '${before.replaceAll('"', '\\"')}' where slug = 'a'`);
   }
   // With room again, the same field takes it.
-  await page.getByTestId('website-image-logo-file').setInputFiles({
-    name: 'logo.jpg',
+  await page.getByTestId('website-image-cover-file').setInputFiles({
+    name: 'cover.jpg',
     mimeType: 'image/jpeg',
     buffer: await photo(page, 'Room', 200),
   });
-  await expect(page.getByTestId('website-image-logo-image')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('website-image-logo-error')).toHaveCount(0);
-  await page.getByTestId('website-image-logo-remove').click();
+  await expect(page.getByTestId('website-image-cover-image')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('website-image-cover-error')).toHaveCount(0);
+  await page.getByTestId('website-image-cover-remove').click();
   await save(page);
 });
 

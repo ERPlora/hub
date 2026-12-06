@@ -220,7 +220,7 @@ export function baseline(template: string = 'classic'): Record<string, unknown> 
     template,
     theme: { palette: 'ocean', custom: null, mode: 'light' },
     content: {
-      topbar: { name: "Pepe's Bakery", logo: null },
+      topbar: { name: "Pepe's Bakery" },
       hero: { title: HERO, tagline: 'Since 1998 in Gran Vía', cover: null },
       about: { hidden: true, title: '', text: '', image: null },
       catalog: { hidden: true, title: '', source: null, category_ids: [], show_prices: true },

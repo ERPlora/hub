@@ -1,8 +1,8 @@
 // flow: BASE-F35, BASE-F36, BASE-F31 — a backup of the business takes its website, on hub `a`: in Settings › Data ›
 // Export, Website shows its part «Design, texts and images» once its data is ticked, never «Its data does not travel in
-// the file». The file downloaded carries the page being edited, its logo inside as a WebP; with the page gone, as in a
-// business that never saved one, loading the file back from Import brings it as an unpublished draft with its logo
-// uploaded again. Each screen in the three sizes, and in Spanish. The site goes back as the run found it, offline: the
+// the file». The file downloaded carries the page being edited, its cover photo inside as a WebP; with the page gone, as
+// in a business that never saved one, loading the file back from Import brings it as an unpublished draft with its
+// cover uploaded again. Each screen in the three sizes, and in Spanish. The site goes back as the run found it, offline: the
 // other specs on hub `a` expect `/` to jump to the login.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -24,14 +24,14 @@ test.use({ actionTimeout: 30_000 });
 const PART = 'website.site';
 const LABEL = { en: 'Design, texts and images', es: 'Diseño, textos e imágenes' } as const;
 const TITLE = `E2E Copy Website ${Date.now().toString(36)}`;
-const LOGO = 'e2e-copy-logo.jpg';
+const COVER = 'e2e-copy-cover.jpg';
 
 interface Ref {
   id: string;
   name: string;
 }
 interface SiteRead extends Site {
-  content: { hero: { title: string }; topbar: { logo: Ref | null } };
+  content: { hero: { title: string; cover: Ref | null } };
   is_live: boolean;
   published_version: number;
 }
@@ -45,16 +45,16 @@ async function site(context: BrowserContext): Promise<SiteRead> {
   return read.data;
 }
 
-/** The page saved with a title of the spec's and a logo uploaded for it; the logo's id. */
+/** The page saved with a title of the spec's and a cover photo uploaded for it; the cover's id. */
 async function ourPage(context: BrowserContext, page: Page): Promise<string> {
-  const raw = await photo(page, 'Logo', 200);
-  const logo = await api<Ref>(context, A, 'POST', '/website/images', { filename: LOGO, content_type: 'image/jpeg', data_base64: raw.toString('base64') });
-  expect(logo.status, JSON.stringify(logo.data)).toBe(201);
+  const raw = await photo(page, 'Cover', 200);
+  const cover = await api<Ref>(context, A, 'POST', '/website/images', { filename: COVER, content_type: 'image/jpeg', data_base64: raw.toString('base64') });
+  expect(cover.status, JSON.stringify(cover.data)).toBe(201);
   const now = await site(context);
-  const content = { ...now.content, hero: { ...now.content.hero, title: TITLE }, topbar: { ...now.content.topbar, logo: { id: logo.data.id } } };
+  const content = { ...now.content, hero: { ...now.content.hero, title: TITLE, cover: { id: cover.data.id } } };
   const saved = await api(context, A, 'POST', '/website/site', { template: now.template, theme: now.theme, content });
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
-  return logo.data.id;
+  return cover.data.id;
 }
 
 /** Settings › Data › Export with Website's data ticked: its part, with its one page. */
@@ -86,17 +86,17 @@ for (const size of THREE_SIZES) {
   test(`a backup takes the website and brings it back as an unpublished draft at ${label}`, async ({ browser }) => {
     test.setTimeout(180_000);
     const { context, page } = await hostPage(browser, A, { viewport: size, next: '/settings#data' });
-    const logo = await ourPage(context, page);
+    const cover = await ourPage(context, page);
     await websitePart(page, 'en');
     await snap(page, `BASE-F36-backup-website-${label}`);
 
     const [download] = await Promise.all([page.waitForEvent('download'), testid(page, 'export-submit').click()]);
     const saved = join(ARTIFACTS, `backup-website-${label}-${download.suggestedFilename()}`);
     await download.saveAs(saved);
-    const [row] = rowsIn(saved, PART) as { content: { hero: { title: string }; topbar: { logo: { file: string; name: string } } } }[];
-    expect([row.content.hero.title, row.content.topbar.logo.name]).toEqual([TITLE, LOGO]);
+    const [row] = rowsIn(saved, PART) as { content: { hero: { title: string; cover: { file: string; name: string } } } }[];
+    expect([row.content.hero.title, row.content.hero.cover.name]).toEqual([TITLE, COVER]);
     const inside = execFileSync('unzip', ['-Z1', saved], { encoding: 'utf8' }).split('\n');
-    expect(inside).toContain(`media/${row.content.topbar.logo.file}`);
+    expect(inside).toContain(`media/${row.content.hero.cover.file}`);
 
     // A business that never saved its page: what the file brings takes its place.
     psql('delete from website_site');
@@ -107,8 +107,8 @@ for (const size of THREE_SIZES) {
     await snap(page, `BASE-F31-backup-website-back-${label}`);
 
     const back = await site(context);
-    expect([back.content.hero.title, back.content.topbar.logo?.name, back.is_live, back.published_version]).toEqual([TITLE, LOGO, false, 0]);
-    expect(back.content.topbar.logo?.id).not.toBe(logo);
+    expect([back.content.hero.title, back.content.hero.cover?.name, back.is_live, back.published_version]).toEqual([TITLE, COVER, false, 0]);
+    expect(back.content.hero.cover?.id).not.toBe(cover);
     await context.close();
   });
 
