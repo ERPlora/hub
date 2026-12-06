@@ -14,7 +14,10 @@ from live.outbox import record_event
 from base import operations as platform
 from base.business import business_zone
 from apps.verifactu import aeat, certificates, envelope, events, gateway, producer, xsd
-from apps.verifactu.models import Config, Event, Record, SendControl, backoff, wait_reason_text
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import Config
+from apps.verifactu.models.records import Record, backoff, wait_reason_text
 from apps.verifactu.queries.country import OUTSIDE_SPAIN
 from apps.verifactu.queries.route import (
     blockers,

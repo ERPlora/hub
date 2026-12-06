@@ -10,7 +10,7 @@ import pytest
 from live.errors import Conflict
 from live.outbox import channel_for
 
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB_COMMITTED, A, B, answering, ctx_for, run
 
 pytestmark = HUB_DB_COMMITTED

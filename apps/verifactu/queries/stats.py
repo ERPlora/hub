@@ -6,7 +6,8 @@ from django.utils import timezone
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.verifactu.models import Event, Record
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.records import Record
 from apps.verifactu.schemas.fields import NoInput
 from apps.verifactu.schemas.stats import (
     ComplianceSummaryOut,

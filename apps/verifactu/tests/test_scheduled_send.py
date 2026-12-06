@@ -18,7 +18,8 @@ import respx
 from django.utils import timezone
 
 from apps.verifactu import gateway
-from apps.verifactu.models import Record, SendControl
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     HUB_DB_COMMITTED,

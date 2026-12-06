@@ -17,7 +17,7 @@ from django.utils import timezone
 from live.context import OperationContext, system_context
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 
-from apps.verifactu.models import Config
+from apps.verifactu.models.config import Config
 from base import registry, signing
 from base.models import Hub
 from base.queries.hubs import hub_get, hubs_by_slugs

@@ -10,7 +10,8 @@ from live.errors import OperationError
 from live.operations import operation
 
 from apps.verifactu import erplora_route, representation
-from apps.verifactu.models import Config, Event
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Config
 from apps.verifactu.schemas.authorisation import RepresentationModelOut
 from apps.verifactu.schemas.fields import NoInput
 

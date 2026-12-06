@@ -29,7 +29,7 @@ import pytest
 from django.test import Client
 from django.utils.dateparse import parse_datetime
 
-from apps.verifactu.models import Config
+from apps.verifactu.models.config import Config
 from base.models import DemoCode, Hub
 from base.services import hub_registry, provisioning
 from base.signing import verify_signed
