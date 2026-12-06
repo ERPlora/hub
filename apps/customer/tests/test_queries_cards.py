@@ -1,7 +1,7 @@
 """The cards: the list with its search, filters and order (CUSTOMER-F02), one card whole (CUSTOMER-F03, F30), the
 figures of every card (``stats.pg``) and the cards a phone number is (CUSTOMER-F10, ``by_phone.pg``)."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from live.errors import PermissionDenied
@@ -133,6 +133,20 @@ def test_filters():
         listed(last_purchase_from=NOW.date(), last_purchase_to=NOW.date())
     ) == ["Carla"]
     assert names(listed(last_purchase_from=(NOW + timedelta(days=1)).date())) == []
+
+
+def test_birthday_on_a_day_matches_its_month_and_day_whatever_the_year():
+    """CUSTOMER-F34: whose birthday falls on a day, a birthday kept without its year too."""
+    card("Ana", birthday="1990-03-14")
+    card("Bea", birthday="--03-14")
+    card("Carla", birthday="1990-03-15")
+    card("Dani", birthday="1990-04-14")
+    card("Eva", anniversary="2010-03-14")
+    card("Fe", birthday="2000-02-29")
+    assert names(listed(birthday_on=date(2026, 3, 14))) == ["Ana", "Bea"]
+    assert names(listed(birthday_on=date(2028, 2, 29))) == ["Fe"]
+    assert names(listed(birthday_on=date(2027, 2, 28))) == []
+    assert names(listed(birthday_on=date(2026, 3, 14), name="bea")) == ["Bea"]
 
 
 def test_sort_by_any_column_with_empties_last():

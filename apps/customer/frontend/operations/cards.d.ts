@@ -38,6 +38,7 @@ export interface CustomerFilters {
   spent_max?: number;
   last_purchase_from?: string;
   last_purchase_to?: string;
+  birthday_on?: string;
   sort?: CustomerSort;
   descending?: boolean;
 }

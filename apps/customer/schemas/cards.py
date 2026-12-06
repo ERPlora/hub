@@ -98,6 +98,11 @@ class CustomerFilters(Schema):
         None,
         description="Only customers whose last purchase was on or before this day.",
     )
+    birthday_on: date | None = Field(
+        None,
+        description="Only customers whose birthday falls on this day: its month and day, whatever the year (a "
+        "birthday kept without its year too). For today's birthdays, today in the business's time zone.",
+    )
     sort: CustomerSort = Field(
         "name", description="The column to order by; the id breaks ties."
     )

@@ -104,6 +104,8 @@ def _filtered_customers(ctx: OperationContext, params: CustomerFilters) -> Query
         "total_spent__lte": params.spent_max,
         "last_purchase_at__date__gte": params.last_purchase_from,
         "last_purchase_at__date__lte": params.last_purchase_to,
+        "birthday__month": params.birthday_on and params.birthday_on.month,
+        "birthday__day": params.birthday_on and params.birthday_on.day,
     }
     return cards.filter(
         **{lookup: value for lookup, value in bounds.items() if value is not None}
@@ -122,13 +124,19 @@ def _customers(ctx: OperationContext, params: CustomerFilters) -> QuerySet:
     output=CustomerPage,
     ai=AI(
         "Lists the business's customers, 50 per page, with a search over name, email, phone, tax id and company and "
-        "filters by stage, source, activity, purchases and spend.",
+        "filters by stage, source, activity, purchases, spend and the day of their birthday.",
         asks={
-            "en": ("show me my customers", "who are my best clients?", "find the customers from Acme"),
+            "en": (
+                "show me my customers",
+                "who are my best clients?",
+                "find the customers from Acme",
+                "whose birthday is today?",
+            ),
             "es": (
                 "¿qué clientes tengo?",
                 "búscame los clientes de la empresa Acme",
                 "pásame las clientas que más gastan",
+                "¿quién cumple años hoy?",
             ),
         },
     ),
