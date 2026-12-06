@@ -5,8 +5,8 @@
 //   blocks above, and per slot (live `reservation.availability.day`, the gate's own count) Slot, Reserved,
 //   Max, Guests and Available — a full one dimmed with «Full» (OpenTable, Resy: visible, not hidden), one
 //   that starts with the business closed marked «Outside opening hours».
-// - Time slots: the live `reservation.time_slot.list` — Day, From, To, Max, Max guests; «Add slot» and
-//   «Remove» (asks first) for whoever may change them.
+// - Time slots: the live `reservation.time_slot.list` — Day («Thursday · 8:00 PM»), To, Max, Max guests; «Add slot»
+//   and «Remove» (asks first) for whoever may change them.
 // - Blocked dates: the live `reservation.blocked_date.list` — Date, Reason, Full day (or its hours);
 //   «Add blocked date» and «Remove» (asks first).
 import {
