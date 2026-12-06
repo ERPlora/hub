@@ -73,7 +73,7 @@ const aeatFilterErrors = computed<Record<string, string>>(() => ({
 /** The AEAT's state in the reader's words; a state it does not know yet, as the AEAT wrote it. */
 const aeatState = (state: string) => ((AEAT_STATES as readonly string[]).includes(state) ? t(`verifactu.recovery.aeatState.${state}`) : state || '—');
 const aeatColumns = computed<DataTableColumn<AeatRecordOut>[]>(() => [
-  { key: 'invoice_number', label: t('verifactu.recovery.aeatColumns.invoice'), sortable: true, minWidth: '9rem' },
+  { key: 'invoice_number', label: t('verifactu.recovery.aeatColumns.invoice'), sortable: true, minWidth: '11.5rem' },
   {
     key: 'issue_date',
     label: t('verifactu.recovery.aeatColumns.date'),

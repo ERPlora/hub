@@ -2,8 +2,9 @@
 // wants to see what a narrow list keeps, and what waits under its rows, gives the box a width before mounting.
 import { onTestFinished, vi } from 'vitest';
 
-/** The box a list has on a 390 px phone: the screen less the page's padding on each side. */
-export const PHONE_TABLE_PX = 358;
+/** The box a list has on a 390 px phone, as Chrome measures it: the screen less the page's padding and the table's
+ *  border on each side. */
+export const PHONE_TABLE_PX = 356;
 
 /** Every DataTable box (the element the table measures) is `px` wide until the test ends. */
 export function tableBox(px: number): void {

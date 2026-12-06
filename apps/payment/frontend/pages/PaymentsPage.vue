@@ -87,7 +87,7 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<PaymentOut>[]>(() => [
-  { key: 'reference', label: t('payment.payments.columns.reference'), sortable: true, filter: { type: 'text' } },
+  { key: 'reference', label: t('payment.payments.columns.reference'), sortable: true, minWidth: '10.5rem', filter: { type: 'text' } },
   {
     key: 'payment_date',
     label: t('payment.payments.columns.date'),

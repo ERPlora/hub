@@ -28,7 +28,7 @@ const tableError = computed(() => (status.value === 'error' ? (error.value?.mess
 const when = (row: CountOut): string => formatDateTime(row.counted_at, locale.value);
 
 const columns = computed<DataTableColumn<CountOut>[]>(() => [
-  { key: 'counted_at', label: t('cash_register.counts.columns.when'), sortable: true, minWidth: '9.5rem', format: (_, row) => when(row) },
+  { key: 'counted_at', label: t('cash_register.counts.columns.when'), sortable: true, minWidth: '12rem', format: (_, row) => when(row) },
   { key: 'type', label: t('cash_register.counts.columns.type'), sortable: true, priority: 2, format: (_, row) => t(`cash_register.countTypes.${row.type}`) },
   {
     key: 'total',

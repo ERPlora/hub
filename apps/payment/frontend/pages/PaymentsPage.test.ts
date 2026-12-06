@@ -339,12 +339,16 @@ describe('PaymentsPage', () => {
     expect(ROWS.slice(0, 3).map((row) => s.offered(row))).toEqual([[], ['Mark as sent'], ['Mark as completed']]);
   });
 
-  it('on a phone keeps the reference, the amount and the status; the date, the beneficiary and the method wait under the row', async () => {
+  it('on a phone keeps the whole reference and the amount; the status comes next, and the rest waits under the row', async () => {
     tableBox(PHONE_TABLE_PX);
     const s = await setup({ session: EMPLOYEE });
     await s.show(page(ROWS));
-    expect(columnHeaders(s.wrapper)).toEqual(['Reference', 'Amount', 'Status']);
-    expect(await openRow(s.wrapper, DRAFT.id)).toEqual({ Date: '07/13/2026', Beneficiary: 'Proveedor Norte SL', Method: 'BBVA account' });
+    expect(columnHeaders(s.wrapper)).toEqual(['Reference', 'Amount']);
+    expect(await openRow(s.wrapper, DRAFT.id)).toMatchObject({ Date: '07/13/2026', Beneficiary: 'Proveedor Norte SL', Method: 'BBVA account' });
+    tableBox(460);
+    const wider = await setup({ session: EMPLOYEE });
+    await wider.show(page(ROWS));
+    expect(columnHeaders(wider.wrapper)).toEqual(['Reference', 'Amount', 'Status']);
   });
 
   it('an employee only looks', async () => {

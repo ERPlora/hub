@@ -47,12 +47,12 @@ describe('EventsPage', () => {
     expect((s.table().props() as Record<string, unknown>).searchPlaceholder).toBe('Search type or message…');
   });
 
-  it('on a phone keeps when and the type; the severity and the message wait under the row', async () => {
+  it('on a phone keeps the whole moment and the severity; the type and the message wait under the row', async () => {
     tableBox(PHONE_TABLE_PX);
     const s = await setup();
     await s.result(OP, { rows: [EVENT], total: 1, limit: 50, offset: 0 });
-    expect(columnHeaders(s.wrapper)).toEqual(['When', 'Type']);
-    expect(await openRow(s.wrapper, EVENT.id)).toEqual({ Severity: 'Critical', Message: EVENT.message });
+    expect(columnHeaders(s.wrapper)).toEqual(['When', 'Severity']);
+    expect(await openRow(s.wrapper, EVENT.id)).toEqual({ Type: 'Chain broken', Message: EVENT.message });
   });
 
   it('searches on the server', async () => {

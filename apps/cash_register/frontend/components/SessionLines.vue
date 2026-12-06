@@ -37,7 +37,7 @@ const tableError = computed(() => (status.value === 'error' ? (error.value?.mess
 const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value);
 
 const columns = computed<DataTableColumn<MovementRow>[]>(() => [
-  { key: 'created_at', label: t('cash_register.lines.columns.when'), sortable: true, minWidth: '9.5rem', format: (_, row) => when(row) },
+  { key: 'created_at', label: t('cash_register.lines.columns.when'), sortable: true, minWidth: '12rem', format: (_, row) => when(row) },
   { key: 'type', label: t('cash_register.lines.columns.type'), sortable: true, priority: 2, format: (_, row) => typeOf(row, t) },
   {
     key: 'amount',

@@ -38,7 +38,7 @@ const retry = useCommand('verifactu.contingency.retry');
 const outcome = shallowRef<{ tone: 'success' | 'warning' | 'danger'; text: string } | null>(null);
 
 const columns = computed<DataTableColumn<QueueRowOut>[]>(() => [
-  { key: 'invoice_number', label: t('verifactu.contingency.columns.invoice'), sortable: true, minWidth: '9rem' },
+  { key: 'invoice_number', label: t('verifactu.contingency.columns.invoice'), sortable: true, minWidth: '11.5rem' },
   {
     key: 'environment',
     label: t('verifactu.contingency.columns.environment'),
