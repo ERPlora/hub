@@ -1,7 +1,7 @@
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import type { SessionMe } from '@erplora/ui/shell';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -18,6 +18,7 @@ import { DETAIL, PAID, pageOf, REFUND, REFUND_PENDING, UNCONFIRMED } from '../__
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
 import PaymentPrintJob from '../components/PaymentPrintJob.vue';
 import PaymentsPage from './PaymentsPage.vue';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/components', async (original) =>
@@ -70,6 +71,18 @@ describe('PaymentsPage: the live list', () => {
     for (const shown of ['Table 4', '261200000001', '€25.50', 'Paid', 'To print', 'Printed', 'Refunded €5.50', 'Unconfirmed', '—']) {
       expect(text, shown).toContain(shown);
     }
+  });
+
+  it('on a phone keeps when and the status; the check, the amount, the receipt and the order wait under the row', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup();
+    await s.show([PAID]);
+    expect(columnHeaders(s.wrapper)).toEqual(['When', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, PAID.id))).toEqual(['Check', 'Amount', 'Order', 'Receipt']);
+    tableBox(560);
+    const wider = await setup();
+    await wider.show([PAID]);
+    expect(columnHeaders(wider.wrapper)).toEqual(['When', 'Check', 'Amount', 'Status']);
   });
 
   it('searches and filters by status on the server, starting again from the first page', async () => {

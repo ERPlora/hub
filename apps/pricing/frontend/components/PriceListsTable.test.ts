@@ -1,14 +1,16 @@
 // The «Price lists» table of Price Lists (PRICING-F01 to F05): the live `pricing.price_list.list` in a
-// server-side DataTable — Code (with «General»), Name, Currency, Customer group, Tax, Validity, Prices and
+// server-side DataTable — Name (with «General»), Code, Currency, Customer group, Tax, Validity, Prices and
 // Status —, «Search code or name…», column filters, 50 a page by name. A row and its «Open» open the list;
 // whoever manages gets «+», Edit, Make general, Deactivate and Activate, each where it applies.
 import { EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, mountPricing, type MountOptions, page } from '../__tests__/mount-pricing';
 import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import ListConfirm from './ListConfirm.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
 import PriceListsTable from './PriceListsTable.vue';
@@ -28,10 +30,8 @@ async function setup(options: MountOptions = {}, owner: Business | null = busine
 }
 
 describe('PriceListsTable', () => {
-  it('wears the pricetag on its cards and its empty list, as its tab', async () => {
+  it('wears the pricetag on its empty list, as its tab', async () => {
     const s = await setup();
-    await s.show(page([GENERAL, VIP]));
-    expect(s.prop<() => string>('cardIcon')()).toBe('pricetag');
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('icon')).toBe('pricetag');
   });
@@ -41,18 +41,16 @@ describe('PriceListsTable', () => {
     expect(s.params(OP)).toEqual([{ status: 'active', sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
     await s.show(page([GENERAL, VIP]));
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'pricing-lists', total: 2 });
-    // The column filters wait behind the toolbar's funnel.
-    expect(s.prop('filterable')).toBe(true);
     expect(s.prop('searchPlaceholder')).toBe('Search code or name…');
     expect(s.prop<{ add: string }>('labels').add).toBe('New price list');
   });
 
-  it('paints Code with «General», Name, Currency, Customer group, Tax, Validity, Prices and Status', async () => {
+  it('paints Name with «General», Code, Currency, Customer group, Tax, Validity, Prices and Status', async () => {
     const s = await setup();
     await s.show(page([GENERAL, VIP, OLD]));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['code', 'Code'],
       ['name', 'Name'],
+      ['code', 'Code'],
       ['currency', 'Currency'],
       ['customer_group_name', 'Customer group'],
       ['tax_included', 'Tax'],
@@ -60,16 +58,35 @@ describe('PriceListsTable', () => {
       ['item_count', 'Prices'],
       ['status', 'Status'],
     ]);
-    expect(s.cells(0).slice(0, 8)).toEqual(['GEN General', 'General', 'EUR', 'Everybody', 'Business default', 'Always', '5', 'Active']);
-    expect(s.cells(1).slice(3, 6)).toEqual(['VIP', 'Tax included', 'Jul 1, 2026 – Aug 31, 2026']);
-    expect(s.cells(2).slice(2, 8)).toEqual(['USD', '—', 'Tax excluded', 'Always', '0', 'Inactive']);
+    expect(s.cells(GENERAL.id)).toEqual(['General General', 'GEN', 'EUR', 'Everybody', 'Business default', 'Always', '5', 'Active']);
+    expect(s.cells(VIP.id).slice(0, 6)).toEqual([VIP.name, VIP.code, 'EUR', 'VIP', 'Tax included', 'Jul 1, 2026 – Aug 31, 2026']);
+    expect(s.cells(OLD.id).slice(2)).toEqual(['USD', '—', 'Tax excluded', 'Always', '0', 'Inactive']);
+  });
+
+  it('on a phone keeps the name and the customer group; the rest waits under the row', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page([VIP]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Customer group']);
+    expect(await openRow(s.wrapper, VIP.id)).toEqual({
+      Code: VIP.code,
+      Currency: 'EUR',
+      Tax: 'Tax included',
+      Validity: 'Jul 1, 2026 – Aug 31, 2026',
+      Prices: String(VIP.item_count),
+      Status: 'Active',
+    });
+    tableBox(560);
+    const wider = await setup({ session: EMPLOYEE });
+    await wider.show(page([VIP]));
+    expect(columnHeaders(wider.wrapper)).toEqual(['Name', 'Customer group', 'Validity', 'Status']);
   });
 
   it('a list whose group was deleted in Customers says so, and offers no «Make general» until it is edited', async () => {
     const s = await setup();
     const orphan = priceList({ customer_group_id: 'g9', customer_group_name: null });
     await s.show(page([orphan]));
-    expect(s.cells(0)[3]).toBe('Deleted group');
+    expect(s.cells(orphan.id)[3]).toBe('Deleted group');
     expect(s.shownFor(orphan)).toEqual(['open', 'edit', 'deactivate', 'delete']);
   });
 
@@ -169,7 +186,7 @@ describe('PriceListsTable', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page([GENERAL]));
-    expect(s.cells(0).slice(3, 8)).toEqual(['Todos', 'Según el negocio', 'Siempre', '5', 'Activa']);
+    expect(s.cells(GENERAL.id).slice(3)).toEqual(['Todos', 'Según el negocio', 'Siempre', '5', 'Activa']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar código o nombre…');
   });
 });

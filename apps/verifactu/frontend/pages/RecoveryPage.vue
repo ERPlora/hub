@@ -73,26 +73,35 @@ const aeatFilterErrors = computed<Record<string, string>>(() => ({
 /** The AEAT's state in the reader's words; a state it does not know yet, as the AEAT wrote it. */
 const aeatState = (state: string) => ((AEAT_STATES as readonly string[]).includes(state) ? t(`verifactu.recovery.aeatState.${state}`) : state || '—');
 const aeatColumns = computed<DataTableColumn<AeatRecordOut>[]>(() => [
-  { key: 'invoice_number', label: t('verifactu.recovery.aeatColumns.invoice'), sortable: true, priority: 1, minWidth: '9rem' },
+  { key: 'invoice_number', label: t('verifactu.recovery.aeatColumns.invoice'), sortable: true, minWidth: '11.5rem' },
   {
     key: 'issue_date',
     label: t('verifactu.recovery.aeatColumns.date'),
     sortable: true,
+    priority: 2,
     minWidth: '7rem',
     format: (_, row) => formatDate(row.issue_date, locale.value),
     filter: { type: 'daterange', keys: ['issue_date_from', 'issue_date_to'] },
   },
-  { key: 'fingerprint', label: t('verifactu.recovery.aeatColumns.fingerprint'), sortable: true, priority: 20, minWidth: '12rem', format: (_, row) => short(row.fingerprint) },
+  { key: 'fingerprint', label: t('verifactu.recovery.aeatColumns.fingerprint'), sortable: true, priority: 5, minWidth: '12rem', format: (_, row) => short(row.fingerprint) },
   {
     key: 'state',
     label: t('verifactu.recovery.aeatColumns.state'),
     sortable: true,
+    priority: 1,
     minWidth: '7rem',
     format: (_, row) => aeatState(row.state),
     filter: { type: 'select', options: AEAT_STATES.map((value) => ({ value, label: aeatState(value) })) },
   },
-  { key: 'csv', label: t('verifactu.recovery.aeatColumns.csv'), sortable: true, minWidth: '6rem', format: (_, row) => row.csv || '—' },
-  { key: 'queried_at', label: t('verifactu.recovery.aeatColumns.queried'), sortable: true, priority: 20, minWidth: '9rem', format: (_, row) => formatDateTime(row.queried_at, locale.value) },
+  { key: 'csv', label: t('verifactu.recovery.aeatColumns.csv'), sortable: true, priority: 3, minWidth: '6rem', format: (_, row) => row.csv || '—' },
+  {
+    key: 'queried_at',
+    label: t('verifactu.recovery.aeatColumns.queried'),
+    sortable: true,
+    priority: 4,
+    minWidth: '9rem',
+    format: (_, row) => formatDateTime(row.queried_at, locale.value),
+  },
 ]);
 
 const head = computed(() => chainStatus.value?.chains.find((chain) => chain.environment === chainStatus.value?.environment) ?? null);

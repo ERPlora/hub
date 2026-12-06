@@ -5,12 +5,14 @@
 // «+» adds a price, a row is edited or removed (asking first). A list that does not exist says so.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceItem, priceList } from '../__tests__/fixtures';
 import { click, EMPLOYEE, errorFrame, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import ListConfirm from '../components/ListConfirm.vue';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
 import PriceListFormModal from '../components/PriceListFormModal.vue';
@@ -31,7 +33,8 @@ async function setup(options: MountOptions = {}, owner: Business | null = busine
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="pricing-items-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  /** A price's cells in the table, by its id. */
+  const cells = (id: string) => rowCells(m.wrapper, id);
   const summary = () => m.find('pricing-detail-summary').findAll('dd').map((d) => d.text().trim());
   return { ...m, table, prop, rows, cells, summary };
 }
@@ -58,23 +61,32 @@ describe('ListDetailPage', () => {
       ['price', 'Price'],
       ['base_price', 'Catalog price'],
     ]);
-    expect(s.cells(0).slice(0, 6)).toEqual(['Haircut', 'Service', '—', '1', '€15.00', '—']);
-    expect(s.cells(2).slice(0, 6)).toEqual(['Shampoo', 'Product', 'SH-1', '10 ud', '€10.00', '€15.00']);
+    expect(s.cells(HAIRCUT.id)).toEqual(['Haircut', 'Service', '—', '1', '€15.00', '—']);
+    expect(s.cells(BULK.id)).toEqual(['Shampoo', 'Product', 'SH-1', '10 ud', '€10.00', '€15.00']);
     expect(s.prop('searchPlaceholder')).toBe('Search product or service…');
+  });
+
+  it('on a phone keeps the item, from how many and its price; the type, the SKU and the catalog price wait under the row', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup({ session: EMPLOYEE });
+    await s.result(LIST, VIP);
+    await s.result(ITEMS, page([BULK]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Item', 'From', 'Price']);
+    expect(await openRow(s.wrapper, BULK.id)).toEqual({ Type: 'Product', SKU: 'SH-1', 'Catalog price': '€15.00' });
   });
 
   it('paints the prices of a list in another currency in that currency', async () => {
     const s = await setup();
     await s.result(LIST, priceList({ currency: 'USD' }));
     await s.result(ITEMS, page([SHAMPOO]));
-    expect(s.cells(0)[4]).toBe('$12.00');
+    expect(s.cells(SHAMPOO.id)[4]).toBe('$12.00');
   });
 
   it('in Poland a list in zlotys paints its prices and the catalog’s in złoty, never in euros, and can be general', async () => {
     const s = await setup({}, business(POLISH));
     await s.result(LIST, priceList({ customer_group_id: null, customer_group_name: null, currency: 'PLN' }));
     await s.result(ITEMS, page([BULK]));
-    expect(s.cells(0).slice(4, 6)).toEqual(['zł\u00a010.00', 'zł\u00a015.00']);
+    expect(s.cells(BULK.id).slice(4)).toEqual(['zł 10.00', 'zł 15.00']);
     expect(s.summary()[2]).toBe('PLN');
     expect(s.wrapper.text()).not.toContain('€');
     expect(s.find('pricing-detail-default').exists()).toBe(true);
@@ -91,7 +103,7 @@ describe('ListDetailPage', () => {
     const s = await setup({}, business(POLISH));
     await s.result(LIST, priceList({ customer_group_id: null, customer_group_name: null, currency: 'EUR' }));
     await s.result(ITEMS, page([BULK]));
-    expect(s.cells(0).slice(4, 6)).toEqual(['€10.00', 'zł\u00a015.00']);
+    expect(s.cells(BULK.id).slice(4)).toEqual(['€10.00', 'zł 15.00']);
     expect(s.find('pricing-detail-default').exists()).toBe(false);
   });
 
@@ -99,7 +111,7 @@ describe('ListDetailPage', () => {
     const s = await setup({}, null);
     await s.result(LIST, priceList({ customer_group_id: null, customer_group_name: null }));
     await s.result(ITEMS, page([BULK]));
-    expect(s.cells(0).slice(4, 6)).toEqual(['€10.00', '—']);
+    expect(s.cells(BULK.id).slice(4)).toEqual(['€10.00', '—']);
     expect(s.find('pricing-detail-default').exists()).toBe(false);
   });
 
@@ -112,8 +124,6 @@ describe('ListDetailPage', () => {
   it('filters by type and searches and sorts on the server', async () => {
     const s = await setup();
     await s.result(LIST, VIP);
-    // The Type filter waits behind the toolbar's funnel.
-    expect(s.prop('filterable')).toBe(true);
     s.table().vm.$emit('filtersChange', { kind: 'service' });
     s.table().vm.$emit('sortChange', { sort: 'price', dir: 'desc' });
     s.table().vm.$emit('update:search', 'hair');
@@ -229,6 +239,6 @@ describe('ListDetailPage', () => {
     await s.result(LIST, VIP);
     await s.result(ITEMS, page([SHAMPOO]));
     expect(s.summary()[3]).toBe('Impuesto incluido');
-    expect(s.cells(0).slice(1, 2)).toEqual(['Producto']);
+    expect(s.cells(SHAMPOO.id)[1]).toBe('Producto');
   });
 });

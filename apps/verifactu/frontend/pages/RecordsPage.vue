@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // VeriFactu → Records (VERIFACTU-F16, F18; the old `erp-verifactu-records`): the live `verifactu.record.list` in a
-// server-side DataTable — Seq, Invoice, Date, Type (Registration / Cancellation), F., Issuer, Total, Environment and
+// server-side DataTable — Invoice, Seq, Date, Type (Registration / Cancellation), F., Issuer, Total, Environment and
 // Status (a coloured pill) —, the last sealed first, 50 a page, search «Search invoice, issuer or tax ID…» and the
 // filters behind the table's funnel (Date, Type, Total, Environment and Status on their columns, then the
 // invoice type and the correction; the total typed in the business's money and read as every amount filter of the
@@ -60,32 +60,29 @@ const filterErrors = computed<Record<string, string>>(() => ({
 }));
 const tableError = computed(() => (status.value === 'error' && !Object.keys(error.value?.fields ?? {}).length ? error.value?.message : undefined));
 const options = (codes: readonly string[], label: (code: string) => string) => codes.map((value) => ({ value, label: label(value) }));
+const recordType = (code: string): string => t(`verifactu.recordType.${code}`);
 
 const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
-  { key: 'sequence', label: t('verifactu.records.columns.seq'), sortable: true, minWidth: '3.5rem' },
-  { key: 'invoice_number', label: t('verifactu.records.columns.invoice'), sortable: true, priority: 1, minWidth: '9rem' },
+  { key: 'invoice_number', label: t('verifactu.records.columns.invoice'), sortable: true, minWidth: '11.5rem' },
+  { key: 'sequence', label: t('verifactu.records.columns.seq'), sortable: true, priority: 7, minWidth: '3.5rem' },
   {
     key: 'issue_date',
     label: t('verifactu.records.columns.date'),
     sortable: true,
+    priority: 3,
     minWidth: '7rem',
     format: (_, row) => formatDate(row.issue_date, locale.value),
     filter: { type: 'daterange', keys: ['issue_date_from', 'issue_date_to'] },
   },
-  {
-    key: 'record_type',
-    label: t('verifactu.records.columns.type'),
-    minWidth: '6rem',
-    format: (_, row) => t(`verifactu.recordType.${row.record_type}`),
-    filter: { type: 'select', options: options(RECORD_TYPES, (code) => t(`verifactu.recordType.${code}`)) },
-  },
-  { key: 'invoice_type', label: t('verifactu.records.columns.invoiceType'), sortable: true, minWidth: '3rem', format: (_, row) => row.invoice_type || '—' },
-  { key: 'issuer_name', label: t('verifactu.records.columns.issuer'), sortable: true, priority: 20, minWidth: '8rem' },
+  { key: 'record_type', label: t('verifactu.records.columns.type'), priority: 4, minWidth: '6rem', format: (_, row) => recordType(row.record_type), filter: { type: 'select', options: options(RECORD_TYPES, recordType) } },
+  { key: 'invoice_type', label: t('verifactu.records.columns.invoiceType'), sortable: true, priority: 8, minWidth: '3rem', format: (_, row) => row.invoice_type || '—' },
+  { key: 'issuer_name', label: t('verifactu.records.columns.issuer'), sortable: true, priority: 6, minWidth: '8rem' },
   {
     key: 'total_amount',
     label: t('verifactu.records.columns.total'),
     sortable: true,
     align: 'right',
+    priority: 2,
     minWidth: '6rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value),
     filter: { type: 'range', amount: true, keys: [...TOTAL_ENDS] },
@@ -95,6 +92,7 @@ const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
     label: t('verifactu.records.columns.environment'),
     sortable: true,
     cell: 'environment',
+    priority: 5,
     minWidth: '7rem',
     format: (_, row) => t(`verifactu.env.${row.environment}`),
     filter: { type: 'select', options: options(ENVIRONMENTS, (code) => t(`verifactu.env.${code}`)) },
@@ -104,6 +102,7 @@ const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
     label: t('verifactu.records.columns.status'),
     sortable: true,
     cell: 'status',
+    priority: 1,
     minWidth: '7rem',
     format: (_, row) => t(`verifactu.status.${row.status}`),
     filter: { type: 'select', options: options(STATUSES, (code) => t(`verifactu.status.${code}`)) },
@@ -201,7 +200,7 @@ function onAction({ actionId, row }: { actionId: string; row: RecordRowOut }): v
     >
       <template #status="{ row }">
         <!-- The status and, by a rejection, its correction are the cell's own things: the cell puts them side by side
-             or one under the other; the space keeps them apart where they flow as text (a card). -->
+             or one under the other; the space keeps them apart where they flow as text (under the opened row). -->
         <StatusPill
           size="sm"
           :tone="statusTone(row.status)"

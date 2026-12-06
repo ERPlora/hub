@@ -1,11 +1,11 @@
 // Cash register → the sessions (WORKBOOK «Pantallas · Caja»): the title «Cash register» and «Open session» (off while a
 // session is open, saying why), the live `cash_register.session.list` newest first in a server-side DataTable —
 // Session, Opened on, Status, Opening, Expected, Counted, Difference — with search, the filters behind the table's
-// funnel, table or cards and 50 a page. «Detail» on every row (the row opens it too) and, on the open session,
+// funnel and 50 a page. «Detail» on every row (the row opens it too) and, on the open session,
 // «Movement», «Count» and «Close», each by its permission. A closing count opens the close. The drawer charged with no
 // session open is said, and so is a forgotten session past its cut-off. Nothing here refetches: it all re-runs by
 // itself.
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -19,6 +19,7 @@ import {
   words,
 } from '../__tests__/mount-cash-register';
 import { mountSessions } from '../__tests__/sessions-page';
+import { plain } from '../lib/money';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
 import CashFigures from '../components/CashFigures.vue';
 import CloseSessionModal from '../components/CloseSessionModal.vue';
@@ -28,6 +29,7 @@ import OpenSessionModal from '../components/OpenSessionModal.vue';
 import UnassignedModal from '../components/UnassignedModal.vue';
 import type { SessionRow } from '../operations/sessions';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 
 const LIST = 'cash_register.session.list';
 const CURRENT = 'cash_register.session.current';
@@ -60,7 +62,7 @@ const NONE = { required: true, session: null, auto_close_at: null, unassigned_co
 async function setup(options: MountOptions = {}) {
   const m = await mountSessions(options);
   const rows = () => m.wrapper.findAll('[data-testid="cash-register-sessions-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => words(c.element));
+  const cells = (id: string) => rowCells(m.wrapper, id).map(plain);
   const action = async (id: string, actionId: string) => {
     await pressRowAction(m.wrapper, id, actionId);
     await flush();
@@ -101,14 +103,26 @@ describe('SessionsPage: the screen', () => {
     expect(s.params(CURRENT)).toEqual([{}]);
     await s.ready();
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, total: 2, pageSize: 50, rowClickable: true });
-    expect([s.cells(0)[0], ...s.cells(0).slice(2, 7)]).toEqual(['S-261014-0002', 'Open', '€100.00', '€103.00', '—', '—']);
-    expect(s.cells(1).slice(2, 7)).toEqual(['Closed', '€100.00', '€100.00', '€99.50', '-€0.50']);
+    expect([s.cells(OPEN.id)[0], ...s.cells(OPEN.id).slice(2)]).toEqual(['S-261014-0002', 'Open', '€100.00', '€103.00', '—', '—']);
+    expect(s.cells(CLOSED.id).slice(2)).toEqual(['Closed', '€100.00', '€100.00', '€99.50', '-€0.50']);
+  });
+
+  it('on a phone keeps the session and its status; the date and the amounts wait under the row, the difference first', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup();
+    await s.ready({ ...NONE }, { ...PAGE, rows: [CLOSED], total: 1 });
+    expect(columnHeaders(s.wrapper)).toEqual(['Session', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, CLOSED.id))).toEqual(['Opened on', 'Opening', 'Expected', 'Counted', 'Difference']);
+    tableBox(500);
+    const wider = await setup();
+    await wider.ready({ ...NONE }, { ...PAGE, rows: [CLOSED], total: 1 });
+    expect(columnHeaders(wider.wrapper)).toEqual(['Session', 'Status', 'Difference']);
   });
 
   it('a blind count leaves the open session’s expected empty', async () => {
     const s = await setup();
     await s.ready({ ...NONE, session: OPEN }, { ...PAGE, rows: [{ ...OPEN, expected_balance: null, expected_hidden: true }] });
-    expect(s.cells(0)[4]).toBe('—');
+    expect(s.cells(OPEN.id)[4]).toBe('—');
   });
 
   it('«Open session» is off while a session is open, saying why; on with the drawer closed', async () => {
@@ -160,7 +174,6 @@ describe('SessionsPage: the filters behind the table funnel', () => {
   it('Session, Status and the four amounts filter on their own columns, the amounts typed in euros', async () => {
     const s = await setup();
     await s.ready();
-    expect(prop(s, 'filterable')).toBe(true);
     const columns = prop<Array<{ key: string; label: string; filter?: Filter }>>(s, 'columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.key ?? c.key, c.filter?.type, c.filter?.keys, c.filter?.amount, c.filter?.maxlength])).toEqual([
       ['Session', 'number', 'text', undefined, undefined, 24],
@@ -345,7 +358,7 @@ describe('SessionsPage: states', () => {
     const s = await setup({ locale: 'es' });
     await s.ready();
     expect(s.find('cash-register-new-session').text()).toBe('Abrir sesión');
-    expect(s.cells(1)[2]).toBe('Cerrada');
+    expect(s.cells(CLOSED.id)[2]).toBe('Cerrada');
   });
 });
 

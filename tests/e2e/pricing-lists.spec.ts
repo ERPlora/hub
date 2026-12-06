@@ -193,11 +193,12 @@ test('A VIP list with an Inventory product, a rule, and the price of a VIP custo
     await context.close();
   }
 
-  // The same screens on a tablet and on a phone (cards).
+  // The same screens on a tablet and on a phone: the list found by its code says its name, which never leaves the table.
   for (const [name, viewport] of Object.entries(VIEWPORTS).filter(([key]) => key !== 'desktop')) {
     const { context: small, page: phone } = await ownerPage(browser, '/pricing/lists', viewport);
     try {
-      await expect(shown(phone).getByText(listCode).first()).toBeVisible();
+      await shown(phone).locator('[data-testid=pricing-lists-search] input').fill(listCode);
+      await expect(shown(phone).locator('[data-testid=pricing-lists-row]', { hasText: `${TAG} VIP members` }).first()).toBeVisible();
       await phone.screenshot({ path: shot(`pricing-lists-${name}`) });
       await phone.goto(`${A}/pricing/lists/${listId}`);
       await expect(shown(phone).getByText(productName).first()).toBeVisible();

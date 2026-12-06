@@ -23,7 +23,7 @@ const rows = computed(() => list.data.value?.rows ?? []);
 const tableError = computed(() => (list.status.value === 'error' ? t('cash_register.registers.loadError') : undefined));
 
 const columns = computed<DataTableColumn<RegisterOut>[]>(() => [
-  { key: 'name', label: t('cash_register.registers.columns.name'), priority: 1 },
+  { key: 'name', label: t('cash_register.registers.columns.name') },
   {
     key: 'is_active',
     label: t('cash_register.registers.columns.active'),

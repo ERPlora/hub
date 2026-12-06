@@ -38,12 +38,33 @@ const retry = useCommand('verifactu.contingency.retry');
 const outcome = shallowRef<{ tone: 'success' | 'warning' | 'danger'; text: string } | null>(null);
 
 const columns = computed<DataTableColumn<QueueRowOut>[]>(() => [
-  { key: 'invoice_number', label: t('verifactu.contingency.columns.invoice'), sortable: true, priority: 1, minWidth: '9rem' },
-  { key: 'environment', label: t('verifactu.contingency.columns.environment'), minWidth: '7rem', format: (_, row) => t(`verifactu.env.${row.environment}`) },
-  { key: 'attempts', label: t('verifactu.contingency.columns.attempts'), sortable: true, align: 'right', minWidth: '5rem' },
-  { key: 'status', label: t('verifactu.contingency.columns.status'), sortable: true, cell: 'status', minWidth: '7rem', format: (_, row) => t(`verifactu.status.${row.status}`) },
-  { key: 'next_attempt_at', label: t('verifactu.contingency.columns.nextAttempt'), sortable: true, minWidth: '9rem', format: (_, row) => formatDateTime(row.next_attempt_at, locale.value) },
-  { key: 'last_error', label: t('verifactu.contingency.columns.lastError'), priority: 20, minWidth: '10rem', format: (_, row) => row.last_error || '—' },
+  { key: 'invoice_number', label: t('verifactu.contingency.columns.invoice'), sortable: true, minWidth: '11.5rem' },
+  {
+    key: 'environment',
+    label: t('verifactu.contingency.columns.environment'),
+    priority: 5,
+    minWidth: '7rem',
+    format: (_, row) => t(`verifactu.env.${row.environment}`),
+  },
+  { key: 'attempts', label: t('verifactu.contingency.columns.attempts'), sortable: true, align: 'right', priority: 3, minWidth: '5rem' },
+  {
+    key: 'status',
+    label: t('verifactu.contingency.columns.status'),
+    sortable: true,
+    cell: 'status',
+    priority: 1,
+    minWidth: '7rem',
+    format: (_, row) => t(`verifactu.status.${row.status}`),
+  },
+  {
+    key: 'next_attempt_at',
+    label: t('verifactu.contingency.columns.nextAttempt'),
+    sortable: true,
+    priority: 2,
+    minWidth: '9rem',
+    format: (_, row) => formatDateTime(row.next_attempt_at, locale.value),
+  },
+  { key: 'last_error', label: t('verifactu.contingency.columns.lastError'), priority: 4, minWidth: '10rem', format: (_, row) => row.last_error || '—' },
 ]);
 
 const actions = computed<DataTableAction<QueueRowOut>[]>(() => [

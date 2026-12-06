@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Price Lists → «Price lists» (WORKBOOK «Pantallas · Tarifas»; PRICING-F01 to F05): the live
-// `pricing.price_list.list` in a server-side DataTable — Code (with «General»), Name, Currency, Customer
+// `pricing.price_list.list` in a server-side DataTable — Name (with «General»), Code, Currency, Customer
 // group («Everybody» for the general one, «Deleted group» when Customers deleted it), Tax, Validity, Prices and Status —, «Search code or name…»,
 // column filters behind the funnel (Status opens on the active ones), 50 a page by name. A row and its «Open»
 // open the list's detail; whoever manages gets «+» (New price list), Edit, Make general (an active list
@@ -82,13 +82,14 @@ function groupLabel(row: PriceListOut): string {
 }
 
 const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
-  { key: 'code', label: t('pricing.lists.columns.code'), sortable: true, cell: 'code', filter: { type: 'text' } },
-  { key: 'name', label: t('pricing.lists.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
-  { key: 'currency', label: t('pricing.lists.columns.currency'), sortable: true, filter: { type: 'text' } },
+  { key: 'name', label: t('pricing.lists.columns.name'), sortable: true, cell: 'name', filter: { type: 'text' } },
+  { key: 'code', label: t('pricing.lists.columns.code'), sortable: true, priority: 7, filter: { type: 'text' } },
+  { key: 'currency', label: t('pricing.lists.columns.currency'), sortable: true, priority: 6, filter: { type: 'text' } },
   {
     key: 'customer_group_name',
     label: t('pricing.lists.columns.group'),
     sortable: true,
+    priority: 1,
     format: (_, row) => groupLabel(row),
     filter: {
       type: 'select',
@@ -100,21 +101,22 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
     key: 'tax_included',
     label: t('pricing.lists.columns.tax'),
     sortable: true,
+    priority: 5,
     format: (_, row) => taxBasisLabel(row.tax_included, t),
     filter: { type: 'select', key: 'tax_basis', options: BASES.map((value) => ({ value, label: t(`pricing.taxBasis.${value}`) })) },
   },
   {
     key: 'validity',
     label: t('pricing.lists.columns.validity'),
-    priority: 20,
+    priority: 2,
     format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
   },
-  { key: 'item_count', label: t('pricing.lists.columns.prices'), align: 'right', priority: 20, format: (_, row) => String(row.item_count) },
+  { key: 'item_count', label: t('pricing.lists.columns.prices'), align: 'right', priority: 4, format: (_, row) => String(row.item_count) },
   {
     key: 'status',
     label: t('pricing.lists.columns.status'),
     cell: 'status',
-    priority: 20,
+    priority: 3,
     format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
   },
@@ -244,8 +246,8 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
       @action="onAction"
       @retry="refresh()"
     >
-      <template #code="{ row }">
-        <span class="pricing-code"><span>{{ row.code }}</span> <StatusPill
+      <template #name="{ row }">
+        <span class="pricing-name"><span>{{ row.name }}</span> <StatusPill
           v-if="row.is_default"
           size="sm"
           tone="info"
@@ -286,15 +288,14 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
   display: grid;
   gap: 8px;
 }
-.pricing-code {
+.pricing-name {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   max-width: 100%;
 }
-/* A code of up to 50 characters breaks inside its card on a phone instead of running out of it. */
-.pricing-code > span:first-child {
+.pricing-name > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
