@@ -97,13 +97,14 @@ test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows 
   record('customer-viewports', results);
 });
 
-/** How the name in a row's first cell is painted: cut with «…», and the words split inside across two lines. */
+/** How the name in a row's first cell is painted: cut with «…», and the words split inside across two lines (a line
+ *  may break at a space or after a hyphen, as the table measures its words). */
 function nameCuts(cell: Element): { ellipsis: boolean; split: string[] } {
   const text = cell.querySelector('.data-table__text') as HTMLElement;
   const ellipsis = text.scrollWidth > text.clientWidth + 1;
   const split: string[] = [];
   const node = text.firstChild as Text;
-  for (const match of node.data.matchAll(/\S+/g)) {
+  for (const match of node.data.matchAll(/[^\s-]+-?/g)) {
     const range = document.createRange();
     range.setStart(node, match.index);
     range.setEnd(node, match.index + match[0].length);
