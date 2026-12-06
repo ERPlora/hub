@@ -173,7 +173,8 @@ class AppointmentService(UUIDModel):
                 fields=["appointment", "position"], name="appointment_line_position"
             ),
             models.CheckConstraint(
-                condition=Q(duration_minutes__gt=F("processing_minutes") + F("finishing_minutes")),
+                condition=Q(processing_minutes=0, finishing_minutes=0)
+                | Q(processing_minutes__gt=0, duration_minutes__gt=F("processing_minutes") + F("finishing_minutes")),
                 name="appointment_line_phases",
             ),
         ]

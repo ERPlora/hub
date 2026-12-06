@@ -103,6 +103,22 @@ def test_a_line_keeps_the_service_it_was_booked_with():
     )
 
 
+def test_a_line_processes_inside_its_length_and_one_without_processing_is_never_refused_by_it():
+    customer, ana, cut = make_customer(), make_member(), make_service("Cut", price=1800)
+    appointment = make_appointment(customer, ana, [cut], at(MONDAY, "10:00"))
+
+    def line(position: int, **phases):
+        return lambda: AppointmentService.objects.create(
+            appointment=appointment, service=cut, name="Cut", price=1800, position=position, **phases
+        )
+
+    refused(line(1, duration_minutes=30, processing_minutes=20, finishing_minutes=10))
+    refused(line(2, duration_minutes=30, finishing_minutes=5))
+    # A line written by the code of before (no processing, no finishing) passes whatever its length.
+    line(3, duration_minutes=0)()
+    line(4, duration_minutes=60, processing_minutes=30, finishing_minutes=15)()
+
+
 def test_history_belongs_to_its_appointment():
     customer, ana, cut = make_customer(), make_member(), make_service()
     appointment = make_appointment(customer, ana, [cut], at(MONDAY, "10:00"))

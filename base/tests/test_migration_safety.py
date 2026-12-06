@@ -50,6 +50,10 @@ ACCEPTED = {
     ("invoice", "0004_platform_ref", "AddField", "invoice.language"),
     # The code of before writes only items (the column's db_default): the constraint refuses none of its rows.
     ("invoice", "0014_document_rows_and_blocks", "AddConstraint", "invoiceline.invoice_line_figures_only_on_items"),
+    # The code of before writes no processing nor finishing time (both columns' db_default, 0), which the line's constraint
+    # always lets by, and a service of at least a minute: neither constraint refuses one of its rows.
+    ("service", "0010_service_processing_time", "AddConstraint", "service.service_service_phases"),
+    ("appointment", "0007_line_processing_time", "AddConstraint", "appointmentservice.appointment_line_phases"),
     ("invoice", "0014_document_rows_and_blocks", "AddConstraint", "quoteline.invoice_quote_line_figures_only_on_items"),
     ("payment", "0002_payment_trail", "AddField", "payment.approved_by"),
     ("payment", "0002_payment_trail", "AddField", "payment.cancelled_by"),
