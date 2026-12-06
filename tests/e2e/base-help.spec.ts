@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, capture, horizontalOverflow, settled, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { endOfTheBar, expectBarAction, pressHelp } from './topbar';
 
 const SIZES = [
   { label: '390', width: 390, height: 844 },
@@ -43,7 +44,7 @@ async function theme(dark: boolean): Promise<void> {
 }
 
 async function openHelp(): Promise<void> {
-  await page.getByTestId('help-button').click();
+  await pressHelp(page);
   await expect(content()).toBeVisible();
   await expect(modal()).toHaveAttribute('data-size', 'lg');
   await expect(page.locator('[data-testid="help-loading"]')).toHaveCount(0);
@@ -86,7 +87,7 @@ async function checkSummaryLayout(): Promise<void> {
 
 async function atTables(): Promise<void> {
   await page.goto(`${A}/table/floor-plan`);
-  await expect(page.getByTestId('help-button')).toBeVisible();
+  await expectBarAction(page, 'help-button');
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -167,10 +168,9 @@ test('Spanish whole summaries and every capture at three sizes in light and dark
   for (const dark of [false, true]) {
     const mode = dark ? 'dark' : 'light';
     await theme(dark);
-    await expect(page.getByTestId('help-button')).toBeVisible();
-    await expect(page.getByTestId('action-bell')).toBeVisible();
-    await expect(page.getByTestId('topbar-more')).toBeVisible();
+    expect(await endOfTheBar(page)).toEqual(['topbar-more', 'action-bell']);
     await expect(page.getByTestId('assistant-button')).toBeHidden();
+    await expect(page.getByTestId('help-button')).toBeHidden();
     await expect(page.locator('ion-header.app-topbar ion-title').last()).toBeVisible();
     await snap(`help-phone-header-390-${mode}`);
   }
@@ -260,7 +260,7 @@ test('an aborted help request shows the error and retry loads the same window', 
   await page.goto(`${A}/table/floor-plan`);
   await page.route('**/api/help?app=table', (route) => route.abort('failed'));
   await page.reload();
-  await page.getByTestId('help-button').click();
+  await pressHelp(page);
   await expect(page.getByTestId('help-error')).toContainText('No se ha podido cargar la ayuda.');
   await page.unroute('**/api/help?app=table');
   await page.getByTestId('help-retry').click();
@@ -316,7 +316,7 @@ test('with the browser offline a reopening after changing tab reads the cached t
   await closeHelp();
   await page.getByTestId('tab-tables').click();
   await expect(page).toHaveURL(/\/table\/tables$/);
-  await expect(page.getByTestId('help-button')).toBeVisible();
+  await expectBarAction(page, 'help-button');
   await context.setOffline(true);
   try {
     await openHelp();

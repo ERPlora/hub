@@ -1,6 +1,6 @@
-// base's piece at the end of the topbar on a narrow page (BASE-F92). It is the assistant's sparkles alone: the shell's «⋮»
-// lists it beside «My apps» when they do not fit next to the bell, and there it is the row «Assistant», which opens the
-// panel once the menu has gone. Ionic keeps a popover presented while it plays its way out, and its focus trap pulls the
+// base's piece at the end of the topbar (BASE-F92, BASE-F115): the assistant's sparkles and, where the screen has help
+// ready, the help's «?». On a narrow page the shell's «⋮» lists it beside «My apps», so the bar keeps «⋮» and the bell,
+// and there each one is a row («Assistant», «Help») that opens its panel or window once the menu has gone. Ionic keeps a popover presented while it plays its way out, and its focus trap pulls the
 // keyboard back into it all that time: a box opened in that window lost the focus to a row (hub#1121). The double below
 // plays that way out until the test lets it end (`finishLeaving`), as Ionic does after its animation.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,8 +10,10 @@ import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/com
 
 import TopbarMore from '../../../packages/ui/src/shell/TopbarMore.vue';
 import { outOfTheApp } from '../__tests__/app-download';
+import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { flush, memoryStorage, mountBase, OWNER } from '../__tests__/mount-base';
 import { changeBusinessOpen } from '../lib/change-business';
+import { helpOpen } from '../lib/help';
 import TopbarChrome from './TopbarChrome.vue';
 
 /** The popovers on their way out: each one ends when the test says so, then says `didDismiss`. */
@@ -64,6 +66,8 @@ afterEach(() => {
   leaving.length = 0;
   outOfTheApp();
   changeBusinessOpen.value = false;
+  helpOpen.value = false;
+  forgetHubHome();
   vi.unstubAllGlobals();
   installAssistant(undefined);
   document.body.innerHTML = '';
@@ -124,5 +128,34 @@ describe('base’s piece of the topbar inside the installed app', () => {
     await finishLeaving();
     expect(inTheMenu('change-business-button')).toBeNull();
     expect(changeBusinessOpen.value).toBe(true);
+  });
+});
+
+describe('base’s piece of the topbar on a screen with its help ready', () => {
+  const onTables = (component = TopbarChrome) => {
+    embedHubHome({ help_apps: ['table'] });
+    return mountBase(component, { path: '/table/floor-plan', routes: ['/table/floor-plan'], app: 'table', locale: 'es' });
+  };
+
+  it('is the assistant’s sparkles and then the help’s «?», the last of the piece', async () => {
+    const m = await onTables();
+    expect(m.wrapper.findAll('ion-button').map((button) => button.attributes('data-testid'))).toEqual([
+      'assistant-button',
+      'help-button',
+    ]);
+  });
+
+  it('listed in the shell’s «⋮», «Ayuda» is a row that opens the help once the menu has gone', async () => {
+    const m = await onTables(InTheShellMenu);
+    await m.wrapper.get('[data-testid="topbar-more"]').trigger('click');
+    await flush();
+    expect(inTheMenu('help-button')?.textContent?.trim()).toBe('Ayuda');
+
+    inTheMenu('help-button')!.click();
+    await flush();
+    expect(helpOpen.value).toBe(false);
+    await finishLeaving();
+    expect(inTheMenu('help-button')).toBeNull();
+    expect(helpOpen.value).toBe(true);
   });
 });
