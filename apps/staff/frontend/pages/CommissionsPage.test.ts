@@ -8,6 +8,7 @@
 // there is nothing to show.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -16,6 +17,7 @@ import { BUSINESS, business, EMPLOYEE, errorFrame, JAPANESE, type MountOptions, 
 import type { CommissionReportOut } from '../operations/commissions';
 import CommissionsPage from './CommissionsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.commission.report';
 const REPORT: CommissionReportOut = {
@@ -41,7 +43,7 @@ async function setup(options: MountOptions = {}, live = true) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="staff-commissions-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const control = (testid: string) => m.find(testid).element as Control;
   /** What a period button says (Ionic renders its label inside). */
   const chip = (value: string) =>
@@ -92,12 +94,15 @@ describe('CommissionsPage', () => {
     expect(s.find('staff-commissions-left').exists()).toBe(false);
   });
 
-  it('on a phone, where each one is a card, the card title carries the mark too', async () => {
+  it('on a phone, the name with its mark and the commission; the rest waits under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
     const s = await setup();
+    await s.result(BUSINESS, business());
     await s.show(REPORT);
-    const title = s.prop<(row: unknown) => string>('cardTitle');
-    expect(REPORT.rows.map((row) => title(row))).toEqual(['Ana López', 'Bea Ruiz', 'Dora Gil · No longer works here']);
-    expect(title({ ...REPORT.rows[0], status: 'inactive' })).toBe('Ana López · Inactive');
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Commission']);
+    const [name, commission] = s.cells(2);
+    expect([name.includes('Dora Gil'), name.includes('No longer works here'), commission]).toEqual([true, true, '€1.27']);
+    expect(await openRow(s.wrapper, 'm1')).toEqual({ Role: 'Stylist', Production: '€27.21', 'Commission %': '15 %' });
   });
 
   it('above the list, what the period sold and its commissions, and the days it counts', async () => {
@@ -226,7 +231,7 @@ describe('CommissionsPage', () => {
     expect(s.find('staff-commissions-days').text()).toBe('19/08/2026');
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Nombre', 'Rol', 'Producción', 'Comisión %', 'Comisión']);
     // Intl puts a no-break space before the euro sign.
-    expect(s.cells(0).slice(2)).toEqual(['27,21\u00a0€', '15 %', '4,08\u00a0€']);
+    expect(s.cells(0).slice(2)).toEqual(['27,21 €', '15 %', '4,08 €']);
     expect(s.cells(2)[0]).toContain('Ya no trabaja aquí');
   });
 });

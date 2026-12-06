@@ -40,8 +40,8 @@ test('an employee reads Staff and Schedules without a write button, gets «No ac
     await view.locator('[data-testid=staff-members-row]').first().waitFor({ state: 'visible' });
     await expect(view.locator('[data-testid=staff-members-add]')).toHaveCount(0);
     await expect(view.locator(`[data-testid^=staff-members-row-${member.data.id}-]`)).toHaveCount(0);
-    await expect(view.locator('[role=columnheader]', { hasText: 'Rate/h' })).toHaveCount(0);
-    await expect(ownerView.locator('[role=columnheader]', { hasText: 'Rate/h' })).toBeVisible();
+    await expect(view.getByRole('columnheader', { name: 'Rate/h' })).toHaveCount(0);
+    await expect(ownerView.getByRole('columnheader', { name: 'Rate/h' })).toBeVisible();
     await expect(view.locator('ion-footer ion-segment-button')).toHaveText(['Staff', 'Time Off', 'Schedules', 'Commissions']);
     await employee.page.screenshot({ path: shot('staff-employee-members') });
 

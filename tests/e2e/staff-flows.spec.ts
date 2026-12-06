@@ -345,7 +345,7 @@ test('STAFF-F21: the owner sees each professional’s rate in «Rate/h»', async
   const { context, page } = await signedIn(browser, '/staff/members');
   try {
     const ana = await member(context, { hourly_rate: 1825, commission_rate: '12.5' });
-    await expect(shown(page).locator('[role=columnheader]', { hasText: 'Rate/h' })).toBeVisible();
+    await expect(shown(page).getByRole('columnheader', { name: 'Rate/h' })).toBeVisible();
     await search(page, 'staff-members', ana.full_name.split(' ').at(-1)!);
     const row = rowOf(page, 'staff-members', ana.id);
     await expect(row).toContainText(/18[.,]25/);

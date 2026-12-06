@@ -109,18 +109,20 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 
 const columns = computed<DataTableColumn<MemberOut>[]>(() => [
-  { key: 'name', label: t('staff.members.columns.name'), sortable: true, priority: 1, format: (_, row) => row.full_name },
-  { key: 'role_name', label: t('staff.members.columns.role'), sortable: true, format: dash, filter: { type: 'lookup', load: findRoles } },
+  { key: 'name', label: t('staff.members.columns.name'), sortable: true, format: (_, row) => row.full_name },
+  { key: 'role_name', label: t('staff.members.columns.role'), sortable: true, priority: 2, minWidth: '9rem', format: dash, filter: { type: 'lookup', load: findRoles } },
   ...(canContact.value
     ? [
-        { key: 'email', label: t('staff.members.columns.email'), priority: 20, format: dash, filter: { type: 'text' as const } },
-        { key: 'phone', label: t('staff.members.columns.phone'), hidden: true, format: dash, filter: { type: 'text' as const } },
+        { key: 'email', label: t('staff.members.columns.email'), priority: 4, minWidth: '14rem', format: dash, filter: { type: 'text' as const } },
+        { key: 'phone', label: t('staff.members.columns.phone'), hidden: true, minWidth: '8rem', format: dash, filter: { type: 'text' as const } },
       ]
     : []),
   {
     key: 'status',
     label: t('staff.members.columns.status'),
     sortable: true,
+    priority: 1,
+    minWidth: '4.75rem',
     cell: 'status',
     format: (_, row) => t(`staff.memberStatus.${row.status}`),
     filter: { type: 'select', options: MEMBER_STATUSES.map((value) => ({ value, label: t(`staff.memberStatus.${value}`) })) },
@@ -131,6 +133,7 @@ const columns = computed<DataTableColumn<MemberOut>[]>(() => [
           key: 'hourly_rate',
           label: t('staff.members.columns.hourlyRate'),
           align: 'right' as const,
+          priority: 3,
           format: (_: unknown, row: MemberOut) => {
             const cents = rates.value.get(row.id);
             return cents === undefined ? '—' : formatMoney(cents, locale.value, money.value);
