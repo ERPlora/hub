@@ -173,11 +173,11 @@ Your tips of today and of the week, by card, in cash and in other ways, and what
 and what it still owes you. With **+** you declare the cash tips you were handed during the shift.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:68f958ad7abd -->
+<!-- from WORKBOOK.md sha256:f3140048a315 -->
 The person's own, today's and this week's (TIP-F14): for each, "Total", "By card", "In cash" and "Other ways". Below,
 "Payouts": "Paid" and "Pending", what the business has already paid them and what it still owes them (TIP-F12). In the
-bar, **+** "Declare shift tips" (TIP-F07). Empty:
-"You have no tips this week yet.".
+bar, **+** "Declare shift tips" (TIP-F07); on a phone it goes in the bar's «⋮», as a row with its **+** and its name.
+Empty: "You have no tips this week yet.".
 
 ### Settings
 <!-- from WORKBOOK.md sha256:fd02fb421c4b -->

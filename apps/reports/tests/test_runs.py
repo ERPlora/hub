@@ -104,11 +104,11 @@ def door(monkeypatch) -> Door:
 
 
 def ask(report: Report, ctx, *, code: str = CODE, codes=None, block_id=None, request: str = "How many customers",
-        key="customers", params=None, for_call=None):
+        key="customers", params=None, for_call=None, title=None):
     """The chat's request for a block, in words, with the code(s) the door will answer for it."""
     once.turn.codes.extend(codes or [code])
     data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
-            "sources": [{"key": key, "params": params or {}}], "for_call": for_call}
+            "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
 
@@ -185,15 +185,50 @@ def test_a_code_that_fails_again_is_said_in_plain_words_and_its_error_stays_on_t
     assert "KeyError" in Block.objects.get().traceback
 
 
-def test_a_change_gives_the_model_the_block_s_code_on_the_hub_and_keeps_the_rewritten_one(function, door, ana):
+def customers_block(sources=None) -> tuple[Report, Block]:
+    """A notebook with one block, «Customers», calculated with the code ``OLD``, and a customer to calculate it on."""
     Customer.objects.create(name="Ana García")
     report = notebook()
-    kept = Block.objects.create(report=report, position=1, request="Customers", code="OLD", sources=[{"key": "customers"}])
+    kept = sources or [{"key": "customers"}]
+    return report, Block.objects.create(report=report, position=1, request="Customers", code="OLD", sources=kept)
+
+
+def test_a_change_gives_the_model_the_block_s_code_on_the_hub_and_keeps_the_rewritten_one(function, door, ana):
+    report, kept = customers_block()
     function(done())
     changed = ask(report, person_ctx(ana), block_id=kept.pk, request="Customers, by name", code="NEW")
     asked = door.sent[0]["messages"][0]["content"]
-    assert "OLD" in asked and "«Customers»" in asked and "Customers, by name" in asked
-    assert (changed.id, Block.objects.get().code, Block.objects.get().request) == (kept.pk, "NEW", "Customers, by name")
+    assert "OLD" in asked and "Calculate: Customers\n" in asked and "«Customers, by name»" in asked
+    assert (changed.id, Block.objects.get().code) == (kept.pk, "NEW")
+
+
+def test_a_change_keeps_the_block_s_title_and_the_data_it_reads_whatever_the_chat_sends(function, door, ana):
+    """A change is what the person asked of the block: it stays the block it was, with its title and its sources, and
+    only its calculation changes. The chat's sources for it, the wrong list or not, are not read."""
+    sources = [{"key": "customers", "params": {}}]
+    report, kept = customers_block(sources)
+    called = function(done())
+    changed = ask(report, person_ctx(ana), block_id=kept.pk, request="Lowest first", key="sales", code="NEW")
+    assert (changed.request, Block.objects.get().request, Block.objects.get().sources) == ("Customers", "Customers", sources)
+    assert list(called.calls[0][0]["sources"]) == ["customers"]
+    assert '"customers" with {}' in door.sent[0]["messages"][0]["content"]
+
+
+def test_a_change_renames_the_block_only_when_the_person_asks_for_it(function, door, ana):
+    report, kept = customers_block()
+    function(done())
+    renamed = ask(report, person_ctx(ana), block_id=kept.pk, request="Call it Our customers", title="Our customers")
+    assert (renamed.request, Block.objects.get().request) == ("Our customers", "Our customers")
+
+
+def test_a_change_of_a_block_whose_list_no_longer_takes_its_data_leaves_it_as_it_was(function, door, ana):
+    gone = [{"key": "customers", "params": {"no_such_filter": 1}}]
+    report, kept = customers_block(gone)
+    called = function()
+    changed = ask(report, person_ctx(ana), block_id=kept.pk, request="Lowest first")
+    block = Block.objects.get()
+    assert (block.request, block.code, block.sources) == ("Customers", "OLD", gone)
+    assert (changed.result.error.reason, door.sent, called.calls) == ("source_unavailable", [], [])
 
 
 @pytest.mark.parametrize(

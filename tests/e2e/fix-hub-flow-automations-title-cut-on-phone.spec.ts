@@ -6,8 +6,9 @@
 // and WooCommerce keep their help in a menu on a phone; from a tablet on it is on the bar. The owner of hub `a` opens the
 // list in Spanish at 360, 375, 390, 834 and 1440 px with «Todavía no puedes facturar» in the bell (its issuer parked for the
 // run and put back after it): the title whole, no word of it on two lines, and «Nueva automatización» opens the new
-// automation from the bar's «⋮» on a phone and from the bar from a tablet on. At every size it is only its «+», named
-// and titled «Nueva automatización». No sideways scroll. Each width leaves its capture. Nothing is created.
+// automation from the bar's «⋮» on a phone and from the bar from a tablet on: on the bar it is only its «+», named and
+// titled «Nueva automatización», and in «⋮» a row with its «+» and its words, as a menu's options are (it was a «+»
+// alone there). No sideways scroll. Each width leaves its capture. Nothing is created.
 import { expect, type Page, test } from '@playwright/test';
 
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -48,8 +49,8 @@ async function expectHelpOffered(page: Page, size: (typeof SIZES)[number]): Prom
   await expect(topbarMoreMenu(page)).toHaveCount(0);
 }
 
-/** Presses «Nueva automatización» where the bar puts it: in its «⋮» on a phone, on the bar from a tablet on. At every
- *  size it is its «+» alone, its name as its title. */
+/** Presses «Nueva automatización» where the bar puts it: in its «⋮» on a phone, a row with its «+» and its words; on
+ *  the bar from a tablet on, its «+» alone. At every size its name is its title. */
 async function pressNewAutomation(page: Page, size: (typeof SIZES)[number]): Promise<void> {
   if (size.phone) await topbarMore(page).click();
   const where = size.phone ? topbarMoreMenu(page) : shown(page);
@@ -57,7 +58,7 @@ async function pressNewAutomation(page: Page, size: (typeof SIZES)[number]): Pro
   await expect(add).toBeVisible();
   await expect(where.locator('[data-testid=flow-new]')).toHaveAttribute('title', NEW_AUTOMATION);
   const words = await where.locator('[data-testid=flow-new]').evaluate((el) => (el as HTMLElement).innerText.trim());
-  expect(words, `the words of the action at ${size.label}`).toBe('');
+  expect(words, `the words of the action at ${size.label}`).toBe(size.phone ? NEW_AUTOMATION : '');
   await add.click();
 }
 

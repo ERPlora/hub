@@ -179,8 +179,9 @@ Sale: un bloque al final del cuaderno, guardado ya con él (un cuaderno sin guar
 `reports.block.calculated`. Un mensaje del asistente del mes por petición, también si el cálculo se ajusta solo.
 Si falla: sin datos en el periodo, el bloque dice «No hay datos en este periodo.» y conserva lo pedido. Si lo pedido no
 se puede contestar con los datos del negocio (el tiempo de mañana, los datos de otro negocio), el asistente lo dice y
-ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno dice «El
-asistente no ha podido contestar. Inténtalo de nuevo.» con **Reintentar**, que lo pide otra vez. Si el cálculo no
+ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno lo dice
+bajo lo pedido, «Esa pregunta no ha dado ningún bloque. Pregúntala de otra forma o prueba con una de estas:», con las
+preguntas sugeridas y **Reintentar**, que lo pide otra vez y gasta otro mensaje. Si el cálculo no
 sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan
 este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**.
 Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
@@ -194,7 +195,8 @@ Pasos:
 1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
 3. El bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando lo que no se pide cambiar
-   (la agrupación, las cifras, el gráfico), y queda cambiado, con lo pedido como título.
+   (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda cambiado con su título. El
+   título solo cambia si se pide («llámalo Ventas por producto»).
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
@@ -487,8 +489,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   del paso «Pedírselo al asistente» de Automatizaciones): le da las instrucciones de cómo se escribe (`data`, `params`,
   `show.*`, sin red, un porcentaje es 21 para el 21 %, las columnas de importes y de porcentajes de una tabla
   marcadas en `formats`, los textos, las cabeceras y los importes en el idioma del negocio), lo pedido, las fuentes
-  con sus columnas y sus filtros y, para un cambio, lo que el bloque pedía y su código,
-  para que lo reescriba conservando lo demás. El modelo contesta con la herramienta `run_code`; si el código falla en
+  con sus columnas y sus filtros y, para un cambio, lo que el bloque calcula, su código y el cambio aparte, para que
+  parta de ese código, conserve las fuentes, lo que calcula y el tipo de resultado, y aplique solo lo pedido. Un
+  cambio lee siempre las fuentes del bloque, no las que mande el chat, y el bloque conserva su título salvo que la
+  persona pida otro (`title` de `run_block`). El modelo contesta con la herramienta `run_code`; si el código falla en
   sí mismo, oye su error y su traza y lo corrige una vez en el mismo turno, con su `continuation`, que no gasta otro
   mensaje. El primer turno de ese cálculo tampoco gasta: la página pasa a `reports.block.run` el `continuation` del
   turno del chat y el `call_id` de su llamada a `run_block` (`for_call`), y ese turno los manda a erplora.com, que lo
@@ -550,7 +554,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 ### El asistente
 
 - **La petición es un turno del asistente de la pestaña.** El cuaderno ofrece sus herramientas de página
-  (`page_tools` de `base.assistant.turn`) mientras está abierto: `reports.tool.list` las da. `run_block` (sus
+  (`page_tools` de `base.assistant.turn`) mientras corre una petición hecha en él: `reports.tool.list` las da. Informes
+  las declara solas (`assistant_page_tools_alone` de su `AppConfig`), así que ese turno no ofrece ninguna herramienta
+  del Hub y el modelo no puede contestar con otra, como la de las estadísticas de ventas; lo que se pide en el panel
+  del asistente, también con el cuaderno abierto, sigue con las de siempre. `run_block` (sus
   parámetros dicen las columnas y los filtros de cada fuente que la persona puede usar) la contesta la pantalla con
   `reports.block.run`, que escribe el código en el servidor, guarda el bloque y devuelve en `told` lo que oye el
   modelo: la frase, las cifras y las primeras filas, dentro del tope de lo que oye de una herramienta, o por qué no se
@@ -559,7 +566,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   calcula por dentro, aunque se lo pidan. Para un cambio, la pantalla añade a su descripción qué bloque se cambia y
   manda su `block_id`: el código lo pone el servidor. `cannot_answer` es para lo que ningún dato
   contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Una petición nueva que el modelo contesta solo con
-  palabras no deja bloque: la pantalla lo trata como un fallo con **Reintentar**. Así la escritura no pide tarjeta ni el
+  palabras no deja bloque: la pantalla lo dice igual, con las sugeridas y **Reintentar**. Así la escritura no pide tarjeta ni el
   turno retiene el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
 - En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
   `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás dice «Not an assistant tool» con `risk: high`, así que no es herramienta ni

@@ -12,8 +12,7 @@
 // business slow, the gallery alone looked as if there were none (hub#950). A list that could not be read shows,
 // with its message and «Retry».
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
+import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -68,21 +67,13 @@ function openFlow(flow: FlowOut, tab?: string): void {
 <template>
   <AppPage :title="$t('flow.title')">
     <template #actions>
-      <IonButton
+      <TopbarButton
         v-if="!blocked"
-        size="small"
-        fill="outline"
-        mode="md"
         data-testid="flow-new"
-        :aria-label="$t('flow.list.new')"
-        :title="$t('flow.list.new')"
-        @click="router.push('/flow/automations/new')"
-      >
-        <HubIcon
-          slot="icon-only"
-          name="ion:add-outline"
-        />
-      </IonButton>
+        icon="ion:add-outline"
+        :label="$t('flow.list.new')"
+        @press="router.push('/flow/automations/new')"
+      />
     </template>
     <QuestionInbox
       v-if="onlyAnswers"

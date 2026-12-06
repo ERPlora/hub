@@ -67,6 +67,7 @@
       "suggestions": "Suggested questions",
       "conversation": "Conversation",
       "cannot": "That cannot be answered with the business's data. Try one of these:",
+      "noBlock": "That question did not give a block. Ask it another way or try one of these:",
       "quota": "You have used the assistant's messages in your plan this month.",
       "seePlans": "See plans",
       "turnFailed": "The assistant could not answer. Try again.",
