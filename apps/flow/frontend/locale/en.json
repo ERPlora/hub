@@ -3263,6 +3263,7 @@
       "supplier_id": "Supplier",
       "supplier_name": "Supplier",
       "supplier_tax_id": "Supplier's tax ID",
+      "vat": "VAT",
       "vat_breakdown": "VAT breakdown",
       "vat_due": "VAT to pay",
       "vat_input": "Input VAT",

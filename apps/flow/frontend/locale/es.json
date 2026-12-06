@@ -3263,6 +3263,7 @@
       "supplier_id": "Proveedor",
       "supplier_name": "Proveedor",
       "supplier_tax_id": "NIF del proveedor",
+      "vat": "IVA",
       "vat_breakdown": "Desglose del IVA",
       "vat_due": "IVA a pagar",
       "vat_input": "IVA soportado",
