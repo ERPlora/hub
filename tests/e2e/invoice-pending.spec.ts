@@ -9,6 +9,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { A, api, login, psql, shown } from './helpers';
 import { cleanInvoices, ensureIssuer, flowShots, type InvoiceOut, issuedIds, issuerNow, type IssuerOut, snapshotSeries } from './invoice-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { openedRow } from './opened-row';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -73,8 +74,10 @@ test('INVOICE-F06: a ticket asked of Invoicing by the sale’s number is the sal
   expect([sale.status, sale.invoice_status, sale.documents_pending]).toEqual(['completed', 'pending', true]);
   const row = await findSale(page, sale);
   await expect(row.locator('[data-testid=sales-documents-pending]')).toBeVisible();
+  // At each size, in its row or under it where the status does not fit (a phone).
   await flowShots(page, 'INVOICE-F06-pending', async (p) => {
-    await expect(shown(p).locator(`[data-testid=sales-table-row][data-id="${sale.id}"] [data-testid=sales-documents-pending]`)).toBeVisible();
+    const opened = await openedRow(p, shown(p).locator(`[data-testid=sales-table-row][data-id="${sale.id}"]`));
+    await expect(opened.locator('[data-testid=sales-documents-pending]')).toBeVisible();
   });
 
   // The issuer set up (the hub's own back, or one for the run); the ticket asked of Invoicing by the number.

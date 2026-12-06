@@ -6,6 +6,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { A, login, shown } from './helpers';
 import { cleanInvoices, openDialog, snapshotSeries } from './invoice-helpers';
 import { decodeSubs, isLiveStream, liveStreamsSettled, watchLiveStreams } from './live-streams';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { stamp } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 
@@ -56,7 +57,10 @@ for (const [index, size] of THREE_SIZES.entries()) {
     await form.locator('[data-testid=invoice-series-form-submit]').click();
     await expect(form).toBeHidden();
 
-    await expect(shown(page).locator('[data-testid=invoice-series-row]', { hasText: code })).toContainText(`e2e First ${RUN}`);
+    // Its name, in the row or under it where it does not fit (a phone).
+    await expectInOpenedRow(page, shown(page).locator('[data-testid=invoice-series-row]', { hasText: code }), (opened) =>
+      expect(opened.getByText(`e2e First ${RUN}`).first()).toBeVisible(ONE_LOOK),
+    );
     await expect(shown(page).locator('[data-testid=invoice-series-empty]')).toBeHidden();
     expect(streams.length, 'the row came over the stream already open').toBe(opened);
   });
