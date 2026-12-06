@@ -82,6 +82,13 @@ const cuts = (method: string) => `export const shown = (time: string) => time.${
 const OTHER_CUTS = 'export const day = (at: string) => at.slice(0, 10);\nexport const rest = (word: string) => word.slice(5);\n';
 const CUT_IN_TEMPLATE = `<script setup lang="ts">\ndefineProps<{ time: string }>();\n</script>\n<template><span>{{ time.slice(0, 5) }}</span></template>\n`;
 const CUT_IN_SETUP = `<script setup lang="ts">\nconst props = defineProps<{ time: string }>();\nconst shown = props.time.slice(0, 5);\n</script>\n<template><span>{{ shown }}</span></template>\n`;
+/** A time painted with its hour cycle forced (`hourCycle: 'h23'`, `hour12: false`): «17:30» in English too. */
+const forces = (option: string) =>
+  `export const at = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', ${option} });\n`;
+const FORCED_IN_SETUP = `<script setup lang="ts">\nconst shown = new Date().toLocaleTimeString('en', { hour12: false });\n</script>\n<template><span>{{ shown }}</span></template>\n`;
+const FORCED_IN_TEMPLATE = `<script setup lang="ts">\ndefineProps<{ at: Date }>();\n</script>\n<template><span>{{ at.toLocaleTimeString('en', { hourCycle: 'h23' }) }}</span></template>\n`;
+/** The one module that reads the business's wall clock as data, in 24 hours on purpose. */
+const WALL_CLOCK = 'base/frontend/lib/zone.ts';
 /** A function with `branches` ifs: its complexity is `branches` + 1. */
 const branchy = (branches: number) =>
   `export function f(v: number): number {\n${Array.from({ length: branches }, (_, i) => `  if (v === ${i}) v += 1;\n`).join('')}  return v;\n}\n`;
@@ -123,6 +130,15 @@ const LINTS: readonly Lint[] = [
   [OTHER_CUTS, APP_PAGE],
   [CUT_IN_SETUP, VUE_PAGE],
   [CUT_IN_TEMPLATE, VUE_PAGE],
+  ...["hourCycle: 'h23'", 'hour12: false'].flatMap((option): Lint[] => [
+    [forces(option), APP_PAGE],
+    [forces(option), ENTRY],
+    [forces(option), APP_TEST],
+    [forces(option), WALL_CLOCK],
+  ]),
+  [FORCED_IN_SETUP, VUE_PAGE],
+  [FORCED_IN_TEMPLATE, VUE_PAGE],
+  [cuts('slice'), WALL_CLOCK],
   ...['ion-icon', 'HubIcon', 'ok-icon'].map((tag): Lint => [slottedIn(tag), PROBE]),
   [AT_CAPS, PROBE],
   [PAST_CAPS, PROBE],
@@ -194,6 +210,30 @@ describe('eslint config', () => {
     const message = said(CUT_IN_TEMPLATE, VUE_PAGE, 'vue/no-restricted-syntax');
     expect(message).toHaveLength(1);
     expect(message[0]).toContain('formatTimeOfDay');
+  });
+
+  it.each(["hourCycle: 'h23'", 'hour12: false'])('forbids forcing the hour cycle (%s) in a screen, never in a test', (option) => {
+    const message = said(forces(option), APP_PAGE, CUT_TIME);
+    expect(message).toHaveLength(1);
+    expect(message[0]).toContain('formatTimeOfDay');
+    expect(said(forces(option), ENTRY, CUT_TIME)).toHaveLength(1);
+    expect(said(forces(option), APP_TEST, CUT_TIME)).toEqual([]);
+  });
+
+  it('catches the forced hour cycle in the <script setup> of a .vue page too', () => {
+    expect(said(FORCED_IN_SETUP, VUE_PAGE, CUT_TIME)).toHaveLength(1);
+  });
+
+  it('catches the forced hour cycle written in the <template> of a .vue page too', () => {
+    const message = said(FORCED_IN_TEMPLATE, VUE_PAGE, 'vue/no-restricted-syntax');
+    expect(message).toHaveLength(1);
+    expect(message[0]).toContain('formatTimeOfDay');
+  });
+
+  it('lets only the business wall clock read the time in 24 hours, and still keeps it from cutting a time by hand', () => {
+    expect(said(forces("hourCycle: 'h23'"), WALL_CLOCK, CUT_TIME)).toEqual([]);
+    expect(said(forces('hour12: false'), WALL_CLOCK, CUT_TIME)).toEqual([]);
+    expect(said(cuts('slice'), WALL_CLOCK, CUT_TIME)).toHaveLength(1);
   });
 
   it('takes slot="…" on ion-* and on HubIcon as the Web Components slot, not on a leftover ok-*', () => {

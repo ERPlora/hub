@@ -89,7 +89,7 @@ describe('InboxPage: the live list', () => {
     vi.useFakeTimers({ now: new Date('2026-10-15T10:00:00Z'), toFake: ['Date'] });
     try {
       // 08:30 UTC is 09:30 in the Canaries in October (UTC+1), 10:30 in Madrid.
-      expect(when.format!('2026-10-15T08:30:00Z', PAGE.rows[0])).toBe('09:30');
+      expect(when.format!('2026-10-15T08:30:00Z', PAGE.rows[0]).replace(/\s/g, ' ')).toBe('9:30 AM');
     } finally {
       vi.useRealTimers();
     }
@@ -123,7 +123,7 @@ describe('InboxPage: the live list', () => {
     vi.useFakeTimers({ now: new Date('2026-10-15T10:00:00Z'), toFake: ['Date'] });
     try {
       expect(cell('last_message_at', PAGE.rows[0])).toBe('03/10/2026');
-      expect(cell('last_message_at', row({ last_message_at: '2026-10-15T08:30:00Z' }))).toBe('10:30');
+      expect(cell('last_message_at', row({ last_message_at: '2026-10-15T08:30:00Z' })).replace(/\s/g, ' ')).toBe('10:30 AM');
       expect(cell('last_message_at', row({ last_message_at: '2026-10-14T08:30:00Z' }))).toBe('Yesterday');
     } finally {
       vi.useRealTimers();

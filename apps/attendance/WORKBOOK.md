@@ -70,8 +70,8 @@ al lado, lo trabajado hoy y tus últimas jornadas. Ficha siempre la persona que 
 Personal.
 
 #### Detalle
-Se llega desde el menú de la app, «Fichar». Arriba, «Hola, Ana» y «Son las 09:00»; en el centro,
-el estado («No has fichado la entrada», «Dentro desde las 09:00», «En pausa desde las 13:00»), el
+Se llega desde el menú de la app, «Fichar». Arriba, «Hola, Ana» y «Son las 9:00»; en el centro,
+el estado («No has fichado la entrada», «Dentro desde las 9:00», «En pausa desde las 13:00»), el
 tiempo que lleva desde la entrada, que corre solo, y el botón grande del momento: «Fichar entrada», o
 «Empezar pausa» / «Terminar pausa» y «Fichar salida». A la derecha (debajo en el móvil), «Hoy»
 (Trabajado y Pausas, que corren solos) y «Últimas jornadas» (las diez últimas, con su estado: «Abierta»,
@@ -153,7 +153,7 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Fichar
 Pasos:
 1. Abre Control horario, en la pestaña «Fichar». Ve «No has fichado la entrada» y el botón «Fichar entrada».
-2. Pulsa «Fichar entrada». Ve «Entrada fichada a las 09:00.», «Dentro desde las 09:00» y el tiempo que
+2. Pulsa «Fichar entrada». Ve «Entrada fichada a las 9:00.», «Dentro desde las 9:00» y el tiempo que
    lleva desde la entrada, que corre solo.
 3. Al acabar, pulsa «Fichar salida». Ve «Salida fichada a las 17:00.» y vuelve el botón «Fichar
    entrada».

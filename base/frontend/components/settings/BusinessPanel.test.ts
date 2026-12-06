@@ -80,6 +80,14 @@ describe('BusinessPanel', () => {
     expect(value(m.wrapper, 'timezone')).toBe('Atlantic/Canary · 11:00');
   });
 
+  it('writes the time of the zone as the language does, as every other time of the Hub (hub#3048)', async () => {
+    const m = await panel({ locale: 'en' });
+    expect(value(m.wrapper, 'timezone').replace(/\s/g, ' ')).toBe('Atlantic/Canary · 10:30 AM');
+    vi.setSystemTime(new Date('2026-10-24T08:05:00Z'));
+    const es = await panel();
+    expect(value(es.wrapper, 'timezone')).toBe('Atlantic/Canary · 9:05');
+  });
+
   it('a zone the browser does not know is shown as it is, without a time', async () => {
     const m = await panel({ business: { ...BUSINESS, timezone: 'Mars/Olympus' } });
     expect(value(m.wrapper, 'timezone')).toBe('Mars/Olympus');

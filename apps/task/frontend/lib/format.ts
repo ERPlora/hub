@@ -3,8 +3,9 @@
 // to UTC, so it never moves a day across time zones. «Today» and a moment are on the business's
 // clock: each takes its zone (`useBusinessZone`, hub#779), required so that no screen forgets it. It is
 // `undefined` until the business answers and `Intl` then uses the device's, never a zone written here.
-import type { StatusPillTone } from '@erplora/ui/components';
+import { formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
+import { wallClockIn } from '../../../../base/frontend/lib/zone';
 import type { TaskPriority, TaskStatus } from '../operations';
 
 const days = new Map<string, Intl.DateTimeFormat>();
@@ -55,20 +56,13 @@ export function formatDay(day: string | null | undefined, locale: string): strin
   return dayFormat(dateLocale(locale), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(utc);
 }
 
-/** A moment as `15/10/2026, 01:30` in the business's time zone; `—` without one. */
+/** A moment as `15/10/2026, 1:30` (`1:30 AM` in English) in the business's time zone; `—` without one. */
 export function formatMoment(value: string | null | undefined, locale: string, timeZone: string | undefined): string {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return dayFormat(dateLocale(locale), {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    timeZone,
-  }).format(date);
+  const wall = wallClockIn(timeZone, date);
+  return `${formatDay(wall, locale)}, ${formatTimeOfDay(wall.slice(11), locale)}`;
 }
 
 /** The colour of each status chip (the old badges: in progress blue, blocked amber, done green, cancelled red). */
