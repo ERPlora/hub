@@ -5,8 +5,8 @@
 // decides nothing.
 import type { DataTableAction } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { WaitingOrderOut } from '../operations';
 import { flush, itFollowsTheListLive, type MountOptions, mountListPage, ORDER_VIEWER, STAFF, waitingRow } from '../__tests__/mount-online-order';
@@ -85,6 +85,26 @@ describe('OrdersPage: the list', () => {
   });
 
   itFollowsTheListLive(setup, { op: OP, testid: 'online-order-orders', rows: [FOUR], firstCell: 'Table 4 · Terrace' });
+
+  describe('a narrower list', () => {
+    afterEach(() => vi.restoreAllMocks());
+    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
+
+    it('keeps what was ordered and when beside where; the customer leaves first, then the total', async () => {
+      boxOf(620);
+      const s = await setup();
+      await s.show([FOUR, TEN]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order', 'Sent']);
+      expect(Object.keys(await openRow(s.wrapper, FOUR.id))).toEqual(['Customer', 'Total']);
+    });
+
+    it('on a tablet only the customer waits under the row', async () => {
+      boxOf(786);
+      const s = await setup();
+      await s.show([FOUR, TEN]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order', 'Total', 'Sent']);
+    });
+  });
 });
 
 describe('OrdersPage: deciding', () => {

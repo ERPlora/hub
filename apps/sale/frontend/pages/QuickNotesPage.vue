@@ -32,8 +32,8 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<QuickNoteOut>[]>(() => [
-  { key: 'text', label: t('sale.quickNotes.columns.text'), sortable: true, priority: 1 },
-  { key: 'sort_order', label: t('sale.quickNotes.columns.sortOrder'), sortable: true, align: 'right' },
+  { key: 'text', label: t('sale.quickNotes.columns.text'), sortable: true },
+  { key: 'sort_order', label: t('sale.quickNotes.columns.sortOrder'), sortable: true, align: 'right', minWidth: '6rem' },
 ]);
 
 // ── Add, edit, delete ─────────────────────────────────────────────────────────────────────────────

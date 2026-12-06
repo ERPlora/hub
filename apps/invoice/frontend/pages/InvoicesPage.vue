@@ -81,14 +81,16 @@ const filterErrors = computed<Record<string, string>>(() => ({
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 
 const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
-  { key: 'number', label: t('invoice.list.columns.number'), sortable: true, priority: 1, minWidth: '9rem' },
-  { key: 'customer_name', label: t('invoice.list.columns.customer'), sortable: true, format: dash, minWidth: '10rem' },
+  // A whole «FACT-2026-000002»: cut, two invoices read the same.
+  { key: 'number', label: t('invoice.list.columns.number'), sortable: true, minWidth: '10rem' },
+  { key: 'customer_name', label: t('invoice.list.columns.customer'), sortable: true, priority: 3, format: dash, minWidth: '12rem' },
   {
     key: 'total_amount',
     label: t('invoice.list.columns.total'),
     sortable: true,
+    priority: 1,
     align: 'right',
-    minWidth: '7rem',
+    minWidth: '6.5rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value, moneyOf(row)),
     filter: { type: 'range', amount: true, keys: ['total_amount_from', 'total_amount_to'] },
   },
@@ -96,6 +98,7 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
     key: 'status',
     label: t('invoice.list.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     minWidth: '7rem',
     format: (_, row) => t(`invoice.status.${shownStatus(row)}`),
@@ -105,7 +108,8 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
     key: 'issue_date',
     label: t('invoice.list.columns.date'),
     sortable: true,
-    minWidth: '7rem',
+    priority: 4,
+    minWidth: '6rem',
     format: (_, row) => formatDate(row.issue_date, locale.value),
     filter: { type: 'daterange', keys: ['issue_date_from', 'issue_date_to'] },
   },
@@ -113,8 +117,8 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
     key: 'invoice_type',
     label: t('invoice.list.columns.type'),
     sortable: true,
-    priority: 20,
-    minWidth: '6rem',
+    priority: 5,
+    minWidth: '7rem',
     format: (_, row) => t(`invoice.types.${row.invoice_type}`),
     filter: { type: 'select', options: TYPE_CODES.map((code) => ({ value: code, label: t(`invoice.typeNames.${code}`) })) },
   },

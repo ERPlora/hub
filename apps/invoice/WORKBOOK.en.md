@@ -115,10 +115,10 @@ sales (the ones they charged and the ones attributed to them) and what rectifies
 the owner and the administrator see everyone's.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c936cf5a1ddd -->
-Menu **Invoicing → Invoices**. Table paginated 50 at a time (table or card view; on the phone, cards
-with the number as title) with "Number", "Customer", "Total", "Status", "Date" and "Type"; every column
-sorts. An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
+<!-- from WORKBOOK.md sha256:ca0adec36688 -->
+Menu **Invoicing → Invoices**. Table paginated 50 at a time with "Number", "Customer", "Total", "Status", "Date" and
+"Type"; every column sorts. On a narrow screen, what does not fit shows when the row is opened (the type, the date and
+the customer go first, and last the status and the total; on a phone the number stays). An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
 "Download in Excel", for whoever sees everyone's invoices, saves the list as it is filtered (INVOICE-F24).
 Search box "Search invoices…" (number, name or tax ID of the customer) and filters for "Status" ("Issued", which are
 the ones not paid, overdue or not; "Overdue", "Paid" and "Cancelled"),
@@ -235,10 +235,10 @@ them by email or note down what the customer answered; an accepted one becomes a
 you write a new one on its sheet. They are not invoices: they spend no number of any invoice series and never reach VeriFactu.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ba773ae678c9 -->
-Menu **Invoicing → Quotes** (with permission to view quotes). A table paged 50 at a time (table or card view; on the
-phone, cards titled by the number) with "Number", "Customer", "Total", "Status", "Date" and "Valid until"; each column
-sorts. Unsorted, the newest is on top. Search box "Search quotes…" (number or customer) and filters of "Status"
+<!-- from WORKBOOK.md sha256:7660f82b227d -->
+Menu **Invoicing → Quotes** (with permission to view quotes). A table paged 50 at a time with "Number", "Customer",
+"Total", "Status", "Date" and "Valid until"; each column sorts. On a narrow screen, what does not fit shows when the row
+is opened (on a phone, the total stays beside the number). Unsorted, the newest is on top. Search box "Search quotes…" (number or customer) and filters of "Status"
 ("Draft", the ones not given to the customer yet; "Pending", which are all the ones waiting for an answer, expired or
 not; "Expired", "Accepted", "Rejected", "Partially invoiced" and "Invoiced") and "Date" (between two days). A pending one whose validity has
 passed says "Expired" instead of "Pending"; a draft always says "Draft". Per row, "View" (also by tapping the row), which
@@ -357,9 +357,10 @@ They are created by themselves with your first sale: create or change one only i
 another format, or to continue the numbering you brought from another system. Only whoever keeps the series sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1172b0b2c4ae -->
-Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code", "Name", "Type", "Year", "Prefix", "Format" (empty reads `PREFIX-YYYY-NNNNNN`), "Current no.",
-"Active" and "Default"; search box "Search code, name…". Below 1280 px it opens as cards. **+** opens
+<!-- from WORKBOOK.md sha256:6cbf41abde47 -->
+Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (empty reads
+`PREFIX-YYYY-NNNNNN`), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
+and the format show when the row is opened; on a phone, also what comes after the name. **+** opens
 "New numbering series"; "Edit" (or tapping the row) opens "Edit series {code}" (INVOICE-F12,
 INVOICE-F13). Without an issuer, the same bell's notice "You cannot issue invoices yet" as in **Invoices** says
 it, once, and none on the screen.

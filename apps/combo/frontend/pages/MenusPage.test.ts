@@ -3,7 +3,8 @@
 // sale, by order then name, 50 a page. With the right to manage: «+», and per row «Edit details» and
 // «Withdraw» (after its confirmation). Tapping a row opens the menu's builder.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { business, EMPLOYEE, errorFrame, flush, JAPANESE, type MountOptions, mountCombo, page, POLISH } from '../__tests__/mount-combo';
@@ -37,7 +38,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="combo-menus-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const actions = () => prop<Array<{ id: string }>>('actions').map((a) => a.id);
   return { ...m, table, prop, rows, cells, actions, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
@@ -49,45 +50,60 @@ describe('MenusPage', () => {
     await s.show(page(ROWS));
     expect(s.prop('searchPlaceholder')).toBe('Search a menu…');
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['photo', 'Photo'],
       ['name', 'Name'],
       ['price', 'Closed price'],
       ['supply_kind', 'How it is sold'],
       ['is_active', 'On sale'],
       ['sort_order', 'Order'],
     ]);
-    // The first cell is the photo's thumbnail, here the initials («MO»: no photo).
-    expect(s.cells(0).slice(0, 6)).toEqual(['MO', 'Menu of the day', '€13.50', 'Eat in', 'Yes', '1']);
-    expect(s.cells(1).slice(2, 5)).toEqual(['€6.00', 'Take away', 'No']);
+    expect(s.find('combo-menu-name-m1').text()).toBe('Menu of the day');
+    expect(s.cells(0).slice(1)).toEqual(['€13.50', 'Eat in', 'Yes', '1']);
+    expect(s.cells(1).slice(1, 4)).toEqual(['€6.00', 'Take away', 'No']);
+  });
+
+  it('the name names each menu, also for its actions', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(s.wrapper.find('[aria-label="Edit details: Sandwich pack"]').exists()).toBe(true);
   });
 
   // COMBO-F14: the list shows each menu's photo in its row.
-  it('each row shows the menu’s photo thumbnail, lazily and named by it', async () => {
+  it('each row shows the menu’s photo thumbnail before its name, in the name’s own cell, lazily and named by it', async () => {
     const s = await setup();
     const url = '/p/catalog/hospitality/menu_dia.webp';
     await s.show(page([menu({ image: 'catalog:hospitality/menu_dia', image_url: url })]));
     const img = s.wrapper.get('[data-testid="combo-menu-photo-m1"] img');
     expect([img.attributes('src'), img.attributes('alt'), img.attributes('loading')]).toEqual([url, 'Menu of the day', 'lazy']);
+    expect(columnHeaders(s.wrapper)[0]).toBe('Name');
+    const nameCell = s.rows()[0].get(':scope > th');
+    expect(nameCell.find('[data-testid="combo-menu-photo-m1"]').exists()).toBe(true);
+    expect(nameCell.find('[data-testid="combo-menu-name-m1"]').exists()).toBe(true);
+  });
+
+  it('a menu without a photo shows its initials before its name', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(s.find('combo-menu-photo-m1').text()).toBe('MO');
   });
 
   it('a business in Poland reads the closed prices in złoty, and in yen without decimals', async () => {
     const s = await setup({ business: business(POLISH), locale: 'es' });
     await s.show(page(ROWS));
-    expect(s.cells(0)[2].replace(/[\u00a0\u202f]/g, ' ')).toBe('13,50 zł');
-    expect(s.cells(1)[2].replace(/[\u00a0\u202f]/g, ' ')).toBe('6,00 zł');
+    expect(s.cells(0)[1]).toBe('13,50 zł');
+    expect(s.cells(1)[1]).toBe('6,00 zł');
     expect(s.wrapper.text()).not.toContain('€');
     const yen = await setup({ business: business(JAPANESE) });
     await yen.show(page(ROWS));
-    expect(yen.cells(0)[2]).toBe('¥1,350');
+    expect(yen.cells(0)[1]).toBe('¥1,350');
   });
 
   it('until the business answers a closed price is a dash, never a euro', async () => {
     const s = await setup({ business: null });
     await s.show(page(ROWS));
-    expect(s.cells(0)[2]).toBe('—');
+    expect(s.cells(0)[1]).toBe('—');
     expect(s.wrapper.text()).not.toContain('€');
     await s.result('base.business.get', business(POLISH));
-    expect(s.cells(0)[2].replace(/[\u00a0\u202f]/g, ' ')).toBe('zł 13.50');
+    expect(s.cells(0)[1]).toBe('zł 13.50');
   });
 
   it('none at all says how to start; the filters narrow it on the server', async () => {
@@ -171,8 +187,33 @@ describe('MenusPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect(s.prop('searchPlaceholder')).toBe('Buscar un menú…');
-    expect(s.cells(1).slice(3, 5)).toEqual(['Para llevar', 'No']);
-    expect(s.cells(0)[4]).toBe('Sí');
+    expect(s.cells(1).slice(2, 4)).toEqual(['Para llevar', 'No']);
+    expect(s.cells(0)[3]).toBe('Sí');
+  });
+});
+
+describe('MenusPage: a narrower list', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('gives up the order first, then how it is sold; the closed price and whether it is on sale stay beside the name', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(520);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price', 'On sale']);
+    expect(await openRow(s.wrapper, 'm1')).toEqual({ 'How it is sold': 'Eat in', Order: '1' });
+  });
+
+  it('on a tablet every column fits, with room for each header whole', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(786);
+    const s = await setup({ locale: 'es' });
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Nombre', 'Precio cerrado', 'Cómo se vende', 'A la venta', 'Orden']);
+    // «PRECIO CERRADO» and «CÓMO SE VENDE», with the sort arrow, need 141 px and 134 px.
+    const widths = s.prop<Array<{ key: string; minWidth?: string }>>('columns').map((c) => [c.key, c.minWidth]);
+    expect(widths.slice(1, 3)).toEqual([
+      ['price', '9rem'],
+      ['supply_kind', '8.5rem'],
+    ]);
   });
 });
 

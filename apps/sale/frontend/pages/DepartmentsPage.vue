@@ -38,13 +38,15 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<DepartmentOut>[]>(() => [
-  { key: 'name', label: t('sale.departments.columns.name'), sortable: true, priority: 1 },
+  { key: 'name', label: t('sale.departments.columns.name'), sortable: true },
   {
     key: 'tax_category_key',
     label: t('sale.departments.columns.taxCategory', { tax: taxName.value }),
+    // «Restauración — comida · 10 %» whole.
+    minWidth: '16rem',
     format: (_, row) => taxLabel(row.tax_category_name, row.tax_rate_pct, locale.value, row.tax_category_key),
   },
-  { key: 'sort_order', label: t('sale.departments.columns.sortOrder'), sortable: true, align: 'right' },
+  { key: 'sort_order', label: t('sale.departments.columns.sortOrder'), sortable: true, align: 'right', minWidth: '6rem' },
 ]);
 
 // ── Add, edit, delete ─────────────────────────────────────────────────────────────────────────────

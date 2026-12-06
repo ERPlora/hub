@@ -2,12 +2,13 @@
 // begin with, 7 days, 30 days, All) counted from the hub's business day, the six figures of the period
 // (the whole business's or one's own sales'), and the live `sale.sale.list` in a server-side DataTable —
 // Date, Number, Customer, Payment, Status («<amount> left to refund» under a sale partly refunded),
-// Total —, search «Search number or customer…», the filters behind the table's funnel, table or cards, 50 a page.
+// Total —, search «Search number or customer…», the filters behind the table's funnel, 50 a page.
 // The list re-runs by itself on charges, voids and refunds: nothing here refetches. Its row actions are in
 // SalesPage.actions.test.ts.
 import { EmptyState, formatDateTime } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it, vi } from 'vitest';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { saleRow as row } from '../__tests__/sale-row';
 import { business, BYE, EMPLOYEE, errorFrame, flush, POLISH } from '../__tests__/mount-sale';
@@ -15,7 +16,6 @@ import { EMPTY, filterFromSecondPage, fixedClockEachTest, OP, PAGE, ROWS, setup,
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
 import SalesKpis from '../components/sales/SalesKpis.vue';
 import { plain } from '../lib/format';
-import type { SaleRow } from '../operations/sales';
 import SalesWeek from '../components/sales/SalesWeek.vue';
 import source from './SalesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
@@ -45,7 +45,6 @@ describe('SalesPage: the screen', () => {
       total: 5,
       pageSize: 50,
       pageSizeChooser: false,
-      views: ['table', 'cards'],
       rowClickable: true,
       sort: 'created_at',
       sortDir: 'desc',
@@ -72,11 +71,33 @@ describe('SalesPage: the screen', () => {
     expect(s.cells(3)[4]).toBe('Completed €5.00 left to refund');
   });
 
-  it('a card is named by the sale’s number, with the receipt icon', async () => {
+  it('its date and time name each sale, also for its actions', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop<(r: SaleRow) => string>('cardTitle')(ROWS[0])).toBe('20261014-0001');
-    expect(s.prop<(r: SaleRow) => string>('cardIcon')(ROWS[0])).toBe('receipt-outline');
+    const when = formatDateTime(ROWS[0].created_at, 'en');
+    expect(columnHeaders(s.wrapper)[0]).toBe('Date');
+    expect(s.wrapper.find(`[aria-label="Document: ${when}"]`).exists()).toBe(true);
+  });
+});
+
+describe('SalesPage: a narrower list', () => {
+  afterEach(() => vi.restoreAllMocks());
+  /** The list's own box `px` wide: the columns that do not fit wait under each row. */
+  const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
+
+  it('gives up the number first, then payment and customer; the status and the total stay beside the date', async () => {
+    boxOf(560);
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Status', 'Total']);
+    expect(Object.keys(await openRow(s.wrapper, 's1'))).toEqual(['Number', 'Customer', 'Payment']);
+  });
+
+  it('on a tablet, only the number and the payment wait under the row', async () => {
+    boxOf(786);
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Customer', 'Status', 'Total']);
   });
 });
 
@@ -199,7 +220,6 @@ describe('SalesPage: search, filters, sort and pages', () => {
   it('filters behind the table funnel, on their columns: date, payment (searched), status and total (as typed)', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
     type Filter = { type: string; keys?: string[]; amount?: boolean; options?: Array<{ value: string; label: string }>; load?: (q: string) => Promise<unknown> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.type, c.filter?.keys, c.filter?.amount])).toEqual([

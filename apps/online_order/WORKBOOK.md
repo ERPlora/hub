@@ -87,8 +87,8 @@ cuándo se generó. Desde aquí imprimes la hoja con el QR de cada mesa para rec
 una sola mesa y, si un QR ya no debe valer, lo regeneras.
 
 #### Detalle
-Menú **Pedidos online → Códigos QR**. Lista: Mesa, Zona («Sin zona» si no tiene), Dirección y Generado («Sin QR
-todavía» en una mesa sin código), en vista tabla o tarjetas. Arriba, **Imprimir hoja**: abre el diálogo de impresión
+Menú **Pedidos online → Códigos QR**. Lista: Mesa («Mesa 4»), Zona («Sin zona» si no tiene), Dirección y Generado («Sin
+QR todavía» en una mesa sin código); en el teléfono se ven la mesa y su zona, y lo demás al abrir la fila. Arriba, **Imprimir hoja**: abre el diálogo de impresión
 del aparato con una tarjeta por mesa con QR, tres por fila, cada una con «Escanea para pedir», el QR, «Mesa 4» y su
 zona, y su borde discontinuo para recortarla; en la app instalada va a su pantalla de imprimir. Por fila, **Imprimir
 QR** (solo esa mesa) y **Regenerar QR**, que pide confirmación («¿Regenerar el QR de la mesa 4 (Terraza)?»), o
@@ -134,7 +134,8 @@ postal: «Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001», solo 
 (ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»; en uno a domicilio
 acaba en el envío, «Envío 2,50 €», o «Envío gratis» si su zona no lo cobra), Total y Llegó (la
-hora), en vista tabla o tarjetas. Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
+hora); en una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va quien encarga, después el total).
+Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
 confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»;
 el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?»). Aceptar
 un encargo para recoger abre su cuenta para llevar en Ventas, «Ana García · 13:30», y la manda a cocina (ONLINE_ORDER-F10);
@@ -157,8 +158,8 @@ fábrica. Con la semana de Horarios sin confirmar, un aviso dice, en una sola fr
 segundo encendido), que los clientes solo podrán recoger (con el tercero) y que solo podrán recibir encargos a domicilio
 (con el cuarto) en la semana de fábrica, de lunes a viernes de 9:00 a 18:00, con **Ir a Horarios** para quien puede
 cambiar el horario. **Guardar**, apagado sin cambios. Debajo, **Zonas de reparto**: cada zona con su Nombre, sus
-Códigos postales, su Pedido mínimo («Sin mínimo» si es 0) y su Envío («Gratis» si es 0), en vista tabla o tarjetas, por
-nombre. Arriba, **Añadir zona** (el «+»); por fila, **Editar** (el icono del lápiz) y **Eliminar** (el de la papelera),
+Códigos postales, su Pedido mínimo («Sin mínimo» si es 0) y su Envío («Gratis» si es 0), por nombre; en una pantalla
+estrecha, lo que no cabe se ve al abrir la fila (primero se van los códigos postales; en el teléfono queda el nombre). Arriba, **Añadir zona** (el «+»); por fila, **Editar** (el icono del lápiz) y **Eliminar** (el de la papelera),
 que pide confirmación («¿Eliminar la zona Centro?»). Las dos abren la misma ventana: **Nombre**, **Códigos postales**
 («Separados por comas: 28001, 28002, 28012»), **Pedido mínimo** y **Envío**, en la moneda del negocio (vacíos o 0, sin
 mínimo y gratis), y **Guardar**, que espera hasta tener el nombre y algún código postal y dice qué falta. Con **Encargos

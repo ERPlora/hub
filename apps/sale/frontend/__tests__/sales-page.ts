@@ -52,7 +52,7 @@ export async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="sales-table-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => words(c.element));
+  const cells = (i: number) => rows()[i].findAll(':scope > th, :scope > td').map((c) => words(c.element));
   /** A period chip's text, from its markup (happy-dom reads an upgraded Ionic element's text as empty). */
   const chip = (p: string) => m.find(`sales-range-${p}`).element.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   /** The list's params (one window but after «Load more»). */

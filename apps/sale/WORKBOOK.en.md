@@ -211,10 +211,12 @@ sales, the ones they charged and the ones attributed to them; the manager, the o
 administrator see everyone's.
 
 #### Details
-<!-- from WORKBOOK.md sha256:b4d330fa54ef -->
+<!-- from WORKBOOK.md sha256:a4eed32ace70 -->
 Title "Sales", period ("Today", "7 days", "30 days", "All"), six figures ("Tickets", "Revenue", "Avg.
 ticket", "VAT", "Discounts", "Voided") and the table (Date, Number, Customer, Payment, Status, Total) with
-the search "Search number or customer…", filters, table or card view, 50 per page. Per row: "Document",
+the search "Search number or customer…", filters and 50 per page; on a narrow screen, what does not fit shows when the
+row is opened with its arrow (the number, the payment and the customer go first, then the status and the total; on a
+phone the date stays). Per row: "Document",
 "Reprint", "Void" and "Refund", each where it applies; whoever lacks the permission to void or to refund
 also sees them, and a manager approves it for them with their PIN. Empty: "No sales yet."; loading:
 "Loading…"; error: the notice with "Retry".

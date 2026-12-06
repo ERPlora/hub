@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Cart & Checkout → Carts (WORKBOOK «Pantallas · Carritos»; CART_CHECKOUT-F01, F05, F06, F12): the live
-// `cart_checkout.cart.list` in a server-side DataTable with the old table's Session, Email, Status, Items
-// and Total, «Search session or email…», filters per column behind the toolbar's funnel (as the old one; items
+// `cart_checkout.cart.list` in a server-side DataTable with Cart (its customer's email, else its session code),
+// Session, Status, Items and Total, «Search session or email…», filters behind the toolbar's funnel (as the old one; items
 // and total typed in the unit the column shows: the total in the business's currency, its country's, each cart
 // painted in its own; flow cart-checkout-business-currency), newest first, 50 a page. «New cart» opens
 // the form; each row offers «Abandon» (an active cart) and «Delete» (confirmed), only to whoever may; a
@@ -11,6 +11,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
   InlineFeedback,
@@ -99,18 +100,19 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<CartOut>[]>(() => [
-  { key: 'session_token', label: t('cart_checkout.carts.columns.session'), sortable: true, priority: 1, filter: { type: 'text' } },
   {
     key: 'customer_email',
-    label: t('cart_checkout.carts.columns.email'),
+    label: t('cart_checkout.carts.columns.cart'),
     sortable: true,
-    format: (_, row) => row.customer_email || '—',
-    filter: { type: 'text' },
+    format: (_, row) => row.customer_email || row.session_token,
   },
+  { key: 'session_token', label: t('cart_checkout.carts.columns.session'), sortable: true, priority: 4, minWidth: '10rem', filter: { type: 'text' } },
   {
     key: 'status',
     label: t('cart_checkout.carts.columns.status'),
     sortable: true,
+    priority: 1,
+    minWidth: '7rem',
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`cart_checkout.cartStatus.${value}`) })) },
   },
@@ -118,6 +120,7 @@ const columns = computed<DataTableColumn<CartOut>[]>(() => [
     key: 'total_items',
     label: t('cart_checkout.carts.columns.items'),
     sortable: true,
+    priority: 3,
     align: 'right',
     format: (_, row) => formatQuantity(row.total_items, locale.value),
     filter: { type: 'range' },
@@ -126,12 +129,17 @@ const columns = computed<DataTableColumn<CartOut>[]>(() => [
     key: 'total_amount',
     label: t('cart_checkout.carts.columns.total'),
     sortable: true,
+    priority: 2,
     align: 'right',
+    minWidth: '6rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value, recordMoney(row)),
     // Typed as an amount: a text box with the decimal keyboard, so «1.250,50» can be pasted.
     filter: { type: 'range', amount: true },
   },
 ]);
+
+/** The email has a box of its own: the first column also paints the session code of a cart without one. */
+const filterFields = computed<DataTableFilterField[]>(() => [{ type: 'text', key: 'customer_email', label: t('cart_checkout.carts.columns.email') }]);
 
 // Row actions
 const abandon = useCommand('cart_checkout.cart.mark_abandoned');
@@ -247,6 +255,7 @@ function onCreated(): void {
         loading: $t('cart_checkout.loading'),
       }"
       :columns="columns"
+      :filter-fields="filterFields"
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

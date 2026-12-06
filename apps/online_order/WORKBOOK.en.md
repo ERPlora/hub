@@ -89,9 +89,10 @@ generated. From here you print the sheet with each table's QR to cut out and lea
 table and, if a QR should no longer work, you regenerate it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:0ac3b4e0a268 -->
-Menu **Online orders → QR codes**. List: Table, Zone ("No zone" if it has none), Address and Generated ("No QR
-yet" on a table without a code), in table or card view. At the top, **Print sheet**: it opens the device's print dialog
+<!-- from WORKBOOK.md sha256:e96d044e1168 -->
+Menu **Online orders → QR codes**. List: Table ("Table 4"), Zone ("No zone" if it has none), Address and Generated
+("No QR yet" on a table without a code); on a phone the table and its zone show, and the rest when the row is opened. At
+the top, **Print sheet**: it opens the device's print dialog
 with one card per table with a QR, three per row, each with "Scan to order", the QR, "Table 4" and its zone, and its
 dashed edge to cut it out; in the installed app it goes to its print screen. Per row, **Print QR** (that table only)
 and **Regenerate QR**, which asks for confirmation ("Regenerate the QR of table 4 (Terrace)?"), or **Generate QR** on a
@@ -132,7 +133,7 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:cf153156983a -->
+<!-- from WORKBOOK.md sha256:0291c2f809c9 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
 here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · Dec 2, 2026, 1:30 PM" for
 a pickup order and "Delivery · Dec 2, 2026, 9:30 PM" for a delivery one), Customer (the name and phone of who ordered
@@ -141,7 +142,8 @@ ahead, or "Deleted customer" if their card no longer exists, and for delivery al
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)"; for
 delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
-Sent (the time), in table or cards view. Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
+Sent (the time); on a narrow screen, what does not fit shows when the row is opened (who ordered goes first, then the
+total). Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
 for confirmation ("Reject the order of table 4?"; that of a deleted table, "Reject the order of a deleted table?";
 that of a pickup order, "Reject Ana García's pickup order?", or "Reject the pickup order of a deleted customer?", and
 that of a delivery order, "Reject Ana García's delivery order?", or "Reject the delivery order of a deleted
@@ -157,7 +159,7 @@ ahead for pickup and for delivery; you add the delivery zones and you have the o
 it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:c0141c12c0f8 -->
+<!-- from WORKBOOK.md sha256:f902e1eb5439 -->
 Menu **Online orders → Settings**. Four switches, each with what it does below it: **Accept orders automatically**
 ("Every order goes into the table's check and on to the kitchen without anyone accepting it, the first one of a table
 without an open check too."), **Order only within opening hours** ("Outside the opening hours of Schedules, the
@@ -169,8 +171,8 @@ Schedules week not confirmed, a notice says, in a single sentence, that the tabl
 second one on), that the customers will only be able to pick up (with the third) and that they will only be able to get
 deliveries (with the fourth) in the factory week, Monday to Friday from 9:00 to 18:00, with **Go to Schedules** for
 whoever can change the hours. **Save**, off without changes. Below, **Delivery zones**: each zone with its Name, its
-Postal codes, its Minimum order ("No minimum" if it is 0) and its Delivery charge ("Free" if it is 0), as a table or as
-cards, by name. At the top, **Add zone** (the "+"); on each row, **Edit** (the pencil icon) and **Delete** (the bin),
+Postal codes, its Minimum order ("No minimum" if it is 0) and its Delivery charge ("Free" if it is 0), by name; on a
+narrow screen, what does not fit shows when the row is opened (the postal codes go first; on a phone the name stays). At the top, **Add zone** (the "+"); on each row, **Edit** (the pencil icon) and **Delete** (the bin),
 which asks for confirmation ("Delete the Centre zone?"). Both open the same window: **Name**, **Postal codes**
 ("Separated by commas: 28001, 28002, 28012"), **Minimum order** and **Delivery charge**, in the business's currency
 (empty or 0, no minimum and free), and **Save**, which waits until it has the name and some postal code and says what
