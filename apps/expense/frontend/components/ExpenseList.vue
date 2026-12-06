@@ -303,6 +303,16 @@ async function send(files: File[]): Promise<void> {
   white-space: normal;
   word-break: normal;
 }
+@media (min-width: 640px) {
+  .expense-list :deep(.data-table__identity) {
+    gap: 6px;
+  }
+  .expense-list :deep(.data-table__identity-icon) {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+}
 .expense-list__reading {
   margin: 0 0 8px;
   color: var(--ep-text-muted);
