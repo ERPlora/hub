@@ -12,71 +12,11 @@ import {
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { business, click, ionValue, JAPANESE, mountService, page, POLISH, settle } from '../__tests__/mount-service';
+import { CUT, SETTINGS, setup } from '../__tests__/service-form';
 import type { ServiceOut } from '../operations/catalog';
-import type { SettingsOut } from '../operations/settings';
-import { business, click, ionValue, JAPANESE, type MountOptions, mountService, page, POLISH, settle } from '../__tests__/mount-service';
 import ServiceFormModal from './ServiceFormModal.vue';
 import ServiceProfessionals from './ServiceProfessionals.vue';
-
-type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; disabled?: boolean };
-
-const CUT: ServiceOut = {
-  id: 's1',
-  name: 'Cut',
-  description: '',
-  short_description: '',
-  category_id: 'c1',
-  category_name: 'Hair',
-  pricing_type: 'fixed',
-  price: 2000,
-  min_price: null,
-  max_price: null,
-  cost: 0,
-  duration_minutes: 30,
-  buffer_after: 0,
-  max_capacity: 1,
-  is_bookable: true,
-  requires_confirmation: false,
-  allow_online_booking: true,
-  sort_order: 0,
-  is_featured: false,
-  sku: '',
-  barcode: '',
-  notes: '',
-  tax_category_id: 't1',
-  tax_category_key: 'service.generic',
-  tax_category_name: 'Service — generic',
-  needs_tax_setup: false,
-  status: 'active',
-  is_active: true,
-  archived_at: null,
-  created_at: '2026-10-01T10:00:00Z',
-  updated_at: '2026-10-01T10:00:00Z',
-};
-const SETTINGS: SettingsOut = {
-  default_duration: 60,
-  default_buffer_time: 0,
-  default_tax_category_id: 't1',
-  default_tax_category_key: 'service.generic',
-  default_tax_category_name: 'Service — generic',
-  show_prices: true,
-  show_duration: true,
-  allow_online_booking: true,
-  updated_at: null,
-};
-
-async function setup(service: ServiceOut | null = null, locale: 'en' | 'es' = 'en', canChange = true, options: MountOptions = {}) {
-  const m = await mountService(ServiceFormModal, { props: { open: false, service, canChange }, locale, ...options });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  await m.live();
-  const field = (name: string) => m.inDoc(`service-form-${name}`) as Control;
-  const save = () => m.inDoc('service-form-submit') as Control;
-  const combo = (testid: string) =>
-    m.wrapper.findAllComponents(Combo).find((c) => c.props('testid') === testid)!;
-  return { ...m, field, save, combo };
-}
 
 describe('ServiceFormModal: New service', () => {
   it('asks for the old panel’s fields, the settings’ tax category chosen, and Create service', async () => {
@@ -237,7 +177,7 @@ describe('ServiceFormModal: Buffer after (min)', () => {
 // in its minor units: «1500» is 1500 yen in Japan, as Sales then charges it; never a euro fixed in the app.
 describe('ServiceFormModal: in the business currency (service-business-currency)', () => {
   it('a business in Japan types «1500» and the service is saved at 1500 yen, under «Price (JPY)»', async () => {
-    const s = await setup(null, 'en', true, { business: business(JAPANESE) });
+    const s = await setup(null, 'en', { business: business(JAPANESE) });
     await s.result('service.settings.get', SETTINGS);
     s.answer(201, CUT);
     expect(s.field('price').label).toBe('Price (JPY)');
@@ -248,7 +188,7 @@ describe('ServiceFormModal: in the business currency (service-business-currency)
   });
 
   it('a business in Poland edits the price in złoty: «24,50 zł» is 2450 grosze', async () => {
-    const s = await setup(CUT, 'en', true, { business: business(POLISH) });
+    const s = await setup(CUT, 'en', { business: business(POLISH) });
     expect([s.field('price').label, s.field('price').value]).toEqual(['Price (PLN)', '20.00']);
     s.answer(200, CUT);
     await ionValue(s.field('price'), '24,50 zł', 'ionInput');
@@ -257,7 +197,7 @@ describe('ServiceFormModal: in the business currency (service-business-currency)
   });
 
   it('a price in another currency’s sign is not an amount and nothing is sent', async () => {
-    const s = await setup(CUT, 'en', true, { business: business(POLISH) });
+    const s = await setup(CUT, 'en', { business: business(POLISH) });
     await ionValue(s.field('price'), '24,50 €', 'ionInput');
     await click(s.save());
     expect(s.sent()).toEqual([]);
@@ -265,7 +205,7 @@ describe('ServiceFormModal: in the business currency (service-business-currency)
   });
 
   it('says «Price» without a code until the business answers', async () => {
-    const s = await setup(null, 'en', true, { business: null });
+    const s = await setup(null, 'en', { business: null });
     expect(s.field('price').label).toBe('Price');
   });
 
@@ -275,7 +215,7 @@ describe('ServiceFormModal: in the business currency (service-business-currency)
     ['¥1600', JAPANESE, 1600],
     ['12,50 zł', POLISH, 1250],
   ] as const)('«%s» left before the business says its currency stays as typed and unmarked, then is read in it (hub#945)', async (typed, money, price) => {
-    const s = await setup({ ...CUT, price: 1500 }, 'en', true, { business: null });
+    const s = await setup({ ...CUT, price: 1500 }, 'en', { business: null });
     await expectAmountLeftWaitsForMoney({ amount: () => s.field('price'), settle }, typed, () => s.result('base.business.get', business(money)));
     s.answer(200, CUT);
     await click(s.save());
@@ -283,7 +223,7 @@ describe('ServiceFormModal: in the business currency (service-business-currency)
   });
 
   it('the business answers with the form open: the untouched price is rewritten in its decimals and not sent', async () => {
-    const s = await setup({ ...CUT, price: 1500 }, 'en', true, { business: null });
+    const s = await setup({ ...CUT, price: 1500 }, 'en', { business: null });
     expect(s.field('price').value).toBe('15.00');
     await s.result('base.business.get', business(JAPANESE));
     expect(s.field('price').value).toBe('1500');
@@ -294,7 +234,7 @@ describe('ServiceFormModal: in the business currency (service-business-currency)
   });
 
   it('editing, a price typed before the business answers stays as typed when it does and is read in yen', async () => {
-    const s = await setup({ ...CUT, price: 1500 }, 'en', true, { business: null });
+    const s = await setup({ ...CUT, price: 1500 }, 'en', { business: null });
     await ionValue(s.field('price'), '1600', 'ionInput');
     await s.result('base.business.get', business(JAPANESE));
     expect(s.field('price').value).toBe('1600');
@@ -304,7 +244,7 @@ describe('ServiceFormModal: in the business currency (service-business-currency)
   });
 
   it('what was typed before the business answered is never read without it: «Create service» waits in grey, then «1500» is 1500 yen (hub#918)', async () => {
-    const s = await setup(null, 'en', true, { business: null });
+    const s = await setup(null, 'en', { business: null });
     await s.result('service.settings.get', SETTINGS);
     await ionValue(s.field('name'), 'Haircut', 'ionInput');
     await ionValue(s.field('price'), '1500', 'ionInput');
@@ -354,7 +294,7 @@ describe('ServiceFormModal: photo', () => {
     expect(s.inDoc('service-form-image-preview')?.querySelector('img')?.getAttribute('src')).toBe(WITH_PHOTO.image_url);
     s.wrapper.unmount();
     document.body.innerHTML = '';
-    const viewer = await setup(WITH_PHOTO, 'en', false);
+    const viewer = await setup(WITH_PHOTO, 'en', { canChange: false });
     expect(viewer.inDoc('service-form-image')).toBeNull();
   });
 

@@ -4,11 +4,13 @@ import uuid
 
 import pytest
 from live.errors import InvalidPayload, NotFound, PermissionDenied
+from live.operations import get
 
 from apps.service.models.catalog import Service
 from apps.service.models.settings import ServiceSettings
+from base import assistant
 
-from .conftest import HUB_DB, events, make_category, make_service, make_tax, payload, run
+from .conftest import HUB_DB, ctx_for, events, make_category, make_service, make_tax, payload, run
 
 pytestmark = HUB_DB
 
@@ -321,3 +323,15 @@ def test_taking_the_processing_time_away_takes_its_finishing_too(tax):
     with pytest.raises(InvalidPayload) as refused:
         run("service.service.update", {"id": str(colour.id), "finishing_minutes": 10})
     assert refused.value.code == "service.finishing_without_processing"
+
+
+@pytest.mark.parametrize(
+    ("language", "said"),
+    [("es", ["exposición (min)", "acabado (min)"]), ("en", ["processing time (min)", "finishing time (min)"])],
+)
+def test_the_assistants_card_says_the_processing_and_finishing_minutes_it_sets(tax, language, said):
+    colour = make_service("Colour", tax=tax, duration_minutes=60)
+    sent = {"id": str(colour.id), "processing_minutes": 30, "finishing_minutes": 15}
+    fields = assistant.cards.card(get("service.service.update"), sent, language, ctx_for("hub_admin"))["fields"]
+    shown = {field["name"]: (field["label"].lower(), field["value"]) for field in fields}
+    assert (shown["processing_minutes"], shown["finishing_minutes"]) == ((said[0], 30), (said[1], 15))

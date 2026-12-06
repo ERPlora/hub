@@ -223,7 +223,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:c6749d8196ef -->
+<!-- from WORKBOOK.md sha256:489206d859f9 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -256,6 +256,8 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | APPOINTMENT-F27 | See the week's agenda | done |
 | APPOINTMENT-F28 | Get the system notice of a new or cancelled appointment | done |
 | APPOINTMENT-F29 | Change the size of the agenda by professional | done |
+| APPOINTMENT-F30 | Give another appointment while a colour processes | done |
+| APPOINTMENT-F31 | See and adjust an appointment's processing time in the agenda | not done — the grid does not yet paint the processing time lighter nor can it be changed or removed in a single appointment |
 
 Whoever asks for something on behalf of the customer without being a person of the team (a step of an
 automation, the WhatsApp conversation, online booking) is judged and answered **as the customer**: they do
@@ -267,7 +269,7 @@ for those of any professional, just as the customer books with whoever she likes
 they do not do (APPOINTMENT-F01 and F04).
 
 ### APPOINTMENT-F01 Book an appointment from the agenda
-<!-- from WORKBOOK.md sha256:668d280ddb2e -->
+<!-- from WORKBOOK.md sha256:fb0d9d22d4dc -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Agenda
@@ -288,8 +290,8 @@ Steps:
 In: the customer's card (Customers), the services with their price and duration (Services), the
 professional and who does what (Staff and Services), the business's opening hours (Schedules) and the
 professional's shift and time off (Staff).
-Out: the appointment with the customer's name, phone and email and each service's name, price and
-duration **frozen** (changing the catalogue later does not change the appointment), its "Booked" line in
+Out: the appointment with the customer's name, phone and email and each service's name, price, duration and
+processing time **frozen** (changing the catalogue later does not change the appointment), its "Booked" line in
 the history and the appointment-created event (`appointment.appointment.created`), the same for a single
 appointment, one of a batch and one of a series.
 If it fails: the reason shows inside the panel, without losing what was typed: outside the business's
@@ -305,7 +307,7 @@ BASE-F114 (ERPlora's staff recovers from a separate copy the appointments the bu
 booking; a deleted one comes back the same, APPOINTMENT-F11)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:21a8dfcba859 -->
+<!-- from WORKBOOK.md sha256:d53fad276705 -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -327,7 +329,8 @@ Steps:
    its own before the next appointment: with a 15-minute buffer, after an appointment from 10:00 to 10:30 the first
    free time is 10:45. The buffer only keeps other appointments away: it does not have to fit in the opening hours,
    a block does not cut it and it is not drawn in the agenda. Booking, moving or bringing back an appointment is
-   judged the same way.
+   judged the same way. During a service's **processing time** (SERVICE-F37) the professional is free for another
+   appointment (APPOINTMENT-F30).
 4. With the times come the **spans of the day** the professional works, in order: the business's opening
    hours crossed with their shift and without their time off, inside the calendar window (without a shift,
    the day minus their time off). Blocks and appointments do not split them (the free times already say
@@ -340,8 +343,8 @@ Steps:
 7. When asking whether a specific time can be booked, the answer says why not; which appointments it
    clashes with is told only to whoever can see that agenda (to an employee, about a colleague, only
    "already has an appointment").
-In: the business's opening hours, the shift and the time off, the blocks, the appointments, the buffer of each
-service and the settings.
+In: the business's opening hours, the shift and the time off, the blocks, the appointments, the buffer and the
+processing time of each service and the settings.
 Out: the list of times and the spans of the day the professional works; it saves nothing.
 If it fails: "The free times could not be loaded. You can still pick a time." with
 **Retry**; the picked time is judged when saving. With no times: "No free times that day for this
@@ -905,6 +908,56 @@ If it fails: a browser that keeps nothing (private mode) changes the size all th
 usual size each time.
 Involved: none
 
+### APPOINTMENT-F30 Give another appointment while a colour processes
+<!-- from WORKBOOK.md sha256:dc29563ce162 -->
+Status: done
+Actor: employee, manager, assistant, customer
+Screen: Agenda (add and edit)
+Steps:
+1. "Colour" lasts 60 minutes: 15 of application, 30 of processing and 15 of finishing (SERVICE-F37). Lucía has a colour
+   with Ana on Thursday at 10:00.
+2. Tap **Add appointment** for another customer, choose "Haircut" (30 minutes), Ana and Thursday.
+3. 10:15 shows in the **Free times**: the haircut fits whole in Lucía's processing time (from 10:15 to 10:45). 10:30
+   does not show, because the haircut would end at 11:00 and Ana goes back to Lucía at 10:45 for the finishing.
+4. Tap 10:15 and **Add appointment**: it goes in without asking about an overlap, because Ana is free during that time.
+5. The same shows in online booking (ONLINE_BOOKING-F01), in the WhatsApp conversation that books on its own and when
+   asking the assistant "what time can Ana take a haircut on Thursday?".
+In: the services of each appointment with their processing and finishing time, frozen when it was booked
+(APPOINTMENT-F01).
+Out: the new appointment, like any other (APPOINTMENT-F01).
+What counts:
+- During the processing time the professional is not busy: another appointment of hers can start, end or fit whole in
+  that time. The customer stays in her appointment from start to end, and its time, its duration and its card do not
+  change.
+- The processing time frees the professional only for other appointments: the business's opening hours, her shift, her
+  time off and the blocks are judged with the whole appointment.
+- With several services in an appointment, they go one after the other in the order they were booked, and each frees
+  its own processing time. The buffer after the appointment (APPOINTMENT-F02) still counts from its end.
+- If the appointment lasts less than its services (its duration was changed), the processing time that falls outside
+  the appointment does not count; if it lasts more, the time added is the professional's.
+- Moving an appointment (APPOINTMENT-F04) takes its processing time to the new time; changing its services takes the
+  new services' one.
+If it fails: the same as when booking (APPOINTMENT-F01): if the new appointment steps on the application or the
+finishing of another, it is an overlap.
+Involved: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, ONLINE_BOOKING-F01,
+WHATSAPP_INBOX-F14
+
+### APPOINTMENT-F31 See and adjust an appointment's processing time in the agenda
+<!-- from WORKBOOK.md sha256:e65b1cdaaf9b -->
+Status: not done — the grid does not yet paint the processing time lighter nor can it be changed or removed in a single
+appointment
+Actor: employee, manager
+Screen: Agenda
+Steps:
+1. In "By professional", the colour's appointment paints its processing time in a lighter shade: at a glance, the
+   professional is free during that time.
+2. From the appointment's card, the processing minutes of one of its services are changed, or removed, for that
+   appointment only.
+In: the appointment with its services' processing time.
+Out: that appointment's processing time changed; the catalogue's service does not change.
+If it fails: the same as when moving the appointment (APPOINTMENT-F04).
+Involved: APPOINTMENT-F30, SERVICE-F37
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9ae791c6630b -->
 
@@ -916,7 +969,7 @@ name; a time, as the business's wall-clock date and time ("2026-10-15 10:00"). I
 which ones and asks to choose.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:844bc8ad3a29 -->
+<!-- from WORKBOOK.md sha256:b0db054720e2 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -928,19 +981,19 @@ which ones and asks to choose.
 | How many customers' bookings are waiting for confirmation | see appointments | F03, F18 | `appointment.appointment.count_to_confirm` |
 | What the customer booked or cancelled by themselves in the last 24 hours, the newest first | see appointments (all or their own) | F28 | `appointment.appointment.notices` |
 | The professionals of the agenda (the bookable ones and those who keep appointments) | see appointments | F01, F04, F25, F27 | `appointment.agenda.lanes` |
-| The free times of a day and the spans the professional works | see availability | F02, F18 | `appointment.availability.slots` |
-| Whether a specific time can be booked and why not | see availability | F02 | `appointment.availability.check` |
+| The free times of a day and the spans the professional works | see availability | F02, F18, F30 | `appointment.availability.slots` |
+| Whether a specific time can be booked and why not | see availability | F02, F30 | `appointment.availability.check` |
 | The blocks of a range | see availability | F16 | `appointment.blocked_time.list` |
 | The series, with search and filters | see appointments | F12–F15 | `appointment.recurring.list` |
 | A series with what a change from a date reaches | see appointments | F14 | `appointment.recurring.get` |
 | The settings | see appointments | F19 | `appointment.settings.get` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:ff9dab8d4a90 -->
+<!-- from WORKBOOK.md sha256:14be65ff0a20 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Books an appointment | book (or book for themselves) | F01, F18 | `appointment.appointment.create` |
+| Books an appointment | book (or book for themselves) | F01, F18, F30 | `appointment.appointment.create` |
 | Books up to 50 appointments, all or none | book | F21 | `appointment.appointment.bulk_create` |
 | Moves an appointment, changes its professional or services | change appointments (or their own) | F04, F06 | `appointment.appointment.reschedule` |
 | Changes notes, contact details (and, if sent, the time) | change appointments | F22 | `appointment.appointment.update` |

@@ -90,6 +90,11 @@ def test_full_crud_for_a_superuser(superuser):
         ) and inline.has_change_permission(request), inline_class
 
 
+def test_a_service_shows_its_processing_and_finishing_time_after_its_buffer():
+    after = ServiceAdmin.fields[ServiceAdmin.fields.index("buffer_after") + 1 :]
+    assert after[:2] == ("processing_minutes", "finishing_minutes")
+
+
 def test_ids_and_timestamps_are_read_only():
     assert {"id", "created_at", "updated_at"} <= set(ServiceAdmin.readonly_fields)
     assert {"id", "created_at", "updated_at"} <= set(GrantAdmin.readonly_fields)

@@ -49,6 +49,8 @@ class ServiceAdmin(admin.ModelAdmin):
         "cost",
         "duration_minutes",
         "buffer_after",
+        "processing_minutes",
+        "finishing_minutes",
         "max_capacity",
         "is_bookable",
         "requires_confirmation",

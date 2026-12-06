@@ -435,3 +435,18 @@ def test_services_groups_take_no_place_from_sales_nor_appointments(catalog_of):
             lost[probe["id"]] = passed
     assert lost == {}
     assert set(named) <= {"owner.es.appointment.agenda.lanes"}  # the one measured: a new one is a choice to look at
+
+
+#: Requests in the owner's words that set a service's processing time (SERVICE-F37): the names of its fields bring the
+#: edit of the service.
+PROCESSING_TIME = [
+    ("es", "ponle 30 minutos de exposición al tinte y 15 de acabado"),
+    ("en", "give the colour 30 minutes of processing time and 15 of finishing"),
+]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("language", "phrase"), PROCESSING_TIME)
+def test_a_request_for_the_processing_time_brings_the_edit_of_the_service(catalog_of, language, phrase):
+    assert comparable(phrase) not in probe_phrases()
+    assert_offered_with_room(catalog_of(Membership.Role.OWNER, language), "service.service.update", phrase, language, room=10)

@@ -35,6 +35,10 @@ export interface ServiceIn {
   cost?: number;
   duration_minutes?: number | null;
   buffer_after?: number | null;
+  /** Minutes the professional is free while the product acts, after the application (SERVICE-F37). */
+  processing_minutes?: number;
+  /** Minutes after the processing time; only with one. */
+  finishing_minutes?: number;
   max_capacity?: number;
   category_id?: string | null;
   category?: string | null;
@@ -60,6 +64,9 @@ export interface ServicePatchIn extends ServiceRefIn {
   max_price?: number | null;
   duration_minutes?: number;
   buffer_after?: number;
+  /** 0 takes it away, and its finishing time with it. */
+  processing_minutes?: number;
+  finishing_minutes?: number;
   category_id?: string | null;
 }
 
@@ -77,6 +84,8 @@ export interface ServiceOut {
   cost: number | null;
   duration_minutes: number;
   buffer_after: number;
+  processing_minutes: number;
+  finishing_minutes: number;
   max_capacity: number;
   is_bookable: boolean;
   requires_confirmation: boolean;

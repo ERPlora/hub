@@ -97,7 +97,7 @@ a row to change it and say which professionals perform it, and **Archive** stops
 history.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:52626fd9235a -->
+<!-- from WORKBOOK.md sha256:149f3d022a97 -->
 Table with the search box "Search service…", columns **Photo** (the thumbnail, or the initials over its
 colour), **Name, Category, Pricing** (Fixed price, Hourly,
 From, Variable, Free), **Price** (in the business's currency), **Duration (min)** and **Status**: **Active**, **Not configured** (with the
@@ -110,7 +110,10 @@ Status filter on **Archived** switches to the archived view); list or card view;
 its decimals: "Price (EUR)" and "22.50" in Spain, "Price (JPY)" and "1500" in Japan; just "Price" while the
 business has not answered; on leaving the field it is rewritten in the language's notation, and not before
 it answers), **Duration (min)**, **Buffer after (min)** (the time each appointment leaves free to clean or get
-ready; empty, the Settings' one), **Category** ("No category" or one of the
+ready; empty, the Settings' one), **Processing time (min)** (the time the product acts while the professional is free
+for another appointment; empty, none) and, with a processing time, **Finishing time (min)** (what is left of the
+service after the processing time; the application is the rest of the duration; SERVICE-F37), **Category** ("No
+category" or one of the
 list) and **Tax category** (with no empty option; the one from the Settings comes chosen) and the
 **Create service** button. Tapping a row (or its **Edit**) opens "Editing service — <name>" with the
 **Save changes** button and, below, **Professionals who perform it** (SERVICE-F31, F32). Per row:
@@ -224,7 +227,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3c01bb817a4b -->
+<!-- from WORKBOOK.md sha256:ecfb51bf4db0 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -264,6 +267,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F34 | Choose a service's image from the library | done |
 | SERVICE-F35 | Upload the service's own photo | done |
 | SERVICE-F36 | Say later which sale charged a voucher | done (assistant and API); in **Sold vouchers**, not (see "What is left out") |
+| SERVICE-F37 | Give a service a processing time | done |
 
 ### SERVICE-F01 Add a service
 <!-- from WORKBOOK.md sha256:e1acd08f3ad9 -->
@@ -310,18 +314,19 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:cdf21f6ef532 -->
+<!-- from WORKBOOK.md sha256:d13335dc9b47 -->
 Status: done
 Actor: manager, assistant
 Screen: Services
 Steps:
 1. Tap the service's row or its **Edit**: "Editing service — Women's haircut" opens with its data.
-2. Change Name, Pricing, Price, Duration, Buffer after, Category or Tax category (this one cannot be emptied).
+2. Change Name, Pricing, Price, Duration, Buffer after, Processing time, Finishing time (SERVICE-F37), Category or Tax
+   category (this one cannot be emptied).
 3. Tap **Save changes**: the form closes and the table updates on its own.
 In: the whole service.
 Out: the changed service (`service.service.updated`); only what was touched changes. The appointments
-already booked keep the name, the price and the duration they had; the vouchers already sold do not
-change.
+already booked keep the name, the price, the duration and the processing time they had; the vouchers already sold
+do not change.
 If it fails: the same reasons as when adding it, each under its field; a service that no longer exists,
 "That service does not exist in this business.". A service whose category was deleted shows "No category" and saves without trouble.
 Changing the internal cost belongs to whoever sees the costs: it is refused to someone who does not see them as an
@@ -1095,6 +1100,36 @@ for one of …." (also if it already paid for another voucher) and "That sale wa
 whoever cannot charge cannot say it. Nothing changes.
 Involved: SERVICE-F14, SERVICE-F17, SERVICE-F24, SALE-F28, STAFF-F21
 
+### SERVICE-F37 Give a service a processing time
+<!-- from WORKBOOK.md sha256:e6b5b6389217 -->
+Status: done
+Actor: manager, assistant
+Screen: Services
+Steps:
+1. Open the service, for example "Colour", of 60 minutes (or add it, SERVICE-F01).
+2. Type the **Processing time (min)**, the time the colour acts and the professional does nothing with that customer:
+   30.
+3. **Finishing time (min)** appears: type what is left of the service after the processing time (rinsing and drying),
+   15, or leave it empty if the processing time ends the service. The **application** is the rest: 60 − 30 − 15 = 15
+   minutes.
+4. Tap **Save changes** (or **Create service**).
+5. Through the assistant: "give the colour 30 minutes of processing time and 15 of finishing"; the card says the service
+   and the processing and finishing minutes it is left with.
+In: the service with its duration.
+Out: the service with its processing and finishing time (`service.service.updated`, or `created` when added). From then
+on, each new appointment of the service leaves the professional free during the processing time: the agenda, online
+booking, WhatsApp and the assistant offer her for another appointment during that time (APPOINTMENT-F30); the customer
+stays busy in her appointment from start to end. Each appointment keeps the minutes it was booked with, as it keeps the
+price and the duration: changing the service later does not change the appointments already booked. If a professional
+has her own duration of the service (SERVICE-F31), the processing and finishing time are the same and the application
+is what is left; if her duration does not leave at least one minute of application, her appointments of that service
+keep her the whole time. An empty or 0 processing time takes the processing time away, and the finishing time with it.
+If it fails: under the processing time, "The processing and finishing time must leave at least one minute of
+application within the duration." (also if the duration is shortened below them); a finishing time without a
+processing time, through the assistant or the API, "A finishing time goes after a processing time: set the processing
+time first.". Nothing changes.
+Involved: SERVICE-F01, SERVICE-F02, SERVICE-F31, APPOINTMENT-F30, ONLINE_BOOKING-F01
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:7db05cc4689a -->
 
@@ -1145,13 +1180,13 @@ All of them, except the checks, the images proposed and the reads of an assignme
 be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:19b1a67fdffd -->
+<!-- from WORKBOOK.md sha256:4b65cd74fcaf -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
-| Adds a service | add services | F01, F03 | `service.service.create` |
+| Adds a service | add services | F01, F03, F37 | `service.service.create` |
 | Adds up to 500 services in one go | edit services | F06 | `service.service.bulk_create` |
-| Changes a service (only what is sent) | edit services | F02, F03 | `service.service.update` |
+| Changes a service (only what is sent) | edit services | F02, F03, F37 | `service.service.update` |
 | Archives a service | archive services | F04 | `service.service.archive` |
 | Restores an archived service | edit services | F05 | `service.service.restore` |
 | Sets a service's photo, from the library, or removes it | edit services | F34 | `service.service.set_image` |

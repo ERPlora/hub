@@ -28,7 +28,7 @@ Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios ha
 12. SERVICE-F07 — las categorías «Corte» y «Color».
 13. SERVICE-F01 — «Corte y peinado», 30 minutos, 25,00 €.
 14. SERVICE-F02 — pasa a 45 minutos.
-15. SERVICE-F03 — «Mechas», a precio abierto.
+15. SERVICE-F03, SERVICE-F37 — «Mechas», a precio abierto y con 30 minutos de exposición y 15 de acabado.
 16. SERVICE-F31 — Ana hace «Mechas».
 17. SERVICE-F32 — «Mechas» pasa de Ana a otro profesional.
 18. SERVICE-F34 — una imagen de la librería para «Corte y peinado».

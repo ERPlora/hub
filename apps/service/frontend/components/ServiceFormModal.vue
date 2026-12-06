@@ -2,7 +2,8 @@
 // SERVICE-F01, F02, F03: the old table's side panel as a dialog. «New service» asks for Name, Pricing
 // (Fixed price by default), «Price (PLN)» (in the business's currency, its country's, with its decimals; just
 // «Price» until the business answers; service-business-currency), Duration (min; empty = the settings'), Buffer after (min; the
-// time kept free after each appointment; empty = the settings'), Category (searched; empty =
+// time kept free after each appointment; empty = the settings'), Processing time (min; the professional is free while
+// the product acts; empty = none) and, with one, Finishing time (min; SERVICE-F37), Category (searched; empty =
 // «No category») and Tax category (searched in Taxes; the settings' default comes chosen; no empty
 // option). «Create service» needs a name and a tax category, and waits in grey until the business has answered its
 // money (the price is read in it; hub#918), saying so with «Retry» if that read fails (hub#938); with no tax category in Taxes at all it says where to make them. A row opens «Editing service — {name}»: «Save changes» sends only what
@@ -50,6 +51,8 @@ interface Form {
   price: string;
   duration: string;
   buffer: string;
+  processing: string;
+  finishing: string;
   category: ComboOption | null;
   tax: ComboOption | null;
 }
@@ -91,7 +94,7 @@ function defaultTax(): ComboOption | null {
 }
 
 function blank(): Form {
-  return { name: '', pricing: 'fixed', price: '', duration: '', buffer: '', category: null, tax: null };
+  return { name: '', pricing: 'fixed', price: '', duration: '', buffer: '', processing: '', finishing: '', category: null, tax: null };
 }
 
 function fromService(service: ServiceOut): Form {
@@ -101,6 +104,8 @@ function fromService(service: ServiceOut): Form {
     price: moneyFieldText(service.price, locale.value, money.value),
     duration: String(service.duration_minutes),
     buffer: String(service.buffer_after),
+    processing: minutesText(service.processing_minutes),
+    finishing: minutesText(service.finishing_minutes),
     category: service.category_id ? { id: service.category_id, label: service.category_name ?? '' } : null,
     tax: service.tax_category_key ? { id: service.tax_category_key, label: service.tax_category_name ?? service.tax_category_key } : null,
   };
@@ -138,6 +143,12 @@ watch(settings, () => {
 });
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
+/** A processing or finishing time as the form shows it: empty for none. */
+function minutesText(minutes: number): string {
+  return minutes ? String(minutes) : '';
+}
+/** «Finishing time (min)» only follows a processing time. */
+const processes = computed(() => !['', '0'].includes(form.value.processing.trim()));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 /** Whole minutes as the server takes them; anything else as typed, for the server to refuse. */
 const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
@@ -147,14 +158,25 @@ function pickTax(option: ComboOption | null): void {
   form.value = { ...form.value, tax: option };
 }
 
+/** An emptied processing or finishing time is none: 0. */
+const minutesOrNone = (value: string): number => (value.trim() ? whole(value) : 0);
+
+/** The minutes of the service that changed: its duration, its buffer and its processing and finishing time. */
+function changedMinutes(f: Form, service: ServiceOut): Partial<ServicePatchIn> {
+  const out: Partial<ServicePatchIn> = {};
+  if (f.duration.trim() !== String(service.duration_minutes)) out.duration_minutes = whole(f.duration);
+  if (f.buffer.trim() !== String(service.buffer_after)) out.buffer_after = whole(f.buffer);
+  if (f.processing.trim() !== minutesText(service.processing_minutes)) out.processing_minutes = minutesOrNone(f.processing);
+  if (processes.value && f.finishing.trim() !== minutesText(service.finishing_minutes)) out.finishing_minutes = minutesOrNone(f.finishing);
+  return out;
+}
+
 function patch(service: ServiceOut, price: number): ServicePatchIn {
   const f = form.value;
-  const out: ServicePatchIn = { id: service.id };
+  const out: ServicePatchIn = { id: service.id, ...changedMinutes(f, service) };
   if (f.name.trim() !== service.name) out.name = f.name.trim();
   if (f.pricing !== service.pricing_type) out.pricing_type = f.pricing;
   if (price !== service.price) out.price = price;
-  if (f.duration.trim() !== String(service.duration_minutes)) out.duration_minutes = whole(f.duration);
-  if (f.buffer.trim() !== String(service.buffer_after)) out.buffer_after = whole(f.buffer);
   if ((f.category?.id ?? null) !== service.category_id) out.category_id = f.category?.id ?? null;
   if (f.tax && f.tax.id !== service.tax_category_key) out.tax_category_key = f.tax.id;
   return out;
@@ -180,6 +202,8 @@ async function save(): Promise<void> {
         price,
         ...(f.duration.trim() ? { duration_minutes: whole(f.duration) } : {}),
         ...(f.buffer.trim() ? { buffer_after: whole(f.buffer) } : {}),
+        ...(processes.value ? { processing_minutes: whole(f.processing) } : {}),
+        ...(processes.value && f.finishing.trim() ? { finishing_minutes: whole(f.finishing) } : {}),
         category_id: f.category?.id ?? null,
         tax_category_key: f.tax.id,
       });
@@ -308,6 +332,39 @@ function retryPhoto(): void {
           :error-text="fieldErrors.buffer_after"
           :class="invalid(fieldErrors.buffer_after)"
           @ion-input="form = { ...form, buffer: text($event.detail.value) }"
+        />
+        <ion-input
+          data-testid="service-form-processing"
+          name="processing_minutes"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          :value="form.processing"
+          :label="$t('service.services.form.processing')"
+          :helper-text="$t('service.services.form.processingHelp')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :error-text="fieldErrors.processing_minutes"
+          :class="invalid(fieldErrors.processing_minutes)"
+          @ion-input="form = { ...form, processing: text($event.detail.value) }"
+        />
+        <ion-input
+          v-if="processes"
+          data-testid="service-form-finishing"
+          name="finishing_minutes"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          :value="form.finishing"
+          :label="$t('service.services.form.finishing')"
+          :helper-text="$t('service.services.form.finishingHelp')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :error-text="fieldErrors.finishing_minutes"
+          :class="invalid(fieldErrors.finishing_minutes)"
+          @ion-input="form = { ...form, finishing: text($event.detail.value) }"
         />
         <Combo
           testid="service-form-category"
