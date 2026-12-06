@@ -66,15 +66,18 @@ const columns = computed<DataTableColumn<SpecialDayOut>[]>(() => [
     key: 'date',
     label: t('schedule.specialDays.columns.date'),
     sortable: true,
+    minWidth: '6.5rem',
     format: (_, row) => formatDate(row.date, locale.value),
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
-  { key: 'name', label: t('schedule.specialDays.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
+  // Room for a usual name («Christmas Eve») beside the date on a phone.
+  { key: 'name', label: t('schedule.specialDays.columns.name'), sortable: true, priority: 1, minWidth: '6.75rem', filter: { type: 'text' } },
   {
     key: 'is_closed',
     label: t('schedule.specialDays.columns.status'),
     sortable: true,
-    minWidth: '10rem',
+    priority: 2,
+    minWidth: '9.5rem',
     format: (_, row) => hoursSummary(row, t, locale.value),
     filter: {
       type: 'select',
@@ -88,14 +91,15 @@ const columns = computed<DataTableColumn<SpecialDayOut>[]>(() => [
     key: 'recurring_yearly',
     label: t('schedule.specialDays.columns.yearly'),
     sortable: true,
+    priority: 3,
+    minWidth: '5rem',
     format: (_, row) => (row.recurring_yearly ? t('schedule.yes') : t('schedule.no')),
     filter: { type: 'boolean' },
   },
 ]);
 
-/** The screen has two lists: its funnel and view buttons say they are the special
- *  days'. DataTable picks the label for one active filter or for several,
- *  each that form of the message, and fills its `{n}`. */
+/** The screen has two lists: its funnel says it is the special days'. DataTable picks the label for one active filter
+ *  or for several, each that form of the message, and fills its `{n}`. */
 const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   add: t('schedule.specialDays.add'),
   loadError: t('schedule.specialDays.loadError'),

@@ -50,7 +50,7 @@ for (const viewport of VIEWPORTS) {
       await employee.page.reload();
       const view = shown(employee.page);
       await expect(view.locator('[data-testid=staff-members-row]', { hasText: last }).first()).toBeVisible();
-      await expect(view.locator('[role=columnheader]', { hasText: 'Email' })).toHaveCount(0);
+      await expect(view.getByRole('columnheader', { name: 'Email' })).toHaveCount(0);
       await expect(view.getByText('@team.example')).toHaveCount(0);
       await expect(view.getByText('600 111 222')).toHaveCount(0);
       await capture(employee.page, `staff-team-contact-employee-${viewport.width}`);

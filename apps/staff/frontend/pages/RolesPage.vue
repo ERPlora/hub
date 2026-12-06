@@ -66,11 +66,13 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<RoleOut>[]>(() => [
-  { key: 'name', label: t('staff.roles.columns.name'), sortable: true, priority: 1, cell: 'name' },
+  { key: 'name', label: t('staff.roles.columns.name'), sortable: true, cell: 'name' },
   {
     key: 'description',
     label: t('staff.roles.columns.description'),
     sortable: true,
+    priority: 2,
+    minWidth: '14rem',
     format: (_, row) => row.description.trim() || '—',
   },
   {
@@ -78,6 +80,8 @@ const columns = computed<DataTableColumn<RoleOut>[]>(() => [
     label: t('staff.roles.columns.members'),
     sortable: true,
     align: 'right',
+    priority: 1,
+    minWidth: '6rem',
     format: (_, row) => String(row.member_count),
     filter: { type: 'range', keys: ['member_count_min', 'member_count_max'], min: 0, step: 1 },
   },

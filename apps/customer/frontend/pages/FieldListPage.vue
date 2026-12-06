@@ -50,22 +50,26 @@ list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<FieldRow>[]>(() => [
-  { key: 'name', label: t('customer.fields.columns.name'), sortable: true, priority: 1 },
+  // Narrow enough that one more column still fits beside it, and the row's buttons, on a phone.
+  { key: 'name', label: t('customer.fields.columns.name'), sortable: true, minWidth: '7rem' },
   {
     key: 'field_type',
     label: t('customer.fields.columns.type'),
     sortable: true,
+    priority: 1,
+    minWidth: '6rem',
     cell: 'type',
     filter: { type: 'select', options: TYPES.map((value) => ({ value, label: t(`customer.fieldType.${value}`) })) },
   },
-  { key: 'is_required', label: t('customer.fields.columns.required'), sortable: true, cell: 'required', filter: { type: 'boolean' } },
-  { key: 'sort_order', label: t('customer.fields.columns.order'), sortable: true, align: 'right', priority: 20 },
+  { key: 'is_required', label: t('customer.fields.columns.required'), sortable: true, priority: 2, minWidth: '6.5rem', cell: 'required', filter: { type: 'boolean' } },
+  { key: 'sort_order', label: t('customer.fields.columns.order'), sortable: true, align: 'right', priority: 4, minWidth: '4.5rem' },
   {
     key: 'is_active',
     label: t('customer.fields.columns.active'),
     sortable: true,
     cell: 'active',
-    priority: 20,
+    priority: 3,
+    minWidth: '4.75rem',
     filter: { type: 'boolean' },
   },
 ]);

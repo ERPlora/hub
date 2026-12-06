@@ -4,6 +4,7 @@
 // configures, «Delete» to the owner and the admin.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -25,6 +26,7 @@ import type { GroupRow } from '../operations/groups';
 import GroupListPage from './GroupListPage.vue';
 import source from './GroupListPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -53,9 +55,12 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('GroupListPage', () => {
-  it('on a phone the card names the row once: its title stands for the Name column', async () => {
+  it('on a phone, the name and how many customers it holds; the rest waits under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
     const s = await setup();
-    expect(s.prop('cardTitleColumn')).toBe('name');
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Customers']);
+    expect(await openRow(s.wrapper, 'g1')).toEqual({ Description: 'For the best', Order: '1', Active: 'Yes' });
   });
 
   it('is «Customer groups» in the Groups tab, following the groups by name, 50 a page', async () => {
@@ -84,7 +89,7 @@ describe('GroupListPage', () => {
   it('filters by active behind the table funnel, on its column', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('customer-groups-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([['is_active', 'select']]);

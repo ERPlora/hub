@@ -16,6 +16,7 @@ import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
 import { A, api, type Credentials, EMPLOYEE, login, psql, shot, shown } from './helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
+import { expectRowShows } from './row-shows';
 
 type Rows<T> = { rows: T[]; total: number };
 type Day = { id: string; member_name: string; status: string; clock_in_at: string };
@@ -190,28 +191,28 @@ for (const vp of VIEWPORTS) {
         const scroll = view.locator('.data-table', { has: page.locator('[data-testid=attendance-records-row]') }).locator('.data-table__scroll');
         await expect(scroll, `the list of days at ${vp.label}`).toHaveCount(1);
         await expect(scroll, `the list of days fits its box at ${vp.label}`).not.toHaveClass(/(^|\s)data-table__scroll--overflow(\s|$)/);
-        // In the list, each person's whole name is read, never cut to «E2EAtt834B…».
+        // In the list, each day with its person's whole name is read, never cut to «E2EAtt834B…».
         for (const id of [beaDay.id, cidDay.id]) {
-          const name = recordRow(page, id).locator('[role=cell]').nth(1).locator('.data-table__text');
+          const name = recordRow(page, id).locator('th .data-table__text');
           expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth), `the name of ${id} fits at ${vp.label}`).toBeLessThanOrEqual(0);
           // …and its whole status, on one line and inside its cell («Needs review», never «Needs / review»
           // nor «Needs revie» under the row's actions).
-          const label = recordRow(page, id).locator('[role=cell] .status-pill__label').last();
+          const label = recordRow(page, id).locator('td .status-pill__label').last();
           const [wrapped, spill] = await label.evaluate((el) => {
             const height = el.getBoundingClientRect().height;
             el.style.whiteSpace = 'nowrap';
             const oneLine = el.getBoundingClientRect().height;
             el.style.whiteSpace = '';
             const pill = el.closest('.status-pill') as HTMLElement;
-            const actions = el.closest('[role=row]')?.querySelector('.data-table__cell--actions') as HTMLElement | null;
-            const edge = actions ? actions.getBoundingClientRect().left : (el.closest('[role=cell]') as HTMLElement).getBoundingClientRect().right;
+            const actions = el.closest('tr')?.querySelector('.data-table__cell--actions') as HTMLElement | null;
+            const edge = actions ? actions.getBoundingClientRect().left : (el.closest('td') as HTMLElement).getBoundingClientRect().right;
             return [height - oneLine, pill.getBoundingClientRect().right - edge];
           });
           expect(wrapped, `the status of ${id} on one line at ${vp.label}`).toBeLessThanOrEqual(0);
           expect(spill, `the status of ${id} clear of the row's actions at ${vp.label}`).toBeLessThanOrEqual(0);
         }
         // No header runs into the next one.
-        const heads = await view.locator('[role=columnheader] > span:first-child').evaluateAll((spans) =>
+        const heads = await view.locator('.data-table__table > thead th.data-table__cell--header:not(.data-table__cell--expand) span[title]').evaluateAll((spans) =>
           spans.map((span) => ({ text: span.textContent?.trim() ?? '', box: span.getBoundingClientRect().toJSON() as DOMRect })).filter((head) => head.text),
         );
         for (let i = 1; i < heads.length; i += 1) {
@@ -225,7 +226,7 @@ for (const vp of VIEWPORTS) {
       await expect(recordRow(page, beaDay.id)).toHaveCount(0);
 
       // F05: the forgotten day waits for review, with no worked time.
-      await expect(recordRow(page, cidDay.id)).toContainText('Needs review');
+      await expectRowShows(page, 'attendance-records', cidDay.id, 'Needs review');
       await snap(page, 'F05', vp.label);
 
       // F08: a manager closes it with a clock-out and a reason; a short reason is refused first.
@@ -245,7 +246,7 @@ for (const vp of VIEWPORTS) {
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
       await expect(dialog).toBeHidden();
       await expect(view.locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
-      await expect(recordRow(page, cidDay.id)).toContainText('Closed');
+      await expectRowShows(page, 'attendance-records', cidDay.id, 'Closed');
 
       // F09: who corrected it, before → after and the reason.
       await rowAction(page, 'attendance-records', cidDay.id, 'history');

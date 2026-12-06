@@ -107,11 +107,11 @@ intervals, such as a split shift or an interval that runs past midnight. While t
 yellow notice asks you to check it and confirm it with "Yes, these are my hours".
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1b4cc0990a7a -->
+<!-- from WORKBOOK.md sha256:db2bc8d8d4fd -->
 A table of **seven fixed rows**, one per weekday, with the columns **Day**, **Hours** and **Status**; there
 is no add button: a day is edited. **Hours** says, for example, "10:00–14:00 · 17:00–20:00", "Open 24
-hours", "Closed" or "Not set"; **Status** says "Open", "Closed" or "—" (not set); above it, **Columns** and
-the switch between table and cards. The hours come in the language's clock (24 hours in Spanish, AM/PM in
+hours", "Closed" or "Not set"; **Status** says "Open", "Closed" or "—" (not set); above it, **Columns**.
+The hours come in the language's clock (24 hours in Spanish, AM/PM in
 English). The row action **Edit** (or tapping the row) opens "Edit hours — {day}" with: **Day**,
 **Closed**, **Open 24 hours**, one line per interval (**Opens**, **Closes** and **Remove interval**),
 **+ Add interval**, the hint "Split shifts: one line per interval (10:00–14:00 and 17:00–20:00). A closing
@@ -119,7 +119,8 @@ time earlier than the opening one runs past midnight (22:00–02:00)." and **Sav
 saved or confirmed the week, the yellow notice "These are default opening hours we set up for you. Check
 they match your business — appointments outside them are refused." shows above the table with the button
 **Yes, these are my hours** (the button, only for whoever can change the
-hours). On a phone the table is painted as cards.
+hours). On a phone it is the same table, with the day and its status; **Hours** shows when the row opens
+with its arrow.
 
 ### Special days
 <!-- from WORKBOOK.md sha256:ea1729ecba6e -->
@@ -129,7 +130,7 @@ closed, such as your vacation or summer hours. A special day wins over an overri
 row to correct it, or tap **Delete** on it to remove it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6fa95797b305 -->
+<!-- from WORKBOOK.md sha256:6127e513a7ee -->
 Two tables, one under the other, each with its title.
 
 - **Special days**: columns **Date**, **Name**, **Status** ("Closed" or its hours, interval by interval)
@@ -140,7 +141,8 @@ Two tables, one under the other, each with its title.
   actions: **Edit** (or tapping the row; the same form, "Edit · {name}", with **Save**) and **Delete**.
 - **Overrides** (the temporary changes): columns **From**, **To**, **Reason** and **Status**; the search
   box "Search override…", the funnel "Override filters" with dates, reason and status, and the same
-  controls. Each table names its funnel and its view buttons, so they are not mistaken for the other's.
+  controls. Each table names its funnel, so it is not mistaken for the other's. On a phone, each table shows
+  the date and the name (or the reason); the rest shows when the row opens with its arrow.
   **+** opens **New override**: **From**, **To**, **Reason**, **Status**, the interval editor and **Add
   override**. Row actions: **Edit** and **Delete**.
 - Delete asks for confirmation: "Delete" · "«{name}» will be deleted. This cannot be undone." with

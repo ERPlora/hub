@@ -7,7 +7,7 @@
 // edit; «Deactivate» (confirmed) and «Terminate» (with its dialog) only for the owner and the admin.
 // «My record» opens one's own record when it is linked. Every change comes back through the stream.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -35,6 +35,7 @@ import MyRecordModal from '../components/MyRecordModal.vue';
 import TerminateDialog from '../components/TerminateDialog.vue';
 import MembersPage from './MembersPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import { accessibleName, rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
 
 const OP = 'staff.member.list';
@@ -72,7 +73,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="staff-members-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const list = () => m.params(OP);
   async function show(data: unknown) {
     await m.result(OP, data);
@@ -114,7 +115,7 @@ describe('MembersPage: the live directory', () => {
     expect(s.find('staff-members-loading').exists()).toBe(true);
     await s.show(page(ROWS));
     expect(s.find('staff-members-loading').exists()).toBe(false);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'staff-members', total: 2, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'staff-members', total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search member…');
     expect(s.prop('entityLabel')).toEqual({ one: 'staff member', many: 'staff members' });
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Staff');
@@ -135,6 +136,19 @@ describe('MembersPage: the live directory', () => {
     ]);
     expect(s.cells(0).slice(0, 5)).toEqual(['Ana López', 'Stylist', 'ana@example.com', 'Active', '€12.50']);
     expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', '—', '—', 'Inactive', '—']);
+  });
+
+  it('on a phone, the name and the status, or only the name beside three row buttons; the rest waits under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup({ session: MANAGER });
+    await s.result(BUSINESS, business());
+    await s.result('staff.member.compensation', PAY);
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status']);
+    expect(await openRow(s.wrapper, 'm1')).toEqual({ Role: 'Stylist', Email: 'ana@example.com', Phone: '600', 'Rate/h': '€12.50' });
+    const owner = await setup();
+    await owner.show(page(ROWS));
+    expect(columnHeaders(owner.wrapper)).toEqual(['Name']);
   });
 
   it('follows the pay of exactly the rows on screen (same query, sort and windows), only for whoever may see it', async () => {
@@ -197,7 +211,7 @@ describe('MembersPage: the live directory', () => {
   it('filters behind the table funnel as the old columns did: each column its own, the rest as fields of the panel', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('staff-members-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; options?: unknown[]; load?: (query: string) => Promise<unknown> };
     const columns = s.prop<Array<{ key: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([
@@ -324,12 +338,12 @@ describe('MembersPage: who may do what', () => {
     expect(tabsOf(s.wrapper).map(([id]) => id)).toEqual(['members', 'roles', 'time-off', 'schedules', 'commissions', 'settings']);
   });
 
-  it('each row action tells a screen reader which person it is for, its short words first', async () => {
+  it('each row button tells a screen reader which person it is for, its short words first', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(['m1', 'm2'].map((id) => rowButtonNames(s.wrapper.element, `staff-members-row-${id}`))).toEqual([
-      { edit: 'Edit: Ana López', deactivate: 'Deactivate: Ana López' },
-      { edit: 'Edit: Bea Ruiz', deactivate: 'Deactivate: Bea Ruiz' },
+      { edit: 'Edit: Ana López', deactivate: 'Deactivate: Ana López', expand: 'Show hidden fields: Ana López' },
+      { edit: 'Edit: Bea Ruiz', deactivate: 'Deactivate: Bea Ruiz', expand: 'Show hidden fields: Bea Ruiz' },
     ]);
   });
 
