@@ -71,17 +71,18 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     label: t('redsys.payments.columns.created_at'),
     format: (_, row) => formatMoment(row.created_at, locale.value, { timeZone: zone.value })?.text ?? '—',
   },
-  { key: 'title', label: t('redsys.payments.columns.title'), priority: 1 },
-  { key: 'amount', label: t('redsys.payments.columns.amount'), align: 'right', cell: 'amount', format: (_, row) => amount(row.amount) },
-  { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 20 },
+  { key: 'title', label: t('redsys.payments.columns.title'), priority: 3 },
+  { key: 'amount', label: t('redsys.payments.columns.amount'), align: 'right', priority: 2, cell: 'amount', format: (_, row) => amount(row.amount) },
+  { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 5 },
   {
     key: 'status',
     label: t('redsys.payments.columns.status'),
+    priority: 1,
     cell: 'status',
     format: (_, row) => t(`redsys.payments.status.${row.status}`),
     filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
   },
-  { key: 'receipt_pending', label: t('redsys.payments.columns.receipt'), format: (_, row) => receipt(row) },
+  { key: 'receipt_pending', label: t('redsys.payments.columns.receipt'), priority: 4, format: (_, row) => receipt(row) },
 ]);
 
 /** Payments and refunds a decision or a print is running on: their buttons wait. */
