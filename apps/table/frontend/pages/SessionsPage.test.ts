@@ -193,14 +193,14 @@ describe('SessionsPage: what stays in the row as the screen narrows', () => {
     expect(await openRow(s.wrapper, 's1')).toEqual({ Zone: 'Dining room', Server: 'Luis', Opened: '8:30 PM', Status: 'Open' });
   });
 
-  it('a wider box gives the guests and the server next; a closed check what was charged and when', async () => {
+  it('a wider box gives the guests, the server and the zone next; a closed check what was charged and when', async () => {
     layOutTables(560);
     const s = await setup();
     await s.show([OPEN]);
-    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Server', 'Guests', 'Time']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Zone', 'Server', 'Guests', 'Time']);
     await s.segment('closed');
     await s.result(OP, page([CLOSED]));
-    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Charged', 'Closed']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Charged', 'Closed', 'Time']);
   });
 });
 

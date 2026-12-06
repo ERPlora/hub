@@ -71,11 +71,11 @@ describe('SeriesList', () => {
     expect(edit.attributes('aria-label')).toBe('Edit series: Lucía Pérez · Every week · Monday · 11:00 AM');
   });
 
-  it('with room for one column beside the customer, it is how the series repeats', async () => {
+  it('with room beside the customer, how the series repeats comes first, then whether it is active', async () => {
     layOutTables(PHONE_BOX_PX + 100);
     const s = await setup();
     await s.result(OP, page([series('r1')], 1, 100));
-    expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Repeats']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Repeats', 'Active']);
   });
 
   // hub#2063: a series of one says «After 1 appointment», never «After 1 appointments».

@@ -202,7 +202,7 @@ describe('MenusPage: a narrower list', () => {
   });
 
   it('narrower still, whether it is on sale waits under the row too; the closed price stays', async () => {
-    layOutTables(520);
+    layOutTables(440);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price']);

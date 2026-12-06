@@ -375,11 +375,11 @@ describe('InvoicesPage: a narrower list', () => {
     expect(Object.keys(await openRow(s.wrapper, PAGE.rows[0].id))).toEqual(['Customer', 'Status', 'Date', 'Type']);
   });
 
-  it('on a tablet, the type and then the date wait under the row first', async () => {
+  it('on a tablet, only the type waits under the row', async () => {
     layOutTables(786);
     const s = await setup();
     await s.show(PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Customer', 'Total', 'Status']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Customer', 'Total', 'Status', 'Date']);
   });
 });
 

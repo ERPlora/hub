@@ -392,7 +392,7 @@ describe('ApiKeysPanel as the screen narrows', () => {
     layOutTables(700);
     const tablet = await open();
     await tablet.result(tablet.call, 'base.api_key.list', LIST);
-    expect(columnHeaders(tablet.wrapper)).toEqual(['Name', 'State', 'Last use']);
+    expect(columnHeaders(tablet.wrapper)).toEqual(['Name', 'Permissions', 'State', 'Last use']);
     layOutPhone();
     const phone = await open();
     await phone.result(phone.call, 'base.api_key.list', LIST);

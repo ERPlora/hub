@@ -193,11 +193,11 @@ describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
     expect(status.format!('APPROVED', PAGE.rows[0])).toBe('Approved');
   });
 
-  it('with room for one column beside the name, a template keeps its status in Meta in the table', async () => {
+  it('with room for two columns beside the name, a template keeps its category and its status in Meta in the table', async () => {
     layOutTables(420);
     const s = await setup();
     await s.result(TEMPLATES, PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status in Meta']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Category', 'Status in Meta']);
   });
 
   it('says of one made in WhatsApp Manager the Hub cannot fill that it is not sent nor edited here, whatever Meta says of it', async () => {

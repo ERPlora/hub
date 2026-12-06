@@ -121,16 +121,16 @@ describe('ReservationsPage', () => {
     expect(Object.keys(await openRow(s.wrapper, 'r1'))).toEqual(['Date', 'Phone', 'Party', 'Table', 'Status', 'Booked through']);
   });
 
-  it('a wider box gives the time and the status first, then the party and the table; the date and the phone last', async () => {
+  it('a wider box gives the time, the party, the table and the status first; the date and the phone come next', async () => {
     layOutTables(620);
     const s = await setup();
     await s.show([PENDING]);
-    expect(columnHeaders(s.wrapper)).toEqual(['Guest', 'Time', 'Party', 'Status']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Guest', 'Time', 'Party', 'Table', 'Status']);
     vi.restoreAllMocks();
     layOutTables(800);
     const wider = await setup();
     await wider.show([PENDING]);
-    expect(columnHeaders(wider.wrapper)).toEqual(['Guest', 'Date', 'Time', 'Party', 'Table', 'Status']);
+    expect(columnHeaders(wider.wrapper)).toEqual(['Guest', 'Date', 'Time', 'Phone', 'Party', 'Table', 'Status']);
   });
 
   it('moves to another day with the bar, and a search looks through the whole book', async () => {

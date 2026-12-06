@@ -92,11 +92,11 @@ describe('SalesPage: a narrower list', () => {
     expect(Object.keys(await openRow(s.wrapper, 's1'))).toEqual(['Number', 'Customer', 'Payment']);
   });
 
-  it('on a tablet, only the number and the payment wait under the row', async () => {
+  it('on a tablet, only the number waits under the row', async () => {
     layOutTables(786);
     const s = await setup();
     await s.show(PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Customer', 'Status', 'Total']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Customer', 'Payment', 'Status', 'Total']);
   });
 });
 

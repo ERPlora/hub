@@ -99,7 +99,7 @@ describe('WaitlistPage', () => {
     expect([(await openRow(phone.wrapper, 'w1')).Phone, (await openRow(phone.wrapper, 'w4')).Phone]).toEqual(['+34 600 333 444', '+44 791 112 3456']);
   });
 
-  it('on a phone keeps the guest, the time and the row’s actions; a wider box gives the party and the status next', async () => {
+  it('on a phone keeps the guest, the time and the row’s actions; a wider box gives the party, the contact and the status next', async () => {
     layOutPhone();
     const phone = await setup();
     await phone.result(OP, page([WAITING]));
@@ -109,7 +109,7 @@ describe('WaitlistPage', () => {
     layOutTables(620);
     const wider = await setup();
     await wider.result(OP, page([WAITING]));
-    expect(columnHeaders(wider.wrapper)).toEqual(['Guest', 'Pref. time', 'Party', 'Status']);
+    expect(columnHeaders(wider.wrapper)).toEqual(['Guest', 'Pref. time', 'Party', 'Contacted', 'Status']);
   });
 
   it('searches and filters on the server', async () => {

@@ -225,22 +225,19 @@ describe('TicketsPage: what stays in the row as the screen narrows', () => {
     return s;
   }
 
-  it('a phone keeps the ticket, and its arrow opens the rest, each datum under its column’s name', async () => {
+  it('a phone keeps the ticket and its status, and its arrow opens the rest, each datum under its column’s name', async () => {
     const s = await shownAt(PHONE_BOX_PX);
-    expect(columnHeaders(s.wrapper)).toEqual(['Ticket']);
-    expect(Object.entries(await openRow(s.wrapper, 't2')).slice(0, 5)).toEqual([
+    expect(columnHeaders(s.wrapper)).toEqual(['Ticket', 'Status']);
+    expect(Object.entries(await openRow(s.wrapper, 't2')).slice(0, 4)).toEqual([
       ['Type', 'Dine in'],
       ['Priority', 'Normal'],
-      ['Status', 'Ready'],
       ['Dishes', '2 dishes'],
       ['Total', '€24.50'],
     ]);
   });
 
-  it('a wider box gives the status and when it was sent first, then the priority', async () => {
-    expect(columnHeaders((await shownAt(600)).wrapper)).toEqual(['Ticket', 'Status', 'Sent']);
-    vi.restoreAllMocks();
-    expect(columnHeaders((await shownAt(700)).wrapper)).toEqual(['Ticket', 'Priority', 'Status', 'Sent']);
+  it('a wider box gives the status first, then the priority and when it was sent', async () => {
+    expect(columnHeaders((await shownAt(600)).wrapper)).toEqual(['Ticket', 'Priority', 'Status', 'Sent']);
   });
 
   it('says the dishes in words in Spanish too', async () => {
