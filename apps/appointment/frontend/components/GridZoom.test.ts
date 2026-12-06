@@ -24,8 +24,9 @@ describe('GridZoom', () => {
   it('each button asks for its step', async () => {
     const s = await setup({ canZoomIn: true, canZoomOut: true });
     await s.find('appointment-grid-zoom-in').trigger('click');
+    expect(s.wrapper.emitted('zoomIn'), '«Zoom in» asks to zoom in').toHaveLength(1);
+    expect(s.wrapper.emitted('zoomOut'), '«Zoom in» does not zoom out').toBeUndefined();
     await s.find('appointment-grid-zoom-out').trigger('click');
-    expect(Object.keys(s.wrapper.emitted())).toEqual(expect.arrayContaining(['zoomIn', 'zoomOut']));
     expect(s.wrapper.emitted('zoomIn')).toHaveLength(1);
     expect(s.wrapper.emitted('zoomOut')).toHaveLength(1);
   });
