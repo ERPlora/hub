@@ -68,15 +68,15 @@ test('APPOINTMENT-F29 — zooming keeps the hour at the top, stops at each end a
 
     await zoomIn.click();
     await expect.poll(() => heightOf(page, 'appointment-grid-hour')).toBe(240);
-    await expect(zoomIn).toBeDisabled();
+    await expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
 
     await page.reload();
     await openTheGrid(page);
     await expect.poll(() => heightOf(page, 'appointment-grid-hour'), 'this browser keeps the size').toBe(240);
     for (let step = 0; step < 3; step += 1) await zoomOut.click();
     await expect.poll(() => heightOf(page, 'appointment-grid-hour')).toBe(60);
-    await expect(zoomOut).toBeDisabled();
-    await expect(zoomIn).toBeEnabled();
+    await expect(zoomOut).toHaveAttribute('aria-disabled', 'true');
+    await expect(zoomIn).not.toHaveAttribute('aria-disabled', 'true');
   } finally {
     await context.close();
   }
