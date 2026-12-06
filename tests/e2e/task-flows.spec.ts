@@ -120,7 +120,8 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
 
       const sheet = page.locator('ion-modal[data-testid=task-sheet]');
       await test.step('TASK-F04 open a task', async () => {
-        await rowOf(page, 'task-tasks', title).click();
+        // Its name opens it: on a phone the middle of the row is the arrow that opens the row below.
+        await rowOf(page, 'task-tasks', title).locator('th').click();
         await expect(sheet.locator('[data-testid=task-sheet-title]')).toHaveText(`${task.number} — ${title}`);
         await expect(sheet.locator('[data-testid=task-sheet-description]')).toHaveText('Shelves and floor.');
         await expect(sheet.locator('[data-testid=task-sheet-assignee]')).toContainText(`${TAG} Ana Lopez${stamp}`);
