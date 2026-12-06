@@ -1334,8 +1334,8 @@ negocio, y una automatización sin nadie detrás, no ven esa línea. La marca de
    `description`.
 3. **El respaldo**: `events.react` sella el registro de un documento «pending» o emitido sin VeriFactu cuando
    el relay del outbox del worker entrega `invoice.invoice.issued` (`{"invoice_id": …}`; `base/relay.py`, desde
-   hub#105); `tests/test_relay.py` lo prueba con un tick real del worker y `test_services.py` entrega el aviso real
-   del outbox a la reacción.
+   hub#105); `tests/test_relay.py` lo prueba con un tick real del worker y `test_services_records.py` entrega el
+   aviso real del outbox a la reacción.
 4. Facturación **no** pide nada al anular una venta: su R5 se registra como un alta más (VERIFACTU-F14). El
    registro de anulación (VERIFACTU-F30) es solo para una factura emitida por error.
 5. **Los e2e de Facturación**: como un registro guarda su factura con `PROTECT`, su limpieza tiene que borrar
