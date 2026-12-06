@@ -392,7 +392,10 @@ async function exportFile(): Promise<void> {
             :src="row.image_url"
             :name="row.name"
           />
-          <span class="inventory-products__name-text">{{ row.name }}</span>
+          <span
+            class="inventory-products__name-text"
+            :title="row.name"
+          >{{ row.name }}</span>
         </span>
       </template>
       <template #stock="{ row }">

@@ -281,7 +281,10 @@ function onRowClick(row: ServiceOut): void {
             :src="row.image_url"
             :name="row.name"
           />
-          <span class="service-name__text">{{ row.name }}</span>
+          <span
+            class="service-name__text"
+            :title="row.name"
+          >{{ row.name }}</span>
         </span>
       </template>
       <template #status="{ row }">
