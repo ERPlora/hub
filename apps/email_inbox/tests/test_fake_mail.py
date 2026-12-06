@@ -159,3 +159,23 @@ def test_on_its_own_it_serves_seeds_from_a_folder_and_writes_down_what_it_takes(
     finally:
         process.terminate()
         process.wait(timeout=10)
+
+
+@pytest.mark.parametrize("option", ["--imap-port", "--smtp-port"])
+def test_on_its_own_it_listens_on_the_port_it_is_given(tmp_path, option):
+    """The night's stack tells the Hub and the specs which ports to use. Shown with that port already taken, held for
+    the whole test so no other process can take it in between: a server listening elsewhere would say it is ready."""
+    with socket.create_server((HOST, 0)) as taken:
+        ports = {"--imap-port": "0", "--smtp-port": "0", option: str(taken.getsockname()[1])}
+        command = [sys.executable, "-m", "apps.email_inbox.tests.fake_mail", "--state-dir", str(tmp_path)]
+        for name, port in ports.items():
+            command += [name, port]
+        cwd = Path(__file__).resolve().parents[3]
+        process = subprocess.Popen(command, cwd=cwd, env=dict(os.environ), stderr=subprocess.PIPE, text=True)
+        try:
+            wait_for(lambda: process.poll() is not None or (tmp_path / "ready").exists())
+        finally:
+            process.terminate()
+            _, errors = process.communicate(timeout=10)
+    assert not (tmp_path / "ready").exists()
+    assert "Address already in use" in errors
