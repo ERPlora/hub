@@ -107,6 +107,8 @@ class VerifactuConfig(LiveAppConfig):
     help = Help(
         videos={"es": "IEA59fmb9Oc", "en": "dqtgpVRP34k"},
         flow_videos={
+            "VERIFACTU-F04": {"es": ["gTZgE4yoLAI"], "en": ["Wcwtfc4F3iE"]},
+            "VERIFACTU-F12": {"es": ["gTZgE4yoLAI"], "en": ["Wcwtfc4F3iE"]},
             "VERIFACTU-F16": {"es": ["9nKulUelKG4"], "en": ["Mr25smTLpg4"]},
             "VERIFACTU-F17": {"es": ["DolfhjqSg-0"], "en": ["qJ7C9MuQCjE"]},
         },
