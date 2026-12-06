@@ -1,10 +1,9 @@
 // The state of an app in the Apps table: its pill, whether the country requires it, what can be done about it
-// («Upgrade plan», «Retry») and why its switch cannot move. It is the cell of the «Status» column, which may wait under
+// («Upgrade plan», «Retry», each with its words) and why its switch cannot move. It is the cell of the «Status» column, which may wait under
 // the row on a phone while the switch stays in it.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { app } from '../__tests__/app-row';
-import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
 import { accessibleName, flush, mountBase } from '../__tests__/mount-base';
 import type { AppsTableState } from '../lib/apps-table';
 import type { AppRow } from '../operations/apps';
@@ -64,9 +63,16 @@ describe('AppStateCell', () => {
     expect(find(m, 'apps-why').text()).toBe('base.appsPage.buyWhere');
   });
 
-  it('an app that could not be set up offers «Retry», its icon alone, and says what went wrong in red', async () => {
+  // A refresh arrow reads as reloading: «Retry» keeps its words beside it.
+  it('an app that could not be set up offers «Retry» with its text, named with the app, and says what went wrong in red', async () => {
     const m = await mount(FLOW);
-    expect(iconOnly(find(m, 'apps-row-flow-retry'))).toEqual(iconOnlyNamed('base.appsPage.toggle.retryApp(Flows)'));
+    const button = find(m, 'apps-row-flow-retry');
+    expect([button.text(), accessibleName(button.element), button.attributes('title')]).toEqual([
+      'base.appsPage.toggle.retry',
+      'base.appsPage.toggle.retryApp(Flows)',
+      'base.appsPage.toggle.retryApp(Flows)',
+    ]);
+    expect(button.find('[slot="start"]').exists()).toBe(true);
     expect(find(m, 'apps-why').text()).toBe('base.appBlocked.failed.heading(Flows)');
     expect(find(m, 'apps-why').classes()).toContain('app-state__why--danger');
     await find(m, 'apps-row-flow-retry').trigger('click');

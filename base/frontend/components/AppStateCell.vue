@@ -57,7 +57,7 @@ const retryName = computed(() => props.table.t('base.appsPage.toggle.retryApp', 
       <ion-button
         v-if="offersRetry(table, row)"
         size="small"
-        fill="clear"
+        fill="outline"
         :data-testid="`apps-row-${row.id}-retry`"
         :disabled="table.pending !== null"
         :aria-label="retryName"
@@ -65,9 +65,10 @@ const retryName = computed(() => props.table.t('base.appsPage.toggle.retryApp', 
         @click.stop="emit('action', 'retry')"
       >
         <HubIcon
-          slot="icon-only"
+          slot="start"
           name="ion:refresh-outline"
         />
+        {{ table.t('base.appsPage.toggle.retry') }}
       </ion-button>
     </div>
     <span

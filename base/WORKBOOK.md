@@ -891,7 +891,7 @@ Pasos:
      en todos, VeriFactu en España. Un negocio recién dado de alta ya tiene Impuestos aquí, «Activa»: nace
      activada con los impuestos de su país y no cuenta para el tope de apps del plan: el contador de arriba dice
      «1 app activada · 0 de 20 de tu plan». Las demás apps nacen desactivadas, también VeriFactu, que activa el
-     dueño. Junto al estado, cuando toca, «Mejorar plan», «Reintentar» (solo su icono) y por qué la app no se puede
+     dueño. Junto al estado, cuando toca, «Mejorar plan», «Reintentar» y por qué la app no se puede
      activar o desactivar.
   3. Busca en «Buscar en tus apps…» (nombre, descripción o categoría), filtra por categoría con el embudo,
      ordena o elige columnas.

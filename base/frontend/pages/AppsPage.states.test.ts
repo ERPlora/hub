@@ -149,7 +149,7 @@ describe('an app whose tables the business’s database is still getting', () =>
     expect(switchState(m, 'flow')).toMatchObject({ checked: false, disabled: false });
     expect(noteOf(m, 'flow').text()).toBe('Flows could not be set up');
     expect(noteOf(m, 'flow').classes().some((c) => c.endsWith('--danger'))).toBe(true);
-    expect(await appActionLabel(m, 'flow', 'retry')).toBe('Retry: Flows');
+    expect(rowOf(m, 'flow').find('[data-testid="apps-row-flow-retry"]').text()).toBe('Retry');
     await pressAppAction(m, 'flow', 'retry');
     expect(posted(m)).toEqual([['/api/apps/retry', { app: 'flow' }]]);
     expect(vi.mocked(toastSuccess).mock.calls[0][0]).toBe('Turning on Flows… It will be ready in a moment.');
@@ -202,7 +202,7 @@ describe('an app whose tables the business’s database is still getting', () =>
     await m.result(m.call, 'base.app.list', listOf(TASK, FLOW_CREATING, { ...FLOW_FAILED, id: 'website', name: 'Web' }));
     expect([state(m, 'flow').text(), state(m, 'website').text()]).toEqual(['Activándose…', 'No se ha podido activar']);
     expect(noteOf(m, 'website').text()).toBe('No se ha podido preparar Web');
-    expect(await appActionLabel(m, 'website', 'retry')).toBe('Reintentar: Web');
+    expect(rowOf(m, 'website').find('[data-testid="apps-row-website-retry"]').text()).toBe('Reintentar');
     await pressAppAction(m, 'website', 'retry');
     expect(vi.mocked(toastSuccess).mock.calls[0][0]).toBe('Activando Web… Estará lista en un momento.');
   });

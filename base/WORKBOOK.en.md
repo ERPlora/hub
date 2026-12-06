@@ -932,7 +932,7 @@ arrives then. A device without a connection gets it when it reconnects.
 Involved: HUBS-F26, HUBS-F27, HUBS-F28, BASE-F118, BASE-F128, BASE-F130
 
 ### BASE-F14 See the business's apps
-<!-- from WORKBOOK.md sha256:af17d6d2b34f -->
+<!-- from WORKBOOK.md sha256:138b10da504c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Apps
@@ -945,7 +945,7 @@ Steps:
      Taxes in every country, VeriFactu in Spain. A business just signed up already has Taxes here,
      "Active": it is born on with its country's taxes and does not count against the plan's app limit: the counter at
      the top says "1 app turned on · 0 of 20 in your plan". The other apps are born off, VeriFactu too, which the
-     owner turns on. Next to the status, when they apply, "Upgrade plan", "Retry" (its icon alone) and why the app
+     owner turns on. Next to the status, when they apply, "Upgrade plan", "Retry" and why the app
      cannot be turned on or off.
   3. They search in "Search your apps…" (name, description or category), filter by category with the funnel,
      sort or choose columns.
