@@ -44,15 +44,16 @@ const blocked = computed(() => blockingError(error.value));
 const { data: activeList } = useLive('kitchen.station.list', { is_active: true, limit: 100 });
 
 const columns = computed<DataTableColumn<StationOut>[]>(() => [
-  { key: 'name', label: t('kitchen.stations.columns.name'), sortable: true, priority: 1, cell: 'name' },
-  { key: 'destination', label: t('kitchen.stations.columns.destination'), format: (_, s) => t(`kitchen.destination.${s.destination}`) },
+  { key: 'name', label: t('kitchen.stations.columns.name'), sortable: true, cell: 'name' },
+  { key: 'destination', label: t('kitchen.stations.columns.destination'), priority: 3, format: (_, s) => t(`kitchen.destination.${s.destination}`) },
   {
     key: 'printer_usage',
     label: t('kitchen.stations.columns.printer'),
+    priority: 4,
     format: (_, s) => [t(`kitchen.printerUsage.${s.printer_usage}`), s.printer_name].filter(Boolean).join(' · '),
   },
-  { key: 'in_progress', label: t('kitchen.stations.columns.inProgress'), sortable: true, align: 'right' },
-  { key: 'is_active', label: t('kitchen.stations.columns.active'), format: (_, s) => (s.is_active ? t('kitchen.yes') : t('kitchen.no')) },
+  { key: 'in_progress', label: t('kitchen.stations.columns.inProgress'), sortable: true, align: 'right', priority: 1 },
+  { key: 'is_active', label: t('kitchen.stations.columns.active'), priority: 2, format: (_, s) => (s.is_active ? t('kitchen.yes') : t('kitchen.no')) },
 ]);
 
 const stationActions = computed<DataTableAction<StationOut>[]>(() =>
@@ -114,9 +115,9 @@ const { data: routing, status: routingStatus, refresh: refreshRouting } = useLiv
 routes.followResult(routing);
 
 const routeColumns = computed<DataTableColumn<RouteOut>[]>(() => [
-  { key: 'kind', label: t('kitchen.routing.columns.kind'), format: (_, r) => t(`kitchen.routing.kind.${r.kind}`) },
-  { key: 'target_name', label: t('kitchen.routing.columns.target'), priority: 1 },
-  { key: 'station_name', label: t('kitchen.routing.columns.station') },
+  { key: 'target_name', label: t('kitchen.routing.columns.target') },
+  { key: 'kind', label: t('kitchen.routing.columns.kind'), priority: 2, format: (_, r) => t(`kitchen.routing.kind.${r.kind}`) },
+  { key: 'station_name', label: t('kitchen.routing.columns.station'), priority: 1 },
 ]);
 const routeActions = computed<DataTableAction<RouteOut>[]>(() =>
   canManage.value ? [{ id: 'remove', label: t('kitchen.routing.remove'), icon: 'close-circle-outline', color: 'danger' }] : [],

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Kitchen → Tickets (WORKBOOK «Pantallas · Comandas»; KITCHEN-F21 to F23): every ticket, live
-// (`kitchen.ticket.list`), newest first, 50 a page. Ticket (its full number YYYYMMDD-NNNN), Destination, Type,
-// Priority, Status, Dishes, Total and Sent; «Search ticket or destination…», filters by type, priority and
+// (`kitchen.ticket.list`), newest first, 50 a page. Ticket («#0013 Table 9»), Type, Priority, Status, Dishes, Total
+// and Sent; «Search ticket or destination…», filters by type, priority and
 // status. Row actions, icon only, only for whoever may and only when the status allows:
 // Fire, Ready, Served, Recall, Reprint and Cancel (in «⋮», asks first with an optional reason). A row opens
 // its detail; «New ticket» opens the form (its type starts at the settings' default).
@@ -76,18 +76,18 @@ const blocked = computed(() => blockingError(error.value));
 const options = (values: readonly string[], prefix: string) => values.map((value) => ({ value, label: t(`${prefix}.${value}`) }));
 
 const columns = computed<DataTableColumn<TicketRowOut>[]>(() => [
-  // The whole number (its end tells one ticket from another), never «20261021-00…».
-  { key: 'number', label: t('kitchen.tickets.columns.number'), sortable: true, priority: 1, minWidth: '9.5rem' },
-  { key: 'label', label: t('kitchen.tickets.columns.label'), format: (_, r) => r.label || '—' },
+  { key: 'number', label: t('kitchen.tickets.columns.number'), sortable: true, format: (_, r) => `#${r.short_number} ${r.label}`.trim() },
   {
     key: 'order_type',
     label: t('kitchen.tickets.columns.type'),
+    priority: 6,
     format: (_, r) => t(`kitchen.orderType.${r.order_type}`),
     filter: { type: 'select', options: options(TYPES, 'kitchen.orderType') },
   },
   {
     key: 'priority',
     label: t('kitchen.tickets.columns.priority'),
+    priority: 3,
     format: (_, r) => t(`kitchen.priority.${r.priority}`),
     filter: { type: 'select', options: options(PRIORITIES, 'kitchen.priority') },
   },
@@ -95,21 +95,24 @@ const columns = computed<DataTableColumn<TicketRowOut>[]>(() => [
     key: 'status',
     label: t('kitchen.tickets.columns.status'),
     sortable: true,
+    priority: 1,
     format: (_, r) => t(`kitchen.status.${r.status}`),
     filter: { type: 'select', options: options(STATUSES, 'kitchen.status') },
   },
-  { key: 'items_count', label: t('kitchen.tickets.columns.items'), align: 'right', format: (_, r) => t('kitchen.card.menuDishes', { n: r.items_count }) },
+  { key: 'items_count', label: t('kitchen.tickets.columns.items'), align: 'right', priority: 5, format: (_, r) => t('kitchen.card.menuDishes', { n: r.items_count }) },
   {
     key: 'total',
     label: t('kitchen.tickets.columns.total'),
     sortable: true,
     align: 'right',
+    priority: 4,
     format: (_, r) => formatMoney(r.total, locale.value, money.value),
   },
   {
     key: 'received_at',
     label: t('kitchen.tickets.columns.received'),
     sortable: true,
+    priority: 2,
     minWidth: '8.5rem',
     format: (_, r) => formatDateTime(r.received_at, locale.value, timezone.value),
   },

@@ -3,7 +3,8 @@
 // a tap on the row) and Delete (asks first; a refusal shows in the dialog). Under it, the routing: what goes
 // to each station, «Route» and «Remove». The actions only for whoever runs the stations.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { route, station } from '../__tests__/kitchen';
@@ -15,6 +16,7 @@ import type { StationOut } from '../operations/stations';
 import StationsPage from './StationsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 
 /** A prop of a mounted component, whatever its type (a generic component's props read as `never`). */
 const prop = (wrapper: { props: () => unknown }, name: string): unknown => (wrapper.props() as Record<string, unknown>)[name];
@@ -51,6 +53,35 @@ describe('StationsPage', () => {
       { edit: 'Edit: Bar', route: 'Route: Bar' },
     ]);
     expect(names('kitchen-routing', ['product-p1', 'category-c1'])).toEqual([{ remove: 'Remove: Burger' }, { remove: 'Remove: Drinks' }]);
+  });
+
+  it('names each route by its product or category first', async () => {
+    const s = await setup();
+    await s.show([GRILL], [BURGER]);
+    expect(columnHeaders(s.routing())).toEqual(['Product or category', 'What', 'Station']);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('a station keeps its name and its actions, and opens with the rest; a route keeps everything', async () => {
+      layOutTables(PHONE_BOX_PX);
+      const s = await setup();
+      await s.show([GRILL], [BURGER]);
+      expect(columnHeaders(s.stations())).toEqual(['Station']);
+      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer', 'In progress', 'Active']);
+      expect(columnHeaders(s.routing())).toEqual(['Product or category', 'What', 'Station']);
+    });
+
+    it('whoever only reads the stations sees how many are in progress and whether each is active', async () => {
+      layOutTables(PHONE_BOX_PX);
+      const s = await setup({ session: EMPLOYEE });
+      await s.show([GRILL], [BURGER]);
+      expect(columnHeaders(s.stations())).toEqual(['Station', 'In progress', 'Active']);
+      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer']);
+    });
   });
 
   it('lists the stations with the old columns and the routing under them', async () => {

@@ -2,6 +2,7 @@
 // the kitchen, newest first — Action, Ticket (its number), Dish, Who, Notes and When (the business's date and
 // time) —, «Search ticket or notes…» and a filter by action. Whoever may not read it is told so.
 import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -9,6 +10,7 @@ import { entry, NOW, SETTINGS } from '../__tests__/kitchen';
 import { errorFrame, flush, type MountOptions, mountKitchen, page, VIEWER } from '../__tests__/mount-kitchen';
 import HistoryPage from './HistoryPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 
 /** A prop of a mounted component, whatever its type (a generic component's props read as `never`). */
 const prop = (wrapper: { props: () => unknown }, name: string): unknown => (wrapper.props() as Record<string, unknown>)[name];
@@ -91,6 +93,20 @@ describe('HistoryPage', () => {
     await s.show([entry('l1')]);
     expect(s.find('kitchen-history-title').text()).toBe('Historial de cocina');
     expect(s.wrapper.text()).toContain('Recibida');
+  });
+});
+
+describe('HistoryPage on a phone', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps what happened and when, and opens with the ticket, the dish, who and the notes', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup();
+    await s.show([entry('l1', { action: 'item_voided', item_name: 'Fries', notes: 'Cold' })]);
+    expect(columnHeaders(s.wrapper)).toEqual(['Action', 'When']);
+    expect(Object.keys(await openRow(s.wrapper, 'l1'))).toEqual(['Ticket', 'Dish', 'Who', 'Notes']);
   });
 });
 

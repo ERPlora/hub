@@ -153,11 +153,11 @@ una a mano, para lo que no pasa por el TPV.
 #### Detalle
 Menú **Cocina → Comandas**. Tabla de todas las comandas, la más nueva primero, 50 por página (otro
 tamaño se elige al pie):
-Comanda (número completo `AAAAMMDD-NNNN`), Destino (la etiqueta), Tipo, Prioridad, Estado, Platos (en palabras:
+Comanda (el número corto y el destino: «#0013 Mesa 9»), Tipo, Prioridad, Estado, Platos (en palabras:
 «2 platos»), Total (en la moneda del negocio, la de su país) y Enviada; buscador «Buscar comanda o destino…» (por número y etiqueta), filtros por Tipo, Prioridad y
-Estado (cada uno, una lista con sus palabras: «En sala», «Urgente», «Por preparar»…), y vista tabla o
-tarjetas. La tarjeta lleva de título el número corto y el destino («#0013 Mesa 9»), el estado en su etiqueta y,
-debajo, cada otro dato con el icono de su columna delante, sin repetir el destino. Acciones por fila, solo icono: «Lanzar», «Lista», «Servida»,
+Estado (cada uno, una lista con sus palabras: «En sala», «Urgente», «Por preparar»…). En una pantalla estrecha es la
+misma tabla: la comanda y sus acciones se quedan, las demás columnas salen una a una (primero el tipo; las últimas,
+el estado y la hora de envío) y se ven al abrir la fila con su flecha. Acciones por fila, solo icono: «Lanzar», «Lista», «Servida»,
 «Recuperar» y «Cancelar» (en el menú «⋮», con confirmación y motivo opcional); solo salen las que el
 perfil puede hacer y se esconden las que el estado no admite. Tocar una fila abre su detalle: los
 platos con la alergia del cliente, su menú, sus suplementos, su estación y su estado. «Nueva comanda» abre el panel
@@ -179,7 +179,7 @@ concreta), En curso (platos por hacer de esa estación) y Activa («Sí»/«No»
 estación…». «Añadir estación» abre el panel con Nombre («p. ej. Plancha»), Color, Destino, Función de
 impresora, Impresora «(opcional)» y Activa. Por fila: «Editar» (también tocando la fila), «Enrutar» (el
 panel del enrutado con esa estación elegida) y «Eliminar», que pregunta «¿Eliminar «<nombre>»?». Debajo, el panel «Enrutado producto/categoría → estación»: la lista de lo que va a cada
-estación (Producto o Categoría, su nombre, la estación) con «Quitar» por fila, y «Enrutar» abre el
+estación (su nombre, si es Producto o Categoría, y la estación) con «Quitar» por fila, y «Enrutar» abre el
 panel para elegir la estación y un producto o una categoría del catálogo («Guardar enrutado»). Vacía:
 «Sin estaciones.» y «Nada enrutado todavía: todo sale en «Sin estación».». Cargando: el esqueleto.
 Error: el de la tabla con reintento; cada rechazo dentro de su formulario o de su diálogo. Las
