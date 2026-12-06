@@ -4,9 +4,11 @@ import { computed, readonly, ref, watch, type Ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
+import { mapConcurrent } from '../lib/mapConcurrent';
 import type { ExpenseRow } from '../operations/expense';
 
 export interface UploadFailure {
+  id: string;
   file: File;
   message: string;
 }
@@ -76,7 +78,7 @@ async function sendFile(state: UploadState, file: File, temporary: string): Prom
   } catch (error) {
     removeDraft(state, temporary);
     state.total.value = Math.max(0, state.total.value - 1);
-    state.failures.value.push({ file, message: error instanceof Error ? error.message : String(error) });
+    state.failures.value.push({ id: crypto.randomUUID(), file, message: error instanceof Error ? error.message : String(error) });
   }
 }
 
@@ -88,7 +90,7 @@ async function addFiles(state: UploadState, files: File[]): Promise<void> {
     state.drafts.value.push(row);
     return { file, id: row.id };
   });
-  await Promise.all(additions.map(({ file, id }) => sendFile(state, file, id)));
+  await mapConcurrent(additions, ({ file, id }) => sendFile(state, file, id), 1);
 }
 
 export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, open: (id: string) => void) {
@@ -103,7 +105,7 @@ export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, open: (id:
   });
   watch(source, (rows) => syncBatch(state, rows), { immediate: true });
   async function retry(failure: UploadFailure): Promise<void> {
-    state.failures.value = state.failures.value.filter((candidate) => candidate !== failure);
+    state.failures.value = state.failures.value.filter((candidate) => candidate.id !== failure.id);
     await addFiles(state, [failure.file]);
   }
   return {

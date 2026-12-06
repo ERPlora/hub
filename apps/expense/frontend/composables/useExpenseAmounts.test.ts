@@ -37,4 +37,32 @@ describe('useExpenseAmounts', () => {
     await flush();
     expect(mounted.wrapper.text()).not.toContain('10000');
   });
+
+  it('reads at most two details at once', async () => {
+    const rows = ref(['e1', 'e2', 'e3', 'e4'].map((id) => expenseRow({ id })));
+    const waiting: ((response: Response) => void)[] = [];
+    let active = 0;
+    let maximum = 0;
+    const Host = defineComponent({ setup: () => ({ amounts: useExpenseAmounts(rows) }), template: '<span />' });
+    await mountExpense(Host, {
+      answers: {
+        '/api/expense/expenses/detail': () => {
+          active += 1;
+          maximum = Math.max(maximum, active);
+          return new Promise<Response>((resolve) => waiting.push((response) => {
+            active -= 1;
+            resolve(response);
+          }));
+        },
+      },
+    });
+    await flush();
+    expect(waiting).toHaveLength(2);
+    waiting[0](Response.json(expenseDetail({ id: 'e1' })));
+    await flush();
+    expect(waiting).toHaveLength(3);
+    for (const release of waiting.slice(1)) release(Response.json(expenseDetail()));
+    await flush();
+    expect(maximum).toBe(2);
+  });
 });
