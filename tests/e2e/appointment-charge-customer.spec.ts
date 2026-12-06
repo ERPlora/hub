@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
@@ -15,7 +15,7 @@ import { cardDeletes, spanishMobile } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { chargeByCard } from './sale-charge-helpers';
 import { checkAtEachSize, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
-import { FLOW_VIEWPORTS, ownerPage, post, rowAction } from './service-helpers';
+import { ownerPage, post, rowAction } from './service-helpers';
 
 const TAG = `e2e Apt Customer ${stamp()}`;
 const DAY = aMonday();

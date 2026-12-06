@@ -5,18 +5,14 @@
 // (`task-settled.spec.ts` shows it with «Task started»), and the capture catches it half in. This keeps such a wait —
 // counting what moves itself, or sleeping a fixed time — out of the Tasks files, and keeps `snap()` on untilStill.
 // own-animation-waits.test.ts holds the same rule for every spec of the e2e.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
+import { E2E_DIR, read, sleeps } from './e2e-sources';
 
 /** The Tasks specs and their helpers (`task-*.ts`), not Vitest's own tests. */
 const taskFiles = (): string[] => readdirSync(E2E_DIR).filter((name) => /^task-.*\.ts$/.test(name) && !name.endsWith('.test.ts'));
-
-const read = (name: string): string => readFileSync(join(E2E_DIR, name), 'utf8');
 
 /**
  * The lines of `source` that count what moves themselves instead of waiting with `untilStill`: asking for animations
@@ -24,11 +20,6 @@ const read = (name: string): string => readFileSync(join(E2E_DIR, name), 'utf8')
  */
 function ownMotionCounts(source: string): string[] {
   return source.split('\n').filter((line) => /\bgetAnimations\(|__overlaysMoving|(?:Will|Did)(?:Present|Dismiss)\b/.test(line));
-}
-
-/** The lines of `source` that sleep a fixed time (`waitForTimeout(`). */
-function sleeps(source: string): string[] {
-  return source.split('\n').filter((line) => /\.waitForTimeout\(/.test(line));
 }
 
 /** The body of `snap()` in `source`, the capture of every flow of Tasks; empty when there is none. */

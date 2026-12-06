@@ -10,7 +10,7 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { shot } from './captures';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { aMonday } from './appointment-helpers';
 import {
@@ -20,7 +20,7 @@ import {
   startDeviceNotices,
   tapNotification,
 } from './device-notice-helpers';
-import { FLOW_VIEWPORTS, ownerPage, post, settled } from './service-helpers';
+import { ownerPage, post, settled } from './service-helpers';
 
 const TAG = 'E2E Apn';
 const RUN = Date.now().toString(36);

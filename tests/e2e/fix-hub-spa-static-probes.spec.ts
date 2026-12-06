@@ -11,10 +11,11 @@ import { expect, test } from '@playwright/test';
 import { uniqueName } from './business';
 import { shot } from './captures';
 import { login } from './login';
+import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
 import { topbarApps } from './topbar';
 import { createViaPage, row } from './demo-items';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 
 const KEY = 'FIX-HUB-SPA-STATIC-PROBES-SET-CSRF-COOKIE';
 const ACCEPTS = ['*/*', 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'];

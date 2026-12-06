@@ -6,7 +6,7 @@
 // with groups opens it) enters at a fifth of its speed (Chrome's own control), and once the Modifiers specs' wait
 // returns nothing may move, asked with the harness's own detector (`exposeMovingInPage`, still.ts), at 390, 834 and
 // 1440. What this file creates — the product `E2E-MST-<run>` and the group «E2E Mod Settled … <run>» — is deleted after it.
-import { type CDPSession, expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -14,7 +14,7 @@ import { hostPage } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { exposeMovingInPage, untilStill } from './still';
+import { moving, playbackRate, untilStill } from './still';
 import { repeatedTop } from './detectors';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { drawerOff, restoreDrawer, stamp } from './sale-helpers';
@@ -73,17 +73,6 @@ test.afterAll(() => {
   cleanInventory();
   restoreDrawer();
 });
-
-/** What moves on the page now, by the detector of still.ts put in the page (`exposeMovingInPage`). */
-async function moving(page: Page): Promise<string[]> {
-  await exposeMovingInPage(page);
-  return page.evaluate(() => (window as unknown as { __movingInPage: () => string[] }).__movingInPage());
-}
-
-/** Every animation of the page at `rate` times its speed. */
-async function playbackRate(devtools: CDPSession, rate: number): Promise<void> {
-  await devtools.send('Animation.setPlaybackRate', { playbackRate: rate });
-}
 
 test('modifier-e2e-wait: after the Modifiers specs’ wait the till’s options sheet has stopped entering, at 390, 834 and 1440', async ({
   browser,

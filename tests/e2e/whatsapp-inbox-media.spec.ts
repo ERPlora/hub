@@ -16,9 +16,9 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A, SAAS } from './stack';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { cleanUp, e2ePhone, metaGraph, metaHandsOver, metaNow, notice, PREFIX, receive, restorePhoto, seedErplora } from './whatsapp-helpers';
 
 test.describe.configure({ mode: 'serial' });

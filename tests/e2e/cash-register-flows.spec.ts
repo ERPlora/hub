@@ -10,7 +10,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
@@ -32,7 +32,7 @@ import {
   shirt,
 } from './cash-register-flows-helpers';
 import { settings } from './cash-register-helpers';
-import { FLOW_VIEWPORTS, offersRowAction, rowAction } from './service-helpers';
+import { offersRowAction, rowAction } from './service-helpers';
 import { dialog, fill } from './inventory-helpers';
 import { oneHeaderOnScreen } from './screen';
 import { discardChanges, expectWaysOutAskOnDirtyForm, type RowActionOpener, type UnsavedFormCase } from './unsaved-back-helpers';

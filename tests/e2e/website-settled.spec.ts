@@ -5,12 +5,12 @@
 // website?» dialog could still be sliding in. Here that dialog enters at a fifth of its speed (Chrome's own
 // control), and once `atRest` returns nothing may move, asked with the harness's own detector (`exposeMovingInPage`,
 // still.ts), at 390, 834 and 1440. The dialog is cancelled each time: the site is not published.
-import { type CDPSession, expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { hostPage } from './login';
 import { A } from './stack';
-import { exposeMovingInPage } from './still';
+import { moving, playbackRate } from './still';
 import { repeatedTop } from './detectors';
 import { atRest } from './website-helpers';
 
@@ -21,17 +21,6 @@ const SIZES = [
   { label: '834', width: 834, height: 1112 },
   { label: '1440', width: 1440, height: 900 },
 ] as const;
-
-/** What moves on the page now, by the detector of still.ts put in the page (`exposeMovingInPage`). */
-async function moving(page: Page): Promise<string[]> {
-  await exposeMovingInPage(page);
-  return page.evaluate(() => (window as unknown as { __movingInPage: () => string[] }).__movingInPage());
-}
-
-/** Every animation of the page at `rate` times its speed. */
-async function playbackRate(devtools: CDPSession, rate: number): Promise<void> {
-  await devtools.send('Animation.setPlaybackRate', { playbackRate: rate });
-}
 
 test('website-e2e: after the website specs’ wait the editor’s «Publish» dialog has stopped entering, at 390, 834 and 1440', async ({
   browser,

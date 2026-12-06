@@ -13,14 +13,14 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { api } from './hub-api';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { aMonday, salonCleanUp } from './appointment-helpers';
 import { cardDeletes } from './customer-helpers';
 import { pickDay, pickTime } from './date-time-fields';
 import { cutLabels } from './field-labels';
-import { FLOW_VIEWPORTS, ownerPage, pick, post, rowAction, settled } from './service-helpers';
+import { ownerPage, pick, post, rowAction, settled } from './service-helpers';
 
 const TAG = 'E2E Apf';
 const RUN = Date.now().toString(36);

@@ -8,12 +8,12 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { openInside } from './router';
 import { drawerOff, restoreDrawer, stamp, tillIsPhone } from './sale-helpers';
-import { cleanUp, FLOW_VIEWPORTS, named, post } from './service-helpers';
+import { cleanUp, named, post } from './service-helpers';
 
 const RUN = stamp();
 const GENERIC = 'service.generic';

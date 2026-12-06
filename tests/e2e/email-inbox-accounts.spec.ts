@@ -9,10 +9,10 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
 import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt } from './email-inbox-helpers';
-import { capturedAtSizes, FLOW_VIEWPORTS, rowAction } from './service-helpers';
+import { capturedAtSizes, rowAction } from './service-helpers';
 
 const ADDRESS = 'citas@salon.example';
 

@@ -11,10 +11,10 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { capturedAtSizes, FLOW_VIEWPORTS, rowAction } from './service-helpers';
+import { capturedAtSizes, rowAction } from './service-helpers';
 import { createProduct, dialog, fill, pick, type Product } from './inventory-helpers';
 import { cleanDocumentsOf, newestSaleOf, shots, stamp } from './sale-helpers';
 

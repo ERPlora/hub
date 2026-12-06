@@ -4,26 +4,17 @@
 // that asks one of them alone misses Ionic's overlays or the toasts (`sale-settled.spec.ts` shows the till's «sold
 // out» toast entering), and so is a fixed sleep; swapping one back would leave every spec green: this keeps them
 // out of the Sales files. own-animation-waits.test.ts holds the same rule for every spec of the e2e.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
+import { E2E_DIR, ownAnimationWaits, read } from './e2e-sources';
 
 /** The fixed sleeps a Sales file keeps on purpose, by file: the dictation's recording time before «Stop» waits for no animation. */
 const SLEEPS: Record<string, number> = { 'sale-speak.spec.ts': 1 };
 
 /** The Sales specs and their helpers (`sale-*.ts`), not Vitest's own tests. */
 const saleFiles = (): string[] => readdirSync(E2E_DIR).filter((name) => /^sale-.*\.ts$/.test(name) && !name.endsWith('.test.ts'));
-
-const read = (name: string): string => readFileSync(join(E2E_DIR, name), 'utf8');
-
-/** The lines of `source` that ask for animations themselves (`getAnimations(`) instead of waiting with `untilStill`. */
-function ownAnimationWaits(source: string): string[] {
-  return source.split('\n').filter((line) => /\bgetAnimations\(/.test(line));
-}
 
 /** How many fixed sleeps (`waitForTimeout(`) `source` has. */
 function sleeps(source: string): number {

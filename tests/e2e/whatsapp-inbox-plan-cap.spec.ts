@@ -19,11 +19,11 @@ import { expect, type Page, test } from '@playwright/test';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { upgradeLandsInside } from './plan-upgrade';
 import { psql } from './psql';
 import { A, SAAS } from './stack';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { messageSends } from './whatsapp-graph-answers';
 import {
   cleanUp,

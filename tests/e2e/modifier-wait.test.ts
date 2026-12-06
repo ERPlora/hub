@@ -5,28 +5,14 @@
 // passing for still), and swapping one back would leave every spec green: this keeps them out of the Modifiers files,
 // and no fixed sleep (`waitForTimeout(`) takes their place. own-animation-waits.test.ts holds the same rule for every
 // spec of the e2e.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
+import { E2E_DIR, ownAnimationWaits, read, sleeps } from './e2e-sources';
 
 /** The Modifiers specs and their helpers (`modifier-*.ts`), not Vitest's own tests. */
 const modifierFiles = (): string[] => readdirSync(E2E_DIR).filter((name) => /^modifier-.*\.ts$/.test(name) && !name.endsWith('.test.ts'));
-
-const read = (name: string): string => readFileSync(join(E2E_DIR, name), 'utf8');
-
-/** The lines of `source` that ask for animations themselves (`getAnimations(`) instead of waiting with `untilStill`. */
-function ownAnimationWaits(source: string): string[] {
-  return source.split('\n').filter((line) => /\bgetAnimations\(/.test(line));
-}
-
-/** The lines of `source` that sleep a fixed time (`waitForTimeout(`). */
-function sleeps(source: string): string[] {
-  return source.split('\n').filter((line) => /\.waitForTimeout\(/.test(line));
-}
 
 describe('the Modifiers specs wait with untilStill() of still.ts', () => {
   it('there are Modifiers specs to look at', () => {

@@ -6,23 +6,17 @@ import { expect, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
-
-const SIZES = [
-  { name: '390', width: 390, height: 844 },
-  { name: '834', width: 834, height: 1112 },
-  { name: '1440', width: 1440, height: 900 },
-] as const;
 
 const LINKS = [
   { path: '/settings#data', tab: 'tab-data', shown: 'data-sections' },
   { path: '/system#usage', tab: 'tab-usage', shown: 'system-usage-row-devices' },
 ] as const;
 
-for (const size of SIZES) {
-  test(`a link to a tab opened without a session lands on that tab after erplora.com, at ${size.name}`, async ({
+for (const size of THREE_SIZES) {
+  test(`a link to a tab opened without a session lands on that tab after erplora.com, at ${size.label}`, async ({
     browser,
   }) => {
     for (const link of LINKS) {
@@ -36,7 +30,7 @@ for (const size of SIZES) {
         await expect(shown(page).getByTestId(link.shown).first()).toBeVisible();
         if (link.path === '/system#usage') {
           await untilStill(page);
-          await page.screenshot({ path: shot(`APP-BASE-3-BASE-G52-deep-link-${size.name}`), fullPage: true });
+          await page.screenshot({ path: shot(`APP-BASE-3-BASE-G52-deep-link-${size.label}`), fullPage: true });
         }
       } finally {
         await context.close();

@@ -6,12 +6,12 @@
 // with the harness's own detector (`exposeMovingInPage`, still.ts), at 390, 834 and 1440. The answer to «Start» is
 // held until the click's own motion (the row's «⋮» menu leaving, where the row folds its actions) has ended at full
 // speed: the toast is the only thing entering slowly. What a run creates is named «E2E Task …» and deleted after it.
-import { type CDPSession, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { exposeMovingInPage, untilStill } from './still';
+import { moving, playbackRate, untilStill } from './still';
 import { rowAction } from './service-helpers';
 import { cleanUp, FLOW_VIEWPORTS, named, post, rowOf, signedIn, snap, VIEWPORTS } from './task-helpers';
 import { toastSaying } from './toast-helpers';
@@ -23,17 +23,6 @@ const SET_STATUS = '**/api/task/tasks/set_status';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
-
-/** What moves on the page now, by the detector of still.ts put in the page (`exposeMovingInPage`). */
-async function moving(page: Page): Promise<string[]> {
-  await exposeMovingInPage(page);
-  return page.evaluate(() => (window as unknown as { __movingInPage: () => string[] }).__movingInPage());
-}
-
-/** Every animation of the page at `rate` times its speed. */
-async function playbackRate(devtools: CDPSession, rate: number): Promise<void> {
-  await devtools.send('Animation.setPlaybackRate', { playbackRate: rate });
-}
 
 /** Holds every «Start» the page sends until the returned function is called. */
 async function holdStart(page: Page): Promise<() => void> {

@@ -10,10 +10,10 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { onSaas } from './problems';
 import { A, SAAS } from './stack';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, pushChannel, receive, restorePhoto } from './whatsapp-helpers';
 
 test.beforeAll(keepPhoto);

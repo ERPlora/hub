@@ -5,32 +5,18 @@
 // the till's menu sheet pass for still), or only waited two frames. Swapping one back would leave every spec green:
 // this keeps them from coming back in the Menus files, and no fixed sleep (`waitForTimeout(`) takes their place. The
 // same rule for every spec of the e2e is own-animation-waits.test.ts's.
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-const E2E_DIR = dirname(fileURLToPath(import.meta.url));
+import { E2E_DIR, ownAnimationWaits, read, sleeps } from './e2e-sources';
 
 /** The Menus specs and their helpers (`combo-*.ts`), not Vitest's own tests. */
 const comboFiles = (): string[] => readdirSync(E2E_DIR).filter((name) => /^combo-.*\.ts$/.test(name) && !name.endsWith('.test.ts'));
 
-const read = (name: string): string => readFileSync(join(E2E_DIR, name), 'utf8');
-
-/** The lines of `source` that ask for animations themselves (`getAnimations(`) instead of waiting with `untilStill`. */
-function ownAnimationWaits(source: string): string[] {
-  return source.split('\n').filter((line) => /\bgetAnimations\(/.test(line));
-}
-
 /** The lines of `source` that wait for frames themselves (`requestAnimationFrame(`) instead of with `painted`. */
 function ownFrameWaits(source: string): string[] {
   return source.split('\n').filter((line) => /\brequestAnimationFrame\(/.test(line));
-}
-
-/** The lines of `source` that sleep a fixed time (`waitForTimeout(`). */
-function sleeps(source: string): string[] {
-  return source.split('\n').filter((line) => /\.waitForTimeout\(/.test(line));
 }
 
 describe('the Menus specs wait with untilStill() of still.ts', () => {

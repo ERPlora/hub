@@ -9,8 +9,9 @@ import { expect, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { login } from './login';
+import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { topbarApps } from './topbar';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { A, STACK } from './stack';
 
 interface Posted {

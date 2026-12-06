@@ -37,7 +37,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `login-trip.ts` | el viaje del login por el SaaS, vigilado paso a paso (`watchTrip`, `shellOrSaas`, `alongTheTrip`), y cuánto espera cada paso (`runningTimeout`) |
 | `saas-sign-in.ts` | el lado del SaaS: las cuentas `OWNER` y `EMPLOYEE` (`Credentials`), su formulario de entrada y el código que manda por correo (`SAAS_SIGN_IN`, `SAAS_CODE`, `MAIL_DIR`, `signInWithCode`) |
 | `page-on-view.ts` | la página a la vista (`shown`, `testid`), los tres tamaños de siempre (`THREE_SIZES`), `scrolledTo` y `horizontalOverflow` |
-| `still.ts` | la espera de «nada se mueve» (`settled`, `untilStill`, `painted`, `exposeMovingInPage`) |
+| `still.ts` | la espera de «nada se mueve» (`settled`, `untilStill`, `painted`, `exposeMovingInPage`), y lo que se mueve ahora o a otra velocidad para las specs que miden esa espera (`moving`, `playbackRate`) |
 | `captures.ts` | las capturas (`capture`, `shot`) y las medidas para el informe (`record`) |
 | `app-commands.ts` | las apps de la spec, con los comandos de Apps (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`, `APP_SET_UP_MS`) |
 | `psql.ts` | el SQL de una spec en las bases de la pila, cada sentencia donde viven sus tablas (`psql`), y las personas que lee allí (`usernamesOf`, `hubUserIdOf`) |

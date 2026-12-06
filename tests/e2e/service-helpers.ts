@@ -25,13 +25,6 @@ export const VIEWPORTS = {
   phone: { width: 390, height: 844 },
 } as const;
 
-/** The three sizes every flow with a screen is walked and captured at. */
-export const FLOW_VIEWPORTS = [
-  { label: '390', width: 390, height: 844 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '1440', width: 1440, height: 900 },
-] as const;
-
 /** Waits until nothing moves and the page is painted: still.ts's, the one every spec takes. */
 export { settled } from './still';
 

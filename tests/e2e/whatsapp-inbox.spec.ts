@@ -20,13 +20,13 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { capture, shot } from './captures';
 import { hostPage, login } from './login';
-import { shown, testid } from './page-on-view';
+import { shown, testid, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A, SAAS } from './stack';
 import { cleanUp as cleanUpCards } from './customer-helpers';
-import { filterBy, FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { filterBy, noHorizontalScroll, settled } from './service-helpers';
 import {
   cleanUp,
   e2ePhone,

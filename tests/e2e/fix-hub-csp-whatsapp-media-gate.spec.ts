@@ -9,8 +9,9 @@ import { execFileSync } from 'node:child_process';
 import { expect, type Page, type Response, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { HUB_DIR } from './paths';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { A, STACK } from './stack';
 
 /** The registry's rows of this file's hubs, one per gate (base.registry.refusal). */

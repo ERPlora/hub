@@ -8,10 +8,10 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage, login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
 import { drawerOff, linesOf, openTillCart, restoreDrawer, tillGrid, tillReady } from './sale-helpers';
-import { cleanUp, FLOW_VIEWPORTS, named, post } from './service-helpers';
+import { cleanUp, named, post } from './service-helpers';
 
 const turnedOn: string[] = [];
 

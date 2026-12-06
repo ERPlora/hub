@@ -1,5 +1,5 @@
 // The one wait of every spec: until nothing moves on screen and the page is painted as it is now.
-import { expect, type Page } from '@playwright/test';
+import { type CDPSession, expect, type Page } from '@playwright/test';
 
 import { movingInPage } from './detectors';
 
@@ -52,4 +52,15 @@ export async function painted(page: Page): Promise<void> {
 export async function settled(page: Page): Promise<void> {
   await untilStill(page);
   await painted(page);
+}
+
+/** What moves on the page now, by the detector `exposeMovingInPage` puts in the page. */
+export async function moving(page: Page): Promise<string[]> {
+  await exposeMovingInPage(page);
+  return page.evaluate(() => (window as unknown as { __movingInPage: () => string[] }).__movingInPage());
+}
+
+/** Every animation of the page at `rate` times its speed. */
+export async function playbackRate(devtools: CDPSession, rate: number): Promise<void> {
+  await devtools.send('Animation.setPlaybackRate', { playbackRate: rate });
 }

@@ -12,7 +12,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { api } from './hub-api';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { voucherWithNoCustomer } from './service-helpers';
@@ -20,7 +20,6 @@ import {
   cleanUp,
   clearFilters,
   filterBy,
-  FLOW_VIEWPORTS,
   named,
   noHorizontalScroll,
   ownerPage,

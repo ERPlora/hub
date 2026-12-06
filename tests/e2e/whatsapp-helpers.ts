@@ -51,9 +51,10 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 
 import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { capture } from './captures';
+import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { ARTIFACTS, HUB_DIR, REPO_DIR } from './paths';
 import { psql } from './psql';
-import { capturedAtSizes, FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { capturedAtSizes, noHorizontalScroll, settled } from './service-helpers';
 import { SAAS, STACK } from './stack';
 import { GRAPH_PORT_OFFSET, META_APP, NUMBER_ID, PROBE_CODE, WABA_ID } from './whatsapp-graph-answers';
 import { configProblem, type DoorAnswer, type ErploraRun, graphProblem } from './whatsapp-graph-erplora';

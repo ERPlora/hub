@@ -12,13 +12,14 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A, B } from './stack';
 import { aMonday } from './appointment-helpers';
 import { removeBusinessLogo, setBusinessLogo } from './business-logo';
 import { pickDay } from './date-time-fields';
 import { cast, keepTheBusiness } from './online-booking-helpers';
-import { FLOW_VIEWPORTS, noHorizontalScroll, ownerPage, post } from './service-helpers';
+import { noHorizontalScroll, ownerPage, post } from './service-helpers';
 
 const TAG = 'E2E PB';
 const RUN = Date.now().toString(36);

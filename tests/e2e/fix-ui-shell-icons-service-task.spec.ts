@@ -13,12 +13,11 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
-import { scrolledTo, shown } from './page-on-view';
+import { scrolledTo, shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import {
   cleanUp as cleanServices,
-  FLOW_VIEWPORTS,
   iconPaint,
   named,
   ownerPage,

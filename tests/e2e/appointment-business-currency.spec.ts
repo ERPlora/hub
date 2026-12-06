@@ -11,10 +11,10 @@ import { registerBusinessIn, registrationOf, type Registration } from './busines
 import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage, login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
 import { settled } from './still';
-import { cleanUp, FLOW_VIEWPORTS, named, noHorizontalScroll, post } from './service-helpers';
+import { cleanUp, named, noHorizontalScroll, post } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
 const KEY = 'APPOINTMENT-BUSINESS-CURRENCY';
