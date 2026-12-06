@@ -1,7 +1,7 @@
 // Price Lists, flow by flow, in Chrome against the real Inventory and Customers apps (apps/pricing/WORKBOOK.md),
 // each flow with its screenshots at 390, 834 and 1440:
 //   - PRICING-F01: the lists, searched; «Inactive» shows the deactivated one; both sections have their
-//     title and, on a phone, a card says the list's name once;
+//     title and, on a phone, a row says the list's name once and its long code waits whole under it;
 //   - PRICING-F02: «+» creates a list; on a phone, a repeated code is said under «Code», in sight, and nothing
 //     is created;
 //   - PRICING-F03: «Edit» opens «Editing price list — <name>» with what it has; the row shows the change;
@@ -60,7 +60,7 @@ test('PRICING-F01: the lists, searched and filtered by status, on every screen s
   // flow: PRICING-F01
   const s = stamp();
   await login(page, A, '/pricing/lists');
-  // A long code (up to 50 characters) stays inside its card on a phone.
+  // A long code (up to 50 characters) stays inside its opened row on a phone.
   const wholesale = await newList(page, s, 'WHOLESALEMEMBERSSUMMER2026');
   const summer = await newList(page, s, 'SUMMER', { valid_from: '2026-07-01', valid_until: '2026-08-31' });
   await post(page.context(), '/pricing/price_lists/deactivate', { id: summer.id }, 200);
@@ -85,13 +85,16 @@ test('PRICING-F01: the lists, searched and filtered by status, on every screen s
   await expect(row(page, LISTS, wholesale.code)).toBeVisible();
   await expect(row(page, LISTS, summer.code)).toBeVisible();
 
-  // On a phone, the lists are cards that say their name once.
+  // On a phone, the same table: a row says the list's name once, and its code waits whole under it.
   await page.setViewportSize({ width: 390, height: 844 });
-  const card = row(page, LISTS, wholesale.code);
-  await expect(card).toBeVisible();
-  await expect(card.getByText(wholesale.name, { exact: true })).toHaveCount(1);
-  const overflow = await card.evaluate((box) => box.scrollWidth - box.clientWidth);
-  expect(overflow, `the card overflows by ${overflow}px`).toBeLessThanOrEqual(0);
+  const named = row(page, LISTS, wholesale.name);
+  await expect(named).toBeVisible();
+  await expect(named.getByText(wholesale.name, { exact: true })).toHaveCount(1);
+  await named.locator('.data-table__expand').click();
+  const opened = shown(page).locator(`[data-testid=${LISTS}-row-detail][data-id="${wholesale.id}"]`);
+  await expect(opened).toContainText(wholesale.code);
+  const overflow = await opened.evaluate((box) => box.scrollWidth - box.clientWidth);
+  expect(overflow, `the opened row overflows by ${overflow}px`).toBeLessThanOrEqual(0);
 });
 
 test('PRICING-F02: a new list, and a repeated code said under Code in sight on a phone', async ({ page }) => {
