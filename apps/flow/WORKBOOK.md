@@ -126,7 +126,8 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
   haga nada. Lleva el botón **¿Cómo funciona esto?** y las tarjetas en «Cualquier negocio», «Peluquería y
   estética» y «Bares y restaurantes»; debajo, una sección **Viene con …** por cada app que trae
   automatizaciones hechas (hoy, «Citas», «Reservas online» y «Bandeja de WhatsApp»), con sus tarjetas, su estado («Activa»,
-  «En pausa», «Versión nueva») y **Encenderla**, **Ponerla en pausa**, **Verla** y **Restaurar la de
+  «En pausa», «Versión nueva», cada etiqueta en una sola línea en los tres tamaños: lo que cede el sitio es el texto
+  de la tarjeta) y **Encenderla**, **Ponerla en pausa**, **Verla** y **Restaurar la de
   fábrica** (FLOW-F33 a F35); al final, la línea de lo que falta («Hay automatizaciones ocultas: necesitan
   Tareas.») (FLOW-F04).
 
@@ -493,7 +494,10 @@ Entra: las acciones y consultas de las apps activas, el último aviso real de es
 pasos anteriores. Los datos se nombran en el idioma de la pantalla («Número de venta», «Teléfono del
 cliente») y con la palabra de la app que los tiene («Sección», como en Ventas / TPV; «Cambio temporal», como
 en Horarios), nunca con su nombre interno; las acciones y las consultas, también («Crear un cambio temporal»,
-nunca una «excepción»).
+nunca una «excepción»). Un dato al que su acción da un nombre propio se llama así, también lo que deja un paso, y
+nunca con el sentido que el mismo nombre tiene en otra app: a quién se envió un correo es «Para», como en cualquier
+programa de correo, y no el «Hasta» de unas fechas; el orden de una lista o el puesto de una categoría o de un rol
+es «Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
 de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso. Si «¿Qué dato?» se

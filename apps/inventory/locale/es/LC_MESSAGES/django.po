@@ -534,3 +534,6 @@ msgstr "Mover stock: recibir, contar y dar de baja"
 
 msgid "Change the settings"
 msgstr "Cambiar los ajustes"
+
+msgid "Sort order"
+msgstr "Orden"

@@ -109,7 +109,9 @@ class ConversationListIn(PageIn):
         description="Only those whose last email from the other side came on this day (YYYY-MM-DD, on the business's "
         "clock) or later.",
     )
-    order: Literal["newest", "oldest"] = Field("newest", description="newest (latest activity first) or oldest.")
+    order: Literal["newest", "oldest"] = Field(
+        "newest", title=gettext_noop("Sort order"), description="newest (latest activity first) or oldest."
+    )
 
     @field_validator("assigned")
     @classmethod

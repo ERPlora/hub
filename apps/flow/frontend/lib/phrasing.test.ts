@@ -279,3 +279,24 @@ describe('«Ask the assistant» in words (FLOW-F37, F38)', () => {
 
 
 });
+
+describe('a datum by the words its own action gives it (FLOW-F11)', () => {
+  const datum = (name: string, title: string | null) => ({ name, type: 'string', required: false, description: '', choices: [], title });
+  const LIST = { name: 'email_inbox.conversation.list', kind: 'query', app: 'email_inbox', app_name: 'Email inbox', description: '', fields: [datum('order', 'Orden'), datum('search', null)], outputs: [] };
+  const READ = { name: 'email_inbox.message.get', kind: 'query', app: 'email_inbox', app_name: 'Email inbox', description: '', fields: [], outputs: ['to', 'item', 'item.order'], output_titles: { to: 'Para', 'item.order': 'Orden' } };
+  const catalog = { ...CATALOG, actions: [...CATALOG.actions, LIST, READ] } as CatalogOut;
+
+  it('the words of its action go before the common word, never another app’s sense of the name', () => {
+    const p = phrasing('es');
+    expect(fieldLabel('order', p, catalog.actions.at(-2))).toBe('Orden');
+    expect(fieldLabel('order', p)).toBe('Pedido');
+    expect(fieldLabel('search', p, catalog.actions.at(-2))).toBe(fieldLabel('search', p));
+  });
+
+  it('what a step leaves goes by the words its action gives it, also inside another datum', () => {
+    const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'email_inbox.message.get', params: {}, result: 'first' }];
+    expect(pathLabel('steps.s1.to', steps, catalog, phrasing('es'))).toBe('1. Leer un correo › Para');
+    expect(pathLabel('steps.s1.item.order', steps, catalog, phrasing('es'))).toBe(`1. Leer un correo › ${fieldLabel('item', phrasing('es'))} › Orden`);
+    expect(pathLabel('steps.s1.to', steps, CATALOG, phrasing('es'))).toBe('1. Leer un correo › Hasta');
+  });
+});

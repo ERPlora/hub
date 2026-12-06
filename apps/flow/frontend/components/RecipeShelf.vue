@@ -307,10 +307,12 @@ async function backToFactory(recipe: RecipeOut): Promise<void> {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* The labels keep their width, one under the other: the card's text is what gives way. */
 .flow-recipes__pills {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 0.3rem;
 }
 .flow-recipes__summary,

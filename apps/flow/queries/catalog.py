@@ -5,7 +5,7 @@ import importlib
 from importlib.util import find_spec
 
 from django.utils import translation
-from live.assistant import description, risk
+from live.assistant import description, own_title, risk
 from live.context import OperationContext, Scope
 from live.meta import LiveAppConfig, module_configs
 from live.operations import Operation, operation, registry
@@ -200,6 +200,7 @@ def action_fields(op: Operation) -> list[dict]:
                 or prop.get("description", ""),
                 "choices": choices,
                 "by_id": by_id(name, props, optional),
+                "title": own_title(name, prop.get("title")),
             }
         )
     return fields
@@ -250,6 +251,13 @@ def action_outputs(op: Operation) -> list[str]:
     if op.kind == "query":
         names += [name for name in ("found", "count") if name not in names]
     return names
+
+
+def output_titles(op: Operation) -> dict[str, str]:
+    """The words ``op`` gives what a step of it leaves, by path (``step_data``), in the active language: only the data it
+    names itself; the rest goes by the editor's common word."""
+    titles = {path: own_title(path.rsplit(".", 1)[-1], prop.get("title")) for path, prop in step_data(op).items()}
+    return {path: words for path, words in titles.items() if words}
 
 
 def in_part(data: CatalogIn, app: str, name: str) -> bool:
@@ -312,6 +320,7 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "description": description(op),
         "fields": action_fields(op),
         "outputs": action_outputs(op),
+        "output_titles": output_titles(op),
         "assistant": hub_assistant.tools.is_tool(op),
         "ask_first": asks_first(op),
     }

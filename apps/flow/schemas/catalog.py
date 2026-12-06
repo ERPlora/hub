@@ -52,6 +52,11 @@ class FieldOut(Schema):
         description="The datum that takes by its id the record this one says in words: the action takes it either way, "
         "never both (`assigned_to_id` for `assignee`, `id` for `task`).",
     )
+    title: str | None = Field(
+        None,
+        description="The words its action gives this datum itself, in the reader's language; none: it goes by the "
+        "editor's common word for its name.",
+    )
 
 
 class CatalogActionOut(Schema):
@@ -65,6 +70,11 @@ class CatalogActionOut(Schema):
         description="What a step of it leaves for the later ones, by its path below the step (`steps.<id>.<path>`): "
         "its fields, each object among them followed by what it holds (`item`, `item.unit_price`), never what is inside "
         "a list; and a read's `found` and `count`."
+    )
+    output_titles: dict[str, str] = Field(
+        default_factory=dict,
+        description="The words it gives what it leaves itself, by path, in the reader's language; a path without them "
+        "goes by the editor's common word.",
     )
     #: Whether «Ask the assistant» may use it (its ``ai=`` offers it to the assistant).
     assistant: bool = False

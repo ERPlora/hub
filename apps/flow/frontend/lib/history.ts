@@ -5,7 +5,7 @@
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import type { LogEntry } from '../operations/runs';
-import { actionLabel, describeClause, describeDuration, describeStep, fieldLabel, formatDate, type Phrasing, quoted } from './phrasing';
+import { actionIn, actionLabel, describeClause, describeDuration, describeStep, fieldLabel, formatDate, type Phrasing, quoted } from './phrasing';
 
 /** What a line is said with: the automation's steps, the catalog and the words of the screen. */
 export interface LogWords {
@@ -67,7 +67,10 @@ const LINES: Partial<Record<LogEntry['outcome'], Line>> = {
   assistant_answered: (_, w) => w.p.t('flow.history.log.assistantAnswered'),
   assistant_proposed: (entry, w) => w.p.t('flow.history.log.assistantProposed', { action: action(entry, w), date: until(entry, w) }),
   assistant_pinned_empty: (entry, w) =>
-    w.p.t('flow.history.log.assistantPinnedEmpty', { action: action(entry, w), fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, w.p), w.p)).join(', ') }),
+    w.p.t('flow.history.log.assistantPinnedEmpty', {
+      action: action(entry, w),
+      fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, w.p, actionIn(w.catalog, entry.operation)), w.p)).join(', '),
+    }),
   skipped: (entry, w) => w.p.t('flow.history.log.skipped', { clauses: clauses(entry, w) }),
 };
 

@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 from apps.email_inbox.schemas.conversations import ConversationPageIn, Page
@@ -50,7 +51,9 @@ class MessageOut(Schema):
         "whoever does not see the customers' contact details)."
     )
     from_address: str | None = Field(description="The sender's address.", json_schema_extra=CUSTOMER_CONTACT)
-    to: list[MessageAddressOut] | None = Field(description="Whom it was sent to.", json_schema_extra=CUSTOMER_CONTACT)
+    to: list[MessageAddressOut] | None = Field(
+        title=gettext_noop("Sent to"), description="Whom it was sent to.", json_schema_extra=CUSTOMER_CONTACT
+    )
     cc: list[MessageAddressOut] | None = Field(description="Who had a copy.", json_schema_extra=CUSTOMER_CONTACT)
     reply_to: list[MessageAddressOut] | None = Field(
         description="Where its sender asks for the reply, if not to themself.", json_schema_extra=CUSTOMER_CONTACT
