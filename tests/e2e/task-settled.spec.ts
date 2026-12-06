@@ -76,7 +76,7 @@ test('task-e2e-wait: after snap() the «Task started» notice has stopped enteri
 
       await page.unroute(SET_STATUS);
       await playbackRate(devtools, 1);
-      await expect(rowOf(page, 'task-tasks', title)).toContainText('In Progress');
+      await expectRowShows(page, 'task-tasks', task.id, 'In Progress');
       // Off the stack: with the pointer over it, its toasts stay until the pointer leaves.
       await page.mouse.move(0, 0);
       await expect(notice).toBeHidden({ timeout: 15_000 });

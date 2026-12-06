@@ -77,6 +77,14 @@ describe('what the business’s country requires on (hub#997)', () => {
     expect(switchState(m, 'sale').disabled).toBe(false);
   });
 
+  // The small pill of the Hub's other lists: on a phone, or beside the assistant, the narrow «Status» column holds
+  // «Desactivada» or «Obligatoria» on one line instead of breaking the word.
+  it('the state and the country’s label are small pills, as in the other lists', async () => {
+    const m = await open('/apps#all');
+    await m.result(m.call, 'base.app.list', MINE);
+    expect([state(m, 'verifactu').attributes('data-size'), label(m, 'verifactu').attributes('data-size')]).toEqual(['sm', 'sm']);
+  });
+
   it('one off is labelled too in «Add apps», still «Off» and offered to turn on', async () => {
     const m = await open('/apps#all');
     await m.result(m.call, 'base.app.list', MINE);

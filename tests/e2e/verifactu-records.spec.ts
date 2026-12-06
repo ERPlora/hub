@@ -18,6 +18,7 @@ import { A, api, capture, login, psql, record as recordMetrics, saveSessionForTh
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, shots, stamp } from './sale-helpers';
+import { openedRow } from './opened-row';
 import { CELL_VIEWPORTS, clippingAncestor, correctionCell, expectCorrectionBeside, openRecord, recordOf, type RecordOut } from './verifactu-records-helpers';
 
 const RUN = stamp();
@@ -229,8 +230,10 @@ test('VERIFACTU-F24: a rejection is listed «Pending correction» and, corrected
   const layouts: string[] = [];
   for (const viewport of CELL_VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await expect(link).toBeVisible();
-    await link.scrollIntoViewIfNeeded();
+    // In the row or, where the status waits under it, in the opened row.
+    const shownLink = (await openedRow(page, rejected)).locator('[data-testid=verifactu-records-correction-corrected]').first();
+    await expect(shownLink).toBeVisible();
+    await shownLink.scrollIntoViewIfNeeded();
     const cell = await correctionCell(page, rejected);
     recordMetrics(`hub-865-records-corrected-${viewport.label}`, cell);
     layouts.push(expectCorrectionBeside(cell, viewport.label));

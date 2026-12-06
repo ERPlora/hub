@@ -400,12 +400,14 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
         </template>
         <template #state="{ row }">
           <StatusPill
+            size="sm"
             data-testid="apps-state"
             :tone="stateTone(row as AppRow)"
             :label="stateLabel(row as AppRow)"
           />
           <StatusPill
             v-if="(row as AppRow).mandatory"
+            size="sm"
             data-testid="apps-mandatory"
             tone="info"
             :label="mandatoryLabel"
