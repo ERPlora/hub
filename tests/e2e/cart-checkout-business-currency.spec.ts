@@ -12,6 +12,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, horizontalOverflow, psql, registerBusinessIn, registrationOf, type Registration, settled, shot, shown } from './helpers';
 import { type Cart, cleanUp, code, FLOW_VIEWPORTS, listShown, type Order, post, rowOf, signedIn } from './cart-checkout-helpers';
+import { expectRowShows, openedRow } from './opened-row';
 
 const KEY = 'FIX-HUB-CART_CHECKOUT-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
 /** One line of 2 × 12,50 in złoty, as a till in Poland writes it in English: «zł 25.00». */
@@ -100,15 +101,15 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       const id = await newCart(page, session);
       expect(currencyOf(id), 'a cart created from the screen is born in the business’s currency').toBe('PLN');
       const polish = rowOf(page, 'cart-checkout-carts', id);
-      await expect(polish).toContainText(ZLOTY_0);
+      await expectRowShows(page, 'cart-checkout-carts', id, ZLOTY_0);
 
       await lineOf(context, session, '2');
-      await expect(polish).toContainText(ZLOTY_25);
-      await expect(polish).not.toContainText('€');
+      await expectRowShows(page, 'cart-checkout-carts', id, ZLOTY_25);
+      await expect((await openedRow(page, polish)).filter({ hasText: '€' })).toHaveCount(0);
       // Created in Spain: it stays in euros.
       const older = rowOf(page, 'cart-checkout-carts', spanish.cart);
-      await expect(older).toContainText(EUROS_12);
-      await expect(older).not.toContainText('zł');
+      await expectRowShows(page, 'cart-checkout-carts', spanish.cart, EUROS_12);
+      await expect((await openedRow(page, older)).filter({ hasText: 'zł' })).toHaveCount(0);
 
       // «Total from» is typed in złoty, with its symbol: «20 zł» leaves the Polish cart (25) and not the Spanish one (12,50).
       await totalFrom(page, '20 zł');
@@ -124,9 +125,9 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       await page.goto(`${A}/cart_checkout/orders`);
       await listShown(page, 'cart-checkout-orders');
       const polishOrder = rowOf(page, 'cart-checkout-orders', order.id);
-      await expect(polishOrder).toContainText(ZLOTY_25);
-      await expect(polishOrder).not.toContainText('€');
-      await expect(rowOf(page, 'cart-checkout-orders', spanish.order)).toContainText(EUROS_12);
+      await expectRowShows(page, 'cart-checkout-orders', order.id, ZLOTY_25);
+      await expect((await openedRow(page, polishOrder)).filter({ hasText: '€' })).toHaveCount(0);
+      await expectRowShows(page, 'cart-checkout-orders', spanish.order, EUROS_12);
       await capture(page, `${KEY}-orders-${width}`);
     } finally {
       await context.close();
