@@ -14,8 +14,8 @@ import { THREE_SIZES } from './screen';
 test.afterAll(() => cleanUp());
 
 const LANGUAGES = [
-  { code: 'en', read: 'Look for customers', datum: 'Birthday on' },
-  { code: 'es', read: 'Buscar clientes', datum: 'Cumpleaños el día' },
+  { code: 'en', read: 'Look for customers', app: 'Customers', datum: 'Birthday on' },
+  { code: 'es', read: 'Buscar clientes', app: 'Clientes', datum: 'Cumpleaños el día' },
 ] as const;
 
 test('the list brings whose birthday falls on a day, whatever the year', async ({ browser }) => {
@@ -43,7 +43,7 @@ for (const language of LANGUAGES) {
     test(`the editor offers the day of the birthday as «${language.datum}» at ${at}`, async ({ browser }) => {
       await withAppsOn({ browser, viewport: size, apps: ['customer'] }, async (page) => {
         const editor = await newAutomationIn(page, language.code);
-        await lookUp(editor, 's1', { operation: 'customer.customer.list', said: language.read });
+        await lookUp(editor, 's1', { operation: 'customer.customer.list', said: `${language.read} ${language.app}` });
         await choose(page, 'flow-step-addinfo-s1', language.datum);
         const datum = editor.locator('[data-testid=flow-step-param-s1-birthday_on]');
         await expect(datum).toContainText(language.datum);
