@@ -1,11 +1,11 @@
 // hub#687: the business's clock on a screen, as `base.business.get` says it (the hub's zone): followed live, one
 // subscription for the whole tab however many pieces ask, and unknown until the business answers: never a zone written
 // by hand.
-import { afterEach, describe, expect, it } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, effectScope, h } from 'vue';
 
 import { business, BYE, errorFrame, flush, HELLO, mountBase } from '../__tests__/mount-base';
-import { todayIn, useBusinessClock, useBusinessZone, wallClockIn } from './zone';
+import { todayIn, useBusinessClock, useBusinessZone, useMinuteClock, wallClockIn } from './zone';
 
 const Probe = defineComponent({
   setup() {
@@ -42,6 +42,24 @@ describe('wallClockIn', () => {
   it('is the device’s clock while the zone is not known, or is none the browser knows', () => {
     const device = new Date(NIGHT.getTime() - NIGHT.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
     expect([wallClockIn(undefined, NIGHT), wallClockIn('Mars/Olympus', NIGHT)]).toEqual([device, device]);
+  });
+});
+
+describe('useMinuteClock', () => {
+  it('is the time now, a minute later each minute, and stops ticking when what asked for it goes', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-06T09:00:00Z'));
+      const scope = effectScope();
+      const clock = scope.run(() => useMinuteClock())!;
+      expect(clock.value.toISOString()).toBe('2026-12-06T09:00:00.000Z');
+      vi.advanceTimersByTime(60_000);
+      expect(clock.value.toISOString()).toBe('2026-12-06T09:01:00.000Z');
+      scope.stop();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

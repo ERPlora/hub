@@ -5,6 +5,7 @@
 // flow: ATTENDANCE-F07 ATTENDANCE-F08 ATTENDANCE-F09
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { removeTagged } from './attendance-helpers';
 import { pickDayTime, timeAsShown } from './date-time-fields';
 import { A, api, capture, login, psql, shown, signedInSpanish } from './helpers';
 import { THREE_SIZES } from './screen';
@@ -13,7 +14,6 @@ import { rowAction } from './service-helpers';
 type Day = { id: string; clock_in_at: string };
 
 const TAG = 'E2EHour';
-const RECORDS = `select id from attendance_record where member_id in (select id from staff_member where first_name like '${TAG}%')`;
 const ENGLISH_TIME = /^\d{1,2}:\d\d\s[AP]M$/;
 const SPANISH_TIME = /^\d{1,2}:\d\d$/;
 
@@ -21,19 +21,8 @@ const SPANISH_TIME = /^\d{1,2}:\d\d$/;
 const whole = (time: string): RegExp =>
   new RegExp(`(?<![0-9])${time.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s/g, '\\s')}`);
 
-function cleanup(): void {
-  psql(
-    [
-      `delete from attendance_correction where record_id in (${RECORDS})`,
-      `delete from attendance_break where record_id in (${RECORDS})`,
-      `delete from attendance_record where id in (${RECORDS})`,
-      `delete from staff_member where first_name like '${TAG}%'`,
-    ].join('; '),
-  );
-}
-
-test.beforeEach(cleanup);
-test.afterAll(cleanup);
+test.beforeEach(() => removeTagged(TAG));
+test.afterAll(() => removeTagged(TAG));
 
 /** A closed working day of a new person called `name`, clocked in and out by the manager. */
 async function closedDay(context: BrowserContext, name: string): Promise<Day> {
@@ -53,15 +42,20 @@ function tenMinutesBefore(iso: string): string {
   return new Intl.DateTimeFormat('sv-SE', options).format(new Date(Date.parse(iso) - 10 * 60_000)).replace(' ', 'T');
 }
 
-/** The «Correct» dialog of `day`, opened from its row, and the clock-in and clock-out it shows. */
-async function correctionOf(page: Page, day: Day, time: RegExp) {
+/** Records with the row of `name`, and the «Correct» dialog of its `day` opened from it: the clock-in and clock-out the
+ *  dialog shows, written as `time`, are the ones the row says. */
+async function rowAgreesWithDialog(page: Page, name: string, day: Day, time: RegExp) {
+  await page.goto('/attendance/records');
+  const row = shown(page).locator('[data-testid=attendance-records-row]', { hasText: name });
+  await expect(row).toBeVisible();
   await rowAction(page, 'attendance-records', day.id, 'correct');
   const dialog = page.locator('ion-modal[data-testid=attendance-correct]');
-  const clockIn = dialog.locator('[data-testid=attendance-correct-clock_in-time] input');
-  const clockOut = dialog.locator('[data-testid=attendance-correct-clock_out-time] input');
-  await expect(clockIn).toHaveValue(time);
-  await expect(clockOut).toHaveValue(time);
-  return { dialog, clockIn: await clockIn.inputValue(), clockOut: await clockOut.inputValue() };
+  const fields = [dialog.locator('[data-testid=attendance-correct-clock_in-time] input'), dialog.locator('[data-testid=attendance-correct-clock_out-time] input')];
+  for (const field of fields) await expect(field).toHaveValue(time);
+  const [clockIn, clockOut] = await Promise.all(fields.map((field) => field.inputValue()));
+  await expect(row).toContainText(whole(clockIn));
+  await expect(row).toContainText(whole(clockOut));
+  return { row, dialog, clockIn, clockOut };
 }
 
 for (const size of THREE_SIZES) {
@@ -72,13 +66,7 @@ for (const size of THREE_SIZES) {
       await login(page, A, '/attendance/records');
       const name = `${TAG}${size.width}`;
       const day = await closedDay(context, name);
-      await page.goto('/attendance/records');
-      const row = shown(page).locator('[data-testid=attendance-records-row]', { hasText: name });
-      await expect(row).toBeVisible();
-
-      const { dialog, clockIn, clockOut } = await correctionOf(page, day, ENGLISH_TIME);
-      await expect(row).toContainText(whole(clockIn));
-      await expect(row).toContainText(whole(clockOut));
+      const { row, dialog, clockIn, clockOut } = await rowAgreesWithDialog(page, name, day, ENGLISH_TIME);
       await capture(page, `attendance-hour-correct-${size.width}x${size.height}`);
 
       const earlier = tenMinutesBefore(day.clock_in_at);
@@ -104,13 +92,7 @@ test('Records and «Correct» write each hour alike in Spanish', async ({ browse
   const { context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/attendance/records');
   try {
     const name = `${TAG}Es`;
-    const day = await closedDay(context, name);
-    await page.goto('/attendance/records');
-    const row = shown(page).locator('[data-testid=attendance-records-row]', { hasText: name });
-    await expect(row).toBeVisible();
-    const { clockIn, clockOut } = await correctionOf(page, day, SPANISH_TIME);
-    await expect(row).toContainText(whole(clockIn));
-    await expect(row).toContainText(whole(clockOut));
+    await rowAgreesWithDialog(page, name, await closedDay(context, name), SPANISH_TIME);
     await capture(page, 'attendance-hour-correct-es-1440x900');
   } finally {
     await context.close();

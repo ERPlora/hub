@@ -2,7 +2,7 @@
 // hour of the server is told in. Followed live, one subscription for the whole tab however many pieces ask (the SDK
 // shares it), and unknown until the business answers: `Intl` then uses the device's, never a zone written by hand.
 import { useLive } from '@erplora/ui/sdk';
-import { computed, type ComputedRef } from 'vue';
+import { computed, type ComputedRef, onScopeDispose, type ShallowRef, shallowRef } from 'vue';
 
 export function useBusinessZone(): ComputedRef<string | undefined> {
   return useBusinessClock().zone;
@@ -42,6 +42,14 @@ function wallClock(zone: string | undefined): Intl.DateTimeFormat {
 export function wallClockIn(zone: string | undefined, at: Date | number = new Date()): string {
   const parts = Object.fromEntries(wallClock(zone).formatToParts(at).map(({ type, value }) => [type, value]));
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+/** The time now, a minute later each minute while what asked for it lives: what «today» and «now» of a screen follow. */
+export function useMinuteClock(): Readonly<ShallowRef<Date>> {
+  const now = shallowRef(new Date());
+  const ticker = setInterval(() => (now.value = new Date()), 60_000);
+  onScopeDispose(() => clearInterval(ticker));
+  return now;
 }
 
 /** The same zone, and whether it could not be read: the screen that cannot go on without it has to say so. */

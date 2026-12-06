@@ -20,7 +20,7 @@ import {
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonNote } from '@ionic/vue';
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
 import DayBar from '../components/DayBar.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -29,7 +29,7 @@ import StepDialog, { type StepKind } from '../components/StepDialog.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { wallClockIn } from '../../../../base/frontend/lib/zone';
+import { useMinuteClock, wallClockIn } from '../../../../base/frontend/lib/zone';
 import { formatShortDate, formatTime, todayIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
@@ -52,14 +52,7 @@ const seesContact = computed(() => session.can(CUSTOMER_CONTACT));
 
 const { data: settings } = useLive('reservation.settings.get', {});
 const zone = computed(() => settings.value?.timezone ?? FALLBACK_ZONE);
-const clock = shallowRef(new Date());
-let ticker: ReturnType<typeof setInterval> | null = null;
-onMounted(() => {
-  ticker = setInterval(() => (clock.value = new Date()), 60_000);
-});
-onBeforeUnmount(() => {
-  if (ticker) clearInterval(ticker);
-});
+const clock = useMinuteClock();
 const today = computed(() => todayIn(zone.value, clock.value));
 const now = computed(() => wallClockIn(zone.value, clock.value).slice(11, 16));
 
