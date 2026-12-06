@@ -2990,15 +2990,15 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:8c6162c03908 -->
+<!-- from WORKBOOK.md sha256:99f3df71ed87 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. With the session open, they tap the "Assistant" sparkles in the top bar, next to the bell. Tapping them again
      closes it. On a narrow screen (a phone, or a tablet with the assistant's panel open, which leaves it about
-     460 px), the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
-     bell and the help's "?" stay in sight: there, "Assistant" opens the panel as soon as the menu has finished
+     460 px), the sparkles, "My apps" and the help's "?" go in "⋮" ("More actions"), so the title reads whole, and the
+     bell stays in sight: there, "Assistant" opens the panel as soon as the menu has finished
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
      they can keep working with the panel open, and the screen lays itself out by the width it has left (on the
@@ -4164,15 +4164,17 @@ hub#1355, hub#1356, hub#1364, hub#1365, hub#1373, hub#1375, hub#1429, hub#1431, 
 hub#1458, hub#1459, hub#1473, hub#1474, hub#1495, hub#1505, aws#77
 
 ### BASE-F115 See the help of the screen in view
-<!-- from WORKBOOK.md sha256:7b101211b18e -->
+<!-- from WORKBOOK.md sha256:dd1b5938d8a2 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: the top bar of a module whose help is ready or of a screen of the Hub ("?" button, "Help") and the help window
 Steps:
   1. In a module whose help is ready and on the Hub's own screens (Home, Employees, a person's page, what a role allows,
      Files, Apps, System, Settings, My profile and Support), at the top right, next to the assistant, is the "?" button ("Help"),
-     going back too. It is not in a module whose help is not ready yet, on a screen without help (the API's
-     documentation), on the "No access" one, nor for whoever cannot see the Home.
+     going back too. On a narrow screen (a phone, or a tablet with the assistant's panel open) it is the "Help" row of
+     "⋮" ("More actions"), the last one, and it opens the help as soon as the menu has finished closing. It is not in a
+     module whose help is not ready yet, on a screen without help (the API's documentation), on the "No access" one,
+     nor for whoever cannot see the Home.
   2. Tapping it opens the "Help · <module>" window, with the module's icon ("Help · ERPlora" on a screen of the Hub),
      centred on a tablet or a computer and from the bottom on a phone. It never opens by itself, and it closes when the
      person moves to another module.

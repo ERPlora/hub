@@ -4,7 +4,7 @@
 // keyboard back into it all that time: a box opened in that window lost the focus to a row (hub#1121). The double below
 // plays that way out until the test lets it end (`finishLeaving`), as Ionic does after its animation.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, shallowRef, watch } from 'vue';
+import { type Component, defineComponent, h, shallowRef, watch } from 'vue';
 
 import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
 
@@ -132,7 +132,7 @@ describe('base’s piece of the topbar inside the installed app', () => {
 });
 
 describe('base’s piece of the topbar on a screen with its help ready', () => {
-  const onTables = (component = TopbarChrome) => {
+  const onTables = (component: Component = TopbarChrome) => {
     embedHubHome({ help_apps: ['table'] });
     return mountBase(component, { path: '/table/floor-plan', routes: ['/table/floor-plan'], app: 'table', locale: 'es' });
   };
