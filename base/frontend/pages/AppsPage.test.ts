@@ -3,7 +3,7 @@ import { columnHeaders, offeredRowActions, openRow } from '@erplora/ui/testing/d
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { app } from '../__tests__/app-row';
-import { appActionLabel, freshEachTest, ids as idsOf, INVOICE, LIST, type Mounted, noteOf, open, PLANS, REPORTS, STOCK, STORE, TAX } from '../__tests__/apps-page';
+import { appActionLabel, freshEachTest, ids as idsOf, INVOICE, LIST, type Mounted, noteOf, open, PLANS, pressAppAction, REPORTS, STOCK, STORE, TAX } from '../__tests__/apps-page';
 import { ADMIN, EMPLOYEE, errorFrame, flush, OWNER, subId } from '../__tests__/mount-base';
 import type { AppList, AppRow } from '../operations/apps';
 import { layOutPhone } from '../../../frontend/testing/table-box';
@@ -38,18 +38,19 @@ describe('AppsPage', () => {
   it('«Open» goes to the app’s first screen, and an app with no screen for this person has none', async () => {
     const m = await open();
     await m.result(m.call, 'base.app.list', LIST);
-    expect(m.wrapper.find('[data-testid="apps-row-reports-open"]').exists()).toBe(false);
-    await m.wrapper.find('[data-testid="apps-row-tax-open"]').trigger('click');
-    await flush();
+    expect(offeredRowActions(m.wrapper, 'reports')).not.toContain('open');
+    await pressAppAction(m, 'tax', 'open');
     expect(m.router.currentRoute.value.path).toBe('/tax/home');
   });
 
   it('«Open» checks the app again when pressed: one that just stopped being on does not open', async () => {
     const m = await open();
     await m.result(m.call, 'base.app.list', LIST);
-    const button = m.wrapper.find('[data-testid="apps-row-tax-open"]');
+    await m.wrapper.find('[data-testid="apps-row-tax-menu"]').trigger('click');
+    await flush();
+    const item = m.wrapper.find('.data-table__row-menu [data-testid="apps-row-tax-open"]');
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [{ ...TAX, state: 'blocked', path: null }, INVOICE] }, 2);
-    await button.trigger('click');
+    await item.trigger('click');
     await flush();
     expect(m.router.currentRoute.value.path).toBe('/apps');
   });
@@ -83,16 +84,15 @@ describe('AppsPage', () => {
     expect(filter).toContain(active);
   });
 
-  it('shows the plan under the app name, and «Open» as a named icon button in the list', async () => {
+  it('shows the plan under the app name, and «Open» with its icon and name in the row’s «⋮»', async () => {
     const m = await open('/apps#all');
     await m.result(m.call, 'base.app.list', LIST);
     const invoice = m.wrapper.find('[data-testid="apps-row"][data-id="invoice"]');
     expect(invoice.find('.data-table__identity-title').text()).toContain('Invoicing');
     expect(invoice.find('[data-testid="apps-plan"]').text()).toBe('Free');
     expect(invoice.find('.data-table__identity-icon').classes()).toContain('ep-icon-tile');
-    const opener = m.wrapper.find('[data-testid="apps-row-tax-open"]');
-    // Its name, with the app it opens, is the title of the host and, inside, the `aria-label` Ionic moves onto its native button.
-    expect([opener.text(), opener.attributes('title')]).toEqual(['', 'Open: Taxes']);
+    expect(m.wrapper.find('ion-button[data-testid="apps-row-tax-open"]').exists(), 'no button of its own in the row').toBe(false);
+    expect(await appActionLabel(m, 'tax', 'open')).toBe('Open');
   });
 
   it('«Paid» (#paid) lists only what is bought apart; never a free app', async () => {

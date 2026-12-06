@@ -7,6 +7,7 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 import { A, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, turnOn, untilStill } from './helpers';
 import { openedRow } from './opened-row';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
+import { rowAction } from './service-helpers';
 
 const VIEWPORTS = {
   390: { width: 390, height: 844 },
@@ -71,8 +72,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(demo.locator('[data-testid="apps-state"]')).toContainText('Active');
     await snap(page, 'BASE-G67', width);
 
-    // «Open» leads to the app's first screen.
-    await testid(page, 'apps-row-demo-open').click();
+    // «Open», in the row's «⋮», leads to the app's first screen.
+    await rowAction(page, 'apps', 'demo', 'open');
     await expect(page).toHaveURL(`${A}/demo/items`);
     await snap(page, 'BASE-G68', width);
 
@@ -157,10 +158,10 @@ test('the employee reads the apps on a phone', async ({ browser }) => {
   const viewport = VIEWPORTS[390];
   const { context, page } = await signedIn(browser, viewport, '/apps', true);
   try {
-    // Nothing above the list cuts it on a phone: the demo's row and «Open» are in view.
+    // Nothing above the list cuts it on a phone: the demo's row and its «⋮», with «Open», are in view.
     const demo = appRow(page, 'demo');
     await expect(demo).toBeVisible();
-    await expect(testid(page, 'apps-row-demo-open')).toBeInViewport();
+    await expect(testid(page, 'apps-row-demo-menu')).toBeInViewport();
     await snap(page, 'BASE-G67-employee', 390);
   } finally {
     await (context as BrowserContext).close();

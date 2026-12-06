@@ -50,7 +50,7 @@ export function appActions(state: AppsTableState): DataTableAction<AppRow>[] {
     disabled: (row: AppRow) => waitsForAnother(state, row),
   };
   return [
-    { id: 'open', label: state.t('base.appsPage.open'), icon: 'ion:open-outline', color: 'primary', pinned: true, hidden: (row) => !canOpen(row) },
+    { id: 'open', label: state.t('base.appsPage.open'), icon: 'ion:open-outline', menuOnly: true, hidden: (row) => !canOpen(row) },
     {
       id: 'plans',
       label: state.t('base.appsPage.buy'),

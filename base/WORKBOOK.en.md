@@ -163,14 +163,15 @@ own ("Set up VeriFactu"). To whoever cannot set it up it says, with no buttons, 
 up.". It goes by itself as soon as the step is done, on any device.
 
 ### Apps
-<!-- from WORKBOOK.md sha256:322e8d1b6991 -->
+<!-- from WORKBOOK.md sha256:4f3443a43270 -->
 From "Apps" in the side menu. Three tabs at the bottom: "My apps" (the apps the business has running), "Add
 apps" (every ERPlora app) and "Paid" (the ones subscribed to separately). At the top, how many apps the business has
 turned on and how many of the ones its plan allows it has chosen: "27 apps turned on · 17 of 20 in your plan".
 Each tab, a table with its search, the filters funnel, the order and "Columns": "App" (icon and name),
 "Category" and "Status"; in "Add apps" and "Paid", also "Description", "Price" and "Comes with". On the phone the
-app and its switch stay; the rest shows when the row is opened with its arrow. "Open" on the
-row of an app the person can open and, for whoever runs the business, "Turn on" or "Turn off".
+app and its switch stay; the rest shows when the row is opened with its arrow. "Open", in the row's "⋮", on an app
+the person can open (so its switch does not move when it is turned on) and, for whoever runs the business, "Turn on"
+or "Turn off".
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
@@ -957,12 +958,12 @@ apps). With no app at all: "You have no apps yet. Open “Add apps” to see the
 Involved: none
 
 ### BASE-F15 Open an app from Apps
-<!-- from WORKBOOK.md sha256:4c5a5aa521a5 -->
+<!-- from WORKBOOK.md sha256:73e4950ec5ed -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Apps
 Steps:
-  1. On the row of an app in "My apps", they tap "Open".
+  1. On the row of an app in "My apps", they open its "⋮" and tap "Open".
   2. The first screen of that app the person's role lets them open opens.
 In: the app's menu and what the person can see.
 Out: nothing saved.

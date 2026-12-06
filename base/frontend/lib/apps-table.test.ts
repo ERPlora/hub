@@ -71,6 +71,12 @@ describe('appActions: what a row offers besides its switch', () => {
     expect(ids(owner(), app({ path: null }))).toEqual([]);
   });
 
+  // An app turned on gains «Open»: as a button of its own it would widen the row's actions, and on a phone the switch
+  // just flipped would leave the row for the space under it.
+  it('«Open» waits in the row’s «⋮», so turning an app on never moves its switch', () => {
+    expect(appActions(owner()).find((a) => a.id === 'open')).toMatchObject({ menuOnly: true });
+  });
+
   it('a paid app without its right: «Upgrade plan», with its text, only for whoever may buy it', () => {
     expect(ids(owner(), app({ state: 'blocked', path: null }))).toEqual(['plans']);
     expect(ids(owner({ mayBuy: false }), app({ state: 'blocked', path: null }))).toEqual([]);

@@ -170,7 +170,8 @@ activadas el negocio y cuántas de las que deja su plan ha elegido: «27 apps ac
 Cada pestaña, una tabla con su buscador, el embudo de filtros, el orden y «Columnas»: «App» (icono y
 nombre), «Categoría» y «Estado»; en «Añadir apps» y «De pago», además «Descripción», «Precio» y «Viene con». En el
 teléfono quedan la app y su interruptor; lo demás se ve al abrir la fila con su flecha.
-«Abrir» en la fila de una app que la persona puede abrir y, para quien administra, «Activar» o «Desactivar».
+«Abrir», en el «⋮» de la fila, en una app que la persona puede abrir (así su interruptor no se mueve al activarla) y,
+para quien administra, «Activar» o «Desactivar».
 «De pago» y «Precio» solo salen si alguna app se contrata aparte; hoy ninguna: todas van en todos los planes.
 
 #### La cuenta de apps y los avisos
@@ -907,7 +908,7 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Apps
 Pasos:
-  1. En la fila de una app de «Mis apps», pulsa «Abrir».
+  1. En la fila de una app de «Mis apps», abre su «⋮» y pulsa «Abrir».
   2. Se abre la primera pantalla de esa app que el rol de la persona le deja abrir.
 Entra: el menú de la app y lo que la persona puede ver.
 Sale: nada guardado.
