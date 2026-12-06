@@ -10,6 +10,7 @@ import { type Browser, type BrowserContext, expect, test } from '@playwright/tes
 import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
 import { manualFlow, signedIn } from './flow-helpers';
 import { A, api, login, psql, shown } from './helpers';
+import { openedRow } from './opened-row';
 import { rowAction } from './service-helpers';
 import { VIEWPORTS } from './schedule-helpers';
 import { cleanUp as cleanInbox, e2ePhone, keepPhoto, PREFIX, receive, restorePhoto } from './whatsapp-helpers';
@@ -110,7 +111,9 @@ for (const viewport of VIEWPORTS) {
 
       await page.goto('/attendance/records');
       await expect(shown(page).locator('[data-testid=attendance-presence-row]', { hasText: PERSON })).toContainText(hour(opened.data.clock_in_at));
-      await expect(shown(page).locator('[data-testid=attendance-records-row]', { hasText: PERSON })).toContainText(hour(opened.data.clock_in_at));
+      // The day's row, and under it where its clock-in does not fit (a phone).
+      const day = await openedRow(page, shown(page).locator('[data-testid=attendance-records-row]', { hasText: PERSON }));
+      await expect(day.getByText(hour(opened.data.clock_in_at)).first()).toBeVisible();
       expect((await api(context, A, 'POST', '/attendance/clock_out', {})).status).toBe(200);
 
       const title = `${TAG} ${viewport.label} ${Date.now().toString(36)}`;
@@ -125,7 +128,8 @@ for (const viewport of VIEWPORTS) {
       receive(phone, 'Hola', `${PREFIX}Zona`, { sent_at: said });
       await page.goto('/whatsapp_inbox/inbox');
       await shown(page).locator('[data-testid=whatsapp-inbox-search] input').fill(phone.slice(3));
-      const row = shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone.slice(3) });
+      // Found by its contact: on a phone its number waits under the row.
+      const row = shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: `${PREFIX}Zona` });
       await expect(row).toContainText(hour(said));
       await row.click();
       const message = shown(page).locator('[data-testid=whatsapp-inbox-detail] [data-testid=whatsapp-inbox-message]');
