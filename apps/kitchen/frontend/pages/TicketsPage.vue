@@ -96,6 +96,7 @@ const columns = computed<DataTableColumn<TicketRowOut>[]>(() => [
     label: t('kitchen.tickets.columns.status'),
     sortable: true,
     priority: 1,
+    minWidth: '7.5rem',
     format: (_, r) => t(`kitchen.status.${r.status}`),
     filter: { type: 'select', options: options(STATUSES, 'kitchen.status') },
   },

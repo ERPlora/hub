@@ -55,12 +55,14 @@ const columns = computed(() => [
     // The widest date and time the format prints («May 30, 2028, 10:44 AM», 158 px) whole, with room to spare.
     minWidth: '10.5rem',
   },
-  { key: 'number', label: t('base.activity.columns.sale'), priority: 3 },
-  { key: 'customer_name', label: t('base.activity.columns.customer'), priority: 4 },
+  // A sale's number is «20261022-0001»: whole, as the date.
+  { key: 'number', label: t('base.activity.columns.sale'), priority: 3, minWidth: '8.5rem' },
+  { key: 'customer_name', label: t('base.activity.columns.customer'), priority: 4, minWidth: '8rem' },
   {
     key: 'payment_method_name',
     label: t('base.activity.columns.method'),
     priority: 5,
+    minWidth: '7rem',
     // A sale paid with several methods is found by any of them.
     filter: { type: 'select' as const, key: 'payment_methods', options: methods.value.map((name) => ({ value: name, label: name })) },
   },
@@ -75,6 +77,7 @@ const columns = computed(() => [
     key: 'status',
     label: t('base.activity.columns.status'),
     priority: 2,
+    minWidth: '7rem',
     cell: 'status',
     filter: {
       type: 'select' as const,

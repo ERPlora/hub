@@ -22,7 +22,7 @@ import {
   useConfirm,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, openExternalLink, type ShellTab, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, openExternalLink, type ShellTab, toastSuccess, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -153,6 +153,12 @@ const stateFilter = computed(() =>
     : undefined,
 );
 
+const narrow = useNarrowPage();
+const statesSayWhy = computed(() => mayManage.value && apps.value.some((app) => app.refusal));
+// A reason under a switch reads as a sentence where there is room; on a phone the column stays narrow, so the switch
+// keeps its place beside the app, also next to a labelled «See plans».
+const stateWidth = computed(() => (statesSayWhy.value && !narrow.value ? '15rem' : '4rem'));
+
 const columns = computed<DataTableColumn<AppRow>[]>(() => [
   {
     key: 'name',
@@ -193,9 +199,8 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
     label: t('base.appsPage.columns.state'),
     cell: 'state',
     toggle: appSwitch(tableState.value),
-    // The switch stays beside the app on a phone, also next to a labelled «See plans»; its note wraps under it.
     priority: 1,
-    minWidth: '4rem',
+    minWidth: stateWidth.value,
     sortValue: (row) => stateLabel(row),
     filter: stateFilter.value,
   },

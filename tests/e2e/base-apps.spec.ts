@@ -89,9 +89,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(appRow(page, 'demo')).toBeVisible();
 
     // Every app in every plan: nothing is sold apart, so there is no «Paid» tab and «Add apps»
-    // has no «Price» (it would say «Free» on every row), neither in the table nor in the phone's cards; «Comes with»
-    // still names what an app brings (BASE-F19). The demo is «Active» in the catalogue.
-    const labels = shown(page).locator('[role="columnheader"], .data-table__card-meta-label');
+    // has no «Price» (it would say «Free» on every row), neither in the table nor under a row opened on a narrow
+    // screen; «Comes with» still names what an app brings (BASE-F19). The demo is «Active» in the catalogue.
+    const arrow = appRow(page, 'demo').locator('.data-table__expand');
+    if (await arrow.count()) await arrow.click();
+    const labels = shown(page).locator('thead th.data-table__cell--header, [data-testid="apps-row-detail"] .data-table__field dt');
     await expect(labels.filter({ hasText: /^Category$/ }).first()).toHaveText('Category');
     await expect(labels.filter({ hasText: /^Price$/ })).toHaveCount(0);
     await expect(shown(page).locator('[data-testid="apps-price"]')).toHaveCount(0);
