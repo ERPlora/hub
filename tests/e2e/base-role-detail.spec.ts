@@ -34,7 +34,7 @@ async function expectLine(page: Page, permission: string, phrase: string, tone: 
 async function openRoles(browser: Browser, viewport: ViewportSize) {
   const { context, page } = await hostPage(browser, A, { viewport, next: '/employees#roles' });
   const problems = await collectProblems(page);
-  const rows = shown(page).locator('[data-testid="roles-row"], [data-testid="roles-card"]');
+  const rows = shown(page).locator('[data-testid="roles-row"]');
   await expect(rows).toHaveCount(5);
   return { context, page, problems, rows };
 }

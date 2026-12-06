@@ -279,10 +279,10 @@ for (const language of LANGUAGES) {
 
       // Employees: its staff, the owner's own page, then Roles, API keys and Approvals.
       await menu(page, 'employees', /\/employees/);
-      const people = shown(page).locator('[data-testid="people-row"], [data-testid="people-card"]');
+      const people = shown(page).locator('[data-testid="people-row"]');
       await expect(people.first()).toBeVisible();
       // In a table row, the owner's name (their address until they give one) never runs under the «You» pill: it ends
-      // in «…». A card, on a phone, breaks it into lines.
+      // in «…».
       const contained = await shown(page)
         .locator('[data-testid="people-row"] .people-name')
         .evaluateAll((names) =>
