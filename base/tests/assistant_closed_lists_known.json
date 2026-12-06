@@ -180,6 +180,7 @@
     "schedule.week.confirm": ["days[].weekday"],
     "schedule.week.get": ["days[].weekday"],
     "schedule.week.set_day": ["days[].weekday"],
+    "schedule.week.set_days": ["days[].weekday"],
     "staff.schedule.create": ["days[].weekday"],
     "staff.schedule.detail": ["days[].weekday"],
     "staff.schedule.list": ["rows[].days[].weekday"],

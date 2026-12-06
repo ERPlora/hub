@@ -27,6 +27,7 @@ from .conftest import HUB_DB, in_hubs
 #: ``schedule.manage_settings``): an employee reads the hours (``schedule.view``), never these.
 NOT_THE_EMPLOYEES = {
     "schedule.week.set_day",
+    "schedule.week.set_days",
     "schedule.week.confirm",
     "schedule.special_day.create",
     "schedule.special_day.bulk_create",
@@ -89,6 +90,7 @@ OWN_WORDS = [
     ("schedule.business.is_open", "¿a estas horas tenemos el local abierto?"),
     ("schedule.hours.for_range", "¿a qué horas atendemos cada día de la primera quincena de diciembre?"),
     ("schedule.week.set_day", "los sábados a partir de ahora cerramos a mediodía"),
+    ("schedule.week.set_days", "abrimos de martes a domingo de 12:00 a 23:30 y cerramos los lunes"),
     ("schedule.week.confirm", "lo que me propusiste para cada día está bien, dalo por bueno"),
     ("schedule.special_day.create", "el 15 de agosto no abrimos, es fiesta del pueblo"),
     ("schedule.special_day.bulk_create", "apunta las fiestas nacionales de 2027 todas juntas"),
@@ -106,13 +108,13 @@ def test_schedules_is_listed_so_layer_1_sweeps_every_ask_of_it():
     assert "schedule" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
 
 
-def test_schedule_offers_its_sixteen_tools():
-    """Schedules' tools are its sixteen operations (``AI``, never ``INTERNAL``; the two reads of the card of a write
+def test_schedule_offers_its_seventeen_tools():
+    """Schedules' tools are its seventeen operations (``AI``, never ``INTERNAL``; the two reads of the card of a write
     are not tools): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "schedule" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
     assert tools == {name for name, _ in OWN_WORDS}
-    assert len(tools) == 16
+    assert len(tools) == 17
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation) and of the person's role
@@ -180,6 +182,7 @@ OWN_WORDS_EN = [
     ("schedule.week.confirm", "the default opening is fine as it is, without changes"),
     ("schedule.week.get", "usually, which days are we shut, Monday to Sunday?"),
     ("schedule.week.set_day", "make the usual Saturday 9 to 13"),
+    ("schedule.week.set_days", "we're open Tuesday through Sunday, noon to 11:30 pm, and shut on Mondays"),
 ]
 test_a_request_in_english_is_lifted_by_its_english_asks = in_hubs(english_words_test(OWN_WORDS_EN))
 test_each_tool_has_its_own_english_words = english_coverage_test("schedule", OWN_WORDS_EN)

@@ -17,7 +17,7 @@ from apps.schedule.schemas.fields import NoParamsIn
 from apps.schedule.schemas.overrides import OverrideIn, OverridePatchIn, OverrideRefIn
 from apps.schedule.schemas.settings import SettingsIn
 from apps.schedule.schemas.special_days import BulkSpecialDayIn, SpecialDayIn, SpecialDayPatchIn, SpecialDayRefIn
-from apps.schedule.schemas.week import SetDayIn
+from apps.schedule.schemas.week import SetDayIn, SetDaysIn
 
 from base.tenancy.context import use_hub
 
@@ -61,6 +61,11 @@ def confirmed() -> bool:
         (
             "schedule.week.set_day",
             lambda: SetDayIn(weekday=0, is_closed=True),
+            "schedule.change",
+        ),
+        (
+            "schedule.week.set_days",
+            lambda: SetDaysIn(days=[{"weekday": 0, "is_closed": True}]),
             "schedule.change",
         ),
         ("schedule.week.confirm", lambda: NoParamsIn(), "schedule.change"),

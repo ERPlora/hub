@@ -15,8 +15,7 @@ from apps.staff.schemas.schedules import DayIn, ScheduleIn, ScheduleUpdateIn
 from apps.staff.workday import with_working_days, workday_of
 from base.assistant import card_order
 from base.assistant.card_period import period
-from base.business import babel_locale
-from base.weekdays import weekday_name
+from base.assistant.card_week import week_lines
 
 SETTINGS = "staff.settings.get"
 
@@ -57,14 +56,7 @@ def _kept(ctx: OperationContext, days: list[DayIn]) -> list[DayIn]:
 
 
 def _lines(days: list[DayIn], language: str) -> list[dict]:
-    runs: list[list] = []
-    for day in sorted((day for day in days if day.is_working), key=lambda day: day.weekday):
-        hours = _hours(day, language)
-        if runs and runs[-1][1] == day.weekday - 1 and runs[-1][2] == hours:
-            runs[-1][1] = day.weekday
-        else:
-            runs.append([day.weekday, day.weekday, hours])
-    return [{"days": _days(first, last, language), **({"hours": hours} if hours else {})} for first, last, hours in runs]
+    return week_lines(((day.weekday, _hours(day, language)) for day in days if day.is_working), language)
 
 
 def _hours(day: DayIn, language: str) -> str:
@@ -75,10 +67,3 @@ def _hours(day: DayIn, language: str) -> str:
         return period(day.start_time, day.end_time, language)
     return f"{period(day.start_time, day.break_start, language)}, {period(day.break_end, day.end_time, language)}"
 
-
-def _days(first: int, last: int, language: str) -> str:
-    """One day by its name, or the first and the last as the language writes an interval (CLDR)."""
-    if first == last:
-        return weekday_name(first, language)
-    pattern = babel_locale(language).interval_formats[None]
-    return pattern.replace("{0}", weekday_name(first, language)).replace("{1}", weekday_name(last, language))

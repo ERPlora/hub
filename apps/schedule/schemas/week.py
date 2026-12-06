@@ -1,11 +1,13 @@
-"""The week: its seven days, and a day of the week by its number or by its name."""
+"""The week: its seven days, a day of the week by its number or by its name, and several days saved at once."""
 
 import unicodedata
 from typing import Annotated, Any
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import BeforeValidator, ConfigDict
+from pydantic import AfterValidator, BeforeValidator, ConfigDict
 
 from apps.schedule.schemas.fields import D_IS_CLOSED
 from apps.schedule.schemas.intervals import IntervalIn, IntervalOut, _CheckedIntervals, _intervals_field
@@ -81,3 +83,26 @@ class SetDayIn(_CheckedIntervals, Schema):
     )
     is_closed: bool = Field(False, description=D_IS_CLOSED)
     intervals: list[IntervalIn] = _intervals_field()
+
+
+WEEKDAY_REPEATED = _("Each weekday can appear only once.")
+#: How the assistant's card names the days saved at once, as the hours of a person's week are named.
+T_WEEK = gettext_noop("Week")
+
+
+def _each_day_once(days: list[SetDayIn]) -> list[SetDayIn]:
+    if len({day.weekday for day in days}) != len(days):
+        raise ValueError(str(WEEKDAY_REPEATED))
+    return days
+
+
+class SetDaysIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    days: Annotated[list[SetDayIn], AfterValidator(_each_day_once)] = Field(
+        min_length=1,
+        max_length=7,
+        title=T_WEEK,
+        description="The days of the usual week to set, each once, with its hours as for one day; the days not sent "
+        "keep theirs.",
+    )
