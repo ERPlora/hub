@@ -146,9 +146,9 @@ function when(iso: string): string {
 }
 
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
-  { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', priority: 1, minWidth: '12rem' },
-  { key: 'last_run', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 20 },
-  { key: 'enabled', label: phrasing.value.t('flow.list.columns.state'), cell: 'state', minWidth: '11rem' },
+  { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem' },
+  { key: 'last_run', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3 },
+  { key: 'enabled', label: phrasing.value.t('flow.list.columns.state'), cell: 'state', priority: 2, minWidth: '11rem' },
 ]);
 
 const actions = computed<DataTableAction<FlowOut>[]>(() => [
