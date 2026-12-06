@@ -436,7 +436,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     const { context, page } = await signedIn(browser, viewport, '/apps#all');
     try {
       await search(page, 'Printing');
-      const state = appRow(page, PRINTING).locator('[data-testid="apps-state"]');
+      // Its state, in the row or, on a phone, under it (the row is opened again after each reload).
+      const state = shown(page)
+        .locator(`[data-testid="apps-row"][data-id="${PRINTING}"] [data-testid="apps-state"], [id$="-${PRINTING}-detail"] [data-testid="apps-state"]`)
+        .first();
+      await openedRow(page, appRow(page, PRINTING));
       await expect(state).toHaveText('Off');
 
       // «Turn on»: 202 «creating», and the toast says it is being set up.
@@ -461,6 +465,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       );
       await page.reload();
       await search(page, 'Printing');
+      await openedRow(page, appRow(page, PRINTING));
       await expect(state).toHaveText('Turning on…');
       await expectSwitch(page, PRINTING, { checked: true, disabled: true });
       await expect(testid(page, `apps-row-${PRINTING}-menu`)).toBeVisible();
@@ -479,8 +484,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       );
       await page.reload();
       await search(page, 'Printing');
-      // «Retry» takes the row's room on a phone: the state waits under the row.
-      await expectInOpenedRow(page, appRow(page, PRINTING), (opened) => expect(opened.locator('[data-testid="apps-state"]')).toHaveText('Could not turn on', ONE_LOOK));
+      await openedRow(page, appRow(page, PRINTING));
+      await expect(state).toHaveText('Could not turn on');
       await snap(page, 'S3-failed', width);
       const retried = page.waitForResponse((answer) => answer.url().endsWith('/api/apps/retry'));
       await testid(page, `apps-row-${PRINTING}-retry`).click();
