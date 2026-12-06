@@ -37,7 +37,7 @@ const amount = (cents: number, none: string) => (cents ? formatMoney(cents, loca
 
 const columns = computed<DataTableColumn<DeliveryZoneOut>[]>(() => [
   { key: 'name', label: t('online_order.zones.columns.name') },
-  { key: 'postal_codes', label: t('online_order.zones.columns.postalCodes'), priority: 3, minWidth: '9rem', format: (_, row) => row.postal_codes.join(', ') },
+  { key: 'postal_codes', label: t('online_order.zones.columns.postalCodes'), priority: 3, minWidth: '12rem', format: (_, row) => row.postal_codes.join(', ') },
   {
     key: 'min_order',
     label: t('online_order.zones.columns.minOrder'),

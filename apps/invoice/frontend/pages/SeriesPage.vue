@@ -48,7 +48,8 @@ const columns = computed<DataTableColumn<SeriesOut>[]>(() => [
     key: 'format',
     label: t('invoice.series.columns.format'),
     priority: 7,
-    minWidth: '9.75rem',
+    // «PREFIJO-AAAA-NNNNNN» whole.
+    minWidth: '12rem',
     format: (value) => (value ? String(value) : t('invoice.series.defaultFormat')),
   },
   { key: 'current_number', label: t('invoice.series.columns.number'), sortable: true, priority: 5, align: 'right', minWidth: '7.5rem' },

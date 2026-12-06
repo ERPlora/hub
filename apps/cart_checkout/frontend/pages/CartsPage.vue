@@ -106,7 +106,7 @@ const columns = computed<DataTableColumn<CartOut>[]>(() => [
     sortable: true,
     format: (_, row) => row.customer_email || row.session_token,
   },
-  { key: 'session_token', label: t('cart_checkout.carts.columns.session'), sortable: true, priority: 4, filter: { type: 'text' } },
+  { key: 'session_token', label: t('cart_checkout.carts.columns.session'), sortable: true, priority: 4, minWidth: '10rem', filter: { type: 'text' } },
   {
     key: 'status',
     label: t('cart_checkout.carts.columns.status'),

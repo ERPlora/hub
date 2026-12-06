@@ -51,8 +51,8 @@ const tableName = (row: TableCodeOut): string => t('online_order.sheet.table', {
 const columns = computed<DataTableColumn<TableCodeOut>[]>(() => [
   // «Table 4» is short: the zone fits beside it on a phone.
   { key: 'number', label: t('online_order.qrCodes.columns.number'), minWidth: '6rem', format: (_, row) => tableName(row) },
-  { key: 'zone_name', label: t('online_order.qrCodes.columns.zone'), priority: 1, format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone') },
-  { key: 'url', label: t('online_order.qrCodes.columns.url'), priority: 3, format: (_, row) => row.url ?? t('online_order.qrCodes.noCode') },
+  { key: 'zone_name', label: t('online_order.qrCodes.columns.zone'), priority: 1, minWidth: '7rem', format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone') },
+  { key: 'url', label: t('online_order.qrCodes.columns.url'), priority: 3, minWidth: '8rem', format: (_, row) => row.url ?? t('online_order.qrCodes.noCode') },
   {
     key: 'issued_at',
     label: t('online_order.qrCodes.columns.issuedAt'),

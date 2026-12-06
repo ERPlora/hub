@@ -42,8 +42,8 @@ const columns = computed<DataTableColumn<DepartmentOut>[]>(() => [
   {
     key: 'tax_category_key',
     label: t('sale.departments.columns.taxCategory', { tax: taxName.value }),
-    // «IVA reducido alimentos · 10 %» whole.
-    minWidth: '14.5rem',
+    // «Restauración — comida · 10 %» whole.
+    minWidth: '16rem',
     format: (_, row) => taxLabel(row.tax_category_name, row.tax_rate_pct, locale.value, row.tax_category_key),
   },
   { key: 'sort_order', label: t('sale.departments.columns.sortOrder'), sortable: true, align: 'right', minWidth: '6rem' },
