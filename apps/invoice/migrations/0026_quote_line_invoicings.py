@@ -10,16 +10,15 @@ from django.db import migrations, models
 def what_a_single_invoice_took(apps, schema_editor):
     # A quote with one invoice took with it everything invoiced of its items. One invoiced in several before cannot
     # say which invoice took what: its invoices give nothing back when rectified, as before.
-    alias = schema_editor.connection.alias
-    links = apps.get_model("invoice", "Quote").invoices.through.objects.using(alias)
+    links = apps.get_model("invoice", "Quote").invoices.through.objects.using(schema_editor.connection.alias)
     invoices_of = defaultdict(list)
     for quote, invoice in links.values_list("quote_id", "invoice_id"):
         invoices_of[quote].append(invoice)
     invoice_of = {quote: invoices[0] for quote, invoices in invoices_of.items() if len(invoices) == 1}
-    items = apps.get_model("invoice", "QuoteLine").objects.using(alias)
+    items = apps.get_model("invoice", "QuoteLine").objects.using(schema_editor.connection.alias)
     taken = items.filter(quote_id__in=invoice_of, kind="item", invoiced_quantity__gt=0)
     made = apps.get_model("invoice", "QuoteLineInvoicing")
-    made.objects.using(alias).bulk_create(
+    made.objects.using(schema_editor.connection.alias).bulk_create(
         made(line_id=line, invoice_id=invoice_of[quote], quantity=quantity)
         for line, quote, quantity in taken.values_list("id", "quote_id", "invoiced_quantity")
     )
