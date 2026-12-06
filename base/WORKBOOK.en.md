@@ -1865,7 +1865,7 @@ If it fails: as in "See the business's country".
 Involved: BASE-F49
 
 ### BASE-F134 Put up the business's logo
-<!-- from WORKBOOK.md sha256:420923219315 -->
+<!-- from WORKBOOK.md sha256:5ae5904e88bd -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1875,8 +1875,8 @@ Steps:
   2. Tap **Choose image** and choose a JPG, PNG or WebP image (up to 5 MB and 8000 pixels a side): it is saved at once,
      with no other button, and both pictures show. **Replace image** puts another one in its place and **Remove**
      leaves the business without a logo.
-  3. The logo is one per business and whoever needs it uses it: the booking page shows it at the top and the receipt
-     printer prints it in black and white, centred, on the receipt and on the invoice (under the fiscal QR, which goes
+  3. The logo is one per business and whoever needs it uses it: the booking page shows it at the top, the website
+     carries it in its top bar and in the browser's tab, and the receipt printer prints it in black and white, centred, on the receipt and on the invoice (under the fiscal QR, which goes
      first) and at the very top of the table bill, if Printing's "Print the logo" is on. The A4 of invoices and quotes
      carries it on top, in colour, unless their template has a logo of its own.
 In: the image the business chooses.
@@ -1888,7 +1888,8 @@ pixels a side is refused under the picture ("This file is not a PNG image.", "Th
 the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
 it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
 the owner or an administrator changes the logo.".
-Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39,
+WEBSITE-F01, WEBSITE-F10
 
 ### BASE-F51 Change the business's language on erplora.com
 <!-- from WORKBOOK.md sha256:2cc38c90bc3e -->

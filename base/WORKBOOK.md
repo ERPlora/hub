@@ -1791,8 +1791,8 @@ Pasos:
   2. Pulsa **Elegir imagen** y elige una imagen JPG, PNG o WebP (hasta 5 MB y 8000 píxeles por lado): se guarda al
      momento, sin otro botón, y salen las dos imágenes. **Cambiar imagen** pone otra en su lugar y **Quitar** deja el
      negocio sin logo.
-  3. El logo es uno por negocio y lo usa quien lo necesita: la página de reservas lo enseña arriba y la impresora de
-     tiques lo imprime en blanco y negro, centrado, en el tique y en la factura (debajo del QR fiscal, que va primero) y
+  3. El logo es uno por negocio y lo usa quien lo necesita: la página de reservas lo enseña arriba, la página web lo
+     lleva en su barra superior y en la pestaña del navegador, y la impresora de tiques lo imprime en blanco y negro, centrado, en el tique y en la factura (debajo del QR fiscal, que va primero) y
      arriba del todo en la cuenta de la mesa, si «Imprimir el logo» de Impresión está encendido. El A4 de las facturas y
      de los presupuestos lo lleva arriba, a color, salvo que su modelo tenga un logo propio.
 Entra: la imagen que elige el negocio.
@@ -1804,7 +1804,8 @@ se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La ima
 logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
 debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
 propietario o un administrador cambian el logo.».
-Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39,
+WEBSITE-F01, WEBSITE-F10
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
 Estado: hecho

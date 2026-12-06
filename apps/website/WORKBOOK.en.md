@@ -7,11 +7,11 @@ contact and location) and publish it. Your customers see it when they open that 
 its **Log in** button.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:d586ca077929 -->
+<!-- from WORKBOOK.md sha256:d6c7cf92c78f -->
 
 Website gives each business a simple page of its own at its ERPlora address (your-business on erplora.com).
-The owner picks one of four designs, fills in its sections (name and logo, title and cover photo, a few words about
-the business, its catalog, a photo gallery, its Google reviews, how to get in touch, where it is) and its colours, hides what she does not use and
+The owner picks one of four designs, fills in its sections (name, title and cover photo, a few words about the
+business, its catalog, a photo gallery, its Google reviews, how to get in touch, where it is) and its colours, hides what she does not use and
 publishes. Whoever opens that address without having signed in sees the page; the team signs in from its **Log in**
 button, which every template has and cannot be removed. While the page is not published (or has been taken offline),
 the address still leads to the team's sign-in, as always.
@@ -58,7 +58,7 @@ switches between the two. What you change is kept in a draft, and your customers
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:3a05247ae6bd -->
+<!-- from WORKBOOK.md sha256:a49cfecbe9f8 -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
@@ -87,7 +87,11 @@ switches between the two.
   is in dark mode and light otherwise; a note under it says so.
 - **Sections**, in this order, each one folding:
   - **Top bar** (always on the page): business name (up to 80; empty = the one in **Settings › Business**, as it says
-    under the field) and logo; **Log in** always.
+    under the field) and the logo, which is the business's and is not uploaded here: its thumbnail with «The page shows
+    your business's logo.» and **Change the logo**, which takes to **Settings › Business**, where it is uploaded
+    (BASE-F134); without a business logo, «Your business has no logo yet: upload it and the page will show it.» with
+    **Upload the logo**. A page that already had a logo of its own keeps it while the business does not upload its own:
+    «Until you upload your business's logo, the page keeps the one it had.». **Log in** always.
   - **Header** (always): title (up to 80; empty = the business name), tagline (up to 160) and cover photo.
   - **About us**: **Show** switch, heading (empty = «About us»), text (up to 4000, with **bold**, lists and links in
     Markdown; no HTML) and a photo.
@@ -120,9 +124,9 @@ opens the page right at the catalog, with its **Copy link**, its QR and its **Do
 the note «Opens your website right at the catalog: print its QR for your tables or your counter.».
 
 #### The public page
-<!-- from WORKBOOK.md sha256:f7728e006b51 -->
+<!-- from WORKBOOK.md sha256:7562eafbdbef -->
 The chosen template with what is published, at the business's address: a sticky see-through top bar with the
-logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
+business's logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
 (or, without one, a soft gradient of the palette, never empty), the title in large type, the tagline and two pills:
 **Chat on WhatsApp** (or **Contact us**, to the contact section, without WhatsApp) and **Find us** (to the address);
 without contact or address, one to the first section. Each section has a small line over its heading («Who we are»,
@@ -145,8 +149,8 @@ apart). With the business's **Chat** open and its button visible (CHAT-F05), a r
 floats at the bottom right, without text («Write to <business>» as its label and title; without a name, «Write to
 us»), and opens the business's chat page; the footer leaves room below so the end of the page is not covered. Motion is
 only a hover's transition (and none
-when the system asks for less). The browser's tab shows the logo or, without one, the name's initial in the main
-colour. It adapts to phone, tablet and computer (Bootstrap 5.3) with no sideways scrolling, in the
+when the system asks for less). The browser's tab shows the business's logo or, without one, the name's initial in the
+main colour. It adapts to phone, tablet and computer (Bootstrap 5.3) with no sideways scrolling, in the
 chosen palette, light or dark; in auto it follows the visitor's device, also when it changes with the page open
 (without JavaScript it shows light). The catalog is painted with what was published and, when the page
 opens, refreshed with the products or services of that moment and their prices in the visitor's language and in the
@@ -189,7 +193,7 @@ what the owner writes, as written.
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:281d13b37d73 -->
+<!-- from WORKBOOK.md sha256:86ba35bc0157 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -199,7 +203,8 @@ Steps:
    if something was left.
 3. On top it reads «Saving…» and then «All changes saved» («Unsaved changes» while there are changes).
 In: the template, the colours and the whole content of the nine sections. Images are named by their upload
-(WEBSITE-F04); where they are served is written by the server.
+(WEBSITE-F04); where they are served is written by the server. The bar's logo is not the draft's: it is the business's
+(BASE-F134), and the screen and the preview follow it live when it is uploaded, changed or removed.
 Out: the saved draft; customers see nothing until it is published (WEBSITE-F07). Notice `website.site.updated`
 (only if something changed).
 If it fails: «The website could not be saved» and the reason under each field, without losing what was typed: texts
@@ -207,7 +212,7 @@ too long, a link that does not start with https, «Enter a phone number: digits,
 «Enter a valid email address.», «The opening and the closing time cannot be the same.», «Each day can only appear
 once.», «Paste the link of your business on Google Maps, or its Place ID.» or «This image was not uploaded to this
 business's website: upload it again.».
-Involved: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12
+Involved: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12, BASE-F134
 
 ### WEBSITE-F02 Choose the design, the palette and the background
 <!-- from WORKBOOK.md sha256:87a87367e681 -->
@@ -244,13 +249,13 @@ If it fails: the same as when saving the draft; hiding never deletes what was wr
 Involved: WEBSITE-F01, WEBSITE-F10
 
 ### WEBSITE-F04 Upload an image
-<!-- from WORKBOOK.md sha256:954d2a6261bd -->
+<!-- from WORKBOOK.md sha256:62e32a82d339 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, API
 Screen: Website
 Steps:
-1. In the logo (**Top bar**), the cover photo (**Header**), the photo of **About us** or a photo of the **Gallery**,
-   tap **Choose image** and pick the file.
+1. In the cover photo (**Header**), the photo of **About us** or a photo of the **Gallery**, tap **Choose image** and
+   pick the file. The bar's logo is not uploaded here: it is the business's, uploaded in **Settings › Business**.
 2. Its thumbnail shows with **Replace image** and **Remove**; **Remove** empties the field (in the gallery, it takes
    the photo out of the list). It saves by itself, like the rest of the draft.
 In: a jpeg, png or webp file of up to 5 MB and 8000 pixels a side; its content is checked, not only its name.
@@ -363,7 +368,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:1f7d2a1201f2 -->
+<!-- from WORKBOOK.md sha256:fc5f701e81ae -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -380,7 +385,9 @@ In: the business's address.
 Out: the published page, with its own security policy (no user scripts: only the page's bundle), without cookies and
 kept a minute by the browser; the tab shows the logo or the name's initial. The name in the bar, in the header without
 a title, in the footer and in the tab is the one the owner wrote or, if empty, the business's in **Settings ›
-Business**, and a change of that name on erplora.com shows on the next visit. The page tells search engines which is its
+Business**, and a change of that name on erplora.com shows on the next visit. The logo of the bar and of the tab is the
+business's (BASE-F134), with no new publication: uploading, changing or removing it shows on the next visit; a page
+that already had a logo of its own keeps it while the business does not upload its own. The page tells search engines which is its
 main address: the business's own domain if it opens there (BASE-F110), also from this address, which does not redirect
 because it is still the team's way in; without an own domain, this one. The chat button shows or goes at most a
 minute after its switch is turned on or off, or the Chat is opened or closed (plus the minute the browser may keep the
@@ -390,7 +397,8 @@ makes more than 60 reads a minute from one connection waits a moment. On the bus
 same page: **Log in** and the chat button lead to its address on erplora.com and, with no page to show, the domain
 says there is nothing there. With the Chat off, without it or if it does not answer, the page comes without the button,
 never with an error.
-Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
+Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, BASE-F134, HUBS-F17,
+CHAT-F05
 
 ### WEBSITE-F11 Show a photo gallery
 <!-- from WORKBOOK.md sha256:a2cf25adf8c6 -->
@@ -463,17 +471,17 @@ Everything can be asked for through the screens, the assistant (by voice or by t
 speaks) and the API, with the same rules and the same permissions.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:1275433dd314 -->
+<!-- from WORKBOOK.md sha256:a600a7d21a3e -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The draft, its publication status and the public address (can be followed live) | view | F01–F03, F07, F08, F11, F12 | `website.site.get` |
+| The draft, its publication status, the public address and the logo its bar carries (`logo_url`, and where it comes from in `logo_from`: `business`, the business's; `site`, the page's own it already had; or `none`); can be followed live, also when the business changes its logo | view | F01–F03, F07, F08, F11, F12 | `website.site.get` |
 | The draft painted as the public page (HTML, for the preview) | manage | F06 | `website.site.preview` |
 | The categories of Inventory or Services to choose from | manage | F05 | `website.catalog.categories` |
 | An uploaded image by the name of its file: what the assistant's card reads to name it (BASE-F97) | view | F04, F11 | `website.image.get` |
 | A category of Inventory or Services by its name: what the assistant's card reads to name it (BASE-F97) | manage | F05 | `website.category.get` |
 | The QR of the public address or of the catalog (`target`: `page` or `catalog`, the same address with `#catalog`), in PNG or SVG | view | F09 | `website.qr.get` |
-| What is published, without the hidden sections (no session) | anyone | F10 | `website.public.site` |
+| What is published, without the hidden sections, and the logo its bar carries (`logo_url`; no session) | anyone | F10 | `website.public.site` |
 | The published catalog, read at that moment: each product with its photo, its description and its allergens, and the prices and the allergens' names in the asker's language and in the business's currency (no session) | anyone | F05, F10 | `website.public.catalog` |
 | The Google reviews kept for the published site, with their texts in the asker's language (no session; never asks Google) | anyone | F10, F12 | `website.public.reviews` |
 
@@ -491,7 +499,7 @@ The three public ones answer only with the page online (otherwise, 404 `website.
 | Uploads an image (base64, up to 5 MB) | manage | F04 | `website.image.upload` |
 
 ### Assistant
-<!-- from WORKBOOK.md sha256:160f12803d39 -->
+<!-- from WORKBOOK.md sha256:08971639a061 -->
 The assistant (by voice or by text) uses, with the session and permissions of whoever speaks, `website.site.get`,
 `website.site.save`, `website.site.publish`, `website.site.unpublish` and `website.catalog.categories`. Every field of
 the draft carries its description (name, tagline, about text, gallery, Google reviews link, contact, opening hours,
@@ -499,7 +507,7 @@ location, template, palette and background), and the save's description tells it
 first with `website.site.get`, changes only what was asked and sends it back. Example: «Put on the website the opening hours Monday to Friday from 9
 to 8 pm» → it reads the draft, puts the five days with the interval `09:00`–`20:00` in `contact.hours` (leaving the
 rest as it was) and calls `website.site.save`; if she adds «and publish it», `website.site.publish`. In what it reads,
-every image (the logo, the cover, the photo of About us and each photo of the gallery) carries in `name` the name of
+every image (the cover, the photo of About us and each photo of the gallery) carries in `name` the name of
 the file it was uploaded with, or its format and size if it was uploaded before that name was kept: «En la galería de
 la web, pon la foto de la caña la primera» → it reads the draft, finds the photo whose file says «caña»
 (`cerveza_cana.jpg`) and sends it back first in `gallery.images`. The server writes that name on every read and never

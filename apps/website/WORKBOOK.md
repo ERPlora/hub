@@ -17,8 +17,8 @@ desde su botón **Entrar**.
 ### En detalle
 
 Página web le da a cada negocio una página sencilla en su propia dirección de ERPlora (tu-negocio.erplora.com). El
-propietario elige uno de cuatro diseños, rellena sus secciones (nombre y logotipo, título y foto de portada, unas
-palabras sobre el negocio, su catálogo, una galería de fotos, sus reseñas de Google, cómo contactar, dónde está) y sus
+propietario elige uno de cuatro diseños, rellena sus secciones (nombre, título y foto de portada, unas palabras sobre
+el negocio, su catálogo, una galería de fotos, sus reseñas de Google, cómo contactar, dónde está) y sus
 colores, esconde lo que no usa y publica. Quien abre esa dirección sin haber entrado ve la página; el equipo entra
 desde su botón **Entrar**, que todas las plantillas llevan y no se puede quitar. Mientras la página no está publicada
 (o se ha desconectado), la dirección sigue llevando al acceso del equipo, como siempre.
@@ -89,7 +89,11 @@ Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; en u
   cada visitante, oscuro si está en modo oscuro y claro si no; lo dice una nota debajo.
 - **Secciones**, en este orden, cada una plegable (las ocultas dicen «Oculta» bajo su nombre):
   - **Barra superior** (siempre en la página): nombre del negocio (hasta 80; vacío = el de **Ajustes › Negocio**, y lo
-    dice debajo del campo) y logotipo; **Entrar** siempre.
+    dice debajo del campo) y el logo, que es el del negocio y no se sube aquí: su miniatura con «La página muestra el
+    logo de tu negocio.» y **Cambiar el logo**, que lleva a **Ajustes › Negocio**, donde se sube (BASE-F134); sin logo
+    del negocio, «Tu negocio aún no tiene logo: súbelo y la página lo mostrará.» con **Subir el logo**. Una página que
+    ya tenía un logo propio lo conserva mientras el negocio no suba el suyo: «Hasta que subas el logo de tu negocio, la
+    página conserva el que tenía.». **Entrar** siempre.
   - **Cabecera** (siempre): título (hasta 80; vacío = el nombre del negocio), lema (hasta 160) y foto de portada.
   - **Sobre nosotros**: interruptor **Mostrar**, encabezado (vacío = «Sobre nosotros»), texto (hasta 4000, con
     **negrita**, listas y enlaces en Markdown; nada de HTML) y una foto.
@@ -125,7 +129,7 @@ catálogo: imprime su QR para tus mesas o tu mostrador.».
 
 #### La página pública
 La plantilla elegida con lo publicado, en la dirección del negocio: barra superior
-fija y translúcida con el logotipo, el nombre, el menú de secciones (plegado en un móvil) y **Entrar** (botón de
+fija y translúcida con el logo del negocio, el nombre, el menú de secciones (plegado en un móvil) y **Entrar** (botón de
 contorno redondeado); cabecera con la foto de portada (o, sin foto, un degradado suave de la paleta, nunca vacía), el
 título en letra grande, el lema y dos botones redondeados: **Escríbenos por WhatsApp** (o **Contáctanos**, a la
 sección de contacto, si no hay WhatsApp) y **Cómo llegar** (a la dirección); sin contacto ni dirección, uno a la
@@ -148,8 +152,8 @@ dirección en una tarjeta con **Abrir el mapa**. Pie en columnas: nombre y la l�
 visible (CHAT-F05), abajo a la derecha flota un botón redondo con el icono del chat, sin texto («Escribir a <negocio>»
 como etiqueta y título; sin nombre, «Escríbenos»), que abre la página del chat del negocio; el pie deja sitio debajo
 para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
-si el sistema pide menos movimiento). La pestaña del navegador lleva el logotipo o, sin él, la inicial del nombre en
-el color principal. Se adapta a móvil, tableta y ordenador (Bootstrap 5.3) sin desplazamiento lateral, con la paleta
+si el sistema pide menos movimiento). La pestaña del navegador lleva el logo del negocio o, sin él, la inicial del nombre
+en el color principal. Se adapta a móvil, tableta y ordenador (Bootstrap 5.3) sin desplazamiento lateral, con la paleta
 elegida en claro o en oscuro; en automático, sigue el dispositivo del visitante y cambia si este cambia con la página
 abierta (sin JavaScript, se ve en claro). El catálogo se pinta con lo publicado y, al abrir la página, se refresca con
 los productos o servicios de ese momento y sus precios en el idioma del visitante y en la moneda del negocio (la de su
@@ -200,7 +204,8 @@ Pasos:
 3. Arriba se lee «Guardando…» y después «Todos los cambios guardados» («Cambios sin guardar» mientras quedan
    cambios).
 Entra: la plantilla, los colores y el contenido completo de las nueve secciones. Las imágenes se nombran por su
-subida (WEBSITE-F04); la dirección donde se sirven la pone el servidor.
+subida (WEBSITE-F04); la dirección donde se sirven la pone el servidor. El logo de la barra no es del borrador: es el
+del negocio (BASE-F134), y la pantalla y la vista previa lo siguen en vivo cuando se sube, se cambia o se quita.
 Sale: el borrador guardado; los clientes no ven nada hasta publicar (WEBSITE-F07). Aviso `website.site.updated`
 (solo si algo cambió).
 Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo, sin perder lo escrito: textos demasiado
@@ -208,7 +213,7 @@ largos, un enlace que no empieza por https, «Escribe un teléfono: números, es
 «Escribe un correo electrónico válido.», «La hora de apertura y la de cierre no pueden ser la misma.», «Cada día solo
 puede aparecer una vez.», «Pega el enlace de tu negocio en Google Maps, o su Place ID.» o «Esta imagen no se subió a
 la página web de este negocio: vuelve a subirla.».
-Implicados: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12
+Implicados: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12, BASE-F134
 
 ### WEBSITE-F02 Elegir el diseño, la paleta y el fondo
 Estado: hecho (servidor, pantalla y e2e)
@@ -248,8 +253,9 @@ Estado: hecho (servidor, pantalla y e2e)
 Actor: propietario, administrador, API
 Pantalla: Página web
 Pasos:
-1. En el logotipo (**Barra superior**), la foto de portada (**Cabecera**), la foto de **Sobre nosotros** o una foto
-   de la **Galería**, pulsa **Elegir imagen** y escoge el archivo.
+1. En la foto de portada (**Cabecera**), la foto de **Sobre nosotros** o una foto de la **Galería**, pulsa **Elegir
+   imagen** y escoge el archivo. El logo de la barra no se sube aquí: es el del negocio, que se sube en **Ajustes ›
+   Negocio**.
 2. Aparece su miniatura con **Cambiar imagen** y **Quitar**; **Quitar** deja el campo vacío (en la galería, saca la
    foto de la lista). Se guarda solo, como el resto del borrador.
 Entra: un archivo jpeg, png o webp de hasta 5 MB y 8000 píxeles por lado; se comprueba su contenido, no solo su
@@ -373,9 +379,11 @@ Pasos:
    página del chat.
 Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
-página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. El
+página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logo o la inicial del nombre. El
 nombre de la barra, de la cabecera sin título, del pie y de la pestaña es el que escribió el propietario o, vacío, el
-del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se ve en la siguiente visita. La
+del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se ve en la siguiente visita. El logo de
+la barra y de la pestaña es el del negocio (BASE-F134), sin volver a publicar: subirlo, cambiarlo o quitarlo se ve en la
+siguiente visita; una página que ya tenía un logo propio lo conserva mientras el negocio no suba el suyo. La
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
 también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
 botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
@@ -384,7 +392,8 @@ Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva a
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
 misma página: **Entrar** y el botón del chat llevan a su dirección de erplora.com y, sin página que enseñar, el dominio
 dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón, nunca con un error.
-Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
+Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, BASE-F134, HUBS-F17,
+CHAT-F05
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)
@@ -456,13 +465,13 @@ las mismas reglas y los mismos permisos.
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| El borrador, su estado de publicación y la dirección pública (se sigue en vivo) | ver | F01–F03, F07, F08, F11, F12 | `website.site.get` |
+| El borrador, su estado de publicación, la dirección pública y el logo que lleva la barra (`logo_url`, y de dónde sale en `logo_from`: `business`, el del negocio; `site`, el propio que la página ya tenía; o `none`); se sigue en vivo, también cuando el negocio cambia su logo | ver | F01–F03, F07, F08, F11, F12 | `website.site.get` |
 | El borrador pintado como la página pública (HTML, para la vista previa) | gestionar | F06 | `website.site.preview` |
 | Las categorías de Inventario o de Servicios para elegir | gestionar | F05 | `website.catalog.categories` |
 | Una imagen subida por el nombre de su archivo: lo que lee la tarjeta del asistente para nombrarla (BASE-F97) | ver | F04, F11 | `website.image.get` |
 | Una categoría de Inventario o de Servicios por su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97) | gestionar | F05 | `website.category.get` |
 | El QR de la dirección pública o del catálogo (`target`: `page` o `catalog`, la misma dirección con `#catalog`), en PNG o SVG | ver | F09 | `website.qr.get` |
-| Lo publicado, sin las secciones ocultas (sin sesión) | cualquiera | F10 | `website.public.site` |
+| Lo publicado, sin las secciones ocultas, y el logo que lleva su barra (`logo_url`; sin sesión) | cualquiera | F10 | `website.public.site` |
 | El catálogo publicado, leído en ese momento: cada producto con su foto, su descripción y sus alérgenos, y los precios y los nombres de los alérgenos en el idioma de quien pregunta y en la moneda del negocio (sin sesión) | cualquiera | F05, F10 | `website.public.catalog` |
 | Las reseñas de Google guardadas del sitio publicado, con sus textos en el idioma de quien pregunta (sin sesión; nunca pregunta a Google) | cualquiera | F10, F12 | `website.public.reviews` |
 
@@ -486,8 +495,8 @@ borrador lleva su descripción (nombre, lema, texto de Sobre nosotros, galería,
 contacto, horario, ubicación, plantilla, paleta y fondo), y la descripción de guardar le dice que el borrador se manda entero: lo lee primero con `website.site.get`,
 cambia solo lo pedido y lo devuelve. Ejemplo: «Ponme en la web el horario de lunes a viernes de 9 a 20» → lee el
 borrador, pone en `contact.hours` los cinco días con la franja `09:00`–`20:00` (deja el resto como estaba) y llama a
-`website.site.save`; si además dice «y publícala», `website.site.publish`. En lo que lee, cada imagen (logotipo,
-portada, foto de Sobre nosotros y cada foto de la galería) lleva en `name` el nombre del archivo con el que se subió, o su
+`website.site.save`; si además dice «y publícala», `website.site.publish`. En lo que lee, cada imagen (portada,
+foto de Sobre nosotros y cada foto de la galería) lleva en `name` el nombre del archivo con el que se subió, o su
 formato y tamaño si se subió antes de guardarse ese nombre: «En la galería de la web, pon la foto de la caña la primera»
 → lee el borrador, encuentra la foto cuyo archivo dice «caña» (`cerveza_cana.jpg`) y la devuelve la primera en
 `gallery.images`. Ese nombre lo escribe el servidor en cada lectura y no se guarda: lo que se manda en `name` no cuenta
@@ -596,10 +605,19 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   apagada, `read_catalog` y `website.catalog.categories` devuelven vacío, nunca un error, y el editor lista la fuente
   guardada sin dejar elegirla, con la nota `fields.sourceOff*` (`WebsitePage.test.ts`, «a catalog saved from an app
   that is off…»).
-- **El icono de la página**: `render._icon` escribe `<link rel="icon">` con el logotipo o,
+- **El icono de la página**: `render._icon` escribe `<link rel="icon">` con el logo de la barra o,
   sin él, la inicial en un SVG `data:` con los colores de la paleta (la inicial, escapada). Sin él, el navegador pedía
   `/favicon.ico` al hub, que es la SPA de `base` y le dejaba una cookie `csrftoken` al visitante: la página dejaba de
   ser «sin cookies» (lo cazó `website-flows.spec.ts`, WEBSITE-F10).
+- **El logo de la barra** (`logo.py`): la barra y el icono llevan el logo del negocio
+  (`base.queries.business_logo.logo_url`, BASE-F134), leído al pintar: la vista previa y `website.site.get` lo leen en
+  cada consulta, la consulta viva sigue `base.business.logo_changed` y la portada pública lo guarda entre las marcas de
+  la página en caché (`public_home._kept`), así que un logo nuevo se ve en la siguiente visita sin publicar. Mientras el
+  negocio no tiene logo, una página que tenía uno propio lo conserva: el del borrador en `Site.former_logo` y el de lo
+  publicado en `published_content["former_logo"]` (la migración 0007 los sacó del contenido y, al deshacerla, los
+  devuelve; publicar lleva el del borrador). `TopbarSection` deja caer un `logo` que aún llegue (una pestaña del editor
+  abierta antes del cambio, una copia de seguridad antigua, el código anterior mientras el despliegue migra) en lugar
+  de rechazar el borrador entero.
 - **Una sola guarda para lo público**: `/` (`public_home.is_published`) y la API pública (`website.public.*`) pasan por
   `queries.public._live`: el módulo encendido en el hub (`base.apps_on.active_apps`; con él
   apagado la API responde 404 `app_inactive` y `/` salta al login) y una publicación en línea de ese hub (si no,
