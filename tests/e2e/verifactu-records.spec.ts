@@ -11,25 +11,78 @@
 //     amount of the Hub («12,10 €», «1.000,50»); a total that is not an amount, or a day «until» before its «from», is
 //     said under its field (the total with the money field's words) and does not filter.
 // What this file creates is deleted after it (VeriFactu's rows first: a record keeps its invoice).
-import { expect, test } from '@playwright/test';
+import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { localDay, pickDay } from './date-time-fields';
 import { A, api, capture, login, psql, record as recordMetrics, saveSessionForTheSweep, shot, shown } from './helpers';
-import { chargeByApi, shots } from './sale-helpers';
-import {
-  CELL_VIEWPORTS,
-  clippingAncestor,
-  correctionCell,
-  expectCorrectionBeside,
-  openRecord,
-  product,
-  recordOf,
-  type RecordOut,
-  ticket,
-  verifactuRecordsAroundTheFile,
-} from './verifactu-records-helpers';
+import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
+import { chargeByApi, cleanSales, shots, stamp } from './sale-helpers';
+import { CELL_VIEWPORTS, clippingAncestor, correctionCell, expectCorrectionBeside, openRecord, recordOf, type RecordOut } from './verifactu-records-helpers';
 
-verifactuRecordsAroundTheFile();
+const RUN = stamp();
+const STARTED = new Date().toISOString();
+/** Whether the hub had VeriFactu's configuration row before the run (a run that made it removes it). */
+let hadConfig = true;
+let product: Product;
+
+test.beforeAll(async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: A });
+  const page = await context.newPage();
+  await login(page, A, '/verifactu/records');
+  snapshotSeries();
+  await ensureIssuer(context);
+  hadConfig = psql('select count(*) from verifactu_config') !== '0';
+  product = await createProduct(context, { name: `E2E VeriFactu ${RUN}`, sku: `E2E-VF-${RUN}`, price: 1210, tax_category_key: 'product.generic' });
+  await context.close();
+});
+
+/** VeriFactu's rows of the run's invoices go first (a record keeps its invoice), then the chain heads point back
+ *  at what is left, and the audit events and the configuration the run made go too. */
+function cleanVerifactu(): void {
+  const invoices = `select id from invoice_invoice where id in (${[...issuedIds].map((id) => `'${id}'`).join(',') || `'00000000-0000-0000-0000-000000000000'`}) or source_sale_id in (select sale_id from sale_saleline where sku like 'E2E-VF-%')`;
+  psql(
+    [
+      `create temp table e2e_vf as select id from verifactu_record where invoice_id in (${invoices})`,
+      'update verifactu_chain set last_record_id = null where last_record_id in (select id from e2e_vf)',
+      'update verifactu_record set previous_record_id = null where previous_record_id in (select id from e2e_vf)',
+      `delete from verifactu_event where record_id in (select id from e2e_vf) or created_at >= '${STARTED}'`,
+      'delete from verifactu_record where id in (select id from e2e_vf) and (cancels_id is not null or corrects_id is not null)',
+      'delete from verifactu_record where id in (select id from e2e_vf)',
+      'delete from verifactu_chain c where not exists (select 1 from verifactu_record r where r.issuer_nif = c.issuer_nif and r.environment = c.environment)',
+      'delete from verifactu_sendcontrol s where not exists (select 1 from verifactu_record r where r.issuer_nif = s.issuer_nif and r.environment = s.environment)',
+      `update verifactu_chain c set last_record_id = r.id, sequence = r.sequence, last_number = r.invoice_number, last_issue_date = r.issue_date, last_fingerprint = r.fingerprint, last_issuer_nif = r.issuer_nif
+        from (select distinct on (issuer_nif, environment) * from verifactu_record order by issuer_nif, environment, sequence desc) r
+        where r.issuer_nif = c.issuer_nif and r.environment = c.environment and c.last_record_id is null`,
+      ...(hadConfig ? [] : ['delete from verifactu_config']),
+    ].join('; '),
+  );
+}
+
+test.afterAll(() => {
+  try {
+    cleanVerifactu();
+  } finally {
+    try {
+      cleanInvoices();
+    } finally {
+      cleanSales();
+      cleanInventory();
+    }
+  }
+});
+
+/** A ticket issued by hand through Invoicing's API (setup; the check is VeriFactu's). */
+async function ticket(context: BrowserContext): Promise<{ id: string; number: string }> {
+  const res = await api<{ id: string; number: string; verifactu_status: string | null }>(context, A, 'POST', '/invoice/invoices', {
+    series_code: 'TICKET',
+    lines: [{ description: `e2e VeriFactu ${RUN}`, quantity: '1', unit_price: 1000, tax_rate: '21' }],
+  });
+  expect(res.status, 'Invoicing issues the ticket').toBe(201);
+  expect(res.data.verifactu_status, 'its record is sealed in the same commit').toBe('sealed');
+  issuedIds.add(res.data.id);
+  return res.data;
+}
 
 test('VERIFACTU-F13, F16–F18: an issued ticket is sealed, listed pending with its QR, and says why it waits @smoke', async ({ page, context }) => {
   await login(page, A, '/verifactu/records');
