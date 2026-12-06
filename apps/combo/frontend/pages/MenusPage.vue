@@ -60,13 +60,22 @@ const yesNo = computed(() => [
 
 const columns = computed<DataTableColumn<ComboOut>[]>(() => [
   // COMBO-F14: the menu's photo thumbnail before its name (its initials without one).
-  { key: 'photo', label: t('combo.menus.photo'), sortable: false, cell: 'photo', minWidth: '4rem' },
-  { key: 'name', label: t('combo.menus.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
-  { key: 'price', label: t('combo.menus.columns.price'), sortable: true, align: 'right', format: (_, row) => formatMoney(row.price, locale.value, money.value) },
+  { key: 'name', label: t('combo.menus.columns.name'), sortable: true, cell: 'name', filter: { type: 'text' } },
+  {
+    key: 'price',
+    label: t('combo.menus.columns.price'),
+    sortable: true,
+    priority: 1,
+    align: 'right',
+    minWidth: '9rem',
+    format: (_, row) => formatMoney(row.price, locale.value, money.value),
+  },
   {
     key: 'supply_kind',
     label: t('combo.menus.columns.supply'),
     sortable: true,
+    priority: 3,
+    minWidth: '8.5rem',
     format: (_, row) => t(`combo.supply.${row.supply_kind}`),
     filter: {
       type: 'select',
@@ -80,10 +89,12 @@ const columns = computed<DataTableColumn<ComboOut>[]>(() => [
     key: 'is_active',
     label: t('combo.menus.columns.active'),
     sortable: true,
+    priority: 2,
+    minWidth: '6rem',
     format: (_, row) => (row.is_active ? t('combo.yes') : t('combo.no')),
     filter: { type: 'select', options: yesNo.value },
   },
-  { key: 'sort_order', label: t('combo.menus.columns.order'), sortable: true, align: 'right', priority: 20, format: (_, row) => String(row.sort_order) },
+  { key: 'sort_order', label: t('combo.menus.columns.order'), sortable: true, align: 'right', priority: 4, format: (_, row) => String(row.sort_order) },
 ]);
 
 const actions = computed<DataTableAction<ComboOut>[]>(() =>
@@ -175,13 +186,16 @@ function onRowClick(row: ComboOut): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #photo="{ row }">
-        <ItemImage
-          class="combo-menu-photo"
-          :data-testid="`combo-menu-photo-${row.id}`"
-          :src="row.image_url"
-          :name="row.name"
-        />
+      <template #name="{ row }">
+        <span class="combo-menu-name">
+          <ItemImage
+            class="combo-menu-photo"
+            :data-testid="`combo-menu-photo-${row.id}`"
+            :src="row.image_url"
+            :name="row.name"
+          />
+          <span :data-testid="`combo-menu-name-${row.id}`">{{ row.name }}</span>
+        </span>
       </template>
       <template #empty>
         <EmptyState
@@ -214,7 +228,14 @@ function onRowClick(row: ComboOut): void {
 </template>
 
 <style scoped>
+.combo-menu-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
 .combo-menu-photo {
+  flex: none;
   width: 40px;
   height: 40px;
   font-size: 0.85rem;

@@ -87,10 +87,12 @@ que hoy está agotado. Arriba del constructor, un aviso dice si el menú ya sale
 
 #### Detalle
 Menú **Menús**. Tabla de menús con el buscador «Buscar un menú…» (busca por nombre y por nombre de
-cocina), vista de tabla o de tarjetas y columnas: «Foto» (la miniatura, o las iniciales sobre su color),
-Nombre (se ordena y se filtra), «Precio cerrado» (en la
+cocina) y columnas: Nombre, con la miniatura de su foto delante (o las iniciales sobre su color; se
+ordena y se filtra), «Precio cerrado» (en la
 moneda del negocio; se ordena), «Cómo se vende» («En el local» o «Para llevar»; se ordena y se filtra), «A la venta» (Sí o No;
-se ordena y se filtra) y Orden (se ordena). Páginas de 50, por orden y nombre. Con permiso de gestión
+se ordena y se filtra) y Orden (se ordena). En una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero
+se van el orden y cómo se vende; el precio y si está a la venta se quedan junto al nombre). Páginas de 50, por orden y
+nombre. Con permiso de gestión
 hay botón **+** y, por fila, «Editar datos» y «Retirar»; sin él, solo se ve la lista. Tocar una fila
 abre el constructor.
 

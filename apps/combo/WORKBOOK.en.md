@@ -85,12 +85,13 @@ supplement, and you mark what is sold out today. At the top of the builder, a no
 on the till or what it lacks.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:145f270cfc64 -->
+<!-- from WORKBOOK.md sha256:f95198a43242 -->
 Menu **Menus**. Table of menus with the search box "Search a menu…" (it searches by name and by
-kitchen name), table or cards view and columns: "Photo" (the thumbnail, or the initials over its colour),
-Name (sorts and filters), "Closed price" (in the business's currency; sorts), "How
+kitchen name) and columns: Name, with the thumbnail of its photo before it (or the initials over its
+colour; sorts and filters), "Closed price" (in the business's currency; sorts), "How
 it is sold" ("Eat in" or "Take away"; sorts and filters), "On sale" (Yes or No; sorts and filters) and
-Order (sorts). Pages of 50, by order and name. With the right to manage there is a **+** button and,
+Order (sorts). On a narrow screen, what does not fit shows when the row is opened (the order and how it is
+sold go first; the price and whether it is on sale stay beside the name). Pages of 50, by order and name. With the right to manage there is a **+** button and,
 per row, "Edit details" and "Withdraw"; without it, only the list is seen. Tapping a row opens the
 builder.
 
