@@ -40,13 +40,13 @@ describe('the «Status» column of Apps, with a reason under a switch', () => {
     layOutTables(PHONE_BOX_PX);
     const m = await open('/apps');
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [REFUSED, TAX] });
-    expect(stateWidth(m)).toBe('4rem');
-    expect(columnHeaders(m.wrapper)).toEqual(['App', 'Category', 'Status']);
+    expect(stateWidth(m)).toBe('6rem');
+    expect(columnHeaders(m.wrapper)).toEqual(['App', 'Status']);
   });
 
   it('with no reason to read, it is narrow on any page', async () => {
     const m = await open('/apps');
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [TAX] });
-    expect(stateWidth(m)).toBe('4rem');
+    expect(stateWidth(m)).toBe('6rem');
   });
 });

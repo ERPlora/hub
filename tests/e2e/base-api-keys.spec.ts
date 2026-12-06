@@ -171,7 +171,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(dialog(page, 'api-key-revoke')).toBeHidden();
     await expect(toastSaying(page, `“${name}” revoked.`)).toBeVisible();
     await expectInOpenedRow(page, row, (opened) => expect(opened.getByText('Revoked', { exact: true })).toBeVisible(ONE_LOOK));
-    await expect(shown(page).locator(`[data-testid^="api-keys-row-${id}-"]`)).toHaveCount(0);
+    // No action left: the arrow that opens the row on a phone is no action.
+    await expect(shown(page).locator(`[data-testid^="api-keys-row-${id}-"]:not([data-testid$="-expand"])`)).toHaveCount(0);
     expect(await readWith(outside, second)).toBe(401);
     await snap(page, 'BASE-F88', width);
 

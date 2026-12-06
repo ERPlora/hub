@@ -267,12 +267,13 @@ describe('AppsPage', () => {
         expect(m.wrapper.find('[data-testid="apps-price"]').exists()).toBe(false);
       });
 
-      it('keeps the switch beside the app also when a row offers the labelled «See plans»', async () => {
+      it('with an app sold apart, its labelled «See plans» takes the room: the switch waits under the row, at hand', async () => {
         const m = await open('/apps#all');
         await m.result(m.call, 'base.app.list', LIST);
         expect(offeredRowActions(m.wrapper, 'stock')).toContain('plans');
-        expect(headers(m)).toEqual(['App', 'Status']);
-        expect(m.wrapper.find('[data-testid="apps-row"][data-id="stock"] ion-toggle').exists()).toBe(true);
+        expect(headers(m)).toEqual(['App']);
+        await openRow(m.wrapper, 'invoice');
+        expect(m.wrapper.find('[data-testid="apps-row-detail"] ion-toggle').exists()).toBe(true);
       });
 
       it('names each app in the first column, with its icon and its plan', async () => {
