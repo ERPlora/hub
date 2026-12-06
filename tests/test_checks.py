@@ -30,8 +30,8 @@ from test_guardrails_lint import PYTHON
 from test_guardrails_ruff import NOQA_MARKERS, family_codes
 
 REPO = Path(__file__).resolve().parent.parent
-#: The checkout whose submodules, node_modules and image library a tree without them borrows: this one, or the one that
-#: lends them to the hook's worktree when these tests run there.
+#: The checkout whose submodules and image library a tree without them borrows, and whose node_modules the tree installs
+#: as its own: this one, or the one that lends them to the hook's worktree when these tests run there.
 LENDER = Path(os.environ.get("CHECKS_DEPENDENCIES_FROM") or REPO)
 COMMAND = "scripts/checks.sh"
 HELPERS = ("scripts/checks.py",)
@@ -240,6 +240,28 @@ def test_a_sound_frontend_change_passes_with_the_borrowed_dependencies(head_tree
     assert f"checks: pnpm exec vitest related --run --passWithNoTests {PROBE_TS}" in output, output[-4000:]
 
 
+#: A Vitest test that runs in Node and loads @ionic/vue, which vitest.setup.ts replaces with a mock built on the original,
+#: as tests/e2e/live-streams.test.ts does through @erplora/ui/sdk.
+NODE_PROBE = "apps/demo/frontend/probe-node.test.ts"
+NODE_PROBE_TEST = """// @vitest-environment node
+import * as ionic from '@ionic/vue';
+import { expect, test } from 'vitest';
+
+test('loads the original of a module the setup replaces', () => {
+  expect(ionic.IonButton).toBeDefined();
+});
+"""
+
+
+@needs_lent_frontend
+def test_a_vitest_test_in_node_that_loads_the_original_of_a_mocked_module_passes_in_the_hook_s_tree(head_tree):
+    (head_tree / NODE_PROBE).write_text(NODE_PROBE_TEST, encoding="utf-8")
+    done = checks(head_tree, "fast", "HEAD", CHECKS_DEPENDENCIES_FROM=str(LENDER))
+    output = done.stdout + done.stderr
+    assert done.returncode == 0, output[-8000:]
+    assert f"✓ {NODE_PROBE}" in output, output[-4000:]
+
+
 #: A Python test that reads the component library as it loads, as the assistant card's tests read its texts.
 READS_UI_TEST = """from pathlib import Path
 
@@ -359,17 +381,38 @@ def test_what_the_hook_s_tree_borrows_is_never_a_change_of_its_own(borrowed_tree
     assert sorted(set(git_lines(tree, "grep", "--untracked", "-l", "-I", "-e", "")) - tracked)[:5] == []
 
 
-@needs_lent_frontend
-def test_the_hook_s_tree_borrows_every_node_modules_folder_of_the_checkout_and_its_submodules(borrowed_tree):
-    tree, _ = borrowed_tree
-    lent = [
+def node_modules_folders(checkout: Path, tree: Path) -> list[Path]:
+    """The node_modules folders of ``checkout`` and of the submodules ``tree`` records, relative to the checkout."""
+    return [
         folder / Path(ignored.rstrip("/"))
         for folder in (Path(), *gitlinks(tree))
-        for ignored in git_lines(LENDER / folder, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory")
+        for ignored in git_lines(checkout / folder, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory")
         if Path(ignored.rstrip("/")).name == "node_modules"
     ]
-    assert lent, "the checkout has no node_modules to lend: pnpm install"
-    assert [folder for folder in lent if not (tree / folder).is_dir()] == []
+
+
+@needs_lent_frontend
+def test_the_hook_s_tree_has_every_node_modules_folder_of_the_checkout_and_its_submodules(borrowed_tree):
+    tree, _ = borrowed_tree
+    expected = node_modules_folders(LENDER, tree)
+    assert expected, "the checkout has no node_modules: pnpm install"
+    assert [folder for folder in expected if not (tree / folder).is_dir()] == []
+
+
+@needs_lent_frontend
+def test_nothing_in_the_hook_s_tree_s_node_modules_resolves_into_the_lender_s_checkout(borrowed_tree):
+    """Reached through a link into another checkout, a package resolves to a real path outside the tree, and Vitest
+    cannot load the original of a module vitest.setup.ts replaces from there."""
+    tree, _ = borrowed_tree
+    entries = [
+        entry
+        for folder in node_modules_folders(LENDER, tree)
+        for top in (tree / folder).iterdir()
+        for entry in (top.iterdir() if top.name.startswith("@") and top.is_dir() and not top.is_symlink() else [top])
+    ]
+    assert entries, "the hook's tree has an empty node_modules"
+    lender = LENDER.resolve()
+    assert sorted(str(entry.relative_to(tree)) for entry in entries if entry.resolve().is_relative_to(lender))[:5] == []
 
 
 def test_uv_run_in_the_hook_s_tree_runs_on_the_lent_environment_as_it_is(borrowed_tree, tmp_path):
@@ -441,7 +484,12 @@ def test_a_change_to_a_json_file_alone_fails_on_the_vitest_tests_that_import_it(
 FIXES = {"node_modules": "pnpm install", "packages/ui": "git submodule update --init"}
 
 
-@pytest.mark.parametrize("lent, lacking", [((), {"node_modules", "packages/ui"}), (("node_modules",), {"packages/ui"})])
+@pytest.mark.parametrize(
+    "lent, lacking",
+    # The tree installs node_modules of its own when the checkout has some, and pnpm needs the whole workspace for it.
+    [((), {"node_modules", "packages/ui"}), (("node_modules",), {"node_modules", "packages/ui"})],
+    ids=["nothing", "node-modules-without-the-workspace"],
+)
 def test_the_frontend_checks_fail_naming_what_the_tree_lacks_and_did_not_borrow(head_tree, tmp_path, lent, lacking):
     checkout = tmp_path / "checkout"
     for folder in lent:

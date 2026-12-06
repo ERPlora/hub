@@ -2,8 +2,8 @@
 
 pre-push runs the machine's global pre-push first, with the same arguments and input, and then
 ``scripts/checks.sh fast`` on every pushed commit, checked out in a temporary worktree in the user's cache folder,
-never in TMPDIR, with the Python environment of the checkout that pushes, which also lends its node_modules and
-submodules. A red check stops the push. commit-msg,
+never in TMPDIR, with the Python environment of the checkout that pushes, which also lends its submodules (the tree
+installs node_modules of its own). A red check stops the push. commit-msg,
 pre-commit and applypatch-msg hand over to the global hook of their name, which a repository's core.hooksPath would
 otherwise hide.
 
@@ -232,7 +232,7 @@ def test_the_checks_use_the_python_environment_of_the_checkout_that_pushes(sandb
     assert [Path(environment) for _, _, environment in sandbox.checks()] == [sandbox.work / folder]
 
 
-def test_the_checks_borrow_node_modules_and_the_submodules_of_the_checkout_that_pushes(sandbox):
+def test_the_checks_borrow_what_the_checkout_that_pushes_has(sandbox):
     sandbox.commit(verdict=0)
     assert sandbox.push("main").returncode == 0
     lenders = Path(f"{sandbox.checks_log}.dependencies").read_text(encoding="utf-8").splitlines()

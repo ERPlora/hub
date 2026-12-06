@@ -16,10 +16,10 @@ Every check runs, and any red one fails the command. The whole suite is the CI's
 
 A tree without what a checkout has and git does not track (the hook's worktree) borrows it from the checkout
 CHECKS_DEPENDENCIES_FROM names: every submodule at the commit this tree records, cloned from that checkout's clone of
-it, and its node_modules and those of its submodules, as folders of links into that checkout's. Every check then runs
-on that checkout's Python environment as it is, which ``uv run`` never syncs with this tree (UV_NO_SYNC), and reads the
-image library beside that checkout (CATALOG_DIR) unless the push names one. A frontend check that still lacks
-node_modules or packages/ui fails naming it, never skipped.
+it, and, when that checkout has node_modules, node_modules of its own, installed by pnpm from the machine's store.
+Every check then runs on that checkout's Python environment as it is, which ``uv run`` never syncs with this tree
+(UV_NO_SYNC), and reads the image library beside that checkout (CATALOG_DIR) unless the push names one. A frontend
+check that still lacks node_modules or packages/ui fails naming it, never skipped.
 """
 
 import argparse
@@ -113,32 +113,24 @@ def check_out(clone: Path, into: Path, commit: str) -> None:
     git("-C", str(into), "checkout", "--quiet", "--detach", commit)
 
 
-def mirror(lender: Path, folder: Path) -> None:
-    """``folder`` as a directory of links into the lender's: a directory, which the ``node_modules/`` of a .gitignore
-    leaves out as it does the lender's, where a link would not be. A link of its own is copied as it is, so that a
-    relative one resolves inside this tree: pnpm links the workspace's package as ``@erplora/ui -> ../../packages/ui``,
-    and a link to the lender's packages/ui would give the typecheck two copies of its types. Anything else is linked
-    whole.
-    """
-    folder.mkdir()
-    for entry in (lender / folder).iterdir():
-        if entry.is_symlink():
-            (folder / entry.name).symlink_to(os.readlink(entry))
-        elif entry.name.startswith("@") and entry.is_dir():
-            mirror(lender, folder / entry.name)
-        else:
-            (folder / entry.name).symlink_to(entry)
+def install(lender: Path) -> None:
+    """node_modules of the tree's own, as the lender has, from pnpm's store: a package reached through a link into the
+    lender's resolves to a real path outside the tree, where Vitest cannot load the original of a module it mocks."""
+    if Path("node_modules").exists() or not (lender / "node_modules").is_dir():
+        return
+    command = ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"]
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        print(f"checks: {' '.join(command)} failed:\n{done.stdout}{done.stderr}", flush=True)
 
 
 def borrow(lender: Path) -> dict[str, str]:
     """Lends the tree what the lender's checkout has and git does not track; the variables every check runs with."""
-    recorded = submodules()
-    for folder, commit in recorded.items():
+    for folder, commit in submodules().items():
         if not any(folder.glob("*")) and (lender / folder / ".git").exists():
             check_out(lender / folder, folder, commit)
-    for modules in [Path("node_modules"), *(folder / "node_modules" for folder in recorded)]:
-        if not modules.exists() and (lender / modules).is_dir():
-            mirror(lender, modules)
+    # After the submodules: pnpm installs the whole workspace, packages/ui included.
+    install(lender)
     return {
         # Synced with this tree, the lent environment's editable installs would point into a tree the hook removes.
         "UV_NO_SYNC": "1",
