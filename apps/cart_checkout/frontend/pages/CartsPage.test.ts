@@ -40,6 +40,7 @@ import {
 import CartFormModal from '../components/CartFormModal.vue';
 import CartsPage from './CartsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -309,7 +310,7 @@ describe('CartsPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('gives up the session code first, then the items; the status and the total stay beside the cart', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(490);
+    layOutTables(490);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Cart', 'Status', 'Total']);

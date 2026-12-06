@@ -36,6 +36,7 @@ import {
 import FailOrderModal from '../components/FailOrderModal.vue';
 import OrdersPage from './OrdersPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'cart_checkout.order.list';
 const order = (id: string, status: OrderStatus, over: Partial<OrderOut> = {}): OrderOut => ({
@@ -256,7 +257,7 @@ describe('OrdersPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('gives up the payment first, then the email; the status and the total stay beside the number', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(530);
+    layOutTables(530);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Order', 'Status', 'Total']);
@@ -264,7 +265,7 @@ describe('OrdersPage: a narrower list', () => {
   });
 
   it('on a tablet every column fits, the email whole', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(786);
+    layOutTables(786);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Order', 'Email', 'Status', 'Payment', 'Total']);

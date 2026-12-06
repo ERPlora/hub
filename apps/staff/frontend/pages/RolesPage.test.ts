@@ -14,7 +14,7 @@ import { EMPLOYEE, flush, type MountOptions, mountStaff, page } from '../__tests
 import RoleFormModal from '../components/RoleFormModal.vue';
 import RolesPage from './RolesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.role.list';
 const role = (id: string, over: Partial<RoleOut> = {}): RoleOut => ({
@@ -66,7 +66,7 @@ describe('RolesPage', () => {
   });
 
   it('on a phone, the role and how many hold it; its description waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Role', 'Members']);

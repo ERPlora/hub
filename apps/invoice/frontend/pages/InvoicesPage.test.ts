@@ -28,6 +28,7 @@ import source from './InvoicesPage.vue?raw';
 import { row } from '../__tests__/invoice-row';
 import { EMPTY, OP, PAGE, setup } from '../__tests__/invoices-page';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -357,10 +358,9 @@ describe('InvoicesPage: the states of the screen', () => {
 
 describe('InvoicesPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
-  const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
 
   it('keeps the total and the status beside the number; the customer, the date and the type wait under the row', async () => {
-    boxOf(600);
+    layOutTables(600);
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total', 'Status']);
@@ -368,7 +368,7 @@ describe('InvoicesPage: a narrower list', () => {
   });
 
   it('on a tablet, the type and then the date wait under the row first', async () => {
-    boxOf(786);
+    layOutTables(786);
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Customer', 'Total', 'Status']);

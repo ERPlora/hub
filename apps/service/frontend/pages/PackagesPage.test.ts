@@ -17,10 +17,10 @@ import OrphansSheet from '../components/OrphansSheet.vue';
 import PackageFormModal from '../components/PackageFormModal.vue';
 import PackagesPage from './PackagesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'service.package.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const ROWS = [
   pkg(),
   pkg({ id: 'p2', name: 'Bono color', discount_type: 'fixed', discount_percent_bp: 0, discount_amount: 500, fixed_price: null, status: 'archived', is_active: false }),
@@ -73,16 +73,16 @@ describe('PackagesPage', () => {
   describe('on a phone', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('keeps the name beside its two buttons and «⋮»; the rest waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+    it('keeps the name and the closed price, the row’s buttons folded into «⋮»; the rest waits under the row', async () => {
+      layOutPhone();
       const s = await setup();
       await s.show(page(ROWS));
-      expect(columnHeaders(s.wrapper)).toEqual(['Name']);
-      expect(await openRow(s.wrapper, 'p2')).toEqual({ Discount: '€5.00', 'Closed price': '—', Lines: '1', Status: 'Archived' });
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price']);
+      expect(await openRow(s.wrapper, 'p2')).toEqual({ Discount: '€5.00', Lines: '1', Status: 'Archived' });
     });
 
-    it('without «⋮» the closed price comes back to the table', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+    it('without row buttons the closed price stays in the table too', async () => {
+      layOutPhone();
       const s = await setup({ session: EMPLOYEE });
       await s.show(page(ROWS));
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price']);

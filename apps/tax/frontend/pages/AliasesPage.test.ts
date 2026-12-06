@@ -26,7 +26,7 @@ import SetupNotice from '../components/SetupNotice.vue';
 import AliasesPage from './AliasesPage.vue';
 import source from './AliasesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'tax.alias.list';
 
@@ -108,7 +108,7 @@ describe('AliasesPage: the live list', () => {
   });
 
   it('on a phone keeps the alias, its category and whether it is active; the source waits under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Alias', 'Category', 'Active']);

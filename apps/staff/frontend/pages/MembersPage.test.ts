@@ -35,8 +35,8 @@ import MyRecordModal from '../components/MyRecordModal.vue';
 import TerminateDialog from '../components/TerminateDialog.vue';
 import MembersPage from './MembersPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import { accessibleName, rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.member.list';
 
@@ -138,8 +138,8 @@ describe('MembersPage: the live directory', () => {
     expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', '—', '—', 'Inactive', '—']);
   });
 
-  it('on a phone, the name and the status, or only the name beside three row buttons; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+  it('on a phone, the name and the status, with or without row buttons; the rest waits under the row', async () => {
+    layOutPhone();
     const s = await setup({ session: MANAGER });
     await s.result(BUSINESS, business());
     await s.result('staff.member.compensation', PAY);
@@ -148,7 +148,7 @@ describe('MembersPage: the live directory', () => {
     expect(await openRow(s.wrapper, 'm1')).toEqual({ Role: 'Stylist', Email: 'ana@example.com', Phone: '600', 'Rate/h': '€12.50' });
     const owner = await setup();
     await owner.show(page(ROWS));
-    expect(columnHeaders(owner.wrapper)).toEqual(['Name']);
+    expect(columnHeaders(owner.wrapper)).toEqual(['Name', 'Status']);
   });
 
   it('follows the pay of exactly the rows on screen (same query, sort and windows), only for whoever may see it', async () => {

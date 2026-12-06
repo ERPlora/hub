@@ -12,6 +12,7 @@ import MenuFormModal from '../components/MenuFormModal.vue';
 import type { ComboOut } from '../operations';
 import MenusPage from './MenusPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'combo.combo.list';
 
@@ -196,7 +197,7 @@ describe('MenusPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('gives up the order first, then how it is sold; the closed price and whether it is on sale stay beside the name', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(520);
+    layOutTables(520);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price', 'On sale']);
@@ -204,7 +205,7 @@ describe('MenusPage: a narrower list', () => {
   });
 
   it('on a tablet every column fits, with room for each header whole', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(786);
+    layOutTables(786);
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Nombre', 'Precio cerrado', 'Cómo se vende', 'A la venta', 'Orden']);

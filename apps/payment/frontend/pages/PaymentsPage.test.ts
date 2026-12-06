@@ -32,7 +32,7 @@ import CancelPaymentModal from '../components/CancelPaymentModal.vue';
 import PaymentFormModal from '../components/PaymentFormModal.vue';
 import PaymentsPage from './PaymentsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'payment.payment.list';
 const payment = (id: string, status: PaymentStatus, over: Partial<PaymentOut> = {}): PaymentOut => ({
@@ -340,12 +340,12 @@ describe('PaymentsPage', () => {
   });
 
   it('on a phone keeps the whole reference and the amount; the status comes next, and the rest waits under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Reference', 'Amount']);
     expect(await openRow(s.wrapper, DRAFT.id)).toMatchObject({ Date: '07/13/2026', Beneficiary: 'Proveedor Norte SL', Method: 'BBVA account' });
-    tableBox(460);
+    layOutTables(460);
     const wider = await setup({ session: EMPLOYEE });
     await wider.show(page(ROWS));
     expect(columnHeaders(wider.wrapper)).toEqual(['Reference', 'Amount', 'Status']);

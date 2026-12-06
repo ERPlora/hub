@@ -27,13 +27,13 @@ import TaskFormModal from '../components/TaskFormModal.vue';
 import TaskSheet from '../components/TaskSheet.vue';
 import TasksPage from './TasksPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const toastSuccess = vi.hoisted(() => vi.fn<(message: string) => Promise<void>>(async () => undefined));
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<typeof import('@erplora/ui/shell')>()), toastSuccess }));
 
 const ALL = 'task.task.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const MINE = 'task.task.mine';
 const ME = 'staff.member.mine';
 const ROWS = [
@@ -149,7 +149,7 @@ describe('TasksPage · All', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('keeps the title beside its two buttons and «⋮»; the status first, then the due day, wait under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(page(ROWS));
       expect(columnHeaders(s.wrapper)).toEqual(['Title']);
@@ -157,7 +157,7 @@ describe('TasksPage · All', () => {
     });
 
     it('with only «Details» on its rows the status comes back to the table', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(page(ROWS.map((row) => ({ ...row, can_change: false }))));
       expect(columnHeaders(s.wrapper)).toEqual(['Title', 'Status']);

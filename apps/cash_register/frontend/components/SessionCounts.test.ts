@@ -5,10 +5,10 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import { mountCash } from '../__tests__/mount-cash-register';
 import { plain } from '../lib/money';
 import SessionCounts from './SessionCounts.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'cash_register.count.list';
 const CLOSING = { id: 'c1', session_id: 's1', type: 'closing', total: 10015, denominations: {}, notes: 'evening', counted_at: '2026-10-14T20:00:00Z', counted_by: 'ana' };
@@ -36,7 +36,7 @@ describe('SessionCounts', () => {
   });
 
   it('on a phone keeps when and the total counted; the type and the notes wait under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup();
     await s.result(OP, { rows: [CLOSING], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(s.wrapper)).toEqual(['When', 'Total counted']);

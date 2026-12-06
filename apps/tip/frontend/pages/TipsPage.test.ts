@@ -16,10 +16,10 @@ import TipFormModal from '../components/TipFormModal.vue';
 import TipVoidModal from '../components/TipVoidModal.vue';
 import type { TipOut } from '../operations';
 import TipsPage from './TipsPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'tip.tip.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const TODAY = { date_from: '2026-11-25', date_to: '2026-11-25' };
 
 const tip = (id: string, fields: Partial<TipOut> = {}): TipOut =>
@@ -102,7 +102,7 @@ describe('TipsPage: the list', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('keeps the date and the amount; the rest waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(PAGE);
       expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Amount']);

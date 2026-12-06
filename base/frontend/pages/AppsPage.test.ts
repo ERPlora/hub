@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../__tests__/app-row';
 import { appActionLabel, freshEachTest, ids as idsOf, INVOICE, LIST, type Mounted, noteOf, open, PLANS, REPORTS, STOCK, STORE, TAX } from '../__tests__/apps-page';
 import { ADMIN, EMPLOYEE, errorFrame, flush, OWNER, subId } from '../__tests__/mount-base';
-import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import type { AppList, AppRow } from '../operations/apps';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 const ids = (wrapper: Mounted['wrapper']) => idsOf({ wrapper } as Mounted);
 
@@ -252,7 +252,7 @@ describe('AppsPage', () => {
           removeEventListener: () => {},
           dispatchEvent: () => false,
         }));
-        layOutTables(PHONE_BOX_PX);
+        layOutPhone();
       });
       afterEach(() => {
         vi.unstubAllGlobals();

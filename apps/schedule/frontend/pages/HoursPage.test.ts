@@ -24,7 +24,7 @@ import {
 import DayHoursModal from '../components/DayHoursModal.vue';
 import HoursPage from './HoursPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'schedule.week.get';
 const NINE_TO_SIX = [{ open_time: '09:00:00', close_time: '18:00:00' }];
@@ -102,7 +102,7 @@ describe('HoursPage', () => {
   });
 
   it('on a phone, each day says whether it opens; its hours wait under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(WEEK);
     expect(columnHeaders(s.wrapper)).toEqual(['Day', 'Status']);

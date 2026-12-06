@@ -25,7 +25,7 @@ import { plain } from '../lib/format';
 import type { RecordRowOut } from '../operations';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'verifactu.record.list';
 
@@ -132,12 +132,12 @@ describe('RecordsPage', () => {
   });
 
   it('on a phone keeps the invoice; as the box widens its status and its total come back first', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Invoice']);
     expect(Object.keys(await openRow(s.wrapper, 'TICKET-2026-000002'))).toEqual(['Seq', 'Date', 'Type', 'F.', 'Issuer', 'Total', 'Environment', 'Status']);
-    tableBox(600);
+    layOutTables(600);
     const wider = await setup();
     await wider.show(PAGE);
     expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Total', 'Status']);

@@ -14,7 +14,7 @@ import FieldFormModal from '../components/FieldFormModal.vue';
 import type { FieldRow } from '../operations/custom_fields';
 import FieldListPage from './FieldListPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -44,7 +44,7 @@ async function setup(options: MountOptions = {}) {
 
 describe('FieldListPage', () => {
   it('on a phone, the name and its type; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Type']);

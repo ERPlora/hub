@@ -10,7 +10,6 @@ import type { DOMWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import { itFillsThePage } from '../__tests__/list-fills-the-page';
 import {
   click,
@@ -29,6 +28,7 @@ import ReservationFormModal from '../components/ReservationFormModal.vue';
 import StepDialog from '../components/StepDialog.vue';
 import ReservationsPage from './ReservationsPage.vue';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'reservation.reservation.list';
 /** Thursday 15 October 2026, 12:00 in Madrid. */
@@ -107,18 +107,18 @@ describe('ReservationsPage', () => {
     await s.show([PENDING, JOHN]);
     expect([s.cells(0)[3], s.cells(1)[3]]).toEqual(['+34 600 111 222', '+44 791 112 3456']);
     vi.restoreAllMocks();
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const phone = await setup();
     await phone.show([PENDING, JOHN]);
     expect([(await openRow(phone.wrapper, 'r1')).Phone, (await openRow(phone.wrapper, 'r3')).Phone]).toEqual(['+34 600 111 222', '+44 791 112 3456']);
   });
 
-  it('on a phone keeps the guest and the row’s actions, and opens with the time and the status first', async () => {
-    layOutTables(PHONE_BOX_PX);
+  it('on a phone keeps the guest, the time and the row’s actions, and opens with the rest', async () => {
+    layOutPhone();
     const s = await setup();
     await s.show([PENDING]);
-    expect(columnHeaders(s.wrapper)).toEqual(['Guest']);
-    expect(Object.keys(await openRow(s.wrapper, 'r1'))).toEqual(['Date', 'Time', 'Phone', 'Party', 'Table', 'Status', 'Booked through']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Guest', 'Time']);
+    expect(Object.keys(await openRow(s.wrapper, 'r1'))).toEqual(['Date', 'Phone', 'Party', 'Table', 'Status', 'Booked through']);
   });
 
   it('a wider box gives the time and the status first, then the party and the table; the date and the phone last', async () => {
@@ -290,7 +290,7 @@ describe('ReservationsPage: why a reservation was cancelled (RESERVATION-F09, F1
   });
 
   it('on a phone says it under the row too, next to «Cancelled» in its Status', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show([BY_STAFF, RELEASED, SILENT]);
     const statuses = [];

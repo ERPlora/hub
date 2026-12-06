@@ -17,7 +17,7 @@ import { BUSINESS, business, EMPLOYEE, errorFrame, JAPANESE, type MountOptions, 
 import type { CommissionReportOut } from '../operations/commissions';
 import CommissionsPage from './CommissionsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.commission.report';
 const REPORT: CommissionReportOut = {
@@ -95,7 +95,7 @@ describe('CommissionsPage', () => {
   });
 
   it('on a phone, the name with its mark and the commission; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.result(BUSINESS, business());
     await s.show(REPORT);

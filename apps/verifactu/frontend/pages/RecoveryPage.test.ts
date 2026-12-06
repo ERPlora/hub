@@ -10,12 +10,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import { click, EMPLOYEE, flush, ionValue, MANAGER, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
 import type { ChainStatusOut } from '../operations';
 import type { ConfigOut } from '../operations-config';
 import RecoveryPage from './RecoveryPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -132,7 +132,7 @@ describe('RecoveryPage', () => {
   });
 
   it('on a phone keeps the invoice and its status at the AEAT; the date, the fingerprint, the CSV and when it was queried wait under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup();
     expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Status']);
     expect(Object.keys(await openRow(s.wrapper, 'a1'))).toEqual(['Date', 'Fingerprint', 'CSV', 'Queried on']);

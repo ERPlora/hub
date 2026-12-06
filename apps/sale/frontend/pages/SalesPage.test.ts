@@ -19,6 +19,7 @@ import { plain } from '../lib/format';
 import SalesWeek from '../components/sales/SalesWeek.vue';
 import source from './SalesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 fixedClockEachTest();
 
@@ -82,11 +83,9 @@ describe('SalesPage: the screen', () => {
 
 describe('SalesPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
-  /** The list's own box `px` wide: the columns that do not fit wait under each row. */
-  const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
 
   it('gives up the number first, then payment and customer; the status and the total stay beside the date', async () => {
-    boxOf(560);
+    layOutTables(560);
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Status', 'Total']);
@@ -94,7 +93,7 @@ describe('SalesPage: a narrower list', () => {
   });
 
   it('on a tablet, only the number and the payment wait under the row', async () => {
-    boxOf(786);
+    layOutTables(786);
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Customer', 'Status', 'Total']);

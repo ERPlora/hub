@@ -17,9 +17,9 @@ import {
   subId,
   tap,
 } from '../__tests__/mount-base';
-import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import type { Person, Seats } from '../operations/people';
 import PeopleList from './PeopleList.vue';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 const MEMBERS_URL = 'http://localhost:8001/businesses/0199a1b2-0000-7000-8000-000000000001/members';
 const PLAN_URL = 'http://localhost:8001/store/plans?business=0199a1b2-0000-7000-8000-000000000001';
@@ -86,7 +86,7 @@ describe('PeopleList', () => {
   });
 
   it('on a phone keeps each person and whether they entered; role and access open under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const m = await open();
     await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
     expect(columnHeaders(m.wrapper)).toEqual(['User', 'Status']);

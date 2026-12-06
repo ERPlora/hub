@@ -11,9 +11,9 @@ import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, rule } from '../__tests__/fixtures';
 import { click, EMPLOYEE, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
 import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import RuleFormModal from './RuleFormModal.vue';
 import RulesTable from './RulesTable.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'pricing.rule.list';
 const TEN = rule();
@@ -62,7 +62,7 @@ describe('RulesTable', () => {
   });
 
   it('on a phone keeps the name, the value and what it applies to; the rest waits under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(page([TEN]));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Value', 'Applies to']);

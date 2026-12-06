@@ -26,6 +26,7 @@ import KpiTile from '../components/KpiTile.vue';
 import { formatMoney } from '../lib/format';
 import DashboardPage from './DashboardPage.vue';
 import source from './DashboardPage.vue?raw';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const SUMMARY = {
   products_tracked: 12,
@@ -48,7 +49,6 @@ const low = (id: string, name: string, stock: string, threshold: string) => ({
   pricing_unit: 'ud',
 });
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const LOW = page([low('p1', 'Milk', '0.000', '10.000'), low('p2', 'Flour', '2.500', '5.000')], 2, 5);
 
 async function setup(options: MountOptions = {}) {
@@ -159,7 +159,7 @@ describe('DashboardPage', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('the low stock list keeps the name, the stock and the threshold; the SKU waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.summary(SUMMARY);
       await s.lowStock(LOW);

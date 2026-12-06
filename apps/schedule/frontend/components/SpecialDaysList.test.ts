@@ -14,9 +14,9 @@ import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { SpecialDayOut } from '../operations';
 import { errorFrame, flush, type MountOptions, mountSchedule, page, settle } from '../__tests__/mount-schedule';
 import { itNamesTheListThatDoesNotLoad, itOnlyReadsForAnEmployee } from '../__tests__/list-checks';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';
 import SpecialDaysList from './SpecialDaysList.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'schedule.special_day.list';
 const day = (id: string, over: Partial<SpecialDayOut> = {}): SpecialDayOut => ({
@@ -116,7 +116,7 @@ describe('SpecialDaysList', () => {
   });
 
   it('on a phone, the date and its name; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Name']);

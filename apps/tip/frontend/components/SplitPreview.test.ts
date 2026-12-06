@@ -14,11 +14,11 @@ import type { PoolOut } from '../operations/pools';
 import type { PreviewLineOut, PreviewOut } from '../operations/split';
 import SplitDayBar from './SplitDayBar.vue';
 import SplitPreview from './SplitPreview.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'tip.policy.preview';
 const POOL_OP = 'tip.pool.get';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 
 const line = (name: string, fields: Partial<PreviewLineOut> = {}): PreviewLineOut => ({
   member_id: name.toLowerCase(),
@@ -104,7 +104,7 @@ describe('SplitPreview: a day’s split', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('keeps the person, what they are left with and their tips; the rest waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(PREVIEW);
       expect(columnHeaders(s.wrapper)).toEqual(['Person', 'Tips', 'Is left with']);

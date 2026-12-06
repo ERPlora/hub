@@ -15,6 +15,7 @@ import SeriesFormModal from '../components/SeriesFormModal.vue';
 import type { SeriesOut } from '../operations/series';
 import SeriesPage from './SeriesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'invoice.series.list';
 
@@ -78,10 +79,9 @@ describe('SeriesPage', () => {
 
   describe('a narrower list', () => {
     afterEach(() => vi.restoreAllMocks());
-    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
 
     it('on a tablet, gives up the format and the prefix, and keeps what tells the series apart', async () => {
-      boxOf(786);
+      layOutTables(786);
       const s = await setup();
       await s.show(PAGE);
       expect(columnHeaders(s.wrapper)).toEqual(['Code', 'Name', 'Type', 'Current no.', 'Active', 'Default']);
@@ -89,7 +89,7 @@ describe('SeriesPage', () => {
     });
 
     it('on a phone, keeps its name beside the code', async () => {
-      boxOf(356);
+      layOutPhone();
       const s = await setup();
       await s.show(PAGE);
       expect(columnHeaders(s.wrapper)).toEqual(['Code', 'Name']);

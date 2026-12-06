@@ -8,7 +8,6 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import { business, NOW, POLISH, row, SETTINGS } from '../__tests__/kitchen';
 import {
   EMPLOYEE,
@@ -25,6 +24,7 @@ import TicketFormModal from '../components/TicketFormModal.vue';
 import type { TicketRowOut } from '../operations/tickets';
 import TicketsPage from './TicketsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 const OP = 'kitchen.ticket.list';
 const PENDING = row('t1');

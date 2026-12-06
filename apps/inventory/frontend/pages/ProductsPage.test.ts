@@ -16,13 +16,13 @@ import ProductFormModal from '../components/ProductFormModal.vue';
 import { formatMoney } from '../lib/format';
 import source from './ProductsPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 
 describe('ProductsPage: the list', () => {
   it('is the inventory page on its Products tab, following the products by name, 50 a page', async () => {
@@ -67,16 +67,16 @@ describe('ProductsPage: the list', () => {
   describe('on a phone', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('keeps the name beside its two buttons and «⋮»; the stock first, then the price, wait under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+    it('keeps the name and the stock, the row’s buttons folded into «⋮»; the SKU and the price wait under the row', async () => {
+      layOutPhone();
       const s = await setup();
       await s.show(LIST);
-      expect(columnHeaders(s.wrapper)).toEqual(['Name']);
-      expect(await openRow(s.wrapper, 'p1')).toMatchObject({ SKU: 'CAF-1', Stock: '5' });
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stock']);
+      expect(await openRow(s.wrapper, 'p1')).toMatchObject({ SKU: 'CAF-1', Price: '€2.20' });
     });
 
     it('whoever only looks keeps the stock in the table too', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup({ session: EMPLOYEE });
       await s.show(LIST);
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stock']);

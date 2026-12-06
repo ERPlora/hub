@@ -12,7 +12,7 @@ import { plain } from '../lib/format';
 import type { EventOut } from '../operations';
 import EventsPage from './EventsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'verifactu.event.list';
 const EVENT: EventOut = {
@@ -48,7 +48,7 @@ describe('EventsPage', () => {
   });
 
   it('on a phone keeps the whole moment and the severity; the type and the message wait under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup();
     await s.result(OP, { rows: [EVENT], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(s.wrapper)).toEqual(['When', 'Severity']);

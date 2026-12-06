@@ -7,13 +7,13 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { EMPLOYEE, flush, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
 import { blockedRow, dayOut, slotLoad, slotRow } from '../__tests__/rows';
 import BlockedDateFormModal from '../components/BlockedDateFormModal.vue';
 import SlotFormModal from '../components/SlotFormModal.vue';
 import AvailabilityPage from './AvailabilityPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const DAY = dayOut({
   hours_restricted: true,
@@ -132,7 +132,7 @@ describe('AvailabilityPage', () => {
   });
 
   it('on a phone keeps what is still free of each slot of the day, and the end of each time slot', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show();
     expect(columnHeaders(s.table('reservation-availability-occupancy'))).toEqual(['Slot', 'Reserved', 'Available']);

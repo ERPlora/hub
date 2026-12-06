@@ -3,10 +3,10 @@ import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import type { ApprovalRow } from '../operations/approvals';
 import ApprovalsExportButton from './ApprovalsExportButton.vue';
 import ApprovalsList from './ApprovalsList.vue';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 function approval(fields: Partial<ApprovalRow> = {}): ApprovalRow {
   return {
@@ -80,7 +80,7 @@ describe('ApprovalsList', () => {
   });
 
   it('on a phone keeps what was approved and when; who approved it, who asked, how and whether it was done open under it', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const m = await open();
     await m.result(m.call, 'base.approval.list', { approvals: [approval()] });
     expect(columnHeaders(m.wrapper)).toEqual(['Action', 'When']);

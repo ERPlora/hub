@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TableCodeOut } from '../operations';
 import { codeRow, flush, itFollowsTheListLive, type MountOptions, mountListPage, page, VIEWER } from '../__tests__/mount-online-order';
 import QrCodesPage from './QrCodesPage.vue';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(), print: vi.fn() }));
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm')).componentsConfirmingWith(original, mocks.confirm));
@@ -70,10 +71,9 @@ describe('QrCodesPage: the list', () => {
 
   describe('a narrower list', () => {
     afterEach(() => vi.restoreAllMocks());
-    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
 
     it('on a phone keeps the zone beside the table; the address leaves first', async () => {
-      boxOf(356);
+      layOutPhone();
       const s = await setup();
       await s.show([FOUR, TEN, BARE]);
       expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Zone']);
@@ -81,7 +81,7 @@ describe('QrCodesPage: the list', () => {
     });
 
     it('on a tablet every column fits', async () => {
-      boxOf(786);
+      layOutTables(786);
       const s = await setup();
       await s.show([FOUR, TEN, BARE]);
       expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Zone', 'Address', 'Generated']);

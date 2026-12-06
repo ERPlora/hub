@@ -18,7 +18,7 @@ import SetupNotice from '../components/SetupNotice.vue';
 import CategoriesPage from './CategoriesPage.vue';
 import source from './CategoriesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'tax.category.list';
 
@@ -308,7 +308,7 @@ describe('CategoriesPage: who may create (TAX-F02)', () => {
 
 describe('CategoriesPage: the rest', () => {
   it('on a phone keeps the whole name and the rate today; the rest waits under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Rate today']);

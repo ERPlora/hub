@@ -7,13 +7,13 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import { itFillsThePage } from '../__tests__/list-fills-the-page';
 import { flush, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
 import { entryRow, reservationRow } from '../__tests__/rows';
 import WaitlistFormModal from '../components/WaitlistFormModal.vue';
 import WaitlistPage from './WaitlistPage.vue';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'reservation.waitlist.list';
 const WAITING = entryRow();
@@ -93,18 +93,18 @@ describe('WaitlistPage', () => {
     const s = await setup();
     await s.result(OP, page([WAITING, JOHN]));
     expect([s.cells(0)[3], s.cells(1)[3]]).toEqual(['+34 600 333 444', '+44 791 112 3456']);
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const phone = await setup();
     await phone.result(OP, page([WAITING, JOHN]));
     expect([(await openRow(phone.wrapper, 'w1')).Phone, (await openRow(phone.wrapper, 'w4')).Phone]).toEqual(['+34 600 333 444', '+44 791 112 3456']);
   });
 
-  it('on a phone keeps the guest and the row’s actions; a wider box gives the time and the status first', async () => {
-    layOutTables(PHONE_BOX_PX);
+  it('on a phone keeps the guest, the time and the row’s actions; a wider box gives the party and the status next', async () => {
+    layOutPhone();
     const phone = await setup();
     await phone.result(OP, page([WAITING]));
-    expect(columnHeaders(phone.wrapper)).toEqual(['Guest']);
-    expect(Object.keys(await openRow(phone.wrapper, 'w1'))).toEqual(['Date', 'Pref. time', 'Phone', 'Party', 'Contacted', 'Status']);
+    expect(columnHeaders(phone.wrapper)).toEqual(['Guest', 'Pref. time']);
+    expect(Object.keys(await openRow(phone.wrapper, 'w1'))).toEqual(['Date', 'Phone', 'Party', 'Contacted', 'Status']);
     vi.restoreAllMocks();
     layOutTables(620);
     const wider = await setup();

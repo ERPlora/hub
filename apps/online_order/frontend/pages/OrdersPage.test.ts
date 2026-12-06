@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WaitingOrderOut } from '../operations';
 import { flush, itFollowsTheListLive, type MountOptions, mountListPage, ORDER_VIEWER, STAFF, waitingRow } from '../__tests__/mount-online-order';
 import OrdersPage from './OrdersPage.vue';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm')).componentsConfirmingWith(original, confirm));
@@ -88,10 +89,9 @@ describe('OrdersPage: the list', () => {
 
   describe('a narrower list', () => {
     afterEach(() => vi.restoreAllMocks());
-    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
 
     it('keeps what was ordered and when beside where; the customer leaves first, then the total', async () => {
-      boxOf(620);
+      layOutTables(620);
       const s = await setup();
       await s.show([FOUR, TEN]);
       expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order', 'Sent']);
@@ -99,7 +99,7 @@ describe('OrdersPage: the list', () => {
     });
 
     it('on a tablet only the customer waits under the row', async () => {
-      boxOf(786);
+      layOutTables(786);
       const s = await setup();
       await s.show([FOUR, TEN]);
       expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order', 'Total', 'Sent']);

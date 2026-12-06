@@ -27,9 +27,9 @@ import PrintersPage from './PrintersPage.vue';
 import en from '../locale/en.json';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const LIST = 'printing.printer.list';
 const TILL = printer('p1');
 const KITCHEN = printer('p2', { name: 'Kitchen', usage: 'kitchen', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'out of paper' });
@@ -61,14 +61,10 @@ describe('PrintersPage', () => {
   });
 
   it('on a phone whoever only looks keeps the name, the status and whether it is active; the rest waits under the row', async () => {
-    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
-    try {
-      const s = await setup({ session: { ...EMPLOYEE, permissions: ['printing.view_settings'] } });
-      await s.result(LIST, PAGE);
-      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status', 'Active']);
-    } finally {
-      width.mockRestore();
-    }
+    layOutPhone();
+    const s = await setup({ session: { ...EMPLOYEE, permissions: ['printing.view_settings'] } });
+    await s.result(LIST, PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status', 'Active']);
   });
 
   it('paints each printer’s role, connection, address, paper, status and last error', async () => {

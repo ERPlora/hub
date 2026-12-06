@@ -12,11 +12,11 @@ import type { Component } from 'vue';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceItem, priceList } from '../__tests__/fixtures';
 import { click, EMPLOYEE, errorFrame, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import ListConfirm from '../components/ListConfirm.vue';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
 import PriceListFormModal from '../components/PriceListFormModal.vue';
 import ListDetailPage from './ListDetailPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const LIST = 'pricing.price_list.get';
 const ITEMS = 'pricing.price_item.list';
@@ -67,7 +67,7 @@ describe('ListDetailPage', () => {
   });
 
   it('on a phone keeps the item, from how many and its price; the type, the SKU and the catalog price wait under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.result(LIST, VIP);
     await s.result(ITEMS, page([BULK]));

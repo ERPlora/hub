@@ -6,13 +6,14 @@
 import { DataTable, EmptyState, UsageMeter } from '@erplora/ui/components';
 import { AppPage, applySurface } from '@erplora/ui/shell';
 import { columnHeaders } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { ADMIN, errorFrame, flush, followUpgrade, MANAGER, type MountOptions, mountInbox, SIGNED } from '../__tests__/mount-inbox';
 import type { ChannelOut } from '../operations/channel';
 import type { TemplateOut } from '../operations/templates';
 import SettingsPage from './SettingsPage.vue';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const CHANNEL = 'whatsapp_inbox.channel.get';
 const TEMPLATES = 'whatsapp_inbox.template.list';
@@ -193,14 +194,10 @@ describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
   });
 
   it('with room for one column beside the name, a template keeps its status in Meta in the table', async () => {
-    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(420);
-    try {
-      const s = await setup();
-      await s.result(TEMPLATES, PAGE);
-      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status in Meta']);
-    } finally {
-      width.mockRestore();
-    }
+    layOutTables(420);
+    const s = await setup();
+    await s.result(TEMPLATES, PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status in Meta']);
   });
 
   it('says of one made in WhatsApp Manager the Hub cannot fill that it is not sent nor edited here, whatever Meta says of it', async () => {

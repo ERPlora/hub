@@ -8,11 +8,11 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import { mountCash } from '../__tests__/mount-cash-register';
 import { plain } from '../lib/money';
 import type { MovementRow } from '../operations/movements';
 import SessionLines from './SessionLines.vue';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'cash_register.movement.list';
 
@@ -80,12 +80,12 @@ describe('SessionLines', () => {
   });
 
   it('on a phone keeps when and the signed amount; the document a line is comes back first as the box widens (F11, F17)', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ unassigned: true });
     await s.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(s.wrapper)).toEqual(['When', 'Amount']);
     expect(await openRow(s.wrapper, 'sale-p1')).toEqual({ Type: 'Sale', Method: 'Cash', Concept: 'Ticket 20261014-0007' });
-    tableBox(440);
+    layOutTables(440);
     const wider = await setup({ unassigned: true });
     await wider.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(wider.wrapper)).toEqual(['When', 'Amount', 'Concept']);

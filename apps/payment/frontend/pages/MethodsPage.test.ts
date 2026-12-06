@@ -13,7 +13,7 @@ import { EMPLOYEE, flush, type MountOptions, mountPayment, page } from '../__tes
 import MethodFormModal from '../components/MethodFormModal.vue';
 import MethodsPage from './MethodsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'payment.method.list';
 const method = (id: string, over: Partial<MethodOut> = {}): MethodOut => ({
@@ -140,7 +140,7 @@ describe('MethodsPage', () => {
   });
 
   it('on a phone keeps the name, the status and the type; the account waits under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Type', 'Status']);

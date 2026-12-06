@@ -13,6 +13,7 @@ import { formatShortDateTime } from '../lib/format';
 import MovementsPage from './MovementsPage.vue';
 import source from './MovementsPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const movement = (id: string, type: string, qty: string, after: string, overrides: Record<string, unknown> = {}) => ({
   id,
@@ -32,7 +33,6 @@ const movement = (id: string, type: string, qty: string, after: string, override
 });
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 
 const LEDGER = page([
   movement('m2', 'count', '-1.500', '8.500', { reason: 'Broken bottle' }),
@@ -89,7 +89,7 @@ describe('MovementsPage', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('keeps the date, the product and the quantity; the rest waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(LEDGER);
       expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Name', 'Quantity']);

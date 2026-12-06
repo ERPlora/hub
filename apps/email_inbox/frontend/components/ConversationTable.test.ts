@@ -4,14 +4,14 @@
 // its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order; every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { conversation, EMPLOYEE, ionValue, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
 import ConversationTable from './ConversationTable.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 
 const ROWS = [
   conversation(),
@@ -49,14 +49,10 @@ describe('ConversationTable', () => {
   });
 
   it('on a phone keeps the contact and when the last email came; the subject and the rest wait under the row', async () => {
-    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
-    try {
-      const { wrapper } = await mountTable();
-      expect(columnHeaders(wrapper)).toEqual(['Contact', 'Last email']);
-      expect(Object.keys(await openRow(wrapper, 'c2'))).toEqual(['Subject', 'Account', 'Assigned to', 'Status']);
-    } finally {
-      width.mockRestore();
-    }
+    layOutPhone();
+    const { wrapper } = await mountTable();
+    expect(columnHeaders(wrapper)).toEqual(['Contact', 'Last email']);
+    expect(Object.keys(await openRow(wrapper, 'c2'))).toEqual(['Subject', 'Account', 'Assigned to', 'Status']);
   });
 
   it('says the subject with the start of the text, who it is assigned to and its status', async () => {

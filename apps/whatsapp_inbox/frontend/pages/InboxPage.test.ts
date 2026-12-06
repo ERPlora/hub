@@ -29,10 +29,10 @@ import type { ConversationOut } from '../operations/conversations';
 import InboxPage from './InboxPage.vue';
 import source from './InboxPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const LIST = 'whatsapp_inbox.conversation.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const CHANNEL = 'whatsapp_inbox.channel.get';
 
 const row = (over: Partial<ConversationOut> = {}): ConversationOut => ({
@@ -85,15 +85,11 @@ async function setup(options: MountOptions = {}, channel: ChannelOut = CONNECTED
 
 describe('InboxPage: the live list', () => {
   it('on a phone keeps the contact and when the last message came; the rest waits under the row', async () => {
-    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
-    try {
-      const s = await setup();
-      await s.result(LIST, PAGE);
-      expect(columnHeaders(s.wrapper)).toEqual(['Contact', 'Last message']);
-      expect(Object.keys(await openRow(s.wrapper, 'c2'))).toEqual(['Phone', 'Status', 'Assigned to', 'Unread']);
-    } finally {
-      width.mockRestore();
-    }
+    layOutPhone();
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Contact', 'Last message']);
+    expect(Object.keys(await openRow(s.wrapper, 'c2'))).toEqual(['Phone', 'Status', 'Assigned to', 'Unread']);
   });
 
   it("says when each conversation last moved on the business's clock (hub#779)", async () => {

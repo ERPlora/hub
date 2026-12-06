@@ -17,6 +17,7 @@ import TipFigures from '../components/TipFigures.vue';
 import type { ReportOut, ReportRowOut } from '../operations';
 import type { PendingOut } from '../operations/pools';
 import ReportPage from './ReportPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const download = vi.hoisted(() => ({ saveCsv: vi.fn(async () => true) }));
 vi.mock('../../../../base/frontend/lib/download', () => download);
@@ -24,7 +25,6 @@ vi.mock('../../../../base/frontend/lib/download', () => download);
 const OP = 'tip.report.get';
 const DUE_OP = 'tip.payout.due';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const TODAY = { date_from: '2026-11-25', date_to: '2026-11-25' };
 
 const line = (member: string | null, fields: Partial<ReportRowOut> = {}): ReportRowOut => ({
@@ -114,7 +114,7 @@ describe('ReportPage: the report', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('keeps the person, how many tips and the total; how they were paid waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(BY_PERSON);
       expect(columnHeaders(s.wrapper)).toEqual(['Person', 'Tips', 'Total']);
@@ -122,7 +122,7 @@ describe('ReportPage: the report', () => {
     });
 
     it('by shift, the working day waits under the row too', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.choose('tip-report-by', 'shift');
       await s.show(BY_SHIFT);

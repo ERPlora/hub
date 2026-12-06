@@ -2,9 +2,9 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, rowButtonNames, subId } from '../../__tests__/mount-base';
-import { layOutTables, PHONE_BOX_PX } from '../../__tests__/table-box';
 import { template } from '../../__tests__/data-fixtures';
 import TemplateCatalog from './TemplateCatalog.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 /** Types into the table's search box, as the person does (the DataTable's own harness). */
 async function type(root: Element, value: string): Promise<void> {
@@ -56,7 +56,7 @@ describe('TemplateCatalog', () => {
   });
 
   it('on a phone keeps the name, its language and «Use template»; what it brings and the rest open under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const m = await catalog();
     await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
     expect(columnHeaders(m.wrapper)).toEqual(['Name', 'Language']);

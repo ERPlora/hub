@@ -15,8 +15,8 @@ import PresenceCard from '../components/PresenceCard.vue';
 import type { RecordOut } from '../operations';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import { accessibleName, rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const download = vi.hoisted(() => ({ saveCsv: vi.fn() }));
 vi.mock('../lib/download', () => ({ saveCsv: download.saveCsv }));
@@ -156,7 +156,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
   });
 
   it('on a phone, the day and the person; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Date · Person']);
@@ -274,7 +274,7 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
   });
 
   it('on a phone, the day and its status; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(page([ROWS[1]]));
     expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Status']);

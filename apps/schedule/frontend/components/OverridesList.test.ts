@@ -11,9 +11,9 @@ import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { OverrideOut } from '../operations';
 import { flush, type MountOptions, mountSchedule, page, settle } from '../__tests__/mount-schedule';
 import { itNamesTheListThatDoesNotLoad, itOnlyReadsForAnEmployee } from '../__tests__/list-checks';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import OverrideFormModal from './OverrideFormModal.vue';
 import OverridesList from './OverridesList.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'schedule.override.list';
 const ROWS: OverrideOut[] = [
@@ -69,7 +69,7 @@ describe('OverridesList', () => {
   });
 
   it('on a phone, the day it starts and its reason; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['From', 'Reason']);

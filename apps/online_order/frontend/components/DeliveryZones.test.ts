@@ -12,6 +12,7 @@ import type { DeliveryZoneOut } from '../operations';
 import { click, flush, itFollowsTheListLive, type MountOptions, mountListPage, OWNER, page } from '../__tests__/mount-online-order';
 import DeliveryZoneFormModal from './DeliveryZoneFormModal.vue';
 import DeliveryZones from './DeliveryZones.vue';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm')).componentsConfirmingWith(original, confirm));
@@ -56,10 +57,9 @@ describe('DeliveryZones: the list', () => {
 
   describe('a narrower list', () => {
     afterEach(() => vi.restoreAllMocks());
-    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
 
     it('keeps the minimum order and the delivery charge beside the name; the postal codes leave first', async () => {
-      boxOf(540);
+      layOutTables(540);
       const s = await setup();
       await s.show([CENTRE, NORTH]);
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Minimum order', 'Delivery charge']);
@@ -67,7 +67,7 @@ describe('DeliveryZones: the list', () => {
     });
 
     it('on a tablet every column fits', async () => {
-      boxOf(786);
+      layOutTables(786);
       const s = await setup();
       await s.show([CENTRE, NORTH]);
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Postal codes', 'Minimum order', 'Delivery charge']);

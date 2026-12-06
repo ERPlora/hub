@@ -4,17 +4,17 @@
 // Booking runs turn after turn until the window is booked, then says what was booked and skipped.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
 import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import type { MaterializeOut, RecurringOut } from '../operations/series';
 import { ionChecked, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import SeriesFormModal from './SeriesFormModal.vue';
 import SeriesList from './SeriesList.vue';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 const OP = 'appointment.recurring.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const series = (id: string, over: Partial<RecurringOut> = {}): RecurringOut => ({
   id,
   customer_id: 'c1',
@@ -72,14 +72,10 @@ describe('SeriesList', () => {
   });
 
   it('with room for one column beside the customer, it is how the series repeats', async () => {
-    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX + 100);
-    try {
-      const s = await setup();
-      await s.result(OP, page([series('r1')], 1, 100));
-      expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Repeats']);
-    } finally {
-      width.mockRestore();
-    }
+    layOutTables(PHONE_BOX_PX + 100);
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 1, 100));
+    expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Repeats']);
   });
 
   // hub#2063: a series of one says «After 1 appointment», never «After 1 appointments».

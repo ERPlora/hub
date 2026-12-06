@@ -15,8 +15,8 @@ import CustomerExportButton from '../components/CustomerExportButton.vue';
 import CustomerStats from '../components/CustomerStats.vue';
 import source from './CustomerListPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe('CustomerListPage: the screen', () => {
   it('on a phone, the name and what it spent; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.result(s.call, 'base.business.get', business());
     await s.show(PAGE);

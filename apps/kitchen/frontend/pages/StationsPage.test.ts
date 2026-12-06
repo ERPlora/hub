@@ -16,7 +16,7 @@ import type { StationOut } from '../operations/stations';
 import StationsPage from './StationsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 /** A prop of a mounted component, whatever its type (a generic component's props read as `never`). */
 const prop = (wrapper: { props: () => unknown }, name: string): unknown => (wrapper.props() as Record<string, unknown>)[name];
@@ -66,17 +66,17 @@ describe('StationsPage', () => {
       vi.restoreAllMocks();
     });
 
-    it('a station keeps its name and its actions, and opens with the rest; a route keeps everything', async () => {
-      layOutTables(PHONE_BOX_PX);
+    it('a station keeps its name, how many are in progress and its actions, and opens with the rest; a route keeps everything', async () => {
+      layOutPhone();
       const s = await setup();
       await s.show([GRILL], [BURGER]);
-      expect(columnHeaders(s.stations())).toEqual(['Station']);
-      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer', 'In progress', 'Active']);
+      expect(columnHeaders(s.stations())).toEqual(['Station', 'In progress']);
+      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer', 'Active']);
       expect(columnHeaders(s.routing())).toEqual(['Product or category', 'What', 'Station']);
     });
 
     it('whoever only reads the stations sees how many are in progress and whether each is active', async () => {
-      layOutTables(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup({ session: EMPLOYEE });
       await s.show([GRILL], [BURGER]);
       expect(columnHeaders(s.stations())).toEqual(['Station', 'In progress', 'Active']);

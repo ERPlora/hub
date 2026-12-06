@@ -12,13 +12,13 @@ import { MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { PolicyOut, RuleOut } from '../operations/split';
 import RuleFormModal from './RuleFormModal.vue';
 import SplitRules from './SplitRules.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm-spy')).componentsConfirming(original));
 beforeEach(() => confirm.mockReset());
 
 const OP = 'tip.policy.get';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 
 const FLOOR: RuleOut = {
   id: 'r1',
@@ -81,13 +81,12 @@ describe('SplitRules: the rules', () => {
   describe('on a phone', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('keeps the rule’s name; how it is shared, the pool and the tip-outs wait whole under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+    it('keeps the rule’s name and how it is shared; the pool and the tip-outs wait whole under the row', async () => {
+      layOutPhone();
       const s = await setup();
       await s.show(POLICY);
-      expect(columnHeaders(s.wrapper)).toEqual(['Rule']);
+      expect(columnHeaders(s.wrapper)).toEqual(['Rule', 'How it is shared']);
       expect(await openRow(s.wrapper, 'r1')).toEqual({
-        'How it is shared': 'By clocked hours',
         'Roles of the pool': 'Kitchen 0.5 · Waiter 1',
         'Tip-outs to another role': 'Waiter → Bar: 2% of sales',
       });

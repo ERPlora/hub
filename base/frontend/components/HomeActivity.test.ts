@@ -4,8 +4,8 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { business, errorFrame, flush, mountBase, OWNER, POLISH, subId } from '../__tests__/mount-base';
-import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import HomeActivity from './HomeActivity.vue';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 const WITH_SALES: SessionMe = { ...OWNER, permissions: [...OWNER.permissions, 'sale.view'], apps: [{ label: 'sale', state: 'on' }] };
 
@@ -82,7 +82,7 @@ describe('HomeActivity', () => {
   });
 
   it('on a phone keeps the date and the amount; the sale, the customer, the method and the status open under it', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const m = await mountBase(HomeActivity, { session: WITH_SALES });
     const call = await m.live();
     await m.result(call, 'sale.sale.list', { rows: [sale('1')], total: 1, limit: 100, offset: 0 });

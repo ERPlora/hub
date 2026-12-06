@@ -27,10 +27,10 @@ import {
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import ServicesPage from './ServicesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'service.service.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const service = (id: string, over: Partial<ServiceOut> = {}): ServiceOut => ({
   id,
   name: 'Haircut',
@@ -130,7 +130,7 @@ describe('ServicesPage', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('keeps the name and the price in the table; the rest waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(page(ROWS));
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Price']);

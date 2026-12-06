@@ -15,7 +15,7 @@ import { BYE, EMPLOYEE, errorFrame, flush, subId } from '../__tests__/mount-demo
 import ItemStats from '../components/ItemStats.vue';
 import source from './ItemListPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const PAGE = {
   rows: [row('i1', 'Table 4', { status: 'open', lineCount: 2 }), row('i2', 'Terrace', { status: 'done', lineCount: 1 })],
@@ -79,7 +79,7 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
     });
 
     it('keeps the name, the status and the lines in the table, and «Updated» under the row', async () => {
-      layOutTables(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(PAGE);
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status', 'Lines']);

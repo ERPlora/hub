@@ -13,7 +13,7 @@ import ZoneDeleteDialog from '../components/ZoneDeleteDialog.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
 import ZonesPage from './ZonesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'table.zone.list';
 const ROWS = [
@@ -102,7 +102,7 @@ describe('ZonesPage on a phone', () => {
   });
 
   it('whoever only reads the zones sees how many tables are free and whether each is active', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Free', 'Status']);

@@ -27,6 +27,7 @@ import {
 import CancelDialog from '../components/CancelDialog.vue';
 import BookingsPage from './BookingsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'online_booking.booking.list';
 const booking = (id: string, over: Partial<BookingRow> = {}): BookingRow => ({
@@ -67,7 +68,6 @@ async function setup(options: MountOptions = {}) {
 }
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 
 describe('BookingsPage', () => {
   it('follows the online bookings, the newest first, 50 from the first', async () => {
@@ -119,7 +119,7 @@ describe('BookingsPage', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('whoever only reads the bookings keeps the customer, the day and the time; the rest waits under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup({ session: EMPLOYEE });
       await s.show(page(ROWS));
       expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Date', 'Time']);

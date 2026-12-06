@@ -20,7 +20,7 @@ import SetupNotice from '../components/SetupNotice.vue';
 import RulesPage from './RulesPage.vue';
 import source from './RulesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'tax.rule.list';
 
@@ -184,7 +184,7 @@ describe('RulesPage: the live list', () => {
 
 describe('RulesPage on a phone', () => {
   it('keeps the whole category and the %; the qualification comes next, and every other field waits under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Category', '%']);
@@ -197,7 +197,7 @@ describe('RulesPage on a phone', () => {
       'Valid to': 'Dec 31, 2026',
       Active: 'Yes',
     });
-    tableBox(420);
+    layOutTables(420);
     const wider = await setup({ session: EMPLOYEE });
     await wider.show(PAGE);
     expect(columnHeaders(wider.wrapper)).toEqual(['Category', '%', 'Qualification']);

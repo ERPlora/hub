@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../__tests__/app-row';
 import { freshEachTest, LIST, type Mounted, open, TAX } from '../__tests__/apps-page';
 import { narrowPage } from '../__tests__/narrow-page';
-import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 vi.mock('@erplora/ui/shell', (actual) => import('../__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/apps-page-spies')).componentsWithConfirmSpy(importOriginal));
@@ -37,7 +37,7 @@ describe('the «Status» column of Apps, with a reason under a switch', () => {
 
   it('on a phone stays narrow, and the switch stays beside the app', async () => {
     narrowPage.value = true;
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const m = await open('/apps');
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [REFUSED, TAX] });
     expect(stateWidth(m)).toBe('6rem');

@@ -16,6 +16,7 @@ import DeviceModal from '../components/DeviceModal.vue';
 import type { DeviceOut } from '../operations/devices';
 import type { PrinterOut } from '../operations/printers';
 import DevicesPage from './DevicesPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -33,7 +34,6 @@ afterEach(() => {
 });
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const LIST = 'printing.device.list';
 const PRINTERS = 'printing.printer.list';
 const device = (id: string, more: Partial<DeviceOut> = {}): DeviceOut => ({
@@ -87,14 +87,10 @@ describe('DevicesPage', () => {
   });
 
   it('on a phone whoever only looks keeps the name, its printers and when it was last seen; who set it up waits under the row', async () => {
-    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
-    try {
-      const s = await setup({ session: EMPLOYEE });
-      await s.result(LIST, page([THIS, OTHER]));
-      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Printers', 'Last seen']);
-    } finally {
-      width.mockRestore();
-    }
+    layOutPhone();
+    const s = await setup({ session: EMPLOYEE });
+    await s.result(LIST, page([THIS, OTHER]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Printers', 'Last seen']);
   });
 
   it('paints each device’s name, printers, last job asked and who set it up; this device is marked', async () => {

@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import type { EventLogEntry } from '../operations/system';
 import SystemLog from './SystemLog.vue';
+import { layOutTables, PHONE_BOX_PX } from '../../../frontend/testing/table-box';
 
 const OP = 'base.event.list';
 

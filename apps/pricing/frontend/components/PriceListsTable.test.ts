@@ -10,10 +10,10 @@ import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, mountPricing, type MountOptions, page } from '../__tests__/mount-pricing';
 import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import ListConfirm from './ListConfirm.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
 import PriceListsTable from './PriceListsTable.vue';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'pricing.price_list.list';
 const GENERAL = priceList({ id: 'l0', code: 'GEN', name: 'General', customer_group_id: null, customer_group_name: null, is_default: true, item_count: 5 });
@@ -64,7 +64,7 @@ describe('PriceListsTable', () => {
   });
 
   it('on a phone keeps the name and the customer group; the rest waits under the row', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ session: EMPLOYEE });
     await s.show(page([VIP]));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Customer group']);
@@ -76,7 +76,7 @@ describe('PriceListsTable', () => {
       Prices: String(VIP.item_count),
       Status: 'Active',
     });
-    tableBox(560);
+    layOutTables(560);
     const wider = await setup({ session: EMPLOYEE });
     await wider.show(page([VIP]));
     expect(columnHeaders(wider.wrapper)).toEqual(['Name', 'Customer group', 'Validity', 'Status']);

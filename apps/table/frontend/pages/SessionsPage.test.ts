@@ -8,7 +8,6 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import {
   EMPLOYEE,
   flush,
@@ -22,6 +21,7 @@ import RestoreModal from '../components/RestoreModal.vue';
 import SessionDetailModal from '../components/SessionDetailModal.vue';
 import SessionsPage from './SessionsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'table.session.list';
 const OPEN = sessionRow({ id: 's1', opened_at: '2026-10-14T18:30:00Z' }); // 70 min: amber
@@ -185,12 +185,12 @@ describe('SessionsPage: what stays in the row as the screen narrows', () => {
     vi.restoreAllMocks();
   });
 
-  it('a phone keeps the table and its time, and opens with the rest', async () => {
-    layOutTables(PHONE_BOX_PX);
+  it('a phone keeps the table, its guests and its time, and opens with the rest', async () => {
+    layOutPhone();
     const s = await setup();
     await s.show([OPEN]);
-    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Time']);
-    expect(await openRow(s.wrapper, 's1')).toEqual({ Zone: 'Dining room', Server: 'Luis', Guests: '3 pax', Opened: '8:30 PM', Status: 'Open' });
+    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Guests', 'Time']);
+    expect(await openRow(s.wrapper, 's1')).toEqual({ Zone: 'Dining room', Server: 'Luis', Opened: '8:30 PM', Status: 'Open' });
   });
 
   it('a wider box gives the guests and the server next; a closed check what was charged and when', async () => {

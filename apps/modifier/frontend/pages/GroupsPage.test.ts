@@ -15,6 +15,7 @@ import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';
 import GroupsPage from './GroupsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'modifier.group.list';
 const group = (id: string, over: Partial<GroupOut> = {}): GroupOut => ({
@@ -214,7 +215,7 @@ describe('GroupsPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('keeps the choice and the options beside the name; the order leaves first, then the kitchen name', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(720);
+    layOutTables(720);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Choice', 'Options', 'Applies to']);

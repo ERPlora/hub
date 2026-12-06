@@ -16,6 +16,7 @@ import { plain } from '../lib/format';
 import type { QuoteRowOut } from '../operations/quotes';
 import QuotesPage from './QuotesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'invoice.quote.list';
 const QUOTE_PERMISSIONS = ['invoice.view_quote', 'invoice.add_quote'];
@@ -148,10 +149,9 @@ describe('QuotesPage', () => {
 
 describe('QuotesPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
-  const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
 
   it('on a phone, keeps the total beside the number; the rest waits under the row', async () => {
-    boxOf(356);
+    layOutPhone();
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total']);
@@ -159,7 +159,7 @@ describe('QuotesPage: a narrower list', () => {
   });
 
   it('on a tablet, only «Valid until» waits under the row', async () => {
-    boxOf(786);
+    layOutTables(786);
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Customer', 'Total', 'Status', 'Date']);

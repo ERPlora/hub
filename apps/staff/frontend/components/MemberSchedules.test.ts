@@ -12,7 +12,7 @@ import type { ScheduleOut } from '../operations/schedules';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
 import MemberSchedules from './MemberSchedules.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.schedule.list';
 const schedule = (id: string, over: Partial<ScheduleOut> = {}): ScheduleOut => ({
@@ -69,11 +69,11 @@ describe('MemberSchedules', () => {
     expect(s.cells(1).slice(0, 6)).toEqual(['Summer', '—', '06/01/2026', '09/15/2026', 'No', '—']);
   });
 
-  it('on a phone, the schedule and whether it is active, or only the schedule beside its row buttons; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+  it('on a phone, the schedule and whether it is active, with or without row buttons; the rest waits under the row', async () => {
+    layOutPhone();
     const manager = await setup();
     await manager.show(page(ROWS, 2, 100));
-    expect(columnHeaders(manager.wrapper)).toEqual(['Schedule']);
+    expect(columnHeaders(manager.wrapper)).toEqual(['Schedule', 'Active']);
     const s = await setup({ session: EMPLOYEE });
     await s.show(page(ROWS, 2, 100));
     expect(columnHeaders(s.wrapper)).toEqual(['Schedule', 'Active']);

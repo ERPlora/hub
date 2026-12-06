@@ -12,7 +12,7 @@ import { occupied, tableRow, zoneRow } from '../__tests__/tables';
 import TableFormModal from '../components/TableFormModal.vue';
 import TablesPage from './TablesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'table.table.list';
 const ROWS = [tableRow({ id: 't2', number: '2', name: 'Window' }), occupied({ id: 't10', number: '10', zone_name: 'Terrace', zone_id: 'z2' })];
@@ -121,12 +121,12 @@ describe('TablesPage on a phone', () => {
     vi.restoreAllMocks();
   });
 
-  it('keeps the table and its actions, and opens with the rest; a waiter, with no actions, sees capacity and status', async () => {
-    layOutTables(PHONE_BOX_PX);
+  it('keeps the table, its status and its actions, and opens with the rest; a waiter, with no actions, sees capacity too', async () => {
+    layOutPhone();
     const owner = await setup();
     await owner.show(page(ROWS));
-    expect(columnHeaders(owner.wrapper)).toEqual(['Number']);
-    expect(Object.keys(await openRow(owner.wrapper, ROWS[0].id))).toEqual(['Name', 'Zone', 'Capacity', 'Status']);
+    expect(columnHeaders(owner.wrapper)).toEqual(['Number', 'Status']);
+    expect(Object.keys(await openRow(owner.wrapper, ROWS[0].id))).toEqual(['Name', 'Zone', 'Capacity']);
     const waiter = await setup({ session: EMPLOYEE });
     await waiter.show(page(ROWS));
     expect(columnHeaders(waiter.wrapper)).toEqual(['Number', 'Capacity', 'Status']);

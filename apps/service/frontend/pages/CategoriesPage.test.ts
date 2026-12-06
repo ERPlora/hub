@@ -12,10 +12,10 @@ import { EMPLOYEE, flush, MANAGER, type MountOptions, mountService, page } from 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoriesPage from './CategoriesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'service.category.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const PHONE_BOX_PX = 356;
 const category = (id: string, over: Partial<CategoryOut> = {}): CategoryOut => ({
   id,
   name: 'Hair',
@@ -63,7 +63,7 @@ describe('CategoriesPage', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('keeps the name and how many services it has; the parent and the order wait under the row', async () => {
-      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      layOutPhone();
       const s = await setup();
       await s.show(page(ROWS));
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Services']);

@@ -10,7 +10,7 @@ import { entry, NOW, SETTINGS } from '../__tests__/kitchen';
 import { errorFrame, flush, type MountOptions, mountKitchen, page, VIEWER } from '../__tests__/mount-kitchen';
 import HistoryPage from './HistoryPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 /** A prop of a mounted component, whatever its type (a generic component's props read as `never`). */
 const prop = (wrapper: { props: () => unknown }, name: string): unknown => (wrapper.props() as Record<string, unknown>)[name];
@@ -102,7 +102,7 @@ describe('HistoryPage on a phone', () => {
   });
 
   it('keeps what happened and when, and opens with the ticket, the dish, who and the notes', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const s = await setup();
     await s.show([entry('l1', { action: 'item_voided', item_name: 'Fries', notes: 'Cold' })]);
     expect(columnHeaders(s.wrapper)).toEqual(['Action', 'When']);

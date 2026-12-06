@@ -15,8 +15,8 @@ import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settl
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import TimeOffPage from './TimeOffPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.time_off.list';
 const off = (id: string, over: Partial<TimeOffOut> = {}): TimeOffOut => ({
@@ -79,12 +79,12 @@ describe('TimeOffPage: the live list', () => {
     expect(s.prop('searchPlaceholder')).toBe('Search member…');
   });
 
-  it('on a phone, whoever answers the requests sees who; a request opens under its row', async () => {
-    layOutTables(PHONE_BOX_PX);
+  it('on a phone, whoever answers the requests sees who and its status; a request opens under its row', async () => {
+    layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
-    expect(columnHeaders(s.wrapper)).toEqual(['Member']);
-    expect(await openRow(s.wrapper, 't1')).toEqual({ Type: 'Vacation', From: '11/02/2026', To: '11/06/2026', Status: 'Pending' });
+    expect(columnHeaders(s.wrapper)).toEqual(['Member', 'Status']);
+    expect(await openRow(s.wrapper, 't1')).toEqual({ Type: 'Vacation', From: '11/02/2026', To: '11/06/2026' });
   });
 
   it('paints Member, Type, From, To and Status; a part day with its hours; never the reason', async () => {

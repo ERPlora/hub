@@ -12,7 +12,7 @@ import { plain } from '../lib/format';
 import type { QueueRowOut } from '../operations';
 import ContingencyPage from './ContingencyPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'verifactu.contingency.list';
 const ROW: QueueRowOut = {
@@ -55,12 +55,12 @@ describe('ContingencyPage', () => {
   });
 
   it('on a phone keeps the whole invoice number; as the box widens its status and its next attempt come back first', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup({ session: ACCOUNTANT });
     await s.result(OP, { rows: [ROW], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(s.wrapper)).toEqual(['Invoice']);
     expect(Object.keys(await openRow(s.wrapper, ROW.id))).toEqual(['Environment', 'Attempts', 'Status', 'Next attempt', 'Last error']);
-    tableBox(560);
+    layOutTables(560);
     const wider = await setup({ session: ACCOUNTANT });
     await wider.result(OP, { rows: [ROW], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Status', 'Next attempt']);

@@ -1,13 +1,10 @@
-// happy-dom lays nothing out, so a DataTable in a page test measures a 0 px box and keeps every column in the table.
-// `layOutTables` gives that box a width, as a phone leaves it, so a page test sees which columns stay in the table
-// and which wait under the row.
 import { DataTable } from '@erplora/ui/components';
 import { createShellI18n } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
-import { layOutTables, PHONE_BOX_PX } from './table-box';
+import { layOutPhone, layOutTables } from './table-box';
 
 const COLUMNS = [
   { key: 'name', label: 'Name' },
@@ -21,6 +18,7 @@ const Table = {
   data: () => ({ columns: COLUMNS, rows: ROWS }),
   template: '<DataTable :columns="columns" :rows="rows" row-key="id" />',
 };
+const PHONE_QUERY = '(max-width: 640px)';
 
 async function mountTable() {
   const wrapper = mount(Table, { global: { plugins: [createShellI18n({ locale: 'en' })] }, attachTo: document.body });
@@ -28,20 +26,40 @@ async function mountTable() {
   return wrapper;
 }
 
-describe('layOutTables', () => {
+describe('layOutPhone', () => {
   it('a phone keeps the name and what fits by priority; the rest waits under the row', async () => {
-    layOutTables(PHONE_BOX_PX);
+    layOutPhone();
     const wrapper = await mountTable();
     expect(columnHeaders(wrapper)).toEqual(['Name', 'Status', 'Email']);
     expect(await openRow(wrapper, 'r1')).toEqual({ Notes: 'Mornings' });
   });
 
-  it('undoes itself when the test ends: the next table measures nothing and keeps every column', async () => {
+  it('judges the media queries at a phone’s window', () => {
+    layOutPhone();
+    expect(window.matchMedia(PHONE_QUERY).matches).toBe(true);
+  });
+
+  it('undoes itself when the test ends: the next table measures nothing and the window is no phone', async () => {
+    expect(window.matchMedia(PHONE_QUERY).matches).toBe(false);
+    expect(columnHeaders(await mountTable())).toEqual(['Name', 'Status', 'Email', 'Notes']);
+  });
+});
+
+describe('layOutTables', () => {
+  it('a wide box keeps every column, in a window wider than a phone', async () => {
+    layOutTables(1200);
+    expect(window.matchMedia(PHONE_QUERY).matches).toBe(false);
     expect(columnHeaders(await mountTable())).toEqual(['Name', 'Status', 'Email', 'Notes']);
   });
 
-  it('a wide box keeps every column', async () => {
-    layOutTables(1200);
-    expect(columnHeaders(await mountTable())).toEqual(['Name', 'Status', 'Email', 'Notes']);
+  it('after a phone, judges the media queries again at the test’s own window', () => {
+    layOutPhone();
+    layOutTables(560);
+    expect(window.matchMedia(PHONE_QUERY).matches).toBe(false);
+  });
+
+  it('a box narrower than every column leaves only the name in the table', async () => {
+    layOutTables(120);
+    expect(columnHeaders(await mountTable())).toEqual(['Name']);
   });
 });

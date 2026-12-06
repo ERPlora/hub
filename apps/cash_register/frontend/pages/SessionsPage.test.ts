@@ -29,7 +29,7 @@ import OpenSessionModal from '../components/OpenSessionModal.vue';
 import UnassignedModal from '../components/UnassignedModal.vue';
 import type { SessionRow } from '../operations/sessions';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const LIST = 'cash_register.session.list';
 const CURRENT = 'cash_register.session.current';
@@ -108,12 +108,12 @@ describe('SessionsPage: the screen', () => {
   });
 
   it('on a phone keeps the session and its status; the date and the amounts wait under the row, the difference first', async () => {
-    tableBox(PHONE_TABLE_PX);
+    layOutPhone();
     const s = await setup();
     await s.ready({ ...NONE }, { ...PAGE, rows: [CLOSED], total: 1 });
     expect(columnHeaders(s.wrapper)).toEqual(['Session', 'Status']);
     expect(Object.keys(await openRow(s.wrapper, CLOSED.id))).toEqual(['Opened on', 'Opening', 'Expected', 'Counted', 'Difference']);
-    tableBox(500);
+    layOutTables(500);
     const wider = await setup();
     await wider.ready({ ...NONE }, { ...PAGE, rows: [CLOSED], total: 1 });
     expect(columnHeaders(wider.wrapper)).toEqual(['Session', 'Status', 'Difference']);
