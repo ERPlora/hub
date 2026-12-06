@@ -4,8 +4,9 @@
 // F19) — Name, Role, Connection, Address, Paper, Status (with the last error) and Active —, list or cards.
 // Whoever manages the settings adds one («Add printer»), edits it and deactivates or activates it (a printer
 // is never deleted: the queue names it); whoever prints sends it a test page (PRINTING-F05) and tests the cash
-// drawer on it (PRINTING-F23, never on the computer's own printer), active ones only. Every change comes back
-// through the stream by itself.
+// drawer on it (PRINTING-F23, never on the computer's own printer), active ones only. From the search, a new network
+// printer at its factory address is set up (PRINTING-F25) and opens «New printer» like a printer found. Every change
+// comes back through the stream by itself.
 import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession, useSurface } from '@erplora/ui/shell';
@@ -15,10 +16,12 @@ import { computed, shallowRef } from 'vue';
 import DiscoverPrintersModal from '../components/DiscoverPrintersModal.vue';
 import PrinterModal from '../components/PrinterModal.vue';
 import QueueSummary from '../components/QueueSummary.vue';
+import SetUpPrinterModal from '../components/SetUpPrinterModal.vue';
 import { useListBlock } from '../composables/useListBlock';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import type { PrinterDraft } from '../lib/discovery';
+import type { SetupBrand } from '../lib/setup';
 import { deviceError, printerAddress, printerPaper, printerState, STATE_TONE } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import type { PrinterOut } from '../operations/printers';
@@ -104,15 +107,30 @@ const target = shallowRef<PrinterOut | null>(null);
 const discovering = shallowRef(false);
 const draft = shallowRef<PrinterDraft | null>(null);
 const known = computed(() => rows.value.map((row) => row.target));
+// «Set up my network printer» (PRINTING-F25): the brands the app can set up come from the search.
+const settingUp = shallowRef(false);
+const setupBrands = shallowRef<SetupBrand[]>([]);
 /** The test on its way, `<kind>:<printer id>`: one at a time. */
 const testing = shallowRef<string | null>(null);
 const toggling = shallowRef<string | null>(null);
 
 function add(from: PrinterDraft | null = null): void {
   discovering.value = false;
+  settingUp.value = false;
   target.value = null;
   draft.value = from;
   editing.value = true;
+}
+
+function setUp(brands: SetupBrand[]): void {
+  discovering.value = false;
+  setupBrands.value = brands;
+  settingUp.value = true;
+}
+
+function setUpReady(draft: PrinterDraft): void {
+  toastSuccess(t('printing.setUp.ready', { address: draft.address }));
+  add(draft);
 }
 
 async function sendTest(kind: TestKind, row: PrinterOut): Promise<void> {
@@ -259,6 +277,14 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
       :known="known"
       @add="add"
       @manual="add()"
+      @set-up="setUp"
+    />
+    <SetUpPrinterModal
+      v-if="canManage"
+      v-model:open="settingUp"
+      :brands="setupBrands"
+      :known="known"
+      @ready="setUpReady"
     />
   </AppPage>
 </template>
