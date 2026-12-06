@@ -22,6 +22,7 @@ from .route import (
     issuer_identity,
     live_problems,
     own_certificate,
+    presents_own_records,
     production_open,
     route_problem,
     sending_route,
@@ -71,6 +72,7 @@ def config_out(config: Config, ctx: OperationContext) -> ConfigOut:
         environment=config.environment,
         route=sending_route(config, config.environment, ctx.scope),
         erplora_route_available=erplora_route.available(ctx.scope),
+        presents_own_records=presents_own_records(ctx.scope),
         production_since=config.production_since,
         production_open=production_open(),
         can_go_back=not Record.objects.filter(

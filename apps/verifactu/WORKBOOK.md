@@ -251,6 +251,9 @@ mismo que con las pestañas. La nota de cifrado no menciona la vía de ERPlora.
 En un negocio de fuera de España, arriba sale «VeriFactu solo es para negocios de España.» como único motivo: «Lo
 remite ERPlora», si está disponible, no enseña el otorgamiento ni el trámite, y el certificado solo enseña su estado,
 sin subirlo ni quitarlo.
+En el negocio de la propia ERPlora, con el emisor de ERPlora, «Lo remite ERPlora» no pide ningún otorgamiento: dice
+«ERPlora remite sus propios registros de facturación a Hacienda con su propio sello: no hay ninguna autorización que
+firmar.», sin el estado del otorgamiento ni el trámite.
 
 ### Ajustes
 Aquí ves por qué vía salen tus registros (con tu certificado o por ERPlora) y en qué entorno de la AEAT estás, pruebas
@@ -268,7 +271,9 @@ Menú **VeriFactu → Ajustes**. Título «Ajustes de VeriFactu». Tres bloques:
   está aprobada.»; por ERPlora en pruebas sin ella, «ERPlora remite tus registros de pruebas con su sello. Para pasar
   a producción, sube el certificado de tu negocio o consigue que ERPlora apruebe tu autorización firmada.»; por
   ERPlora en producción sin ella, «ERPlora remite en tu nombre con su sello, pero tu autorización firmada no está
-  aprobada: tus registros esperan hasta que lo esté.». Debajo, «Entorno AEAT» con la pastilla «Pruebas (AEAT de pruebas)» o «Producción» y, según el caso, «Pasar a
+  aprobada: tus registros esperan hasta que lo esté.»; en el negocio de la propia ERPlora, con el emisor de ERPlora,
+  «ERPlora remite sus propios registros de facturación a Hacienda con su propio sello: no hay ninguna autorización que
+  firmar.». Debajo, «Entorno AEAT» con la pastilla «Pruebas (AEAT de pruebas)» o «Producción» y, según el caso, «Pasar a
   producción» (con «Todavía no puede pasar a producción:» y lo que falta, si falta algo) o «Volver a pruebas» con su
   explicación y su confirmación; en producción, «Las ventas y facturas nuevas se rechazan hasta que se resuelva:» y
   el motivo, si no hay ruta a la AEAT, y «Los registros están esperando:» y por qué, si esperan.
@@ -448,7 +453,10 @@ Pasos:
    pasa a producción con el certificado propio. Las pruebas sin certificado, también las de las
    demos, siguen saliendo con el sello, y quien ya está en producción por ella sigue enviando y anulando por ella. El
    negocio de la propia ERPlora no se ve afectado: remite siempre con el sello.
-5. En un negocio de fuera de España, arriba dice «VeriFactu solo es para negocios de España.».
+5. En el negocio de la propia ERPlora, con el emisor de ERPlora, el sello presenta sus propios registros en nombre
+   propio, sin otorgamiento: «Envío» lo dice y no espera ninguna autorización, la misma regla con la que «Probar la
+   conexión» contesta que puede enviar.
+6. En un negocio de fuera de España, arriba dice «VeriFactu solo es para negocios de España.».
 Entra: el certificado subido (VERIFACTU-F02, F03), el entorno y, de la cuenta, el estado de la autorización.
 Sale: la vía con la que sale cada registro, en `verifactu.config.get` (`route`); al pasar a producción, guardada.
 Si falla: no hay nada que elegir ni que rechazar. Lo que falta para enviar lo dice «Los registros están esperando:»,
@@ -475,7 +483,9 @@ Pasos:
    (con el motivo) o «Revocado».
 7. En un negocio de fuera de España no se ofrece: arriba dice «VeriFactu solo es para negocios de España.» y la
    pestaña no enseña el otorgamiento ni el trámite.
-8. A quien le pide al asistente que presente ERPlora por el negocio, el asistente le explica estos pasos. Donde ERPlora
+8. En el negocio de la propia ERPlora, con el emisor de ERPlora, no se ofrece: ERPlora presenta sus propios registros
+   y la pestaña lo dice, sin el otorgamiento ni el trámite.
+9. A quien le pide al asistente que presente ERPlora por el negocio, el asistente le explica estos pasos. Donde ERPlora
    no presenta por cuenta de los negocios, no se los ofrece: le dice «De momento ERPlora no presenta por cuenta de los
    negocios: presenta con tu propio certificado.» y le explica cómo subirlo en la pestaña «Mi certificado».
 Entra: el emisor de Facturación (obligado tributario), el representante, el tipo de documento y los PDF en base64
@@ -1690,7 +1700,8 @@ partes dejaron de decir, y quien mantiene VeriFactu necesita:
 - El paso «Configura VeriFactu» del Inicio solo se da por hecho con el certificado propio cuando la AEAT de pruebas lo
   ha aceptado y, con la vía de ERPlora cerrada, solo habla de él: «Sube el certificado del negocio para enviar tus
   facturas a la AEAT.» (con la vía abierta, «Firma la autorización para que ERPlora envíe tus facturas a la AEAT, o
-  sube el certificado del negocio.»).
+  sube el certificado del negocio.»). En el negocio de la propia ERPlora, con el emisor de ERPlora, no pide nada:
+  «ERPlora envía sus propias facturas a la AEAT con su sello: no hay ninguna autorización que firmar.».
 - La pasada automática (F20) es la tarea programada `process_queue`, que corre la de VERIFACTU-F15; su evento es
   «Cola procesada. Enviados: {enviados} · aceptados: {aceptados} · rechazados: {rechazados} · en espera: {en espera}.»,
   que vale para cualquier cifra, también para 1. Cada

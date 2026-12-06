@@ -144,6 +144,31 @@ def test_erploras_seal_files_erploras_own_records_without_an_authorisation(
     assert queries.route.route_problem(config, Environment.PRODUCTION, A) == "representation_not_approved"
 
 
+@pytest.mark.parametrize(
+    ("platform_issuer", "expected"),
+    [(ISSUER["tax_id"], True), ("B27593136", False)],
+    ids=["erploras issuer", "another issuer"],
+)
+def test_the_configuration_says_when_erplora_presents_its_own_records(
+    on_the_platform_hub, settings, platform_issuer, expected
+):
+    # The screens read the same exemption the route applies: nothing to sign or wait for on ERPlora's own hub.
+    settings.ERPLORA_ENVIRONMENT = "prod"
+    settings.VERIFACTU_PRODUCTION_ENABLED = True
+    settings.PLATFORM_ISSUER_TAX_ID = platform_issuer
+    ctx = ctx_for(scope=PLATFORM)
+    run("invoice.issuer.update", ISSUER, ctx)
+
+    assert run("verifactu.config.get", {}, ctx).presents_own_records is expected
+
+
+def test_erploras_tax_id_on_another_business_is_not_its_own_records(platform_slug, settings):
+    settings.PLATFORM_ISSUER_TAX_ID = ISSUER["tax_id"]
+    run("invoice.issuer.update", ISSUER)
+
+    assert run("verifactu.config.get").presents_own_records is False
+
+
 def test_any_other_issuer_needs_its_approved_authorisation(settings):
     settings.PLATFORM_ISSUER_TAX_ID = "B27593136"
     run("invoice.issuer.update", ISSUER)

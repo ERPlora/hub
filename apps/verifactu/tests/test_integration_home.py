@@ -156,6 +156,20 @@ def test_where_configuration_offers_erploras_route_the_step_still_offers_the_aut
 
 
 @HUB_DB
+def test_on_erploras_own_hub_the_step_asks_for_no_authorisation(issuer, settings):
+    settings.PLATFORM_HUB_SLUG = A.key
+    settings.PLATFORM_ISSUER_TAX_ID = "B12345674"
+
+    english = steps(ctx_for("hub_owner"))[STEP]["description"]
+    spanish = steps(ctx_for("hub_owner", language="es"))[STEP]["description"]
+
+    assert (english, spanish) == (
+        "ERPlora sends its own invoices to the AEAT with its seal: there is no authorisation to sign.",
+        "ERPlora envía sus propias facturas a la AEAT con su sello: no hay ninguna autorización que firmar.",
+    )
+
+
+@HUB_DB
 @pytest.mark.parametrize("role", ["hub_manager", "hub_employee"])
 def test_whoever_cannot_configure_verifactu_is_not_told_about_the_step(issuer, role):
     # In testing a functional step goes to whoever can do it; the legal level, which reaches everybody, is base's
