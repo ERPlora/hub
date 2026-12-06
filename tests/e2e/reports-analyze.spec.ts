@@ -1,7 +1,7 @@
 // flow: REPORTS-F09 REPORTS-F03 REPORTS-F02
 // «Analyze» on Sales opens the notebook on the list's period with its filters as the list shows them (not their keys);
 // a change is asked in words for the block, whose code the Hub keeps and never hands to the page; a request answered in
-// words alone fails with «Retry». The assistant's turn is played by the spec, and the calculation answered by it: the isolated function is
+// words alone is said plainly, with the suggested questions and «Retry». The assistant's turn is played by the spec, and the calculation answered by it: the isolated function is
 // not part of the stack.
 import { expect, type Page, test } from '@playwright/test';
 
@@ -72,7 +72,7 @@ test('REPORTS-F03 — a change is asked in words for its block, and how it is ca
     turn.script.push(asks(call('run-1', 'run_block', asked)), says('Added the sales block.'));
     await askNotebook(page, 'Sales this month');
     await expect(page.locator('[data-block-id="e2e-block"]')).toBeVisible();
-    const sorted = { ...asked, request: 'Sales this month, lowest first' };
+    const sorted = { ...asked, request: 'Lowest first' };
     turn.script.push(asks(call('run-2', 'run_block', sorted)), says('Sorted from lowest to highest.'));
     await openBlockItem(page, 'edit');
     await testid(page, 'block-e2e-block-change-input').locator('input').fill('Sort it from lowest to highest');
@@ -93,7 +93,7 @@ test('REPORTS-F03 — a change is asked in words for its block, and how it is ca
   }
 });
 
-test('REPORTS-F02 — a request answered in words alone fails with «Retry», which asks it again', async ({ browser }) => {
+test('REPORTS-F02 — a request answered in words alone is said plainly, with the suggestions and «Retry», which asks it again', async ({ browser }) => {
   const { context, page } = await localOwner(browser, { width: 1280, height: 900 });
   try {
     await newNotebook(page);
@@ -101,13 +101,15 @@ test('REPORTS-F02 — a request answered in words alone fails with «Retry», wh
     const turn = playedTurn(page);
     turn.script.push(says('You sold €471.30 this month.'));
     await askNotebook(page, 'How much did I sell this month?');
-    await expect(testid(page, 'notebook-turn-error')).toBeVisible();
+    await expect(testid(page, 'notebook-no-block')).toContainText('How much did I sell this month?');
+    await expect(testid(page, 'notebook-notice-suggestion-0')).toBeVisible();
+    await expect(testid(page, 'notebook-turn-error')).toHaveCount(0);
     await expect(page.locator('[data-block-id]')).toHaveCount(0);
     const asked = { request: 'How much did I sell this month?', sources: [{ key: 'sales', params: {} }] };
     turn.script.push(asks(call('run-1', 'run_block', asked)), says('Added the sales block.'));
     await testid(page, 'notebook-turn-retry').click();
     await expect(page.locator('[data-block-id="e2e-block"]')).toBeVisible();
-    await expect(testid(page, 'notebook-turn-error')).toHaveCount(0);
+    await expect(testid(page, 'notebook-no-block')).toHaveCount(0);
     expect(turn.bodies[1].messages.at(-1)).toMatchObject({ role: 'user', content: 'How much did I sell this month?' });
   } finally {
     await context.close();

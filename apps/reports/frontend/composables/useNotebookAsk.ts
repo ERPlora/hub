@@ -1,12 +1,10 @@
-// A request in the notebook is a turn of the shell's assistant, which answers it with a block (or says no data can).
-// A new request it answers in words alone left no block: that is a failure the notebook shows, with «Retry», which
-// asks it again. A change it could not make is no such failure: the block stays and the assistant says why.
+// A request in the notebook is a turn of the shell's assistant, which answers it with a block (or says no data can),
+// offered the notebook's tools only while it runs. A new request it answers in words alone left no block: the notebook
+// says so, with the suggested questions and «Retry», which asks it again. A change it could not make is no such
+// failure: the block stays and the assistant says why.
 import { computed, shallowRef } from 'vue';
 
 import type { BlockOut } from '../operations';
-
-/** The code the notebook shows a request answered without a block with. */
-export const NO_BLOCK = 'reports.no_block';
 
 export interface NotebookAssistant {
   state: { busy: boolean; thread: { bubbles: { role: string; text?: string; error?: string; stopped?: boolean }[] } };
@@ -16,8 +14,14 @@ export interface NotebookAssistant {
 
 interface Options {
   assistant: NotebookAssistant;
-  /** The block a change is asked of, to the page's tools; `null` for a new block. */
-  setTarget: (id: string | null) => void;
+  /** The page's tools offered while a request of the notebook runs, for the block it changes (`null`: a new one). */
+  offer: (id: string | null) => void;
+  withdraw: () => void;
+}
+
+interface Request {
+  text: string;
+  target: BlockOut | null;
 }
 
 export function useNotebookAsk(options: Options) {
@@ -25,8 +29,10 @@ export function useNotebookAsk(options: Options) {
   const cannot = shallowRef('');
   const pendingRequest = shallowRef('');
   const pendingBlockId = shallowRef<string | null>(null);
+  /** The new request the assistant answered in words alone, without a block. */
   const missed = shallowRef('');
   let answered = false;
+  let last: Request = { text: '', target: null };
 
   function onBlock(id: string): void {
     pendingBlockId.value = id;
@@ -39,31 +45,36 @@ export function useNotebookAsk(options: Options) {
     answered = true;
   }
 
-  async function ask(text: string, target: BlockOut | null = null): Promise<void> {
-    if (assistant.state.busy) return;
+  /** `request` sent with `send`, the notebook's tools offered meanwhile. */
+  async function run(request: Request, send: () => Promise<void>): Promise<void> {
     cannot.value = '';
     missed.value = '';
     answered = false;
-    pendingRequest.value = text;
-    pendingBlockId.value = target?.id ?? null;
-    options.setTarget(target?.id ?? null);
+    last = request;
+    pendingRequest.value = request.text;
+    pendingBlockId.value = request.target?.id ?? null;
+    options.offer(request.target?.id ?? null);
     try {
-      await assistant.ask(text);
+      await send();
     } finally {
-      options.setTarget(null);
+      options.withdraw();
       pendingRequest.value = '';
       pendingBlockId.value = null;
     }
-    const last = assistant.state.thread.bubbles.at(-1);
-    if (!answered && !target && !last?.error && !last?.stopped) missed.value = text;
+    const bubble = assistant.state.thread.bubbles.at(-1);
+    if (!answered && !request.target && !bubble?.error && !bubble?.stopped) missed.value = request.text;
   }
 
-  const lastError = computed(() => assistant.state.thread.bubbles.at(-1)?.error ?? (missed.value ? NO_BLOCK : ''));
+  function ask(text: string, target: BlockOut | null = null): Promise<void> {
+    return assistant.state.busy ? Promise.resolve() : run({ text, target }, () => assistant.ask(text));
+  }
 
-  /** «Retry»: the request that got no block, asked again; else the assistant's own turn that failed. */
+  const lastError = computed(() => assistant.state.thread.bubbles.at(-1)?.error ?? '');
+
+  /** «Retry»: the request that got no block, asked again; else the assistant's own turn that failed, for that request. */
   function retry(): Promise<void> {
-    return missed.value ? ask(missed.value) : assistant.retry();
+    return missed.value ? ask(missed.value) : run(last, () => assistant.retry());
   }
 
-  return { cannot, pendingRequest, pendingBlockId, lastError, ask, onBlock, onCannot, retry };
+  return { cannot, missed, pendingRequest, pendingBlockId, lastError, ask, onBlock, onCannot, retry };
 }
