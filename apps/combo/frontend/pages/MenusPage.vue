@@ -194,7 +194,10 @@ function onRowClick(row: ComboOut): void {
             :src="row.image_url"
             :name="row.name"
           />
-          <span :data-testid="`combo-menu-name-${row.id}`">{{ row.name }}</span>
+          <span
+            class="combo-menu-name__text"
+            :data-testid="`combo-menu-name-${row.id}`"
+          >{{ row.name }}</span>
         </span>
       </template>
       <template #empty>
@@ -232,7 +235,10 @@ function onRowClick(row: ComboOut): void {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  overflow-wrap: anywhere;
+}
+/* A long name wraps between its words beside the thumbnail. */
+.combo-menu-name__text {
+  min-width: 0;
 }
 .combo-menu-photo {
   flex: none;
