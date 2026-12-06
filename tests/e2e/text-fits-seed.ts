@@ -12,6 +12,7 @@ import { A, api, psql } from './helpers';
 import { createProduct } from './inventory-helpers';
 import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, publicCall, sendDelivery } from './online-order-helpers';
 import { post } from './service-helpers';
+import { clock, untilMidnight, wallTime } from './table-clock';
 
 /** The booked day: a Monday six weeks ahead, open from 09:00 to 20:00. */
 export const BOOKED_DAY = aMonday(1);
@@ -133,13 +134,15 @@ async function seedRestaurant(context: BrowserContext): Promise<void> {
   await seedOrderAhead(context, product.id);
 }
 
-const clock = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+/** From this minute of the business's day no time is left to order ahead for: the seed waits for its midnight. */
+const LAST_AHEAD = 24 * 60 - 3;
 
 /** Two orders ahead of `productId`, for delivery and for pickup, sent from the business's public page as a customer
  *  does and then moved to `AHEAD_AT`, whatever the hour of the run: the business only takes a time still to come, so
- *  they go out for two minutes from now. In the last two minutes of the business's day no time is left, and the seed
- *  fails rather than leave Orders with nothing to measure. */
+ *  they go out for two minutes from now, and in its last minutes the seed first waits for its midnight. */
 async function seedOrderAhead(context: BrowserContext, productId: string): Promise<void> {
+  const [hour, minute] = wallTime(new Date()).time.split(':').map(Number);
+  if (hour * 60 + minute >= LAST_AHEAD) await new Promise((done) => setTimeout(done, untilMidnight(new Date()) + 1_000));
   await openTodayForPickup(context, AHEAD_DAY);
   await deliverTo(context, { name: DELIVERY_ZONE, postal_codes: [DELIVERY.postal_code], min_order: 0, delivery_fee: 250 });
   const now = await api<{ current_time: string }>(context, A, 'GET', '/schedule/is_open');

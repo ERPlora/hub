@@ -188,6 +188,8 @@ let page: Page;
 const turnedOn: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
+  // In the business's last minutes the seed waits for its midnight (text-fits-seed.ts).
+  test.setTimeout(420_000);
   ({ context, page } = await signedInSpanish(browser, SIZES[0], '/'));
   await measureInOneFont(context);
   await turnOnMissing(context, A, journeyApps().filter((app) => app !== 'base'), turnedOn);
