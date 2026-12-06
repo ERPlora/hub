@@ -174,7 +174,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f5af076e5087 -->
+<!-- from WORKBOOK.md sha256:19d08928d285 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -211,6 +211,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | CUSTOMER-F31 | See the customers' figures | done | common |
 | CUSTOMER-F32 | Note allergies or the sensitivity test with their permission | done | hair salon |
 | CUSTOMER-F33 | Recover a deleted card | done | common |
+| CUSTOMER-F34 | Find who has a birthday on a day | done | common |
 
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
@@ -1014,6 +1015,26 @@ while it was deleted does not add up (CUSTOMER-F20).
 Involved: BASE-F114, CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06, CUSTOMER-F07, CUSTOMER-F12, CUSTOMER-F13, CUSTOMER-F16,
 CUSTOMER-F29
 
+### CUSTOMER-F34 Find who has a birthday on a day
+<!-- from WORKBOOK.md sha256:c5b4a954235f -->
+Status: done
+Actor: everyone, through the assistant or the API; an automation, with the permission to view customers
+Screen: none
+Steps:
+1. The assistant is asked ("whose birthday is today?", "which clients have their birthday on 14 March?") or the list
+   of customers is asked for through the API with the day of the birthday.
+2. The cards whose birthday falls on that day come out: the same month and the same day, whatever the year, a birthday
+   kept without its year too. "Today" is the business's day, in its time zone.
+3. An automation that starts every day (FLOW-F10) with an "Ask the assistant" step that may use the list of customers
+   (FLOW-F37) finds this way whom to congratulate.
+In: the day (`birthday_on`, a date whose year does not count) and, if needed, the search, the other filters, the sort
+and the pages of the list (CUSTOMER-F02). The CSV export through the API takes the same filter (CUSTOMER-F09).
+Out: nothing; read only. The cards that match, with the columns and in the order of the list; with none, the empty list.
+If it fails: a date that does not exist (a 30 February) is refused as invalid data, without searching anything. Deleted
+cards, merged into another or with their data erased do not come out; the ones marked as not active do. A birthday on
+29 February only comes out on 29 February.
+Involved: CUSTOMER-F02, FLOW-F37
+
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:a5be6b3c5297 -->
 
@@ -1062,11 +1083,11 @@ another one (another card with that email, an active group with that name), noth
 confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:be293438fcf5 -->
+<!-- from WORKBOOK.md sha256:3930d31aab9e -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
-| The cards, with search, filters, sort and pages | view | F02, F17 | yes | `customer.customer.list` |
+| The cards, with search, filters (the day of the birthday too), sort and pages | view | F02, F17, F34 | yes | `customer.customer.list` |
 | The full card, with its birthday and anniversary, groups, tags, fields and consent per channel | view | F03, F30 | yes | `customer.customer.detail` |
 | The figures: customers, active, VIP and revenue | view | F02, F31 | yes | `customer.customer.stats` |
 | The cards that carry a phone number | view, and view the customers' contact details | F10, F12, F18 | no | `customer.customer.by_phone` |
