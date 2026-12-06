@@ -2,7 +2,7 @@
 // side menu, whose entries are «Switch user» and «Sign out».
 import type { Page } from '@playwright/test';
 
-import { shown } from './helpers';
+import { shown } from './page-on-view';
 
 /** Types `digits` on the PIN pad of the screen on view. */
 export async function pressPin(page: Page, digits: string): Promise<void> {

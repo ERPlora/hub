@@ -187,6 +187,7 @@ propietario, tal cual.
 | WEBSITE-F10 | Visitar la página pública | hecho |
 | WEBSITE-F11 | Mostrar una galería de fotos | hecho |
 | WEBSITE-F12 | Mostrar las reseñas de Google | hecho |
+| WEBSITE-F13 | Leer los platos en el idioma del visitante | no hecho — el catálogo enseña los productos como se escribieron (hub#2312) |
 
 ### WEBSITE-F01 Rellenar y guardar el borrador
 Estado: hecho (servidor, pantalla y e2e)
@@ -288,7 +289,7 @@ Si falla: sin Inventario ni Servicios activos, la nota «Activa Inventario o Ser
 o servicios.»; si la fuente guardada es de una app que se ha apagado, «Inventario no está activa en este negocio: tu
 página no muestra el catálogo hasta que la actives o elijas otra fuente.» (o Servicios) y la página no lleva catálogo,
 nunca un error; si las categorías no se pueden leer, «No se pudieron cargar las categorías» bajo el selector.
-Implicados: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10
+Implicados: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 Ver la vista previa
 Estado: hecho (servidor, pantalla y e2e)
@@ -383,7 +384,7 @@ Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva a
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
 misma página: **Entrar** y el botón del chat llevan a su dirección de erplora.com y, sin página que enseñar, el dominio
 dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón, nunca con un error.
-Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, BASE-F110, HUBS-F17, CHAT-F05
+Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)
@@ -427,6 +428,24 @@ no respondió por este sitio. Revisa el enlace: se volverá a intentar en unos m
 minutos; sin la clave de Google en el servidor: «Las reseñas de Google aún no están disponibles: tu enlace se guarda y
 aparecerán en cuanto lo estén.».
 Implicados: WEBSITE-F01, WEBSITE-F07, WEBSITE-F10
+
+### WEBSITE-F13 Leer los platos en el idioma del visitante
+Estado: no hecho — el catálogo enseña los productos como se escribieron (hub#2312)
+Actor: cualquiera, sin cuenta
+Pantalla: La página pública
+Pasos:
+1. Un cliente con el navegador en inglés abre la página de un restaurante español (WEBSITE-F10).
+2. En el catálogo, cada producto que el negocio tradujo (INVENTORY-F38) sale con su nombre y su descripción en inglés, y
+   cada categoría traducida, con su nombre en inglés en su píldora y en su encabezado. Lo que no está traducido sale
+   como se escribió.
+3. Con el navegador en el idioma del negocio, los productos salen como se escribieron. Con el navegador en un idioma que
+   el Hub no habla (alemán, francés), la página sale en inglés, y los productos traducidos, también.
+Entra: el catálogo publicado, refrescado al abrir la página, y las traducciones de Inventario.
+Sale: el catálogo en el idioma en que ya sale la página (el del navegador, inglés o español), con la foto, los
+alérgenos y los precios como siempre. Una traducción nueva o cambiada se ve en la siguiente visita, como cualquier
+cambio del producto, sin volver a publicar. Los servicios (Servicios) salen como se escribieron.
+Si falla: sin traducción, el texto que se escribió, nunca un hueco ni un error.
+Implicados: INVENTORY-F38, WEBSITE-F05, WEBSITE-F10, ONLINE_ORDER-F18
 
 ## Servicios: lo que entra y lo que sale
 

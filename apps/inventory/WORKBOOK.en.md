@@ -308,7 +308,7 @@ When creating and editing a product, "Cancel" ("Cancel editing"), the panel's "�
 same, in the browser too (hub#1023).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:7ad04d69b5e9 -->
+<!-- from WORKBOOK.md sha256:cd8d7916a422 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -326,6 +326,7 @@ same, in the browser too (hub#1023).
 | INVENTORY-F35 | Declare a product's allergens | done |
 | INVENTORY-F36 | Show or hide a product on the website | done |
 | INVENTORY-F37 | Order the till's categories | not done — the Categories screen neither shows nor changes the position of the categories: only the assistant or the API change it (hub#2224) |
+| INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
 | | **Import and export** | |
 | INVENTORY-F09 | Import products from a CSV | done |
 | INVENTORY-F10 | Import categories from a CSV | done |
@@ -416,7 +417,7 @@ the products the business no longer has at all, each by this same creation; a de
 INVENTORY-F34)
 
 ### INVENTORY-F02 Edit a product
-<!-- from WORKBOOK.md sha256:0f033bce1899 -->
+<!-- from WORKBOOK.md sha256:6431c5326306 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -447,7 +448,7 @@ them as an operation they may not run, and the rest of a change without a cost i
 If, when the panel opens, the business's currency, the tax categories or the categories cannot be read, each field
 says so with the reason, also while the connection recovers by itself; the currency also with "Retry". What the product
 has saved is not lost: saving sends only what was changed.
-Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119
+Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Turn a product on and off
 <!-- from WORKBOOK.md sha256:3a29ddd33264 -->
@@ -506,7 +507,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:d4443dfe32bc -->
+<!-- from WORKBOOK.md sha256:dd6b96116169 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -525,7 +526,7 @@ through the assistant or the API are kept. Sales
 reads it for the till's category strip, and Kitchen to choose what it sends to each station. A
 category is not turned off: it is created, edited or deleted.
 If it fails: "Save" is off without a Name. A refusal shows inside the panel, with its reason.
-Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37
+Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
 <!-- from WORKBOOK.md sha256:48a351afd4cb -->
@@ -1382,6 +1383,36 @@ If it fails: if someone creates or deletes a category while the window was open,
 other refusal shows inside the window with its reason, and the moved order stays to save it again. Whoever cannot
 change categories does not see the button, and the action refuses them through the assistant and the API too.
 Involved: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01
+
+### INVENTORY-F38 Translate a product or a category for the public menu
+<!-- from WORKBOOK.md sha256:24699493083d -->
+Status: not done — the name and the description are kept in a single language (hub#2312)
+Actor: administrator, manager, assistant, API
+Screen: Products, Product card, Categories
+Steps:
+1. A restaurant gets foreign customers and wants them to read its dishes in their language. In **Products**, open the
+   new product with **+** or "Edit". Under "Description" comes the "In English" block (in a business in English, "In
+   Spanish"), with its "Name" and its "Description", empty until they are written, and the note "Customers with their
+   phone in that language see it, on your website and on the menu for ordering.".
+2. Write the name and, if you like, the description in that language and press "Save" or "Save changes". What is left
+   empty shows as it was written.
+3. In **Categories**, the form also carries the "Name" in the other language, under the Name.
+4. The product's card says "In English: Galician-style octopus", or "Not translated into English" if it has no name in
+   that language.
+In: the product or the category and its text in the other of the two languages the Hub and its public pages speak
+(Spanish and English): the one that is not the business's language.
+Out: the product or the category with its translation, in the same step as the rest of the form: either everything is
+saved or nothing; Inventory announces the change like any other. The website's menu (WEBSITE-F13) and the menu for
+ordering (ONLINE_ORDER-F18) show it to whoever has their phone in that language. The till, Kitchen, the kitchen
+tickets, the receipts and the invoices keep the name that was written: the translation is only for the customer who
+reads the menu. Changing the name does not erase the translation. The same is done through the assistant or the API,
+with the same permissions: "put the octopus's name in English" asks first for the confirmation card with the text it
+will save. A backup or a template of "Data and backups" (BASE-F35) carries the translations, and when it is loaded
+(BASE-F31) they come back with their product or their category.
+If it fails: a translated name longer than the product's (200 characters) or the category's (100) is refused inside
+the panel with its reason, and nothing is saved. Whoever can only see products reads the card's line, but does not
+have the form.
+Involved: INVENTORY-F02, INVENTORY-F06, WEBSITE-F13, ONLINE_ORDER-F18
 
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:ddaf4af257f8 -->

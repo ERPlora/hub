@@ -4,7 +4,8 @@
 // the question stays. Here the stall is made on purpose: the helper has to press only once the question is presented.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login } from './helpers';
+import { login } from './login';
+import { A } from './stack';
 import { presentedDialog } from './inventory-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 

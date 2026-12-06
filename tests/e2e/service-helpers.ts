@@ -5,7 +5,12 @@
 // named «E2E Svc …» and deleted from the hub's database, the appointments of its customers included.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 
 /** Every name a service spec gives starts like this. */
 export const TAG = 'E2E Svc';
@@ -20,15 +25,8 @@ export const VIEWPORTS = {
   phone: { width: 390, height: 844 },
 } as const;
 
-/** The three sizes every flow with a screen is walked and captured at. */
-export const FLOW_VIEWPORTS = [
-  { label: '390', width: 390, height: 844 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '1440', width: 1440, height: 900 },
-] as const;
-
-/** Waits until nothing moves and the page is painted: helpers.ts's, the one every spec takes. */
-export { settled } from './helpers';
+/** Waits until nothing moves and the page is painted: still.ts's, the one every spec takes. */
+export { settled } from './still';
 
 /** The page does not scroll sideways: everything fits its width. */
 export async function noHorizontalScroll(page: Page, label: string): Promise<void> {

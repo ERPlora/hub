@@ -10,18 +10,13 @@
 // under the price of a new product (the money field, `MoneyInput`), at 390, 834 and 1440.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import {
-  A,
-  capture,
-  login,
-  registerBusinessIn,
-  registrationOf,
-  saveSessionForTheSweep,
-  shown,
-  turnOffTurnedOn,
-  turnOnMissing,
-  untilStill,
-} from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { registerBusinessIn, registrationOf } from './business';
+import { capture } from './captures';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { signedIn, VIEWPORTS } from './cart-checkout-helpers';
 import { dialog } from './inventory-helpers';
 

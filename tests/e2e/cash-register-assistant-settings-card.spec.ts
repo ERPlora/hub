@@ -6,9 +6,12 @@
 // flow: CASH_REGISTER-F01 BASE-F97
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, untilStill } from './helpers';
 
 cardSpec(['cash_register'], () => undefined);
 

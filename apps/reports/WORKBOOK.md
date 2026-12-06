@@ -20,9 +20,8 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
 
 - **Las cifras no las inventa nadie.** El asistente no calcula: cada bloque se calcula con los datos del negocio, y
   todo número que ves sale de ese cálculo, también los de la frase. Cómo se calcula por dentro no se enseña.
-- **Cada petición gasta dos mensajes** del asistente de tu plan: el de la conversación y el del cálculo, también si el
-  cálculo se ajusta solo la primera vez. Abrir un informe, recalcularlo, cambiar el periodo o el gráfico, ver los datos
-  y exportar no gastan ninguno.
+- **Cada petición gasta un mensaje** del asistente de tu plan, también si el cálculo se ajusta solo la primera vez.
+  Abrir un informe, recalcularlo, cambiar el periodo o el gráfico, ver los datos y exportar no gastan ninguno.
 - **Cada uno ve lo suyo.** Los datos se leen con los permisos de quien pide o abre el informe: un informe guardado por
   el dueño, abierto por un responsable que no ve los costes, no le enseña esos costes. Cada bloque guarda el último
   resultado que calculó cada persona y solo se lo enseña a ella; al abrir el informe se calcula otra vez.
@@ -177,8 +176,7 @@ Pasos:
 6. Pide lo siguiente: cada petición añade un bloque debajo.
 Entra: lo que pide la persona y los datos que ella puede ver.
 Sale: un bloque al final del cuaderno, guardado ya con él (un cuaderno sin guardar es solo de quien lo abrió);
-`reports.block.calculated`. Dos mensajes del asistente del mes por petición (el de la conversación y el del cálculo),
-también si el cálculo se ajusta solo.
+`reports.block.calculated`. Un mensaje del asistente del mes por petición, también si el cálculo se ajusta solo.
 Si falla: sin datos en el periodo, el bloque dice «No hay datos en este periodo.» y conserva lo pedido. Si lo pedido no
 se puede contestar con los datos del negocio (el tiempo de mañana, los datos de otro negocio), el asistente lo dice y
 ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno dice «El
@@ -198,7 +196,7 @@ Pasos:
 3. El bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando lo que no se pide cambiar
    (la agrupación, las cifras, el gráfico), y queda cambiado, con lo pedido como título.
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
-Sale: el bloque cambiado en su sitio (`reports.block.calculated`); dos mensajes del asistente del mes.
+Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
 Para conservar las dos versiones, se duplica el bloque antes (REPORTS-F05).
 Implicados: REPORTS-F01, REPORTS-F02, REPORTS-F05
@@ -492,7 +490,11 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   con sus columnas y sus filtros y, para un cambio, lo que el bloque pedía y su código,
   para que lo reescriba conservando lo demás. El modelo contesta con la herramienta `run_code`; si el código falla en
   sí mismo, oye su error y su traza y lo corrige una vez en el mismo turno, con su `continuation`, que no gasta otro
-  mensaje. El código se guarda en `Block.code`, solo para calcular otra vez: ninguna respuesta de `reports.*` lleva el
+  mensaje. El primer turno de ese cálculo tampoco gasta: la página pasa a `reports.block.run` el `continuation` del
+  turno del chat y el `call_id` de su llamada a `run_block` (`for_call`), y ese turno los manda a erplora.com, que lo
+  cuenta en el mensaje que ya gastó el chat; así una petición gasta un mensaje. Sin esa marca (lo pide algo que no es el
+  chat, o erplora.com no la acepta: usada, caducada o de otro negocio), el cálculo gasta uno propio, como el paso
+  «Pedírselo al asistente» de Automatizaciones, que nunca nace de una llamada del chat. El código se guarda en `Block.code`, solo para calcular otra vez: ninguna respuesta de `reports.*` lleva el
   código, lo que imprimió (`stdout`) ni la traza de un error (`tests/test_schemas.py` recorre sus esquemas), y no
   queda en la conversación del navegador.
 - **Nada espera al modelo ni a la función con la base abierta.** `reports.block.run` y `reports.block.recalculate` no

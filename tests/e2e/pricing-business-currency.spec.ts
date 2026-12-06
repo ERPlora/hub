@@ -10,7 +10,13 @@
 // test fails.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { createProduct, dialog, post, ready, row, search, stamp } from './pricing-helpers';
 import { rowAction, settled } from './service-helpers';
 

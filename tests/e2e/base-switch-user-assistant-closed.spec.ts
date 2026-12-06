@@ -6,11 +6,15 @@
 // provider answers the panel (README of this folder, «El asistente»).
 import { expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { pressPin, userMenu } from './access-door';
 import { VIEWPORTS } from './assistant-card-helpers';
 import { ask, lastAnswer, openPanel, panel } from './assistant-panel';
 import { GREETING } from './assistant-provider';
-import { api, capture, login, psql, shown } from './helpers';
 import { panelSpec } from './provider-helpers';
 import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { STACK } from './stack';

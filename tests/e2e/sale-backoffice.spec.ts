@@ -5,7 +5,13 @@
 // What this file creates is deleted after it (`afterAll`), and the settings it touched are restored.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, EMPLOYEE, hostPage, login, psql, shot, shown, testid } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { rowAction } from './service-helpers';
 import { shots } from './sale-helpers';
 

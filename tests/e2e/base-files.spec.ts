@@ -3,9 +3,16 @@
 // images of an earlier spec), which no test of Files empties: each reads it first and expects it on screen.
 import { expect, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { horizontalOverflow, shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A, B } from './stack';
+import { untilStill } from './still';
 import { formatSize } from '../../base/frontend/lib/files';
 import { act, contrast, dialog, item, type Listing, NOTE, PNG, png, upload, usedBytes, VIEWPORTS, wipe } from './base-files-helpers';
-import { A, api, B, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, testid, untilStill } from './helpers';
 import { readableToasts, toastSaying } from './toast-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 

@@ -7,7 +7,12 @@
 // flow: ui:Combo
 import { type Browser, expect, type Route, test } from '@playwright/test';
 
-import { A, api, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { staffCleanUp } from './staff-helpers';
 
 const TAG = 'CMB';

@@ -4,9 +4,14 @@ import { copyFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { answers, ask, askForACard, cancelAtComputerSize, captureConfirmation, card, confirmationReady, confirmationSettled, decide, freshPage, lastAnswer, lastAnswerAtEachSize, openPanelAtTheDesk, panel, panelAtTheDesk, receipts, shots } from './assistant-panel';
 import { DONE, NOT_DONE, STEPS_SAID } from './assistant-provider';
-import { A, api, EMPLOYEE, login, shot, THREE_SIZES as VIEWPORTS } from './helpers';
 import { panelSpec } from './provider-helpers';
 
 const provider = panelSpec();

@@ -225,6 +225,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 | ONLINE_ORDER-F15 | Aceptar o rechazar un encargo a domicilio | hecho |
 | ONLINE_ORDER-F16 | El cliente ve si su encargo a domicilio se ha aceptado | hecho |
 | ONLINE_ORDER-F17 | Borrar los datos personales de un cliente (RGPD) | hecho |
+| ONLINE_ORDER-F18 | El cliente lee la carta en su idioma | no hecho — la carta enseña los platos como se escribieron (hub#2312) |
 
 ### ONLINE_ORDER-F01 Generar o regenerar el QR de una mesa
 Estado: hecho
@@ -282,7 +283,7 @@ Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) enseña «Este QR ya no está activo» con «Pide ayuda
 al personal.», y nada del negocio; sin platos a la venta, «Aún no hay platos en la carta»; si la carta no carga, «No se
 ha podido cargar la carta.» con «Reintentar».
-Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04
+Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 El cliente pide desde su mesa
 Estado: hecho
@@ -592,6 +593,23 @@ Entra: el aviso de datos borrados de Clientes, con el id de la ficha.
 Sale: los encargos de esa ficha sin dirección. Repetido, no cambia nada.
 Si falla: no aplica; lo hace el sistema solo, y un aviso que no se atiende se vuelve a intentar.
 Implicados: ONLINE_ORDER-F15, ONLINE_ORDER-F16, CUSTOMER-F16
+
+### ONLINE_ORDER-F18 El cliente lee la carta en su idioma
+Estado: no hecho — la carta enseña los platos como se escribieron (hub#2312)
+Actor: cliente (sin sesión)
+Pantalla: Página de la mesa, Página para encargar
+Pasos:
+1. Un cliente con el móvil en inglés abre la carta de un restaurante español desde el QR de su mesa (ONLINE_ORDER-F03) o
+   desde la dirección para encargar (ONLINE_ORDER-F09, ONLINE_ORDER-F14).
+2. Cada plato que el negocio tradujo (INVENTORY-F38) sale con su nombre y su descripción en inglés, también al tocarlo y
+   en **Ver pedido**, y cada categoría traducida, con su nombre en inglés. Lo que no está traducido sale como se escribió.
+3. Pide como siempre.
+Entra: la carta y las traducciones de Inventario.
+Sale: la carta en el idioma en que ya sale la página (el del móvil, español o inglés). El pedido lleva el plato, no el
+texto que leyó el cliente: la cuenta, la comanda de Cocina y el tique salen con el nombre que escribió el negocio. Los
+suplementos y los menús salen como se escribieron.
+Si falla: sin traducción, el texto que se escribió, nunca un hueco ni un error.
+Implicados: INVENTORY-F38, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
 
 ## Servicios: lo que entra y lo que sale
 

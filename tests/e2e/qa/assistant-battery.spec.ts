@@ -13,6 +13,11 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from '../captures';
+import { api } from '../hub-api';
+import { login } from '../login';
+import { ARTIFACTS } from '../paths';
+import { A } from '../stack';
 import { ITEMS, type Meta, observe, type Outcome, QA_STAFF_EMAIL, redact, renderReport, verdictOf } from '../assistant-battery';
 import { foot, openPanelAtHome, panel } from '../assistant-panel';
 import {
@@ -26,7 +31,6 @@ import {
   seedRealProviders,
   TURN_MS,
 } from '../assistant-real';
-import { A, api, ARTIFACTS, capture, login } from '../helpers';
 
 test.skip(process.env.QA_REAL_PROVIDER !== '1', 'QA with the real model: QA_REAL_PROVIDER=1 (tests/e2e/README.md)');
 

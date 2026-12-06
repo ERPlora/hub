@@ -16,7 +16,11 @@
 //   - PRICING-F12: «Deactivate» asks first; the rule waits under «Inactive» until «Activate».
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   choose,
   cleanPricing,

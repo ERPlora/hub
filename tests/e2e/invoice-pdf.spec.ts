@@ -3,7 +3,10 @@
 // legend. The accountancy firm's and the employee's button is the same one.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, EMPLOYEE, login, shown } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { a4, cleanInvoices, flowShots, issueByHand, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 

@@ -2,7 +2,8 @@
 writes its code is asked here, through erplora.com's door for a turn answered at once (``base.assistant.once``), so
 the code never travels to the screen nor stays in the conversation. It calls ``run_code`` with the code, the Hub runs
 it on the business's data and, if the code fails, tells the model, which corrects it once in the same turn: that round
-answers its tool and spends no message.
+answers its tool and spends no message. Its first round, for a block the chat asked for, names the chat's call
+(``once.ForCall``) and spends none either: the person's request is one message.
 
 In English, as every instruction to the model."""
 
@@ -83,11 +84,11 @@ class NotWritten(Exception):
         self.reason = reason
 
 
-def write(hub: str, asked: Asked, run: Callable[[str], dict]) -> Written:
+def write(hub: str, asked: Asked, run: Callable[[str], dict], for_call: once.ForCall | None = None) -> Written:
     """The code of ``asked`` written by the model and run with ``run`` (which answers its outcome); a code that fails
-    in itself is told to the model, which corrects it once."""
+    in itself is told to the model, which corrects it once. ``for_call``: the chat's call it is written for, if any."""
     messages: list[dict] = [{"role": "user", "content": _request(asked)}]
-    call = _code_call(hub, messages, None)
+    call = _code_call(hub, messages, for_call)
     code, outcome = _ran(call, run)
     if not _its_code(outcome):
         return Written(code, outcome, corrected=False)
@@ -106,7 +107,7 @@ def _its_code(outcome: dict) -> bool:
     return outcome["status"] == "failed" and outcome.get("error_code") in CODE_FAILURES
 
 
-def _code_call(hub: str, messages: list[dict], continuation: str | None) -> dict:
+def _code_call(hub: str, messages: list[dict], continuation: str | once.ForCall | None) -> dict:
     try:
         answer = once.turn(hub, messages=messages, tools=[RUN_CODE], instructions=WRITE, continuation=continuation)
     except once.Failed as failed:

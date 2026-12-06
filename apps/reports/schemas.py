@@ -96,8 +96,17 @@ class BlockAskIn(Schema):
     sources: list[SourceIn] = Field(min_length=1, max_length=MAX_SOURCES)
 
 
+class ForCallIn(Schema):
+    """The chat's call for a block, as the page that answers it hands it over: the ``continuation`` of the chat's turn
+    that asked for it and the call's id, for its calculation to count in the message the chat already spent."""
+
+    continuation: str = Field(min_length=1, max_length=4096)
+    call_id: str = Field(min_length=1, max_length=256)
+
+
 class BlockRunIn(BlockAskIn):
     report_id: UUID
+    for_call: ForCallIn | None = Field(None, description="The chat's call the block is asked from; none from elsewhere.")
 
 
 class BlockKeptIn(Schema):

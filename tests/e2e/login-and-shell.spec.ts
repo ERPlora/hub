@@ -3,8 +3,14 @@
 // topbar (⠿ apps; Back on a detail only), the empty state.
 import { expect, test } from '@playwright/test';
 
-import { A, api, clearItems, collectProblems, login, record, shot, shown, uniqueName } from './helpers';
-import { createItem, listReady, rowNames, rowOf } from './demo-items';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { collectProblems } from './problems';
+import { A } from './stack';
+import { clearItems, createItem, listReady, rowNames, rowOf } from './demo-items';
 import { iconStates } from './screen';
 import { openApps } from './topbar';
 

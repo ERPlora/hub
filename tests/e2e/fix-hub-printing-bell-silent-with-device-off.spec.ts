@@ -10,8 +10,12 @@
 // sizes, leaving a capture with the action center open. What it makes is «e2e Off …», deleted before and after.
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { bellSays, bellTotal, featureNotice, noticeButton } from './action-center';
-import { A, api, login, psql, shown } from './helpers';
 import { capturedFitting } from './screen';
 import { streamsQuiet as settled } from './home-helpers';
 import { FLOW_VIEWPORTS, forgetDevices, forgetTagged, printHostHello } from './printing-helpers';

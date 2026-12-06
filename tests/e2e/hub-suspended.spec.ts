@@ -8,7 +8,13 @@
 // the gate's envelope) or at its live stream's next run (the Hub ends the stream, its reconnection hears the gate).
 import { expect, type Page, test } from '@playwright/test';
 
-import { api, B, collectProblems, hostPage, psql, SAAS, shot, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { collectProblems } from './problems';
+import { psql } from './psql';
+import { B, SAAS } from './stack';
 import { fillNewItem, listReady } from './demo-items';
 
 const SIZES = [

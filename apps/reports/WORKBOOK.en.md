@@ -8,14 +8,13 @@ every time you open it, it is calculated again with the data of that moment, wit
 and for whoever runs the business.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:f146a9128829 -->
+<!-- from WORKBOOK.md sha256:340f32d92234 -->
 
 - **Nobody makes up the figures.** The assistant does not calculate: each block is calculated with the business's
   data, and every number you see comes from that calculation, also those of the sentence. How it is calculated inside
   is not shown.
-- **Each request spends two messages** of your plan's assistant: the conversation's and the calculation's, also when
-  the calculation adjusts itself the first time. Opening a report, recalculating it, changing the period or the chart,
-  seeing the data and exporting spend none.
+- **Each request spends one message** of your plan's assistant, also when the calculation adjusts itself the first
+  time. Opening a report, recalculating it, changing the period or the chart, seeing the data and exporting spend none.
 - **Each person sees their own.** The data is read with the permissions of whoever asks for or opens the report: a
   report saved by the owner, opened by a manager who does not see the costs, does not show them those costs. Each block
   keeps the last result each person calculated and shows it only to them; when the report is opened it is calculated
@@ -166,7 +165,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:9b53b976212c -->
+<!-- from WORKBOOK.md sha256:d1f367ac60d7 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -185,8 +184,8 @@ Steps:
 6. Ask for the next one: each request adds a block underneath.
 In: what the person asks for and the data they can see.
 Out: a block at the end of the notebook, already kept with it (an unsaved notebook belongs only to whoever opened it);
-`reports.block.calculated`. Two messages of the month's assistant per request (the conversation's and the
-calculation's), also if the calculation adjusts itself.
+`reports.block.calculated`. One message of the month's assistant per request, also if the calculation adjusts
+itself.
 If it fails: without data in the period, the block says "There is no data in this period." and keeps what was asked.
 If what was asked cannot be answered with the business's data (tomorrow's weather, another business's data), the
 assistant says so and offers the suggested questions, without a block. If the assistant answers in words alone,
@@ -197,7 +196,7 @@ plan's assistant messages this month." with **See plans**. Offline or with the a
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:573f0ab3584d -->
+<!-- from WORKBOOK.md sha256:357561d86dd9 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -208,7 +207,7 @@ Steps:
 3. The block is calculated again in its place, with its steps, with the change and keeping what is not asked to
    change (the grouping, the figures, the chart), and stays changed, with what was asked as its title.
 In: the block, what is asked to change and the data the person can see.
-Out: the block changed in its place (`reports.block.calculated`); two messages of the month's assistant.
+Out: the block changed in its place (`reports.block.calculated`); one message of the month's assistant.
 If it fails: as REPORTS-F02. If the change cannot be made, the block stays as it was and the assistant says why. To keep
 both versions, the block is duplicated first (REPORTS-F05).
 Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05

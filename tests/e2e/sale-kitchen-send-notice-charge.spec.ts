@@ -9,7 +9,9 @@
 // and their kitchen tickets, is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { untilStill } from './still';
 import { cleanInventory, type Product } from './inventory-helpers';
 import { type Box, checkWithDish, cleanSales, cleanTill, dishForTheTill, eachNoticeSize, expectNoticeWhole, holdNotices, noticeBox, overlap, stamp } from './sale-helpers';
 import { toastSaying } from './toast-helpers';

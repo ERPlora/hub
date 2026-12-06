@@ -5,7 +5,9 @@
 // view, under the address bar, with the largest interface size and at the fleet's sizes, with a screenshot at each.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { untilStill } from './still';
 import type { Product } from './inventory-helpers';
 import { cleanTill, dishForTheTill, stamp, TILL_LANGUAGES } from './sale-helpers';
 import { tillOnChromeTablet } from './sale-tablet-helpers';

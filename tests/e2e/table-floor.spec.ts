@@ -6,7 +6,12 @@
 // zone named «E2E Tbl <stamp>…» and its checks; `afterAll` removes all of it, sales included.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, psql, settled, shot, shown } from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { settled } from './still';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { chargeByCard } from './sale-charge-helpers';
 import { cleanSales } from './sale-helpers';

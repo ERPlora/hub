@@ -4,7 +4,9 @@
 // flow: APPOINTMENT-F12, APPOINTMENT-F13
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, login, shown } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 
 const SIZES = [
   { label: '1280x800', width: 1280, height: 800 },

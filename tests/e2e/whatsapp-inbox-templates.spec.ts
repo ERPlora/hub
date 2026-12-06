@@ -15,8 +15,12 @@
 // WhatsApp Manager one that it cannot be sent or edited here, never offering it to send. Each flow in three sizes.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, psql, shot, shown } from './helpers';
-import { FLOW_VIEWPORTS, noHorizontalScroll, offersRowAction, rowAction, settled } from './service-helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { noHorizontalScroll, offersRowAction, rowAction, settled } from './service-helpers';
 import {
   cleanUp,
   e2ePhone,

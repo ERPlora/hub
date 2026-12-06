@@ -10,11 +10,16 @@
 // registers it in this Hub with the same id. The SaaS's changes are made on its panel, as the owner makes them.
 import { expect, type Page, test } from '@playwright/test';
 
-import { api, login, psql, SAAS, shot, shown, THREE_SIZES as SIZES, turnOn } from './helpers';
+import { turnOn } from './app-commands';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES as SIZES } from './page-on-view';
+import { psql } from './psql';
 import { listReady } from './demo-items';
 import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { rowAction } from './service-helpers';
-import { STACK } from './stack';
+import { SAAS, STACK } from './stack';
 
 /** What the SaaS's steps wait (its pushes to this Hub happen after its COMMIT). */
 const SAAS_STEP = 30_000;

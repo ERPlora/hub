@@ -8,8 +8,13 @@
 // What this file creates is deleted after it (its sessions, lines and counts, the sale and the product).
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, psql, shot, shown } from './helpers';
-import { capturedAtSizes, FLOW_VIEWPORTS, rowAction } from './service-helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { capturedAtSizes, rowAction } from './service-helpers';
 import { createProduct, dialog, fill, pick, type Product } from './inventory-helpers';
 import { cleanDocumentsOf, newestSaleOf, shots, stamp } from './sale-helpers';
 

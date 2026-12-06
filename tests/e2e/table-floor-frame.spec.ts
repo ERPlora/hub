@@ -3,7 +3,10 @@
 // 375x667 phone Service is the cards. The zone this file makes is removed afterwards.
 import { expect, type Page, test } from '@playwright/test';
 
-import { capture, psql, settled, shown } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { settled } from './still';
 import { ownerPage, post } from './service-helpers';
 
 const ZONE = `E2E Frame ${Date.now().toString(36).toUpperCase()}`;
