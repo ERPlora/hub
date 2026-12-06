@@ -600,9 +600,3 @@ msgstr "archivos para enviar"
 
 msgid "attached by"
 msgstr "adjuntado por"
-
-msgid "Sort order"
-msgstr "Orden"
-
-msgid "Sent to"
-msgstr "Para"

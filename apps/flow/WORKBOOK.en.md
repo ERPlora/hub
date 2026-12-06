@@ -426,7 +426,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:3afbc4351b45 -->
+<!-- from WORKBOOK.md sha256:340c6bf28f96 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -500,10 +500,10 @@ Steps:
 In: the actions and queries of the active apps, the last real notice of that kind and what the previous
 steps leave. Data are named in the screen's language ("Sale number", "Customer phone") and with the word of the
 app they belong to ("Section", as in Sales & POS; "Override", as in Schedule), never with their internal name;
-so are the actions and the queries ("Create an opening hours override", never an "exception"). A piece of data its
-action gives a name of its own goes by it, what a step leaves too, and never with the sense the same name has in
-another app: who an email was sent to is "Sent to", as in any mail program, and not the "To" of a range of dates;
-the order of a list or the place of a category or a role is "Sort order", and not a Sales "Order".
+so are the actions and the queries ("Create an opening hours override", never an "exception"). A piece of data
+whose name means something else in another app goes by its own app's word, what a step leaves too: who an email was
+sent to is "To" (in Spanish «Para», as in any mail program, never the «Hasta» of a range of dates), and the order of
+the email conversations and of a category or a role is "Order" (in Spanish «Orden», never the «Pedido» of a sale).
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of

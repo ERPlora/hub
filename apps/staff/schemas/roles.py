@@ -2,7 +2,6 @@
 
 from uuid import UUID
 
-from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 from apps.staff.schemas.fields import (
@@ -22,8 +21,6 @@ from apps.staff.schemas.fields import (
 
 #: The largest role order the database column (a 4-byte integer) holds.
 MAX_ORDER = 2_147_483_647
-#: A role's place among the others: never a «Pedido» of Sales, which a bare «order» reads as.
-SORT_ORDER = gettext_noop("Sort order")
 
 ROLE_SORTS = (
     "name",
@@ -65,7 +62,7 @@ class RoleIn(Schema):
     )
     description: Text500 = Field("", description="What the role does (optional).")
     color: Color = Field("", description="Colour as #RRGGBB; empty for none.")
-    order: int = Field(0, ge=0, le=MAX_ORDER, title=SORT_ORDER, description="Position among the roles (0 first).")
+    order: int = Field(0, ge=0, le=MAX_ORDER, description="Position among the roles (0 first).")
 
 
 class RolePatchIn(Schema):
@@ -75,7 +72,7 @@ class RolePatchIn(Schema):
     name: Name | None = Field(None, description="New name.")
     description: Text500 | None = Field(None, description="New description.")
     color: Color | None = Field(None, description="New colour as #RRGGBB.")
-    order: int | None = Field(None, ge=0, le=MAX_ORDER, title=SORT_ORDER, description="New position among the roles.")
+    order: int | None = Field(None, ge=0, le=MAX_ORDER, description="New position among the roles.")
     is_active: bool | None = Field(
         None,
         description="false retires the role (no longer offered); true brings it back.",
@@ -87,7 +84,7 @@ class RoleOut(Schema):
     name: str
     description: str
     color: str
-    order: int = Field(title=SORT_ORDER)
+    order: int
     is_active: bool
     member_count: int = Field(description="Active people with this role.")
 

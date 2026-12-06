@@ -109,14 +109,16 @@ describe('StepNode', () => {
     expect(emitted.at(-1)).toEqual({ ...step, params: { title: 'Hi', project_id: 'input.project_id' } });
   });
 
-  it('a datum goes by the words its action gives it, in the form and in «Add information» (FLOW-F11)', async () => {
-    const datum = (name: string, title: string | null) => ({ name, type: 'string', required: false, description: '', choices: [], title });
-    const fields = [datum('account_id', 'Email account'), datum('order', 'Sort order'), datum('search', null)];
-    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[1], name: 'email_inbox.conversation.list', fields }] } as CatalogOut;
-    const step: Step = { id: 's1', kind: 'query', operation: 'email_inbox.conversation.list', params: { account_id: '' }, result: 'first' };
-    const m = await mountFlow(StepNode, { props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
-    expect(m.wrapper.findAllComponents(ValueBox).map((box) => box.props('label'))).toEqual(['Email account']);
-    expect(m.find('flow-step-addinfo-s1').findAll('ion-select-option').map((option) => option.text())).toEqual(['Sort order', 'Search']);
+  it('a datum whose name means something else in another app goes by the word of its own, in the form and in «Add information» (FLOW-F11)', async () => {
+    const datum = (name: string) => ({ name, type: 'string', required: false, description: '', choices: [] });
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[1], name: 'email_inbox.conversation.list', fields: [datum('order'), datum('search')] }] } as CatalogOut;
+    const step: Step = { id: 's1', kind: 'query', operation: 'email_inbox.conversation.list', params: {}, result: 'first' };
+    const m = await mountFlow(StepNode, { locale: 'es', props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
+    const offered = m.find('flow-step-addinfo-s1').findAll('ion-select-option').map((option) => option.text());
+    expect(offered).toContain('Orden');
+    expect(offered).not.toContain('Pedido');
+    await m.wrapper.setProps({ step: { ...step, params: { order: '' } } });
+    expect(m.wrapper.findAllComponents(ValueBox).map((box) => box.props('label'))).toEqual(['Orden']);
   });
 
   it('a record whose words are not named after its id is one datum, painted by its words when kept by its id (hub#2884)', async () => {

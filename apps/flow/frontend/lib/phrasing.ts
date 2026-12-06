@@ -6,7 +6,7 @@
 // offered: hiding it would be a gap, naming it plainly is only cosmetic.
 import { formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
-import type { CatalogActionOut, CatalogOut } from '../operations/catalog';
+import type { CatalogOut } from '../operations/catalog';
 import type { Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
@@ -80,23 +80,14 @@ export function actionLabel(name: string, catalog: CatalogOut | null | undefined
   return named ? `${verbWord} · ${named} (${humanize(entity)})` : `${verbWord} (${humanize(entity)})`;
 }
 
-/** The action or read `name` of the catalog, if this business has it. */
-export function actionIn(catalog: CatalogOut | null | undefined, name: string | null | undefined): CatalogActionOut | undefined {
-  return catalog?.actions.find((action) => action.name === name);
-}
-
-/** «Title», or «Party size» for a field without a word; with its `action`, the words that action gives it first
- *  (the inbox's «Sort order», never a Sales «Order»). */
-export function fieldLabel(name: string, p: Phrasing, action?: CatalogActionOut | null): string {
-  const own = action?.fields.find((field) => field.name === name)?.title;
-  if (own) return own;
+/** «Title», or «Party size» for a field without a word. A name that means something else in another app goes, in a
+ *  step of `operation`, by the word of its own app (`flow.fieldsOf.<app>__<entity>`): an email's «Para», never «Hasta». */
+export function fieldLabel(name: string, p: Phrasing, operation?: string): string {
+  const [app, entity] = operation?.split('.') ?? [];
+  const own = `flow.fieldsOf.${app}__${entity}.${name}`;
+  if (operation && p.te(own)) return p.t(own);
   const known = `flow.fields.${name}`;
   return p.te(known) ? p.t(known) : capitalize(humanize(name));
-}
-
-/** The words of each part of `path`, a datum a step of `action` leaves: its action's for the part, else the common word. */
-function leftLabel(path: readonly string[], action: CatalogActionOut | undefined, p: Phrasing): string {
-  return path.map((part, index) => action?.output_titles?.[path.slice(0, index + 1).join('.')] ?? fieldLabel(part, p)).join(' › ');
 }
 
 /** Where a datum comes from: «Customer › Name», «1. Create a task › Number». */
@@ -117,7 +108,9 @@ export function pathLabel(path: string, steps: readonly Step[], catalog: Catalog
         : step.kind === 'http'
           ? describeStep(step, steps, catalog, p)
           : p.t(`flow.steps.add.${step.kind}`);
-    return `${index + 1}. ${what} › ${leftLabel(rest.slice(1), actionIn(catalog, 'operation' in step ? step.operation : null), p)}`;
+    // Only the step's own datum is of its app and entity: one inside it («Item › Unit price») is of another.
+    const operation = 'operation' in step ? step.operation : undefined;
+    return `${index + 1}. ${what} › ${rest.slice(1).map((part, at) => fieldLabel(part, p, at ? undefined : operation)).join(' › ')}`;
   }
   return path;
 }

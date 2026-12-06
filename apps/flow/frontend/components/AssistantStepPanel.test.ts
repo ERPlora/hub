@@ -169,17 +169,17 @@ describe('AssistantStepPanel fixed data', () => {
     expect((filled.combo()!.props('options') as { id: string }[]).map((option) => option.id)).not.toContain('reservation.reservation.cancel|on_behalf_of');
   });
 
-  it('a datum goes by the words its tool gives it, offered and fixed (FLOW-F11)', async () => {
-    const titled = { ...BOOKING.actions[0], fields: [{ ...field('reason'), title: 'Why it is cancelled' }] };
-    const catalog = { ...BOOKING, actions: [titled, ...BOOKING.actions.slice(1)] };
-    const step: Step = { ...TABLE, tools: ['reservation.reservation.cancel'] };
-    const offered = await mountFlow(AssistantStepPanel, { props: { step, index: 0, steps: [step], catalog, errors: {}, pick: async () => '' } });
+  it('a datum whose name means something else in another app goes by the word of its own, offered and fixed (FLOW-F11)', async () => {
+    const LIST = 'email_inbox.conversation.list';
+    const catalog = { ...BOOKING, actions: [{ ...action(LIST, 'query', true), app: 'email_inbox', app_name: 'Bandeja de correo', fields: [field('order')] }] };
+    const step: Step = { ...STEP, tools: [LIST] };
+    const offered = await mountFlow(AssistantStepPanel, { locale: 'es', props: { step, index: 0, steps: [step], catalog, errors: {}, pick: async () => '' } });
     const combo = offered.wrapper.findAllComponents({ name: 'Combo' }).find((candidate) => candidate.props('testid') === 'flow-assistant-addpin-s1')!;
-    expect((combo.props('options') as { label: string }[]).map((option) => option.label)).toEqual(['Why it is cancelled']);
-    const pinned: Step = { ...step, pinned: { 'reservation.reservation.cancel': { reason: '' } } };
-    const fixed = await mountFlow(AssistantStepPanel, { props: { step: pinned, index: 0, steps: [pinned], catalog, errors: {}, pick: async () => '' } });
-    const box = fixed.wrapper.findAllComponents(ValueBox).find((candidate) => candidate.props('testid') === 'flow-assistant-pin-s1-reservation.reservation.cancel-reason')!;
-    expect(box.props('label')).toBe('Cancel a reservation › Why it is cancelled');
+    expect((combo.props('options') as { label: string }[]).map((option) => option.label)).toEqual(['Orden']);
+    const pinned: Step = { ...step, pinned: { [LIST]: { order: '' } } };
+    const fixed = await mountFlow(AssistantStepPanel, { locale: 'es', props: { step: pinned, index: 0, steps: [pinned], catalog, errors: {}, pick: async () => '' } });
+    const box = fixed.wrapper.findAllComponents(ValueBox).find((candidate) => candidate.props('testid') === `flow-assistant-pin-s1-${LIST}-order`)!;
+    expect(box.props('label')).toMatch(/ › Orden$/);
   });
 
   it('unfixes a datum, and forgets the fixed data of a tool it may no longer use', async () => {

@@ -86,9 +86,9 @@ describe('a line of the history', () => {
 });
 
 describe('a datum in a line of the history (FLOW-F11)', () => {
-  it('goes by the words its action gives it', () => {
+  it('goes by the word of its own app', () => {
     const list = { name: 'email_inbox.conversation.list', kind: 'query', app: 'email_inbox', app_name: 'Email inbox', description: '', outputs: [] };
-    const order = { name: 'order', type: 'string', required: false, description: '', choices: [], title: 'Orden' };
+    const order = { name: 'order', type: 'string', required: false, description: '', choices: [] };
     const catalog = { ...CATALOG, actions: [...CATALOG.actions, { ...list, fields: [order] }] } as LogWords['catalog'];
     const empty = entry({ step: 's7', kind: 'assistant', outcome: 'assistant_pinned_empty', operation: 'email_inbox.conversation.list', fields: ['order'] });
     expect(describeLog(empty, { ...words('es'), catalog })).toContain('pero «Orden», que fija este paso');

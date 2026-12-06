@@ -494,10 +494,10 @@ Entra: las acciones y consultas de las apps activas, el último aviso real de es
 pasos anteriores. Los datos se nombran en el idioma de la pantalla («Número de venta», «Teléfono del
 cliente») y con la palabra de la app que los tiene («Sección», como en Ventas / TPV; «Cambio temporal», como
 en Horarios), nunca con su nombre interno; las acciones y las consultas, también («Crear un cambio temporal»,
-nunca una «excepción»). Un dato al que su acción da un nombre propio se llama así, también lo que deja un paso, y
-nunca con el sentido que el mismo nombre tiene en otra app: a quién se envió un correo es «Para», como en cualquier
-programa de correo, y no el «Hasta» de unas fechas; el orden de una lista o el puesto de una categoría o de un rol
-es «Orden», y no un «Pedido» de Ventas.
+nunca una «excepción»). Un dato cuyo nombre significa otra cosa en otra app se llama con la palabra de la suya,
+también lo que deja un paso: a quién se envió un correo es «Para», como en cualquier programa de correo, y no el
+«Hasta» de unas fechas; el orden de la lista de conversaciones del correo y el de una categoría o de un rol es
+«Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
 de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso. Si «¿Qué dato?» se
@@ -1845,7 +1845,11 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   en el único flujo vivo de la página: montada al llegar el recuento, el SDK cerraría el flujo y abriría otro
   (`net::ERR_ABORTED` en cada visita). El editor es una columna en CSS propio (sin librería de lienzos: no hay nodos), con `ion-reorder-group` para ordenar con el dedo.
 - Las palabras de avisos y acciones salen de `frontend/lib/phrasing.ts`: frases escritas a mano para
-  las conocidas y compuestas (app + palabras) para las demás, en `en` y `es`.
+  las conocidas y compuestas (app + palabras) para las demás, en `en` y `es`. Un dato se nombra por
+  `flow.fields.<nombre>`, salvo que en un paso de su app y entidad signifique otra cosa:
+  `flow.fieldsOf.<app>__<entidad>.<nombre>` (el `to` de un correo, el `order` de una categoría), como los estados
+  de `flow.statuses.<app>__<entidad>`; `tests/test_fields_of.py` comprueba que cada uno nombra un dato que esa
+  entidad pide o deja.
 - Los iconos son los registrados en la shell; los deseados esperan en `UI-REQUESTS.md`.
 
 ## Lo que NO hace, a propósito

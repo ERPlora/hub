@@ -17,7 +17,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
-import { actionIn, actionLabel, describeClause, describeStep, fieldLabel, inWords, pathLabel } from '../lib/phrasing';
+import { actionLabel, describeClause, describeStep, fieldLabel, inWords, pathLabel } from '../lib/phrasing';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
@@ -80,7 +80,7 @@ const actions = computed<ComboOption[]>(() => {
 const action = computed(() => {
   const step = props.step;
   if (step.kind !== 'command' && step.kind !== 'query') return undefined;
-  return actionIn(props.catalog, step.operation);
+  return props.catalog?.actions.find((candidate) => candidate.name === step.operation);
 });
 
 /** The app, off in this business, of the action a saved step names: it is missing from the list for that (hub#1054). */
@@ -114,7 +114,7 @@ const addable = computed(() => offeredFields(action.value?.fields ?? [], params.
 function setAction(option: ComboOption | null): void {
   const step = props.step;
   if (step.kind !== 'command' && step.kind !== 'query') return;
-  const chosen = actionIn(props.catalog, option?.id);
+  const chosen = props.catalog?.actions.find((candidate) => candidate.name === option?.id);
   const next: Record<string, unknown> = {};
   for (const field of chosen?.fields ?? []) {
     if (field.name in step.params) next[field.name] = step.params[field.name];
@@ -145,7 +145,7 @@ function setResult(result: 'first' | 'count'): void {
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
-    label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value, action.value),
+    label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value, operation),
     required: field.required,
     helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
     options: fieldOptions(operation, field, phrasing.value),
@@ -602,7 +602,7 @@ const summary = computed(() => {
               :key="field.name"
               :value="field.name"
             >
-              {{ fieldLabel(field.name, phrasing, action) }}
+              {{ fieldLabel(field.name, phrasing, action?.name) }}
             </IonSelectOption>
           </IonSelect>
         </div>

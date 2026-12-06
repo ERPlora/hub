@@ -439,6 +439,3 @@ msgstr "Pedir sus propias ausencias"
 
 msgid "Dates"
 msgstr "Fechas"
-
-msgid "Sort order"
-msgstr "Orden"

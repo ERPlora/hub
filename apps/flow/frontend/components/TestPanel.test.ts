@@ -105,9 +105,9 @@ describe('TestPanel', () => {
     expect(task.text()).toContain('Priority: Input should be low, medium, high or urgent');
   });
 
-  it('names each datum of a step and of a fixed datum by the words its action gives it (FLOW-F11)', async () => {
+  it('names each datum of a step and of a fixed datum by the word of its own app (FLOW-F11)', async () => {
     const LIST = 'email_inbox.conversation.list';
-    const order = { name: 'order', type: 'string', required: false, description: '', choices: [], title: 'Orden' };
+    const order = { name: 'order', type: 'string', required: false, description: '', choices: [] };
     const catalog = { ...CATALOG, actions: [...CATALOG.actions, { ...CATALOG.actions[0], name: LIST, kind: 'query', app: 'email_inbox', fields: [order] }] } as unknown as CatalogOut;
     const list = { id: 's3', kind: 'query' as const, operation: LIST, params: { order: '{{input.order}}' }, result: 'first' as const };
     const would = { ...ANSWER.steps[2], kind: 'query', operation: LIST, params: { order: 'soon' }, empty: ['order'], unknown: ['order'], errors: { order: 'Not an order' } };

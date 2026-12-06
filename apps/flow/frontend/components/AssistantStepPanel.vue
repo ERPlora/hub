@@ -14,7 +14,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { asCallText } from '../lib/document';
-import { actionIn, actionLabel, fieldLabel, quoted } from '../lib/phrasing';
+import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { AssistantStep, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
@@ -45,7 +45,7 @@ const error = (field: string): string | undefined => props.errors[`steps.${props
 const label = (name: string): string => actionLabel(name, props.catalog, phrasing.value);
 
 /** What only «Ask me first» may use (cancelling a booking): never offered to a step that does it on its own. */
-const askFirst = (name: string): boolean => !!actionIn(props.catalog, name)?.ask_first;
+const askFirst = (name: string): boolean => !!props.catalog?.actions.find((action) => action.name === name)?.ask_first;
 
 /** What it may still be given: the assistant's reads and actions of the active apps, by app and name. */
 const addable = computed<ComboOption[]>(() => {
@@ -86,7 +86,7 @@ const byApp = (tool: string, field: string): boolean =>
   props.step.tools.includes(tool) && !!props.fixedByApp?.pinned[props.step.id]?.[tool]?.includes(field);
 
 /** The datum `field` of the tool `tool`, as the catalog has it. */
-const fieldOf = (tool: string, field: string) => actionIn(props.catalog, tool)?.fields.find((candidate) => candidate.name === field);
+const fieldOf = (tool: string, field: string) => props.catalog?.actions.find((action) => action.name === tool)?.fields.find((candidate) => candidate.name === field);
 
 /** Each fixed datum, tool by tool in the order it may use them; one of yes or no or of a closed list is chosen. Until
  *  the catalog is in they wait: a value would show as the action keeps it. */
@@ -98,7 +98,7 @@ const pins = computed(() =>
         tool,
         field,
         value,
-        label: `${label(tool)} › ${fieldLabel(field, phrasing.value, actionIn(props.catalog, tool))}`,
+        label: `${label(tool)} › ${fieldLabel(field, phrasing.value, tool)}`,
         options: known ? fieldOptions(tool, known, phrasing.value) : undefined,
         locked: byApp(tool, field),
       };
@@ -108,12 +108,11 @@ const pins = computed(() =>
 
 /** What may still be fixed: each datum of each tool it may use, that is not fixed yet. */
 const pinnable = computed<ComboOption[]>(() =>
-  props.step.tools.flatMap((tool) => {
-    const action = actionIn(props.catalog, tool);
-    return (action?.fields ?? [])
+  props.step.tools.flatMap((tool) =>
+    (props.catalog?.actions.find((action) => action.name === tool)?.fields ?? [])
       .filter((field) => !(field.name in (props.step.pinned?.[tool] ?? {})))
-      .map((field) => ({ id: `${tool}|${field.name}`, label: fieldLabel(field.name, phrasing.value, action), hint: label(tool) }));
-  }),
+      .map((field) => ({ id: `${tool}|${field.name}`, label: fieldLabel(field.name, phrasing.value, tool), hint: label(tool) })),
+  ),
 );
 
 function setPin(tool: string, field: string, value: unknown): void {
