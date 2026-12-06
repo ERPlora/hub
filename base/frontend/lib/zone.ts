@@ -44,12 +44,17 @@ export function wallClockIn(zone: string | undefined, at: Date | number = new Da
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 
-/** The time now, a minute later each minute while what asked for it lives: what «today» and «now» of a screen follow. */
-export function useMinuteClock(): Readonly<ShallowRef<Date>> {
-  const now = shallowRef(new Date());
-  const ticker = setInterval(() => (now.value = new Date()), 60_000);
+/** The time, and today and now on the clock of `zone` (`2026-11-24`, `2026-11-24T18:05`), a minute later each minute
+ *  while what asked for them lives. */
+export function useWallNow(zone: () => string | undefined): {
+  clock: Readonly<ShallowRef<Date>>;
+  today: ComputedRef<string>;
+  now: ComputedRef<string>;
+} {
+  const clock = shallowRef(new Date());
+  const ticker = setInterval(() => (clock.value = new Date()), 60_000);
   onScopeDispose(() => clearInterval(ticker));
-  return now;
+  return { clock, today: computed(() => todayIn(zone(), clock.value)), now: computed(() => wallClockIn(zone(), clock.value)) };
 }
 
 /** The same zone, and whether it could not be read: the screen that cannot go on without it has to say so. */

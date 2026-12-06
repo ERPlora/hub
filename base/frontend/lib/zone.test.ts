@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, effectScope, h } from 'vue';
 
 import { business, BYE, errorFrame, flush, HELLO, mountBase } from '../__tests__/mount-base';
-import { todayIn, useBusinessClock, useBusinessZone, useMinuteClock, wallClockIn } from './zone';
+import { todayIn, useBusinessClock, useBusinessZone, useWallNow, wallClockIn } from './zone';
 
 const Probe = defineComponent({
   setup() {
@@ -45,16 +45,17 @@ describe('wallClockIn', () => {
   });
 });
 
-describe('useMinuteClock', () => {
-  it('is the time now, a minute later each minute, and stops ticking when what asked for it goes', () => {
+describe('useWallNow', () => {
+  it('is the time, today and now on the clock of the zone, a minute later each minute, and stops when what asked for it goes', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     try {
-      vi.setSystemTime(new Date('2026-12-06T09:00:00Z'));
+      // 22:59 UTC is a minute to midnight in Madrid in December (UTC+1).
+      vi.setSystemTime(new Date('2026-12-06T22:59:30Z'));
       const scope = effectScope();
-      const clock = scope.run(() => useMinuteClock())!;
-      expect(clock.value.toISOString()).toBe('2026-12-06T09:00:00.000Z');
+      const { clock, today, now } = scope.run(() => useWallNow(() => 'Europe/Madrid'))!;
+      expect([clock.value.toISOString(), today.value, now.value]).toEqual(['2026-12-06T22:59:30.000Z', '2026-12-06', '2026-12-06T23:59']);
       vi.advanceTimersByTime(60_000);
-      expect(clock.value.toISOString()).toBe('2026-12-06T09:01:00.000Z');
+      expect([clock.value.toISOString(), today.value, now.value]).toEqual(['2026-12-06T23:00:30.000Z', '2026-12-07', '2026-12-07T00:00']);
       scope.stop();
       expect(vi.getTimerCount()).toBe(0);
     } finally {
