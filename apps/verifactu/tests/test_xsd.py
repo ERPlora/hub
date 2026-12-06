@@ -12,14 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from apps.verifactu import envelope, xsd
+from apps.verifactu import envelope, envelope_records, xsd
 from apps.verifactu.envelope import (
     AltaData,
     AnulacionData,
     ChainLink,
     InvoiceRef,
-    SystemInfo,
 )
+from apps.verifactu.producer import SystemInfo
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SCHEMAS = Path(xsd.__file__).parent / "xsd"
@@ -107,7 +107,7 @@ def alta(**more) -> str:
     previous = ChainLink(
         "B12345674", "TICKET-2026-000000", dt.date(2026, 10, 13), "B" * 64
     )
-    return envelope.registro_alta(
+    return envelope_records.registro_alta(
         AltaData(**fields),
         previous=previous,
         system=SYSTEM,
@@ -172,7 +172,7 @@ def test_every_kind_of_record_this_app_builds_validates():
             tax_amount=262,
             total_amount=4262,
         ),
-        envelope.registro_anulacion(
+        envelope_records.registro_anulacion(
             AnulacionData("B12345674", "TICKET-2026-000001", DAY),
             previous=None,
             system=SYSTEM,
