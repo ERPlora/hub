@@ -1,8 +1,8 @@
 // flow: flow-automations-list
 // On a phone, in Spanish, the bar of «Automatizaciones» reads its title in whole words beside Back, the menu, «⋮», the
 // help's «?» and the bell with a notice pending, the bell the room of one button, its count a badge on its corner: at
-// 375 px its pill left «Automatizaci…», and the word later broke over two lines. On a phone those buttons leave the
-// title less room than the word needs, so there it ends in «…» with the whole title in its tooltip; from a tablet on it
+// 375 px its pill left «Automatizaci…», and the word later broke over two lines. At 375 px those buttons leave the
+// title less room than the word needs, so there it ends in «…» with the whole title in its tooltip; from 390 px on it
 // is read whole. The owner of hub `a` opens the list in Spanish at 375, 390, 834 and 1440 px with
 // «Todavía no puedes facturar» in the bell (its issuer parked for the run and put back after it): no word of the title
 // on two lines, the help and the bell are on the bar, and «Nueva automatización» opens the new automation from the
@@ -20,10 +20,10 @@ const KEY = 'FIX-HUB-FLOW-AUTOMATIONS-TITLE-CUT-ON-PHONE';
 const PARKED = 'e2e_flow_title_cut_issuer';
 const NEW_AUTOMATION = 'Nueva automatización';
 const SIZES = [
-  { label: '375', width: 375, height: 667, phone: true },
-  { label: '390', width: 390, height: 844, phone: true },
-  { label: '834', width: 834, height: 1112, phone: false },
-  { label: '1440', width: 1440, height: 900, phone: false },
+  { label: '375', width: 375, height: 667, phone: true, whole: false },
+  { label: '390', width: 390, height: 844, phone: true, whole: true },
+  { label: '834', width: 834, height: 1112, phone: false, whole: true },
+  { label: '1440', width: 1440, height: 900, phone: false, whole: true },
 ];
 
 test.beforeAll(() => parkIssuer(PARKED));
@@ -54,7 +54,7 @@ for (const size of SIZES) {
       await untilStill(page);
 
       const title = await expectTitleInWholeWords(page, size.label, 'Automatizaciones');
-      if (!size.phone) expect(title.shortened, `the title «Automatizaciones» at ${size.label} is read whole`).toBe(false);
+      if (size.whole) expect(title.shortened, `the title «Automatizaciones» at ${size.label} is read whole`).toBe(false);
       await expect(topbar(page).getByRole('button', { name: 'Ayuda', exact: true })).toBeVisible();
       await expect(actionBell(page)).toBeVisible();
 
