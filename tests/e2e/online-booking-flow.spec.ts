@@ -10,7 +10,7 @@
 // it (F06). Each size works on a day of its own and books as a visitor of its own (the page's limit counts the
 // bookings of one device in an hour). Everything is named «E2E OB …» and removed before and after; the settings
 // of Appointments and of this app are read first and put back by API at the end.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { aMonday } from './appointment-helpers';
 import { setBusinessLogo } from './business-logo';
@@ -18,6 +18,7 @@ import { pickDay } from './date-time-fields';
 import { expectTextClearOfLabel } from './field-labels';
 import { A, api, psql, shot, shown } from './helpers';
 import { type Cast, cast, keepTheBusiness } from './online-booking-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { filterBy, FLOW_VIEWPORTS, noHorizontalScroll, ownerPage, rowAction, settled } from './service-helpers';
 
 const TAG = 'E2E OB';
@@ -99,11 +100,18 @@ async function namesFit(page: Page): Promise<void> {
   expect(cut, 'customer names cut off without «…»').toEqual([]);
 }
 
+/** `row` shows `text`, in it or under it where its status does not fit (a phone). */
+const says = (page: Page, row: Locator, text: string) =>
+  expectInOpenedRow(page, row, (opened) => expect(opened.getByText(text).first()).toBeVisible(ONE_LOOK));
+
+/** The inbox row of the booking `number`, by its id: on a phone its number waits under the row. */
+const bookingRow = (page: Page, number: string) => shown(page).locator(`[data-testid=ob-bookings-row][data-id="${idOf(number)}"]`);
+
 /** The inbox row of `number`, searched by its number. */
 async function inboxRow(page: Page, number: string) {
   const view = shown(page);
   await view.locator('[data-testid=ob-bookings-search] input').fill(number);
-  const row = view.locator('[data-testid=ob-bookings-row]', { hasText: number });
+  const row = bookingRow(page, number);
   await expect(row).toBeVisible();
   return row;
 }
@@ -214,9 +222,9 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await filterBy(page, 'ob-bookings', 'status', 'Pending');
       await view.locator('[data-testid=ob-bookings-search] input').fill(`${TAG} `);
       for (const item of [first, second, third]) {
-        await expect(view.locator('[data-testid=ob-bookings-row]', { hasText: item.number })).toBeVisible();
+        await expect(bookingRow(page, item.number)).toBeVisible();
       }
-      await expect(view.locator('[data-testid=ob-bookings-row]', { hasText: number })).toHaveCount(0);
+      await expect(bookingRow(page, number)).toHaveCount(0);
       await noHorizontalScroll(page, `the inbox at ${vp.label}`);
       await namesFit(page);
       await capture('ONLINE_BOOKING-F08');
@@ -224,22 +232,22 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
 
       // ONLINE_BOOKING-F02: the first one confirmed from its row.
       let row = await inboxRow(page, first.number);
-      await expect(row).toContainText('Pending');
+      await says(page, row, 'Pending');
       await rowAction(page, 'ob-bookings', firstId, 'confirm');
-      await expect(row).toContainText('Confirmed');
+      await says(page, row, 'Confirmed');
       await expect.poll(() => statusOf(firstId)).toBe('confirmed');
       await capture('ONLINE_BOOKING-F02');
 
       // ONLINE_BOOKING-F03: and completed.
       await rowAction(page, 'ob-bookings', firstId, 'complete');
-      await expect(row).toContainText('Completed');
+      await says(page, row, 'Completed');
       await expect.poll(() => statusOf(firstId)).toBe('completed');
       await capture('ONLINE_BOOKING-F03');
 
       // ONLINE_BOOKING-F04: the one whose time has passed, marked as a no-show.
       row = await inboxRow(page, third.number);
       await rowAction(page, 'ob-bookings', thirdId, 'no_show');
-      await expect(row).toContainText('No-show');
+      await says(page, row, 'No-show');
       await expect.poll(() => statusOf(thirdId)).toBe('no_show');
       await capture('ONLINE_BOOKING-F04');
 
@@ -254,7 +262,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await capture('ONLINE_BOOKING-F05');
       await page.locator('[data-testid=ob-cancel-submit]').click();
       await expect(dialog).toBeHidden();
-      await expect(row).toContainText('Cancelled');
+      await says(page, row, 'Cancelled');
       expect(psql(`select status || ' ' || cancellation_reason from appointment_appointment where id = '${secondId}'`)).toBe('cancelled Fully booked');
 
       // ONLINE_BOOKING-F06: and deleted, after its confirmation: gone from the inbox, archived in the diary.
@@ -265,7 +273,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await capture('ONLINE_BOOKING-F06');
       await page.locator('[data-testid=ob-bookings-delete-submit]').click();
       await expect(confirm).toBeHidden();
-      await expect(shown(page).locator('[data-testid=ob-bookings-row]', { hasText: second.number })).toHaveCount(0);
+      await expect(bookingRow(page, second.number)).toHaveCount(0);
       expect(psql(`select deleted_at is not null from appointment_appointment where id = '${secondId}'`)).toBe('t');
     } finally {
       await context.close();

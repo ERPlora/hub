@@ -71,20 +71,20 @@ test('PRICING-F01: the lists, searched and filtered by status, on every screen s
   await expect(shown(page).locator('h2', { hasText: /^Discount rules$/ })).toBeVisible();
 
   await search(page, LISTS, `${CODE}${s}`);
-  await expect(row(page, LISTS, wholesale.code)).toBeVisible();
-  await expect(row(page, LISTS, summer.code)).toHaveCount(0);
-  await expect(row(page, LISTS, wholesale.code)).toContainText('Active');
+  await expect(row(page, LISTS, wholesale.name)).toBeVisible();
+  await expect(row(page, LISTS, summer.name)).toHaveCount(0);
+  await expect(row(page, LISTS, wholesale.name)).toContainText('Active');
   await shootFlow(page, 'PRICING-F01');
 
   // «Inactive» shows the deactivated one, and only it; «All», both.
   await filterStatus(page, LISTS, 'Inactive');
-  await expect(row(page, LISTS, summer.code)).toBeVisible();
-  await expect(row(page, LISTS, summer.code)).toContainText('Inactive');
-  await expect(row(page, LISTS, summer.code)).toContainText('Jul');
-  await expect(row(page, LISTS, wholesale.code)).toHaveCount(0);
+  await expect(row(page, LISTS, summer.name)).toBeVisible();
+  await expect(row(page, LISTS, summer.name)).toContainText('Inactive');
+  await expect(row(page, LISTS, summer.name)).toContainText('Jul');
+  await expect(row(page, LISTS, wholesale.name)).toHaveCount(0);
   await filterStatus(page, LISTS, 'All');
-  await expect(row(page, LISTS, wholesale.code)).toBeVisible();
-  await expect(row(page, LISTS, summer.code)).toBeVisible();
+  await expect(row(page, LISTS, wholesale.name)).toBeVisible();
+  await expect(row(page, LISTS, summer.name)).toBeVisible();
 
   // On a phone, the same table: a row says the list's name once, and its code waits whole under it.
   await page.setViewportSize({ width: 390, height: 844 });
