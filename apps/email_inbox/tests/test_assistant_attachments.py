@@ -39,7 +39,7 @@ def attaching() -> dict:
     return {"role": "user", "content": [asking, pdf]}
 
 
-def sending(account, attached: str) -> dict:
+def sending(account, attached) -> dict:
     """The model's call that writes the email with the file the person attached as ``attached``."""
     arguments = {
         "account_id": str(account.id),
@@ -82,4 +82,16 @@ def test_a_file_no_longer_in_the_conversation_is_not_attached_and_the_model_hear
 
     assert plan["confirm"] is None
     assert json.loads(plan["append"][0]["content"])["error"]["code"] == "base.assistant_attachment_missing"
+    assert not Message.objects.exists()
+
+
+@pytest.mark.parametrize("content", [["presupuesto.pdf"], {"file": "presupuesto.pdf"}, 7])
+def test_an_attachment_whose_content_is_not_text_is_refused_as_any_other_datum_that_does_not_fit(owner, account, content):
+    call = sending(account, content)
+
+    plan = turn(as_person(owner, Membership.Role.OWNER, language="es"), [attaching(), asked(call)], [call])
+
+    assert plan["confirm"] is None
+    error = json.loads(plan["append"][0]["content"])["error"]
+    assert (error["code"], list(error["fields"])) == ("invalid_payload", ["attachments.0.data"])
     assert not Message.objects.exists()

@@ -95,7 +95,8 @@ def _given(model: type[BaseModel], data: dict, files: dict[str, str], language: 
     given = dict(data)
     for name, field in model.model_fields.items():
         said = data.get(name)
-        if field.json_schema_extra != AN_ATTACHED_FILE or not said:
+        # What is not a text names no file: the write's own check refuses it.
+        if field.json_schema_extra != AN_ATTACHED_FILE or not isinstance(said, str) or not said:
             continue
         if said not in files:
             return None, _missing(said, language)
