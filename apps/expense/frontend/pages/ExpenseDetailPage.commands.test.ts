@@ -81,6 +81,27 @@ describe('ExpenseDetailPage commands', () => {
     expect(complete).toContain('€63.00');
   });
 
+  it('counts as input VAT in the batch summary only what the invoices carry, never a receipt', async () => {
+    const batch = [{ id: 'e1', kind: 'invoice' }, { id: 'e2', kind: 'receipt' }, { id: 'e3', kind: 'invoice' }] as const;
+    let s = await setup(expenseDetail(), batch.map(({ id }) => expenseRow({ id })));
+    for (const [index, { id, kind }] of batch.entries()) {
+      const confirmed = expenseDetail({ id, kind, status: 'confirmed', registry_year: 2026, registry_number: index + 1 });
+      s.answerBy({
+        '/api/expense/expenses/update': [200, expenseDetail({ id })],
+        '/api/expense/expenses/confirm': [200, confirmed],
+      });
+      await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+      await flush();
+      if (index === batch.length - 1) break;
+      const router = s.router;
+      s.wrapper.unmount();
+      s = await setup(expenseDetail({ id: batch[index + 1].id }), batch.slice(index + 1).map((row) => expenseRow({ id: row.id })), router);
+    }
+    const complete = s.wrapper.get('[data-testid="expense-review-complete"]').text();
+    expect(complete).toContain('€363.00');
+    expect(complete).toContain('Input VAT €42.00');
+  });
+
   it('marks a confirmed unpaid expense as paid while keeping its readable detail', async () => {
     const s = await setup(expenseDetail({ status: 'confirmed', paid: false, registry_year: 2026, registry_number: 8 }), []);
     expect(s.wrapper.find('[data-testid="expense-confirm"]').exists()).toBe(false);
