@@ -45,7 +45,7 @@ Odoo's "record that no longer exists".
 Demo opens from **"My apps"**, at the top right, and has two screens and two forms.
 
 ### Demo
-<!-- from WORKBOOK.md sha256:e3435c7e9e4e -->
+<!-- from WORKBOOK.md sha256:18b59c14b36e -->
 The tab opens the "Items" list: a table with Name, Status ("Open" / "Done"), Lines (how many it has) and
 Updated. A "Search…" box by name (not case-sensitive); the funnel opens "Filters", with the status one
 ("All", "Open", "Done"); 50 per page (it can be changed), from the most recently changed to the oldest,
@@ -54,7 +54,7 @@ arrow), and the next ones arrive at the end of the scroll up to 100 items and, w
 page", "Next page" and "1 / 3"). A **"New item"** button only for those who can manage. Tapping a row
 opens the item page. Above it, the figures "Open", "Done" and "Lines", only for those who can manage.
 
-![The list of items on a phone, with the figures, the search box, the filters funnel and "New item"](docs/img/items-list.png)
+![The list of items on a desktop, with the figures, the search box, the filters funnel and "New item"](docs/img/items-list.png)
 
 ### Item page
 <!-- from WORKBOOK.md sha256:3016e7c8b6d8 -->

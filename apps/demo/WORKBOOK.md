@@ -58,7 +58,7 @@ en página («Página anterior», «Página siguiente» y «1 / 3»). Botón
 **«Nuevo elemento»** solo para quien puede gestionar. Tocar una fila abre la ficha. Encima, las cifras
 «Abiertos», «Hechos» y «Líneas», solo para quien puede gestionar.
 
-![La lista de elementos en el móvil, con las cifras, el buscador, el embudo de filtros y «Nuevo elemento»](docs/img/items-list.png)
+![La lista de elementos en el escritorio, con las cifras, el buscador, el embudo de filtros y «Nuevo elemento»](docs/img/items-list.png)
 
 ### Ficha del elemento
 Nombre, estado, nota y la lista de líneas (texto y cantidad, en el orden en que se añadieron).
