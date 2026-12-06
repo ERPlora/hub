@@ -3,6 +3,7 @@
 // in their content, and the bar's Back takes the person to the list the old button led to.
 import { expect, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { A, capture, login, saveSessionForTheSweep, shown, THREE_SIZES } from './helpers';
 
 /** A valid identifier that no record of the business has. */
@@ -25,7 +26,7 @@ test('the screens that had their own Back keep only the bar’s, which leads to 
     await page.setViewportSize(vp);
     for (const screen of SCREENS) {
       const where = `${vp.label} ${screen.name}`;
-      await page.goto(`${A}${screen.path}`);
+      await openWhenFree(page, `${A}${screen.path}`);
       await expect(shown(page).getByTestId(screen.ready), where).toBeVisible();
       const back = shown(page).locator('ion-header.app-topbar [data-testid=topbar-back]');
       await expect(back, where).toBeVisible();
