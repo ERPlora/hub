@@ -61,7 +61,7 @@
       "personAll": "Todo el equipo",
       "columns": {
         "date": "Fecha",
-        "datePerson": "Fecha · Persona",
+        "person": "Persona",
         "in": "Entrada",
         "out": "Salida",
         "breaks": "Pausas (min)",

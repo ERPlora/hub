@@ -84,15 +84,16 @@ está fichado ahora, y corrige una jornada mal fichada con su motivo. «Historia
 qué, y «Exportar CSV» descarga el mes.
 
 #### Detalle
-Se llega desde el menú de la app, «Registros». Una tabla de las jornadas del mes elegido: Fecha,
+Se llega desde el menú de la app, «Registros». Una tabla de las jornadas del mes elegido: Fecha, Persona,
 Entrada, Salida, Pausas (min), Trabajado, Estado y Ubicación, con las acciones «Corregir» e «Historial» en
-cada fila. Un empleado ve solo las suyas (con «Historial»); el responsable ve las de todo el equipo, con la
-primera columna «Fecha · Persona» («lun, 5 oct · Ana López»), los filtros «Persona» (con buscador), «Mes» y
-«Estado», y encima de la tabla «Fichados ahora»: cuántas personas tienen la jornada abierta y quiénes, desde
-qué hora y si están en pausa. Arriba, «Exportar CSV». En una pantalla estrecha las columnas salen de la tabla
-una a una, primero «Pausas (min)» y «Ubicación», y esperan bajo la fila, que se abre con su flecha; la fecha
-(con la persona) no sale nunca. En el móvil, el responsable ve el día y la persona y abre la fila para lo
-demás; el empleado ve el día y su estado.
+cada fila, que nombran el día y la persona («Corregir: lun, 5 oct · Ana López»). Un empleado ve solo las suyas
+(sin la columna Persona, con «Historial»); el responsable ve las de todo el equipo, ordenables por fecha o por
+persona, con los filtros «Persona» (con buscador), «Mes» y «Estado», y encima de la tabla «Fichados ahora»:
+cuántas personas tienen la jornada abierta y quiénes, desde qué hora y si están en pausa. Arriba, «Exportar
+CSV». En una pantalla estrecha las columnas salen de la tabla una a una, primero «Pausas (min)» y «Ubicación»,
+y esperan bajo la fila, que se abre con su flecha; la fecha no sale nunca y la persona es la última en salir.
+En el móvil, el responsable ve el día y la persona y abre la fila para lo demás; el empleado ve el día y su
+estado.
 
 #### Panel del Inicio
 El **Inicio** del Hub enseña el panel «Fichados ahora» de serie, agrupado como «Control horario» en

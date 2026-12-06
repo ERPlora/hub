@@ -61,7 +61,7 @@
       "personAll": "Everyone",
       "columns": {
         "date": "Date",
-        "datePerson": "Date · Person",
+        "person": "Person",
         "in": "Clock-in",
         "out": "Clock-out",
         "breaks": "Breaks (min)",

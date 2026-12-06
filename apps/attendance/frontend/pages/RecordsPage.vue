@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Time clock → Records (WORKBOOK «Pantallas · Registros»; ATTENDANCE-F06, F07, F08, F09, F10, F11), the old
-// `erp-attendance-records`: the working days of the chosen month in a server-side DataTable — Date (with the
-// Person, for a manager), Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, 50 a page,
+// `erp-attendance-records`: the working days of the chosen month in a server-side DataTable — Date, Person (for a
+// manager), Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, 50 a page,
 // with «Correct» (whoever may correct) and «History» on each row and «Export CSV» above. The server
 // limits an employee to their own days (no Person, no search); a manager sees the team, filters by
 // Person (searched on the server), Month (the four years the law keeps) and Status, and «Clocked in
@@ -121,14 +121,14 @@ function dayOf(row: RecordOut): string {
 }
 
 const columns = computed<DataTableColumn<RecordOut>[]>(() => [
-  {
-    key: 'work_date',
-    label: team.value ? t('attendance.records.columns.datePerson') : t('attendance.records.columns.date'),
-    sortable: true,
-    // Room for the day and a whole name, so two people of the team never read the same («María G…»).
-    ...(team.value ? { minWidth: '16rem' } : {}),
-    format: (_, row) => dayOf(row),
-  },
+  // The cell paints the day; this text names the working day for its row actions.
+  { key: 'work_date', label: t('attendance.records.columns.date'), sortable: true, cell: 'day', format: (_, row) => dayOf(row) },
+  ...(team.value
+    ? [
+        // A whole name, so two people of the team never read the same («María G…»).
+        { key: 'member_name', label: t('attendance.records.columns.person'), sortable: true, priority: 1, minWidth: '10rem' } as DataTableColumn<RecordOut>,
+      ]
+    : []),
   { key: 'clock_in_at', label: t('attendance.records.columns.in'), sortable: true, priority: 3, minWidth: '6.5rem', format: (_, row) => timeOfDay(row.clock_in_at, row.work_date, locale.value, zone.value) },
   { key: 'clock_out_at', label: t('attendance.records.columns.out'), sortable: true, priority: 4, minWidth: '6.5rem', format: (_, row) => timeOfDay(row.clock_out_at, row.work_date, locale.value, zone.value) },
   // Leaves the table first (the worked time already takes the breaks off).
@@ -311,6 +311,9 @@ async function exportCsv(): Promise<void> {
             name="ion:download-outline"
           />
         </ion-button>
+      </template>
+      <template #day="{ row }">
+        {{ formatDay(row.work_date, locale) }}
       </template>
       <template #worked="{ row }">
         <span class="attendance-records__worked">

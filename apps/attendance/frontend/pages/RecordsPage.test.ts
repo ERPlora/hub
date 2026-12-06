@@ -86,8 +86,8 @@ describe("RecordsPage on the business's clock (hub#779)", () => {
     await s.show(page(ROWS));
     // 07:00 UTC of the open day, and 07:02 and 15:05 of the closed one, in the Canaries in October (UTC+1), an hour
     // less than in Madrid.
-    expect(s.cells(0).slice(1, 3)).toEqual(['08:00', '—']);
-    expect(s.cells(1).slice(1, 3)).toEqual(['08:02', '16:05']);
+    expect(s.cells(0).slice(2, 4)).toEqual(['08:00', '—']);
+    expect(s.cells(1).slice(2, 4)).toEqual(['08:02', '16:05']);
   });
 
   it('starts on the month of the business, once it says its zone', async () => {
@@ -119,11 +119,12 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     expect(s.wrapper.findComponent(PresenceCard).exists()).toBe(true);
   });
 
-  it('paints Date · Person, Clock-in, Clock-out, Breaks, Worked, Status and Location', async () => {
+  it('paints Date, Person, Clock-in, Clock-out, Breaks, Worked, Status and Location', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['work_date', 'Date · Person'],
+      ['work_date', 'Date'],
+      ['member_name', 'Person'],
       ['clock_in_at', 'Clock-in'],
       ['clock_out_at', 'Clock-out'],
       ['break_minutes', 'Breaks (min)'],
@@ -132,7 +133,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
       ['location', 'Location'],
     ]);
     const closed = s.cells(1);
-    expect(closed.slice(0, 6)).toEqual(['Mon, Oct 5 · Ana López', '09:02', '17:05', '30', '7:32', 'Closed']);
+    expect(closed.slice(0, 7), 'the day and the person, each once').toEqual(['Mon, Oct 5', 'Ana López', '09:02', '17:05', '30', '7:32', 'Closed']);
     expect(s.rows()[1].find('[data-testid="attendance-records-location-in"]').attributes('aria-label')).toBe(
       'Clock-in inside the workplace radius',
     );
@@ -140,10 +141,19 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
       'Clock-out outside the workplace radius',
     );
     const open = s.cells(0);
-    expect(open[2]).toBe('—');
-    expect(open[4]).toContain('1:30');
-    expect(open[4]).toContain('In progress');
-    expect(open[5]).toBe('Open');
+    expect(open[3]).toBe('—');
+    expect(open[5]).toContain('1:30');
+    expect(open[5]).toContain('In progress');
+    expect(open[6]).toBe('Open');
+  });
+
+  it('a manager sorts the days by person on the server', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const person = s.wrapper.findAll('thead th').find((th) => th.text() === 'Person');
+    await person!.find('button.data-table__sort').trigger('click');
+    await flush();
+    expect(s.list().at(-1)).toMatchObject({ sort: 'member_name' });
   });
 
   it('each row button names the day and the person it is for', async () => {
@@ -159,7 +169,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
-    expect(columnHeaders(s.wrapper)).toEqual(['Date · Person']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Person']);
     expect(await openRow(s.wrapper, 'r1')).toMatchObject({ 'Clock-in': '09:02', 'Clock-out': '17:05', Worked: '7:32', Status: 'Closed' });
   });
 
@@ -169,7 +179,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     await s.show(page(ROWS));
     vi.advanceTimersByTime(60_000);
     await flush();
-    return s.cells(0)[4];
+    return s.cells(0)[5];
   }
 
   it('the worked time of an open day runs on by the minute', async () => {
