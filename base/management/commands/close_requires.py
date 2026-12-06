@@ -8,8 +8,8 @@ that database lacks is set up by the worker, as any app turned on.
 ``--dry-run`` only says, per business, what would go on. Repeatable: a second run finds nothing. A business that is
 closed, still being prepared, being copied or without a database of its own is skipped and said; one that fails or
 refuses is said, the others go on, and the run ends in an error naming them (running it again finishes them). Each
-business's connection is closed when it is done, so a pass over many never holds one per business. In AWS it runs as a
-one-off task of the ``worker`` family.
+business's connection is closed when it is done, so a pass over many never holds one per business. In AWS every deploy
+runs it right after migrating, as a one-off task of the ``hub-migrate`` family (``scripts/ecs_deploy.py``).
 """
 
 import logging

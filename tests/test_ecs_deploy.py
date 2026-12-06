@@ -12,15 +12,18 @@ from ecs_deploy_doubles import DeployCase
 REGION = "--region eu-south-2"
 PRIMARY = "--query services[0].deployments[?status=='PRIMARY'] | [0].[taskDefinition, rolloutState] --output text"
 NETWORK = '{"awsvpcConfiguration":{"subnets":["s"],"securityGroups":["g"],"assignPublicIp":"ENABLED"}}'
+OVERRIDES = '{"containerOverrides":[{"name":"hub-migrate","command":["python","manage.py","close_requires"]}]}'
 SETTINGS = ('{"hub":{"PLATFORM_HUB_SLUG":"erplora","VERIFACTU_PRODUCTION_ENABLED":"true"},'
             '"worker":{"PLATFORM_HUB_SLUG":"erplora","VERIFACTU_PRODUCTION_ENABLED":"true"}}')
 
 
 def prod_calls():
     """Every call of a prod deploy, in order: the three revisions, the settings in force and the SaaS's revision are
-    read (and checked) before any is registered, and the settings are recorded last, with the tag."""
+    read (and checked) before any is registered, the migration and then close_requires run before any service changes,
+    and the settings are recorded last, with the tag."""
     cluster = "--cluster erplora-prod"
     task = f"describe-tasks {cluster} --tasks arn:task/erplora-prod/migrate1 {REGION} --query tasks[0]."
+    close = f"describe-tasks {cluster} --tasks arn:task/erplora-prod/close1 {REGION} --query tasks[0]."
     families = ("hub", "worker", "hub-migrate")
     return [
         *(f"ecs describe-task-definition --task-definition erplora-prod-{name} --include TAGS {REGION} --output json"
@@ -36,6 +39,10 @@ def prod_calls():
         f"ecs {task}lastStatus --output text",
         f"ecs {task}lastStatus --output text",
         f"ecs {task}containers[?name=='hub-migrate'].exitCode | [0] --output text",
+        f"ecs run-task {cluster} --launch-type FARGATE --task-definition arn:td/erplora-prod-hub-migrate:2 "
+        f"--network-configuration {NETWORK} --overrides {OVERRIDES} --started-by deploy-abc123 {REGION} --output json",
+        f"ecs {close}lastStatus --output text",
+        f"ecs {close}containers[?name=='hub-migrate'].exitCode | [0] --output text",
         f"ecs update-service {cluster} --service hub --task-definition arn:td/erplora-prod-hub:2 {REGION}",
         f"ecs update-service {cluster} --service worker --task-definition arn:td/erplora-prod-worker:2 {REGION}",
         f"ecs wait services-stable {cluster} {REGION} --services hub worker",
@@ -103,7 +110,7 @@ class ProdDeployTest(DeployCase):
         self.assertEqual(
             b"registered arn:td/erplora-prod-hub:2\nregistered arn:td/erplora-prod-worker:2\n"
             b"registered arn:td/erplora-prod-hub-migrate:2\nrunning hub-migrate: arn:task/erplora-prod/migrate1\n"
-            b"updated hub\nupdated worker\nservices stable on the new revisions\n"
+            b"running close_requires: arn:task/erplora-prod/close1\nupdated hub\nupdated worker\nservices stable on the new revisions\n"
             b"recorded its settings and abc123 in /erplora/prod/hub/app_env and image_tag\n", self.stdout)
         self.assertEqual(b"", self.stderr)
 
@@ -218,7 +225,7 @@ class OutputTest(DeployCase):
         self.assertEqual(
             "registered arn:td/erplora-prod-hub:2\nregistered arn:td/erplora-prod-worker:2\n"
             "registered arn:td/erplora-prod-hub-migrate:2\nrunning hub-migrate: arn:task/erplora-prod/migrate1\n"
-            "An error occurred (AccessDeniedException) when calling ecs update-service\n", self.out)
+            "running close_requires: arn:task/erplora-prod/close1\nAn error occurred (AccessDeniedException) when calling ecs update-service\n", self.out)
 
     def test_what_it_is_given_is_said_as_the_bytes_it_was_given(self):
         self.assertEqual(1, self.deploy(ENVIRONMENT="pr\udcffd"))

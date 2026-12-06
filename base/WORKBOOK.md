@@ -4742,8 +4742,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   niega como al activar: una de pago sin derecho, o una que no se enciende en ese negocio (`can_enable`, VeriFactu fuera
   de España), deja el negocio como estaba. `--dry-run` solo dice, negocio por negocio, qué se encendería. Es repetible:
   una segunda pasada no encuentra nada. Un negocio cerrado, aún preparándose, copiándose o sin base propia se salta y se
-  dice; uno que falla o se niega se dice, los demás siguen y la orden acaba en error nombrándolos. Corre como tarea
-  suelta de la familia `worker`, en `pre` y en producción. Test: `base/tests/test_close_requires.py`.
+  dice; uno que falla o se niega se dice, los demás siguen y la orden acaba en error nombrándolos. La corre cada
+  despliegue, en `pre` y en producción, justo después de migrar los negocios: una tarea suelta de la familia
+  `hub-migrate` con su orden cambiada (`scripts/ecs_deploy.py`), que el despliegue espera; si falla, para antes de
+  cambiar los servicios. Tests: `base/tests/test_close_requires.py` y `tests/test_ecs_deploy_requires.py`.
 
 - **Sistema (BASE-F39…F47).** Pestañas por hash en `base/frontend/lib/system.ts` (`#resources`, `#plan`,
   `#updates`, `#events`, `#logs`; `#backups` → `/settings#data`, la pestaña «Datos y copias» de Ajustes). La pantalla

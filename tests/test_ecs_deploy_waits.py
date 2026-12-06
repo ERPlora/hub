@@ -2,6 +2,7 @@
 polls after services-stable until every service's PRIMARY deployment is the new revision, COMPLETED.
 
 FAKE_TASK_STATUSES=STOPPED in the rollout tests: the migration needs no pause, so every pause logged is the rollout's.
+close_requires, which runs after the migration, stops at once unless a test says otherwise (test_ecs_deploy_requires.py).
 """
 
 from ecs_deploy_doubles import DeployCase
@@ -10,7 +11,7 @@ from ecs_deploy_doubles import DeployCase
 class MigrationTest(DeployCase):
     def test_a_slow_migration_is_polled_until_it_is_stopped_every_15_seconds(self):
         self.assertEqual(0, self.deploy(FAKE_TASK_STATUSES="PROVISIONING PENDING RUNNING STOPPED"))
-        self.assertEqual(4, len(self.lines("describe-tasks .*lastStatus")))
+        self.assertEqual(4, len(self.lines("describe-tasks .*migrate1 .*lastStatus")))
         self.assertEqual(["15", "15", "15"], self.pauses())
 
     def test_poll_seconds_sets_the_pause(self):
@@ -20,7 +21,7 @@ class MigrationTest(DeployCase):
     def test_seconds_with_leading_zeros_are_read_in_decimal(self):
         # Bash's arithmetic read them in octal: 08 stopped the polling and the services moved without the migration.
         self.assertEqual(0, self.deploy(POLL_SECONDS="08", FAKE_TASK_STATUSES="RUNNING RUNNING STOPPED"))
-        self.assertEqual(3, len(self.lines("describe-tasks .*lastStatus")))
+        self.assertEqual(3, len(self.lines("describe-tasks .*migrate1 .*lastStatus")))
         self.assertEqual(["8", "8"], self.pauses())
         self.assertLess(self.last_line_of("describe-tasks .*lastStatus"), self.line_of("update-service"))
         self.assertEqual(1, self.deploy(POLL_SECONDS="010", MIGRATE_TIMEOUT_SECONDS="20", FAKE_TASK_STATUSES="RUNNING"))
@@ -96,7 +97,8 @@ class RunTaskAnswerTest(DeployCase):
                              ('{"tasks": [{"taskArn": "arn:t\\n\\n"}]}', "arn:t")):
             with self.subTest(answer):
                 self.assertEqual(0, self.deploy(FAKE_RUN_TASK_ANSWER=answer))
-                self.assertIn(f"running hub-migrate: {task}\nupdated hub\n", self.out)
+                self.assertIn(f"running hub-migrate: {task}\nrunning close_requires: arn:task/erplora-prod/close1\n"
+                              "updated hub\n", self.out)
 
     def test_an_answer_that_cannot_be_read_ends_the_deploy_with_jq_s_code(self):
         for answer in ("not json", "[]", '{"tasks": "s"}', '{"tasks": ["s"]}', '"s"', '{"tasks": {}}'):
