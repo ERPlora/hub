@@ -93,13 +93,13 @@ const blocked = computed(() => blockingError(error.value));
 const { data: categories } = useLive('service.category.list', { limit: 100 });
 
 const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
-  // SERVICE-F34: the photo's thumbnail before the name (its initials without one).
-  { key: 'photo', label: t('service.services.photo'), sortable: false, cell: 'photo', minWidth: '4rem' },
-  { key: 'name', label: t('service.services.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
+  // SERVICE-F34: the photo's thumbnail before the name (its initials without one), in the name's own cell.
+  { key: 'name', label: t('service.services.columns.name'), sortable: true, cell: 'name', filter: { type: 'text' } },
   {
     key: 'category_name',
     label: t('service.services.columns.category'),
     sortable: true,
+    priority: 5,
     format: (_, row) => row.category_name ?? t('service.none'),
     filter: { type: 'select', key: 'category_id', options: (categories.value?.rows ?? []).map((c) => ({ value: c.id, label: c.name })) },
   },
@@ -107,6 +107,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'pricing_type',
     label: t('service.services.columns.pricingType'),
     sortable: true,
+    priority: 6,
     format: (_, row) => t(`service.pricing.${row.pricing_type}`),
     filter: { type: 'select', options: PRICING.map((value) => ({ value, label: t(`service.pricing.${value}`) })) },
   },
@@ -114,7 +115,9 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'price',
     label: t('service.services.columns.price'),
     sortable: true,
+    priority: 2,
     align: 'right',
+    minWidth: '5rem',
     format: (_, row) => formatMoney(row.price, locale.value, money.value),
     filter: { type: 'range' },
   },
@@ -122,6 +125,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'duration_minutes',
     label: t('service.services.columns.duration'),
     sortable: true,
+    priority: 4,
     align: 'right',
     format: (_, row) => String(row.duration_minutes),
     filter: { type: 'range' },
@@ -130,6 +134,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'status',
     label: t('service.services.columns.status'),
     sortable: true,
+    priority: 3,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`service.services.status.${value}`) })) },
   },
@@ -268,13 +273,16 @@ function onRowClick(row: ServiceOut): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #photo="{ row }">
-        <ItemImage
-          class="service-photo"
-          :data-testid="`service-photo-${row.id}`"
-          :src="row.image_url"
-          :name="row.name"
-        />
+      <template #name="{ row }">
+        <span class="service-name">
+          <ItemImage
+            class="service-photo"
+            :data-testid="`service-photo-${row.id}`"
+            :src="row.image_url"
+            :name="row.name"
+          />
+          <span class="service-name__text">{{ row.name }}</span>
+        </span>
       </template>
       <template #status="{ row }">
         <span class="service-status">
@@ -321,7 +329,19 @@ function onRowClick(row: ServiceOut): void {
 </template>
 
 <style scoped>
+.service-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.service-name__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .service-photo {
+  flex: 0 0 auto;
   width: 40px;
   height: 40px;
   font-size: 0.85rem;

@@ -97,13 +97,14 @@ duración y si ya se puede cobrar; búscalos, fíltralos y ordénalos. Con **Nue
 fila para cambiarlo y decir qué profesionales lo hacen, y **Archivar** deja de ofrecerlo sin perder su historia.
 
 #### Detalle
-Tabla con buscador «Buscar servicio…», columnas **Foto** (la miniatura, o las iniciales sobre su color),
-**Nombre, Categoría, Tarifa** (Precio fijo, Por hora,
+Tabla con buscador «Buscar servicio…», columnas **Nombre** (con la miniatura de la foto delante, o las iniciales
+sobre su color), **Categoría, Tarifa** (Precio fijo, Por hora,
 Desde, Variable, Gratis), **Precio** (en la moneda del negocio), **Duración (min)** y **Estado**: **Activo**, **Sin configurar** (con
 el motivo debajo, «Sin categoría fiscal: no se puede cobrar») o **Archivado**. Se ordena por
 cualquier columna y, con el botón **Filtros**, se filtra por Nombre, Categoría, Tarifa, Precio
 (desde–hasta, en la moneda del negocio), Duración y Estado (el filtro de Estado en **Archivado** cambia a la vista de
-archivados); vista de lista o de tarjetas; 50 por página.
+archivados); 50 por página. Es la misma tabla en el teléfono: se ven el nombre y el precio, y lo que no cabe sale
+al abrir la fila con su flecha.
 
 **Nuevo servicio** abre el formulario: **Nombre, Tarifa, Precio (<moneda>)** (en la moneda del negocio y
 con sus decimales: «Precio (EUR)» y «22,50» en España, «Precio (JPY)» y «1500» en Japón; solo «Precio»
