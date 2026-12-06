@@ -9,6 +9,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, horizontalOverflow, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown, untilStill } from './helpers';
+import { openedRow } from './opened-row';
 
 const KEY = 'FIX-HUB-PAYMENT-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
 const TAG = 'E2E PayCur';
@@ -144,10 +145,11 @@ test(`PAYMENT-F02 a business in Poland records, shows and filters its payments i
       await page.setViewportSize({ width: size.width, height: size.height });
       await page.goto('/payment/payments');
       await search(page, STAMP);
-      const recorded = rowOf(page, id);
-      await expect(recorded, size.name).toContainText(ZLOTY);
-      await expect(recorded, size.name).not.toContainText('€');
-      await expect(rowOf(page, older.id), size.name).toContainText(EUROS);
+      // Each amount in its row, or under it where it does not fit (a phone).
+      const recorded = await openedRow(page, rowOf(page, id));
+      await expect(recorded.getByText(ZLOTY).first(), size.name).toBeVisible();
+      await expect(recorded.getByText('€'), size.name).toHaveCount(0);
+      await expect((await openedRow(page, rowOf(page, older.id))).getByText(EUROS).first(), size.name).toBeVisible();
 
       // The amount filter reads in złoty, with its two decimals: from 12.50 keeps the payment (1250 grosze), from 12.51
       // drops it (the funnel's field takes a number: no symbol is typed there).
