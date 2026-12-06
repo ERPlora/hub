@@ -10,7 +10,7 @@ from django.utils import translation
 
 from apps.reports import excel, exporting
 
-from .conftest import CHART, HUB_DB, SALES, TABLE, block, seen
+from .conftest import AMOUNTS, CHART, HUB_DB, SALES, TABLE, block, seen
 
 pytestmark = HUB_DB
 
@@ -78,6 +78,12 @@ def test_a_table_sheet_keeps_texts_figures_days_and_moments_as_what_they_are():
     assert (sheet["B2"].is_date, sheet["C2"].is_date) == (True, True)
     assert sheet["E2"].data_type == "s"
     assert sheet["A1"].font.bold
+
+
+def test_a_table_writes_its_amounts_and_percentages_as_numbers_with_the_formats_of_its_figures():
+    sheet = opened(seen([block("Sales by method", [AMOUNTS])]))["1 Sales by method"]
+    assert values(sheet) == [["Method", "Amount", "Share"], ["Card", 665.6, 0.971], ["Cash", 19.8]]
+    assert [sheet[at].number_format for at in ("B2", "B3", "C2")] == ['#,##0.00 "€"', '#,##0.00 "€"', "0.00%"]
 
 
 def test_an_image_has_its_own_sheet():

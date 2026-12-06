@@ -70,6 +70,14 @@ describe('BlockOutputs', () => {
     expect(table.get('caption').text()).toBe('Sales this month');
   });
 
+  it('writes the amounts of a table in the business currency with its decimals, as its figures', async () => {
+    const amounts: Output = { type: 'table', columns: ['Method', 'Amount'], rows: [['Card', 665.6], ['Cash', 2.2]], formats: { Amount: 'currency' } };
+    const m = await setup([amounts], '');
+    const cells = m.wrapper.findAll('td');
+    expect(cells.map((cell) => cell.text())).toEqual(['Card', '€665.60', 'Cash', '€2.20']);
+    expect(cells[1].classes()).toContain('is-number');
+  });
+
   it('keeps a wide table at its intrinsic width inside a keyboard-scrollable region, its caption in sight', async () => {
     const m = await setup([{ type: 'table', columns: ['Day', 'Sales'], rows: [['Monday', 1200.5]] }], '');
     const region = m.wrapper.get('[data-testid="block-output-table"]');

@@ -25,7 +25,7 @@ def test_the_code_runs_on_its_data_and_its_outputs_and_prints_come_back(work_roo
     ), LIMIT)
 
     assert finished.result == {"ok": True, "outputs": [
-        {"type": "table", "columns": ["product", "units"], "rows": [["Coffee", 3], ["Tea", 1]]},
+        {"type": "table", "columns": ["product", "units"], "rows": [["Coffee", 3], ["Tea", 1]], "formats": {}},
     ]}
     assert (finished.stdout, finished.timed_out, finished.exit_code) == ("reading 3 rows\n", False, 0)
 

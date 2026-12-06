@@ -6,7 +6,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ChartView, Output } from '../operations';
-import { figureText, tableCell, tableOfChart, type ChartOutput, type TableOutput } from '../lib/outputs';
+import { figureText, tableCells, tableOfChart, type ChartOutput } from '../lib/outputs';
 import BlockChart from './BlockChart.vue';
 import './report-block.css';
 
@@ -29,10 +29,6 @@ const chartTable = computed(() => (chart.value ? [tableOfChart(chart.value, t('r
 
 function tone(index: number): 1 | 2 | 3 | 4 | 5 | 6 {
   return ((index % 6) + 1) as 1 | 2 | 3 | 4 | 5 | 6;
-}
-
-function rowsOf(output: TableOutput, index: number): unknown[][] {
-  return output.rows.map((row) => [index, ...row]);
 }
 </script>
 
@@ -90,15 +86,15 @@ function rowsOf(output: TableOutput, index: number): unknown[][] {
           </thead>
           <tbody>
             <tr
-              v-for="(row, rowIndex) in rowsOf(output, index)"
+              v-for="(row, rowIndex) in tableCells(output, locale, money)"
               :key="rowIndex"
             >
               <td
-                v-for="(value, cell) in row.slice(1)"
-                :key="cell"
-                :class="{ 'is-number': typeof value === 'number' }"
+                v-for="(cell, at) in row"
+                :key="at"
+                :class="{ 'is-number': cell.number }"
               >
-                {{ tableCell(value, locale) }}
+                {{ cell.text }}
               </td>
             </tr>
           </tbody>
