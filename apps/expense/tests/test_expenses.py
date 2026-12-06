@@ -1,0 +1,119 @@
+"""Reading the expenses: the list with its search, filters and pages, one expense whole with its possible duplicates, and
+its document; each of business A only, and only for whoever may see the expenses."""
+
+import datetime as dt
+import json
+
+import pytest
+from live.errors import NotFound, PermissionDenied
+
+from apps.expense.tests.conftest import keep_file, HUB_DB, PDF, ctx_for, make_expense, ready_to_confirm, run
+
+pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_files")]
+
+
+def listed(**params):
+    return run("expense.expense.list", params)
+
+
+def test_the_list_is_newest_first_a_page_at_a_time():
+    first = make_expense(supplier_name="First")
+    second = make_expense(supplier_name="Second")
+    page = listed(limit=1)
+    assert (page.total, [row.id for row in page.rows]) == (2, [second.id])
+    assert [row.id for row in listed(limit=1, offset=1).rows] == [first.id]
+
+
+def test_the_list_searches_the_supplier_its_tax_id_and_the_number():
+    iberdrola = make_expense(supplier_name="Iberdrola", supplier_tax_id="A95758389", number="F-12")
+    make_expense(supplier_name="Bar Pepe")
+    for search in ("iberdr", "a9575", "f-12"):
+        assert [row.id for row in listed(search=search).rows] == [iberdrola.id], search
+
+
+def test_the_list_filters_by_status_kind_category_payment_supplier_and_dates():
+    from apps.expense.models import Supplier
+
+    supplier = Supplier.objects.create(name="Iberdrola", tax_id="A95758389")
+    wanted = make_expense(
+        status="confirmed", kind="receipt", category="rent", paid=True, supplier=supplier, issue_date=dt.date(2026, 3, 1)
+    )
+    make_expense(status="to_review", issue_date=dt.date(2026, 3, 1))
+    make_expense(status="confirmed", kind="receipt", category="rent", paid=True, issue_date=dt.date(2026, 5, 1))
+    found = listed(
+        status="confirmed",
+        kind="receipt",
+        category="rent",
+        paid=True,
+        supplier_id=str(supplier.id),
+        date_from="2026-03-01",
+        date_to="2026-03-31",
+    )
+    assert [row.id for row in found.rows] == [wanted.id]
+
+
+def test_the_same_invoice_twice_is_marked_as_a_possible_duplicate_on_both():
+    one = ready_to_confirm(number="f-2026-12", status="confirmed")
+    other = ready_to_confirm(number="F-2026-12")
+    elsewhere = ready_to_confirm(number="F-2026-12", issue_date=dt.date(2025, 3, 14))
+    flags = {row.id: row.possible_duplicate for row in listed().rows}
+    assert flags == {one.id: True, other.id: True, elsewhere.id: False}
+
+
+def test_a_receipt_without_number_is_a_duplicate_by_supplier_day_and_total():
+    kiosk = {"kind": "receipt", "supplier_name": "Kiosk", "issue_date": dt.date(2026, 3, 1), "total": 350}
+    one = make_expense(**kiosk)
+    other = make_expense(**kiosk)
+    dearer = make_expense(**{**kiosk, "total": 351})
+    flags = {row.id: row.possible_duplicate for row in listed().rows}
+    assert flags == {one.id: True, other.id: True, dearer.id: False}
+
+
+def test_an_expense_being_read_is_nobodys_duplicate():
+    ready_to_confirm(number="F-1")
+    make_expense(status="reading", supplier_name="Iberdrola", supplier_tax_id="A95758389", number="F-1",
+                 issue_date=dt.date(2026, 3, 14))  # fmt: skip
+    assert not any(row.possible_duplicate for row in listed().rows)
+
+
+def test_one_expense_comes_whole_with_the_ones_it_may_duplicate():
+    from apps.expense.models import Supplier
+
+    supplier = Supplier.objects.create(name="Iberdrola", tax_id="A95758389")
+    earlier = ready_to_confirm(status="confirmed", supplier=supplier, registry_year=2026, registry_number=1)
+    expense = ready_to_confirm(lines=[(10000, "21.00", 2100), (2000, "10.00", 200)], withholding_rate="15.00",
+                               withholding_amount=1500)  # fmt: skip
+    got = run("expense.expense.get", {"id": str(expense.id)})
+    assert [(line.base, line.rate, line.tax) for line in got.vat_breakdown] == [(10000, 21, 2100), (2000, 10, 200)]
+    assert (got.withholding_rate, got.withholding_amount) == (15, 1500)
+    assert [duplicate.id for duplicate in got.duplicates] == [earlier.id]
+    assert got.document.model_dump() == {"name": "x.pdf", "content_type": "application/pdf", "size": 10}
+    assert run("expense.expense.get", {"id": str(earlier.id)}).supplier.name == "Iberdrola"
+
+
+def test_an_expense_that_is_gone_is_not_found():
+    with pytest.raises(NotFound):
+        run("expense.expense.get", {"id": "01938f1e-0000-7000-8000-000000000001"})
+
+
+def test_the_document_of_an_expense_is_read_by_whoever_sees_the_expenses():
+    expense = make_expense(file_key="expense/a.pdf", file_name="bill.pdf", file_size=len(PDF))
+    keep_file("expense/a.pdf")
+    described = run("expense.expense.file", {"id": str(expense.id)})
+    assert (described.name, described.content_type, described.size) == ("bill.pdf", "application/pdf", len(PDF))
+    with pytest.raises(PermissionDenied):
+        run("expense.expense.file", {"id": str(expense.id)}, ctx_for("hub_employee"))
+
+
+def test_the_accountant_reads_the_expenses_and_the_employee_does_not():
+    make_expense()
+    assert listed().total == 1
+    assert run("expense.expense.list", {}, ctx_for("hub_accountant")).total == 1
+    with pytest.raises(PermissionDenied):
+        run("expense.expense.list", {}, ctx_for("hub_employee"))
+
+
+def test_the_list_fits_in_a_live_result():
+    for index in range(100):
+        make_expense(supplier_name=f"Supplier with a long name {index}", number=f"F-{index}")
+    assert len(json.dumps(listed(limit=100).model_dump(mode="json"))) < 256 * 1024

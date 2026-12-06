@@ -2,7 +2,8 @@
 // VeriFactu → Configuration (VERIFACTU-F02–F06, F34): «VeriFactu configuration» with
 // the two routes as tabs. «ERPlora files for you» (opens by default): «Representation authorisation», its state (not
 // signed, under review, approved, returned with the review's note, revoked) and the procedure to sign it and send it
-// from here (`RepresentationGrant`); what the account has not sent yet is said so. «My certificate»: «Loaded» /
+// from here (`RepresentationGrant`); what the account has not sent yet is said so. On ERPlora's own business, whose
+// records its seal presents in its own name, the tab only says so: there is nothing to sign. «My certificate»: «Loaded» /
 // «Not loaded», holder, its tax ID, kind, uploaded and expiry dates and the warning when the server says it expires soon
 // (or that it expired); who configures VeriFactu uploads the .p12/.pfx here with its password («Upload the certificate») or
 // removes it («Remove», asking first in a card). When ERPlora's route is unavailable, the tabs and authorisation
@@ -183,7 +184,14 @@ async function removeCertificate(): Promise<void> {
         class="verifactu-config__panel"
         data-testid="verifactu-config-erplora"
       >
-        <template v-if="!outsideSpain">
+        <InlineFeedback
+          v-if="config.presents_own_records"
+          tone="success"
+          data-testid="verifactu-config-own-records"
+        >
+          {{ $t('verifactu.ownRecords') }}
+        </InlineFeedback>
+        <template v-else-if="!outsideSpain">
           <InlineFeedback
             v-if="!config.synced_at"
             tone="info"

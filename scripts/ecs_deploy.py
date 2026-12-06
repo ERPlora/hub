@@ -13,8 +13,10 @@ touching only its hub task families and services:
      that run the hub image (the app and its pgbouncer sidecar) and the app's settings, exactly those of
      deploy/app-env.json in that commit, which deploy/app_env.py checks first, refusing any that break a rule (in prod,
      changing VERIFACTU_PRODUCTION_ENABLED takes CONFIRM_PROTECTED); Terraform owns the rest;
-  2. runs the migration (hub-migrate) on the new revision and polls it until it is STOPPED; if it fails, never ran or
-     outlasts MIGRATE_TIMEOUT_SECONDS (the task is left running), the deploy stops before any service changes;
+  2. runs the migration (hub-migrate) on the new revision and polls it until it is STOPPED, and then, the same way,
+     close_requires (that revision with its command replaced: it turns on in every business what an app on now
+     requires, and nothing when no requires changed); if either fails, never ran or outlasts MIGRATE_TIMEOUT_SECONDS
+     (the task is left running), the deploy stops before any service changes;
   3. moves the services to the new revisions (in pre also to one task: a push wakes pre up when its evening stop has
      put it to sleep), waits until they are stable and then polls each one's PRIMARY deployment until it is the new
      revision, COMPLETED: ECS marks it COMPLETED seconds to a minute after services-stable returns, once the old tasks
@@ -74,6 +76,9 @@ from ecs_common import (
 APP_ENV = Path(__file__).resolve().parents[1] / "deploy" / "app_env.py"
 FAMILIES = ("hub", "worker", "hub-migrate")
 MIGRATION = "hub-migrate"
+# The one-off tasks, in order, on the migration's new revision: the migration with the family's own command, then
+# close_requires, which turns on in every business what an app on now requires (nothing when no requires changed).
+ONE_OFFS = ((MIGRATION, ()), ("close_requires", ("python", "manage.py", "close_requires")))
 # The families of the services; each one's service is <family><suffix>.
 SERVICES = ("hub", "worker")
 # One-off tasks run like the worker: same subnets, its security group, public IP.
@@ -191,35 +196,38 @@ def describe_task(deploy: Deploy, task: str, query: str) -> str:
                "--query", query, "--output", "text")
 
 
-def wait_until_stopped(deploy: Deploy, task: str) -> None:
+def wait_until_stopped(deploy: Deploy, task: str, name: str) -> None:
     waited = 0
     while True:
         status = describe_task(deploy, task, "tasks[0].lastStatus")
         if status == "STOPPED":
             return
         if waited >= deploy.seconds_of("MIGRATE_TIMEOUT_SECONDS"):
-            raise refusal(f"{MIGRATION} is still {status} after {deploy.seconds['MIGRATE_TIMEOUT_SECONDS']}s; it was "
+            raise refusal(f"{name} is still {status} after {deploy.seconds['MIGRATE_TIMEOUT_SECONDS']}s; it was "
                           f"left running ({task}) and no service changed; logs in /ecs/{deploy.prefix}-{MIGRATION}")
         time.sleep(deploy.seconds_of("POLL_SECONDS"))
         waited += deploy.seconds_of("POLL_SECONDS")
 
 
-def migrate(deploy: Deploy, network: str) -> None:
-    """Runs the migration on its new revision and polls it until it is STOPPED; its container has the family's name
-    (ERPlora/aws modules/ecs-service)."""
+def run_one_off(deploy: Deploy, network: str, name: str, command: tuple[str, ...]) -> None:
+    """Runs <name> on the migration's new revision, with <command> in place of the family's when one is given, and polls
+    it until it is STOPPED; the container has the family's name (ERPlora/aws modules/ecs-service). Overriding only the
+    command needs no permission the deploy role lacks: the revision and its roles are the migration's."""
+    overrides = ["--overrides", json.dumps({"containerOverrides": [{"name": MIGRATION, "command": list(command)}]},
+                                           separators=(",", ":"))] if command else []
     answer = aws("ecs", "run-task", "--cluster", deploy.cluster, "--launch-type", "FARGATE",
-                 "--task-definition", deploy.arns[MIGRATION], "--network-configuration", network,
+                 "--task-definition", deploy.arns[MIGRATION], "--network-configuration", network, *overrides,
                  "--started-by", f"deploy-{deploy.image_tag[:12]}", "--region", deploy.region, "--output", "json")
     task, failures = started(answer)
     if not task:
-        raise refusal(f"{MIGRATION} did not start: {failures}")
-    print(f"running {MIGRATION}: {task}")
-    wait_until_stopped(deploy, task)
+        raise refusal(f"{name} did not start: {failures}")
+    print(f"running {name}: {task}")
+    wait_until_stopped(deploy, task, name)
     code = describe_task(deploy, task, f"tasks[0].containers[?name=='{MIGRATION}'].exitCode | [0]")
     if code == "None":
-        raise refusal(f"{MIGRATION} stopped without running: {describe_task(deploy, task, 'tasks[0].stoppedReason')}")
+        raise refusal(f"{name} stopped without running: {describe_task(deploy, task, 'tasks[0].stoppedReason')}")
     if code != "0":
-        raise refusal(f"{MIGRATION} exited with code {code}; logs in /ecs/{deploy.prefix}-{MIGRATION}")
+        raise refusal(f"{name} exited with code {code}; logs in /ecs/{deploy.prefix}-{MIGRATION}")
 
 
 def move(deploy: Deploy) -> dict[str, str]:
@@ -248,7 +256,8 @@ def deploy_all(deploy: Deploy) -> None:
     network = aws("ecs", "describe-services", "--cluster", deploy.cluster, "--services",
                   f"{NETWORK_SERVICE}{deploy.suffix}", "--region", deploy.region,
                   "--query", "services[0].networkConfiguration", "--output", "json")
-    migrate(deploy, network)
+    for name, command in ONE_OFFS:
+        run_one_off(deploy, network, name, command)
     watch_rollout(deploy, move(deploy))
     print("services stable on the new revisions")
     record(deploy, deploy.workdir, deploy.image_tag)

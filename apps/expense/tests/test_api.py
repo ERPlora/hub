@@ -1,0 +1,118 @@
+"""The expense app's routes: each bound to its operation, the review over HTTP with its 422 per field, 403 and 404, and
+the document streamed to whoever may see it.
+
+Requests go to business A's host (``HOST``, scope ``A``) with Django's sync test client, which sees the test's
+transaction.
+"""
+
+import base64
+import json
+import uuid
+
+import pytest
+from django.contrib.auth import get_user_model
+from live.ninja import ensure_api_parity
+
+from apps.expense.api import router
+from apps.expense.tests.conftest import keep_file, HOST, HUB_DB, PDF, A, ready_to_confirm
+from base.models import Membership
+from base.tests.routes import bound_routes, published_routes, spa_routes
+from config.api import api
+
+ROUTES = {
+    ("GET", "/expense/expenses", "expense.expense.list"),
+    ("GET", "/expense/expenses/detail", "expense.expense.get"),
+    ("GET", "/expense/expenses/file", "expense.expense.file"),
+    ("POST", "/expense/expenses/upload", "expense.expense.upload"),
+    ("POST", "/expense/expenses/update", "expense.expense.update"),
+    ("POST", "/expense/expenses/confirm", "expense.expense.confirm"),
+    ("POST", "/expense/expenses/discard", "expense.expense.discard"),
+    ("POST", "/expense/expenses/mark_paid", "expense.expense.mark_paid"),
+    ("POST", "/expense/expenses/read_again", "expense.reading.retry"),
+    ("GET", "/expense/suppliers", "expense.supplier.list"),
+    ("GET", "/expense/suppliers/detail", "expense.supplier.get"),
+    ("POST", "/expense/suppliers/update", "expense.supplier.update"),
+    ("GET", "/expense/balance", "expense.balance.summary"),
+    ("GET", "/expense/balance/breakdown", "expense.balance.breakdown"),
+    ("GET", "/expense/folder", "expense.folder.list"),
+}
+
+
+def get(client, path, host=HOST, headers=None, **params):
+    return client.get(f"/api{path}", params, HTTP_HOST=host, headers=headers or {})
+
+
+def post(client, path, data, host=HOST):
+    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=host)
+
+
+def logged_in(client, role):
+    user = get_user_model().objects.create_user(username=role, password="pw")
+    Membership.objects.create(user=user, host=A.key, role=role)
+    client.force_login(user)
+    return client
+
+
+def test_each_route_is_bound_to_its_operation():
+    assert bound_routes(router) == ROUTES
+
+
+def test_the_api_keeps_parity():
+    assert ensure_api_parity(api) == []
+
+
+@HUB_DB
+def test_openapi_matches_the_spa_route_map(client):
+    assert published_routes(client, "expense.", HOST) == spa_routes("expense.") == ROUTES
+
+
+@HUB_DB
+def test_anonymous_gets_the_401_envelope(client):
+    for response in (get(client, "/expense/expenses"), post(client, "/expense/expenses/confirm", {"id": "x"})):
+        assert response.status_code == 401
+
+
+@HUB_DB
+def test_an_employee_does_not_see_the_expenses(client):
+    response = get(logged_in(client, "hub_employee"), "/expense/expenses")
+    assert (response.status_code, response.json()["error"]["code"]) == (403, "permission_denied")
+
+
+@HUB_DB
+@pytest.mark.usefixtures("hub_files")
+def test_upload_review_and_confirm_over_http(client):
+    client = logged_in(client, "hub_admin")
+    content = base64.b64encode(PDF).decode()
+    uploaded = post(client, "/expense/expenses/upload", {"name": "march.pdf", "content_base64": content})
+    assert (uploaded.status_code, uploaded.json()["existing"]) == (200, False)
+    expense_id = uploaded.json()["expense"]["id"]
+    refused = post(client, "/expense/expenses/confirm", {"id": expense_id})
+    assert (refused.status_code, refused.json()["error"]["code"]) == (409, "expense.still_reading")
+    assert post(client, "/expense/expenses/upload", {"name": "again.pdf", "content_base64": content}).json()["existing"]
+
+
+@HUB_DB
+def test_what_confirming_lacks_is_said_field_by_field(client):
+    expense = ready_to_confirm(number="", lines=[])
+    response = post(logged_in(client, "hub_admin"), "/expense/expenses/confirm", {"id": str(expense.id)})
+    assert response.status_code == 422
+    assert set(response.json()["error"]["fields"]) == {"number", "vat_breakdown"}
+
+
+@HUB_DB
+def test_a_missing_expense_is_404(client):
+    response = get(logged_in(client, "hub_admin"), "/expense/expenses/detail", id=str(uuid.uuid7()))
+    assert (response.status_code, response.json()["error"]["code"]) == (404, "not_found")
+
+
+@HUB_DB
+@pytest.mark.usefixtures("hub_files")
+def test_the_document_is_streamed_or_described(client):
+    expense = ready_to_confirm(file_key="expense/a.pdf", file_name="march.pdf", file_size=len(PDF))
+    keep_file("expense/a.pdf")
+    client = logged_in(client, "hub_accountant")
+    streamed = get(client, "/expense/expenses/file", id=str(expense.id), inline="true")
+    assert (streamed.status_code, b"".join(streamed.streaming_content)) == (200, PDF)
+    assert streamed["Content-Disposition"].startswith("inline; filename*=UTF-8''march.pdf")
+    described = get(client, "/expense/expenses/file", headers={"Accept": "application/json"}, id=str(expense.id))
+    assert described.json()["name"] == "march.pdf"

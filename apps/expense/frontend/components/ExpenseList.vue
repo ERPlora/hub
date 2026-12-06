@@ -1,0 +1,312 @@
+<script setup lang="ts">
+import {
+  DataTable,
+  type DataTableAction,
+  type DataTableColumn,
+  type DataTableFilterField,
+  type DataTableFilters,
+  EmptyState,
+  InlineFeedback,
+  StatusPill,
+} from '@erplora/ui/components';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
+import { IonButton } from '@ionic/vue';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { formatDate } from '../../../invoice/frontend/lib/format';
+import { useExpenseAmounts } from '../composables/useExpenseAmounts';
+import { useExpenseUploads } from '../composables/useExpenseUploads';
+import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseStatus } from '../operations/expense';
+import ExpenseStats from './ExpenseStats.vue';
+import ExpenseUpload from './ExpenseUpload.vue';
+
+const PAGE_MAX = 100;
+const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'date_from', 'date_to'];
+const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
+const { t, locale } = useBaseI18n();
+const money = useBusinessMoney();
+const route = useRoute();
+const router = useRouter();
+const session = useSession();
+const client = useLiveClient();
+const canManage = computed(() => session.can('expense.manage'));
+const page = ref(0);
+const pageSize = ref(50);
+const windowPages = ref(1);
+
+function query(name: string): string {
+  const value = route.query[name];
+  return typeof value === 'string' ? value : '';
+}
+
+const status = computed(() => (['reading', 'to_review', 'confirmed'].includes(query('status')) ? query('status') as ExpenseStatus : undefined));
+const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? query('kind') as ExpenseKind : undefined));
+const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
+const input = computed(() => ({
+  search: query('search').trim() || undefined,
+  status: status.value,
+  kind: kind.value,
+  category: category.value,
+  paid: query('paid') ? query('paid') === 'true' : undefined,
+  supplier_id: query('supplier_id') || undefined,
+  date_from: query('date_from') || undefined,
+  date_to: query('date_to') || undefined,
+  limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
+  offset: page.value * pageSize.value,
+}));
+const { data: result, status: liveStatus, error, refresh } = useLive('expense.expense.list', input);
+const liveRows = computed(() => result.value?.rows ?? []);
+const open = (id: string) => router.push(`/expense/expenses/${id}`);
+const uploads = useExpenseUploads(liveRows, open);
+const rows = computed(() => [...uploads.rows.value, ...liveRows.value]);
+const amounts = useExpenseAmounts(liveRows);
+const inactive = computed(() => error.value?.code === 'app_inactive');
+const filtered = computed(() => Boolean(query('search').trim() || FILTER_KEYS.some((key) => query(key))));
+const filters = computed<DataTableFilters>(() => Object.fromEntries(FILTER_KEYS.map((key) => [key, query(key)]).filter(([, value]) => value)));
+const paidCommand = useCommand('expense.expense.mark_paid');
+
+watch(() => route.query, () => {
+  page.value = 0;
+  windowPages.value = 1;
+});
+
+const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
+  { key: 'registry', label: t('expense.list.registry'), cell: 'registry', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', width: 'minmax(9rem, 1.4fr)' },
+  { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 'low', width: 'minmax(7rem, 1fr)' },
+  { key: 'issue_date', label: t('expense.list.date'), cell: 'date', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 'low', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 'low', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', width: 'minmax(5.5rem, 1fr)' },
+  {
+    key: 'status', label: t('expense.list.status'), cell: 'status', width: 'minmax(6.5rem, 1fr)',
+    filter: { type: 'select', options: ['reading', 'to_review', 'confirmed'].map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
+  },
+  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, width: 'minmax(6rem, 1fr)' },
+]);
+
+const filterFields = computed<DataTableFilterField[]>(() => [
+  { key: 'kind', label: t('expense.list.kind'), type: 'select', options: ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })) },
+  { key: 'category', label: t('expense.list.category'), type: 'select', options: CATEGORIES.map((value) => ({ value, label: t(`expense.categories.${value}`) })) },
+  {
+    key: 'supplier_id', label: t('expense.list.supplierFilter'), type: 'lookup',
+    load: async (search) => {
+      const answer = await client.api.call('expense.supplier.list', { search: search || undefined, limit: 10 });
+      return answer.rows.map((supplier) => ({ value: supplier.id, label: supplier.name }));
+    },
+  },
+  { key: 'issue_date', keys: ['date_from', 'date_to'], label: t('expense.list.dates'), type: 'daterange' },
+]);
+
+const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? [{
+  id: 'paid',
+  label: t('expense.list.markPaid'),
+  ariaLabel: (row) => `${t('expense.list.markPaid')}: ${row.supplier_name || row.file_name}`,
+  icon: 'ion:card-outline',
+  hidden: (row) => row.paid || row.status === 'reading',
+}] : []);
+
+async function changeQuery(values: Record<string, string>): Promise<void> {
+  const queryNext = { ...route.query };
+  for (const key of ['search', ...FILTER_KEYS]) delete queryNext[key];
+  await router.replace({ path: '/expense', query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
+}
+
+const search = computed({ get: () => query('search'), set: (value: string) => void changeQuery({ ...filters.value, search: value.trim() }) });
+const amount = (value: number) => formatMoney(value, locale.value, money.value);
+
+async function markPaid(row: ExpenseRow): Promise<void> {
+  try {
+    await paidCommand.run({ id: row.id });
+    toastSuccess(t('expense.list.paidDone'));
+  } catch (failure) {
+    toastError(failure instanceof Error ? failure.message : String(failure));
+  }
+}
+
+function onAction(event: { actionId: string; row: ExpenseRow }): void {
+  if (event.actionId === 'paid') void markPaid(event.row);
+}
+
+async function send(files: File[]): Promise<void> {
+  if (filtered.value || query('search')) await changeQuery({});
+  await uploads.upload(files);
+}
+</script>
+
+<template>
+  <section data-testid="expense-list">
+    <InlineFeedback
+      v-if="inactive"
+      tone="warning"
+      :heading="$t('expense.live.appInactive')"
+    >
+      {{ error?.message }}
+    </InlineFeedback>
+    <template v-else>
+      <ExpenseStats />
+      <InlineFeedback
+        v-if="liveStatus === 'reconnecting'"
+        tone="warning"
+      >
+        {{ $t('expense.live.reconnecting') }}
+      </InlineFeedback>
+      <InlineFeedback
+        v-if="amounts.failed.value"
+        tone="warning"
+      >
+        <template #actions>
+          <ion-button @click="amounts.retry()">
+            {{ $t('expense.live.retry') }}
+          </ion-button>
+        </template>
+      </InlineFeedback>
+      <InlineFeedback
+        v-for="failure in uploads.failures.value"
+        :key="failure.file.name"
+        tone="danger"
+        :heading="$t('expense.upload.failed', { name: failure.file.name })"
+      >
+        {{ failure.message }}
+        <template #actions>
+          <ion-button @click="uploads.retry(failure)">
+            {{ $t('expense.upload.retry') }}
+          </ion-button>
+        </template>
+      </InlineFeedback>
+      <p
+        v-if="uploads.progress.value"
+        class="expense-list__reading"
+        role="status"
+        data-testid="expense-reading-progress"
+      >
+        {{ $t('expense.upload.reading', uploads.progress.value) }}
+      </p>
+      <DataTable
+        v-model:search="search"
+        testid="expense-table"
+        server-side
+        searchable
+        filterable
+        row-clickable
+        :filters="filters"
+        :filter-fields="filterFields"
+        :rows="rows"
+        :total="(result?.total ?? 0) + uploads.rows.value.length"
+        :page="page"
+        :page-size="pageSize"
+        :max-window="PAGE_MAX"
+        :views="['table', 'cards']"
+        :loading="!result && liveStatus === 'loading'"
+        :error="liveStatus === 'error' ? error?.message : undefined"
+        :columns="columns"
+        :actions="actions"
+        :search-placeholder="$t('expense.list.search')"
+        :labels="{ loadError: $t('expense.list.loadError'), retry: $t('expense.live.retry') }"
+        @page-change="page = $event; windowPages = 1"
+        @load-more="windowPages += 1"
+        @page-size-change="pageSize = $event; page = 0"
+        @row-click="open($event.id)"
+        @action="onAction"
+        @retry="refresh()"
+        @filters-change="changeQuery($event)"
+      >
+        <template #toolbar>
+          <ExpenseUpload @files="send" />
+        </template>
+        <template #registry="{ row }">
+          <span data-testid="expense-registry">{{ row.registry_number === null ? '—' : `${row.registry_year}-${row.registry_number}` }}</span>
+        </template>
+        <template #number="{ row }">
+          <span
+            class="expense-list__wrap"
+            data-testid="expense-number"
+          >{{ row.number || '—' }}</span>
+        </template>
+        <template #supplier="{ row }">
+          <span
+            class="expense-list__wrap"
+            data-testid="expense-supplier"
+            :title="row.supplier_name || row.file_name"
+          >{{ row.supplier_name || row.file_name }}</span>
+        </template>
+        <template #date="{ row }">
+          {{ formatDate(row.issue_date, locale) }}
+        </template>
+        <template #base="{ row }">
+          <span
+            class="expense-list__money"
+            data-testid="expense-base"
+          >{{ row.status !== 'reading' && amounts.values.value[row.id] ? amount(amounts.values.value[row.id].base) : '—' }}</span>
+        </template>
+        <template #vat="{ row }">
+          <span
+            class="expense-list__money"
+            data-testid="expense-vat"
+          >{{ row.status !== 'reading' && amounts.values.value[row.id] ? amount(amounts.values.value[row.id].vat) : '—' }}</span>
+        </template>
+        <template #total="{ row }">
+          <strong
+            class="expense-list__money"
+            data-testid="expense-total"
+          >{{ row.status === 'reading' ? '—' : amount(row.total) }}</strong>
+        </template>
+        <template #status="{ row }">
+          <StatusPill
+            :label="$t(`expense.list.${row.status === 'to_review' ? 'toReview' : row.status}`)"
+            :tone="row.status === 'confirmed' ? 'success' : 'warning'"
+            :busy="row.status === 'reading'"
+            :icon="row.status === 'reading' ? 'ion:sparkles-outline' : row.status === 'confirmed' ? 'ion:checkmark-circle-outline' : 'ion:alert-circle-outline'"
+          />
+          <StatusPill
+            v-if="row.possible_duplicate"
+            :label="$t('expense.list.duplicate')"
+            tone="warning"
+            icon="ion:copy-outline"
+          />
+        </template>
+        <template #paid="{ row }">
+          <StatusPill
+            v-if="row.status !== 'reading'"
+            :label="row.paid ? $t('expense.list.yes') : $t('expense.list.pending')"
+            :tone="row.paid ? 'success' : 'warning'"
+            :icon="row.paid ? 'ion:card-outline' : 'ion:time-outline'"
+          />
+          <small v-if="!row.paid && row.due_date">{{ formatDate(row.due_date, locale) }}</small>
+        </template>
+        <template #empty>
+          <EmptyState
+            icon="ion:receipt-outline"
+            :heading="filtered ? $t('expense.list.noResultsHeading') : $t('expense.list.emptyHeading')"
+            :message="filtered ? $t('expense.list.noResultsMessage') : canManage ? $t('expense.list.emptyMessage') : undefined"
+          />
+        </template>
+      </DataTable>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.expense-list__money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.expense-list__wrap,
+.expense-list :deep(.data-table__identity-title) {
+  overflow: visible;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: normal;
+}
+.expense-list__reading {
+  margin: 0 0 8px;
+  color: var(--ep-text-muted);
+  font-size: 0.75rem;
+  text-align: end;
+}
+</style>

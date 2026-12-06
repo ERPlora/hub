@@ -7,15 +7,13 @@ the store is written first, so a refusal of the store leaves no event (a lost ev
 reads the store, never the events).
 """
 
-import base64
-import binascii
 
 from django.core.files.storage import storages
 from django.utils import translation
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.assistant import label
-from live.errors import InvalidPayload, PermissionDenied
+from live.errors import PermissionDenied
 from live.operations import AI, get, operation
 from live.outbox import record_event
 
@@ -35,14 +33,6 @@ from base.schemas.files import (
 
 UPLOAD_FILES = "base.upload_files"
 DELETE_FILES = "base.delete_files"
-
-
-def _file_bytes(content_base64: str) -> bytes:
-    try:
-        return base64.b64decode(content_base64, validate=True)
-    except (binascii.Error, ValueError):
-        message = gettext("The file did not arrive whole. Upload it again.")
-        raise InvalidPayload(message, code="base.file_not_base64", fields={"content_base64": message}) from None
 
 
 @operation(
@@ -71,7 +61,7 @@ def _file_bytes(content_base64: str) -> bytes:
 def file_upload(ctx: OperationContext, data: FileUploadIn) -> dict:
     """Keep the file, numbered when its name is taken, within the plan's space."""
     with translation.override(ctx.language):
-        content = _file_bytes(data.content_base64)
+        content = files.create.decoded(data.content_base64)
         saved = files.create.upload(
             storages["hub_files"],
             hub_id(ctx.scope),

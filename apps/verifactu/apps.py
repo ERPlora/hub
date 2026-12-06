@@ -15,10 +15,10 @@ SPAIN = "ES"
 
 
 def sending_route_description() -> str:
-    """The Home's step text, read in the business at work when the Home asks for it (``erplora_route``)."""
-    from apps.verifactu import erplora_route  # the models are not loaded yet when this module is
+    """The Home's step text, read in the business at work when the Home asks for it."""
+    from apps.verifactu.queries import route  # the models are not loaded yet when this module is
 
-    return erplora_route.step_description()
+    return route.setup_step_description()
 
 
 class VerifactuConfig(LiveAppConfig):

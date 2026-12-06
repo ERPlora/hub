@@ -235,10 +235,11 @@ def _step(  # noqa: PLR0913
             "es": (
                 "aprueba el borrador de 120 € a Makro",
                 "autoriza la transferencia al electricista",
+                "aprueba el pago pendiente al proveedor de la luz",
             ),
         },
-        "description": "Approve a draft outgoing payment (named by its id or its reference): it authorises it "
-        "to be paid. Only a draft can be approved.",
+        "description": "Approve a draft outgoing payment to a supplier (named by its id or its reference): it authorises "
+        "it to be paid. Only a draft can be approved.",
         "risk": "high",
     },
 )

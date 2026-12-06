@@ -1,0 +1,491 @@
+## What it is for and who it is for
+<!-- from WORKBOOK.md sha256:4ee4a817b989 -->
+
+Expenses keeps what the business **receives** from its suppliers: the **invoices** (electricity, goods,
+the accountant) and the **receipts** (fuel, the hardware shop). Drop the PDF or take a photo; the
+program reads the document and proposes its data; the person checks them beside the document and
+confirms. With what is confirmed and what is invoiced comes the **balance**: what comes in, what goes
+out, the VAT that will be due and what is owed to suppliers, by month, quarter or year.
+
+- Each document makes an expense **"Reading"** at once; the program reads it apart, without the person
+  waiting, and leaves it **"To review"** with the data proposed.
+- Nothing counts in the balance until the person **confirms** it. The reading only proposes: the sums
+  are done by the program.
+- The same document twice, or the same invoice in another photo, shows as a **warning**, never as a
+  block: the person decides.
+- Documents are kept as they are and are also seen in **Files**, in the "Expenses" folder.
+
+Who uses it:
+
+- The **owner**, the **administrator** and the **manager** upload, review, confirm, correct and delete
+  unconfirmed expenses, change suppliers and see the balance.
+- The **accountant** sees the expenses, the suppliers and the balance, without changing anything.
+- The **employee** does not see it.
+
+## Reference adopted
+<!-- from WORKBOOK.md sha256:b2050847f4a8 -->
+
+It is the expenses app with a review queue of Holded, Quipu, QuickBooks, Xero and Odoo: the document is
+dropped, the AI reading proposes the data and the person checks them in a queue before they count. The
+statuses are Holded's ("Analysing", "Review", "Confirmed"). The identical file is stopped on upload,
+without spending a reading, as in AutoEntry and Dext; the same invoice (supplier, number and year) warns
+with a way out, as in AutoEntry, Xero, Holded and Quipu, because the number is read by an AI and may be
+wrong.
+
+The data of an expense are those of the register of received invoices (Spanish VAT Regulation, art. 64):
+the consecutive register number, the date, the supplier with its tax ID, the base, the rate and the VAT
+of each VAT rate, and the total. The categories are the expense subgroups of the Spanish chart of
+accounts (60 and 62), the ones accountants use: Goods and materials, Utilities, Rent, Professional
+services, Repairs and maintenance, Insurance, Advertising, Transport, Bank fees and Other.
+
+## Before you start
+<!-- from WORKBOOK.md sha256:d0597da0b7df -->
+
+- Expenses needs **Invoicing**: the income and the output VAT of the balance come from it, and turning
+  Expenses on turns it on.
+- Reading spends **one assistant message** of the plan per document. With the month's messages used up
+  you can still upload and fill in by hand.
+- Documents count in the **plan's space**, like those of Files, with a limit of 25 MB per file.
+
+## Screens
+<!-- from WORKBOOK.md sha256:4ccba70ee5c9 -->
+
+Expenses opens from **"My apps"** and has four screens: the list, the review, the suppliers and the
+balance.
+
+### Expenses
+<!-- from WORKBOOK.md sha256:ad952779b288 -->
+The list of what was received, newest first: Date, Supplier, Number, Category, Total, Status
+("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date). On top,
+the figures "To review" and "Pending payment", which filter the list. Search by supplier, tax ID or
+number, and filters by status, kind (invoice or receipt), category, payment, supplier and dates. Icon
+buttons to **upload** (drag or pick one or several PDFs or images) and to **take a photo**. Dropping
+files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
+duplicate". Tapping a row opens the review.
+
+### Expense review
+<!-- from WORKBOOK.md sha256:41209b5c4621 -->
+The document on one side and the form on the other (on a phone, the document folded on top). Fields:
+Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
+Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" or "Pending" and Due
+date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the
+withholding. If the reading could not be done, the reason shows on top and the form stays empty to
+fill in by hand. If it may be a duplicate, the warning shows on top with the expenses it matches.
+Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
+answer or the messages ran out) and opening the document.
+
+### Suppliers
+<!-- from WORKBOOK.md sha256:f042d5f01135 -->
+The list of suppliers (name, tax ID and how many expenses they have) and their card, where the name and
+the tax ID are changed. A supplier is born when its first expense is confirmed.
+
+### Balance
+<!-- from WORKBOOK.md sha256:793d9d8434a9 -->
+Period: "This month", "Last month", "This quarter" or "This year". Figures: Income, Expenses, Result,
+Output VAT, Input VAT, VAT to pay (or, if it comes out in your favour, VAT to offset), as an estimate,
+and Pending payment to suppliers. Below, the expenses by category and the next due dates.
+
+### On the Home
+<!-- from WORKBOOK.md sha256:d5b641c4c509 -->
+A panel with the month's balance — income, expenses and result — and the expenses to review and still to pay, which opens the balance.
+
+### In Files
+<!-- from WORKBOOK.md sha256:e226c83f1edb -->
+The **"Expenses"** folder, with one folder per year and, inside, "Received invoices" and "Receipts".
+Each document is named `<date> <supplier> <number>` and carries "Open the expense". In Files they are
+only seen and downloaded: renaming, moving or deleting them is done from the expense.
+
+## States of each screen
+<!-- from WORKBOOK.md sha256:87b0bb3baea2 -->
+
+| State | What the person sees |
+|---|---|
+| Loading | "Loading…" in the list, the balance and the suppliers; in the review, the document and the form are painted as they arrive. |
+| Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. |
+| Empty | "No expenses yet", with upload and take a photo; with a search or a filter, "No results". The balance of a period with nothing shows zeros. |
+| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. |
+| Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
+| App inactive | "This app is not active in this business". |
+| No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". |
+
+## Flows
+<!-- from WORKBOOK.md sha256:690d43621d6a -->
+
+| ID | Flow | Status |
+|---|---|---|
+| EXPENSE-F01 | Upload invoices and receipts | done |
+| EXPENSE-F02 | Take a photo of an invoice or a receipt | done |
+| EXPENSE-F03 | Read the document and propose its data | done |
+| EXPENSE-F04 | Review and confirm an expense | done |
+| EXPENSE-F05 | Decide on a possible duplicate | done |
+| EXPENSE-F06 | Fill in by hand an expense that could not be read | done |
+| EXPENSE-F07 | Discard an unconfirmed expense | done |
+| EXPENSE-F08 | Correct a confirmed expense | done |
+| EXPENSE-F09 | Mark an expense as paid | done |
+| EXPENSE-F10 | See the expenses and the ones left to review | done |
+| EXPENSE-F11 | See and correct a supplier | done |
+| EXPENSE-F12 | See the balance of income and expenses | done |
+| EXPENSE-F13 | See the month's balance on the Home | done |
+| EXPENSE-F14 | See the expenses' documents in Files | done |
+| EXPENSE-F15 | Ask the assistant about the expenses and the balance | done |
+| EXPENSE-F16 | Pick up a reading left half-way | done |
+| EXPENSE-F17 | Read a document again | done |
+
+### EXPENSE-F01 Upload invoices and receipts
+<!-- from WORKBOOK.md sha256:2584b0de77c7 -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expenses
+Steps:
+1. In **Expenses**, drop one or several PDFs or images on the list, or tap the upload button and pick
+   them.
+2. Each file shows at once on top of the list as an expense "Reading".
+3. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
+In: the files, up to 25 MB each.
+Out: one expense "Reading" per file, with the document kept as it is; Expenses announces each one
+(`expense.expense.uploaded`). A file identical to one already uploaded (the same content, whatever its
+name) makes no other expense and spends no reading: the one that exists is shown. Two different files
+with the same name are two expenses.
+If it fails: a file over 25 MB, "That file weighs more than 25 MB"; with no space left in the plan,
+"There is no space left for that file", with the plan's space; in both cases nothing of that file is
+kept and the others go on.
+Involved: EXPENSE-F03, EXPENSE-F05, BASE-F40
+
+### EXPENSE-F02 Take a photo of an invoice or a receipt
+<!-- from WORKBOOK.md sha256:f9fb17c7bc46 -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expenses
+Steps:
+1. In **Expenses**, on the tablet or the phone, tap the camera button: the device's camera opens.
+2. Take the photo and accept it: it uploads as in EXPENSE-F01 and stays "Reading".
+3. Repeat for the next document or go back to the list.
+In: the photo, as the device takes it.
+Out: the same as EXPENSE-F01. The photo is kept as it is; to be read it is sent smaller.
+If it fails: the same as EXPENSE-F01; without camera permission, the device says so and a photo
+already taken can be picked.
+Involved: EXPENSE-F01, EXPENSE-F03
+
+### EXPENSE-F03 Read the document and propose its data
+<!-- from WORKBOOK.md sha256:b5109215cb52 -->
+Status: done
+Actor: the system
+Screen: none (the result is seen in Expenses and in the review)
+Steps:
+1. After a document is uploaded, the Hub sends it to be read apart, never while the person waits: the
+   whole PDF, or the photo made smaller.
+2. The reading returns the data of the form: kind, supplier and tax ID, number, date, VAT rows,
+   withholding, total, category and payment.
+3. The Hub keeps what was read as a proposal, works out the total from the VAT rows, leaves the
+   expense "To review" and checks whether it may be a duplicate (EXPENSE-F05). The list and the review
+   that are open update by themselves.
+In: the document kept in EXPENSE-F01; one assistant message of the plan.
+Out: the expense "To review" with the data proposed; Expenses announces it (`expense.expense.read`). A
+datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside
+0 to 100, a category not on the list), stays empty to be filled in.
+If it fails: if the assistant is busy for a moment, the expense stays "Reading" and is sent again a few
+minutes later (EXPENSE-F16), up to three times; if it still does not answer, it stays "To review" with
+"The assistant did not answer". What waiting does not mend leaves the expense "To review" with no
+proposal and its reason in view: the month's messages used up, a document that cannot be read (a file
+that is not a PDF or an image, a damaged or protected one, one the assistant refuses) or a PDF over
+9 MB. What cannot be read is never sent and spends no message. It is filled in by hand (EXPENSE-F06)
+or, if the assistant did not answer or the messages ran out, read again (EXPENSE-F17).
+Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
+
+### EXPENSE-F04 Review and confirm an expense
+<!-- from WORKBOOK.md sha256:612bec41721e -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expense review
+Steps:
+1. In **Expenses**, tap an expense "To review": it opens with the document beside the form.
+2. Check what was proposed against the document and correct what is needed.
+3. Tap "Confirm". The expense gets its register number, the next of the year, and counts in the
+   balance from that moment.
+4. If the supplier had no card (by its tax ID; a receipt without tax ID, by its name), it is created.
+In: the expense "To review".
+Out: the confirmed expense, with its year and its register number; Expenses announces it
+(`expense.expense.confirmed` and, with a new supplier, `expense.supplier.created`). Confirming again an
+expense already confirmed changes nothing.
+If it fails: a missing datum shows under its field and nothing is confirmed. The supplier, the date
+and the total (or the VAT rows) are always needed; for an invoice, also the supplier's tax ID, the
+number and at least one VAT row. If it may be a duplicate, the warning of EXPENSE-F05 shows. An
+expense still being read: "This expense is still being read".
+Involved: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
+
+### EXPENSE-F05 Decide on a possible duplicate
+<!-- from WORKBOOK.md sha256:ea1da37e40ca -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expense review
+Steps:
+1. An invoice with the same supplier tax ID, the same number and the same year as another expense, or a
+   receipt without number with the same supplier, date and total, shows with the warning "Possible
+   duplicate" and the expenses it matches.
+2. The person picks "Discard" (EXPENSE-F07) or "It's another invoice", which confirms the expense all
+   the same.
+In: the expense and those that match it, confirmed or to review.
+Out: that of EXPENSE-F07 or that of EXPENSE-F04.
+If it fails: the same as EXPENSE-F04 and EXPENSE-F07.
+Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
+
+### EXPENSE-F06 Fill in by hand an expense that could not be read
+<!-- from WORKBOOK.md sha256:3dadc0356ce9 -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expense review
+Steps:
+1. In **Expenses**, tap an expense "To review" with no proposal: on top it says why it was not read.
+2. Fill in the form looking at the document and tap "Save" to go on later, or "Confirm".
+In: the expense "To review" with its reason.
+Out: the expense with the data written; Expenses announces it (`expense.expense.updated`), and on
+confirming, that of EXPENSE-F04.
+If it fails: the same as EXPENSE-F04.
+Involved: EXPENSE-F03, EXPENSE-F04
+
+### EXPENSE-F07 Discard an unconfirmed expense
+<!-- from WORKBOOK.md sha256:55c078be9dfc -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expense review
+Steps:
+1. In the review of an unconfirmed expense, tap "Discard": "Discard this expense and its document?"
+   shows.
+2. Tap "Discard" to confirm ("Cancel" deletes nothing). You are back on the list and the expense is
+   gone.
+In: an expense "Reading" or "To review".
+Out: the expense and its document, deleted; Expenses announces it (`expense.expense.discarded`). If it
+was being read, the reading that arrives afterwards does nothing.
+If it fails: a confirmed expense is not discarded: "This expense is already confirmed". If it no longer
+exists, "This expense no longer exists".
+Involved: EXPENSE-F05
+
+### EXPENSE-F08 Correct a confirmed expense
+<!-- from WORKBOOK.md sha256:4ca47f2b449a -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expense review
+Steps:
+1. Open a confirmed expense and change what is needed.
+2. Tap "Save". The expense keeps its register number; the balance, Files and the supplier update.
+In: the confirmed expense.
+Out: the corrected expense; Expenses announces it (`expense.expense.updated`). If the corrected tax ID
+has no card, the supplier is created (`expense.supplier.created`). Saving without changing anything
+announces nothing.
+If it fails: a confirmed expense cannot be left without a datum confirming needs (EXPENSE-F04): it
+shows under its field and nothing is saved.
+Involved: EXPENSE-F04, EXPENSE-F14
+
+### EXPENSE-F09 Mark an expense as paid
+<!-- from WORKBOOK.md sha256:ad65b02c56ab -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expenses, Expense review
+Steps:
+1. In the list or in the review of a pending expense, tap the paid button.
+2. The expense becomes "Paid" and no longer counts as pending payment.
+In: an unpaid expense.
+Out: the paid expense; Expenses announces it (`expense.expense.paid`). Marking again one already paid
+changes nothing. To leave it pending again, the expense is corrected (EXPENSE-F08).
+If it fails: an expense still being read: "This expense is still being read".
+Involved: EXPENSE-F08, EXPENSE-F12
+
+### EXPENSE-F10 See the expenses and the ones left to review
+<!-- from WORKBOOK.md sha256:9d1ee1115819 -->
+Status: done
+Actor: owner, administrator, manager, accountant
+Screen: Expenses
+Steps:
+1. Open **Expenses**: the list, newest first, 50 per page (up to 100).
+2. Tap "To review" to see only the queue, or search and filter.
+3. Tap an expense to open it.
+In: the business's expenses.
+Out: nothing saved.
+If it fails: "The expenses could not be loaded" with the reason and "Retry".
+Involved: EXPENSE-F04
+
+### EXPENSE-F11 See and correct a supplier
+<!-- from WORKBOOK.md sha256:ec11af9f7a2f -->
+Status: done
+Actor: owner, administrator, manager; the accountant only sees it
+Screen: Suppliers
+Steps:
+1. Open **Suppliers** and tap one: its name, its tax ID and its expenses.
+2. Change the name or the tax ID and tap "Save".
+In: the supplier.
+Out: the changed supplier; Expenses announces it (`expense.supplier.updated`). The expenses already
+registered keep the name and tax ID of their document.
+If it fails: a tax ID another supplier already has, "There is already a supplier with that tax ID"; an
+empty name shows under its field.
+Involved: EXPENSE-F04
+
+### EXPENSE-F12 See the balance of income and expenses
+<!-- from WORKBOOK.md sha256:3efbe4f4a47e -->
+Status: done
+Actor: owner, administrator, manager, accountant
+Screen: Balance
+Steps:
+1. Open **Balance** and pick the period: "This month", "Last month", "This quarter" or "This year".
+2. Look at the figures, the expenses by category and the next due dates.
+In: Invoicing's income (INVOICE-F45) and the confirmed expenses by their date.
+Out: nothing saved. The figures:
+- Income: Invoicing's for the period, without VAT.
+- Expenses: of each confirmed invoice, its bases; of each confirmed receipt, its total, because its VAT
+  is not deducted.
+- Result: income less expenses.
+- Output VAT (from Invoicing), input VAT (the VAT of the confirmed invoices, never of receipts) and their
+  difference, as an estimate: "VAT to pay" if the output VAT is larger, or "VAT to offset", as a
+  positive amount, if the input VAT is larger.
+- Pending payment: the total of the confirmed unpaid expenses, of any date, and how many they are.
+If it fails: "The balance could not be loaded" with the reason and "Retry".
+Involved: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
+
+### EXPENSE-F13 See the month's balance on the Home
+<!-- from WORKBOOK.md sha256:64ac23c8d253 -->
+Status: done
+Actor: owner, administrator, manager, accountant
+Screen: Home
+Steps:
+1. Open the **Home**: the balance panel of the month gives the income, the expenses and the result.
+2. Tap it to open the balance (EXPENSE-F12).
+In: the same as EXPENSE-F12, for this month.
+Out: nothing saved.
+If it fails: the panel says it could not be loaded, without covering the rest of the Home.
+Involved: EXPENSE-F12
+
+### EXPENSE-F14 See the expenses' documents in Files
+<!-- from WORKBOOK.md sha256:6e0da7333fce -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Files
+Steps:
+1. In **Files**, open the "Expenses" folder: one folder per year with "Received invoices" and
+   "Receipts".
+2. Each document is named with its date, its supplier and its number; open it, download it or tap
+   "Open the expense".
+In: the confirmed expenses and their documents; an unconfirmed expense does not show here.
+Out: nothing saved. Correcting an expense changes the name and the folder of its document without
+moving it in the store; discarding it deletes it.
+If it fails: the same as BASE-F72.
+Involved: BASE-F136, BASE-F72, EXPENSE-F08
+
+### EXPENSE-F15 Ask the assistant about the expenses and the balance
+<!-- from WORKBOOK.md sha256:ae43156f3c42 -->
+Status: done
+Actor: owner, administrator, manager, accountant
+Screen: the assistant
+Steps:
+1. Ask the assistant, for example "how much have I spent this quarter?", "which invoices do I have to
+   review?" or "what do I owe my suppliers?".
+2. Ask for a change, for example "mark Iberdrola's March invoice as paid": the assistant shows the card
+   and does it when you say yes.
+In: the expenses, the suppliers and the balance the person can see.
+Out: that of each flow it asks for (EXPENSE-F04, EXPENSE-F07, EXPENSE-F08, EXPENSE-F09, EXPENSE-F11).
+If it fails: the same as in each flow; without permission, the assistant does not offer what cannot be
+done.
+Involved: EXPENSE-F04, EXPENSE-F09, EXPENSE-F12
+
+### EXPENSE-F16 Pick up a reading left half-way
+<!-- from WORKBOOK.md sha256:da3cf99c8356 -->
+Status: done
+Actor: the system
+Screen: none
+Steps:
+1. Every minute in which some expense "Reading" has its reading time run out (the notice was lost, the
+   process stopped half-way or the assistant was busy), the Hub sends it to be read again as in
+   EXPENSE-F03, up to three times.
+2. With no expense "Reading", nothing is scheduled.
+In: the expenses "Reading" with their time run out.
+Out: that of EXPENSE-F03.
+If it fails: that of EXPENSE-F03; an expense already sent three times that never came back stays "To review"
+with "The assistant did not answer".
+Involved: EXPENSE-F03
+
+### EXPENSE-F17 Read a document again
+<!-- from WORKBOOK.md sha256:dcda040d9e70 -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Expense review
+Steps:
+1. On an expense "To review" that was not read because the assistant did not answer or because the
+   month's messages ran out, tap "Read again".
+2. The expense goes back to "Reading" and is read as in EXPENSE-F03.
+In: the expense "To review" with that reason.
+Out: the expense "Reading"; Expenses announces it (`expense.expense.updated`) and, when it ends, that of
+EXPENSE-F03. What was written by hand stays where the reading proposes nothing.
+If it fails: with another reason (a document that cannot be read), "This document cannot be read again:
+fill in the expense by hand".
+Involved: EXPENSE-F03, EXPENSE-F06
+
+## Services: what comes in and what goes out
+<!-- from WORKBOOK.md sha256:5862baf14624 -->
+
+### What it offers: queries (they read, they change nothing; all can be followed live)
+<!-- from WORKBOOK.md sha256:ba5465b139d3 -->
+
+| What it gives | Who can | Flows | Service |
+|---|---|---|---|
+| The expenses, with search, filters and pages (up to 100 per page) | view | F10, F15 | `expense.expense.list` |
+| A whole expense, with its VAT breakdown, its document and its possible duplicates | view | F04–F09, F15 | `expense.expense.get` |
+| An expense's document | view | F04, F14 | `expense.expense.file` |
+| The suppliers, with search and pages | view | F11, F15 | `expense.supplier.list` |
+| A supplier and how many expenses it has | view | F11, F15 | `expense.supplier.get` |
+| The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |
+| The expenses by category and the next due dates | view the balance | F12, F15 | `expense.balance.breakdown` |
+| The "Expenses" folder of Files | view | F14 | `expense.folder.list` |
+| When the oldest reading left half-way is due | the system | F16 | `expense.reading.next_resume` |
+
+### What it offers: actions (they change data)
+<!-- from WORKBOOK.md sha256:77845c347fbc -->
+
+| What it does | Who can | Flows | Service |
+|---|---|---|---|
+| Uploads a document and makes its expense "Reading"; the same file again returns the one that exists | manage | F01, F02 | `expense.expense.upload` |
+| Changes an expense (only what is sent) | manage | F06, F08, F15 | `expense.expense.update` |
+| Confirms an expense and gives it its register number | manage | F04, F05, F15 | `expense.expense.confirm` |
+| Deletes an unconfirmed expense and its document | manage | F05, F07, F15 | `expense.expense.discard` |
+| Marks an expense as paid | manage | F09, F15 | `expense.expense.mark_paid` |
+| Changes a supplier's name or tax ID | manage | F11, F15 | `expense.supplier.update` |
+| Sends a newly uploaded expense to be read | the system | F03 | `expense.reading.start` |
+| Keeps what was read, or the reason it was not | the system | F03 | `expense.reading.record` |
+| Sends again the readings left half-way | the system | F16 | `expense.reading.resume_due` |
+| Reads again an expense that was not read because the assistant did not answer or no messages were left | manage | F17 | `expense.reading.retry` |
+
+### What it announces
+<!-- from WORKBOOK.md sha256:253b5361d321 -->
+
+| Notice | When | What it carries | Service |
+|---|---|---|---|
+| Document uploaded | Uploading a new file | The expense (`id`) | `expense.expense.uploaded` |
+| Document read | The reading ends, with data or with its reason | The expense (`id`) | `expense.expense.read` |
+| Expense changed | Changing something of an expense, or reading it again | The expense (`id`) | `expense.expense.updated` |
+| Expense confirmed | Confirming | The expense (`id`) | `expense.expense.confirmed` |
+| Expense deleted unconfirmed | Discarding | The expense (`id`) | `expense.expense.discarded` |
+| Expense paid | Marking it as paid | The expense (`id`) | `expense.expense.paid` |
+| New supplier | Confirming or correcting an expense with a tax ID that has no card | The supplier (`id`) | `expense.supplier.created` |
+| Supplier changed | Changing its name or its tax ID | The supplier (`id`) | `expense.supplier.updated` |
+
+What each notice refreshes: the list and the review, with all those of the expense; the suppliers,
+with those of the supplier and the confirmation; the balance, with the confirmation, the change, the
+payment and the deletion, and with Invoicing's notices that change its income; the Files folder, with
+the confirmation, the change and the deletion.
+
+### What it reacts to and what it needs from other apps
+<!-- from WORKBOOK.md sha256:67d82db0e5c8 -->
+
+- It reacts to its own notice of a document uploaded to send it to be read (EXPENSE-F03).
+- It needs **Invoicing** (`requires`): the income without VAT and the output VAT of the balance come
+  from `invoice.invoice.revenue`, with the permissions of whoever asks.
+- It uses the plan's assistant, at erplora.com, to read the documents.
+
+### Who can do what
+<!-- from WORKBOOK.md sha256:b996be65706b -->
+
+| Permission | Owner | Administrator | Manager | Employee | Accountant | Service |
+|---|---|---|---|---|---|---|
+| See the expenses and the suppliers | yes | yes | yes | no | yes | `expense.view` |
+| Upload, review, confirm and discard expenses and change suppliers | yes | yes | yes | no | no | `expense.manage` |
+| See the balance of income and expenses | yes | yes | yes | no | yes | `expense.view_balance` |
+
+The balance shows the whole business's income only to whoever can see everyone's invoices and the
+business's figures (Invoicing).

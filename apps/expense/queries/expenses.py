@@ -1,0 +1,178 @@
+"""Reading the expenses (``READ ONLY``): the list with its review queue, one expense whole and its document; and the
+finders ``services`` reuses: an expense by its id, its detail and the expenses it may duplicate.
+
+A possible duplicate is another expense, read already, with the same supplier (its tax ID, or its name when it has
+none) and, with a number, the same number and year; a receipt without number, the same day and total.
+"""
+
+from uuid import UUID
+
+from django.db.models import Q, QuerySet
+from django.db.models.functions import Trim, Upper
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import NotFound
+from live.operations import INTERNAL, operation
+
+from apps.expense.models import Expense
+from apps.expense.schemas import ExpenseFileIn, ExpenseFileOut, ExpenseListIn, ExpenseOut, ExpensePage, ExpenseRefIn
+from base.files.names import served
+from base.text_search import contains_text
+
+VIEW = "expense.view"
+MANAGE = "expense.manage"
+VIEW_BALANCE = "expense.view_balance"
+#: Reading a document is the system's: no role holds it.
+SYSTEM = "expense.system"
+EXPENSE_GONE = _("This expense no longer exists.")
+
+
+@operation(
+    "expense.expense.list",
+    kind="query",
+    permission=VIEW,
+    input=ExpenseListIn,
+    output=ExpensePage,
+    expose_api=True,
+    ai={
+        "description": "Lists the invoices and receipts the business received, newest on top: who issued each, its "
+        "date, total, category, status (`reading`, `to_review` or `confirmed`) and whether it is settled; searches and "
+        "filters them, a page at a time.",
+        "asks": {
+            "en": ("which received bills are still waiting to be reviewed?", "show me this month's expenses"),
+            "es": ("¿qué gastos tengo por revisar?", "enséñame los gastos de este mes"),
+        },
+    },
+)
+def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
+    rows = _filtered(Expense.objects.all(), params).order_by("-created_at", "-id")
+    page = list(rows[params.offset : params.offset + params.limit])
+    flagged = _flagged(page)
+    for expense in page:
+        expense.possible_duplicate = expense.pk in flagged
+    return {"rows": page, "total": rows.count(), "limit": params.limit, "offset": params.offset}
+
+
+def _filtered(rows: QuerySet[Expense], params: ExpenseListIn) -> QuerySet[Expense]:
+    if params.search:
+        rows = rows.filter(contains_text(params.search, "supplier_name", "supplier_tax_id", "number"))
+    exact = {
+        "status": params.status,
+        "kind": params.kind,
+        "category": params.category,
+        "paid": params.paid,
+        "supplier_id": params.supplier_id,
+        "issue_date__gte": params.date_from,
+        "issue_date__lte": params.date_to,
+    }
+    return rows.filter(**{field: value for field, value in exact.items() if value is not None})
+
+
+@operation(
+    "expense.expense.get",
+    kind="query",
+    permission=VIEW,
+    input=ExpenseRefIn,
+    output=ExpenseOut,
+    ai={
+        "description": "Returns one received invoice or receipt by its id: who issued it and their tax ID, its "
+        "reference, dates, VAT breakdown (per rate: base, rate and VAT), withholding, total, category, whether it is "
+        "settled, its place in the register once confirmed, why it could not be read if so, and the expenses it may "
+        "repeat.",
+        "asks": {
+            "en": ("what VAT does that expense carry?", "which register entry did that expense get?"),
+            "es": ("¿qué IVA lleva ese gasto?", "¿qué registro le tocó a ese gasto?"),
+        },
+    },
+)
+def expense_get(ctx: OperationContext, data: ExpenseRefIn) -> dict:
+    return detail(find_expense(data.id))
+
+
+@operation(
+    "expense.expense.file",
+    kind="query",
+    permission=VIEW,
+    input=ExpenseFileIn,
+    output=ExpenseFileOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def expense_file(ctx: OperationContext, data: ExpenseFileIn) -> dict:
+    """The document as it was uploaded, described; the route streams its bytes."""
+    expense = find_expense(data.id)
+    return {**document_of(expense), "key": expense.file_key}
+
+
+def find_expense(expense_id: UUID, *, lock: bool = False) -> Expense:
+    """The expense ``expense_id``, its row locked until the end of the command's transaction when ``lock``."""
+    found = Expense.objects.filter(pk=expense_id)
+    expense = (found.select_for_update(of=("self",)) if lock else found).first()
+    if expense is None:
+        raise NotFound(str(EXPENSE_GONE))
+    return expense
+
+
+def document_of(expense: Expense) -> dict:
+    _content_type, preview = served(expense.file_key)
+    return {"name": expense.file_name, "content_type": expense.file_type, "size": expense.file_size, "preview": preview}
+
+
+def detail(expense: Expense) -> dict:
+    """``expense`` as ``expense.expense.get`` answers it."""
+    duplicates = possible_duplicates(expense)
+    return {
+        **{field.attname: getattr(expense, field.attname) for field in Expense._meta.concrete_fields},
+        "supplier": expense.supplier,
+        "vat_breakdown": list(expense.tax_lines.all()),
+        "duplicates": duplicates,
+        "possible_duplicate": bool(duplicates),
+        "document": document_of(expense),
+    }
+
+
+def possible_duplicates(expense: Expense) -> list[Expense]:
+    """The other expenses ``expense`` may duplicate, oldest first."""
+    key = duplicate_key(expense)
+    if key is None:
+        return []
+    return [other for other in _candidates([expense]) if other.pk != expense.pk and duplicate_key(other) == key]
+
+
+def _flagged(page: list[Expense]) -> set[UUID]:
+    """The expenses of ``page`` that may duplicate another, read with one query."""
+    keys: dict[tuple, set[UUID]] = {}
+    for expense in page:
+        key = duplicate_key(expense)
+        if key is not None:
+            keys.setdefault(key, set()).add(expense.pk)
+    flagged: set[UUID] = set()
+    for other in _candidates(page):
+        flagged |= keys.get(duplicate_key(other), set()) - {other.pk}
+    return flagged
+
+
+def _candidates(expenses: list[Expense]) -> QuerySet[Expense]:
+    numbers = {expense.number.strip().upper() for expense in expenses if expense.number}
+    days = {expense.issue_date for expense in expenses if not expense.number and expense.issue_date}
+    if not numbers and not days:
+        return Expense.objects.none()
+    return (
+        Expense.objects.exclude(status=Expense.Status.READING)
+        .annotate(number_key=Upper(Trim("number")))
+        .filter(Q(number_key__in=numbers) | Q(number="", kind=Expense.Kind.RECEIPT, issue_date__in=days))
+        .order_by("created_at", "id")
+    )
+
+
+def duplicate_key(expense: Expense) -> tuple | None:
+    """What two expenses share when one may be the other: never for one being read or with no supplier or date."""
+    tax_id, name = expense.supplier_tax_id.strip().upper(), expense.supplier_name.strip().casefold()
+    supplier = ("tax_id", tax_id) if tax_id else ("name", name) if name else None
+    if expense.status == Expense.Status.READING or supplier is None or expense.issue_date is None:
+        return None
+    if expense.number:
+        return (supplier, "number", expense.number.strip().upper(), expense.issue_date.year)
+    if expense.kind == Expense.Kind.RECEIPT:
+        return (supplier, "receipt", expense.issue_date, expense.total)
+    return None

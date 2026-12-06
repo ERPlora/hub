@@ -1,6 +1,7 @@
-"""erplora.com's assistant door for an automation's step (FLOW-F39): ``POST /internal/assistant/chat``, the turn
-answered at once, signed as every ``/internal`` call. What a failure is: retried when the SaaS says it can be
-(``retriable``, a rate limit, a door that could not be reached), up to three tries; final otherwise."""
+"""erplora.com's assistant door for the work nobody watches (an automation's step, FLOW-F39; the reading of an expense,
+EXPENSE-F03): ``POST /internal/assistant/chat``, the turn answered at once, signed as every ``/internal`` call. What a
+failure is: retried when the SaaS says it can be (``retriable``, a rate limit, a door that could not be reached), up to
+three tries; final otherwise."""
 
 import pytest
 
@@ -42,6 +43,34 @@ def test_a_turn_is_its_words_its_tools_and_its_continuation(gateway):
         "instructions": "Be brief",
         "continuation": "before",
     }
+
+
+def test_filling_offers_one_tool_and_obliges_the_model_to_answer_with_it(gateway):
+    gateway.reply(
+        CHAT,
+        json={"output": [{"type": "function_call", "call_id": "c1", "name": "record_expense", "arguments": "{}"}]},
+    )
+    tool = {"type": "function", "name": "record_expense", "description": "d", "parameters": {"type": "object"}}
+    answer = once.fill("a.erplora.com", messages=[{"role": "user", "content": "Hi"}], tool=tool, instructions="Read")
+    assert answer.calls[0]["name"] == "record_expense"
+    [seen] = gateway.sent(CHAT)
+    assert signed(seen)
+    assert (seen.body["tools"], seen.body["tool_choice"]) == ([tool], "record_expense")
+
+
+def test_filling_retries_what_waiting_may_mend(gateway):
+    gateway.reply(CHAT, status=502, json={"error": {"code": "assistant.provider_unavailable", "retriable": True}})
+    gateway.reply(CHAT, json={"output": []})
+    tool = {"type": "function", "name": "record_expense", "description": "d", "parameters": {"type": "object"}}
+    assert once.fill("a.erplora.com", messages=[], tool=tool, instructions="Read").calls == []
+    assert len(gateway.sent(CHAT)) == 2
+
+
+def test_without_a_tool_to_oblige_the_turn_says_nothing_of_it(gateway):
+    gateway.reply(CHAT, json={"output": []})
+    ask()
+    [seen] = gateway.sent(CHAT)
+    assert "tool_choice" not in seen.body
 
 
 @pytest.mark.parametrize(

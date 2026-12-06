@@ -36,10 +36,15 @@ def open_file(store: Storage, hub: uuid.UUID, path: str) -> File:
 def file_response(store: Storage, hub: uuid.UUID, described: dict, *, inline: bool) -> FileResponse:
     """The file ``described`` (by ``base.file.read``) for the person who asked: never cached, sandboxed if opened on
     its own, and an attachment unless it is a type that is safe to show and the page asked to show it."""
+    return streamed(open_file(store, hub, described["path"]), described, inline=inline)
+
+
+def streamed(opened: File, described: dict, *, inline: bool) -> FileResponse:
+    """The bytes of ``opened`` served as Files serves a file (its ``name``, ``content_type`` and ``preview`` described):
+    also for the documents an app keeps in the hub file store."""
     content_type = described["content_type"]
     response = FileResponse(
-        open_file(store, hub, described["path"]),
-        content_type="text/plain; charset=utf-8" if content_type == "text/plain" else content_type,
+        opened, content_type="text/plain; charset=utf-8" if content_type == "text/plain" else content_type
     )
     shown = inline and described["preview"] != ""
     response["Content-Disposition"] = f"{'inline' if shown else 'attachment'}; filename*=UTF-8''{quote(described['name'], safe='')}"
