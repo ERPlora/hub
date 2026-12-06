@@ -133,7 +133,10 @@ test('Spanish whole summaries and every capture at three sizes in light and dark
   await expect(page.getByTestId('help-current-screen')).toContainText('El color de cada mesa dice cómo está:');
   await expect(page.getByTestId('help-current-screen')).toContainText('Disponible');
   await expect(page.getByText('Ver más', { exact: true })).toHaveCount(0);
-  await expect(page.locator('[data-help-section="video"]')).toHaveCount(0);
+  const tour = page.locator('[data-help-section="video"]');
+  await expect(tour).toHaveCount(1);
+  await expect(tour.locator('.youtube-embed__poster')).toBeVisible();
+  await expect(tour.locator('iframe')).toHaveCount(0);
   await expect(content()).toHaveAttribute('lang', 'es');
 
   for (const size of SIZES) {
