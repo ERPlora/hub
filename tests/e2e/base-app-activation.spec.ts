@@ -52,6 +52,7 @@ import {
 import { openInside } from './router';
 import { menuApps } from './topbar';
 import { ensureIssuer, issuedIds } from './invoice-helpers';
+import { openedRow } from './opened-row';
 import { toastSaying } from './toast-helpers';
 
 hubAAroundTheFile();
@@ -480,7 +481,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       );
       await page.reload();
       await search(page, 'Printing');
-      await expect(state).toHaveText('Could not turn on');
+      // «Retry» takes the row's room on a phone: the state waits under the row.
+      await expect((await openedRow(page, appRow(page, PRINTING))).locator('[data-testid="apps-state"]')).toHaveText('Could not turn on');
       await snap(page, 'S3-failed', width);
       const retried = page.waitForResponse((answer) => answer.url().endsWith('/api/apps/retry'));
       await testid(page, `apps-row-${PRINTING}-retry`).click();

@@ -17,6 +17,7 @@ import { pickDay, pickTime } from './date-time-fields';
 import { cutLabels } from './field-labels';
 import { A, api, psql, shot, shown } from './helpers';
 import { FLOW_VIEWPORTS, ownerPage, pick, post, rowAction, settled } from './service-helpers';
+import { openedRow } from './opened-row';
 
 const TAG = 'E2E Apf';
 const RUN = Date.now().toString(36);
@@ -204,7 +205,8 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
         psql(`select row_to_json(a) from appointment_appointment a where customer_id = '${who.customer.id}' order by start limit 1`),
       ) as { id: string; number: string; status: string };
       expect(first.status).toBe('confirmed');
-      await expect(view.getByText(first.number).first()).toBeVisible();
+      // Its row, whatever columns the width leaves in it (on a phone its number waits under it).
+      await expect(view.locator(`[data-testid=appointment-list-row][data-id="${first.id}"]`)).toBeVisible();
       await capture(page, 'APPOINTMENT-F01');
       // The day's bar is one or two rows (three on a phone), never half the screen
       // above the first appointment, as the old agenda.
@@ -279,7 +281,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await capture(page, 'APPOINTMENT-F11');
       await remove.locator('[data-testid=appointment-delete-submit]').click();
       await expect.poll(() => psql(`select deleted_at is not null from appointment_appointment where id = '${third.id}'`)).toBe('t');
-      await expect(view.getByText(third.number)).toHaveCount(0);
+      await expect(view.locator(`[data-testid=appointment-list-row][data-id="${third.id}"]`)).toHaveCount(0);
 
       // APPOINTMENT-F17: «Charge» opens the appointment's check in the till, at the price booked.
       await rowAction(page, 'appointment-list', online.id, 'charge');
@@ -396,6 +398,8 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
         .toBe('17:00');
 
       // APPOINTMENT-F15: paused and reactivated with «Active», then deleted (asked first); what was booked stays.
+      // Where «Active» does not fit the row (a phone), its switch waits under it.
+      await openedRow(page, view.locator(`[data-testid=appointment-series-row][data-id="${series}"]`));
       const toggle = view.locator(`[data-testid=appointment-series-toggle-${series}]`);
       await toggle.click();
       await expect.poll(() => psql(`select is_active from appointment_recurring where id = '${series}'`)).toBe('f');

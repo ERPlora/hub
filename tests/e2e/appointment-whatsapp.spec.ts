@@ -19,6 +19,7 @@ import { cardDeletes } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { confirmDialog, parkedEvent, signedIn } from './flow-helpers';
 import { capture, psql, shown } from './helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { chats, relay } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { post } from './service-helpers';
@@ -184,9 +185,9 @@ for (const viewport of VIEWPORTS) {
 
       // In the Diary, on its day and at its time, waiting for the salon.
       const row = await diaryRow(page, id);
-      await expect(row).toContainText('10:00');
-      await expect(row).toContainText('Pending');
-      await expect(row).toContainText(CUSTOMER);
+      await expectInOpenedRow(page, row, async (opened) => {
+        for (const text of ['10:00', 'Pending', CUSTOMER]) await expect(opened.getByText(text).first()).toBeVisible(ONE_LOOK);
+      });
       await row.scrollIntoViewIfNeeded();
       await noHorizontalScroll(page, viewport.label);
       await settled(page);
