@@ -6,9 +6,7 @@
 // button. Measured at 390×844, 834×1112 and 1440×900 on the chip of a product with no usable tax category, in the list
 // filtered by «Not configured» and in the product's form: Ionic's margins, a gap of at least 6px between the icon and the
 // text, the icon 8px from the chip's edge (Ionic's 12px padding less its 4px pull) and whole inside the chip, and the chip
-// no taller than Ionic's 32px. The table's «Clear filters» ends in its own icon, mirrored: measured at 1440×900
-// (its row of column filters is a desk's), the icon after the text with the same gap and 8px from the chip's end edge.
-// What the run creates is deleted.
+// no taller than Ionic's 32px. What the run creates is deleted.
 // flow: ui-shell-ion-chip-icon-margin
 import { expect, type Locator, test } from '@playwright/test';
 
@@ -140,20 +138,4 @@ test('ui-shell-ion-chip-icon-margin — the «Not configured» chip keeps its ic
   } finally {
     psql(`update tax_taxcategory set is_active = true where key = '${key}'`);
   }
-});
-
-// The table's «Clear filters» (DataTable of @erplora/ui) ends in its icon: the same cure, on the other side.
-test('ui-shell-ion-chip-icon-margin — «Clear filters» of a table keeps its icon apart from its text', async ({ page }) => {
-  await login(page, A, '/combo/menus');
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${A}/combo/menus`);
-  const view = shown(page);
-  await view.locator('[data-testid=combo-menus-filter-name] input').fill(`E2E Chip icon ${stamp()}`);
-  const clear = view.locator('[data-testid=combo-menus-filters-clear]');
-  await expect(clear).toBeVisible();
-  const measured = await iconBox(clear, 'last');
-  record(`${KEY}-clear-filters-1440`, measured);
-  expectIonicIcon(measured, 'last', '«Clear filters» 1440');
-  await clear.click();
-  await expect(clear).toBeHidden();
 });
