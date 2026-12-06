@@ -41,7 +41,7 @@ describe('ExpenseList', () => {
     ]);
     expect(s.prop<{ key: string; align?: string }[]>('columns').filter((column) => ['base', 'vat', 'total'].includes(column.key)).map((column) => column.align)).toEqual(['right', 'right', 'right']);
     expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'status')?.minWidth).toBe('8rem');
-    expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'supplier_name')?.minWidth).toBeUndefined();
+    expect(s.prop<{ key: string; width?: string }[]>('columns').find((column) => column.key === 'supplier_name')?.width).toBe('minmax(11rem, 1.4fr)');
     expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'number')?.minWidth).toBeUndefined();
     expect(s.wrapper.get('.data-table__identity-title').text()).toBe('Iberdrola');
     expect(s.wrapper.get('[data-testid="expense-number"]').classes()).toContain('expense-list__wrap');

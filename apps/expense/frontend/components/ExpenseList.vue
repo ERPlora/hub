@@ -76,7 +76,7 @@ watch(() => route.query, () => {
 
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   { key: 'registry', label: t('expense.list.registry'), cell: 'registry' },
-  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high' },
+  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', width: 'minmax(11rem, 1.4fr)' },
   { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 'low' },
   { key: 'issue_date', label: t('expense.list.date'), cell: 'date' },
   { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 'low' },
@@ -302,16 +302,6 @@ async function send(files: File[]): Promise<void> {
   text-overflow: clip;
   white-space: normal;
   word-break: normal;
-}
-@media (min-width: 640px) {
-  .expense-list :deep(.data-table__identity) {
-    gap: 6px;
-  }
-  .expense-list :deep(.data-table__identity-icon) {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
-  }
 }
 .expense-list__reading {
   margin: 0 0 8px;
