@@ -45,7 +45,7 @@ interface Box {
 
 /** Where a record's status pill and its «Corrected» sit, in its row or, where the status waits under the row, in the
  *  opened row: the pill inside the link and the link's own box. */
-export async function correctionCell(page: Page, row: Locator): Promise<{ status: Box; pill: Box; link: Box; underline: boolean }> {
+export async function correctionCell(page: Page, row: Locator): Promise<{ status: Box; pill: Box; link: Box; underline: boolean; gap: number }> {
   const inRow = (await row.locator('[data-testid=verifactu-records-status]').count()) > 0;
   return (inRow ? row : await openRowUnder(page, row)).evaluate((element) => {
     const box = (found: Element | null | undefined) => {
@@ -54,8 +54,11 @@ export async function correctionCell(page: Page, row: Locator): Promise<{ status
       return { x, y, width, height };
     };
     const link = element.querySelector('[data-testid=verifactu-records-correction-corrected]');
+    const status = element.querySelector('[data-testid=verifactu-records-status]');
     return {
-      status: box(element.querySelector('[data-testid=verifactu-records-status]')),
+      // The cell's own gap between what it holds, across and down.
+      gap: parseFloat(getComputedStyle(status?.parentElement ?? element).columnGap) || 0,
+      status: box(status),
       pill: box(link?.querySelector('.status-pill')),
       link: box(link),
       underline: link ? getComputedStyle(link).textDecorationLine !== 'none' : false,
@@ -73,11 +76,11 @@ export function clippingAncestor(element: Element): string | null {
   return null;
 }
 
-/** hub#865 - The status and «Corrected» 4px apart, side by side and centred on one line (a wide cell) or one under the
- *  other from the same left edge (a narrow cell); the link as tall as its pill, never a line of text around it that
- *  drops the pill below the status. */
+/** The status and «Corrected» apart by the cell's own gap, side by side and centred on one line (a wide cell) or one
+ *  under the other from the same left edge (a narrow cell); the link as tall as its pill, never a line of text around
+ *  it that drops the pill below the status. */
 export function expectCorrectionBeside(
-  { status, pill, link, underline }: { status: Box; pill: Box; link: Box; underline: boolean },
+  { status, pill, link, underline, gap: apart }: { status: Box; pill: Box; link: Box; underline: boolean; gap: number },
   at: string,
 ): 'side by side' | 'stacked' {
   const boxes = `${at}: ${JSON.stringify({ status, pill, link })}`;
@@ -85,11 +88,11 @@ export function expectCorrectionBeside(
   const sideBySide = status.y < pill.y + pill.height && pill.y < status.y + status.height;
   if (sideBySide) {
     const gap = pill.x - (status.x + status.width);
-    expect(Math.abs(gap - 4), `side by side, 4px apart (${boxes})`).toBeLessThanOrEqual(1);
+    expect(Math.abs(gap - apart), `side by side, ${apart}px apart (${boxes})`).toBeLessThanOrEqual(1);
     expect(Math.abs(status.y + status.height / 2 - (pill.y + pill.height / 2)), `centred on one line (${boxes})`).toBeLessThanOrEqual(1);
   } else {
     const gap = pill.y - (status.y + status.height);
-    expect(Math.abs(gap - 4), `one under the other, 4px apart (${boxes})`).toBeLessThanOrEqual(1);
+    expect(Math.abs(gap - apart), `one under the other, ${apart}px apart (${boxes})`).toBeLessThanOrEqual(1);
     expect(Math.abs(pill.x - status.x), `from the same left edge (${boxes})`).toBeLessThanOrEqual(0.5);
   }
   expect(Math.abs(link.height - pill.height), `the link is as tall as its pill (${boxes})`).toBeLessThanOrEqual(0.5);

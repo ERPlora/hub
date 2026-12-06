@@ -16,6 +16,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture, psql, REPO_DIR, shown } from './helpers';
 import { parkedEvent, signedIn } from './flow-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { chats, relay } from './provider-helpers';
 import { guestRowInTheBook, madridDay } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
@@ -120,7 +121,7 @@ for (const viewport of VIEWPORTS) {
       const row = await bookRow(page);
       await expect(row).toHaveCount(1);
       await expect(row).toContainText('9:30 PM');
-      await expect(row).toContainText('Pending');
+      await expectInOpenedRow(page, row, (opened) => expect(opened.filter({ hasText: 'Pending' }).first()).toBeVisible(ONE_LOOK));
       expect(psql(`select time::text || ' ' || guest_phone from reservation_reservation where guest_phone = '${phone}'`)).toBe(`21:30:00 ${phone}`);
 
       // The inbox shows the list and her «el 2» in her conversation.
