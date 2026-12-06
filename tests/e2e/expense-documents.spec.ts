@@ -107,7 +107,7 @@ async function captureConfirmed(page: Page, size: { width: number; scheme: strin
   await expect(shown(page).getByTestId('expense-confirm')).toHaveCount(0);
   if (!corrected) {
     const edit = page.getByTestId('expense-edit');
-    if (!await edit.isVisible()) await page.getByTestId('topbar-more').click();
+    if (!await edit.isVisible()) await shown(page).getByTestId('topbar-more').click();
     await edit.click();
     await shown(page).getByTestId('expense-form-number').locator('input').fill('E2E-2026-01-EDIT');
     await shown(page).getByTestId('expense-save').click();
