@@ -4,7 +4,10 @@
 import { expect, test } from '@playwright/test';
 
 import { act, DOCX, item, SAMPLE, upload, VIEWPORTS, wipe, XLSX } from './base-files-helpers';
-import { A, capture, horizontalOverflow, hostPage } from './helpers';
+import { capture } from './captures';
+import { hostPage } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { A } from './stack';
 
 test.describe.configure({ mode: 'serial' });
 

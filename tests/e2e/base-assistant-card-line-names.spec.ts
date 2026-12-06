@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 
 import { VIEWPORTS } from './assistant-card-helpers';
 import { askForACard, cancel, cancelAtComputerSize, captureStill, card, leave, openPanelAtTheDesk, openPanelInSpanish, signedInWith } from './assistant-panel';
-import { horizontalOverflow } from './helpers';
+import { horizontalOverflow } from './page-on-view';
 import { panelSpec } from './provider-helpers';
 import { post } from './service-helpers';
 

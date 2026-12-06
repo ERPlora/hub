@@ -3,7 +3,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { panel } from './assistant-panel';
-import { A, login, shown, untilStill } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 
 export const TOOL = 'invoice_sheet_propose';
 

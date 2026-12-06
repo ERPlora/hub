@@ -11,7 +11,13 @@
 // fails.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { openTillCart } from './sale-helpers';
 import { cleanUp as cleanServices, named, noHorizontalScroll, pick, post, settled } from './service-helpers';
 import { dropCountryRules } from './tax-helpers';

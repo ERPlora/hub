@@ -10,7 +10,9 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { cardSpec } from './assistant-card-helpers';
 import { answers, ask, openPanelAtTheDesk, ownerIn, shots } from './assistant-panel';
-import { A, api, psql } from './helpers';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
 
 const TAG = 'E2E Handed';

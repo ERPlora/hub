@@ -9,7 +9,9 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cutLabels } from './field-labels';
 import { deleteFlowsNamed, filterList, manualFlow, signedIn } from './flow-helpers';
-import { capture, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
 import { noHorizontalScroll } from './schedule-helpers';
 import { WINDOW_SIZES } from './screen';
 

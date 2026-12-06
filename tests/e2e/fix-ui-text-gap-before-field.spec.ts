@@ -9,7 +9,13 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { cleanUp, createCard, e2eName, inputOf, spanishMobile } from './customer-helpers';
 import { expectRoomOverLabel, expectTextClearOfLabel } from './field-labels';
-import { A, capture, hostPage, login, psql, saveSessionForTheSweep, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { hostPage, login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { presentedDialog } from './inventory-helpers';
 import { bookingOn, cleanUpTagged, guestRowInTheBook, madridDay } from './reservation-helpers';
 import { WINDOW_SIZES as SIZES } from './screen';

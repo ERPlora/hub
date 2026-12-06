@@ -26,7 +26,11 @@ import {
   seedRealProviders,
   TURN_MS,
 } from '../assistant-real';
-import { A, api, ARTIFACTS, capture, login } from '../helpers';
+import { capture } from '../captures';
+import { api } from '../hub-api';
+import { login } from '../login';
+import { ARTIFACTS } from '../paths';
+import { A } from '../stack';
 
 test.skip(process.env.QA_REAL_PROVIDER !== '1', 'QA with the real model: QA_REAL_PROVIDER=1 (tests/e2e/README.md)');
 

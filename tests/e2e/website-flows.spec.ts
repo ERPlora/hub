@@ -8,7 +8,13 @@
 // typing regression stay in website.spec.ts; the deeper cases of each flow live in the app's pytest and Vitest suites.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, MAIL_DIR, OWNER, psql, SAAS, THREE_SIZES, topbarApps } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { horizontalOverflow, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { MAIL_DIR, OWNER } from './saas-sign-in';
+import { A, SAAS } from './stack';
+import { topbarApps } from './topbar';
 import { readMailCode } from './mail';
 import {
   atRest,

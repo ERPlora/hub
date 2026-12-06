@@ -9,7 +9,11 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { askForACard, card, decide, lastAnswer, openPanelAtTheDesk, panel } from './assistant-panel';
-import { A, api, login, psql, shown } from './helpers';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { a4, cleanInvoices, countPrints, issuedIds, openInvoice, readyToInvoice } from './invoice-helpers';
 import { fleetShots, printersBackOn, printersOff } from './printing-helpers';
 import { panelSpec } from './provider-helpers';

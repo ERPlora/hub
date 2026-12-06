@@ -11,7 +11,12 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { answers, box, cancel, card, panel, receipts, send } from './assistant-panel';
 import { DICTATION } from './assistant-provider';
-import { A, capture, EMPLOYEE, login, shot, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
+import { capture, shot } from './captures';
+import { login } from './login';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { chats, panelSpec } from './provider-helpers';
 import { toastSaying } from './toast-helpers';
 

@@ -3,7 +3,8 @@
 // creates (named «E2E …»), and the waits of the two screens. A row action is service-helpers.ts's `rowAction`.
 import { expect, type Page } from '@playwright/test';
 
-import { horizontalOverflow, psql, shown } from './helpers';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
 
 /** The three sizes of a flow's screenshots: a phone, a tablet and a desk. */
 export const VIEWPORTS = [
@@ -73,5 +74,5 @@ export async function noHorizontalScroll(page: Page, label: string): Promise<voi
     .toBeLessThanOrEqual(0);
 }
 
-/** Waits until nothing moves and the page is painted: helpers.ts's, the one every spec takes. */
-export { settled } from './helpers';
+/** Waits until nothing moves and the page is painted: still.ts's, the one every spec takes. */
+export { settled } from './still';

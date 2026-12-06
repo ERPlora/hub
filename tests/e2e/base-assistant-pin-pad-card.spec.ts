@@ -8,7 +8,8 @@ import { expect, test } from '@playwright/test';
 
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, captureConfirmation, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api } from './helpers';
+import { api } from './hub-api';
+import { A } from './stack';
 
 cardSpec([], () => undefined);
 

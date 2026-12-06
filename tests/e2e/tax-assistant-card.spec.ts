@@ -11,7 +11,10 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cleanUp, createRule, freshCategory, rulesOf } from './tax-helpers';
 
 /** A business is born with every app off. */

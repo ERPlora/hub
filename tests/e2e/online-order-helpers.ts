@@ -6,7 +6,12 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page } fr
 
 import { cardDeletes } from './customer-helpers';
 import { pickTime } from './date-time-fields';
-import { A, api, login, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
 import { drawerOff, restoreDrawer } from './sale-helpers';

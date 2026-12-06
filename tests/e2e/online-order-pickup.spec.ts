@@ -8,7 +8,10 @@
 import { expect, test } from '@playwright/test';
 
 import { pickTime } from './date-time-fields';
-import { A, psql, saveSessionForTheSweep, shown } from './helpers';
+import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   addDishAndOpenTheOrder,
   endPhoneRun,

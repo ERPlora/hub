@@ -11,7 +11,11 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, decide, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, psql, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { createProduct, stamp } from './inventory-helpers';
 import { post } from './service-helpers';
 

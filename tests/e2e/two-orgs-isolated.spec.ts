@@ -3,7 +3,11 @@
 // and nowhere in a's.
 import { type Page, expect, test } from '@playwright/test';
 
-import { A, B, hostPage, psql, record, shot, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { hostPage } from './login';
+import { psql } from './psql';
+import { A, B } from './stack';
 import { createViaPage, listReady, row, rowNames, watchForRow } from './demo-items';
 
 const QUIET_MS = 2000;

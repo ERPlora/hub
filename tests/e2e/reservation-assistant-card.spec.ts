@@ -8,7 +8,10 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 import { askedFor, cardSpec, datumOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { createCard, cleanUp as customersCleanUp } from './customer-helpers';
-import { A, api, capture, psql } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import { post } from './service-helpers';
 
 const NEEDED = ['customer', 'tax', 'sale', 'table', 'schedule', 'reservation'];

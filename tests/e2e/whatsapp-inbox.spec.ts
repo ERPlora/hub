@@ -19,7 +19,13 @@ import { execFileSync } from 'node:child_process';
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanUpCards } from './customer-helpers';
-import { A, capture, EMPLOYEE, hostPage, HUB_DIR, login, psql, SAAS, shot, shown, testid } from './helpers';
+import { capture, shot } from './captures';
+import { hostPage, login } from './login';
+import { shown, testid } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A, SAAS } from './stack';
 import { filterBy, FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
 import {
   cleanUp,

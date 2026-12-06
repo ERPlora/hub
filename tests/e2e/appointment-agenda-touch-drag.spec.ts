@@ -7,7 +7,11 @@ import { type CDPSession, expect, type Locator, type Page, test } from '@playwri
 
 import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { pickDay } from './date-time-fields';
-import { A, capture, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { post } from './service-helpers';
 
 const TAG = 'E2E Finger';

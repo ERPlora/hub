@@ -6,7 +6,12 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { addDrawerNamed } from './cash-register-helpers';
-import { A, api, capture, login, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { rowAction } from './service-helpers';
 import { dialog } from './inventory-helpers';
 import { stamp } from './sale-helpers';

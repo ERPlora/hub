@@ -9,20 +9,13 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { appRowsCopy, bounceTasks } from './app-rows-helpers';
-import { appNote, expectSwitch, flipApp } from './apps-switch-helpers';
-import {
-  A,
-  api,
-  appRow,
-  hostPage,
-  psql,
-  registerBusinessIn,
-  type Registration,
-  registrationOf,
-  shown,
-  signedInSpanish,
-  testid,
-} from './helpers';
+import { appNote, appRow, expectSwitch, flipApp } from './apps-switch-helpers';
+import { registerBusinessIn, type Registration, registrationOf } from './business';
+import { api } from './hub-api';
+import { hostPage, signedInSpanish } from './login';
+import { shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { settledCapture } from './screen';
 
 const KEY = 'FIX-HUB-APPS-REFUSED-OUTSIDE-SPAIN';

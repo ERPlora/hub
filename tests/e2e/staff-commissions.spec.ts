@@ -15,7 +15,13 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { cleanUp as cleanCustomers, createCard, e2eName } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { A, api, capture, EMPLOYEE, psql, saveSessionForTheSweep, scrolledTo, shot, shown } from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
+import { scrolledTo, shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';

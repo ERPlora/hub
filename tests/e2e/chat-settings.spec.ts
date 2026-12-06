@@ -8,7 +8,9 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { connectAccount, FAKE_MAIL, forgetAccounts, ownerAt, readMailboxes } from './email-inbox-helpers';
-import { A, capture, shown } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import {
   atEachSize,
   BUSINESS,

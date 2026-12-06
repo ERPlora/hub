@@ -11,7 +11,7 @@ import { type BrowserContext, test } from '@playwright/test';
 
 import { askedFor, cardSpec, literally, seenUnder } from './assistant-card-helpers';
 import { openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { psql } from './helpers';
+import { psql } from './psql';
 import { createProduct, post, stamp } from './pricing-helpers';
 
 const KEY = 'FIX-HUB-ASSISTANT-CARD-COUNTS-LISTS';

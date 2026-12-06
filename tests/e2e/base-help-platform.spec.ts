@@ -3,7 +3,12 @@
 // «?» where there is no help to show.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, EMPLOYEE, horizontalOverflow, hostPage, saveSessionForTheSweep, settled, signedInSpanish, testid } from './helpers';
+import { capture } from './captures';
+import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
+import { horizontalOverflow, testid } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { settled } from './still';
 
 const DESK = { width: 1440, height: 900 };
 const TABLET = { width: 820, height: 1180 };

@@ -17,7 +17,9 @@ import {
   startDeviceNotices,
   tapNotification,
 } from './device-notice-helpers';
-import { psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { FLOW_VIEWPORTS, ownerPage, post, settled } from './service-helpers';
 
 const TAG = 'E2E Apn';

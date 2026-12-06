@@ -9,7 +9,12 @@
 // which `cleanInventory()` removes.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { A, api, horizontalOverflow, psql, shot, shown, untilStill } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { boardWidget, panelError, panelTitle, panelValue, setupStep, spanishOwnerWithPanels as spanishOwner } from './home-helpers';
 import { cleanInventory, createProduct, stamp, VIEWPORTS } from './inventory-helpers';
 

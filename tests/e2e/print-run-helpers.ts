@@ -4,7 +4,8 @@
 import type { Browser } from '@playwright/test';
 
 import { forgetSessions } from './cash-session-helpers';
-import { A, login } from './helpers';
+import { login } from './login';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { printersBackOn, printersOff } from './printing-helpers';

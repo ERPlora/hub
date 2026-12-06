@@ -21,7 +21,9 @@
 // Captured in three sizes.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, login, SAAS, shown } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A, SAAS } from './stack';
 import { capturedAtSizes, FLOW_VIEWPORTS, settled } from './service-helpers';
 import { CODE, EXPIRED_CODE, type GraphCall, NUMBER_ID, SHOWN_NAME, WABA_ID } from './whatsapp-graph-answers';
 import type { GraphThread } from './whatsapp-graph-thread';

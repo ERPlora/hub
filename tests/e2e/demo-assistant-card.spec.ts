@@ -9,7 +9,10 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { AN_ID, cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, capture, psql, untilStill } from './helpers';
+import { capture } from './captures';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { createItem, itemDetail } from './demo-items';
 
 /** A business is born with every app off. */

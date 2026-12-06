@@ -15,7 +15,11 @@ import { aMonday, salonCleanUp } from './appointment-helpers';
 import { cardDeletes } from './customer-helpers';
 import { pickDay, pickTime } from './date-time-fields';
 import { cutLabels } from './field-labels';
-import { A, api, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { FLOW_VIEWPORTS, ownerPage, pick, post, rowAction, settled } from './service-helpers';
 
 const TAG = 'E2E Apf';

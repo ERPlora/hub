@@ -3,7 +3,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { VIEWPORTS } from './base-home-helpers';
-import { A, hostPage } from './helpers';
+import { hostPage } from './login';
+import { A } from './stack';
 import { boardValue } from './home-helpers';
 import { countLiveOpens, isLiveStream } from './live-streams';
 

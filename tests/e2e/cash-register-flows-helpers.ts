@@ -4,7 +4,11 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { forgetSessions } from './cash-session-helpers';
-import { A, api, hostPage, psql, shown } from './helpers';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { createProduct, type Product } from './inventory-helpers';
 import { cleanDocumentsOf, stamp } from './sale-helpers';
 

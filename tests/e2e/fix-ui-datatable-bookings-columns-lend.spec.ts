@@ -4,7 +4,13 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { A, capture, psql, record, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture, record } from './captures';
+import { signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cardDeletes } from './customer-helpers';
 import { ownerPage, post } from './service-helpers';
 import { expectWhole, steady } from './table-columns';

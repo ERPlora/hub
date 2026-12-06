@@ -5,7 +5,14 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { forgetSessions } from './cash-session-helpers';
-import { A, api, capture, EMPLOYEE, horizontalOverflow, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { openCharge } from './sale-charge-helpers';
 import { addToTill, chargeByApi, cleanSales, drawerOff, restoreDrawer } from './sale-helpers';

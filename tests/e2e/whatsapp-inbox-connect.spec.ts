@@ -14,7 +14,10 @@
 // Each in three sizes. What it creates is deleted.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, SAAS, shot, shown } from './helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A, SAAS } from './stack';
 import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
 import { cleanUp, metaGraph, pushChannel, restorePhoto, seedErplora } from './whatsapp-helpers';
 

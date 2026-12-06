@@ -14,7 +14,10 @@ import { cardSpec, datumOf, fieldsOf, literally, seenAtEachSize, VIEWPORTS } fro
 import { answers, cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { NOT_DONE } from './assistant-provider';
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { A, api, capture, psql } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import { post } from './service-helpers';
 
 /** A business is born with every app off; Online booking requires the diary and what the diary requires. */

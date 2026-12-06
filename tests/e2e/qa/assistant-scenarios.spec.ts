@@ -34,7 +34,11 @@ import { cardLine, scenarioTurn } from '../assistant-scenario-turn';
 import { answerChoice } from '../assistant-seed';
 import { madridToday } from '../assistant-setup';
 import { copyCountStatement, dropCopyStatements, onServer, restoreStatements, snapshotStatements } from '../assistant-snapshot';
-import { A, ARTIFACTS, capture, HUB_DIR, hostPage, psql, REPO_DIR } from '../helpers';
+import { capture } from '../captures';
+import { hostPage } from '../login';
+import { ARTIFACTS, HUB_DIR, REPO_DIR } from '../paths';
+import { psql } from '../psql';
+import { A } from '../stack';
 
 const REAL = process.env.QA_REAL_PROVIDER === '1';
 const GOLDEN = process.env.QA_SCENARIOS_GOLDEN === '1';

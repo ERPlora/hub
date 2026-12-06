@@ -10,7 +10,12 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile, type Card } from './customer-helpers';
-import { A, horizontalOverflow, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { hostPage, login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { settled } from './service-helpers';
 
 const KEY = 'FIX-HUB-CUSTOMER-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';

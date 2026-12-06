@@ -11,7 +11,11 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { dayAsShown, pickDay } from './date-time-fields';
-import { A, login, record, shot, shown, signedInSpanish, untilStill } from './helpers';
+import { record, shot } from './captures';
+import { login, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 
 const KEY = 'FIX-UI-DATATABLE-DATERANGE-ICON-CLIPS-PLACEHOLDER';
 const TABLE = 'payment-payments';

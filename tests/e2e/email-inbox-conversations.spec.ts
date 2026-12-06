@@ -8,7 +8,7 @@
 // the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { shown } from './helpers';
+import { shown } from './page-on-view';
 import { eachSpecOwnsTheInbox, ownerAt, sentEmails } from './email-inbox-helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS } from './service-helpers';
 

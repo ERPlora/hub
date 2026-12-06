@@ -10,7 +10,12 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { AN_ID, VIEWPORTS as FLEET_SIZES } from './assistant-card-helpers';
-import { A, api, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanUp as cleanCustomers, createCard, e2eName } from './customer-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { cleanDocumentsOf, shots } from './sale-helpers';

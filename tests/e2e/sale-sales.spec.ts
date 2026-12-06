@@ -10,7 +10,12 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { pickDay } from './date-time-fields';
-import { A, api, capture, login, saveSessionForTheSweep, shot, shown, signedInSpanish, untilStill } from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { rowAction } from './service-helpers';
 import { cleanInventory, createProduct, pick } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';

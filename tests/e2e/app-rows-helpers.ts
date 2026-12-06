@@ -4,7 +4,9 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { WORKER_START_TIMEOUT_MS } from './global-setup';
-import { A, api, psql } from './helpers';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import { openShell, type Shell } from './manage-shell';
 
 /** What writes `a`'s apps by hand (`base_appactivation`, or control's `base_hub.schema_apps`): it runs `sql` (`psql`)

@@ -9,7 +9,12 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import type { Provider } from './assistant-provider';
 import { ask, askForACard, cancel, captureStill, card, confirmedCard, type SentCard } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
-import { A, api, horizontalOverflow, login, shot, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { A } from './stack';
 import { seededProvider } from './provider-helpers';
 
 /** An id as a schema's `format: uuid` takes it: never on a card. */

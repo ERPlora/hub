@@ -7,7 +7,9 @@
 import { expect, test } from '@playwright/test';
 
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
-import { capture, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
 import { noHorizontalScroll } from './schedule-helpers';
 
 const KEY = 'ui-122-selection-count';

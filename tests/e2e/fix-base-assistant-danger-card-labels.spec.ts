@@ -13,7 +13,9 @@ import { expect, test } from '@playwright/test';
 
 import { cardSpec, thisDeviceNamed } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, captureConfirmation, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, THREE_SIZES as VIEWPORTS } from './helpers';
+import { api } from './hub-api';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { cleanRoom } from './sale-helpers';
 
 const KEY = 'FIX-HUB-BASE-ASSISTANT-DANGER-CARD-CALLS-THE-RECORD-BY-ITS-FIELD-NAME';

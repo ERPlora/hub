@@ -31,7 +31,14 @@ import {
 } from './action-center';
 import { openForACut, salonCleanUp } from './appointment-helpers';
 import { cardDeletes } from './customer-helpers';
-import { A, api, capture, clearItems, horizontalOverflow, login, psql, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { clearItems } from './demo-items';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { spanishContext, spanishHome } from './home-helpers';
 import { cleanInventory, type Product, VIEWPORTS } from './inventory-helpers';
 import { type IssuerOut, issuerNow, parkIssuer, unparkIssuer } from './invoice-helpers';

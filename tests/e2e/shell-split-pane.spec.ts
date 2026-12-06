@@ -7,9 +7,13 @@ import { type Locator, type Page, expect, test } from '@playwright/test';
 
 import { openUserCard } from './access-door';
 import { customersReady } from './customer-helpers';
-import { A, login, MY_APPS_DOOR, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady } from './demo-items';
-import { expectTitleCentred, openApps } from './topbar';
+import { expectTitleCentred, MY_APPS_DOOR, openApps } from './topbar';
 
 const VIEWPORTS = {
   phone: { label: '390', width: 390, height: 844 },

@@ -3,7 +3,7 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 
 import { cutInPicker, openPicker, pickTime, timeAsShown } from './date-time-fields';
-import { shown } from './helpers';
+import { shown } from './page-on-view';
 import { ownerPage } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 

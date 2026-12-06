@@ -8,7 +8,8 @@ import { type Page, expect, test } from '@playwright/test';
 import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { spanishMobile } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { A, shown } from './helpers';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { stamp } from './sale-helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS, ownerPage, post, rowAction } from './service-helpers';
 

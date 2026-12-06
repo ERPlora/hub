@@ -5,7 +5,9 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { panel } from './assistant-panel';
-import { A, hostPage, shown, signedInSpanish, THREE_SIZES } from './helpers';
+import { hostPage, signedInSpanish } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 import { openAssistant, topbarMore } from './topbar';
 
 const [PHONE, TABLET, DESK] = THREE_SIZES;

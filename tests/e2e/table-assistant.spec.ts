@@ -13,7 +13,11 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 import { NOT_DONE } from './assistant-provider';
 import { cardSpec } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, card, decide, lastAnswer, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cleanRoom } from './sale-helpers';
 
 const KEY = 'FIX-HUB-TABLE-ASSISTANT-CARD-LEAVES-OUT-ITS-RECORDS';

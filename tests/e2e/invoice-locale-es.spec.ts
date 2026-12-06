@@ -11,7 +11,10 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { askForACard, cancelAtComputerSize, card, openPanel, type SentCard, sentCard } from './assistant-panel';
 import { type Provider } from './assistant-provider';
 import { emptyMonth } from './assistant-real';
-import { A, capture, login, THREE_SIZES as VIEWPORTS } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { issuerNow } from './invoice-helpers';
 import { seededProvider } from './provider-helpers';
 

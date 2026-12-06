@@ -6,7 +6,8 @@
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { createSseParser, type SseParser } from '../../packages/ui/src/sdk/sse-parser';
-import { saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
 
 /** A `/api/live` the page opened: when, the operations it carries and the subscriptions the Hub has answered so far. */
 export interface LiveStream {

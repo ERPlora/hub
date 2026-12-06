@@ -8,7 +8,10 @@
 // flow: FLOW-F01 FLOW-F29
 import { expect, test } from '@playwright/test';
 
-import { capture, psql, saveSessionForTheSweep, shown } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { askingFlow, onAutomations } from './flow-helpers';
 
 const KEY = 'hub-950-automations-loading';

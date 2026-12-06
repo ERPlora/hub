@@ -3,7 +3,9 @@
 // stream the page already had open (its events), not over a new `/api/live`, which brings every result again.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, shown } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanInvoices, openDialog, snapshotSeries } from './invoice-helpers';
 import { decodeSubs, isLiveStream, liveStreamsSettled, watchLiveStreams } from './live-streams';
 import { stamp } from './sale-helpers';

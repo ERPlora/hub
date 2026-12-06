@@ -1,4 +1,4 @@
-// Where a spec's login lands on its way back from the SaaS (`login` of helpers.ts): on `next`, or on the Access page
+// Where a spec's login lands on its way back from the SaaS (`login` of login.ts): on `next`, or on the Access page
 // holding back an entry that would sign another device out because the plan covers no more at a time (BASE-F57). The
 // person a spec signs in means to get in, so a held entry is entered anyway; the spec about that question drives it
 // itself (fix-hub-entry-asks-before-signing-out-the-printing-tablet.spec.ts).

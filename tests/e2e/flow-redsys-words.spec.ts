@@ -11,7 +11,9 @@
 import { expect, test } from '@playwright/test';
 
 import { eventsOpenIn, lookUp, option, stepsSaidAs, withAppsOn } from './flow-helpers';
-import { capture, horizontalOverflow, saveSessionForTheSweep } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep } from './login';
+import { horizontalOverflow } from './page-on-view';
 import { THREE_SIZES } from './screen';
 
 const LANGUAGES = [

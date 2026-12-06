@@ -7,7 +7,11 @@ import { expect, test } from '@playwright/test';
 
 import { askedFor, literally, seenUnder, thisDeviceNamed } from './assistant-card-helpers';
 import { card, leave, openPanelInSpanish } from './assistant-panel';
-import { A, api, login, OWNER, turnOnMissing } from './helpers';
+import { turnOnMissing } from './app-commands';
+import { api } from './hub-api';
+import { login } from './login';
+import { OWNER } from './saas-sign-in';
+import { A } from './stack';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();

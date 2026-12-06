@@ -10,7 +10,8 @@
 // Settings». Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { psql, shown } from './helpers';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import {
   allDelivered,
   chatMessage,

@@ -9,7 +9,11 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { aMonday, salonCleanUp } from './appointment-helpers';
 import { emptyMonth } from './assistant-real';
-import { A, api, capture, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { approve, saveGrantAndSwitchOn, signedIn } from './flow-helpers';
 import { providerSpec, runAndAsk, runFinishes } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';

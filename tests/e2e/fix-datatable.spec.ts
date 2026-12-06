@@ -10,7 +10,11 @@
 import { type BrowserContext, type Locator, type Page, expect, test } from '@playwright/test';
 
 import { cleanUp, createCard, customersReady, e2eName, searchList, spanishMobile } from './customer-helpers';
-import { A, api, login, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady } from './demo-items';
 
 const VIEWPORTS = [

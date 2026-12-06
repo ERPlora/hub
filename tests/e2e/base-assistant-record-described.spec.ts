@@ -5,7 +5,8 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { answers, ask, openPanelInSpanish, shots } from './assistant-panel';
-import { A, login, saveSessionForTheSweep } from './helpers';
+import { login, saveSessionForTheSweep } from './login';
+import { A } from './stack';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();

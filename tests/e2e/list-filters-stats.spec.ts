@@ -7,7 +7,11 @@ import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 
 import { formatDateTime } from '../../packages/ui/src/components/format/dateTime';
 import { type Figures, figuresAt, shownFigures, watchFigures } from './demo-figures';
-import { A, api, login, record, shot, shown } from './helpers';
+import { record, shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady, rowNames, rowOf } from './demo-items';
 import { decodeSubs } from './live-streams';
 

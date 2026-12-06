@@ -4,7 +4,13 @@
 // opens once the menu has gone. The bar folds by its own width, not the window's.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { MY_APPS_DOOR, shown } from './helpers';
+import { shown } from './page-on-view';
+
+/** What opens «My apps» on the hub's topbar: its ⠿ button from a tablet, the shell's «⋮» on a phone. */
+export const MY_APPS_DOOR = '[data-testid=topbar-apps], [data-testid=topbar-more]';
+
+/** The way to «My apps»: there once the authenticated shell is painted (every page of the stack has its own). */
+export const topbarApps = (page: Page): Locator => page.locator(MY_APPS_DOOR).first();
 
 /** The topbar of the screen on view. */
 export const topbar = (page: Page): Locator => shown(page).locator('ion-header.app-topbar');

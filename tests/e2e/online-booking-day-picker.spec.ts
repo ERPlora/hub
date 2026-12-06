@@ -7,7 +7,10 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { aMonday } from './appointment-helpers';
 import { cutInPicker, dayIn, openPicker, pickDay, spin } from './date-time-fields';
-import { A, capture, psql, settled } from './helpers';
+import { capture } from './captures';
+import { psql } from './psql';
+import { A } from './stack';
+import { settled } from './still';
 import { cast, keepTheBusiness } from './online-booking-helpers';
 import { ownerPage } from './service-helpers';
 

@@ -6,7 +6,13 @@
 // it, and the settings, the drawer and the apps it changed go back as they were.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, saveSessionForTheSweep, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { capturedAtEachSize, THREE_SIZES } from './screen';

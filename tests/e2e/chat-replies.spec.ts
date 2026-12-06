@@ -8,7 +8,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { allDelivered, deliver, ownerAt, rawEmail, readMailboxes, sentEmails } from './email-inbox-helpers';
-import { shown } from './helpers';
+import { shown } from './page-on-view';
 import {
   atEachSize,
   BUSINESS,

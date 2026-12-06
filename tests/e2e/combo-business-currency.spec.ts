@@ -10,7 +10,12 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { call } from './combo-menus-helpers';
-import { A, horizontalOverflow, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { shot } from './captures';
+import { hostPage, login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { rowAction, settled } from './service-helpers';
 
 const KEY = 'FIX-HUB-COMBO-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';

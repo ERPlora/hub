@@ -3,7 +3,7 @@
 import type { BrowserContext } from '@playwright/test';
 
 import { cardDeletes } from './customer-helpers';
-import { psql } from './helpers';
+import { psql } from './psql';
 import { post } from './service-helpers';
 
 /** A Monday five weeks ahead, and `weeks` more (inside the 90 days of advance and past any notice), as `YYYY-MM-DD`. */

@@ -7,7 +7,8 @@ import { expect, test } from '@playwright/test';
 import { askedFor, seenUnder } from './assistant-card-helpers';
 import { card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
 import { cleanUp as cleanCustomers, createCard, e2eName } from './customer-helpers';
-import { A, api } from './helpers';
+import { api } from './hub-api';
+import { A } from './stack';
 import { panelSpec } from './provider-helpers';
 import { cleanUp as cleanServices, named, post } from './service-helpers';
 

@@ -5,7 +5,12 @@
 import { expect, test } from '@playwright/test';
 
 import { newAutomationIn, whichDataOfATaskWhen } from './flow-helpers';
-import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { createProduct } from './inventory-helpers';
 import { WINDOW_SIZES } from './screen';
 

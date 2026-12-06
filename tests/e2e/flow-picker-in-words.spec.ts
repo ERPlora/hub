@@ -8,7 +8,10 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { choose, expectInWords, newAutomationIn } from './flow-helpers';
-import { A, capture, horizontalOverflow, login, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 
 const SIZES = [
   { label: '375x667', width: 375, height: 667 },

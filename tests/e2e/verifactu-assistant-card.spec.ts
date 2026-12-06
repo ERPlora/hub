@@ -9,7 +9,8 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { capture, psql } from './helpers';
+import { capture } from './captures';
+import { psql } from './psql';
 
 cardSpec(['verifactu'], () => undefined);
 

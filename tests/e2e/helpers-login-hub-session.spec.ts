@@ -7,7 +7,12 @@
 // purpose.
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
-import { A, api, B, type Credentials, EMPLOYEE, login, OWNER, shot, untilStill } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { type Credentials, EMPLOYEE, OWNER } from './saas-sign-in';
+import { A, B } from './stack';
+import { untilStill } from './still';
 import { dropPlanFromPhoto, restorePhotoFrom } from './business';
 import { listReady } from './demo-items';
 

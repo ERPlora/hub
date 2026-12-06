@@ -7,7 +7,11 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
 import { cardDeletes, spanishMobile } from './customer-helpers';
-import { A, api, capture, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { stamp } from './sale-helpers';
 import { FLOW_VIEWPORTS, ownerPage, post, rowAction } from './service-helpers';
 

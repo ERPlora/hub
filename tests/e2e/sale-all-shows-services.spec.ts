@@ -4,7 +4,12 @@
 // three viewports. What this file creates is deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, hostPage, login, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { drawerOff, linesOf, openTillCart, restoreDrawer, tillGrid, tillReady } from './sale-helpers';
 import { cleanUp, FLOW_VIEWPORTS, named, post } from './service-helpers';
 

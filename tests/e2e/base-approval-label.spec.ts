@@ -15,7 +15,14 @@ import { approvalDialog, forgetThePin, forgetThePinAndTheApprovalsSince, ownerCh
 import { type Provider } from './assistant-provider';
 import { box, card, openPanelAtTheDesk } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
-import { A, api, EMPLOYEE, login, psql, shot, shown, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { createItem } from './demo-items';
 import { seededProvider } from './provider-helpers';
 import { toastSaying } from './toast-helpers';

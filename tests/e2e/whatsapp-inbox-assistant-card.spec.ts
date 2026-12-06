@@ -12,7 +12,11 @@ import { expect, test } from '@playwright/test';
 import { AN_ID, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { cleanUp as cleanCustomers, e2eName } from './customer-helpers';
-import { A, api, capture, psql, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { post } from './pricing-helpers';
 import { cleanUp as cleanInbox, e2ePhone, keepPhoto, pushChannel, receive, restorePhoto, template } from './whatsapp-helpers';
 

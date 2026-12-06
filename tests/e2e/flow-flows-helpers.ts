@@ -3,7 +3,10 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { choose } from './flow-helpers';
-import { A, login, psql, shown } from './helpers';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 
 export const TAG = 'E2E FlowF';
 /** Automations made from a card of the gallery: they carry the card's name, so they go by their ids. */

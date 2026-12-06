@@ -3,23 +3,17 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { bellSays, bellTotal, featureNotice, noticeButton } from './action-center';
-import { countMovingOverlays, PINNED_MIN, recentPanelInSpanish, type Session, VIEWPORTS } from './base-home-helpers';
-import { A, api, clearItems, horizontalOverflow, hostPage, login, psql, shot, shown, uniqueName, untilStill } from './helpers';
+import { countMovingOverlays, PINNED_MIN, recentPanelInSpanish, type Session, snap, VIEWPORTS } from './base-home-helpers';
+import { uniqueName } from './business';
+import { shot } from './captures';
+import { clearItems } from './demo-items';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { panelTitle, panelValue, spanishHome } from './home-helpers';
-
-/**
- * The capture of a flow, once the screen settled: no overlay sliding, no animation running in the page nor in a
- * shadow root (the checklist's `ion-progress-bar` slides its bar there) — a shimmer that never ends aside — and
- * nothing of the Home still loading (its skeletons, «Loading widgets…»).
- */
-async function snap(page: Page, flow: string, width: number): Promise<void> {
-  await expect(shown(page).locator('ion-skeleton-text:visible, [data-testid="widgets-loading"]:visible')).toHaveCount(0);
-  await page.waitForFunction(() => ((window as unknown as { __overlaysMoving?: number }).__overlaysMoving ?? 0) === 0);
-  await untilStill(page);
-  const overflow = await horizontalOverflow(page);
-  expect(overflow, `${flow} at ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await page.screenshot({ path: shot(`APP-BASE-1-${flow}-${width}`) });
-}
 
 const testid = (page: Page, id: string) => shown(page).locator(`[data-testid="${id}"]`);
 

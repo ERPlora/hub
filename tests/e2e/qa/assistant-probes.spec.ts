@@ -74,8 +74,12 @@ import {
   settled,
   withDates,
 } from '../assistant-setup';
-import { A, api, ARTIFACTS, capture, type Credentials, EMPLOYEE, HUB_DIR, hostPage, OWNER } from '../helpers';
-import { STACK } from '../stack';
+import { capture } from '../captures';
+import { api } from '../hub-api';
+import { hostPage } from '../login';
+import { ARTIFACTS, HUB_DIR } from '../paths';
+import { type Credentials, EMPLOYEE, OWNER } from '../saas-sign-in';
+import { A, STACK } from '../stack';
 
 const REAL = process.env.QA_REAL_PROVIDER === '1';
 test.skip(!REAL, 'QA with the real model: QA_REAL_PROVIDER=1 (tests/e2e/README.md)');

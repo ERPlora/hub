@@ -3,7 +3,9 @@ import { join } from 'node:path';
 
 import { expect, type Page } from '@playwright/test';
 
-import { capture, horizontalOverflow, painted } from './helpers';
+import { capture } from './captures';
+import { horizontalOverflow } from './page-on-view';
+import { painted } from './still';
 
 const SHOTS = '/tmp/reports-ui-shots';
 

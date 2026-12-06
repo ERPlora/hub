@@ -11,7 +11,11 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { approvalDialog, forgetThePin, forgetThePinAndTheApprovalsSince, ownerChoosesPin, type Side } from './approval-helpers';
-import { A, api, psql, shot, untilStill } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { findSale, leaveTheTill, ownerAtSales } from './sale-approval-helpers';
 import { cashiersTill, chargeByApi, cleanSales, restoreDrawer, type SaleOut, stamp } from './sale-helpers';

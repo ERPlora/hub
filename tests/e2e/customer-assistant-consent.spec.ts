@@ -10,7 +10,10 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { card, decide, openPanelAtTheDesk, ownerIn, panel } from './assistant-panel';
 import { cleanUp, e2eName, spanishMobile } from './customer-helpers';
-import { A, api, capture, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { post } from './pricing-helpers';
 
 const SENTENCE = 'Quiero recibir ofertas y novedades de este negocio por este canal. Puedo darme de baja cuando quiera.';

@@ -7,7 +7,8 @@ import { expect, test } from '@playwright/test';
 import { VIEWPORTS } from './assistant-card-helpers';
 import { ask, askForACard, cancelAtComputerSize, captureStill, card, lastAnswer, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
 import { NOT_DONE } from './assistant-provider';
-import { A, api } from './helpers';
+import { api } from './hub-api';
+import { A } from './stack';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();

@@ -3,7 +3,9 @@
 // it settled and nothing runs past its right edge, and the same at each of the three sizes every screen is seen at.
 import { type ElementHandle, expect, type Locator, type Page } from '@playwright/test';
 
-import { capture, horizontalOverflow, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { horizontalOverflow, shown } from './page-on-view';
+import { untilStill } from './still';
 
 /** The three sizes with the taller tablet, 834×1194. */
 export const THREE_SIZES_TALL_TABLET = [

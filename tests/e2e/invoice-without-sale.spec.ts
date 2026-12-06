@@ -5,9 +5,11 @@
 // flow: BASE-F23 INVOICE-F03
 import { expect, test } from '@playwright/test';
 
-import { flipApp } from './apps-switch-helpers';
+import { appRow, flipApp } from './apps-switch-helpers';
 import { GRATIS, hubAAroundTheFile, pushPhoto, search, VIEWPORTS, writeApps } from './base-app-activation-helpers';
-import { A, appRow, psql, signedInSpanish } from './helpers';
+import { signedInSpanish } from './login';
+import { psql } from './psql';
+import { A } from './stack';
 import { ensureIssuer, issueManualInvoice } from './invoice-helpers';
 import { toastSaying } from './toast-helpers';
 

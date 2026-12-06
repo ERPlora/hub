@@ -9,7 +9,10 @@ import { expect, test } from '@playwright/test';
 
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { A } from './stack';
+import { untilStill } from './still';
 import { type Site, siteAsFound } from './website-helpers';
 
 cardSpec(['website'], () => undefined);

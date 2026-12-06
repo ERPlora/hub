@@ -7,7 +7,10 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { choose } from './flow-helpers';
-import { A, capture, horizontalOverflow, login, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 
 const KEY = 'FIX-HUB-FLOW-TRIGGER-LIST-READS-A-PHRASE';
 const SIZES = [

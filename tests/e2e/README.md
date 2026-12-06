@@ -26,25 +26,36 @@ borran los datos. Para correr en paralelo, otra pila (abajo, «Varias ejecucione
 
 ## Las ayudas compartidas
 
-Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de otro. `helpers.ts` sigue en la lista de
-tamaño (`.file-size-allow`) porque lleva todo lo que importan de él los ficheros de esa lista, que no pueden ganar ni
-una línea de import; lo que no importa ninguno de ellos está en los demás módulos:
+Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de otro:
 
 | Módulo | Qué lleva |
 |---|---|
-| `helpers.ts` | `api`, los hubs `A` y `B`, las cuentas `OWNER` y `EMPLOYEE`, `login` y las páginas que abre (`hostPage`, `signedInSpanish`), el SaaS por el que pasa el login y los pasos del viaje (`SAAS`, `SAAS_SIGN_IN`, `SAAS_CODE`, la carpeta de su correo, `runningTimeout`), la puerta de «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), `collectProblems`, las carpetas `HUB_DIR` y `REPO_DIR`, la página a la vista (`shown`, `testid`, `appRow`), la espera de «nada se mueve» (`settled`, `untilStill`, `painted`), `scrolledTo`, las capturas (`capture`, `shot`, `record`), `horizontalOverflow`, las apps de la spec (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`), `upgradeLandsInside`, el registro del negocio (`registrationOf`, `registerBusinessIn`), `psql` y los elementos de la demo que borran (`clearItems`, `uniqueName`) |
-| `internal-door.ts` | una llamada a `/internal` del Hub de la pila como la hace erplora.com: firmada, o sin firmar (`internalCall`) |
+| `stack.ts` | dónde está la pila (puertos y bases de datos), sus hubs `A` y `B` y su SaaS (`SAAS`) |
+| `paths.ts` | la carpeta del Hub (`HUB_DIR`), la de encima, con el SaaS al lado (`REPO_DIR`), y `.artifacts/` (`ARTIFACTS`) |
+| `hub-api.ts` | `api`: la API del hub con la sesión del contexto, que repite la petición mientras el hub contesta que está ocupado |
+| `login.ts` | `login`, las sesiones que guarda para el siguiente y las páginas que abre ya dentro (`hostPage`, `signedInSpanish`, `saveSessionForTheSweep`) |
+| `login-trip.ts` | el viaje del login por el SaaS, vigilado paso a paso (`watchTrip`, `shellOrSaas`, `alongTheTrip`), y cuánto espera cada paso (`runningTimeout`) |
+| `saas-sign-in.ts` | el lado del SaaS: las cuentas `OWNER` y `EMPLOYEE` (`Credentials`), su formulario de entrada y el código que manda por correo (`SAAS_SIGN_IN`, `SAAS_CODE`, `MAIL_DIR`, `signInWithCode`) |
+| `page-on-view.ts` | la página a la vista (`shown`, `testid`), los tres tamaños de siempre (`THREE_SIZES`), `scrolledTo` y `horizontalOverflow` |
+| `still.ts` | la espera de «nada se mueve» (`settled`, `untilStill`, `painted`, `exposeMovingInPage`) |
+| `captures.ts` | las capturas (`capture`, `shot`) y las medidas para el informe (`record`) |
+| `app-commands.ts` | las apps de la spec, con los comandos de Apps (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`, `APP_SET_UP_MS`) |
+| `psql.ts` | el SQL de una spec en las bases de la pila, cada sentencia donde viven sus tablas (`psql`), y las personas que lee allí (`usernamesOf`, `hubUserIdOf`) |
+| `problems.ts` | lo que sale mal en la página mientras corre la spec (`collectProblems`) y si la página está en el SaaS (`onSaas`) |
+| `plan-upgrade.ts` | «Mejorar plan» pulsado sin sesión en erplora.com (`upgradeLandsInside`) |
+| `apps-switch-helpers.ts` | la fila de una app en Apps (`appRow`), su interruptor y su nota |
+| `internal-door.ts` | una llamada a `/internal` del Hub de la pila como la hace erplora.com: firmada, o sin firmar (`internalCall`, `internalPut`) |
 | `support-agent.ts` | el soporte de ERPlora, en el SaaS de la pila (`E2E_SAAS_DIR`): la respuesta de un agente, guardada allí y avisada al Hub por la pasada de su worker (`supportAnswers`), y lo que erplora.com guarda de la conversación (`lastWritten`, `isRead`, `forgetConversation`) |
 | `landing.ts` | adónde llega el `login` al volver del SaaS: a `next`, o a la pregunta de una entrada en espera (BASE-F57), que contesta «Entrar aquí» (`onToNext`, `landedOrHeld`, `heldEntry`, `heldQuestion`), y `sameAddress` |
-| `business.ts` | el negocio de la spec, vaciado y devuelto: lo que trae una plantilla (`emptyOfTemplateData`), el plan de su foto (`dropPlanFromPhoto`, `restorePhotoFrom`), quién ha entrado (`usernameOf`) y cómo nombran sus pantallas a una cuenta de demo (`nameOf`) |
+| `business.ts` | el negocio de la spec, vaciado y devuelto: lo que trae una plantilla (`emptyOfTemplateData`), el plan de su foto (`dropPlanFromPhoto`, `restorePhotoFrom`), su registro (`registrationOf`, `registerBusinessIn`), quién ha entrado (`usernameOf`), cómo nombran sus pantallas a una cuenta de demo (`nameOf`) y un nombre que no repite ninguna ejecución (`uniqueName`) |
 | `saas-photo.ts` | la foto de erplora.com de `a` para una spec que cambia lo que dice (sus personas, su plan…): guardada antes de la ejecución, enviada más nueva y firmada como la manda el SaaS, y devuelta después (`keepPhotoOfA`) |
 | `screen.ts` | más de la pantalla: el tamaño de la tableta alta, la barra de direcciones de Chrome en una tableta en horizontal (`CHROME_LANDSCAPE`, `underAddressBar`), los tamaños en que se mide una ventana que tiene que caber (`FIT_SIZES`), dónde cae una ventana en la página y si cabe con sus partes a la vista (`windowFit`, `expectWindowOnScreen`, `expectWindowFitsAt`), una sola cabecera de página a la vista cuando el shell se recoloca tras cambiar de tamaño (`oneHeaderOnScreen`), `iconStates`, `settledCapture`, `capturedFitting` y la captura en los tres tamaños de siempre, cada una sin desborde (`THREE_SIZES`, `capturedAtEachSize`) |
 | `table-columns.ts` | cómo reparte su ancho una lista `DataTable`, columna a columna, cuando deja de moverse (`steady`): lo que mide cada una, lo que corta y si la cabecera cae encima de sus celdas |
 | `declared-cuts.ts` | los cortes de `screens-text-fits.spec.ts` ya vistos que esperan su issue: se declaran en el spec con su pantalla, tamaño, tipo, texto e issue, y `againstDeclared` separa lo visto que no está declarado de lo declarado que ya no aparece (los dos hacen fallar el recorrido: la línea se quita con su arreglo) |
 | `detectors.ts` | los dos detectores que corren en la página: qué se mueve (`movingInPage`) y si una captura repite su parte de arriba (`repeatedTop`) |
-| `demo-items.ts` | los elementos de la app de demo: crearlos y leerlos por la API, y la lista |
+| `demo-items.ts` | los elementos de la app de demo: crearlos, leerlos y borrarlos todos (`clearItems`) por la API, y la lista |
 | `dev-server.ts` | el `runserver` y su Vite: si contestan, quién escucha en un puerto y arrancarlo otra vez |
-| `topbar.ts` | la barra de arriba: «Mis apps», el asistente y `compactBar` |
+| `topbar.ts` | la barra de arriba: «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), el asistente y `compactBar` |
 | `router.ts` | abrir una pantalla desde dentro del Hub, como uno de sus enlaces, sin cargar la página (`openInside`) |
 | `live-streams.ts` | los `/api/live` que abre una página, con `decodeSubs` |
 | `backup-file.ts` | la copia del negocio: el dueño de `a` de toda la spec con sus apps encendidas y, al acabar, apagadas otra vez (`ownerWith`, `letGo`), la captura cuando la pantalla está quieta y sin desborde (`snap`), cargar el archivo desde Importar (`importBack`) y las filas de una parte del archivo (`rowsIn`) |
@@ -52,7 +63,7 @@ una línea de import; lo que no importa ninguno de ellos está en los demás mó
 
 ## El login
 
-`login()` de `helpers.ts` hace el login de verdad: el hub manda al SaaS, el SaaS pide la cuenta y el código que
+`login()` de `login.ts` hace el login de verdad: el hub manda al SaaS, el SaaS pide la cuenta y el código que
 envía por correo (leído de `E2E_MAIL_DIR`) y devuelve al hub con su código de un solo uso. Cada cuenta inicia
 sesión en el SaaS **una vez por worker**: los logins siguientes, en contextos nuevos, empiezan con esa sesión del
 SaaS, como quien ya entró en erplora.com, y solo hacen la vuelta al hub. Antes cada login dejaba otra sesión
@@ -137,7 +148,7 @@ la columna `db_name` de `base_hub`), que hace `seed_local_hubs` para `a` y `b` y
 control propia aísla todos los datos de la ejecución: dos pilas sobre `hub` se pisan (el 16-10-2026, el cobro en
 efectivo de una cayó en el turno de caja abierto de la otra y `cash-register-shift.spec.ts` falló).
 
-`psql()` (`helpers.ts`) corre cada sentencia donde viven sus tablas (`hub-databases.ts`): las de control (`base_hub`,
+`psql()` (`psql.ts`) corre cada sentencia donde viven sus tablas (`hub-databases.ts`): las de control (`base_hub`,
 `base_democode`, `control_*`, `auth_*`, `django_*`, `base_membership`, `base_sessionowner`) en `DB_NAME` y el resto en
 la BD del hub (`a` si la spec no pasa otro), las seguidas de una misma BD en una sola llamada. Las tablas de copia de
 una spec (`e2e…`) van a la BD donde se crearon, y lo que no nombra ninguna tabla (`pg_notify`) va a la de control, donde
@@ -189,7 +200,7 @@ Reglas que el e2e hace cumplir:
   llevó unos 3, hub#759).
 - Los negocios de la pila van con los límites de Gratis (una transacción a la vez, `base.tenancy.limits`): con la máquina
   cargada, la página que una spec acaba de abrir puede ocupar ese hueco más de lo que espera el servidor, y el Hub contesta
-  503 `base.hub_busy` a la preparación que viene detrás. Ese 503 no ejecutó nada, así que `api` (`helpers.ts`, el camino de
+  503 `base.hub_busy` a la preparación que viene detrás. Ese 503 no ejecutó nada, así que `api` (`hub-api.ts`, el camino de
   todos los ayudantes al API del Hub: `turnOn`, `manualFlow`, `createProduct`, los `post` de las specs…) repite la misma
   petición tras el `Retry-After` del servidor (1 s), hasta 6 intentos, y deja una línea por intento en la salida; si sigue
   ocupado, falla con `HubStillBusy` diciendo la ruta, los intentos y la respuesta. Cualquier otra respuesta, también otro
@@ -413,7 +424,7 @@ ella (lo normal, ronda 2026-11-04a) corre el caso de la voz del dispositivo y sa
 `ASSISTANT_SERVER_VOICE=True`, al revés. Para cubrirlo todo, se corre una vez con cada valor.
 
 Las specs del asistente de cada app (`<app>-assistant.spec.ts`) encienden en su `beforeAll` las apps que necesitan y que
-están apagadas en `a` con `turnOnMissing(context, A, NEEDED, turnedOn)` (`helpers.ts`), que apunta cada una en
+están apagadas en `a` con `turnOnMissing(context, A, NEEDED, turnedOn)` (`app-commands.ts`), que apunta cada una en
 `turnedOn` cuando ya está encendida, y su `afterAll` apaga solo eso, de la última a la primera, con
 `turnOffTurnedOn(context, A, turnedOn)`. Una spec que cae antes de encender nada (el SaaS sin su proveedor: «not seeded
 with this provider») deja el negocio como estaba: nunca apaga Control horario, Personal ni nada que ya estuviera
@@ -882,7 +893,7 @@ memoria). Deja `APP-BASE-10-BASE-G152-<idioma>-<pantalla>-<ancho>.png` en `.arti
 
 ## La página a la vista y los diálogos
 
-`shown(page)` (`helpers.ts`) es la página que enseña `IonRouterOutlet`, nunca un diálogo abierto encima: Ionic Vue
+`shown(page)` (`page-on-view.ts`) es la página que enseña `IonRouterOutlet`, nunca un diálogo abierto encima: Ionic Vue
 envuelve el contenido de un `ion-modal` en un `.ion-page` propio y lleva el diálogo presentado a `ion-app`, detrás
 de las páginas, así que «el último `.ion-page` visible» era el diálogo. Ahí la lista no tiene filas, y una spec que
 contaba 0 filas tras confirmar un diálogo pasaba antes de que se borrara nada (el 17-10-2026, en
@@ -900,7 +911,7 @@ contaba 0 filas tras confirmar un diálogo pasaba antes de que se borrara nada (
 Una captura justo después de `setViewportSize` puede salir antes de que el navegador pinte la página a su nuevo tamaño:
 la zona que destapa el cambio de tamaño aún tiene lo de arriba de la página, y la captura repite la barra superior en su
 parte de abajo (87 filas; en `main`, 5 de 24 capturas de la lista de la demo sin espera y 2 de 24 tras `settled`). Esa
-captura es la prueba de una pantalla que nadie vio. Toda captura de la e2e pasa por `capture(page, name)` (`helpers.ts`):
+captura es la prueba de una pantalla que nadie vio. Toda captura de la e2e pasa por `capture(page, name)` (`captures.ts`):
 espera a que nada finito se mueva (`untilStill`, abajo: un aviso o un `ion-modal` entrando, no un spinner) y a un
 fotograma pintado, repite la captura mientras repite la franja de arriba (`repeatedTop`, la del SaaS) y, si no deja de
 hacerlo, falla diciéndolo y no escribe nada; si no, la deja en `.artifacts/<name>.png` y la devuelve. Si algo sigue
@@ -913,7 +924,7 @@ es la barra superior, con filas distintas entre sí. Sin esa regla, el panel del
 blanco arriba y abajo con su borde izquierdo) y la tarjeta de confirmación encima no se podían capturar
 (FIX-HUB-E2E-CAPTURE-REFUSES-ASSISTANT-PANEL-ON-PHONE).
 
-`settled(page)` (`helpers.ts`; `service-helpers.ts` y `schedule-helpers.ts` reparten el mismo, sin copias) espera a que
+`settled(page)` (`still.ts`; `service-helpers.ts` y `schedule-helpers.ts` reparten el mismo, sin copias) espera a que
 nada se mueva (`untilStill`) y a un fotograma pintado. «Nada se mueve» se lee en el documento **y en cada shadow root
 abierto, a cualquier profundidad** (`movingInPage`): `document.getAnimations()` no ve los shadow roots, y Ionic anima ahí
 sus diálogos y popovers; los avisos de `@erplora/ui` entran con transiciones CSS en el propio documento. Las infinitas
@@ -937,7 +948,7 @@ Modificadores, Tareas) siguen: prohíben además, en los ficheros de su app, las
 
 ## Sin scroll horizontal
 
-Toda comprobación de «nada se sale por la derecha» pasa por `horizontalOverflow(page)` (`helpers.ts`): los píxeles que
+Toda comprobación de «nada se sale por la derecha» pasa por `horizontalOverflow(page)` (`page-on-view.ts`): los píxeles que
 quedan más allá del borde derecho de su caja, 0 si todo cabe. Mide el documento **y la caja de scroll de cada
 `ion-content`** (la de la página que se ve, la del menú lateral fijo y la de una hoja abierta), en su shadow root
 (`part="scroll"`). Ionic fija el `body` a la ventana y cada pantalla se desplaza dentro de su `ion-content`, así que una
@@ -945,7 +956,7 @@ pantalla que se sale por la derecha queda cortada ahí y el documento nunca crec
 (`documentElement.scrollWidth` contra la ventana) daba 0 con un bloque de 1600 px en una página a 390, y la spec pasaba
 con la barra cortada en su propia captura (lo vio el revisor de hub#386). `helpers-overflow.spec.ts` comprueba que lo ve
 en la página, en el menú, en una hoja y en una página sin Ionic (la web pública). `horizontal-overflow.test.ts` (Vitest),
-sin trinquete: ningún fichero de `tests/e2e` salvo `helpers.ts` vuelve a medir el documento a mano, ni un solo
+sin trinquete: ningún fichero de `tests/e2e` salvo `page-on-view.ts` vuelve a medir el documento a mano, ni un solo
 `ion-content` (`getScrollElement()`, `.inner-scroll`, `part="scroll"`). Caza también el raíz por un nombre que se le dé
 (`const root = document.documentElement`), leído con `??` o `as` en línea o por un `then()`, su `scrollWidth`
 desestructurado, el raíz hallado por su selector (`querySelector('html')`) o por un localizador de Playwright

@@ -3,8 +3,12 @@
 // should not have had. Seen at the three sizes, with no sideways scroll.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { cardOf, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, horizontalOverflow, inputOf } from './customer-helpers';
-import { A, capture, login, psql, scrolledTo, shown } from './helpers';
+import { cardOf, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, inputOf } from './customer-helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { horizontalOverflow, scrolledTo, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
 test.afterAll(() => cleanUp());

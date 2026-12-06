@@ -8,7 +8,9 @@
 // Spanish. What a run creates, its product `E2E-SHORTSIDE-<run>` and its check, is deleted after it.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, settled, shown } from './helpers';
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { settled } from './still';
 import { type Product } from './inventory-helpers';
 import { cleanTill, dishForTheTill, openTillCart, stamp, TILL_LANGUAGES, tillIsPhone, tillOpenAt1440 } from './sale-helpers';
 

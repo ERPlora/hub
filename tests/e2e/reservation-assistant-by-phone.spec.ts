@@ -11,7 +11,8 @@ import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { ask, card, decide, lastAnswer, openPanelAtTheDesk, ownerIn, receipts } from './assistant-panel';
 import { DONE, NOT_DONE } from './assistant-provider';
 import { cleanUp as customersCleanUp, e2eName, PREFIX, spanishMobile } from './customer-helpers';
-import { capture, psql } from './helpers';
+import { capture } from './captures';
+import { psql } from './psql';
 import { post } from './service-helpers';
 
 const NEEDED = ['customer', 'tax', 'sale', 'table', 'schedule', 'reservation'];

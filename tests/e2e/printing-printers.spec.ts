@@ -9,7 +9,14 @@
 // deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, login, psql, settled, shown, testid } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { settled } from './still';
 import { dialog, fill, pick } from './inventory-helpers';
 import { claim, editPrinter, fail, flowShots, forgetDevices, printersReady } from './printing-helpers';
 import { shots, stamp } from './sale-helpers';

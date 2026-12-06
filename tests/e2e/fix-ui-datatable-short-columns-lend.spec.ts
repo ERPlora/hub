@@ -4,7 +4,11 @@
 import { type Locator, type Page, test } from '@playwright/test';
 
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { capture, psql, record, shown, signedInSpanish, untilStill } from './helpers';
+import { capture, record } from './captures';
+import { signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { untilStill } from './still';
 import { ownerPage, post } from './service-helpers';
 import { expectWhole, steady } from './table-columns';
 

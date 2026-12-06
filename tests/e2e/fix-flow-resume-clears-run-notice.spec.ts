@@ -7,7 +7,10 @@
 import { expect, test } from '@playwright/test';
 
 import { confirmDialog, expectInWords, ownerOnAutomations, runWithoutPermission } from './flow-helpers';
-import { capture, psql, saveSessionForTheSweep, shown } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 import { toastSaying } from './toast-helpers';
 

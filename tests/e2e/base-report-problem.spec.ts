@@ -11,7 +11,12 @@ import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 
 import { openUserCard } from './access-door';
-import { A, capture, login, MAIL_DIR, OWNER, psql, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { MAIL_DIR, OWNER } from './saas-sign-in';
+import { A } from './stack';
 
 const VIEWPORTS = [
   // A low phone too: the sheet scrolls its fields, and «Send report» stays on screen.

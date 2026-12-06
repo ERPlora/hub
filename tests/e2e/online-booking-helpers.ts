@@ -5,7 +5,9 @@ import { type Browser, type BrowserContext, expect, test } from '@playwright/tes
 
 import { openForACut, salonCleanUp } from './appointment-helpers';
 import { hasBusinessLogo, removeBusinessLogo } from './business-logo';
-import { A, api, psql } from './helpers';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import { ownerPage, post } from './service-helpers';
 
 /** Removes every row a spec named `tag…`: its bookings, the salon (`salonCleanUp`) and its customers. */

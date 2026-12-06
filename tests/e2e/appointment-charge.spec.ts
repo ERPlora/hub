@@ -9,7 +9,10 @@ import { expect, test } from '@playwright/test';
 import { aMonday, salonCleanUp } from './appointment-helpers';
 import { cardDeletes } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { A, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { ownerPage, post, rowAction } from './service-helpers';
 
 const TAG = 'E2E Apt Charge';

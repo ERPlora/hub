@@ -10,19 +10,14 @@
 import { type APIRequestContext, type Browser, expect, type Page, test } from '@playwright/test';
 
 import { cutLabels } from './field-labels';
-import {
-  A,
-  api,
-  capture,
-  collectProblems,
-  horizontalOverflow,
-  hostPage,
-  psql,
-  saveSessionForTheSweep,
-  shown,
-  signedInSpanish,
-  untilStill,
-} from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { collectProblems } from './problems';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 

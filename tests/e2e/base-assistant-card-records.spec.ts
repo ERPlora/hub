@@ -4,7 +4,11 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { thisDeviceNamed } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, captureConfirmation, captureStill, card, leave, openPanelAtTheDesk, openPanelInSpanish, ownerIn, signedInWith } from './assistant-panel';
-import { A, api, login, THREE_SIZES as VIEWPORTS, turnOnMissing } from './helpers';
+import { turnOnMissing } from './app-commands';
+import { api } from './hub-api';
+import { login } from './login';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();

@@ -7,7 +7,13 @@
 import { expect, test } from '@playwright/test';
 
 import { pickTime } from './date-time-fields';
-import { A, api, EMPLOYEE, login, psql, shot, shown, testid } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { DEFAULT_WEEK, noHorizontalScroll, restoreWeek, rowTexts, snapshotWeek, VIEWPORTS, weekReady } from './schedule-helpers';
 
 /** What the hub had before this file: its rows as INSERT statements, read in `beforeAll`. */

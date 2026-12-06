@@ -12,7 +12,10 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { cardSpec, datumOf, fieldsOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, capture, psql } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
 import { cleanSales } from './sale-helpers';
 import { post } from './service-helpers';

@@ -5,7 +5,12 @@
 // `employee@example.com` given that role in `a` for this spec, as erplora.com would, and put back after it.
 import { expect, test } from '@playwright/test';
 
-import { A, capture, EMPLOYEE, hostPage, psql, shown, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { hostPage } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 
 /** The Hub's local copy of the SaaS's employee (`saas:<id>`), never the staff one. */
 const EMPLOYEE_USER = `(select id from auth_user where email = '${EMPLOYEE.email}' and username like 'saas:%')`;

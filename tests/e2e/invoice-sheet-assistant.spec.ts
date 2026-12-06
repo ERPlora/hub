@@ -15,7 +15,8 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { ask, lastAnswer, panel, send } from './assistant-panel';
 import { saasSql } from './assistant-real';
-import { capture, untilStill } from './helpers';
+import { capture } from './captures';
+import { untilStill } from './still';
 import { closePanel, openNewQuote, quoteSheet as sheet, SIZES, TOOL } from './invoice-sheet-proposals';
 import { asks, call, playedTurn, says } from './played-turn';
 import { chats, panelSpec } from './provider-helpers';

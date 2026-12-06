@@ -9,7 +9,15 @@ import { type Browser, expect, type Locator, type Page, test } from '@playwright
 
 import { addDrawerNamed } from './cash-register-helpers';
 import { cutLabels } from './field-labels';
-import { A, api, capture, collectProblems, horizontalOverflow, psql, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing, uniqueName } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { collectProblems } from './problems';
+import { psql } from './psql';
+import { A } from './stack';
 import { dialog } from './inventory-helpers';
 import { ownerPage, rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
