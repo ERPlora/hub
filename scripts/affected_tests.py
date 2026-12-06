@@ -10,9 +10,13 @@ apps whose own code walks every app at once (EVERY_APP), the checks that sweep e
 files. Any other change runs the whole suite, and so does a branch whose changes cannot be worked out, with a warning that
 says why. main, pre and the merge queue run the whole suite: they give no base.
 
+The frontend job (lint, typecheck, Vitest and the build) and the browser smoke run on every branch but one that changes
+only the server's own files (SERVER_ONLY), none of which the frontend reads (FRONTEND_READS); the merge queue runs both.
+
 It writes the selection job's outputs to stdout: ``paths``, the apps' folders and the test files pytest runs (empty for
-the whole suite), and ``shards``, the JSON list of the python job's matrix: the whole suite's shards in proportion to the
-test files selected, and at least one. What it decided goes to the run's log as an annotation.
+the whole suite), ``shards``, the JSON list of the python job's matrix: the whole suite's shards in proportion to the
+test files selected, and at least one, and ``frontend``, true when the frontend job and the smoke run. What it decided
+goes to the run's log as annotations.
 """
 
 import argparse
@@ -65,6 +69,20 @@ READ_BY = (
         "tests/test_affected_tests.py",
     )),
 )
+#: The server's own files besides its Python where pytest looks for tests: Django's catalogs and the WORKBOOKs.
+SERVER_ONLY = re.compile(r"(?:.+/)?locale/.+\.(?:po|mo)|(?:base|apps/\w+)/WORKBOOK(?:\.[a-z]{2})?\.md")
+#: The server's files the frontend job reads all the same, by a pattern of their path, with the Vitest tests that read
+#: them: a change to one runs the frontend job and the smoke.
+FRONTEND_READS = (
+    # The menu and the icons each app names.
+    (re.compile(r"apps/\w+/apps\.py"), ("frontend/icons.test.ts", "base/frontend/__tests__/app-menu.test.ts")),
+    # The icons base names in its Python, but in its tests.
+    (re.compile(r"base/(?!(?:.+/)?(?:tests|frontend)/).+\.py"), ("frontend/icons.test.ts",)),
+    # The settings, and the modules that read the keys of the e2e's .env.
+    (re.compile(r"config/(?!tests/).+\.py|apps/(?:flow/vault|redsys/signing_key|verifactu/certificates)\.py"),
+     ("tests/e2e/fernet-keys.test.ts",)),
+)
+FRONTEND_TITLE = "Frontend and browser smoke"
 Graph = dict[str, tuple[set[str], set[str]]]
 
 
@@ -76,8 +94,8 @@ class WholeSuite(Exception):
         self.level = level
 
 
-def say(level: str, message: str) -> None:
-    print(f"::{level} title=Tests pytest runs::{message}", file=sys.stderr)
+def say(level: str, message: str, title: str = "Tests pytest runs") -> None:
+    print(f"::{level} title={title}::{message}", file=sys.stderr)
 
 
 def git(root: Path, *args: str) -> str:
@@ -239,16 +257,28 @@ def narrowed(root: Path, changed: list[str], graph: Graph) -> tuple[set[str], se
     return apps, tests
 
 
-def selection(root: Path, base: str) -> list[str]:
-    """The apps' folders and the test files the branch runs, none for the whole suite; it says which and why."""
+def branch_changes(root: Path, base: str) -> list[str] | None:
+    """Every file the branch changed since it left base; None, and it says why, without a base or when git fails."""
     if not base:
-        say("notice", "no base to compare the branch with: pytest runs the whole suite")
+        say("notice", "no base to compare the branch with: pytest runs the whole suite, and the frontend job and the "
+                      "browser smoke run")
+        return None
+    try:
+        return changed_files(root, base)
+    except (RuntimeError, OSError) as error:
+        say("warning", f"what the branch changed since {base} could not be worked out ({error}): pytest runs the whole "
+                       "suite, and the frontend job and the browser smoke run")
+        return None
+
+
+def selection(root: Path, base: str, changed: list[str] | None) -> list[str]:
+    """The apps' folders and the test files the branch runs, none for the whole suite; it says which and why."""
+    if changed is None:
         return []
     try:
-        changed = changed_files(root, base)
         graph = app_graph(root)
         apps, tests = narrowed(root, changed, graph) if changed else (set(), set())
-    except (RuntimeError, OSError, ValueError) as error:
+    except (OSError, ValueError) as error:
         say("warning", f"what the branch changed since {base} could not be worked out ({error}): "
                        "pytest runs the whole suite")
         return []
@@ -261,6 +291,31 @@ def selection(root: Path, base: str) -> list[str]:
         return []
     say("notice", f"pytest runs only what the branch reaches: {', '.join(paths)}")
     return paths
+
+
+def server_only(path: str, roots: tuple[str, ...]) -> bool:
+    """Whether path is one of the server's own files that the frontend never reads."""
+    own = (path.endswith(".py") and path.split("/")[0] in roots) or bool(SERVER_ONLY.fullmatch(path))
+    return own and not any(pattern.fullmatch(path) for pattern, _ in FRONTEND_READS)
+
+
+def reaches_frontend(root: Path, changed: list[str] | None) -> bool:
+    """Whether the frontend job and the browser smoke run: always, but on a branch that changes only the server's own
+    files; it says why."""
+    if changed is None:
+        return True
+    if not changed:
+        say("notice", "nothing changed: the frontend job and the browser smoke run", FRONTEND_TITLE)
+        return True
+    roots = testpaths(root)
+    reaching = next((path for path in changed if not server_only(path, roots)), None)
+    if reaching:
+        say("notice", f"{reaching} is not one of the server's own files: the frontend job and the browser smoke run",
+            FRONTEND_TITLE)
+        return True
+    say("notice", "the branch changes only the server's own files: the frontend job and the browser smoke do not run "
+                  "here, and the merge queue runs them", FRONTEND_TITLE)
+    return False
 
 
 def test_files(root: Path, paths: Iterable[str]) -> int:
@@ -280,9 +335,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shards", type=int, required=True, help="how many shards the whole suite runs in")
     args = parser.parse_args(argv)
     root = Path.cwd()
-    paths = selection(root, args.base)
+    changed = branch_changes(root, args.base)
+    paths = selection(root, args.base, changed)
     print(f"paths={' '.join(paths)}")
     print(f"shards={json.dumps(list(range(1, shard_count(root, paths, args.shards) + 1)))}")
+    print(f"frontend={json.dumps(reaches_frontend(root, changed))}")
     return 0
 
 
