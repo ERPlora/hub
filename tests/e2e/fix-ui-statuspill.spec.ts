@@ -108,7 +108,8 @@ test('ui:DataTable — the «Document pending» pill of a sale is whole in its c
     await page.screenshot({ path: shot(`FIX-UI-STATUSPILL-834-${vp.label}`) });
   }
 
-  // A single word longer than the cell cannot wrap: it ends in «…» inside the pill, never past the cell.
+  // A single word longer than the cell, as a last resort, breaks inside the word: the whole label stays in the pill and
+  // the pill inside the cell, with no «…».
   // A copy of the pill beside it (same styles) carries such a word; it is removed after the screenshot.
   await page.setViewportSize({ width: 834, height: 1112 });
   await page.goto('/sale/sales');
@@ -128,7 +129,7 @@ test('ui:DataTable — the «Document pending» pill of a sale is whole in its c
       ellipsis: getComputedStyle(label).textOverflow,
     };
   });
-  expect(long).toEqual({ insideCell: true, hidesTheRest: true, ellipsis: 'ellipsis' });
+  expect(long).toEqual({ insideCell: true, hidesTheRest: false, ellipsis: 'clip' });
   const row = shown(page).locator(`[data-testid=sales-table-row][data-id="${sale.id}"]`);
   await row.screenshot({ path: shot('FIX-UI-STATUSPILL-834-long-word') });
   await page.locator('[data-testid=fix-ui-statuspill-long-word]').evaluate((el) => el.remove());
