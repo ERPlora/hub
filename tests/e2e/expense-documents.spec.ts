@@ -113,6 +113,8 @@ async function captureConfirmed(page: Page, size: { width: number; scheme: strin
     await shown(page).getByTestId('expense-save').click();
     await expect(shown(page).getByTestId('expense-readonly-number')).toContainText('E2E-2026-01-EDIT');
   }
+  await page.getByTestId('toast').focus();
+  await page.keyboard.press('Escape');
   await expect(page.getByText('Gasto guardado', { exact: true })).toBeHidden();
   await documentReady(page);
   await snap(page, `expense-review-${size.width}-${size.scheme}`);
