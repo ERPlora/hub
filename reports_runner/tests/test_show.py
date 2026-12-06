@@ -58,6 +58,7 @@ def test_a_table_of_a_dataframe_keeps_its_columns_and_converts_its_cells(show):
         "type": "table",
         "columns": ["day", "total", "tickets"],
         "rows": [["2026-11-01", 10.5, 3], ["2026-11-02", None, 4]],
+        "formats": {},
     }]
 
 
@@ -81,6 +82,7 @@ def test_a_table_leaves_out_the_row_numbers_that_filtering_or_sorting_leaves_in_
 
     assert show.outputs[0] == {
         "type": "table", "columns": ["number", "total"], "rows": [["0003", 5.0], ["0004", 7.5], ["0001", 10.0]],
+        "formats": {},
     }
     # A Series's index is its labels, whatever they are: only a table's unnamed whole numbers are row numbers.
     assert show.outputs[1]["rows"] == [["Cash", 3], ["Card", 5]]
@@ -98,7 +100,41 @@ def test_a_table_flattens_grouped_column_names(show):
 def test_a_table_of_rows_takes_its_columns(show):
     show.table([["Coffee", 3], ["Tea", 1]], columns=["product", "units"])
 
-    assert show.outputs == [{"type": "table", "columns": ["product", "units"], "rows": [["Coffee", 3], ["Tea", 1]]}]
+    assert show.outputs == [{
+        "type": "table", "columns": ["product", "units"], "rows": [["Coffee", 3], ["Tea", 1]], "formats": {},
+    }]
+
+
+def test_a_table_says_which_columns_hold_amounts_or_percentages_with_the_formats_of_a_figure(show):
+    by_method = pd.DataFrame({"Method": ["Card", "Cash"], "Amount": [665.6, 19.8], "Share": [97.1, 2.9]})
+
+    show.table(by_method, formats={"Amount": "currency", "Share": "percent"})
+
+    assert show.outputs[0]["formats"] == {"Amount": "currency", "Share": "percent"}
+    # The values stay as they were calculated: whoever paints the table writes them in its format.
+    assert show.outputs[0]["rows"] == [["Card", 665.6, 97.1], ["Cash", 19.8, 2.9]]
+
+
+def test_a_table_names_a_grouped_column_in_its_formats_as_it_names_it_among_its_columns(show):
+    sales = pd.DataFrame({"staff": ["Ana", "Luis"], "total": [10.0, 5.0]})
+
+    show.table(sales.groupby("staff").agg({"total": ["sum"]}), formats={("total", "sum"): "currency"})
+
+    assert show.outputs[0]["formats"] == {"total sum": "currency"}
+
+
+def test_a_table_with_another_format_is_refused_naming_the_ones_there_are(show):
+    with pytest.raises(ValueError, match="currency, number, percent"):
+        show.table(pd.DataFrame({"Amount": [1.0]}), formats={"Amount": "money"})
+
+    assert show.outputs == []
+
+
+def test_a_table_refuses_a_format_for_a_column_it_does_not_have_naming_the_ones_it_has(show):
+    with pytest.raises(ValueError, match=r"'total'.*Method, Amount"):
+        show.table(pd.DataFrame({"Method": ["Card"], "Amount": [1.0]}), formats={"total": "currency"})
+
+    assert show.outputs == []
 
 
 def test_a_chart_of_a_series_takes_its_index_as_labels(show):

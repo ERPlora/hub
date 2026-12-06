@@ -152,6 +152,8 @@ class TableOut(Schema):
     type: Literal["table"]
     columns: list[str]
     rows: list[list[Any]]
+    #: The columns that hold amounts or percentages, by name, with the formats of a figure.
+    formats: dict[str, Literal["currency", "number", "percent"]] = Field(default_factory=dict)
 
 
 class ChartOut(Schema):
