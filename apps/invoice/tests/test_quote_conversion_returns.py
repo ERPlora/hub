@@ -14,6 +14,7 @@ from apps.invoice.tests.quoted import WORK, stored
 from apps.invoice.tests.test_quote_conversion_parts import (
     MATERIALS,
     MATERIALS_ROW,
+    TAX_DATA,
     WORK_ROW,
     accepted,
     convert,
@@ -23,17 +24,14 @@ from apps.invoice.tests.test_quote_conversion_parts import (
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer")]
 
-RECIPIENT = {"customer_tax_id": "B12345674", "customer_address": "Calle Luna 3"}
-
-
 def rectify(number: str):
     return run("invoice.invoice.rectify", {"number": number, "reason": "Issued by mistake"}).invoice
 
 
 def proposed(quote) -> list[tuple]:
-    """The items the sheet would bring now: what is left of each."""
-    rows = run("invoice.quote.convert", {"number": quote.number, **RECIPIENT}).invoices[-1]
-    lines = Invoice.objects.get(pk=rows.id).lines.filter(kind="item").order_by("position")
+    """The items converting the quote again without rows invoices: what is left of each."""
+    issued = convert(quote).invoices[-1]
+    lines = Invoice.objects.get(pk=issued.id).lines.filter(kind="item").order_by("position")
     return [(line.description, line.quantity) for line in lines]
 
 
@@ -87,7 +85,7 @@ def test_a_quote_stays_partially_invoiced_while_an_invoice_of_it_is_in_force_eve
 def test_the_full_invoice_that_replaced_a_ticket_of_the_quote_rectified_whole_gives_back_what_the_ticket_took():
     quote = accepted()
     ticket = convert(quote, **first_week(), series_code="TICKET").invoices[0]
-    full = run("invoice.invoice.substitute", {"number": ticket.number, "customer_name": "Reformas Lema", **RECIPIENT})
+    full = run("invoice.invoice.substitute", {"number": ticket.number, "customer_name": "Reformas Lema", **TAX_DATA})
     rectify(full.invoice.number)
     assert (stored(quote).status, taken(quote)) == ("accepted", [0, 0, 0, 0, 0])
 
@@ -103,7 +101,7 @@ def test_the_quote_keeps_every_invoice_it_had_and_the_rectified_one_says_it_is_c
 def test_rectifying_an_invoice_that_comes_from_no_quote_changes_no_quote():
     quote = accepted()
     convert(quote, **first_week())
-    own = run("invoice.invoice.create", {"customer_name": "Ana", **RECIPIENT, "lines": [WORK]})
+    own = run("invoice.invoice.create", {"customer_name": "Ana", **TAX_DATA, "lines": [WORK]})
     rectify(own.number)
     assert (stored(quote).status, taken(quote)) == ("partially_invoiced", [0, 8, 0, 0, 0])
 
