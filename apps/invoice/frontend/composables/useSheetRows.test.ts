@@ -29,6 +29,13 @@ describe('useSheetRows', () => {
     ]);
   });
 
+  it('adds an item already made, as the catalog gives it, at the end of the table', () => {
+    const s = setup();
+    const made = { kind: 'item' as const, description: 'Shampoo', quantity: '1', price: '10', taxRate: '21', productId: 'p1', taxCategoryKey: 'product.generic' };
+    s.rows.add(made);
+    expect(s.lines.value[3]).toEqual({ ...made, uid: 4 });
+  });
+
   it('moves a row up and down from its menu, and never past an end', () => {
     const s = setup();
     s.rows.act(3, 'up');

@@ -115,6 +115,15 @@ describe('useQuoteInvoice', () => {
     });
   });
 
+  it('converts each item with the product or the service of the quote’s item and its tax category', async () => {
+    const s = await setup({ quote: { ...ACCEPTED, lines: [{ ...QUOTE.lines[0], service_id: 's1', tax_category_key: 'service.generic' }] } });
+    s.answerBy({ [CONVERT]: [200, INVOICED] });
+    await s.source.convert(s.draft.payload()!);
+    expect((s.sent().find((sent) => sent.path === CONVERT)?.body as { lines: unknown[] }).lines).toEqual([
+      { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', tax_category_key: 'service.generic', service_id: 's1', quote_position: 1 },
+    ]);
+  });
+
   it('without its card, the invoice goes to the customer written and to no card', async () => {
     const s = await setup();
     s.draft.terms.recipient.value = { ...RECIPIENT, customerId: null };

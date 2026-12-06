@@ -2,12 +2,14 @@
 import { EmptyState, FormModal, InlineFeedback, useAssistant, useConfirm } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
-import { IonButton, IonChip, IonInput, IonSkeletonText } from '@ionic/vue';
+import { IonButton, IonChip, IonFooter, IonInput, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
+import HelpMarkdown from '../../../../base/frontend/components/HelpMarkdown.vue';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { saveFile } from '../../../../base/frontend/lib/download';
 import { usePlanLink } from '../../../../base/frontend/lib/plan-link';
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { BlockOut, Output, ReportPeriodIn, SourceOut } from '../operations';
@@ -17,22 +19,27 @@ import NotebookNotices from '../components/NotebookNotices.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
 import { useNotebook } from '../composables/useNotebook';
+import { useNotebookAsk } from '../composables/useNotebookAsk';
 import { useNotebookTools } from '../composables/useNotebookTools';
 import { REPORT_EXPORT_OPERATIONS, type ReportExportKind, saveReportExport } from '../lib/exports';
+import { periodText } from '../lib/periods';
+import { sourceValues as valuesOf } from '../lib/sources';
 import '../components/notebook.css';
 
 const props = defineProps<{ id: string }>();
 const t = useT();
+const { locale } = useBaseI18n();
 const client = useLiveClient();
 const session = useSession();
 const money = useBusinessMoney();
-const assistant = useAssistant();
+const shell = useAssistant();
 const { confirm } = useConfirm();
 const notebook = useNotebook(props.id);
 const canManage = computed(() => session.can('reports.manage'));
-const cannot = shallowRef('');
-const pendingRequest = shallowRef('');
-const pendingBlockId = shallowRef<string | null>(null);
+const asking = useNotebookAsk({ assistant: shell, setTarget: (id) => tools.setTarget(id) });
+const { cannot, pendingRequest, pendingBlockId, lastError, ask } = asking;
+/** The shell's assistant as the notebook shows it: «Retry» asks again a request that got no block. */
+const assistant = { state: shell.state, retry: asking.retry };
 const acting = shallowRef(false);
 const saving = shallowRef(false);
 const saveOpen = shallowRef(false);
@@ -44,26 +51,21 @@ const { planUrl } = usePlanLink();
 
 function onBlock(block: BlockOut): void {
   notebook.apply(block);
-  pendingBlockId.value = block.id;
-  cannot.value = '';
+  asking.onBlock(block.id);
 }
 
+const blocks = computed(() => notebook.report.value?.blocks ?? []);
 const tools = useNotebookTools({
   reportId: () => props.id,
   canManage: () => canManage.value,
   onBlock,
-  onCannot: (request) => (cannot.value = request),
+  onCannot: asking.onCannot,
 });
-const blocks = computed(() => notebook.report.value?.blocks ?? []);
 const title = computed({
   get: () => notebook.report.value?.title ?? '',
   set: (value: string) => notebook.setTitle(value),
 });
 const pageTitle = computed(() => t('reports.title'));
-const lastError = computed(() => {
-  const bubble = assistant.state.thread.bubbles.at(-1);
-  return bubble?.error ?? '';
-});
 const suggestions = computed(() => {
   const keys = new Set((notebook.report.value?.sources ?? []).map((source) => source.key));
   const all = [
@@ -87,6 +89,7 @@ const pendingBlock = computed<BlockOut | null>(() => {
     code: '',
     sources: notebook.report.value?.sources ?? [],
     chart: '',
+    pinned: false,
     result: null,
   };
 });
@@ -107,27 +110,8 @@ async function run(action: () => Promise<void>): Promise<void> {
   }
 }
 
-async function ask(text: string, target: BlockOut | null = null): Promise<void> {
-  if (assistant.state.busy) return;
-  cannot.value = '';
-  pendingRequest.value = text;
-  pendingBlockId.value = target?.id ?? null;
-  tools.setTarget(target?.id ?? null);
-  try {
-    await assistant.ask(text);
-  } finally {
-    tools.setTarget(null);
-    pendingRequest.value = '';
-    pendingBlockId.value = null;
-  }
-}
-
 function calculating(block: BlockOut): boolean {
   return notebook.calculating(block.id) || (assistant.state.busy && pendingBlockId.value === block.id);
-}
-
-function correcting(block: BlockOut): boolean {
-  return calculating(block) && ['code_error', 'timeout', 'output_too_large', 'bad_request'].includes(block.result?.error?.code ?? '');
 }
 
 async function save(): Promise<void> {
@@ -165,6 +149,11 @@ const duplicate = (block: BlockOut) => run(() => notebook.duplicate(block));
 const moveUp = (block: BlockOut) => run(() => notebook.move(block, block.position - 1));
 const moveDown = (block: BlockOut) => run(() => notebook.move(block, block.position + 1));
 const setChart = (block: BlockOut, chart: BlockOut['chart']) => run(() => notebook.setChart(block, chart));
+const setHome = (block: BlockOut, pinned: boolean) =>
+  run(async () => {
+    await notebook.setPinned(block, pinned);
+    toastSuccess(t(pinned ? 'reports.block.pinnedDone' : 'reports.block.unpinnedDone'));
+  });
 const change = (value: { block: BlockOut; request: string }) => ask(value.request, value.block);
 
 async function remove(block: BlockOut): Promise<void> {
@@ -198,9 +187,8 @@ async function download(file: Extract<Output, { type: 'file' }>): Promise<void> 
   }
 }
 
-function sourceValues(source: SourceOut): string {
-  return Object.values(source.params).flatMap((value) => (Array.isArray(value) ? value : [value])).map(String).join(' · ');
-}
+const sourceValues = (source: SourceOut): string => valuesOf(source, locale.value);
+const period = computed(() => (notebook.report.value ? periodText(notebook.report.value, t, locale.value) : ''));
 </script>
 
 <template>
@@ -224,6 +212,28 @@ function sourceValues(source: SourceOut): string {
         data-testid="notebook-menu"
         @press="menuOpen = true"
       />
+    </template>
+    <template
+      v-if="notebook.report.value"
+      #footer
+    >
+      <ion-footer class="notebook__ask">
+        <NotebookNotices
+          :cannot="cannot"
+          :suggestions="suggestions"
+          :error="lastError"
+          :plan-url="planUrl"
+          @ask="ask"
+          @retry="assistant.retry"
+        />
+        <NotebookComposer
+          v-if="canManage"
+          :suggestions="suggestions"
+          :empty="blocks.length === 0 && !pendingBlock"
+          :busy="assistant.state.busy"
+          @ask="ask"
+        />
+      </ion-footer>
     </template>
     <div
       v-if="notebook.status.value === 'loading'"
@@ -282,7 +292,7 @@ function sourceValues(source: SourceOut): string {
             @click="canManage && (periodOpen = true)"
           >
             <HubIcon name="ion:calendar-outline" />
-            <ion-label>{{ $t(`reports.periods.${notebook.report.value.period || 'all'}`) }}</ion-label>
+            <ion-label>{{ period }}</ion-label>
           </ion-chip>
         </div>
       </header>
@@ -292,13 +302,21 @@ function sourceValues(source: SourceOut): string {
           :aria-label="$t('reports.notebook.conversation')"
         >
           <div class="notebook__conversation">
-            <p
+            <div
               v-for="bubble in assistant.state.thread.bubbles"
               :key="bubble.id"
+              class="notebook__bubble"
               :class="`is-${bubble.role}`"
             >
-              {{ bubble.text || bubble.question }}
-            </p>
+              <HelpMarkdown
+                v-if="bubble.role === 'assistant' && bubble.text"
+                :text="bubble.text"
+                @go="$router.push($event)"
+              />
+              <template v-else>
+                {{ bubble.text || bubble.question }}
+              </template>
+            </div>
           </div>
         </aside>
         <section
@@ -321,15 +339,16 @@ function sourceValues(source: SourceOut): string {
               :can-manage="canManage"
               :money="money"
               :calculating="calculating(block)"
-              :correcting="correcting(block)"
               :first="index === 0"
               :last="index === blocks.length - 1"
+              :saved="notebook.report.value?.saved"
               @recalculate="notebook.recalculate(block.id)"
               @chart="setChart"
               @change="change"
               @duplicate="duplicate"
               @up="moveUp"
               @down="moveDown"
+              @home="setHome"
               @delete="remove"
               @download="download"
             />
@@ -358,23 +377,6 @@ function sourceValues(source: SourceOut): string {
             data-testid="notebook-pending"
           />
         </section>
-        <footer class="notebook__ask">
-          <NotebookNotices
-            :cannot="cannot"
-            :suggestions="suggestions"
-            :error="lastError"
-            :plan-url="planUrl"
-            @ask="ask"
-            @retry="assistant.retry"
-          />
-          <NotebookComposer
-            v-if="canManage"
-            :suggestions="suggestions"
-            :empty="blocks.length === 0 && !pendingBlock"
-            :busy="assistant.state.busy"
-            @ask="ask"
-          />
-        </footer>
       </div>
     </div>
     <NotebookMenu

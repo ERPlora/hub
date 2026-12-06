@@ -23,4 +23,4 @@ Para qué: pasar de una lista filtrada a un cuaderno calculado, dejarlo guardado
 8. REPORTS-F07 — se busca, se renombra, se duplica y se elimina la copia.
 9. REPORTS-F08 — se abre de nuevo «Ventas del mes» y se recalcula entero.
 10. REPORTS-F10 — desde el «⋮» de la cabecera se descarga el informe en PDF y en Excel.
-11. REPORTS-F12 — desde el «⋮» de la cabecera se descarga el cuaderno para Jupyter.
+11. REPORTS-F13 — el primer bloque de «Ventas del mes» va a Inicio, abre su informe y se quita.

@@ -2212,7 +2212,7 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
-  1. En la fila del dispositivo, pulsa «Ponerle nombre».
+  1. En la fila del dispositivo, pulsa el icono «Ponerle nombre».
   2. Debajo sale un campo: «Ponle el nombre del sitio: Barra, Cocina, Portátil del despacho» (hasta 60
      caracteres).
   3. Escribe y pulsa «Guardar» (o «Dejarlo» para cerrar). La fila pasa a titularse con ese nombre.
@@ -4300,6 +4300,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`Widget`) y `bell` (`BellCounter`), dataclasses de `live.meta` comprobadas por `live.checks`
   (E009–E016). Cada consulta que nombran es un `kind="query"` de la propia app; base la ejecuta como la
   persona (`run_hook`).
+- Un panel por fila: un módulo marca en `widget_rows` de su `LiveAppConfig` (clave del panel → consulta propia) uno de
+  sus `widgets` que sale una vez por cada fila de esa consulta (`base/home/widgets.py`): el `id` de la fila cierra su
+  clave (`<app>.<panel>.<id>`), su `title` es el título y la fila entera son las props de su `component`
+  (`WidgetPanel.vue` pasa los `params` de un panel de componente como props). Sin el permiso del panel la consulta no
+  se pide; si falla, esos paneles no salen y se anota en el log. Informes lo usa para los bloques puestos en Inicio
+  (REPORTS-F13). La elección del tablero de este navegador vive en `base/frontend/lib/home-board.ts`, que comparten el
+  Inicio y la pantalla que pone un panel en él (`addToBoard`), así que un Inicio ya abierto lo pinta sin recargar.
 - País: un paso con `countries` solo sale en un hub de esos países (`home.setup_steps.applies_to_country`); el país del hub
   se lee con `base.business.country_or_market`, la única lectura de la plataforma: sin país (una demo, el hub de
   ERPlora sin fila) es `MARKET_COUNTRY`, España, el mercado de ERPlora, como lo cuenta VeriFactu

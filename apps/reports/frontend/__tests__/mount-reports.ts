@@ -4,7 +4,13 @@ import type { Component } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
 import { HUB_ASSISTANT } from '../../../../base/frontend/lib/assistant-hub';
-import { memoryRouter, mountInShell, overBase, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import {
+  memoryRouter,
+  mountInShell,
+  overBase,
+  type MountOptions,
+  type ShellMountOptions,
+} from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -20,7 +26,8 @@ export const MANAGER: SessionMe = {
 
 export const VIEWER: SessionMe = { ...MANAGER, permissions: ['base.view_home', 'reports.view'] };
 
-export async function mountReports(component: Component, options: MountOptions = {}) {
+/** `api`: how the API answers from before the mount, as a piece that calls it as it mounts needs. */
+export async function mountReports(component: Component, options: MountOptions & Pick<ShellMountOptions, 'api'> = {}) {
   const router = memoryRouter();
   const handleNavigate = (location: RouteLocationRaw, action = 'push') =>
     action === 'replace' ? router.replace(location) : router.push(location);

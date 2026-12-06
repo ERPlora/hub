@@ -1,9 +1,11 @@
-import { EmptyState } from '@erplora/ui/components';
+import { AssistantMarkdown, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { reactive } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { business } from '../../../../base/frontend/__tests__/business';
+import { widget } from '../../../../base/frontend/__tests__/home-fixtures';
+import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 import { flush, ionValue, mountReports } from '../__tests__/mount-reports';
 import { block, report } from '../__tests__/fixtures';
 import NotebookComposer from '../components/NotebookComposer.vue';
@@ -42,7 +44,11 @@ beforeEach(() => {
   mocks.retry.mockReset();
   mocks.confirm.mockClear();
   mocks.state = reactive({ busy: false, draft: '', files: [], usage: null, thread: { bubbles: [] } });
+  vi.stubGlobal('localStorage', memoryStorage());
 });
+afterEach(() => vi.unstubAllGlobals());
+
+const board = () => JSON.parse(localStorage.getItem('dashboard-hub') ?? 'null') as string[] | null;
 
 async function setup(saved = report()) {
   const m = await mountReports(NotebookPage, {
@@ -88,11 +94,25 @@ describe('NotebookPage', () => {
     expect(m.sent().filter((call) => call.path === '/api/reports/blocks/run')).toEqual([]);
   });
 
+  it('heads a notebook opened from a list with its data, its filters as the list showed them and its days', async () => {
+    const m = await setup({
+      ...report(),
+      blocks: [],
+      sources: [{ key: 'sales', label: 'Sales', params: { payment_method_name: 'Card' }, shown: ['Payment: Card'] }],
+      period: 'custom',
+      period_from: '2026-12-01',
+      period_to: '2026-12-05',
+    });
+    const header = m.wrapper.get('.notebook__chips').text().replace(/\s+/g, ' ');
+    expect(header).toContain('Sales · Payment: Card');
+    expect(m.find('notebook-period').text().replace(/\s+/g, ' ')).toBe('Dec 1 – 5, 2026');
+  });
+
   it('names sale lines in their chip and offers their suggested question in both languages', async () => {
     const m = await setup({
       ...report(),
       blocks: [],
-      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {} }],
+      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {}, shown: [] }],
     });
     expect(m.wrapper.text()).toContain('Sale lines');
     expect(m.find('notebook-suggestion-0').text()).toBe('Which products do I sell most?');
@@ -108,6 +128,27 @@ describe('NotebookPage', () => {
     expect(m.wrapper.findAllComponents(NotebookComposer)).toHaveLength(1);
   });
 
+  it('keeps the box to ask in the page footer, out of the content that scrolls', async () => {
+    const m = await setup();
+    const footer = m.wrapper.get('ion-footer.notebook__ask');
+    expect(footer.findComponent(NotebookComposer).exists()).toBe(true);
+    expect(m.wrapper.get('ion-content').find('[data-testid="notebook-question"]').exists()).toBe(false);
+  });
+
+  it('paints assistant answers with the shared Markdown component and keeps the person text as written', async () => {
+    mocks.state.thread.bubbles.push(
+      { id: 'question', role: 'user', text: 'Total in **bold**' },
+      { id: 'answer', role: 'assistant', text: 'The total is **€471.30**.' },
+    );
+    const m = await setup();
+    const markdown = m.wrapper.getComponent(AssistantMarkdown);
+    expect(markdown.props('text')).toBe('The total is **€471.30**.');
+    expect(markdown.get('strong').text()).toBe('€471.30');
+    const [question, answer] = m.wrapper.findAll('.notebook__bubble');
+    expect(question.text()).toBe('Total in **bold**');
+    expect(answer.text()).not.toContain('**');
+  });
+
   it('shows a calculating block while its assistant turn is running', async () => {
     const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
     let finish: () => void = () => {};
@@ -116,11 +157,25 @@ describe('NotebookPage', () => {
       return new Promise<void>((resolve) => (finish = resolve));
     });
     await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
-    expect(m.find('notebook-pending').text()).toContain('Calculating');
+    expect(m.find('notebook-pending').text()).toContain('Looking up your data…');
     finish();
     mocks.state.busy = false;
     await flush();
     expect(m.find('notebook-pending').exists()).toBe(false);
+  });
+
+  it('says a request answered without a block failed, and «Retry» asks it again', async () => {
+    const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
+    mocks.ask.mockImplementation(async () => {
+      mocks.state.thread.bubbles.push({ id: 'a1', role: 'assistant', text: 'You sold €471.30 this month.' });
+    });
+    await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
+    await flush();
+    expect(m.find('notebook-turn-error').exists()).toBe(true);
+    await m.find('notebook-turn-retry').trigger('click');
+    await flush();
+    expect(mocks.ask.mock.calls).toEqual([['How much did I sell this month?'], ['How much did I sell this month?']]);
+    expect(mocks.retry).not.toHaveBeenCalled();
   });
 
   it('saves an unsaved report with its first request as the proposed title', async () => {
@@ -170,6 +225,38 @@ describe('NotebookPage', () => {
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/delete')?.body).toEqual({ id: 'b1' });
   });
 
+  it("puts a saved block on this device's Home and takes it off every Home", async () => {
+    localStorage.setItem('dashboard-hub', JSON.stringify(['sale.today']));
+    const m = await setup();
+    m.answerBy({
+      '/api/reports/blocks/pin': [200, { ...block(), pinned: true }],
+      '/api/reports/blocks/unpin': [200, block()],
+      '/api/reports/blocks/recalculate': [200, block()],
+    });
+    const shown = () => m.wrapper.getComponent(ReportBlock);
+    expect(shown().props('saved')).toBe(true);
+    shown().vm.$emit('home', block(), true);
+    await flush();
+    expect(m.sent().find((call) => call.path === '/api/reports/blocks/pin')?.body).toEqual({ id: 'b1' });
+    expect(shown().props('block').pinned).toBe(true);
+    expect(board()).toEqual(['sale.today', 'reports.block.b1']);
+    shown().vm.$emit('home', { ...block(), pinned: true }, false);
+    await flush();
+    expect(m.sent().find((call) => call.path === '/api/reports/blocks/unpin')?.body).toEqual({ id: 'b1' });
+    expect(shown().props('block').pinned).toBe(false);
+  });
+
+  it("starts this device's Home from the recommended panels when it never chose its own", async () => {
+    const m = await setup();
+    m.answerBy({
+      '/api/reports/blocks/pin': [200, { ...block(), pinned: true }],
+      '/api/home/widgets': [200, { widgets: [widget('sale.today', { default: true }), widget('sale.chart'), widget('reports.block.b1')] }],
+    });
+    m.wrapper.getComponent(ReportBlock).vm.$emit('home', block(), true);
+    await flush();
+    expect(board()).toEqual(['sale.today', 'reports.block.b1']);
+  });
+
   it('keeps a recalculation refusal beside its block with Retry', async () => {
     const m = await setup();
     m.answerBy({ '/api/reports/blocks/recalculate': [503, { error: { code: 'busy', message: 'Busy now' } }] });
@@ -182,22 +269,21 @@ describe('NotebookPage', () => {
     expect(m.find('notebook-block-error-b1').exists()).toBe(false);
   });
 
-  it('exports PDF, Excel and Jupyter files with the report id through GET', async () => {
+  it('exports PDF and Excel files with the report id through GET', async () => {
     const m = await setup();
     mocks.saveExport.mockClear();
     m.answerBy({
       '/api/reports/reports/pdf': [200, { filename: 'report.pdf', content_type: 'application/pdf', content_base64: '' }],
       '/api/reports/reports/excel': [200, { filename: 'report.xlsx', content_type: 'application/vnd.ms-excel', content_base64: '' }],
-      '/api/reports/reports/notebook': [200, { filename: 'report.ipynb', content_type: 'application/x-ipynb+json', content_base64: '' }],
     });
-    for (const kind of ['pdf', 'excel', 'notebook']) {
+    for (const kind of ['pdf', 'excel']) {
       await m.find('notebook-menu').trigger('click');
       await m.find(`notebook-export-${kind}`).trigger('click');
       await flush();
       const call = m.sent().filter((sent) => sent.path === `/api/reports/reports/${kind}`).at(-1);
       expect(call).toMatchObject({ method: 'GET', query: { id: 'r1' } });
     }
-    expect(mocks.saveExport.mock.calls.map(([file]) => file.filename)).toEqual(['report.pdf', 'report.xlsx', 'report.ipynb']);
+    expect(mocks.saveExport.mock.calls.map(([file]) => file.filename)).toEqual(['report.pdf', 'report.xlsx']);
   });
 
   it('asks for a change against the selected block', async () => {

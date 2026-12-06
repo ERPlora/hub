@@ -26,15 +26,15 @@ interface Mounted {
   sent: () => SentCall[];
 }
 
-/** Presses the «Analyze» whose testid is `testid`, the new report answered: the sources it asked for and where the
- *  page went. */
-export async function analyze(m: Mounted, testid: string): Promise<{ sources: unknown[]; path: string }> {
+/** Presses the «Analyze» whose testid is `testid`, the new report answered: what it asked for (the sources and the
+ *  period) and where the page went. */
+export async function analyze(m: Mounted, testid: string): Promise<Record<string, unknown> & { path: string }> {
   m.net.onApi(() => Response.json({ id: 'r-1', title: '', sources: [], blocks: [] }, { status: 201 }));
   await m.wrapper.get(`[data-testid="${testid}"]`).trigger('click');
   await flush();
   await flush();
-  const asked = m.sent().filter((call) => call.method === 'POST' && call.path === '/api/reports/reports');
-  return { sources: asked.flatMap((call) => (call.body as { sources: unknown[] }).sources), path: m.router.currentRoute.value.path };
+  const [asked] = m.sent().filter((call) => call.method === 'POST' && call.path === '/api/reports/reports');
+  return { ...(asked?.body as Record<string, unknown>), path: m.router.currentRoute.value.path };
 }
 
 /** Where a list's «Analyze» is: named «Analyze» with Reports on and the permission, and gone otherwise. */

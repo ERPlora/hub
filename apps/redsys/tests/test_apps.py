@@ -3,7 +3,7 @@
 import inspect
 
 from django.apps import apps
-from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
 from apps.redsys import models
@@ -30,9 +30,11 @@ def test_redsys_is_a_sales_module_that_requires_sales_and_comes_in_no_template()
     assert str(config.description)
 
 
-def test_it_is_out_of_the_store_while_it_is_being_built():
+def test_it_is_in_the_store_with_its_help_ready():
     config = redsys()
-    assert config.listed is False
+    assert config.listed is True
+    assert isinstance(config.help, Help)
+    # The customer pays on Online orders' table page: Redsys opens no page of its own.
     assert not hasattr(config, "public_pages")
 
 

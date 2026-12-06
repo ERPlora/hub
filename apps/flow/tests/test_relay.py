@@ -23,7 +23,7 @@ from live.context import system_context
 from live.models import OutboxEvent
 from live.outbox import channel_for
 
-from apps.flow import gateway as flow_gateway
+from base.assistant import once
 from apps.flow import http
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
@@ -271,8 +271,8 @@ def test_a_call_sent_again_by_the_tick_never_holds_the_relay(trusted, late_answe
 @HUB_DB_COMMITTED
 def test_a_slow_assistant_of_hub_a_never_holds_the_deliveries_of_hub_b(gateway, monkeypatch, worker_loop, hub_b):  # noqa: F811
     # «Ask the assistant» (FLOW-F37): up to a minute a turn, a few turns a step.
-    monkeypatch.setattr(flow_gateway, "PAUSES", (0, 0))
-    late = answering_late(monkeypatch, flow_gateway, "turn")
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
+    late = answering_late(monkeypatch, once, "turn")
     gateway.reply("/internal/assistant/chat", json={
         "output": [{"type": "message", "content": [{"type": "output_text", "text": "Call Ana back tomorrow"}]}],
         "continuation": None,

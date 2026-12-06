@@ -47,20 +47,22 @@ describe('useNotebookTools', () => {
     expect(caught.tools.map((tool) => tool.name)).toEqual(['run_block', 'cannot_answer']);
     const answer = { ...block(), told: '{"ok":true}' };
     m.answerBy({ '/api/reports/blocks/run': [200, answer] });
-    const args = { request: 'Sales', sources: [{ key: 'sales', params: {} }], code: 'show.text("Sales")' };
+    const args = { request: 'Sales', sources: [{ key: 'sales', params: {} }] };
     const heard = await caught.tools[0].run(args, new AbortController().signal);
     expect(heard).toBe('{"ok":true}');
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/run')?.body).toEqual({ ...args, report_id: 'r1' });
     expect(m.calls.blocks).toEqual([answer]);
   });
 
-  it('answers a requested change against the chosen block', async () => {
+  it('asks for a change of the chosen block in words: the Hub has its code, the page never does', async () => {
     const m = await setup();
     const host = m.wrapper.vm as unknown as { tools: { setTarget: (id: string | null) => void } };
     host.tools.setTarget('b1');
+    caught.tools = toValue(caught.source as never) as readonly AssistantPageTool[];
+    expect(caught.tools[0].description).toContain('The person is changing block b1');
     m.answerBy({ '/api/reports/blocks/run': [200, { ...block(), told: 'changed' }] });
-    await caught.tools[0].run({ request: 'By week', sources: [], code: 'pass' }, new AbortController().signal);
-    expect(m.sent().at(-1)?.body).toMatchObject({ report_id: 'r1', block_id: 'b1' });
+    expect(await caught.tools[0].run({ request: 'By week', sources: [] }, new AbortController().signal)).toBe('changed');
+    expect(m.sent().at(-1)?.body).toEqual({ request: 'By week', sources: [], report_id: 'r1', block_id: 'b1' });
   });
 
   it('tells the notebook what cannot be answered without creating a block', async () => {

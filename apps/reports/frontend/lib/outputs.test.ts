@@ -2,9 +2,28 @@ import { resolveIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { block } from '../__tests__/fixtures';
-import { availableViews, CHART_ICONS, chartOf, type ChartOutput, errorAction, figureText, tableOfChart, tableCell } from './outputs';
+import type { BlockOut, ChartView, Output } from '../operations';
+import {
+  availableViews,
+  CHART_ICONS,
+  chartOf,
+  type ChartOutput,
+  errorAction,
+  figureText,
+  panelOf,
+  pinnable,
+  tableOfChart,
+  tableCell,
+} from './outputs';
 
 const CHART: ChartOutput = { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [10, null] };
+const FIGURE: Output = { type: 'figure', label: 'Sales', value: 10, format: 'number' };
+const TEXT: Output = { type: 'text', text: 'Sales are up.' };
+const TABLE: Output = { type: 'table', columns: ['Day'], rows: [['Mon']] };
+
+function withOutputs(outputs: Output[], chart: ChartView = ''): BlockOut {
+  return { ...block(), chart, result: { ...block().result!, outputs } };
+}
 
 describe('report outputs', () => {
   it('gives every chart kind its own baked icon', () => {
@@ -32,6 +51,20 @@ describe('report outputs', () => {
     expect(tableOfChart(CHART)).toEqual({ type: 'table', columns: ['Sales by day', 'Value'], rows: [['Mon', 10], ['Tue', null]] });
   });
 
+  it('paints on the Home the first figure and the chart as the notebook draws it', () => {
+    expect(panelOf(withOutputs([TEXT, FIGURE, { ...FIGURE, label: 'Tickets' }, CHART]))).toEqual({ figure: FIGURE, chart: CHART, view: 'line' });
+    expect(panelOf(withOutputs([CHART], 'bar'))).toEqual({ figure: undefined, chart: CHART, view: 'bar' });
+    expect(panelOf(withOutputs([CHART], 'table'))).toEqual({ figure: undefined, chart: CHART, view: 'line' });
+    expect(panelOf(withOutputs([FIGURE]))).toEqual({ figure: FIGURE, chart: undefined, view: undefined });
+  });
+
+  it('offers the Home only to a block with a figure or a chart', () => {
+    expect(pinnable(withOutputs([FIGURE]))).toBe(true);
+    expect(pinnable(withOutputs([CHART]))).toBe(true);
+    expect(pinnable(withOutputs([TEXT, TABLE]))).toBe(false);
+    expect(pinnable({ ...block(), result: null })).toBe(false);
+  });
+
   it('keeps table values readable and numbers in the language', () => {
     expect(tableCell(1234.5, 'es')).toBe('1.234,5');
     expect(tableCell(null, 'en')).toBe('—');
@@ -44,6 +77,8 @@ describe('report outputs', () => {
     expect(errorAction('timeout')).toBe('change');
     expect(errorAction('source_too_large')).toBe('change');
     expect(errorAction('source_forbidden')).toBe('none');
+    expect(errorAction('assistant.quota_exceeded')).toBe('none');
+    expect(errorAction('assistant.unavailable')).toBe('retry');
     expect(errorAction('')).toBe('retry');
   });
 });

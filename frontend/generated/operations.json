@@ -3603,10 +3603,6 @@
     "method": "get",
     "path": "/api/reports/reports/excel"
   },
-  "reports.report.notebook": {
-    "method": "get",
-    "path": "/api/reports/reports/notebook"
-  },
   "reports.block.csv": {
     "method": "get",
     "path": "/api/reports/blocks/csv"
@@ -3658,5 +3654,17 @@
   "reports.block.delete": {
     "method": "post",
     "path": "/api/reports/blocks/delete"
+  },
+  "reports.block.pinned": {
+    "method": "get",
+    "path": "/api/reports/blocks/pinned"
+  },
+  "reports.block.pin": {
+    "method": "post",
+    "path": "/api/reports/blocks/pin"
+  },
+  "reports.block.unpin": {
+    "method": "post",
+    "path": "/api/reports/blocks/unpin"
   }
 }

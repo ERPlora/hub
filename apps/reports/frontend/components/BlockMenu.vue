@@ -15,16 +15,17 @@ withDefaults(defineProps<{
   chartView?: ChartView;
   folded?: boolean;
   canExportCsv?: boolean;
-}>(), { views: () => [], chartView: '', folded: false, canExportCsv: false });
+  pinnable?: boolean;
+}>(), { views: () => [], chartView: '', folded: false, canExportCsv: false, pinnable: false });
 const emit = defineEmits<{
   edit: [];
   chart: [block: BlockOut, chart: ChartView];
   data: [];
-  code: [];
   csv: [];
   duplicate: [block: BlockOut];
   up: [block: BlockOut];
   down: [block: BlockOut];
+  home: [block: BlockOut, pinned: boolean];
   delete: [block: BlockOut];
 }>();
 const open = shallowRef(false);
@@ -104,19 +105,6 @@ function dismissed(): void {
         <ion-label>{{ $t('reports.block.data') }}</ion-label>
       </ion-item>
       <ion-item
-        v-if="folded"
-        button
-        role="menuitem"
-        :data-testid="`block-${block.id}-code`"
-        @click="pick(() => emit('code'))"
-      >
-        <HubIcon
-          slot="start"
-          name="ion:code-slash-outline"
-        />
-        <ion-label>{{ $t('reports.block.code') }}</ion-label>
-      </ion-item>
-      <ion-item
         v-if="canExportCsv"
         button
         role="menuitem"
@@ -178,6 +166,19 @@ function dismissed(): void {
           name="ion:chevron-down-outline"
         />
         <ion-label>{{ $t('reports.block.down') }}</ion-label>
+      </ion-item>
+      <ion-item
+        v-if="pinnable"
+        button
+        role="menuitem"
+        :data-testid="`block-${block.id}-home`"
+        @click="pick(() => emit('home', block, !block.pinned))"
+      >
+        <HubIcon
+          slot="start"
+          :name="block.pinned ? 'ion:close-circle-outline' : 'ion:home-outline'"
+        />
+        <ion-label>{{ $t(block.pinned ? 'reports.block.unpin' : 'reports.block.pin') }}</ion-label>
       </ion-item>
       <ion-item
         button

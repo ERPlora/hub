@@ -26,6 +26,13 @@ const mount = (over: { session?: SessionMe; props?: Record<string, unknown>; loc
 type Mounted = Awaited<ReturnType<typeof mount>>;
 const button = (m: Mounted) => m.wrapper.find('[data-testid="x-analyze"]');
 const created = (m: Mounted) => m.sent().filter((call) => call.method === 'POST' && call.path === '/api/reports/reports');
+/** Presses «Analyze» and waits for the report: what it asked for. */
+async function analyzed(m: Mounted): Promise<unknown[]> {
+  await button(m).trigger('click');
+  await flush();
+  await flush();
+  return created(m).map((call) => call.body);
+}
 
 describe('AnalyzeButton', () => {
   it('is the chart icon alone, named and titled «Analyze», in both languages', async () => {
@@ -62,13 +69,29 @@ describe('AnalyzeButton', () => {
       descending: true,
     };
     const m = await mount({ props: { source: 'sales', params } });
-    await button(m).trigger('click');
-    await flush();
-    await flush();
-    expect(created(m).map((call) => call.body)).toEqual([
-      { sources: [{ key: 'sales', params: { search: 'ana', status: 'completed', total_from: 0, payment: ['cash'] } }] },
+    expect(await analyzed(m)).toEqual([
+      { sources: [{ key: 'sales', params: { search: 'ana', status: 'completed', total_from: 0, payment: ['cash'] }, shown: ['“ana”'] }] },
     ]);
     expect(m.router.currentRoute.value.path).toBe('/reports/reports/r-7');
+  });
+
+  it('opens the report on the list’s period, with each filter and the search as the list shows them', async () => {
+    const params = { date_from: '2026-12-05', date_to: '2026-12-05', payment_method_name: 'Card', search: 'ana' };
+    const props = { source: 'sales', params, dates: ['date_from', 'date_to'], rolling: 'today', shown: ['Tarjeta'] };
+    const m = await mount({ props, locale: 'es' });
+    expect(await analyzed(m)).toEqual([
+      {
+        sources: [{ key: 'sales', params: { payment_method_name: 'Card', search: 'ana' }, shown: ['Tarjeta', '«ana»'] }],
+        period: 'today',
+      },
+    ]);
+  });
+
+  it('says at most what a report keeps of each filter', async () => {
+    const shown = ['x'.repeat(200), ...Array.from({ length: 20 }, (_, n) => `Filter ${n}`)];
+    const [body] = (await analyzed(await mount({ props: { params: {}, shown } }))) as { sources: { shown: string[] }[] }[];
+    expect(body.sources[0].shown).toHaveLength(12);
+    expect(body.sources[0].shown[0]).toBe(`${'x'.repeat(119)}…`);
   });
 
   it('asks once and spins while the report is made', async () => {

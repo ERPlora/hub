@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { InlineFeedback, type Money } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
-import { HubIcon, toastError, toastSuccess, useNarrowPage } from '@erplora/ui/shell';
+import { HubIcon, useNarrowPage } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { BlockOut, ChartView, Output, SourceOut } from '../operations';
+import type { BlockOut, ChartView, Output } from '../operations';
 import { saveReportExport } from '../lib/exports';
-import { availableViews, CHART_ICONS, chartOf, errorAction, tableOfChart } from '../lib/outputs';
+import { availableViews, CHART_ICONS, chartOf, errorAction, pinnable, tableOfChart } from '../lib/outputs';
 import BlockMenu from './BlockMenu.vue';
 import BlockOutputs from './BlockOutputs.vue';
 import './report-block.css';
@@ -18,9 +18,9 @@ const props = defineProps<{
   canManage: boolean;
   money?: Money;
   calculating?: boolean;
-  correcting?: boolean;
   first?: boolean;
   last?: boolean;
+  saved?: boolean;
 }>();
 const emit = defineEmits<{
   recalculate: [block: BlockOut];
@@ -30,12 +30,12 @@ const emit = defineEmits<{
   up: [block: BlockOut];
   down: [block: BlockOut];
   delete: [block: BlockOut];
+  home: [block: BlockOut, pinned: boolean];
   download: [file: Extract<Output, { type: 'file' }>];
 }>();
 const t = useT();
 const client = useLiveClient();
 const narrow = useNarrowPage();
-const showCode = shallowRef(false);
 const showData = shallowRef(false);
 const editing = shallowRef(false);
 const changeText = shallowRef('');
@@ -43,23 +43,14 @@ const csvPending = shallowRef(false);
 const csvError = shallowRef('');
 const chart = computed(() => chartOf(props.block));
 const views = computed(() => availableViews(props.block));
-// On a narrow screen the chart kinds, data and code move into the block's menu, which only a manager has.
+// On a narrow screen the chart kinds and the data move into the block's menu, which only a manager has.
 const folded = computed(() => props.canManage && narrow.value);
 const showKinds = computed(() => props.canManage && !folded.value && views.value.length > 0);
 const chartView = computed(() => props.block.chart || chart.value?.kind || '');
-const source = computed(() => props.block.sources.map((item: SourceOut) => item.label).join(', '));
-const recovery = computed(() => errorAction(props.block.result?.error?.code));
+const recovery = computed(() => errorAction(props.block.result?.error?.reason));
 const dataOutput = computed(() => (chart.value ? [tableOfChart(chart.value, t('reports.block.value'))] : []));
+const canPin = computed(() => Boolean(props.saved) && pinnable(props.block));
 const canExportCsv = computed(() => props.block.result?.outputs.some((output) => output.type === 'table' || output.type === 'chart') ?? false);
-
-async function copyCode(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(props.block.code);
-    toastSuccess(t('reports.block.copied'));
-  } catch (failure) {
-    toastError(failure instanceof Error ? failure.message : t('reports.block.copyFailed'));
-  }
-}
 
 async function exportCsv(): Promise<void> {
   if (csvPending.value) return;
@@ -142,20 +133,6 @@ function change(): void {
               name="ion:grid-outline"
             />
           </ion-button>
-          <ion-button
-            v-if="!folded"
-            fill="clear"
-            :data-testid="`block-${block.id}-code`"
-            :aria-label="$t('reports.block.code')"
-            :title="$t('reports.block.code')"
-            :aria-expanded="showCode"
-            @click="showCode = !showCode"
-          >
-            <HubIcon
-              slot="icon-only"
-              name="ion:code-slash-outline"
-            />
-          </ion-button>
         </template>
         <ion-button
           v-if="block.result"
@@ -180,14 +157,15 @@ function change(): void {
           :chart-view="chartView"
           :folded="folded"
           :can-export-csv="canExportCsv"
+          :pinnable="canPin"
           @edit="beginChange"
           @chart="(changed, view) => emit('chart', changed, view)"
           @data="showData = !showData"
-          @code="showCode = !showCode"
           @csv="exportCsv"
           @duplicate="emit('duplicate', $event)"
           @up="emit('up', $event)"
           @down="emit('down', $event)"
+          @home="(pinned, on) => emit('home', pinned, on)"
           @delete="emit('delete', $event)"
         />
       </div>
@@ -205,12 +183,9 @@ function change(): void {
       data-testid="block-calculating"
     >
       <ol class="report-block__steps">
-        <li><HubIcon name="ion:checkmark-circle-outline" />{{ $t('reports.block.reading', { source }) }}</li>
-        <li><HubIcon name="ion:ellipse" />{{ $t('reports.block.writing') }}</li>
-        <li><HubIcon name="ion:ellipse" />{{ $t('reports.block.calculating') }}</li>
-        <li v-if="correcting">
-          <HubIcon name="ion:ellipse" />{{ $t('reports.block.correcting') }}
-        </li>
+        <li><HubIcon name="ion:checkmark-circle-outline" />{{ $t('reports.block.reading') }}</li>
+        <li><HubIcon name="ion:ellipse" />{{ $t('reports.block.analyzing') }}</li>
+        <li><HubIcon name="ion:ellipse" />{{ $t('reports.block.preparing') }}</li>
       </ol>
       <ion-skeleton-text animated />
     </div>
@@ -270,28 +245,6 @@ function change(): void {
         :label="block.request"
         :money="money"
       />
-    </section>
-    <section
-      v-if="showCode"
-      class="report-block__fold"
-      :data-testid="`block-${block.id}-code-panel`"
-    >
-      <header>
-        <h3>Python</h3>
-        <ion-button
-          fill="clear"
-          :data-testid="`block-${block.id}-copy`"
-          :aria-label="$t('reports.block.copy')"
-          :title="$t('reports.block.copy')"
-          @click="copyCode"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:copy-outline"
-          />
-        </ion-button>
-      </header>
-      <pre><code>{{ block.code }}</code></pre>
     </section>
     <form
       v-if="editing"

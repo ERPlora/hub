@@ -1,4 +1,5 @@
-import type { PeriodKey } from '../operations';
+import { dayRange } from '../../../../base/frontend/lib/day-range';
+import type { PeriodKey, ReportOut } from '../operations';
 
 export const PERIOD_KEYS: readonly PeriodKey[] = [
   'today',
@@ -17,4 +18,11 @@ export const PERIOD_KEYS: readonly PeriodKey[] = [
 
 export function customPeriodError(period: PeriodKey, from: string, to: string): boolean {
   return period === 'custom' && (!from || !to || to < from);
+}
+
+/** A report's period as its chip says it: «This month», or the days of a custom one («1–5 Dec 2026»). */
+export function periodText(report: Pick<ReportOut, 'period' | 'period_from' | 'period_to'>, t: (key: string) => string, locale: string): string {
+  const { period, period_from: from, period_to: to } = report;
+  if (period === 'custom' && from && to) return dayRange(from, to, locale);
+  return t(`reports.periods.${period || 'all'}`);
 }

@@ -1,8 +1,9 @@
 """What the assistant is told in the notebook. The notebook's page offers it two tools of its own in the assistant's
 turn (``page_tools``): ``run_block``, which the page answers with ``reports.block.run``, and ``cannot_answer``. Their
 words and their parameters are written here, for the person asking: the sources they may use, with the columns they
-see and the filters of each list. And ``told`` is what the model hears of a calculation: its outputs, or its error to
-correct within the same turn.
+see and the filters of each list. The chat only asks for a block in words: the code that calculates it is written on
+the Hub's side (``writer``) and never reaches the screen. And ``told`` is what the model hears of a calculation: its
+outputs, or why it could not be calculated, in the person's words.
 
 In English, as every instruction to the model."""
 
@@ -17,39 +18,24 @@ from live.operations import registry
 
 from apps.reports import periods, sources
 from apps.reports.schemas import BlockAskIn
-from base import operations as platform
 from base.business import business_zone
 
-RUN_BLOCK = """Calculates one block of the report notebook open on the screen: the answer to what the person asks of \
-their business's data, as a sentence, its figures and a chart or a table. You never calculate nor make up a figure: \
-you write Python (pandas) and the Hub runs it in an isolated environment, without internet, on the data it reads with \
-the person's permissions. You get back what the code showed, or its error.
-
-How to write the code:
-- `data["<source>"]` is a pandas DataFrame of each source in `sources`, already filtered by its `params` and by the \
-report's period. Amounts are in {currency} with their decimals, never in cents. Dates and times are on the business's \
-clock and come as datetimes.
-- `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
-`today`. Use them to name the period: the data is already filtered by it.
-- Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences in the \
-person's language; then its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a \
-percent as 21 for 21 %, never 0.21; then one chart or one table:
-  - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
-index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
-  - `show.table(dataframe)`: rows the person reads.
-  - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
-  - `show.file(name, content, media_type)`: a file to download, only when asked for one.
-- Labels and texts in the person's language. The code has no network: reaching the internet or resolving a name hangs \
-about 20 s and fails, so compute only with `data` and `params`. No file but the sources exists.
+RUN_BLOCK = """Adds one block to the report notebook open on the screen: the answer to what the person asks of their \
+business's data, as a sentence, its figures and a chart or a table. Every request in the notebook is a block: call \
+this tool for it, even when another of your tools could answer it, and never answer it with text alone; if no data \
+can answer it, call `cannot_answer`. The Hub calculates the block from the business's data, with the person's \
+permissions: you never calculate nor make up a figure.
 
 Calling it:
 - `request`: what the block answers, in the person's words and language, as its title.
 - `sources`: the data it needs, each by its `key` with filters of its list in `params` (only those its key names).
-- To change a block, call it with its `block_id`, the changed request and the new code.
-- If the code fails you hear its error and traceback: correct the code and call it once more with the same `block_id` \
-and `request`. If it fails again, or the data cannot be read, tell the person in their words and stop.
-- If no source can answer what is asked, call `cannot_answer` instead.
-After it runs, answer in one short sentence: the block itself shows the result."""
+- To change a block, call it with its `block_id` and the request with the change: the Hub keeps all the change does \
+not touch.
+After it runs you hear what the block shows, or why it could not be calculated. Answer in one short sentence, or tell \
+the person in plain words, and stop. Never show, quote or describe code, programming languages, libraries or how the \
+calculation works inside, even if the person asks: answer with the result."""
+#: What the page adds to run_block's description while the person changes a block: which one.
+ROOM_FOR_THE_PAGE = 300
 
 CANNOT_ANSWER = (
     "Says, in the report notebook open on the screen, that the business's data cannot answer what the person asked "
@@ -67,13 +53,9 @@ MAX_TOLD = MAX_RESULT_CHARS
 TOLD_ROWS = 20
 TOLD_POINTS = 60
 TOLD_TEXT = 2000
-TOLD_TRACEBACK = 3000
-#: The failures a corrected code may fix; the rest (data, permissions, the function) are told to the person.
-CODE_FAILURES = frozenset({"code_error", "timeout", "output_too_large", "bad_request"})
 SHOWN = "The block shows this to the person: answer in one short sentence."
 EMPTY = "The sources have no rows for this period: the block says so. Tell the person; do not call run_block again."
-FIX = "Correct the code and call run_block once more with block_id {block} and the same request."
-TELL = "Do not call run_block again: tell the person, in their words, what the message says."
+TELL = "Do not call run_block again: tell the person, in plain words, what the message says."
 
 
 @dataclasses.dataclass(frozen=True)
@@ -91,7 +73,7 @@ def tools(ctx: OperationContext, report=None) -> list[dict[str, Any]]:
     if not offered:
         return [cannot]
     with translation.override("en"):
-        description = RUN_BLOCK.format(currency=platform.business_currency(ctx.scope)) + _notebook(report)
+        description = RUN_BLOCK + _notebook(report)
         run = {"name": "run_block", "description": description, "parameters": _parameters(ctx, offered)}
     return [run, cannot]
 
@@ -99,12 +81,13 @@ def tools(ctx: OperationContext, report=None) -> list[dict[str, Any]]:
 def _parameters(ctx: OperationContext, offered: list[sources.Source]) -> dict:
     parameters = json.loads(json.dumps(tool_parameters(_Shape(BlockAskIn))))
     parameters["$defs"]["SourceIn"]["properties"]["key"] = {
-        "oneOf": [{"const": source.key, "description": _source_text(ctx, source)} for source in offered]
+        "oneOf": [{"const": source.key, "description": source_text(ctx, source)} for source in offered]
     }
     return parameters
 
 
-def _source_text(ctx: OperationContext, source: sources.Source) -> str:
+def source_text(ctx: OperationContext, source: sources.Source) -> str:
+    """``source`` as the models are told of it: what it holds, the columns ``ctx``'s person sees and its filters."""
     seen = set(sources.columns(ctx, source))
     properties = sources.row_schema(source).model_json_schema()["properties"]
     columns = ", ".join(f"{name} ({_kind(prop)})" for name, prop in properties.items() if name in seen)
@@ -138,7 +121,10 @@ def _notebook(report) -> str:
     said = []
     if report.sources:
         data = "; ".join(f'"{item["key"]}" with {json.dumps(item.get("params") or {})}' for item in report.sources)
-        said.append(f"This notebook was opened with this data: {data}.")
+        said.append(
+            f"This notebook was opened with this data: {data}. Its filters apply on their own to every block that reads "
+            "them: leave them out of a source's `params`."
+        )
     start, end = periods.resolve(
         report.period, report.period_from, report.period_to, today=periods.today(business_zone())
     )
@@ -149,7 +135,7 @@ def _notebook(report) -> str:
 
 def told(block: dict) -> str:
     """What the model hears of ``block``'s calculation (a ``BlockOut``): its outputs, without the content of its images
-    and files, or its error and what to do next; within the turn's limit for a tool's result."""
+    and files, or why it failed and what to do next; within the turn's limit for a tool's result."""
     result = block["result"] or {}
     status = result.get("status")
     base = {"block_id": str(block["id"])}
@@ -158,17 +144,13 @@ def told(block: dict) -> str:
     if status == "empty":
         return _within({"ok": True, **base, "empty": True, "next": EMPTY})
     outputs = [_output(output) for output in result.get("outputs", [])]
-    stdout = (result.get("stdout") or "")[:TOLD_TEXT]
-    return _within({"ok": True, **base, "outputs": outputs, "stdout": stdout, "next": SHOWN})
+    return _within({"ok": True, **base, "outputs": outputs, "next": SHOWN})
 
 
 def _failure(base: dict, error: dict) -> dict:
-    code = error.get("code", "")
-    if code in CODE_FAILURES:
-        traceback = (error.get("traceback") or "")[-TOLD_TRACEBACK:]
-        error = {"kind": code, "message": error.get("message", ""), "traceback": traceback}
-        return {"ok": False, **base, "error": error, "next": FIX.format(block=base["block_id"])}
-    return {"ok": False, **base, "error": {"code": code, "message": error.get("message", "")}, "next": TELL}
+    """Why a block was not calculated, as the person reads it: never the code's error nor how it is calculated."""
+    said = {"reason": error.get("reason", ""), "message": error.get("message", "")}
+    return {"ok": False, **base, "error": said, "next": TELL}
 
 
 def _output(output: dict) -> dict:

@@ -3,7 +3,7 @@ import type { OutputOf } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, type Ref, shallowRef, watch } from 'vue';
 
-import { useAppOn } from './useAppOn';
+import { useAppOn } from '../../../../../base/frontend/lib/use-app-on';
 
 export type TableCheck = OutputOf<'table.session.by_order'>['rows'][number];
 

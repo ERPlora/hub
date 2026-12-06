@@ -7,18 +7,19 @@ const Popover = { name: 'IonPopover', props: ['isOpen'], template: '<div v-if="i
 const stubs = { IonPopover: Popover, IonLabel: { template: '<span><slot /></span>' } };
 
 describe('NotebookMenu', () => {
-  it('offers recalculation and the three report exports with icons and text', async () => {
+  it('offers recalculation and the two report exports with icons and text, never how a block is calculated', async () => {
     const m = await mountReports(NotebookMenu, { props: { open: true, pending: null }, stubs });
     await m.find('notebook-recalculate').trigger('click');
     expect(m.wrapper.emitted('recalculate')).toEqual([[]]);
-    for (const kind of ['pdf', 'excel', 'notebook']) {
+    expect(m.wrapper.find('[data-testid="notebook-export-notebook"]').exists()).toBe(false);
+    for (const kind of ['pdf', 'excel']) {
       const item = m.find(`notebook-export-${kind}`);
       expect(item.find('ion-icon').exists()).toBe(true);
       expect(item.text()).not.toBe('');
       await item.trigger('click');
       expect(m.wrapper.emitted('download')?.at(-1)).toEqual([kind]);
     }
-    expect(m.wrapper.emitted('update:open')?.length).toBe(4);
+    expect(m.wrapper.emitted('update:open')?.length).toBe(3);
   });
 
   it('stays open when opened again while its last closing is still finishing', async () => {

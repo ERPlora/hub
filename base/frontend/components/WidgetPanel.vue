@@ -4,8 +4,9 @@
 // in the colour its app declares, soft unless the board puts it in its row in colour; a failed read offers «Retry».
 // Any other panel that fails says «Unavailable». Neither ever shows the figure it had.
 // A panel with its own `component` mounts that component of its app (`apps/<app>/frontend/components/<component>.vue`),
-// in the frame with its icon and title, or as its whole card when the panel is not `framed` (a title that names the
-// month, the whole card a link); one that fails to load is «Unavailable» in the frame.
+// with the panel's `params` as its props, in the frame with its icon and title, or as its whole card when the panel is
+// not `framed` (a title that names the month, the whole card a link); one that fails to load is «Unavailable» in the
+// frame.
 // A timeline says when each entry happened in the device's time, because the browser does not know the business's
 // zone; it is read again each minute so a Home left open past midnight moves today's entries to yesterday.
 // A row without its value (a cash session closed without a count) says «—» with no bar, never a 0. A bar is as long as
@@ -120,6 +121,7 @@ const chosenBar = computed(() => {
   <component
     :is="custom"
     v-if="ownCard"
+    v-bind="widget.params"
     :class="`widget--${widget.size}`"
     :data-key="widget.key"
     data-testid="widget"
@@ -176,6 +178,7 @@ const chosenBar = computed(() => {
     <component
       :is="custom"
       v-else-if="custom"
+      v-bind="widget.params"
     />
     <ion-skeleton-text
       v-else-if="loading"

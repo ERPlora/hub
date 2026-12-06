@@ -1,6 +1,6 @@
-"""Reads of Reports (``READ ONLY``): the saved reports, a report with its blocks, the sources a person may use, the
-notebook's tools and the files a report and a block are exported to; and the finders of a report and a block that
-``services`` reuses.
+"""Reads of Reports (``READ ONLY``): the saved reports, a report with its blocks, the blocks put on the Home, the sources
+a person may use, the notebook's tools and the files a report and a block are exported to; and the finders of a report
+and a block that ``services`` reuses.
 
 A saved report is the business's; an unsaved notebook, only its opener's. A block's last result is shown only to
 whoever calculated it: another person may see columns this one does not, so this one recalculates with their own."""
@@ -17,11 +17,13 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
-from apps.reports import assistant, csv_file, excel, exporting, jupyter, pdf, sources
+from apps.reports import assistant, csv_file, excel, exporting, pdf, sources
 from apps.reports.models import Block, Report
 from apps.reports.schemas import (
     BlockRefIn,
     ExportFileOut,
+    PinnedBlocksIn,
+    PinnedBlocksOut,
     ReportListIn,
     ReportOut,
     ReportPageOut,
@@ -106,7 +108,7 @@ def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
         "sources": [
             {
                 "key": source.key,
-                "label": gettext(source.label),
+                "label": gettext(source.name),
                 "operation": source.operation,
                 "dated": source.date_filters is not None,
                 "columns": sources.columns(ctx, source),
@@ -160,19 +162,6 @@ def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
 
 
 @operation(
-    "reports.report.notebook",
-    kind="query",
-    permission="reports.view",
-    input=ReportRefIn,
-    output=ExportFileOut,
-    ai={"description": "Not an assistant tool: «Jupyter» in the notebook's Export menu.", "risk": "high"},
-)
-def report_notebook(ctx: OperationContext, data: ReportRefIn) -> dict:
-    seen = _seen(ctx, data.id)
-    return _file(seen, "ipynb", jupyter.CONTENT_TYPE, jupyter.report_notebook(seen))
-
-
-@operation(
     "reports.block.csv",
     kind="query",
     permission="reports.view",
@@ -187,6 +176,25 @@ def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
     if content is None:
         raise NotFound(NO_TABLE)
     return _download(exporting.file_name(block["request"], "csv"), csv_file.CONTENT_TYPE, content)
+
+
+@operation(
+    "reports.block.pinned",
+    kind="query",
+    permission="reports.view",
+    input=PinnedBlocksIn,
+    output=PinnedBlocksOut,
+    ai={"description": "Not an assistant tool: the Home lists with it the blocks put on it, a panel each.", "risk": "high"},
+)
+def pinned_blocks(ctx: OperationContext, data: PinnedBlocksIn) -> dict:
+    """The blocks of the saved reports put on the Home, by report and in their order."""
+    found = Block.objects.filter(pinned=True, report__saved_at__isnull=False).select_related("report")
+    return {
+        "rows": [
+            {"id": block.pk, "title": block.report.title, "request": block.request}
+            for block in found.order_by("report__title", "report_id", "position", "id")
+        ]
+    }
 
 
 def visible(me: HubUser | None) -> QuerySet[Report]:
@@ -239,33 +247,32 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
         "report_id": block.report_id,
         "position": block.position,
         "request": block.request,
-        "code": block.code,
         "sources": sources_out(block.sources),
         "chart": block.chart,
+        "pinned": block.pinned,
         "result": _result(block) if block.calculated_at and block.calculated_by_id == (me.pk if me else None) else None,
     }
 
 
 def sources_out(items: list[dict]) -> list[dict[str, Any]]:
-    """Each source kept as ``{key, params}``, with its label in the reader's language."""
+    """Each source kept as ``{key, params}`` (and ``shown``, the data a notebook was opened with), with its name in the
+    reader's language."""
     return [
-        {"key": item["key"], "label": _label(item["key"]), "params": item.get("params") or {}} for item in items
+        {"key": item["key"], "label": _name(item["key"]), "params": item.get("params") or {}, "shown": item.get("shown") or []}
+        for item in items
     ]
 
 
-def _label(key: str) -> str:
+def _name(key: str) -> str:
     source = sources.SOURCES.get(key)
-    return gettext(source.label) if source else key
+    return gettext(source.name) if source else key
 
 
 def _result(block: Block) -> dict[str, Any]:
-    error = None
-    if block.error_code:
-        error = {"code": block.error_code, "message": block.error_message, "traceback": block.traceback}
+    error = {"reason": block.error_code, "message": block.error_message} if block.error_code else None
     return {
         "status": block.status,
         "outputs": block.outputs,
-        "stdout": block.stdout,
         "error": error,
         "duration_ms": block.duration_ms,
         "corrected": block.corrected,

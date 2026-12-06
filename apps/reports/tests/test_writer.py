@@ -1,0 +1,102 @@
+"""The code of a block, written on the Hub's side: the chat only asks for a block in words, and the model that writes
+its code is asked through erplora.com's door for a turn answered at once, so the code never travels to the screen. A
+code that fails is told to the model, which corrects it once; what the person reads is said in plain words elsewhere."""
+
+import json
+
+import pytest
+
+from apps.reports import writer
+from base.assistant import once
+
+ASKED = writer.Asked(
+    request="Sales by day",
+    data='"sales" with {}: Sales; columns: total (amount), created_at (date and time).',
+    params={"period": "this_month", "language": "es", "currency": "EUR"},
+)
+DONE = {"status": "done", "outputs": [{"type": "text", "text": "Hecho"}]}
+WRONG = {"status": "failed", "error_code": "code_error", "error_message": "", "traceback": "KeyError: 'amount'"}
+
+
+class Door:
+    """erplora.com's door as the writer sees it: each turn answered with the next answer, and what it was sent."""
+
+    def __init__(self, *answers) -> None:
+        self.answers = list(answers)
+        self.sent: list[dict] = []
+
+    def __call__(self, hub: str, **turn) -> once.Answer:
+        self.sent.append({"hub": hub, **turn})
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+
+def code(text: str, call_id: str = "c1", continuation: str = "next") -> once.Answer:
+    return once.Answer("", [{"call_id": call_id, "name": "run_code", "arguments": json.dumps({"code": text})}], continuation)
+
+
+@pytest.fixture
+def door(monkeypatch):
+    def answering(*answers) -> Door:
+        fake = Door(*answers)
+        monkeypatch.setattr(once, "turn", fake)
+        return fake
+
+    return answering
+
+
+def test_the_model_writes_the_code_on_the_hub_s_side_and_the_hub_runs_it(door):
+    fake = door(code("show.text('Hecho')"))
+    ran: list[str] = []
+    written = writer.write("a", ASKED, lambda text: ran.append(text) or DONE)
+    assert (written.code, written.outcome, written.corrected, ran) == ("show.text('Hecho')", DONE, False, ["show.text('Hecho')"])
+    [turn] = fake.sent
+    assert turn["hub"] == "a" and [tool["name"] for tool in turn["tools"]] == ["run_code"]
+    for said in ('data["', "show.figure", "show.table", "1.234,50 €", "no network", "21 for 21 %, never 0.21", "business_day"):
+        assert said in turn["instructions"], said
+    asked = turn["messages"][0]["content"]
+    assert "Sales by day" in asked and "total (amount)" in asked and '"language": "es"' in asked
+
+
+def test_a_code_that_fails_is_told_to_the_model_which_corrects_it_once(door):
+    fake = door(code("wrong", continuation="c-1"), code("show.text('Hecho')", call_id="c2"))
+    outcomes = [WRONG, DONE]
+    written = writer.write("a", ASKED, lambda text: outcomes.pop(0))
+    assert (written.code, written.outcome, written.corrected) == ("show.text('Hecho')", DONE, True)
+    second = fake.sent[1]
+    assert second["continuation"] == "c-1"
+    called, told = second["messages"][-2:]
+    assert called["tool_calls"][0]["id"] == "c1"
+    assert told["tool_call_id"] == "c1" and "KeyError" in told["content"]
+
+
+def test_a_code_that_fails_again_leaves_its_failure(door):
+    door(code("wrong"), code("still wrong", call_id="c2"))
+    written = writer.write("a", ASKED, lambda text: WRONG)
+    assert (written.code, written.outcome, written.corrected) == ("still wrong", WRONG, False)
+
+
+def test_a_change_gives_the_model_the_block_s_request_and_code_to_rewrite(door):
+    fake = door(code("show.text('Sorted')"))
+    changing = writer.Asked(**{**ASKED.__dict__, "request": "Sales by day, lowest first", "before": ("Sales by day", "OLD")})
+    writer.write("a", changing, lambda text: DONE)
+    asked = fake.sent[0]["messages"][0]["content"]
+    assert "Sales by day, lowest first" in asked and "«Sales by day»" in asked and "OLD" in asked
+    assert "keep all the change does not touch" in asked
+
+
+@pytest.mark.parametrize(
+    ("answer", "reason"),
+    [
+        (once.Failed("assistant.quota_exceeded", False, 402), "assistant.quota_exceeded"),
+        (once.Failed("assistant.unreachable", True), "assistant.unavailable"),
+        (once.Answer("I would group the sales by day.", []), "code_error"),
+    ],
+)
+def test_without_a_code_nothing_is_run_and_the_reason_is_said(door, answer, reason):
+    door(answer)
+    with pytest.raises(writer.NotWritten) as failed:
+        writer.write("a", ASKED, lambda text: pytest.fail("nothing is run without a code"))
+    assert failed.value.reason == reason
