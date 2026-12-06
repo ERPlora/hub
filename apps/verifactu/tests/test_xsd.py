@@ -19,23 +19,10 @@ from apps.verifactu.envelope import (
     ChainLink,
     InvoiceRef,
 )
-from apps.verifactu.producer import SystemInfo
+from apps.verifactu.tests.envelope_tickets import DAY, SYSTEM, TS
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SCHEMAS = Path(xsd.__file__).parent / "xsd"
-SYSTEM = SystemInfo(
-    name="ERPLORA CLOUD SL",
-    nif="B27593136",
-    system_name="ERPlora Hub",
-    system_id="EC",
-    version="dev",
-    installation="a",
-    only_verifactu="S",
-    multi_ot="S",
-    multiple_ot="N",
-)
-DAY = dt.date(2026, 10, 14)
-TS = "2026-10-14T10:00:00+02:00"
 VAT21 = {
     "tax": "vat",
     "regime": "01",
