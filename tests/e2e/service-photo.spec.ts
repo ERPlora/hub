@@ -16,6 +16,10 @@ import { dialog, PHOTO_PNG, photoLoaded, VIEWPORTS } from './inventory-helpers';
 import { drawerOff, restoreDrawer, tilePhotoLoaded } from './sale-helpers';
 import { cleanUp, named, post, rowAction } from './service-helpers';
 
+/** The cell that names the service in its row: the photo's thumbnail, or Services' icon, beside the name. */
+const nameCell = (page: Page, id: string): Locator =>
+  shown(page).locator(`[data-testid=service-services-row][data-id="${id}"] th`).first();
+
 interface Service {
   id: string;
   name: string;
@@ -127,7 +131,7 @@ test('SERVICE-F34: a library image, Hair and Beauty first, is the service’s ph
   await expect(form).toBeHidden();
 
   expect(await detail(page, highlights.id)).toMatchObject({ image: 'catalog:beauty_hair/mechas', image_url: LIBRARY_URL });
-  expect(await photoLoaded(shown(page).locator(`[data-testid=service-photo-${highlights.id}]`).first())).toBe(512);
+  expect(await photoLoaded(nameCell(page, highlights.id))).toBe(512);
 
   await login(page, A, '/sale/pos');
   await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
@@ -200,7 +204,7 @@ test('SERVICE-F35: a photo of its own goes up with «Save changes» and comes ba
   const saved = await detail(page, own.id);
   expect(saved.image).toMatch(/^file:service\/services\/[0-9a-f]+\.webp$/);
   expect(saved.image_url).toMatch(/^\/p\/media\/[^/]+\/service\/services\/[0-9a-f]+\.webp$/);
-  const thumb = shown(page).locator(`[data-testid=service-photo-${own.id}]`).first();
+  const thumb = nameCell(page, own.id);
   await expect(thumb.locator('img')).toHaveAttribute('src', saved.image_url!);
   expect(await photoLoaded(thumb)).toBe(512);
 });

@@ -25,7 +25,6 @@ import { useRoute } from 'vue-router';
 
 import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
 import { filterTexts } from '../../../../base/frontend/lib/analyze';
-import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import CsvButtons from '../components/CsvButtons.vue';
 import ImportPreviewModal from '../components/ImportPreviewModal.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
@@ -122,8 +121,13 @@ const STATUS_LABELS: Record<ProductStatus, string> = {
 const anyUnconfigured = computed(() => rows.value.some((row) => row.needs_tax_setup));
 
 const columns = computed<DataTableColumn<Product>[]>(() => [
-  // INVENTORY-F32: the photo's thumbnail before the name (its initials without one), in the name's own cell.
-  { key: 'name', label: t('inventory.common.name'), sortable: true, cell: 'name', filter: { type: 'text', maxlength: 200 } },
+  {
+    key: 'name',
+    label: t('inventory.common.name'),
+    sortable: true,
+    identity: { icon: () => 'ion:cube-outline', image: (row) => row.image_url },
+    filter: { type: 'text', maxlength: 200 },
+  },
   { key: 'sku', label: t('inventory.common.sku'), sortable: true, priority: 5, filter: { type: 'text', maxlength: 64 } },
   {
     key: 'price',
@@ -387,17 +391,6 @@ async function exportFile(): Promise<void> {
           testid="inventory-products-analyze"
         />
       </template>
-      <template #name="{ row }">
-        <span class="inventory-products__name">
-          <ItemImage
-            class="inventory-products__photo"
-            :data-testid="`inventory-product-photo-${row.id}`"
-            :src="row.image_url"
-            :name="row.name"
-          />
-          <span class="inventory-products__name-text">{{ row.name }}</span>
-        </span>
-      </template>
       <template #stock="{ row }">
         <span data-testid="inventory-product-stock">{{ row.tracks_stock ? formatQuantity(row.stock, locale) : '—' }}</span>
       </template>
@@ -507,23 +500,6 @@ async function exportFile(): Promise<void> {
 </template>
 
 <style scoped>
-.inventory-products__name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.inventory-products__name-text {
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-.inventory-products__photo {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  font-size: 0.85rem;
-  border-radius: 8px;
-}
 .inventory-products__status {
   display: inline-flex;
   flex-wrap: wrap;

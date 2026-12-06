@@ -14,6 +14,9 @@ import { cleanInventory, createProduct, dialog, PHOTO_PNG, photoLoaded, stamp, V
 import { drawerOff, restoreDrawer, tilePhotoLoaded } from './sale-helpers';
 import { rowAction } from './service-helpers';
 
+/** The cell that names the menu in its row: the photo's thumbnail, or Menus' icon, beside the name. */
+const nameCell = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=combo-menus-row][data-id="${id}"] th`).first();
+
 interface Menu {
   id: string;
   name: string;
@@ -108,7 +111,7 @@ test('COMBO-F14: a library image is the menu’s photo in the list and on its ti
   await expect(form).toBeHidden();
 
   expect(await detail(page, daily.id)).toMatchObject({ image: 'catalog:hospitality/desayuno_continental', image_url: LIBRARY_URL });
-  expect(await photoLoaded(shown(page).locator(`[data-testid=combo-menu-photo-${daily.id}]`).first())).toBe(512);
+  expect(await photoLoaded(nameCell(page, daily.id))).toBe(512);
 
   await login(page, A, '/sale/pos');
   await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
@@ -132,7 +135,7 @@ test('COMBO-F14: a photo of its own goes up with «Save» and comes back as a 51
   const saved = await detail(page, house.id);
   expect(saved.image).toMatch(/^file:combo\/combos\/[0-9a-f]+\.webp$/);
   expect(saved.image_url).toMatch(/^\/p\/media\/[^/]+\/combo\/combos\/[0-9a-f]+\.webp$/);
-  const thumb = shown(page).locator(`[data-testid=combo-menu-photo-${house.id}]`).first();
+  const thumb = nameCell(page, house.id);
   await expect(thumb.locator('img')).toHaveAttribute('src', saved.image_url!);
   expect(await photoLoaded(thumb)).toBe(512);
 });

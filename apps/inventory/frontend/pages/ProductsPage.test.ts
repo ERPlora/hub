@@ -5,6 +5,7 @@
 // ranges, status), 50 a page.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import type { DataTableColumn } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { IonToggle } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -49,17 +50,20 @@ describe('ProductsPage: the list', () => {
     expect(s.wrapper.findAll('[data-testid="inventory-product-stock"]').map((c) => c.text())).toEqual(['5', '—', '5']);
   });
 
-  // INVENTORY-F32: before the name, the photo's thumbnail, or the initials when it has none.
-  it('each row shows the photo’s thumbnail before the name, in its cell, or its initials', async () => {
+  // INVENTORY-F32: before the name, in its own cell, the photo's thumbnail, or the products' icon when it has none.
+  it('each row shows the photo’s thumbnail before the name, in its cell, or the products’ icon', async () => {
     const s = await setup();
     const url = '/p/catalog/hospitality/americano.webp';
-    await s.show(page([product({ image: 'catalog:hospitality/americano', image_url: url }), MASSAGE], 2));
-    const img = s.testid('inventory-product-photo-p1').find('img');
-    expect([img.attributes('src'), img.attributes('alt'), img.attributes('loading')]).toEqual([url, 'Coffee', 'lazy']);
-    expect(s.testid('inventory-product-photo-p2').find('img').exists()).toBe(false);
-    expect(s.testid('inventory-product-photo-p2').text()).toBe('M');
+    const coffee = product({ image: 'catalog:hospitality/americano', image_url: url });
+    const massage = { ...MASSAGE, image_url: null };
+    await s.show(page([coffee, massage], 2));
+    const name = s.prop<Array<DataTableColumn<typeof coffee>>>('columns')[0];
+    expect([name.identity?.image?.(coffee), name.identity?.image?.(massage), name.identity?.icon(massage)]).toEqual([url, null, 'ion:cube-outline']);
+    const [withPhoto, withoutPhoto] = s.rows();
+    expect(withPhoto.findAll('img').map((img) => img.attributes('src'))).toEqual([url]);
+    expect(withoutPhoto.find('img').exists()).toBe(false);
     expect(rowCells(s.wrapper, 'p1')[0], 'the name’s cell, not a column of its own').toBe('Coffee');
-    expect(rowCells(s.wrapper, 'p2')[0]).toMatch(/^M\s*Massage$/);
+    expect(rowCells(s.wrapper, 'p2')[0]).toBe('Massage');
   });
 
   describe('on a phone', () => {

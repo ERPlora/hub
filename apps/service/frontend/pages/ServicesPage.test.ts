@@ -3,7 +3,7 @@
 // Status (Active, Not configured with its reason, Archived) —, «Search service…», column filters (the
 // Status filter on Archived is the archived view), 50 a page. «New service» and a row
 // open the form; a row offers Edit and Archive (with its confirmation), and Restore in the archived view.
-import { ConfirmDialog, DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableColumn, EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -106,22 +106,25 @@ describe('ServicesPage', () => {
       ['duration_minutes', 'Duration (min)'],
       ['status', 'Status'],
     ]);
-    // The name's cell starts with the photo's thumbnail, here the initials («H»: no photo).
-    expect(s.cells(0)).toEqual([expect.stringMatching(/^H\s*Haircut$/), 'Hair', 'Fixed price', '€22.50', '30', 'Active']);
+    expect(s.cells(0)).toEqual(['Haircut', 'Hair', 'Fixed price', '€22.50', '30', 'Active']);
     expect(s.cells(1).slice(1, 3)).toEqual(['—', 'From']);
     expect(s.cells(1)[5]).toContain('Not configured');
     expect(s.cells(1)[5]).toContain('No tax category: it cannot be charged');
   });
 
-  // SERVICE-F34: the service's photo thumbnail before its name (INVENTORY-F32).
-  it('each row shows the photo’s thumbnail inside the name’s cell, lazily and named by the service', async () => {
+  // SERVICE-F34: the service's photo thumbnail before its name (INVENTORY-F32), or the services' icon without one.
+  it('each row shows the photo’s thumbnail inside the name’s cell, or the services’ icon', async () => {
     const s = await setup();
     const url = '/p/catalog/beauty_hair/corte_mujer.webp';
-    await s.show(page([service('s1', { image: 'catalog:beauty_hair/corte_mujer', image_url: url })]));
-    const img = s.find('service-photo-s1').find('img');
-    expect([img.attributes('src'), img.attributes('alt'), img.attributes('loading')]).toEqual([url, 'Haircut', 'lazy']);
-    const first = s.rows()[0].find('th');
-    expect([first.find('[data-testid="service-photo-s1"]').exists(), first.text()], 'in the name’s cell, not a column of its own').toEqual([true, 'Haircut']);
+    const haircut = service('s1', { image: 'catalog:beauty_hair/corte_mujer', image_url: url });
+    const shave = service('s2', { name: 'Shave', image_url: null });
+    await s.show(page([haircut, shave]));
+    const name = s.prop<Array<DataTableColumn<ServiceOut>>>('columns')[0];
+    expect([name.identity?.image?.(haircut), name.identity?.image?.(shave), name.identity?.icon(shave)]).toEqual([url, null, 'ion:briefcase-outline']);
+    const [withPhoto, withoutPhoto] = s.rows();
+    expect(withPhoto.find('th').findAll('img').map((img) => img.attributes('src')), 'in the name’s cell, not a column of its own').toEqual([url]);
+    expect(withPhoto.find('th').text()).toBe('Haircut');
+    expect(withoutPhoto.find('img').exists()).toBe(false);
   });
 
   describe('on a phone', () => {

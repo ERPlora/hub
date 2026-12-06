@@ -17,7 +17,6 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import MenuFormModal from '../components/MenuFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLiveList } from '../composables/useLiveList';
@@ -59,8 +58,13 @@ const yesNo = computed(() => [
 ]);
 
 const columns = computed<DataTableColumn<ComboOut>[]>(() => [
-  // COMBO-F14: the menu's photo thumbnail before its name (its initials without one).
-  { key: 'name', label: t('combo.menus.columns.name'), sortable: true, cell: 'name', filter: { type: 'text' } },
+  {
+    key: 'name',
+    label: t('combo.menus.columns.name'),
+    sortable: true,
+    identity: { icon: () => 'ion:layers-outline', image: (row) => row.image_url },
+    filter: { type: 'text' },
+  },
   {
     key: 'price',
     label: t('combo.menus.columns.price'),
@@ -186,20 +190,6 @@ function onRowClick(row: ComboOut): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #name="{ row }">
-        <span class="combo-menu-name">
-          <ItemImage
-            class="combo-menu-photo"
-            :data-testid="`combo-menu-photo-${row.id}`"
-            :src="row.image_url"
-            :name="row.name"
-          />
-          <span
-            class="combo-menu-name__text"
-            :data-testid="`combo-menu-name-${row.id}`"
-          >{{ row.name }}</span>
-        </span>
-      </template>
       <template #empty>
         <EmptyState
           data-testid="combo-menus-empty"
@@ -230,21 +220,3 @@ function onRowClick(row: ComboOut): void {
   </AppPage>
 </template>
 
-<style scoped>
-.combo-menu-name {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-/* A long name wraps between its words beside the thumbnail. */
-.combo-menu-name__text {
-  min-width: 0;
-}
-.combo-menu-photo {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  font-size: 0.85rem;
-  border-radius: 8px;
-}
-</style>

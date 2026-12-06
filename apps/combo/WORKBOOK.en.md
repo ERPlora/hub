@@ -85,10 +85,10 @@ supplement, and you mark what is sold out today. At the top of the builder, a no
 on the till or what it lacks.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:4b029a9dbe63 -->
+<!-- from WORKBOOK.md sha256:c18efef8d5b3 -->
 Menu **Menus**. Table of menus with the search box "Search a menu…" (it searches by name and by
-kitchen name) and columns: Name, with the thumbnail of its photo before it (or the initials over its
-colour; sorts and filters), "Closed price" (in the business's currency; sorts), "How
+kitchen name) and columns: Name, with the thumbnail of its photo before it (or, without a photo, Menus' icon;
+sorts and filters), "Closed price" (in the business's currency; sorts), "How
 it is sold" ("Eat in" or "Take away"; sorts and filters), "On sale" (Yes or No; sorts and filters) and
 Order (sorts). On a narrow screen, what does not fit shows when the row is opened (the order and how it is
 sold go first, and last whether it is on sale and the price; on a phone the name stays). Pages of 50, by order and name. With the right to manage there is a **+** button and,
@@ -516,7 +516,7 @@ on its own; meanwhile, they stay marked and nobody sells them.
 Involved: INVENTORY-F04, INVENTORY-F34, COMBO-F06, COMBO-F15
 
 ### COMBO-F14 The menu's photo
-<!-- from WORKBOOK.md sha256:7b8055380345 -->
+<!-- from WORKBOOK.md sha256:4839e49af0e9 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menus
@@ -540,7 +540,7 @@ a JPG, PNG or WebP image.". If the menu was saved and the photo was not, the win
 has been saved, but the photo has not:", followed by the reason) with "Retry", which only sends the photo again, and
 the menu keeps the photo it had; the reason is "That image is no longer in the library. Choose another
 one.", "There is no space left for that file: your plan includes 1 GB." (with your plan's space) or "The photo could not be
-saved. Try again.". A menu without a photo, or whose photo does not load, shows its initials.
+saved. Try again.". A menu without a photo, or whose photo does not load, shows its initials on its till tile and Menus' icon in its row of the list.
 Involved: COMBO-F03, COMBO-F04, COMBO-F07, INVENTORY-F30, INVENTORY-F31, INVENTORY-F32
 
 ### COMBO-F15 Recover the menus, their courses and their choices from a separate copy

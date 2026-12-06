@@ -167,7 +167,7 @@ fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna) y la
 fiscal, el botón está apagado y encima de los botones sale qué falta, una cosa cada vez.
 
 La foto del artículo (INVENTORY-F30 a F32): la tabla lleva delante del nombre, en su misma celda, la
-miniatura de la foto o las iniciales sobre su color; la ficha la enseña arriba, más grande. Para quien puede cambiar productos, el formulario lleva al final «Foto»: la foto (o
+miniatura de la foto o, sin foto, el icono de Inventario; la ficha la enseña arriba, más grande. Para quien puede cambiar productos, el formulario lleva al final «Foto»: la foto (o
 las iniciales y «Sin foto: se ven sus iniciales»), «Elegir de la librería» y «Subir foto» si no tiene, o
 «Cambiar» y «Quitar foto» si la tiene, y la nota «JPG, PNG o WebP de hasta 2 MB». La ventana «Librería de
 imágenes» enseña «Cargando imágenes…» mientras busca, «Ninguna imagen coincide con tu búsqueda. Prueba con
@@ -1159,7 +1159,7 @@ Pasos:
 3. Las baldosas de los menús (Menús) siguen la misma regla: su foto si la tienen y, si no, sus
    iniciales.
 4. En la pestaña **Productos** de Inventario, cada fila lleva delante del nombre, en su misma celda, la miniatura
-   de la foto (o las iniciales); la ficha del producto la enseña arriba, más grande.
+   de la foto (sin foto, o si no carga, el icono de Inventario); la ficha del producto la enseña arriba, más grande.
 Entra: la foto de cada artículo, de la librería o propia.
 Sale: nada: solo se enseña. Las imágenes de la librería se guardan en el dispositivo y no se vuelven a
 pedir. Las propias, como las de la librería, las puede abrir cualquiera que tenga su dirección, porque la
@@ -1673,7 +1673,7 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
     artículo, `set_image` (librería o vacío) o `upload_image` (foto propia), y un fallo se queda en el panel con
     «Reintentar» (solo la foto) y «Guardar» apagado. La pantalla no usa `suggest_image`: buscar el nombre del
     artículo da las mismas candidatas, paginadas; `suggest_image` es la herramienta del asistente. Lista:
-    columna `photo` (`ItemImage` de 40 px) en `ProductsPage.vue`; ficha: 128 px arriba en
+    la identidad de la columna del nombre del `DataTable` (`identity.image`) en `ProductsPage.vue`; ficha: 128 px arriba en
     `ProductDetailModal.vue`. Tests: `base/frontend/lib/item-image.test.ts`, `base/frontend/components/ItemImage.test.ts`,
     `ImageLibraryModal.test.ts`, `ImageField.test.ts`, `frontend/components/ProductFormModal.photo.test.ts`
     («ProductFormModal: photo»), `ProductDetailModal.test.ts`, `frontend/pages/ProductsPage.test.ts`, las baldosas

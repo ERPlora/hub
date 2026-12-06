@@ -20,7 +20,6 @@ import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/s
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
-import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
@@ -93,8 +92,7 @@ const blocked = computed(() => blockingError(error.value));
 const { data: categories } = useLive('service.category.list', { limit: 100 });
 
 const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
-  // SERVICE-F34: the photo's thumbnail before the name (its initials without one), in the name's own cell.
-  { key: 'name', label: t('service.services.columns.name'), sortable: true, cell: 'name', filter: { type: 'text' } },
+  { key: 'name', label: t('service.services.columns.name'), sortable: true, identity: { icon: () => 'ion:briefcase-outline', image: (row) => row.image_url }, filter: { type: 'text' } },
   {
     key: 'category_name',
     label: t('service.services.columns.category'),
@@ -273,17 +271,6 @@ function onRowClick(row: ServiceOut): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #name="{ row }">
-        <span class="service-name">
-          <ItemImage
-            class="service-photo"
-            :data-testid="`service-photo-${row.id}`"
-            :src="row.image_url"
-            :name="row.name"
-          />
-          <span class="service-name__text">{{ row.name }}</span>
-        </span>
-      </template>
       <template #status="{ row }">
         <span class="service-status">
           <StatusPill
@@ -329,23 +316,6 @@ function onRowClick(row: ServiceOut): void {
 </template>
 
 <style scoped>
-.service-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.service-name__text {
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-.service-photo {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  font-size: 0.85rem;
-  border-radius: 8px;
-}
 .service-status {
   display: inline-flex;
   flex-direction: column;

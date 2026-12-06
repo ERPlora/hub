@@ -135,7 +135,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's buttons import and export the catalog as a CSV file.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f7254a91cf96 -->
+<!-- from WORKBOOK.md sha256:b6eba5147462 -->
 Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
 Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
@@ -166,7 +166,7 @@ creating), and "Save" / "Save changes" ("Saving…"). While the name or the tax 
 is off and what is missing shows above the buttons, one thing at a time.
 
 The item's photo (INVENTORY-F30 to F32): the table carries before the name, in its same cell, the photo's
-thumbnail or the initials over its colour; the product's card shows it at the top, larger. For whoever can change products, the form ends with "Photo": the photo (or
+thumbnail or, without a photo, Inventory's icon; the product's card shows it at the top, larger. For whoever can change products, the form ends with "Photo": the photo (or
 the initials and "No photo: its initials are shown"), "Choose from the library" and "Upload photo" if it
 has none, or "Change" and "Remove photo" if it has one, and the note "JPG, PNG or WebP of up to 2 MB".
 The "Image library" window shows "Loading images…" while it searches, "No image matches your search. Try
@@ -1182,7 +1182,7 @@ could not be saved. Try again.".
 Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F04, INVENTORY-F32, BASE-F40
 
 ### INVENTORY-F32 The photo on the till's tile
-<!-- from WORKBOOK.md sha256:1a6c0793111d -->
+<!-- from WORKBOOK.md sha256:35557eff5edf -->
 Status: done
 Actor: employee, cashier
 Screen: Sales: Sell; Products; Product card
@@ -1194,7 +1194,7 @@ Steps:
 3. The menus' tiles (Menus) follow the same rule: their photo if they have one and, if not, their
    initials.
 4. In Inventory's **Products** tab, each row carries before the name, in its same cell, the photo's
-   thumbnail (or the initials); the product's card shows it at the top, larger.
+   thumbnail (without a photo, or if it does not load, Inventory's icon); the product's card shows it at the top, larger.
 In: each item's photo, from the library or its own.
 Out: nothing: it is only shown. The library's images are kept on the device and are not asked for again.
 The own ones, like the library's, can be opened by anyone who has their address, because the business's

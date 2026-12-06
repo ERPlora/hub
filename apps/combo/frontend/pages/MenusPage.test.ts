@@ -2,7 +2,7 @@
 // price, How it is sold, On sale and Order —, «Search a menu…», filters by name, how it is sold and on
 // sale, by order then name, 50 a page. With the right to manage: «+», and per row «Edit details» and
 // «Withdraw» (after its confirmation). Tapping a row opens the menu's builder.
-import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableColumn, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -57,7 +57,7 @@ describe('MenusPage', () => {
       ['is_active', 'On sale'],
       ['sort_order', 'Order'],
     ]);
-    expect(s.find('combo-menu-name-m1').text()).toBe('Menu of the day');
+    expect(s.cells(0)[0]).toBe('Menu of the day');
     expect(s.cells(0).slice(1)).toEqual(['€13.50', 'Eat in', 'Yes', '1']);
     expect(s.cells(1).slice(1, 4)).toEqual(['€6.00', 'Take away', 'No']);
   });
@@ -68,23 +68,20 @@ describe('MenusPage', () => {
     expect(s.wrapper.find('[aria-label="Edit details: Sandwich pack"]').exists()).toBe(true);
   });
 
-  // COMBO-F14: the list shows each menu's photo in its row.
-  it('each row shows the menu’s photo thumbnail before its name, in the name’s own cell, lazily and named by it', async () => {
+  // COMBO-F14: the list shows each menu's photo in its row, or the menus' icon without one.
+  it('each row shows the menu’s photo thumbnail before its name, in the name’s own cell, or the menus’ icon', async () => {
     const s = await setup();
     const url = '/p/catalog/hospitality/menu_dia.webp';
-    await s.show(page([menu({ image: 'catalog:hospitality/menu_dia', image_url: url })]));
-    const img = s.wrapper.get('[data-testid="combo-menu-photo-m1"] img');
-    expect([img.attributes('src'), img.attributes('alt'), img.attributes('loading')]).toEqual([url, 'Menu of the day', 'lazy']);
+    const daily = menu({ image: 'catalog:hospitality/menu_dia', image_url: url });
+    const pack = menu({ id: 'm2', name: 'Sandwich pack', image_url: null });
+    await s.show(page([daily, pack]));
+    const name = s.prop<Array<DataTableColumn<ComboOut>>>('columns')[0];
+    expect([name.identity?.image?.(daily), name.identity?.image?.(pack), name.identity?.icon(pack)]).toEqual([url, null, 'ion:layers-outline']);
     expect(columnHeaders(s.wrapper)[0]).toBe('Name');
-    const nameCell = s.rows()[0].get(':scope > th');
-    expect(nameCell.find('[data-testid="combo-menu-photo-m1"]').exists()).toBe(true);
-    expect(nameCell.find('[data-testid="combo-menu-name-m1"]').exists()).toBe(true);
-  });
-
-  it('a menu without a photo shows its initials before its name', async () => {
-    const s = await setup();
-    await s.show(page(ROWS));
-    expect(s.find('combo-menu-photo-m1').text()).toBe('MO');
+    const [withPhoto, withoutPhoto] = s.rows().map((row) => row.get(':scope > th'));
+    expect(withPhoto.findAll('img').map((img) => img.attributes('src'))).toEqual([url]);
+    expect([withPhoto.text(), withoutPhoto.text()]).toEqual(['Menu of the day', 'Sandwich pack']);
+    expect(withoutPhoto.find('img').exists()).toBe(false);
   });
 
   it('a business in Poland reads the closed prices in złoty, and in yen without decimals', async () => {
@@ -197,11 +194,19 @@ describe('MenusPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('gives up the order first, then how it is sold; the closed price and whether it is on sale stay beside the name', async () => {
-    layOutTables(520);
+    layOutTables(600);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price', 'On sale']);
     expect(await openRow(s.wrapper, 'm1')).toEqual({ 'How it is sold': 'Eat in', Order: '1' });
+  });
+
+  it('narrower still, whether it is on sale waits under the row too; the closed price stays', async () => {
+    layOutTables(520);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price']);
+    expect(await openRow(s.wrapper, 'm1')).toEqual({ 'How it is sold': 'Eat in', 'On sale': 'Yes', Order: '1' });
   });
 
   it('on a tablet every column fits, with room for each header whole', async () => {
