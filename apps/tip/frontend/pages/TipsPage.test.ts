@@ -1,15 +1,15 @@
 // Tips → Tips (TIP-F03 to TIP-F06; WORKBOOK «Pantallas · Propinas»): the tips of the period — Today to begin with, 7 or
 // 30 days, counted from the business day — live and newest first in a server-side DataTable: Date, Sale, For, Payment
-// method, Amount and Status, «Search sale or person…», filters by person, payment and status, table or cards and 50 a
+// method, Amount and Status, «Search sale or person…», filters by person, payment and status, 50 a
 // page. «Record tip» opens its window; an active tip offers «Adjust» and «Void», a voided one nothing. Every state of
 // the screen: loading, empty, no results, error, reconnecting and app inactive.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { errorFrame, flush, words } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { errorFrame, flush } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
 import TipAdjustModal from '../components/TipAdjustModal.vue';
 import TipFormModal from '../components/TipFormModal.vue';
@@ -18,6 +18,8 @@ import type { TipOut } from '../operations';
 import TipsPage from './TipsPage.vue';
 
 const OP = 'tip.tip.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const TODAY = { date_from: '2026-11-25', date_to: '2026-11-25' };
 
 const tip = (id: string, fields: Partial<TipOut> = {}): TipOut =>
@@ -53,7 +55,7 @@ async function setup(locale: 'en' | 'es' = 'en', session = MANAGER) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="tip-list-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((cell) => words(cell.element));
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const show = (page: unknown) => m.result(OP, page, { offset: 0 });
   async function changed() {
     await flush();
@@ -83,7 +85,7 @@ describe('TipsPage: the list', () => {
     expect(s.params(OP)).toEqual([{ ...TODAY, limit: 50, offset: 0 }]);
     expect(s.find('tip-list-loading').text()).toContain('Loading tips…');
     await s.show(PAGE);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tip-list', pageSize: 50, total: 3, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tip-list', pageSize: 50, total: 3 });
     expect([s.prop('searchPlaceholder'), s.prop('entityLabel')]).toEqual(['Search sale or person…', { one: 'tip', many: 'tips' }]);
   });
 
@@ -94,7 +96,18 @@ describe('TipsPage: the list', () => {
     expect(s.cells(0).slice(1, 6)).toEqual(['20261125-0007', 'Bea Gil', 'Card', '€2.50', 'Active']);
     expect(s.cells(1).slice(1, 6)).toEqual(['To the pool', 'Unassigned', 'Cash', '€12.00', 'Active']);
     expect(s.cells(2)[5]).toBe('Voided');
-    expect(s.prop<(row: TipOut) => string>('cardTitle')(ROWS[1])).toBe('To the pool');
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the date and the amount; the rest waits under the row', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup();
+      await s.show(PAGE);
+      expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Amount']);
+      expect(await openRow(s.wrapper, ROWS[1].id)).toEqual({ Sale: 'To the pool', For: 'Unassigned', 'Payment method': 'Cash', Status: 'Active' });
+    });
   });
 
   it('counts the period back from today: 7 days, 30 days', async () => {

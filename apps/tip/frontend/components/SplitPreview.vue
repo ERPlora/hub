@@ -70,7 +70,7 @@ const amount = (key: Amount): DataTableColumn<PreviewLineOut> => ({
 });
 
 const columns = computed<DataTableColumn<PreviewLineOut>[]>(() => [
-  { key: 'member_name', label: t('tip.split.preview.columns.person'), priority: 1 },
+  { key: 'member_name', label: t('tip.split.preview.columns.person') },
   { key: 'role_name', label: t('tip.split.preview.columns.role'), priority: 20, format: (_, row) => row.role_name || '—' },
   {
     key: 'worked_seconds',
