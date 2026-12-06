@@ -4,8 +4,8 @@ sealed material."""
 import pytest
 from live.errors import PermissionDenied
 
-from apps.verifactu.admin.config import ConfigAdmin, OwnCertificateAdmin
-from apps.verifactu.admin.support import _staff_context
+from apps.verifactu.admin_config import ConfigAdmin, OwnCertificateAdmin
+from apps.verifactu.admin_support import _staff_context
 from apps.verifactu.models.config import Config, OwnCertificate
 from apps.verifactu.tests.admin_checks import model_admin
 from apps.verifactu.tests.conftest import HUB_DB, PLATFORM, A, run
@@ -21,6 +21,8 @@ def test_the_own_certificate_shows_its_holder_kind_and_expiry_and_never_its_mate
     shown = set(instance.get_fields(request)) | set(instance.list_display)
     assert {"holder", "holder_tax_id", "kind", "expires_at"} <= shown
     assert "sealed_blob" not in shown
+
+
 @pytest.fixture
 def config(issuer):
     return Config.objects.create()

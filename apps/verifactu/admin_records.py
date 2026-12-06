@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, npgettext_lazy
 from live.context import Scope
 
-from apps.verifactu.admin.support import ReadOnlyAdmin, SupportActions, _staff_context, said_with_counts
+from apps.verifactu.admin_support import ReadOnlyAdmin, SupportActions, _staff_context, said_with_counts
 from apps.verifactu.models.aeat_records import AeatRecord
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.records import Record, wait_reason_text

@@ -3,7 +3,7 @@ material."""
 
 from django.contrib import admin
 
-from apps.verifactu.admin.support import ReadOnlyAdmin
+from apps.verifactu.admin_support import ReadOnlyAdmin
 from apps.verifactu.models.config import Config, OwnCertificate
 
 

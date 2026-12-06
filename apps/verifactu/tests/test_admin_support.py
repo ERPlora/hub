@@ -4,9 +4,9 @@ nothing fiscal is typed, added, changed nor deleted."""
 import pytest
 from django.contrib import admin
 
-from apps.verifactu.admin.chains import ChainAdmin, SendControlAdmin
-from apps.verifactu.admin.config import OwnCertificateAdmin
-from apps.verifactu.admin.records import AeatRecordAdmin, EventAdmin, RecordAdmin
+from apps.verifactu.admin_chains import ChainAdmin, SendControlAdmin
+from apps.verifactu.admin_config import OwnCertificateAdmin
+from apps.verifactu.admin_records import AeatRecordAdmin, EventAdmin, RecordAdmin
 from apps.verifactu.models.aeat_records import AeatRecord
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.chains import Chain, SendControl
@@ -21,6 +21,8 @@ pytestmark = HUB_DB
 def test_every_model_is_registered():
     for model in (Config, Chain, SendControl, Record, Event, AeatRecord, OwnCertificate):
         assert model in admin.site._registry, model
+
+
 @pytest.mark.parametrize(
     ("admin_class", "model"),
     [
@@ -41,6 +43,8 @@ def test_nothing_fiscal_is_typed_added_changed_nor_deleted(admin_class, model, r
     assert instance.has_add_permission(request) is False
     assert instance.has_change_permission(request) is False
     assert instance.has_delete_permission(request) is False
+
+
 @pytest.mark.parametrize(
     "model", ["config", "owncertificate", "chain", "sendcontrol", "record", "event", "aeatrecord"]
 )
@@ -48,6 +52,8 @@ def test_every_list_opens(client, staff, issuer, model):
     record()
     signed_in(client, staff)
     assert client.get(f"/admin/verifactu/{model}/", HTTP_HOST=PLATFORM).status_code == 200
+
+
 def test_without_staff_the_records_are_forbidden(client, make_user):
     client.force_login(make_user("ana", host=A.key, role="hub_owner"))
     assert client.get(RECORDS, HTTP_HOST=PLATFORM).status_code == 403

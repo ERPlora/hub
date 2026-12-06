@@ -18,12 +18,13 @@ a record not sent is not a record registered; support does not delete a sale, it
   retired live option is not shown); the certificate is uploaded in the module.
 - Own certificate: its holder, kind and expiry only; never its sealed material (the .p12 and its password).
 
-One module per responsibility, each imported here so that Django registers its pages, in this order.
+One part per responsibility, in an ``admin_<part>.py`` beside this file, each imported here so that Django registers
+its pages, in this order.
 """
 
-from . import (
-    support as support,
-    config as config,
-    chains as chains,
-    records as records,
+from apps.verifactu import (
+    admin_support as admin_support,
+    admin_config as admin_config,
+    admin_chains as admin_chains,
+    admin_records as admin_records,
 )

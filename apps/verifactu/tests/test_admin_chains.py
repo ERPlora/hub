@@ -3,7 +3,7 @@
 import pytest
 from django.utils import timezone, translation
 
-from apps.verifactu.admin.chains import SendControlAdmin
+from apps.verifactu.admin_chains import SendControlAdmin
 from apps.verifactu.models.chains import SendControl
 from apps.verifactu.tests.admin_checks import accepted, failed_once, model_admin, said
 from apps.verifactu.tests.conftest import HUB_DB, ISSUER, run

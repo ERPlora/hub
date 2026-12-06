@@ -5,7 +5,7 @@ from django.contrib import admin, messages
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
 
-from apps.verifactu.admin.support import ReadOnlyAdmin, SupportActions
+from apps.verifactu.admin_support import ReadOnlyAdmin, SupportActions
 from apps.verifactu.models.chains import Chain, SendControl
 from apps.verifactu.models.records import Record
 

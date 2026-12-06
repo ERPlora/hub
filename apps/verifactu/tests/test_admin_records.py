@@ -14,8 +14,8 @@ from django.utils.html import escape
 from live.context import system_context
 
 from apps.verifactu import gateway
-from apps.verifactu.admin.chains import CHAINS_RESCHEDULED
-from apps.verifactu.admin.records import CORRECTED, RESCHEDULED, RecordAdmin
+from apps.verifactu.admin_chains import CHAINS_RESCHEDULED
+from apps.verifactu.admin_records import CORRECTED, RESCHEDULED, RecordAdmin
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.tests.admin_checks import accepted, failed_once, model_admin, record, said, signed_in
@@ -43,6 +43,8 @@ def rejecting(payload) -> gateway.Reply:
     body = aeat_answer("alta_2007_aceptado_con_errores_2026-08-02.xml", records_of(payload["envelope"]))
     body = body.replace(">AceptadoConErrores<", ">Incorrecto<").replace(">2007<", ">1189<")
     return gateway.Reply(kind=gateway.ANSWERED, aeat_status=200, aeat_body=body)
+
+
 def test_the_records_list_shows_what_the_records_screen_showed(client, staff, issuer):
     instance = model_admin(RecordAdmin, Record)
     assert list(instance.list_display) == [
@@ -77,6 +79,8 @@ def test_the_records_list_groups_the_thousands_of_a_total(client, staff, issuer)
         response = client.get(RECORDS, HTTP_HOST=PLATFORM, HTTP_ACCEPT_LANGUAGE=language)
         assert response.status_code == 200
         assert total in response.content.decode().replace("\u00a0", " ")
+
+
 def test_a_record_opens_read_only_and_is_never_saved(client, staff, issuer):
     sealed = record()
     signed_in(client, staff)
@@ -136,6 +140,8 @@ def test_resend_sends_the_chain_once_and_says_what_the_aeat_answered(
     assert len(gateway_answers.calls) == 1
     assert set(Record.objects.values_list("status", flat=True)) == {"accepted"}
     assert said(request) == ["Resend finished: 2 accepted, 0 rejected, 0 still waiting."]
+
+
 #: What the AEAT answers a resend, by what the notice counts: every record accepted, every record rejected, or no
 #: answer at all (the submission stays «sent», still waiting).
 RESEND_ANSWERS = {
@@ -567,6 +573,8 @@ def test_reschedule_of_a_record_the_gateway_refused_puts_it_back_in_the_queue(
     assert refused.next_attempt_at <= timezone.now()
     assert refused.attempts == 1
     assert said(request) == ["Rescheduled: 1 record goes out with the next pass."]
+
+
 TICKET = {
     "lines": [{"description": "Cut", "quantity": "1", "unit_price": 1000, "tax_rate": "21"}],
     "series_code": "TICKET",
