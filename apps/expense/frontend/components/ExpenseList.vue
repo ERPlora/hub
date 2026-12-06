@@ -75,18 +75,18 @@ watch(() => route.query, () => {
 });
 
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
-  { key: 'registry', label: t('expense.list.registry'), cell: 'registry' },
-  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', width: 'minmax(10rem, 1.4fr)' },
-  { key: 'number', label: t('expense.list.number'), cell: 'number', width: 'minmax(8rem, 1fr)' },
-  { key: 'issue_date', label: t('expense.list.date'), cell: 'date' },
-  { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right' },
-  { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right' },
-  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right' },
+  { key: 'registry', label: t('expense.list.registry'), cell: 'registry', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', width: 'minmax(9rem, 1.4fr)' },
+  { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 'low', width: 'minmax(7rem, 1fr)' },
+  { key: 'issue_date', label: t('expense.list.date'), cell: 'date', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 'low', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 'low', width: 'minmax(4.5rem, 1fr)' },
+  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', width: 'minmax(5.5rem, 1fr)' },
   {
-    key: 'status', label: t('expense.list.status'), cell: 'status', width: 'minmax(7rem, 1fr)',
+    key: 'status', label: t('expense.list.status'), cell: 'status', width: 'minmax(6.5rem, 1fr)',
     filter: { type: 'select', options: ['reading', 'to_review', 'confirmed'].map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
   },
-  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, width: 'minmax(7rem, 1fr)' },
+  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, width: 'minmax(6rem, 1fr)' },
 ]);
 
 const filterFields = computed<DataTableFilterField[]>(() => [
