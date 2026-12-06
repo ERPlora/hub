@@ -2307,12 +2307,12 @@ with no list. If it does not arrive: "Could not load the devices. Check the conn
 Involved: BASE-F69, BASE-F70, BASE-F71
 
 ### BASE-F69 Name a device
-<!-- from WORKBOOK.md sha256:d6766eb1fca3 -->
+<!-- from WORKBOOK.md sha256:5705e7aa71a8 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
 Steps:
-  1. On the device's row, they tap "Name it".
+  1. On the device's row, they tap the "Name it" icon.
   2. A field shows below: "Name the place: Bar, Kitchen, Office laptop" (up to 60 characters).
   3. They type and tap "Save" (or "Leave it" to close). The row takes that name as its title.
   4. From the assistant ("call this device Bar"), the card says which device: by its name or, without one, by what it
