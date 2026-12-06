@@ -6,6 +6,7 @@ and in Spanish, never the code it sends.
 
 import json
 from pathlib import Path
+from typing import get_args
 
 import pytest
 from django.apps import apps
@@ -15,6 +16,7 @@ from django.utils import translation
 from pydantic import BaseModel
 
 from apps.website.choices import CHOICES, DAY_LABELS, FIELD_LABELS, SECTION_LABELS
+from apps.website.logo import LogoFrom
 from apps.website.schemas import CATALOG_SOURCES, DAYS, MODES, PALETTE_IDS, Content, LocationSection
 
 #: The editor's own words, by language.
@@ -34,6 +36,7 @@ def editor_words(language: str) -> dict[str, dict[str, str]]:
         "mode": {mode: words["colours"][mode] for mode in MODES},
         "source": {"inventory": words["fields"]["sourceInventory"], "service": words["fields"]["sourceService"]},
         "day": dict(words["hours"]["days"]),
+        "logo_from": {source: words["logo"][source] for source in get_args(LogoFrom)},
     }
 
 
@@ -44,6 +47,7 @@ def test_each_closed_list_of_the_site_is_declared_with_every_value_its_schema_ta
         "mode": list(MODES),
         "source": list(CATALOG_SOURCES),
         "day": list(DAYS),
+        "logo_from": list(get_args(LogoFrom)),
     }
 
 

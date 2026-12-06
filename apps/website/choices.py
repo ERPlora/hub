@@ -1,5 +1,6 @@
 """The labels of the closed lists the website keeps inside its JSON, where no field of its models holds them: the palette
-and the background of the theme, what the catalog shows and the days of the opening hours (``schemas``). The app
+and the background of the theme, what the catalog shows, the days of the opening hours (``schemas``) and where the top
+bar's logo comes from. The app
 declares them (``WebsiteConfig.choices``) so the assistant's card says each value by the word the editor shows, never
 by its code; the public page says the days with the same ones (``render``). ``SECTION_LABELS`` names each section in
 the save card's summary, and ``FIELD_LABELS`` each datum of a section that changes there. Each with the website's own context: a word another app translates its way never reaches them
@@ -36,6 +37,12 @@ DAY_LABELS = (
     ("fri", pgettext_lazy("website", "Friday")),
     ("sat", pgettext_lazy("website", "Saturday")),
     ("sun", pgettext_lazy("website", "Sunday")),
+)
+#: Where the top bar's logo comes from (``apps.website.logo``), said as the editor's logo card says it.
+LOGO_FROM_LABELS = (
+    ("business", pgettext_lazy("website", "The page shows your business's logo.")),
+    ("site", pgettext_lazy("website", "Until you upload your business's logo, the page keeps the one it had.")),
+    ("none", pgettext_lazy("website", "Your business has no logo yet: upload it and the page will show it.")),
 )
 SECTION_LABELS = {
     "topbar": pgettext_lazy("assistant card", "Top bar"),
@@ -89,4 +96,10 @@ FIELD_LABELS = {
 }
 
 #: Each closed list by the name of its datum in the schemas, as ``LiveAppConfig.choices`` takes them.
-CHOICES = {"palette": PALETTE_LABELS, "mode": MODE_LABELS, "source": SOURCE_LABELS, "day": DAY_LABELS}
+CHOICES = {
+    "palette": PALETTE_LABELS,
+    "mode": MODE_LABELS,
+    "source": SOURCE_LABELS,
+    "day": DAY_LABELS,
+    "logo_from": LOGO_FROM_LABELS,
+}

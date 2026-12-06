@@ -519,6 +519,18 @@ msgid "Address line {n}"
 msgstr "Línea {n} de la dirección"
 
 msgctxt "website"
+msgid "The page shows your business's logo."
+msgstr "La página muestra el logo de tu negocio."
+
+msgctxt "website"
+msgid "Until you upload your business's logo, the page keeps the one it had."
+msgstr "Hasta que subas el logo de tu negocio, la página conserva el que tenía."
+
+msgctxt "website"
+msgid "Your business has no logo yet: upload it and the page will show it."
+msgstr "Tu negocio aún no tiene logo: súbelo y la página lo mostrará."
+
+msgctxt "website"
 msgid "Business name"
 msgstr "Nombre del negocio"
 

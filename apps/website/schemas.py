@@ -179,7 +179,8 @@ class Theme(Strict):
 
 
 class TopbarSection(Strict):
-    """Always on the page: the business's logo (``apps.website.logo``), its name and «Log in» (to /auth/login)."""
+    """Always on the page: the business's logo (uploaded in Settings › Business), its name and «Log in» (to
+    /auth/login)."""
 
     name: Text80 = Field("", description="The business's name, as the page shows it.")
 
