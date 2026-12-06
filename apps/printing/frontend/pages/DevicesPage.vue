@@ -58,15 +58,16 @@ const thisNote = computed(() => {
 });
 
 const columns = computed<DataTableColumn<DeviceOut>[]>(() => [
-  { key: 'name', label: t('printing.devices.columns.name'), priority: 1, cell: 'name' },
-  { key: 'printers', label: t('printing.devices.columns.printers'), format: (_, row) => printerNames(row) },
+  { key: 'name', label: t('printing.devices.columns.name'), cell: 'name' },
+  { key: 'printers', label: t('printing.devices.columns.printers'), priority: 2, format: (_, row) => printerNames(row) },
   {
     key: 'last_seen_at',
     label: t('printing.devices.columns.lastSeen'),
+    priority: 3,
     format: (_, row) =>
       row.last_seen_at ? t('printing.devices.lastSeen', { age: waited(row.last_seen_at, now.value, t) }) : t('printing.devices.never'),
   },
-  { key: 'registered_by', label: t('printing.devices.columns.registeredBy'), priority: 20 },
+  { key: 'registered_by', label: t('printing.devices.columns.registeredBy'), priority: 4 },
 ]);
 
 const retiring = shallowRef<string | null>(null);

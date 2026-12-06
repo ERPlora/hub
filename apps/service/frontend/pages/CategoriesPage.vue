@@ -31,14 +31,16 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<CategoryOut>[]>(() => [
-  { key: 'name', label: t('service.categories.columns.name'), sortable: true, priority: 1 },
-  { key: 'parent_name', label: t('service.categories.columns.parent'), sortable: true, format: (_, row) => row.parent_name ?? t('service.none') },
-  { key: 'sort_order', label: t('service.categories.columns.order'), sortable: true, align: 'right', format: (_, row) => String(row.sort_order) },
+  { key: 'name', label: t('service.categories.columns.name'), sortable: true },
+  { key: 'parent_name', label: t('service.categories.columns.parent'), sortable: true, priority: 3, format: (_, row) => row.parent_name ?? t('service.none') },
+  { key: 'sort_order', label: t('service.categories.columns.order'), sortable: true, priority: 4, align: 'right', format: (_, row) => String(row.sort_order) },
   {
     key: 'service_count',
     label: t('service.categories.columns.services'),
     sortable: true,
+    priority: 2,
     align: 'right',
+    minWidth: '5rem',
     format: (_, row) => String(row.service_count),
   },
 ]);

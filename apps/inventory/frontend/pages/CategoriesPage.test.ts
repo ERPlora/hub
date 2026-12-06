@@ -5,6 +5,7 @@
 // the list only. A refused row action is said above the table.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -29,6 +30,8 @@ afterEach(() => {
 });
 
 const LIST = page([category(), category({ id: 'c2', name: 'Food', slug: 'food', product_count: 0 })], 2, 25);
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 
 async function setup(options: MountOptions = {}) {
   const m = await mountInventory(CategoriesPage, { path: '/inventory/categories', ...options });
@@ -71,6 +74,18 @@ describe('CategoriesPage: the list', () => {
       ['product_count', 'Products', true],
     ]);
     expect(s.rows().map((r) => r.text())).toEqual([expect.stringMatching(/Drinks.*drinks.*2/), expect.stringMatching(/Food.*food.*0/)]);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the name and how many products it has; the slug waits under the row', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup();
+      await s.show(LIST);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Products']);
+      expect(await openRow(s.wrapper, 'c2')).toEqual({ Slug: 'food' });
+    });
   });
 
   it('searches and sorts on the server, from the first page', async () => {

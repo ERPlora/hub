@@ -4,6 +4,7 @@
 // by permission. «Test» queues the test page and says so; a refusal is said in the server's words.
 import { DataTable, type DataTableAction, type DataTableColumn } from '@erplora/ui/components';
 import { AppPage, applySurface, toastError, toastSuccess } from '@erplora/ui/shell';
+import { columnHeaders } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -27,6 +28,8 @@ import en from '../locale/en.json';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const LIST = 'printing.printer.list';
 const TILL = printer('p1');
 const KITCHEN = printer('p2', { name: 'Kitchen', usage: 'kitchen', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'out of paper' });
@@ -55,6 +58,17 @@ describe('PrintersPage', () => {
     expect(s.find('printing-printers-heading').text()).toBe('Printers');
     expect(s.find('printing-printers-app-note').exists()).toBe(true);
     expect(s.params(LIST)).toEqual([{ limit: 100 }]);
+  });
+
+  it('on a phone whoever only looks keeps the name, the status and whether it is active; the rest waits under the row', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+    try {
+      const s = await setup({ session: { ...EMPLOYEE, permissions: ['printing.view_settings'] } });
+      await s.result(LIST, PAGE);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status', 'Active']);
+    } finally {
+      width.mockRestore();
+    }
   });
 
   it('paints each printer’s role, connection, address, paper, status and last error', async () => {

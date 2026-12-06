@@ -77,24 +77,36 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
   {
     key: 'created_at',
     label: t('tip.list.columns.date'),
+    // The date with its time, whole.
+    minWidth: '8.5rem',
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
-  { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 1, format: (_, row) => saleOf(row) },
+  { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 5, format: (_, row) => saleOf(row) },
   {
     key: 'member_name',
     label: t('tip.list.columns.for'),
+    priority: 3,
     format: (_, row) => row.member_name || t('tip.list.unassigned'),
     filter: { type: 'lookup', key: 'member_id', load: findTeam },
   },
   {
     key: 'method_name',
     label: t('tip.list.columns.method'),
+    priority: 6,
     filter: { type: 'select', key: 'method_type', options: METHOD_TYPES.map((value) => ({ value, label: t(`tip.list.methodTypes.${value}`) })) },
   },
-  { key: 'amount', label: t('tip.list.columns.amount'), align: 'right', format: (_, row) => formatMoney(row.amount, locale.value, money.value) },
+  {
+    key: 'amount',
+    label: t('tip.list.columns.amount'),
+    priority: 2,
+    align: 'right',
+    minWidth: '4.5rem',
+    format: (_, row) => formatMoney(row.amount, locale.value, money.value),
+  },
   {
     key: 'status',
     label: t('tip.list.columns.status'),
+    priority: 4,
     cell: 'status',
     format: (_, row) => t(`tip.list.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`tip.list.status.${value}`) })) },

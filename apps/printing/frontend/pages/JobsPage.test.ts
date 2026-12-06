@@ -4,6 +4,7 @@
 // failed (or unanswered) job and cancels a queued, failed or unanswered one; nobody else sees those buttons.
 import { DataTable, type DataTableAction, type DataTableColumn, InlineFeedback } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -13,6 +14,8 @@ import type { JobOut } from '../operations/jobs';
 import JobsPage from './JobsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const LIST = 'printing.job.list';
 const PRINTERS = 'printing.printer.list';
 
@@ -65,6 +68,18 @@ async function setup(options: MountOptions = {}) {
       .map((a) => a.id);
   return { ...m, table, prop, actions };
 }
+
+describe('JobsPage on a phone', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('whoever only looks keeps the document, its status and when it was asked; the rest waits under the row', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+    const s = await setup({ session: EMPLOYEE });
+    await s.result(LIST, PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Document', 'Status', 'Asked on']);
+    expect(await openRow(s.wrapper, 'j2')).toMatchObject({ Role: expect.any(String), Printer: expect.any(String), Attempts: '5' });
+  });
+});
 
 describe('JobsPage', () => {
   it('is Printing’s queue: newest first, 50 a page, on the server', async () => {

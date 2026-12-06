@@ -23,7 +23,7 @@ const tableError = computed(() => (status.value === 'error' ? error.value?.messa
 const rules = computed(() => data.value?.rules ?? []);
 
 const columns = computed<DataTableColumn<RuleOut>[]>(() => [
-  { key: 'name', label: t('tip.split.rules.columns.name'), priority: 1 },
+  { key: 'name', label: t('tip.split.rules.columns.name') },
   { key: 'split_by', label: t('tip.split.rules.columns.splitBy'), format: (_, row) => t(`tip.split.rules.splitBy.${row.split_by}`) },
   { key: 'roles', label: t('tip.split.rules.columns.pool'), format: (_, row) => poolText(row, locale.value) },
   {

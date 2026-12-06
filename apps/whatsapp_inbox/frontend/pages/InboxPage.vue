@@ -133,20 +133,21 @@ const actions = computed<DataTableAction<ConversationOut>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
-  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, priority: 1, cell: 'contact', format: (_, row) => row.display_name },
+  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, cell: 'contact', format: (_, row) => row.display_name },
   // The number only for whoever sees the customers' contact details, and never sorted: the order would tell it.
-  ...(seesContact.value ? [{ key: 'phone', label: t('whatsapp_inbox.inbox.columns.phone') }] : []),
+  ...(seesContact.value ? [{ key: 'phone', label: t('whatsapp_inbox.inbox.columns.phone'), priority: 6 }] : []),
   {
     key: 'status',
     label: t('whatsapp_inbox.inbox.columns.status'),
     sortable: true,
+    priority: 3,
     format: (value) => t(`whatsapp_inbox.status.${String(value)}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`whatsapp_inbox.status.${value}`) })) },
   },
   {
     key: 'assigned_to_name',
     label: t('whatsapp_inbox.inbox.columns.assigned'),
-    priority: 20,
+    priority: 5,
     format: (value) => (value ? String(value) : '—'),
     filter: {
       type: 'select',
@@ -161,6 +162,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     key: 'unread_count',
     label: t('whatsapp_inbox.inbox.columns.unread'),
     sortable: true,
+    priority: 4,
     align: 'right',
     cell: 'unread',
     format: (value) => (Number(value) > 0 ? String(value) : '—'),
@@ -173,7 +175,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       ],
     },
   },
-  { key: 'last_message_at', label: t('whatsapp_inbox.inbox.columns.lastMessage'), sortable: true, format: (value) => when(value) },
+  { key: 'last_message_at', label: t('whatsapp_inbox.inbox.columns.lastMessage'), sortable: true, priority: 2, format: (value) => when(value) },
 ]);
 </script>
 

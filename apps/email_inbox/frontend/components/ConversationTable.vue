@@ -69,21 +69,30 @@ const localPart = (address: string) => address.slice(0, address.lastIndexOf('@')
 const when = (value: string | null) => listTime(value, { locale: locale.value, yesterday: t('email_inbox.yesterday'), timeZone: props.zone });
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
-  // Its share of the row holds a name and the chat's mark beside it whole at a desk.
-  { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), priority: 1, cell: 'contact', minWidth: '13rem' },
+  { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), cell: 'contact' },
   {
     key: 'summary',
     label: t('email_inbox.inbox.columns.subject'),
+    priority: 4,
     cell: 'summary',
     minWidth: '12rem',
     format: (_, row) => [row.subject, row.last_message_preview].filter(Boolean).join(' — '),
   },
   ...(props.showAccount
-    ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 20, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
+    ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 6, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
     : []),
-  { key: 'assigned_to_name', label: t('email_inbox.inbox.columns.assigned'), cell: 'assignee', format: (v) => String(v || t('email_inbox.inbox.unassigned')) },
-  { key: 'status', label: t('email_inbox.inbox.columns.status'), cell: 'status', format: (v) => t(`email_inbox.status.${String(v)}`) },
-  { key: 'last_message_at', label: t('email_inbox.inbox.columns.lastMessage'), align: 'right', cell: 'when', format: (v) => when(v as string | null) },
+  { key: 'assigned_to_name', label: t('email_inbox.inbox.columns.assigned'), priority: 5, cell: 'assignee', format: (v) => String(v || t('email_inbox.inbox.unassigned')) },
+  { key: 'status', label: t('email_inbox.inbox.columns.status'), priority: 3, cell: 'status', format: (v) => t(`email_inbox.status.${String(v)}`) },
+  {
+    key: 'last_message_at',
+    label: t('email_inbox.inbox.columns.lastMessage'),
+    priority: 2,
+    align: 'right',
+    cell: 'when',
+    // The attachments' clip, the time and the unread count, side by side.
+    minWidth: '7rem',
+    format: (v) => when(v as string | null),
+  },
 ]);
 
 function chooseOrder(value: unknown): void {

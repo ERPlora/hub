@@ -44,7 +44,7 @@ const PDF = {
 const run = chatSpec();
 
 const contact = (page: Page, name: string) => shown(page).locator('[data-testid=email-inbox-contact]:visible', { hasText: name }).first();
-const row = (page: Page, name: string) => shown(page).locator('.data-table__row:visible, .data-table__card:visible', { hasText: name }).first();
+const row = (page: Page, name: string) => shown(page).locator('[data-testid=email-inbox-row]:visible', { hasText: name }).first();
 
 test('CHAT-F06: a customer starts with their name and email, and the first message reaches the inbox and the mailbox', async ({ browser }) => {
   const { page } = run.customer;

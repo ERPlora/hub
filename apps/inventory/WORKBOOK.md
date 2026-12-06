@@ -140,15 +140,15 @@ imprimir su etiqueta. Los botones de la tabla importan y exportan el catálogo e
 #### Detalle
 Tabla con Nombre, SKU, Precio, Stock («—» en un artículo sin control de stock) y Estado: un
 interruptor activo/inactivo, «Sí»/«No» para quien no puede cambiar productos, o la marca «Sin
-configurar · Falta la categoría fiscal», entera mientras la fila tiene sitio (también a 1280 px con el
-menú lateral abierto y la columna «Foto») y, si no, acabada en «…» con el texto entero al pasar el
-ratón; a su lado, la insignia roja «Agotado» si el artículo está agotado. Buscador «Buscar
+configurar · Falta la categoría fiscal», con su icono y «Sin configurar» siempre a la vista y el motivo acabado en
+«…», con el texto entero al pasar el ratón; a su lado, la insignia roja «Agotado» si el artículo está agotado. Buscador «Buscar
 producto…» por nombre o SKU, sin distinguir mayúsculas ni tildes («cafe» encuentra «Café con leche»); orden por columna; filtros por nombre, SKU, precio desde/hasta, stock
 desde/hasta y estado («Sí», «No», «Sin configurar», «Agotado»): un extremo que no se puede leer lo dice debajo
 de su campo, con las mismas palabras que el precio del producto («Esto no es un importe…», «Este importe no
-puede ser negativo.», las dos lecturas de «1.250» o «Esto no es una cantidad…»), y no filtra; 50 por página;
-vista de tabla o de tarjetas. En la tarjeta, cada dato lleva su nombre delante («SKU QA-AGUA-01», «Precio 1,50 €»,
-«Stock 46»).
+puede ser negativo.», las dos lecturas de «1.250» o «Esto no es una cantidad…»), y no filtra; 50 por página.
+Es la misma tabla en el teléfono: el nombre se ve siempre y las columnas que no caben salen de la tabla (primero el
+SKU; el stock, la última) y se ven al abrir la fila con su flecha, cada dato con su nombre delante («SKU QA-AGUA-01»,
+«Precio 1,50 €»).
 
 Botones de la tabla: **+** (dar de alta), importar CSV y exportar CSV, cada uno solo para quien
 tiene ese permiso. Por fila, a la vista: «Recibir stock» y «Contar stock» (con permiso de stock y
@@ -156,7 +156,7 @@ solo en productos físicos) y «Editar». En el menú «⋮»: «Detalles» (la 
 fila), «Dar de baja stock» (además, solo en artículos con control de stock), «Marcar agotado» o, si
 ya lo está, «Volver a poner a la venta», «Ocultar de la página web» o, si ya lo está, «Mostrar en la página web»
 (estos dos pares, para quien puede cambiar productos) y «Eliminar». Tocar la
-fila abre la ficha. Si la fila no tiene sitio, también los de la vista pasan al «⋮».
+fila abre la ficha. Si la fila no tiene sitio, salen columnas de la tabla, nunca sus botones.
 
 El **+** y «Editar» abren el panel lateral del formulario: Nombre, SKU (al crear, con la nota «Déjalo vacío
 para numerarlo solo (10000, 10001…).»; bloqueado al editar: «El SKU es la identidad del producto: no se edita»), Precio, «Coste (<moneda>)», «Stock inicial» (solo al
@@ -166,9 +166,8 @@ fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna) y la
 (marcada en un alta), y «Guardar» / «Guardar cambios» («Guardando…»). Mientras falta el nombre o la categoría
 fiscal, el botón está apagado y encima de los botones sale qué falta, una cosa cada vez.
 
-La foto del artículo (INVENTORY-F30 a F32): la tabla lleva la columna «Foto», delante del nombre, con la
-miniatura de la foto o las iniciales sobre su color, y las tarjetas su línea «Foto»; la ficha la enseña
-arriba, más grande. Para quien puede cambiar productos, el formulario lleva al final «Foto»: la foto (o
+La foto del artículo (INVENTORY-F30 a F32): la tabla lleva delante del nombre, en su misma celda, la
+miniatura de la foto o las iniciales sobre su color; la ficha la enseña arriba, más grande. Para quien puede cambiar productos, el formulario lleva al final «Foto»: la foto (o
 las iniciales y «Sin foto: se ven sus iniciales»), «Elegir de la librería» y «Subir foto» si no tiene, o
 «Cambiar» y «Quitar foto» si la tiene, y la nota «JPG, PNG o WebP de hasta 2 MB». La ventana «Librería de
 imágenes» enseña «Cargando imágenes…» mientras busca, «Ninguna imagen coincide con tu búsqueda. Prueba con
@@ -461,8 +460,8 @@ Pasos:
    por «Sin configurar». También se llega filtrando Estado por «Sin configurar».
 2. Cada fila lleva la marca «Sin configurar · Falta la categoría fiscal»: tocarla abre el
    formulario de edición. Se lee al menos hasta «Sin configurar» también en la tableta, junto a un
-   nombre largo: mientras alguna fila lleva la marca, su columna no baja de su suelo y las acciones
-   de la fila se pliegan antes al «⋮». Lo que no quepa detrás acaba en «…».
+   nombre largo: mientras alguna fila lleva la marca, su columna se ensancha para leerlo. Lo que no quepa
+   detrás acaba en «…». En el teléfono, la marca está al abrir la fila con su flecha.
 3. Elige la «Categoría fiscal» y pulsa «Guardar cambios». El producto pasa a «Sí».
 Entra: los productos cuya categoría fiscal ya no está en Impuestos. No se les inventa ninguna.
 Sale: el producto con su categoría fiscal; Inventario avisa del cambio y el TPV deja de marcarlo
@@ -1159,9 +1158,8 @@ Pasos:
    ahora: nunca un hueco ni una imagen rota.
 3. Las baldosas de los menús (Menús) siguen la misma regla: su foto si la tienen y, si no, sus
    iniciales.
-4. En la pestaña **Productos** de Inventario, cada fila lleva delante del nombre, en la columna «Foto», la miniatura
-   de la foto (o las iniciales), y cada tarjeta su línea «Foto»; la ficha del producto la enseña arriba,
-   más grande.
+4. En la pestaña **Productos** de Inventario, cada fila lleva delante del nombre, en su misma celda, la miniatura
+   de la foto (o las iniciales); la ficha del producto la enseña arriba, más grande.
 Entra: la foto de cada artículo, de la librería o propia.
 Sale: nada: solo se enseña. Las imágenes de la librería se guardan en el dispositivo y no se vuelven a
 pedir. Las propias, como las de la librería, las puede abrir cualquiera que tenga su dirección, porque la

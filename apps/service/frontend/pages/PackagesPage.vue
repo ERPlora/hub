@@ -71,20 +71,23 @@ function discount(row: PackageOut): string {
 }
 
 const columns = computed<DataTableColumn<PackageOut>[]>(() => [
-  { key: 'name', label: t('service.packages.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
-  { key: 'discount', label: t('service.packages.columns.discount'), sortable: false, align: 'right', format: (_, row) => discount(row) },
+  { key: 'name', label: t('service.packages.columns.name'), sortable: true, filter: { type: 'text' } },
+  { key: 'discount', label: t('service.packages.columns.discount'), sortable: false, priority: 4, align: 'right', format: (_, row) => discount(row) },
   {
     key: 'fixed_price',
     label: t('service.packages.columns.fixedPrice'),
     sortable: true,
+    priority: 2,
     align: 'right',
+    minWidth: '5rem',
     format: (_, row) => (row.fixed_price === null ? t('service.none') : formatMoney(row.fixed_price, locale.value, money.value)),
   },
-  { key: 'item_count', label: t('service.packages.columns.lines'), sortable: true, align: 'right', format: (_, row) => String(row.item_count) },
+  { key: 'item_count', label: t('service.packages.columns.lines'), sortable: true, priority: 5, align: 'right', format: (_, row) => String(row.item_count) },
   {
     key: 'status',
     label: t('service.packages.columns.status'),
     sortable: true,
+    priority: 3,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`service.packages.status.${value}`) })) },
   },

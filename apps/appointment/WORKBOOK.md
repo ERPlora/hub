@@ -108,7 +108,8 @@ profesional**, además, **Día · Semana**.
   o servicio…» y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
   Historial y Borrar**. La que no aplica al estado de la cita sale en gris, no se esconde; **Cobrar**
   sale en gris si la cita ya está cobrada y se llama **Ir a la cuenta** mientras su cuenta sigue abierta
-  en el TPV (entonces No-show, Cancelar y Borrar salen en gris).
+  en el TPV (entonces No-show, Cancelar y Borrar salen en gris). Las acciones nombran la cita por su hora y su
+  cliente («Cobrar: 10:00 · Lucía Pérez»); lo que no cabe en el teléfono sale al abrir la fila, primero el cliente.
 - **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
   reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
   una al lado de la otra); las horas del calendario van hacia abajo, a la escala de las agendas habituales. La agenda
@@ -161,7 +162,9 @@ profesional**, además, **Día · Semana**.
 #### Periódicas
 Tercer segmento de la Agenda. Tabla: Cliente, Servicio, Profesional, Repetición (por ejemplo «Cada
 semana · lunes · 11:00»), Empieza, Termina («Sin fin», «Tras {n} citas» o la fecha) y **Activa**
-(interruptor). Por fila: **Editar serie**, **Reservar citas** y **Borrar** (pide confirmación). El
+(interruptor). Por fila: **Editar serie**, **Reservar citas** y **Borrar** (pide confirmación), que nombran la serie
+por su cliente y su repetición («Editar serie: Lucía Pérez · Cada semana · lunes · 11:00»); lo que no cabe en el
+teléfono sale al abrir la fila, primero la repetición. El
 botón de añadir abre **Nueva cita periódica** (Cliente, Servicios, Profesional, Repetición, Día de la
 semana, Empieza el, Hora, «Duración (min)», «Termina el (opcional)», «Número de citas (opcional)») con **Crear
 cita periódica**; editar abre **Editar cita periódica** con «Desde» y **Guardar de esta cita en

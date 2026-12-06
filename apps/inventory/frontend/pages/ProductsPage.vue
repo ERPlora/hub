@@ -116,40 +116,41 @@ const STATUS_LABELS: Record<ProductStatus, string> = {
   sold_out: 'inventory.products.soldOut',
 };
 
-/** hub#703 - A row carries the «Not configured» chip: its column needs the room to read those words (a switch fits
+/** A row carries the «Not configured» chip: its column needs the room to read those words (a switch fits
  *  the common floor). A boolean of its own, so a live refresh keeps the very same columns and the table does not
  *  judge its box again. */
 const anyUnconfigured = computed(() => rows.value.some((row) => row.needs_tax_setup));
 
 const columns = computed<DataTableColumn<Product>[]>(() => [
-  // INVENTORY-F32: the photo's thumbnail before the name (its initials without one).
-  { key: 'photo', label: t('inventory.products.photo'), sortable: false, cell: 'photo', minWidth: '4rem' },
-  { key: 'name', label: t('inventory.common.name'), sortable: true, priority: 1, filter: { type: 'text', maxlength: 200 } },
-  { key: 'sku', label: t('inventory.common.sku'), sortable: true, filter: { type: 'text', maxlength: 64 } },
+  // INVENTORY-F32: the photo's thumbnail before the name (its initials without one), in the name's own cell.
+  { key: 'name', label: t('inventory.common.name'), sortable: true, cell: 'name', filter: { type: 'text', maxlength: 200 } },
+  { key: 'sku', label: t('inventory.common.sku'), sortable: true, priority: 5, filter: { type: 'text', maxlength: 64 } },
   {
     key: 'price',
     label: t('inventory.common.price'),
     sortable: true,
+    priority: 3,
     align: 'right',
     format: (value) => formatMoney(Number(value), locale.value, business.value),
     filter: { type: 'range', amount: true, keys: ['price_min', 'price_max'] },
   },
-  { key: 'stock', label: t('inventory.common.stock'), sortable: true, align: 'right', cell: 'stock', filter: { type: 'range', amount: true, keys: ['stock_min', 'stock_max'] } },
+  { key: 'stock', label: t('inventory.common.stock'), sortable: true, priority: 2, align: 'right', cell: 'stock', filter: { type: 'range', amount: true, keys: ['stock_min', 'stock_max'] } },
   {
     key: 'status',
     label: t('inventory.common.status'),
+    priority: 4,
     align: 'center',
     cell: 'status',
-    // Its icon, «Sin configurar» or «Not configured» and its «…», measured at 820 and 834 (hub#703).
-    minWidth: anyUnconfigured.value ? '10.5rem' : undefined,
+    // The column is as wide as this: its icon, «Sin configurar» or «Not configured» whole and «…» before the reason,
+    // which the chip's title carries whole.
+    minWidth: anyUnconfigured.value ? '12rem' : undefined,
     filter: { type: 'select', options: PRODUCT_STATUSES.map((value) => ({ value, label: t(STATUS_LABELS[value]) })) },
   },
 ]);
 
 const isService = (row: Product): boolean => row.product_type === 'service';
 const actions = computed<DataTableAction<Product>[]>(() => [
-  // In «⋮»: tapping the row opens the same sheet. Inline, its button took the room the «Not configured» chip needs
-  // to read whole at 1280 beside the «Photo» column (hub#530).
+  // In «⋮»: tapping the row opens the same sheet.
   { id: 'detail', label: t('inventory.products.actions.detail'), icon: 'ion:information-circle-outline', menuOnly: true },
   ...(canMove.value
     ? [
@@ -386,13 +387,19 @@ async function exportFile(): Promise<void> {
           testid="inventory-products-analyze"
         />
       </template>
-      <template #photo="{ row }">
-        <ItemImage
-          class="inventory-products__photo"
-          :data-testid="`inventory-product-photo-${row.id}`"
-          :src="row.image_url"
-          :name="row.name"
-        />
+      <template #name="{ row }">
+        <span class="inventory-products__name">
+          <ItemImage
+            class="inventory-products__photo"
+            :data-testid="`inventory-product-photo-${row.id}`"
+            :src="row.image_url"
+            :name="row.name"
+          />
+          <span
+            class="inventory-products__name-text"
+            :title="row.name"
+          >{{ row.name }}</span>
+        </span>
       </template>
       <template #stock="{ row }">
         <span data-testid="inventory-product-stock">{{ row.tracks_stock ? formatQuantity(row.stock, locale) : '—' }}</span>
@@ -503,7 +510,19 @@ async function exportFile(): Promise<void> {
 </template>
 
 <style scoped>
+.inventory-products__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.inventory-products__name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .inventory-products__photo {
+  flex: 0 0 auto;
   width: 40px;
   height: 40px;
   font-size: 0.85rem;
@@ -541,7 +560,6 @@ async function exportFile(): Promise<void> {
   vertical-align: middle;
 }
 
-/* Beside the chip: in the row's cell (a flex box) and on a card's line alike. */
 .inventory-products__sold-out {
   flex-shrink: 0;
   margin-inline-start: 8px;

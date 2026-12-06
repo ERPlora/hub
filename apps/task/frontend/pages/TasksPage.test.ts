@@ -1,11 +1,12 @@
 // Tasks → Tasks (WORKBOOK «Pantallas · Tareas»; TASK-F01 to F07): «All» follows the live `task.task.list`
-// in a server-side DataTable — No., Title, Status, Priority (a coloured chip), Due (red «Overdue», amber
-// «Due today»), Assignee and Project (hidden) —, the newest first, «Search no. or title…», column filters
-// behind the toolbar funnel, list or cards, 50 a page. «My tasks» (only with a staff record) follows
-// `task.task.mine`, and a task completed from its card stays in its slot as done. A row offers Detail,
+// in a server-side DataTable — Title, No., Status, Priority (a coloured chip), Due (red «Overdue», amber
+// «Due today»), Assignee and Project (under the row) —, the newest first, «Search no. or title…», column
+// filters behind the toolbar funnel, 50 a page. «My tasks» (only with a staff record) follows
+// `task.task.mine`, and a task completed from its row stays in its slot as done. A row offers Detail,
 // Start and Complete where they apply; the row and Detail open the sheet; «+» opens «New task».
 import { DataTable, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -31,6 +32,8 @@ const toastSuccess = vi.hoisted(() => vi.fn<(message: string) => Promise<void>>(
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<typeof import('@erplora/ui/shell')>()), toastSuccess }));
 
 const ALL = 'task.task.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const MINE = 'task.task.mine';
 const ME = 'staff.member.mine';
 const ROWS = [
@@ -48,7 +51,7 @@ async function setup(options: MountOptions & { me?: unknown; timezone?: string }
   const table = () => tables()[0];
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="task-tasks-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const actions = (row: TaskOut) =>
     prop<Array<{ id: string; hidden?: (r: TaskOut) => boolean }>>('actions')
       .filter((a) => !a.hidden?.(row))
@@ -75,25 +78,25 @@ describe('TasksPage · All', () => {
     const s = await setup();
     expect(s.params(ALL)).toEqual([{ sort: '-created_at', limit: 50, offset: 0 }]);
     await s.show(page(ROWS));
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'task-tasks', total: 3, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'task-tasks', total: 3 });
     expect(s.prop('searchPlaceholder')).toBe('Search no. or title…');
     expect(s.prop<{ add: string }>('labels').add).toBe('New task');
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Tasks');
   });
 
-  it('paints No., Title, Status, Priority as a chip, Due with its warning, and Assignee; Project hidden', async () => {
+  it('paints Title, No., Status, Priority as a chip, Due with its warning, and Assignee; Project under the row', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string; hidden?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.hidden])).toEqual([
-      ['number', 'No.', false],
       ['title', 'Title', false],
+      ['number', 'No.', false],
       ['status', 'Status', false],
       ['priority', 'Priority', false],
       ['due_date', 'Due', false],
       ['assignee_name', 'Assignee', false],
       ['project_name', 'Project', true],
     ]);
-    expect(s.cells(0).slice(0, 6)).toEqual(['TSK-20261015-0001', 'Clean the store room', 'To Do', 'Urgent', '01/01/2020', 'Ana López']);
+    expect(s.cells(0)).toEqual(['Clean the store room', 'TSK-20261015-0001', 'To Do', 'Urgent', '01/01/2020', 'Ana López']);
     expect(s.cells(1)[4]).toBe('—');
     const due = s.rows()[0].find('[data-testid="task-due"]');
     expect(due.attributes('aria-label')).toBe('Overdue');
@@ -142,7 +145,26 @@ describe('TasksPage · All', () => {
     expect(s.params(ALL)).toEqual([{ search: 'store', sort: '-priority', limit: 50, offset: 0 }]);
   });
 
-  it('wears its icons: «Details» opens, «Start» plays, «Complete» double-checks; the checkbox on cards and the empty list', async () => {
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the title beside its two buttons and «⋮»; the status first, then the due day, wait under the row', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup();
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).toEqual(['Title']);
+      expect(await openRow(s.wrapper, 't2')).toMatchObject({ Status: 'In Progress', 'No.': 'TSK-20261015-0002' });
+    });
+
+    it('with only «Details» on its rows the status comes back to the table', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup();
+      await s.show(page(ROWS.map((row) => ({ ...row, can_change: false }))));
+      expect(columnHeaders(s.wrapper)).toEqual(['Title', 'Status']);
+    });
+  });
+
+  it('wears its icons: «Details» opens, «Start» plays, «Complete» double-checks; the checkbox on the empty list', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ id: string; icon?: string }>>('actions').map((a) => [a.id, a.icon])).toEqual([
@@ -150,7 +172,6 @@ describe('TasksPage · All', () => {
       ['start', 'play-circle-outline'],
       ['complete', 'checkmark-done-outline'],
     ]);
-    expect(s.prop<() => string>('cardIcon')()).toBe('checkbox-outline');
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('icon')).toBe('checkbox-outline');
   });

@@ -80,9 +80,9 @@ const actions = computed<DataTableAction<Category>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<Category>[]>(() => [
-  { key: 'name', label: t('inventory.categories.columns.name'), sortable: true, priority: 1 },
-  { key: 'slug', label: t('inventory.categories.columns.slug'), sortable: true },
-  { key: 'product_count', label: t('inventory.categories.columns.products'), sortable: true, align: 'right' },
+  { key: 'name', label: t('inventory.categories.columns.name'), sortable: true },
+  { key: 'slug', label: t('inventory.categories.columns.slug'), sortable: true, priority: 3 },
+  { key: 'product_count', label: t('inventory.categories.columns.products'), sortable: true, priority: 2, align: 'right', minWidth: '5rem' },
 ]);
 
 // ── Import and export (INVENTORY-F10, F11) ───────────────────────────────────────────────────────

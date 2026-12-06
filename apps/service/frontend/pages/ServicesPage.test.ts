@@ -1,11 +1,12 @@
 // Services → Services (WORKBOOK «Pantallas · Servicios»; SERVICE-F01 to F05): the live
 // `service.service.list` in a server-side DataTable — Name, Category, Pricing, Price, Duration (min) and
 // Status (Active, Not configured with its reason, Archived) —, «Search service…», column filters (the
-// Status filter on Archived is the archived view), list or cards, 50 a page. «New service» and a row
+// Status filter on Archived is the archived view), 50 a page. «New service» and a row
 // open the form; a row offers Edit and Archive (with its confirmation), and Restore in the archived view.
 import { ConfirmDialog, DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import type { ServiceOut } from '../operations/catalog';
@@ -28,6 +29,8 @@ import ServicesPage from './ServicesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 
 const OP = 'service.service.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const service = (id: string, over: Partial<ServiceOut> = {}): ServiceOut => ({
   id,
   name: 'Haircut',
@@ -73,7 +76,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="service-services-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const actions = (row: ServiceOut) =>
     prop<Array<{ id: string; hidden?: (r: ServiceOut) => boolean }>>('actions')
       .filter((a) => !a.hidden?.(row))
@@ -86,19 +89,16 @@ describe('ServicesPage', () => {
     const s = await setup();
     expect(s.list()).toEqual([{ sort: 'name', limit: 50, offset: 0 }]);
     await s.show(page(ROWS));
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'service-services', total: 2, views: ['table', 'cards'] });
-    // The column filters live behind «Filters» (the old screen's funnel), not in a row that pushes the list down.
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'service-services', total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search service…');
     expect(s.prop<{ add: string }>('labels').add).toBe('New service');
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Services');
   });
 
-  it('paints Photo, Name, Category, Pricing, Price, Duration and Status, with the reason of «Not configured»', async () => {
+  it('paints Name with its photo, Category, Pricing, Price, Duration and Status, with the reason of «Not configured»', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['photo', 'Photo'],
       ['name', 'Name'],
       ['category_name', 'Category'],
       ['pricing_type', 'Pricing'],
@@ -106,20 +106,36 @@ describe('ServicesPage', () => {
       ['duration_minutes', 'Duration (min)'],
       ['status', 'Status'],
     ]);
-    // The first cell is the photo's thumbnail, here the initials («H»: no photo).
-    expect(s.cells(0).slice(0, 7)).toEqual(['H', 'Haircut', 'Hair', 'Fixed price', '€22.50', '30', 'Active']);
-    expect(s.cells(1).slice(2, 4)).toEqual(['—', 'From']);
-    expect(s.cells(1)[6]).toContain('Not configured');
-    expect(s.cells(1)[6]).toContain('No tax category: it cannot be charged');
+    // The name's cell starts with the photo's thumbnail, here the initials («H»: no photo).
+    expect(s.cells(0)).toEqual([expect.stringMatching(/^H\s*Haircut$/), 'Hair', 'Fixed price', '€22.50', '30', 'Active']);
+    expect(s.cells(1).slice(1, 3)).toEqual(['—', 'From']);
+    expect(s.cells(1)[5]).toContain('Not configured');
+    expect(s.cells(1)[5]).toContain('No tax category: it cannot be charged');
   });
 
   // SERVICE-F34: the service's photo thumbnail before its name (INVENTORY-F32).
-  it('each row shows the photo’s thumbnail, lazily and named by the service', async () => {
+  it('each row shows the photo’s thumbnail inside the name’s cell, lazily and named by the service', async () => {
     const s = await setup();
     const url = '/p/catalog/beauty_hair/corte_mujer.webp';
     await s.show(page([service('s1', { image: 'catalog:beauty_hair/corte_mujer', image_url: url })]));
     const img = s.find('service-photo-s1').find('img');
     expect([img.attributes('src'), img.attributes('alt'), img.attributes('loading')]).toEqual([url, 'Haircut', 'lazy']);
+    const first = s.rows()[0].find('th');
+    expect([first.find('[data-testid="service-photo-s1"]').exists(), first.text()], 'in the name’s cell, not a column of its own').toEqual([true, 'Haircut']);
+    // Cut to «…» in a narrow column, the whole name stays on hand.
+    expect(first.find('[title]').attributes('title')).toBe('Haircut');
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the name and the price in the table; the rest waits under the row', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup();
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Price']);
+      expect(await openRow(s.wrapper, 's1')).toEqual({ Status: 'Active', 'Duration (min)': '30', Pricing: 'Fixed price', Category: 'Hair' });
+    });
   });
 
   it('filters by column: the price in euros as cents, the status, and Archived is the archived view', async () => {
@@ -137,14 +153,13 @@ describe('ServicesPage', () => {
     expect(s.prop('rowClickable')).toBe(false);
   });
 
-  it('wears its icons: the briefcase on its cards and its empty list, «Archive» its archive box', async () => {
+  it('wears its icons: the briefcase on its empty list, «Archive» its archive box', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ id: string; icon?: string }>>('actions').map((a) => [a.id, a.icon])).toEqual([
       ['edit', 'create-outline'],
       ['archive', 'archive-outline'],
     ]);
-    expect(s.prop<() => string>('cardIcon')()).toBe('briefcase-outline');
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('icon')).toBe('briefcase-outline');
   });
@@ -295,22 +310,22 @@ describe('ServicesPage', () => {
     it('paints the price in złoty for a business in Poland, never in euros', async () => {
       const s = await setup({ business: business(POLISH) });
       await s.show(page(ROWS));
-      expect(s.cells(0)[4].replace(/\s/g, ' ')).toBe('zł 22.50');
+      expect(s.cells(0)[3].replace(/\s/g, ' ')).toBe('zł 22.50');
       expect(s.wrapper.text()).not.toContain('€');
     });
 
     it('paints a price of 1500 yen as ¥1,500 for a business in Japan: the yen has no minor units', async () => {
       const s = await setup({ business: business(JAPANESE) });
       await s.show(page([service('s1', { price: 1500 })]));
-      expect(s.cells(0)[4]).toBe('¥1,500');
+      expect(s.cells(0)[3]).toBe('¥1,500');
     });
 
     it('paints a dash until the business answers, then the amount in yen', async () => {
       const s = await setup({ business: null });
       await s.show(page(ROWS));
-      expect(s.cells(0)[4]).toBe('—');
+      expect(s.cells(0)[3]).toBe('—');
       await s.result('base.business.get', business(JAPANESE));
-      expect(s.cells(0)[4]).toBe('¥2,250');
+      expect(s.cells(0)[3]).toBe('¥2,250');
     });
 
     it('reads the price filter in the business currency’s minor units: «1500» is 1500 yen', async () => {
@@ -336,9 +351,9 @@ describe('ServicesPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect(s.prop('searchPlaceholder')).toBe('Buscar servicio…');
-    expect(s.cells(0)[3]).toBe('Precio fijo');
-    expect(s.cells(0)[4]).toMatch(/^22,50\s€$/);
-    expect(s.cells(1)[6]).toContain('Sin configurar');
+    expect(s.cells(0)[2]).toBe('Precio fijo');
+    expect(s.cells(0)[3]).toMatch(/^22,50\s€$/);
+    expect(s.cells(1)[5]).toContain('Sin configurar');
   });
 });
 

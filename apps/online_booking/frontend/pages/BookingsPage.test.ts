@@ -1,12 +1,13 @@
 // Online booking → Bookings (WORKBOOK «Reservas»; ONLINE_BOOKING-F02 to F06, F08): the live
-// `online_booking.booking.list` in a server-side DataTable — No., Customer (with her phone), Service,
+// `online_booking.booking.list` in a server-side DataTable — Customer (with her phone), No., Service,
 // Professional, Date, Time, Status and Booked —, the newest first, «Search no., customer, phone, service…»,
-// column filters, list or cards, 50 a page. Per row Confirm, Complete, No-show, Cancel (with its dialog and
+// column filters, 50 a page. Per row Confirm, Complete, No-show, Cancel (with its dialog and
 // reason) and Delete (with its confirmation, only for who may delete), greyed out when the state does not
 // allow them (the diary's rules). Changes come back through the stream.
 import { ConfirmDialog, DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import type { BookingRow } from '../operations';
@@ -59,18 +60,21 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="ob-bookings-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const actions = () => prop<Array<{ id: string; disabled?: (r: BookingRow) => boolean }>>('actions');
   const enabled = (row: BookingRow) => actions().filter((a) => !a.disabled?.(row)).map((a) => a.id);
   return { ...m, table, prop, rows, cells, actions, enabled, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
+
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 
 describe('BookingsPage', () => {
   it('follows the online bookings, the newest first, 50 from the first', async () => {
     const s = await setup();
     expect(s.list()).toEqual([{ sort: 'booked_at', dir: 'desc', limit: 50, offset: 0 }]);
     await s.show(page(ROWS));
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'ob-bookings', total: 2, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'ob-bookings', total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search no., customer, phone, service…');
     expect(s.prop('addable')).toBe(false);
     const shell = s.wrapper.findComponent(AppPage);
@@ -78,12 +82,12 @@ describe('BookingsPage', () => {
     expect((shell.props('tabs') as Array<{ id: string }>).map((t) => t.id)).toEqual(['bookings', 'settings']);
   });
 
-  it('paints No., Customer with her phone, Service, Professional, Date, Time, Status and Booked', async () => {
+  it('paints Customer with her phone, No., Service, Professional, Date, Time, Status and Booked', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['number', 'No.'],
       ['customer_name', 'Customer'],
+      ['number', 'No.'],
       ['service_names', 'Service'],
       ['staff_name', 'Professional'],
       ['start', 'Date'],
@@ -92,9 +96,9 @@ describe('BookingsPage', () => {
       ['booked_at', 'Booked'],
     ]);
     const first = s.cells(0);
-    expect(first.slice(0, 8)).toEqual([
-      'APT-20300305-0001',
+    expect(first).toEqual([
       expect.stringMatching(/Lucía Pérez\s*\+34600111222/),
+      'APT-20300305-0001',
       'Haircut',
       'Ana López',
       'Mar 5, 2030',
@@ -102,7 +106,25 @@ describe('BookingsPage', () => {
       'Pending',
       'Mar 4, 2030 · 8:00 AM',
     ]);
-    expect(s.cells(1)[1]).toBe('Deleted customer');
+    expect(s.cells(1)[0]).toBe('Deleted customer');
+  });
+
+  it('names a booking by its number and its customer: «Confirm: APT-20300305-0001 · Lucía Pérez»', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(s.rows()[0].find('ion-button').attributes('aria-label')).toBe('Confirm: APT-20300305-0001 · Lucía Pérez');
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('whoever only reads the bookings keeps the customer, the day and the time; the rest waits under the row', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup({ session: EMPLOYEE });
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Date', 'Time']);
+      expect(await openRow(s.wrapper, 'b1')).toMatchObject({ 'No.': 'APT-20300305-0001', Status: 'Pending' });
+    });
   });
 
   it('promises the phone in its search only to whoever sees the customers\' contact details', async () => {
@@ -176,7 +198,6 @@ describe('BookingsPage', () => {
   it('keeps the column filters behind the toolbar funnel, like the old inbox, not in a row above the list', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
     expect(s.wrapper.find('[data-testid="ob-bookings-filters-toggle"]').exists()).toBe(true);
   });
 
@@ -232,8 +253,8 @@ describe('BookingsPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
-      'Nº',
       'Cliente',
+      'Nº',
       'Servicio',
       'Profesional',
       'Fecha',
