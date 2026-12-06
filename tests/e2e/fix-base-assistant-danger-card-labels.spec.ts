@@ -11,9 +11,11 @@
 // flow: BASE-F97 BASE-F98 TABLE-F15
 import { expect, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { cardSpec, thisDeviceNamed } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, captureConfirmation, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api, THREE_SIZES as VIEWPORTS } from './helpers';
 import { cleanRoom } from './sale-helpers';
 
 const KEY = 'FIX-HUB-BASE-ASSISTANT-DANGER-CARD-CALLS-THE-RECORD-BY-ITS-FIELD-NAME';

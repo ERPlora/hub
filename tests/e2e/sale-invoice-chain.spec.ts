@@ -7,7 +7,11 @@
 // it creates is deleted after it, and the series give their numbers back.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { rowAction } from './service-helpers';
 import { ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';

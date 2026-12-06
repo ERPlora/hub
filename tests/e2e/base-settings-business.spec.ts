@@ -4,9 +4,14 @@
 // it in this Hub with the same id.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { api, horizontalOverflow, login, SAAS, shot, shown, turnOn, untilStill } from './helpers';
+import { turnOn } from './app-commands';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { untilStill } from './still';
 import { businessOnSaas, type SaasBusiness, type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
-import { STACK } from './stack';
+import { SAAS, STACK } from './stack';
 
 test.use({ actionTimeout: 30_000 });
 
@@ -84,7 +89,7 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   // The country and its currency, as erplora.com registered the business; nothing to type.
   await expect(rowValue(page, 'country')).toHaveText('Spain');
   await expect(rowValue(page, 'currency')).toHaveText('EUR · Euro');
-  await expect(rowValue(page, 'timezone')).toHaveText(/^Europe\/Madrid · \d\d:\d\d$/);
+  await expect(rowValue(page, 'timezone')).toHaveText(/^Europe\/Madrid · \d{1,2}:\d\d\s[AP]M$/);
   await expect(rowValue(page, 'language')).toHaveText('Spanish');
   await expect(registeredCard(page)).toBeVisible();
   await expect(registeredCard(page).locator('ion-input, ion-select, input, select')).toHaveCount(0);

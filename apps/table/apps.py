@@ -129,10 +129,25 @@ class TableConfig(LiveAppConfig):
         Nav("settings", _("Settings"), "ion:settings-outline", "/table/settings", permission="table.manage_settings"),
     ]
     help = Help(
+        videos={"es": "pob-_X6VnrU", "en": "PNISQhrQfpk"},
         flow_videos={
             "TABLE-F01": {"es": ["0S_fWROlNYc"], "en": ["Wsv-T4bTWww"]},
             "TABLE-F02": {"es": ["3UpXXiCV5Lk"], "en": ["DiPULg6x8T4"]},
+            "TABLE-F03": {"es": ["efd8zwWGTfs"], "en": ["-VJi4f3UU0Y"]},
             "TABLE-F04": {"es": ["3UpXXiCV5Lk"], "en": ["DiPULg6x8T4"]},
+            "TABLE-F05": {"es": ["PKkiMwdBFvY"], "en": ["NZ1yF9NINs0"]},
             "TABLE-F06": {"es": ["0S_fWROlNYc"], "en": ["Wsv-T4bTWww"]},
+            "TABLE-F10": {"es": ["fSLSig0-6Mc"], "en": ["TRR5KOsey3c"]},
+            "TABLE-F11": {"es": ["c2M1wmqMj8I"], "en": ["VhSCRqJJZUg"]},
+            "TABLE-F13": {"es": ["Iv6CfDrQbK0"], "en": ["cWUDiksv6q4"]},
+            "TABLE-F14": {"es": ["8_NT_S0ktV0"], "en": ["hPfiOSNmsOY"]},
+            "TABLE-F15": {"es": ["IIHWAfbOURw"], "en": ["cPI6TpSOsy8"]},
+            "TABLE-F16": {"es": ["OX_GVfF3_XE"], "en": ["6rX8ps1Zqwc"]},
+            "TABLE-F17": {"es": ["HC3CzPkPcwE"], "en": ["ZZHgAWNVYQQ"]},
+            "TABLE-F21": {"es": ["_9-HirJTuv4"], "en": ["UNyeVlmuBXE"]},
+            "TABLE-F22": {"es": ["_9-HirJTuv4"], "en": ["UNyeVlmuBXE"]},
+            "TABLE-F24": {"es": ["Iv6CfDrQbK0"], "en": ["cWUDiksv6q4"]},
+            "TABLE-F28": {"es": ["5WUSBV_1p50"], "en": ["RKBgX9jyB-k"]},
+            "TABLE-F32": {"es": ["W_dsK3zseSY"], "en": ["LYCIOV9BH_c"]},
         },
     )

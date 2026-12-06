@@ -19,7 +19,8 @@ from live.context import Scope
 from redis.crc import key_slot
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from apps.verifactu.models import Environment, Record
+from apps.verifactu.models.config import Environment
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.test_fiscal_backlog import record
 from base import activation, apps_on, hub_visits, visit_index, visit_readings
 from base.models.activation import AppActivation

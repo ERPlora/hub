@@ -4,18 +4,13 @@
 // up (the till still reads the taxes); the owner has all five. The topbar's sheet at the three sizes, captured.
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
-import {
-  A,
-  capture,
-  type Credentials,
-  EMPLOYEE,
-  hostPage,
-  OWNER,
-  THREE_SIZES,
-  turnOffTurnedOn,
-  turnOnMissing,
-  untilStill,
-} from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { hostPage } from './login';
+import { THREE_SIZES } from './page-on-view';
+import { type Credentials, EMPLOYEE, OWNER } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { openApps } from './topbar';
 
 const FLOOR = ['Sales & POS', 'Cash register'];

@@ -3,7 +3,9 @@
 // notice comes as, and the panel with the gravest notice on top and the others in rows.
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { A, api, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { A } from './stack';
 
 /** The bell of the screen on view: plain with nothing pending, a pill with the number and the gravity otherwise. */
 export const actionBell = (page: Page): Locator => shown(page).locator('[data-testid=action-bell]');

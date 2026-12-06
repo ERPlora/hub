@@ -125,6 +125,7 @@ class ReservationConfig(LiveAppConfig):
     help = Help(
         videos={"es": "6-9Ca12M6o0", "en": "WlNYEi3jCjU"},
         flow_videos={
+            "RESERVATION-F01": {"es": ["Uh7w8mGy74A"], "en": ["srqIM-3_ITY"]},
             "RESERVATION-F02": {"es": ["AL8cmSYK11k"], "en": ["ZOUn-FIILR4"]},
             "RESERVATION-F03": {"es": ["bdFYu4Joc3w"], "en": ["Frt5bMCp6lo"]},
             "RESERVATION-F04": {"es": ["bdFYu4Joc3w"], "en": ["Frt5bMCp6lo"]},
@@ -133,8 +134,11 @@ class ReservationConfig(LiveAppConfig):
             "RESERVATION-F08": {"es": ["S8LU9RkaLDc"], "en": ["Hf2TuSIgJ1Y"]},
             "RESERVATION-F09": {"es": ["S8LU9RkaLDc"], "en": ["Hf2TuSIgJ1Y"]},
             "RESERVATION-F10": {"es": ["6azOhfKZCwk"], "en": ["ISpAS2jfrOc"]},
+            "RESERVATION-F11": {"es": ["5WUSBV_1p50"], "en": ["RKBgX9jyB-k"]},
+            "RESERVATION-F12": {"es": ["5WUSBV_1p50"], "en": ["RKBgX9jyB-k"]},
             "RESERVATION-F14": {"es": ["j_NWW1dEiYs"], "en": ["zvNv_-7YbHc"]},
             "RESERVATION-F15": {"es": ["j_NWW1dEiYs"], "en": ["zvNv_-7YbHc"]},
+            "RESERVATION-F16": {"es": ["To0s_F1PAQU"], "en": ["NflhSbp6Uww"]},
             "RESERVATION-F20": {"es": ["S8LU9RkaLDc"], "en": ["Hf2TuSIgJ1Y"]},
             "RESERVATION-F23": {"es": ["dtI39MRe1gk"], "en": ["rFYllyUQe2Q"]},
         },

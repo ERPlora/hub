@@ -5,7 +5,10 @@
 // ones already placed. What this file creates is deleted after it; the cash register goes back as it was.
 import { expect, type BrowserContext, type Page, test } from '@playwright/test';
 
-import { A, api, login, shown } from './helpers';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanInventory, dialog, fill, savedCategoryRow, stamp } from './inventory-helpers';
 import { drawerOff, restoreDrawer } from './sale-helpers';
 

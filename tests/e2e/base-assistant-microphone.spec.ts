@@ -12,10 +12,13 @@
 // flow: BASE-F94
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { login } from './login';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { untilStill } from './still';
+import { A, STACK } from './stack';
 import { DICTATION, startProvider } from './assistant-provider';
 import { box, openPanelAtHome, openPanelAtTheDesk, panel } from './assistant-panel';
-import { A, login, shot, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
-import { STACK } from './stack';
 
 const KEY = 'FIX-HUB-BASE-MIC-DENIED-SAYS-BROWSER-INSIDE-THE-APP';
 const DOUBLE_TAP_KEY = 'FIX-HUB-BASE-ASSISTANT-DICTATION-NOT-EXPORTED';

@@ -23,9 +23,16 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { demoBeingPrepared, migrationsAppliedAtSignUp } from './demo-born';
 import { doorOutcome, whyNoDemo } from './demo-door';
-import { api, collectProblems, HUB_DIR, MY_APPS_DOOR, SAAS, shot, shown, turnOn, uniqueName } from './helpers';
+import { turnOn } from './app-commands';
+import { uniqueName } from './business';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { collectProblems } from './problems';
+import { MY_APPS_DOOR } from './topbar';
 import { createViaPage, listReady, rowNames } from './demo-items';
-import { STACK } from './stack';
+import { SAAS, STACK } from './stack';
 
 const DEMO_HOST = new RegExp(`^http://(demo-[0-9a-f]{8})\\.localhost:${STACK.hubPort}/`);
 const DOOR = `${SAAS}/demo/`;

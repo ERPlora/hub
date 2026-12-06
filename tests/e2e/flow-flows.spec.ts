@@ -12,10 +12,13 @@
 // said in Spanish are in flow-flows.app-words.spec.ts; what both specs share, in flow-flows-helpers.ts.
 import { expect, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { pickTime } from './date-time-fields';
 import { asSpanishOwner, flowFlowsAroundTheFile, fromCards, inSpanishEditor, search, TAG } from './flow-flows-helpers';
 import { choose, confirmDialog, filterList, idFromUrl, signedIn } from './flow-helpers';
-import { A, api, shot, shown } from './helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { rowAction } from './service-helpers';
 import { pick } from './task-helpers';
@@ -59,7 +62,7 @@ for (const viewport of VIEWPORTS) {
       await expect(limits).not.toContainText('Starting on its own');
       await noHorizontalScroll(page, viewport.label);
       await snap('FLOW-F08');
-      await shown(page).locator('[data-testid=flow-guide-back]').click();
+      await shown(page).locator('[data-testid=topbar-back]').click();
       await page.waitForURL(/\/flow\/automations$/);
 
       // FLOW-F05: a link to a card that does not exist opens nothing; a real one, its card.

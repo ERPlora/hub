@@ -3,7 +3,11 @@
 // deletes it before and after the file.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, painted, psql, shown, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
+import { api } from './hub-api';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { painted, untilStill } from './still';
 import { fill } from './pricing-helpers';
 import { capturedAtSizes } from './service-helpers';
 

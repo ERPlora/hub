@@ -12,7 +12,7 @@ from django.conf import settings
 from django.utils import timezone
 from live.context import Scope
 
-from apps.verifactu.models import Config
+from apps.verifactu.models.config import Config
 from apps.whatsapp_inbox.models.channel import Channel
 from base import registry
 from base.models import Hub, HubUser, Membership

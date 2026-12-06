@@ -6,7 +6,10 @@
 // flow: WEBSITE-F06 WEBSITE-F01
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { horizontalOverflow } from './page-on-view';
+import { A } from './stack';
 import { THREE_SIZES } from './screen';
 import { atRest, ownerOfTheSite, type Site, siteBackOffline } from './website-helpers';
 

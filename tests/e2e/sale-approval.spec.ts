@@ -18,8 +18,13 @@
 // figure in the three viewports; the maximum goes back to what it was.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { approvalDialog, forgetThePinAndTheApprovals, ownerApproves, ownerChoosesPin, type Side } from './approval-helpers';
-import { A, api, capture, psql, shown, untilStill } from './helpers';
 import { usernameOf } from './business';
 import { cleanUp as cleanCustomers, createCard, e2eName } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';

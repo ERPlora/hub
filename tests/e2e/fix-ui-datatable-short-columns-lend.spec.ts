@@ -3,8 +3,12 @@
 // before Ionic gave its sort icon a size, which only a real browser shows, and a short column never gave up its floor.
 import { type Locator, type Page, test } from '@playwright/test';
 
+import { capture, record } from './captures';
+import { signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { untilStill } from './still';
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { capture, psql, record, shown, signedInSpanish, untilStill } from './helpers';
 import { ownerPage, post } from './service-helpers';
 import { expectWhole, steady } from './table-columns';
 

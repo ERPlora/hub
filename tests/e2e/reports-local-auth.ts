@@ -3,8 +3,7 @@ import { execFileSync } from 'node:child_process';
 
 import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test';
 
-import { A } from './helpers';
-import { STACK } from './stack';
+import { A, STACK } from './stack';
 
 interface Cookies {
   session: string;

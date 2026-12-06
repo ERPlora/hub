@@ -12,7 +12,9 @@ from live.outbox import record_event
 from apps.invoice.models import Invoice
 from apps.verifactu import chain, envelope, events, producer, xsd
 from apps.verifactu.envelope import AltaData, AnulacionData, ChainLink, InvoiceRef
-from apps.verifactu.models import Config, Environment, Event, Record, wait_reason_text
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Config, Environment
+from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.queries.route import route_problem, system_for
 from base.business import business_zone
 

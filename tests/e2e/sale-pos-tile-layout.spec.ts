@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, login, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { stamp } from './sale-helpers';
 

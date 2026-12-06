@@ -39,7 +39,7 @@
   },
   "apps/attendance/frontend/lib/time.ts": {
     "max-params": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/attendance/frontend/pages/ClockPage.vue": {

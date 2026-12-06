@@ -272,13 +272,14 @@ def test_the_inbox_has_no_setup_steps_nor_panels():
     assert (inbox().setup, inbox().widgets) == ([], [])
 
 
-def test_its_help_window_has_no_tour_yet():
-    assert inbox().help.videos == {}
+def test_its_help_window_plays_the_app_s_tour_in_spanish_and_in_english():
+    assert inbox().help.videos == {"es": "wuOthkVm7hI", "en": "Dh707J4Xc30"}
 
 
 #: The short video of each task, with the flows it shows: its Spanish and its English one.
 TASK_VIDEOS = [
     (("WHATSAPP_INBOX-F16",), "bdZh9fc-kM8", "mEqjI-FsgX8"),
+    (("WHATSAPP_INBOX-F14", "WHATSAPP_INBOX-F17"), "9xHCJhfuBSQ", "HKld-uf0njI"),
 ]
 
 

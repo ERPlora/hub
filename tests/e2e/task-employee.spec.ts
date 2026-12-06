@@ -7,7 +7,12 @@
 // flow: TASK-F02 TASK-F03 TASK-F06 TASK-F11 TASK-F12
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, shown, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { rowAction } from './service-helpers';
 import { recordOf } from './staff-helpers';
 import { cleanUp, named, post, rowOf, signedIn, TAG } from './task-helpers';

@@ -93,6 +93,7 @@ def test_its_help_window_has_no_tour_yet():
 TASK_VIDEOS = [
     (("ONLINE_BOOKING-F07",), "zY4sujWM2k8", "f_w8NuRupjw"),
     (("ONLINE_BOOKING-F01",), "yeM0K-_rEaY", "msNJQYsx-rg"),
+    (("ONLINE_BOOKING-F10", "ONLINE_BOOKING-F11"), "2m2VVG3G5I8", "Jp682R2ZYFc"),
 ]
 
 

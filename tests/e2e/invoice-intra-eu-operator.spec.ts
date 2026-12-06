@@ -3,7 +3,10 @@
 // the bare tax ID. What this file creates is deleted after it, and the hub's issuer and numbering are left as found.
 import { expect, test } from '@playwright/test';
 
-import { A, login, psql, saveSessionForTheSweep, shown } from './helpers';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { a4, cleanInvoices, ensureIssuer, flowShots, issueManualInvoice, issuerNow, type IssuerOut, restoreIssuer, snapshotSeries } from './invoice-helpers';
 import { toastSaying } from './toast-helpers';
 

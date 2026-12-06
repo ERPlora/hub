@@ -31,7 +31,7 @@
       "other": "Other"
     },
     "payments": {
-      "search": "Search reference or beneficiary…",
+      "search": "Search reference…",
       "empty": "No payments.",
       "loadError": "The payments could not be loaded.",
       "new": "New payment",

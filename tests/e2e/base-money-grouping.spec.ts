@@ -11,8 +11,13 @@
 // after it, also when a test fails.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { type Card, cleanUp as cleanCustomers, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
-import { A, api, capture, hostPage, login, psql, shown } from './helpers';
 import { dialog } from './inventory-helpers';
 import { noHorizontalScroll, post } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';

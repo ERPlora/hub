@@ -2,7 +2,11 @@
 // the page by itself, and it can be sent again to another address.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, login, settled, shown, signedInSpanish } from './helpers';
+import { api } from './hub-api';
+import { login, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { settled } from './still';
 import { cutLabels } from './field-labels';
 import { cleanInvoices, flowShots, issueByHand, openDialog, openInvoice, readyToInvoice } from './invoice-helpers';
 import { pressBarAction } from './topbar';

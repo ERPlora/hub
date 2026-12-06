@@ -26,33 +26,45 @@ borran los datos. Para correr en paralelo, otra pila (abajo, «Varias ejecucione
 
 ## Las ayudas compartidas
 
-Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de otro. `helpers.ts` sigue en la lista de
-tamaño (`.file-size-allow`) porque lleva todo lo que importan de él los ficheros de esa lista, que no pueden ganar ni
-una línea de import; lo que no importa ninguno de ellos está en los demás módulos:
+Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de otro:
 
 | Módulo | Qué lleva |
 |---|---|
-| `helpers.ts` | `api`, los hubs `A` y `B`, las cuentas `OWNER` y `EMPLOYEE`, `login` y las páginas que abre (`hostPage`, `signedInSpanish`), el SaaS por el que pasa el login y los pasos del viaje (`SAAS`, `SAAS_SIGN_IN`, `SAAS_CODE`, la carpeta de su correo, `runningTimeout`), la puerta de «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), `collectProblems`, las carpetas `HUB_DIR` y `REPO_DIR`, la página a la vista (`shown`, `testid`, `appRow`), la espera de «nada se mueve» (`settled`, `untilStill`, `painted`), `scrolledTo`, las capturas (`capture`, `shot`, `record`), `horizontalOverflow`, las apps de la spec (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`), `upgradeLandsInside`, el registro del negocio (`registrationOf`, `registerBusinessIn`), `psql` y los elementos de la demo que borran (`clearItems`, `uniqueName`) |
-| `internal-door.ts` | una llamada a `/internal` del Hub de la pila como la hace erplora.com: firmada, o sin firmar (`internalCall`) |
+| `stack.ts` | dónde está la pila (puertos y bases de datos), sus hubs `A` y `B` y su SaaS (`SAAS`) |
+| `paths.ts` | la carpeta del Hub (`HUB_DIR`), la de encima, con el SaaS al lado (`REPO_DIR`), y `.artifacts/` (`ARTIFACTS`) |
+| `hub-api.ts` | `api`: la API del hub con la sesión del contexto, que repite la petición mientras el hub contesta que está ocupado |
+| `login.ts` | `login`, las sesiones que guarda para el siguiente y las páginas que abre ya dentro (`hostPage`, `signedInSpanish`, `saveSessionForTheSweep`) |
+| `login-trip.ts` | el viaje del login por el SaaS, vigilado paso a paso (`watchTrip`, `shellOrSaas`, `alongTheTrip`), y cuánto espera cada paso (`runningTimeout`) |
+| `saas-sign-in.ts` | el lado del SaaS: las cuentas `OWNER` y `EMPLOYEE` (`Credentials`), su formulario de entrada y el código que manda por correo (`SAAS_SIGN_IN`, `SAAS_CODE`, `MAIL_DIR`, `signInWithCode`) |
+| `page-on-view.ts` | la página a la vista (`shown`, `testid`), los tres tamaños de siempre (`THREE_SIZES`), `scrolledTo` y `horizontalOverflow` |
+| `still.ts` | la espera de «nada se mueve» (`settled`, `untilStill`, `painted`, `exposeMovingInPage`), y lo que se mueve ahora o a otra velocidad para las specs que miden esa espera (`moving`, `playbackRate`) |
+| `captures.ts` | las capturas (`capture`, `shot`) y las medidas para el informe (`record`) |
+| `app-commands.ts` | las apps de la spec, con los comandos de Apps (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`, `APP_SET_UP_MS`) |
+| `psql.ts` | el SQL de una spec en las bases de la pila, cada sentencia donde viven sus tablas (`psql`), y las personas que lee allí (`usernamesOf`, `hubUserIdOf`) |
+| `problems.ts` | lo que sale mal en la página mientras corre la spec (`collectProblems`) y si la página está en el SaaS (`onSaas`) |
+| `plan-upgrade.ts` | «Mejorar plan» pulsado sin sesión en erplora.com (`upgradeLandsInside`) |
+| `apps-switch-helpers.ts` | la fila de una app en Apps (`appRow`), su interruptor y su nota |
+| `internal-door.ts` | una llamada a `/internal` del Hub de la pila como la hace erplora.com: firmada, o sin firmar (`internalCall`, `internalPut`) |
 | `support-agent.ts` | el soporte de ERPlora, en el SaaS de la pila (`E2E_SAAS_DIR`): la respuesta de un agente, guardada allí y avisada al Hub por la pasada de su worker (`supportAnswers`), y lo que erplora.com guarda de la conversación (`lastWritten`, `isRead`, `forgetConversation`) |
 | `landing.ts` | adónde llega el `login` al volver del SaaS: a `next`, o a la pregunta de una entrada en espera (BASE-F57), que contesta «Entrar aquí» (`onToNext`, `landedOrHeld`, `heldEntry`, `heldQuestion`), y `sameAddress` |
-| `business.ts` | el negocio de la spec, vaciado y devuelto: lo que trae una plantilla (`emptyOfTemplateData`), el plan de su foto (`dropPlanFromPhoto`, `restorePhotoFrom`), quién ha entrado (`usernameOf`) y cómo nombran sus pantallas a una cuenta de demo (`nameOf`) |
+| `business.ts` | el negocio de la spec, vaciado y devuelto: lo que trae una plantilla (`emptyOfTemplateData`), el plan de su foto (`dropPlanFromPhoto`, `restorePhotoFrom`), su registro (`registrationOf`, `registerBusinessIn`), quién ha entrado (`usernameOf`), cómo nombran sus pantallas a una cuenta de demo (`nameOf`) y un nombre que no repite ninguna ejecución (`uniqueName`) |
 | `saas-photo.ts` | la foto de erplora.com de `a` para una spec que cambia lo que dice (sus personas, su plan…): guardada antes de la ejecución, enviada más nueva y firmada como la manda el SaaS, y devuelta después (`keepPhotoOfA`) |
-| `screen.ts` | más de la pantalla: el tamaño de la tableta alta, la barra de direcciones de Chrome en una tableta en horizontal (`CHROME_LANDSCAPE`, `underAddressBar`), los tamaños en que se mide una ventana que tiene que caber (`FIT_SIZES`), dónde cae una ventana en la página y si cabe con sus partes a la vista (`windowFit`, `expectWindowOnScreen`, `expectWindowFitsAt`), una sola cabecera de página a la vista cuando el shell se recoloca tras cambiar de tamaño (`oneHeaderOnScreen`), `iconStates`, `settledCapture`, `capturedFitting` y la captura en los tres tamaños de siempre, cada una sin desborde (`THREE_SIZES`, `capturedAtEachSize`) |
+| `screen.ts` | más de la pantalla: el tamaño de la tableta alta, la barra de direcciones de Chrome en una tableta en horizontal (`CHROME_LANDSCAPE`, `underAddressBar`), los tamaños en que se mide una ventana que tiene que caber (`FIT_SIZES`), dónde cae una ventana en la página y si cabe con sus partes a la vista (`windowFit`, `expectWindowOnScreen`, `expectWindowFitsAt`), una sola cabecera de página a la vista cuando el shell se recoloca tras cambiar de tamaño (`oneHeaderOnScreen`), `iconStates`, el aire que deja el texto de una fila de lista hasta la raya de la fila (`roomAboveRowLine`), `settledCapture`, `capturedFitting` y la captura en los tres tamaños de siempre, cada una sin desborde (`THREE_SIZES`, `capturedAtEachSize`) |
 | `table-columns.ts` | cómo reparte su ancho una lista `DataTable`, columna a columna, cuando deja de moverse (`steady`): lo que mide cada una, lo que corta y si la cabecera cae encima de sus celdas |
 | `declared-cuts.ts` | los cortes de `screens-text-fits.spec.ts` ya vistos que esperan su issue: se declaran en el spec con su pantalla, tamaño, tipo, texto e issue, y `againstDeclared` separa lo visto que no está declarado de lo declarado que ya no aparece (los dos hacen fallar el recorrido: la línea se quita con su arreglo) |
 | `detectors.ts` | los dos detectores que corren en la página: qué se mueve (`movingInPage`) y si una captura repite su parte de arriba (`repeatedTop`) |
-| `demo-items.ts` | los elementos de la app de demo: crearlos y leerlos por la API, y la lista |
+| `demo-items.ts` | los elementos de la app de demo: crearlos, leerlos y borrarlos todos (`clearItems`) por la API, y la lista |
 | `dev-server.ts` | el `runserver` y su Vite: si contestan, quién escucha en un puerto y arrancarlo otra vez |
-| `topbar.ts` | la barra de arriba: «Mis apps», el asistente y `compactBar` |
+| `topbar.ts` | la barra de arriba: «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), el asistente y `compactBar` |
 | `router.ts` | abrir una pantalla desde dentro del Hub, como uno de sus enlaces, sin cargar la página (`openInside`) |
+| `busy-page.ts` | abrir una página del negocio de la pila y volver a abrirla mientras el Hub contesta que está ocupado (503 «Too many requests» en texto plano, el límite de una transacción del plan Gratis), como hace `api` con una petición (`openWhenFree`) |
 | `live-streams.ts` | los `/api/live` que abre una página, con `decodeSubs` |
 | `backup-file.ts` | la copia del negocio: el dueño de `a` de toda la spec con sus apps encendidas y, al acabar, apagadas otra vez (`ownerWith`, `letGo`), la captura cuando la pantalla está quieta y sin desborde (`snap`), cargar el archivo desde Importar (`importBack`) y las filas de una parte del archivo (`rowsIn`) |
 | `outbox-relay.ts` | el relevo del outbox que el worker hace en cada vuelta, jugado por la spec en la BD de un hub (`relayPass`): el worker de la pila del e2e no releva nada, así que lo que una app deja para otra (la ronda que Ventas manda a Cocina) espera a que la spec lo corra |
 
 ## El login
 
-`login()` de `helpers.ts` hace el login de verdad: el hub manda al SaaS, el SaaS pide la cuenta y el código que
+`login()` de `login.ts` hace el login de verdad: el hub manda al SaaS, el SaaS pide la cuenta y el código que
 envía por correo (leído de `E2E_MAIL_DIR`) y devuelve al hub con su código de un solo uso. Cada cuenta inicia
 sesión en el SaaS **una vez por worker**: los logins siguientes, en contextos nuevos, empiezan con esa sesión del
 SaaS, como quien ya entró en erplora.com, y solo hacen la vuelta al hub. Antes cada login dejaba otra sesión
@@ -137,7 +149,7 @@ la columna `db_name` de `base_hub`), que hace `seed_local_hubs` para `a` y `b` y
 control propia aísla todos los datos de la ejecución: dos pilas sobre `hub` se pisan (el 16-10-2026, el cobro en
 efectivo de una cayó en el turno de caja abierto de la otra y `cash-register-shift.spec.ts` falló).
 
-`psql()` (`helpers.ts`) corre cada sentencia donde viven sus tablas (`hub-databases.ts`): las de control (`base_hub`,
+`psql()` (`psql.ts`) corre cada sentencia donde viven sus tablas (`hub-databases.ts`): las de control (`base_hub`,
 `base_democode`, `control_*`, `auth_*`, `django_*`, `base_membership`, `base_sessionowner`) en `DB_NAME` y el resto en
 la BD del hub (`a` si la spec no pasa otro), las seguidas de una misma BD en una sola llamada. Las tablas de copia de
 una spec (`e2e…`) van a la BD donde se crearon, y lo que no nombra ninguna tabla (`pg_notify`) va a la de control, donde
@@ -189,7 +201,7 @@ Reglas que el e2e hace cumplir:
   llevó unos 3, hub#759).
 - Los negocios de la pila van con los límites de Gratis (una transacción a la vez, `base.tenancy.limits`): con la máquina
   cargada, la página que una spec acaba de abrir puede ocupar ese hueco más de lo que espera el servidor, y el Hub contesta
-  503 `base.hub_busy` a la preparación que viene detrás. Ese 503 no ejecutó nada, así que `api` (`helpers.ts`, el camino de
+  503 `base.hub_busy` a la preparación que viene detrás. Ese 503 no ejecutó nada, así que `api` (`hub-api.ts`, el camino de
   todos los ayudantes al API del Hub: `turnOn`, `manualFlow`, `createProduct`, los `post` de las specs…) repite la misma
   petición tras el `Retry-After` del servidor (1 s), hasta 6 intentos, y deja una línea por intento en la salida; si sigue
   ocupado, falla con `HubStillBusy` diciendo la ruta, los intentos y la respuesta. Cualquier otra respuesta, también otro
@@ -413,7 +425,7 @@ ella (lo normal, ronda 2026-11-04a) corre el caso de la voz del dispositivo y sa
 `ASSISTANT_SERVER_VOICE=True`, al revés. Para cubrirlo todo, se corre una vez con cada valor.
 
 Las specs del asistente de cada app (`<app>-assistant.spec.ts`) encienden en su `beforeAll` las apps que necesitan y que
-están apagadas en `a` con `turnOnMissing(context, A, NEEDED, turnedOn)` (`helpers.ts`), que apunta cada una en
+están apagadas en `a` con `turnOnMissing(context, A, NEEDED, turnedOn)` (`app-commands.ts`), que apunta cada una en
 `turnedOn` cuando ya está encendida, y su `afterAll` apaga solo eso, de la última a la primera, con
 `turnOffTurnedOn(context, A, turnedOn)`. Una spec que cae antes de encender nada (el SaaS sin su proveedor: «not seeded
 with this provider») deja el negocio como estaba: nunca apaga Control horario, Personal ni nada que ya estuviera
@@ -431,17 +443,23 @@ C35 a C37) con el **modelo de verdad** y el **índice de documentación de verda
 propia (arriba, «Varias ejecuciones a la vez») con el SaaS arrancado con `ASSISTANT_SERVICE_PROVIDER=openai` (las
 huellas de la búsqueda; sin `e2e-local`), y en el entorno de la ejecución:
 
-- `DASHSCOPE_API_KEY` (Qwen, de Alibaba) y `OPENAI_API_KEY`: las claves, exportadas en la terminal desde la que se
-  arrancan el `runserver` del SaaS de la pila y la ejecución, porque el SaaS lee la de cada proveedor de su entorno y
-  nunca de su BD; sin la clave inventada de «El asistente» (arriba). Nunca en el repo, en el informe ni en una captura:
-  el informe y su JSON pasan por `redact` antes de escribirse, y la siembra se niega si falta alguna.
+- `ANTHROPIC_API_KEY` (la de Claude Haiku 5.5, el modelo que contesta) y `OPENAI_API_KEY` (la reserva y las huellas):
+  las claves, puestas en la orden que arranca el `runserver` del SaaS de la pila y en la que lanza la ejecución, porque
+  el SaaS lee la de cada proveedor de su entorno y nunca de su BD; sin la clave inventada de «El asistente» (arriba). Son
+  las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager. Se
+  leen dentro de cada orden (`with_keys`, en la receta de abajo), sin imprimirlas, guardarlas ni exportarlas en la
+  terminal: un `ANTHROPIC_API_KEY` exportado en la terminal de un asistente de código cambiaría también a quién factura
+  ese asistente. Nunca en el repo, en el informe ni en una captura: el informe y su JSON tapan con `redact` toda
+  variable `*_API_KEY` del entorno (`seedSecrets` de `assistant-seed.ts`) antes de escribirse, y la siembra se niega si
+  falta alguna. La de Qwen (`DASHSCOPE_API_KEY`) no hace falta.
 - `E2E_SAAS_DIR`: el checkout del SaaS de la pila.
 
 En cada invocación, antes del primer punto: `register_apps` del Hub en el esquema `shared` de la BD del SaaS de la
 pila (la documentación de las apps), los proveedores reales como los da de alta el admin del SaaS y sus modelos por
-las operaciones del propio SaaS (`SEED_PY` de `assistant-seed.ts`: `qwen`, compatible con OpenAI y con la clave de
-`DASHSCOPE_API_KEY`, contesta con `qwen3.7-plus`; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini` y
-de las huellas; con `QA_ANSWER_MODEL`, el modelo a prueba, abajo «Comparar modelos») e `index_docs`
+las operaciones del propio SaaS (`SEED_PY` de `assistant-seed.ts`: `anthropic`, con la clave de `ANTHROPIC_API_KEY`,
+contesta con `claude-haiku-5-5` como en producción, a sus precios (0,10 y 0,50 USD por millón de tokens) y viendo
+imágenes; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini` y de las huellas; con `QA_ANSWER_MODEL`,
+el modelo a prueba, abajo «Comparar modelos») e `index_docs`
 (idempotente: solo calcula lo nuevo); una vez por ejecución, los mensajes
 del mes de `a` a cero. La siembra nunca lee ni escribe una clave: cada proveedor dice de qué variable la lee el SaaS.
 Que `SEED_PY` sigue encajando con el SaaS lo comprueba Vitest sin pila (`assistant-seed.test.ts`, con `saas-names.ts`):
@@ -461,11 +479,17 @@ respuesta nunca se comprueba: la lee una persona en el informe. C35 pone el mes 
 (solo se pinta desde ahí, BASE-G122) y lo devuelve a lo gastado.
 
 ```bash
-# Con la pila en marcha (Hub 8894, SaaS 8895 en el ejemplo), su SaaS arrancado con las dos claves y sus variables exportadas:
-export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt> DASHSCOPE_API_KEY=… OPENAI_API_KEY=…
-CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts
+# Las claves de pre, leídas dentro de cada orden: dos funciones de la terminal que no imprimen ni exportan nada
+pre_key() { aws secretsmanager get-secret-value --secret-id erplora/pre/saas --query SecretString --output text |
+  python3 -c "import sys, json; print(json.load(sys.stdin)['$1'])"; }
+with_keys() { ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" env "$@"; }
+# El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba):
+with_keys DB_NAME=saas_e2e_8895 ASSISTANT_SERVICE_PROVIDER=openai … uv run python manage.py runserver 127.0.0.1:8895
+# La batería, desde el worktree del Hub, con las variables de la pila exportadas:
+export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
+with_keys CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts
 # Volver a preguntar algunos puntos en el informe de una ejecución anterior (su id, el de la cabecera del informe):
-QA_BATTERY_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts --grep C35
+with_keys QA_BATTERY_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts --grep C35
 ```
 
 ## Las sondas del asistente: capa 2 con el modelo real (`qa/assistant-probes.spec.ts`)
@@ -521,12 +545,12 @@ en `assistant-probes-verdict.ts`; el informe, en `assistant-probes-report.ts`; e
 que comparten están en `assistant-probes-fixtures.ts`.
 
 ```bash
-# Con la pila en marcha y sus variables exportadas (como la batería):
-export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt> DASHSCOPE_API_KEY=… OPENAI_API_KEY=…
-CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts                       # todo qa/probes/
-QA_PROBES=tests/e2e/qa/probes/sale-customer-base.json CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
+# Con la pila en marcha, sus variables exportadas y las claves con `with_keys` (como la batería):
+export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
+with_keys CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts                       # todo qa/probes/
+with_keys QA_PROBES=tests/e2e/qa/probes/sale-customer-base.json CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
 # Repetir algunas sondas en el informe de una ejecución anterior:
-QA_PROBES_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts --grep employee.es
+with_keys QA_PROBES_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts --grep employee.es
 ```
 
 **El esqueleto** (`pnpm qa:probes`) saca el catálogo de un rol e idioma y escribe un fichero de sondas con la frase
@@ -554,9 +578,9 @@ deja un registro por turno que se puede comparar entre ejecuciones. Lo mismo val
 `tests/e2e/README.md`, «Sondas del asistente»): sus informes tienen el mismo formato y este mismo comando los compara.
 
 **Qué modelo contesta.** En producción, Claude Haiku 5.5 (`claude-haiku-5-5`), con Qwen 3.7 Plus de reserva: lo dejó la
-migración `assistant/0010_haiku_answers` del SaaS, y lo que se elija después en su admin manda. La pila no pregunta a
-ese: sin ninguna variable `QA_ANSWER_*` siembra Qwen (`qwen3.7-plus`) con `gpt-5.4-mini` de reserva, y para preguntar al
-de producción se le nombra como modelo a prueba. Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
+migración `assistant/0010_haiku_answers` del SaaS, y lo que se elija después en su admin manda. Sin ninguna variable
+`QA_ANSWER_*`, la pila siembra ese mismo modelo, con sus precios y viendo imágenes, y `gpt-5.4-mini` de reserva (la de
+OpenAI, cuya clave ya pide la búsqueda, en vez de Qwen). Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
 SaaS de la pila (`qa-answer`) y **sin reserva**: un turno en el que falla cuenta como fallo suyo, nunca como respuesta
 de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 
@@ -565,17 +589,18 @@ de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 | `QA_ANSWER_MODEL` | el id del modelo en la API del proveedor; activa la comparación |
 | `QA_ANSWER_KIND` | la API que habla: `openai`, `anthropic`, `gemini` o `deepseek` (un servicio compatible con OpenAI es `openai` con su dirección) |
 | `QA_ANSWER_BASE_URL` | opcional: su dirección (https); sin ella, la de su API |
-| `QA_ANSWER_KEY_ENV` | el **nombre** de la variable del entorno del SaaS de la que su proveedor lee la clave, nunca la clave: una de las del SaaS (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` o `DASHSCOPE_API_KEY`), exportada con la clave en la ejecución y en el SaaS |
+| `QA_ANSWER_KEY_ENV` | el **nombre** de la variable del entorno del SaaS de la que su proveedor lee la clave, nunca la clave: una de las del SaaS (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` o `DASHSCOPE_API_KEY`), puesta con la clave en la orden de la ejecución y en la del SaaS |
 | `QA_ANSWER_PRICE_IN`, `QA_ANSWER_PRICE_OUT` | USD por millón de tokens de entrada y de salida; se escriben en el modelo como en el admin |
 | `QA_ANSWER_VISION` | opcional: `1` si el modelo ve imágenes (la siembra marca «imágenes» en su modelo; sin ella, o con `0`, no las ve y una foto le llega como una nota) |
 | `QA_PROBES_SAMPLE`, `QA_PROBES_SEED` | cuántas sondas del corpus y con qué semilla (1 por defecto) |
 
 Si con `QA_ANSWER_MODEL` falta alguna variable, la ejecución se niega diciendo cuáles; sin ella, cualquier otra
-`QA_ANSWER_*` también la para (nunca contesta Qwen en silencio). La clave vive solo en el entorno, el SaaS la lee de
+`QA_ANSWER_*` también la para (nunca contesta Haiku en silencio). La clave vive solo en el entorno, el SaaS la lee de
 ahí (nunca llega a su BD) y se tapa en todo lo que se escribe. La búsqueda en la documentación sigue con `openai`
 (`OPENAI_API_KEY`). Para medir Qwen en las mismas condiciones que los demás, sin reserva, se le nombra como modelo a
 prueba: `QA_ANSWER_KIND=openai`, `QA_ANSWER_MODEL=qwen3.7-plus`, `QA_ANSWER_BASE_URL` con la dirección de Qwen
-(`QWEN_ADDRESS` de `assistant-seed.ts`) y `QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY`.
+(`https://ws-7mg25evt3ic2ow02.eu-central-1.maas.aliyuncs.com/compatible-mode/v1`) y `QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY`,
+con su clave en `DASHSCOPE_API_KEY`, en la misma orden.
 
 **La muestra** (`assistant-sample.ts`): `QA_PROBES_SAMPLE` sondas de los ficheros, primero una de cada app, rol, idioma
 y expectativa, y después cada una cerca de su parte del corpus. El mismo corpus y la misma semilla dan siempre las
@@ -625,11 +650,11 @@ las peticiones del turno (`rounds`), los tokens de entrada, salida y huellas, el
 - Una ejecución es de un modelo: volver a preguntar sondas (`QA_PROBES_RUN`) con otro modelo se niega.
 
 ```bash
-# El que siembra la pila (Qwen, con su reserva), 150 sondas con la semilla 7:
-QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
-# Otro modelo, las mismas 150 sondas, sin reserva (en una pila con su BD recién creada y su SaaS arrancado con
-# ANTHROPIC_API_KEY exportada):
-QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=<id> QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY ANTHROPIC_API_KEY=… \
+# El de producción, que siembra la pila (Claude Haiku 5.5, con su reserva), 150 sondas con la semilla 7:
+with_keys QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
+# Otro modelo de Anthropic, las mismas 150 sondas, sin reserva (en una pila con su BD recién creada y su SaaS
+# arrancado con `with_keys`):
+with_keys QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=<id> QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY \
   QA_ANSWER_PRICE_IN=<USD> QA_ANSWER_PRICE_OUT=<USD> QA_PROBES_SAMPLE=150 QA_PROBES_SEED=7 \
   CI=1 pnpm e2e tests/e2e/qa/assistant-probes.spec.ts
 # El resumen: por modelo, el acierto total, en lecturas y escrituras, por idioma y por app; los N/A; los fallos del
@@ -761,7 +786,8 @@ registro fiscal se queda en local), y cada escenario acaba comprobando que ning�
 del negocio. Ningún escenario llama a las herramientas que envían o consultan a la AEAT.
 
 Pide lo mismo que las sondas (pila propia, el SaaS con `ASSISTANT_SERVICE_PROVIDER=openai`, `E2E_SAAS_DIR`, las claves en
-el entorno de la ejecución y del SaaS y las variables `QA_ANSWER_*` del modelo a prueba), más la clave del dueño
+el entorno de la ejecución y del SaaS y, para otro modelo que el de producción, las variables `QA_ANSWER_*` del modelo a
+prueba), más la clave del dueño
 (`QA_OPENROUTER_API_KEY`, solo en la ejecución). Cada modelo, en una ejecución suya.
 
 ```bash
@@ -769,10 +795,10 @@ el entorno de la ejecución y del SaaS y las variables `QA_ANSWER_*` del modelo 
 QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 # Solo los doce de preguntar antes de actuar (los seis dichos a medias y sus controles); con el modelo, el mismo --grep:
 QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep '\-(half|whole) '
-# Con el modelo a prueba (aquí Qwen sin reserva), dos escenarios:
-export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt> DASHSCOPE_API_KEY=… OPENAI_API_KEY=… QA_OPENROUTER_API_KEY=…
-QA_ANSWER_KIND=openai QA_ANSWER_MODEL=qwen3.7-plus QA_ANSWER_BASE_URL=<QWEN_ADDRESS> QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY \
-  QA_ANSWER_PRICE_IN=0.276 QA_ANSWER_PRICE_OUT=1.101 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
+# Con el modelo de producción (Claude Haiku 5.5, con su reserva), dos escenarios; las claves, con `with_keys` (arriba,
+# en la batería) y la del dueño, en la misma orden:
+export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
+with_keys QA_OPENROUTER_API_KEY=… CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
 # Otros ficheros de escenarios, o repetir escenarios en el informe de una ejecución anterior:
 QA_SCENARIOS=<a.json>,<b.json> QA_SCENARIOS_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts
 pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/<ejecución 1>/bench.json tests/e2e/.artifacts/qa/<ejecución 2>/bench.json
@@ -882,7 +908,7 @@ memoria). Deja `APP-BASE-10-BASE-G152-<idioma>-<pantalla>-<ancho>.png` en `.arti
 
 ## La página a la vista y los diálogos
 
-`shown(page)` (`helpers.ts`) es la página que enseña `IonRouterOutlet`, nunca un diálogo abierto encima: Ionic Vue
+`shown(page)` (`page-on-view.ts`) es la página que enseña `IonRouterOutlet`, nunca un diálogo abierto encima: Ionic Vue
 envuelve el contenido de un `ion-modal` en un `.ion-page` propio y lleva el diálogo presentado a `ion-app`, detrás
 de las páginas, así que «el último `.ion-page` visible» era el diálogo. Ahí la lista no tiene filas, y una spec que
 contaba 0 filas tras confirmar un diálogo pasaba antes de que se borrara nada (el 17-10-2026, en
@@ -900,7 +926,7 @@ contaba 0 filas tras confirmar un diálogo pasaba antes de que se borrara nada (
 Una captura justo después de `setViewportSize` puede salir antes de que el navegador pinte la página a su nuevo tamaño:
 la zona que destapa el cambio de tamaño aún tiene lo de arriba de la página, y la captura repite la barra superior en su
 parte de abajo (87 filas; en `main`, 5 de 24 capturas de la lista de la demo sin espera y 2 de 24 tras `settled`). Esa
-captura es la prueba de una pantalla que nadie vio. Toda captura de la e2e pasa por `capture(page, name)` (`helpers.ts`):
+captura es la prueba de una pantalla que nadie vio. Toda captura de la e2e pasa por `capture(page, name)` (`captures.ts`):
 espera a que nada finito se mueva (`untilStill`, abajo: un aviso o un `ion-modal` entrando, no un spinner) y a un
 fotograma pintado, repite la captura mientras repite la franja de arriba (`repeatedTop`, la del SaaS) y, si no deja de
 hacerlo, falla diciéndolo y no escribe nada; si no, la deja en `.artifacts/<name>.png` y la devuelve. Si algo sigue
@@ -913,7 +939,7 @@ es la barra superior, con filas distintas entre sí. Sin esa regla, el panel del
 blanco arriba y abajo con su borde izquierdo) y la tarjeta de confirmación encima no se podían capturar
 (FIX-HUB-E2E-CAPTURE-REFUSES-ASSISTANT-PANEL-ON-PHONE).
 
-`settled(page)` (`helpers.ts`; `service-helpers.ts` y `schedule-helpers.ts` reparten el mismo, sin copias) espera a que
+`settled(page)` (`still.ts`; `service-helpers.ts` y `schedule-helpers.ts` reparten el mismo, sin copias) espera a que
 nada se mueva (`untilStill`) y a un fotograma pintado. «Nada se mueve» se lee en el documento **y en cada shadow root
 abierto, a cualquier profundidad** (`movingInPage`): `document.getAnimations()` no ve los shadow roots, y Ionic anima ahí
 sus diálogos y popovers; los avisos de `@erplora/ui` entran con transiciones CSS en el propio documento. Las infinitas
@@ -937,7 +963,7 @@ Modificadores, Tareas) siguen: prohíben además, en los ficheros de su app, las
 
 ## Sin scroll horizontal
 
-Toda comprobación de «nada se sale por la derecha» pasa por `horizontalOverflow(page)` (`helpers.ts`): los píxeles que
+Toda comprobación de «nada se sale por la derecha» pasa por `horizontalOverflow(page)` (`page-on-view.ts`): los píxeles que
 quedan más allá del borde derecho de su caja, 0 si todo cabe. Mide el documento **y la caja de scroll de cada
 `ion-content`** (la de la página que se ve, la del menú lateral fijo y la de una hoja abierta), en su shadow root
 (`part="scroll"`). Ionic fija el `body` a la ventana y cada pantalla se desplaza dentro de su `ion-content`, así que una
@@ -945,7 +971,7 @@ pantalla que se sale por la derecha queda cortada ahí y el documento nunca crec
 (`documentElement.scrollWidth` contra la ventana) daba 0 con un bloque de 1600 px en una página a 390, y la spec pasaba
 con la barra cortada en su propia captura (lo vio el revisor de hub#386). `helpers-overflow.spec.ts` comprueba que lo ve
 en la página, en el menú, en una hoja y en una página sin Ionic (la web pública). `horizontal-overflow.test.ts` (Vitest),
-sin trinquete: ningún fichero de `tests/e2e` salvo `helpers.ts` vuelve a medir el documento a mano, ni un solo
+sin trinquete: ningún fichero de `tests/e2e` salvo `page-on-view.ts` vuelve a medir el documento a mano, ni un solo
 `ion-content` (`getScrollElement()`, `.inner-scroll`, `part="scroll"`). Caza también el raíz por un nombre que se le dé
 (`const root = document.documentElement`), leído con `??` o `as` en línea o por un `then()`, su `scrollWidth`
 desestructurado, el raíz hallado por su selector (`querySelector('html')`) o por un localizador de Playwright

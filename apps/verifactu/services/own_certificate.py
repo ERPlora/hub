@@ -12,7 +12,8 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.verifactu import certificates, events
-from apps.verifactu.models import Environment, Event, OwnCertificate
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Environment, OwnCertificate
 from apps.verifactu.queries.config import config_out
 from apps.verifactu.queries.route import ISSUER_MISSING, config_row, issuer_configured, issuer_identity, own_certificate
 from apps.verifactu.schemas.config import ConfigOut

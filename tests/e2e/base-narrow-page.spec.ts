@@ -7,7 +7,10 @@
 // flow: INVOICE-F36, INVOICE-F38, BASE-F92, BASE-F05, BASE-F01
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, saveSessionForTheSweep, shown, signedInSpanish, untilStill } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { untilStill } from './still';
 import { compactBar, expectTitleWhole, openAssistant, topbarMore, topbarMoreMenu } from './topbar';
 
 const TABLET = { width: 820, height: 1180 };

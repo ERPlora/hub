@@ -3,7 +3,11 @@
 // file's `afterAll` deletes it, with its checks, sales, cards and reservations; the room's settings go back as they were.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanSales, stamp } from './sale-helpers';
 import { oneHeaderOnScreen } from './screen';

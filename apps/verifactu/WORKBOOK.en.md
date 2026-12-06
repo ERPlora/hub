@@ -122,12 +122,12 @@ invoice, the fingerprint chain, the QR, the AEAT's answer and, if it has not arr
 depending on its status and your permission, you send it now, correct it or cancel it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:62f68e946002 -->
+<!-- from WORKBOOK.md sha256:5aea6a43e3cb -->
 Menu **VeriFactu → Records**. Title "VeriFactu records". Table of 50 by 50 (table or cards; on the phone, cards
 with the invoice number as title) with "Seq", "Invoice", "Date", "Type" (Registration / Cancellation), "F."
 (F1…R5), "Issuer", "Total", "Environment" (Testing / Production) and "Status" (Pending, Sent, Accepted, Accepted
 with errors, Rejected, in a coloured pill; beside a registration rejected or accepted with errors, "Pending
-correction" or "Corrected", which opens the record that corrects it: VERIFACTU-F24). Search box "Search invoice, issuer or tax ID…" (sequence number, invoice
+correction" or "Corrected", which opens the record that corrects it: VERIFACTU-F24). Search box "Search invoice or tax ID…" (sequence number, invoice
 number, issuer's name or tax ID). Filters of status, type, invoice type, correction ("Pending correction" or
 "Corrected"), environment, date and total (in euros),
 behind the table's funnel with its counter; a total that is not an amount, or a "to" date before the "from" one, is
@@ -138,9 +138,9 @@ Empty: "No records yet. Every invoice you issue is sealed and listed here."; wit
 results". Loading: "Loading…". Error: the message with "Retry".
 
 #### Record detail
-<!-- from WORKBOOK.md sha256:b65914d1ce42 -->
-It opens from a row of **Records** (`/verifactu/records/<id>`). On top, "Record {number}" with its status, its
-environment and "← Back". If it is not at the AEAT (Pending or Sent), the notice "Not at the AEAT yet" with the
+<!-- from WORKBOOK.md sha256:df4a5837375a -->
+It opens from a row of **Records** (`/verifactu/records/<id>`). On top, "Record {number}" with its status and its
+environment; the bar's back arrow goes back to **Records**. If it is not at the AEAT (Pending or Sent), the notice "Not at the AEAT yet" with the
 why and the when (VERIFACTU-F17). If it was rejected, the notice "The AEAT rejected it" with what to do
 (VERIFACTU-F24); once corrected (an "Accepted with errors" too), instead of what to do, "Already corrected with a new
 record" with the link "Open the record that corrects it". Blocks:
@@ -155,7 +155,7 @@ record" with the link "Open the record that corrects it". Blocks:
 - **XML**: the envelope that is sent (or "The XML is built when the record is sent to the AEAT.").
 Buttons by status and permission: "Send now" (VERIFACTU-F25) and "Ask the AEAT" (VERIFACTU-F35) while it is in the
 queue, "Correct" (VERIFACTU-F24) and "Cancel record" (VERIFACTU-F30). A refusal shows right above the buttons.
-Error on opening: "Record not found" or the failure's message, with "← Back".
+Error on opening: "Record not found" or the failure's message.
 
 ### Contingency
 <!-- from WORKBOOK.md sha256:3e85a70c1e35 -->
@@ -939,7 +939,7 @@ If it fails: with no records of that tax ID, "There are no records of that issue
 Involved: VERIFACTU-F28
 
 ### VERIFACTU-F27 Look up what the AEAT has
-<!-- from WORKBOOK.md sha256:1d3ec9e3ea32 -->
+<!-- from WORKBOOK.md sha256:59aa718b3347 -->
 Status: done — through the SaaS gateway (`/internal/verifactu/query`)
 Actor: employee, manager, administrator
 Screen: Recovery
@@ -947,7 +947,7 @@ Steps:
 1. In **Recovery**, tap "Query AEAT" ("Working…").
 2. The system asks the AEAT, through the gateway, for that issuer's records of the current month.
 3. The table "Latest records at the AEAT" fills up and "Operation completed." shows.
-4. In the table, search by invoice, fingerprint or CSV ("Search invoice, fingerprint or CSV…"), sort by any column
+4. In the table, search by invoice, fingerprint or CSV ("Search invoice or CSV…"), sort by any column
    and filter by "Status" (Registered, Accepted with errors, Cancelled) or by "Date" from the funnel; with no
    matches, "No results"; with no query yet, "No AEAT data. Press «Query AEAT».".
 In: the issuer's tax ID; the AEAT's answer.

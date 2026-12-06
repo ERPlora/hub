@@ -5,8 +5,9 @@
 // What this file makes is deleted after it, and the settings and the apps it changed go back as they were.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { A } from './stack';
 import { freshSession } from './cash-session-helpers';
-import { A, api } from './helpers';
 import { createProduct, type Product } from './inventory-helpers';
 import { stamp } from './sale-helpers';
 import { ownerPage } from './service-helpers';

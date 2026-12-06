@@ -11,7 +11,7 @@ from live.operations import atomic
 from apps.invoice.models import Invoice
 from apps.invoice.tests.conftest import HUB_DB, run
 from apps.invoice.tests.manual import HUNDRED, NOON, line, manual, withheld
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 

@@ -30,7 +30,7 @@ Sales are not made here: the stock goes down only when Sales takes the payment. 
 required to sell**: without it, the till charges services and open-price lines.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:77d25f41a073 -->
+<!-- from WORKBOOK.md sha256:41a3e7d18dfb -->
 
 ERPlora does not invent flows: it adopts the ones the market has already proven. From the restaurant
 reference it adopts the menu by categories, stock control per item and the count with a reason
@@ -60,6 +60,25 @@ but not the quantity left on the till, which does not exist here. Also:
   import", the mapping with required columns of WooCommerce and Lightspeed, and Shopify's summary.
 - **Deleting a category unlinks its items; it neither deletes them nor prevents it**: Shopify,
   WooCommerce, Square, Lightspeed, Toast and Vagaro.
+- **The order of the till's categories is changed in a view of its own with the whole list, dragging each one to its
+  place, and it is saved at once** (F37): Square, with "Rearrange" in Categories
+  ([Square community](https://community.squareup.com/t5/Online-Store/How-to-manually-reorder-categories-in-Square-Online-after-UI/td-p/823489)),
+  Toast, with "Set menu display order" and the six-dot handle
+  ([Toast](https://support.toasttab.com/en/article/Creating-Menus-Groups-and-Items-in-the-Menu-Builder)), Clover,
+  dragging in Inventory › Categories
+  ([Menufy on Clover](https://support.menufy.com/hc/en-us/articles/10368801455629-Sorting-Categories-Items-and-Modifiers-in-the-Clover-Inventory)),
+  which in its API saves the order of all of them at once
+  ([Clover](https://docs.clover.com/reference/categoryupdatecategorysortorders)), Odoo, dragging the till's
+  categories in its configuration
+  ([Odoo forum](https://odoo.com/forum/help-1/change-sequence-of-the-products-listed-in-pos-frontend-266208)),
+  SumUp, which moves each category up and down in its list
+  ([SumUp](https://help.sumup.com/en-GB/pos/articles/75000046280-products-how-to-change-the-order-of-a-category-in-the-product-list-)),
+  Zettle, which orders its pages where it creates them
+  ([Zettle](https://paypal.com/uk/cshelp/article/what-is-zettle-pos-HELP1056)), and Shopify, which only lets you drag
+  with the manual order chosen, never over a list sorted by something else
+  ([Shopify](https://help.shopify.com/en/manual/products/collections/collection-layout)). Dragging comes with "Move
+  up" and "Move down" beside it, as in Menus: WCAG 2.5.7 asks for a way to do it without dragging
+  ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements)).
 - **A menu or a pack moves the stock of its components, never its own**: Odoo's kit, Shopify
   Bundles, WooCommerce Product Bundles and Square.
 - **A ledger of movements that is never edited and an absolute count with a reason**; **exact
@@ -289,7 +308,7 @@ When creating and editing a product, "Cancel" ("Cancel editing"), the panel's "�
 same, in the browser too (hub#1023).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:ee1afee5af32 -->
+<!-- from WORKBOOK.md sha256:cd8d7916a422 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -306,6 +325,8 @@ same, in the browser too (hub#1023).
 | INVENTORY-F34 | Recover a deleted product | done |
 | INVENTORY-F35 | Declare a product's allergens | done |
 | INVENTORY-F36 | Show or hide a product on the website | done |
+| INVENTORY-F37 | Order the till's categories | not done — the Categories screen neither shows nor changes the position of the categories: only the assistant or the API change it (hub#2224) |
+| INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
 | | **Import and export** | |
 | INVENTORY-F09 | Import products from a CSV | done |
 | INVENTORY-F10 | Import categories from a CSV | done |
@@ -396,7 +417,7 @@ the products the business no longer has at all, each by this same creation; a de
 INVENTORY-F34)
 
 ### INVENTORY-F02 Edit a product
-<!-- from WORKBOOK.md sha256:0f033bce1899 -->
+<!-- from WORKBOOK.md sha256:6431c5326306 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -427,7 +448,7 @@ them as an operation they may not run, and the rest of a change without a cost i
 If, when the panel opens, the business's currency, the tax categories or the categories cannot be read, each field
 says so with the reason, also while the connection recovers by itself; the currency also with "Retry". What the product
 has saved is not lost: saving sends only what was changed.
-Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119
+Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Turn a product on and off
 <!-- from WORKBOOK.md sha256:3a29ddd33264 -->
@@ -486,7 +507,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:99bbc859de0e -->
+<!-- from WORKBOOK.md sha256:dd6b96116169 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -505,7 +526,7 @@ through the assistant or the API are kept. Sales
 reads it for the till's category strip, and Kitchen to choose what it sends to each station. A
 category is not turned off: it is created, edited or deleted.
 If it fails: "Save" is off without a Name. A refusal shows inside the panel, with its reason.
-Involved: KITCHEN-F04, SALE-F01, TAX-F01
+Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
 <!-- from WORKBOOK.md sha256:48a351afd4cb -->
@@ -537,7 +558,7 @@ If it fails: "The category could not be deleted" (or the reason) above the table
 Involved: KITCHEN-F04, SALE-F01, BASE-F114, INVENTORY-F34, MODIFIER-F10
 
 ### INVENTORY-F08 Group products into categories for the till
-<!-- from WORKBOOK.md sha256:40ede8a0ed50 -->
+<!-- from WORKBOOK.md sha256:bbde9e901b07 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -557,7 +578,7 @@ brings) and, at equal position, by name; a category created without a position t
 last (INVENTORY-F06, F10). The products, by name.
 If it fails: the form's refusals; if something fails neither the product nor its categories are saved.
 A product without a category is sold all the same: it shows under "All".
-Involved: KITCHEN-F04, SALE-F01
+Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV
 <!-- from WORKBOOK.md sha256:162443c90a4c -->
@@ -1330,6 +1351,68 @@ it was, and a file that does not say it brings its products visible.
 If it fails: the reason shows above the table or inside the form ("The product could not be updated" or the one the
 app gives). Whoever cannot change products sees the card's line, but not the actions nor the form.
 Involved: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
+
+### INVENTORY-F37 Order the till's categories
+<!-- from WORKBOOK.md sha256:6b24af0c8d36 -->
+Status: not done — the Categories screen neither shows nor changes the position of the categories: only the assistant
+or the API change it (hub#2224)
+Actor: administrator, manager, assistant, API
+Screen: Categories
+Steps:
+1. On opening **Categories**, the table comes in the till's order: by the position of each category and, at the same
+   position, by name. Tapping a column's header sorts by that column, as in the other tables.
+2. The button with the ordering icon, "Order categories" (no text: its name goes as its label and its title), opens the
+   "Order categories" window: all the categories in the till's order, one per row, each with its handle to drag it and
+   its "Move up" and "Move down" buttons (the first does not go up and the last does not go down). The button is there
+   for whoever may change categories and when there are two or more.
+3. Drag each category by its handle to its place, or move it with "Move up" and "Move down", which do the same with a tap
+   or with the keyboard, without dragging.
+4. Press "Save": the order is saved whole at once and the table and the till's category strip show it without
+   reloading. "Cancel" or the "×" close the window without changing anything; with something moved, the phone's Back
+   button asks first "Discard changes?", as in the category window.
+In: all the business's categories in the new order (`inventory.category.reorder`, with the right to change
+categories). The assistant and the API order them with the same action, naming each category by its name or its
+identifier, and the confirmation card shows them in the new order ("Order: Starters, Mains, Desserts, Drinks"). Moving
+a single one is still changing its position (INVENTORY-F06).
+Out: each category with the position of its place in the list, all in the same step: all of them are saved or none.
+Inventory announces it once (`inventory.category.reordered`), and the open screens and the till pick it up. A new
+category still goes in last (INVENTORY-F06), and those that come with an import (INVENTORY-F10) or with the sector's
+template (INVENTORY-F12) go in as now and are ordered here afterwards; the products and their order do not change.
+If it fails: if someone creates or deletes a category while the window was open, nothing is saved and the window says
+"The categories changed while you were ordering them: check the order and save again." with the current list. Any
+other refusal shows inside the window with its reason, and the moved order stays to save it again. Whoever cannot
+change categories does not see the button, and the action refuses them through the assistant and the API too.
+Involved: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01
+
+### INVENTORY-F38 Translate a product or a category for the public menu
+<!-- from WORKBOOK.md sha256:24699493083d -->
+Status: not done — the name and the description are kept in a single language (hub#2312)
+Actor: administrator, manager, assistant, API
+Screen: Products, Product card, Categories
+Steps:
+1. A restaurant gets foreign customers and wants them to read its dishes in their language. In **Products**, open the
+   new product with **+** or "Edit". Under "Description" comes the "In English" block (in a business in English, "In
+   Spanish"), with its "Name" and its "Description", empty until they are written, and the note "Customers with their
+   phone in that language see it, on your website and on the menu for ordering.".
+2. Write the name and, if you like, the description in that language and press "Save" or "Save changes". What is left
+   empty shows as it was written.
+3. In **Categories**, the form also carries the "Name" in the other language, under the Name.
+4. The product's card says "In English: Galician-style octopus", or "Not translated into English" if it has no name in
+   that language.
+In: the product or the category and its text in the other of the two languages the Hub and its public pages speak
+(Spanish and English): the one that is not the business's language.
+Out: the product or the category with its translation, in the same step as the rest of the form: either everything is
+saved or nothing; Inventory announces the change like any other. The website's menu (WEBSITE-F13) and the menu for
+ordering (ONLINE_ORDER-F18) show it to whoever has their phone in that language. The till, Kitchen, the kitchen
+tickets, the receipts and the invoices keep the name that was written: the translation is only for the customer who
+reads the menu. Changing the name does not erase the translation. The same is done through the assistant or the API,
+with the same permissions: "put the octopus's name in English" asks first for the confirmation card with the text it
+will save. A backup or a template of "Data and backups" (BASE-F35) carries the translations, and when it is loaded
+(BASE-F31) they come back with their product or their category.
+If it fails: a translated name longer than the product's (200 characters) or the category's (100) is refused inside
+the panel with its reason, and nothing is saved. Whoever can only see products reads the card's line, but does not
+have the form.
+Involved: INVENTORY-F02, INVENTORY-F06, WEBSITE-F13, ONLINE_ORDER-F18
 
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:ddaf4af257f8 -->

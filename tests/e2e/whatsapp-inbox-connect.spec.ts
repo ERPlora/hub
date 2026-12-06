@@ -14,8 +14,11 @@
 // Each in three sizes. What it creates is deleted.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, SAAS, shot, shown } from './helpers';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { A, SAAS } from './stack';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { cleanUp, metaGraph, pushChannel, restorePhoto, seedErplora } from './whatsapp-helpers';
 
 test.beforeAll(async () => {

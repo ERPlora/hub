@@ -5,7 +5,7 @@ run as the system, seals only what that emission could not (``invoice_does_not_s
 from live.models import OutboxEvent
 
 from apps.verifactu import events
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, A, deliver, manual
 
 pytestmark = HUB_DB

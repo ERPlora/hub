@@ -14,10 +14,13 @@
 // flow: BASE-F93
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { login } from './login';
+import { THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { GREETING, type Provider } from './assistant-provider';
 import { box, openPanelAtTheDesk, panel } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
-import { A, capture, login, THREE_SIZES as VIEWPORTS } from './helpers';
 import { seededProvider } from './provider-helpers';
 
 const KEY = 'APP-BASE-9-SERVER-VOICE';

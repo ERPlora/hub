@@ -16,7 +16,8 @@ from live.operations import atomic
 from apps.invoice.models import Invoice
 from apps.tax.models import TaxRule
 from apps.verifactu import xsd
-from apps.verifactu.models import Chain, Record
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, RECIPIENT, ctx_for, deliver, manual, run
 
 pytestmark = HUB_DB

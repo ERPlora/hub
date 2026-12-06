@@ -13,7 +13,7 @@ import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import AgendaToolbar, { type AgendaSpan, type AgendaView } from '../components/AgendaToolbar.vue';
@@ -29,7 +29,8 @@ import WeekBoard from '../components/WeekBoard.vue';
 import { useAgendaActions } from '../composables/useAgendaActions';
 import { useWholeList } from '../composables/useLiveWindows';
 import { useT } from '../composables/useT';
-import { todayIn, wallInput, wallNowIn, weekDays } from '../lib/clock';
+import { useWallNow } from '../../../../base/frontend/lib/zone';
+import { todayIn, wallInput, weekDays } from '../lib/clock';
 import { allows } from '../lib/states';
 import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
 import type { AppointmentStatus } from '../operations/fields';
@@ -45,16 +46,7 @@ const client = useLiveClient();
 const { data: settings } = useLive('appointment.settings.get', {});
 const zone = computed(() => settings.value?.timezone ?? FALLBACK_ZONE);
 
-const clock = shallowRef(new Date());
-let ticker: ReturnType<typeof setInterval> | null = null;
-onMounted(() => {
-  ticker = setInterval(() => (clock.value = new Date()), 60_000);
-});
-onBeforeUnmount(() => {
-  if (ticker) clearInterval(ticker);
-});
-const today = computed(() => todayIn(zone.value, clock.value));
-const businessNow = computed(() => wallNowIn(zone.value, clock.value));
+const { clock, today, now: businessNow } = useWallNow(() => zone.value);
 
 const day = ref(todayIn(FALLBACK_ZONE));
 const dayTouched = ref(false);

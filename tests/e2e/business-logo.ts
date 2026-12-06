@@ -5,7 +5,9 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { A, api, HUB_DIR } from './helpers';
+import { api } from './hub-api';
+import { HUB_DIR } from './paths';
+import { A } from './stack';
 import { post } from './service-helpers';
 
 export const LOGO_FILE = {

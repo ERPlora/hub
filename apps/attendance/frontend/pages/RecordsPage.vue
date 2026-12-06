@@ -29,6 +29,7 @@ import HistoryModal from '../components/HistoryModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import PresenceCard from '../components/PresenceCard.vue';
+import { useClock } from '../composables/useClock';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerNow } from '../composables/useServerNow';
 import { useServerTable } from '../composables/useServerTable';
@@ -55,6 +56,7 @@ const team = computed(() => session.can('attendance.view_all'));
 const canCorrect = computed(() => session.can('attendance.correct'));
 
 const zone = useBusinessZone();
+const clock = useClock();
 /** The month the person chose; until then, the business's current one, once it says its zone. */
 const chosenMonth = ref<string | null>(null);
 const month = computed(() => chosenMonth.value ?? monthOf(Date.now(), zone.value));
@@ -122,8 +124,8 @@ const columns = computed<DataTableColumn<RecordOut>[]>(() => [
         { key: 'member_name', label: t('attendance.records.columns.person'), sortable: true, priority: 'high', width: 'minmax(10rem, 2fr)' } as DataTableColumn<RecordOut>,
       ]
     : []),
-  { key: 'clock_in_at', label: t('attendance.records.columns.in'), sortable: true, format: (_, row) => timeOfDay(row.clock_in_at, row.work_date, locale.value, zone.value) },
-  { key: 'clock_out_at', label: t('attendance.records.columns.out'), sortable: true, format: (_, row) => timeOfDay(row.clock_out_at, row.work_date, locale.value, zone.value) },
+  { key: 'clock_in_at', label: t('attendance.records.columns.in'), sortable: true, format: (_, row) => timeOfDay(row.clock_in_at, row.work_date, clock.value) },
+  { key: 'clock_out_at', label: t('attendance.records.columns.out'), sortable: true, format: (_, row) => timeOfDay(row.clock_out_at, row.work_date, clock.value) },
   // Yields before the rest when the list is narrow (the worked time already takes the breaks off); the
   // cards and the column chooser still show it.
   { key: 'break_minutes', label: t('attendance.records.columns.breaks'), align: 'right', priority: 'low', format: (_, row) => String(breakMinutes(row)) },

@@ -2,7 +2,8 @@
 // business's time now; another day, at the hour the business opens; with neither, at the start of the calendar.
 import { type Ref, watch } from 'vue';
 
-import { minutesOf, wallNowIn } from '../lib/clock';
+import { wallClockIn } from '../../../../base/frontend/lib/zone';
+import { minutesOf } from '../lib/clock';
 
 export interface GridStart {
   day: string;
@@ -23,7 +24,7 @@ function opening(closed: Array<[number, number]>): number | null {
 
 /** The minute of the day the grid opens at. */
 export function startMinute(at: GridStart): number {
-  const wall = wallNowIn(at.zone, at.now);
+  const wall = wallClockIn(at.zone, at.now);
   const target = wall.slice(0, 10) === at.day ? minutesOf(wall) - 30 : (opening(at.closed) ?? at.windowStart);
   return Math.max(at.windowStart, target);
 }

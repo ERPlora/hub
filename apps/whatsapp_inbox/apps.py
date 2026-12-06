@@ -164,7 +164,10 @@ class WhatsappInboxConfig(LiveAppConfig):
         )
     ]
     help = Help(
+        videos={"es": "wuOthkVm7hI", "en": "Dh707J4Xc30"},
         flow_videos={
+            "WHATSAPP_INBOX-F14": {"es": ["9xHCJhfuBSQ"], "en": ["HKld-uf0njI"]},
             "WHATSAPP_INBOX-F16": {"es": ["bdZh9fc-kM8"], "en": ["mEqjI-FsgX8"]},
+            "WHATSAPP_INBOX-F17": {"es": ["9xHCJhfuBSQ"], "en": ["HKld-uf0njI"]},
         },
     )

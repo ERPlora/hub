@@ -8,18 +8,11 @@ from django.utils import translation
 
 from apps.verifactu import admin as verifactu_admin
 from apps.verifactu import certificates, erplora_route, models, queries, schemas, services
-from apps.verifactu.models import (
-    EVENT_MESSAGES,
-    WAIT_REASONS,
-    AeatRecord,
-    Chain,
-    Config,
-    Environment,
-    Event,
-    OwnCertificate,
-    Record,
-    SendControl,
-)
+from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.models.audit import EVENT_MESSAGES, Event
+from apps.verifactu.models.chains import Chain, SendControl
+from apps.verifactu.models.config import Config, Environment, OwnCertificate
+from apps.verifactu.models.records import WAIT_REASONS, Record
 from apps.verifactu.tests.conftest import HOST, HUB_DB, A
 from base.tests.po import (
     catalogue_key,

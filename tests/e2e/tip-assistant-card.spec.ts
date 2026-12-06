@@ -7,9 +7,10 @@
 
 import { expect, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { A } from './stack';
 import { askedFor, cardSpec, seenUnder } from './assistant-card-helpers';
 import { openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { A, api } from './helpers';
 
 const KEY = 'FIX-HUB-TIP-ASSISTANT-CARD-COUNTS-METHODS';
 /** Tips and the apps it requires. */

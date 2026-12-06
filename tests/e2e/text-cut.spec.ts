@@ -85,6 +85,16 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, scroller + srOnly + folded + off)).toEqual([]);
   });
 
+  test('e2e-text-cut: a field’s hint longer than the field is cut, «…» or not; a hint that fits or a field with a value is not', async ({ page }) => {
+    const hint = 'Buscar nº, cliente, teléfono, servicio…';
+    const field = (width: number, more = '') =>
+      `<input class="search" placeholder="${hint}" ${more} style="box-sizing: border-box; width: ${width}px; padding: 0 8px 0 30px; font: 17px Arial; text-overflow: ellipsis">`;
+    expect(await pageOf(page, field(200))).toEqual([{ kind: 'ellipsis', box: 'input.search', text: hint }]);
+    expect(await pageOf(page, field(200).replace('; text-overflow: ellipsis', ''))).toEqual([{ kind: 'cut', box: 'input.search', text: hint }]);
+    expect(await pageOf(page, field(380))).toEqual([]);
+    expect(await pageOf(page, field(200, 'value="Ana"')), 'with a value, the hint does not show').toEqual([]);
+  });
+
   test('e2e-text-cut: a text slotted into a web component is named through its host', async ({ page }) => {
     await pageOf(page, '<x-title data-testid="topbar">Automatizaciones</x-title>');
     await page.evaluate(() => {

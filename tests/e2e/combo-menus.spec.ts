@@ -16,6 +16,13 @@ import { spawnSync } from 'node:child_process';
 
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   addChoice,
   addCourse,
@@ -41,7 +48,6 @@ import {
   TAG,
   titleOverCancel,
 } from './combo-menus-helpers';
-import { A, api, capture, HUB_DIR, login, psql, shown, THREE_SIZES as VIEWPORTS } from './helpers';
 import { fill } from './pricing-helpers';
 import { rowAction } from './service-helpers';
 
@@ -359,7 +365,7 @@ test('a menu withdrawn from another tab while its builder is open says it no lon
   await expect(shown(page).locator('[data-testid=combo-builder-gone]')).toContainText('This menu no longer exists');
   await expect(shown(page).locator('[data-testid=combo-builder-name], [data-testid=combo-course-form-name], [data-testid=combo-builder-error]')).toHaveCount(0);
   await shoot(page, 'FIX-COMBO-DETAIL-RACE', '.ion-page:not(.ion-page-hidden) [data-testid^=combo-builder]');
-  await shown(page).locator('[data-testid=combo-builder-back]').click();
+  await shown(page).locator('[data-testid=topbar-back]').click();
   await expect(page).toHaveURL(/\/combo\/menus$/);
 });
 

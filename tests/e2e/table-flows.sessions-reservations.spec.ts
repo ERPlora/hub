@@ -6,7 +6,9 @@
 // erasure are table-flows.spec.ts; what both share, and make and delete around each file, table-helpers.ts.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { pick } from './inventory-helpers';
 import { ownerPage, post, rowAction } from './service-helpers';
 import { reservationTimes } from './table-booking';
