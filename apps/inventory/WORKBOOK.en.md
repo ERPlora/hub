@@ -135,10 +135,11 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's buttons import and export the catalog as a CSV file.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bd15101322a3 -->
+<!-- from WORKBOOK.md sha256:f7254a91cf96 -->
 Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
-Missing tax category", whole while the row has room (also at 1280 px with the side menu open) and, if not, ending in "…" with the whole text on mouse hover; next to it, the red
+Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
+whole text on mouse hover; next to it, the red
 "Sold out" badge if the item is sold out. Search box "Search product…" by name or SKU, ignoring case and accents ("cafe" finds "Café con leche"); sorting by
 column; filters by name, SKU, price from/to, stock from/to and status ("Yes", "No", "Not configured",
 "Sold out"): an end that cannot be read says so below its field, in the same words as the product's price ("This
@@ -465,7 +466,7 @@ Involved: SALE-F01, BASE-F114, INVENTORY-F34 (from a separate copy, the ERPlora 
 back: the same one, with its stock and its movements)
 
 ### INVENTORY-F05 Review the products that cannot be sold for lack of VAT
-<!-- from WORKBOOK.md sha256:717aa6bf770f -->
+<!-- from WORKBOOK.md sha256:d9c02e6ac36a -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -475,8 +476,8 @@ Steps:
    configured". It can also be reached by filtering Status by "Not configured".
 2. Each row carries the mark "Not configured · Missing tax category": tapping it opens the edit
    form. It reads at least as far as "Not configured" on a tablet too, beside a long name: while any
-   row carries the mark, its column does not go below its floor and the row's actions fold into the
-   "⋮" sooner. Whatever does not fit after that ends in "…".
+   row carries the mark, its column widens to read it. Whatever does not fit after that ends in "…". On a
+   phone, the mark is there when the row opens with its arrow.
 3. Choose the "Tax category" and tap "Save changes". The product goes to "Yes".
 In: the products whose tax category is no longer in Taxes. None is made up for them.
 Out: the product with its tax category; Inventory tells of the change and the till stops marking it

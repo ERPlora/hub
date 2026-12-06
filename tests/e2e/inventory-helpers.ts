@@ -141,6 +141,10 @@ export const productsReady = (page: Page) =>
 export const productRow = (page: Page, sku: string): Locator =>
   shown(page).locator('[data-testid=inventory-products-row]', { hasText: sku });
 
+/** The product's row by its id, whatever columns the width leaves in the table (on a phone the SKU waits under it). */
+export const productRowById = (page: Page, productId: string): Locator =>
+  shown(page).locator(`[data-testid=inventory-products-row][data-id="${productId}"]`);
+
 /** Opens the product's row with its arrow, as on a phone, where its Status waits under the row. */
 export async function openProductRow(page: Page, productId: string): Promise<void> {
   const arrow = shown(page).locator(`[data-testid=inventory-products-row-${productId}-expand]`);
@@ -170,7 +174,7 @@ export async function shootFlow(page: Page, key: string, restore = { width: 1280
   return shoot(page, `APP-INVENTORY-${key}`, restore);
 }
 
-/** How a «Not configured» chip sits in its box (`within`: the table cell, the card's value or the form's field):
+/** How a «Not configured» chip sits in its box (`within`: the table cell, its field under the row or the form's field):
  *  what is wrong with it (none = its icon in sight and its text on one line, whole or ending in «…»; `whole`: it
  *  has to be whole; `reads`: these words of its text end before what the chip cuts, its «…» included; `titled`: its
  *  `title` is its whole text) and its measurements for the report. A part is in sight when it lies inside the box

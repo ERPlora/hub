@@ -109,7 +109,7 @@ describe('ProductsPage: the list', () => {
     expect(floor(), 'a list of switches fits the common floor').toBeUndefined();
 
     await s.show(LIST, 2);
-    expect(floor()).toBe('10.5rem');
+    expect(floor(), 'its icon, «Not configured» whole and «…»').toBe('12rem');
     expect(columns().filter((c) => c.minWidth).map((c) => c.key), 'no other column asks for more').toEqual(['status']);
 
     // The table judges its box again when the columns change: a live refresh that keeps the chip must not make it.

@@ -140,9 +140,8 @@ imprimir su etiqueta. Los botones de la tabla importan y exportan el catálogo e
 #### Detalle
 Tabla con Nombre, SKU, Precio, Stock («—» en un artículo sin control de stock) y Estado: un
 interruptor activo/inactivo, «Sí»/«No» para quien no puede cambiar productos, o la marca «Sin
-configurar · Falta la categoría fiscal», entera mientras la fila tiene sitio (también a 1280 px con el
-menú lateral abierto) y, si no, acabada en «…» con el texto entero al pasar el
-ratón; a su lado, la insignia roja «Agotado» si el artículo está agotado. Buscador «Buscar
+configurar · Falta la categoría fiscal», con su icono y «Sin configurar» siempre a la vista y el motivo acabado en
+«…», con el texto entero al pasar el ratón; a su lado, la insignia roja «Agotado» si el artículo está agotado. Buscador «Buscar
 producto…» por nombre o SKU, sin distinguir mayúsculas ni tildes («cafe» encuentra «Café con leche»); orden por columna; filtros por nombre, SKU, precio desde/hasta, stock
 desde/hasta y estado («Sí», «No», «Sin configurar», «Agotado»): un extremo que no se puede leer lo dice debajo
 de su campo, con las mismas palabras que el precio del producto («Esto no es un importe…», «Este importe no
@@ -461,8 +460,8 @@ Pasos:
    por «Sin configurar». También se llega filtrando Estado por «Sin configurar».
 2. Cada fila lleva la marca «Sin configurar · Falta la categoría fiscal»: tocarla abre el
    formulario de edición. Se lee al menos hasta «Sin configurar» también en la tableta, junto a un
-   nombre largo: mientras alguna fila lleva la marca, su columna no baja de su suelo y las acciones
-   de la fila se pliegan antes al «⋮». Lo que no quepa detrás acaba en «…».
+   nombre largo: mientras alguna fila lleva la marca, su columna se ensancha para leerlo. Lo que no quepa
+   detrás acaba en «…». En el teléfono, la marca está al abrir la fila con su flecha.
 3. Elige la «Categoría fiscal» y pulsa «Guardar cambios». El producto pasa a «Sí».
 Entra: los productos cuya categoría fiscal ya no está en Impuestos. No se les inventa ninguna.
 Sale: el producto con su categoría fiscal; Inventario avisa del cambio y el TPV deja de marcarlo

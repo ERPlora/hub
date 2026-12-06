@@ -115,7 +115,7 @@ const STATUS_LABELS: Record<ProductStatus, string> = {
   sold_out: 'inventory.products.soldOut',
 };
 
-/** hub#703 - A row carries the «Not configured» chip: its column needs the room to read those words (a switch fits
+/** A row carries the «Not configured» chip: its column needs the room to read those words (a switch fits
  *  the common floor). A boolean of its own, so a live refresh keeps the very same columns and the table does not
  *  judge its box again. */
 const anyUnconfigured = computed(() => rows.value.some((row) => row.needs_tax_setup));
@@ -140,8 +140,9 @@ const columns = computed<DataTableColumn<Product>[]>(() => [
     priority: 4,
     align: 'center',
     cell: 'status',
-    // Its icon, «Sin configurar» or «Not configured» and its «…», measured at 820 and 834.
-    minWidth: anyUnconfigured.value ? '10.5rem' : undefined,
+    // The column is as wide as this: its icon, «Sin configurar» or «Not configured» whole and «…» before the reason,
+    // which the chip's title carries whole.
+    minWidth: anyUnconfigured.value ? '12rem' : undefined,
     filter: { type: 'select', options: PRODUCT_STATUSES.map((value) => ({ value, label: t(STATUS_LABELS[value]) })) },
   },
 ]);
