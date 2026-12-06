@@ -10,6 +10,18 @@
     "detail": {
       "title": "Review expense"
     },
+    "period": {
+      "type": "Period type",
+      "month": "Month",
+      "quarter": "Quarter",
+      "half": "Half-year",
+      "year": "Year",
+      "previous": "Previous period",
+      "next": "Next period",
+      "quarterLabel": "Q{n} {year}",
+      "halfFirst": "First half {year}",
+      "halfSecond": "Second half {year}"
+    },
     "stats": {
       "review": "To review",
       "pending": "Pending payment",

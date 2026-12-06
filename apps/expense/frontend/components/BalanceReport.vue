@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { InlineFeedback, StatCard, type StatCardTone, StatusPill } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
-import { IonButton, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
-import { computed, shallowRef } from 'vue';
-import { useRouter } from 'vue-router';
+import { fieldErrors, useLive } from '@erplora/ui/sdk';
+import { IonButton, IonItem, IonLabel, IonList, IonSkeletonText } from '@ionic/vue';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import type { BalancePeriod } from '../operations/expense';
+import { readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
+import type { ExpenseCategory } from '../operations/expense';
+import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 
 interface Card {
   key: string;
@@ -22,11 +24,12 @@ interface Card {
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
+const route = useRoute();
 const router = useRouter();
-const period = shallowRef<BalancePeriod>('this_month');
-const periods: BalancePeriod[] = ['this_month', 'last_month', 'this_quarter', 'this_year'];
-const summary = useLive('expense.balance.summary', () => ({ period: period.value }));
-const breakdown = useLive('expense.balance.breakdown', () => ({ period: period.value }));
+const period = computed(() => readExpensePeriod(typeof route.query.period === 'string' ? route.query.period : undefined));
+const summary = useLive('expense.balance.summary', () => ({ period: period.value.period }));
+const breakdown = useLive('expense.balance.breakdown', () => ({ period: period.value.period }));
+const periodError = computed(() => fieldErrors(summary.error.value).period);
 const amount = (value: number | null | undefined) => value === null || value === undefined ? null : formatMoney(value, locale.value, money.value);
 const restricted = computed(() => {
   const data = summary.data.value;
@@ -58,6 +61,18 @@ const cards = computed<Card[]>(() => {
 function retry(): void {
   summary.refresh();
 }
+
+function selectPeriod(selection: ExpensePeriodSelection): void {
+  void router.replace({ path: '/expense', query: { ...route.query, tab: 'balance', period: selection.period } });
+}
+
+function openCategory(category: ExpenseCategory | ''): void {
+  if (!category) return;
+  void router.push({
+    path: '/expense',
+    query: { category, period: period.value.period, date_from: period.value.date_from, date_to: period.value.date_to },
+  });
+}
 </script>
 
 <template>
@@ -65,21 +80,11 @@ function retry(): void {
     class="expense-balance"
     data-testid="expense-balance"
   >
-    <ion-segment
-      class="expense-balance__periods expense-balance__periods--fit"
-      :value="period"
-      :aria-label="$t('expense.balance.period')"
-      @ion-change="period = $event.detail.value as BalancePeriod"
-    >
-      <ion-segment-button
-        v-for="choice in periods"
-        :key="choice"
-        :value="choice"
-        :data-testid="`expense-balance-period-${choice}`"
-      >
-        <ion-label>{{ $t(`expense.balance.${choice}`) }}</ion-label>
-      </ion-segment-button>
-    </ion-segment>
+    <ExpensePeriodPicker
+      :period="period.period"
+      :error="periodError"
+      @update="selectPeriod"
+    />
     <p class="expense-balance__range">
       {{ range }}
     </p>
@@ -159,7 +164,7 @@ function retry(): void {
               class="expense-balance__category"
               :data-testid="`expense-category-${row.category || 'none'}`"
               :disabled="!row.category"
-              @click="router.push(`/expense?category=${row.category}`)"
+              @click="openCategory(row.category)"
             >
               <span>{{ $t(`expense.categories.${row.category || 'none'}`) }}</span>
               <span
@@ -211,20 +216,6 @@ function retry(): void {
 </template>
 
 <style scoped>
-.expense-balance__periods {
-  width: 100%;
-  max-width: 36rem;
-}
-.expense-balance__periods ion-segment-button {
-  min-width: 0;
-  min-height: 44px;
-}
-.expense-balance__periods ion-label {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-  text-align: center;
-}
 .expense-balance__range,
 .expense-balance__muted {
   color: var(--ep-text-muted);

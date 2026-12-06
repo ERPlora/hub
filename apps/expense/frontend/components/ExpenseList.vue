@@ -20,7 +20,9 @@ import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/mon
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseAmounts } from '../composables/useExpenseAmounts';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
+import { readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseStatus } from '../operations/expense';
+import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseStats from './ExpenseStats.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
@@ -46,6 +48,7 @@ function query(name: string): string {
 const status = computed(() => (['reading', 'to_review', 'confirmed'].includes(query('status')) ? query('status') as ExpenseStatus : undefined));
 const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? query('kind') as ExpenseKind : undefined));
 const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
+const period = computed(() => readExpensePeriod(query('period') || undefined, query('date_from') || undefined, query('date_to') || undefined));
 const input = computed(() => ({
   search: query('search').trim() || undefined,
   status: status.value,
@@ -53,8 +56,8 @@ const input = computed(() => ({
   category: category.value,
   paid: query('paid') ? query('paid') === 'true' : undefined,
   supplier_id: query('supplier_id') || undefined,
-  date_from: query('date_from') || undefined,
-  date_to: query('date_to') || undefined,
+  date_from: query('date_from') || period.value.date_from,
+  date_to: query('date_to') || period.value.date_to,
   limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
   offset: page.value * pageSize.value,
 }));
@@ -99,7 +102,6 @@ const filterFields = computed<DataTableFilterField[]>(() => [
       return answer.rows.map((supplier) => ({ value: supplier.id, label: supplier.name }));
     },
   },
-  { key: 'issue_date', keys: ['date_from', 'date_to'], label: t('expense.list.dates'), type: 'daterange' },
 ]);
 
 const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? [{
@@ -114,6 +116,12 @@ async function changeQuery(values: Record<string, string>): Promise<void> {
   const queryNext = { ...route.query };
   for (const key of ['search', ...FILTER_KEYS]) delete queryNext[key];
   await router.replace({ path: '/expense', query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
+}
+
+function selectPeriod(selection: ExpensePeriodSelection): void {
+  void changeQuery({
+    ...filters.value, period: selection.period, date_from: selection.date_from, date_to: selection.date_to,
+  });
 }
 
 const search = computed({ get: () => query('search'), set: (value: string) => void changeQuery({ ...filters.value, search: value.trim() }) });
@@ -149,6 +157,11 @@ async function send(files: File[]): Promise<void> {
     </InlineFeedback>
     <template v-else>
       <ExpenseStats />
+      <ExpensePeriodPicker
+        class="expense-list__period"
+        :period="period.period"
+        @update="selectPeriod"
+      />
       <InlineFeedback
         v-if="liveStatus === 'reconnecting'"
         tone="warning"
@@ -291,6 +304,10 @@ async function send(files: File[]): Promise<void> {
 </template>
 
 <style scoped>
+.expense-list__period {
+  display: block;
+  margin-block-end: 12px;
+}
 .expense-list__money {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

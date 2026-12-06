@@ -10,6 +10,18 @@
     "detail": {
       "title": "Revisar gasto"
     },
+    "period": {
+      "type": "Tipo de periodo",
+      "month": "Mes",
+      "quarter": "Trimestre",
+      "half": "Semestre",
+      "year": "Año",
+      "previous": "Periodo anterior",
+      "next": "Periodo siguiente",
+      "quarterLabel": "{n}.º trimestre {year}",
+      "halfFirst": "1.er semestre {year}",
+      "halfSecond": "2.º semestre {year}"
+    },
     "stats": {
       "review": "Por revisar",
       "pending": "Pendientes de pago",

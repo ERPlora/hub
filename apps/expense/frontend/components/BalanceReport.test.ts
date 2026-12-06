@@ -23,16 +23,20 @@ async function show(mounted: Awaited<ReturnType<typeof setup>>, data = balance()
 }
 
 describe('BalanceReport', () => {
-  it('reads both live balance queries and changes their period', async () => {
+  it('reads both live balance queries and moves their shared selected period', async () => {
     const s = await setup();
-    expect(s.params('expense.balance.summary')).toEqual([{ period: 'this_month' }]);
-    expect(s.params('expense.balance.breakdown')).toEqual([{ period: 'this_month' }]);
-    expect(s.wrapper.get('ion-segment').attributes('scrollable')).toBeUndefined();
-    expect(s.wrapper.get('ion-segment').classes()).toContain('expense-balance__periods--fit');
-    s.wrapper.get('ion-segment').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'this_year' } }));
+    expect(s.params('expense.balance.summary')).toEqual([{ period: '2026-12' }]);
+    expect(s.params('expense.balance.breakdown')).toEqual([{ period: '2026-12' }]);
+    expect(s.wrapper.find('ion-segment').exists()).toBe(false);
+    expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('December 2026');
+    await s.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
     await flush();
-    expect(s.params('expense.balance.summary')).toContainEqual({ period: 'this_year' });
-    expect(s.params('expense.balance.breakdown')).toContainEqual({ period: 'this_year' });
+    expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026-11' });
+    expect(s.params('expense.balance.breakdown')).toContainEqual({ period: '2026-11' });
+    await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'year' } });
+    await flush();
+    expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026' });
+    expect(s.params('expense.balance.breakdown')).toContainEqual({ period: '2026' });
   });
 
   it('shows income, expenses, result, both VAT figures, VAT due and payable', async () => {
@@ -66,7 +70,9 @@ describe('BalanceReport', () => {
     await show(s);
     await s.wrapper.get('[data-testid="expense-category-supplies"]').trigger('click');
     await flush();
-    expect(s.router.currentRoute.value.fullPath).toBe('/expense?category=supplies');
+    expect(s.router.currentRoute.value.query).toEqual({
+      category: 'supplies', period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31',
+    });
     await s.wrapper.get('[data-testid="expense-due-e1"]').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e1');
