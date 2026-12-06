@@ -127,6 +127,6 @@ def test_the_document_is_streamed_or_described(client):
     client = logged_in(client, "hub_accountant")
     streamed = get(client, "/expense/expenses/file", id=str(expense.id), inline="true")
     assert (streamed.status_code, b"".join(streamed.streaming_content)) == (200, PDF)
-    assert streamed["Content-Disposition"].startswith("inline; filename*=UTF-8''march.pdf")
+    assert streamed["Content-Disposition"].startswith("inline; filename*=UTF-8''2026-03-14%20Iberdrola%20F-2026-12.pdf")
     described = get(client, "/expense/expenses/file", headers={"Accept": "application/json"}, id=str(expense.id))
-    assert described.json()["name"] == "march.pdf"
+    assert described.json()["name"] == "2026-03-14 Iberdrola F-2026-12.pdf"

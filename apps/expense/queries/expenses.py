@@ -14,6 +14,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
+from apps.expense.documents import shown_name
 from apps.expense.models import Expense
 from apps.expense.schemas import ExpenseFileIn, ExpenseFileOut, ExpenseListIn, ExpenseOut, ExpensePage, ExpenseRefIn
 from base.files.names import served
@@ -99,9 +100,9 @@ def expense_get(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     ai=INTERNAL,
 )
 def expense_file(ctx: OperationContext, data: ExpenseFileIn) -> dict:
-    """The document as it was uploaded, described; the route streams its bytes."""
+    """The document, described with the name it has in Files; the route streams its bytes."""
     expense = find_expense(data.id)
-    return {**document_of(expense), "key": expense.file_key}
+    return {**document_of(expense), "name": document_name(expense), "key": expense.file_key}
 
 
 def find_expense(expense_id: UUID, *, lock: bool = False) -> Expense:
@@ -111,6 +112,17 @@ def find_expense(expense_id: UUID, *, lock: bool = False) -> Expense:
     if expense is None:
         raise NotFound(str(EXPENSE_GONE))
     return expense
+
+
+def document_name(expense: Expense) -> str:
+    """The name the document is listed and downloaded with in Files, from the expense's data."""
+    return shown_name(
+        issue_date=expense.issue_date,
+        supplier_name=expense.supplier_name,
+        number=expense.number,
+        file_name=expense.file_name,
+        extension=expense.file_key.rpartition(".")[2],
+    )
 
 
 def document_of(expense: Expense) -> dict:

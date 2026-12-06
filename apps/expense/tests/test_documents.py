@@ -48,6 +48,16 @@ def test_a_document_is_read_from_the_expenses_folder_of_its_business():
     [
         ({"issue_date": dt.date(2026, 3, 14), "supplier_name": "Iberdrola", "number": "F/2026/12"}, "2026-03-14 Iberdrola F-2026-12.pdf"),
         ({"issue_date": dt.date(2026, 3, 14), "supplier_name": "Bar Pepe", "number": ""}, "2026-03-14 Bar Pepe.pdf"),
+        (
+            {"issue_date": dt.date(2026, 12, 6), "supplier_name": "Hornos San Vicente, S.L.", "number": ""},
+            "2026-12-06 Hornos San Vicente, S.L.pdf",
+        ),
+        (
+            {"issue_date": dt.date(2026, 12, 6), "supplier_name": "Hornos San Vicente, S.L.", "number": "A-7"},
+            "2026-12-06 Hornos San Vicente, S.L. A-7.pdf",
+        ),
+        ({"issue_date": dt.date(2026, 12, 6), "supplier_name": "Bar Pepe", "number": "7."}, "2026-12-06 Bar Pepe 7.pdf"),
+        ({"issue_date": None, "supplier_name": "...", "number": ""}, "bill.pdf"),
         ({"issue_date": None, "supplier_name": "", "number": ""}, "bill.pdf"),
     ],
 )
