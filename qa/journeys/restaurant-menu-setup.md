@@ -35,5 +35,5 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 21. COMBO-F03 — el menú, a la venta.
 22. SALE-F36 — las notas rápidas «sin sal» y «para compartir».
 23. SALE-F35 — la sección «Varios», de precio libre.
-24. SALE-F34 — los ajustes del TPV.
+24. SALE-F34 — los ajustes del TPV; el descuento máximo sin un responsable, al 5 %, para el descuento de `restaurant-service-incidents.md`.
 25. INVENTORY-F32 — la foto de la tarta, en la ficha del TPV.
