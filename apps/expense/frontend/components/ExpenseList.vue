@@ -76,8 +76,8 @@ watch(() => route.query, () => {
 
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   { key: 'registry', label: t('expense.list.registry'), cell: 'registry' },
-  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', minWidth: '11rem' },
-  { key: 'number', label: t('expense.list.number'), priority: 'low', minWidth: '10rem' },
+  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high' },
+  { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 'low' },
   { key: 'issue_date', label: t('expense.list.date'), cell: 'date' },
   { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 'low' },
   { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 'low' },
@@ -221,8 +221,18 @@ async function send(files: File[]): Promise<void> {
         <template #registry="{ row }">
           <span data-testid="expense-registry">{{ row.registry_number === null ? '—' : `${row.registry_year}-${row.registry_number}` }}</span>
         </template>
+        <template #number="{ row }">
+          <span
+            class="expense-list__wrap"
+            data-testid="expense-number"
+          >{{ row.number || '—' }}</span>
+        </template>
         <template #supplier="{ row }">
-          <span :title="row.supplier_name || row.file_name">{{ row.supplier_name || row.file_name }}</span>
+          <span
+            class="expense-list__wrap"
+            data-testid="expense-supplier"
+            :title="row.supplier_name || row.file_name"
+          >{{ row.supplier_name || row.file_name }}</span>
         </template>
         <template #date="{ row }">
           {{ formatDate(row.issue_date, locale) }}
@@ -284,6 +294,14 @@ async function send(files: File[]): Promise<void> {
 .expense-list__money {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.expense-list__wrap,
+.expense-list :deep(.data-table__identity-title) {
+  overflow: visible;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: normal;
 }
 .expense-list__reading {
   margin: 0 0 8px;

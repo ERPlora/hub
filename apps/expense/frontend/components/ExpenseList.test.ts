@@ -41,8 +41,10 @@ describe('ExpenseList', () => {
     ]);
     expect(s.prop<{ key: string; align?: string }[]>('columns').filter((column) => ['base', 'vat', 'total'].includes(column.key)).map((column) => column.align)).toEqual(['right', 'right', 'right']);
     expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'status')?.minWidth).toBe('8rem');
-    expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'supplier_name')?.minWidth).toBe('11rem');
-    expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'number')?.minWidth).toBe('10rem');
+    expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'supplier_name')?.minWidth).toBeUndefined();
+    expect(s.prop<{ key: string; minWidth?: string }[]>('columns').find((column) => column.key === 'number')?.minWidth).toBeUndefined();
+    expect(s.wrapper.get('.data-table__identity-title').text()).toBe('Iberdrola');
+    expect(s.wrapper.get('[data-testid="expense-number"]').classes()).toContain('expense-list__wrap');
     expect(s.prop('searchPlaceholder')).toBe('Search expenses');
     expect(s.wrapper.get('[data-testid="expense-registry"]').text()).toBe('—');
     expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('€100.00');
