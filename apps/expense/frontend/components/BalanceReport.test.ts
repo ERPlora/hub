@@ -6,7 +6,7 @@ import { errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expen
 import BalanceReport from './BalanceReport.vue';
 
 const BREAKDOWN = {
-  period: 'this_month', date_from: '2026-12-01', date_to: '2026-12-31',
+  period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31',
   categories: [{ category: 'supplies', amount: 100000, count: 2 }],
   upcoming: [{ id: 'e1', supplier_name: 'Iberdrola', number: 'F-1', due_date: '2026-12-20', total: 12100, overdue: true }],
 };
@@ -17,7 +17,7 @@ async function setup(locale: 'en' | 'es' = 'en') {
   return mounted;
 }
 
-async function show(mounted: Awaited<ReturnType<typeof setup>>, data = balance()) {
+async function show(mounted: Awaited<ReturnType<typeof setup>>, data = balance({ period: '2026-12' })) {
   await mounted.result('expense.balance.summary', data);
   await mounted.result('expense.balance.breakdown', BREAKDOWN);
 }
@@ -39,6 +39,25 @@ describe('BalanceReport', () => {
     expect(s.params('expense.balance.breakdown')).toContainEqual({ period: '2026' });
   });
 
+  it('never shows the figures of the previous period while the chosen one loads', async () => {
+    const s = await setup();
+    await show(s);
+    const before = s.wrapper.get('.expense-balance__range').text();
+    expect(s.wrapper.find('[data-testid="expense-category-supplies"]').exists()).toBe(true);
+    await s.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
+    await flush();
+    await s.reopen();
+    expect(s.wrapper.get('.expense-balance__range').text()).toBe('');
+    expect(s.wrapper.findAllComponents(StatCard).map((card) => card.props('loading'))).toEqual(Array(7).fill(true));
+    expect(s.wrapper.find('[data-testid="expense-category-supplies"]').exists()).toBe(false);
+    await s.result('expense.balance.summary', balance({ period: '2026-11', date_from: '2026-11-01', date_to: '2026-11-30' }), { period: '2026-11' });
+    await s.result('expense.balance.breakdown', { ...BREAKDOWN, period: '2026-11', date_from: '2026-11-01', date_to: '2026-11-30' }, { period: '2026-11' });
+    const after = s.wrapper.get('.expense-balance__range').text();
+    expect(after).not.toBe(before);
+    expect(after).toContain('2026');
+    expect(s.wrapper.find('[data-testid="expense-category-supplies"]').exists()).toBe(true);
+  });
+
   it('shows income, expenses, result, both VAT figures, VAT due and payable', async () => {
     const s = await setup();
     await show(s);
@@ -52,7 +71,7 @@ describe('BalanceReport', () => {
 
   it('shows VAT to offset in positive, never a negative VAT to pay', async () => {
     const s = await setup();
-    await show(s, balance({ vat_due: 0, vat_to_offset: 25000 }));
+    await show(s, balance({ period: '2026-12', vat_due: 0, vat_to_offset: 25000 }));
     const vat = s.wrapper.findAllComponents(StatCard).find((card) => card.props('testid') === 'expense-balance-vat');
     expect(vat?.props('label')).toBe('VAT to offset');
     expect(vat?.props('value')).toBe('€250.00');
@@ -60,7 +79,7 @@ describe('BalanceReport', () => {
 
   it('shows the no-permission state instead of zeroes when figures are null', async () => {
     const s = await setup();
-    await show(s, balance({ income: null, expenses: null, result: null, vat_output: null, vat_input: null, vat_due: null, vat_to_offset: null, payable: null }));
+    await show(s, balance({ period: '2026-12', income: null, expenses: null, result: null, vat_output: null, vat_input: null, vat_due: null, vat_to_offset: null, payable: null }));
     expect(s.wrapper.getComponent(InlineFeedback).props('heading')).toBe('You do not have permission to see business figures');
     expect(s.wrapper.findAllComponents(StatCard)).toHaveLength(0);
   });
@@ -91,7 +110,7 @@ describe('BalanceReport', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup('es');
-    await show(s, balance({ vat_due: 0, vat_to_offset: 1000 }));
+    await show(s, balance({ period: '2026-12', vat_due: 0, vat_to_offset: 1000 }));
     expect(s.wrapper.text()).toContain('IVA a compensar');
     expect(s.wrapper.text()).toContain('Suministros');
     expect(s.wrapper.text()).toContain('Próximos vencimientos');

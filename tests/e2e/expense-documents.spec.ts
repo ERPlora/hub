@@ -240,13 +240,16 @@ test('EXPENSE-F12: the period selector moves the balance and follows a category 
   context.setDefaultTimeout(30_000);
   try {
     const current = shown(page).getByTestId('expense-period-current');
+    const range = shown(page).locator('.expense-balance__range');
     await expect(current).toHaveText('diciembre de 2026');
+    await expect(range).toHaveText('1/12/2026 – 31/12/2026');
     await expect(shown(page).getByTestId('expense-category-supplies')).toBeVisible();
     await snapAtSizes(page, 'expense-period-balance-month');
     await shown(page).getByTestId('expense-period-previous').click();
     await expect(current).toHaveText('noviembre de 2026');
     await chooseKind(page, 'Trimestre');
     await expect(current).toHaveText('4.º trimestre de 2026');
+    await expect(range).toHaveText('1/10/2026 – 31/12/2026');
     await snapAtSizes(page, 'expense-period-balance-quarter');
     await shown(page).getByTestId('expense-period-previous').click();
     await expect(current).toHaveText('3.er trimestre de 2026');
@@ -256,12 +259,15 @@ test('EXPENSE-F12: the period selector moves the balance and follows a category 
     await expect(current).toHaveText('1.er semestre de 2026');
     await shown(page).getByTestId('expense-period-next').click();
     await expect(current).toHaveText('2.º semestre de 2026');
+    await expect(range).toHaveText('1/7/2026 – 31/12/2026');
     await expect(shown(page).getByTestId('expense-category-supplies')).toBeVisible();
     await snapAtSizes(page, 'expense-period-balance-half');
     await chooseKind(page, 'Año');
     await expect(current).toHaveText('2026');
     await shown(page).getByTestId('expense-period-previous').click();
     await expect(current).toHaveText('2025');
+    await expect(range).toHaveText('1/1/2025 – 31/12/2025');
+    await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toHaveText(/^0,00\s*€$/);
     await snapAtSizes(page, 'expense-period-balance-year');
     await shown(page).getByTestId('expense-period-next').click();
     await expect(current).toHaveText('2026');

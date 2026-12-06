@@ -9,7 +9,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
-import type { ExpenseCategory } from '../operations/expense';
+import type { Balance, ExpenseCategory } from '../operations/expense';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 
 interface Card {
@@ -31,16 +31,18 @@ const summary = useLive('expense.balance.summary', () => ({ period: period.value
 const breakdown = useLive('expense.balance.breakdown', () => ({ period: period.value.period }));
 const periodError = computed(() => fieldErrors(summary.error.value).period);
 const amount = (value: number | null | undefined) => value === null || value === undefined ? null : formatMoney(value, locale.value, money.value);
+// A live query keeps its last answer while the next one loads: figures of another period are never shown.
+const shown = computed(() => summary.data.value?.period === period.value.period ? summary.data.value : undefined);
+const shownBreakdown = computed(() => breakdown.data.value?.period === period.value.period ? breakdown.data.value : undefined);
 const restricted = computed(() => {
-  const data = summary.data.value;
+  const data = shown.value;
   return !!data && [data.income, data.expenses, data.result, data.vat_output, data.vat_input, data.vat_due, data.vat_to_offset, data.payable].some((value) => value === null);
 });
-const range = computed(() => summary.data.value ? `${formatDate(summary.data.value.date_from, locale.value)} – ${formatDate(summary.data.value.date_to, locale.value)}` : '');
-const maxCategory = computed(() => Math.max(1, ...(breakdown.data.value?.categories.map((row) => row.amount ?? 0) ?? [])));
+const range = computed(() => shown.value ? `${formatDate(shown.value.date_from, locale.value)} – ${formatDate(shown.value.date_to, locale.value)}` : '');
+const maxCategory = computed(() => Math.max(1, ...(shownBreakdown.value?.categories.map((row) => row.amount ?? 0) ?? [])));
 const cards = computed<Card[]>(() => {
-  const data = summary.data.value;
-  if (!data) return [];
-  const resultTrend = data.result === null ? undefined : {
+  const data: Partial<Balance> = shown.value ?? {};
+  const resultTrend = data.result === null || data.result === undefined ? undefined : {
     direction: data.result >= 0 ? 'up' as const : 'down' as const,
     label: t(data.result >= 0 ? 'expense.balance.positiveResult' : 'expense.balance.negativeResult'),
   };
@@ -54,7 +56,7 @@ const cards = computed<Card[]>(() => {
       key: 'vat', label: t(data.vat_to_offset ? 'expense.balance.vatOffset' : 'expense.balance.vatDue'), icon: 'ion:card-outline', tone: 6,
       value: amount(data.vat_to_offset ? data.vat_to_offset : data.vat_due), note: t('expense.balance.estimatedVat'),
     },
-    { key: 'payable', label: t('expense.balance.payable'), icon: 'ion:time-outline', tone: 1, value: amount(data.payable), note: t('expense.balance.payableCount', { n: data.payable_count }) },
+    { key: 'payable', label: t('expense.balance.payable'), icon: 'ion:time-outline', tone: 1, value: amount(data.payable), note: data.payable_count === undefined ? undefined : t('expense.balance.payableCount', { n: data.payable_count }) },
   ];
 });
 
@@ -124,7 +126,7 @@ function openCategory(category: ExpenseCategory | ''): void {
         :value="card.value"
         :note="card.note"
         :trend="card.trend"
-        :loading="!summary.data.value && summary.status.value === 'loading'"
+        :loading="!shown"
         :testid="`expense-balance-${card.key}`"
       />
     </div>
@@ -135,7 +137,7 @@ function openCategory(category: ExpenseCategory | ''): void {
       <section class="ep-surface expense-balance__panel">
         <h2>{{ $t('expense.balance.byCategory') }}</h2>
         <ion-skeleton-text
-          v-if="!breakdown.data.value && breakdown.status.value === 'loading'"
+          v-if="!shownBreakdown && breakdown.status.value !== 'error'"
           animated
         />
         <InlineFeedback
@@ -146,7 +148,7 @@ function openCategory(category: ExpenseCategory | ''): void {
           {{ breakdown.error.value?.message }}
         </InlineFeedback>
         <p
-          v-else-if="!breakdown.data.value?.categories.length"
+          v-else-if="!shownBreakdown?.categories.length"
           class="expense-balance__muted"
         >
           {{ $t('expense.balance.noCategories') }}
@@ -157,7 +159,7 @@ function openCategory(category: ExpenseCategory | ''): void {
           role="list"
         >
           <li
-            v-for="row in breakdown.data.value.categories"
+            v-for="row in shownBreakdown.categories"
             :key="row.category"
           >
             <button
@@ -183,14 +185,14 @@ function openCategory(category: ExpenseCategory | ''): void {
       <section class="ep-surface expense-balance__panel">
         <h2>{{ $t('expense.balance.upcoming') }}</h2>
         <p
-          v-if="breakdown.data.value && !breakdown.data.value.upcoming.length"
+          v-if="shownBreakdown && !shownBreakdown.upcoming.length"
           class="expense-balance__muted"
         >
           {{ $t('expense.balance.noUpcoming') }}
         </p>
         <ion-list v-else>
           <ion-item
-            v-for="row in breakdown.data.value?.upcoming ?? []"
+            v-for="row in shownBreakdown?.upcoming ?? []"
             :key="row.id"
             button
             :data-testid="`expense-due-${row.id}`"
