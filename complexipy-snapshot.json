@@ -326,16 +326,6 @@
     ]
   },
   {
-    "path": "apps/verifactu/envelope.py",
-    "file_name": "envelope.py",
-    "functions": [
-      {
-        "name": "_recipient_identity",
-        "complexity": 18
-      }
-    ]
-  },
-  {
     "path": "apps/verifactu/gateway.py",
     "file_name": "gateway.py",
     "functions": [
@@ -844,6 +834,16 @@
       {
         "name": "module_steps",
         "complexity": 44
+      }
+    ]
+  },
+  {
+    "path": "apps/verifactu/envelope_recipient.py",
+    "file_name": "envelope_recipient.py",
+    "functions": [
+      {
+        "name": "_recipient_identity",
+        "complexity": 18
       }
     ]
   }
