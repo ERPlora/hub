@@ -155,6 +155,19 @@
       "categoryCount": "Productos: {n}",
       "tickAll": "Marcar todos los de «{category}» ({n})",
       "noMatch": "Ningún producto coincide."
+    },
+    "publish": {
+      "label": "Publicar en internet",
+      "hidden": "No se ve en la página mientras no salga en el TPV."
+    },
+    "door": {
+      "title": "Nuestros menús",
+      "loading": "Cargando los menús…",
+      "loadError": "No se han podido cargar los menús.",
+      "retry": "Reintentar",
+      "notFound": "Esta página no existe",
+      "empty": "Ahora mismo no hay ningún menú a la venta.",
+      "photo": "Foto de {name}"
     }
   }
 }

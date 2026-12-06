@@ -18,6 +18,7 @@ from apps.combo.schemas.menus import ComboIn, ComboListIn, ComboPatchIn
 from apps.combo.schemas.references import ComboRefIn, GroupRefIn, OptionRefIn
 from apps.combo.schemas.till import ForSaleIn, ResolveIn
 from apps.combo.schemas.on_sale import ComboOnSaleIn
+from apps.combo.schemas.publishing import ComboPublishIn
 from base.request_body import accept_body_up_to
 
 router = Router(tags=["combo"])
@@ -67,6 +68,11 @@ async def combo_delete(request, data: ComboRefIn):
 @bind(router, "combo.combo.set_active", "/combo/combos/set_active")
 async def combo_set_active(request, data: ComboOnSaleIn):
     return await run_operation(request, services.on_sale.set_active, data)
+
+
+@bind(router, "combo.combo.set_published", "/combo/combos/set_published")
+async def combo_set_published(request, data: ComboPublishIn):
+    return await run_operation(request, services.publishing.set_published, data)
 
 
 # Courses

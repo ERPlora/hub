@@ -13,7 +13,9 @@ import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tes
 import { business, EMPLOYEE, errorFrame, flush, type MountOptions, mountCombo, POLISH } from '../__tests__/mount-combo';
 import CourseCard from '../components/CourseCard.vue';
 import CourseForm from '../components/CourseForm.vue';
-import type { ComboDetailOut, GroupOut } from '../operations';
+import PublishSwitch from '../components/PublishSwitch.vue';
+import type { GroupOut } from '../operations';
+import type { ComboViewOut } from '../operations-public';
 import MenuBuilderPage from './MenuBuilderPage.vue';
 
 const OP = 'combo.combo.get';
@@ -29,7 +31,7 @@ const course = (id: string, name: string, sort_order: number): GroupOut => ({
   options: [],
 });
 
-const MENU: ComboDetailOut = {
+const MENU: ComboViewOut = {
   id: 'm1',
   name: 'Menu of the day',
   kitchen_name: '',
@@ -39,12 +41,14 @@ const MENU: ComboDetailOut = {
   tax_category_name: 'Restaurant — food',
   sort_order: 0,
   is_active: true,
+  is_published: false,
   group_count: 3,
   created_at: '2026-10-15T10:00:00Z',
   updated_at: '2026-10-15T10:00:00Z',
   groups: [course('g1', 'Starters', 0), course('g2', 'Mains', 1), course('g3', 'Drink', 2)],
   sellable: false,
   blockers: [{ code: 'combo.group_short', message: 'The course “Starters” has fewer choices on offer than it asks for.', group_id: 'g1' }],
+  page_url: 'https://bar-pepe.erplora.com/p/bar-pepe/menu',
 };
 
 async function setup(options: MountOptions = {}) {
@@ -107,6 +111,12 @@ describe('MenuBuilderPage', () => {
     expect(s.inDoc('combo-builder-price')?.textContent).toBe('—');
     await s.result('base.business.get', business(POLISH));
     expect(s.inDoc('combo-builder-price')?.textContent?.replace(/[\u00a0\u202f]/g, ' ')).toBe('zł 13.50');
+  });
+
+  it('offers «Publish online» for the menu it shows (COMBO-F16)', async () => {
+    const s = await setup();
+    await s.show({ ...MENU, is_published: true });
+    expect(s.wrapper.findComponent(PublishSwitch).props('menu')).toMatchObject({ id: 'm1', is_published: true });
   });
 
   it('a menu to take away says its price will be split, and one on the till says nothing more', async () => {

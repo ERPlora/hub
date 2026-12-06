@@ -17,6 +17,12 @@ const routes: RouteRecordRaw[] = [
     props: true,
     meta: { auth: true },
   },
+  // The menus' page a customer opens without a session (COMBO-F17); base's public door serves its HTML on this path.
+  {
+    path: '/p/:slug/menu',
+    component: () => import('./pages/PublicMenuPage.vue'),
+    meta: { auth: false, chrome: false },
+  },
 ];
 
 export default routes;

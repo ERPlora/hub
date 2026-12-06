@@ -3,7 +3,7 @@
 // row of Menus: `combo.combo.get` live. The top bar goes back to Menus (the Hub's one way back); on top of
 // the page, the name and the closed price (in the business's currency), what the menu
 // does on the receipt (one line eaten in, split to take away) and, when the till does not offer it yet,
-// why. Then «Courses»: a card per course in the order the till asks them (the handle and the arrows save
+// why, and «Publish online» (COMBO-F16). Then «Courses»: a card per course in the order the till asks them (the handle and the arrows save
 // the whole order at once; «Withdraw» asks first), and «Add a course», which edits the course whose
 // «Edit details» was pressed. Every change comes back through the stream; a menu withdrawn meanwhile
 // (here or on another device) leaves only «This menu no longer exists», and the top bar's Back. Each course's
@@ -19,6 +19,7 @@ import BusinessMoneyError from '../../../../base/frontend/components/BusinessMon
 import CourseCard from '../components/CourseCard.vue';
 import CourseForm from '../components/CourseForm.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import PublishSwitch from '../components/PublishSwitch.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { GroupOut } from '../operations';
@@ -157,6 +158,7 @@ async function confirmRemove(): Promise<void> {
             </li>
           </ul>
         </InlineFeedback>
+        <PublishSwitch :menu="shown" />
         <InlineFeedback
           v-if="reorder.error.value"
           tone="danger"

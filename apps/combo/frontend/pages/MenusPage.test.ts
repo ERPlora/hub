@@ -24,6 +24,7 @@ const menu = (fields: Partial<ComboOut> = {}): ComboOut => ({
   tax_category_name: 'Restaurant — food',
   sort_order: 1,
   is_active: true,
+  is_published: false,
   group_count: 3,
   created_at: '2026-10-15T10:00:00Z',
   updated_at: '2026-10-15T10:00:00Z',

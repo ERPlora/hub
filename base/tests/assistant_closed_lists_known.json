@@ -26,6 +26,7 @@
     "combo.combo.get": {"groups[].options[].status": ["not_by_unit", "offered", "product_deleted", "product_inactive", "product_sold_out", "sold_out", "untaxed"]},
     "combo.combo.set_active": {"groups[].options[].status": ["not_by_unit", "offered", "product_deleted", "product_inactive", "product_sold_out", "sold_out", "untaxed"]},
     "combo.combo.set_image": {"groups[].options[].status": ["not_by_unit", "offered", "product_deleted", "product_inactive", "product_sold_out", "sold_out", "untaxed"]},
+    "combo.combo.set_published": {"groups[].options[].status": ["not_by_unit", "offered", "product_deleted", "product_inactive", "product_sold_out", "sold_out", "untaxed"]},
     "combo.combo.update": {"groups[].options[].status": ["not_by_unit", "offered", "product_deleted", "product_inactive", "product_sold_out", "sold_out", "untaxed"]},
     "combo.group.create": {"options[].status": ["not_by_unit", "offered", "product_deleted", "product_inactive", "product_sold_out", "sold_out", "untaxed"]},
     "combo.group.reorder": {"groups[].options[].status": ["not_by_unit", "offered", "product_deleted", "product_inactive", "product_sold_out", "sold_out", "untaxed"]},

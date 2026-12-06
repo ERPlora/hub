@@ -52,6 +52,9 @@ class Combo(UUIDModel):
     )
     sort_order = models.PositiveIntegerField(_("order"), default=0)
     is_active = models.BooleanField(_("on sale"), default=True)
+    # Shown on the menus' public page, /p/<slug>/menu (COMBO-F16). ``db_default``: a process still on the previous code
+    # inserts menus without it.
+    is_published = models.BooleanField(_("published online"), default=False, db_default=False)
     # Its image (COMBO-F14, base.images): one of the shared library («catalog:<folder>/<name>») or a
     # photo of its own («file:combo/combos/<uuid7 hex>.webp» under its hub's prefix); empty: none, the till shows its
     # initials. Never a URL. ``db_default``: a process still on the previous code inserts menus without it.

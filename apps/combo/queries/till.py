@@ -44,13 +44,13 @@ def list_for_sale(ctx: OperationContext, params: ForSaleIn) -> dict:
     sellable = [combo for combo in combos if not blockers(combo, targets)]
     urls = images.Urls(ctx.scope)
     rows = [
-        _sale_row(combo, targets, urls)
+        sale_row(combo, targets, urls)
         for combo in sellable[params.offset : params.offset + params.limit]
     ]
     return _page(rows, len(sellable), params)
 
 
-def _sale_row(combo: Combo, targets: frozenset[str], urls: images.Urls) -> dict:
+def sale_row(combo: Combo, targets: frozenset[str], urls: images.Urls) -> dict:
     groups = []
     for group in combo.groups.all():
         options = [
