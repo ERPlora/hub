@@ -18,7 +18,7 @@ import { A, api, EMPLOYEE, login, psql, shot, shown, testid } from './helpers';
 import { createProduct, dialog, fill, pick, productsReady, searchProducts } from './inventory-helpers';
 import { claim, fail, FLOW_VIEWPORTS, flowShots, forgetDevices } from './printing-helpers';
 import { shots, stamp } from './sale-helpers';
-import { rowAction } from './service-helpers';
+import { filterBy, rowAction } from './service-helpers';
 
 const RUN = stamp();
 const KITCHEN = `e2e Kitchen ${RUN}`;
@@ -331,7 +331,7 @@ test('PRINTING-F14, F01: a kitchen order nobody knows came out is filtered by it
   expect(cut.status, JSON.stringify(cut.data)).toBe(200);
 
   await jobsReady(page);
-  await pick(page, shown(page).locator('[data-testid=printing-jobs-filter-status]').first(), /Unknown: check the paper|Desconocido: revisa el papel/);
+  await filterBy(page, 'printing-jobs', 'status', 'Unknown: check the paper');
   await expect(shown(page).locator('[data-testid=printing-jobs-row]').filter({ hasText: /Cancelled|Cancelado|Sent|Enviado/ })).toHaveCount(0);
   const row = shown(page).locator('[data-testid=printing-jobs-row]').filter({ hasText: reference });
   await expect(row).toContainText(/Unknown: check the paper|Desconocido: revisa el papel/);
