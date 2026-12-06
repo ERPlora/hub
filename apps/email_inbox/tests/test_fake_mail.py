@@ -2,6 +2,8 @@
 ``smtplib`` (what the Hub sends with), the fields of an account on them and the servers run on their own for the browser
 tests."""
 
+import errno
+import json
 import os
 import smtplib
 import socket
@@ -15,7 +17,8 @@ from pathlib import Path
 import pytest
 from imapclient import IMAPClient
 
-from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
+from apps.email_inbox.tests.fake_imap import HOST, MailStore
+from apps.email_inbox.tests.fake_mail import FakeSmtp, _SmtpHandler, fake_mail, fake_mail_certificate
 from apps.email_inbox.tests.test_fake_imap import ADDRESS, PASSWORD, connect, email_bytes
 
 #: The fixtures this module takes from the fake servers (``mailbox`` is the app's conftest's).
@@ -87,6 +90,19 @@ def test_smtp_rejects_a_recipient_with_a_permanent_error(fake_mail, mailbox):
     assert fake_mail.received == []
 
 
+@pytest.mark.parametrize("security", ["ssl", "starttls"])
+def test_an_smtp_server_holds_its_port_from_the_moment_it_is_made(fake_mail_certificate, security):
+    """Between being made and being started, no other process can take the port the server says it has."""
+    smtp = FakeSmtp(_SmtpHandler(MailStore()), fake_mail_certificate.server_context(), security)
+    try:
+        with socket.socket() as other, pytest.raises(OSError) as taken:
+            other.bind((HOST, smtp.port))
+        assert taken.value.errno == errno.EADDRINUSE
+    finally:
+        smtp.start()
+        smtp.stop()
+
+
 def test_the_account_fields_point_at_the_servers_of_each_security(fake_mail):
     assert fake_mail.account_fields(ADDRESS) == {
         "imap_host": fake_mail.imap.host,
@@ -105,12 +121,6 @@ def test_the_account_fields_point_at_the_servers_of_each_security(fake_mail):
 # On its own, for the browser tests
 
 
-def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
-
-
 def wait_for(check, seconds: float = 15):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
@@ -122,12 +132,12 @@ def wait_for(check, seconds: float = 15):
 
 
 def test_on_its_own_it_serves_seeds_from_a_folder_and_writes_down_what_it_takes(tmp_path, monkeypatch):
-    imap_port, smtp_port = free_port(), free_port()
-    command = [sys.executable, "-m", "apps.email_inbox.tests.fake_mail", "--imap-port", str(imap_port)]
-    command += ["--smtp-port", str(smtp_port), "--user", f"{ADDRESS}:{PASSWORD}", "--state-dir", str(tmp_path)]
+    command = [sys.executable, "-m", "apps.email_inbox.tests.fake_mail", "--imap-port", "0", "--smtp-port", "0"]
+    command += ["--user", f"{ADDRESS}:{PASSWORD}", "--state-dir", str(tmp_path)]
     process = subprocess.Popen(command, cwd=Path(__file__).resolve().parents[3], env=dict(os.environ))
     try:
-        wait_for(lambda: (tmp_path / "ready").exists())
+        ready = wait_for(lambda: (tmp_path / "ready").exists() and json.loads((tmp_path / "ready").read_text()))
+        imap_port, smtp_port = ready["imap"], ready["smtp"]
         monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "ca-bundle.pem"))
         seed = tmp_path / "seed" / ADDRESS / "INBOX"
         seed.mkdir(parents=True, exist_ok=True)
@@ -149,3 +159,23 @@ def test_on_its_own_it_serves_seeds_from_a_folder_and_writes_down_what_it_takes(
     finally:
         process.terminate()
         process.wait(timeout=10)
+
+
+@pytest.mark.parametrize("option", ["--imap-port", "--smtp-port"])
+def test_on_its_own_it_listens_on_the_port_it_is_given(tmp_path, option):
+    """The night's stack tells the Hub and the specs which ports to use. Shown with that port already taken, held for
+    the whole test so no other process can take it in between: a server listening elsewhere would say it is ready."""
+    with socket.create_server((HOST, 0)) as taken:
+        ports = {"--imap-port": "0", "--smtp-port": "0", option: str(taken.getsockname()[1])}
+        command = [sys.executable, "-m", "apps.email_inbox.tests.fake_mail", "--state-dir", str(tmp_path)]
+        for name, port in ports.items():
+            command += [name, port]
+        cwd = Path(__file__).resolve().parents[3]
+        process = subprocess.Popen(command, cwd=cwd, env=dict(os.environ), stderr=subprocess.PIPE, text=True)
+        try:
+            wait_for(lambda: process.poll() is not None or (tmp_path / "ready").exists())
+        finally:
+            process.terminate()
+            _, errors = process.communicate(timeout=10)
+    assert not (tmp_path / "ready").exists()
+    assert "Address already in use" in errors
