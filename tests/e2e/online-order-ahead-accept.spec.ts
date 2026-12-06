@@ -13,7 +13,7 @@ import { A, api, capture, psql, saveSessionForTheSweep, shown, untilStill } from
 import { addDishAndOpenTheOrder, type AheadRun, endAheadRun, sendDelivery, sendPickup, sentAs, startAheadRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkAtEachSize, stamp, tillReady } from './sale-helpers';
-import { THREE_SIZES } from './screen';
+import { roomAboveRowLine, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 import { toasts } from './toast-helpers';
 
@@ -55,12 +55,14 @@ function acceptedCheck(title: string, name: string, orderId: string, orderType: 
   return checkId;
 }
 
-/** `page` captured as `name` at each of the three sizes, once still. */
-async function atEachSize(page: Page, name: string): Promise<void> {
+/** `page` captured as `name` at each of the three sizes, once still and once `more` holds. */
+async function atEachSize(page: Page, name: string, more: (label: string) => Promise<void> = async () => {}): Promise<void> {
   for (const size of THREE_SIZES) {
+    const label = `${size.width}x${size.height}`;
     await page.setViewportSize(size);
     await untilStill(page);
-    await capture(page, `${name}-${size.width}x${size.height}`);
+    await more(label);
+    await capture(page, `${name}-${label}`);
   }
 }
 
@@ -112,7 +114,10 @@ test('ONLINE_ORDER-F10, F11: a pickup order accepted opens its takeaway check wi
   // The phone sees it accepted without touching anything.
   await expect(sent).toHaveAttribute('data-status', 'accepted', BY_ITSELF);
   await expect(sent).toContainText('It is on its way to the kitchen. You pay when you pick it up.');
-  await atEachSize(phone, 'ONLINE-ORDER-PICKUP-ACCEPTED');
+  // Its three lines leave room above the row's line, as a row of one line does.
+  await atEachSize(phone, 'ONLINE-ORDER-PICKUP-ACCEPTED', async (label) => {
+    expect(await roomAboveRowLine(sent), label).toBeGreaterThanOrEqual(8);
+  });
 
   await tillShows(page, checkId, PICKUP_NAME, 'ONLINE-ORDER-PICKUP-CHECK');
   await saveSessionForTheSweep(started.owner);
