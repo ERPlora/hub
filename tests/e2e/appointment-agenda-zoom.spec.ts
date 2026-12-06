@@ -4,9 +4,9 @@
 // flow: APPOINTMENT-F29
 import { expect, type Page, test } from '@playwright/test';
 
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { painted, shot, shown } from './helpers';
-import { ownerPage, post, VIEWPORTS } from './service-helpers';
+import { ownerPage, VIEWPORTS } from './service-helpers';
 
 const TAG = 'E2E Zoom';
 const DAY = aMonday(3);
@@ -23,16 +23,7 @@ test.beforeAll(async ({ browser }) => {
   const { context } = await ownerPage(browser, '/appointment/agenda');
   try {
     const { service, member } = await openForACut(context, TAG, DAY);
-    const customer = await post<{ id: string }>(context, '/customer/customers', {
-      name: `${TAG} Lucía Gómez Santamaría`,
-      phone: `6${String(Date.now()).slice(-8)}`,
-    });
-    booked = await post<{ id: string }>(context, '/appointment/appointments', {
-      customer_id: customer.id,
-      services: [{ service_id: service.id }],
-      staff_id: member.id,
-      start: `${DAY}T10:00`,
-    });
+    booked = await bookACut(context, { tag: TAG, day: DAY, service, member, customer: 'Lucía Gómez Santamaría' });
   } finally {
     await context.close();
   }
