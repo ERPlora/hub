@@ -1,9 +1,8 @@
 """A datum whose name means something else in another app goes, in a step of its own app and entity, by that app's
 word (``flow.fieldsOf.<app>__<entity>`` of ``frontend/locale/{en,es}.json``, ``fieldLabel`` of
 ``frontend/lib/phrasing.ts``; FLOW-F11): an email's ``to`` is «Para», never the «Hasta» of a range of dates. Each of
-those words has to name a datum some action or read of that entity asks for or leaves (a step's own datum, never one
-inside it): one that names nothing is a word nobody reads, and a renamed datum would silently go back to the other
-app's word."""
+those words has to name a datum some action or read of that entity asks for or leaves: one that names nothing is a
+word nobody reads, and a renamed datum would silently go back to the other app's word."""
 
 import json
 from collections import defaultdict
@@ -25,12 +24,12 @@ def fields_of(language: str) -> dict[str, dict[str, str]]:
 
 
 def data_of_each_entity() -> dict[str, set[str]]:
-    """``{<app>__<entity>: the data its actions and reads ask for or leave}``, a step's own data only."""
+    """``{<app>__<entity>: the data its actions and reads ask for or leave}``, each part of what they leave."""
     found: dict[str, set[str]] = defaultdict(set)
     for name, op in queries.catalog.ask_first_catalog(A).items():
         app, entity, _ = name.split(".")
         found[f"{app}__{entity}"] |= {field["name"] for field in queries.catalog.action_fields(op)}
-        found[f"{app}__{entity}"] |= {path.split(".")[0] for path in queries.catalog.action_outputs(op)}
+        found[f"{app}__{entity}"] |= {part for path in queries.catalog.action_outputs(op) for part in path.split(".")}
     return found
 
 

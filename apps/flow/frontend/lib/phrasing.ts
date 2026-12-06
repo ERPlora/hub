@@ -108,9 +108,8 @@ export function pathLabel(path: string, steps: readonly Step[], catalog: Catalog
         : step.kind === 'http'
           ? describeStep(step, steps, catalog, p)
           : p.t(`flow.steps.add.${step.kind}`);
-    // Only the step's own datum is of its app and entity: one inside it («Item › Unit price») is of another.
     const operation = 'operation' in step ? step.operation : undefined;
-    return `${index + 1}. ${what} › ${rest.slice(1).map((part, at) => fieldLabel(part, p, at ? undefined : operation)).join(' › ')}`;
+    return `${index + 1}. ${what} › ${rest.slice(1).map((part) => fieldLabel(part, p, operation)).join(' › ')}`;
   }
   return path;
 }
