@@ -65,6 +65,8 @@ async function statusOf(context: BrowserContext, id: string): Promise<string> {
 }
 
 const row = (page: Page, text: string): Locator => shown(page).locator('[data-testid=kitchen-tickets-row]').filter({ hasText: text }).first();
+/** The row of the ticket `id`: the list names it by its short number and destination, never its whole number. */
+const rowOf = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=kitchen-tickets-row][data-id="${id}"]`);
 
 test.beforeAll(async ({ browser }) => {
   cleanUp();
@@ -90,29 +92,29 @@ test('KITCHEN-F21, F09: a ticket is moved from its row up to «Served», and «R
     await page.reload();
     const view = shown(page);
     await view.locator('[data-testid=kitchen-tickets-search] input').fill(`${CHECK} 1`);
-    await expect(row(page, sent.number)).toContainText('To prepare');
+    await expect(rowOf(page, sent.id)).toContainText('To prepare');
 
     await rowAction(page, 'kitchen-tickets', sent.id, 'start');
-    await expect(row(page, sent.number)).toContainText('Preparing');
+    await expect(rowOf(page, sent.id)).toContainText('Preparing');
     await rowAction(page, 'kitchen-tickets', sent.id, 'ready');
-    await expect(row(page, sent.number)).toContainText('Ready');
+    await expect(rowOf(page, sent.id)).toContainText('Ready');
     await capture(page, 'KITCHEN-F21', async () => {
-      await expect(row(page, sent.number)).toBeVisible();
+      await expect(rowOf(page, sent.id)).toBeVisible();
     });
     // Recall takes it back to the line; ready again, then served.
     await rowAction(page, 'kitchen-tickets', sent.id, 'recall');
-    await expect(row(page, sent.number)).toContainText('Preparing');
+    await expect(rowOf(page, sent.id)).toContainText('Preparing');
     await rowAction(page, 'kitchen-tickets', sent.id, 'ready');
-    await expect(row(page, sent.number)).toContainText('Ready');
+    await expect(rowOf(page, sent.id)).toContainText('Ready');
     await rowAction(page, 'kitchen-tickets', sent.id, 'serve');
-    await expect(row(page, sent.number)).toContainText('Served');
+    await expect(rowOf(page, sent.id)).toContainText('Served');
     expect(await statusOf(context, sent.id)).toBe('served');
 
-    // From a tablet upright to a laptop, table or cards, the number reads whole, never «20261021-00…»
-    // on every row: its text fits every box that clips it, up to its row.
+    // From a tablet upright to a laptop, the ticket's name («#0013» and its destination) reads whole on every row: its
+    // text fits every box that clips it, up to its row.
     for (const width of [820, 1024, 1112, 1280]) {
       await page.setViewportSize({ width, height: 834 });
-      const number = row(page, sent.number).getByText(sent.number, { exact: true }).first();
+      const number = rowOf(page, sent.id).getByText(`#${sent.short_number} ${CHECK} 1`, { exact: true }).first();
       await expect(number, `${width}`).toBeVisible();
       const cut = await number.evaluate((el) => {
         const range = document.createRange();
@@ -154,7 +156,7 @@ test('KITCHEN-F22: «Cancel» asks first, says the check in the till does not ch
     await page.reload();
     const view = shown(page);
     await view.locator('[data-testid=kitchen-tickets-search] input').fill(`${CHECK} 2`);
-    await expect(row(page, sent.number)).toContainText('To prepare');
+    await expect(rowOf(page, sent.id)).toContainText('To prepare');
 
     await rowAction(page, 'kitchen-tickets', sent.id, 'cancel');
     const dialog = page.locator('ion-modal[data-testid=kitchen-tickets-cancel]');
@@ -167,7 +169,7 @@ test('KITCHEN-F22: «Cancel» asks first, says the check in the till does not ch
     });
     await dialog.locator('[data-testid=kitchen-tickets-cancel-submit]').click();
     await expect(dialog).toBeHidden();
-    await expect(row(page, sent.number)).toContainText('Cancelled');
+    await expect(rowOf(page, sent.id)).toContainText('Cancelled');
     expect(await statusOf(context, sent.id)).toBe('cancelled');
     const history = await api<{ rows: { action: string; notes: string }[] }>(context, A, 'GET', `/kitchen/log?ticket_id=${sent.id}`);
     expect(history.data.rows.map((entry) => [entry.action, entry.notes])).toContainEqual(['cancelled', 'Guest left']);

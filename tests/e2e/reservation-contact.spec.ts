@@ -60,7 +60,7 @@ for (const viewport of FLOW_VIEWPORTS) {
       const row = await guestRowInTheBook(page, { ahead: AHEAD, day: DAY }, GUEST);
       await expect(row).toBeVisible();
       if (viewport.width >= 1440) {
-        await expect(shown(page).locator('[role=columnheader]', { hasText: 'Phone' })).toHaveCount(1);
+        await expect(shown(page).getByRole('columnheader', { name: 'Phone' })).toHaveCount(1);
         await expect(row.getByText(painted(NATIONAL))).toBeVisible();
       }
       await capture(page, `reservation-contact-book-${viewport.label}`);

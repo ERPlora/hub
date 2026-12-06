@@ -4,7 +4,8 @@
 // their orders.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, psql, scrolledTo, settled, shown } from './helpers';
+import { capture, psql, scrolledTo, shown } from './helpers';
+import { openedRow } from './opened-row';
 import { ownerPage, post, rowAction } from './service-helpers';
 
 const STAMP = Date.now().toString(36).toUpperCase();
@@ -130,15 +131,9 @@ async function openTheBook(context: BrowserContext): Promise<void> {
 }
 
 /** What `find` finds of the reservation `id` at the size just set: in its row or, where its column does not fit, under
- *  the row, which its arrow opens. The table fits its columns to a new width a frame or more after the resize, so it
- *  settles first. */
+ *  the row. */
 export async function inReservation(page: Page, id: string, find: (scope: Locator) => Locator): Promise<Locator> {
-  await settled(page);
-  const row = shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"]`);
-  const arrow = row.locator('.data-table__expand');
-  const closed = (await arrow.count()) > 0 && (await arrow.getAttribute('aria-expanded')) !== 'true';
-  if ((await find(row).count()) === 0 && closed) await arrow.click();
-  return find(row).or(find(shown(page).locator('[data-testid=reservation-list-row-detail]')));
+  return find(await openedRow(page, shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"]`)));
 }
 
 /** A cancelled reservation says why next to «Cancelled», at every size: in its row, or under it where its Status does

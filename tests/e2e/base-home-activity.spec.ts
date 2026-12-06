@@ -6,8 +6,9 @@
 // flow: BASE-F09
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, exposeMovingInPage, horizontalOverflow, login, settled, shot, shown, THREE_SIZES, untilStill } from './helpers';
+import { A, capture, exposeMovingInPage, horizontalOverflow, login, shot, shown, THREE_SIZES, untilStill } from './helpers';
 import { cleanInventory, createProduct, pick, type Product } from './inventory-helpers';
+import { openedRow } from './opened-row';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -167,14 +168,9 @@ async function rowOf(page: Page, id: string): Promise<Locator> {
   return row;
 }
 
-/** The sale `id`'s row with what waits under it, opened with its arrow where a column does not fit, once the table has
- *  fitted its columns to the page's width. */
+/** The sale `id`'s row with what waits under it where a column does not fit. */
 async function rowAndDetail(page: Page, id: string): Promise<Locator> {
-  const row = await rowOf(page, id);
-  await settled(page);
-  const arrow = row.locator('.data-table__expand');
-  if ((await arrow.count()) && (await arrow.getAttribute('aria-expanded')) !== 'true') await arrow.click();
-  return row.or(shown(page).locator('[data-testid=home-activity-row-detail]'));
+  return openedRow(page, await rowOf(page, id));
 }
 
 test('BASE-F09 — the address `/#actividad` opens «Activity» on a full load too (a link, a bookmark, a reload)', async ({ page }) => {

@@ -4,6 +4,7 @@
 import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { A, api, capture, collectProblems, EMPLOYEE, horizontalOverflow, hostPage, shown, uniqueName, untilStill } from './helpers';
+import { openedRow } from './opened-row';
 
 const VIEWPORTS = {
   375: { width: 375, height: 667 },
@@ -79,7 +80,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await withRole(context, async ({ key, label: name }) => {
       await expect(rows).toHaveCount(6);
       await expect(rows.nth(5)).toContainText(name);
-      await expect(rows.nth(5)).toContainText('Custom');
+      // Its type: in the row, or under it on a phone.
+      await expect((await openedRow(page, rows.nth(5))).getByText('Custom')).toBeVisible();
       await snap(page, 'list-own', width);
       await rows.nth(5).click();
       await expect(page).toHaveURL(new RegExp(`/employees/roles/${key}$`));
