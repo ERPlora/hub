@@ -62,8 +62,10 @@ export function tableCell(value: unknown, locale: string): string {
   return String(value);
 }
 
-export function errorAction(code: string | undefined): Recovery {
-  if (code === 'source_forbidden' || code === 'source_unavailable') return 'none';
-  if (code === 'timeout' || code === 'source_too_large' || code === 'output_too_large') return 'change';
+/** What a block that failed offers, by why it failed: nothing a retry mends (its data out of reach, the plan's
+ *  messages spent), a change (too slow, too much data), or a retry. */
+export function errorAction(reason: string | undefined): Recovery {
+  if (reason === 'source_forbidden' || reason === 'source_unavailable' || reason === 'assistant.quota_exceeded') return 'none';
+  if (reason === 'timeout' || reason === 'source_too_large' || reason === 'output_too_large') return 'change';
   return 'retry';
 }

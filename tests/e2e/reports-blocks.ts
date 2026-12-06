@@ -11,7 +11,6 @@ export function answerBlock(reportId: string) {
     report_id: reportId,
     position: 1,
     request: 'Sales this month',
-    code: 'show.chart(sales.groupby("day")["total"].sum(), kind="line")',
     sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
     chart: '',
     result: {
@@ -21,7 +20,6 @@ export function answerBlock(reportId: string) {
         { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
         { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue', 'Wed'], values: [400, 500, 300.5] },
       ],
-      stdout: '',
       error: null,
       duration_ms: 12,
       corrected: false,

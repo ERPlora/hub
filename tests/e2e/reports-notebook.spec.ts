@@ -112,7 +112,6 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
       asks(call('run-1', 'run_block', {
         request: 'Sales this month',
         sources: [{ key: 'sales', params: {} }],
-        code: 'show.text("Sales")',
       })),
       says('Added the sales block.'),
     );

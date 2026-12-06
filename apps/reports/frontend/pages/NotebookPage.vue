@@ -60,7 +60,6 @@ const tools = useNotebookTools({
   canManage: () => canManage.value,
   onBlock,
   onCannot: asking.onCannot,
-  blocks: () => blocks.value,
 });
 const title = computed({
   get: () => notebook.report.value?.title ?? '',
@@ -113,10 +112,6 @@ async function run(action: () => Promise<void>): Promise<void> {
 
 function calculating(block: BlockOut): boolean {
   return notebook.calculating(block.id) || (assistant.state.busy && pendingBlockId.value === block.id);
-}
-
-function correcting(block: BlockOut): boolean {
-  return calculating(block) && ['code_error', 'timeout', 'output_too_large', 'bad_request'].includes(block.result?.error?.code ?? '');
 }
 
 async function save(): Promise<void> {
@@ -344,7 +339,6 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
               :can-manage="canManage"
               :money="money"
               :calculating="calculating(block)"
-              :correcting="correcting(block)"
               :first="index === 0"
               :last="index === blocks.length - 1"
               :saved="notebook.report.value?.saved"

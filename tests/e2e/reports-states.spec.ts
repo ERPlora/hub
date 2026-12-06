@@ -13,8 +13,7 @@ function result(status: string, code = ''): Record<string, unknown> {
   return {
     status,
     outputs: [],
-    stdout: '',
-    error: code ? { code, message: code === 'runner_unavailable' ? 'The calculation is unavailable now.' : 'The calculation took too long.', traceback: '' } : null,
+    error: code ? { reason: code, message: code === 'runner_unavailable' ? 'The calculation is unavailable now.' : 'The calculation took too long.' } : null,
     duration_ms: 10,
     corrected: false,
     calculated_at: NOW,
@@ -30,7 +29,6 @@ function stateBlock(id: string, position: number, outcome: Record<string, unknow
     report_id: 'report',
     position,
     request: names[id],
-    code: 'show.text("Answer")',
     sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
     chart: '',
     result: outcome,

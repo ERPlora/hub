@@ -17,7 +17,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
-from apps.reports import assistant, csv_file, excel, exporting, jupyter, pdf, sources
+from apps.reports import assistant, csv_file, excel, exporting, pdf, sources
 from apps.reports.models import Block, Report
 from apps.reports.schemas import (
     BlockRefIn,
@@ -162,19 +162,6 @@ def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
 
 
 @operation(
-    "reports.report.notebook",
-    kind="query",
-    permission="reports.view",
-    input=ReportRefIn,
-    output=ExportFileOut,
-    ai={"description": "Not an assistant tool: «Jupyter» in the notebook's Export menu.", "risk": "high"},
-)
-def report_notebook(ctx: OperationContext, data: ReportRefIn) -> dict:
-    seen = _seen(ctx, data.id)
-    return _file(seen, "ipynb", jupyter.CONTENT_TYPE, jupyter.report_notebook(seen))
-
-
-@operation(
     "reports.block.csv",
     kind="query",
     permission="reports.view",
@@ -260,7 +247,6 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
         "report_id": block.report_id,
         "position": block.position,
         "request": block.request,
-        "code": block.code,
         "sources": sources_out(block.sources),
         "chart": block.chart,
         "pinned": block.pinned,
@@ -283,13 +269,10 @@ def _name(key: str) -> str:
 
 
 def _result(block: Block) -> dict[str, Any]:
-    error = None
-    if block.error_code:
-        error = {"code": block.error_code, "message": block.error_message, "traceback": block.traceback}
+    error = {"reason": block.error_code, "message": block.error_message} if block.error_code else None
     return {
         "status": block.status,
         "outputs": block.outputs,
-        "stdout": block.stdout,
         "error": error,
         "duration_ms": block.duration_ms,
         "corrected": block.corrected,

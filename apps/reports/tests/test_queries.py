@@ -79,7 +79,7 @@ def test_a_report_comes_with_its_blocks_and_each_reader_sees_only_the_result_the
     assert (block.request, block.sources[0].key, block.sources[0].label) == ("Sales this month", "sales", "Sales")
     assert (block.result.status, block.result.outputs[0].value, block.result.calculated_at) == ("done", 1250.5, NOW)
     [theirs] = run("reports.report.detail", {"id": str(report.pk)}, person_ctx(marta)).blocks
-    assert (theirs.code, theirs.result) == (block.code, None)
+    assert (theirs.request, theirs.result) == (block.request, None)
 
 
 def test_an_unsaved_notebook_is_only_its_openers(ana, marta):
@@ -149,5 +149,5 @@ def test_the_sources_are_those_the_person_may_read_with_the_columns_they_see():
     assert "price" in products.columns and "cost" not in products.columns
 
 
-def test_the_notebook_offers_the_assistant_its_three_tools():
-    assert [tool.name for tool in run("reports.tool.list", {}).tools] == ["run_block", "read_block", "cannot_answer"]
+def test_the_notebook_offers_the_assistant_its_two_tools():
+    assert [tool.name for tool in run("reports.tool.list", {}).tools] == ["run_block", "cannot_answer"]

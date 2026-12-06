@@ -25,8 +25,8 @@ def done(*outputs: dict, at: dt.datetime | None = None) -> dict:
     return {"status": "done", "outputs": list(outputs), "error": None, "calculated_at": at}
 
 
-def failed(code: str, message: str = "") -> dict:
-    return {"status": "failed", "outputs": [], "error": {"code": code, "message": message}, "calculated_at": None}
+def failed(reason: str, message: str = "") -> dict:
+    return {"status": "failed", "outputs": [], "error": {"reason": reason, "message": message}, "calculated_at": None}
 
 
 # The report's name and its file

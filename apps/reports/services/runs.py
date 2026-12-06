@@ -1,10 +1,13 @@
-"""Calculating a block. Asking (``reports.block.run``) runs the code the assistant wrote; recalculating
-(``reports.block.recalculate``) runs the code kept, with the data of the moment and without the assistant.
+"""Calculating a block. Asking (``reports.block.run``) has the code written on the Hub's side (``writer``) for what the
+chat asked in words, and runs it; recalculating (``reports.block.recalculate``) runs the code kept, with the data of
+the moment and without the assistant. The code never leaves the Hub.
 
-Both wait on the isolated function with no database of their own (``database=False``): the data is read apart, in a
-thread with its own short transactions (``base.outbound.apart``), before the wait; the outcome is kept apart after it
-(``reports.block.record``). Nothing of the business's database is held while the function works."""
+Both wait on the model and the isolated function with no database of their own (``database=False``): the data is read
+apart, in a thread with its own short transactions (``base.outbound.apart``), before the wait; the outcome is kept
+apart after it (``reports.block.record``). Nothing of the business's database is held while they work. What the person
+reads of a failure is said in plain words; the code's own error stays with the block, on the Hub."""
 
+import dataclasses
 import datetime as dt
 import json
 from dataclasses import dataclass
@@ -16,7 +19,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import get, operation
 
-from apps.reports import assistant, periods, runner, sources
+from apps.reports import assistant, periods, runner, sources, writer
 from apps.reports.models import Report
 from apps.reports.queries import BLOCK_NOT_FOUND, find_block, find_report
 from apps.reports.schemas import BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, SourceIn
@@ -31,6 +34,11 @@ MAX_PAYLOAD_BYTES = 6_000_000
 UNAVAILABLE = _("The calculation could not be done right now: try again in a moment.")
 TOO_LARGE = _("There is too much data in this block to calculate at once: shorten the period or filter more.")
 CHANGED = _("This block asks for data its list no longer takes: ask for it again.")
+FAILED = _("This block could not be calculated.")
+TOO_SLOW = _("The calculation took too long.")
+QUOTA = _("You have used the assistant's messages in your plan this month.")
+#: What the person reads of a failure, by its reason; any other, ``FAILED``.
+PLAIN = {"timeout": TOO_SLOW, "assistant.quota_exceeded": QUOTA, "assistant.unavailable": UNAVAILABLE}
 
 
 @dataclass(frozen=True)
@@ -41,6 +49,10 @@ class _Ready:
     params: dict
     data: list[sources.SourceData]
     refused: sources.SourceRefused | None = None
+    #: The data as the model that writes the code is told of it.
+    told: str = ""
+    #: The request and the code of the block a change rewrites.
+    before: tuple[str, str] | None = None
 
 
 @operation(
@@ -57,11 +69,11 @@ class _Ready:
     database=False,
 )
 def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
-    """A block asked for (new, or changed when ``block_id`` comes) calculated and kept, with what the assistant hears
-    of it (``told``): its outputs, or its error to correct."""
+    """A block asked for in words (new, or changed when ``block_id`` comes), its code written on the Hub's side,
+    calculated and kept, with what the assistant hears of it (``told``): its outputs, or why it failed."""
     ready = outbound.apart(_ready_to_ask, ctx, data)
-    outcome = _calculate(ready, data.code)
-    asked = data.model_dump(include={"block_id", "request", "sources", "code"})
+    code, outcome = _written(ctx, data, ready)
+    asked = {**data.model_dump(include={"request", "sources"}), "code": code}
     block = outbound.apart(_keep, ctx, {"report_id": data.report_id, "block_id": data.block_id, "asked": asked, "outcome": outcome})
     return {**block, "told": assistant.told(block)}
 
@@ -87,9 +99,32 @@ def recalculate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
 
 def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
     report = find_report(hub_user_of(ctx), data.report_id)
-    if data.block_id is not None and not report.blocks.filter(pk=data.block_id).exists():
-        raise NotFound(BLOCK_NOT_FOUND)
-    return _read(ctx, report, data.sources)
+    before = None
+    if data.block_id is not None:
+        block = report.blocks.filter(pk=data.block_id).first()
+        if block is None:
+            raise NotFound(BLOCK_NOT_FOUND)
+        before = (block.request, block.code)
+    ready = _read(ctx, report, data.sources)
+    told = "; ".join(_told_of(ctx, sources.narrowed(item, report.sources)) for item in data.sources)
+    return dataclasses.replace(ready, told=told, before=before)
+
+
+def _told_of(ctx: OperationContext, asked: SourceIn) -> str:
+    return f'"{asked.key}" with {json.dumps(asked.params, ensure_ascii=False)}: {assistant.source_text(ctx, sources.SOURCES[asked.key])}'
+
+
+def _written(ctx: OperationContext, data: BlockRunIn, ready: _Ready) -> tuple[str, dict]:
+    """The code written for ``data`` and the outcome of running it; with no data to calculate on, none is written."""
+    kept = ready.before[1] if ready.before else ""
+    if ready.refused is not None or all(item.rows == 0 for item in ready.data):
+        return kept, _calculate(ready, kept)
+    asked = writer.Asked(request=data.request, data=ready.told, params=ready.params, before=ready.before)
+    try:
+        written = writer.write(ctx.scope.key, asked, lambda code: _calculate(ready, code))
+    except writer.NotWritten as failed:
+        return kept, _failed(failed.reason, gettext(PLAIN.get(failed.reason, FAILED)))
+    return written.code, {**written.outcome, "corrected": written.corrected}
 
 
 def _ready_again(ctx: OperationContext, block_id) -> tuple[str, object, _Ready]:
@@ -147,8 +182,9 @@ def _calculate(ready: _Ready, code: str) -> dict:
         return {"status": "done", "outputs": outputs, "stdout": answer.stdout, "duration_ms": answer.duration_ms}
     error = answer.error
     return {
-        **_failed(error.kind, error.message),
-        "traceback": error.traceback,
+        **_failed(error.kind, gettext(PLAIN.get(error.kind, FAILED))),
+        # The code's own error, for the model that corrects it and for whoever looks after the Hub: never shown.
+        "traceback": f"{error.message}\n{error.traceback}".strip(),
         "stdout": answer.stdout,
         "duration_ms": answer.duration_ms,
     }

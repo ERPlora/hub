@@ -3603,10 +3603,6 @@
     "method": "get",
     "path": "/api/reports/reports/excel"
   },
-  "reports.report.notebook": {
-    "method": "get",
-    "path": "/api/reports/reports/notebook"
-  },
   "reports.block.csv": {
     "method": "get",
     "path": "/api/reports/blocks/csv"

@@ -86,20 +86,26 @@ class SourceOut(Schema):
 
 
 class BlockAskIn(Schema):
-    """A block asked of the notebook: what it answers, the data it reads and the code that answers it."""
+    """A block asked of the notebook in words: what it answers and the data it reads. The Hub writes how it is
+    calculated."""
 
-    block_id: UUID | None = Field(
-        None, description="The block to change, or to correct after its code failed; leave it out for a new block."
-    )
+    block_id: UUID | None = Field(None, description="The block to change; leave it out for a new block.")
     request: Request = Field(
         description="What the block answers, in the person's words and language, as its title (with the change asked)."
     )
     sources: list[SourceIn] = Field(min_length=1, max_length=MAX_SOURCES)
-    code: str = Field(min_length=1, max_length=MAX_CODE, description="The Python (pandas) that answers it.")
 
 
 class BlockRunIn(BlockAskIn):
     report_id: UUID
+
+
+class BlockKeptIn(Schema):
+    """A block asked for, as the Hub keeps it: with the code written for it, which never leaves the Hub."""
+
+    request: Request
+    sources: list[SourceIn] = Field(min_length=1, max_length=MAX_SOURCES)
+    code: str = Field(max_length=MAX_CODE)
 
 
 class BlockRefIn(Schema):
@@ -190,6 +196,8 @@ class OutcomeIn(Schema):
     error_message: str = ""
     traceback: str = ""
     duration_ms: int | None = None
+    #: A first code failed and a second came right.
+    corrected: bool = False
 
 
 class BlockRecordIn(Schema):
@@ -197,7 +205,7 @@ class BlockRecordIn(Schema):
 
     report_id: UUID
     block_id: UUID | None = None
-    asked: BlockAskIn | None = None
+    asked: BlockKeptIn | None = None
     outcome: OutcomeIn
 
     @model_validator(mode="after")
@@ -208,15 +216,13 @@ class BlockRecordIn(Schema):
 
 
 class BlockErrorOut(Schema):
-    code: str
-    message: str
-    traceback: str
+    reason: str = Field(description="Why it failed: a code of the function's or of its data (`timeout`, `source_forbidden`…).")
+    message: str = Field(description="What the person reads.")
 
 
 class BlockResultOut(Schema):
     status: Literal["done", "empty", "failed"]
     outputs: list[Output]
-    stdout: str
     error: BlockErrorOut | None
     duration_ms: int | None
     corrected: bool
@@ -228,7 +234,6 @@ class BlockOut(Schema):
     report_id: UUID
     position: int
     request: str
-    code: str
     sources: list[SourceOut]
     chart: ChartView
     #: On the Home of every device, as a panel.
@@ -238,7 +243,7 @@ class BlockOut(Schema):
 
 
 class BlockRunOut(BlockOut):
-    told: str = Field(description="What the assistant hears of this calculation: its outputs, or its error to correct.")
+    told: str = Field(description="What the assistant hears of this calculation: its outputs, or why it failed.")
 
 
 class DeletedOut(Schema):
@@ -373,5 +378,5 @@ class ExportFileOut(Schema):
     """A report or a block exported to a file, for the person to download."""
 
     filename: str = Field(description="The file's name: the report's, or what the block asked.")
-    content_type: str = Field(description="The file's type: a PDF, an Excel, a CSV or a Jupyter notebook.")
+    content_type: str = Field(description="The file's type: a PDF, an Excel or a CSV.")
     content_base64: str = Field(description="The file, in base64.")

@@ -26,7 +26,6 @@ function tableBlock(reportId: string, id: string, position: number) {
     report_id: reportId,
     position,
     request: REQUEST,
-    code: 'show.table(sales)',
     sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
     chart: '',
     pinned: false,
@@ -37,7 +36,6 @@ function tableBlock(reportId: string, id: string, position: number) {
         columns: ['Number', 'Business day', 'Customer name', 'Payment method', 'Salesperson', 'Tax', 'Total', 'Notes'],
         rows: [['20261205-0009', '2026-12-05', 'Bar Pepe SL', 'Card', 'Ana', 21, 121, 'Lunch and drinks']],
       }],
-      stdout: '',
       error: null,
       duration_ms: 12,
       corrected: false,
@@ -146,7 +144,7 @@ async function askWithoutReloading(page: Page, size: Size, reportId: string): Pr
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answeredBlock(reportId)) });
   });
   turn.script.push(
-    asks(call('run-polish', 'run_block', { request: 'Total sales', sources: [{ key: 'sales', params: {} }], code: 'show.text("Total")' })),
+    asks(call('run-polish', 'run_block', { request: 'Total sales', sources: [{ key: 'sales', params: {} }] })),
     says('The total is **€471.30**.'),
   );
   await page.evaluate(() => (document.documentElement.dataset.polish = 'not-reloaded'));

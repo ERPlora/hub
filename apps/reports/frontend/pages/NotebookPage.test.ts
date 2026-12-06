@@ -157,7 +157,7 @@ describe('NotebookPage', () => {
       return new Promise<void>((resolve) => (finish = resolve));
     });
     await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
-    expect(m.find('notebook-pending').text()).toContain('Calculating');
+    expect(m.find('notebook-pending').text()).toContain('Looking up your data…');
     finish();
     mocks.state.busy = false;
     await flush();
@@ -269,22 +269,21 @@ describe('NotebookPage', () => {
     expect(m.find('notebook-block-error-b1').exists()).toBe(false);
   });
 
-  it('exports PDF, Excel and Jupyter files with the report id through GET', async () => {
+  it('exports PDF and Excel files with the report id through GET', async () => {
     const m = await setup();
     mocks.saveExport.mockClear();
     m.answerBy({
       '/api/reports/reports/pdf': [200, { filename: 'report.pdf', content_type: 'application/pdf', content_base64: '' }],
       '/api/reports/reports/excel': [200, { filename: 'report.xlsx', content_type: 'application/vnd.ms-excel', content_base64: '' }],
-      '/api/reports/reports/notebook': [200, { filename: 'report.ipynb', content_type: 'application/x-ipynb+json', content_base64: '' }],
     });
-    for (const kind of ['pdf', 'excel', 'notebook']) {
+    for (const kind of ['pdf', 'excel']) {
       await m.find('notebook-menu').trigger('click');
       await m.find(`notebook-export-${kind}`).trigger('click');
       await flush();
       const call = m.sent().filter((sent) => sent.path === `/api/reports/reports/${kind}`).at(-1);
       expect(call).toMatchObject({ method: 'GET', query: { id: 'r1' } });
     }
-    expect(mocks.saveExport.mock.calls.map(([file]) => file.filename)).toEqual(['report.pdf', 'report.xlsx', 'report.ipynb']);
+    expect(mocks.saveExport.mock.calls.map(([file]) => file.filename)).toEqual(['report.pdf', 'report.xlsx']);
   });
 
   it('asks for a change against the selected block', async () => {

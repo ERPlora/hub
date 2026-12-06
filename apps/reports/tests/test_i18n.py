@@ -1,5 +1,7 @@
 """Every visible text of Reports has its Spanish translation, compiled and current."""
 
+import json
+import re
 import uuid
 from pathlib import Path
 
@@ -76,3 +78,36 @@ def test_an_error_message_follows_the_language_of_the_request(client, make_user)
         "/api/reports/reports/detail", {"id": str(uuid.uuid7())}, HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es"
     )
     assert (response.status_code, response.json()["error"]["message"]) == (404, "Este informe ya no existe.")
+
+
+# Plain words: who uses Reports does not know what Python is
+
+#: Words of how a block is calculated inside, which no text a person reads says, in English or in Spanish.
+TECHNICAL = re.compile(
+    r"\b(python|pandas|code|código|script|traceback|stdout|function|función|server|servidor|librar\w*|librer\w*|isolated|aislad\w*)\b",
+    re.I,
+)
+FRONTEND = Path(apps.get_app_config("reports").path) / "frontend" / "locale"
+
+
+def leaves(tree) -> list[str]:
+    if isinstance(tree, dict):
+        return [text for value in tree.values() for text in leaves(value)]
+    return [tree] if isinstance(tree, str) else []
+
+
+def screen_texts() -> list[str]:
+    """Every text a person reads of Reports, in English and in Spanish: its screens', and the server's (the app's own
+    words, the messages of a block and of its data, the exported files')."""
+    config = apps.get_app_config("reports")
+    lazies = [*config_texts(config), *module_texts(queries, schemas, sources, runs, reports, exporting, excel)]
+    lazies += [*config.permissions.values()] if isinstance(getattr(config, "permissions", None), dict) else []
+    texts = [text for language in ("en", "es") for text in leaves(json.loads((FRONTEND / f"{language}.json").read_text()))]
+    for language in ("en", "es"):
+        with translation.override(language):
+            texts += [str(text) for text in lazies]
+    return texts
+
+
+def test_no_text_a_person_reads_speaks_of_code():
+    assert [text for text in screen_texts() if TECHNICAL.search(text)] == []

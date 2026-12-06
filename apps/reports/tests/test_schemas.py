@@ -5,9 +5,11 @@ import datetime as dt
 
 import pydantic
 import pytest
+from live.operations import registry
 
 from apps.reports.schemas import (
     BlockAskIn,
+    BlockKeptIn,
     ImageOut,
     PeriodIn,
     ReportCreateIn,
@@ -16,9 +18,6 @@ from apps.reports.schemas import (
     SourceIn,
     TableOut,
 )
-
-CODE = 'show.text("ok")'
-
 
 def fields(error: pydantic.ValidationError) -> set[str]:
     return {".".join(str(part) for part in item["loc"]) for item in error.errors()}
@@ -53,20 +52,27 @@ def test_paging_is_reports_own_and_never_a_filter():
 # What a block asks for
 
 
-def test_a_block_asks_with_its_words_its_code_and_one_to_four_sources():
-    asked = BlockAskIn(request="  Sales this month ", code=CODE, sources=[{"key": "sales"}])
+def test_a_block_asks_with_its_words_and_one_to_four_sources_never_a_code():
+    asked = BlockAskIn(request="  Sales this month ", sources=[{"key": "sales"}])
     assert (asked.request, asked.block_id) == ("Sales this month", None)
+    assert "code" not in BlockAskIn.model_fields
     for sources in ([], [{"key": "sales"}] * 5):
         with pytest.raises(pydantic.ValidationError) as refused:
-            BlockAskIn(request="Sales", code=CODE, sources=sources)
+            BlockAskIn(request="Sales", sources=sources)
         assert fields(refused.value) == {"sources"}
 
 
-@pytest.mark.parametrize(("field", "value"), [("request", " "), ("request", "x" * 501), ("code", ""), ("code", "x" * 50_001)])
-def test_the_words_and_the_code_have_their_limits(field, value):
+@pytest.mark.parametrize("value", [" ", "x" * 501])
+def test_the_words_have_their_limits(value):
     with pytest.raises(pydantic.ValidationError) as refused:
-        BlockAskIn(**{"request": "Sales", "code": CODE, "sources": [{"key": "sales"}], field: value})
-    assert fields(refused.value) == {field}
+        BlockAskIn(request=value, sources=[{"key": "sales"}])
+    assert fields(refused.value) == {"request"}
+
+
+def test_the_code_the_hub_keeps_has_its_limit():
+    with pytest.raises(pydantic.ValidationError) as refused:
+        BlockKeptIn(request="Sales", sources=[{"key": "sales"}], code="x" * 50_001)
+    assert fields(refused.value) == {"code"}
 
 
 # A report's period and title
@@ -119,3 +125,24 @@ def test_a_failed_answer_says_its_error_and_a_good_one_needs_none():
         RunnerAnswer.model_validate({"ok": False, "stdout": "", "duration_ms": 1})
     with pytest.raises(pydantic.ValidationError):
         RunnerAnswer.model_validate({"ok": False, "error": {"kind": "segfault", "message": "x"}})
+
+
+# What the screen receives
+
+#: How a block is calculated stays behind: its code, what it printed and its traceback never reach the screen.
+BEHIND = {"code", "stdout", "traceback"}
+
+
+def names(schema) -> set[str]:
+    """Every field name a JSON schema holds, at any depth."""
+    if isinstance(schema, dict):
+        found = set(schema.get("properties", {}))
+        return found.union(*(names(value) for value in schema.values()))
+    if isinstance(schema, list):
+        return set().union(*(names(value) for value in schema))
+    return set()
+
+
+def test_no_answer_of_reports_carries_how_a_block_is_calculated():
+    shown = {name: names(op.output.model_json_schema()) & BEHIND for name, op in registry.items() if name.startswith("reports.")}
+    assert {name: found for name, found in shown.items() if found} == {}
