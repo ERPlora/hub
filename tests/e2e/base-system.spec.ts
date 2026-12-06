@@ -63,15 +63,15 @@ function foundNoRoom(hubId: string, count: number): void {
   );
 }
 
-/** A failed event of `hub`, as the relay leaves it after its last attempt: `sale.sale.completed` that Invoicing could
- *  not take, with `error` as its last error. */
-function plantFailed(hub: string, error: string): void {
+/** A failed event of `hub`, as the relay leaves it after its last attempt: by default `sale.sale.completed` that
+ *  Invoicing could not take, with `error` as its last error. */
+function plantFailed(hub: string, error: string, { name = 'sale.sale.completed', app = 'invoice' } = {}): void {
   psql(
     [
       'with e as (insert into live_outboxevent (id, scope_kind, scope_key, name, payload, actor, created_at, delivered_at) ' +
-        `values (gen_random_uuid(), 'host', '${hub}', 'sale.sale.completed', '{\\"e2e\\": \\"${TAG}\\"}', 'e2e', now(), now()) returning id)`,
+        `values (gen_random_uuid(), 'host', '${hub}', '${name}', '{\\"e2e\\": \\"${TAG}\\"}', 'e2e', now(), now()) returning id)`,
       'insert into base_eventdelivery (id, event_id, app_label, depth, status, attempts, next_attempt_at, last_error, delivered_at) ' +
-        `select gen_random_uuid(), e.id, 'invoice', 0, 'dead', 8, now(), '${error}', null from e`,
+        `select gen_random_uuid(), e.id, '${app}', 0, 'dead', 8, now(), '${error}', null from e`,
     ].join(' '),
     hub,
   );
@@ -163,6 +163,7 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expect(testid(page, 'system-release-loading')).toHaveCount(0);
 
       // Logs: the hub's last events between apps, searchable.
+      plantFailed('a', 'Conflict: no such device.', { name: 'base.device.renamed', app: 'flow' });
       plantFailed('a', 'Conflict: Set up the issuer first.');
       await page.goto(`${A}/system#logs`);
       await expect(testid(page, 'tab-logs')).toHaveClass(/segment-button-checked/);
@@ -172,6 +173,8 @@ for (const { label, ...viewport } of THREE_SIZES) {
       // Each event by what happened, in words; its internal name only small, under it (hub#2918).
       await expect(testid(page, 'system-log-label').first()).toHaveText('A sale is charged');
       await expect(testid(page, 'system-log-name').first()).toHaveText('sale.sale.completed');
+      // What the Hub itself recorded is said by ERPlora, never by «Base», a part no business turned on (hub#3204).
+      await expect(shown(page).locator('.system-log-event', { hasText: 'base.device.renamed' })).toContainText('· ERPlora');
       await snap(page, 'BASE-G90', width);
 
       // The old `#backups` is no tab any more: Settings › Data.
