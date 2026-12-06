@@ -123,7 +123,8 @@ async function measured(page: Page, screen: string, whole?: string, sizes: reado
     out.push(...cuts);
     if (size.assistant) await withinTime(`closing the assistant beside ${where}`, undocked(page), STEP_MS);
   }
-  expect(await heldMegabytes(page), `the JavaScript the page of ${screen} holds, in MB`).toBeLessThan(PAGE_HEAP_MB);
+  const held = await withinTime(`the memory of ${screen}`, heldMegabytes(page), STEP_MS);
+  expect(held, `the JavaScript the page of ${screen} holds, in MB`).toBeLessThan(PAGE_HEAP_MB);
   return out;
 }
 
@@ -140,8 +141,8 @@ async function heldMegabytes(page: Page): Promise<number> {
 /** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), with a time limit: Playwright sets
  *  none on a navigation in this suite. */
 async function opened(address: string): Promise<void> {
-  await page.close();
-  page = await context.newPage();
+  await withinTime(`closing the page before ${address}`, page.close(), STEP_MS);
+  page = await withinTime(`a new page for ${address}`, context.newPage(), STEP_MS);
   await withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
 }
 
