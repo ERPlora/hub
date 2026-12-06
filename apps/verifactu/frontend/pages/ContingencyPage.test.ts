@@ -3,6 +3,7 @@
 // Next attempt, Last error — with «Retry» and «View» per row. The result of a pass is said under the button.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -11,6 +12,7 @@ import { plain } from '../lib/format';
 import type { QueueRowOut } from '../operations';
 import ContingencyPage from './ContingencyPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 
 const OP = 'verifactu.contingency.list';
 const ROW: QueueRowOut = {
@@ -49,8 +51,19 @@ describe('ContingencyPage', () => {
       'Next attempt',
       'Last error',
     ]);
-    const cells = s.wrapper.findAll('[data-testid="verifactu-queue-row"]')[0].findAll('[role="cell"]').map((c) => plain(c.text().trim()));
-    expect(cells.slice(0, 4)).toEqual(['TICKET-2026-000001', 'Testing (AEAT test)', '2', 'Pending']);
+    expect(rowCells(s.wrapper, ROW.id).slice(0, 4).map(plain)).toEqual(['TICKET-2026-000001', 'Testing (AEAT test)', '2', 'Pending']);
+  });
+
+  it('on a phone keeps the invoice and its status; the next attempt is the first to come back as the box widens', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup({ session: ACCOUNTANT });
+    await s.result(OP, { rows: [ROW], total: 1, limit: 50, offset: 0 });
+    expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, ROW.id))).toEqual(['Environment', 'Attempts', 'Next attempt', 'Last error']);
+    tableBox(520);
+    const wider = await setup({ session: ACCOUNTANT });
+    await wider.result(OP, { rows: [ROW], total: 1, limit: 50, offset: 0 });
+    expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Status', 'Next attempt']);
   });
 
   it('a record the gateway refused promises no next attempt', async () => {
@@ -61,7 +74,7 @@ describe('ContingencyPage', () => {
       limit: 50,
       offset: 0,
     });
-    const cells = s.wrapper.findAll('[data-testid="verifactu-queue-row"]')[0].findAll('[role="cell"]').map((c) => plain(c.text().trim()));
+    const cells = rowCells(s.wrapper, ROW.id).map(plain);
     expect(cells[4]).toBe('');
     expect(cells[5]).toContain('could not present it');
   });

@@ -5,11 +5,12 @@
 // is a server-side DataTable, as the old one: search «Search invoice, fingerprint or CSV…», sort on every column and
 // the funnel's State and Date filters.
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import { resolveIcon } from '../../../../packages/ui/src/shell/icons';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 import { click, EMPLOYEE, flush, ionValue, MANAGER, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
 import type { ChainStatusOut, ConfigOut } from '../operations';
@@ -116,7 +117,7 @@ describe('RecoveryPage', () => {
   it('paints the latest records at the AEAT in a server-side table, the last generated first', async () => {
     const s = await setup();
     expect(s.params(AEAT_OP)).toEqual([{ sort: 'generated_on', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, filterable: true, testid: 'verifactu-recovery-aeat', pageSize: 50, total: 1 });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'verifactu-recovery-aeat', pageSize: 50, total: 1 });
     expect((s.table().props() as Record<string, unknown>).searchPlaceholder).toBe('Search invoice, fingerprint or CSV…');
     expect(((s.table().props() as Record<string, unknown>).columns as Array<{ label: string }>).map((c) => c.label)).toEqual([
       'Invoice',
@@ -126,15 +127,14 @@ describe('RecoveryPage', () => {
       'CSV',
       'Queried on',
     ]);
-    const cells = s.wrapper.findAll('[data-testid="verifactu-recovery-aeat-row"]')[0].findAll('[role="cell"]').map((c) => plain(c.text().trim()));
-    expect(cells.slice(0, 5)).toEqual(['TICKET-2026-000003', '10/14/2026', 'AAAAAAAAAA…AAAAAAAAAA', 'Registered', 'A-1']);
+    expect(rowCells(s.wrapper, 'a1').slice(0, 5).map(plain)).toEqual(['TICKET-2026-000003', '10/14/2026', 'AAAAAAAAAA…AAAAAAAAAA', 'Registered', 'A-1']);
   });
 
-  it('as cards, each AEAT record wears the old module’s shield (a registered icon)', async () => {
+  it('on a phone keeps the invoice and its status at the AEAT; the date, the fingerprint, the CSV and when it was queried wait under the row', async () => {
+    tableBox(PHONE_TABLE_PX);
     const s = await setup();
-    const cardIcon = (s.table().props() as Record<string, unknown>).cardIcon as () => string;
-    expect(cardIcon()).toBe('ion:shield-checkmark-outline');
-    expect(resolveIcon(cardIcon())).toBeTruthy();
+    expect(columnHeaders(s.wrapper)).toEqual(['Invoice', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, 'a1'))).toEqual(['Date', 'Fingerprint', 'CSV', 'Queried on']);
   });
 
   it('searches, sorts and filters the AEAT records on the server', async () => {

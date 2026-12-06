@@ -122,9 +122,9 @@ invoice, the fingerprint chain, the QR, the AEAT's answer and, if it has not arr
 depending on its status and your permission, you send it now, correct it or cancel it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:62f68e946002 -->
-Menu **VeriFactu → Records**. Title "VeriFactu records". Table of 50 by 50 (table or cards; on the phone, cards
-with the invoice number as title) with "Seq", "Invoice", "Date", "Type" (Registration / Cancellation), "F."
+<!-- from WORKBOOK.md sha256:3cdb21107627 -->
+Menu **VeriFactu → Records**. Title "VeriFactu records". Table of 50 by 50 (when it does not fit, the status and the
+total are the last to leave, and what leaves waits under the opened row) with "Invoice", "Seq", "Date", "Type" (Registration / Cancellation), "F."
 (F1…R5), "Issuer", "Total", "Environment" (Testing / Production) and "Status" (Pending, Sent, Accepted, Accepted
 with errors, Rejected, in a coloured pill; beside a registration rejected or accepted with errors, "Pending
 correction" or "Corrected", which opens the record that corrects it: VERIFACTU-F24). Search box "Search invoice, issuer or tax ID…" (sequence number, invoice

@@ -1,9 +1,10 @@
 // VeriFactu → Records (VERIFACTU-F16, F18; the old `erp-verifactu-records`): the live `verifactu.record.list` in a
-// server-side DataTable — Seq, Invoice, Date, Type, F., Issuer, Total, Environment, Status —, the last sealed first,
+// server-side DataTable — Invoice, Seq, Date, Type, F., Issuer, Total, Environment, Status —, the last sealed first,
 // 50 a page, search «Search invoice, issuer or tax ID…» and the filters behind the table's funnel. A row opens its record; «Verify at
 // the AEAT» opens the QR's link. Every state of the screen and the tabbar.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -24,6 +25,7 @@ import { plain } from '../lib/format';
 import type { RecordRowOut } from '../operations';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 
 const OP = 'verifactu.record.list';
 
@@ -110,12 +112,12 @@ describe('RecordsPage', () => {
     expect((page.props('tabs') as Array<{ id: string }>).map((t) => t.id)).toEqual(['records', 'contingency', 'events', 'recovery', 'config', 'settings']);
   });
 
-  it('paints Seq, Invoice, Date, Type, F., Issuer, Total, Environment and Status', async () => {
+  it('paints Invoice, Seq, Date, Type, F., Issuer, Total, Environment and Status', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['sequence', 'Seq'],
       ['invoice_number', 'Invoice'],
+      ['sequence', 'Seq'],
       ['issue_date', 'Date'],
       ['record_type', 'Type'],
       ['invoice_type', 'F.'],
@@ -124,9 +126,21 @@ describe('RecordsPage', () => {
       ['environment', 'Environment'],
       ['status', 'Status'],
     ]);
-    const text = (i: number) => s.rows()[i].findAll('[role="cell"]').map((c) => plain(c.text().trim()));
-    expect(text(0).slice(0, 9)).toEqual(['2', 'TICKET-2026-000002', '10/14/2026', 'Registration', 'F2', 'Peluquería Ana SL', '€12.10', 'Testing (AEAT test)', 'Accepted']);
-    expect(text(1).slice(3, 9)).toEqual(['Cancellation', '—', 'Peluquería Ana SL', '—', 'Testing (AEAT test)', 'Rejected']);
+    const text = (id: string) => rowCells(s.wrapper, id).map(plain);
+    expect(text('TICKET-2026-000002')).toEqual(['TICKET-2026-000002', '2', '10/14/2026', 'Registration', 'F2', 'Peluquería Ana SL', '€12.10', 'Testing (AEAT test)', 'Accepted']);
+    expect(text('TICKET-2026-000001').slice(3)).toEqual(['Cancellation', '—', 'Peluquería Ana SL', '—', 'Testing (AEAT test)', 'Rejected']);
+  });
+
+  it('on a phone keeps the invoice; as the box widens its status and its total come back first', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Invoice']);
+    expect(Object.keys(await openRow(s.wrapper, 'TICKET-2026-000002'))).toEqual(['Seq', 'Date', 'Type', 'F.', 'Issuer', 'Total', 'Environment', 'Status']);
+    tableBox(600);
+    const wider = await setup();
+    await wider.show(PAGE);
+    expect(columnHeaders(wider.wrapper)).toEqual(['Invoice', 'Total', 'Status']);
   });
 
   it('searches, sorts and filters on the server', async () => {
@@ -194,7 +208,6 @@ describe('RecordsPage: the filters behind the table funnel', () => {
   it('Date, Type, Total, Environment and Status filter on their columns, the invoice type after them', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.key ?? c.key, c.filter?.type, c.filter?.keys, c.filter?.amount])).toEqual([
       ['Date', 'issue_date', 'daterange', ['issue_date_from', 'issue_date_to'], undefined],
