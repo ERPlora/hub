@@ -12,7 +12,7 @@ import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
-import { openedRow } from './opened-row';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
 import { rowAction } from './service-helpers';
 
@@ -76,7 +76,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(testid(page, 'tab-mine')).toHaveClass(/segment-button-checked/);
     const demo = appRow(page, 'demo');
     await expect(demo).toBeVisible();
-    await expect(demo.locator('[data-testid="apps-state"]')).toContainText('Active');
+    await expectInOpenedRow(page, demo, (opened) => expect(opened.locator('[data-testid="apps-state"]').first()).toContainText('Active', ONE_LOOK));
     await snap(page, 'BASE-G67', width);
 
     // «Open», in the row's «⋮», leads to the app's first screen.
@@ -107,7 +107,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(shown(page).locator('[data-testid="apps-price"]')).toHaveCount(0);
     await expect(testid(page, 'tab-all')).toBeVisible();
     await expect(testid(page, 'tab-paid')).toHaveCount(0);
-    await expect(appRow(page, 'demo').locator('[data-testid="apps-state"]')).toContainText('Active');
+    await expectInOpenedRow(page, appRow(page, 'demo'), (opened) => expect(opened.locator('[data-testid="apps-state"]').first()).toContainText('Active', ONE_LOOK));
     await snap(page, 'BASE-G70', width);
     // An old link to «Paid» (`#paid`) opens «Add apps», where whatever was sold apart would be.
     await page.goto(`${A}/apps#paid`);

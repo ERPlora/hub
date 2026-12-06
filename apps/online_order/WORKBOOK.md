@@ -135,7 +135,8 @@ postal: «Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001», solo 
 (ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»; en uno a domicilio
 acaba en el envío, «Envío 2,50 €», o «Envío gratis» si su zona no lo cobra), Total y Llegó (la
-hora); en una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va quien encarga, después el total).
+hora); en una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va quien encarga, después el total
+y después «Llegó», antes que cortar la hora de un encargo en «Dónde»).
 Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
 confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»;
 el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?»). Aceptar

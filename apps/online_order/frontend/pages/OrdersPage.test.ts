@@ -90,12 +90,13 @@ describe('OrdersPage: the list', () => {
   describe('a narrower list', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('keeps what was ordered and when beside where; the customer leaves first, then the total', async () => {
+    // «Where» keeps the room of «Delivery · 12:30 PM»: the list gives up «Sent» before it cuts the hour.
+    it('keeps what was ordered beside where; the customer leaves first, then the total, then when it was sent', async () => {
       layOutTables(620);
       const s = await setup();
       await s.show([FOUR, TEN]);
-      expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order', 'Sent']);
-      expect(Object.keys(await openRow(s.wrapper, FOUR.id))).toEqual(['Customer', 'Total']);
+      expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order']);
+      expect(Object.keys(await openRow(s.wrapper, FOUR.id))).toEqual(['Customer', 'Total', 'Sent']);
     });
 
     it('on a tablet only the customer waits under the row', async () => {
