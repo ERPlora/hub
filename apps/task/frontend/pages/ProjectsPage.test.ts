@@ -1,10 +1,11 @@
 // Tasks → Projects (WORKBOOK «Pantallas · Proyectos»; TASK-F12 to F14): the live `task.project.list` in
-// a server-side DataTable — Code, Name, Color (with its swatch) and Active (Yes / No, a list filter) —,
-// the newest first, «Search code or name…», list or cards, 50 a page. A row and its «Open» open the
+// a server-side DataTable — Name, Code, Color (with its swatch) and Active (Yes / No, a list filter) —,
+// the newest first, «Search code or name…», 50 a page. A row and its «Open» open the
 // project's sheet; «+» (whoever manages projects) opens «New project».
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { EMPLOYEE, flush, mountTask, type MountOptions, page } from '../__tests__/mount-task';
@@ -16,6 +17,8 @@ import ProjectsPage from './ProjectsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 
 const OP = 'task.project.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+const PHONE_BOX_PX = 356;
 const ROWS = [project(), project({ id: 'p2', code: 'refit', name: 'Summer refit', color: '', is_active: false })];
 
 async function setup(options: MountOptions = {}) {
@@ -24,7 +27,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="task-projects-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   return { ...m, table, prop, rows, cells, show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -33,23 +36,35 @@ describe('ProjectsPage', () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: '-created_at', limit: 50, offset: 0 }]);
     await s.show(page(ROWS));
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'task-projects', total: 2, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'task-projects', total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search code or name…');
     expect(s.prop<{ add: string }>('labels').add).toBe('New project');
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Tasks');
   });
 
-  it('paints Code, Name, Color and Active', async () => {
+  it('paints Name, Code, Color and Active', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['code', 'Code'],
       ['name', 'Name'],
+      ['code', 'Code'],
       ['color', 'Color'],
       ['is_active', 'Active'],
     ]);
-    expect(s.cells(0).slice(0, 4)).toEqual(['opening', 'Opening', '#AA3300', 'Yes']);
-    expect(s.cells(1).slice(2, 4)).toEqual(['—', 'No']);
+    expect(s.cells(0)).toEqual(['Opening', 'opening', '#AA3300', 'Yes']);
+    expect(s.cells(1).slice(2)).toEqual(['—', 'No']);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the name and whether it is active; the code and the color wait under the row', async () => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(PHONE_BOX_PX);
+      const s = await setup();
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Active']);
+      expect(await openRow(s.wrapper, 'p2')).toEqual({ Code: 'refit', Color: '—' });
+    });
   });
 
   it('filters by column, «Active» chosen from Yes / No, and searches and sorts on the server', async () => {
@@ -69,11 +84,10 @@ describe('ProjectsPage', () => {
 
   itKeepsTheFiltersBehindTheFunnel(setup, page(ROWS), 'task-projects', 'is_active');
 
-  it('wears its icons: «Open» opens, the folder on its cards and its empty list', async () => {
+  it('wears its icons: «Open» opens, the folder on its empty list', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.prop<Array<{ id: string; icon?: string }>>('actions').map((a) => [a.id, a.icon])).toEqual([['open', 'open-outline']]);
-    expect(s.prop<() => string>('cardIcon')()).toBe('folder-outline');
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('icon')).toBe('folder-outline');
   });

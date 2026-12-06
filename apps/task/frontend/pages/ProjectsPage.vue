@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Tasks → Projects (WORKBOOK «Pantallas · Proyectos»; TASK-F12 to F14): the live `task.project.list` in a
-// server-side DataTable — Code, Name, Color (with its swatch) and Active (Yes / No, a list filter) —, the
+// server-side DataTable — Name, Code, Color (with its swatch) and Active (Yes / No, a list filter) —, the
 // newest first, «Search code or name…», column filters behind the toolbar funnel, 50 a
 // page. A row and its «Open» open the project's sheet; «+», for whoever manages projects, opens
 // «New project».
@@ -56,12 +56,13 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ProjectOut>[]>(() => [
-  { key: 'code', label: t('task.projects.columns.code'), sortable: true, filter: { type: 'text' } },
-  { key: 'name', label: t('task.projects.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
+  { key: 'name', label: t('task.projects.columns.name'), sortable: true, filter: { type: 'text' } },
+  { key: 'code', label: t('task.projects.columns.code'), sortable: true, priority: 3, filter: { type: 'text' } },
   {
     key: 'color',
     label: t('task.projects.columns.color'),
     sortable: true,
+    priority: 4,
     cell: 'color',
     format: (_, row) => row.color || '—',
     filter: { type: 'text' },
@@ -70,6 +71,7 @@ const columns = computed<DataTableColumn<ProjectOut>[]>(() => [
     key: 'is_active',
     label: t('task.projects.columns.active'),
     sortable: true,
+    priority: 2,
     format: (_, row) => (row.is_active ? t('task.yes') : t('task.no')),
     filter: {
       type: 'select',

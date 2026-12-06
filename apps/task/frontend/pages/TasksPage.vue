@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Tasks → Tasks (WORKBOOK «Pantallas · Tareas»; TASK-F01 to F07). «All»: the live `task.task.list` in a
-// server-side DataTable — No., Title, Status, Priority (a coloured chip with its name), Due (red
-// «Overdue», amber «Due today»; a closed task is never late), Assignee and Project (hidden) —, the newest
+// server-side DataTable — Title, No., Status, Priority (a coloured chip with its name), Due (red
+// «Overdue», amber «Due today»; a closed task is never late), Assignee and Project (under the row) —, the newest
 // first, «Search no. or title…», column filters behind the toolbar funnel, 50 a page. «My
 // tasks», only for whoever has a staff record: the live `task.task.mine`, dated first; a task completed
-// from its card stays in its slot, as done, until the person leaves the tab. A row offers
+// from its row stays in its slot, as done, until the person leaves the tab. A row offers
 // Detail, Start and Complete where they apply; Start and Complete confirm with a short notice; the row and
 // Detail open the task's sheet; «+» opens «New task». A refused row action is said above the table.
 import {
@@ -110,12 +110,13 @@ const { data: projects } = useLive('task.project.list', { limit: 100, sort: 'nam
 
 const pill = (row: TaskOut) => row;
 const columns = computed<DataTableColumn<TaskOut>[]>(() => [
-  { key: 'number', label: t('task.columns.number'), sortable: true, minWidth: '11rem', filter: { type: 'text' } },
-  { key: 'title', label: t('task.columns.title'), sortable: true, priority: 1, minWidth: '10rem', filter: { type: 'text' } },
+  { key: 'title', label: t('task.columns.title'), sortable: true, minWidth: '10rem', filter: { type: 'text' } },
+  { key: 'number', label: t('task.columns.number'), sortable: true, priority: 6, minWidth: '11rem', filter: { type: 'text' } },
   {
     key: 'status',
     label: t('task.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     format: (_, row) => t(`task.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`task.status.${value}`) })) },
@@ -124,6 +125,7 @@ const columns = computed<DataTableColumn<TaskOut>[]>(() => [
     key: 'priority',
     label: t('task.columns.priority'),
     sortable: true,
+    priority: 4,
     cell: 'priority',
     format: (_, row) => t(`task.priority.${row.priority}`),
     filter: { type: 'select', options: PRIORITIES.map((value) => ({ value, label: t(`task.priority.${value}`) })) },
@@ -132,6 +134,7 @@ const columns = computed<DataTableColumn<TaskOut>[]>(() => [
     key: 'due_date',
     label: t('task.columns.due'),
     sortable: true,
+    priority: 3,
     cell: 'due',
     format: (_, row) => formatDay(row.due_date, locale.value),
     filter: { type: 'date' },
@@ -140,7 +143,7 @@ const columns = computed<DataTableColumn<TaskOut>[]>(() => [
     key: 'assignee_name',
     label: t('task.columns.assignee'),
     sortable: true,
-    priority: 20,
+    priority: 5,
     format: (_, row) => row.assignee_name ?? '—',
     filter: { type: 'text' },
   },
