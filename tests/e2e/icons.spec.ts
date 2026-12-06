@@ -4,7 +4,12 @@
 // any Iconify host, no icon fetched as a URL from our server and no failed request at all.
 import { type Page, expect, test } from '@playwright/test';
 
-import { A, login, psql, record, shot, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record, shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { createItem, type Item, listReady } from './demo-items';
 import { openApps } from './topbar';
 

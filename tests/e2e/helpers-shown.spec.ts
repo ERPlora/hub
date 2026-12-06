@@ -6,7 +6,12 @@
 // which Ionic also marks `.ion-page` and which holds the route's page and the presented dialogs.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, shown, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady, rowOf } from './demo-items';
 import { openApps } from './topbar';
 

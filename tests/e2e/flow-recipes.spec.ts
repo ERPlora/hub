@@ -9,8 +9,11 @@
 // A business has one automation per recipe: it is removed before each size and after the run.
 import { expect, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { confirmDialog, deleteRecipeFlow, OLDER_RECIPE as OLDER, RECIPE as REF, signedIn } from './flow-helpers';
-import { A, psql, shot, shown } from './helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 
 const FACTORY = 'Fill the gap when a customer cancels';

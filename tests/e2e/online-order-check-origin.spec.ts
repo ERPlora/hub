@@ -7,7 +7,11 @@
 
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, psql, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { endPhoneRun, newTableCode, type PhoneRun, runTable, sendFromTable, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkAtEachSize, stamp, tillReady } from './sale-helpers';

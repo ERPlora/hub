@@ -1,16 +1,12 @@
 // The short video of a task in a module's help window, the same in every module that declares one.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import {
-  A,
-  capture,
-  horizontalOverflow,
-  saveSessionForTheSweep,
-  settled,
-  signedInSpanish,
-  turnOffTurnedOn,
-  turnOnMissing,
-} from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { A } from './stack';
+import { settled } from './still';
 import { expectBarAction, pressHelp } from './topbar';
 
 /** The address the help's player opens for `video`, with the subtitles and the player in Spanish. */

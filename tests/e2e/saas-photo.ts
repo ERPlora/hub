@@ -3,7 +3,8 @@
 // table before the run and put back after.
 import { expect } from '@playwright/test';
 
-import { internalPut, psql } from './helpers';
+import { internalPut } from './internal-door';
+import { psql } from './psql';
 import { STACK } from './stack';
 
 export interface PhotoOfA {

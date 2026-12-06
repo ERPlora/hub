@@ -7,10 +7,10 @@ import { execFileSync } from 'node:child_process';
 
 import { expect, type Page, type Response } from '@playwright/test';
 
+import { HUB_DIR, REPO_DIR } from './paths';
 import { cleanupCommand, type Meta, observe, redact } from './assistant-battery';
 import { answers, box, card, panel, send } from './assistant-panel';
 import { seedCommand, seedSecrets } from './assistant-seed';
-import { HUB_DIR, REPO_DIR } from './helpers';
 import { STACK } from './stack';
 
 /** The checkout of the stack's SaaS (`E2E_SAAS_DIR`). */

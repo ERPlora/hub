@@ -4,8 +4,11 @@
 // second copy of that screen in the history. On the Automations editor it asks first when something is unsaved.
 import { type Page, expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { login, saveSessionForTheSweep } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 import { createItem, listReady } from './demo-items';
-import { A, capture, login, saveSessionForTheSweep, shown, THREE_SIZES } from './helpers';
 import { openApps } from './topbar';
 
 function bar(page: Page) {

@@ -1,6 +1,6 @@
 // ERPlora's support as the stack's SaaS has it: what it keeps of a person's conversation, and an agent's answer, kept
 // there as the one their mail brings and told to the Hub by the SaaS's own worker pass.
-import { MAIL_DIR } from './helpers';
+import { MAIL_DIR } from './saas-sign-in';
 import { inErplora } from './whatsapp-helpers';
 
 const START = `import json, os, uuid

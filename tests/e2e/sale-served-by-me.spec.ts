@@ -8,7 +8,13 @@
 // and linked back after it.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, shown, THREE_SIZES, untilStill } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { cleanSales, newestSaleOf, openTillCart, stamp } from './sale-helpers';

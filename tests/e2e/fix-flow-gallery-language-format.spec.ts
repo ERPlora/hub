@@ -4,7 +4,10 @@
 // English cards read «100,00 €», «18:00» and «Big sale» between Spanish quotes. Seen in the three sizes the fleet checks.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, login, saveSessionForTheSweep, shown, signedInSpanish, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 
 const KEY = 'fix-flow-gallery-language-format';
 

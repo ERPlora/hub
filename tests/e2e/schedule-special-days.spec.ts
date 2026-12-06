@@ -6,8 +6,13 @@
 // creates is named «E2E …», on dates of next year (picked in the calendar) or of 2099, and removed after the file.
 import { expect, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { dayAsShown, pickDay, pickTime } from './date-time-fields';
-import { A, api, login, psql, shot, shown } from './helpers';
 import { cleanupExceptions, listsReady, noHorizontalScroll, TAG, VIEWPORTS } from './schedule-helpers';
 import { rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';

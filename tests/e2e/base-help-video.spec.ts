@@ -1,7 +1,9 @@
 // Inventory's help plays its own video from YouTube, so unlike base-help.spec.ts this spec reaches the real player.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, settled } from './helpers';
+import { capture } from './captures';
+import { A } from './stack';
+import { settled } from './still';
 import {
   embed,
   expectSixteenByNine,

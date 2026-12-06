@@ -5,7 +5,10 @@
 //   - PRICING-F17: «Delete» in the rule's «⋮» asks first and the rule goes, its code free again.
 import { expect, test } from '@playwright/test';
 
-import { A, capture, login, psql, saveSessionForTheSweep } from './helpers';
+import { capture } from './captures';
+import { login, saveSessionForTheSweep } from './login';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   cleanPricing,
   CODE,

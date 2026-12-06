@@ -17,7 +17,7 @@
 // flow: BASE-F14 BASE-F16 BASE-F18 BASE-F19 BASE-F23 BASE-F24 BASE-F25 BASE-F26
 import { expect, type Page, test } from '@playwright/test';
 
-import { expectSwitch, flipApp } from './apps-switch-helpers';
+import { appRow, expectSwitch, flipApp } from './apps-switch-helpers';
 import {
   everyApp,
   GRATIS,
@@ -36,19 +36,13 @@ import {
   VIEWPORTS,
   writeApps,
 } from './base-app-activation-helpers';
-import {
-  A,
-  api,
-  appRow,
-  capture,
-  horizontalOverflow,
-  psql,
-  shot,
-  shown,
-  signedInSpanish,
-  testid,
-  untilStill,
-} from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { signedInSpanish } from './login';
+import { horizontalOverflow, shown, testid } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { openInside } from './router';
 import { menuApps } from './topbar';
 import { ensureIssuer, issuedIds } from './invoice-helpers';

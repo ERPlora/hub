@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { shown } from './helpers';
+import { shown } from './page-on-view';
 
 /** On the till with a check on screen: «Charge» pressed. Returns its Charge sheet, open. */
 export async function openCharge(page: Page): Promise<Locator> {

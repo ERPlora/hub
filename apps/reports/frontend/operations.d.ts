@@ -153,12 +153,20 @@ export interface ReportPeriodIn extends PeriodIn {
   id: string;
 }
 
+/** The chat's call a block is asked from: the continuation of the chat's turn and the call's id. */
+export interface ForCallIn {
+  continuation: string;
+  call_id: string;
+}
+
 export interface BlockRunIn {
   report_id: string;
   /** The block to change; none for a new block. */
   block_id?: string | null;
   request: string;
   sources: SourceIn[];
+  /** The chat's call it is asked from; none from elsewhere. */
+  for_call?: ForCallIn | null;
 }
 
 export interface BlockRefIn {

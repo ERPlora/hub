@@ -6,8 +6,9 @@
 // flow: BASE-F18 REDSYS-F01 REDSYS-F02 REDSYS-F03 REDSYS-F04 REDSYS-F05 REDSYS-F08
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { flipApp } from './apps-switch-helpers';
-import { APP_SET_UP_MS, appRow, shown, testid } from './helpers';
+import { appRow, flipApp } from './apps-switch-helpers';
+import { APP_SET_UP_MS } from './app-commands';
+import { shown, testid } from './page-on-view';
 import { paidNotice, sentToRedsys, standInForRedsys, TEST_KEY, TEST_MERCHANT } from './redsys-payments';
 import { restaurantOnSaas, type SaasOwner } from './saas-owner';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';

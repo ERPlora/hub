@@ -2,7 +2,10 @@
 // with its figure or its sentence under it, as «Files» does; from the tablet up the figure stays beside the name.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, hostPage, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { hostPage, signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { splitWords } from './words';
 
 const PHONES = [

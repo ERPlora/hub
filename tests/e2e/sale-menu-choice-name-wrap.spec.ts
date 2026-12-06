@@ -6,7 +6,11 @@
 // What a run makes — products `E2E-SMW-<run>-…` and its menu «e2e Wrap Menu …» — goes.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, hostPage, login, psql, saveSessionForTheSweep, shown } from './helpers';
+import { capture } from './captures';
+import { hostPage, login, saveSessionForTheSweep } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { post } from './service-helpers';

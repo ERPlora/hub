@@ -1,7 +1,7 @@
 // Sales' help shows the short video of a task where its steps are read, as Inventory's does (base-help-video.spec.ts).
 import { type BrowserContext, type Page, test } from '@playwright/test';
 
-import { A } from './helpers';
+import { A } from './stack';
 import { expectTaskVideo, helpVideoPage, leaveHelpVideoPage, openTask } from './help-video-helpers';
 import { THREE_SIZES_TALL_TABLET } from './screen';
 

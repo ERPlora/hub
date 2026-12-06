@@ -7,7 +7,8 @@ import { crc32, deflateSync } from 'node:zlib';
 
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { api, shown, testid } from './helpers';
+import { api } from './hub-api';
+import { shown, testid } from './page-on-view';
 
 /** The real files of the preview's unit tests (hub#578): a JSON, an .xlsx of two sheets and a .docx written by an
  *  office suite, whose text carries `<script>` and `onerror` as words. */

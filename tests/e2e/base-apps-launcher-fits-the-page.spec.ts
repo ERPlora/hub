@@ -5,7 +5,11 @@
 // sizes, with a screenshot at each.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, signedInSpanish, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { signedInSpanish } from './login';
+import { A } from './stack';
+import { untilStill } from './still';
 import {
   CHROME_LANDSCAPE,
   expectWindowOnScreen,

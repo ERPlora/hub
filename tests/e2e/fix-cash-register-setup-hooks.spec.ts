@@ -12,8 +12,15 @@
 // open per business), as cash-register-shift.spec.ts does.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { type Credentials, EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { forgetSessions } from './cash-session-helpers';
-import { A, api, type Credentials, EMPLOYEE, horizontalOverflow, login, psql, shot, shown, untilStill } from './helpers';
 import { boardShown, boardWidget, panelError, panelTitle, panelValue, setupRow, spanishOnTheHome, unfoldedTo } from './home-helpers';
 import { VIEWPORTS } from './inventory-helpers';
 import { stamp } from './sale-helpers';

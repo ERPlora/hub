@@ -6,8 +6,8 @@
 // flow: ONLINE_ORDER-F10 ONLINE_ORDER-F11 ONLINE_ORDER-F12 ONLINE_ORDER-F13 ONLINE_ORDER-F14 ONLINE_ORDER-F15 ONLINE_ORDER-F16
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { flipApp } from './apps-switch-helpers';
-import { appRow, shown, testid } from './helpers';
+import { appRow, flipApp } from './apps-switch-helpers';
+import { shown, testid } from './page-on-view';
 import {
   addDishAndOpenTheOrder,
   deliverTo,

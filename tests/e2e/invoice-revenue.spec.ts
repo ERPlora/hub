@@ -5,7 +5,11 @@
 // Every size leaves its capture with nothing past the right edge. What it issues is deleted after it (`cleanInvoices`).
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { cleanInvoices, FLOW_VIEWPORTS, issueByHand, readyToInvoice } from './invoice-helpers';
 
 const CUSTOMER = 'e2e FOSTER FOOD ESPAÑA, S.A.';
