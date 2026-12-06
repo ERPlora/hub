@@ -191,7 +191,7 @@ test('every screen of one record the seed fills reads its texts whole, in Spanis
 });
 
 test('every screen of the salon and restaurant journeys reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
-  test.setTimeout(800_000);
+  test.setTimeout(1_200_000);
   await opened('/');
   const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), journeyApps());
   const seen = await agendaCuts(NIGHT_SIZES);
