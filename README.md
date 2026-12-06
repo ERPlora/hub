@@ -101,9 +101,10 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   argumento que no sea `--spec tests/e2e/<nombre>.spec.ts`; 3 si ya corre otro humo en esa carpeta.
 - **Entrar en el humo**: un test se marca solo después de pasar 3 veces seguidas con este comando. Uno que falla sin
   nada roto frenaría todos los cambios: se queda fuera y, si es un fallo de verdad, va a su issue.
-- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en cada push, dentro del check `test / test`
-  que exige `main`, con la pila montada en el runner (el SaaS de su `origin/main` en `../saas`, las imágenes en
-  `../blueprints` y Postgres con `compose.yaml`). Un test `@smoke` en rojo deja el check en rojo y la PR no se fusiona.
+- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en cada push (salvo en la rama que solo
+  cambia ficheros propios del servidor; abajo, «Despliegue»), dentro del check `test / test` que exige `main`, con
+  la pila montada en el runner (el SaaS de su `origin/main` en `../saas`, las imágenes en `../blueprints` y Postgres
+  con `compose.yaml`). Un test `@smoke` en rojo deja el check en rojo y la PR no se fusiona.
   Los grupos entran de uno en uno, tras tres pasadas seguidas en verde del job, y el job los nombra con `--spec`: hoy,
   entrar, las sesiones, los permisos de un empleado, la separación entre negocios y la suspensión por impago; cobrar
   en el TPV, la caja y la impresión del ticket; el ticket con su QR, la factura y VeriFactu; la cocina y las mesas
@@ -585,7 +586,11 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`),
    en los trozos que hagan falta; cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
-   `select` de `test.yml`). `main` y `pre` corren siempre la suite entera antes de desplegar.
+   `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos, Vitest y el build) y el
+   humo de navegador: no corren en una rama que solo cambia ficheros propios del servidor (su Python, los
+   catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest (los `apps.py`, el Python de `base/`,
+   `config/` y los módulos que leen las claves del `.env` de la e2e). El check sale verde con esos dos saltados
+   solo si los saltó la selección. La cola de fusión, `main` y `pre` corren siempre todo.
 2. Si `pre` avanzó, se integra `origin/pre` en la rama y se vuelve a empujar.
 3. Con el check en verde, `git push origin <rama>:pre` (fast-forward): `deploy.yml` prueba, construye
    la imagen y la despliega en pre; si estaba apagada, la enciende. Sin release: las releases son de

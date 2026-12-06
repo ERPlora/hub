@@ -350,4 +350,4 @@ jobs:
             echo "::error::not every test job passed:$failed"
             exit 1
           fi
-          echo "every test job passed${SKIPPED_BY_SELECTION:+, but $SKIPPED_BY_SELECTION, which the branch does not reach}"
+          echo "every test job passed${SKIPPED_BY_SELECTION:+ (skipped by select: $SKIPPED_BY_SELECTION)}"
