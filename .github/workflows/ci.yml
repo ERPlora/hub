@@ -2,8 +2,9 @@ name: ci
 
 # Every push to a working branch runs the tests (test.yml), with the same check as deploy.yml:
 # "test / test". Its pytest compares the branch with origin/main and runs only the tests of the apps
-# it changes, when it changes nothing else. The merge queue runs them once more for each change, on top
-# of what entered main before it, with the whole suite: the event merge_group, which gives no base.
+# it changes, when it changes nothing else, and it skips the frontend and the browser smoke when the
+# branch changes only the server's own files. The merge queue runs them once more for each change, on top
+# of what entered main before it, with everything: the event merge_group, which gives no base.
 # main and pre run the whole suite in deploy.yml, before they deploy.
 
 on:
