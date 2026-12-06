@@ -3,7 +3,7 @@
 // today's (`table_rows` in apps/table/queries/floor.py); one within `RESERVED_LEAD`, so its table is Reserved, and one
 // of the afternoon, whose hour reads differently in 12 h; never a time gone, which the book refuses. In the last minutes
 // of the day no such time is left, and the test waits for midnight (`untilMidnight`), the days it books on being open
-// beforehand (`bookingDays`).
+// beforehand (`bookingDays`). The Reservations book's specs read the same clock (`wallTime`, `startAfter`).
 
 /** A day of the business: its date and its weekday (0 = Monday, as the slots count). */
 export interface BookingDay {
@@ -63,6 +63,19 @@ export function bookingTimes(now: Date): BookingTimes | null {
   if (soon > LAST_START) return null;
   const day = { date, weekday: weekdayOf(date) };
   return { soon: { ...day, time: clock(soon) }, evening: { ...day, time: clock(soon >= NOON ? soon : EVENING) } };
+}
+
+/** The business's wall clock at `at`, to the minute, as a reservation keeps it. */
+export function wallTime(at: Date): WallTime {
+  const { date, minutes } = wall(at);
+  return { date, time: clock(Math.floor(minutes)), weekday: weekdayOf(date) };
+}
+
+/** The first start of the book's 5-minute grid at least `minutes` after `now`, with the day of that start: past
+ *  23:55 it is tomorrow's. Madrid's offset is whole hours, so the grid of the instant is the grid of its wall clock. */
+export function startAfter(now: Date, minutes: number): WallTime {
+  const grid = 5 * MINUTE;
+  return wallTime(new Date(Math.ceil((now.getTime() + minutes * MINUTE) / grid) * grid));
 }
 
 /** Milliseconds from `now` to the business's next midnight. */

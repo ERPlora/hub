@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 
 import { pickDay, pickTime } from './date-time-fields';
 import { A, api, shown } from './helpers';
-import { bookByApi, openTheBookAroundTheFile, SENTINEL, shots, SOON, SOON_TIME, TAG, TODAY } from './reservation-book-helpers';
+import { bookByApi, DAYS, openTheBookAroundTheFile, SENTINEL, shots, SOON, TAG, TODAY } from './reservation-book-helpers';
 import { ownerPage, rowAction } from './service-helpers';
 
 openTheBookAroundTheFile();
@@ -36,7 +36,7 @@ test('Availability: the day’s occupancy, a blocked date and a slot added and r
     });
 
     // A slot on a weekday the run left free, then removed.
-    const free = [0, 1, 2, 3, 4, 5, 6].find((day) => day !== TODAY.weekday && day !== SOON.weekday)!;
+    const free = [0, 1, 2, 3, 4, 5, 6].find((weekday) => DAYS.every((day) => day.weekday !== weekday))!;
     await view.locator('[data-testid=reservation-availability-slots-add]').click();
     const slotForm = page.locator('[data-testid=reservation-slot-form]');
     await slotForm.locator('[data-testid=reservation-slot-form-day_of_week]').click();
@@ -103,7 +103,7 @@ test('Settings: with «Confirm new reservations automatically» a new reservatio
     await shots(page, 'RESERVATION-F04', async () => {
       await expect(toggle).toHaveAttribute('aria-checked', 'true');
     });
-    const born = await bookByApi(context, `${TAG} Auto`, SOON_TIME);
+    const born = await bookByApi(context, `${TAG} Auto`, SOON);
     expect(born.status).toBe('confirmed');
   } finally {
     await api(context, A, 'POST', '/reservation/settings', { auto_confirm: false });
