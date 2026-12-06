@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { A, login, shown } from './helpers';
 import { cleanInvoices, openDialog, snapshotSeries } from './invoice-helpers';
-import { liveStreamsSettled, watchLiveStreams } from './live-streams';
+import { decodeSubs, isLiveStream, liveStreamsSettled, watchLiveStreams } from './live-streams';
 import { stamp } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 
@@ -39,9 +39,13 @@ for (const [index, size] of THREE_SIZES.entries()) {
     const prefix = `E2EL${index}${RUN}`.slice(0, 16);
     const code = `${prefix}X`;
     const streams = await openSeries(page, size);
+    const searched = page.waitForRequest(
+      (request) => isLiveStream(request.url()) && JSON.stringify(decodeSubs(request.url())).includes(prefix),
+    );
     await shown(page).locator('[data-testid=invoice-series-search] input').fill(prefix);
-    await expect(shown(page).locator('[data-testid=invoice-series-empty]')).toBeVisible();
+    await searched;
     await liveStreamsSettled(streams);
+    await expect(shown(page).locator('[data-testid=invoice-series-empty]')).toBeVisible();
     const opened = streams.length;
 
     await shown(page).locator('[data-testid=invoice-series-add]').click();
