@@ -2,45 +2,27 @@
 // time and calendar day is the BUSINESS's, not the device's: a manager checking the shop from abroad sees
 // the day the employee clocked in. Each takes that zone (`useBusinessZone`, hub#779), required so that no
 // screen forgets it: `undefined` until the business answers, and `Intl` then uses the device's, never a
-// zone written here. Durations come from the server in seconds, as of its `as_of`, and run on from there
-// with the page's clock.
+// zone written here. A time is painted as the reader's language writes it (`formatTimeOfDay`), the text the
+// correction's time field shows. Durations come from the server in seconds, as of its `as_of`, and run on from
+// there with the page's clock.
+import { formatTimeOfDay } from '@erplora/ui/components';
+
+import { wallClockIn } from '../../../../base/frontend/lib/zone';
 
 type Zone = string | undefined;
 
+/** The reader's language and the business's zone a time is painted in. */
+export interface Clock {
+  locale: string;
+  timeZone: Zone;
+}
+
 const DASH = '—';
 
-interface Parts {
-  year: string;
-  month: string;
-  day: string;
-  hour: string;
-  minute: string;
-}
-
-/** Built once per zone: every row of a table asks for one. */
-const partsFormats = new Map<Zone, Intl.DateTimeFormat>();
-
-function partsFormat(timeZone: Zone): Intl.DateTimeFormat {
-  let found = partsFormats.get(timeZone);
-  if (!found) {
-    found = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    partsFormats.set(timeZone, found);
-  }
-  return found;
-}
-
-function partsOf(ms: number, timeZone: Zone): Parts {
-  const out: Record<string, string> = {};
-  for (const part of partsFormat(timeZone).formatToParts(new Date(ms))) if (part.type !== 'literal') out[part.type] = part.value;
-  return { year: out.year, month: out.month, day: out.day, hour: out.hour === '24' ? '00' : out.hour, minute: out.minute };
+/** `YYYY-MM-DD` and `HH:MM` of an instant on the business clock. */
+function wallOf(ms: number, timeZone: Zone): { day: string; time: string } {
+  const wall = wallClockIn(timeZone, ms);
+  return { day: wall.slice(0, 10), time: wall.slice(11) };
 }
 
 const readable = (iso: string | null | undefined): number | null => {
@@ -52,12 +34,11 @@ const readable = (iso: string | null | undefined): number | null => {
 const whole = (n: number): number => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 
-/** Business wall-clock `HH:MM` of an instant; `''` when it is missing or unreadable. */
-export function formatTime(iso: string | null | undefined, timeZone: Zone): string {
+/** The business time of an instant («5:30 PM», «17:30»); `''` when it is missing or unreadable. */
+export function formatTime(iso: string | null | undefined, clock: Clock): string {
   const ms = readable(iso);
   if (ms === null) return '';
-  const p = partsOf(ms, timeZone);
-  return `${p.hour}:${p.minute}`;
+  return formatTimeOfDay(wallOf(ms, clock.timeZone).time, clock.locale);
 }
 
 /** Seconds as `h:mm` (`27120` → `7:32`). */
@@ -90,39 +71,36 @@ export function formatDay(day: string, locale: string): string {
 
 /** Business `YYYY-MM-DD` of an instant. */
 export function localDate(iso: string, timeZone: Zone): string {
-  const p = partsOf(Date.parse(iso), timeZone);
-  return `${p.year}-${p.month}-${p.day}`;
+  return wallOf(Date.parse(iso), timeZone).day;
 }
 
-/** The business day and time of an instant («sáb, 21 nov · 21:00»); `—` when missing. */
-export function formatDayTime(iso: string | null | undefined, locale: string, timeZone: Zone): string {
+/** The business day and time of an instant («sáb, 21 nov · 21:00», «Sat, Nov 21 · 9:00 PM»); `—` when missing. */
+export function formatDayTime(iso: string | null | undefined, clock: Clock): string {
   const ms = readable(iso);
   if (ms === null) return DASH;
-  const p = partsOf(ms, timeZone);
-  return `${formatDay(`${p.year}-${p.month}-${p.day}`, locale)} · ${p.hour}:${p.minute}`;
+  const { day, time } = wallOf(ms, clock.timeZone);
+  return `${formatDay(day, clock.locale)} · ${formatTimeOfDay(time, clock.locale)}`;
 }
 
-/** `HH:MM`, with the day when it is not the day of the clock-in (a night shift); `—` when missing. */
-export function timeOfDay(iso: string | null | undefined, workDate: string, locale: string, timeZone: Zone): string {
+/** The business time, with the day when it is not the day of the clock-in (a night shift); `—` when missing. */
+export function timeOfDay(iso: string | null | undefined, workDate: string, clock: Clock): string {
   const ms = readable(iso);
   if (ms === null) return DASH;
-  const p = partsOf(ms, timeZone);
-  const time = `${p.hour}:${p.minute}`;
-  if (`${p.year}-${p.month}-${p.day}` === workDate) return time;
-  const day = new Intl.DateTimeFormat(locale, { timeZone, day: '2-digit', month: '2-digit' }).format(new Date(ms));
-  return `${time} (${day})`;
+  const { day, time } = wallOf(ms, clock.timeZone);
+  const shown = formatTimeOfDay(time, clock.locale);
+  if (day === workDate) return shown;
+  const date = new Intl.DateTimeFormat(clock.locale, { timeZone: clock.timeZone, day: '2-digit', month: '2-digit' }).format(new Date(ms));
+  return `${shown} (${date})`;
 }
 
 /** The value of a `datetime-local` field showing an instant in business time. */
 export function toLocalInput(iso: string, timeZone: Zone): string {
-  const p = partsOf(Date.parse(iso), timeZone);
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  return wallClockIn(timeZone, Date.parse(iso));
 }
 
 /** The business month `YYYY-MM` of an instant. */
 export function monthOf(ms: number, timeZone: Zone): string {
-  const p = partsOf(ms, timeZone);
-  return `${p.year}-${p.month}`;
+  return wallClockIn(timeZone, ms).slice(0, 7);
 }
 
 /** `count` months ending at `month`, newest first (49 = this month and the four years the law keeps). */

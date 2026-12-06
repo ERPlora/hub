@@ -20,7 +20,7 @@ import {
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonNote } from '@ionic/vue';
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
 import DayBar from '../components/DayBar.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -29,7 +29,8 @@ import StepDialog, { type StepKind } from '../components/StepDialog.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { formatShortDate, formatTime, todayIn, wallNowIn } from '../lib/clock';
+import { useWallNow } from '../../../../base/frontend/lib/zone';
+import { formatShortDate, formatTime, todayIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
 import type { ReservationOut, ReservationStatus } from '../operations/reservations';
@@ -51,18 +52,11 @@ const seesContact = computed(() => session.can(CUSTOMER_CONTACT));
 
 const { data: settings } = useLive('reservation.settings.get', {});
 const zone = computed(() => settings.value?.timezone ?? FALLBACK_ZONE);
-const clock = shallowRef(new Date());
-let ticker: ReturnType<typeof setInterval> | null = null;
-onMounted(() => {
-  ticker = setInterval(() => (clock.value = new Date()), 60_000);
-});
-onBeforeUnmount(() => {
-  if (ticker) clearInterval(ticker);
-});
-const today = computed(() => todayIn(zone.value, clock.value));
-const now = computed(() => wallNowIn(zone.value, clock.value).slice(11, 16));
+const wall = useWallNow(() => zone.value);
+const today = wall.today;
+const now = computed(() => wall.now.value.slice(11, 16));
 
-const day = ref(todayIn(FALLBACK_ZONE, clock.value));
+const day = ref(todayIn(FALLBACK_ZONE));
 const dayTouched = ref(false);
 watch(today, (value) => {
   if (!dayTouched.value) day.value = value;

@@ -84,7 +84,7 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   // The country and its currency, as erplora.com registered the business; nothing to type.
   await expect(rowValue(page, 'country')).toHaveText('Spain');
   await expect(rowValue(page, 'currency')).toHaveText('EUR · Euro');
-  await expect(rowValue(page, 'timezone')).toHaveText(/^Europe\/Madrid · \d\d:\d\d$/);
+  await expect(rowValue(page, 'timezone')).toHaveText(/^Europe\/Madrid · \d{1,2}:\d\d\s[AP]M$/);
   await expect(rowValue(page, 'language')).toHaveText('Spanish');
   await expect(registeredCard(page)).toBeVisible();
   await expect(registeredCard(page).locator('ion-input, ion-select, input, select')).toHaveCount(0);

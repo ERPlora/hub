@@ -219,11 +219,12 @@ describe('ListDetailPage', () => {
     expect(s.summary()[1]).toBe('Deleted group');
   });
 
-  it('a list that does not exist says so, with Back', async () => {
+  it('a list that does not exist says so, and the way back is the bar’s Back alone', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(s.subId(LIST), 'pricing.price_list_not_found'));
     await flush();
     expect(s.find('pricing-detail-not-found').text()).toContain('This price list does not exist');
+    expect(s.find('pricing-detail-not-found').find('ion-button').exists()).toBe(false);
     expect(s.wrapper.findComponent(DataTable as unknown as Component).exists()).toBe(false);
   });
 

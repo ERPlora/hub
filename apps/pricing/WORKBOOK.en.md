@@ -165,8 +165,8 @@ fit, the value and what it applies to are the last to leave.
   actions.
 
 #### Price list (detail)
-<!-- from WORKBOOK.md sha256:df938c80d503 -->
-It opens from the row and has **Back**; its title is the price list's name. At the top, the price list:
+<!-- from WORKBOOK.md sha256:1b16321a7914 -->
+It opens from the row and the bar's back arrow goes back to **Price Lists**; its title is the price list's name. At the top, the price list:
 **Code** with the tag **General**, **Customer group** ("Everybody" on the general one), **Currency**,
 **Tax**, **Validity** and **Status**, and in the bar **Edit**, **Make general**, **Deactivate /
 Activate** and **Delete**, the bin (whichever applies; with the same confirmations as in the table). Deleting it goes
@@ -186,7 +186,7 @@ quantity are the last to leave.
   confirmation).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:13a232756554 -->
+<!-- from WORKBOOK.md sha256:587bcd5a75e3 -->
 
 | State | What the person sees |
 |---|---|
@@ -196,7 +196,7 @@ quantity are the last to leave.
 | Reconnecting | What is painted stays; a strip says "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if they get there through another door, "You do not have permission". |
-| Price list that does not exist | The detail says "This price list does not exist" with **Back**. |
+| Price list that does not exist | The detail says "This price list does not exist"; the bar's back arrow goes back to **Price Lists**. |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:abbfb5021605 -->
@@ -315,7 +315,7 @@ deactivating it.", "That price list is already deactivated.", "That price list i
 Involved: none
 
 ### PRICING-F06 See the prices of a price list
-<!-- from WORKBOOK.md sha256:35198fb76c6c -->
+<!-- from WORKBOOK.md sha256:cded125a0f4f -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee, assistant
 Screen: Price list (detail)
@@ -326,7 +326,7 @@ In: the price list's prices; of a product, its name, SKU, unit and catalog price
 Inventory, up to date; of a service, its name.
 Out: nothing. Through the API and the assistant, also the prices of a product or a service in every price
 list.
-If it fails: "This price list does not exist" with **Back**.
+If it fails: "This price list does not exist".
 Involved: Inventory, Services
 
 ### PRICING-F07 Put the price of a product or a service in a price list

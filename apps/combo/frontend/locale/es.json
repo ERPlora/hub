@@ -68,7 +68,6 @@
       "photoNotSaved": "El menú se ha guardado, pero la foto no: {reason}"
     },
     "builder": {
-      "back": "Todos los menús",
       "serviceWarning": "Este menú se factura como un único servicio: una sola línea a su tipo de IVA, tributen como tributen sus componentes.",
       "goodsWarning": "Este menú se factura como entrega de bienes: su precio se repartirá entre los componentes que añadas, una línea por cada uno.",
       "notOnTill": "Todavía no sale en el TPV",

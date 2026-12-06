@@ -100,7 +100,7 @@ gallery**, with ready-made automations to start from and the ones other apps bri
 and each row open the editor, and **How does this work?** opens the guide.
 
 #### What it shows, from top to bottom
-<!-- from WORKBOOK.md sha256:07894db181e9 -->
+<!-- from WORKBOOK.md sha256:3d0d4e13ae08 -->
 Menu **Automations**, a single entry. From top to bottom:
 
 - The **New automation** button, top right: only its **+**, with its name on hover.
@@ -124,7 +124,8 @@ Menu **Automations**, a single entry. From top to bottom:
   does anything. It has the **How does this work?** button and the cards in "Any business", "Hair and beauty"
   and "Bars and restaurants"; below, a **Comes with …** section for each app that brings ready-made
   automations (today, "Appointments", "Online booking" and "WhatsApp inbox"), with its cards, their state
-  ("Active", "Paused", "New version") and **Turn it on**, **Pause it**, **See it** and **Restore the factory
+  ("Active", "Paused", "New version", each label on a single line at the three sizes: what gives way is the card's
+  text) and **Turn it on**, **Pause it**, **See it** and **Restore the factory
   one** (FLOW-F33 to F35); at the end, the line of what is missing ("Some automations are hidden: they need
   Tasks.") (FLOW-F04).
 
@@ -149,10 +150,10 @@ back to the list; if there are unsaved changes, it asks first. Header: the name 
   stopped by an error in a step carries **Resume from the step that failed** (FLOW-F24).
 
 #### Guide
-<!-- from WORKBOOK.md sha256:fdc6a89d7568 -->
+<!-- from WORKBOOK.md sha256:3559a7b4c3e8 -->
 The gallery's **How does this work?** button. "How automations work", with five sections: "What an
 automation is", "Your first automation, step by step", "Permissions: why you have to say yes", "How to
-know whether it worked" and "What it cannot do yet". **Back to the automations** goes back (FLOW-F08).
+know whether it worked" and "What it cannot do yet". The bar's back arrow goes back to the automations (FLOW-F08).
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:b9c8d764e072 -->
@@ -356,7 +357,7 @@ If it fails: the message in red at the top; the row stays.
 Involved: FLOW-F02, FLOW-F16, FLOW-F23
 
 ### FLOW-F08 Read the guide
-<!-- from WORKBOOK.md sha256:5af1fcb3610e -->
+<!-- from WORKBOOK.md sha256:c885c204cf5b -->
 Status: done (screen)
 Actor: owner, administrator
 Screen: Guide
@@ -366,7 +367,7 @@ Steps:
 2. Read the five sections. "What it cannot do yet" says what is really missing: branches, counting back
    from a date of the notice, that messages to a customer only go by WhatsApp (not by email), and that the
    assistant only writes drafts.
-3. **Back to the automations** goes back.
+3. The bar's back arrow goes back to the automations.
 In: nothing; the texts are inside the app.
 Out: nothing saved.
 If it fails: it reads nothing of the business; without permission, "You do not have permission".
@@ -425,7 +426,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:513d42aa3f1f -->
+<!-- from WORKBOOK.md sha256:340c6bf28f96 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -499,7 +500,10 @@ Steps:
 In: the actions and queries of the active apps, the last real notice of that kind and what the previous
 steps leave. Data are named in the screen's language ("Sale number", "Customer phone") and with the word of the
 app they belong to ("Section", as in Sales & POS; "Override", as in Schedule), never with their internal name;
-so are the actions and the queries ("Create an opening hours override", never an "exception").
+so are the actions and the queries ("Create an opening hours override", never an "exception"). A piece of data
+whose name means something else in another app goes by its own app's word, what a step leaves too: who an email was
+sent to is "To" (in Spanish «Para», as in any mail program, never the «Hasta» of a range of dates), and the order of
+the email conversations and of a category or a role is "Order" (in Spanish «Orden», never the «Pedido» of a sale).
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of

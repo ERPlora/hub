@@ -5,9 +5,8 @@
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 
 import FlowEditor from '../components/FlowEditor.vue';
 import LoadingNote from '../components/LoadingNote.vue';
@@ -20,7 +19,6 @@ import { takeSaved } from '../lib/justSaved';
 
 provideBusinessClock();
 const route = useRoute();
-const router = useRouter();
 const t = useT();
 // The route's `:id` (the last segment of the address, as the tests' catch-all route gives it too).
 const id = String(route.params.id ?? route.path.split('/').filter(Boolean).at(-1) ?? '');
@@ -55,21 +53,13 @@ const title = computed(() => flow.value?.name || t('flow.unnamed'));
       :status="detail.status.value"
       :error="detail.error.value"
     />
-    <div
+    <InlineFeedback
       v-if="missing"
+      tone="warning"
       data-testid="flow-editor-missing"
     >
-      <InlineFeedback tone="warning">
-        {{ $t('flow.editor.notFound') }}
-      </InlineFeedback>
-      <IonButton
-        fill="outline"
-        mode="md"
-        @click="router.push('/flow/automations')"
-      >
-        {{ $t('flow.guide.back') }}
-      </IonButton>
-    </div>
+      {{ $t('flow.editor.notFound') }}
+    </InlineFeedback>
     <LoadingNote
       v-else-if="!initial && !blocked"
       data-testid="flow-editor-loading"

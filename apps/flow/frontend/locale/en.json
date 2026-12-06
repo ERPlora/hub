@@ -206,7 +206,6 @@
     },
     "guide": {
       "title": "How automations work",
-      "back": "Back to the automations",
       "what": {
         "title": "What an automation is",
         "body": "A rule that runs on its own: when something happens in your business (a sale is charged, a customer is created), at a time (every day at 9) or when you press Run, it does its steps in order — leave a task, write a note on a card — without anybody in front of it."
@@ -3144,6 +3143,20 @@
       "saved_at": "Saved at",
       "report_id": "Report",
       "saved_by": "Saved by"
+    },
+    "fieldsOf": {
+      "email_inbox__conversation": {
+        "order": "Order"
+      },
+      "email_inbox__message": {
+        "to": "To"
+      },
+      "inventory__category": {
+        "order": "Order"
+      },
+      "staff__role": {
+        "order": "Order"
+      }
     },
     "choices": {
       "action": {

@@ -12,9 +12,9 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
-import { parse } from 'vue/compiler-sfc';
 
 import { findingsByApp, HUB, hubFrontends } from './__tests__/frontend-sources';
+import { elements, ELEMENT, INTERPOLATION, propOf, type TemplateNode, templateRoot, TEXT } from './__tests__/template-ast';
 import { NO_CLOCK } from '../../vitest.load';
 
 const RETRY = '«Try again» has no icon of its own (a refresh arrow reloads)';
@@ -36,7 +36,6 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
     'a globe names the web: no icon says «Use my current location»',
   'apps/cash_register/frontend/components/SettingsCard.vue#cash-register-settings-save': SUBMIT,
   'apps/combo/frontend/components/CourseCard.vue#`${prefix}-bulk`': 'beside «Add» (one choice), a «+» does not say «Add several»',
-  'apps/combo/frontend/pages/MenuBuilderPage.vue#combo-builder-back': NAVIGATION,
   'apps/customer/frontend/components/CustomerSearch.vue#customer-search-quick-add': 'it names the customer it creates from what was typed',
   'apps/customer/frontend/components/CustomerSearch.vue#customer-search-trigger':
     'a picker that shows the customer chosen (a datum), or «Assign customer» while there is none, as a field does',
@@ -48,7 +47,6 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
     'the panel holds another «+» («Insert data»): this one keeps its words',
   'apps/flow/frontend/components/RecipeShelf.vue#`flow-recipe-restore-${recipe.ref}`':
     '«Restore the factory one» has no icon of its own (a refresh arrow reloads)',
-  'apps/flow/frontend/pages/GuidePage.vue#flow-guide-back': NAVIGATION,
   'apps/invoice/frontend/components/SheetLinesEditor.vue#`sheet-add-${add.kind}`':
     'three adds side by side under the table: a «+» alone would not say whether it adds an item, a section or a note',
   'apps/invoice/frontend/components/SheetTemplatePicker.vue#sheet-template':
@@ -112,35 +110,12 @@ const NAMED_SQUARE =
   'a button that is only its icon carries `aria-label` and `title` with its label, and its icon in slot="icon-only" ' +
   '(or, if it sizes its own square, it is in OWN_SQUARE with the reason)';
 
-const ELEMENT = 1;
-const TEXT = 2;
-const INTERPOLATION = 5;
-const ATTRIBUTE = 6;
-const DIRECTIVE = 7;
-
 const ION_BUTTONS = new Set(['ion-button', 'IonButton']);
 const BUTTONS = new Set([...ION_BUTTONS, 'button', 'ion-fab-button', 'IonFabButton']);
 /** What makes a `<button>` or an `ion-fab-button` something other than an action: it opens what it controls, picks an
  *  option or says where one is. */
 const NOT_ACTIONS = ['aria-expanded', 'aria-pressed', 'aria-current'];
 const ICONS = new Set(['HubIcon', 'ion-icon', 'IonIcon']);
-
-interface TemplateProp {
-  type: number;
-  name: string;
-  value?: { content: string };
-  arg?: { content: string };
-  exp?: { content: string };
-}
-
-interface TemplateNode {
-  type: number;
-  tag?: string;
-  content?: string;
-  props?: TemplateProp[];
-  children?: TemplateNode[];
-  loc: { start: { line: number }; source: string };
-}
 
 /** An `ion-button`, a `<button>` or an `ion-fab-button` of a template that holds an icon. */
 export interface IconButton {
@@ -156,27 +131,6 @@ export interface IconButton {
   /** Whether it is the common square to hit: an `ion-button` with its icon in `slot="icon-only"`; a `<button>` or an
    *  `ion-fab-button` has no such slot. */
   squared: boolean;
-}
-
-/** Whether `prop` gives the attribute `name`: written, bound, or a key of an object bound in place
- *  (`v-bind="{ 'aria-label': x, title: x }"`). */
-function gives(prop: TemplateProp, name: string): boolean {
-  if (prop.type === ATTRIBUTE) return prop.name === name;
-  if (prop.type !== DIRECTIVE || prop.name !== 'bind') return false;
-  return prop.arg ? prop.arg.content === name : new RegExp(`[{,]\\s*['"]?${name}['"]?\\s*:`).test(prop.exp?.content ?? '');
-}
-
-/** The static value of the attribute `name` of `node`, or the source of its binding. */
-function propOf(node: TemplateNode, name: string): string | undefined {
-  const prop = (node.props ?? []).find((candidate) => gives(candidate, name));
-  if (!prop) return undefined;
-  return prop.type === ATTRIBUTE ? (prop.value?.content ?? '') : (prop.exp?.content ?? '');
-}
-
-/** The elements under `node` (itself included), depth first. */
-function* elements(node: TemplateNode): Generator<TemplateNode> {
-  if (node.type === ELEMENT) yield node;
-  for (const child of node.children ?? []) yield* elements(child);
 }
 
 /** Whether `node` paints text: words or an interpolation outside its icons. */
@@ -204,7 +158,7 @@ function iconButton(button: TemplateNode, icons: TemplateNode[]): IconButton {
 /** Every button of the template of `text` (the file `name`, a `.vue`) that holds an icon. */
 export function iconButtons(text: string, name: string): IconButton[] {
   if (!name.endsWith('.vue') || !/<(?:ion-button|IonButton|button|ion-fab-button|IonFabButton)\b/.test(text)) return [];
-  const root = parse(text, { filename: name }).descriptor.template?.ast as unknown as TemplateNode | undefined;
+  const root = templateRoot(text, name);
   if (!root) return [];
   return [...elements(root)]
     .filter((node) => BUTTONS.has(node.tag ?? ''))

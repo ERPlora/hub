@@ -61,28 +61,6 @@ export function todayIn(zone: string, now: Date = new Date()): string {
   }
 }
 
-/** The business's wall clock now (`2026-10-19T01:30`): what a typed time is compared with. */
-export function wallNowIn(zone: string, now: Date = new Date()): string {
-  try {
-    const parts = Object.fromEntries(
-      new Intl.DateTimeFormat('en-CA', {
-        timeZone: zone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      })
-        .formatToParts(now)
-        .map((part) => [part.type, part.value]),
-    );
-    return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
-  } catch {
-    return now.toISOString().slice(0, 16);
-  }
-}
-
 export function addDays(day: string, count: number): string {
   const date = asUtc(day);
   date.setUTCDate(date.getUTCDate() + count);

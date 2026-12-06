@@ -318,12 +318,12 @@ describe('RecordDetailPage', () => {
     for (const action of ['transmit', 'ask', 'correct', 'cancel']) expect(s.find(`verifactu-record-${action}`).exists(), action).toBe(false);
   });
 
-  it('a record that does not exist says so, with Back', async () => {
+  it('a record that does not exist says so, and the way back is the bar’s Back alone', async () => {
     const m = await mountVerifactu(RecordDetailPage, { props: { id: 'nope' } });
     await m.live();
     m.net.lastStream().push(errorFrame(m.subId(OP), 'not_found'));
     await flush();
     expect(m.find('verifactu-record-not-found').text()).toContain('Record not found');
-    expect(m.find('verifactu-record-back').exists()).toBe(true);
+    expect(m.wrapper.findAll('ion-button')).toHaveLength(0);
   });
 });

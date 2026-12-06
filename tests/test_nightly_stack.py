@@ -74,6 +74,20 @@ def test_the_servers_run_as_the_e2e_readme_says_and_are_waited_for(red):
     assert red.first("curl") < red.first("e2e hub")
 
 
+def test_mail_servers_ready_after_the_servers_answer_never_make_the_night_ask_the_servers_again(world):
+    gate = world.root / "mail-ready"
+    night = world.start(FAKE_E2E_EXIT="0", FAKE_RESULTS=str(world.root / "green.json"), FAKE_MAIL_READY_WHEN=str(gate),
+                        NIGHTLY_START_SECONDS="60")
+    # Ready only once every server has answered and the night has had longer than its 2-second pause to ask again.
+    wait_for(lambda: world.calls("curl ") >= 3)
+    wait_for(lambda: world.calls("curl ") > 3, 3)
+    gate.touch()
+    assert night.wait(timeout=60) == 0
+    world.every_pid += world.pids()
+    assert world.calls_re(r"^curl ") == 3
+    assert world.calls_re(r"^e2e hub ") == 1
+
+
 def test_the_fake_mail_servers_run_before_the_specs_with_the_mailboxes_the_specs_sign_in_to(red):
     assert red.calls(f"fake-mail hub --imap-port 9773 --smtp-port 9774 --state-dir {red.nightly}/hub/.fake-mail"
                      " --user citas@salon.example:secreto --user info@salon.example:secreto") == 1

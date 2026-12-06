@@ -163,7 +163,7 @@ lo último en salir son el valor y a qué se aplica.
   **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación). El empleado no tiene acciones.
 
 #### Tarifa (detalle)
-Se abre desde la fila y tiene **Volver**; su título es el nombre de la tarifa. Arriba, la tarifa:
+Se abre desde la fila y la flecha atrás de la barra vuelve a **Tarifas**; su título es el nombre de la tarifa. Arriba, la tarifa:
 **Código** con la etiqueta **General**, **Grupo de clientes** («Todos» en la general), **Divisa**,
 **Impuesto**, **Vigencia** y **Estado**, y en la barra **Editar**, **Hacer general**, **Desactivar /
 Activar** y **Borrar**, la papelera (lo que corresponda; con las mismas confirmaciones que en la tabla). Al borrarla se
@@ -192,7 +192,7 @@ precio y desde cuántos.
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
-| Tarifa que no existe | El detalle dice «Esta tarifa no existe» con **Volver**. |
+| Tarifa que no existe | El detalle dice «Esta tarifa no existe»; la flecha atrás de la barra vuelve a **Tarifas**. |
 
 ## Cambios sin guardar en Android
 
@@ -313,7 +313,7 @@ Entra: los precios de la tarifa; de un producto, su nombre, SKU, unidad y precio
 Inventario, al día; de un servicio, su nombre.
 Sale: nada. Por la API y el asistente, también los precios de un producto o un servicio en todas las
 tarifas.
-Si falla: «Esta tarifa no existe» con **Volver**.
+Si falla: «Esta tarifa no existe».
 Implicados: Inventario, Servicios
 
 ### PRICING-F07 Poner el precio de un producto o un servicio en una tarifa

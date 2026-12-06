@@ -128,7 +128,7 @@ same option may be picked more than once" and "Save"), which becomes "Course · 
 one.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:6a1137b25683 -->
+<!-- from WORKBOOK.md sha256:dae524a4ba43 -->
 
 | State | What the person sees |
 |---|---|
@@ -136,7 +136,7 @@ one.
 | Empty | "No menus yet. Create the first one with the + button."; with a search or a filter, "No results". In the builder, "No courses yet. Add the first one — a menu with no course has nothing to pick." and, in a course, "No choices yet: nobody can resolve this course.". |
 | Error | The table's notice with "Retry"; "The courses of this menu could not be loaded." in the builder. The refusal of a form shows inside the form, without losing what was typed; that of a choice, inside its course. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
-| No longer exists | If the menu is withdrawn while its builder is open (here or on another device), the builder empties and says "This menu no longer exists" ("It has been withdrawn, perhaps from another device."), with "All menus" to go back. |
+| No longer exists | If the menu is withdrawn while its builder is open (here or on another device), the builder empties and says "This menu no longer exists" ("It has been withdrawn, perhaps from another device."); the top bar's back arrow goes back to Menus. |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 

@@ -1,8 +1,8 @@
-// The guide (WORKBOOK FLOW-F08): «How automations work» in five parts, with its texts inside the app,
-// and «Back to the automations». What it says it cannot do is only what this Hub cannot do today.
+// The guide (WORKBOOK FLOW-F08): «How automations work» in five parts, with its texts inside the app.
+// What it says it cannot do is only what this Hub cannot do today.
 import { describe, expect, it } from 'vitest';
 
-import { click, mountFlow, settle } from '../__tests__/mount-flow';
+import { mountFlow, settle } from '../__tests__/mount-flow';
 import GuidePage from './GuidePage.vue';
 
 async function setup(locale: 'en' | 'es' = 'en') {
@@ -42,12 +42,5 @@ describe('GuidePage', () => {
     expect(spanish).toContain('Los mensajes a un cliente salen solo por WhatsApp, no por correo.');
     expect(spanish).not.toContain('Pedírselo al asistente');
     expect(spanish).not.toContain('Arrancar sola');
-  });
-
-  it('«Back to the automations» goes back', async () => {
-    const m = await setup();
-    await click(m.find('flow-guide-back').element);
-    await settle();
-    expect(m.router.currentRoute.value.path).toBe('/flow/automations');
   });
 });

@@ -55,11 +55,11 @@ describe('TaskSheet', () => {
   it("tells when on the business's clock (hub#779)", async () => {
     const s = await setup({ detail: { ...TASK, status: 'done', completed_at: '2026-10-15T09:00:00Z' }, timezone: 'Atlantic/Canary' });
     // 09:00 UTC is 10:00 in the Canaries in October (UTC+1), 11:00 in Madrid.
-    expect(s.text('task-sheet-completed')).toBe('Completed: 15/10/2026, 10:00');
+    expect(s.text('task-sheet-completed')).toBe('Completed: 15/10/2026, 10:00 AM');
     // 08:00 UTC, when the task was created.
-    expect(s.text('task-sheet-created')).toBe('Created: 15/10/2026, 09:00');
+    expect(s.text('task-sheet-created')).toBe('Created: 15/10/2026, 9:00 AM');
     // 10:30 UTC, the newest comment.
-    expect(s.text('task-sheet-comment-c2')).toContain('Bea Ruiz · 15/10/2026, 11:30');
+    expect(s.text('task-sheet-comment-c2')).toContain('Bea Ruiz · 15/10/2026, 11:30 AM');
   });
 
   it("calls a task late only after the business's midnight (hub#779)", async () => {
@@ -112,7 +112,7 @@ describe('TaskSheet', () => {
   it('cannot complete a closed task', async () => {
     const s = await setup({ detail: { ...TASK, status: 'done', completed_at: '2026-10-15T09:00:00Z' } });
     expect(s.el('task-sheet-complete').disabled).toBe(true);
-    expect(s.text('task-sheet-completed')).toBe('Completed: 15/10/2026, 11:00');
+    expect(s.text('task-sheet-completed')).toBe('Completed: 15/10/2026, 11:00 AM');
     // A closed task is never painted as late.
     expect(s.el('task-sheet-due-value').getAttribute('aria-label')).toBeNull();
   });
@@ -166,7 +166,7 @@ describe('TaskSheet', () => {
 
   it('lists the comments newest first, signed and dated, and «Comment» empties the box once accepted', async () => {
     const s = await setup();
-    expect(s.text('task-sheet-comment-c2')).toContain('Bea Ruiz · 15/10/2026, 12:30');
+    expect(s.text('task-sheet-comment-c2')).toContain('Bea Ruiz · 15/10/2026, 12:30 PM');
     expect(s.text('task-sheet-comment-c2')).toContain('Half done');
     expect(s.text('task-sheet-comment-c1')).toContain('anonymous');
     s.answer(201, { id: 'c3' });
