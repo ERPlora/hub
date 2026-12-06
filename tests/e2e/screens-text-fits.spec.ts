@@ -142,6 +142,8 @@ async function measured(page: Page, screen: string, whole?: string, sizes: reado
     await expect(shown(page), `${where} on view`).not.toHaveClass(/ion-page-invisible/, { timeout: 20_000 });
     await expect(page.locator(LOADING), `${where} still loading`).toHaveCount(0, { timeout: 20_000 });
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
+    // What must read whole is there to measure, on the desk where the list is a table: never a pass on nothing.
+    if (whole && size === sizes[0]) await expect(page.locator(whole).first(), `${where}: what it must show whole`).toBeVisible();
     const cuts = (await withinTime(`the scan of ${where}`, cutsOnView(page, whole), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
     if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
     out.push(...cuts);
