@@ -125,17 +125,18 @@ shows the inactive ones. **+** in each table creates a price list or a rule, and
 detail with its prices.
 
 #### Price lists
-<!-- from WORKBOOK.md sha256:d5e057f06894 -->
+<!-- from WORKBOOK.md sha256:4099dd2e39ca -->
 
-**Price lists**: search box "Search code or name…", columns **Code** (with the tag
-**General** if it is the general price list), **Name**, **Currency**, **Customer group** ("Everybody" if it is
+**Price lists**: search box "Search code or name…", columns **Name** (with the tag
+**General** if it is the general price list), **Code**, **Currency**, **Customer group** ("Everybody" if it is
 the general one, "—" if it has none), **Tax** ("Business default", "Tax included", "Tax
 excluded"), **Validity** ("Always", "From Jul 1, 2026", "Until…" or both dates), **Prices**
 (how many it has) and **Status** (Active or Inactive). It sorts by Code, Name, Currency, Group and Tax
 (by default, by name) and filters, with the funnel of the bar, by Code, Name and Currency (by the
 text they contain), Customer group, Tax and Status (on opening, **Active** already chosen;
-**Inactive**, or **All** for both); 50 per page, as a list or as cards. On a card, each value carries its
-name before it ("Code QA-TERRAZA", "Currency EUR", "Prices 1").
+**Inactive**, or **All** for both); 50 per page. When it does not fit, what leaves waits under the opened row, each
+value with its name before it ("Code QA-TERRAZA", "Currency EUR", "Prices 1"): the code and the currency first, the
+customer group and the validity last.
 
 - **+** opens **New price list**: **Code** and **Name** (required), **Currency** (the business's),
   **Tax** (Business default by default), **Customer group** (search box; empty = none), **From** and
@@ -147,15 +148,16 @@ name before it ("Code QA-TERRAZA", "Currency EUR", "Prices 1").
   sees **Open**.
 
 #### Discount rules
-<!-- from WORKBOOK.md sha256:9b4c61963a95 -->
+<!-- from WORKBOOK.md sha256:af49d0e7e782 -->
 
-**Discount rules**: search box "Search code or name…", columns **Code**, **Name**, **Type**
+**Discount rules**: search box "Search code or name…", columns **Name**, **Code**, **Type**
 (Percentage, Amount per unit, Buy X, get Y, Tiered), **Value** ("10%", "€0.50 per
 unit", "Buy 2, get 1", "3+: 10% · 6+: 15%"), **Applies to** ("Everything", "All
 products", "All services", the category, the product or the service, with "(deleted)" if
 Inventory deleted it; with the customer group after it if it has one, or "Deleted group"), **Validity**, **Priority** and **Status**. It sorts by Code, Name, Type and
 Priority (Value is neither sorted nor filtered: its units differ); it filters, with the funnel, by
-Code, Name, Type, Applies to and Status (as in the price lists: **Active** on opening); 50 per page.
+Code, Name, Type, Applies to and Status (as in the price lists: **Active** on opening); 50 per page. When it does not
+fit, the value and what it applies to are the last to leave.
 
 - **+** opens **New discount rule** (PRICING-F10).
 - Row actions: **Edit** (also by tapping the row), **Deactivate** (asks for confirmation) or
@@ -163,7 +165,7 @@ Code, Name, Type, Applies to and Status (as in the price lists: **Active** on op
   actions.
 
 #### Price list (detail)
-<!-- from WORKBOOK.md sha256:7af69e5682b3 -->
+<!-- from WORKBOOK.md sha256:df938c80d503 -->
 It opens from the row and has **Back**; its title is the price list's name. At the top, the price list:
 **Code** with the tag **General**, **Customer group** ("Everybody" on the general one), **Currency**,
 **Tax**, **Validity** and **Status**, and in the bar **Edit**, **Make general**, **Deactivate /
@@ -174,7 +176,8 @@ Below, **Prices**: search box "Search product or service…", columns **Item** (
 **Type** (Product or Service), **SKU**, **From** (the minimum quantity, with its unit), **Price** and
 **Catalog price** (Inventory's; "—" on a service). The prices, in the price list's currency; the catalog
 one, in the business's. Sorted
-by Item, From and Price; filtered by Type, with the funnel; 50 per page.
+by Item, From and Price; filtered by Type, with the funnel; 50 per page. When it does not fit, the price and the minimum
+quantity are the last to leave.
 
 - **+** opens **New price**: **Type** (Product or Service), the item's search box (a product by
   name or SKU; a service by name), **From quantity** (minimum quantity, 1 by default) and
