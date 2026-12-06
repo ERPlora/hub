@@ -6,23 +6,16 @@
 // capture. The automation is removed before and after.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { signedIn } from './flow-helpers';
+import { deleteRecipeFlow, OLDER_RECIPE as OLDER, RECIPE as REF, signedIn } from './flow-helpers';
 import { A, api, capture, psql, saveSessionForTheSweep, shown } from './helpers';
 import { noHorizontalScroll } from './schedule-helpers';
 import { THREE_SIZES } from './screen';
 
-const REF = 'appointment/customer_cancelled';
-const OLDER = '0'.repeat(64);
 const SIZES = [...THREE_SIZES, { width: 1280, height: 720 }];
 const LABELS = { es: ['En pausa', 'Versión nueva'], en: ['Paused', 'New version'] };
 
-function cleanUp(): void {
-  const flows = `select id from flow_flow where recipe = '${REF}'`;
-  psql([`delete from flow_flowrun where flow_id in (${flows})`, `delete from flow_flow where id in (${flows})`].join('; '));
-}
-
-test.beforeEach(cleanUp);
-test.afterAll(cleanUp);
+test.beforeEach(deleteRecipeFlow);
+test.afterAll(deleteRecipeFlow);
 
 /** The automation of `REF` built, paused and from an older version than the one its app brings today. */
 async function pausedAndOutdated(context: BrowserContext): Promise<void> {
