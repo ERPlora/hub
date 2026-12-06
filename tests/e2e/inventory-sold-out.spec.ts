@@ -19,15 +19,16 @@ import {
   cleanInventory,
   createProduct,
   dialog,
-  openProductRow,
   type Product,
   productBySku,
   productRow,
+  productRowById,
   productsReady,
   searchProducts,
   shootFlow,
   stamp,
 } from './inventory-helpers';
+import { openRowUnder } from './opened-row';
 import { drawerOff, expectTakes, linesOf, restoreDrawer, soldOutNotice } from './sale-helpers';
 import { rowAction } from './service-helpers';
 
@@ -197,7 +198,7 @@ test('INVENTORY-F29 / INVENTORY-F27: «Mark sold out» greys the article out in 
   for (const size of SHOTS) {
     await office.setViewportSize({ width: size.width, height: size.height });
     await office.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    if (size.under) await openProductRow(office, croquettes.id);
+    if (size.under) await openRowUnder(office, productRowById(office, croquettes.id));
     await expect(soldOutMark(office, croquettes)).toBeVisible();
     await expectWholeStatus(office, croquettes, `status at ${size.label}`);
     await office.screenshot({ path: shot(`FIX-INVENTORY-SOLD-OUT-86-${size.label}`) });

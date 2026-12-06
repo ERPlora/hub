@@ -24,7 +24,6 @@ import {
   fill,
   GENERIC,
   pickCombo,
-  openProductRow,
   productBySku,
   productRow,
   productRowById,
@@ -35,6 +34,7 @@ import {
   shootFlow,
   stamp,
 } from './inventory-helpers';
+import { openRowUnder } from './opened-row';
 import { rowAction } from './service-helpers';
 
 test.afterAll(() => {
@@ -283,7 +283,7 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
     // Soft checks: one run says what is wrong at every width.
     for (const vp of CHIP_VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      if (vp.under) await openProductRow(page, product.id);
+      if (vp.under) await openRowUnder(page, productRowById(page, product.id));
       await expect(marker).toBeVisible();
       const options = { within: 'td, dd', reads: 'Not configured', titled: true };
       const fit = await settledChipFit(marker, options, `list at ${vp.label}`);
@@ -315,7 +315,7 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
       await expect(chip).toContainText('Sin configurar · Falta la categoría fiscal');
       for (const vp of CHIP_VIEWPORTS) {
         await es.setViewportSize({ width: vp.width, height: vp.height });
-        if (vp.under) await openProductRow(es, product.id);
+        if (vp.under) await openRowUnder(es, productRowById(es, product.id));
         await expect(chip).toBeVisible();
         const options = { within: 'td, dd', reads: 'Sin configurar', titled: true };
         const fit = await settledChipFit(chip, options, `Spanish list at ${vp.label}`);

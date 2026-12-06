@@ -8,7 +8,8 @@
 import { expect, test } from '@playwright/test';
 
 import { A, api, capture, login, psql, record, shown } from './helpers';
-import { chipBesideBadge, chipFit, cleanInventory, createProduct, openProductRow, type Product, productsReady, settled, stamp } from './inventory-helpers';
+import { chipBesideBadge, chipFit, cleanInventory, createProduct, type Product, productRowById, productsReady, settled, stamp } from './inventory-helpers';
+import { openRowUnder } from './opened-row';
 
 test.afterAll(() => {
   cleanInventory();
@@ -47,7 +48,7 @@ test('ui-datatable-cell-no-wrap: a «Not configured» product that is sold out s
     const within = 'td, dd';
     for (const vp of WIDTHS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      if (vp.under) await openProductRow(page, product.id);
+      if (vp.under) await openRowUnder(page, productRowById(page, product.id));
       await expect(chip).toBeVisible();
       await expect(shown(page).locator(badge)).toBeVisible();
       const fit = await settled(

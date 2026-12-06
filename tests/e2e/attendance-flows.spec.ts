@@ -16,7 +16,7 @@ import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
 import { A, api, type Credentials, EMPLOYEE, login, psql, shot, shown } from './helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
-import { expectRowShows } from './row-shows';
+import { expectRowShows } from './opened-row';
 
 type Rows<T> = { rows: T[]; total: number };
 type Day = { id: string; member_name: string; status: string; clock_in_at: string };

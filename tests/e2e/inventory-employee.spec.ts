@@ -8,7 +8,8 @@
 import { expect, test } from '@playwright/test';
 
 import { A, api, capture, EMPLOYEE, hostPage, shot, shown, testid } from './helpers';
-import { cleanInventory, createProduct, dialog, openProductRow, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
+import { cleanInventory, createProduct, dialog, productRow, productRowById, productsReady, searchProducts, stamp } from './inventory-helpers';
+import { openRowUnder } from './opened-row';
 import { offersRowAction } from './service-helpers';
 
 test.afterAll(() => {
@@ -109,11 +110,10 @@ test('on a phone the products are one table, the SKU waits under the row, a shee
   try {
     await productsReady(page);
     await searchProducts(page, sku);
-    const row = shown(page).locator('[data-testid=inventory-products-row]', { hasText: 'E2E Phone soap' });
-    await expect(row).toBeVisible();
+    const row = productRowById(page, product.id);
+    await expect(row).toContainText('E2E Phone soap');
     await expect(row).not.toContainText(sku);
-    await openProductRow(page, product.id);
-    await expect(shown(page).locator('[data-testid=inventory-products-row-detail]')).toContainText(sku);
+    await expect(await openRowUnder(page, row)).toContainText(sku);
     await page.screenshot({ path: shot('inventory-products-phone-table') });
     await row.locator('th').click();
     await expect(dialog(page, 'inventory-product-detail')).toBeVisible();

@@ -22,7 +22,7 @@ import {
   weekReady,
 } from './schedule-helpers';
 import { rowAction } from './service-helpers';
-import { expectRowShows } from './row-shows';
+import { expectRowShows } from './opened-row';
 
 /** Next year: no real day of the business, and still within the calendar's reach of today. */
 const YEAR = new Date().getFullYear() + 1;

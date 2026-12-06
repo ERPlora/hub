@@ -145,12 +145,6 @@ export const productRow = (page: Page, sku: string): Locator =>
 export const productRowById = (page: Page, productId: string): Locator =>
   shown(page).locator(`[data-testid=inventory-products-row][data-id="${productId}"]`);
 
-/** Opens the product's row with its arrow, as on a phone, where its Status waits under the row. */
-export async function openProductRow(page: Page, productId: string): Promise<void> {
-  const arrow = shown(page).locator(`[data-testid=inventory-products-row-${productId}-expand]`);
-  if ((await arrow.getAttribute('aria-expanded')) !== 'true') await arrow.click();
-}
-
 /** Narrows the products list to `text` with its search box. */
 export async function searchProducts(page: Page, text: string): Promise<void> {
   await shown(page).locator('[data-testid=inventory-products-search] input').fill(text);

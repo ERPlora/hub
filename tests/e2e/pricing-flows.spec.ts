@@ -40,6 +40,7 @@ import {
 } from './pricing-helpers';
 import { rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
+import { openRowUnder } from './opened-row';
 
 test.use({ viewport: DESKTOP, locale: 'en-US' });
 test.beforeAll(cleanPricing);
@@ -90,8 +91,7 @@ test('PRICING-F01: the lists, searched and filtered by status, on every screen s
   const named = row(page, LISTS, wholesale.name);
   await expect(named).toBeVisible();
   await expect(named.getByText(wholesale.name, { exact: true })).toHaveCount(1);
-  await named.locator('.data-table__expand').click();
-  const opened = shown(page).locator(`[data-testid=${LISTS}-row-detail][data-id="${wholesale.id}"]`);
+  const opened = await openRowUnder(page, named);
   await expect(opened).toContainText(wholesale.code);
   const overflow = await opened.evaluate((box) => box.scrollWidth - box.clientWidth);
   expect(overflow, `the opened row overflows by ${overflow}px`).toBeLessThanOrEqual(0);

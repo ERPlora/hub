@@ -16,6 +16,7 @@ import { THREE_SIZES_TALL_TABLET as VIEWPORTS } from './screen';
 import { noHorizontalScroll, rowAction } from './service-helpers';
 import { cleanUp, freshCategory, pickSelect as pick, type Rule, rulesOf } from './tax-helpers';
 import { discardChanges } from './unsaved-back-helpers';
+import { openRowUnder } from './opened-row';
 
 // What this file made goes after it: categories are never deleted by the app (tax-helpers.ts).
 test.afterAll(cleanUp);
@@ -171,8 +172,7 @@ test('Rules and Aliases in the three viewports: no horizontal scroll; on a phone
       await first.waitFor({ state: 'visible' });
       await noHorizontalScroll(page, `${section} ${vp.label}`);
       if (vp.width === 390) {
-        await first.locator('.data-table__expand').click();
-        await expect(shown(page).locator(`[data-testid=tax-${section}-row-detail]`).first()).toContainText(UNDER_THE_ROW[section]);
+        await expect(await openRowUnder(page, first)).toContainText(UNDER_THE_ROW[section]);
       }
       await page.screenshot({ path: shot(`tax-${section}-${vp.label}`) });
     }

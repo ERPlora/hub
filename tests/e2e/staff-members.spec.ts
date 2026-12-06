@@ -11,6 +11,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { A, api, capture, EMPLOYEE, horizontalOverflow, hostPage, hubUserIdOf, login, psql, shot, shown } from './helpers';
 import { pickAccount, staffCleanUp } from './staff-helpers';
 import { rowAction } from './service-helpers';
+import { openRowUnder } from './opened-row';
 
 const TAG = 'E2E';
 const PHONE = { width: 390, height: 844 };
@@ -160,8 +161,7 @@ test('on a phone (390×844) Staff is the same table: the name beside the row but
     const row = rowOf(page, name);
     await expect(row).toBeVisible();
     await expect(row).not.toContainText(email);
-    await shown(page).locator(`[data-testid=staff-members-row-${res.data.id}-expand]`).click();
-    const detail = shown(page).locator(`[data-testid=staff-members-row-detail][data-id="${res.data.id}"]`);
+    const detail = await openRowUnder(page, row);
     await expect(detail).toContainText(email);
     await expect(detail).toContainText('Active');
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);

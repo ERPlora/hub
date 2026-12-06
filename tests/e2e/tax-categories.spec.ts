@@ -12,6 +12,7 @@ import { THREE_SIZES_TALL_TABLET as VIEWPORTS } from './screen';
 import { noHorizontalScroll } from './service-helpers';
 import { cleanUp } from './tax-helpers';
 import { discardChanges } from './unsaved-back-helpers';
+import { openRowUnder } from './opened-row';
 
 const SEED = [
   'product.generic',
@@ -153,8 +154,7 @@ test('Categories in the three viewports: no horizontal scroll; on a phone a row 
       // The same table: the first column names the category, and its key waits under the row behind its arrow.
       const food = shown(page).locator('[data-testid=tax-categories-row][data-id="restaurant.food"]');
       await expect(food.locator('th')).not.toContainText('restaurant.food');
-      await food.locator('.data-table__expand').click();
-      await expect(shown(page).locator('[data-testid=tax-categories-row-detail][data-id="restaurant.food"]')).toContainText('restaurant.food');
+      await expect(await openRowUnder(page, food)).toContainText('restaurant.food');
     }
     await page.screenshot({ path: shot(`tax-categories-${vp.label}`) });
   }

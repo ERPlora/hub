@@ -8,6 +8,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp, code, orderFrom, signedIn, VIEWPORTS } from './cart-checkout-helpers';
 import { capture, horizontalOverflow, record, shown, untilStill } from './helpers';
+import { openRowUnder } from './opened-row';
 
 const KEY = 'FIX-UI-DATATABLE-EMAIL-COLUMN-834';
 const TABLE = 'cart-checkout-orders';
@@ -96,8 +97,7 @@ test('UI DataTable column widths at 390: the email waits under the row and reads
     const row = shown(page).locator(`[data-testid=${TABLE}-row][data-id="${order.id}"]`);
     await expect(row).toBeVisible();
     await untilStill(page);
-    await shown(page).locator(`[data-testid=${TABLE}-row-${order.id}-expand]`).click();
-    const field = shown(page).locator(`[data-testid=${TABLE}-row-detail][data-id="${order.id}"] [data-field=customer_email] dd`);
+    const field = (await openRowUnder(page, row)).locator('[data-field=customer_email] dd');
     await expect(field).toHaveText(EMAILS[2]);
     expect(await field.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the email under the row is whole').toBe(true);
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);

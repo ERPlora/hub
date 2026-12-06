@@ -12,6 +12,7 @@ import { issuerNow, type IssuerOut, snapshotSeries } from './invoice-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { FLOW_VIEWPORTS } from './tax-helpers';
+import { openRowUnder } from './opened-row';
 
 const RUN = stamp();
 let coffee: Product;
@@ -75,8 +76,7 @@ function cuts(pill: Locator): Promise<string[]> {
 /** The sale's pill: in its Status cell or, on a phone, where the status waits under the row, in the opened row. */
 async function pillOf(page: Page, row: Locator, sale: SaleOut, phone: boolean): Promise<Locator> {
   if (!phone) return row.locator('[data-testid=sales-documents-pending]');
-  await shown(page).locator(`[data-testid=sales-table-row-${sale.id}-expand]`).click();
-  return shown(page).locator(`[data-testid=sales-table-row-detail][data-id="${sale.id}"] [data-testid=sales-documents-pending]`);
+  return (await openRowUnder(page, row)).locator('[data-testid=sales-documents-pending]');
 }
 
 async function findSale(page: Page, sale: SaleOut): Promise<Locator> {

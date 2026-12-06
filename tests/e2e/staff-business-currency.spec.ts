@@ -9,7 +9,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, horizontalOverflow, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
 import { settled } from './service-helpers';
-import { expectRowShows } from './row-shows';
+import { expectRowShows } from './opened-row';
 
 const KEY = 'FIX-HUB-STAFF-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
 const SIZES = [

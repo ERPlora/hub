@@ -19,6 +19,7 @@ import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 import { measureInOneFont } from './text-cut';
 import { discardChanges } from './unsaved-back-helpers';
+import { openRowUnder } from './opened-row';
 
 const TAG = 'E2E';
 
@@ -282,11 +283,8 @@ function hoursIn(root: Element): { read: string[]; cut: string[] } {
  *  when they do not: read in order as one text, with the texts of them that cannot be read whole. */
 async function hoursOnTheList(page: Page): Promise<{ read: string; cut: string[] }> {
   const row = shown(page).locator('[data-testid=staff-schedules-row]').first();
-  const arrow = row.locator('.data-table__expand');
-  if ((await arrow.count()) && (await arrow.getAttribute('aria-expanded')) !== 'true') await arrow.click();
   const parts = [await row.evaluate(hoursIn)];
-  const detail = shown(page).locator('[data-testid=staff-schedules-row-detail]').first();
-  if (await detail.count()) parts.push(await detail.evaluate(hoursIn));
+  if (await row.locator('.data-table__expand').count()) parts.push(await (await openRowUnder(page, row)).evaluate(hoursIn));
   return { read: parts.flatMap((part) => part.read).join(' '), cut: parts.flatMap((part) => part.cut) };
 }
 

@@ -6,6 +6,7 @@ import { type Browser, expect, type Locator, test } from '@playwright/test';
 
 import { A, api, login, psql, shot, shown } from './helpers';
 import { settled, VIEWPORTS } from './schedule-helpers';
+import { openRowUnder } from './opened-row';
 
 const TAG = 'E2ELong';
 const EMAIL = 'fix.ui.datatable.card.long.value.clips.e2e@example.com';
@@ -81,7 +82,7 @@ for (const vp of VIEWPORTS) {
       await expect(row).toBeVisible();
       await settled(page);
       // Where the email does not fit the table, it waits under the row: the phone opens it.
-      if (!(await row.textContent())?.includes(EMAIL.slice(0, 20))) await view.locator(`[data-testid=staff-members-row-${created.data.id}-expand]`).click();
+      if (!(await row.textContent())?.includes(EMAIL.slice(0, 20))) await openRowUnder(page, row);
       const table = view.locator('.data-table').first();
       await expect.poll(() => probe(table, EMAIL).then((seen) => seen !== null)).toBe(true);
       await settled(page);

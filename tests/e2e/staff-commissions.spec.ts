@@ -21,7 +21,7 @@ import { snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { cleanUp as cleanServices, named, post } from './service-helpers';
 import { signedIn } from './staff-helpers';
-import { expectRowShows } from './row-shows';
+import { expectRowShows } from './opened-row';
 
 const TAG = 'E2E';
 const SKU = `E2E-COM-${stamp()}`;

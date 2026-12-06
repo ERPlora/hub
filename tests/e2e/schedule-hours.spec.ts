@@ -9,6 +9,7 @@ import { expect, test } from '@playwright/test';
 import { pickTime } from './date-time-fields';
 import { A, api, EMPLOYEE, login, psql, shot, shown, testid } from './helpers';
 import { DEFAULT_WEEK, noHorizontalScroll, restoreWeek, rowTexts, snapshotWeek, VIEWPORTS, weekReady } from './schedule-helpers';
+import { openRowUnder } from './opened-row';
 
 /** What the hub had before this file: its rows as INSERT statements, read in `beforeAll`. */
 let before: string[] = [];
@@ -105,8 +106,7 @@ test('Hours and Settings in the three viewports: no horizontal scroll; on a phon
     await noHorizontalScroll(page, `hours ${vp.label}`);
     if (vp.width === 390) {
       await expect(shown(page).locator('[data-testid=schedule-hours-row][data-id="1"]')).not.toContainText('6:00 PM');
-      await shown(page).locator('[data-testid=schedule-hours-row-1-expand]').click();
-      await expect(shown(page).locator('[data-testid=schedule-hours-row-detail][data-id="1"]')).toContainText('9:00 AM–6:00 PM');
+      await expect(await openRowUnder(page, shown(page).locator('[data-testid=schedule-hours-row][data-id="1"]'))).toContainText('9:00 AM–6:00 PM');
     }
     await page.screenshot({ path: shot(`schedule-hours-${vp.label}`) });
     await page.goto(`${A}/schedule/settings`);

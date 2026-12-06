@@ -2,6 +2,7 @@
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { api, shown } from './helpers';
+import { openRowUnder } from './opened-row';
 
 export interface Item {
   id: string;
@@ -68,8 +69,7 @@ export async function chooseColumn(page: Page, column: string | 'automatic'): Pr
 
 /** Opens `row` under itself with its arrow and gives the labels of what waits there. */
 export async function openRow(page: Page, row: Locator): Promise<string[]> {
-  await row.locator('.data-table__expand').click();
-  const detail = shown(page).locator('[data-testid=demo-items-row-detail]');
+  const detail = await openRowUnder(page, row);
   await expect(detail).toBeVisible();
   return (await detail.locator('.data-table__field dt').allTextContents()).map((text) => text.trim());
 }

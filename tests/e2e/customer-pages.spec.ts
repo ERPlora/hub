@@ -9,6 +9,7 @@ import { expect, test } from '@playwright/test';
 
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { A, horizontalOverflow, login, record, shot, shown } from './helpers';
+import { openRowUnder } from './opened-row';
 
 test.afterAll(() => cleanUp());
 
@@ -87,8 +88,7 @@ test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows 
       await customersReady(page);
       await searchList(page, 'customer-list', card.name);
       await expect(rowNamed(page, 'customer-list', card.name)).toBeVisible();
-      await shown(page).locator(`[data-testid=customer-list-row-${card.id}-expand]`).click();
-      await expect(shown(page).locator(`[data-testid=customer-list-row-detail][data-id="${card.id}"]`)).toContainText('viewport.e2e@example.com');
+      await expect(await openRowUnder(page, rowNamed(page, 'customer-list', card.name))).toContainText('viewport.e2e@example.com');
       // The phone has the whole width: the side menu is a closed drawer.
       await expect(page.locator('ion-split-pane')).not.toHaveClass(/split-pane-visible/);
       await expect(page.locator('ion-menu.dash-menu')).toBeHidden();

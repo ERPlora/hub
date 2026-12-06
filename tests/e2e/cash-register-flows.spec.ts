@@ -30,6 +30,7 @@ import { FLOW_VIEWPORTS, offersRowAction, rowAction } from './service-helpers';
 import { dialog, fill } from './inventory-helpers';
 import { oneHeaderOnScreen } from './screen';
 import { discardChanges, expectWaysOutAskOnDirtyForm, type RowActionOpener, type UnsavedFormCase } from './unsaved-back-helpers';
+import { openedRow } from './opened-row';
 
 cashRegisterAroundTheFile();
 
@@ -427,8 +428,7 @@ test('CASH_REGISTER-F17: cash charged with the drawer closed is said, with its l
   await expect(list).toBeVisible();
   // The line says the sale's document: in its row, or under it where the list is too narrow for it.
   const saysTheSale = async () => {
-    const arrow = list.locator('.data-table__expand').first();
-    if ((await arrow.count()) && (await arrow.getAttribute('aria-expanded')) !== 'true') await arrow.click();
+    await openedRow(page, list.locator('.data-table__row').first());
     await expect(list).toContainText(sale.number);
   };
   await saysTheSale();
