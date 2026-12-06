@@ -359,7 +359,7 @@ test('a menu withdrawn from another tab while its builder is open says it no lon
   await expect(shown(page).locator('[data-testid=combo-builder-gone]')).toContainText('This menu no longer exists');
   await expect(shown(page).locator('[data-testid=combo-builder-name], [data-testid=combo-course-form-name], [data-testid=combo-builder-error]')).toHaveCount(0);
   await shoot(page, 'FIX-COMBO-DETAIL-RACE', '.ion-page:not(.ion-page-hidden) [data-testid^=combo-builder]');
-  await shown(page).locator('[data-testid=combo-builder-back]').click();
+  await shown(page).locator('[data-testid=topbar-back]').click();
   await expect(page).toHaveURL(/\/combo\/menus$/);
 });
 

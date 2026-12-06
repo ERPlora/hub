@@ -45,7 +45,6 @@ describe('combo catalogues (en source + es)', () => {
       ['combo.form.supplyService', 'Eaten in (hospitality service)', 'Se consume en el local (servicio de restauración)'],
       ['combo.form.supplyGoods', 'Sold as a product / to take away', 'Se vende como producto / para llevar'],
       ['combo.form.noTaxCategory', 'A menu eaten in needs its own VAT category: without it, it cannot be billed.', 'Un menú que se consume en el local necesita su propio tipo de IVA: sin él no se puede facturar.'],
-      ['combo.builder.back', 'All menus', 'Todos los menús'],
       ['combo.builder.serviceWarning', 'This menu is billed as a single service: one line at its VAT category, whatever the components are taxed at.', 'Este menú se factura como un único servicio: una sola línea a su tipo de IVA, tributen como tributen sus componentes.'],
       ['combo.courses.title', 'Courses', 'Platos'],
       ['combo.courses.empty', 'No courses yet. Add the first one — a menu with no course has nothing to pick.', 'Aún no hay platos. Añade el primero: un menú sin platos no tiene nada que elegir.'],

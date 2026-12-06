@@ -138,9 +138,9 @@ Empty: "No records yet. Every invoice you issue is sealed and listed here."; wit
 results". Loading: "Loading…". Error: the message with "Retry".
 
 #### Record detail
-<!-- from WORKBOOK.md sha256:b65914d1ce42 -->
-It opens from a row of **Records** (`/verifactu/records/<id>`). On top, "Record {number}" with its status, its
-environment and "← Back". If it is not at the AEAT (Pending or Sent), the notice "Not at the AEAT yet" with the
+<!-- from WORKBOOK.md sha256:df4a5837375a -->
+It opens from a row of **Records** (`/verifactu/records/<id>`). On top, "Record {number}" with its status and its
+environment; the bar's back arrow goes back to **Records**. If it is not at the AEAT (Pending or Sent), the notice "Not at the AEAT yet" with the
 why and the when (VERIFACTU-F17). If it was rejected, the notice "The AEAT rejected it" with what to do
 (VERIFACTU-F24); once corrected (an "Accepted with errors" too), instead of what to do, "Already corrected with a new
 record" with the link "Open the record that corrects it". Blocks:
@@ -155,7 +155,7 @@ record" with the link "Open the record that corrects it". Blocks:
 - **XML**: the envelope that is sent (or "The XML is built when the record is sent to the AEAT.").
 Buttons by status and permission: "Send now" (VERIFACTU-F25) and "Ask the AEAT" (VERIFACTU-F35) while it is in the
 queue, "Correct" (VERIFACTU-F24) and "Cancel record" (VERIFACTU-F30). A refusal shows right above the buttons.
-Error on opening: "Record not found" or the failure's message, with "← Back".
+Error on opening: "Record not found" or the failure's message.
 
 ### Contingency
 <!-- from WORKBOOK.md sha256:3e85a70c1e35 -->

@@ -153,8 +153,8 @@ nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pau
 #### Guía
 Botón **¿Cómo funciona esto?** de la galería. «Cómo funcionan las automatizaciones», con cinco
 apartados: «Qué es una automatización», «Tu primera automatización, paso a paso», «Los permisos: por
-qué hay que decir que sí», «Cómo saber si funcionó» y «Lo que todavía no puede hacer». **Volver a las
-automatizaciones** regresa (FLOW-F08).
+qué hay que decir que sí», «Cómo saber si funcionó» y «Lo que todavía no puede hacer». La flecha atrás de
+la barra vuelve a las automatizaciones (FLOW-F08).
 
 ## Estados de cada pantalla
 
@@ -363,7 +363,7 @@ Pasos:
 2. Lee los cinco apartados. «Lo que todavía no puede hacer» dice lo que de verdad falta: bifurcaciones,
    contar hacia atrás desde una fecha del aviso, que los mensajes a un cliente salen solo por WhatsApp (no por
    correo), y que el asistente solo escribe borradores.
-3. **Volver a las automatizaciones** regresa.
+3. La flecha atrás de la barra vuelve a las automatizaciones.
 Entra: nada; los textos van dentro de la app.
 Sale: nada guardado.
 Si falla: no lee nada del negocio; sin permiso, «No tienes permiso».
