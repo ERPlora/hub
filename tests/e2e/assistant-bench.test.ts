@@ -245,22 +245,22 @@ describe('withTurn', () => {
   it('refuses to mix two models in one run', () => {
     const first = withTurn(null, META, turn, [turn.probe]);
     const other = { ...META, model: benchModel(answerChoice({ QA_ANSWER_KIND: 'openai', QA_ANSWER_MODEL: 'gpt-x', QA_ANSWER_KEY_ENV: 'K', QA_ANSWER_PRICE_IN: '1', QA_ANSWER_PRICE_OUT: '2' })) };
-    expect(() => withTurn(first, other, turn, [turn.probe])).toThrow(/openai\/qwen3.7-plus/);
+    expect(() => withTurn(first, other, turn, [turn.probe])).toThrow(/anthropic\/claude-haiku-5-5/);
   });
 });
 
 describe('benchModel', () => {
   it('names the model that answers by its kind and id, with its address, prices, fallback and whether it sees images', () => {
     expect(benchModel(answerChoice({}))).toEqual({
-      label: 'openai/qwen3.7-plus + gpt-5.4-mini',
-      provider: 'qwen',
-      kind: 'openai',
-      id: 'qwen3.7-plus',
-      baseUrl: answerChoice({}).baseUrl,
-      priceIn: null,
-      priceOut: null,
+      label: 'anthropic/claude-haiku-5-5 + gpt-5.4-mini',
+      provider: 'anthropic',
+      kind: 'anthropic',
+      id: 'claude-haiku-5-5',
+      baseUrl: '',
+      priceIn: 0.1,
+      priceOut: 0.5,
       fallback: 'gpt-5.4-mini',
-      vision: false,
+      vision: true,
     });
   });
 });

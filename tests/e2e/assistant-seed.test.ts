@@ -7,10 +7,10 @@ import { describe, expect, it } from 'vitest';
 
 import { NO_CLOCK } from '../../vitest.load';
 import { QA_STAFF_EMAIL } from './assistant-battery';
-import { answerChoice, QWEN_ADDRESS, SEED_PY, seedCommand, seedSecrets } from './assistant-seed';
+import { answerChoice, SEED_PY, seedCommand, seedSecrets } from './assistant-seed';
 import { checkInSaas, saasCheckout } from './saas-names';
 
-const KEYS = { DASHSCOPE_API_KEY: 'sk-qwen-secret', OPENAI_API_KEY: 'sk-openai-secret', PATH: '/bin' };
+const KEYS = { ANTHROPIC_API_KEY: 'sk-ant-secret', OPENAI_API_KEY: 'sk-openai-secret', PATH: '/bin' };
 const COMPARED = {
   QA_ANSWER_KIND: 'anthropic',
   QA_ANSWER_MODEL: 'claude-test-model',
@@ -20,18 +20,18 @@ const COMPARED = {
 };
 
 describe('answerChoice', () => {
-  it('answers with Qwen and keeps the OpenAI fallback when no QA_ANSWER_* is set, as production does', () => {
+  it('answers with production\'s Claude Haiku 5.5 at its prices, with the OpenAI fallback, when no QA_ANSWER_* is set', () => {
     expect(answerChoice({ PATH: '/bin' })).toEqual({
-      provider: 'qwen',
-      name: 'Qwen',
-      kind: 'openai',
-      baseUrl: QWEN_ADDRESS,
-      keyEnv: 'DASHSCOPE_API_KEY',
-      model: 'qwen3.7-plus',
-      priceIn: null,
-      priceOut: null,
+      provider: 'anthropic',
+      name: 'Anthropic',
+      kind: 'anthropic',
+      baseUrl: '',
+      keyEnv: 'ANTHROPIC_API_KEY',
+      model: 'claude-haiku-5-5',
+      priceIn: 0.1,
+      priceOut: 0.5,
       fallback: 'gpt-5.4-mini',
-      vision: false,
+      vision: true,
     });
   });
 
@@ -64,7 +64,7 @@ describe('answerChoice', () => {
     expect(() => answerChoice({ QA_ANSWER_MODEL: 'm' })).toThrow(/QA_ANSWER_KIND, QA_ANSWER_KEY_ENV, QA_ANSWER_PRICE_IN, QA_ANSWER_PRICE_OUT/);
   });
 
-  it('refuses the other variables without QA_ANSWER_MODEL instead of answering with Qwen', () => {
+  it('refuses the other variables without QA_ANSWER_MODEL instead of answering like production', () => {
     expect(() => answerChoice({ QA_ANSWER_KIND: 'openai' })).toThrow(/QA_ANSWER_MODEL/);
   });
 
@@ -84,22 +84,22 @@ describe('seedCommand', () => {
     const command = seedCommand(KEYS, 'saas_e2e_8895');
     expect(command.file).toBe('uv');
     expect(command.args.slice(0, 5)).toEqual(['run', 'python', 'manage.py', 'shell', '-c']);
-    expect(command.args.join(' ')).not.toMatch(/sk-qwen-secret|sk-openai-secret/);
+    expect(command.args.join(' ')).not.toMatch(/sk-ant-secret|sk-openai-secret/);
     expect(command.env).toMatchObject({ DB_NAME: 'saas_e2e_8895', ASSISTANT_SERVICE_PROVIDER: 'openai', ...KEYS });
   });
 
-  it('seeds Qwen with the OpenAI fallback by default, without prices', () => {
+  it('seeds production\'s Claude Haiku 5.5 with its prices and the OpenAI fallback by default, without Qwen\'s key', () => {
     expect(seedCommand(KEYS, 'saas_e2e_8895').env).toMatchObject({
-      QA_SEED_PROVIDER: 'qwen',
-      QA_SEED_PROVIDER_NAME: 'Qwen',
-      QA_SEED_KIND: 'openai',
-      QA_SEED_BASE_URL: QWEN_ADDRESS,
-      QA_SEED_KEY_ENV: 'DASHSCOPE_API_KEY',
-      QA_SEED_MODEL: 'qwen3.7-plus',
-      QA_SEED_PRICE_IN: '',
-      QA_SEED_PRICE_OUT: '',
+      QA_SEED_PROVIDER: 'anthropic',
+      QA_SEED_PROVIDER_NAME: 'Anthropic',
+      QA_SEED_KIND: 'anthropic',
+      QA_SEED_BASE_URL: '',
+      QA_SEED_KEY_ENV: 'ANTHROPIC_API_KEY',
+      QA_SEED_MODEL: 'claude-haiku-5-5',
+      QA_SEED_PRICE_IN: '0.1',
+      QA_SEED_PRICE_OUT: '0.5',
       QA_SEED_FALLBACK_MODEL: 'gpt-5.4-mini',
-      QA_SEED_VISION: '0',
+      QA_SEED_VISION: '1',
     });
   });
 
@@ -121,8 +121,8 @@ describe('seedCommand', () => {
   });
 
   it('refuses without a key the stack\'s SaaS reads, naming the variable and never a value', () => {
-    expect(() => seedCommand({ OPENAI_API_KEY: 'sk-openai-secret' }, 'saas_e2e_8895')).toThrow(/DASHSCOPE_API_KEY/);
-    expect(() => seedCommand({ DASHSCOPE_API_KEY: 'sk-qwen-secret' }, 'saas_e2e_8895')).toThrow(/OPENAI_API_KEY/);
+    expect(() => seedCommand({ OPENAI_API_KEY: 'sk-openai-secret', DASHSCOPE_API_KEY: 'sk-qwen-secret' }, 'saas_e2e_8895')).toThrow(/ANTHROPIC_API_KEY/);
+    expect(() => seedCommand({ ANTHROPIC_API_KEY: 'sk-ant-secret', OPENAI_API_KEY: ' ' }, 'saas_e2e_8895')).toThrow(/OPENAI_API_KEY/);
     expect(() => seedCommand({ ...COMPARED, OPENAI_API_KEY: 'sk-openai-secret' }, 'saas_e2e_8895')).toThrow(/ANTHROPIC_API_KEY/);
   });
 
@@ -133,12 +133,13 @@ describe('seedCommand', () => {
 });
 
 describe('seedSecrets', () => {
-  it('gives the keys of the run to take out of what it writes: Qwen\'s, OpenAI\'s and a model under test\'s', () => {
-    expect(seedSecrets({ ...KEYS, ...COMPARED, ANTHROPIC_API_KEY: 'sk-ant-secret' })).toEqual(['sk-qwen-secret', 'sk-openai-secret', 'sk-ant-secret']);
+  it('takes every API key of the runner\'s environment out of what the run writes, whichever provider answers', () => {
+    const env = { ...KEYS, ...COMPARED, DASHSCOPE_API_KEY: 'sk-qwen-secret', QA_OPENROUTER_API_KEY: 'sk-or-secret' };
+    expect(seedSecrets(env)).toEqual(['sk-ant-secret', 'sk-openai-secret', 'sk-qwen-secret', 'sk-or-secret']);
   });
 
-  it('leaves out what is not exported and never a variable that is no key', () => {
-    expect(seedSecrets({ OPENAI_API_KEY: ' sk-openai-secret ', PATH: '/bin' })).toEqual(['sk-openai-secret']);
+  it('leaves out what is not set and any variable that is no API key', () => {
+    expect(seedSecrets({ OPENAI_API_KEY: ' sk-openai-secret ', DASHSCOPE_API_KEY: ' ', FLOW_SECRETS_KEY: 'fernet', PATH: '/bin' })).toEqual(['sk-openai-secret']);
   });
 });
 

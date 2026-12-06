@@ -1,5 +1,6 @@
 // The model that answers a run of the assistant's QA with the real provider, and the seed that sets it on the stack's
-// SaaS. With no QA_ANSWER_* variable it is production's: Qwen with OpenAI's model as the fallback. With QA_ANSWER_MODEL
+// SaaS. With no QA_ANSWER_* variable it is production's: Claude Haiku 5.5 at its prices, with OpenAI's model as the
+// fallback (production keeps Qwen in reserve; the run keeps OpenAI's, whose key it already needs). With QA_ANSWER_MODEL
 // it is the model under test, on a provider of its own and without a fallback, so a turn it fails is scored as its
 // failure and never as another model's answer. The SaaS reads each provider's key from its own environment, so the
 // keys stay in the shell that starts the stack and never reach its database. Pure, so Vitest proves it
@@ -8,9 +9,6 @@ import { guardSaasDatabase, QA_STAFF_EMAIL } from './assistant-battery.ts';
 
 type Env = Record<string, string | undefined>;
 
-/** The OpenAI-compatible address of the Qwen workspace erplora.com answers with. */
-export const QWEN_ADDRESS = 'https://ws-7mg25evt3ic2ow02.eu-central-1.maas.aliyuncs.com/compatible-mode/v1';
-const ANSWER_MODEL = 'qwen3.7-plus';
 const FALLBACK_MODEL = 'gpt-5.4-mini';
 /** The variable the SaaS reads OpenAI's key from: the documentation search's embeddings and the fallback model. */
 const OPENAI_KEY = 'OPENAI_API_KEY';
@@ -20,7 +18,7 @@ const REQUIRED = ['QA_ANSWER_KIND', 'QA_ANSWER_KEY_ENV', 'QA_ANSWER_PRICE_IN', '
 const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 export interface AnswerChoice {
-  /** The provider's identifier in the SaaS: `qwen`, or `qa-answer` for a model under test. */
+  /** The provider's identifier in the SaaS: `anthropic`, or `qa-answer` for a model under test. */
   provider: string;
   name: string;
   kind: string;
@@ -38,17 +36,18 @@ export interface AnswerChoice {
   vision: boolean;
 }
 
+/** The model that answers the businesses in production, as the SaaS's admin keeps it: its prices and its images. */
 const PRODUCTION: AnswerChoice = {
-  provider: 'qwen',
-  name: 'Qwen',
-  kind: 'openai',
-  baseUrl: QWEN_ADDRESS,
-  keyEnv: 'DASHSCOPE_API_KEY',
-  model: ANSWER_MODEL,
-  priceIn: null,
-  priceOut: null,
+  provider: 'anthropic',
+  name: 'Anthropic',
+  kind: 'anthropic',
+  baseUrl: '',
+  keyEnv: 'ANTHROPIC_API_KEY',
+  model: 'claude-haiku-5-5',
+  priceIn: 0.1,
+  priceOut: 0.5,
   fallback: FALLBACK_MODEL,
-  vision: false,
+  vision: true,
 };
 
 const given = (env: Env, name: string): string => env[name]?.trim() ?? '';
@@ -167,10 +166,12 @@ print(json.dumps({
 
 const asText = (value: number | null): string => (value === null ? '' : String(value));
 
-/** The keys of a run, read from `env` to be taken out of everything it writes: Qwen's, OpenAI's and a model under
- *  test's. */
+/** Every API key of the runner's environment, whichever provider answers: taken out of everything the run writes. */
 export function seedSecrets(env: Env): string[] {
-  return [PRODUCTION.keyEnv, OPENAI_KEY, given(env, 'QA_ANSWER_KEY_ENV')].map((name) => given(env, name)).filter(Boolean);
+  return Object.keys(env)
+    .filter((name) => name.endsWith('_API_KEY'))
+    .map((name) => given(env, name))
+    .filter(Boolean);
 }
 
 /** How the seed runs from the stack's SaaS checkout, on `saasDatabase`. It refuses a run whose shell lacks a key the
