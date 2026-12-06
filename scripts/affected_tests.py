@@ -81,6 +81,8 @@ FRONTEND_READS = (
     # The settings, and the modules that read the keys of the e2e's .env.
     (re.compile(r"config/(?!tests/).+\.py|apps/(?:flow/vault|redsys/signing_key|verifactu/certificates)\.py"),
      ("tests/e2e/fernet-keys.test.ts",)),
+    # The lead of a reservation, which the clock of the e2e's Tables specs mirrors.
+    (re.compile(r"apps/table/queries/floor\.py"), ("tests/e2e/table-clock.test.ts",)),
 )
 FRONTEND_TITLE = "Frontend and browser smoke"
 Graph = dict[str, tuple[set[str], set[str]]]

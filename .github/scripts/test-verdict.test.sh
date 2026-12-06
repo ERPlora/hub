@@ -80,6 +80,9 @@ check "python skipped: red, also when select skipped frontend and smoke" \
 check "smoke failed: red, also when select skipped frontend and smoke" \
   fails "frontend smoke" "${all/smoke=success/smoke=failure}"
 check "smoke cancelled: red" fails "frontend smoke" "${all/smoke=success/smoke=cancelled}"
+check "frontend failed: red, also when select skipped frontend and smoke" \
+  fails "frontend smoke" "${all/frontend=success/frontend=failure}"
+check "frontend cancelled: red" fails "frontend smoke" "${all/frontend=success/frontend=cancelled}"
 check "select failed, so every job after it was skipped: red" \
   fails "" "select=failure python=skipped frontend=skipped scripts=success smoke=skipped reports_runner=success"
 check "a red verdict names the job that failed" names_the_failure

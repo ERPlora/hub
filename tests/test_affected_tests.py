@@ -109,6 +109,8 @@ REACHES_THE_FRONTEND = [
     # three modules that read the keys of the e2e's .env.
     "apps/sale/apps.py", "base/helpers.py", "base/services/activation.py", "config/settings/core.py",
     "apps/flow/vault.py", "apps/redsys/signing_key.py", "apps/verifactu/certificates.py",
+    # The lead of a reservation, which the clock of the e2e's Tables specs mirrors.
+    "apps/table/queries/floor.py",
     # Python outside pytest's testpaths: the smoke's stack, the entry points and the image's checks.
     "scripts/nightly_e2e.py", "manage.py", "conftest.py", "docker/test_image.py",
 ]
