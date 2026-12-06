@@ -929,12 +929,12 @@ text mode, the paper comes out without a logo.
 Involved: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, INVOICE-F18
 
 ### PRINTING-F25 Switch to automatic a network printer straight out of the box
-<!-- from WORKBOOK.md sha256:f6fe7a8a5eca -->
+<!-- from WORKBOOK.md sha256:3342be241fb6 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app)
 Steps:
-1. Plug the new printer into the router. It leaves the factory with a fixed address (the Iggual, `192.168.1.100`) that
+1. Plug the new printer into the router. It leaves the factory with a fixed address (the Iggual, 192.168.1.100) that
    is almost never the one of the shop's network, and that is why "Search printers" does not see it.
 2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
 3. Choose the brand in "Brand" (today, only Iggual). The app asks the printers of that brand and lists the ones that
@@ -942,8 +942,8 @@ Steps:
 4. Tap "Set up" on yours. The app switches it to automatic, the printer restarts and a few seconds later it comes back
    with the address the router gives it.
 5. "New printer" opens with its name ("Iggual (192.168.100.174)"), its address and port 9100 already filled in, and
-   "Printer ready at 192.168.100.174: give it its role and save it." shows. Choose its "Role" and tap "Save"
-   (PRINTING-F03).
+   "Printer ready at 192.168.100.174: give it its role and save it." shows. Choose its "Role" and tap "Save", as when
+   adding a printer by its address.
 6. One already on automatic says "Add": it does not restart, it is added as it is.
 In: the brand and the printer you choose.
 Out: the printer on automatic, with its new address, and added to the business as in PRINTING-F03.
@@ -951,8 +951,8 @@ If it fails: if none answers, "No Iggual printer answered." and "Check that it i
 its cable.". If the printer does not come back with its new address: "The printer did not come back with its new
 address. Print its settings sheet with the printer's button and follow its manual to switch it to automatic.". If the
 device cannot reach it, "This device could not talk to the printer.". Without permission for the local network, with
-the app not linked to the business or if the search fails, the same notices as in PRINTING-F02. If the business already
-had a printer at its new address: "The printer is ready: the business already had it at 192.168.100.174.", without
+the app not linked to the business or if the search fails, the same notices as in "Search printers".
+If the business already had a printer at its new address: "The printer is ready: the business already had it at 192.168.100.174.", without
 opening "New printer". In a browser, or with an app that cannot set up any brand yet, "Set up my network printer" does
 not show.
 Involved: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)

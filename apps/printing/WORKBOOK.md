@@ -909,7 +909,7 @@ Estado: hecho
 Actor: administrador, responsable
 Pantalla: Impresoras (ventanas «Buscar impresoras» y «Configurar mi impresora de red»; solo dentro de la app de ERPlora)
 Pasos:
-1. Enchufa al router la impresora nueva. Sale de fábrica con una dirección fija (la Iggual, `192.168.1.100`) que casi
+1. Enchufa al router la impresora nueva. Sale de fábrica con una dirección fija (la Iggual, 192.168.1.100) que casi
    nunca es la de la red del local, y por eso «Buscar impresoras» no la ve.
 2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
 3. Elige la marca en «Marca» (hoy, solo Iggual). La app pregunta a las impresoras de esa marca y lista las que
@@ -917,8 +917,8 @@ Pasos:
 4. Pulsa «Configurar» en la tuya. La app la pone en automático, la impresora se reinicia y unos segundos después
    vuelve con la dirección que le da el router.
 5. Se abre «Nueva impresora» con su nombre («Iggual (192.168.100.174)»), su dirección y el puerto 9100 ya puestos, y
-   sale «Impresora lista en 192.168.100.174: dale su función y guárdala.». Elige su «Función» y pulsa «Guardar»
-   (PRINTING-F03).
+   sale «Impresora lista en 192.168.100.174: dale su función y guárdala.». Elige su «Función» y pulsa «Guardar», como
+   al añadir una impresora por su dirección.
 6. Una que ya estaba en automático dice «Añadir»: no se reinicia, se añade tal cual.
 Entra: la marca y la impresora que eliges.
 Sale: la impresora en automático, con su dirección nueva, y dada de alta en el negocio como en PRINTING-F03.
@@ -926,8 +926,9 @@ Si falla: si no contesta ninguna, «No ha contestado ninguna impresora Iggual.»
 conectada al router con su cable.». Si la impresora no vuelve con su dirección nueva: «La impresora no ha vuelto con su
 dirección nueva. Imprime su hoja de configuración con el botón de la impresora y sigue su manual para ponerla en
 automático.». Si el dispositivo no llega a ella, «Este dispositivo no ha podido hablar con la impresora.». Sin permiso
-para la red local, con la app sin vincular al negocio o si la búsqueda falla, los mismos avisos que en PRINTING-F02. Si
-el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
+para la red local, con la app sin vincular al negocio o si la búsqueda falla, los mismos avisos que en «Buscar
+impresoras».
+Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
 192.168.100.174.», sin abrir «Nueva impresora». En un navegador, o con una app que aún no sabe configurar ninguna marca,
 «Configurar mi impresora de red» no sale.
 Implicados: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)
