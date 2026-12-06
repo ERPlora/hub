@@ -59,19 +59,21 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<MethodOut>[]>(() => [
-  { key: 'name', label: t('payment.methods.columns.name'), sortable: true, priority: 1 },
+  { key: 'name', label: t('payment.methods.columns.name'), sortable: true },
   {
     key: 'method_type',
     label: t('payment.methods.columns.type'),
     sortable: true,
+    priority: 2,
     format: (_, row) => t(`payment.types.${row.method_type}`),
     filter: { type: 'select', options: TYPES.map((value) => ({ value, label: t(`payment.types.${value}`) })) },
   },
-  { key: 'bank_account_ref', label: t('payment.methods.columns.account'), sortable: true },
+  { key: 'bank_account_ref', label: t('payment.methods.columns.account'), sortable: true, priority: 3 },
   {
     key: 'is_active',
     label: t('payment.methods.columns.status'),
     sortable: true,
+    priority: 1,
     cell: 'state',
     filter: {
       type: 'select',

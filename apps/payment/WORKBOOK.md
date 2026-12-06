@@ -87,11 +87,13 @@ registrar uno.
 #### Tabla de pagos
 
 Una tabla con las columnas **Referencia**, **Fecha**, **Beneficiario**,
-**Importe** y **Estado** (y **Método**, que se puede mostrar con el selector de columnas). Buscador
+**Importe** y **Estado** (y **Método**, que espera al abrir la fila hasta que se pone en la tabla con el selector de
+columnas). Buscador
 «Buscar referencia o beneficiario…» (busca también en la referencia de la factura del proveedor),
 filtros por columna tras el embudo de la barra — referencia y beneficiario por un trozo del texto, la fecha
 «desde / hasta», el importe «desde / hasta» en la moneda del negocio, el estado por lista; se aplican con «Aplicar» y el
-embudo cuenta los que están en uso —, orden por columna, vista de lista o de tarjetas y 50 filas por página. Va ordenada por la **fecha del pago**, la más reciente arriba (no por la de alta).
+embudo cuenta los que están en uso —, orden por columna y 50 filas por página. Es la misma tabla en el teléfono: si no
+cabe, se quedan la referencia, el importe y el estado, y la fecha y el beneficiario esperan al abrir la fila. Va ordenada por la **fecha del pago**, la más reciente arriba (no por la de alta).
 
 Cada fila ofrece la acción que le toca, con el nombre de lo que hace: **Aprobar** (Borrador),
 **Marcar como enviado** (Aprobado) o **Marcar como completado** (Enviado), y **Cancelar pago**

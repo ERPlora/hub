@@ -1,5 +1,5 @@
 // Payments → Payments (WORKBOOK «Pantallas · Pagos»; PAYMENT-F02 to F06): «Outgoing payments», the live
-// `payment.payment.list` with Reference, Date, Beneficiary, Amount and Status (and Method in the column chooser),
+// `payment.payment.list` with Reference, Date, Beneficiary, Amount and Status (and Method under the row),
 // «Search reference or beneficiary…», filters per column (the reference and the beneficiary by fragment, the date from
 // / to, the amount from / to in the business's currency, the status by list), newest payment date first, 50 a page.
 // Each row offers the step it can take, named by what it does (Approve, Mark as sent, Mark as completed), and «Cancel
@@ -8,6 +8,7 @@
 // currency with the decimals the server says for it (never the browser's Intl: the forint).
 import { DataTable, type DataTableAction, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -31,6 +32,7 @@ import CancelPaymentModal from '../components/CancelPaymentModal.vue';
 import PaymentFormModal from '../components/PaymentFormModal.vue';
 import PaymentsPage from './PaymentsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 
 const OP = 'payment.payment.list';
 const payment = (id: string, status: PaymentStatus, over: Partial<PaymentOut> = {}): PaymentOut => ({
@@ -72,15 +74,15 @@ async function setup(options: MountOptions = {}) {
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  const rows = () => m.wrapper.findAll('[data-testid="payment-payments-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  /** A payment's cells in the table, by its id. */
+  const cells = (id: string) => rowCells(m.wrapper, id);
   const action = (id: string) => prop<DataTableAction<PaymentOut>[]>('actions').find((a) => a.id === id)!;
   /** The actions a row offers, by their label. */
   const offered = (row: PaymentOut) =>
     prop<DataTableAction<PaymentOut>[]>('actions')
       .filter((a) => !a.hidden?.(row))
       .map((a) => (typeof a.label === 'function' ? a.label(row) : a.label));
-  return { ...m, table, prop, rows, cells, action, offered, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
+  return { ...m, table, prop, cells, action, offered, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
 describe('PaymentsPage', () => {
@@ -99,9 +101,9 @@ describe('PaymentsPage', () => {
       ['status', 'Status', false],
       ['method_name', 'Method', true],
     ]);
-    expect(s.cells(0).slice(0, 5)).toEqual(['PAY-20261014-0001', '07/13/2026', 'Proveedor Norte SL', '€250.00', 'Draft']);
+    expect(s.cells('1')).toEqual(['PAY-20261014-0001', '07/13/2026', 'Proveedor Norte SL', '€250.00', 'Draft']);
     // A payment stored in another currency keeps painting in its own.
-    expect(s.cells(3)[3]).toBe('¥1,999');
+    expect(s.cells('4')[3]).toBe('¥1,999');
   });
 
   it('a cancelled payment shows its reason under the status', async () => {
@@ -115,7 +117,7 @@ describe('PaymentsPage', () => {
       ['Completed', 'success'],
       ['Cancelled', 'danger'],
     ]);
-    expect(s.cells(4)[4]).toContain('Reason: Duplicated');
+    expect(s.cells('5')[4]).toContain('Reason: Duplicated');
   });
 
   it('filters on the server: the reference and the beneficiary by fragment, the dates, the amount in euros, the status', async () => {
@@ -172,7 +174,6 @@ describe('PaymentsPage', () => {
     const s = await setup();
     await s.show(page(ROWS));
     const testid = (id: string) => s.wrapper.find(`[data-testid="${id}"]`);
-    expect(s.prop('filterable')).toBe(true);
     expect(testid('payment-payments-filters-toggle').exists(), 'the funnel is in the toolbar').toBe(true);
     expect(testid('payment-payments-filters').exists(), 'no filter row open on arrival').toBe(false);
     await testid('payment-payments-filters-toggle').trigger('click');
@@ -216,8 +217,8 @@ describe('PaymentsPage', () => {
   it('paints each amount in its payment’s currency with the decimals the server says: the forint has two (Intl: none)', async () => {
     const s = await setup({ business: business(POLISH) });
     await s.show(page([payment('6', 'draft', { amount: 125050, currency: 'HUF', currency_decimals: 2 }), payment('7', 'draft', { amount: 1250, currency: 'PLN' })]));
-    expect(s.cells(0)[3].replace(/[\u00a0\u202f]/g, ' ')).toBe('Ft 1,250.50');
-    expect(s.cells(1)[3].replace(/[\u00a0\u202f]/g, ' ')).toBe('zł 12.50');
+    expect(s.cells('6')[3].replace(/[\u00a0\u202f]/g, ' ')).toBe('Ft 1,250.50');
+    expect(s.cells('7')[3].replace(/[\u00a0\u202f]/g, ' ')).toBe('zł 12.50');
   });
 
   it('the amount filter reads in the business’s currency: «12,50 zł» in Poland, «1.500» yen in Japan; a euro in Poland is left out', async () => {
@@ -290,8 +291,8 @@ describe('PaymentsPage', () => {
   it('a payment that went past Draft shows who approved it under its status', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.cells(1)[4]).toContain('Approved by Boss');
-    expect(s.cells(0)[4]).not.toContain('Approved by');
+    expect(s.cells('2')[4]).toContain('Approved by Boss');
+    expect(s.cells('1')[4]).not.toContain('Approved by');
   });
 
   it('a double tap on a step sends it once, and the row says it is running', async () => {
@@ -338,6 +339,14 @@ describe('PaymentsPage', () => {
     expect(ROWS.slice(0, 3).map((row) => s.offered(row))).toEqual([[], ['Mark as sent'], ['Mark as completed']]);
   });
 
+  it('on a phone keeps the reference, the amount and the status; the date, the beneficiary and the method wait under the row', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Reference', 'Amount', 'Status']);
+    expect(await openRow(s.wrapper, DRAFT.id)).toEqual({ Date: '07/13/2026', Beneficiary: 'Proveedor Norte SL', Method: 'BBVA account' });
+  });
+
   it('an employee only looks', async () => {
     const s = await setup({ session: EMPLOYEE });
     await s.show(page(ROWS));
@@ -350,8 +359,8 @@ describe('PaymentsPage', () => {
     await s.show(page(ROWS));
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pagos salientes');
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar referencia o beneficiario…', 'Nuevo pago']);
-    expect(s.cells(0).slice(1, 5).map((cell) => cell.replace(/[\u00a0\u202f]/g, ' '))).toEqual(['13/07/2026', 'Proveedor Norte SL', '250,00 €', 'Borrador']);
-    expect(s.cells(1)[4]).toContain('Aprobado por Boss');
+    expect(s.cells('1').slice(1).map((cell) => cell.replace(/[\u00a0\u202f]/g, ' '))).toEqual(['13/07/2026', 'Proveedor Norte SL', '250,00 €', 'Borrador']);
+    expect(s.cells('2')[4]).toContain('Aprobado por Boss');
     expect(s.offered(APPROVED)).toEqual(['Marcar como enviado', 'Cancelar pago']);
   });
 });

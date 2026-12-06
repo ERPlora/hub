@@ -4,6 +4,7 @@
 // offers Edit and Deactivate, or Activate when it is deactivated. A method is never deleted.
 import { DataTable, type DataTableAction, EmptyState, StatusPill } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -12,6 +13,7 @@ import { EMPLOYEE, flush, type MountOptions, mountPayment, page } from '../__tes
 import MethodFormModal from '../components/MethodFormModal.vue';
 import MethodsPage from './MethodsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 
 const OP = 'payment.method.list';
 const method = (id: string, over: Partial<MethodOut> = {}): MethodOut => ({
@@ -33,13 +35,12 @@ async function setup(options: MountOptions = {}) {
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  const rows = () => m.wrapper.findAll('[data-testid="payment-methods-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (row: MethodOut) => rowCells(m.wrapper, row.id);
   const offered = (row: MethodOut) =>
     prop<DataTableAction<MethodOut>[]>('actions')
       .filter((a) => !a.hidden?.(row))
       .map((a) => a.id);
-  return { ...m, table, prop, rows, cells, offered, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
+  return { ...m, table, prop, cells, offered, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
 describe('MethodsPage', () => {
@@ -56,8 +57,8 @@ describe('MethodsPage', () => {
       ['bank_account_ref', 'Account'],
       ['is_active', 'Status'],
     ]);
-    expect(s.cells(0).slice(0, 4)).toEqual(['BBVA account', 'Bank transfer', '*1332', 'Active']);
-    expect(s.cells(1).slice(0, 4)).toEqual(['Cash drawer', 'Cash', '', 'Deactivated']);
+    expect(s.cells(BANK)).toEqual(['BBVA account', 'Bank transfer', '*1332', 'Active']);
+    expect(s.cells(CASH)).toEqual(['Cash drawer', 'Cash', '', 'Deactivated']);
     expect(s.wrapper.findAllComponents(StatusPill).map((p) => p.props('tone'))).toEqual(['success', 'neutral']);
   });
 
@@ -138,6 +139,14 @@ describe('MethodsPage', () => {
     ]);
   });
 
+  it('on a phone keeps the name, the status and the type; the account waits under the row', async () => {
+    tableBox(PHONE_TABLE_PX);
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Type', 'Status']);
+    expect(await openRow(s.wrapper, BANK.id)).toEqual({ Account: '*1332' });
+  });
+
   it('an employee only looks', async () => {
     const s = await setup({ session: EMPLOYEE });
     await s.show(page(ROWS));
@@ -148,7 +157,7 @@ describe('MethodsPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar método…', 'Nuevo método']);
-    expect(s.cells(1).slice(0, 4)).toEqual(['Cash drawer', 'Efectivo', '', 'Desactivado']);
+    expect(s.cells(CASH)).toEqual(['Cash drawer', 'Efectivo', '', 'Desactivado']);
   });
 });
 

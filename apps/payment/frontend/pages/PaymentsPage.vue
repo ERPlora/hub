@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Payments → Payments (WORKBOOK «Pantallas · Pagos»; PAYMENT-F02 to F06): «Outgoing payments», the live
 // `payment.payment.list` in a server-side DataTable with the old table's Reference, Date, Beneficiary,
-// Amount and Status (Method in the column chooser), «Search reference or beneficiary…», the column
+// Amount and Status (Method waits under the row), «Search reference or beneficiary…», the column
 // filters behind the toolbar's funnel as in the old list (the date from / to), newest payment date
 // first, 50 a page. Each row offers the step it can take
 // (Approve, Mark as sent, Mark as completed) and «Cancel payment» while it is not finished, only to
@@ -87,19 +87,21 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<PaymentOut>[]>(() => [
-  { key: 'reference', label: t('payment.payments.columns.reference'), sortable: true, priority: 1, filter: { type: 'text' } },
+  { key: 'reference', label: t('payment.payments.columns.reference'), sortable: true, filter: { type: 'text' } },
   {
     key: 'payment_date',
     label: t('payment.payments.columns.date'),
     sortable: true,
+    priority: 4,
     format: (_, row) => formatDay(row.payment_date, locale.value),
     filter: { type: 'daterange' },
   },
-  { key: 'beneficiary_name', label: t('payment.payments.columns.beneficiary'), sortable: true, filter: { type: 'text' } },
+  { key: 'beneficiary_name', label: t('payment.payments.columns.beneficiary'), sortable: true, priority: 3, filter: { type: 'text' } },
   {
     key: 'amount',
     label: t('payment.payments.columns.amount'),
     sortable: true,
+    priority: 1,
     align: 'right',
     format: (_, row) => formatMoney(row.amount, locale.value, paymentMoney(row)),
     filter: { type: 'range' },
@@ -108,6 +110,7 @@ const columns = computed<DataTableColumn<PaymentOut>[]>(() => [
     key: 'status',
     label: t('payment.payments.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`payment.status.${value}`) })) },
   },
