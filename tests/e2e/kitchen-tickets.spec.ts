@@ -110,26 +110,26 @@ test('KITCHEN-F21, F09: a ticket is moved from its row up to «Served», and «R
     await expect(rowOf(page, sent.id)).toContainText('Served');
     expect(await statusOf(context, sent.id)).toBe('served');
 
-    // From a tablet upright to a laptop, the ticket's name («#0013» and its destination) reads whole on every row: its
-    // text fits every box that clips it, up to its row.
+    // From a tablet upright to a laptop, the ticket's number («#0013») reads whole at the start of its row: a long
+    // destination may end in «…» after it, never the number.
     for (const width of [820, 1024, 1112, 1280]) {
       await page.setViewportSize({ width, height: 834 });
-      const number = rowOf(page, sent.id).getByText(`#${sent.short_number} ${CHECK} 1`, { exact: true }).first();
-      await expect(number, `${width}`).toBeVisible();
-      const cut = await number.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const text = range.getBoundingClientRect();
-        if (el.scrollWidth > el.clientWidth + 1) return true;
-        for (let box: Element | null = el; box && !box.matches('[data-testid=kitchen-tickets-row]'); box = box.parentElement) {
-          const style = getComputedStyle(box);
-          if (style.overflowX === 'visible' && style.textOverflow !== 'ellipsis') continue;
-          const own = box.getBoundingClientRect();
-          if (text.left < own.left - 1 || text.right > own.right + 1) return true;
-        }
-        return false;
-      }, undefined, { timeout: 10_000 });
-      expect(cut, `${width}: the number whole`).toBe(false);
+      const name = rowOf(page, sent.id).getByText(`#${sent.short_number} ${CHECK} 1`, { exact: true }).first();
+      await expect(name, `${width}`).toBeVisible();
+      const room = await name.evaluate(
+        (el, number) => {
+          const probe = document.createElement('span');
+          probe.style.cssText = 'position: absolute; visibility: hidden; white-space: nowrap;';
+          probe.textContent = `${number} `;
+          el.appendChild(probe);
+          const needs = probe.getBoundingClientRect().width;
+          probe.remove();
+          return { needs, has: el.clientWidth };
+        },
+        `#${sent.short_number}`,
+        { timeout: 10_000 },
+      );
+      expect(room.has, `${width}: the number whole`).toBeGreaterThanOrEqual(room.needs);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
 

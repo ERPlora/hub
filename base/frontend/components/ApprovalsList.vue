@@ -55,7 +55,8 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     key: 'at',
     label: t('base.approvals.columns.at'),
     priority: 1,
-    minWidth: '8.5rem',
+    // «12/6/26, 4:40 PM» whole.
+    minWidth: '9.5rem',
     format: (value: unknown) => formatDateTime(value as string, locale.value),
     filter: { type: 'daterange' },
   },

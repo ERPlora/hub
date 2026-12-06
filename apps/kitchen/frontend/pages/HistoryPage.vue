@@ -67,7 +67,8 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
     format: (_, e) => t(`kitchen.action.${e.action}`),
     filter: { type: 'select', options: ACTIONS.map((value) => ({ value, label: t(`kitchen.action.${value}`) })) },
   },
-  { key: 'ticket_number', label: t('kitchen.history.columns.ticket'), priority: 2 },
+  // The ticket's whole number («20261206-0038»).
+  { key: 'ticket_number', label: t('kitchen.history.columns.ticket'), priority: 2, minWidth: '8.5rem' },
   {
     key: 'item_name',
     label: t('kitchen.history.columns.dish'),
@@ -80,7 +81,8 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
     key: 'created_at',
     label: t('kitchen.history.columns.when'),
     priority: 1,
-    minWidth: '8.5rem',
+    // «12/6/26, 4:40 PM» whole.
+    minWidth: '9.5rem',
     format: (_, e) => formatDateTime(e.created_at, locale.value, timezone.value),
   },
 ]);

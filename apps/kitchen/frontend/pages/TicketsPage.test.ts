@@ -237,13 +237,10 @@ describe('TicketsPage: what stays in the row as the screen narrows', () => {
     ]);
   });
 
-  // The ticket keeps room to read whole with a long destination («#0013 Terraza exterior 12») before a column stays.
   it('a wider box gives the status and when it was sent first, then the priority', async () => {
-    expect(columnHeaders((await shownAt(600)).wrapper)).toEqual(['Ticket', 'Status']);
+    expect(columnHeaders((await shownAt(600)).wrapper)).toEqual(['Ticket', 'Status', 'Sent']);
     vi.restoreAllMocks();
-    expect(columnHeaders((await shownAt(700)).wrapper)).toEqual(['Ticket', 'Status', 'Sent']);
-    vi.restoreAllMocks();
-    expect(columnHeaders((await shownAt(788)).wrapper)).toEqual(['Ticket', 'Priority', 'Status', 'Sent']);
+    expect(columnHeaders((await shownAt(700)).wrapper)).toEqual(['Ticket', 'Priority', 'Status', 'Sent']);
   });
 
   it('says the dishes in words in Spanish too', async () => {

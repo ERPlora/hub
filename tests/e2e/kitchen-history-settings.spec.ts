@@ -10,7 +10,7 @@ import { nameOf } from './business';
 import { A, api, OWNER, psql, shown } from './helpers';
 import { capture } from './kitchen-helpers';
 import { stamp } from './sale-helpers';
-import { ownerPage } from './service-helpers';
+import { filterBy, ownerPage } from './service-helpers';
 
 const RUN = stamp();
 const LABEL = `e2e khs ${RUN}`;
@@ -70,8 +70,8 @@ test('KITCHEN-F25: the History finds a cancelled ticket by part of its number an
     await expect(rows.first()).not.toContainText('@');
     await expect(rows.first()).not.toContainText('saas:');
 
-    // «Cancelled» leaves only the cancel.
-    await choose(page, view.locator('[data-testid=kitchen-history-filter-action]'), 'Cancelled');
+    // «Cancelled», in the filters behind the funnel, leaves only the cancel.
+    await filterBy(page, 'kitchen-history', 'action', 'Cancelled');
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Out of salmon');
     // On a phone the ticket's number waits under the row: the search already leaves only this one.
