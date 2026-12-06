@@ -156,7 +156,7 @@
       "quota": "No AI readings left this month",
       "unsupported": "This document type cannot be read",
       "tooLarge": "The document is too large to read",
-      "unreadable": "The document could not be read",
+      "unreadable": "We could not find invoice data in this document. You can fill it in by hand.",
       "unavailable": "The assistant did not answer",
       "readAgain": "Read again",
       "viewPlans": "View plans",

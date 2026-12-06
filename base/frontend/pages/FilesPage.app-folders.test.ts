@@ -31,6 +31,23 @@ describe('FilesPage app folders', () => {
     }));
     expect(m.wrapper.find('[data-testid="files-upload"]').exists()).toBe(false);
     expect(m.wrapper.find('[data-testid="files-new-folder"]').exists()).toBe(false);
+    const nested = m.wrapper.get('[data-testid="files-app-expense"] + ul');
+    expect(nested.classes()).toContain('file-tree-children');
+    expect(nested.get('[data-folder="2026"]').text()).toBe('2026');
+  });
+
+  it('shows the app above its translated year and kind in the selector and breadcrumbs', async () => {
+    const m = await open({ path: '/files?shown_by=expense&folder=2026%2Finvoices', locale: 'es' }, listing({
+      app: 'expense', folder: '2026/invoices', app_folders: [{ app: 'expense', name: 'Gastos' }],
+      can: { upload: false, delete: false },
+      crumbs: [{ path: '2026', name: '2026' }, { path: '2026/invoices', name: 'Facturas recibidas' }],
+      folders: [{ path: '2026', name: '2026', children: [{ path: '2026/invoices', name: 'invoices', children: [] }] }],
+      files: [],
+    }));
+    const select = m.wrapper.get('[data-testid="files-folder-select"] ion-select');
+    expect((select.element as HTMLElement & { selectedText?: string }).selectedText).toBe('Facturas recibidas');
+    expect(m.wrapper.get('.files-crumbs').text()).toBe('ArchivosGastos2026Facturas recibidas');
+    expect(m.wrapper.get('[data-crumb="app:expense"]').text()).toBe('Gastos');
   });
 
   it('opens the record named by opens instead of treating the file as a base file', async () => {

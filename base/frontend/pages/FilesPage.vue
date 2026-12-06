@@ -146,7 +146,7 @@ function openSelection(value: string): void {
 }
 
 const folderLabel = (path: string) => {
-  if (path) return nameOf(path);
+  if (path) return listing.value?.crumbs.find((crumb) => crumb.path === path)?.name ?? nameOf(path);
   return listing.value?.app_folders?.find((folder) => folder.app === listing.value?.app)?.name ?? t('base.files.root');
 };
 
@@ -451,6 +451,7 @@ async function askDelete(entry: Entry): Promise<void> {
             {{ t('base.files.root') }}
           </button>
           <FileTree
+            v-if="!shownBy"
             :nodes="tree"
             :selected="folder"
             :droppable="canMove"
@@ -458,22 +459,34 @@ async function askDelete(entry: Entry): Promise<void> {
             @select="openFolder($event)"
             @drop="dropOnFolder($event)"
           />
-          <button
+          <template
             v-for="app in listing?.app_folders ?? []"
             :key="app.app"
-            type="button"
-            class="files-root"
-            :class="{ 'files-root-open': shownBy === app.app }"
-            :data-testid="`files-app-${app.app}`"
-            :aria-current="shownBy === app.app ? 'true' : undefined"
-            @click="openApp(app.app)"
           >
-            <HubIcon
-              name="ion:folder-outline"
-              decorative
+            <button
+              type="button"
+              class="files-root"
+              :class="{ 'files-root-open': shownBy === app.app }"
+              :data-testid="`files-app-${app.app}`"
+              :aria-current="shownBy === app.app ? 'true' : undefined"
+              @click="openApp(app.app)"
+            >
+              <HubIcon
+                name="ion:folder-outline"
+                decorative
+              />
+              {{ app.name }}
+            </button>
+            <FileTree
+              v-if="shownBy === app.app"
+              class="file-tree-children"
+              :nodes="tree"
+              :selected="folder"
+              :droppable="false"
+              :dragging="null"
+              @select="openFolder($event)"
             />
-            {{ app.name }}
-          </button>
+          </template>
         </aside>
         <div
           class="files-card files-folder-select"
@@ -605,6 +618,20 @@ async function askDelete(entry: Entry): Promise<void> {
             >
               {{ t('base.files.root') }}
             </button>
+            <template v-if="shownBy">
+              <HubIcon
+                name="ion:chevron-forward-outline"
+                decorative
+              />
+              <button
+                type="button"
+                :data-crumb="`app:${shownBy}`"
+                :aria-current="!folder ? 'true' : undefined"
+                @click="openApp(shownBy)"
+              >
+                {{ folderLabel('') }}
+              </button>
+            </template>
             <template
               v-for="crumb in listing?.crumbs ?? []"
               :key="crumb.path"

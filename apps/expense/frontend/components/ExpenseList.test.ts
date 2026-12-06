@@ -42,7 +42,7 @@ describe('ExpenseList', () => {
     expect(s.prop<{ key: string; align?: string }[]>('columns').filter((column) => ['base', 'vat', 'total'].includes(column.key)).map((column) => column.align)).toEqual(['right', 'right', 'right']);
     expect(s.prop<{ key: string; priority?: string }[]>('columns').filter((column) => ['number', 'base', 'vat'].includes(column.key)).every((column) => column.priority === 'low')).toBe(true);
     expect(Object.fromEntries(s.prop<{ key: string; width?: string }[]>('columns').map((column) => [column.key, column.width]))).toMatchObject({
-      supplier_name: 'minmax(9rem, 1.4fr)', number: 'minmax(7rem, 1fr)', status: 'minmax(6.5rem, 1fr)', paid: 'minmax(6rem, 1fr)',
+      supplier_name: 'minmax(12rem, 1.4fr)', number: 'minmax(7rem, 1fr)', status: 'minmax(6.5rem, 1fr)', paid: 'minmax(6rem, 1fr)',
       registry: 'minmax(4.5rem, 1fr)', issue_date: 'minmax(4.5rem, 1fr)', base: 'minmax(4.5rem, 1fr)', vat: 'minmax(4.5rem, 1fr)', total: 'minmax(5.5rem, 1fr)',
     });
     expect(s.wrapper.get('.data-table__identity-title').text()).toBe('Iberdrola');

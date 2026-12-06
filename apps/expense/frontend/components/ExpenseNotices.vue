@@ -38,7 +38,9 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
       :heading="$t(headings[failure])"
       role="alert"
     >
-      {{ $t('expense.notices.manual') }}
+      <template v-if="failure !== 'unreadable'">
+        {{ $t('expense.notices.manual') }}
+      </template>
       <template #actions>
         <ion-button
           v-if="canRetry"

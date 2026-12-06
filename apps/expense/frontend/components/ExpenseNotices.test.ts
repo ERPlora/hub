@@ -10,13 +10,22 @@ describe('ExpenseNotices', () => {
     ['quota', 'No AI readings left this month'],
     ['unsupported', 'This document type cannot be read'],
     ['too_large', 'The document is too large to read'],
-    ['unreadable', 'The document could not be read'],
+    ['unreadable', 'We could not find invoice data in this document. You can fill it in by hand.'],
     ['unavailable', 'The assistant did not answer'],
   ] as const)('explains %s with a way forward', async (failure, heading) => {
     const mounted = await mountExpense(ExpenseNotices, { props: { expense: expenseDetail({ reading_failure: failure }) } });
     const notices = mounted.wrapper.findAllComponents(InlineFeedback);
     expect(notices[0].props('heading')).toBe(heading);
     expect(notices[0].text()).toContain('by hand');
+  });
+
+  it('explains a finished reading with no invoice data in plain Spanish', async () => {
+    const mounted = await mountExpense(ExpenseNotices, {
+      locale: 'es', props: { expense: expenseDetail({ reading_failure: 'unreadable' }) },
+    });
+    const notice = mounted.wrapper.getComponent(InlineFeedback);
+    expect(notice.props('heading')).toBe('No hemos encontrado datos de una factura en este documento. Puedes rellenarlo a mano.');
+    expect(notice.text()).not.toContain('Puedes rellenar el gasto a mano.');
   });
 
   it('offers Read again only when waiting may mend the failure', async () => {

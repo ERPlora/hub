@@ -23,6 +23,7 @@ describe('SupplierList', () => {
     expect(s.prop('loading')).toBe(true);
     await s.result('expense.supplier.list', PAGE);
     expect(s.prop<{ key: string }[]>('columns').map((column) => column.key)).toEqual(['name', 'tax_id', 'expense_count']);
+    expect(s.prop('views')).toEqual(['table', 'cards']);
     expect(s.wrapper.text()).toContain('Iberdrola');
     expect(s.wrapper.text()).toContain('3');
   });

@@ -76,7 +76,7 @@ watch(() => route.query, () => {
 
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   { key: 'registry', label: t('expense.list.registry'), cell: 'registry', width: 'minmax(4.5rem, 1fr)' },
-  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', width: 'minmax(9rem, 1.4fr)' },
+  { key: 'supplier_name', label: t('expense.list.supplier'), cell: 'supplier', identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', width: 'minmax(12rem, 1.4fr)' },
   { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 'low', width: 'minmax(7rem, 1fr)' },
   { key: 'issue_date', label: t('expense.list.date'), cell: 'date', width: 'minmax(4.5rem, 1fr)' },
   { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 'low', width: 'minmax(4.5rem, 1fr)' },

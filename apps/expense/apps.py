@@ -68,6 +68,7 @@ class ExpenseConfig(LiveAppConfig):
             default=True,
             refresh_on=[*EXPENSE_EVENTS, *INVOICE_EVENTS],
             component="ExpensePanel",
+            framed=False,
         )
     ]
     # The folder Files shows read-only: each confirmed expense's document, by year and kind.

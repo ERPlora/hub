@@ -156,7 +156,7 @@
       "quota": "Lecturas con IA del mes agotadas",
       "unsupported": "Este tipo de documento no se puede leer",
       "tooLarge": "El documento es demasiado grande para leerlo",
-      "unreadable": "No se pudo leer el documento",
+      "unreadable": "No hemos encontrado datos de una factura en este documento. Puedes rellenarlo a mano.",
       "unavailable": "El asistente no contestó",
       "readAgain": "Volver a leer",
       "viewPlans": "Ver planes",
