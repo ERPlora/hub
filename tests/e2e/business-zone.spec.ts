@@ -120,7 +120,8 @@ for (const viewport of VIEWPORTS) {
       const task = await api<{ created_at: string }>(context, A, 'POST', '/task/tasks', { title });
       expect(task.status).toBe(201);
       await page.goto('/task/tasks');
-      await shown(page).locator('[data-testid=task-tasks-row]', { hasText: title }).click();
+      // Its name opens it: on a phone the middle of the row is the arrow that opens the row below.
+      await shown(page).locator('[data-testid=task-tasks-row]', { hasText: title }).locator('th').click();
       await expect(page.locator('[data-testid=task-sheet-created]')).toContainText(moment(task.data.created_at));
 
       const phone = e2ePhone();
