@@ -68,9 +68,10 @@ function choose(value: string): void {
     :class="invalidMarks(listError)"
     @ion-change="choose(String($event.detail.value ?? ''))"
   >
+    <!-- Keyed by its text too: ion-select repaints the chosen text only when an option is added, not when one is reworded. -->
     <ion-select-option
       v-for="option in options"
-      :key="option.value"
+      :key="`${option.value}|${option.label}`"
       :value="option.value"
     >
       {{ option.label }}

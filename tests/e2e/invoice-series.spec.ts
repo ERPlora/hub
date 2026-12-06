@@ -75,6 +75,8 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   await expect(form.locator('[data-testid=invoice-series-year] input')).toHaveValue(String(year));
   await form.locator('[data-testid=invoice-series-name] input').fill(`e2e Online ${RUN}`);
   await form.locator('[data-testid=invoice-series-prefix] input').fill(PREFIX);
+  // Closed, the list says the number of the chosen format with the prefix just written.
+  await expect(form.locator('[data-testid=invoice-series-format] .select-text')).toHaveText(`${PREFIX}-${year}-000001 (default)`);
   await pickSelect(page, form.locator('[data-testid=invoice-series-format]'), `${PREFIX}/${year}/0001`);
   await expect(form.locator('[data-testid=invoice-series-format-other]')).toHaveCount(0);
   await form.locator('[data-testid=invoice-series-next-number] input').fill('7');

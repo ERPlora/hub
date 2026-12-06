@@ -74,34 +74,43 @@ async function save(): Promise<void> {
     @submit="save"
   >
     <template #default="{ fieldErrors }">
-      <ion-input
-        data-testid="quote-numbering-prefix"
-        name="prefix"
-        :label="$t('invoice.series.form.prefix')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="20"
-        :value="prefix"
-        :error-text="fieldErrors.prefix"
-        :class="invalidMarks(fieldErrors.prefix)"
-        @ion-input="typedPrefix = String($event.detail.value ?? '')"
-      />
-      <NumberFormatField
-        testid="quote-numbering-format"
-        :model-value="format"
-        :prefix="prefix"
-        :year="year"
-        :error-text="fieldErrors.format"
-        @update:model-value="typedFormat = $event"
-      />
-      <InlineFeedback
-        v-if="numbering.data.value"
-        tone="info"
-        data-testid="quote-numbering-next"
-      >
-        {{ $t('invoice.series.form.preview') }}: {{ numbering.data.value.next_number }}
-      </InlineFeedback>
+      <div class="quote-numbering-fields">
+        <ion-input
+          data-testid="quote-numbering-prefix"
+          name="prefix"
+          :label="$t('invoice.series.form.prefix')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="20"
+          :value="prefix"
+          :error-text="fieldErrors.prefix"
+          :class="invalidMarks(fieldErrors.prefix)"
+          @ion-input="typedPrefix = String($event.detail.value ?? '')"
+        />
+        <NumberFormatField
+          testid="quote-numbering-format"
+          :model-value="format"
+          :prefix="prefix"
+          :year="year"
+          :error-text="fieldErrors.format"
+          @update:model-value="typedFormat = $event"
+        />
+        <InlineFeedback
+          v-if="numbering.data.value"
+          tone="info"
+          data-testid="quote-numbering-next"
+        >
+          {{ $t('invoice.series.form.preview') }}: {{ numbering.data.value.next_number }}
+        </InlineFeedback>
+      </div>
     </template>
   </FormModal>
 </template>
+
+<style scoped>
+.quote-numbering-fields {
+  display: grid;
+  gap: 12px;
+}
+</style>

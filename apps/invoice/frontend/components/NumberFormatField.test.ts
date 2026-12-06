@@ -92,6 +92,13 @@ describe('NumberFormatField', () => {
     expect(s.options()[1]).toEqual(['{prefix}-{year}-{seq:04d}', 'PREFIX-2027-0001']);
   });
 
+  it('a new prefix puts new options in the list, the only change Ionic rereads to repaint the chosen one closed', async () => {
+    const s = await setup();
+    const before = s.list()?.querySelector('ion-select-option');
+    await s.wrapper.setProps({ prefix: 'RECT' });
+    expect(s.list()?.querySelector('ion-select-option')).not.toBe(before);
+  });
+
   it('locked, neither the list nor the field can be changed', async () => {
     const s = await setup('VFT{year}-{seq}', { disabled: true });
     expect([prop(s.list(), 'disabled'), prop(s.other(), 'disabled')]).toEqual([true, true]);
