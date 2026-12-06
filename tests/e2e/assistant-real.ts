@@ -15,9 +15,9 @@ import { STACK } from './stack';
 
 /** The checkout of the stack's SaaS (`E2E_SAAS_DIR`). */
 export const SAAS_DIR = process.env.E2E_SAAS_DIR ?? '';
-/** The keys of the real providers, a model under test's and the simulated owner's too: taken out of every output,
- *  report and state written. */
-export const SECRETS = [...seedSecrets(process.env), process.env.QA_OPENROUTER_API_KEY ?? ''];
+/** Every API key of the run (the real providers', a model under test's and the simulated owner's): taken out of every
+ *  output, report and state written. */
+export const SECRETS = seedSecrets(process.env);
 /** A real model may think for a while: one turn, card included. */
 export const TURN_MS = 240_000;
 
