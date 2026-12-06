@@ -556,6 +556,13 @@ Pasos:
 9. La retención se ve en su A4, después del total: en una factura de 100 € más el 21 % de IVA con retención del 15 %,
    «TOTAL» 121,00 €, «Retención IRPF 15 %» -15,00 € y «Total a pagar» 106,00 €. La lista enseña el total de la
    factura.
+10. Con el asistente («hazle una factura a Carpintería Lema por dos horas de trabajo a 50 €»), antes de emitir nada sale
+   «¿Ejecutar esta acción?» con los datos de la factura y, en «Lo que va a pasar», la que va a salir: el «Siguiente
+   número» de su serie (la dicha, si no la predeterminada del año, si no «FACT»; no queda reservado), la «Fecha de
+   emisión» (hoy si no se ha dicho otra), la «Base imponible», el «Impuesto» y el «Total», calculados como al emitirla,
+   y, si lleva retención, la «Retención de IRPF» y el «Total a pagar». Escribe «CONFIRMAR» y pulsa «Ejecutar»: se emite
+   esa misma factura. Si otra factura toma ese número antes, no se emite nada y la tarjeta vuelve a salir con el
+   siguiente.
 Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
@@ -596,7 +603,9 @@ servidor no contesta, encima de la hoja sale «No se pudo crear la factura», qu
 encima de la hoja se avisa «No se pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea.»; la
 factura se emite igual, con el impuesto del territorio. Si la moneda no se puede leer, la hoja lo dice («No se ha podido
 leer la moneda del negocio», con el motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Emitir
-factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?».
+factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?». Pedida al asistente,
+lo que la emisión rechazaría (una retención en un tique, una fecha posterior a hoy, una serie inactiva…) no saca la
+tarjeta: no se emite nada y el asistente dice por qué.
 Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique

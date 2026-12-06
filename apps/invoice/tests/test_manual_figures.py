@@ -147,6 +147,23 @@ def test_typing_the_word_issues_the_invoice_the_card_said(issuer, today):
     assert said["issue_date"] == said_date(invoice.issue_date.isoformat())
 
 
+def test_another_invoice_issued_after_the_card_takes_its_number_and_the_yes_shows_the_next_first(issuer, today):
+    """The card says the next number, not one kept for it: an invoice issued before the yes takes it, and the yes
+    issues nothing — the card comes again with the next number — until it is answered."""
+    drawn = turn(call({"lines": BIRTHDAY, **RECIPIENT}))
+    said = {field["name"]: field["value"] for field in drawn["confirm"]["preview"]}["next_number"]
+    first = run(CREATE, {"lines": HOUR, **RECIPIENT})
+    yes = {"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}
+
+    again = turn(*drawn["pending"], decision=yes)
+
+    assert again["executed"] == [] and Invoice.objects.count() == 1
+    shown_now = {field["name"]: field["value"] for field in again["confirm"]["preview"]}["next_number"]
+    assert (first.number, shown_now) == (said, f"FACT-{today.year}-000002")
+    turn(*again["pending"], decision=yes)
+    assert Invoice.objects.exclude(pk=first.id).get().number == shown_now
+
+
 @pytest.mark.parametrize(
     ("arguments", "code"),
     [

@@ -545,7 +545,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:f37bc255a9c4 -->
+<!-- from WORKBOOK.md sha256:0c756101629a -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -577,6 +577,13 @@ Steps:
    detail say "Overdue" and, once marked as paid, "Paid".
 9. The withholding shows on its A4, after the total: on an invoice of €100 plus 21% VAT with 15% withheld, "TOTAL"
    €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's total.
+10. With the assistant ("make an invoice for Carpintería Lema for two hours of work at 50 €"), before anything is issued
+   "Run this action?" comes with the invoice's details and, in "What will happen", the invoice about to come out: the
+   "Next number" of its series (the one said, else the year's default one, else "FACT"; it is not reserved), the "Issue
+   date" (today unless another one was said), the "Tax base", the "Tax" and the "Total", worked out as issuing works
+   them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRMAR" and tap
+   "Run": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
+   again with the next one.
 In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
@@ -618,7 +625,9 @@ sheet, and "Retry". If the tax territory cannot be read, the rate column is call
 and above the sheet it warns "Could not read the business’s tax territory: type the rate of each line."; the invoice is
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
-lights up. Leaving the sheet with something written asks "Discard the changes?" first.
+lights up. Leaving the sheet with something written asks "Discard the changes?" first. Asked of the assistant, what
+issuing would refuse (a withholding on a ticket, a date after today, an inactive series…) brings no card: nothing is
+issued and the assistant says why.
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
