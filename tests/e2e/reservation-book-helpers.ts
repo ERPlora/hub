@@ -2,9 +2,9 @@
 // What a run creates is named «E2E Rsv <stamp>…» (a zone, its table, guests, slots, a blocked date and a temporary
 // change of Schedules open all day); each file's `afterAll` removes all of it, with the holds, the table's checks and
 // their orders.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, psql, scrolledTo, shown } from './helpers';
+import { capture, psql, scrolledTo, settled, shown } from './helpers';
 import { ownerPage, post, rowAction } from './service-helpers';
 
 const STAMP = Date.now().toString(36).toUpperCase();
@@ -129,13 +129,23 @@ async function openTheBook(context: BrowserContext): Promise<void> {
   tableId = table.id;
 }
 
-/** A cancelled reservation says why next to «Cancelled» (hub#862), at every size: in its row — its card on a phone —
- *  (`<flow>-<width>`) and on top of its panel, opened from the book (`<flow>-form-<width>`). The book paints its card
- *  as a row (and back) a frame or more after the resize, so the reason is scrolled to as the new size paints it
- *  (`scrolledTo`, hub#1303). */
+/** What `find` finds of the reservation `id` at the size just set: in its row or, where its column does not fit, under
+ *  the row, which its arrow opens. The table fits its columns to a new width a frame or more after the resize, so it
+ *  settles first. */
+export async function inReservation(page: Page, id: string, find: (scope: Locator) => Locator): Promise<Locator> {
+  await settled(page);
+  const row = shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"]`);
+  const arrow = row.locator('.data-table__expand');
+  const closed = (await arrow.count()) > 0 && (await arrow.getAttribute('aria-expanded')) !== 'true';
+  if ((await find(row).count()) === 0 && closed) await arrow.click();
+  return find(row).or(find(shown(page).locator('[data-testid=reservation-list-row-detail]')));
+}
+
+/** A cancelled reservation says why next to «Cancelled», at every size: in its row, or under it where its Status does
+ *  not fit (`<flow>-<width>`), and on top of its panel, opened from the book (`<flow>-form-<width>`). */
 export async function saysWhy(page: Page, id: string, flow: string, why: string): Promise<void> {
-  const reason = shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"] [data-testid=reservation-list-reason]`);
   await shots(page, flow, async () => {
+    const reason = await inReservation(page, id, (scope) => scope.locator('[data-testid=reservation-list-reason]'));
     await expect(reason).toHaveText(why);
     await scrolledTo(reason);
   });

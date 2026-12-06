@@ -9,7 +9,7 @@
 // Settings (F01–F05), is reservation-book.settings.spec.ts; what both make and take away, reservation-book-helpers.ts.
 import { spawnSync } from 'node:child_process';
 
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 import { pickDay, pickTime } from './date-time-fields';
 import { A, api, HUB_DIR, psql, scrolledTo, settled, shot, shown, untilStill } from './helpers';
@@ -18,6 +18,7 @@ import {
   book,
   bookByApi,
   GUEST,
+  inReservation,
   madrid,
   openTheBookAroundTheFile,
   roundedUp,
@@ -266,10 +267,10 @@ test('A pending reservation nobody confirmed turns Cancelled on the open book th
     const detail = await api<{ status: string; cancellation_reason: string }>(context, A, 'GET', `/reservation/reservations/detail?id=${stale.id}`);
     expect(detail.data).toMatchObject({ status: 'cancelled', cancellation_reason: 'unconfirmed' });
     await shots(page, 'RESERVATION-F13', async () => {
-      // On a phone the book is cards, painted again on the resize: the status, at the card's foot, is brought into view
-      // as the new size paints it (`scrolledTo`, hub#1303).
-      await expect(row).toContainText('Cancelled');
-      await scrolledTo(row.getByText('Cancelled'));
+      // Where the Status column does not fit, it is under the row.
+      const cancelled = await inReservation(page, stale.id, (scope) => scope.getByText('Cancelled'));
+      await expect(cancelled).toBeVisible();
+      await scrolledTo(cancelled);
     });
   } finally {
     await context.close();
@@ -307,16 +308,6 @@ test('Seating a party leaves the next reservation of its table held: Reserved ag
     await context.close();
   }
 });
-
-/** The book's list as cards at the size just set, with the reservation `id` among them. The resize settles first: back
- *  from a phone the list is the table again (#274) and the table folds its actions anew for the new width. Acting
- *  before, the card's «Edit» or the «⋮» of the previous width was taken and then detached under the click, and the
- *  test hung until its timeout (1 run in 2 after the specs of flow). Once picked, the cards stay and never fold. */
-async function asCards(page: Page, view: Locator, id: string): Promise<void> {
-  await settled(page);
-  await view.locator('[data-testid=reservation-list-view-cards]').click();
-  await expect(view.locator(`.data-table__cards [data-testid=reservation-list-row][data-id="${id}"]`)).toBeVisible();
-}
 
 /** The «when» row of the reservation form shows each label and value whole: none cut by its box or its icon. */
 async function expectWholeWhen(form: Locator, size: string): Promise<void> {
@@ -396,25 +387,24 @@ test('A phone typed without prefix for a chosen card is kept international; one 
     if (SOON.date !== TODAY.date) await view.locator('[data-testid=reservation-day-next]').click();
     const row = view.locator(`[data-testid=reservation-list-row][data-id="${id}"]`);
     await expect(row).toContainText('Pendiente');
-    // The book paints it as Customers does, grouped. The desk table may fold the Phone column (low priority) away, so
-    // at each size the reservation is read in its card, which shows every field.
+    // The book paints it as Customers does, grouped. The Phone column is the first to leave a narrow table, so at
+    // each size it is read in the row or under it.
     const grouped = `+34 ${typed.slice(0, 3)} ${typed.slice(3, 6)} ${typed.slice(6)}`;
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(row).toContainText(grouped);
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await asCards(page, view, id);
-      await expect(row).toContainText(grouped);
-      await expect(row).not.toContainText(`+34${typed}`);
+      await expect(await inReservation(page, id, (scope) => scope.getByText(grouped))).toBeVisible();
+      await expect(view.getByText(`+34${typed}`)).toHaveCount(0);
       await row.scrollIntoViewIfNeeded();
       await untilStill(page);
       await page.screenshot({ path: shot(`FIX-HUB-RESERVATION-GUEST-PHONE-NOT-NORMALIZED-${viewport.label}`), fullPage: true });
     }
-    // Opened from its card at each size, as a phone, a tablet and a desktop open it (a card never folds its actions
-    // into «⋮», which a resize repaints; `asCards`): the field keeps what is sent (E.164).
+    // Opened from its row at each size, as a phone, a tablet and a desktop open it, once the table has fitted its
+    // columns to the new width: the field keeps what is sent (E.164).
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await asCards(page, view, id);
+      await settled(page);
       await rowAction(page, 'reservation-list', id, 'edit');
       await expect(form).toBeVisible();
       await expect(phone).toHaveValue(`+34${typed}`);
@@ -424,7 +414,7 @@ test('A phone typed without prefix for a chosen card is kept international; one 
       await expect(form).toBeHidden();
     }
     await page.setViewportSize({ width: 1280, height: 860 });
-    await asCards(page, view, id);
+    await settled(page);
     await rowAction(page, 'reservation-list', id, 'edit');
     await phone.fill('600111');
     await form.locator('[data-testid=reservation-form-submit]').click();
@@ -436,9 +426,9 @@ test('A phone typed without prefix for a chosen card is kept international; one 
 });
 
 // flow: RESERVATION-F13
-// hub#862: a pending reservation the book released because nobody confirmed it says so next to «Cancelled», in the row,
-// in the card and on top of its panel. The release is run by hand (`release_unconfirmed`, safe so: the worker's pass in
-// `a` is hub#551's test); its time moved an hour back first, as a pending one nobody confirmed is when its day comes.
+// A pending reservation the book released because nobody confirmed it says so next to «Cancelled», in the row (or under
+// it on a phone) and on top of its panel. The release is run by hand (`release_unconfirmed`, safe so: the worker's pass
+// in `a` has its own test); its time moved an hour back first, as a pending one nobody confirmed is when its day comes.
 test('A reservation the book released says «Released: never confirmed» next to «Cancelled»', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/reservation/reservations');
   try {

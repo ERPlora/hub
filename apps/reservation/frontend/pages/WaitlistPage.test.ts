@@ -1,14 +1,15 @@
 // Reservations → Waitlist (WORKBOOK «Pantallas · Lista de espera»; RESERVATION-F14 to F16): who waits, in
-// the order they were written down — Date, Pref. time, Guest, Phone, Party, Contacted and Status —, search
+// the order they were written down — Guest, Date, Pref. time, Phone, Party, Contacted and Status —, search
 // and filters, «Add guest»; per row Contacted, Convert (a full slot asks first: «Convert anyway») and
 // Remove (asks first). Empty: «Waitlist is empty.».
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { cardValues } from '../../../../base/frontend/__tests__/data-table-cards';
+import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import { itFillsThePage } from '../__tests__/list-fills-the-page';
-import { flush, ionValue, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
+import { flush, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
 import { entryRow, reservationRow } from '../__tests__/rows';
 import WaitlistFormModal from '../components/WaitlistFormModal.vue';
 import WaitlistPage from './WaitlistPage.vue';
@@ -25,7 +26,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="reservation-waitlist-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id')!);
   const action = (actionId: string, row: unknown) => {
     table().vm.$emit('action', { actionId, row });
     return flush();
@@ -54,7 +55,10 @@ describe('WaitlistPage', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-15T10:00:00Z'));
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it("adds a guest on the business's today, not the deployment's (hub#687)", async () => {
     // 23:30 in the Canaries, already the next day in Madrid.
@@ -70,27 +74,42 @@ describe('WaitlistPage', () => {
     expect(s.list()).toEqual([{ sort: 'position', limit: 50, offset: 0 }]);
     await s.result(OP, page([WAITING, CONTACTED, CONVERTED]));
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
+      ['guest_name', 'Guest'],
       ['date', 'Date'],
       ['preferred_time', 'Pref. time'],
-      ['guest_name', 'Guest'],
       ['guest_phone', 'Phone'],
       ['party_size', 'Party'],
       ['is_contacted', 'Contacted'],
       ['is_converted', 'Status'],
     ]);
-    expect(s.cells(0).slice(0, 7)).toEqual(['10/15/2026', '9:00 PM', 'Luis Pérez', '+34 600 333 444', '2', 'No', 'Waiting']);
-    expect(s.cells(1).slice(2, 7)).toEqual(['Deleted customer', '+34 600 333 444', '2', 'Yes', 'Waiting']);
+    expect(s.cells(0)).toEqual(['Luis Pérez', '10/15/2026', '9:00 PM', '+34 600 333 444', '2', 'No', 'Waiting']);
+    expect(s.cells(1)).toEqual(['Deleted customer', '10/15/2026', '9:30 PM', '+34 600 333 444', '2', 'Yes', 'Waiting']);
     expect(s.cells(2)[6]).toBe('Converted');
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Search guest, phone or email…', 'Add guest']);
   });
 
-  it('paints the guest’s phone as Customers does, in the list and in the cards (+34 600 333 444)', async () => {
+  it('paints the guest’s phone as Customers does, in the list and, on a phone, when the row opens (+34 600 333 444)', async () => {
+    const JOHN = entryRow({ id: 'w4', guest_name: 'John Smith', guest_phone: '+447911123456' });
     const s = await setup();
-    await s.result(OP, page([WAITING, entryRow({ id: 'w4', guest_name: 'John Smith', guest_phone: '+447911123456' })]));
+    await s.result(OP, page([WAITING, JOHN]));
     expect([s.cells(0)[3], s.cells(1)[3]]).toEqual(['+34 600 333 444', '+44 791 112 3456']);
-    await ionValue(s.wrapper.find('[data-testid="reservation-waitlist-view"]').element, 'cards');
-    const phones = cardValues(s.wrapper, 'Phone');
-    expect(phones).toEqual(['+34 600 333 444', '+44 791 112 3456']);
+    layOutTables(PHONE_BOX_PX);
+    const phone = await setup();
+    await phone.result(OP, page([WAITING, JOHN]));
+    expect([(await openRow(phone.wrapper, 'w1')).Phone, (await openRow(phone.wrapper, 'w4')).Phone]).toEqual(['+34 600 333 444', '+44 791 112 3456']);
+  });
+
+  it('on a phone keeps the guest and the row’s actions; a wider box gives the time and the status first', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const phone = await setup();
+    await phone.result(OP, page([WAITING]));
+    expect(columnHeaders(phone.wrapper)).toEqual(['Guest']);
+    expect(Object.keys(await openRow(phone.wrapper, 'w1'))).toEqual(['Date', 'Pref. time', 'Phone', 'Party', 'Contacted', 'Status']);
+    vi.restoreAllMocks();
+    layOutTables(620);
+    const wider = await setup();
+    await wider.result(OP, page([WAITING]));
+    expect(columnHeaders(wider.wrapper)).toEqual(['Guest', 'Pref. time', 'Party', 'Status']);
   });
 
   it('searches and filters on the server', async () => {
@@ -172,7 +191,7 @@ describe('WaitlistPage', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.result(OP, page([WAITING]));
-    expect(s.cells(0).slice(0, 7)).toEqual(['15/10/2026', '21:00', 'Luis Pérez', '+34 600 333 444', '2', 'No', 'En espera']);
+    expect(s.cells(0)).toEqual(['Luis Pérez', '15/10/2026', '21:00', '+34 600 333 444', '2', 'No', 'En espera']);
     expect(s.prop<{ add: string }>('labels').add).toBe('Añadir cliente');
   });
 

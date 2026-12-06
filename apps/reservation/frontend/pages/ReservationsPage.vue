@@ -3,7 +3,7 @@
 // of a day on the business's clock (its zone comes with the settings). The day bar (DayBar) gives the day
 // and its figures (`reservation.availability.day`, live); the list follows the live
 // `reservation.reservation.list` of that day by time — or, searching a guest's name (and phone or email, for
-// whoever sees them), the whole book in calendar order (the old module's rule). Columns Date, Time, Guest, Phone
+// whoever sees them), the whole book in calendar order (the old module's rule). Columns Guest, Date, Time, Phone
 // (lib/guestContact), Party, Table and Status (a cancelled one says why next to it, F09 and F13), filters by time,
 // guest, phone, party and status, 50 a page. «New reservation» and a
 // row open the booking panel; per row Confirm, Seat (it seats the table and opens its check), Complete,
@@ -118,29 +118,32 @@ const blocked = computed(() => blockingError(error.value));
 const guestOf = (row: ReservationOut): string => row.guest_name || t('reservation.erasedCustomer');
 
 const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
-  { key: 'date', label: t('reservation.list.columns.date'), format: (_, row) => formatShortDate(row.date, locale.value) },
+  { key: 'guest_name', label: t('reservation.list.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), filter: { type: 'text' } },
+  { key: 'date', label: t('reservation.list.columns.date'), priority: 5, format: (_, row) => formatShortDate(row.date, locale.value) },
   {
     key: 'time',
     label: t('reservation.list.columns.time'),
     sortable: true,
+    priority: 1,
     format: (_, row) => formatTime(row.time, locale.value),
     filter: { type: 'text' },
   },
-  { key: 'guest_name', label: t('reservation.list.columns.guest'), sortable: true, priority: 1, cell: 'guest', filter: { type: 'text' } },
   ...phoneColumns<ReservationOut>(seesContact.value, t('reservation.list.columns.phone')),
   {
     key: 'party_size',
     label: t('reservation.list.columns.party'),
     sortable: true,
     align: 'right',
+    priority: 3,
     format: (_, row) => String(row.party_size),
     filter: { type: 'range' },
   },
-  { key: 'table', label: t('reservation.list.columns.table'), sortable: true, format: (_, row) => row.table_label || '—' },
+  { key: 'table', label: t('reservation.list.columns.table'), sortable: true, priority: 4, format: (_, row) => row.table_label || '—' },
   {
     key: 'status',
     label: t('reservation.list.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`reservation.status.${value}`) })) },
   },
