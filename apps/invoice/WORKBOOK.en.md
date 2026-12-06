@@ -581,8 +581,8 @@ Steps:
    "Run this action?" comes with the invoice's details and, in "What will happen", the invoice about to come out: the
    "Next number" of its series (the one said, else the year's default one, else "FACT"; it is not reserved), the "Issue
    date" (today unless another one was said), the "Tax base", the "Tax" and the "Total", worked out as issuing works
-   them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRMAR" and tap
-   "Run": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
+   them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRM" and tap
+   "Run it": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
    again with the next one.
 In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
