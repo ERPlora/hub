@@ -159,7 +159,7 @@ ahead for pickup and for delivery; you add the delivery zones and you have the o
 it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:76be0c0ba306 -->
+<!-- from WORKBOOK.md sha256:f902e1eb5439 -->
 Menu **Online orders → Settings**. Four switches, each with what it does below it: **Accept orders automatically**
 ("Every order goes into the table's check and on to the kitchen without anyone accepting it, the first one of a table
 without an open check too."), **Order only within opening hours** ("Outside the opening hours of Schedules, the
@@ -172,7 +172,7 @@ second one on), that the customers will only be able to pick up (with the third)
 deliveries (with the fourth) in the factory week, Monday to Friday from 9:00 to 18:00, with **Go to Schedules** for
 whoever can change the hours. **Save**, off without changes. Below, **Delivery zones**: each zone with its Name, its
 Postal codes, its Minimum order ("No minimum" if it is 0) and its Delivery charge ("Free" if it is 0), by name; on a
-narrow screen, the postal codes show when the row is opened. At the top, **Add zone** (the "+"); on each row, **Edit** (the pencil icon) and **Delete** (the bin),
+narrow screen, what does not fit shows when the row is opened (the postal codes go first; on a phone the name stays). At the top, **Add zone** (the "+"); on each row, **Edit** (the pencil icon) and **Delete** (the bin),
 which asks for confirmation ("Delete the Centre zone?"). Both open the same window: **Name**, **Postal codes**
 ("Separated by commas: 28001, 28002, 28012"), **Minimum order** and **Delivery charge**, in the business's currency
 (empty or 0, no minimum and free), and **Save**, which waits until it has the name and some postal code and says what

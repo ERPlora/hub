@@ -116,7 +116,7 @@ propietario y el administrador ven las de todos.
 #### Detalle
 Menú **Facturación → Facturas**. Tabla paginada de 50 en 50 con «Número», «Cliente», «Total», «Estado», «Fecha» y
 «Tipo»; cada columna se ordena. En una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se van el tipo,
-la fecha y el cliente; el total y el estado se quedan junto al número). Una emitida que no se ha cobrado y cuyo vencimiento ya pasó dice «Vencida» en lugar de «Emitida».
+la fecha y el cliente, y por último el estado y el total; en el teléfono queda el número). Una emitida que no se ha cobrado y cuyo vencimiento ya pasó dice «Vencida» en lugar de «Emitida».
 «Descargar en Excel», para quien ve las facturas de todos, guarda la lista tal como está filtrada (INVOICE-F24).
 Buscador «Buscar facturas…» (número, nombre o NIF del cliente) y filtros de «Estado»
 («Emitida», que son las no cobradas, vencidas o no; «Vencida», «Pagada» y «Cancelada»),

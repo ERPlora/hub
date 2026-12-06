@@ -159,7 +159,7 @@ segundo encendido), que los clientes solo podrán recoger (con el tercero) y que
 (con el cuarto) en la semana de fábrica, de lunes a viernes de 9:00 a 18:00, con **Ir a Horarios** para quien puede
 cambiar el horario. **Guardar**, apagado sin cambios. Debajo, **Zonas de reparto**: cada zona con su Nombre, sus
 Códigos postales, su Pedido mínimo («Sin mínimo» si es 0) y su Envío («Gratis» si es 0), por nombre; en una pantalla
-estrecha, los códigos postales se ven al abrir la fila. Arriba, **Añadir zona** (el «+»); por fila, **Editar** (el icono del lápiz) y **Eliminar** (el de la papelera),
+estrecha, lo que no cabe se ve al abrir la fila (primero se van los códigos postales; en el teléfono queda el nombre). Arriba, **Añadir zona** (el «+»); por fila, **Editar** (el icono del lápiz) y **Eliminar** (el de la papelera),
 que pide confirmación («¿Eliminar la zona Centro?»). Las dos abren la misma ventana: **Nombre**, **Códigos postales**
 («Separados por comas: 28001, 28002, 28012»), **Pedido mínimo** y **Envío**, en la moneda del negocio (vacíos o 0, sin
 mínimo y gratis), y **Guardar**, que espera hasta tener el nombre y algún código postal y dice qué falta. Con **Encargos

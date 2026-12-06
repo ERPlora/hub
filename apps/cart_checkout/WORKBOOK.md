@@ -75,7 +75,7 @@ Buscador «Buscar sesión o email…» (busca en el código de sesión, el email
 columna tras el embudo de la barra, que abre «Filtros» — sesión y email por un trozo del texto, el
 estado por lista, los ítems y el total «desde / hasta» —, orden por columna y 50 filas por página; en
 una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va la sesión, después los
-ítems; el estado y el total se quedan junto al carrito). Va ordenada por fecha de alta, el más reciente arriba. El total sale en la moneda del carrito
+ítems y por último el estado y el total; en el teléfono queda el carrito). Va ordenada por fecha de alta, el más reciente arriba. El total sale en la moneda del carrito
 (uno creado en euros sigue en euros aunque el negocio cambie de país); el filtro de Total se escribe en
 la moneda del negocio («12» son 12,00 zł en un negocio de Polonia y 12 ¥ en uno de Japón, donde no hay
 céntimos) y compara el importe tal cual, sin convertir monedas. Se lee como en cualquier campo de importe
@@ -110,7 +110,7 @@ Una tabla con **Pedido** (su número, siempre entero), **Email**, **Estado** (In
 Completado), **Pago** (el método de pago, texto) y **Total**, en la moneda del pedido. Buscador «Buscar
 pedido o email…», filtros por columna tras el embudo de la barra (Pedido, Email, Estado, Pago y Total),
 orden por columna y 50 filas por página, el más reciente arriba; en una pantalla estrecha, lo que no cabe se ve al abrir
-la fila (primero se va el pago, después el email; el estado y el total se quedan junto al número). Un pedido fallido
+la fila (primero se va el pago, después el email y por último el estado y el total; en el teléfono queda el número). Un pedido fallido
 enseña su motivo entero debajo del estado.
 
 Cada fila ofrece la acción que le toca: **Marcar pagado** (Iniciado), **Completar** (Pagado) y
