@@ -29,7 +29,8 @@ import WeekBoard from '../components/WeekBoard.vue';
 import { useAgendaActions } from '../composables/useAgendaActions';
 import { useWholeList } from '../composables/useLiveWindows';
 import { useT } from '../composables/useT';
-import { todayIn, wallInput, wallNowIn, weekDays } from '../lib/clock';
+import { wallClockIn } from '../../../../base/frontend/lib/zone';
+import { todayIn, wallInput, weekDays } from '../lib/clock';
 import { allows } from '../lib/states';
 import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
 import type { AppointmentStatus } from '../operations/fields';
@@ -54,7 +55,7 @@ onBeforeUnmount(() => {
   if (ticker) clearInterval(ticker);
 });
 const today = computed(() => todayIn(zone.value, clock.value));
-const businessNow = computed(() => wallNowIn(zone.value, clock.value));
+const businessNow = computed(() => wallClockIn(zone.value, clock.value));
 
 const day = ref(todayIn(FALLBACK_ZONE));
 const dayTouched = ref(false);

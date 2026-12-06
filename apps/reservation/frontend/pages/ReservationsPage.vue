@@ -29,7 +29,8 @@ import StepDialog, { type StepKind } from '../components/StepDialog.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { formatShortDate, formatTime, todayIn, wallNowIn } from '../lib/clock';
+import { wallClockIn } from '../../../../base/frontend/lib/zone';
+import { formatShortDate, formatTime, todayIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
 import type { ReservationOut, ReservationStatus } from '../operations/reservations';
@@ -60,7 +61,7 @@ onBeforeUnmount(() => {
   if (ticker) clearInterval(ticker);
 });
 const today = computed(() => todayIn(zone.value, clock.value));
-const now = computed(() => wallNowIn(zone.value, clock.value).slice(11, 16));
+const now = computed(() => wallClockIn(zone.value, clock.value).slice(11, 16));
 
 const day = ref(todayIn(FALLBACK_ZONE, clock.value));
 const dayTouched = ref(false);

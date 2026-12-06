@@ -19,6 +19,31 @@ export function todayIn(zone: string | undefined, now: Date = new Date()): strin
   }
 }
 
+const WALL_CLOCK = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
+/** Built once per zone: every row of a table asks for one. */
+const wallClocks = new Map<string | undefined, Intl.DateTimeFormat>();
+
+function wallClock(zone: string | undefined): Intl.DateTimeFormat {
+  let found = wallClocks.get(zone);
+  if (!found) {
+    try {
+      found = new Intl.DateTimeFormat('en-CA', { ...WALL_CLOCK, timeZone: zone });
+    } catch {
+      found = new Intl.DateTimeFormat('en-CA', WALL_CLOCK);
+    }
+    wallClocks.set(zone, found);
+  }
+  return found;
+}
+
+/** The day and time the clock of `zone` shows at `at` (`2026-11-24T18:05`, as a `datetime-local` field takes it): data
+ *  to compare or to paint with `formatTimeOfDay`, never a text for a person. The device's clock while the zone is not
+ *  known, or when the browser knows none by that name. */
+export function wallClockIn(zone: string | undefined, at: Date | number = new Date()): string {
+  const parts = Object.fromEntries(wallClock(zone).formatToParts(at).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
 /** The same zone, and whether it could not be read: the screen that cannot go on without it has to say so. */
 export function useBusinessClock(): { zone: ComputedRef<string | undefined>; unread: ComputedRef<boolean> } {
   const { data, status } = useLive('base.business.get', {});
