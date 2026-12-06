@@ -5,6 +5,7 @@
 // of the screen: loading, error with Retry, reconnecting, app inactive, read-only for an employee.
 import { DataTable, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -23,6 +24,7 @@ import {
 import DayHoursModal from '../components/DayHoursModal.vue';
 import HoursPage from './HoursPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 const OP = 'schedule.week.get';
 const NINE_TO_SIX = [{ open_time: '09:00:00', close_time: '18:00:00' }];
@@ -59,7 +61,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="schedule-hours-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   return { ...m, table, prop, rows, cells, show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -93,11 +95,19 @@ describe('HoursPage', () => {
     expect(s.prop('addable')).toBe(false);
   });
 
-  it('keeps the old toolbar: «Columns» beside the table/cards switch (SCHEDULE-F01, reference shot)', async () => {
+  it('keeps «Columns» in its toolbar (SCHEDULE-F01, reference shot)', async () => {
     const s = await setup();
     await s.show(WEEK);
-    expect(s.prop('columnPicker')).toBe(true);
-    expect(s.prop('views')).toEqual(['table', 'cards']);
+    expect(s.find('schedule-hours-columns').exists()).toBe(true);
+  });
+
+  it('on a phone, each day says whether it opens; its hours wait under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup();
+    await s.show(WEEK);
+    expect(columnHeaders(s.wrapper)).toEqual(['Day', 'Status']);
+    expect(s.cells(0)).toEqual(['Monday', 'Open']);
+    expect(await openRow(s.wrapper, '0')).toEqual({ Hours: '10:00 AM–2:00 PM · 5:00 PM–8:00 PM' });
   });
 
   it('the rows come in the order the server gives (the week starts on Sunday)', async () => {

@@ -96,14 +96,18 @@ test('An employee does not open the hours: «No access» by its address, with no
   await expect(shown(page).locator('[data-testid=schedule-hours-row-0-edit]')).toHaveCount(0);
 });
 
-test('Hours and Settings in the three viewports: no horizontal scroll; cards on a phone', async ({ page }) => {
+test('Hours and Settings in the three viewports: no horizontal scroll; on a phone each day says whether it opens and its hours wait under the row', async ({ page }) => {
   await login(page, A, '/schedule/hours');
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto(`${A}/schedule/hours`);
     await weekReady(page);
     await noHorizontalScroll(page, `hours ${vp.label}`);
-    if (vp.width === 390) await expect(shown(page).locator('.data-table__cards')).toBeVisible();
+    if (vp.width === 390) {
+      await expect(shown(page).locator('[data-testid=schedule-hours-row][data-id="1"]')).not.toContainText('6:00 PM');
+      await shown(page).locator('[data-testid=schedule-hours-row-1-expand]').click();
+      await expect(shown(page).locator('[data-testid=schedule-hours-row-detail][data-id="1"]')).toContainText('9:00 AM–6:00 PM');
+    }
     await page.screenshot({ path: shot(`schedule-hours-${vp.label}`) });
     await page.goto(`${A}/schedule/settings`);
     await expect(shown(page).locator('[data-testid=schedule-settings-timezone]')).toBeVisible();

@@ -3,6 +3,7 @@
 // override…», filters behind the table's funnel by its dates, reason and status, 50 a page by start. «+» opens «New override»; a
 // row or «Edit» opens «Edit · {reason}»; «Delete» asks first. An employee only reads.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -10,6 +11,7 @@ import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { OverrideOut } from '../operations';
 import { flush, type MountOptions, mountSchedule, page, settle } from '../__tests__/mount-schedule';
 import { itNamesTheListThatDoesNotLoad, itOnlyReadsForAnEmployee } from '../__tests__/list-checks';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import OverrideFormModal from './OverrideFormModal.vue';
 import OverridesList from './OverridesList.vue';
 
@@ -32,7 +34,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="schedule-overrides-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   async function action(id: string, actionId: string) {
     await m.find(`schedule-overrides-row-${id}-${actionId}`).trigger('click');
     await settle();
@@ -66,10 +68,18 @@ describe('OverridesList', () => {
     expect(s.cells(1).slice(0, 4)).toEqual(['07/01/2026', '08/31/2026', 'Summer hours', '8:00 AM–3:00 PM']);
   });
 
+  it('on a phone, the day it starts and its reason; the rest waits under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['From', 'Reason']);
+    expect(await openRow(s.wrapper, 'o2')).toEqual({ To: '08/31/2026', Status: '8:00 AM–3:00 PM' });
+  });
+
   it('filters behind the table funnel: from and to (each a range of days), reason and status on their columns', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('schedule-overrides-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.map((c) => [c.label, c.filter?.key ?? c.key, c.filter?.type, c.filter?.keys])).toEqual([
@@ -103,15 +113,11 @@ describe('OverridesList', () => {
     expect(s.find('schedule-overrides-filters-count').text()).toBe('3');
   });
 
-  it('its funnel and view buttons say they are the overrides’ (the screen has two lists)', async () => {
+  it('its funnel says it is the overrides’ (the screen has two lists)', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     const name = (hook: string) => s.find(`schedule-overrides-${hook}`).attributes('aria-label');
-    expect([name('filters-toggle'), name('view-table'), name('view-cards')]).toEqual([
-      'Override filters',
-      'View overrides as list',
-      'View overrides as cards',
-    ]);
+    expect(name('filters-toggle')).toBe('Override filters');
     await s.filter({ reason: 'sum', is_closed: 'false' });
     expect(name('filters-toggle')).toBe('Override filters (2 active)');
   });
@@ -160,11 +166,7 @@ describe('OverridesList', () => {
     expect(s.find('schedule-overrides-heading').text()).toBe('Cambios temporales');
     expect(s.cells(1).slice(0, 4)).toEqual(['01/07/2026', '31/08/2026', 'Summer hours', '8:00–15:00']);
     const name = (hook: string) => s.find(`schedule-overrides-${hook}`).attributes('aria-label');
-    expect([name('filters-toggle'), name('view-table'), name('view-cards')]).toEqual([
-      'Filtros de cambios temporales',
-      'Ver cambios temporales como lista',
-      'Ver cambios temporales como tarjetas',
-    ]);
+    expect(name('filters-toggle')).toBe('Filtros de cambios temporales');
     await s.filter({ reason: 'sum' });
     expect(name('filters-toggle')).toBe('Filtros de cambios temporales (1 activo)');
     await s.filter({ reason: 'sum', is_closed: 'false' });

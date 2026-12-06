@@ -35,9 +35,11 @@ const unconfirmed = computed(() => !!week.value && !week.value.confirmed && week
 const dayName = (weekday: number): string => t(`schedule.days.${weekday}`);
 
 const columns = computed<DataTableColumn<WeekDayOut>[]>(() => [
-  { key: 'weekday', label: t('schedule.hours.columns.day'), priority: 1, format: (_, row) => dayName(row.weekday) },
-  { key: 'hours', label: t('schedule.hours.columns.hours'), minWidth: '12rem', format: (_, row) => hoursSummary(row, t, locale.value) },
-  { key: 'status', label: t('schedule.hours.columns.status'), format: (_, row) => statusOf(row, t) },
+  { key: 'weekday', label: t('schedule.hours.columns.day'), format: (_, row) => dayName(row.weekday) },
+  // Wide enough for a split day («10:00 AM–2:00 PM · 5:00 PM–8:00 PM»); on a phone it waits under the row and the
+  // status says whether the day opens.
+  { key: 'hours', label: t('schedule.hours.columns.hours'), priority: 2, minWidth: '16rem', format: (_, row) => hoursSummary(row, t, locale.value) },
+  { key: 'status', label: t('schedule.hours.columns.status'), priority: 1, format: (_, row) => statusOf(row, t) },
 ]);
 
 const actions = computed<DataTableAction<WeekDayOut>[]>(() =>
