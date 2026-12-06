@@ -9,6 +9,7 @@ import { aMonday } from './appointment-helpers';
 import { spanishMobile } from './customer-helpers';
 import { A, api, capture, EMPLOYEE, saveSessionForTheSweep, shown } from './helpers';
 import { cast, keepTheBusiness } from './online-booking-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { FLOW_VIEWPORTS, ownerPage, post } from './service-helpers';
 import { recordOf } from './staff-helpers';
 import { signedIn } from './task-helpers';
@@ -46,9 +47,11 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       const search = shown(employee.page).locator('[data-testid=ob-bookings-search] input');
       await expect(search).toHaveAttribute('placeholder', 'Search no., customer, phone, service…');
       await search.fill(mobile.slice(-6));
-      const row = shown(employee.page).locator('[data-testid=ob-bookings-row]', { hasText: booked.number });
-      await expect(row).toContainText(customer.name);
-      await expect(row).toContainText(`+34${mobile}`);
+      // Found by its id: on a phone its number waits under the row, with whatever else does not fit.
+      const row = shown(employee.page).locator(`[data-testid=ob-bookings-row][data-id="${booked.id}"]`);
+      await expectInOpenedRow(employee.page, row, async (opened) => {
+        for (const text of [booked.number, customer.name, `+34${mobile}`]) await expect(opened.getByText(text).first()).toBeVisible(ONE_LOOK);
+      });
       await capture(employee.page, `online-booking-contact-${vp.label}`);
     } finally {
       await employee.context.close();
