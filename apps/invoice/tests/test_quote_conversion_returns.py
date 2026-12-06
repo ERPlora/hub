@@ -64,6 +64,16 @@ def test_an_invoice_that_took_more_than_an_item_had_gives_all_of_it_back():
     assert (stored(quote).status, taken(quote)) == ("accepted", [0, 0, 0, 0, 0])
 
 
+def test_an_item_invoiced_in_two_rows_of_one_invoice_counts_both_and_gets_both_back():
+    quote = accepted()
+    convert(quote, **first_week())
+    split = [{**WORK, "quantity": "3", "quote_position": WORK_ROW}, {**WORK, "quantity": "4", "quote_position": WORK_ROW}]
+    second = convert(quote, lines=split).invoices[1]
+    assert taken(quote) == [0, 15, 0, 0, 0]
+    rectify(second.number)
+    assert (stored(quote).status, taken(quote)) == ("partially_invoiced", [0, 8, 0, 0, 0])
+
+
 def test_a_quote_stays_partially_invoiced_while_an_invoice_of_it_is_in_force_even_one_of_rows_it_has_not():
     quote = accepted()
     extra = convert(quote, lines=[{**WORK, "description": "Extra visit", "quantity": "1"}]).invoices[0]
