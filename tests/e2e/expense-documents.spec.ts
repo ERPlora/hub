@@ -97,7 +97,9 @@ async function captureLinkedPages(page: Page): Promise<void> {
   await expect(shown(page).locator('.files-crumbs')).toContainText('Archivos');
   await expect(shown(page).locator('.files-crumbs')).toContainText('Gastos');
   await expect(shown(page).locator('.files-crumbs')).toContainText('Facturas recibidas');
-  await expect(shown(page).getByTestId('files-folder-select').locator('ion-select')).toHaveAttribute('selected-text', 'Facturas recibidas');
+  await expect.poll(async () => shown(page).getByTestId('files-folder-select').locator('ion-select').evaluate(
+    (element) => (element as HTMLElement & { selectedText?: string }).selectedText,
+  )).toBe('Facturas recibidas');
   await snapAtSizes(page, 'expense-files');
   await page.goto('/');
   const panel = shown(page).getByTestId('expense-panel');
