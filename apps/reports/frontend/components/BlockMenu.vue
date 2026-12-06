@@ -21,7 +21,6 @@ const emit = defineEmits<{
   edit: [];
   chart: [block: BlockOut, chart: ChartView];
   data: [];
-  code: [];
   csv: [];
   duplicate: [block: BlockOut];
   up: [block: BlockOut];
@@ -104,19 +103,6 @@ function dismissed(): void {
           name="ion:file-tray-outline"
         />
         <ion-label>{{ $t('reports.block.data') }}</ion-label>
-      </ion-item>
-      <ion-item
-        v-if="folded"
-        button
-        role="menuitem"
-        :data-testid="`block-${block.id}-code`"
-        @click="pick(() => emit('code'))"
-      >
-        <HubIcon
-          slot="start"
-          name="ion:code-slash-outline"
-        />
-        <ion-label>{{ $t('reports.block.code') }}</ion-label>
       </ion-item>
       <ion-item
         v-if="canExportCsv"

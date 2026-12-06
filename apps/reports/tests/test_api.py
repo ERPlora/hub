@@ -25,7 +25,6 @@ ROUTES = {
     ("GET", "/reports/tools", "reports.tool.list"),
     ("GET", "/reports/reports/pdf", "reports.report.pdf"),
     ("GET", "/reports/reports/excel", "reports.report.excel"),
-    ("GET", "/reports/reports/notebook", "reports.report.notebook"),
     ("GET", "/reports/blocks/csv", "reports.block.csv"),
     ("GET", "/reports/blocks/pinned", "reports.block.pinned"),
     ("POST", "/reports/reports", "reports.report.create"),
@@ -167,7 +166,6 @@ def test_the_exports_download_over_http_as_a_file_in_base64(admin_client):
     for path, content_type in (
         ("/reports/reports/pdf", "application/pdf"),
         ("/reports/reports/excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-        ("/reports/reports/notebook", "application/x-ipynb+json"),
     ):
         response = get(admin_client, path, id=str(report.pk))
         assert (response.status_code, response.json()["content_type"]) == (200, content_type)

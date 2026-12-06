@@ -27,26 +27,24 @@ describe('BlockMenu', () => {
     await m.wrapper.get('[data-testid="block-b1-data"]').trigger('click');
     expect(m.wrapper.emitted('data')).toEqual([[]]);
     await m.wrapper.get('[data-testid="block-b1-menu"]').trigger('click');
-    await m.wrapper.get('[data-testid="block-b1-code"]').trigger('click');
-    expect(m.wrapper.emitted('code')).toEqual([[]]);
-    await m.wrapper.get('[data-testid="block-b1-menu"]').trigger('click');
     await m.wrapper.get('[data-testid="block-b1-delete"]').trigger('click');
     expect(m.wrapper.emitted('delete')).toEqual([[block()]]);
   });
 
-  it('offers the chart kinds, data and code only when they are folded into it', async () => {
+  it('offers the chart kinds and data only when they are folded into it, and never how a block is calculated', async () => {
     const m = await mountReports(BlockMenu, {
       props: { block: block(), first: false, last: false, views: ['line', 'bar', 'list'], chartView: 'line' },
       stubs,
     });
     await m.find('block-b1-menu').trigger('click');
-    for (const tool of ['chart-line', 'chart-bar', 'chart-list', 'data', 'code']) {
+    for (const tool of ['chart-line', 'chart-bar', 'chart-list', 'data']) {
       expect(m.find(`block-b1-${tool}`).exists(), tool).toBe(false);
     }
     await m.wrapper.setProps({ folded: true });
-    for (const tool of ['chart-line', 'chart-bar', 'chart-list', 'data', 'code']) {
+    for (const tool of ['chart-line', 'chart-bar', 'chart-list', 'data']) {
       expect(m.find(`block-b1-${tool}`).exists(), tool).toBe(true);
     }
+    expect(m.find('block-b1-code').exists()).toBe(false);
   });
 
   it('acts on the chosen option once the menu has gone, so moving its block leaves no menu behind', async () => {

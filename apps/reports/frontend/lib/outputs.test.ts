@@ -77,6 +77,8 @@ describe('report outputs', () => {
     expect(errorAction('timeout')).toBe('change');
     expect(errorAction('source_too_large')).toBe('change');
     expect(errorAction('source_forbidden')).toBe('none');
+    expect(errorAction('assistant.quota_exceeded')).toBe('none');
+    expect(errorAction('assistant.unavailable')).toBe('retry');
     expect(errorAction('')).toBe('retry');
   });
 });

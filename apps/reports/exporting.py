@@ -86,9 +86,9 @@ def reason(result: dict[str, Any] | None) -> str | None:
     if result["status"] != "failed":
         return None
     error = result["error"] or {}
-    if error.get("code") == "timeout":
+    if error.get("reason") == "timeout":
         return gettext(TOO_SLOW)
-    if error.get("code") in RUNNER_ERRORS or not error.get("message"):
+    if error.get("reason") in RUNNER_ERRORS or not error.get("message"):
         return gettext(FAILED)
     # The Hub's own words, said when it was calculated: the data that could not be read, the function that was away.
     return error["message"]

@@ -17,7 +17,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
-from apps.reports import assistant, csv_file, excel, exporting, jupyter, pdf, sources
+from apps.reports import assistant, csv_file, excel, exporting, pdf, sources
 from apps.reports.models import Block, Report
 from apps.reports.schemas import (
     BlockRefIn,
@@ -108,7 +108,7 @@ def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
         "sources": [
             {
                 "key": source.key,
-                "label": gettext(source.label),
+                "label": gettext(source.name),
                 "operation": source.operation,
                 "dated": source.date_filters is not None,
                 "columns": sources.columns(ctx, source),
@@ -159,19 +159,6 @@ def report_pdf(ctx: OperationContext, data: ReportRefIn) -> dict:
 def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
     seen = _seen(ctx, data.id)
     return _file(seen, "xlsx", excel.CONTENT_TYPE, excel.report_excel(seen))
-
-
-@operation(
-    "reports.report.notebook",
-    kind="query",
-    permission="reports.view",
-    input=ReportRefIn,
-    output=ExportFileOut,
-    ai={"description": "Not an assistant tool: «Jupyter» in the notebook's Export menu.", "risk": "high"},
-)
-def report_notebook(ctx: OperationContext, data: ReportRefIn) -> dict:
-    seen = _seen(ctx, data.id)
-    return _file(seen, "ipynb", jupyter.CONTENT_TYPE, jupyter.report_notebook(seen))
 
 
 @operation(
@@ -260,7 +247,6 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
         "report_id": block.report_id,
         "position": block.position,
         "request": block.request,
-        "code": block.code,
         "sources": sources_out(block.sources),
         "chart": block.chart,
         "pinned": block.pinned,
@@ -269,25 +255,24 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
 
 
 def sources_out(items: list[dict]) -> list[dict[str, Any]]:
-    """Each source kept as ``{key, params}``, with its label in the reader's language."""
+    """Each source kept as ``{key, params}`` (and ``shown``, the data a notebook was opened with), with its name in the
+    reader's language."""
     return [
-        {"key": item["key"], "label": _label(item["key"]), "params": item.get("params") or {}} for item in items
+        {"key": item["key"], "label": _name(item["key"]), "params": item.get("params") or {}, "shown": item.get("shown") or []}
+        for item in items
     ]
 
 
-def _label(key: str) -> str:
+def _name(key: str) -> str:
     source = sources.SOURCES.get(key)
-    return gettext(source.label) if source else key
+    return gettext(source.name) if source else key
 
 
 def _result(block: Block) -> dict[str, Any]:
-    error = None
-    if block.error_code:
-        error = {"code": block.error_code, "message": block.error_message, "traceback": block.traceback}
+    error = {"reason": block.error_code, "message": block.error_message} if block.error_code else None
     return {
         "status": block.status,
         "outputs": block.outputs,
-        "stdout": block.stdout,
         "error": error,
         "duration_ms": block.duration_ms,
         "corrected": block.corrected,

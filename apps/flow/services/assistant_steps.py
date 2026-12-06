@@ -12,7 +12,7 @@ from live.context import OperationContext, Scope, system_context
 from live.errors import OperationError
 from live.operations import Operation, get, operation
 
-from apps.flow import document, gateway, recipes
+from apps.flow import document, recipes
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.catalog import ask_first_catalog, catalog_operations
 from apps.flow.queries.pinned import pinned_values
@@ -23,6 +23,7 @@ from apps.flow.schemas.assistant_steps import AssistantRoundIn, AssistantRoundOu
 from apps.flow.schemas.fields import DueOut
 from apps.flow.schemas.runs import RunRefIn
 from base import assistant as hub_assistant, outbound
+from base.assistant import once
 
 from .engine import (
     _back_to_assistant,
@@ -147,10 +148,10 @@ def dispatch_assistant(scope: Scope, run_id: uuid.UUID) -> None:
     while True:
         outbound.release()  # each turn waits on the assistant with no connection held
         try:
-            answer = gateway.turn(
+            answer = once.turn(
                 scope.key, messages=messages, tools=claimed.tools, instructions=claimed.instructions, continuation=continuation
             )
-        except gateway.Failed as failed:
+        except once.Failed as failed:
             get("flow.run.record_assistant")(system, RecordAssistantIn(id=run_id, failure=failed.code))
             return
         if not answer.calls:

@@ -15,7 +15,6 @@ describe('reports operation routes', () => {
       'reports.tool.list': { method: 'get', path: '/api/reports/tools' },
       'reports.report.pdf': { method: 'get', path: '/api/reports/reports/pdf' },
       'reports.report.excel': { method: 'get', path: '/api/reports/reports/excel' },
-      'reports.report.notebook': { method: 'get', path: '/api/reports/reports/notebook' },
       'reports.block.csv': { method: 'get', path: '/api/reports/blocks/csv' },
       'reports.report.create': { method: 'post', path: '/api/reports/reports' },
       'reports.report.save': { method: 'post', path: '/api/reports/reports/save' },

@@ -56,8 +56,6 @@ dev = [
     "pypdfium2>=5.15.2",
     "zxing-cpp>=3.2.0",
     "aiosmtpd>=1.4",
-    # Validates in the tests the Jupyter notebooks the Hub writes.
-    "nbformat>=5.10",
 ]
 
 # ruff checks how big and how branchy each function is, and the common mistakes of the rule families E4, E7, E9, F, B

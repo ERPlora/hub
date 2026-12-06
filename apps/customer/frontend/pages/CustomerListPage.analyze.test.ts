@@ -17,13 +17,19 @@ describe('CustomerListPage: «Analyze»', () => {
     expect(viewer.testid('customer-export').exists()).toBe(false);
   });
 
-  it('opens a new report with the customers, their filters and their search, without the sort or the page', async () => {
+  it('opens a new report with the customers, their filters and their search as the list shows them', async () => {
     const s = await setup({ session: withReports(OWNER) });
     await s.show(PAGE);
     await s.search('ana');
     await s.filter({ is_active: 'false', lifecycle_stage: 'vip', spent_to: '20' });
     expect(await analyze(s, 'customer-analyze')).toEqual({
-      sources: [{ key: 'customers', params: { search: 'ana', is_active: false, lifecycle_stage: 'vip', spent_max: 2000 } }],
+      sources: [
+        {
+          key: 'customers',
+          params: { search: 'ana', is_active: false, lifecycle_stage: 'vip', spent_max: 2000 },
+          shown: ['Stage: VIP', 'Spent ≤ 20', 'Active: Not active', '“ana”'],
+        },
+      ],
       path: '/reports/reports/r-1',
     });
   });

@@ -34,10 +34,18 @@ def column_name(name) -> str:
 
 def as_frame(data, columns) -> pd.DataFrame:
     if isinstance(data, pd.Series):
-        data = data.to_frame()
+        # A Series's index is its labels, whatever they are (9 and 13 o'clock too), unless it is the default one.
+        frame = data.to_frame()
+        default = data.index.equals(pd.RangeIndex(len(data))) and data.index.name is None
+        return frame if default else frame.reset_index()
     frame = data if isinstance(data, pd.DataFrame) else pd.DataFrame(data, columns=columns)
-    # The default index is only row numbers; any other (what a groupby leaves) is data.
-    return frame if isinstance(frame.index, pd.RangeIndex) else frame.reset_index()
+    # A table's row numbers (the default index, or what filtering and sorting leave of it: whole numbers without a
+    # name) are no data; any other index (what a groupby leaves) is.
+    return frame if row_numbers(frame.index) else frame.reset_index()
+
+
+def row_numbers(index: pd.Index) -> bool:
+    return all(name is None for name in index.names) and pd.api.types.is_integer_dtype(index.dtype)
 
 
 def as_series(data) -> pd.Series:

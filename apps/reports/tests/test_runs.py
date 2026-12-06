@@ -1,6 +1,8 @@
-"""Calculating a block: the Hub reads its data with the permissions of whoever asks, the isolated function runs its
-code on the business's own tenant, and the outcome is kept with the block. Asking runs the code the assistant wrote;
-recalculating runs the code kept, with the data of the moment. No transaction is open while the function works.
+"""Calculating a block: the Hub reads its data with the permissions of whoever asks, has its code written on its own
+side by the model (erplora.com's door, faked here), the isolated function runs it on the business's own tenant, and
+the outcome is kept with the block. The code never leaves the Hub: what the screen and the chat hear is the result, or
+why it failed in plain words. Recalculating runs the code kept, with the data of the moment. No transaction is open
+while the model or the function works.
 
 These tests commit what they write: the operations read and keep apart from their own thread
 (``base.outbound.apart``), and another thread's connection does not see a test's transaction."""
@@ -21,6 +23,8 @@ from apps.customer.models import Customer
 from apps.reports import events, runner
 from apps.reports.models import Block, Report
 from apps.reports.schemas import RunnerAnswer
+from base.assistant import once
+from base.models import Hub
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 
@@ -75,9 +79,36 @@ def notebook(**fields) -> Report:
     return Report.objects.create(title="Customers", saved_at=dt.datetime(2026, 11, 30, tzinfo=dt.UTC), **fields)
 
 
-def ask(report: Report, ctx, *, code: str = CODE, block_id=None, request: str = "How many customers", key="customers"):
+class Door:
+    """erplora.com's door for a turn answered at once, as the writer of a block's code reaches it: each turn answered
+    with ``run_code`` and the next code queued, or with the next failure; and what it was sent."""
+
+    def __init__(self) -> None:
+        self.codes: list = []
+        self.sent: list[dict] = []
+
+    def __call__(self, hub: str, **turn) -> once.Answer:
+        self.sent.append({"hub": hub, **turn})
+        code = self.codes.pop(0)
+        if isinstance(code, Exception):
+            raise code
+        call = {"call_id": f"c{len(self.sent)}", "name": "run_code", "arguments": json.dumps({"code": code})}
+        return once.Answer("", [call], f"next-{len(self.sent)}")
+
+
+@pytest.fixture(autouse=True)
+def door(monkeypatch) -> Door:
+    fake = Door()
+    monkeypatch.setattr(once, "turn", fake)
+    return fake
+
+
+def ask(report: Report, ctx, *, code: str = CODE, codes=None, block_id=None, request: str = "How many customers",
+        key="customers", params=None):
+    """The chat's request for a block, in words, with the code(s) the door will answer for it."""
+    once.turn.codes.extend(codes or [code])
     data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
-            "sources": [{"key": key}], "code": code}
+            "sources": [{"key": key, "params": params or {}}]}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
 
@@ -94,7 +125,7 @@ def told(block) -> dict:
 # Asking
 
 
-def test_a_block_asked_reads_its_data_runs_its_code_on_the_businesss_tenant_and_is_kept(function, ana, hub_a):
+def test_a_block_asked_in_words_has_its_code_written_on_the_hub_and_run_on_the_businesss_tenant(function, door, ana, hub_a):
     Customer.objects.create(name="Ana García", total_spent=1550)
     Customer.objects.create(name="Bea López")
     fn = function(done())
@@ -102,50 +133,99 @@ def test_a_block_asked_reads_its_data_runs_its_code_on_the_businesss_tenant_and_
     [(event, tenant)] = fn.calls
     assert (tenant, event["code"], event["timeout_seconds"]) == (str(hub_a.pk), CODE, runner.CODE_SECONDS)
     assert [row["name"] for row in fn.table()] == ["Ana García", "Bea López"]
-    assert set(event["params"]) == {"period", "date_from", "date_to", "today"}
+    assert set(event["params"]) == {"period", "date_from", "date_to", "today", "language", "currency"}
     assert event["params"]["period"] == "this_month"
     assert fn.held == [False]
+    [turn] = door.sent
+    assert turn["hub"] == "tenant-a" and "total_spent (amount)" in turn["messages"][0]["content"]
     assert (block.result.status, block.result.outputs[0].value) == ("done", 2)
-    assert Block.objects.get(pk=block.id).calculated_by == ana.person
+    kept = Block.objects.get(pk=block.id)
+    assert (kept.calculated_by, kept.code) == (ana.person, CODE)
+    assert CODE not in block.model_dump_json() and CODE not in block.told
     assert told(block)["ok"] is True and told(block)["block_id"] == str(block.id)
     assert list(OutboxEvent.objects.values_list("name", flat=True)) == [events.BLOCK_CALCULATED]
 
 
-def test_a_code_that_fails_goes_back_to_the_assistant_which_corrects_it_on_the_same_block(function, ana):
+def test_a_code_that_fails_is_corrected_on_the_hub_in_the_same_request(function, door, ana):
     Customer.objects.create(name="Ana García")
     function(failed(), done())
+    block = ask(notebook(), person_ctx(ana), codes=['data["customers"]["total"]', CODE])
+    assert (block.result.status, block.result.corrected, told(block)["ok"]) == ("done", True, True)
+    assert door.sent[1]["continuation"] == "next-1" and "KeyError" in door.sent[1]["messages"][-1]["content"]
+    assert (Block.objects.count(), Block.objects.get().code) == (1, CODE)
+
+
+def test_a_code_that_fails_again_is_said_in_plain_words_and_its_error_stays_on_the_hub(function, ana):
+    Customer.objects.create(name="Ana García")
+    function(failed(), failed())
+    block = ask(notebook(), person_ctx(ana), codes=["wrong", "still wrong"])
+    assert (block.result.status, block.result.error.reason) == ("failed", "code_error")
+    assert block.result.error.message == "This block could not be calculated."
+    assert told(block)["error"] == {"reason": "code_error", "message": "This block could not be calculated."}
+    assert "KeyError" not in block.model_dump_json() and "KeyError" not in block.told
+    assert "KeyError" in Block.objects.get().traceback
+
+
+def test_a_change_gives_the_model_the_block_s_code_on_the_hub_and_keeps_the_rewritten_one(function, door, ana):
+    Customer.objects.create(name="Ana García")
     report = notebook()
-    first = ask(report, person_ctx(ana), code='data["customers"]["total"]')
-    heard = told(first)
-    assert (first.result.status, heard["ok"], heard["error"]["kind"]) == ("failed", False, "code_error")
-    assert "KeyError" in heard["error"]["traceback"] and heard["block_id"] == str(first.id)
-    fixed = ask(report, person_ctx(ana), block_id=first.id)
-    assert (fixed.id, fixed.result.status, fixed.result.corrected) == (first.id, "done", True)
-    assert Block.objects.count() == 1
+    kept = Block.objects.create(report=report, position=1, request="Customers", code="OLD", sources=[{"key": "customers"}])
+    function(done())
+    changed = ask(report, person_ctx(ana), block_id=kept.pk, request="Customers, by name", code="NEW")
+    asked = door.sent[0]["messages"][0]["content"]
+    assert "OLD" in asked and "«Customers»" in asked and "Customers, by name" in asked
+    assert (changed.id, Block.objects.get().code, Block.objects.get().request) == (kept.pk, "NEW", "Customers, by name")
 
 
-def test_a_source_the_person_may_not_read_fails_the_block_without_calling_the_function(function, ana):
+@pytest.mark.parametrize(
+    ("failure", "reason", "message"),
+    [
+        (once.Failed("assistant.quota_exceeded", False, 402), "assistant.quota_exceeded",
+         "You have used the assistant's messages in your plan this month."),
+        (once.Failed("assistant.unreachable", True), "assistant.unavailable",
+         "The calculation could not be done right now: try again in a moment."),
+    ],
+)
+def test_without_a_code_from_the_model_nothing_is_run_and_the_block_says_why(function, ana, failure, reason, message):
+    Customer.objects.create(name="Ana García")
+    fn = function()
+    block = ask(notebook(), person_ctx(ana), codes=[failure])
+    assert (block.result.status, block.result.error.reason, block.result.error.message, fn.calls) == (
+        "failed", reason, message, []
+    )
+
+
+def test_a_source_the_person_may_not_read_fails_the_block_without_writing_or_running_anything(function, door, ana):
     Customer.objects.create(name="Ana García")
     fn = function()
     ctx = person_ctx(ana, role="hub_admin")
     ctx = type(ctx)(scope=ctx.scope, actor=ctx.actor, permissions=ctx.permissions - {"customer.view"}, language="en")
     block = ask(notebook(), ctx)
-    assert (block.result.status, block.result.error.code, fn.calls) == ("failed", "source_forbidden", [])
+    assert (block.result.status, block.result.error.reason, fn.calls, door.sent) == ("failed", "source_forbidden", [], [])
     assert "customers" in block.result.error.message.lower()
-    assert told(block)["error"]["code"] == "source_forbidden"
+    assert told(block)["error"]["reason"] == "source_forbidden"
 
 
-def test_sources_with_no_rows_leave_the_block_empty_without_calling_the_function(function, ana):
+def test_sources_with_no_rows_leave_the_block_empty_without_writing_or_running_anything(function, door, ana):
     fn = function()
     block = ask(notebook(), person_ctx(ana))
-    assert (block.result.status, fn.calls) == ("empty", [])
+    assert (block.result.status, fn.calls, door.sent) == ("empty", [], [])
+
+
+def test_the_code_hears_the_businesss_language_and_currency_to_write_its_texts_and_amounts(function, ana, hub_a):
+    Hub.objects.filter(pk=hub_a.pk).update(language="es")
+    Customer.objects.create(name="Ana García")
+    fn = function(done())
+    ask(notebook(), person_ctx(ana, language="en"))
+    [(event, _tenant)] = fn.calls
+    assert (event["params"]["language"], event["params"]["currency"]) == ("es", "EUR")
 
 
 def test_without_the_function_the_block_fails_with_retry_and_nothing_is_calculated_in_the_hub(settings, ana):
     settings.REPORTS_RUNNER_FUNCTION = ""
     Customer.objects.create(name="Ana García")
     block = ask(notebook(), person_ctx(ana))
-    assert (block.result.status, block.result.error.code) == ("failed", "runner_unavailable")
+    assert (block.result.status, block.result.error.reason) == ("failed", "runner_unavailable")
 
 
 # What sells most and least
@@ -155,15 +235,19 @@ show.text(f"{sold.index[0]} sells the most and {sold.index[-1]} the least.")
 show.chart(sold, kind="list", title="Units sold")"""
 
 
-def charge(key: str, *lines: tuple[str, str]) -> None:
+def charge(key: str, *lines: tuple[str, str], method: str = "card") -> None:
     data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
-    run("sale.sale.complete", {**data, "payments": [{"method": "card"}]})
+    run("sale.sale.complete", {**data, "payments": [{"method": method}]})
 
 
-def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_the_sales(function, ana, factory_data):
+def products() -> None:
     for name, sku, price in (("Coffee", "COF", 150), ("Lunch", "LUN", 1200), ("Water", "WAT", 100)):
         data = {"name": name, "sku": sku, "price": price, "tax_category_key": "restaurant.drink"}
         run("inventory.product.create", data, system_context(A))
+
+
+def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_the_sales(function, ana, factory_data):
+    products()
     charge("top-products-0001", ("COF", "3"), ("LUN", "2"))
     charge("top-products-0002", ("COF", "1"), ("WAT", "1"))
     ranking = {"type": "chart", "kind": "list", "title": "Units sold", "labels": ["Coffee", "Lunch", "Water"],
@@ -179,6 +263,30 @@ def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_
     assert sold.most_common() == [("Coffee", 4.0), ("Lunch", 2.0), ("Water", 1.0)]
     assert (block.request, block.result.status) == (asked, "done")
     assert block.result.outputs[1].labels == ["Coffee", "Lunch", "Water"]
+
+
+# The data a notebook was opened with («Analyze» on a list)
+
+
+def test_every_block_of_a_notebook_opened_from_a_filtered_list_reads_only_the_rows_that_list_showed(
+    function, ana, factory_data
+):
+    products()
+    charge("by-card-0001", ("COF", "3"))
+    run("cash_register.session.open", {"opening_balance": 10000})
+    charge("by-cash-0001", ("LUN", "2"), method="cash")
+    report = notebook(period="this_month", sources=[{"key": "sales", "params": {"payment_method_name": "Card"}}])
+    fn = function(done(), done(), done(), done())
+    ask(report, person_ctx(ana), key="sales")
+    # The notebook's own filter rules a block's: it is the data the notebook is about.
+    ask(report, person_ctx(ana), key="sales", params={"payment_method_name": "Cash"})
+    lines = ask(report, person_ctx(ana), key="sale_lines")
+    copy = run("reports.report.duplicate", {"id": str(report.pk)}, person_ctx(ana))
+    recalculate(copy.blocks[2].id, person_ctx(ana))
+    assert [len(fn.table(call, "sales")) for call in (0, 1)] == [1, 1]
+    assert {row["total"] for call in (0, 1) for row in fn.table(call, "sales")} == {"4.50"}
+    assert [row["name"] for call in (2, 3) for row in fn.table(call, "sale_lines")] == ["Coffee", "Coffee"]
+    assert Block.objects.get(pk=lines.id).sources == [{"key": "sale_lines", "params": {}}]
 
 
 # Recalculating

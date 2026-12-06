@@ -15,7 +15,7 @@ from live.operations import Operation, registry
 from ninja import Field, Schema
 
 from apps.customer.models import Customer
-from apps.flow import gateway as flow_gateway
+from base.assistant import once
 from apps.flow.models import Flow, Question
 from apps.flow.queries.reads import TURN
 from base.models import Hub, Membership
@@ -83,7 +83,7 @@ NO_PEOPLE = {"base.view_home", "flow.view", "flow.answer", "flow.manage"}
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(flow_gateway, "PAUSES", (0, 0))
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
 @pytest.fixture

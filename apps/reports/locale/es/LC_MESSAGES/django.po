@@ -31,19 +31,17 @@ msgstr ""
 msgid ""
 "Reports is a notebook where you ask what you want to see of your sales, "
 "products, customers, invoices and cash register, and each answer stays as a "
-"block with a sentence, its figures and a chart or a table. The assistant "
-"writes the calculation and an isolated environment runs it, so every figure "
-"comes from your data. Blocks are changed, repeated and ordered, and saved "
+"block with a sentence, its figures and a chart or a table. Every figure comes "
+"from your own data. Blocks are changed, repeated and ordered, and saved "
 "together as a report that recalculates with the data of the moment each time "
 "it is opened, without spending assistant messages."
 msgstr ""
 "Informes es un cuaderno donde pides lo que quieres ver de tus ventas, "
 "productos, clientes, facturas y caja, y cada respuesta queda como un bloque "
-"con una frase, sus cifras y un gráfico o una tabla. El asistente escribe el "
-"cálculo y un entorno aislado lo ejecuta, así que cada cifra sale de tus "
-"datos. Los bloques se cambian, se repiten y se ordenan, y se guardan juntos "
-"como un informe que se recalcula con los datos del momento cada vez que se "
-"abre, sin gastar mensajes del asistente."
+"con una frase, sus cifras y un gráfico o una tabla. Cada cifra sale de tus "
+"propios datos. Los bloques se cambian, se repiten y se ordenan, y se guardan "
+"juntos como un informe que se recalcula con los datos del momento cada vez "
+"que se abre, sin gastar mensajes del asistente."
 
 #: apps.py:32
 msgid "View and recalculate reports"
@@ -388,3 +386,31 @@ msgstr "las facturas"
 #: sources.py:91
 msgid "the cash register sessions"
 msgstr "las sesiones de caja"
+
+#: sources.py
+msgid "Sales"
+msgstr "Ventas"
+
+#: sources.py
+msgid "Sales lines"
+msgstr "Líneas de venta"
+
+#: sources.py
+msgid "Products"
+msgstr "Productos"
+
+#: sources.py
+msgid "Customers"
+msgstr "Clientes"
+
+#: sources.py
+msgid "Invoices"
+msgstr "Facturas"
+
+#: sources.py
+msgid "Cash register sessions"
+msgstr "Sesiones de caja"
+
+#: services/runs.py
+msgid "You have used the assistant's messages in your plan this month."
+msgstr "Has usado los mensajes del asistente de tu plan este mes."

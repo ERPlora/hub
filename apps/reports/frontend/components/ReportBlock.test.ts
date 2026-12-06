@@ -48,11 +48,16 @@ describe('ReportBlock', () => {
     expect(sheet).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{\s*\.report-block__request\s*\{\s*flex-basis:\s*auto;/);
   });
 
-  it('shows calculation steps, including correcting itself', async () => {
-    const m = await setup({ calculating: true, correcting: true });
-    expect(m.wrapper.text()).toContain('Reading Sales');
-    expect(m.wrapper.text()).toContain('Calculating');
-    expect(m.wrapper.text()).toContain('Correcting the calculation');
+  it('says its steps in plain words, by what happens to the data', async () => {
+    const m = await setup({ calculating: true });
+    const steps = m.find('block-calculating').findAll('li').map((step) => step.text());
+    expect(steps).toEqual(['Looking up your data…', 'Analyzing the data…', 'Preparing the result…']);
+    await m.setLocale('es');
+    expect(m.find('block-calculating').findAll('li').map((step) => step.text())).toEqual([
+      'Consultando tus datos…',
+      'Analizando los datos…',
+      'Preparando el resultado…',
+    ]);
     expect(m.wrapper.get('article').attributes('aria-busy')).toBe('true');
   });
 
@@ -62,13 +67,13 @@ describe('ReportBlock', () => {
     expect(m.wrapper.text()).toContain('No data in this period.');
     const corrected = { ...block(), result: { ...block().result!, corrected: true } };
     await m.wrapper.setProps({ block: corrected });
-    expect(m.wrapper.text()).toContain('A calculation error corrected itself');
+    expect(m.wrapper.text()).toContain('The analysis was adjusted to get this result.');
   });
 
   it('offers Retry for a failed calculation, including an unavailable runner', async () => {
     const failed = {
       ...block(),
-      result: { ...block().result!, status: 'failed' as const, error: { code: 'runner_unavailable', message: 'Try later.', traceback: '' }, outputs: [] },
+      result: { ...block().result!, status: 'failed' as const, error: { reason: 'runner_unavailable', message: 'Try later.' }, outputs: [] },
     };
     const m = await setup({ block: failed });
     expect(m.wrapper.text()).toContain('Try later.');
@@ -79,7 +84,7 @@ describe('ReportBlock', () => {
   it('asks for a change in place for a timeout', async () => {
     const failed = {
       ...block(),
-      result: { ...block().result!, status: 'failed' as const, error: { code: 'timeout', message: 'Too slow.', traceback: '' }, outputs: [] },
+      result: { ...block().result!, status: 'failed' as const, error: { reason: 'timeout', message: 'Too slow.' }, outputs: [] },
     };
     const m = await setup({ block: failed });
     await m.wrapper.get('[data-testid="block-b1-change-error"]').trigger('click');
@@ -89,7 +94,7 @@ describe('ReportBlock', () => {
     expect(m.wrapper.emitted('change')?.[0][0]).toMatchObject({ request: 'Group by week' });
   });
 
-  it('groups the chart kinds apart from data and code, each with its own baked icon', async () => {
+  it('groups the chart kinds apart from its data, each with its own baked icon', async () => {
     const m = await setup();
     const iconsIn = (selector: string): string[] => {
       const part = m.wrapper.get(selector).element;
@@ -100,19 +105,18 @@ describe('ReportBlock', () => {
     expect(kinds).toEqual(['ion:trending-up-outline', 'ion:bar-chart-outline', 'ion:list-outline']);
     expect(m.find('block-b1-chart-table').exists()).toBe(false);
     const row = iconsIn('.report-block__actions');
-    expect(row).toEqual([...kinds, 'ion:grid-outline', 'ion:code-slash-outline', 'ion:refresh-outline', 'ion:ellipsis-vertical']);
+    expect(row).toEqual([...kinds, 'ion:grid-outline', 'ion:refresh-outline', 'ion:ellipsis-vertical']);
     for (const icon of row) expect(resolveIcon(icon), icon).toBeTruthy();
     const after = m.wrapper.get('ion-segment').element.nextElementSibling!;
     expect(after.getAttribute('aria-hidden')).toBe('true');
     expect(after.nextElementSibling!.getAttribute('data-testid')).toBe('block-b1-data');
   });
 
-  it('folds the chart kinds, data and code into its menu on a narrow screen', async () => {
+  it('folds the chart kinds and data into its menu on a narrow screen', async () => {
     narrowPage.value = true;
     const m = await setup();
     expect(m.wrapper.find('ion-segment').exists()).toBe(false);
     expect(m.find('block-b1-data').exists()).toBe(false);
-    expect(m.find('block-b1-code').exists()).toBe(false);
     expect(m.find('block-b1-recalculate').exists()).toBe(true);
     await m.find('block-b1-menu').trigger('click');
     await m.find('block-b1-chart-bar').trigger('click');
@@ -122,34 +126,30 @@ describe('ReportBlock', () => {
     expect(m.find('block-b1-chart-list').exists()).toBe(true);
     await m.find('block-b1-data').trigger('click');
     expect(m.find('block-b1-data-panel').text()).toContain('Mon');
-    await m.find('block-b1-menu').trigger('click');
-    await m.find('block-b1-code').trigger('click');
-    expect(m.find('block-b1-code-panel').exists()).toBe(true);
   });
 
   it('does not repeat the row tools in its menu on a wide screen', async () => {
     const m = await setup();
     await m.find('block-b1-menu').trigger('click');
     const menu = m.wrapper.get('[role="menu"]');
-    for (const tool of ['chart-line', 'chart-bar', 'chart-list', 'data', 'code']) {
+    for (const tool of ['chart-line', 'chart-bar', 'chart-list', 'data']) {
       expect(menu.find(`[data-testid="block-b1-${tool}"]`).exists(), tool).toBe(false);
     }
   });
 
-  it('switches chart type and opens data and read-only code with copy', async () => {
-    const writeText = vi.fn(async () => undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  it('switches chart type and opens its data, never how it is calculated', async () => {
     const m = await setup();
     await m.wrapper.get('[data-testid="block-b1-chart-bar"]').trigger('click');
     expect(m.wrapper.emitted('chart')?.[0]).toEqual([block(), 'bar']);
     await m.wrapper.get('[data-testid="block-b1-data"]').trigger('click');
     expect(m.wrapper.get('[data-testid="block-b1-data-panel"]').text()).toContain('Mon');
-    await m.wrapper.get('[data-testid="block-b1-code"]').trigger('click');
-    const code = m.wrapper.get('[data-testid="block-b1-code-panel"]');
-    expect(code.get('code').text()).toBe('show.text("Done")');
-    expect(code.get('code').attributes('contenteditable')).toBeUndefined();
-    await m.wrapper.get('[data-testid="block-b1-copy"]').trigger('click');
-    expect(writeText).toHaveBeenCalledWith('show.text("Done")');
+    for (const narrow of [false, true]) {
+      narrowPage.value = narrow;
+      const shown = await setup();
+      await shown.find('block-b1-menu').trigger('click');
+      expect(shown.find('block-b1-code').exists(), `narrow: ${narrow}`).toBe(false);
+      expect(shown.wrapper.find('pre').exists()).toBe(false);
+    }
   });
 
   it('offers change, duplicate, up, down and delete in its menu', async () => {
@@ -210,11 +210,10 @@ describe('ReportBlock', () => {
     }
   });
 
-  it('keeps data, code and recalculation available without management permission', async () => {
+  it('keeps data and recalculation available without management permission', async () => {
     for (const narrow of [false, true]) {
       narrowPage.value = narrow;
       const m = await setup({ canManage: false });
-      expect(m.find('block-b1-code').exists()).toBe(true);
       expect(m.find('block-b1-data').exists()).toBe(true);
       expect(m.find('block-b1-recalculate').exists()).toBe(true);
       expect(m.find('block-b1-menu').exists()).toBe(false);

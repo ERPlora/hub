@@ -17,14 +17,23 @@ describe('InvoicesPage: «Analyze»', () => {
     expect(employee.wrapper.find('[data-testid="invoice-export"]').exists()).toBe(false);
   });
 
-  it('opens a new report with the invoices, their filters and their search, without the sort or the page', async () => {
+  it('opens a new report on the list’s days, with the invoices’ filters and search as the list shows them', async () => {
     const s = await setup({ session: withReports(OWNER) });
     await s.show(PAGE);
     await s.filter({ issue_date_from: '2026-10-01', issue_date_to: '2026-10-31', status: 'paid' });
     await s.emit('update:search', ' pérez ');
     expect(await analyze(s, 'invoice-analyze')).toEqual({
-      sources: [{ key: 'invoices', params: { issue_date_from: '2026-10-01', issue_date_to: '2026-10-31', status: 'paid', search: 'pérez' } }],
+      sources: [{ key: 'invoices', params: { status: 'paid', search: 'pérez' }, shown: ['Status: Paid', '“pérez”'] }],
+      period: 'custom',
+      period_from: '2026-10-01',
+      period_to: '2026-10-31',
       path: '/reports/reports/r-1',
     });
+  });
+
+  it('opens it on the whole time while the list has no days set, as the list shows every invoice', async () => {
+    const s = await setup({ session: withReports(OWNER) });
+    await s.show(PAGE);
+    expect(await analyze(s, 'invoice-analyze')).toMatchObject({ period: '' });
   });
 });

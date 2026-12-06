@@ -74,9 +74,9 @@ def english():
 @pytest.fixture
 def no_pauses(monkeypatch):
     """The assistant's door retries at once."""
-    from apps.flow import gateway
+    from base.assistant import once
 
-    monkeypatch.setattr(gateway, "PAUSES", (0, 0))
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
 @pytest.fixture

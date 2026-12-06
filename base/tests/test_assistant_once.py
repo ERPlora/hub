@@ -4,7 +4,7 @@ answered at once, signed as every ``/internal`` call. What a failure is: retried
 
 import pytest
 
-from apps.flow import gateway as flow_gateway
+from base.assistant import once
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 
 CHAT = "/internal/assistant/chat"
@@ -12,11 +12,11 @@ CHAT = "/internal/assistant/chat"
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(flow_gateway, "PAUSES", (0, 0))
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
 def ask(**more):
-    return flow_gateway.turn("a.erplora.com", messages=[{"role": "user", "content": "Hi"}], tools=[], instructions="Be brief", **more)
+    return once.turn("a.erplora.com", messages=[{"role": "user", "content": "Hi"}], tools=[], instructions="Be brief", **more)
 
 
 def test_a_turn_is_its_words_its_tools_and_its_continuation(gateway):
@@ -55,7 +55,7 @@ def test_a_turn_is_its_words_its_tools_and_its_continuation(gateway):
 )
 def test_what_waiting_does_not_mend_is_not_tried_again(gateway, status, error, code):
     gateway.reply(CHAT, status=status, json={"error": {"message": "x", **error}})
-    with pytest.raises(flow_gateway.Failed) as failed:
+    with pytest.raises(once.Failed) as failed:
         ask()
     assert (failed.value.code, failed.value.retriable) == (code, False)
     assert len(gateway.sent(CHAT)) == 1
@@ -72,7 +72,7 @@ def test_what_waiting_does_not_mend_is_not_tried_again(gateway, status, error, c
 def test_what_may_mend_is_tried_three_times_in_all(gateway, reply):
     for _ in range(3):
         gateway.reply(CHAT, **reply)
-    with pytest.raises(flow_gateway.Failed) as failed:
+    with pytest.raises(once.Failed) as failed:
         ask()
     assert failed.value.retriable
     assert len(gateway.sent(CHAT)) == 3
@@ -87,6 +87,6 @@ def test_a_second_try_that_answers_is_the_answer(gateway):
 def test_a_door_that_cannot_be_reached_is_unreachable(settings):
     settings.SAAS_INTERNAL_URL = "http://127.0.0.1:9"
     settings.INTERNAL_SHARED_SECRET = "s"
-    with pytest.raises(flow_gateway.Failed) as failed:
+    with pytest.raises(once.Failed) as failed:
         ask()
     assert (failed.value.code, failed.value.retriable) == ("assistant.unreachable", True)

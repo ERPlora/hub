@@ -11,7 +11,7 @@ describe('ProductsPage: «Analyze»', () => {
     expect(await analyzeOffered((session) => setup({ session }), 'inventory-products-analyze', MANAGER)).toEqual(ONLY_WITH_REPORTS);
   });
 
-  it('opens a new report with the products, their filters and their search, without the sort or the page', async () => {
+  it('opens a new report with the products, their filters and their search as the list shows them, and no period of its own', async () => {
     const s = await setup({ session: withReports(MANAGER) });
     await s.show(page(LIST.rows, 120));
     await s.testid('inventory-products-page-next').trigger('click');
@@ -20,7 +20,13 @@ describe('ProductsPage: «Analyze»', () => {
     await flush();
     await s.filter({ sku: 'CAF', price_min: '2,20', status: 'needs_tax_setup' });
     expect(await analyze(s, 'inventory-products-analyze')).toEqual({
-      sources: [{ key: 'products', params: { sku: 'CAF', price_min: 220, status: 'needs_tax_setup', search: 'caf' } }],
+      sources: [
+        {
+          key: 'products',
+          params: { sku: 'CAF', price_min: 220, status: 'needs_tax_setup', search: 'caf' },
+          shown: ['SKU: CAF', 'Price ≥ 2,20', 'Status: Not configured', '“caf”'],
+        },
+      ],
       path: '/reports/reports/r-1',
     });
   });

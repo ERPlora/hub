@@ -1744,7 +1744,10 @@
     "analyze": {
       "button": "Analizar",
       "pending": "Abriendo el informe…",
-      "failed": "No se ha podido abrir el informe: {reason}"
+      "failed": "No se ha podido abrir el informe: {reason}",
+      "search": "«{text}»",
+      "yes": "Sí",
+      "no": "No"
     },
     "unsavedChanges": {
       "title": "¿Descartar los cambios?",
