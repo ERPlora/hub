@@ -12,7 +12,8 @@ import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { resolveIcon } from '../../../../packages/ui/src/shell/icons';
 import { click, EMPLOYEE, flush, ionValue, MANAGER, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
-import type { ChainStatusOut, ConfigOut } from '../operations';
+import type { ChainStatusOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 import RecoveryPage from './RecoveryPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));

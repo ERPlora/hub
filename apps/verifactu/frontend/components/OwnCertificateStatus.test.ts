@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CONFIG, LOADED_CERTIFICATE } from '../__tests__/config-fixture';
 import { mountVerifactu } from '../__tests__/mount-verifactu';
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 import OwnCertificateStatus from './OwnCertificateStatus.vue';
 
 async function setup(certificate: Partial<ConfigOut['own_certificate']>) {

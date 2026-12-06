@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CONFIG, CONFIG_WITHOUT_ERPLORA_ROUTE, LOADED_CERTIFICATE } from '../__tests__/config-fixture';
 import { mountVerifactu } from '../__tests__/mount-verifactu';
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 import SettingsSendingRoute from './SettingsSendingRoute.vue';
 
 async function setup(config: ConfigOut, locale: 'en' | 'es' = 'en') {
@@ -36,6 +36,19 @@ describe('SettingsSendingRoute', () => {
     const s = await setup({ ...CONFIG, environment: 'production', can_go_back: false });
     expect(s.find('verifactu-settings-route-hint').text()).toContain('your records wait until it is');
     expect(s.find('verifactu-settings-route-hint').attributes('data-route')).toBe('erploraWaiting');
+  });
+
+  it('on ERPlora’s own business says ERPlora files its own records, with nothing to sign or wait for', async () => {
+    const own = { ...CONFIG, environment: 'production' as const, can_go_back: false, presents_own_records: true };
+    const s = await setup(own);
+    expect(s.find('verifactu-settings-route-hint').attributes('data-route')).toBe('ownRecords');
+    expect(s.find('verifactu-settings-route-hint').text()).toContain(
+      'ERPlora files its own billing records with the tax agency, under its own seal: there is no authorisation to sign.',
+    );
+    const es = await setup(own, 'es');
+    expect(es.find('verifactu-settings-route-hint').text()).toContain(
+      'ERPlora remite sus propios registros de facturación a Hacienda con su propio sello: no hay ninguna autorización que firmar.',
+    );
   });
 
   it('says it in Spanish too', async () => {

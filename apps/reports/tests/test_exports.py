@@ -1,16 +1,16 @@
-"""Exporting a report (REPORTS-F10, F11, F12): the PDF, the Excel and a block's CSV carry the last result each block's
-reader calculated, never someone else's, and the Jupyter notebook what was asked and the code. Nothing is calculated
-again: the isolated function is never called and nothing is written."""
+"""Exporting a report (REPORTS-F10, F11): the PDF, the Excel and a block's CSV carry the last result each block's reader
+calculated, never someone else's, and never how it was calculated. Nothing is calculated again: the isolated function
+is never called and nothing is written."""
 
 import base64
 import datetime as dt
 import io
 
-import nbformat
 import openpyxl
 import pypdfium2
 import pytest
 from live.errors import NotFound, PermissionDenied
+from live.operations import registry
 
 from apps.reports import runner
 from apps.reports.models import Block, Report
@@ -88,15 +88,14 @@ def test_the_excel_carries_the_results_its_reader_calculated_and_not_another_per
     assert ["Takings", 2222] in [[cell for cell in row if cell is not None] for row in book["Summary"].iter_rows(values_only=True)]
 
 
-def test_the_notebook_carries_each_block_s_code_whoever_calculated_it(report, ana):
-    out = run("reports.report.notebook", {"id": str(report.pk)}, person_ctx(ana))
-    notebook = nbformat.reads(content(out).decode(), as_version=nbformat.NO_CONVERT)
-    nbformat.validate(notebook)
-    assert (out.filename, out.content_type) == ("November.ipynb", "application/x-ipynb+json")
-    assert [cell.source for cell in notebook.cells if cell.cell_type == "code"] == [
-        "show.figure('Takings', 1111.0, format='currency')",
-        "show.figure('Takings', 2222.0, format='currency')",
-    ]
+def test_no_export_carries_how_a_block_was_calculated(report, ana):
+    pdf = pdf_text(run("reports.report.pdf", {"id": str(report.pk)}, person_ctx(ana)))
+    book = openpyxl.load_workbook(io.BytesIO(content(run("reports.report.excel", {"id": str(report.pk)}, person_ctx(ana)))))
+    cells = " ".join(str(cell) for sheet in book for row in sheet.iter_rows(values_only=True) for cell in row if cell)
+    csv = content(run("reports.block.csv", {"id": str(report.blocks.get(position=1).pk)}, person_ctx(ana))).decode()
+    for exported in (pdf, cells, csv):
+        assert "show." not in exported and "format=" not in exported
+    assert "reports.report.notebook" not in registry
 
 
 def test_a_block_s_csv_is_the_table_its_reader_calculated(report, ana):
@@ -120,7 +119,7 @@ def test_an_unsaved_report_is_named_so_in_the_language_of_whoever_exports(ana):
 
 def test_another_person_s_unsaved_notebook_cannot_be_exported(ana, marta):
     draft = Report.objects.create(created_by=marta.person)
-    for name in ("reports.report.pdf", "reports.report.excel", "reports.report.notebook"):
+    for name in ("reports.report.pdf", "reports.report.excel"):
         with pytest.raises(NotFound):
             run(name, {"id": str(draft.pk)}, person_ctx(ana))
 
@@ -131,7 +130,6 @@ def test_an_employee_exports_nothing(report, make_user):
     for name, ref in (
         ("reports.report.pdf", report.pk),
         ("reports.report.excel", report.pk),
-        ("reports.report.notebook", report.pk),
         ("reports.block.csv", block.pk),
     ):
         with pytest.raises(PermissionDenied):

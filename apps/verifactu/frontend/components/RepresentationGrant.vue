@@ -19,7 +19,8 @@ import { saveFile } from '../../../../base/frontend/lib/download';
 import { useLocale, useT } from '../composables/useT';
 import { fileToBase64 } from '../lib/files';
 import { refusal } from '../lib/refusal';
-import type { ConfigOut, RepresentationDocument, RepresentationOut, RepresentationSubmitIn } from '../operations';
+import type { RepresentationDocument, RepresentationOut, RepresentationSubmitIn } from '../operations';
+import type { ConfigOut } from '../operations-config';
 
 const props = defineProps<{ config: ConfigOut; canConfigure: boolean }>();
 

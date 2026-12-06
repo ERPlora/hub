@@ -32,16 +32,22 @@ def test_a_new_notebook_is_unsaved_of_this_month_and_belongs_to_whoever_opened_i
     assert outbox() == [events.REPORT_CREATED]
 
 
-def test_a_notebook_opened_from_a_list_keeps_its_data_and_its_filters(ana):
-    report = run(
-        "reports.report.create",
-        {"sources": [{"key": "sales", "params": {"status": "completed"}}], "period": ""},
-        person_ctx(ana),
-    )
-    assert [(source.key, source.label, source.params) for source in report.sources] == [
-        ("sales", "the sales", {"status": "completed"})
+def test_a_notebook_opened_from_a_list_keeps_its_data_its_filters_and_how_the_list_showed_them(ana):
+    opened = {"key": "sales", "params": {"status": "completed", "payment_method_name": "Card"}, "shown": ["Completed", "Card"]}
+    report = run("reports.report.create", {"sources": [opened], "period": "today"}, person_ctx(ana))
+    assert [(source.key, source.label, source.params, source.shown) for source in report.sources] == [
+        ("sales", "Sales", {"status": "completed", "payment_method_name": "Card"}, ["Completed", "Card"])
     ]
-    assert report.period == ""
+    assert report.period == "today"
+    copy = run("reports.report.duplicate", {"id": str(report.id)}, person_ctx(ana))
+    assert [source.shown for source in copy.sources] == [["Completed", "Card"]]
+
+
+def test_a_block_reads_no_text_of_a_list_only_its_filters(ana):
+    report = run("reports.report.create", {}, person_ctx(ana))
+    block(Report.objects.get(pk=report.id), sources=[{"key": "sales", "params": {}}])
+    [source] = run("reports.report.detail", {"id": str(report.id)}, person_ctx(ana)).blocks[0].sources
+    assert (source.label, source.shown) == ("Sales", [])
 
 
 def test_opening_a_notebook_discards_the_one_that_person_left_unsaved_and_nobody_elses(ana, marta):

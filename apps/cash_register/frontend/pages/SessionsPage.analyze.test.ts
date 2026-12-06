@@ -11,13 +11,16 @@ describe('SessionsPage: «Analyze»', () => {
     expect(await analyzeOffered((session) => mountSessions({ session }), 'cash-register-sessions-analyze', ADMIN)).toEqual(ONLY_WITH_REPORTS);
   });
 
-  it('opens a new report with the sessions, their filters and their search, without the sort or the page', async () => {
+  it('opens a new report on the whole time, as the list shows every session, with its filters as the list shows them', async () => {
     const s = await mountSessions({ session: withReports(ADMIN) });
     s.table().vm.$emit('update:filters', { status: 'closed', difference_max: '-0,01' });
     s.table().vm.$emit('update:search', ' 261014 ');
     await flush();
     expect(await analyze(s, 'cash-register-sessions-analyze')).toEqual({
-      sources: [{ key: 'cash_sessions', params: { status: 'closed', difference_max: -1, search: '261014' } }],
+      sources: [
+        { key: 'cash_sessions', params: { status: 'closed', difference_max: -1, search: '261014' }, shown: ['Status: Closed', 'Difference ≤ -0,01', '“261014”'] },
+      ],
+      period: '',
       path: '/reports/reports/r-1',
     });
   });

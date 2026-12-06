@@ -1,13 +1,14 @@
-"""erplora.com's assistant door for an automation's «Ask the assistant» step (FLOW-F38, F39), without the ORM.
+"""erplora.com's assistant door for a turn answered at once, for what nobody watches in the chat: an automation's «Ask
+the assistant» step (FLOW-F38, F39) and the calculation of a report's block, written on the Hub's side (REPORTS-F02).
 
-The step's turn goes to ``POST /internal/assistant/chat`` (``saas`` ``assistant/internal.py``, ASSISTANT-F13: the
-turn answered at once, for what nobody watches), signed as every ``/internal`` call (``base.signing``) and naming the
-business by its host. erplora.com counts it in the same monthly messages as the chat (the first round of a step is
-one message; a round that answers its tools with the ``continuation`` it got costs none) and keeps nothing of it.
+The turn goes to ``POST /internal/assistant/chat`` (``saas`` ``assistant/internal.py``, ASSISTANT-F13), signed as every
+``/internal`` call (``base.signing``) and naming the business by its host. erplora.com counts it in the same monthly
+messages as the chat (the first round is one message; a round that answers its tools with the ``continuation`` it got
+costs none) and keeps nothing of it.
 
 A failure the SaaS says waiting may mend (``retriable``, a 5xx without a word, a rate limit, a door not reached) is
-tried again after ``PAUSES`` (three tries in all, as the old hub's step); anything else is final. Retrying a turn
-never repeats a read or an action of the business: the Hub runs them, not the gateway.
+tried again after ``PAUSES`` (three tries in all); anything else is final. Retrying a turn never repeats a read or an
+action of the business: the Hub runs them, not the gateway.
 """
 
 import json

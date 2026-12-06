@@ -1,54 +1,14 @@
-// flow: REPORTS-F02 REPORTS-F04 REPORTS-F06 REPORTS-F07 REPORTS-F08 REPORTS-F09 REPORTS-F10 REPORTS-F11 REPORTS-F12
+// flow: REPORTS-F02 REPORTS-F04 REPORTS-F06 REPORTS-F07 REPORTS-F08 REPORTS-F09 REPORTS-F10 REPORTS-F11
 import { readFileSync } from 'node:fs';
 
 import { expect, type Browser, type Page, test } from '@playwright/test';
 
 import { asks, call, playedTurn, says } from './played-turn';
 import { A, api, testid } from './helpers';
+import { answerBlock, askNotebook, newNotebook, openBlockItem } from './reports-blocks';
 import { localOwner } from './reports-local-auth';
-import { captureReports, prepareReportShots } from './reports-shots';
+import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
 import { pressBarAction } from './topbar';
-const SIZES = [
-  { width: 390, height: 844 },
-  { width: 820, height: 1112 },
-  { width: 1280, height: 900 },
-] as const;
-
-function answerBlock(reportId: string) {
-  return {
-    id: 'e2e-block',
-    report_id: reportId,
-    position: 1,
-    request: 'Sales this month',
-    code: 'show.chart(sales.groupby("day")["total"].sum(), kind="line")',
-    sources: [{ key: 'sales', label: 'Sales', params: {} }],
-    chart: '',
-    result: {
-      status: 'done',
-      outputs: [
-        { type: 'text', text: 'Sales reached €1,200.50 this month.' },
-        { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
-        { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue', 'Wed'], values: [400, 500, 300.5] },
-      ],
-      stdout: '',
-      error: null,
-      duration_ms: 12,
-      corrected: false,
-      calculated_at: '2026-12-05T10:00:00Z',
-    },
-    told: '{"ok":true,"block_id":"e2e-block"}',
-  };
-}
-
-async function newNotebook(page: Page): Promise<string> {
-  if (await testid(page, 'reports-empty-new').isVisible()) await testid(page, 'reports-empty-new').click();
-  else await pressBarAction(page, 'reports-new');
-  await page.locator('[data-testid="report-source-select"]:visible').click();
-  await page.getByRole('radio', { name: /^the sales$/i }).click();
-  await page.locator('[data-testid="report-source-picker-submit"]:visible').click();
-  await expect(page).toHaveURL(/\/reports\/reports\/[0-9a-f-]+$/);
-  return page.url().split('/').at(-1)!;
-}
 
 async function saveNotebook(page: Page, reportId: string): Promise<void> {
   await page.route('**/api/reports/reports/save', async (route) => {
@@ -84,15 +44,8 @@ const COMPOSER_FOOT = 48;
 const REPORT_FILES = {
   pdf: 'sales-review.pdf',
   excel: 'sales-review.xlsx',
-  notebook: 'sales-review.ipynb',
 } as const;
 type ReportExport = keyof typeof REPORT_FILES;
-
-// No wait for the menu to finish closing: opening it again at once, as a quick hand does, must work.
-async function openBlockItem(page: Page, action: string): Promise<void> {
-  await testid(page, 'block-e2e-block-menu').click();
-  await page.locator(`ion-popover:not(.overlay-hidden) [data-testid="block-e2e-block-${action}"]`).click();
-}
 
 async function chooseChart(page: Page): Promise<void> {
   const button = page.locator('ion-segment:visible [data-testid="block-e2e-block-chart-bar"]');
@@ -134,7 +87,7 @@ async function verifyExports(page: Page): Promise<void> {
   }
 }
 
-async function mainFlow(browser: Browser, size: (typeof SIZES)[number]): Promise<void> {
+async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): Promise<void> {
   const { context, page } = await localOwner(browser, size);
   try {
     const existing = await api<{ rows: { id: string }[] }>(context, A, 'GET', '/reports/reports?limit=50');
@@ -158,12 +111,10 @@ async function mainFlow(browser: Browser, size: (typeof SIZES)[number]): Promise
       asks(call('run-1', 'run_block', {
         request: 'Sales this month',
         sources: [{ key: 'sales', params: {} }],
-        code: 'show.text("Sales")',
       })),
       says('Added the sales block.'),
     );
-    await testid(page, 'notebook-question').locator('input').fill('Sales this month');
-    await testid(page, 'notebook-ask').click();
+    await askNotebook(page, 'Sales this month');
     await expect(page.locator('[data-block-id="e2e-block"]')).toBeVisible();
     expect(turn.offered(0)).toEqual(expect.arrayContaining(['run_block', 'cannot_answer']));
     expect(turn.bodies[1].messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'run-1', content: '{"ok":true,"block_id":"e2e-block"}' });
@@ -197,7 +148,7 @@ async function mainFlow(browser: Browser, size: (typeof SIZES)[number]): Promise
 
 test.beforeAll(prepareReportShots);
 
-for (const size of SIZES) {
+for (const size of REPORT_SIZES) {
   test(`REPORTS-F02 — ask, chart and save a notebook at ${size.width}`, async ({ browser }) => {
     await mainFlow(browser, size);
   });

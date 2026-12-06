@@ -52,11 +52,6 @@ async def report_excel(request, params: Query[ReportRefIn]):
     return await run_operation(request, queries.report_excel, params)
 
 
-@bind(router, "reports.report.notebook", "/reports/reports/notebook")
-async def report_notebook(request, params: Query[ReportRefIn]):
-    return await run_operation(request, queries.report_notebook, params)
-
-
 @bind(router, "reports.block.csv", "/reports/blocks/csv")
 async def block_csv(request, params: Query[BlockRefIn]):
     return await run_operation(request, queries.block_csv, params)

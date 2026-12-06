@@ -20,6 +20,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# The fake mail servers' mailboxes, one per address the specs sign in to (email-inbox-helpers.ts and chat-helpers.ts),
+# with the password they sign in with.
+FAKE_MAILBOXES = ("citas@salon.example", "info@salon.example")
+FAKE_MAIL_PASSWORD = "secreto"
 
 
 class Interrupted(Exception):
@@ -181,7 +185,7 @@ class Night:
         port = settings.port
         self.settings, self.folder, self.specs, self.shard = settings, folder, specs, shard
         self.hub_port, self.saas_port, self.provider_port = port, port + 1, port + 2
-        self.ports = (port, port + 1, port + 2, port + 5, port + 6, port + 9)
+        self.ports = (port, port + 1, port + 2, port + 3, port + 4, port + 5, port + 6, port + 9)
         self.hub_db, self.saas_db = f"hub_e2e_{port}", f"saas_e2e_{port + 1}"
         self.hub_wt, self.saas_wt = f"{settings.nightly_dir}/hub", f"{settings.nightly_dir}/saas"
         mail = f"{self.saas_wt}/.mail-{self.saas_port}"
@@ -196,6 +200,13 @@ class Night:
                          "HUB_CALLBACK_TEMPLATE": f"http://{{slug}}.localhost:{port}/auth/callback",
                          "HUB_ADMIN_CALLBACK_URL": f"http://hubs.localhost:{port}/auth/callback",
                          "OPENAI_API_KEY": "sk-e2e-0000000000000000000000000000e2e1"}
+        # The inbox's fake mail servers (tests/e2e/README.md, «La Bandeja de correo»): the Hub and the specs trust their
+        # certificate and connect to this machine, where they listen; the SaaS never.
+        self.fake_mail = f"{self.hub_wt}/.fake-mail"
+        self.mail_env = {"E2E_FAKE_MAIL_DIR": self.fake_mail, "E2E_FAKE_IMAP_PORT": str(port + 3),
+                         "E2E_FAKE_SMTP_PORT": str(port + 4), "E2E_FAKE_MAIL_PASSWORD": FAKE_MAIL_PASSWORD,
+                         "DJANGO_SETTINGS_MODULE": "config.settings_e2e",
+                         "SSL_CERT_FILE": f"{self.fake_mail}/ca-bundle.pem"}
         self.own_group = os.getpgrp()
         self.started: list[subprocess.Popen] = []
         self.cleaned = False
@@ -261,6 +272,16 @@ class Night:
         with open(log, "ab") as out:
             return self.start(runserver, folder, extra, stdout=out, stderr=subprocess.STDOUT) is not None
 
+    def start_fake_mail(self) -> bool:
+        """The servers write their certificate and then `ready` into their folder once they listen."""
+        command = ["uv", "run", "python", "-m", "apps.email_inbox.tests.fake_mail",
+                   "--imap-port", self.mail_env["E2E_FAKE_IMAP_PORT"],
+                   "--smtp-port", self.mail_env["E2E_FAKE_SMTP_PORT"], "--state-dir", self.fake_mail]
+        for address in FAKE_MAILBOXES:
+            command += ["--user", f"{address}:{FAKE_MAIL_PASSWORD}"]
+        with open(f"{self.folder}/fake-mail.log", "ab") as out:
+            return self.start(command, self.hub_wt, {}, stdout=out, stderr=subprocess.STDOUT) is not None
+
     def start_stack(self) -> bool:
         deadline = time.monotonic() + self.settings.start_seconds
         graph = run(["node", "tests/e2e/whatsapp-graph.ts", str(self.hub_port), f"http://localhost:{self.saas_port}"],
@@ -269,15 +290,16 @@ class Night:
             say("whatsapp-graph.ts failed: the SaaS starts without Meta's proxy and the WhatsApp specs will say what is"
                 " missing")
         proxy = assignments(graph.stdout) if graph.returncode == 0 else {}
-        if not (self.start_server(self.saas_wt, f"{self.folder}/saas.log", {**self.saas_env, **proxy})
-                and self.start_server(self.hub_wt, f"{self.folder}/hub.log", self.hub_env)):
+        if not (self.start_fake_mail()
+                and self.start_server(self.saas_wt, f"{self.folder}/saas.log", {**self.saas_env, **proxy})
+                and self.start_server(self.hub_wt, f"{self.folder}/hub.log", {**self.hub_env, **self.mail_env})):
             return False
         urls = (f"http://127.0.0.1:{self.hub_port}/healthz",
-                f"http://localhost:{self.ports[3]}/static/spa/@vite/client",
+                f"http://localhost:{self.hub_port + 5}/static/spa/@vite/client",
                 f"http://127.0.0.1:{self.saas_port}/healthz")
-        while not all(answers(url) for url in urls):
+        while not (all(answers(url) for url in urls) and os.path.exists(f"{self.fake_mail}/ready")):
             if any(server.poll() is not None for server in self.started):
-                say("a server exited before answering: see hub.log and saas.log")
+                say("a server exited before answering: see hub.log, saas.log and fake-mail.log")
                 return False
             if time.monotonic() >= deadline:
                 say(f"the servers did not answer within {self.settings.start_seconds} s")
@@ -325,7 +347,7 @@ class Night:
         grep = os.environ.get("NIGHTLY_GREP")
         command = ["pnpm", "e2e", f"--global-timeout={self.settings.max_minutes * 60000}",
                    *(["--grep", grep] if grep else []), *([f"--shard={self.shard}"] if self.shard else []), *self.specs]
-        extra = {**self.hub_env, "CI": "1", "E2E_OUTPUT_DIR": f"{self.folder}/test-results"}
+        extra = {**self.hub_env, **self.mail_env, "CI": "1", "E2E_OUTPUT_DIR": f"{self.folder}/test-results"}
         specs = self.start(command, self.hub_wt, extra, stdin=subprocess.DEVNULL)
         return specs is not None and SIGNALS.wait_at_once(specs) == 0
 

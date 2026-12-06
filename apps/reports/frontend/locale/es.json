@@ -30,14 +30,21 @@
       "duplicate": "Duplicar",
       "delete": "Eliminar"
     },
-    "rename": { "title": "Renombrar informe", "label": "Nombre", "submit": "Guardar", "done": "Informe guardado" },
+    "rename": {
+      "title": "Renombrar informe",
+      "label": "Nombre",
+      "submit": "Guardar",
+      "done": "Informe guardado"
+    },
     "delete": {
       "title": "¿Eliminar «{title}»?",
       "message": "Se eliminarán el informe y sus bloques.",
       "confirm": "Eliminar",
       "done": "Informe eliminado"
     },
-    "duplicate": { "done": "Informe duplicado" },
+    "duplicate": {
+      "done": "Informe duplicado"
+    },
     "actionFailed": "No se ha podido completar la acción: {reason}",
     "notebook": {
       "untitled": "Informe sin nombre",
@@ -50,8 +57,7 @@
       "recalculate": "Recalcular",
       "exports": {
         "pdf": "Exportar como PDF",
-        "excel": "Exportar como Excel",
-        "notebook": "Descargar cuaderno de Jupyter"
+        "excel": "Exportar como Excel"
       },
       "period": "Periodo",
       "empty": "¿Qué quieres ver?",
@@ -70,24 +76,23 @@
       "deleteBlockConfirm": "Eliminar"
     },
     "block": {
-      "reading": "Leyendo {source}…",
-      "writing": "Escribiendo el cálculo…",
-      "calculating": "Calculando…",
-      "correcting": "Corrigiendo el cálculo…",
+      "reading": "Consultando tus datos…",
+      "analyzing": "Analizando los datos…",
+      "preparing": "Preparando el resultado…",
       "empty": "No hay datos en este periodo.",
-      "corrected": "Se corrigió un error del cálculo",
+      "corrected": "Se ajustó el análisis para obtener este resultado.",
       "failed": "No se ha podido calcular este bloque.",
       "retry": "Reintentar",
       "change": "Pedir un cambio",
       "changePlaceholder": "¿Qué quieres cambiar?",
       "apply": "Aplicar el cambio",
-      "code": "Ver el código",
-      "copy": "Copiar el código",
-      "copied": "Código copiado",
-      "copyFailed": "No se ha podido copiar el código.",
       "data": "Ver los datos",
       "chartType": "Tipo de gráfico",
-      "charts": { "line": "Gráfico de líneas", "bar": "Gráfico de barras", "list": "Lista de barras" },
+      "charts": {
+        "line": "Gráfico de líneas",
+        "bar": "Gráfico de barras",
+        "list": "Lista de barras"
+      },
       "menu": "Acciones del bloque",
       "duplicate": "Duplicar",
       "up": "Subir",

@@ -1,4 +1,4 @@
-"""What the assistant is told in the notebook: the two tools the page offers it (how to write a block, and the data
+"""What the assistant is told in the notebook: the tools the page offers it (how to write a block, and the data
 this person may use, with their columns and filters), and what it hears of each calculation."""
 
 import datetime as dt
@@ -30,6 +30,13 @@ def keys(tool: dict) -> dict[str, str]:
 # The tools
 
 
+def test_the_chat_asks_for_a_block_in_words_and_never_shows_how_it_is_calculated():
+    description = tools()["run_block"]["description"]
+    assert "The Hub calculates the block" in description and "block_id" in description
+    assert "Never show, quote or describe code, programming languages, libraries" in description
+    assert "even if the person asks" in description and "data[" not in description and "show." not in description
+
+
 def test_the_notebook_offers_the_page_its_two_tools_as_the_assistants_turn_takes_them():
     offered = tools()
     assert list(offered) == ["run_block", "cannot_answer"]
@@ -37,23 +44,24 @@ def test_the_notebook_offers_the_page_its_two_tools_as_the_assistants_turn_takes
         AssistantPageToolIn.model_validate(tool)
 
 
-def test_run_block_tells_how_a_block_is_written():
+def test_run_block_leaves_room_for_the_block_being_changed_within_the_turns_limit_for_a_tool():
+    report = Report.objects.create(
+        sources=[{"key": "sales", "params": {"payment_method_name": "Card", "status": "completed"}}], period="today"
+    )
+    description = tools(report=report)["run_block"]["description"]
+    limit = next(rule.max_length for rule in AssistantPageToolIn.model_fields["description"].metadata if hasattr(rule, "max_length"))
+    assert len(description) + assistant.ROOM_FOR_THE_PAGE <= limit
+
+
+def test_every_request_of_the_notebook_is_a_block_never_an_answer_in_words_or_from_another_tool():
     description = tools()["run_block"]["description"]
-    for said in ('data["', "params", "show.text", "show.figure", "show.table", "show.chart", "show.image", "show.file"):
-        assert said in description, said
-    assert "EUR" in description
-    assert "date_from" in description and "today" in description
+    assert "Every request" in description and "even when another of your tools could answer it" in description
+    assert "never answer it with text alone" in description
 
 
-def test_run_block_says_the_code_has_no_network_and_a_percent_is_21_for_21_percent():
-    description = tools()["run_block"]["description"]
-    assert "no network" in description and "only with `data` and `params`" in description
-    assert "21 for 21 %, never 0.21" in description
-
-
-def test_run_block_takes_the_words_the_sources_and_the_code_and_never_a_title_for_the_model():
+def test_run_block_takes_the_words_and_the_sources_never_a_code_nor_a_title_for_the_model():
     parameters = tools()["run_block"]["parameters"]
-    assert set(parameters["required"]) == {"request", "sources", "code"}
+    assert set(parameters["required"]) == {"request", "sources"} and "code" not in parameters["properties"]
     # No «title» key, which pydantic writes from each name and the model never needs.
     assert "title" not in parameters["properties"]["request"]
 
@@ -89,6 +97,7 @@ def test_the_notebooks_data_and_period_are_told_when_it_has_them():
     description = tools(report=report)["run_block"]["description"]
     assert '"sales"' in description and '"status": "completed"' in description
     assert "2026-11-01" in description and "2026-11-30" in description
+    assert "apply on their own to every block that reads them" in description
 
 
 def test_cannot_answer_takes_the_request_it_cannot_answer():
@@ -126,18 +135,13 @@ def test_a_good_calculation_is_heard_as_its_outputs_without_their_files():
     assert image == {"type": "image", "media_type": "image/png"}
 
 
-def test_a_failed_code_is_heard_with_its_traceback_and_what_to_do():
-    told = heard(status="failed", error={"code": "code_error", "message": "KeyError: 'total'", "traceback": "x" * 9000})
-    assert (told["ok"], told["error"]["kind"], told["error"]["message"]) == (False, "code_error", "KeyError: 'total'")
-    assert len(told["error"]["traceback"]) <= assistant.TOLD_TRACEBACK
-    assert str(BLOCK_ID) in told["next"]
-
-
-@pytest.mark.parametrize("code", ["source_forbidden", "source_unavailable", "source_too_large", "runner_unavailable"])
-def test_what_the_code_cannot_fix_is_heard_as_something_to_tell_the_person(code):
-    told = heard(status="failed", error={"code": code, "message": "You cannot see the sales.", "traceback": ""})
-    assert (told["ok"], told["error"]["code"], told["error"]["message"]) == (False, code, "You cannot see the sales.")
-    assert "Do not call run_block again" in told["next"]
+@pytest.mark.parametrize(
+    "reason", ["code_error", "timeout", "source_forbidden", "source_unavailable", "source_too_large", "runner_unavailable"]
+)
+def test_a_failure_is_heard_in_plain_words_as_something_to_tell_the_person(reason):
+    told = heard(status="failed", error={"reason": reason, "message": "This block could not be calculated."})
+    assert (told["ok"], told["error"]) == (False, {"reason": reason, "message": "This block could not be calculated."})
+    assert "Do not call run_block again" in told["next"] and "traceback" not in json.dumps(told)
 
 
 def test_no_data_is_heard_as_such():

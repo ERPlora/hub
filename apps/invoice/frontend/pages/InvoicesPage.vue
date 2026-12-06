@@ -34,6 +34,7 @@ import { shownStatus, SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } fro
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
+import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
@@ -120,6 +121,8 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
 ]);
 
 /** The filters with no column of their own, after the columns' (Total, Status, Date, Type). */
+/** «Analyze»: the days of the list are the report's period. */
+const INVOICE_DAYS = ['issue_date_from', 'issue_date_to'] as const;
 const filterFields = computed<DataTableFilterField[]>(() => [
   { type: 'text', key: 'series_code', label: t('invoice.filters.series'), maxlength: SERIES_MAX },
   { type: 'select', key: 'source_type', label: t('invoice.filters.source'), options: SOURCE_CODES.map((code) => ({ value: code, label: t(`invoice.sources.${code}`) })) },
@@ -232,6 +235,8 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
         <AnalyzeButton
           source="invoices"
           :params="table.filterParams.value"
+          :dates="INVOICE_DAYS"
+          :shown="filterTexts([...columns, ...filterFields], filters, { locale, t })"
           testid="invoice-analyze"
         />
       </template>

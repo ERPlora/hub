@@ -8,14 +8,14 @@ every time you open it, it is calculated again with the data of that moment, wit
 and for whoever runs the business.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:c13063fa8a63 -->
+<!-- from WORKBOOK.md sha256:f146a9128829 -->
 
-- **Nobody makes up the figures.** The assistant does not calculate: it writes the calculation and an isolated
-  environment runs it with the business's data. Every number you see comes from that calculation, also those of the
-  sentence.
-- **Each request spends one message** of your plan's assistant, also when the calculation fails the first time and
-  fixes itself. Opening a report, recalculating it, changing the period or the chart, seeing the data and exporting
-  spend none.
+- **Nobody makes up the figures.** The assistant does not calculate: each block is calculated with the business's
+  data, and every number you see comes from that calculation, also those of the sentence. How it is calculated inside
+  is not shown.
+- **Each request spends two messages** of your plan's assistant: the conversation's and the calculation's, also when
+  the calculation adjusts itself the first time. Opening a report, recalculating it, changing the period or the chart,
+  seeing the data and exporting spend none.
 - **Each person sees their own.** The data is read with the permissions of whoever asks for or opens the report: a
   report saved by the owner, opened by a manager who does not see the costs, does not show them those costs. Each block
   keeps the last result each person calculated and shows it only to them; when the report is opened it is calculated
@@ -26,8 +26,7 @@ and for whoever runs the business.
   next month shows the new month.
 - **From a list**: in Sales, Products, Customers, Invoices and Cash register, **Analyze** opens a new report with that
   list and its filters already set.
-- **It exports**: the report to PDF and to Excel, each table to CSV, each chart as an image and the whole notebook for
-  Jupyter.
+- **It exports**: the report to PDF and to Excel, each table to CSV and each chart as an image.
 - **A block can go to Home** as one more panel.
 
 ### Who uses it and what each one does
@@ -41,14 +40,14 @@ and for whoever runs the business.
   their card.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:cf15bf8dffdd -->
+<!-- from WORKBOOK.md sha256:35efc547c9ca -->
 
 **Square AI, Toast IQ and Shopify Sidekick** answer in plain language about the business's data, with a sentence,
 figures and a chart, and with the permissions of whoever asks (Toast IQ requires the sales reports permission; Square
 AI, being an owner or an administrator). **Shopify** saves the question as its own exploration and calculates it again
 when it is opened, like **Stripe Sigma**, which saves the query with its line or bar chart. **Square AI and Power BI**
-pin a chart on the home dashboard. **ChatGPT's data analysis** runs Python in an isolated environment, draws bar and
-line charts as interactive ones and the rest as images. The relative periods are **Shopify**'s and **Square**'s. Table
+pin a chart on the home dashboard. **ChatGPT's data analysis** calculates each answer apart, draws bar and line charts
+as interactive ones and the rest as images. The relative periods are **Shopify**'s and **Square**'s. Table
 and links in "Market decisions".
 
 ## Before you start
@@ -81,21 +80,22 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:504db4beb582 -->
+<!-- from WORKBOOK.md sha256:d1397a5c90e8 -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
-name ("Untitled report" until it is saved), the data it starts with if it came from a list ("Sales · Card") and the
-period ("This month"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
-calculates all the blocks again, **Export as PDF**, **Export as Excel** and **Download Jupyter notebook**.
+name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
+list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, the list's: "Today" or
+its dates, "Dec 1 – 5, 2026"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
+calculates all the blocks again, **Export as PDF** and **Export as Excel**.
 
 At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, the
 suggested questions for the data you can see come out above it; tapping one asks for it.
 
 Each **block** carries what was asked (small), the sentence, its figures in a row of figure cards and its chart, its
 table or its image. In its row, with a chart, the selector **Lines**, **Bars** or **List** changes how it looks (only
-those its data allows); beside it, **See the data** (the table icon), **See the code** and **Repeat the calculation**.
+those its data allows); beside it, **See the data** (the table icon) and **Repeat the calculation**.
 In its "⋮": **Ask for a change** (the pencil icon), which opens the box to change that block, **Duplicate**, **Move
 up**, **Move down**, **Download CSV**, **Download image**, **Put on Home** (or **Remove from Home**) and **Delete**. On a
-narrow screen, the selector, **See the data** and **See the code** move into the "⋮".
+narrow screen, the selector and **See the data** move into the "⋮".
 
 #### The block as a Home panel
 <!-- from WORKBOOK.md sha256:71f2a3d79614 -->
@@ -104,26 +104,26 @@ notebook, with the report's name as its title and what was asked below it; witho
 figure. It is calculated when Home opens, with the permissions of whoever looks, and tapping it opens the report.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:78a7a2d7fdf3 -->
+<!-- from WORKBOOK.md sha256:17b3c2e07e22 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
 | Reports | the cards loading | "There are no reports yet", with **New report**; with a search, "No results" | "The reports could not be loaded." with **Retry** | "You do not have permission" / "This app is not active in this business" instead of the cards |
-| Notebook | when opening a report, each block with "Calculating…"; when asking, the new block with its steps ("Reading the sales…", "Calculating…" and, if the first attempt fails, "Fixing the calculation…"); while saving, **Save** waits | the suggested questions above the box | that of each block, in the block (see below); that of saving or exporting, in a short-lived notice with its reason | the same as Reports |
-| Block | "Calculating…" with its steps | "There is no data in this period.", with what was asked | "This block could not be calculated." with **Retry**; "The calculation took too long." with **Ask for a change**; "There is too much data in the sales to calculate at once: shorten the period or filter more." with **Ask for a change**; "The calculation could not be done right now: try again in a moment." with **Retry** if the calculation environment does not answer | "You cannot see the sales: ask whoever runs the business for that permission." or "The sales are not available: their app is off.", without figures |
+| Notebook | when opening a report, each block with its steps; when asking, the new block with its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…"); while saving, **Save** waits | the suggested questions above the box | that of each block, in the block (see below); that of saving or exporting, in a short-lived notice with its reason | the same as Reports |
+| Block | its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…") | "There is no data in this period.", with what was asked | "This block could not be calculated." with **Retry**; "The calculation took too long." with **Ask for a change**; "There is too much data in the sales to calculate at once: shorten the period or filter more." with **Ask for a change**; "The calculation could not be done right now: try again in a moment." with **Retry** if the calculation is not available; "You have used your plan's assistant messages this month." without **Retry** | "You cannot see the sales: ask whoever runs the business for that permission." or "The sales are not available: their app is off.", without figures |
 | Home panel | that of any panel | "No data" | "Could not be loaded" with **Retry** | it does not come out |
 
-Also, in the notebook: if an error of the calculation fixed itself, the block says so underneath ("An error in the
-calculation was fixed"); if what was asked cannot be answered with the business's data, the assistant says so and offers
+Also, in the notebook: if the calculation adjusted itself, the block says so underneath ("The analysis was adjusted to
+get this result."); if what was asked cannot be answered with the business's data, the assistant says so and offers
 the suggested questions, without a block; with the month's messages spent, "You have used your plan's assistant
 messages this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:aa54715ae73d -->
+<!-- from WORKBOOK.md sha256:3171a275cf53 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
-| REPORTS-F01 | Calculate a block in the isolated environment | done | all |
+| REPORTS-F01 | Calculate a block | done | all |
 | REPORTS-F02 | Ask for a block in the notebook | done | all |
 | REPORTS-F03 | Ask for a change to a block | done | all |
 | REPORTS-F04 | Change the type of chart and see the data | done | all |
@@ -134,12 +134,11 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F09 | Analyze a list in a new report | done | all |
 | REPORTS-F10 | Export the report to PDF and to Excel | done | all |
 | REPORTS-F11 | Download a block's table as CSV and its chart as an image | partial | all |
-| REPORTS-F12 | Download the notebook for Jupyter | done | all |
 | REPORTS-F13 | Put a block on Home as a panel | done | all |
 | REPORTS-F14 | Change the report's period | done | all |
 
-### REPORTS-F01 Calculate a block in the isolated environment
-<!-- from WORKBOOK.md sha256:e9d6002e5f07 -->
+### REPORTS-F01 Calculate a block
+<!-- from WORKBOOK.md sha256:9dcb455c72af -->
 Status: done
 Vertical: all
 Actor: system
@@ -148,25 +147,26 @@ Steps:
 1. The Hub reads each source of the block with its app's list query, whole, with the permissions of whoever asks or
    opens, up to 50,000 rows and 5 MB per source, and prepares it as a CSV: the amounts in units of their currency and
    the dates and times on the business's clock. The report's period sets the dates of the sources that have them.
-2. It invokes the business's isolated function with the block's code, its data (up to 6 MB in all), the period and
-   today's date; the code has 30 seconds.
+2. It calculates the block apart, with its data (up to 6 MB in all), the period and today's date, in 30 seconds at
+   most. When a block is asked for or changed, the assistant prepares the calculation in the Hub from what was asked,
+   and it adjusts itself once if it does not come out the first time.
 3. It collects the pieces of the result (the sentence, the figures, the table, the line chart, the bar chart or the bar
    list, the image or the file) and keeps them with the block, signed by whoever calculated it.
-In: the block's code, its sources with their filters, the report's period and the person who asks or opens, with their
-permissions.
-Out: the block's last result, or the code's error with its trace; notice `reports.block.calculated`. While the function
-calculates, no transaction of the business stays open.
-If it fails: code that fails returns its error (to the assistant in REPORTS-F02 and REPORTS-F03, to the block
-elsewhere); after the time, "The calculation took too long."; a source over the limit, "There is too much data in the
-sales to calculate at once: shorten the period or filter more.", with nothing calculated on half the data; without the
-function or when it does not answer, "The calculation could not be done right now: try again in a moment." with
-**Retry**. A source the person cannot read, or of an app that is off, is not read: the block says which. If no source
-has rows in the period, nothing is calculated and the block says "There is no data in this period.". The function has
-no way out to any network nor credentials, and an execution environment never serves another business.
-Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F12, REPORTS-F13, REPORTS-F14
+In: what was asked of the block, its sources with their filters, the report's period and the person who asks or
+opens, with their permissions.
+Out: the block's last result, or why it could not be calculated, in plain words; notice `reports.block.calculated`.
+How it is calculated inside never reaches the screen. While it is calculated, no transaction of the business stays
+open.
+If it fails: a calculation that does not come out even adjusted, "This block could not be calculated."; after the
+time, "The calculation took too long."; a source over the limit, "There is too much data in the
+sales to calculate at once: shorten the period or filter more.", with nothing calculated on half the data; if the
+calculation is not available, "The calculation could not be done right now: try again in a moment." with **Retry**. A source the person cannot read, or of an app that is off, is not read: the block says which. If no source
+has rows in the period, nothing is calculated and the block says "There is no data in this period.". The calculation
+has no way out to the internet and never sees another business's data.
+Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:5cfb85792a61 -->
+<!-- from WORKBOOK.md sha256:7717aea340b8 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -176,25 +176,27 @@ Steps:
    the data they can see: "How much did I sell this month?", "Which products sell the most and which the least?", "At
    what times do I sell the most?".
 2. Write in "What do you want to see?" what they want, in their own words or by voice, or tap a suggested one.
-3. The new block appears with its steps: which data it reads, the calculation and, if the first attempt fails, "Fixing
-   the calculation…".
+3. The new block appears with its steps: "Looking up your data…", "Analyzing the data…" and "Preparing the
+   result…".
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
    a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point.
-5. If the calculation fixed itself, the block says so underneath: "An error in the calculation was fixed".
+5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
 6. Ask for the next one: each request adds a block underneath.
 In: what the person asks for and the data they can see.
 Out: a block at the end of the notebook, already kept with it (an unsaved notebook belongs only to whoever opened it);
-`reports.block.calculated`. One message of the month's assistant per request, also if the calculation is fixed.
+`reports.block.calculated`. Two messages of the month's assistant per request (the conversation's and the
+calculation's), also if the calculation adjusts itself.
 If it fails: without data in the period, the block says "There is no data in this period." and keeps what was asked.
 If what was asked cannot be answered with the business's data (tomorrow's weather, another business's data), the
-assistant says so and offers the suggested questions, without a block. If the calculation still fails after fixing
-itself, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
+assistant says so and offers the suggested questions, without a block. If the assistant answers in words alone,
+without a block, the notebook says "The assistant could not answer. Try again." with **Retry**, which asks it again. If
+the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
 plan's assistant messages this month." with **See plans**. Offline or with the assistant down, its usual notice with
 **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:ebbeff281b46 -->
+<!-- from WORKBOOK.md sha256:573f0ab3584d -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -202,23 +204,24 @@ Screen: Notebook
 Steps:
 1. In the block's "⋮", press **Ask for a change** (the pencil icon).
 2. Write the change: "sort it from lowest to highest", "only the card payments", "by weeks instead of by days".
-3. The block is calculated again in its place, with its steps, and stays changed, with what was asked as its title.
+3. The block is calculated again in its place, with its steps, with the change and keeping what is not asked to
+   change (the grouping, the figures, the chart), and stays changed, with what was asked as its title.
 In: the block, what is asked to change and the data the person can see.
-Out: the block changed in its place (`reports.block.calculated`); one message of the month's assistant.
+Out: the block changed in its place (`reports.block.calculated`); two messages of the month's assistant.
 If it fails: as REPORTS-F02. If the change cannot be made, the block stays as it was and the assistant says why. To keep
 both versions, the block is duplicated first (REPORTS-F05).
 Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Change the type of chart and see the data
-<!-- from WORKBOOK.md sha256:36e46bc4dc80 -->
+<!-- from WORKBOOK.md sha256:64a97d48ad71 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
 1. On a block with a chart, choose **Lines**, **Bars** or **List**: the block is drawn that way at once.
-2. **See the data** (the table icon) opens under the chart the table with the values it draws, and **See the code** the
-   block's Python, read-only. On a narrow screen, all three are in its "⋮".
+2. **See the data** (the table icon) opens under the chart the table with the values it draws. On a narrow screen,
+   the selector and **See the data** are in its "⋮".
 In: the block already calculated.
 Out: the chosen type, kept with the block (`reports.block.updated`). It does not call the assistant, spends no messages
 and does not calculate again.
@@ -280,7 +283,7 @@ reason ("This report no longer exists.").
 Involved: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Open a saved report, calculated with the data of now
-<!-- from WORKBOOK.md sha256:65e1bd4f6cbe -->
+<!-- from WORKBOOK.md sha256:c2761b3825f4 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -288,7 +291,7 @@ Screen: Reports · Notebook
 Steps:
 1. Tap the report's card.
 2. Each block is calculated again with the data of that moment, the report's period and the permissions of whoever
-   opens, each with its "Calculating…": a "this month" is the month of today.
+   opens, each with its steps: a "this month" is the month of today.
 3. **Recalculate** (in the bar) calculates them all again whenever they want.
 In: the saved report and the data the person can see.
 Out: the blocks with the figures of now (`reports.block.calculated`). It does not call the assistant nor spend messages.
@@ -300,7 +303,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:3d17b362e220 -->
+<!-- from WORKBOOK.md sha256:127527347ec4 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -308,11 +311,15 @@ Screen: Sales, Products, Customers, Invoices and Cash register (their list) · N
 Steps:
 1. On the list, with the filters they want set, press **Analyze** (the chart icon, next to **Export** if the list has
    it).
-2. A new notebook opens with that list and its filters as starting data ("Sales · Card") and the suggested questions
-   for that data.
+2. A new notebook opens with that list and its filters as starting data, which the header says as the list shows them
+   ("Sales · Payment: Card"), with the list's period ("Today", "Last 7 days", its dates or "All"; a list without dates
+   leaves "This month") and the suggested questions for that data.
 3. Ask for what they want to see, as in REPORTS-F02.
-In: the list and its filters.
-Out: the new notebook, unsaved (`reports.report.created`). It spends no messages until something is asked.
+In: the list, its filters and its period.
+Out: the new notebook, unsaved (`reports.report.created`). Every block that reads that data, or the lines of those
+sales, is calculated only with the rows the list showed, also when it is calculated again, when the report is
+duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. It spends no
+messages until something is asked.
 If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out.
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
@@ -362,22 +369,6 @@ If it fails: a block without a table or a chart calculated by whoever looks does
 download cannot be made, feedback in the block says so.
 Involved: REPORTS-F04, REPORTS-F10
 
-### REPORTS-F12 Download the notebook for Jupyter
-<!-- from WORKBOOK.md sha256:5ea8ff12800d -->
-Status: done
-Vertical: all
-Actor: owner, administrator, manager
-Screen: Notebook
-Steps:
-1. In the header's "⋮", choose **Download Jupyter notebook**.
-2. The notebook is downloaded in Jupyter's format (`.ipynb`): at the top, the report's name and its period; then, each
-   block in its order, with what was asked as text and its calculation in Python as a code cell.
-In: the report with its blocks.
-Out: the downloaded file, with the report's name. It spends no messages and calculates nothing. The business's data and
-the results do not go inside: only what was asked and the calculation.
-If it fails: "The report could not be exported." with **Retry**.
-Involved: REPORTS-F01, REPORTS-F10
-
 ### REPORTS-F13 Put a block on Home as a panel
 <!-- from WORKBOOK.md sha256:6473a91c0adc -->
 Status: done
@@ -424,7 +415,7 @@ Everything can be asked for through the screen and the API, with the same rules 
 calculating blocks is done in the notebook, where the assistant uses the tools the notebook offers it while it is open.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:c352a3d98883 -->
+<!-- from WORKBOOK.md sha256:2f50fab19a50 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -435,11 +426,10 @@ calculating blocks is done in the notebook, where the assistant uses the tools t
 | The report as a PDF, with the last result of each block whoever asks calculated | see the reports | F10 | `reports.report.pdf` |
 | The report as an Excel, with the last result of each block whoever asks calculated | see the reports | F10 | `reports.report.excel` |
 | A block's table, or the data of its chart, as CSV, from the last result whoever asks calculated | see the reports | F11 | `reports.block.csv` |
-| The notebook for Jupyter: what was asked and the calculation of each block | see the reports | F12 | `reports.report.notebook` |
 | The blocks put on Home of the saved reports, each with its report's name and what was asked: one Home panel each | see the reports | F13 | `reports.block.pinned` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:50a0f6f346f5 -->
+<!-- from WORKBOOK.md sha256:0665a2691482 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -449,7 +439,7 @@ calculating blocks is done in the notebook, where the assistant uses the tools t
 | Changes a report's period | ask for reports | F14 | `reports.report.set_period` |
 | Duplicates a report with its blocks | ask for reports | F07 | `reports.report.duplicate` |
 | Deletes a report with its blocks | ask for reports | F07 | `reports.report.delete` |
-| Calculates in the isolated environment a new or changed block with the calculation the assistant writes, and tells the assistant its result or its error | ask for reports | F01, F02, F03 | `reports.block.run` |
+| Calculates a new or changed block from what was asked, and tells the assistant its result or why it could not be calculated | ask for reports | F01, F02, F03 | `reports.block.run` |
 | Calculates a saved block again with the permissions of whoever asks | see the reports | F01, F05, F08, F14 | `reports.block.recalculate` |
 | Keeps the chosen type of chart | ask for reports | F04 | `reports.block.set_chart` |
 | Duplicates a block right below | ask for reports | F05 | `reports.block.duplicate` |

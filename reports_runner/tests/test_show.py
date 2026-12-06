@@ -72,6 +72,21 @@ def test_a_table_keeps_a_meaningful_index_as_its_first_columns(show):
     assert show.outputs[1]["columns"] == ["staff", "total"]
 
 
+def test_a_table_leaves_out_the_row_numbers_that_filtering_or_sorting_leaves_in_its_index(show):
+    sales = pd.DataFrame({"number": ["0001", "0002", "0003", "0004"], "total": [10.0, 2.5, 5.0, 7.5]})
+
+    show.table(sales[sales["total"] > 3].sort_values("total"))
+    show.table(pd.Series({"Cash": 3, "Card": 5}, name="sales"))
+    show.table(pd.Series({9: 3, 13: 5}, name="sales"))
+
+    assert show.outputs[0] == {
+        "type": "table", "columns": ["number", "total"], "rows": [["0003", 5.0], ["0004", 7.5], ["0001", 10.0]],
+    }
+    # A Series's index is its labels, whatever they are: only a table's unnamed whole numbers are row numbers.
+    assert show.outputs[1]["rows"] == [["Cash", 3], ["Card", 5]]
+    assert show.outputs[2]["rows"] == [[9, 3], [13, 5]]
+
+
 def test_a_table_flattens_grouped_column_names(show):
     sales = pd.DataFrame({"staff": ["Ana", "Luis"], "total": [10.0, 5.0]})
 

@@ -20,9 +20,9 @@ import {
   GUEST,
   madrid,
   openTheBookAroundTheFile,
-  roundedUp,
   saysWhy,
   shots,
+  showDay,
   SOON,
   SOON_TIME,
   tableId,
@@ -35,6 +35,7 @@ import {
   zoneId,
 } from './reservation-book-helpers';
 import { ownerPage, pick, post, rowAction } from './service-helpers';
+import { startAfter } from './table-clock';
 
 openTheBookAroundTheFile();
 
@@ -63,7 +64,7 @@ test('Take a reservation at a table, confirm it, see it Reserved on the plan, se
     await form.locator('[data-testid=reservation-form-submit]').click();
     await expect(form).toBeHidden();
 
-    if (SOON.date !== TODAY.date) await view.locator('[data-testid=reservation-day-next]').click();
+    await showDay(page, SOON.date);
     await expect(book(page)).toContainText('Pending');
     await expect(book(page)).toContainText(`51 (${ZONE})`);
     const id = (await book(page).getAttribute('data-id'))!;
@@ -83,7 +84,7 @@ test('Take a reservation at a table, confirm it, see it Reserved on the plan, se
 
     // Back to the book: «Seat» seats the table and opens its check; the plan says Occupied.
     await page.goto(`${A}/reservation/reservations`);
-    if (SOON.date !== TODAY.date) await shown(page).locator('[data-testid=reservation-day-next]').click();
+    await showDay(page, SOON.date);
     await rowAction(page, 'reservation-list', id, 'seat');
     await expect(shown(page).locator('[data-testid=reservation-list-outcome]')).toContainText(`is seated at table 51 (${ZONE})`);
     await expect(book(page)).toContainText('Seated');
@@ -94,7 +95,7 @@ test('Take a reservation at a table, confirm it, see it Reserved on the plan, se
     await expect(tile(page, tableId)).toContainText('Occupied');
 
     await page.goto(`${A}/reservation/reservations`);
-    if (SOON.date !== TODAY.date) await shown(page).locator('[data-testid=reservation-day-next]').click();
+    await showDay(page, SOON.date);
     await rowAction(page, 'reservation-list', id, 'complete');
     await expect(book(page)).toContainText('Completed');
     await shots(page, 'RESERVATION-F12', async () => {
@@ -164,11 +165,11 @@ test('Keep the waitlist: add a guest, mark her contacted and convert her into a 
 test('Edit a reservation, cancel one with a reason, mark a no-show and delete one', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/reservation/reservations');
   try {
-    const edited = await bookByApi(context, `${TAG} Eva`, SOON_TIME);
-    const cancelled = await bookByApi(context, `${TAG} Pau`, SOON_TIME);
-    const absent = await bookByApi(context, `${TAG} Rui`, SOON_TIME);
+    const edited = await bookByApi(context, `${TAG} Eva`, SOON);
+    const cancelled = await bookByApi(context, `${TAG} Pau`, SOON);
+    const absent = await bookByApi(context, `${TAG} Rui`, SOON);
     const view = shown(page);
-    if (SOON.date !== TODAY.date) await view.locator('[data-testid=reservation-day-next]').click();
+    await showDay(page, SOON.date);
     const rowOf = (id: string) => view.locator(`[data-testid=reservation-list-row][data-id="${id}"]`);
     await expect(rowOf(edited.id)).toBeVisible();
 
@@ -241,7 +242,7 @@ test('A pending reservation nobody confirmed turns Cancelled on the open book th
   const { context, page } = await ownerPage(browser, '/reservation/reservations');
   try {
     // Booked for later, then its time moved an hour back, as a pending one nobody confirmed is when its day comes.
-    const stale = await bookByApi(context, `${TAG} Ona`, SOON_TIME);
+    const stale = await bookByApi(context, `${TAG} Ona`, SOON);
     expect(stale.status).toBe('pending');
     const past = madrid(-60);
     psql(`update reservation_reservation set date = '${past.date}', time = '${past.time}' where id = '${stale.id}'`);
@@ -249,8 +250,7 @@ test('A pending reservation nobody confirmed turns Cancelled on the open book th
     const streams = await watchLiveStreams(page);
     await page.reload();
     const view = shown(page);
-    await expect(view.locator('[data-testid=reservation-day]')).toHaveAttribute('data-day', TODAY.date);
-    if (past.date !== TODAY.date) await view.locator('[data-testid=reservation-day-prev]').click();
+    await showDay(page, past.date);
     const row = view.locator(`[data-testid=reservation-list-row][data-id="${stale.id}"]`);
     await expect(row).toContainText('Pending');
     // The book's stream is the open one (every subscription answered, none opened since): a new /api/live would read
@@ -280,16 +280,18 @@ test('A pending reservation nobody confirmed turns Cancelled on the open book th
 test('Seating a party leaves the next reservation of its table held: Reserved again when the party leaves', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/reservation/reservations');
   try {
-    // A soon, for 40 minutes, and B right after it, both at a table of their own (52) and confirmed: both already
-    // paint it.
+    // A soon, for 40 minutes, and B right after it (late in the evening, on tomorrow), both at a table of their own
+    // (52) and confirmed: both already paint it.
     const own = await post<{ id: string }>(context, '/table/tables', { zone_id: zoneId, number: '52', capacity: 4 });
-    const first = await bookByApi(context, `${TAG} Ada`, roundedUp(madrid(5).time), { table_id: own.id, duration_minutes: 40 });
-    const next = await bookByApi(context, `${TAG} Bea`, roundedUp(madrid(50).time), { table_id: own.id });
+    const now = new Date();
+    const firstAt = startAfter(now, 5);
+    const first = await bookByApi(context, `${TAG} Ada`, firstAt, { table_id: own.id, duration_minutes: 40 });
+    const next = await bookByApi(context, `${TAG} Bea`, startAfter(now, 50), { table_id: own.id });
     for (const reservation of [first, next]) {
       await post(context, '/reservation/reservations/confirm', { id: reservation.id }, 200);
     }
     const view = shown(page);
-    if (madrid(5).date !== TODAY.date) await view.locator('[data-testid=reservation-day-next]').click();
+    await showDay(page, firstAt.date);
     await rowAction(page, 'reservation-list', first.id, 'seat');
     await expect(view.locator('[data-testid=reservation-list-outcome]')).toContainText(`is seated at table 52 (${ZONE})`);
     expect(psql(`select status from table_hold where source_ref = '${next.id}'`)).toBe('held');
@@ -393,7 +395,7 @@ test('A phone typed without prefix for a chosen card is kept international; one 
     const id = saved[0];
 
     // Open it again (F08): the phone it shows is the international one; another bad one changes nothing.
-    if (SOON.date !== TODAY.date) await view.locator('[data-testid=reservation-day-next]').click();
+    await showDay(page, SOON.date);
     const row = view.locator(`[data-testid=reservation-list-row][data-id="${id}"]`);
     await expect(row).toContainText('Pendiente');
     // The book paints it as Customers does, grouped. The desk table may fold the Phone column (low priority) away, so
@@ -442,7 +444,7 @@ test('A phone typed without prefix for a chosen card is kept international; one 
 test('A reservation the book released says «Released: never confirmed» next to «Cancelled»', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/reservation/reservations');
   try {
-    const stale = await bookByApi(context, `${TAG} Iris`, SOON_TIME);
+    const stale = await bookByApi(context, `${TAG} Iris`, SOON);
     const past = madrid(-60);
     psql(`update reservation_reservation set date = '${past.date}', time = '${past.time}' where id = '${stale.id}'`);
     const released = await post<{ released: number }>(context, '/reservation/reservations/release_unconfirmed', {}, 200);
@@ -451,7 +453,7 @@ test('A reservation the book released says «Released: never confirmed» next to
     expect(detail.data).toMatchObject({ status: 'cancelled', cancellation_reason: 'unconfirmed' });
 
     await page.reload();
-    if (past.date !== TODAY.date) await shown(page).locator('[data-testid=reservation-day-prev]').click();
+    await showDay(page, past.date);
     await saysWhy(page, stale.id, 'RESERVATION-F13-reason', 'Released: never confirmed');
   } finally {
     await context.close();

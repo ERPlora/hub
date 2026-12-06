@@ -17,10 +17,9 @@ class ReportsConfig(LiveAppConfig):
     summary = _("Ask for figures and charts of your business in your own words, and keep them as reports.")
     description = _(
         "Reports is a notebook where you ask what you want to see of your sales, products, customers, invoices and "
-        "cash register, and each answer stays as a block with a sentence, its figures and a chart or a table. The "
-        "assistant writes the calculation and an isolated environment runs it, so every figure comes from your data. "
-        "Blocks are changed, repeated and ordered, and saved together as a report that recalculates with the data of "
-        "the moment each time it is opened, without spending assistant messages."
+        "cash register, and each answer stays as a block with a sentence, its figures and a chart or a table. Every "
+        "figure comes from your own data. Blocks are changed, repeated and ordered, and saved together as a report "
+        "that recalculates with the data of the moment each time it is opened, without spending assistant messages."
     )
     verticals = []
     listed = True

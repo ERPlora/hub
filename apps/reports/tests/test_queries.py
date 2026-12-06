@@ -76,10 +76,10 @@ def test_a_report_comes_with_its_blocks_and_each_reader_sees_only_the_result_the
     mine = run("reports.report.detail", {"id": str(report.pk)}, person_ctx(ana))
     [block] = mine.blocks
     assert (mine.title, mine.saved, mine.period) == ("November", True, "last_month")
-    assert (block.request, block.sources[0].key, block.sources[0].label) == ("Sales this month", "sales", "the sales")
+    assert (block.request, block.sources[0].key, block.sources[0].label) == ("Sales this month", "sales", "Sales")
     assert (block.result.status, block.result.outputs[0].value, block.result.calculated_at) == ("done", 1250.5, NOW)
     [theirs] = run("reports.report.detail", {"id": str(report.pk)}, person_ctx(marta)).blocks
-    assert (theirs.code, theirs.result) == (block.code, None)
+    assert (theirs.request, theirs.result) == (block.request, None)
 
 
 def test_an_unsaved_notebook_is_only_its_openers(ana, marta):
@@ -142,7 +142,7 @@ def test_the_sources_are_those_the_person_may_read_with_the_columns_they_see():
     [products] = run("reports.source.list", {}, ctx).sources
     assert (products.key, products.label, products.operation, products.dated) == (
         "products",
-        "the products",
+        "Products",
         "inventory.product.list",
         False,
     )

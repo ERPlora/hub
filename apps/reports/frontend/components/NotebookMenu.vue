@@ -17,7 +17,6 @@ const emit = defineEmits<{
 const exports = [
   { kind: 'pdf', icon: 'ion:document-outline' },
   { kind: 'excel', icon: 'ion:grid-outline' },
-  { kind: 'notebook', icon: 'ion:code-slash-outline' },
 ] as const;
 
 function close(): void {

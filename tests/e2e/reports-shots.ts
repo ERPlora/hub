@@ -7,6 +7,13 @@ import { capture, horizontalOverflow, painted } from './helpers';
 
 const SHOTS = '/tmp/reports-ui-shots';
 
+/** The three sizes every screen of Reports is checked at: a phone, a tablet and a desk. */
+export const REPORT_SIZES = [
+  { width: 390, height: 844 },
+  { width: 820, height: 1112 },
+  { width: 1280, height: 900 },
+] as const;
+
 export function prepareReportShots(): void {
   mkdirSync(SHOTS, { recursive: true });
 }

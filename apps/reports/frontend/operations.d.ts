@@ -16,7 +16,7 @@ export type PeriodKey =
   | 'last_year'
   | 'custom';
 export type ChartKind = 'line' | 'bar' | 'list';
-/** How a block's chart is shown: one of the kinds the function draws, or as a table; empty, as the code drew it. */
+/** How a block's chart is shown: one of the kinds the function draws, or as a table; empty, as it was calculated. */
 export type ChartView = '' | ChartKind | 'table';
 
 export interface NoIn {
@@ -29,10 +29,18 @@ export interface SourceIn {
   params?: Record<string, unknown>;
 }
 
+/** The data a notebook is opened with: a list and its filters, with those filters as the list showed them. */
+export interface ReportSourceIn extends SourceIn {
+  shown?: string[];
+}
+
 export interface SourceOut {
   key: string;
+  /** What a chip or a picker calls it: «Sales». */
   label: string;
   params: Record<string, unknown>;
+  /** The filters of the data a notebook was opened with, as its list showed them; none for a block's. */
+  shown: string[];
 }
 
 export type Output =
@@ -46,10 +54,10 @@ export type Output =
 export interface BlockResultOut {
   status: 'done' | 'empty' | 'failed';
   outputs: Output[];
-  stdout: string;
-  /** Its code: the function's (code_error, timeout, output_too_large, bad_request) or the data's (source_forbidden,
-   * source_unavailable, source_too_large, runner_unavailable). */
-  error: { code: string; message: string; traceback: string } | null;
+  /** Why it failed (the calculation's: code_error, timeout, output_too_large, bad_request, runner_unavailable; its
+   * data's: source_forbidden, source_unavailable, source_too_large; the assistant's: assistant.quota_exceeded,
+   * assistant.unavailable), and what the person reads. */
+  error: { reason: string; message: string } | null;
   duration_ms: number | null;
   corrected: boolean;
   calculated_at: string;
@@ -60,7 +68,6 @@ export interface BlockOut {
   report_id: string;
   position: number;
   request: string;
-  code: string;
   sources: SourceOut[];
   chart: ChartView;
   /** On the Home of every device, as a panel. */
@@ -131,7 +138,7 @@ export interface PeriodIn {
 
 export interface ReportCreateIn extends PeriodIn {
   title?: string;
-  sources?: SourceIn[];
+  sources?: ReportSourceIn[];
 }
 
 export interface ReportRefIn {
@@ -148,11 +155,10 @@ export interface ReportPeriodIn extends PeriodIn {
 
 export interface BlockRunIn {
   report_id: string;
-  /** The block to change, or to correct after its code failed; none for a new block. */
+  /** The block to change; none for a new block. */
   block_id?: string | null;
   request: string;
   sources: SourceIn[];
-  code: string;
 }
 
 export interface BlockRefIn {
@@ -197,7 +203,7 @@ export interface ToolListOut {
   tools: ToolOut[];
 }
 
-/** A report or a block exported to a file: a PDF, an Excel, a CSV or a Jupyter notebook. */
+/** A report or a block exported to a file: a PDF, an Excel or a CSV. */
 export interface ExportFileOut {
   filename: string;
   content_type: string;
@@ -227,7 +233,6 @@ declare module '@erplora/ui/sdk' {
     'reports.block.pinned': { input: NoIn; output: PinnedBlocksOut };
     'reports.report.pdf': { input: ReportRefIn; output: ExportFileOut };
     'reports.report.excel': { input: ReportRefIn; output: ExportFileOut };
-    'reports.report.notebook': { input: ReportRefIn; output: ExportFileOut };
     'reports.block.csv': { input: BlockRefIn; output: ExportFileOut };
   }
 }

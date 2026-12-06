@@ -13,6 +13,17 @@ interface Options {
   onCannot: (request: string) => void;
 }
 
+const changing = (id: string) => `\nThe person is changing block ${id}: call run_block with its block_id and the request with the change.`;
+
+/** The server's tools as the page offers them, each answered by its own `answers`; run_block says the block changed. */
+function offer(specs: readonly ToolOut[], target: string | null, answers: Record<string, AssistantPageTool['run']>): AssistantPageTool[] {
+  return specs.map((spec) => ({
+    ...spec,
+    description: target && spec.name === 'run_block' ? spec.description + changing(target) : spec.description,
+    run: answers[spec.name] ?? answers.cannot_answer,
+  }));
+}
+
 export function useNotebookTools(options: Options) {
   const client = useLiveClient();
   const t = useT();
@@ -46,13 +57,8 @@ export function useNotebookTools(options: Options) {
     return 'The notebook says that no available business data can answer this and offers its suggested questions.';
   }
 
-  const tools = computed<AssistantPageTool[]>(() =>
-    specs.value.map((spec) => ({
-      ...spec,
-      description: target.value ? `${spec.description}\nThe person is changing block ${target.value}.` : spec.description,
-      run: spec.name === 'run_block' ? run : cannot,
-    })),
-  );
+  const answers = { run_block: run, cannot_answer: cannot };
+  const tools = computed(() => offer(specs.value, target.value, answers));
   useAssistantPageTools(() => (options.canManage() ? tools.value : []));
   onMounted(load);
 

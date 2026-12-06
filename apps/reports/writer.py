@@ -1,0 +1,134 @@
+"""The code of a block, written on the Hub's side. The chat only asks the notebook for a block in words; the model that
+writes its code is asked here, through erplora.com's door for a turn answered at once (``base.assistant.once``), so
+the code never travels to the screen nor stays in the conversation. It calls ``run_code`` with the code, the Hub runs
+it on the business's data and, if the code fails, tells the model, which corrects it once in the same turn: that round
+answers its tool and spends no message.
+
+In English, as every instruction to the model."""
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from base.assistant import once
+
+WRITE = """You write the Python (pandas) that calculates one block of a report of a business: the answer to what the \
+person asked, as a sentence, its figures and a chart or a table. Call `run_code` with the whole code; nothing else \
+reads your words. If it fails you hear its error: correct the code and call `run_code` once more.
+
+How to write the code:
+- `data["<source>"]` is a pandas DataFrame of each source named in the request, already filtered by its filters and \
+by the report's period. Amounts are in units of the currency with their decimals, never in cents. Dates and times are \
+on the business's clock and come as datetimes.
+- `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
+`today`; and the business's `language` and `currency`. Use them to name the period: the data is already filtered by it.
+- Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences; then \
+its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a percent as 21 for 21 %, \
+never 0.21; then one chart or one table:
+  - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
+index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
+  - `show.table(dataframe)`: rows the person reads, its columns named in words (never business_day or \
+customer_name), its values in words (never a code such as completed), without ids or row numbers.
+  - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
+  - `show.file(name, content, media_type)`: a file to download, only when asked for one.
+- Write every text, label and column in `params["language"]`, and an amount or a number inside a text as that \
+language writes it, with the currency's decimals: in Spanish 1.234,50 € and 21,5 %, in English €1,234.50.
+- The code has no network: reaching the internet or resolving a name hangs about 20 s and fails, so compute only with \
+`data` and `params`. No file but the sources exists."""
+
+RUN_CODE = {
+    "type": "function",
+    "name": "run_code",
+    "description": "Runs the code on the business's data and says what it showed, or its error.",
+    "parameters": {
+        "type": "object",
+        "properties": {"code": {"type": "string", "description": "The whole Python (pandas) of the block."}},
+        "required": ["code"],
+    },
+}
+#: The failures a corrected code may fix; the rest (data, permissions, the function) are the block's as they are.
+CODE_FAILURES = frozenset({"code_error", "timeout", "output_too_large", "bad_request"})
+CHANGE = (
+    "This block answered «{before}» with this code:\n```python\n{code}\n```\n"
+    "Rewrite it so that it answers «{request}»: keep all the change does not touch (its grouping, its figures, its chart)."
+)
+
+
+@dataclass(frozen=True)
+class Asked:
+    """A block to write: what it answers, its data as the person may read it, the code's ``params`` and, for a change,
+    the request and the code of the block it changes."""
+
+    request: str
+    data: str
+    params: dict
+    before: tuple[str, str] | None = None
+
+
+@dataclass(frozen=True)
+class Written:
+    code: str
+    #: The outcome of its last run, as ``reports.block.record`` keeps it.
+    outcome: dict
+    #: Whether a first code failed and the second came right.
+    corrected: bool
+
+
+class NotWritten(Exception):
+    """No code came: ``reason`` says why (the plan's messages spent, the door away, an answer without a code)."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+def write(hub: str, asked: Asked, run: Callable[[str], dict]) -> Written:
+    """The code of ``asked`` written by the model and run with ``run`` (which answers its outcome); a code that fails
+    in itself is told to the model, which corrects it once."""
+    messages: list[dict] = [{"role": "user", "content": _request(asked)}]
+    call = _code_call(hub, messages, None)
+    code, outcome = _ran(call, run)
+    if not _its_code(outcome):
+        return Written(code, outcome, corrected=False)
+    call = _code_call(hub, [*messages, _called(call), _told(call, outcome)], call["continuation"])
+    code, outcome = _ran(call, run)
+    return Written(code, outcome, corrected=outcome["status"] != "failed")
+
+
+def _ran(call: dict, run: Callable[[str], dict]) -> tuple[str, dict]:
+    code = json.loads(call["arguments"] or "{}").get("code") or ""
+    return code, run(code)
+
+
+def _its_code(outcome: dict) -> bool:
+    """Whether ``outcome`` failed in the code itself, which a corrected code may mend."""
+    return outcome["status"] == "failed" and outcome.get("error_code") in CODE_FAILURES
+
+
+def _code_call(hub: str, messages: list[dict], continuation: str | None) -> dict:
+    try:
+        answer = once.turn(hub, messages=messages, tools=[RUN_CODE], instructions=WRITE, continuation=continuation)
+    except once.Failed as failed:
+        raise NotWritten(failed.code if failed.code == "assistant.quota_exceeded" else "assistant.unavailable") from None
+    call = next((call for call in answer.calls if call["name"] == "run_code"), None)
+    if call is None:
+        raise NotWritten("code_error")
+    return {**call, "continuation": answer.continuation}
+
+
+def _request(asked: Asked) -> str:
+    said = [f"Calculate: {asked.request}", f"Data: {asked.data}", f"params: {json.dumps(asked.params, ensure_ascii=False)}"]
+    if asked.before is not None:
+        before, code = asked.before
+        said.append(CHANGE.format(before=before, code=code, request=asked.request))
+    return "\n\n".join(said)
+
+
+def _called(call: dict) -> dict:
+    function = {"name": call["name"], "arguments": call["arguments"]}
+    return {"role": "assistant", "content": "", "tool_calls": [{"id": call["call_id"], "type": "function", "function": function}]}
+
+
+def _told(call: dict, outcome: dict) -> dict:
+    error = {"kind": outcome.get("error_code"), "error": outcome.get("traceback") or outcome.get("error_message")}
+    return {"role": "tool", "tool_call_id": call["call_id"], "content": json.dumps(error, ensure_ascii=False)}

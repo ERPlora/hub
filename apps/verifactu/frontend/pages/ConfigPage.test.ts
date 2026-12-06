@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CONFIG, CONFIG_WITHOUT_ERPLORA_ROUTE, LOADED_CERTIFICATE } from '../__tests__/config-fixture';
 import { click, EMPLOYEE, ionValue, mountVerifactu, settle } from '../__tests__/mount-verifactu';
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 import ConfigPage from './ConfigPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
@@ -74,6 +74,14 @@ describe('ConfigPage', () => {
     const returned = await setup({ synced_at: '2026-10-14T10:00:00Z', representation: { ...CONFIG.representation, status: 'returned', updated_at: '2026-10-02T10:00:00Z', reason: 'Unsigned page 2' } });
     expect(returned.find('verifactu-config-grant').text()).toContain('Returned on');
     expect(returned.find('verifactu-config-grant-reason').text()).toContain('Unsigned page 2');
+  });
+
+  it('on ERPlora’s own business asks for no authorisation: ERPlora files its own records', async () => {
+    const s = await setup({ environment: 'production', can_go_back: false, presents_own_records: true });
+    expect(s.find('verifactu-config-own-records').text()).toContain('there is no authorisation to sign');
+    expect(s.find('verifactu-config-grant').exists()).toBe(false);
+    expect(s.find('verifactu-grant-form').exists()).toBe(false);
+    expect(s.find('verifactu-config-not-synced').exists()).toBe(false);
   });
 
   it('«My certificate» says whether it is loaded, whose it is and when it expires', async () => {

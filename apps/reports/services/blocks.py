@@ -12,7 +12,6 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.reports import events
-from apps.reports.assistant import CODE_FAILURES
 from apps.reports.models import Block, Report
 from apps.reports.queries import BLOCK_NOT_FOUND, block_out, find_block, find_report
 from apps.reports.schemas import BlockChartIn, BlockMoveIn, BlockOut, BlockRecordIn, BlockRefIn, DeletedOut, OutcomeIn
@@ -39,19 +38,16 @@ KEPT = (
 )
 def record_block(ctx: OperationContext, data: BlockRecordIn) -> dict:
     """The outcome kept with its block, signed by whoever calculated it. With ``asked``, the block it asked for: a new
-    one at the end, or the one it changes; one that failed in its code and comes back right with the same request
-    corrected itself."""
+    one at the end, or the one it changes."""
     me = acting_hub_user(ctx)
     report = find_report(me, data.report_id, lock=True)
     block = _of_report(report, data.block_id) if data.block_id else _next(report)
-    corrected = _corrects(block, data)
     if data.asked is not None:
         block.request = data.asked.request
         block.code = data.asked.code
         block.sources = [source.model_dump() for source in data.asked.sources]
         _touch(report)
     _keep(block, data.outcome)
-    block.corrected = corrected
     block.calculated_by = me
     block.save()
     record_event(ctx, events.BLOCK_CALCULATED, {"id": str(block.pk), "report_id": str(report.pk)})
@@ -207,17 +203,6 @@ def _next(report: Report) -> Block:
     return Block(report=report, position=last + 1)
 
 
-def _corrects(block: Block, data: BlockRecordIn) -> bool:
-    """Whether ``data`` is the right code for ``block`` after its code failed, asked again with the same request."""
-    return (
-        data.asked is not None
-        and not block._state.adding
-        and block.error_code in CODE_FAILURES
-        and block.request == data.asked.request
-        and data.outcome.status == Block.Status.DONE
-    )
-
-
 def _keep(block: Block, outcome: OutcomeIn) -> None:
     block.status = outcome.status
     block.outputs = [output.model_dump() for output in outcome.outputs]
@@ -226,6 +211,7 @@ def _keep(block: Block, outcome: OutcomeIn) -> None:
     block.error_message = outcome.error_message
     block.traceback = outcome.traceback
     block.duration_ms = outcome.duration_ms
+    block.corrected = outcome.corrected
     block.calculated_at = timezone.now()
 
 

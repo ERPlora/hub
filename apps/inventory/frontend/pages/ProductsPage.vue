@@ -24,6 +24,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
+import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import CsvButtons from '../components/CsvButtons.vue';
 import ImportPreviewModal from '../components/ImportPreviewModal.vue';
@@ -381,6 +382,7 @@ async function exportFile(): Promise<void> {
         <AnalyzeButton
           source="products"
           :params="listQuery()"
+          :shown="filterTexts(columns, filters, { locale, t })"
           testid="inventory-products-analyze"
         />
       </template>

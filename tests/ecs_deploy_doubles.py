@@ -40,25 +40,37 @@ def describe_services():
         print(f"arn:td/{family}:{revision}\t{state}")
 
 
+def one_off():
+    """What the one-off task asked about answers from. close_requires, the run-task with --overrides and its task
+    close1, answers from FAKE_CLOSE_* and stops at once unless told otherwise; the migration, from the others."""
+    if "--overrides" in args or value("--tasks").endswith("/close1"):
+        return {"task": "close1", "failure": "FAKE_CLOSE_RUN_TASK_FAILURE", "exit": "FAKE_CLOSE_EXIT",
+                "reason": "FAKE_CLOSE_STOPPED_REASON", "statuses": env.get("FAKE_CLOSE_TASK_STATUSES", "STOPPED")}
+    return {"task": "migrate1", "failure": "FAKE_RUN_TASK_FAILURE", "exit": "FAKE_MIGRATE_EXIT",
+            "reason": "FAKE_STOPPED_REASON", "statuses": env.get("FAKE_TASK_STATUSES", "RUNNING STOPPED")}
+
+
 def run_task():
-    if "FAKE_RUN_TASK_ANSWER" in env:
+    task = one_off()
+    if "FAKE_RUN_TASK_ANSWER" in env and task["task"] == "migrate1":
         answer("FAKE_RUN_TASK_ANSWER")
-    elif env.get("FAKE_RUN_TASK_FAILURE"):
+    elif env.get(task["failure"]):
         import json
-        print(json.dumps({"tasks": [], "failures": [{"arn": "arn:capacity", "reason": env["FAKE_RUN_TASK_FAILURE"]}]}))
+        print(json.dumps({"tasks": [], "failures": [{"arn": "arn:capacity", "reason": env[task["failure"]]}]}))
     else:
         # The task ARN names the cluster the task runs in, as ECS does.
-        print(f'{{"tasks": [{{"taskArn": "arn:task/{value("--cluster")}/migrate1"}}], "failures": []}}')
+        print(f'{{"tasks": [{{"taskArn": "arn:task/{value("--cluster")}/{task["task"]}"}}], "failures": []}}')
 
 
 def describe_tasks():
     query = value("--query")
+    task = one_off()
     if "lastStatus" in query:
-        print(nth("status", env.get("FAKE_TASK_STATUSES", "RUNNING STOPPED")))
+        print(nth(f"status.{task['task']}", task["statuses"]))
     elif "exitCode" in query:
-        print(env.get("FAKE_MIGRATE_EXIT", "0"))
+        print(env.get(task["exit"], "0"))
     elif "stoppedReason" in query:
-        answer("FAKE_STOPPED_REASON") if "FAKE_STOPPED_REASON" in env else print("Essential container in task exited")
+        answer(task["reason"]) if task["reason"] in env else print("Essential container in task exited")
 
 
 def update_service():

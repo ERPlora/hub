@@ -85,6 +85,13 @@ describe('sales filters', () => {
     expect(call).toHaveBeenLastCalledWith('sale.sale.payment_methods', { limit: 20 });
   });
 
+  it('keeps the name the person saw of each method it offered, for «Analyze» to say it', async () => {
+    const call = vi.fn().mockResolvedValue({ rows: [{ name: 'Card', display_name: 'Tarjeta' }], total: 1, limit: 20, offset: 0 });
+    const seen: Record<string, string> = {};
+    await paymentMethodSearch({ api: { call } } as never, seen)('tar');
+    expect(seen).toEqual({ Card: 'Tarjeta' });
+  });
+
   it('a search that fails is the lookup’s error, never a box of free text', async () => {
     const load = paymentMethodSearch({ api: { call: vi.fn().mockRejectedValue(new Error('offline')) } } as never);
     await expect(load('efe')).rejects.toThrow('offline');

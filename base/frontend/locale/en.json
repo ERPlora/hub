@@ -1744,7 +1744,10 @@
     "analyze": {
       "button": "Analyze",
       "pending": "Opening the report…",
-      "failed": "The report could not be opened: {reason}"
+      "failed": "The report could not be opened: {reason}",
+      "search": "“{text}”",
+      "yes": "Yes",
+      "no": "No"
     },
     "unsavedChanges": {
       "title": "Discard changes?",
