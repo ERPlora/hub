@@ -11,7 +11,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { hostPage, login } from './login';
-import { shown } from './page-on-view';
+import { horizontalOverflow, shown } from './page-on-view';
 import { hubUserIdOf, psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';

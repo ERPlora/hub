@@ -22,7 +22,6 @@ import { hostPage } from './login';
 import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { A } from './stack';
-import { productRow, productsReady, searchProducts, VIEWPORTS } from './inventory-helpers';
 import { productRowById, productsReady, searchProducts, VIEWPORTS } from './inventory-helpers';
 import { openedRow } from './opened-row';
 

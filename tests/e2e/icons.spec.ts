@@ -10,7 +10,6 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { createItem, type Item, listReady } from './demo-items';
 import { chooseColumn, createItem, type Item, listReady, openRow } from './demo-items';
 import { openApps } from './topbar';
 

@@ -13,8 +13,16 @@ import { hostPage } from './login';
 import { shown, testid } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { cleanInventory, createProduct, dialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
-import { cleanInventory, createProduct, dialog, productRow, productRowById, productsReady, searchProducts, stamp } from './inventory-helpers';
+import {
+  cleanInventory,
+  createProduct,
+  dialog,
+  productRow,
+  productRowById,
+  productsReady,
+  searchProducts,
+  stamp,
+} from './inventory-helpers';
 import { openRowUnder } from './opened-row';
 import { offersRowAction } from './service-helpers';
 

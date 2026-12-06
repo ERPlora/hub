@@ -5,11 +5,10 @@
 import { type Page, expect, test } from '@playwright/test';
 
 import { uniqueName } from './business';
-import { record, shot } from './captures';
+import { capture, record } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { createItem, listReady } from './demo-items';
 import { chooseColumn, createItem, listReady, openRow, rowOf } from './demo-items';
 import { recordResponses, resourceUrls } from './resource-timing';
 

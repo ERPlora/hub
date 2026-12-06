@@ -17,8 +17,15 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
-import { cleanInventory, createProduct, dialog, productsReady, stamp, VIEWPORTS } from './inventory-helpers';
-import { cleanInventory, createProduct, dialog, productRowById, productsReady, stamp, VIEWPORTS } from './inventory-helpers';
+import {
+  cleanInventory,
+  createProduct,
+  dialog,
+  productRowById,
+  productsReady,
+  stamp,
+  VIEWPORTS,
+} from './inventory-helpers';
 import { openedRow } from './opened-row';
 
 const KEY = 'FIX-UI-SHELL-ION-CHIP-ICON-MARGIN-WIPED-BY-PREFLIGHT';

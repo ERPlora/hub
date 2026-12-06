@@ -22,7 +22,6 @@ import { psql } from './psql';
 import { A } from './stack';
 import { noHorizontalScroll, offersRowAction, rowAction, settled } from './service-helpers';
 import { expectRowShows } from './opened-row';
-import { FLOW_VIEWPORTS, noHorizontalScroll, offersRowAction, rowAction, settled } from './service-helpers';
 import {
   cleanUp,
   e2ePhone,

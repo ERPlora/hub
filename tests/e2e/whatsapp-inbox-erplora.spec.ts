@@ -27,7 +27,6 @@ import { A } from './stack';
 import { cleanUp as cleanUpCards, inputOf } from './customer-helpers';
 import { noHorizontalScroll, settled } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
 import {
   BUSINESS_PHONE,
   cleanUp,

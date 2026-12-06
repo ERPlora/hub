@@ -10,7 +10,6 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cutLabels } from './field-labels';
-import { fill, pickCombo, presentedDialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { fill, pickCombo, presentedDialog, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { expectRowShows } from './opened-row';
 import { WINDOW_SIZES } from './screen';

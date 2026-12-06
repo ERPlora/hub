@@ -21,7 +21,6 @@ import { cardDeletes } from './customer-helpers';
 import { pickDay, pickTime } from './date-time-fields';
 import { cutLabels } from './field-labels';
 import { ownerPage, pick, post, rowAction, settled } from './service-helpers';
-import { FLOW_VIEWPORTS, ownerPage, pick, post, rowAction, settled } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 
 const TAG = 'E2E Apf';

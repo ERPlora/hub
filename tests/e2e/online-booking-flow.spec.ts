@@ -24,7 +24,6 @@ import { expectTextClearOfLabel } from './field-labels';
 import { type Cast, cast, keepTheBusiness } from './online-booking-helpers';
 import { filterBy, noHorizontalScroll, ownerPage, rowAction, settled } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
-import { filterBy, FLOW_VIEWPORTS, noHorizontalScroll, ownerPage, rowAction, settled } from './service-helpers';
 
 const TAG = 'E2E OB';
 const RUN = Date.now().toString(36);

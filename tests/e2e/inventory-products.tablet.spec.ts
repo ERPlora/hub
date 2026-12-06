@@ -9,7 +9,6 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { cleanInventory, createProduct, productsReady, searchProducts, settledChipFit, stamp } from './inventory-helpers';
 import { cleanInventory, createProduct, productsReady, settledChipFit, stamp } from './inventory-helpers';
 
 test.afterAll(() => {

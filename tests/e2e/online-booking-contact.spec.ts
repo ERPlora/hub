@@ -16,7 +16,6 @@ import { spanishMobile } from './customer-helpers';
 import { cast, keepTheBusiness } from './online-booking-helpers';
 import { ownerPage, post } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
-import { FLOW_VIEWPORTS, ownerPage, post } from './service-helpers';
 import { recordOf } from './staff-helpers';
 import { signedIn } from './task-helpers';
 

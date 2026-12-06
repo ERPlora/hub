@@ -13,8 +13,17 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { chipBesideBadge, chipFit, cleanInventory, createProduct, type Product, productsReady, settled, stamp } from './inventory-helpers';
-import { chipBesideBadge, chipFit, cleanInventory, createProduct, type Product, productRowById, productsReady, settled, stamp } from './inventory-helpers';
+import {
+  chipBesideBadge,
+  chipFit,
+  cleanInventory,
+  createProduct,
+  type Product,
+  productRowById,
+  productsReady,
+  settled,
+  stamp,
+} from './inventory-helpers';
 import { openRowUnder } from './opened-row';
 
 test.afterAll(() => {

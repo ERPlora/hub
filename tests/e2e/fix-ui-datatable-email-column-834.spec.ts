@@ -6,11 +6,10 @@
 // row, whole when the row opens.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { record, shot } from './captures';
+import { capture, record } from './captures';
 import { horizontalOverflow, shown } from './page-on-view';
 import { untilStill } from './still';
 import { cleanUp, code, orderFrom, signedIn, VIEWPORTS } from './cart-checkout-helpers';
-import { steady } from './table-columns';
 import { openRowUnder } from './opened-row';
 
 const KEY = 'FIX-UI-DATATABLE-EMAIL-COLUMN-834';
