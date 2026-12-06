@@ -45,13 +45,19 @@ const coded = computed(() => rows.value.filter((row) => row.url));
 const missing = computed(() => rows.value.filter((row) => !row.code));
 const { images, ready } = useQrImages(() => coded.value.map((row) => row.url!));
 
+/** «Table 4»: how the list and the printed sheet name a table. */
+const tableName = (row: TableCodeOut): string => t('online_order.sheet.table', { number: row.number });
+
 const columns = computed<DataTableColumn<TableCodeOut>[]>(() => [
-  { key: 'number', label: t('online_order.qrCodes.columns.number'), priority: 1 },
-  { key: 'zone_name', label: t('online_order.qrCodes.columns.zone'), format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone') },
-  { key: 'url', label: t('online_order.qrCodes.columns.url'), priority: 20, format: (_, row) => row.url ?? t('online_order.qrCodes.noCode') },
+  // «Table 4» is short: the zone fits beside it on a phone.
+  { key: 'number', label: t('online_order.qrCodes.columns.number'), minWidth: '6rem', format: (_, row) => tableName(row) },
+  { key: 'zone_name', label: t('online_order.qrCodes.columns.zone'), priority: 1, format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone') },
+  { key: 'url', label: t('online_order.qrCodes.columns.url'), priority: 3, format: (_, row) => row.url ?? t('online_order.qrCodes.noCode') },
   {
     key: 'issued_at',
     label: t('online_order.qrCodes.columns.issuedAt'),
+    priority: 2,
+    minWidth: '11rem',
     format: (_, row) => (row.issued_at ? formatDateTime(row.issued_at, locale.value, { timeZone: zone.value }) : t('online_order.qrCodes.noCode')),
   },
 ]);
@@ -108,8 +114,7 @@ const { holder, cards: sheetCards, printing, print: printCards } = useQrPrint(re
 const canPrint = computed(() => list.complete.value && coded.value.length > 0 && !printing.value);
 
 function tableCard(row: TableCodeOut): QrCard {
-  const title = t('online_order.sheet.table', { number: row.number });
-  return { key: row.table_id, url: row.url!, title, detail: row.zone_name, alt: t('online_order.sheet.alt', { table: row.table }) };
+  return { key: row.table_id, url: row.url!, title: tableName(row), detail: row.zone_name, alt: t('online_order.sheet.alt', { table: row.table }) };
 }
 
 async function print(only?: TableCodeOut): Promise<void> {

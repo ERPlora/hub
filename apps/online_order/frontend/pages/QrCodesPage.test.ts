@@ -3,8 +3,8 @@
 // its own. «Regenerate QR» asks first, because the printed QR stops working at once; a table without a code gets
 // its first one without asking, and «Generate the missing QR codes» gives one to every table still without.
 import { toastError, toastSuccess } from '@erplora/ui/shell';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { TableCodeOut } from '../operations';
 import { codeRow, flush, itFollowsTheListLive, type MountOptions, mountListPage, page, VIEWER } from '../__tests__/mount-online-order';
@@ -61,10 +61,31 @@ describe('QrCodesPage: the list', () => {
       ['url', 'Address'],
       ['issued_at', 'Generated'],
     ]);
-    expect(s.cells(0).slice(0, 3)).toEqual(['4', 'Terrace', FOUR.url]);
+    expect(s.cells(0).slice(0, 3)).toEqual(['Table 4', 'Terrace', FOUR.url]);
     expect(s.cells(0)[3]).toMatch(/2026/);
-    expect(s.cells(1).slice(0, 2)).toEqual(['10', 'No zone']);
-    expect(s.cells(2).slice(0, 4)).toEqual(['12', 'Terrace', 'No QR yet', 'No QR yet']);
+    expect(s.cells(1).slice(0, 2)).toEqual(['Table 10', 'No zone']);
+    expect(s.cells(2).slice(0, 4)).toEqual(['Table 12', 'Terrace', 'No QR yet', 'No QR yet']);
+    expect(s.wrapper.find('[aria-label="Print QR: Table 4"]').exists()).toBe(true);
+  });
+
+  describe('a narrower list', () => {
+    afterEach(() => vi.restoreAllMocks());
+    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
+
+    it('on a phone keeps the zone beside the table; the address leaves first', async () => {
+      boxOf(356);
+      const s = await setup();
+      await s.show([FOUR, TEN, BARE]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Zone']);
+      expect(Object.keys(await openRow(s.wrapper, 't4'))).toEqual(['Address', 'Generated']);
+    });
+
+    it('on a tablet every column fits', async () => {
+      boxOf(786);
+      const s = await setup();
+      await s.show([FOUR, TEN, BARE]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Zone', 'Address', 'Generated']);
+    });
   });
 
   it('without tables says so and sends to Tables', async () => {
@@ -83,7 +104,7 @@ describe('QrCodesPage: the list', () => {
     expect(s.find('online-order-qr-to-tables').exists()).toBe(false);
   });
 
-  itFollowsTheListLive(setup, { op: OP, testid: 'online-order-qr', rows: [FOUR], firstCell: '4' });
+  itFollowsTheListLive(setup, { op: OP, testid: 'online-order-qr', rows: [FOUR], firstCell: 'Table 4' });
 });
 
 describe('QrCodesPage: printing', () => {

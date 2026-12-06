@@ -4,8 +4,8 @@
 // delivery, with «Add zone».
 import { EmptyState } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import type { DeliveryZoneOut } from '../operations';
@@ -52,6 +52,26 @@ describe('DeliveryZones: the list', () => {
     expect(centre[2]).toMatch(/15[.,]00/);
     expect(centre[3]).toMatch(/2[.,]50/);
     expect(s.cells(1).slice(0, 4)).toEqual(['North', '28034', 'No minimum', 'Free']);
+  });
+
+  describe('a narrower list', () => {
+    afterEach(() => vi.restoreAllMocks());
+    const boxOf = (px: number) => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(px);
+
+    it('keeps the minimum order and the delivery charge beside the name; the postal codes leave first', async () => {
+      boxOf(540);
+      const s = await setup();
+      await s.show([CENTRE, NORTH]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Minimum order', 'Delivery charge']);
+      expect(await openRow(s.wrapper, 'z1')).toEqual({ 'Postal codes': '28001, 28002' });
+    });
+
+    it('on a tablet every column fits', async () => {
+      boxOf(786);
+      const s = await setup();
+      await s.show([CENTRE, NORTH]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Postal codes', 'Minimum order', 'Delivery charge']);
+    });
   });
 
   it('without zones says so', async () => {

@@ -71,19 +71,24 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   {
     key: 'customer',
     label: t('online_order.orders.columns.customer'),
+    priority: 4,
+    minWidth: '10rem',
     format: (_, row) => customerOf(row),
   },
   {
     key: 'summary',
     label: t('online_order.orders.columns.summary'),
     priority: 1,
+    minWidth: '10rem',
     format: (_, row) => summaryOf(row),
   },
-  { key: 'total', label: t('online_order.orders.columns.total'), format: (_, row) => formatMoney(row.total, locale.value, money.value) },
+  { key: 'total', label: t('online_order.orders.columns.total'), priority: 3, minWidth: '6rem', format: (_, row) => formatMoney(row.total, locale.value, money.value) },
   {
     key: 'created_at',
     label: t('online_order.orders.columns.createdAt'),
-    priority: 20,
+    priority: 2,
+    // «10/14/2026, 10:05 AM» whole.
+    minWidth: '11rem',
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
 ]);
