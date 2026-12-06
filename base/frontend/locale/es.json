@@ -135,7 +135,8 @@
         "summary": "Descripción",
         "price": "Precio",
         "comesWith": "Viene con",
-        "state": "Estado"
+        "state": "Estado",
+        "turnOn": "Activar"
       },
       "search": {
         "mine": "Buscar en tus apps…",
@@ -159,6 +160,7 @@
       },
       "open": "Abrir",
       "buy": "Mejorar plan",
+      "buyApp": "Mejorar plan: {app}",
       "buyWhere": "Se contrata en erplora.com, desde tu cuenta de ERPlora.",
       "mandatory": "Obligatoria en {country}",
       "entity": {
@@ -181,7 +183,8 @@
         "labelOff": "{app}: sin activar",
         "busy": "Cambiando…",
         "off": "Desactivar",
-        "retry": "Reintentar"
+        "retry": "Reintentar",
+        "retryApp": "Reintentar: {app}"
       },
       "turnedOn": "{app} está activada.",
       "turnedOff": "{app} está desactivada.",

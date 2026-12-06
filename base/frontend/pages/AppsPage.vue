@@ -12,17 +12,9 @@
 // live list says it is on; one that could not be set up is off, says so and offers «Retry» (`base.app.retry`); both can
 // be given up from «⋮». What the server would always refuse is never offered (hub#618, hub#694): the switch cannot move
 // and, for whoever runs the business, the row says why; an app off that way is «Not available», not «Off».
-import {
-  DataTable,
-  EmptyState,
-  InlineFeedback,
-  StatusPill,
-  type DataTableColumn,
-  type DataTableToggleEvent,
-  useConfirm,
-} from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, type DataTableToggleEvent, EmptyState, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, openExternalLink, type ShellTab, toastSuccess, useNarrowPage, useSession } from '@erplora/ui/shell';
+import { AppPage, openExternalLink, type ShellTab, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -42,7 +34,8 @@ import {
   TAB_HASH,
   tabOf,
 } from '../lib/apps';
-import { appActions, appSwitch } from '../lib/apps-table';
+import { appActions, appStateLabel, appSwitchColumn } from '../lib/apps-table';
+import AppStateCell from '../components/AppStateCell.vue';
 import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import { useBaseI18n } from '../lib/i18n';
 import { useMayBuy } from '../lib/plan-link';
@@ -107,21 +100,6 @@ const categories = computed(() =>
     .map(([value, label]) => ({ value, label })),
 );
 
-function stateLabel(app: AppRow): string {
-  if (app.state === 'blocked') return t('base.appsPage.state.blocked');
-  if (app.state === 'off') return t(app.refusal ? 'base.appsPage.state.unavailable' : 'base.appsPage.state.off');
-  if (app.state === 'creating') return t('base.appsPage.state.creating');
-  if (app.state === 'failed') return t('base.appsPage.state.failed');
-  return t('base.appsPage.state.on');
-}
-
-function stateTone(app: AppRow): 'success' | 'info' | 'warning' | 'danger' | 'neutral' {
-  if (app.state === 'on') return 'success';
-  if (app.state === 'creating') return 'info';
-  if (app.state === 'failed') return 'danger';
-  return app.state === 'off' ? 'neutral' : 'warning';
-}
-
 function priceLabel(app: AppRow): string {
   if (app.right === 'required') {
     const apps_ = includedWith(app, apps.value);
@@ -154,9 +132,7 @@ const stateFilter = computed(() =>
     : undefined,
 );
 
-const narrow = useNarrowPage();
-// On a phone the column stays narrow enough to keep the switch beside the app and wide enough for its state's pill.
-const stateWidth = computed(() => (statesSayWhy.value && !narrow.value ? '16rem' : '6rem'));
+const stateWidth = computed(() => (statesSayWhy.value ? '16rem' : '6rem'));
 
 const columns = computed<DataTableColumn<AppRow>[]>(() => [
   {
@@ -197,12 +173,12 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
     key: 'state',
     label: t('base.appsPage.columns.state'),
     cell: 'state',
-    toggle: appSwitch(tableState.value),
     priority: 1,
     minWidth: stateWidth.value,
-    sortValue: (row) => stateLabel(row),
+    sortValue: (row) => appStateLabel(t, row),
     filter: stateFilter.value,
   },
+  ...(mayManage.value ? [appSwitchColumn(tableState.value)] : []),
 ]);
 
 const actions = computed(() => appActions(tableState.value));
@@ -399,18 +375,11 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
           <span data-testid="apps-price">{{ priceLabel(row as AppRow) }}</span>
         </template>
         <template #state="{ row }">
-          <StatusPill
-            size="sm"
-            data-testid="apps-state"
-            :tone="stateTone(row as AppRow)"
-            :label="stateLabel(row as AppRow)"
-          />
-          <StatusPill
-            v-if="(row as AppRow).mandatory"
-            size="sm"
-            data-testid="apps-mandatory"
-            tone="info"
-            :label="mandatoryLabel"
+          <AppStateCell
+            :row="row as AppRow"
+            :table="tableState"
+            :mandatory="mandatoryLabel"
+            @action="onAction({ actionId: $event, row: row as AppRow })"
           />
         </template>
         <template #empty>

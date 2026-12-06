@@ -163,14 +163,14 @@ own ("Set up VeriFactu"). To whoever cannot set it up it says, with no buttons, 
 up.". It goes by itself as soon as the step is done, on any device.
 
 ### Apps
-<!-- from WORKBOOK.md sha256:75202a75fd00 -->
+<!-- from WORKBOOK.md sha256:d09798021804 -->
 From "Apps" in the side menu. Three tabs at the bottom: "My apps" (the apps the business has running), "Add
 apps" (every ERPlora app) and "Paid" (the ones subscribed to separately). At the top, how many apps the business has
 turned on and how many of the ones its plan allows it has chosen: "27 apps turned on · 17 of 20 in your plan".
 Each tab, a table with its search, the filters funnel, the order and "Columns": "App" (icon and name),
-"Category" and "Status"; in "Add apps" and "Paid", also "Description", "Price" and "Comes with". On the phone the
-app and its switch stay; the rest shows when the row is opened with its arrow. "Open", in the row's "⋮", on an app
-the person can open and, for whoever runs the business, "Turn on" or "Turn off".
+"Category", "Status" and, for whoever runs the business, "Turn on", with its switch; in "Add apps" and "Paid", also
+"Description", "Price" and "Comes with". On the phone the app and its switch stay; the rest, the state included,
+shows when the row is opened. The "⋮" offers "Open" and, when they apply, "Retry", "Upgrade plan" or "Turn off".
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
@@ -932,7 +932,7 @@ arrives then. A device without a connection gets it when it reconnects.
 Involved: HUBS-F26, HUBS-F27, HUBS-F28, BASE-F118, BASE-F128, BASE-F130
 
 ### BASE-F14 See the business's apps
-<!-- from WORKBOOK.md sha256:229f765e0cdd -->
+<!-- from WORKBOOK.md sha256:af17d6d2b34f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Apps
@@ -945,7 +945,8 @@ Steps:
      Taxes in every country, VeriFactu in Spain. A business just signed up already has Taxes here,
      "Active": it is born on with its country's taxes and does not count against the plan's app limit: the counter at
      the top says "1 app turned on · 0 of 20 in your plan". The other apps are born off, VeriFactu too, which the
-     owner turns on.
+     owner turns on. Next to the status, when they apply, "Upgrade plan", "Retry" (its icon alone) and why the app
+     cannot be turned on or off.
   3. They search in "Search your apps…" (name, description or category), filter by category with the funnel,
      sort or choose columns.
   4. When the business subscribes to an app on erplora.com or stops having it, the list updates by itself,
@@ -1060,15 +1061,15 @@ together: until then, "Needs a subscription". With "Cancel", nothing changes.
 Involved: BASE-F24
 
 ### BASE-F20 Try to use an app that needs a subscription
-<!-- from WORKBOOK.md sha256:314199041c77 -->
+<!-- from WORKBOOK.md sha256:e8f87c0a5fc1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Apps
 Steps:
   1. A paid app the business has not subscribed to shows in "Add apps" and in "Paid" with "Needs a
      subscription", and is neither in "My apps" nor in the menu.
-  2. The owner, in the browser, sees "Upgrade plan" next to it, which opens this business's Store on
-     erplora.com in a new tab: there they see the price and subscribe.
+  2. The owner, in the browser, sees "Upgrade plan" next to it (also in the row's "⋮"), which opens this
+     business's Store on erplora.com in a new tab: there they see the price and subscribe.
   3. As soon as erplora.com tells the hub, the app becomes "Active" and shows in "My apps" and in the menu,
      without reloading.
   4. Whoever is not the owner, and anyone in the installed app, sees "Subscribed to on erplora.com,

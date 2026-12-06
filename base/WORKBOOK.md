@@ -168,10 +168,9 @@ Desde «Apps» en el menú lateral. Tres pestañas abajo: «Mis apps» (las apps
 «Añadir apps» (todas las apps de ERPlora) y «De pago» (las que se contratan aparte). Arriba, cuántas apps tiene
 activadas el negocio y cuántas de las que deja su plan ha elegido: «27 apps activadas · 17 de 20 de tu plan».
 Cada pestaña, una tabla con su buscador, el embudo de filtros, el orden y «Columnas»: «App» (icono y
-nombre), «Categoría» y «Estado»; en «Añadir apps» y «De pago», además «Descripción», «Precio» y «Viene con». En el
-teléfono quedan la app y su interruptor; lo demás se ve al abrir la fila con su flecha.
-«Abrir», en el «⋮» de la fila, en una app que la persona puede abrir y, para quien administra, «Activar» o
-«Desactivar».
+nombre), «Categoría», «Estado» y, para quien administra, «Activar», con su interruptor; en «Añadir apps» y «De pago»,
+además «Descripción», «Precio» y «Viene con». En el teléfono quedan la app y su interruptor; lo demás, el estado
+incluido, se ve al abrir la fila. El «⋮» ofrece «Abrir» y, cuando toca, «Reintentar», «Mejorar plan» o «Desactivar».
 «De pago» y «Precio» solo salen si alguna app se contrata aparte; hoy ninguna: todas van en todos los planes.
 
 #### La cuenta de apps y los avisos
@@ -892,7 +891,8 @@ Pasos:
      en todos, VeriFactu en España. Un negocio recién dado de alta ya tiene Impuestos aquí, «Activa»: nace
      activada con los impuestos de su país y no cuenta para el tope de apps del plan: el contador de arriba dice
      «1 app activada · 0 de 20 de tu plan». Las demás apps nacen desactivadas, también VeriFactu, que activa el
-     dueño.
+     dueño. Junto al estado, cuando toca, «Mejorar plan», «Reintentar» (solo su icono) y por qué la app no se puede
+     activar o desactivar.
   3. Busca en «Buscar en tus apps…» (nombre, descripción o categoría), filtra por categoría con el embudo,
      ordena o elige columnas.
   4. Cuando el negocio contrata una app en erplora.com o deja de tenerla, la lista se pone al día sola, sin
@@ -1008,8 +1008,8 @@ Pantalla: Apps
 Pasos:
   1. Una app de pago que el negocio no tiene contratada sale en «Añadir apps» y en «De pago» con «Necesita
      suscripción», y no está en «Mis apps» ni en el menú.
-  2. El propietario, en el navegador, ve a su lado «Mejorar plan», que abre la Tienda de erplora.com de este
-     negocio en una pestaña nueva: allí ve el precio y la contrata.
+  2. El propietario, en el navegador, ve a su lado «Mejorar plan» (también en el «⋮» de la fila), que abre la Tienda
+     de erplora.com de este negocio en una pestaña nueva: allí ve el precio y la contrata.
   3. En cuanto erplora.com se lo dice al hub, la app pasa a «Activa» y aparece en «Mis apps» y en el menú, sin
      recargar.
   4. Quien no es el propietario, y cualquiera en la app instalada, ve «Se contrata en erplora.com, desde tu

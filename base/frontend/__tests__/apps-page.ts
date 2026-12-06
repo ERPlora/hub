@@ -84,7 +84,7 @@ export async function flip(m: Mounted, id: string, checked: boolean): Promise<vo
   await flush();
 }
 /** Why the row's switch cannot change, or what went wrong, under its state. */
-export const noteOf = (m: Mounted, id: string) => rowOf(m, id).find('.data-table__cell-note');
+export const noteOf = (m: Mounted, id: string) => rowOf(m, id).find('[data-testid="apps-why"]');
 
 /** Presses a row action, on its button or, when it lives in «⋮», in the menu. */
 export async function pressAppAction(m: Mounted, id: string, action: string): Promise<void> {

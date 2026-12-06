@@ -51,7 +51,7 @@ describe('what an app refuses is said beforehand (hub#618, hub#694)', () => {
   it('who does not run the business can do nothing about it: not the reason, only that it is not available', async () => {
     const m = await open('/apps#all', { session: EMPLOYEE });
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [OFF_HERE, app('invoice', { name: 'Invoicing', refusal: NEVER_OFF })] });
-    expect(m.wrapper.find('.data-table__cell-note').exists()).toBe(false);
+    expect(m.wrapper.find('[data-testid="apps-why"]').exists()).toBe(false);
     expect(state(m, 'verifactu').text()).toBe('Not available');
   });
 });
@@ -149,7 +149,7 @@ describe('an app whose tables the business’s database is still getting', () =>
     expect(switchState(m, 'flow')).toMatchObject({ checked: false, disabled: false });
     expect(noteOf(m, 'flow').text()).toBe('Flows could not be set up');
     expect(noteOf(m, 'flow').classes().some((c) => c.endsWith('--danger'))).toBe(true);
-    expect(rowOf(m, 'flow').find('[data-testid="apps-row-flow-retry"]').text()).toBe('Retry');
+    expect(await appActionLabel(m, 'flow', 'retry')).toBe('Retry: Flows');
     await pressAppAction(m, 'flow', 'retry');
     expect(posted(m)).toEqual([['/api/apps/retry', { app: 'flow' }]]);
     expect(vi.mocked(toastSuccess).mock.calls[0][0]).toBe('Turning on Flows… It will be ready in a moment.');
@@ -202,7 +202,7 @@ describe('an app whose tables the business’s database is still getting', () =>
     await m.result(m.call, 'base.app.list', listOf(TASK, FLOW_CREATING, { ...FLOW_FAILED, id: 'website', name: 'Web' }));
     expect([state(m, 'flow').text(), state(m, 'website').text()]).toEqual(['Activándose…', 'No se ha podido activar']);
     expect(noteOf(m, 'website').text()).toBe('No se ha podido preparar Web');
-    expect(rowOf(m, 'website').find('[data-testid="apps-row-website-retry"]').text()).toBe('Reintentar');
+    expect(await appActionLabel(m, 'website', 'retry')).toBe('Reintentar: Web');
     await pressAppAction(m, 'website', 'retry');
     expect(vi.mocked(toastSuccess).mock.calls[0][0]).toBe('Activando Web… Estará lista en un momento.');
   });
