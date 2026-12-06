@@ -12,6 +12,7 @@ import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale
 import { capturedAtEachSize, THREE_SIZES } from './screen';
 import { ownerPage, post, rowAction, VIEWPORTS } from './service-helpers';
 import { pickSelect } from './tax-helpers';
+import { pressHelp } from './topbar';
 
 const RUN = stamp();
 
@@ -177,7 +178,7 @@ test('TIP-F01: Settings opens without a paragraph that explains it, and its «?�
     await expect(form.locator('[data-testid=tip-settings-heading]')).toHaveText('Propinas al cobrar');
     await expect(form).not.toContainText('Lo que ofrece la hoja Cobro');
     await capture(page, `tip-screens-settings-es-${size.width}x${size.height}`);
-    await page.getByTestId('help-button').click();
+    await pressHelp(page);
     await expect(screen).toContainText('En esta pantalla · Ajustes');
     await expect(screen).toContainText('un porcentaje del total de la cuenta antes de descuentos o un importe fijo');
     await capture(page, `tip-screens-settings-help-es-${size.width}x${size.height}`);
