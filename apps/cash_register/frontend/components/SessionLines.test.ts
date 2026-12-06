@@ -79,12 +79,16 @@ describe('SessionLines', () => {
     }
   });
 
-  it('on a phone keeps when and the signed amount; the type, the method and the document wait under the row (F11, F17)', async () => {
+  it('on a phone keeps when and the signed amount; the document a line is comes back first as the box widens (F11, F17)', async () => {
     tableBox(PHONE_TABLE_PX);
     const s = await setup({ unassigned: true });
     await s.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(s.wrapper)).toEqual(['When', 'Amount']);
     expect(await openRow(s.wrapper, 'sale-p1')).toEqual({ Type: 'Sale', Method: 'Cash', Concept: 'Ticket 20261014-0007' });
+    tableBox(440);
+    const wider = await setup({ unassigned: true });
+    await wider.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
+    expect(columnHeaders(wider.wrapper)).toEqual(['When', 'Amount', 'Concept']);
   });
 
   it('the unassigned lines are the same table over another query', async () => {
