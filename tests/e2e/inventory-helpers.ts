@@ -137,9 +137,15 @@ export async function savedCategoryRow(page: Page, form: Locator, name: string):
 export const productsReady = (page: Page) =>
   shown(page).locator('[data-testid=inventory-products-row], [data-testid=inventory-products-empty]').first().waitFor({ state: 'visible' });
 
-/** The row (or card) of the product with this SKU on the products list shown. */
+/** The row of the product with this SKU on the products list shown. */
 export const productRow = (page: Page, sku: string): Locator =>
   shown(page).locator('[data-testid=inventory-products-row]', { hasText: sku });
+
+/** Opens the product's row with its arrow, as on a phone, where its Status waits under the row. */
+export async function openProductRow(page: Page, productId: string): Promise<void> {
+  const arrow = shown(page).locator(`[data-testid=inventory-products-row-${productId}-expand]`);
+  if ((await arrow.getAttribute('aria-expanded')) !== 'true') await arrow.click();
+}
 
 /** Narrows the products list to `text` with its search box. */
 export async function searchProducts(page: Page, text: string): Promise<void> {
@@ -256,8 +262,8 @@ export async function chipFit(
   }, options);
 }
 
-/** A measurement's problems once the layout settles (`[]` = all is well): the table refits to its box after a resize
- *  (columns, cards) and a step on its way may look right, so a measurement counts only when the next one finds it
+/** A measurement's problems once the layout settles (`[]` = all is well): the table refits its columns to its box after
+ *  a resize and a step on its way may look right, so a measurement counts only when the next one finds it
  *  unchanged. Soft: one run says what is wrong at every width. */
 export async function settled<T extends { problems: string[] }>(measure: () => Promise<T>, message: string, empty: T): Promise<T> {
   let last = '';
