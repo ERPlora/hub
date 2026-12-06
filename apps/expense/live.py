@@ -1,0 +1,28 @@
+"""Live queries of the expense app and the events that re-run them after the COMMIT."""
+
+from live.live_registry import live
+
+from apps.expense.events import (
+    EXPENSE_CONFIRMED,
+    EXPENSE_DISCARDED,
+    EXPENSE_EVENTS,
+    EXPENSE_PAID,
+    EXPENSE_READ,
+    EXPENSE_UPDATED,
+    SUPPLIER_EVENTS,
+    SUPPLIER_UPDATED,
+)
+from apps.invoice.events import INVOICE_EVENTS
+
+live("expense.expense.list", on=EXPENSE_EVENTS)
+# An expense's possible duplicates change with the others read, changed, confirmed or discarded; its supplier, by name.
+live(
+    "expense.expense.get",
+    on=[EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED, EXPENSE_PAID, SUPPLIER_UPDATED],
+)
+live("expense.supplier.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_EVENTS])
+live("expense.supplier.get", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_EVENTS])
+# Only a confirmed expense counts: a discarded one never was.
+live("expense.balance.summary", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
+live("expense.balance.breakdown", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
+live("expense.folder.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED])

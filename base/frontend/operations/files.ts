@@ -6,7 +6,6 @@ export type FilePreview = 'image' | 'pdf' | 'text' | 'table' | 'json' | 'audio' 
 
 /** `base.FileFolderOut`: a folder of the business's files and the folders in it. */
 export interface FileFolder {
-  /** «Facturas/2026». */
   path: string;
   name: string;
   children: FileFolder[];
@@ -17,11 +16,11 @@ export interface FileItem {
   path: string;
   name: string;
   size: number;
-  /** ISO time it was last written; `null` when the store keeps none. */
   modified: string | null;
-  /** The type `base.file.read` serves it with. */
   content_type: string;
   preview: FilePreview;
+  opens?: string;
+  read?: { operation: string; params: Record<string, string> } | null;
 }
 
 /** `base.FileListOut`. */
@@ -30,15 +29,15 @@ export interface FilesListing {
   crumbs: { path: string; name: string }[];
   folders: FileFolder[];
   files: FileItem[];
-  /** What the hub's files take, against the plan's space (`limit_bytes: null`: no limit). */
   space: { used_bytes: number; limit_bytes: number | null };
-  /** Upload, new folder and rename; delete (moving takes both). */
   can: { upload: boolean; delete: boolean };
+  app?: string;
+  app_folders?: { app: string; name: string }[];
 }
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    'base.file.list': { input: { folder?: string }; output: FilesListing };
+    'base.file.list': { input: { folder?: string; shown_by?: string }; output: FilesListing };
     'base.file.read': {
       input: { path: string; inline?: boolean };
       output: { path: string; name: string; size: number; content_type: string; preview: FilePreview };

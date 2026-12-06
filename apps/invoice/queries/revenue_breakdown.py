@@ -93,7 +93,7 @@ def _customers(documents: QuerySet[Invoice]) -> list[dict]:
             ),
         },
         "description": "How the business's income of a period (this month, last month, this quarter, this year, or a "
-        "given month or year) is split, before tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
+        "given month, quarter, half-year or year) is split, before tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
         "with the most income, rectifying invoices taken off. Amounts in cents.",
     },
 )

@@ -1,0 +1,142 @@
+"""The expense app declares its module metadata, its menu, its permissions, what each role gets and its scheduled task."""
+
+from django.apps import apps
+from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
+from live.operations import registry
+
+
+def expense():
+    return apps.get_app_config("expense")
+
+
+def test_expense_is_a_module_that_requires_invoicing():
+    config = expense()
+    assert isinstance(config, LiveAppConfig)
+    assert config.name == "apps.expense"
+    assert config.kind == "app"
+    assert config in module_configs()
+    assert config.requires == ["invoice"]
+
+
+def test_expense_is_a_free_module_of_the_sales_and_tax_group():
+    config = expense()
+    assert config.category is Category.SALES
+    assert config.premium is False
+    assert config.icon == "ion:file-tray-outline"
+
+
+def test_expense_has_the_store_texts_and_is_listed_with_its_screens():
+    config = expense()
+    assert str(config.verbose_name) == "Expenses"
+    assert 0 < len(str(config.summary)) <= 120
+    assert str(config.description)
+    assert config.verticals == []
+    assert config.listed is True
+
+
+def test_permissions():
+    assert list(expense().permissions) == ["expense.view", "expense.manage", "expense.view_balance"]
+
+
+def test_roles():
+    config = expense()
+    every = {"expense.view", "expense.manage", "expense.view_balance"}
+    assert permissions_for_role([config], "hub_owner") == every
+    assert permissions_for_role([config], "hub_admin") == every
+    assert permissions_for_role([config], "hub_manager") == every
+    assert permissions_for_role([config], "hub_employee") == set()
+    # The accountant sees the expenses, the suppliers and the balance, and changes nothing.
+    assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
+
+
+def test_one_menu_entry_leads_to_the_app_whose_tabs_are_the_expenses_the_suppliers_and_the_balance():
+    [entry] = expense().navigation
+    assert isinstance(entry, Nav)
+    assert (entry.id, str(entry.label), entry.path, entry.permission) == ("expense", "Expenses", "/expense", "expense.view")
+
+
+def test_a_reading_left_half_way_is_picked_up_every_minute_only_while_one_is_waiting():
+    assert expense().scheduled_tasks == [
+        {
+            "name": "resume_readings",
+            "operation": "expense.reading.resume_due",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "expense.reading.next_resume",
+        }
+    ]
+
+
+def test_files_shows_the_expenses_folder_to_whoever_sees_the_expenses():
+    folder = expense().files_folder
+    assert str(folder["name"]) == "Expenses"
+    assert folder["list"] == "expense.folder.list"
+    assert folder["permission"] == "expense.view"
+
+
+def test_home_has_a_live_panel_for_the_month_and_the_review_queue():
+    from apps.expense.events import EXPENSE_EVENTS
+    from apps.invoice.events import INVOICE_EVENTS
+
+    [panel] = expense().widgets
+    assert (panel.key, panel.component, panel.permission, panel.default) == ("month", "ExpensePanel", "expense.view_balance", True)
+    assert panel.refresh_on == [*EXPENSE_EVENTS, *INVOICE_EVENTS]
+
+
+def expense_operations():
+    return {name: op for name, op in registry.items() if name.startswith("expense.")}
+
+
+def test_the_operations_of_the_app():
+    operations = expense_operations()
+    assert {name for name, op in operations.items() if op.kind == "query"} == {
+        "expense.expense.list",
+        "expense.expense.get",
+        "expense.expense.file",
+        "expense.supplier.list",
+        "expense.supplier.get",
+        "expense.balance.summary",
+        "expense.balance.breakdown",
+        "expense.folder.list",
+        "expense.reading.next_resume",
+    }
+    assert {name for name, op in operations.items() if op.kind == "command"} == {
+        "expense.expense.upload",
+        "expense.expense.update",
+        "expense.expense.confirm",
+        "expense.expense.discard",
+        "expense.expense.mark_paid",
+        "expense.supplier.update",
+        "expense.reading.start",
+        "expense.reading.record",
+        "expense.reading.resume_due",
+        "expense.reading.retry",
+    }
+
+
+#: What the assistant does not offer: a file to send, the worker's reading and the bytes of a document.
+NOT_TOOLS = {
+    "expense.expense.upload",
+    "expense.expense.file",
+    "expense.folder.list",
+    "expense.reading.start",
+    "expense.reading.record",
+    "expense.reading.resume_due",
+    "expense.reading.next_resume",
+    "expense.reading.retry",
+}
+
+
+def test_every_tool_tells_the_assistant_what_it_does_and_how_a_person_asks_for_it():
+    for name, op in expense_operations().items():
+        if name in NOT_TOOLS:
+            continue
+        assert str(op.ai.get("description", "")).strip(), name
+        assert len(op.ai["asks"]["en"]) >= 2 and len(op.ai["asks"]["es"]) >= 2, name
+        if op.kind == "command":
+            assert op.ai["risk"] in {"normal", "high"}, name
+
+
+def test_discarding_is_the_only_high_risk_command():
+    high = {name for name, op in expense_operations().items() if isinstance(op.ai, dict) and op.ai.get("risk") == "high"}
+    assert high == {"expense.expense.discard"}

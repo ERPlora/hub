@@ -1,0 +1,422 @@
+<script setup lang="ts">
+import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
+import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession } from '@erplora/ui/shell';
+import { IonButton, IonSpinner } from '@ionic/vue';
+import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { InlineFeedback, useConfirm } from '@erplora/ui/components';
+
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { saveFile } from '../../../../base/frontend/lib/download';
+import ExpenseDocument from '../components/ExpenseDocument.vue';
+import ExpenseForm from '../components/ExpenseForm.vue';
+import ExpenseNotices from '../components/ExpenseNotices.vue';
+import ExpenseReviewComplete from '../components/ExpenseReviewComplete.vue';
+import ExpenseReadonly from '../components/ExpenseReadonly.vue';
+import { draftOf, inputOf, type ExpenseDraft } from '../lib/expenseDraft';
+import { inputVat } from '../lib/inputVat';
+import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import type { ExpenseDetail } from '../operations/expense';
+
+const props = defineProps<{ id: string }>();
+const { t, locale } = useBaseI18n();
+const money = useBusinessMoney();
+const router = useRouter();
+const session = useSession();
+const { confirm } = useConfirm();
+const live = useLive('expense.expense.get', () => ({ id: props.id }));
+const queue = useLive('expense.expense.list', { status: 'to_review', limit: 100, offset: 0 });
+const update = useCommand('expense.expense.update');
+const confirmCommand = useCommand('expense.expense.confirm');
+const paidCommand = useCommand('expense.expense.mark_paid');
+const discardCommand = useCommand('expense.expense.discard');
+const readCommand = useCommand('expense.reading.retry');
+const draft = ref<ExpenseDraft>();
+const synced = ref('');
+const complete = ref(false);
+const editing = ref(false);
+const locallySaved = ref<ExpenseDetail>();
+interface ReviewSummary {
+  count: number;
+  total: number;
+  vat: number;
+}
+const carried = router.options.history.state.expenseReviewSummary as ReviewSummary | undefined;
+const summary = ref<ReviewSummary>(carried ?? { count: 0, total: 0, vat: 0 });
+const canManage = computed(() => session.can('expense.manage'));
+const current = computed(() => locallySaved.value?.id === props.id ? locallySaved.value : live.data.value?.id === props.id ? live.data.value : undefined);
+const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
+const readonly = computed(() => !canManage.value || (current.value?.status !== 'to_review' && !editing.value));
+const pending = computed(() => update.pending.value || confirmCommand.pending.value || paidCommand.pending.value || discardCommand.pending.value || readCommand.pending.value);
+const errors = computed(() => ({ ...fieldErrors(update.error.value), ...fieldErrors(confirmCommand.error.value) }));
+const queueRows = computed(() => queue.data.value?.rows ?? []);
+const queueIndex = computed(() => queueRows.value.findIndex((row) => row.id === props.id));
+const previousId = computed(() => queueIndex.value > 0 ? queueRows.value[queueIndex.value - 1].id : undefined);
+const nextId = computed(() => queueIndex.value >= 0 ? queueRows.value[queueIndex.value + 1]?.id : undefined);
+const registry = computed(() => current.value?.registry_number === null || current.value?.registry_number === undefined ? '' : `${current.value.registry_year}-${current.value.registry_number}`);
+
+function take(expense: ExpenseDetail): void {
+  draft.value = draftOf(expense, locale.value, money.value);
+  synced.value = JSON.stringify(draft.value);
+}
+
+function editCurrent(): void {
+  if (current.value) take(current.value);
+  update.error.value = null;
+  editing.value = true;
+}
+
+function cancelEdit(): void {
+  if (current.value) take(current.value);
+  update.error.value = null;
+  editing.value = false;
+}
+
+watch(current, (expense) => {
+  if (expense && (expense.id !== draft.value?.id || !dirty.value)) take(expense);
+}, { immediate: true });
+watch(() => live.data.value, () => {
+  locallySaved.value = undefined;
+});
+watch(() => props.id, () => {
+  complete.value = false;
+  editing.value = false;
+  locallySaved.value = undefined;
+  update.error.value = null;
+  confirmCommand.error.value = null;
+});
+
+function showFailure(error: unknown): void {
+  if (!Object.keys(fieldErrors(error)).length) toastError(error instanceof Error ? error.message : String(error));
+}
+
+async function saveCurrent(): Promise<void> {
+  if (!draft.value || readonly.value || pending.value) return;
+  try {
+    const corrected = await update.run(inputOf(draft.value, money.value));
+    locallySaved.value = corrected;
+    take(corrected);
+    editing.value = false;
+    toastSuccess(t('expense.review.saved'));
+  } catch (error) {
+    showFailure(error);
+  }
+}
+
+function openQueueExpense(id: string, replace = false): void {
+  const location = { path: `/expense/expenses/${id}`, state: { expenseReviewSummary: { ...summary.value } } };
+  if (replace) void router.replace(location);
+  else void router.push(location);
+}
+
+function finishConfirmation(confirmed: ExpenseDetail): void {
+  summary.value = {
+    count: summary.value.count + 1,
+    total: summary.value.total + confirmed.total,
+    vat: summary.value.vat + inputVat(confirmed),
+  };
+  toastSuccess(t('expense.review.confirmed'));
+  const remaining = queueRows.value.filter((row) => row.id !== props.id);
+  const next = queueRows.value[queueIndex.value + 1] ?? remaining[0];
+  if (next) openQueueExpense(next.id, true);
+  else complete.value = true;
+}
+
+async function confirmCurrent(): Promise<void> {
+  if (!draft.value || readonly.value || pending.value) return;
+  try {
+    await update.run(inputOf(draft.value, money.value));
+    finishConfirmation(await confirmCommand.run({ id: props.id }));
+  } catch (error) {
+    if ((error as { code?: string })?.code !== 'expense.possible_duplicate') return showFailure(error);
+    const yes = await confirm({
+      title: t('expense.review.duplicateTitle'), message: t('expense.review.duplicateBody'),
+      confirmLabel: t('expense.review.otherInvoice'), cancelLabel: t('expense.review.cancel'), tone: 'warning',
+    });
+    if (!yes) return;
+    try {
+      finishConfirmation(await confirmCommand.run({ id: props.id, other_invoice: true }));
+    } catch (second) {
+      showFailure(second);
+    }
+  }
+}
+
+async function discardCurrent(): Promise<void> {
+  const yes = await confirm({
+    title: t('expense.review.discardTitle'), message: t('expense.review.discardBody'),
+    confirmLabel: t('expense.review.discard'), cancelLabel: t('expense.review.cancel'), tone: 'danger',
+  });
+  if (!yes) return;
+  try {
+    await discardCommand.run({ id: props.id });
+    toastSuccess(t('expense.review.discarded'));
+    await router.replace('/expense');
+  } catch (error) {
+    showFailure(error);
+  }
+}
+
+async function markPaid(): Promise<void> {
+  try {
+    await paidCommand.run({ id: props.id });
+    toastSuccess(t('expense.list.paidDone'));
+  } catch (error) {
+    showFailure(error);
+  }
+}
+
+async function readAgain(): Promise<void> {
+  try {
+    await readCommand.run({ id: props.id });
+    toastInfo(t('expense.review.readingAgain'));
+  } catch (error) {
+    showFailure(error);
+  }
+}
+
+async function download(): Promise<void> {
+  if (!current.value) return;
+  try {
+    const { fetchFile } = await import('@erplora/ui/sdk');
+    const query = new URLSearchParams({ id: props.id });
+    const { blob } = await fetchFile(`/api/expense/expenses/file?${query}`, current.value.document.content_type);
+    await saveFile(current.value.document.name, blob, t);
+  } catch (error) {
+    toastError(`${t('expense.review.downloadFailed')}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+function onEnter(event: KeyboardEvent): void {
+  if (event.key !== 'Enter' || event.isComposing || readonly.value || pending.value) return;
+  const tag = (event.target as HTMLElement).tagName;
+  if (['BUTTON', 'ION-BUTTON', 'ION-SELECT', 'TEXTAREA', 'ION-TEXTAREA'].includes(tag)) return;
+  event.preventDefault();
+  void confirmCurrent();
+}
+</script>
+
+<template>
+  <AppPage
+    :title="complete ? $t('expense.detail.title') : current?.supplier_name || current?.file_name || $t('expense.detail.title')"
+    back-href="/expense"
+    content-layout="detail-fill"
+  >
+    <template
+      v-if="current && canManage && !complete"
+      #actions
+    >
+      <TopbarButton
+        v-if="current.status === 'confirmed' && !editing"
+        icon="ion:create-outline"
+        :label="$t('expense.review.edit')"
+        data-testid="expense-edit"
+        @press="editCurrent"
+      />
+      <TopbarButton
+        v-if="!current.paid && current.status !== 'reading'"
+        icon="ion:card-outline"
+        :label="$t('expense.review.markPaid')"
+        :disabled="pending"
+        data-testid="expense-mark-paid"
+        @press="markPaid"
+      />
+    </template>
+    <InlineFeedback
+      v-if="live.status.value === 'error'"
+      tone="danger"
+      :heading="$t('expense.review.loadError')"
+    >
+      {{ live.error.value?.message }}
+      <ion-button @click="live.refresh()">
+        {{ $t('expense.live.retry') }}
+      </ion-button>
+    </InlineFeedback>
+    <div
+      v-else-if="!current && !complete"
+      class="ion-text-center ion-padding"
+      data-testid="expense-detail-loading"
+    >
+      <ion-spinner />
+    </div>
+    <ExpenseReviewComplete
+      v-else-if="complete"
+      :summary="summary"
+    />
+    <div
+      v-else-if="current && draft"
+      class="expense-review"
+      @keydown="onEnter"
+    >
+      <nav
+        v-if="current.status === 'to_review' && queueIndex >= 0"
+        class="expense-review__nav"
+        :aria-label="$t('expense.detail.title')"
+      >
+        <ion-button
+          fill="clear"
+          data-testid="expense-review-previous"
+          :aria-label="$t('expense.review.previous')"
+          :title="$t('expense.review.previous')"
+          :disabled="!previousId"
+          @click="previousId && openQueueExpense(previousId)"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:chevron-back-outline"
+          />
+        </ion-button>
+        <span data-testid="expense-review-position">{{ $t('expense.review.position', { current: queueIndex + 1, total: queueRows.length }) }}</span>
+        <ion-button
+          fill="clear"
+          data-testid="expense-review-next"
+          :aria-label="$t('expense.review.next')"
+          :title="$t('expense.review.next')"
+          :disabled="!nextId"
+          @click="nextId && openQueueExpense(nextId)"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:chevron-forward-outline"
+          />
+        </ion-button>
+      </nav>
+      <p
+        v-if="registry"
+        class="expense-review__registry"
+        data-testid="expense-registry"
+      >
+        {{ $t('expense.list.registry') }} <strong>{{ registry }}</strong>
+      </p>
+      <div class="expense-review__layout">
+        <ExpenseDocument
+          :expense="current"
+          @download="download"
+        />
+        <section class="expense-review__form-pane">
+          <ExpenseNotices
+            :expense="current"
+            @read-again="readAgain"
+          />
+          <ExpenseReadonly
+            v-if="readonly"
+            :expense="current"
+          />
+          <ExpenseForm
+            v-else
+            v-model="draft"
+            :errors="errors"
+            :readonly="false"
+          />
+        </section>
+      </div>
+    </div>
+    <template
+      v-if="canManage && !complete && (current?.status === 'to_review' || editing)"
+      #footer
+    >
+      <div class="expense-review__actions">
+        <ion-button
+          v-if="current?.status === 'to_review'"
+          fill="clear"
+          color="danger"
+          data-testid="expense-discard"
+          :disabled="pending"
+          @click="discardCurrent"
+        >
+          {{ $t('expense.review.discard') }}
+        </ion-button>
+        <ion-button
+          v-if="editing"
+          fill="clear"
+          data-testid="expense-cancel-edit"
+          :disabled="pending"
+          @click="cancelEdit"
+        >
+          {{ $t('expense.review.cancel') }}
+        </ion-button>
+        <ion-button
+          fill="outline"
+          data-testid="expense-save"
+          :disabled="pending"
+          @click="saveCurrent"
+        >
+          {{ $t('expense.review.save') }}
+        </ion-button>
+        <ion-button
+          v-if="current?.status === 'to_review'"
+          data-testid="expense-confirm"
+          :disabled="pending"
+          @click="confirmCurrent"
+        >
+          {{ $t('expense.review.confirm') }}
+        </ion-button>
+      </div>
+    </template>
+  </AppPage>
+</template>
+
+<style scoped>
+.expense-review {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.expense-review__nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ep-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.expense-review__nav ion-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.expense-review__registry {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--ep-text-muted);
+  font-size: 0.875rem;
+}
+.expense-review__registry strong {
+  color: var(--ep-text);
+}
+.expense-review__layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.expense-review__form-pane {
+  min-width: 0;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+  background: var(--ion-card-background);
+  scroll-padding-bottom: 90px;
+}
+.expense-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+.expense-review__actions ion-button:first-child {
+  margin-inline-end: auto;
+}
+@media (max-width: 700px) {
+  .expense-review__layout {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .expense-review__form-pane {
+    overflow: visible;
+  }
+}
+</style>

@@ -1,5 +1,7 @@
 """Uploading a file and making a new folder, never over what is there."""
 
+import base64
+import binascii
 import os
 import posixpath
 import uuid
@@ -25,6 +27,24 @@ MAX_FOLDER_NAME = 100
 MAX_NAME_RACES = 10
 
 
+def decoded(content_base64: str) -> bytes:
+    """The bytes of an upload sent in base64, or 422 ``base.file_not_base64``."""
+    try:
+        return base64.b64decode(content_base64, validate=True)
+    except (binascii.Error, ValueError):
+        message = gettext("The file did not arrive whole. Upload it again.")
+        raise InvalidPayload(message, code="base.file_not_base64", fields={"content_base64": message}) from None
+
+
+def refuse_too_large(content: bytes) -> None:
+    """422 ``base.file_too_large`` past the heaviest file Files takes: for the apps that keep a document too."""
+    if len(content) > MAX_FILE_BYTES:
+        message = gettext("That file weighs more than %(mb)s MB, the most Files takes.") % {
+            "mb": MAX_FILE_BYTES // (1024 * 1024)
+        }
+        raise InvalidPayload(message, code="base.file_too_large", fields={"content_base64": message})
+
+
 def upload(  # noqa: PLR0913
     store: Storage, hub: uuid.UUID, folder: str, name: str, content: bytes, *, limit_bytes: int | None = None
 ) -> dict:
@@ -32,11 +52,7 @@ def upload(  # noqa: PLR0913
     folder = clean_path(folder)
     name = clean_name(name)
     _refuse_program(name)
-    if len(content) > MAX_FILE_BYTES:
-        message = gettext("That file weighs more than %(mb)s MB, the most Files takes.") % {
-            "mb": MAX_FILE_BYTES // (1024 * 1024)
-        }
-        raise InvalidPayload(message, code="base.file_too_large", fields={"content_base64": message})
+    refuse_too_large(content)
     _require_folder(store, hub, folder)
     refuse_past_the_space(store, hub, len(content), limit_bytes=limit_bytes)
     # The free name is worked out, then written only if nobody wrote it meanwhile (another upload of the same name at

@@ -35,6 +35,9 @@ FILE_UPLOAD_BASE64_MAX = 34_952_536
 
 class FileListIn(Schema):
     folder: str = FILE_PATH
+    shown_by: str = Field(
+        "", max_length=40, description="The app whose folder is listed (`expense`), read only; empty: the business's files."
+    )
 
 
 class FileFolderOut(Schema):
@@ -59,6 +62,24 @@ class FileItemOut(Schema):
     #: The type the file is read with at ``base.file.read``.
     content_type: str
     preview: FilePreview
+    #: In an app's folder: the screen of the record the file belongs to.
+    opens: str = ""
+    #: In an app's folder: the app's read that gives the file's bytes, and what it takes.
+    read: "FileReadByOut | None" = None
+
+
+class FileReadByOut(Schema):
+    operation: str
+    params: dict[str, str]
+
+
+FileItemOut.model_rebuild()
+
+
+class AppFolderOut(Schema):
+    #: The app that shows it, as ``FileListIn.app`` names it.
+    app: str
+    name: str
 
 
 class FileSpaceOut(Schema):
@@ -85,6 +106,10 @@ class FileListOut(Schema):
     files: list[FileItemOut]
     space: FileSpaceOut
     can: FileCanOut
+    #: The app whose folder this is; empty: the business's own files.
+    app: str = ""
+    #: The folders the apps on show this person, read only, beside the business's own.
+    app_folders: list[AppFolderOut] = []
 
 
 class FileReadIn(Schema):
