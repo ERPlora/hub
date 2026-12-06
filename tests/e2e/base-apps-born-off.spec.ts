@@ -16,7 +16,7 @@
 // flow: BASE-F31 VERIFACTU-F01
 import { expect, test } from '@playwright/test';
 
-import { appRow, flipApp } from './apps-switch-helpers';
+import { appNote, appRow, expectAppState, flipApp } from './apps-switch-helpers';
 import { hubAApps, snapsAs, templateLoad, VIEWPORTS } from './base-template-helpers';
 import { api } from './hub-api';
 import { hostPage } from './login';
@@ -59,7 +59,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(testid(page, 'home-my-app')).toHaveCount(0);
       await page.goto(`${A}/apps#all`);
       await testid(page, 'apps-search').locator('input').fill('Inventory');
-      await expect(appRow(page, 'inventory').locator('[data-testid="apps-state"]')).toContainText('Off');
+      await expectAppState(page, 'inventory', 'Off');
       await snap(page, 'all-off', width);
 
       // The Home offers the card; «Use this one» turns on the template's apps, then loads it.
@@ -103,7 +103,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       // «My apps» has them, «Active».
       await page.goto(`${A}/apps`);
       await testid(page, 'apps-search').locator('input').fill('Inventory');
-      await expect(appRow(page, 'inventory').locator('[data-testid="apps-state"]')).toContainText('Active');
+      await expectAppState(page, 'inventory', 'Active');
       await snap(page, 'mine-after', width);
 
       // What the template turned on is the business's: turning Reservations off asks about it alone, and Tables and
@@ -174,8 +174,8 @@ for (const [label, viewport] of Object.entries(SPAIN_VIEWPORTS)) {
       await page.goto(`${A}/apps#all`);
       await testid(page, 'apps-search').locator('input').fill('VeriFactu');
       const verifactu = appRow(page, 'verifactu');
-      await expect(verifactu.locator('[data-testid="apps-state"]')).toContainText('Off');
-      await expect(verifactu.locator('.data-table__cell-note')).toHaveCount(0);
+      await expectAppState(page, 'verifactu', 'Off');
+      await expect(appNote(page, 'verifactu')).toHaveCount(0);
       const offered = verifactu.locator('ion-toggle');
       await expect(offered).toHaveJSProperty('checked', false);
       await expect(offered).toHaveJSProperty('disabled', false);
