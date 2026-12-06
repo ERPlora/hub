@@ -58,21 +58,23 @@ bar says "Cart & Checkout" and the tab you are on. What a person cannot do does 
 refuses it even if they try it through the API or the assistant.
 
 ### Carts
-<!-- from WORKBOOK.md sha256:e67a15ca4e7d -->
+<!-- from WORKBOOK.md sha256:23e819f51d8e -->
 
-A table with the carts, the most recent on top: **Session**, **Email**, **Status** (Active, Abandoned,
-Converted, Expired), **Items** and **Total**, in each cart's currency. The search box searches the
-session, the email and the name, and the funnel of the bar opens "Filters", with a box per column.
+A table with the carts, the most recent on top: **Cart** (its customer's email or, without one, its
+session code), **Session**, **Status** (Active, Abandoned, Converted, Expired), **Items** and **Total**,
+in each cart's currency. The search box searches the session, the email and the name, and the funnel of
+the bar opens "Filters", with a box for the session, the status, the items, the total and the email.
 **New cart** creates one; each row offers **Abandon** (only an active cart) and **Delete**. The lines of
 a cart are not seen nor added on this screen: the assistant does that.
 
 #### The table of carts
-<!-- from WORKBOOK.md sha256:51087d70d9b8 -->
+<!-- from WORKBOOK.md sha256:b3b0e6a5200d -->
 
 A search box "Search session or email…" (it searches the session code, the email and the name), filters
 per column behind the funnel of the bar, which opens "Filters" — session and email by a piece of the
-text, the status from a list, the items and the total "from / to" —, sorting per column, a list or card
-view and 50 rows per page. It is sorted by creation date, the most recent on top. The total shows in the cart's currency
+text, the status from a list, the items and the total "from / to" —, sorting per column and 50 rows per
+page; on a narrow screen, what does not fit shows when the row is opened (the session goes first, then the
+items; the status and the total stay beside the cart). It is sorted by creation date, the most recent on top. The total shows in the cart's currency
 (one created in euros stays in euros even if the business changes country); the Total filter is typed in
 the business's currency ("12" is zł 12.00 in a business in Poland and ¥12 in one in Japan, where there are
 no cents) and compares the amount as it is, without converting currencies. It is read as in any amount
@@ -103,12 +105,14 @@ fits it: **Mark paid** (Initiated, after charging some other way), **Complete** 
 (Initiated or Paid). Orders are not created here: they are started from a cart with the assistant.
 
 #### The table of orders
-<!-- from WORKBOOK.md sha256:359682b93504 -->
+<!-- from WORKBOOK.md sha256:de66112c16ab -->
 
 A table with **Order** (its number, always whole), **Email**, **Status** (Initiated, Paid, Failed,
 Completed), **Payment** (the payment method, as text) and **Total**, in the order's currency. A search box
 "Search order or email…", filters per column behind the funnel of the bar (Order, Email, Status, Payment
-and Total), sorting per column, a list or card view and 50 rows per page, the most recent on top. A failed order shows its whole reason under the status.
+and Total), sorting per column and 50 rows per page, the most recent on top; on a narrow screen, what does not fit
+shows when the row is opened (the payment goes first, then the email; the status and the total stay beside the number).
+A failed order shows its whole reason under the status.
 
 Each row offers the action that fits it: **Mark paid** (Initiated), **Complete** (Paid) and
 **Fail** (Initiated or Paid), which opens a form asking for the **reason**. While a row action is
@@ -364,14 +368,14 @@ If it fails: only a Paid order is completed; in another status it is refused say
 Involved: none
 
 ### CART_CHECKOUT-F12 Look up carts, lines and orders
-<!-- from WORKBOOK.md sha256:5b0f11612483 -->
+<!-- from WORKBOOK.md sha256:63924ac74510 -->
 Status: done
 Actor: employee, manager, administrator, owner, assistant
 Screen: Carts, Orders
 Steps:
 1. Open **Carts** or **Orders**.
-2. Search by session, email or name (carts) or by order number or email (orders) and sort. To filter
-   per column, tap the funnel of the bar: it opens "Filters" with a box per column (the Total, as it is
+2. Search by session, email or name (carts) or by order number or email (orders) and sort. To filter,
+   tap the funnel of the bar: it opens "Filters" with a box per field (the Total, as it is
    typed or pasted: "12", "12.50", "1,250.50", "2 500"); **Apply** filters and closes it, and the funnel counts
    the filters in use.
 3. The lines of a cart and the detail of an order (addresses, methods, dates, notes) are read with

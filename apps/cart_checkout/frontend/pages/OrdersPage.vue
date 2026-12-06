@@ -91,16 +91,18 @@ const columns = computed<DataTableColumn<OrderOut>[]>(() => [
     key: 'order_number',
     label: t('cart_checkout.orders.columns.order'),
     sortable: true,
-    priority: 1,
     // A whole «OS-AAAAMMDD-NNNN» at any width: cut, two orders of a day read the same.
     minWidth: '10.5rem',
     filter: { type: 'text' },
   },
-  { key: 'customer_email', label: t('cart_checkout.orders.columns.email'), sortable: true, filter: { type: 'text' } },
+  // «ana.garcia@example.com» whole: a longer address is cut with «…».
+  { key: 'customer_email', label: t('cart_checkout.orders.columns.email'), sortable: true, priority: 3, minWidth: '13rem', filter: { type: 'text' } },
   {
     key: 'status',
     label: t('cart_checkout.orders.columns.status'),
     sortable: true,
+    priority: 1,
+    minWidth: '7rem',
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`cart_checkout.orderStatus.${value}`) })) },
   },
@@ -108,6 +110,7 @@ const columns = computed<DataTableColumn<OrderOut>[]>(() => [
     key: 'payment_method',
     label: t('cart_checkout.orders.columns.payment'),
     sortable: true,
+    priority: 4,
     format: (_, row) => row.payment_method || '—',
     filter: { type: 'text' },
   },
@@ -115,7 +118,9 @@ const columns = computed<DataTableColumn<OrderOut>[]>(() => [
     key: 'total_amount',
     label: t('cart_checkout.orders.columns.total'),
     sortable: true,
+    priority: 2,
     align: 'right',
+    minWidth: '6rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value, recordMoney(row)),
     // Typed as an amount: a text box with the decimal keyboard, so «1.250,50» can be pasted.
     filter: { type: 'range', amount: true },

@@ -35,6 +35,7 @@
         "many": "carts"
       },
       "columns": {
+        "cart": "Cart",
         "session": "Session",
         "email": "Email",
         "status": "Status",

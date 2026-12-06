@@ -1,13 +1,14 @@
 // Cart & Checkout → Carts (WORKBOOK «Pantallas · Carritos»; CART_CHECKOUT-F01, F05, F06, F12): the live
-// `cart_checkout.cart.list` with Session, Email, Status, Items and Total, «Search session or email…», filters per
-// column (session and email by fragment, the status by list, items and total from / to in the unit the column shows),
-// newest first, 50 a page, list or cards. «New cart» opens the form; each row offers «Abandon» (an active cart only)
+// `cart_checkout.cart.list` with Cart (its customer's email, else its session code), Session, Status, Items and Total,
+// «Search session or email…», filters behind the funnel (session and email by fragment, the status by list, items and
+// total from / to in the unit the column shows), newest first, 50 a page. «New cart» opens the form; each row offers «Abandon» (an active cart only)
 // and «Delete» (confirmed), only to whoever may. The create form lives behind the table's «+»
 // (erp-cart-checkout-carts), the status filters by list, the total paints in the cart's own currency, the range filters
 // compare in the unit shown and a failed load offers Retry. The Total filter is typed in the business's currency, its
 // country's (flow cart-checkout-business-currency), never in euros by default.
 import { DataTable, type DataTableAction, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -81,7 +82,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="cart-checkout-carts-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const action = (id: string) => prop<DataTableAction<CartOut>[]>('actions').find((a) => a.id === id)!;
   const offered = (row: CartOut) =>
     prop<DataTableAction<CartOut>[]>('actions')
@@ -107,15 +108,13 @@ describe('CartsPage', () => {
     expect(s.prop('searchPlaceholder')).toBe('Search session or email…');
     expect(s.prop<{ add: string }>('labels').add).toBe('New cart');
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
+      ['customer_email', 'Cart'],
       ['session_token', 'Session'],
-      ['customer_email', 'Email'],
       ['status', 'Status'],
       ['total_items', 'Items'],
       ['total_amount', 'Total'],
     ]);
-    expect(s.cells(0).slice(0, 5)).toEqual(['sess_a1', 'a1@example.com', 'Active', '2', '€31.50']);
-    // No email: a dash.
-    expect(s.cells(1)[1]).toBe('—');
+    expect(s.cells(0)).toEqual(['a1@example.com', 'sess_a1', 'Active', '2', '€31.50']);
   });
 
   it('paints each total in the cart’s own currency and the items without decorative zeros', async () => {
@@ -140,12 +139,14 @@ describe('CartsPage', () => {
     await s.show(page(ROWS));
     const columns = s.prop<Array<{ key: string; filter?: { type: string; options?: Array<{ value: string; label: string }> } }>>('columns');
     expect(columns.map((c) => [c.key, c.filter?.type ?? null])).toEqual([
+      ['customer_email', null],
       ['session_token', 'text'],
-      ['customer_email', 'text'],
       ['status', 'select'],
       ['total_items', 'range'],
       ['total_amount', 'range'],
     ]);
+    // The email has a box of its own: the first column also paints the session code of a cart without one.
+    expect(s.prop('filterFields')).toEqual([{ type: 'text', key: 'customer_email', label: 'Email' }]);
     expect(columns[2].filter?.options?.map((o) => [o.value, o.label])).toEqual([
       ['active', 'Active'],
       ['abandoned', 'Abandoned'],
@@ -280,10 +281,11 @@ describe('CartsPage', () => {
     expect(s.list()).toEqual([{ sort: '-created_at', limit: 50, offset: 0 }]);
   });
 
-  it('cards show the customer’s email, else the session code', async () => {
+  it('a cart is named by its customer’s email, else by its session code, also for its actions', async () => {
     const s = await setup();
-    const title = s.prop<(row: CartOut) => string>('cardTitle');
-    expect([title(ACTIVE), title(ABANDONED)]).toEqual(['a1@example.com', 'sess_a2']);
+    await s.show(page(ROWS));
+    expect([s.cells(0)[0], s.cells(1)[0]]).toEqual(['a1@example.com', 'sess_a2']);
+    expect(s.wrapper.find('[aria-label="Delete: sess_a2"]').exists()).toBe(true);
   });
 
   it('an employee only looks', async () => {
@@ -303,6 +305,18 @@ describe('CartsPage', () => {
   });
 });
 
+describe('CartsPage: a narrower list', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('gives up the session code first, then the items; the status and the total stay beside the cart', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(490);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Cart', 'Status', 'Total']);
+    expect(await openRow(s.wrapper, 'a1')).toEqual({ Session: 'sess_a1', Items: '2' });
+  });
+});
+
 describe('CartsPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
@@ -316,15 +330,14 @@ describe('CartsPage: the column filters wait behind the funnel (CART_CHECKOUT-F1
   const ID = 'cart-checkout-carts';
   const { panel, openFunnel } = tableFunnel(ID);
 
-  it('opens with no row of filters; the funnel opens a panel with Session, Email, Status, Items and Total', async () => {
+  it('opens with no row of filters; the funnel opens a panel with Session, Status, Items, Total and Email', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
     expect(s.find(`${ID}-filters`).exists(), 'no open row of filters under the toolbar').toBe(false);
     expect(panel(s).exists()).toBe(false);
     await openFunnel(s);
     expect(panel(s).findAll(`[data-testid^="${ID}-filter-"]`).map((el) => el.attributes('data-testid'))).toEqual(
-      ['session_token', 'customer_email', 'status', 'total_items_from', 'total_items_to', 'total_amount_from', 'total_amount_to'].map(
+      ['session_token', 'status', 'total_items_from', 'total_items_to', 'total_amount_from', 'total_amount_to', 'customer_email'].map(
         (name) => `${ID}-filter-${name}`,
       ),
     );

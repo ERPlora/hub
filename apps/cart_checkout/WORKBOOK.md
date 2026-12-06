@@ -61,10 +61,11 @@ aparece, y la app lo rechaza aunque lo intente por la API o por el asistente.
 
 ### Carritos
 
-Una tabla con los carritos, el más reciente arriba: **Sesión**, **Email**, **Estado** (Activo,
-Abandonado, Convertido, Expirado), **Ítems** y **Total**, en la moneda de cada carrito. El buscador
-busca en la sesión, el email y el nombre, y el embudo de la barra abre «Filtros», con una caja por
-columna. **Nuevo carrito** crea uno; cada fila ofrece **Abandonar** (solo un carrito activo) y
+Una tabla con los carritos, el más reciente arriba: **Carrito** (el email de su cliente o, sin él, su
+código de sesión), **Sesión**, **Estado** (Activo, Abandonado, Convertido, Expirado), **Ítems** y
+**Total**, en la moneda de cada carrito. El buscador busca en la sesión, el email y el nombre, y el
+embudo de la barra abre «Filtros», con una caja para la sesión, el estado, los ítems, el total y el
+email. **Nuevo carrito** crea uno; cada fila ofrece **Abandonar** (solo un carrito activo) y
 **Borrar**. Las líneas de un carrito no se ven ni se añaden en esta pantalla: eso lo hace el
 asistente.
 
@@ -72,8 +73,9 @@ asistente.
 
 Buscador «Buscar sesión o email…» (busca en el código de sesión, el email y el nombre), filtros por
 columna tras el embudo de la barra, que abre «Filtros» — sesión y email por un trozo del texto, el
-estado por lista, los ítems y el total «desde / hasta» —, orden por columna, vista de lista o de
-tarjetas y 50 filas por página. Va ordenada por fecha de alta, el más reciente arriba. El total sale en la moneda del carrito
+estado por lista, los ítems y el total «desde / hasta» —, orden por columna y 50 filas por página; en
+una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va la sesión, después los
+ítems; el estado y el total se quedan junto al carrito). Va ordenada por fecha de alta, el más reciente arriba. El total sale en la moneda del carrito
 (uno creado en euros sigue en euros aunque el negocio cambie de país); el filtro de Total se escribe en
 la moneda del negocio («12» son 12,00 zł en un negocio de Polonia y 12 ¥ en uno de Japón, donde no hay
 céntimos) y compara el importe tal cual, sin convertir monedas. Se lee como en cualquier campo de importe
@@ -107,7 +109,9 @@ asistente.
 Una tabla con **Pedido** (su número, siempre entero), **Email**, **Estado** (Iniciado, Pagado, Fallido,
 Completado), **Pago** (el método de pago, texto) y **Total**, en la moneda del pedido. Buscador «Buscar
 pedido o email…», filtros por columna tras el embudo de la barra (Pedido, Email, Estado, Pago y Total),
-orden por columna, vista de lista o de tarjetas y 50 filas por página, el más reciente arriba. Un pedido fallido enseña su motivo entero debajo del estado.
+orden por columna y 50 filas por página, el más reciente arriba; en una pantalla estrecha, lo que no cabe se ve al abrir
+la fila (primero se va el pago, después el email; el estado y el total se quedan junto al número). Un pedido fallido
+enseña su motivo entero debajo del estado.
 
 Cada fila ofrece la acción que le toca: **Marcar pagado** (Iniciado), **Completar** (Pagado) y
 **Fallar** (Iniciado o Pagado), que abre un formulario que pide el **motivo**. Mientras una acción de
@@ -355,7 +359,7 @@ Pantalla: Carritos, Pedidos
 Pasos:
 1. Abre **Carritos** o **Pedidos**.
 2. Busca por sesión, email o nombre (carritos) o por número de pedido o email (pedidos) y ordena. Para
-   filtrar por columna, toca el embudo de la barra: abre «Filtros» con una caja por columna (el Total,
+   filtrar, toca el embudo de la barra: abre «Filtros» con una caja por dato (el Total,
    como se escribe o se pega: «12», «12,50», «1.250,50», «2 500»); **Aplicar** filtra y lo cierra, y el embudo
    cuenta los filtros en uso.
 3. Las líneas de un carrito y el detalle de un pedido (direcciones, métodos, fechas, notas) se leen con
