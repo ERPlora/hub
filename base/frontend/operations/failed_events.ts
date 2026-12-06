@@ -8,6 +8,9 @@ export interface FailedEvent {
   /** The delivery: what is resent or discarded. */
   id: string;
   event_id: string;
+  /** The event in the person's words («A sale is charged»); its own name when nobody wrote them. */
+  label: string;
+  /** The event's own name (`sale.sale.completed`), for whoever has to look it up. */
   name: string;
   source_app: string;
   source_app_name: string;

@@ -155,7 +155,10 @@ async function confirmDiscard(): Promise<void> {
           data-testid="failed-event-row"
         >
           <div class="failed-event-head">
-            <code class="failed-event-name">{{ item.name }}</code>
+            <span
+              class="failed-event-label"
+              data-testid="failed-event-label"
+            >{{ item.label }}</span>
             <StatusPill
               tone="warning"
               size="sm"
@@ -163,6 +166,10 @@ async function confirmDiscard(): Promise<void> {
               :label="t('base.system.failed.attempts', { n: item.attempts })"
             />
           </div>
+          <code
+            class="failed-event-name"
+            data-testid="failed-event-name"
+          >{{ item.name }}</code>
           <p class="failed-event-route">
             {{ t('base.system.failed.route', { source: item.source_app_name, target: item.target_app_name }) }}
             · {{ when(item.occurred_at) }}
@@ -221,7 +228,7 @@ async function confirmDiscard(): Promise<void> {
       <p class="ep-confirm-dialog__text">
         {{
           discarding
-            ? t('base.system.failed.discardConfirm.message', { event: discarding.name, app: discarding.target_app_name })
+            ? t('base.system.failed.discardConfirm.message', { event: discarding.label, app: discarding.target_app_name })
             : ''
         }}
       </p>
@@ -298,9 +305,15 @@ async function confirmDiscard(): Promise<void> {
   gap: 8px;
 }
 
-.failed-event-name {
+.failed-event-label {
   font-size: 0.9375rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.failed-event-name {
+  color: var(--ion-color-medium-shade, #555);
+  font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 

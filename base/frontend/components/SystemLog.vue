@@ -47,7 +47,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
       :views="['table', 'cards']"
       :card-title="(row: EventLogEntry) => when(row.at)"
       card-title-column="at"
-      :search-keys="['name', 'app_name', 'detail']"
+      :search-keys="['label', 'name', 'app_name', 'detail']"
       :search-placeholder="t('base.system.log.search')"
       :empty-message="t('base.system.log.empty')"
       :loading="data === undefined && !failed"
@@ -64,8 +64,15 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
       </template>
       <template #event="{ row }">
         <div class="system-log-event">
-          <span><code>{{ (row as EventLogEntry).name }}</code> · {{ (row as EventLogEntry).app_name }}</span>
+          <span>
+            <span data-testid="system-log-label">{{ (row as EventLogEntry).label }}</span>
+            · {{ (row as EventLogEntry).app_name }}
+          </span>
           <span class="system-log-detail">{{ (row as EventLogEntry).detail }}</span>
+          <code
+            class="system-log-name"
+            data-testid="system-log-name"
+          >{{ (row as EventLogEntry).name }}</code>
         </div>
       </template>
     </DataTable>
@@ -93,8 +100,13 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
   overflow-wrap: anywhere;
 }
 
-.system-log-detail {
+.system-log-detail,
+.system-log-name {
   color: var(--ion-color-medium-shade, #555);
   font-size: 0.875rem;
+}
+
+.system-log-name {
+  font-size: 0.75rem;
 }
 </style>
