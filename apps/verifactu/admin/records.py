@@ -1,23 +1,5 @@
-"""Django admin of the verifactu app, for the platform's staff only (hubs.erplora.com), at the service of support:
-a record not sent is not a record registered; support does not delete a sale, it fixes a sending problem.
-
-- What was sealed (records, chain heads, audit events, the AEAT's photo) is shown whole and never typed, added nor
-  deleted: it is corrected with a new record (RD 1007/2023) and the records are kept. A record the AEAT registered
-  (accepted, accepted with errors) is never touched by any action here.
-- What is not registered yet (pending, sent without an answer, rejected) is worked on with actions that are the
-  module's operations, run for the hub chosen in the admin session (``/admin/hub/<slug>/``) as the staff member,
-  so their guards apply and they leave their audit event: «Resend to the AEAT» (``verifactu.record.transmit``),
-  «Reschedule» (``verifactu.contingency.retry``), «Ask the AEAT» (``verifactu.record.reconcile``: a record leaves
-  the queue only when the AEAT holds that very record) and, for a rejection, «Correct with a new record»
-  (``verifactu.record.correct``). Nothing leaves the queue that the AEAT does not hold.
-- The AEAT's waiting time (``SendControl.next_send_at``, its ``TiempoEsperaEnvio``) is never shortened: rescheduling
-  puts the records out with the next pass, which goes as soon as the AEAT lets it. A record's ``wait_reason`` is
-  kept until that pass: it is what declares the record late (``Incidencia`` S).
-- The configuration: shown, never typed. The route is fixed on going live; the environment moves through
-  ``go_live`` / ``back_to_testing``; the authorisation and the business's status come from the SaaS's photo (the
-  retired live option is not shown); the certificate is uploaded in the module.
-- Own certificate: its holder, kind and expiry only; never its sealed material (the .p12 and its password).
-"""
+"""The records, with support's actions on what is not registered yet and why each one waits, and what was written
+down about them: the audit trail and the AEAT's last photo."""
 
 from contextvars import ContextVar
 from decimal import Decimal
@@ -27,20 +9,13 @@ from django.contrib import admin, messages
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, npgettext_lazy
-from live.context import OperationContext, Scope
-from live.errors import OperationError
-from live.operations import get
+from live.context import Scope
 
+from apps.verifactu.admin.support import ReadOnlyAdmin, SupportActions, _staff_context, said_with_counts
 from apps.verifactu.models.aeat_records import AeatRecord
 from apps.verifactu.models.audit import Event
-from apps.verifactu.models.chains import Chain, SendControl
-from apps.verifactu.models.config import Config, OwnCertificate
 from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.queries.route import config_row, waiting_of
-from base.admin import ADMIN_HUB_SESSION_KEY
-
-#: What the staff may run here: send and ask the AEAT, correct a rejection.
-STAFF_PERMISSIONS = frozenset({"verifactu.transmit_record", "verifactu.correct_record"})
 
 RESEND = _("Resend to the AEAT")
 #: A notice that joins several counts says each one in its own singular or plural: «1 aceptado, 2 rechazados», never one
@@ -64,13 +39,6 @@ RESCHEDULED = ngettext_lazy(
     "Rescheduled: %(count)s records go out with the next pass.",
     "count",
 )
-RESCHEDULE_CHAIN = _("Reschedule its queue: send with the next pass")
-CHAINS_RESCHEDULED = ngettext_lazy(
-    "Rescheduled: %(count)s chain goes out with the next pass.",
-    "Rescheduled: %(count)s chains go out with the next pass.",
-    "count",
-)
-NOTHING_WAITING = _("nothing is waiting in its queue.")
 ASK_THE_AEAT = _("Ask the AEAT (out of the queue if it already has it)")
 ASKED = _("Asked the AEAT: %(held)s, %(missing)s.")
 ASKED_COUNTS = {
@@ -99,9 +67,6 @@ ONLY_REJECTED_REGISTERED = _(
 ONLY_REJECTED_QUEUED = _(
     "only a record the AEAT rejected is corrected here; this one is still in the queue."
 )
-CHOOSE_A_HUB = _(
-    "Choose a hub first (its link in the SaaS admin): the action runs on that hub."
-)
 WHY_WAITING = _("Why it is not in the AEAT yet")
 INVOICE_PART = _("Invoice")
 CHAIN_PART = _("Hash chain")
@@ -112,168 +77,6 @@ METADATA_PART = _("Metadata")
 #: The hub chosen in the admin session while a record's page is drawn: ``why_waiting`` gets no request, and why a
 #: record waits depends on whose hub it is (ERPlora's own files ERPlora's records without an authorisation).
 _drawn_for: ContextVar[Scope | None] = ContextVar("verifactu_admin_drawn_for", default=None)
-
-
-def _staff_context(request) -> OperationContext | None:
-    """The staff member on the hub chosen in the admin session; ``None`` without one."""
-    slug = request.session.get(ADMIN_HUB_SESSION_KEY)
-    if not slug:
-        return None
-    return OperationContext(
-        scope=Scope("host", slug),
-        actor=request.user,
-        permissions=STAFF_PERMISSIONS,
-        language=getattr(request, "LANGUAGE_CODE", "en"),
-        request=request,
-    )
-
-
-def _run(ctx: OperationContext, name: str, data: dict):
-    """The operation ``name`` with ``data`` validated as its route would."""
-    operation = get(name)
-    return operation(ctx, operation.input.model_validate(data))
-
-
-def said_with_counts(sentence, counts: dict, tally: dict[str, int]) -> str:
-    """``sentence`` with each number of ``tally`` said by its own words in ``counts``, each in the singular or the
-    plural its number asks for."""
-    return str(sentence) % {key: counts[key] % {"count": number} for key, number in tally.items()}
-
-
-class ReadOnlyAdmin(admin.ModelAdmin):
-    """Every field shown, none typed; nothing added, changed or deleted."""
-
-    def get_readonly_fields(self, request, obj=None) -> tuple:
-        return tuple(field.name for field in self.model._meta.concrete_fields)
-
-    def has_add_permission(self, request, obj=None) -> bool:
-        return False
-
-    def has_change_permission(self, request, obj=None) -> bool:
-        return False
-
-    def has_delete_permission(self, request, obj=None) -> bool:
-        return False
-
-
-class SupportActions:
-    """The actions' plumbing: the staff's context or a message saying a hub is missing, and each refusal of an
-    operation told with the invoice it was about."""
-
-    def _context(self, request) -> OperationContext | None:
-        ctx = _staff_context(request)
-        if ctx is None:
-            self.message_user(request, str(CHOOSE_A_HUB), messages.ERROR)
-        return ctx
-
-    def _attempt(self, request, ctx, label: str, name: str, record_id) -> object | None:
-        try:
-            return _run(ctx, name, {"record_id": str(record_id)})
-        except OperationError as refusal:
-            self.message_user(request, f"{label}: {refusal.message}", messages.WARNING)
-            return None
-
-
-@admin.register(Config)
-class ConfigAdmin(ReadOnlyAdmin):
-    """Seen whole and never typed: the route is fixed on going live; ``live_paid`` is retired, its column only waits
-    to be dropped."""
-
-    exclude = ("live_paid",)
-    list_display = (
-        "environment",
-        "route",
-        "representation_status",
-        "hub_status",
-        "synced_at",
-    )
-
-    def get_readonly_fields(self, request, obj=None) -> tuple:
-        return tuple(name for name in super().get_readonly_fields(request, obj) if name not in self.exclude)
-
-
-@admin.register(OwnCertificate)
-class OwnCertificateAdmin(admin.ModelAdmin):
-    """Whose it is and until when; the sealed material is never a field here."""
-
-    list_display = ("holder", "holder_tax_id", "kind", "expires_at", "uploaded_at")
-    fields = (
-        "holder",
-        "holder_tax_id",
-        "kind",
-        "expires_at",
-        "uploaded_at",
-        "uploaded_by",
-    )
-    readonly_fields = fields
-
-    def has_add_permission(self, request, obj=None) -> bool:
-        return False
-
-    def has_change_permission(self, request, obj=None) -> bool:
-        return False
-
-    def has_delete_permission(self, request, obj=None) -> bool:
-        return False
-
-
-@admin.register(Chain)
-class ChainAdmin(ReadOnlyAdmin):
-    list_display = (
-        "issuer_nif",
-        "environment",
-        "sequence",
-        "last_number",
-        "anchor_source",
-        "validation_valid",
-    )
-    list_filter = ("environment",)
-    search_fields = ("issuer_nif", "last_number")
-
-
-@admin.register(SendControl)
-class SendControlAdmin(SupportActions, ReadOnlyAdmin):
-    """The AEAT's waiting time of each chain, never typed; its queue is rescheduled through the operation."""
-
-    list_display = (
-        "issuer_nif",
-        "environment",
-        "next_send_at",
-        "wait_seconds",
-        "last_sent_at",
-    )
-    actions = ["reschedule_chain"]
-
-    @admin.action(description=RESCHEDULE_CHAIN)
-    def reschedule_chain(self, request, queryset) -> None:
-        """``verifactu.contingency.retry`` on the newest record waiting in each chain: it carries the earlier ones."""
-        ctx = self._context(request)
-        if ctx is None:
-            return
-        count = 0
-        for control in queryset:
-            newest = (
-                Record.objects.filter(
-                    issuer_nif=control.issuer_nif,
-                    environment=control.environment,
-                    status__in=Record.UNSENT,
-                )
-                .order_by("-sequence")
-                .first()
-            )
-            if newest is None:
-                self.message_user(
-                    request, f"{control}: {NOTHING_WAITING}", messages.WARNING
-                )
-                continue
-            out = self._attempt(
-                request, ctx, str(control), "verifactu.contingency.retry", newest.id
-            )
-            count += out is not None
-        if count:
-            self.message_user(
-                request, CHAINS_RESCHEDULED % {"count": count}, messages.SUCCESS
-            )
 
 
 class WaitReasonFilter(admin.SimpleListFilter):

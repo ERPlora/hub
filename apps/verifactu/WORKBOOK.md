@@ -1181,7 +1181,8 @@ que manda la cuenta (`verifactu.sync_config`) no es de ningún papel: solo del s
 
 `apps.py`, `models/` (`config.py`: `Config` y `OwnCertificate`; `chains.py`: `Chain` y `SendControl`; `records.py`:
 `Record`; `audit.py`: `Event`; `aeat_records.py`: `AeatRecord`), `migrations/`,
-`schemas/`, `services/`, `queries/`, `api.py`, `live.py`, `events.py`, `admin.py`, `locale/`,
+`schemas/`, `services/`, `queries/`, `api.py`, `live.py`, `events.py`, `admin/` (lo común en `support.py`, y las
+páginas en `config.py`, `chains.py` y `records.py`, como en `models/`), `locale/`,
 `frontend/` y, puros y sin ORM: `chain.py` (formatos, huella, QR), `envelope.py` (el XML: `RegistroAlta`,
 `RegistroAnulacion`, el sobre y la consulta), `xsd.py` (validación con los esquemas de `xsd/`), `aeat.py`
 (lectura de las respuestas de la AEAT y de la consulta), `gateway.py` (cliente de la pasarela del SaaS),
