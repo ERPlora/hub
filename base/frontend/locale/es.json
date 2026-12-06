@@ -311,6 +311,7 @@
         "noMatch": "Ninguna plantilla coincide con tu búsqueda.",
         "loadError": "No se han podido cargar las plantillas ahora mismo. Puedes importar un archivo igualmente.",
         "use": "Usar plantilla",
+        "description": "Descripción",
         "language": "Idioma",
         "country": "País",
         "version": "Versión",

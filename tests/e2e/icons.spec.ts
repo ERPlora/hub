@@ -5,7 +5,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
 import { A, login, psql, record, shot, shown, uniqueName } from './helpers';
-import { createItem, type Item, listReady } from './demo-items';
+import { chooseColumn, createItem, type Item, listReady, openRow } from './demo-items';
 import { openApps } from './topbar';
 
 const ICONIFY_HOSTS = /iconify\.design|simplesvg\.com|unisvg\.com|iconify/i;
@@ -96,8 +96,8 @@ test('every visible ion-icon paints a sized SVG; no Iconify request, no icon URL
   const item = mine[0];
   const all: IconState[] = [];
 
-  // Desktop: the shell's topbar (back, apps, user), the list toolbar (search, choosers, segment,
-  // «New item»), the pager (10 per page), the cards and the empty state of a search with no results.
+  // Desktop: the shell's topbar (back, apps, user), the list toolbar (search, choosers, «New item»), the pager (10 per
+  // page), «Columns» with a column sent under the rows, a row opened and the empty state of a search with no results.
   await page.goto('/demo/items');
   await listReady(page);
   await page.waitForTimeout(500);
@@ -107,10 +107,14 @@ test('every visible ion-icon paints a sized SVG; no Iconify request, no icon URL
   await expect(shown(page).locator('[data-testid=demo-items-page-next]')).toBeVisible();
   all.push(...(await icons(page, 'list pager')));
   await page.screenshot({ path: shot('icons--list-1280') });
-  await shown(page).locator('[data-testid=demo-items-view-cards]').click();
-  await expect(shown(page).locator('ion-card[data-testid=demo-items-row]').first()).toBeVisible();
-  all.push(...(await icons(page, 'cards')));
-  await shown(page).locator('[data-testid=demo-items-view-table]').click();
+  await shown(page).locator('[data-testid=demo-items-columns]').click();
+  await expect(page.locator('[data-testid=demo-items-columns-modal]')).toBeVisible();
+  all.push(...(await icons(page, 'column chooser')));
+  await page.locator('[data-testid=demo-items-columns-close]').click();
+  await chooseColumn(page, 'updated_at');
+  await openRow(page, shown(page).locator('[data-testid=demo-items-row]').first());
+  all.push(...(await icons(page, 'opened row')));
+  await chooseColumn(page, 'automatic');
   await shown(page).locator('[data-testid=demo-items-search] input').fill('zz-no-such-item-zz');
   await expect(shown(page).locator('[data-testid=demo-items-empty]')).toBeVisible();
   await page.waitForTimeout(300);

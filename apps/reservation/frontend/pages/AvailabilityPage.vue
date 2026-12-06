@@ -5,8 +5,8 @@
 //   blocks above, and per slot (live `reservation.availability.day`, the gate's own count) Slot, Reserved,
 //   Max, Guests and Available — a full one dimmed with «Full» (OpenTable, Resy: visible, not hidden), one
 //   that starts with the business closed marked «Outside opening hours».
-// - Time slots: the live `reservation.time_slot.list` — Day, From, To, Max, Max guests; «Add slot» and
-//   «Remove» (asks first) for whoever may change them.
+// - Time slots: the live `reservation.time_slot.list` — Day («Thursday · 8:00 PM»), To, Max, Max guests; «Add slot»
+//   and «Remove» (asks first) for whoever may change them.
 // - Blocked dates: the live `reservation.blocked_date.list` — Date, Reason, Full day (or its hours);
 //   «Add blocked date» and «Remove» (asks first).
 import {
@@ -90,11 +90,11 @@ const blocksLine = computed(() =>
 
 // The slots go by their start, as the server gives them: no sorting, as the old occupancy table.
 const occupancyColumns = computed<DataTableColumn<SlotLoadOut>[]>(() => [
-  { key: 'slot', label: t('reservation.availability.columns.slot'), cell: 'slot', priority: 1, sortable: false },
-  { key: 'reserved', label: t('reservation.availability.columns.reserved'), align: 'right', cell: 'reserved', sortable: false },
-  { key: 'max_reservations', label: t('reservation.availability.columns.max'), align: 'right', cell: 'max', sortable: false },
-  { key: 'covers', label: t('reservation.availability.columns.covers'), align: 'right', cell: 'covers', sortable: false },
-  { key: 'available', label: t('reservation.availability.columns.available'), align: 'right', cell: 'available', sortable: false },
+  { key: 'slot', label: t('reservation.availability.columns.slot'), cell: 'slot', sortable: false },
+  { key: 'reserved', label: t('reservation.availability.columns.reserved'), align: 'right', priority: 2, cell: 'reserved', sortable: false },
+  { key: 'max_reservations', label: t('reservation.availability.columns.max'), align: 'right', priority: 4, cell: 'max', sortable: false },
+  { key: 'covers', label: t('reservation.availability.columns.covers'), align: 'right', priority: 3, cell: 'covers', sortable: false },
+  { key: 'available', label: t('reservation.availability.columns.available'), align: 'right', priority: 1, cell: 'available', sortable: false },
 ]);
 
 // ── Time slots ──────────────────────────────────────────────────────────────────────────────────
@@ -120,22 +120,23 @@ const slotColumns = computed<DataTableColumn<TimeSlotOut>[]>(() => [
     key: 'day_of_week',
     label: t('reservation.availability.columns.day'),
     sortable: true,
-    format: (_, row) => t(weekdayKey(row.day_of_week)),
+    format: (_, row) => `${t(weekdayKey(row.day_of_week))} · ${time(row.start_time)}`,
     filter: { type: 'select', options: WEEKDAYS.map((name, index) => ({ value: String(index), label: t(`reservation.weekday.${name}`) })) },
   },
-  { key: 'start_time', label: t('reservation.availability.columns.from'), sortable: true, format: (_, row) => time(row.start_time) },
-  { key: 'end_time', label: t('reservation.availability.columns.to'), sortable: true, format: (_, row) => time(row.end_time) },
+  { key: 'end_time', label: t('reservation.availability.columns.to'), sortable: true, priority: 1, format: (_, row) => time(row.end_time) },
   {
     key: 'max_reservations',
     label: t('reservation.availability.columns.maxReservations'),
     sortable: true,
     align: 'right',
+    priority: 2,
     format: (_, row) => String(row.max_reservations),
   },
   {
     key: 'max_covers',
     label: t('reservation.availability.columns.maxCovers'),
     align: 'right',
+    priority: 3,
     format: (_, row) => (row.max_covers === null ? t('reservation.availability.noLimit') : String(row.max_covers)),
   },
 ]);
@@ -175,6 +176,7 @@ const blockedColumns = computed<DataTableColumn<BlockedDateOut>[]>(() => [
     key: 'is_full_day',
     label: t('reservation.availability.columns.hours'),
     sortable: true,
+    priority: 2,
     format: (_, row) => hoursOf(row),
     filter: {
       type: 'select',

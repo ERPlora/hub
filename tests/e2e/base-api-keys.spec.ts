@@ -23,6 +23,7 @@ import {
   signedInSpanish,
   untilStill,
 } from './helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 
@@ -136,12 +137,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     expect(key!.created_by).toMatch(/^[^@]+$/);
     const row = shown(page).locator('[data-testid="api-keys-row"]').filter({ hasText: name });
     await expect(row).toBeVisible();
-    await expect(row.locator('[data-testid="api-keys-scopes"]')).toHaveText('Inventory R');
-    await expect(row).toContainText('Created by');
-    await expect(row).toContainText(key!.created_by);
-    await expect(row).toContainText('Active');
-    await expect(row).toContainText(`${key!.prefix}…`);
-    await expect(row).toContainText('30/min');
+    // In the row, or under it where a column does not fit.
+    await expectInOpenedRow(page, row, async (opened) => {
+      await expect(opened.locator('[data-testid="api-keys-scopes"]')).toHaveText('Inventory R', ONE_LOOK);
+      for (const text of [key!.created_by, 'Active', `${key!.prefix}…`, '30/min']) await expect(opened.getByText(text, { exact: true })).toBeVisible(ONE_LOOK);
+    });
     await snap(page, 'BASE-F89', width);
 
     // The key opens what it may do, with no session at all: it reads Inventory, writes nothing there and opens no
@@ -170,8 +170,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await dialog(page, 'api-key-revoke-submit').click();
     await expect(dialog(page, 'api-key-revoke')).toBeHidden();
     await expect(toastSaying(page, `“${name}” revoked.`)).toBeVisible();
-    await expect(row).toContainText('Revoked');
-    await expect(shown(page).locator(`[data-testid^="api-keys-row-${id}-"]`)).toHaveCount(0);
+    await expectInOpenedRow(page, row, (opened) => expect(opened.getByText('Revoked', { exact: true })).toBeVisible(ONE_LOOK));
+    // No action left: the arrow that opens the row on a phone is no action.
+    await expect(shown(page).locator(`[data-testid^="api-keys-row-${id}-"]:not([data-testid$="-expand"])`)).toHaveCount(0);
     expect(await readWith(outside, second)).toBe(401);
     await snap(page, 'BASE-F88', width);
 

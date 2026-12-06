@@ -22,12 +22,13 @@ const when = (iso: string) =>
   new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
-  { key: 'at', label: t('base.system.log.columns.at'), format: (_, row) => when(row.at), minWidth: '11rem' },
+  { key: 'at', label: t('base.system.log.columns.at'), format: (_, row) => when(row.at), minWidth: '10rem' },
   {
     key: 'level',
     label: t('base.system.log.columns.level'),
     cell: 'level',
-    minWidth: '8rem',
+    // «Información», the longest level, in its pill.
+    minWidth: '6.5rem',
     sortValue: (row) => LEVELS.indexOf(row.level),
     filter: { type: 'select', options: LEVELS.map((value) => ({ value, label: t(`base.system.log.levels.${value}`) })) },
   },

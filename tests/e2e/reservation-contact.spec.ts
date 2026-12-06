@@ -60,12 +60,13 @@ for (const viewport of FLOW_VIEWPORTS) {
       const row = await guestRowInTheBook(page, { ahead: AHEAD, day: DAY }, GUEST);
       await expect(row).toBeVisible();
       if (viewport.width >= 1440) {
-        await expect(shown(page).locator('[role=columnheader]', { hasText: 'Phone' })).toHaveCount(1);
+        await expect(shown(page).getByRole('columnheader', { name: 'Phone' })).toHaveCount(1);
         await expect(row.getByText(painted(NATIONAL))).toBeVisible();
       }
       await capture(page, `reservation-contact-book-${viewport.label}`);
 
-      await row.click();
+      // A tap on the guest opens the reservation (the middle of a phone's row is its arrow).
+      await row.locator('th').click();
       const form = page.locator('[data-testid=reservation-form]');
       const phone = form.locator('[data-testid=reservation-form-guest_phone] input');
       await expect(phone).toHaveValue(`+34${NATIONAL}`);

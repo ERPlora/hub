@@ -7,6 +7,7 @@ import { type Browser, expect, type Locator, type Page, test } from '@playwright
 import { bellSays, bellTotal, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
 import { expectTextClearOfLabel } from './field-labels';
 import { A, horizontalOverflow, hostPage, psql, shot, shown, THREE_SIZES, untilStill } from './helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 
 /** What the run plants carries it in its payload, so it goes after. */
 const TAG = 'e2e-base-system';
@@ -161,9 +162,13 @@ for (const { label, ...viewport } of THREE_SIZES) {
       plantFailed('a', 'Conflict: Set up the issuer first.');
       await page.goto(`${A}/system#logs`);
       await expect(testid(page, 'tab-logs')).toHaveClass(/segment-button-checked/);
-      // What happened is on the screen at every size, never pushed past its right edge (a phone gets cards).
-      await expect(shown(page).getByText('Invoicing could not take it: it is in Failed events.').first()).toBeInViewport();
-      await expect(shown(page).locator('[data-testid="system-log-level"]', { hasText: 'Error' }).first()).toBeVisible();
+      // What happened is on the screen at every size, never pushed past its right edge: on a phone, under its row.
+      const errorLevel = page.locator('[data-testid="system-log-level"]', { hasText: 'Error' });
+      await expect(shown(page).locator(errorLevel).first()).toBeVisible();
+      const failed = shown(page).locator('tr.data-table__row', { has: errorLevel }).first();
+      await expectInOpenedRow(page, failed, (opened) =>
+        expect(opened.getByText('Invoicing could not take it: it is in Failed events.').first()).toBeInViewport(ONE_LOOK),
+      );
       await snap(page, 'BASE-G90', width);
 
       // The old `#backups` is no tab any more: Settings › Data.

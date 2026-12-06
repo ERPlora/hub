@@ -88,10 +88,10 @@ On top, the business's name and "Today" with the long date. Below, in this order
   invoicing, with "View all" and "Show less". When nothing is left: "Your business is ready".
 
 ### Home · Activity
-<!-- from WORKBOOK.md sha256:156a3e1e3dcb -->
+<!-- from WORKBOOK.md sha256:989ccb84bea5 -->
 The table of the latest sales: "Date", "Sale", "Customer", "Method", "Amount" and "Status", with
-"Search activity…", the filters funnel (method and status), the order, the cards view and "Columns". It
-also opens with the Home's link ending in #actividad.
+"Search activity…", the filters funnel (method and status), the order and "Columns". On the phone the date
+and the amount stay; the rest shows when the row is opened with its arrow. It also opens with the Home's link ending in #actividad.
 
 ### The bell
 <!-- from WORKBOOK.md sha256:0a2c21fb32cc -->
@@ -163,12 +163,13 @@ own ("Set up VeriFactu"). To whoever cannot set it up it says, with no buttons, 
 up.". It goes by itself as soon as the step is done, on any device.
 
 ### Apps
-<!-- from WORKBOOK.md sha256:01594a5ed527 -->
+<!-- from WORKBOOK.md sha256:322e8d1b6991 -->
 From "Apps" in the side menu. Three tabs at the bottom: "My apps" (the apps the business has running), "Add
 apps" (every ERPlora app) and "Paid" (the ones subscribed to separately). At the top, how many apps the business has
 turned on and how many of the ones its plan allows it has chosen: "27 apps turned on · 17 of 20 in your plan".
-Each tab, a table (or cards) with its search, the filters funnel, the order and "Columns": "App" (icon and name),
-"Category" and "Status"; in "Add apps" and "Paid", also "Description", "Price" and "Comes with". "Open" on the
+Each tab, a table with its search, the filters funnel, the order and "Columns": "App" (icon and name),
+"Category" and "Status"; in "Add apps" and "Paid", also "Description", "Price" and "Comes with". On the phone the
+app and its switch stay; the rest shows when the row is opened with its arrow. "Open" on the
 row of an app the person can open and, for whoever runs the business, "Turn on" or "Turn off".
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
@@ -204,13 +205,14 @@ issuer.
 The "Printing" tab: a single row, "Printers and ticket", which opens the Printing app.
 
 ### Settings · Data and backups
-<!-- from WORKBOOK.md sha256:770c39732050 -->
+<!-- from WORKBOOK.md sha256:680c3f437e08 -->
 The "Data and backups" tab of "Settings", the last one, after "General", "Business" and "Printing". On top, a
 selector with "Import" (what opens), "Export" and "Reset";
 the one chosen stays in the link, so it can be shared and Back leaves Settings.
 
-- **Import**: "Choose what to load", with "Upload from file" and the templates as cards or as a list, with
-  "Search templates"; each with its language, its country, its version, what it brings and "Use template".
+- **Import**: "Choose what to load", with "Upload from file" and the table of the templates, with
+  "Search templates"; each with its description, its language, its country, its version, what it brings and "Use
+  template".
   Then "Review what it brings" and the "Import report".
 - **Export**: the file's name and language, "What is this file for?", the apps with their "App" and "Data"
   boxes, and "Export".
@@ -235,8 +237,8 @@ version, without stopping the service: there is nothing to install.
 One card per notice between apps that ran out of retries, with "Resend" and "Discard"; on top, "Resend all".
 
 ### System · Logs
-<!-- from WORKBOOK.md sha256:37864d197fa7 -->
-"Event log": the "Time", "Level" and "Event" table (on a phone, one card per event), with "Search event…" and the
+<!-- from WORKBOOK.md sha256:902afe85273a -->
+"Event log": the "Time", "Level" and "Event" table (on a phone, the time and the level; the event, when the row opens), with "Search event…" and the
 level filter.
 
 ### Access
@@ -294,10 +296,10 @@ extension always shows whole; on a phone, the size and the date go under the nam
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
 ### Employees · Staff
-<!-- from WORKBOOK.md sha256:976a92f8783f -->
+<!-- from WORKBOOK.md sha256:131bdc1ace27 -->
 What "Employees" in the side menu opens: the first tab at the bottom, "Staff", with the plan's places, "Invite on
 erplora.com" for whoever runs the business (in the installed app, in the device's browser; the Google Play copy does not have it), "People are invited, given a role and removed on erplora.com, in
-“Members” of the business." and the table of people (on a phone, a card per person). The other tabs: "Roles" and,
+“Members” of the business." and the table of people (on a phone, each person and their status; the rest, when the row opens). The other tabs: "Roles" and,
 only for whoever runs the business, "API keys" and "Approvals"; each one in the address, so "Back" leaves
 Employees.
 
@@ -929,14 +931,14 @@ arrives then. A device without a connection gets it when it reconnects.
 Involved: HUBS-F26, HUBS-F27, HUBS-F28, BASE-F118, BASE-F128, BASE-F130
 
 ### BASE-F14 See the business's apps
-<!-- from WORKBOOK.md sha256:a72cf9842bfe -->
+<!-- from WORKBOOK.md sha256:229f765e0cdd -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Apps
 Steps:
   1. They tap "Apps" in the side menu. It opens on the "My apps" tab; "Add apps" and "Paid" have their own
      address too, which can be linked.
-  2. While the list arrives: "Loading your apps…". Then one row (or one card, as chosen) for each app the
+  2. While the list arrives: "Loading your apps…". Then one row for each app the
      business has running, with its icon and its name, its "Category" and its "Status" ("Active"). An app the
      business's country requires also shows, next to its status, "Mandatory in Spain" (or the business's country):
      Taxes in every country, VeriFactu in Spain. A business just signed up already has Taxes here,
@@ -1255,19 +1257,18 @@ passes. A demo business has every app, the paid ones too, to try them.
 Involved: APPS-F07
 
 ### BASE-F29 Choose a template of the catalogue to import
-<!-- from WORKBOOK.md sha256:4448bae183d4 -->
+<!-- from WORKBOOK.md sha256:9e0d6fe11b70 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
 Steps:
   1. Open "Settings" in the side menu; in "Data and backups", "Import" is what opens, with "Choose what to load". A
      template fills your apps with its data — a menu, services, tables — ready to use.
-  2. While they arrive, "Loading templates…". Then one card per template: its name as the title, its
-     description and each datum on its own line with the icon that says what it is: the language and the
-     country by name, the version in words ("Version 1") and what it brings (how many categories, products,
-     services, areas, tables or customer groups and tags). In the list view, one row per template with those data in their columns
-     "Language", "Country", "Version" and "It brings". First those of the business's country and, among them,
-     those in the person's language.
+  2. While they arrive, "Loading templates…". Then one row per template: its name, its "Description", its
+     "Language" and its "Country" by name, the "Version" in words ("Version 1") and what "It brings" (how many
+     categories, products, services, areas, tables or customer groups and tags). On the phone the name and the
+     language stay; the rest shows when the row is opened with its arrow. First those of the business's country and,
+     among them, those in the person's language.
   3. "Search templates" searches by the name, the description or the apps it brings.
   4. Tap "Use template" on the one that fits: the button spins while it is read and "Review what it brings"
      opens.
@@ -1672,7 +1673,7 @@ try again." with "Retry".
 Involved: BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
-<!-- from WORKBOOK.md sha256:26d21a9b6230 -->
+<!-- from WORKBOOK.md sha256:119e15022993 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Logs
@@ -1681,8 +1682,8 @@ Steps:
   2. They see the last 50 events between the business's apps, newest first, with "Time", "Level" ("Info",
      "Warning" or "Error", in a pill) and "Event": its name, the app that recorded it and what happened to it in
      their language (delivered, waiting, in "Failed events"…). Never what it carried.
-  3. They search with "Search event…", filter by level and go 20 at a time. On a phone, each event is a card
-     headed by its time.
+  3. They search with "Search event…", filter by level and go 20 at a time. On a phone, each event keeps its time and
+     its level in sight, and what happened shows whole when the row is opened.
   4. The log gets up to date by itself when a notice fails, is resent or is discarded; the rest, when the tab
      opens again.
 In: the last events of this business, never another's.
@@ -2580,12 +2581,12 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:58cb08c8f9c7 -->
+<!-- from WORKBOOK.md sha256:3a38527acc66 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
 Steps:
-  1. In **Employees › Staff**, a row per person (on a phone, a card): **User** (with "You" on one's own; in a row, a
+  1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (with "You" on one's own; in a row, a
      name that does not fit is cut and shows whole on hovering over it), **Email** (only for whoever sees the team's
      contact details: owner, administrator and manager), **Role** (the accountancy firm, the last one), **Access** and
      **Status**.
@@ -2599,14 +2600,14 @@ If it fails: "The people of this business could not be loaded." with "Retry".
 Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119
 
 ### BASE-F82 See the business's roles and what each one allows
-<!-- from WORKBOOK.md sha256:b77070289971 -->
+<!-- from WORKBOOK.md sha256:3357e1cc9a59 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Roles; Employees · Roles · What it allows
 Steps:
   1. In **Employees › Roles**, the roles of this business. Each person gets one when invited on erplora.com, and
      it is changed there.
-  2. A row per role (on a phone, a card): "Owner", "Administrator", "Manager", "Employee" and "Accountant", with
+  2. A row per role (on a phone, the role and how many people have it; the rest, when the row opens): "Owner", "Administrator", "Manager", "Employee" and "Accountant", with
      "Basic", how many people have it and how many permissions it gives. They are erplora.com's basic roles:
      each app brings what it gives each basic role in it, and an app may bring a basic role of its own when its
      features call for it. Below them, by their name, the business's own roles, with "Custom": whoever
@@ -2841,7 +2842,7 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:e41632bfb621 -->
+<!-- from WORKBOOK.md sha256:99608837f44a -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
@@ -2849,17 +2850,17 @@ Steps:
   1. In **Employees › Approvals** (the tab exists only for whoever runs the business), each action that can need a
      manager's approval: who did it, who approved it and with what. Nobody, not even an administrator, can edit or
      delete it.
-  2. A row per action, the latest first: "When", "Action" (in words and in their language; with the figures of what was
-     done, when the app gives them: an approval nobody used did nothing and has no figures), "Approved by", "Who" (who
+  2. A row per action, the latest first: "Action" (in words and in their language; with the figures of what was done,
+     when the app gives them: an approval nobody used did nothing and has no figures), "When", "Approved by", "Who" (who
      did it, or asked to), "With" ("PIN", "Badge" or "Their role") and "State" ("Done", or "Not done" if the approval
-     was not used).
+     was not used). On the phone the action and when stay; the rest, when the row is opened with its arrow.
   3. Those done by somebody whose role allows it, by themselves, show too: the manager who voids a sale or gives a
      discount above the maximum, the owner, whoever has it "Allowed" in a role of the business's own, and the same
      asked of the assistant, with whoever said yes. They say "Their role" in "With" and leave "Approved by"
      empty. A row per action: one that was refused or failed does not show, nor the retry of one already done, nor one
      that changed nothing, nor what the system or an automation does.
   4. They search with "Search by person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
-     "When" (a day or a few days in a row), "Action" (the ones on the record, each once and without figures), "With"
+     "Action" (the ones on the record, each once and without figures), "When" (a day or a few days in a row), "With"
      and "State".
   5. "Export CSV" downloads a file with the actions the search and the filters keep, also the older ones the list no
      longer shows (the last 500), with the same columns in their language; meanwhile it says "Exporting…".

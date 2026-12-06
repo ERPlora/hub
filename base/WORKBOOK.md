@@ -100,8 +100,8 @@ Arriba, el nombre del negocio y «Hoy» con la fecha larga. Debajo, en este orde
 
 ### Inicio · Actividad
 La tabla de las últimas ventas: «Fecha», «Venta», «Cliente», «Método», «Importe» y «Estado», con
-«Buscar actividad…», el embudo de filtros (método y estado), el orden, la vista de tarjetas y «Columnas».
-Se abre también con el enlace del Inicio terminado en #actividad.
+«Buscar actividad…», el embudo de filtros (método y estado), el orden y «Columnas». En el teléfono quedan la fecha
+y el importe; lo demás se ve al abrir la fila con su flecha. Se abre también con el enlace del Inicio terminado en #actividad.
 
 ### La campana
 Arriba a la derecha, la última de la barra, después de «Mis apps», de los destellos del asistente y, en la aplicación
@@ -167,8 +167,9 @@ tiene que configurar un administrador.». Se va solo en cuanto el paso queda hec
 Desde «Apps» en el menú lateral. Tres pestañas abajo: «Mis apps» (las apps que el negocio tiene en marcha),
 «Añadir apps» (todas las apps de ERPlora) y «De pago» (las que se contratan aparte). Arriba, cuántas apps tiene
 activadas el negocio y cuántas de las que deja su plan ha elegido: «27 apps activadas · 17 de 20 de tu plan».
-Cada pestaña, una tabla (o tarjetas) con su buscador, el embudo de filtros, el orden y «Columnas»: «App» (icono y
-nombre), «Categoría» y «Estado»; en «Añadir apps» y «De pago», además «Descripción», «Precio» y «Viene con».
+Cada pestaña, una tabla con su buscador, el embudo de filtros, el orden y «Columnas»: «App» (icono y
+nombre), «Categoría» y «Estado»; en «Añadir apps» y «De pago», además «Descripción», «Precio» y «Viene con». En el
+teléfono quedan la app y su interruptor; lo demás se ve al abrir la fila con su flecha.
 «Abrir» en la fila de una app que la persona puede abrir y, para quien administra, «Activar» o «Desactivar».
 «De pago» y «Precio» solo salen si alguna app se contrata aparte; hoy ninguna: todas van en todos los planes.
 
@@ -203,8 +204,8 @@ La pestaña «Datos y copias» de «Ajustes», la última, tras «General», «N
 con «Importar» (lo que se abre), «Exportar» y
 «Restablecer»; lo elegido queda en el enlace, así que se puede compartir y Atrás sale de Ajustes.
 
-- **Importar**: «Elige qué cargar», con «Subir desde archivo» y las plantillas en tarjetas o en lista, con
-  «Buscar plantillas»; cada una con su idioma, su país, su versión, lo que trae y «Usar plantilla». Después,
+- **Importar**: «Elige qué cargar», con «Subir desde archivo» y la tabla de las plantillas, con
+  «Buscar plantillas»; cada una con su descripción, su idioma, su país, su versión, lo que trae y «Usar plantilla». Después,
   «Revisa lo que trae» y el «Informe de la importación».
 - **Exportar**: el nombre y el idioma del archivo, «¿Para qué es este archivo?», las apps con sus casillas
   «App» y «Datos», y «Exportar».
@@ -228,7 +229,7 @@ versión nueva, sin cortar el servicio: no hay nada que instalar.
 Una tarjeta por aviso entre apps que agotó sus reintentos, con «Reenviar» y «Descartar»; arriba, «Reenviar todos».
 
 ### Sistema · Registros
-«Registro de eventos»: la tabla «Hora», «Nivel» y «Evento» (en el móvil, una tarjeta por suceso), con «Buscar
+«Registro de eventos»: la tabla «Hora», «Nivel» y «Evento» (en el móvil, la hora y el nivel; el evento, al abrir la fila), con «Buscar
 evento…» y el filtro de nivel.
 
 ### Acceso
@@ -281,7 +282,7 @@ Pulsar un archivo lo abre en el visor, con su nombre, «Descargar» y «Cerrar»
 ### Empleados · Personal
 Lo que se abre con «Empleados» en el menú lateral: la primera pestaña de abajo, «Personal», con las plazas del plan,
 «Invitar en erplora.com» para quien administra (en la app instalada, en el navegador del dispositivo; en la de Google Play no está), «Las personas se invitan, se les cambia el rol y se quitan en
-erplora.com, en «Miembros» del negocio.» y la tabla de personas (en el móvil, una tarjeta por persona). Las otras
+erplora.com, en «Miembros» del negocio.» y la tabla de personas (en el móvil, cada persona y su estado; lo demás, al abrir la fila). Las otras
 pestañas: «Roles» y, solo para quien administra, «API keys» y «Aprobaciones»; cada una en la dirección, así que
 «Atrás» sale de Empleados.
 
@@ -883,7 +884,7 @@ Pantalla: Apps
 Pasos:
   1. Pulsa «Apps» en el menú lateral. Se abre en la pestaña «Mis apps»; «Añadir apps» y «De pago» tienen
      también su dirección, que se puede enlazar.
-  2. Mientras llega la lista: «Cargando tus apps…». Después, una fila (o una tarjeta, a elegir) por cada app que
+  2. Mientras llega la lista: «Cargando tus apps…». Después, una fila por cada app que
      el negocio tiene en marcha, con su icono y su nombre, su «Categoría» y su «Estado» («Activa»). Una app que el
      país del negocio exige lleva además, junto a su estado, «Obligatoria en España» (o el país del negocio): Impuestos
      en todos, VeriFactu en España. Un negocio recién dado de alta ya tiene Impuestos aquí, «Activa»: nace
@@ -1197,12 +1198,11 @@ Pantalla: Ajustes · Datos y copias (Importar)
 Pasos:
   1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre, con «Elige qué cargar».
      Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
-  2. Mientras llegan, «Cargando plantillas…». Después, una tarjeta por plantilla: su nombre de título, su
-     descripción y cada dato en su línea con el icono que dice qué es: el idioma y el país por su nombre, la
-     versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas, mesas o
-     grupos y etiquetas de clientes).
-     Con la vista de lista, una fila por plantilla con esos datos en sus columnas «Idioma», «País», «Versión» y
-     «Trae». Primero las del país del negocio y, dentro, las del idioma de la persona.
+  2. Mientras llegan, «Cargando plantillas…». Después, una fila por plantilla: su nombre, su «Descripción», su
+     «Idioma» y su «País» por su nombre, la «Versión» en palabras («Versión 1») y lo que «Trae» (cuántas categorías,
+     productos, servicios, zonas, mesas o grupos y etiquetas de clientes). En el teléfono quedan el nombre y el idioma;
+     lo demás se ve al abrir la fila con su flecha. Primero las del país del negocio y, dentro, las del idioma de la
+     persona.
   3. «Buscar plantillas» busca por el nombre, la descripción o las apps que trae.
   4. Pulsa «Usar plantilla» en la que le sirva: el botón gira mientras se lee y se abre «Revisa lo que
      trae».
@@ -1609,8 +1609,8 @@ Pasos:
   2. Ve los 50 últimos sucesos entre las apps del negocio, el más reciente primero, con «Hora», «Nivel»
      («Información», «Aviso» o «Error», en una pastilla) y «Evento»: su nombre, la app que lo anotó y qué ha pasado
      con él en su idioma (entregado, esperando, en «Eventos caídos»…). Nunca lo que llevaba dentro.
-  3. Busca con «Buscar evento…», filtra por nivel y va de 20 en 20. En el móvil, cada suceso es una tarjeta
-     encabezada por su hora.
+  3. Busca con «Buscar evento…», filtra por nivel y va de 20 en 20. En el móvil, cada suceso deja a la vista su hora
+     y su nivel, y lo que pasó se ve entero al abrir la fila.
   4. El registro se pone al día solo cuando un aviso cae, se reenvía o se descarta; lo demás, al volver a abrir la
      pestaña.
 Entra: los últimos sucesos de este negocio, nunca los de otro.
@@ -2477,7 +2477,7 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Personal
 Pasos:
-  1. En **Empleados › Personal**, una fila por persona (en el móvil, una tarjeta): **Usuario** (con «Tú» en la suya; en
+  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (con «Tú» en la suya; en
      una fila, un nombre que no cabe se corta y sale entero al pasar por encima), **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (la gestoría, la última), **Acceso** y
      **Estado**.
@@ -2497,7 +2497,7 @@ Pantalla: Empleados · Roles; Empleados · Roles · Qué permite
 Pasos:
   1. En **Empleados › Roles**, los roles de este negocio. Cada persona recibe uno al invitarla en erplora.com, y
      allí se cambia.
-  2. Una fila por rol (en el móvil, una tarjeta): «Propietario», «Administrador», «Encargado», «Empleado» y
+  2. Una fila por rol (en el móvil, el rol y cuántas personas lo tienen; lo demás, al abrir la fila): «Propietario», «Administrador», «Encargado», «Empleado» y
      «Gestoría», con «Básico», cuántas personas lo tienen y cuántos permisos da. Son los roles básicos de erplora.com:
      cada app aporta lo que da a cada rol básico en ella, y una app puede traer un rol básico propio cuando su
      funcionalidad lo pida. Debajo, por su nombre, los roles propios del negocio, con «Propio»: quien
@@ -2727,17 +2727,17 @@ Pasos:
   1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra), cada acción que puede necesitar la
      autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede
      editarlo ni borrarlo.
-  2. Una fila por acción, la última primero: «Cuándo», «Acción» (en palabras y en su idioma; con las cifras de lo que
-     se hizo, cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Autorizado por»,
+  2. Una fila por acción, la última primero: «Acción» (en palabras y en su idioma; con las cifras de lo que se hizo,
+     cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Cuándo», «Autorizado por»,
      «Quién» (quien la hizo, o la pidió), «Con» («PIN», «Placa» o «Su rol») y «Estado» («Hecha», o «Sin hacer» si la
-     aprobación no se usó).
+     aprobación no se usó). En el teléfono quedan la acción y cuándo; lo demás, al abrir la fila con su flecha.
   3. Las que hizo por su cuenta alguien a quien su rol se lo permite salen también: el encargado que anula una venta o da
      un descuento por encima del máximo, el propietario, quien lo tiene «Permitido» en su rol propio y lo
      mismo pedido al asistente, con quien dijo que sí. Dicen «Su rol» en «Con» y dejan vacío «Autorizado
      por». Una fila por acción: no sale la que se rechazó o falló, ni el reintento de una que ya se hizo, ni la que no
      cambió nada, ni lo que hace el sistema o una automatización.
   4. Busca con «Buscar por persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
-     «Cuándo» (un día o unos días seguidos), «Acción» (las que hay en el registro, cada una una vez y sin cifras),
+     «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
   5. «Exportar CSV» descarga un archivo con las acciones que dejan la búsqueda y los filtros, también las más antiguas
      que la lista ya no enseña (las 500 últimas), con las mismas columnas en su idioma; mientras tanto dice
@@ -4886,7 +4886,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   va a la consola y de ahí a CloudWatch (`config/settings/observability.py` `LOGGING`). Tests: `base/tests/test_error_report.py`,
   `base/frontend/lib/error-report.test.ts`.
 - Pantalla: `SystemPage.vue` con `SystemUsage.vue`, `SystemRelease.vue`, `FailedEvents.vue` (descartar en
-  `ConfirmDialog` con motivo; reenviar todos con `confirm`) y `SystemLog.vue` (`DataTable` con tarjetas en el móvil).
+  `ConfirmDialog` con motivo; reenviar todos con `confirm`) y `SystemLog.vue` (`DataTable`; en el móvil, la hora y el nivel, y el evento al abrir la fila).
   e2e: `tests/e2e/base-system.spec.ts` (tres tamaños, dos hubs, campana → `#events`).
 
 - **Ajustes del negocio (BASE-F48…F51).** `base.business.get` (`GET /api/business`, `base.view_home`,

@@ -1,13 +1,14 @@
 // Kitchen → Tickets (WORKBOOK «Pantallas · Comandas»; KITCHEN-F21 to F23): every ticket, newest first, 50 a
-// page: Ticket (its full number), Destination, Type, Priority, Status, Dishes, Total and Sent; «Search
-// ticket or destination…», filters by type, priority and status, table or cards. Row actions only for
+// page: Ticket (its short number and destination), Type, Priority, Status, Dishes, Total and Sent; «Search
+// ticket or destination…», filters by type, priority and status. Row actions only for
 // whoever may and only when the status allows: Fire, Ready, Served, Recall, Reprint and Cancel (asks
 // first, with an optional reason). A row opens its detail; «New ticket» opens the form.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { cardIcons, switchToCards } from '../../../../base/frontend/__tests__/data-table-cards';
+import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import { business, NOW, POLISH, row, SETTINGS } from '../__tests__/kitchen';
 import {
   EMPLOYEE,
@@ -58,22 +59,13 @@ describe('TicketsPage', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('lists the tickets newest first, 50 a page, with the old columns', async () => {
+  it('lists the tickets newest first, 50 a page, each named by its short number and destination', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: '-received_at', limit: 50, offset: 0 }]);
-    await s.show([READY, PENDING, SERVED]);
-    expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => c.label)).toEqual([
-      'Ticket',
-      'Destination',
-      'Type',
-      'Priority',
-      'Status',
-      'Dishes',
-      'Total',
-      'Sent',
-    ]);
-    const text = s.wrapper.text();
-    for (const words of ['20261014-0013', 'Table 9', 'Dine in', 'Ready', '€24.50']) expect(text, words).toContain(words);
+    await s.show([READY, PENDING, SERVED, row('t4', { short_number: '0014', label: '' })]);
+    expect(columnHeaders(s.wrapper)).toEqual(['Ticket', 'Type', 'Priority', 'Status', 'Dishes', 'Total', 'Sent']);
+    expect(rowCells(s.wrapper, 't2').slice(0, 6)).toEqual(['#0013 Table 9', 'Dine in', 'Normal', 'Ready', '2 dishes', '€24.50']);
+    expect(rowCells(s.wrapper, 't4')[0]).toBe('#0014');
     expect(s.prop('searchPlaceholder')).toBe('Search ticket or destination…');
   });
 
@@ -219,36 +211,41 @@ describe('TicketsPage: the list fills the page', () => {
   });
 });
 
-// The tablet shows the list as cards: under the title, each datum is told by the icon of its column, the
-// dishes say what they count, and the destination the title already names is not said twice (KITCHEN-F21).
-describe('TicketsPage in cards: every datum says what it is', () => {
-  async function card(locale: 'en' | 'es' = 'en') {
-    const s = await setup({ locale });
-    await s.show([READY]);
-    switchToCards(s.wrapper, 'kitchen-tickets');
-    await settle();
-    return s.wrapper.get('[data-testid="kitchen-tickets-row"]');
-  }
-
-  it('heads the card with its number and destination and marks every other datum with its icon', async () => {
-    const ticket = await card();
-    expect(ticket.get('.data-table__card-title').text()).toBe('#0013 Table 9');
-    expect(cardIcons(ticket)).toEqual({
-      number: 'receipt-outline',
-      order_type: 'storefront-outline',
-      priority: 'speedometer-outline',
-      items_count: 'list-outline',
-      total: 'cash-outline',
-      received_at: 'time-outline',
-    });
+// On a phone the row keeps the ticket and its actions, and opens with every other datum; a wider box gives the
+// status and when it was sent first, then the priority (KITCHEN-F21).
+describe('TicketsPage: what stays in the row as the screen narrows', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it.each([
-    ['en', '2 dishes'],
-    ['es', '2 platos'],
-  ] as const)('says the dishes in words, not as a bare number (%s)', async (locale, said) => {
-    const ticket = await card(locale);
-    expect(ticket.get('[data-column="items_count"] .data-table__card-meta-value').text()).toBe(said);
+  async function shownAt(width: number, locale: 'en' | 'es' = 'en') {
+    layOutTables(width);
+    const s = await setup({ locale });
+    await s.show([READY]);
+    return s;
+  }
+
+  it('a phone keeps the ticket, and its arrow opens the rest, each datum under its column’s name', async () => {
+    const s = await shownAt(PHONE_BOX_PX);
+    expect(columnHeaders(s.wrapper)).toEqual(['Ticket']);
+    expect(Object.entries(await openRow(s.wrapper, 't2')).slice(0, 5)).toEqual([
+      ['Type', 'Dine in'],
+      ['Priority', 'Normal'],
+      ['Status', 'Ready'],
+      ['Dishes', '2 dishes'],
+      ['Total', '€24.50'],
+    ]);
+  });
+
+  it('a wider box gives the status and when it was sent first, then the priority', async () => {
+    expect(columnHeaders((await shownAt(600)).wrapper)).toEqual(['Ticket', 'Status', 'Sent']);
+    vi.restoreAllMocks();
+    expect(columnHeaders((await shownAt(700)).wrapper)).toEqual(['Ticket', 'Priority', 'Status', 'Sent']);
+  });
+
+  it('says the dishes in words in Spanish too', async () => {
+    const s = await shownAt(PHONE_BOX_PX, 'es');
+    expect((await openRow(s.wrapper, 't2')).Platos).toBe('2 platos');
   });
 });
 

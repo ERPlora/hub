@@ -1,13 +1,13 @@
 // The shell's CSP (nonce + strict-dynamic, Trusted Types, `connect-src` with
 // `ipc:` and `http://ipc.localhost` for Tauri) and ZERO violations while a person goes
-// through every demo screen in one document: list (search, empty, cards, page-size popover), detail,
-// edit with a 422, the delete alert, «New item» and back. Violations are caught three ways: the
+// through every demo screen in one document: list (search, empty, the column chooser and an opened row, page-size
+// popover), detail, edit with a 422, the delete alert, «New item» and back. Violations are caught three ways: the
 // `securitypolicyviolation` event, the console («Content Security Policy», «Trusted Type») and the
 // reports the browser would POST to `/csp-report/`.
 import { expect, test } from '@playwright/test';
 
 import { A, login, onSaas, record, shot, shown, uniqueName } from './helpers';
-import { createItem, listReady, rowOf } from './demo-items';
+import { chooseColumn, createItem, listReady, openRow, rowOf } from './demo-items';
 
 test('CSP header with nonce, strict-dynamic, Trusted Types and connect-src ipc:; zero violations on every demo screen', async ({ page, context }) => {
   const cspConsole: string[] = [];
@@ -41,19 +41,19 @@ test('CSP header with nonce, strict-dynamic, Trusted Types and connect-src ipc:;
   await listReady(page);
   const visited: string[] = ['list'];
 
-  // List: search with no results, cards, the page-size popover.
+  // List: search with no results, a column sent under the rows and one row opened, the page-size popover.
   await shown(page).locator('[data-testid=demo-items-search] input').fill('zz-csp-nothing-zz');
   await expect(shown(page).locator('[data-testid=demo-items-empty]')).toBeVisible();
   await shown(page).locator('[data-testid=demo-items-search] input').fill('');
   await expect(rowOf(page, item.id)).toBeVisible();
-  await shown(page).locator('[data-testid=demo-items-view-cards]').click();
-  await expect(shown(page).locator('ion-card[data-testid=demo-items-row]').first()).toBeVisible();
-  await shown(page).locator('[data-testid=demo-items-view-table]').click();
+  await chooseColumn(page, 'updated_at');
+  await openRow(page, rowOf(page, item.id));
+  await chooseColumn(page, 'automatic');
   await shown(page).locator('.data-table__page-size-select').click();
   await page.locator('ion-popover ion-radio').filter({ hasText: /^\s*25\s*$/ }).click();
   // The `ion-select` popover only: the shell's user menu keeps its own `ion-popover` in the DOM.
   await expect(page.locator('ion-popover.select-popover')).toBeHidden();
-  visited.push('search+empty', 'cards', 'page-size popover');
+  visited.push('search+empty', 'columns+opened row', 'page-size popover');
 
   // Detail → edit (422) → back → delete alert (cancel) → list → «New item» → back.
   await rowOf(page, item.id).click();

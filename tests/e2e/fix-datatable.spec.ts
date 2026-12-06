@@ -3,10 +3,10 @@
 // (Customers), the bottom of its content area when it has none (the demo) — at 390, 834 and 1440 px, with
 // its footer fixed and its rows scrolling inside, one scroll only (on a phone the list grows with the page
 // and only the page scrolls);
-// the demo's funnel (`filterable`) counts the filters in use; its panel pushes the list into two columns
+// the demo's funnel counts the filters in use; its panel pushes the list into two columns
 // from 834 px and is a sheet strictly between the header and that bottom edge.
 // flow: ui:DataTable — nothing of the table is cut off — a date range fits its
-// 360px panel (both ends whole, outline included) and a card title wraps instead of ending in «…».
+// 360px panel (both ends whole, outline included).
 import { type BrowserContext, type Locator, type Page, expect, test } from '@playwright/test';
 
 import { cleanUp, createCard, customersReady, e2eName, searchList, spanishMobile } from './customer-helpers';
@@ -37,7 +37,7 @@ async function geometry(page: Page) {
       return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) } : null;
     };
     const content = view.querySelector('ion-content') as HTMLElement;
-    const rows = view.querySelector('.data-table__scroll, .data-table__cards') as HTMLElement | null;
+    const rows = view.querySelector('.data-table__scroll') as HTMLElement | null;
     const scroller = await (content as HTMLElement & { getScrollElement(): Promise<HTMLElement> }).getScrollElement();
     return {
       content: box(content),
@@ -223,48 +223,6 @@ test('a date range fits the 360px filter panel at 1440 and 834 (Staff «Hire dat
       expect(measured.scrollsSideways, `${target.path} at ${vp.label}: the panel scrolls sideways`).toBe(false);
       await panel.locator(`[data-testid=${target.table}-filters-close]`).click();
       await expect(panel).toBeHidden();
-    }
-  }
-  console.log(JSON.stringify(results));
-});
-
-/** Card titles on screen that cut their text (a «…» on one line, or more lines than their box shows). */
-async function cutTitles(page: Page) {
-  return shown(page)
-    .locator('.data-table__card-title')
-    .evaluateAll((titles) =>
-      titles
-        .filter((t) => t.getClientRects().length > 0)
-        .map((t) => ({ text: (t.textContent ?? '').trim(), sw: t.scrollWidth, cw: t.clientWidth, sh: t.scrollHeight, ch: t.clientHeight }))
-        .filter((t) => t.sw > t.cw || t.sh > t.ch),
-    );
-}
-
-const CARD_VIEWPORTS = [
-  { label: '375', width: 375, height: 667 },
-  { label: '820', width: 820, height: 1180 },
-];
-
-test('card titles wrap whole at 375 and 820, never «…» on one line (Taxes → Categories, Rules)', async ({ page }) => {
-  test.setTimeout(180_000);
-  await login(page, A, '/tax/categories');
-  const results: Record<string, unknown> = {};
-  for (const vp of CARD_VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    for (const [path, table] of [['/tax/categories', 'tax-categories'], ['/tax/rules', 'tax-rules']]) {
-      await page.goto(`${A}${path}`);
-      const view = shown(page);
-      await view.locator('.data-table__cards, .data-table__row--data').first().waitFor({ state: 'visible' });
-      // A tablet may show the list: the person picks «View as cards» (the cards are what a tablet clipped).
-      if (!(await view.locator('.data-table__cards').isVisible())) await view.locator(`[data-testid=${table}-view-cards]`).click();
-      const cards = view.locator('.data-table__cards');
-      await expect(cards).toBeVisible();
-      await expect(cards.locator('.data-table__card-title').first()).toBeVisible();
-      await page.waitForTimeout(400);
-      const cut = await cutTitles(page);
-      results[`${path}-${vp.label}`] = { titles: await cards.locator('.data-table__card-title').count(), cut };
-      if (path === '/tax/categories') await page.screenshot({ path: shot(`FIX-UI-DATATABLE-CLIP-cards-${vp.label}`) });
-      expect(cut, `${path} at ${vp.label}: card titles cut`).toEqual([]);
     }
   }
   console.log(JSON.stringify(results));

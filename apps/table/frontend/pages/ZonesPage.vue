@@ -55,20 +55,22 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ZoneOut>[]>(() => [
-  { key: 'name', label: t('table.zones.columns.name'), sortable: true, priority: 1, cell: 'name', filter: { type: 'text' } },
-  { key: 'table_count', label: t('table.zones.columns.tables'), sortable: true, align: 'right', format: (_, row) => String(row.table_count) },
+  { key: 'name', label: t('table.zones.columns.name'), sortable: true, cell: 'name', filter: { type: 'text' } },
+  { key: 'table_count', label: t('table.zones.columns.tables'), sortable: true, align: 'right', priority: 3, format: (_, row) => String(row.table_count) },
   {
     key: 'available_count',
     label: t('table.zones.columns.available'),
     sortable: true,
     align: 'right',
+    priority: 1,
     format: (_, row) => t('table.zones.availableOfTotal', { available: row.available_count, total: row.table_count }),
   },
-  { key: 'sort_order', label: t('table.zones.columns.order'), sortable: true, align: 'right', format: (_, row) => String(row.sort_order) },
+  { key: 'sort_order', label: t('table.zones.columns.order'), sortable: true, align: 'right', priority: 4, format: (_, row) => String(row.sort_order) },
   {
     key: 'is_active',
     label: t('table.zones.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     filter: {
       type: 'select',

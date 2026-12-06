@@ -22,7 +22,7 @@ import {
   useConfirm,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, openExternalLink, type ShellTab, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, openExternalLink, type ShellTab, toastSuccess, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -154,27 +154,32 @@ const stateFilter = computed(() =>
     : undefined,
 );
 
+const narrow = useNarrowPage();
+// On a phone the column stays narrow enough to keep the switch beside the app and wide enough for its state's pill.
+const stateWidth = computed(() => (statesSayWhy.value && !narrow.value ? '16rem' : '6rem'));
+
 const columns = computed<DataTableColumn<AppRow>[]>(() => [
   {
     key: 'name',
     label: t('base.appsPage.columns.app'),
-    priority: 1,
     identity: { icon: (row) => row.icon, subtitle: (row) => priceLabel(row), testid: 'apps-plan' },
   },
   {
     key: 'category',
     label: t('base.appsPage.columns.category'),
+    priority: 4,
     format: (_, row) => row.category_label,
     filter: { type: 'select', options: categories.value },
   },
   ...(catalogue.value
     ? ([
-        { key: 'summary', label: t('base.appsPage.columns.summary'), priority: 20, minWidth: '12rem' },
+        { key: 'summary', label: t('base.appsPage.columns.summary'), priority: 2, minWidth: '12rem' },
         ...(paid.value
           ? ([
               {
                 key: 'right',
                 label: t('base.appsPage.columns.price'),
+                priority: 3,
                 cell: 'price',
                 sortValue: (row) => priceLabel(row),
               },
@@ -183,7 +188,7 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
         {
           key: 'requires',
           label: t('base.appsPage.columns.comesWith'),
-          priority: 20,
+          priority: 5,
           format: (_, row) => comesWith(row, apps.value).join(', ') || '—',
         },
       ] satisfies DataTableColumn<AppRow>[])
@@ -193,7 +198,8 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
     label: t('base.appsPage.columns.state'),
     cell: 'state',
     toggle: appSwitch(tableState.value),
-    ...(statesSayWhy.value ? { minWidth: '15rem' } : {}),
+    priority: 1,
+    minWidth: stateWidth.value,
     sortValue: (row) => stateLabel(row),
     filter: stateFilter.value,
   },

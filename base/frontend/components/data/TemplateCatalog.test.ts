@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, rowButtonNames, subId } from '../../__tests__/mount-base';
+import { layOutTables, PHONE_BOX_PX } from '../../__tests__/table-box';
 import { template } from '../../__tests__/data-fixtures';
 import TemplateCatalog from './TemplateCatalog.vue';
 
@@ -14,6 +16,7 @@ async function type(root: Element, value: string): Promise<void> {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
@@ -36,35 +39,11 @@ describe('TemplateCatalog', () => {
     expect(m.wrapper.get('[data-testid="templates-loading"]').text()).toContain('Loading templates…');
   });
 
-  it('paints each template with its language and country by name, its version and what it brings', async () => {
+  it('lists each template by its name, with its description, language and country by name, version and what it brings', async () => {
     const m = await catalog({}, 'es');
     await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
-    // Cards first, with a switch to the list.
-    expect(m.wrapper.find('[data-testid="templates-view"]').exists()).toBe(true);
-    expect(m.wrapper.find('.data-table__cards, [data-view="cards"]').exists()).toBe(true);
-    const row = m.wrapper.get('[data-testid="templates-row"]');
-    expect(row.attributes('data-id')).toBe('restaurant.es');
-    const text = row.text();
-    for (const part of ['Restaurant', 'español', 'España', '1', 'Products · 12']) expect(text).toContain(part);
-  });
-
-  it('heads each card with the template’s name and marks every other datum with the icon that says what it is', async () => {
-    const m = await catalog({}, 'es');
-    await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
-    const card = m.wrapper.get('[data-testid="templates-row"]');
-    expect(card.get('.data-table__card-title').text()).toBe('Restaurant');
-    const icons = Object.fromEntries(
-      ['language_name', 'country_name', 'version', 'brings'].map((key) => [
-        key,
-        card.get(`[data-column="${key}"] .data-table__card-meta-icon`).attributes('name'),
-      ]),
-    );
-    expect(icons).toEqual({
-      language_name: 'language-outline',
-      country_name: 'globe-outline',
-      version: 'layers-outline',
-      brings: 'cube-outline',
-    });
+    expect(columnHeaders(m.wrapper)).toEqual(['Nombre', 'Descripción', 'Idioma', 'País', 'Versión', 'Trae']);
+    expect(rowCells(m.wrapper, 'restaurant.es')).toEqual(['Restaurant', 'A restaurant.es ready to use', 'español', 'España', 'Versión 1', 'Products · 12']);
   });
 
   it.each([
@@ -73,8 +52,21 @@ describe('TemplateCatalog', () => {
   ] as const)('says the version in words, not as a bare number (%s)', async (locale, said) => {
     const m = await catalog({}, locale);
     await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
-    const line = m.wrapper.get('[data-testid="templates-row"] [data-column="version"]');
-    expect(line.get('.data-table__card-meta-value').text()).toBe(said);
+    expect(rowCells(m.wrapper, 'restaurant.es')[4]).toBe(said);
+  });
+
+  it('on a phone keeps the name, its language and «Use template»; what it brings and the rest open under the row', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const m = await catalog();
+    await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
+    expect(columnHeaders(m.wrapper)).toEqual(['Name', 'Language']);
+    expect(m.wrapper.find('[data-testid="templates-row-restaurant.es-use"]').exists()).toBe(true);
+    expect(await openRow(m.wrapper, 'restaurant.es')).toEqual({
+      Description: 'A restaurant.es ready to use',
+      Country: 'Spain',
+      Version: 'Version 1',
+      'It brings': 'Products · 12',
+    });
   });
 
   it('emits the template chosen with «Use template», and spins on it while it is read', async () => {

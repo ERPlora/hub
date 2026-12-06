@@ -3,7 +3,8 @@
 // zone…», column filters, list or cards, 50 a page. «+» (whoever may add) and Edit open the zone's dialog;
 // Delete (owner and admin) asks first and is off for a zone with tables.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountTable, page } from '../__tests__/mount-table';
@@ -12,6 +13,7 @@ import ZoneDeleteDialog from '../components/ZoneDeleteDialog.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
 import ZonesPage from './ZonesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 
 const OP = 'table.zone.list';
 const ROWS = [
@@ -25,7 +27,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="table-zones-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id')!);
   return { ...m, table, prop, rows, cells, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -44,8 +46,8 @@ describe('ZonesPage', () => {
       ['is_active', 'Status'],
       ['color', 'Colour'],
     ]);
-    expect(s.cells(0).slice(0, 5)).toEqual(['Terrace', '6', '4 / 6', '0', 'Active']);
-    expect(s.cells(1).slice(0, 5)).toEqual(['Bar', '0', '0 / 0', '1', 'Inactive']);
+    expect(s.cells(0)).toEqual(['Terrace', '6', '4 / 6', '0', 'Active']);
+    expect(s.cells(1)).toEqual(['Bar', '0', '0 / 0', '1', 'Inactive']);
   });
 
   it('searches, filters and sorts on the server; none at all says how to start', async () => {
@@ -53,7 +55,6 @@ describe('ZonesPage', () => {
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No zones. Tap “+” to create the first one (Dining room, Terrace, Bar…).');
     // The filters wait behind the table's funnel, as in the old list: open on a phone they took the screen.
-    expect(s.prop('filterable')).toBe(true);
     s.table().vm.$emit('sortChange', { sort: 'name', dir: 'desc' });
     s.table().vm.$emit('update:search', 'ter');
     s.table().vm.$emit('filtersChange', { is_active: 'false', color: 'success' });
@@ -91,7 +92,20 @@ describe('ZonesPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar zona…', 'Nueva zona']);
-    expect(s.cells(0).slice(0, 5)).toEqual(['Terrace', '6', '4 / 6', '0', 'Activa']);
+    expect(s.cells(0)).toEqual(['Terrace', '6', '4 / 6', '0', 'Activa']);
+  });
+});
+
+describe('ZonesPage on a phone', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('whoever only reads the zones sees how many tables are free and whether each is active', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Free', 'Status']);
   });
 });
 

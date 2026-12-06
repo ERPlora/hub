@@ -1,9 +1,11 @@
 import { AppPage, applySurface } from '@erplora/ui/shell';
+import { columnHeaders, offeredRowActions, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { app } from '../__tests__/app-row';
 import { appActionLabel, freshEachTest, ids as idsOf, INVOICE, LIST, type Mounted, noteOf, open, PLANS, REPORTS, STOCK, STORE, TAX } from '../__tests__/apps-page';
 import { ADMIN, EMPLOYEE, errorFrame, flush, OWNER, subId } from '../__tests__/mount-base';
+import { layOutTables, PHONE_BOX_PX } from '../__tests__/table-box';
 import type { AppList, AppRow } from '../operations/apps';
 
 const ids = (wrapper: Mounted['wrapper']) => idsOf({ wrapper } as Mounted);
@@ -199,8 +201,7 @@ describe('AppsPage', () => {
     const FREE_LIST: AppList = { ...LIST, apps: [TAX, INVOICE, REPORTS] };
     const tabIds = (m: Mounted) =>
       (m.wrapper.getComponent(AppPage).props('tabs') as { id: string }[]).map((tab) => tab.id);
-    const headers = (m: Mounted) =>
-      m.wrapper.findAll('[role="columnheader"]').map((header) => header.text());
+    const headers = (m: Mounted) => columnHeaders(m.wrapper);
 
     it('has no «Paid» tab', async () => {
       const m = await open('/apps', { locale: 'es' });
@@ -239,7 +240,7 @@ describe('AppsPage', () => {
       expect(m.wrapper.find('[data-testid="apps-row"][data-id="invoice"] [data-testid="apps-price"]').text()).toBe('Free');
     });
 
-    describe('on a phone, the cards', () => {
+    describe('on a phone', () => {
       beforeEach(() => {
         vi.stubGlobal('matchMedia', (query: string) => ({
           media: query,
@@ -251,29 +252,36 @@ describe('AppsPage', () => {
           removeEventListener: () => {},
           dispatchEvent: () => false,
         }));
+        layOutTables(PHONE_BOX_PX);
       });
       afterEach(() => {
         vi.unstubAllGlobals();
+        vi.restoreAllMocks();
       });
-      const fields = (m: Mounted, id: string) =>
-        m.wrapper.findAll(`[data-testid="apps-row"][data-id="${id}"] .data-table__card-meta-label`).map((label) => label.text());
 
-      it('say no price either', async () => {
+      it('keeps the app and its switch in the row; the rest opens under it, with no price', async () => {
         const m = await open('/apps#all');
         await m.result(m.call, 'base.app.list', FREE_LIST);
-        expect(m.wrapper.find('.data-table__card').exists()).toBe(true);
-        expect(fields(m, 'invoice')).not.toContain('Price');
-        expect(fields(m, 'invoice')).toContain('Comes with');
+        expect(headers(m)).toEqual(['App', 'Status']);
+        expect(Object.keys(await openRow(m.wrapper, 'invoice'))).toEqual(['Category', 'Description', 'Comes with']);
         expect(m.wrapper.find('[data-testid="apps-price"]').exists()).toBe(false);
       });
 
-      it('put the slotted app identity and its plan in the card head', async () => {
+      it('with an app sold apart, its labelled «See plans» takes the room: the switch waits under the row, at hand', async () => {
+        const m = await open('/apps#all');
+        await m.result(m.call, 'base.app.list', LIST);
+        expect(offeredRowActions(m.wrapper, 'stock')).toContain('plans');
+        expect(headers(m)).toEqual(['App']);
+        await openRow(m.wrapper, 'invoice');
+        expect(m.wrapper.find('[data-testid="apps-row-detail"] ion-toggle').exists()).toBe(true);
+      });
+
+      it('names each app in the first column, with its icon and its plan', async () => {
         const m = await open('/apps#all');
         await m.result(m.call, 'base.app.list', FREE_LIST);
-        const head = m.wrapper.find('[data-testid="apps-row"][data-id="invoice"] .data-table__card-head');
-        expect(head.find('[data-testid="apps-plan"]').text()).toBe('Free');
-        expect(head.find('.data-table__identity-icon').classes()).toContain('ep-icon-tile');
-        expect(fields(m, 'invoice')).not.toContain('App');
+        const identity = m.wrapper.find('[data-testid="apps-row"][data-id="invoice"] th');
+        expect(identity.find('[data-testid="apps-plan"]').text()).toBe('Free');
+        expect(identity.find('.data-table__identity-icon').classes()).toContain('ep-icon-tile');
       });
 
       it('keep category and state filters in the mobile sheet', async () => {
@@ -286,10 +294,10 @@ describe('AppsPage', () => {
         expect(m.wrapper.find('[data-testid="apps-filter-state"]').exists()).toBe(true);
       });
 
-      it('say the price again once an app is sold apart', async () => {
+      it('say the price again under the row once an app is sold apart', async () => {
         const m = await open('/apps#all');
         await m.result(m.call, 'base.app.list', LIST);
-        expect(fields(m, 'invoice')).toContain('Price');
+        expect(await openRow(m.wrapper, 'invoice')).toMatchObject({ Price: 'Free' });
       });
     });
   });

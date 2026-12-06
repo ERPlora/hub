@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Reservations → Waitlist (WORKBOOK «Pantallas · Lista de espera»; RESERVATION-F14 to F16): the live
-// `reservation.waitlist.list` in the order people were written down (day, preferred time, arrival) — Date,
-// Pref. time, Guest, Phone (lib/guestContact), Party, Contacted and Status (Waiting, Converted) —, «Search guest,
+// `reservation.waitlist.list` in the order people were written down (day, preferred time, arrival) — Guest,
+// Date, Pref. time, Phone (lib/guestContact), Party, Contacted and Status (Waiting, Converted) —, «Search guest,
 // phone or email…» (or «Search guest…» to whoever does not see them), filters by day, guest, phone, contacted and
 // status, 50 a page. «Add guest» opens the form; per
 // row «Contacted» (until called), «Convert» (until converted: it books the entry's own data; a full slot
@@ -69,10 +69,12 @@ const blocked = computed(() => blockingError(error.value));
 
 const guestOf = (row: { guest_name: string }): string => row.guest_name || t('reservation.erasedCustomer');
 const columns = computed<DataTableColumn<WaitlistOut>[]>(() => [
+  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), filter: { type: 'text' } },
   {
     key: 'date',
     label: t('reservation.waitlist.columns.date'),
     sortable: true,
+    priority: 5,
     format: (_, row) => formatShortDate(row.date, locale.value),
     filter: { type: 'date' },
   },
@@ -80,15 +82,16 @@ const columns = computed<DataTableColumn<WaitlistOut>[]>(() => [
     key: 'preferred_time',
     label: t('reservation.waitlist.columns.time'),
     sortable: true,
+    priority: 1,
     format: (_, row) => formatTime(row.preferred_time, locale.value),
   },
-  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, priority: 1, cell: 'guest', filter: { type: 'text' } },
   ...phoneColumns<WaitlistOut>(seesContact.value, t('reservation.waitlist.columns.phone')),
-  { key: 'party_size', label: t('reservation.waitlist.columns.party'), sortable: true, align: 'right', format: (_, row) => String(row.party_size) },
+  { key: 'party_size', label: t('reservation.waitlist.columns.party'), sortable: true, align: 'right', priority: 3, format: (_, row) => String(row.party_size) },
   {
     key: 'is_contacted',
     label: t('reservation.waitlist.columns.contacted'),
     sortable: true,
+    priority: 4,
     format: (_, row) => (row.is_contacted ? t('reservation.yes') : t('reservation.no')),
     filter: {
       type: 'select',
@@ -101,6 +104,7 @@ const columns = computed<DataTableColumn<WaitlistOut>[]>(() => [
   {
     key: 'is_converted',
     label: t('reservation.waitlist.columns.state'),
+    priority: 2,
     cell: 'state',
     filter: {
       type: 'select',

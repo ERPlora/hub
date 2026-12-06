@@ -145,7 +145,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) for (const tab of ['/
     await registerBusinessIn(registration, 'ES');
     const { context, page } = await signedInSpanish(browser, viewport, tab);
     try {
-      const reasons = shown(page).locator('.data-table__cell-note, .data-table__card-note');
+      const reasons = shown(page).locator('.data-table__cell-note');
       await expect(reasons.first()).toBeVisible();
       await expect(reasons.first()).toContainText('la ley obliga');
       const cut = await reasons.evaluateAll((all) =>

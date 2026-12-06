@@ -70,20 +70,28 @@ const { data: zoneList } = useLive('table.zone.list', { limit: 100 });
 const zones = computed(() => zoneList.value?.rows ?? []);
 
 const columns = computed<DataTableColumn<TableOut>[]>(() => [
-  { key: 'number', label: t('table.tables.columns.number'), sortable: true, priority: 1, filter: { type: 'text' } },
-  { key: 'name', label: t('table.tables.columns.name'), sortable: true, format: (_, row) => row.name || t('table.none'), filter: { type: 'text' } },
+  {
+    key: 'number',
+    label: t('table.tables.columns.number'),
+    sortable: true,
+    format: (_, row) => t('table.tableLabel', { number: row.number }),
+    filter: { type: 'text' },
+  },
+  { key: 'name', label: t('table.tables.columns.name'), sortable: true, priority: 4, format: (_, row) => row.name || t('table.none'), filter: { type: 'text' } },
   {
     key: 'zone_name',
     label: t('table.tables.columns.zone'),
     sortable: true,
+    priority: 3,
     format: (_, row) => row.zone_name ?? t('table.form.noZone'),
     filter: { type: 'select', key: 'zone_id', options: zones.value.map((zone) => ({ value: zone.id, label: zone.name })) },
   },
-  { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', format: (_, row) => String(row.capacity), filter: { type: 'range' } },
+  { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', priority: 2, format: (_, row) => String(row.capacity), filter: { type: 'range' } },
   {
     key: 'status',
     label: t('table.tables.columns.status'),
     sortable: true,
+    priority: 1,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`table.status.${value}`) })) },
   },

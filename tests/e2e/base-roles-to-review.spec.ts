@@ -57,7 +57,7 @@ for (const size of SIZES) {
       await snap(page, 'panel', size.width);
       await noticeButton(featured, 'Revisar los roles').click();
       await expect(page).toHaveURL(/\/employees#roles$/);
-      await expect(shown(page).locator('[data-testid="roles-row"], [data-testid="roles-card"]')).toHaveCount(6);
+      await expect(shown(page).locator('[data-testid="roles-row"]')).toHaveCount(6);
       await snap(page, 'roles', size.width);
 
       const employee = await spanishPerson(browser, size, EMPLOYEE);

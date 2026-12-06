@@ -47,25 +47,29 @@ const uses = computed<DataTableFilterOption[]>(() => [
 
 const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
   {
-    key: 'at',
-    label: t('base.approvals.columns.at'),
-    format: (value: unknown) => formatDateTime(value as string, locale.value),
-    filter: { type: 'daterange' },
-  },
-  {
     key: 'action',
     label: t('base.approvals.columns.action'),
     filter: { type: 'select', key: 'operation', options: actions.value },
   },
-  { key: 'approved_by', label: t('base.approvals.columns.approvedBy') },
-  { key: 'requested_by', label: t('base.approvals.columns.requestedBy') },
+  {
+    key: 'at',
+    label: t('base.approvals.columns.at'),
+    priority: 1,
+    // «12/6/26, 4:40 PM» whole.
+    minWidth: '9.5rem',
+    format: (value: unknown) => formatDateTime(value as string, locale.value),
+    filter: { type: 'daterange' },
+  },
+  { key: 'approved_by', label: t('base.approvals.columns.approvedBy'), priority: 2 },
+  { key: 'requested_by', label: t('base.approvals.columns.requestedBy'), priority: 4 },
   {
     key: 'way',
     label: t('base.approvals.columns.way'),
+    priority: 5,
     format: (value: unknown) => t(`base.approvals.way.${value as ApprovalWay}`),
     filter: { type: 'select', options: ways.value },
   },
-  { key: 'used', label: t('base.approvals.columns.used'), cell: 'used', filter: { type: 'select', options: uses.value } },
+  { key: 'used', label: t('base.approvals.columns.used'), priority: 3, cell: 'used', filter: { type: 'select', options: uses.value } },
 ]);
 </script>
 

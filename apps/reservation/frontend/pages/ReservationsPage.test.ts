@@ -1,20 +1,21 @@
 // Reservations → Reservations (WORKBOOK «Pantallas · Reservas»; RESERVATION-F05 to F12, F20): the book of a
-// day on the business's clock — the day bar with its figures, the reservations by time with Date, Time,
-// Guest, Phone, Party, Table and Status; «Search guest, phone or email…» looks through the whole book;
+// day on the business's clock — the day bar with its figures, the reservations by time with Guest, Date, Time,
+// Phone, Party, Table and Status; «Search guest, phone or email…» looks through the whole book;
 // «New reservation»; per row Confirm, Seat, Complete, Cancel, No-show, Edit and Delete as its status and
 // the person allow. Empty: «No reservations this day» with «New reservation»; searching without matches,
 // «Clear filters».
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import type { DOMWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { cardValues } from '../../../../base/frontend/__tests__/data-table-cards';
+import { layOutTables, PHONE_BOX_PX } from '../../../../base/frontend/__tests__/table-box';
 import { itFillsThePage } from '../__tests__/list-fills-the-page';
 import {
   click,
   EMPLOYEE,
   flush,
-  ionValue,
   itPaintsTheTabsItsSessionOpens,
   type MountOptions,
   mountReservation,
@@ -41,7 +42,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="reservation-list-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id')!);
   const show = async (list: unknown[], total = list.length) => {
     await m.result('reservation.settings.get', settingsOut());
     await m.result('reservation.availability.day', dayOut());
@@ -63,8 +64,8 @@ describe('ReservationsPage: whom an action is for', () => {
     const s = await setup();
     await s.show([PENDING, SEATED]);
     expect(['r1', 'r2'].map((id) => rowButtonNames(s.wrapper.element, `reservation-list-row-${id}`))).toEqual([
-      { confirm: 'Confirm: Ana García', seat: 'Seat: Ana García' },
-      { complete: 'Complete: Deleted customer', edit: 'Edit: Deleted customer' },
+      { confirm: 'Confirm: Ana García', seat: 'Seat: Ana García', expand: 'Show hidden fields: Ana García' },
+      { complete: 'Complete: Deleted customer', edit: 'Edit: Deleted customer', expand: 'Show hidden fields: Deleted customer' },
     ]);
   });
 });
@@ -74,7 +75,10 @@ describe('ReservationsPage', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('opens on today’s book, by day and time, with its figures', async () => {
     const s = await setup();
@@ -82,28 +86,51 @@ describe('ReservationsPage', () => {
     expect(s.params('reservation.availability.day')).toEqual([{ date: '2026-10-15' }]);
     await s.show([PENDING, SEATED]);
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
+      ['guest_name', 'Guest'],
       ['date', 'Date'],
       ['time', 'Time'],
-      ['guest_name', 'Guest'],
       ['guest_phone', 'Phone'],
       ['party_size', 'Party'],
       ['table', 'Table'],
       ['status', 'Status'],
       ['source', 'Booked through'],
     ]);
-    expect(s.cells(0).slice(0, 7)).toEqual(['10/15/2026', '9:00 PM', 'Ana García', '+34 600 111 222', '4', '5 (Terrace)', 'Pending']);
-    expect(s.cells(1).slice(2, 7)).toEqual(['Deleted customer', '+34 600 111 222', '2', '—', 'Seated']);
+    expect(s.cells(0)).toEqual(['Ana García', '10/15/2026', '9:00 PM', '+34 600 111 222', '4', '5 (Terrace)', 'Pending']);
+    expect(s.cells(1)).toEqual(['Deleted customer', '10/15/2026', '1:30 PM', '+34 600 111 222', '2', '—', 'Seated']);
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Search guest, phone or email…', 'New reservation']);
     expect(s.wrapper.findComponent(DayBar).props()).toMatchObject({ day: '2026-10-15', today: '2026-10-15', now: '12:00' });
   });
 
-  it('paints the guest’s phone as Customers does, in the list and in the cards (+34 600 111 222)', async () => {
+  it('paints the guest’s phone as Customers does, in the list and, on a phone, when the row opens (+34 600 111 222)', async () => {
+    const JOHN = reservationRow({ id: 'r3', guest_name: 'John Smith', guest_phone: '+447911123456' });
     const s = await setup();
-    await s.show([PENDING, reservationRow({ id: 'r3', guest_name: 'John Smith', guest_phone: '+447911123456' })]);
+    await s.show([PENDING, JOHN]);
     expect([s.cells(0)[3], s.cells(1)[3]]).toEqual(['+34 600 111 222', '+44 791 112 3456']);
-    await ionValue(s.wrapper.find('[data-testid="reservation-list-view"]').element, 'cards');
-    const phones = cardValues(s.wrapper, 'Phone');
-    expect(phones).toEqual(['+34 600 111 222', '+44 791 112 3456']);
+    vi.restoreAllMocks();
+    layOutTables(PHONE_BOX_PX);
+    const phone = await setup();
+    await phone.show([PENDING, JOHN]);
+    expect([(await openRow(phone.wrapper, 'r1')).Phone, (await openRow(phone.wrapper, 'r3')).Phone]).toEqual(['+34 600 111 222', '+44 791 112 3456']);
+  });
+
+  it('on a phone keeps the guest and the row’s actions, and opens with the time and the status first', async () => {
+    layOutTables(PHONE_BOX_PX);
+    const s = await setup();
+    await s.show([PENDING]);
+    expect(columnHeaders(s.wrapper)).toEqual(['Guest']);
+    expect(Object.keys(await openRow(s.wrapper, 'r1'))).toEqual(['Date', 'Time', 'Phone', 'Party', 'Table', 'Status', 'Booked through']);
+  });
+
+  it('a wider box gives the time and the status first, then the party and the table; the date and the phone last', async () => {
+    layOutTables(620);
+    const s = await setup();
+    await s.show([PENDING]);
+    expect(columnHeaders(s.wrapper)).toEqual(['Guest', 'Time', 'Party', 'Status']);
+    vi.restoreAllMocks();
+    layOutTables(800);
+    const wider = await setup();
+    await wider.show([PENDING]);
+    expect(columnHeaders(wider.wrapper)).toEqual(['Guest', 'Date', 'Time', 'Party', 'Table', 'Status']);
   });
 
   it('moves to another day with the bar, and a search looks through the whole book', async () => {
@@ -218,20 +245,23 @@ describe('ReservationsPage', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show([PENDING]);
-    expect(s.cells(0).slice(0, 7)).toEqual(['15/10/2026', '21:00', 'Ana García', '+34 600 111 222', '4', '5 (Terrace)', 'Pendiente']);
+    expect(s.cells(0)).toEqual(['Ana García', '15/10/2026', '21:00', '+34 600 111 222', '4', '5 (Terrace)', 'Pendiente']);
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar cliente, teléfono o correo…', 'Nueva reserva']);
   });
 });
 
 // RESERVATION-F09 and F13 (hub#862): whoever opens the book tomorrow sees why a reservation was cancelled,
-// next to «Cancelled», in the row and in the card — what the staff typed, as typed, or the book's own
+// next to «Cancelled», in the row and when it opens — what the staff typed, as typed, or the book's own
 // release of a pending one nobody confirmed (the code `unconfirmed`, translated). Nothing without a reason.
 describe('ReservationsPage: why a reservation was cancelled (RESERVATION-F09, F13)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   const BY_STAFF = reservationRow({ id: 'r4', status: 'cancelled', cancellation_reason: 'Plans changed' });
   const RELEASED = reservationRow({ id: 'r5', status: 'cancelled', cancellation_reason: 'unconfirmed' });
@@ -241,6 +271,8 @@ describe('ReservationsPage: why a reservation was cancelled (RESERVATION-F09, F1
   const reasons = (s: Awaited<ReturnType<typeof setup>>) =>
     s.rows().map((row) => row.find('[data-testid="reservation-list-reason"]'));
   const shown = (s: Awaited<ReturnType<typeof setup>>) => reasons(s).map((found) => (found.exists() ? found.text().trim() : null));
+  /** The cells of a row in the table, its first column first. */
+  const cellsOf = (row: DOMWrapper<Element>) => row.findAll('th, td.data-table__cell:not(.data-table__cell--expand):not(.data-table__cell--actions)');
 
   it('says what was typed, as typed, and the book’s release translated, next to «Cancelled»; nothing else', async () => {
     const s = await setup();
@@ -252,21 +284,21 @@ describe('ReservationsPage: why a reservation was cancelled (RESERVATION-F09, F1
       null,
     ]);
     // In the Status cell, after the pill: the reason belongs to «Cancelled».
-    const status = s.rows()[0].findAll('[role="cell"]')[6];
+    const status = cellsOf(s.rows()[0])[6];
     expect(status.find('.status-pill').text()).toBe('Cancelled');
     expect(status.find('[data-testid="reservation-list-reason"]').exists()).toBe(true);
   });
 
-  it('says it in the card too, inside its Status under the card’s head', async () => {
+  it('on a phone says it under the row too, next to «Cancelled» in its Status', async () => {
+    layOutTables(PHONE_BOX_PX);
     const s = await setup();
     await s.show([BY_STAFF, RELEASED, SILENT]);
-    await ionValue(s.wrapper.find('[data-testid="reservation-list-view"]').element, 'cards');
-    const statuses = s.wrapper.findAll('.data-table__card-status[data-column="status"]');
-    expect(statuses.map((value) => value.find('.status-pill').text())).toEqual(['Cancelled', 'Cancelled', 'Cancelled']);
-    expect(statuses.map((value) => value.find('[data-testid="reservation-list-reason"]')).map((r) => (r.exists() ? r.text().trim() : null))).toEqual([
-      en.reservation.list.cancelReason.replace('{reason}', 'Plans changed'),
-      en.reservation.list.unconfirmed,
-      null,
+    const statuses = [];
+    for (const id of ['r4', 'r5', 'r6']) statuses.push((await openRow(s.wrapper, id)).Status);
+    expect(statuses).toEqual([
+      `Cancelled ${en.reservation.list.cancelReason.replace('{reason}', 'Plans changed')}`,
+      `Cancelled ${en.reservation.list.unconfirmed}`,
+      'Cancelled',
     ]);
   });
 
