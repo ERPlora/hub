@@ -16,6 +16,7 @@ import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
 import { A, api, type Credentials, EMPLOYEE, login, psql, shot, shown } from './helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
+import { expectRowShows } from './row-shows';
 
 type Rows<T> = { rows: T[]; total: number };
 type Day = { id: string; member_name: string; status: string; clock_in_at: string };
@@ -77,14 +78,6 @@ function businessLocal(iso: string): string {
 }
 
 const recordRow = (page: Page, id: string) => shown(page).locator(`[data-testid=attendance-records-row][data-id="${id}"]`);
-
-/** The day `id` shows `text`, in its row or under it: where the table leaves its status out (a phone), the row is
- *  opened with its arrow, as a person does. */
-async function expectDayShows(page: Page, id: string, text: string): Promise<void> {
-  const arrow = shown(page).locator(`[data-testid=attendance-records-row-${id}-expand]`);
-  if ((await arrow.count()) && (await arrow.getAttribute('aria-expanded')) !== 'true') await arrow.click();
-  await expect(shown(page).locator(`tr[data-id="${id}"]`).filter({ hasText: text })).toHaveCount(1);
-}
 
 async function snap(page: Page, flow: string, label: string): Promise<void> {
   await noHorizontalScroll(page, `${flow} ${label}`);
@@ -233,7 +226,7 @@ for (const vp of VIEWPORTS) {
       await expect(recordRow(page, beaDay.id)).toHaveCount(0);
 
       // F05: the forgotten day waits for review, with no worked time.
-      await expectDayShows(page, cidDay.id, 'Needs review');
+      await expectRowShows(page, 'attendance-records', cidDay.id, 'Needs review');
       await snap(page, 'F05', vp.label);
 
       // F08: a manager closes it with a clock-out and a reason; a short reason is refused first.
@@ -253,7 +246,7 @@ for (const vp of VIEWPORTS) {
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
       await expect(dialog).toBeHidden();
       await expect(view.locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
-      await expectDayShows(page, cidDay.id, 'Closed');
+      await expectRowShows(page, 'attendance-records', cidDay.id, 'Closed');
 
       // F09: who corrected it, before → after and the reason.
       await rowAction(page, 'attendance-records', cidDay.id, 'history');
