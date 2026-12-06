@@ -17,10 +17,10 @@ from apps.invoice import assistant_cards, events, fiscal
 from apps.invoice.line_kinds import QUOTE_FIGURES, LineKind
 from apps.invoice.models_quote import Quote, QuoteLine
 from apps.invoice.queries.document_templates import find_template, new_document
+from apps.invoice.queries.manual_figures import item_key
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteLineIn, QuoteOut, QuoteUpdateIn
-from apps.invoice.services.manual import item_key
 from apps.invoice.services.quote_numbering import quote_series_of_year, take_quote_number
 from apps.invoice.services.writes import _now, _today, actor
 from apps.tax.queries.calculation import round_half_up

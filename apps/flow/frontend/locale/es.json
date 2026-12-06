@@ -1221,6 +1221,7 @@
       "invoice__invoice__mark_paid": "Marcar una factura como pagada",
       "invoice__invoice__print": "Imprimir una factura",
       "invoice__invoice__rectification_preview": "Ver la rectificativa de una factura antes de emitirla",
+      "invoice__invoice__create_preview": "Ver una factura a mano antes de emitirla",
       "invoice__issuer__get": "Leer el emisor de las facturas",
       "invoice__email__list": "Leer los correos de una factura",
       "invoice__numbering__allocations": "Leer los números de factura dados",

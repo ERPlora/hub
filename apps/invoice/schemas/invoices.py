@@ -190,8 +190,9 @@ class ManualLineIn(Schema):
         return self
 
 
-class ManualTermsIn(RecipientIn, InvoicePaymentIn):
-    """What a manual invoice says besides its lines: its customer, series, dates, payment and withholding."""
+class ManualIssueIn(Schema):
+    """Where and when a manual invoice is numbered and what its customer withholds: with its rows, what its figures
+    depend on."""
 
     series_id: UUID | None = Field(
         None, description="Id of the series to number it in (F1 or F2, active).", json_schema_extra=A_SERIES
@@ -220,6 +221,21 @@ class ManualTermsIn(RecipientIn, InvoicePaymentIn):
     )
 
 
+class ManualTermsIn(ManualIssueIn, RecipientIn, InvoicePaymentIn):
+    """What a manual invoice says besides its lines: its customer, series, dates, payment and withholding."""
+
+
+ManualLines = Annotated[
+    with_an_item(ManualLineIn),
+    Field(
+        min_length=1,
+        max_length=100,
+        title=gettext_noop("Lines"),
+        description="The rows, 1 to 100, at least one an item.",
+    ),
+]
+
+
 class InvoiceCreateIn(ManualTermsIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
@@ -228,12 +244,7 @@ class InvoiceCreateIn(ManualTermsIn):
     notes: _text(2000) | None = Field(
         None, description="Free notes printed on the invoice; leave it out for its template's footer note."
     )
-    lines: with_an_item(ManualLineIn) = Field(
-        min_length=1,
-        max_length=100,
-        title=gettext_noop("Lines"),
-        description="The rows, 1 to 100, at least one an item.",
-    )
+    lines: ManualLines
     blocks: StartingBlocks = None
 
 

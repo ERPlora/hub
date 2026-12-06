@@ -1221,6 +1221,7 @@
       "invoice__invoice__mark_paid": "Mark an invoice as paid",
       "invoice__invoice__print": "Print an invoice",
       "invoice__invoice__rectification_preview": "Preview the rectifying invoice of an invoice",
+      "invoice__invoice__create_preview": "Preview a manual invoice before issuing it",
       "invoice__issuer__get": "Read the invoice issuer",
       "invoice__email__list": "Read the emails of an invoice",
       "invoice__numbering__allocations": "Read the invoice numbers given",

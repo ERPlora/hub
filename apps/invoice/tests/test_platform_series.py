@@ -441,8 +441,14 @@ def test_the_assistant_is_told_why_and_nothing_changes(born):
     for operation, data in attempts():
         call = {"call_id": "c1", "name": shared.tool_name(operation), "arguments": json.dumps(data)}
         with translation.override("es"):
-            plan = answered(call, decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}, turn_of=turn)
-        assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("error", CLOSED)], (operation, plan)
+            if operation == "invoice.invoice.create":
+                # Its card first reads the invoice it would issue: refused there, no card comes to say yes to.
+                plan = turn(call)
+                assert (plan["confirm"], plan["pending"], plan["executed"]) == (None, [], []), plan
+                assert json.loads(plan["append"][0]["content"])["error"]["code"] == CLOSED, plan
+            else:
+                plan = answered(call, decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}, turn_of=turn)
+                assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("error", CLOSED)], (operation, plan)
         assert "erplora.com" in plan["append"][0]["content"]
     assert rows() == before
 

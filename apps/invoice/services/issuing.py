@@ -39,9 +39,6 @@ AUDIT_MESSAGES = {
 }
 
 
-GENERAL_REGIME = "01"
-
-
 #: VeriFactu's operation that seals a document's registration record (its WORKBOOK, «Contrato con
 #: Facturación»), called by name inside the issue's own transaction.
 VERIFACTU_RECORD = "verifactu.record.create"
