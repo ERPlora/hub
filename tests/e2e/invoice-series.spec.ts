@@ -1,5 +1,6 @@
 // Invoicing's numbering series in Chrome (apps/invoice/WORKBOOK.md):
-//   - INVOICE-F12: the owner creates a series that continues another system's numbering (next number 7);
+//   - INVOICE-F12: the owner creates a series that continues another system's numbering (next number 7), its
+//     number format chosen from the list by the number it gives («E2EW/<year>/0001»);
 //   - INVOICE-F13: edits its name; once it has numbered an invoice, prefix, format and next number are
 //     locked (the page says why, the server refuses them with 409).
 //   - hub#888: year and next number refused with the same words lose their marks one by one, as corrected.
@@ -14,6 +15,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanInvoices, openDialog, ensureIssuer, flowShots, issueByHand, snapshotSeries } from './invoice-helpers';
 import { stamp } from './sale-helpers';
+import { pickSelect } from './tax-helpers';
 
 const RUN = stamp();
 const CODE = `E2E${RUN}`.slice(0, 20);
@@ -38,6 +40,7 @@ interface SeriesOut {
   id: string;
   code: string;
   name: string;
+  format: string;
   current_number: number;
   next_number: string;
   format_locked: boolean;
@@ -65,13 +68,17 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/series');
 
-  // «New series»: code, name, type F1 (by default), the business's year, prefix and next number.
+  // «New series»: code, name, type F1 (by default), the business's year, prefix, a format of the list and next number.
   await shown(page).locator('[data-testid=invoice-series-add]').click();
   const form = openDialog(page, 'invoice-series-form');
   await expect(form).toBeVisible();
   await expect(form.locator('[data-testid=invoice-series-year] input')).toHaveValue(String(year));
   await form.locator('[data-testid=invoice-series-name] input').fill(`e2e Online ${RUN}`);
   await form.locator('[data-testid=invoice-series-prefix] input').fill(PREFIX);
+  // Closed, the list says the number of the chosen format with the prefix just written.
+  await expect(form.locator('[data-testid=invoice-series-format] .select-text')).toHaveText(`${PREFIX}-${year}-000001 (default)`);
+  await pickSelect(page, form.locator('[data-testid=invoice-series-format]'), `${PREFIX}/${year}/0001`);
+  await expect(form.locator('[data-testid=invoice-series-format-other]')).toHaveCount(0);
   await form.locator('[data-testid=invoice-series-next-number] input').fill('7');
 
   // hub#461: a code of another shape is marked under its field; correcting it takes the mark and the notice away.
@@ -128,7 +135,12 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   await expect(form).toBeHidden();
 
   const created = await seriesOf(page);
-  expect([created.current_number, created.next_number, created.format_locked]).toEqual([6, `${PREFIX}-${year}-000007`, false]);
+  expect([created.format, created.current_number, created.next_number, created.format_locked]).toEqual([
+    '{prefix}/{year}/{seq:04d}',
+    6,
+    `${PREFIX}/${year}/0007`,
+    false,
+  ]);
   await shown(page).locator('[data-testid=invoice-series-search] input').fill(CODE);
   await expect(rowOf(page)).toContainText(`e2e Online ${RUN}`);
   await flowShots(page, 'INVOICE-F12-list', async (p) => {
@@ -139,7 +151,7 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   await rowOf(page).click();
   await expect(form).toBeVisible();
   await expect(form.locator('[data-testid=invoice-series-code] input')).toBeDisabled();
-  await expect(form.locator('[data-testid=invoice-series-preview]')).toContainText(`${PREFIX}-${year}-000007`);
+  await expect(form.locator('[data-testid=invoice-series-preview]')).toContainText(`${PREFIX}/${year}/0007`);
   await form.locator('[data-testid=invoice-series-name] input').fill(`e2e Web shop ${RUN}`);
   await form.locator('[data-testid=invoice-series-form-submit]').click();
   await expect(form).toBeHidden();
@@ -148,16 +160,17 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
 
   // An invoice in it takes number 7; from then on prefix, format and next number are frozen.
   const issued = await issueIn(context, CODE, 'Serie');
-  expect(issued.number).toBe(`${PREFIX}-${year}-000007`);
+  expect(issued.number).toBe(`${PREFIX}/${year}/0007`);
 
   // The table catches up by itself: «Current no.» 7.
-  await expect(rowOf(page)).toContainText(/(?:NNNNNN|Current no\.)\s*7\s*(?:Active\s*)?Yes/);
+  await expect(rowOf(page)).toContainText(/(?:\{seq:04d\}|Current no\.)\s*7\s*(?:Active\s*)?Yes/);
   await rowOf(page).click();
   await expect(form.locator('[data-testid=invoice-series-format-locked]')).toBeVisible();
-  for (const field of ['prefix', 'format', 'next-number']) {
+  for (const field of ['prefix', 'next-number']) {
     await expect(form.locator(`[data-testid=invoice-series-${field}] input`)).toBeDisabled();
   }
-  await expect(form.locator('[data-testid=invoice-series-preview]')).toContainText(`${PREFIX}-${year}-000008`);
+  await expect(form.locator('[data-testid=invoice-series-format]')).toHaveClass(/select-disabled/);
+  await expect(form.locator('[data-testid=invoice-series-preview]')).toContainText(`${PREFIX}/${year}/0008`);
   await flowShots(page, 'INVOICE-F13', async (p) => {
     await expect(openDialog(p, 'invoice-series-form').locator('[data-testid=invoice-series-format-locked]')).toBeVisible();
   });
