@@ -65,7 +65,8 @@ for (const viewport of FLOW_VIEWPORTS) {
       }
       await capture(page, `reservation-contact-book-${viewport.label}`);
 
-      await row.click();
+      // A tap on the guest opens the reservation (the middle of a phone's row is its arrow).
+      await row.locator('th').click();
       const form = page.locator('[data-testid=reservation-form]');
       const phone = form.locator('[data-testid=reservation-form-guest_phone] input');
       await expect(phone).toHaveValue(`+34${NATIONAL}`);
