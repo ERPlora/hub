@@ -6,7 +6,10 @@ import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLin
 import './notebook.css';
 
 defineProps<{
+  /** What no data of the business can answer. */
   cannot: string;
+  /** A request answered without a block. */
+  missed: string;
   suggestions: readonly string[];
   error: string;
   planUrl: string;
@@ -16,24 +19,36 @@ const emit = defineEmits<{ ask: [text: string]; retry: [] }>();
 
 <template>
   <InlineFeedback
-    v-if="cannot"
+    v-if="cannot || missed"
     tone="info"
-    :heading="cannot"
-    data-testid="notebook-cannot"
+    :heading="cannot || missed"
+    :data-testid="cannot ? 'notebook-cannot' : 'notebook-no-block'"
   >
-    {{ $t('reports.notebook.cannot') }}
+    {{ cannot ? $t('reports.notebook.cannot') : $t('reports.notebook.noBlock') }}
     <div class="notebook-notices__suggestions">
       <ion-chip
         v-for="(suggestion, index) in suggestions"
         :key="suggestion"
         button
         outline
-        :data-testid="`notebook-cannot-suggestion-${index}`"
+        :data-testid="`notebook-notice-suggestion-${index}`"
         @click="emit('ask', suggestion)"
       >
         <ion-label>{{ suggestion }}</ion-label>
       </ion-chip>
     </div>
+    <template
+      v-if="!cannot"
+      #actions
+    >
+      <ion-button
+        fill="outline"
+        data-testid="notebook-turn-retry"
+        @click="emit('retry')"
+      >
+        {{ $t('reports.notebook.retryTurn') }}
+      </ion-button>
+    </template>
   </InlineFeedback>
   <InlineFeedback
     v-else-if="error === 'assistant.quota_exceeded'"

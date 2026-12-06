@@ -24,7 +24,12 @@ const TOOLS = {
   ],
 };
 
-async function setup(canManage = true) {
+type Host = { tools: { offer: (id: string | null) => void; withdraw: () => void } };
+
+const offeredNow = () => toValue(caught.source as never) as readonly AssistantPageTool[];
+
+/** The notebook's tools mounted; `asking` is a request of the notebook in flight, for a new block. */
+async function setup(canManage = true, asking = true) {
   const calls = { blocks: [] as unknown[], cannot: [] as string[] };
   const Host = defineComponent({
     setup: () => {
@@ -40,8 +45,10 @@ async function setup(canManage = true) {
   });
   const m = await mountReports(Host, { answers: { '/api/reports/tools': [200, TOOLS] } });
   await flush();
-  caught.tools = toValue(caught.source as never) as readonly AssistantPageTool[];
-  return { ...m, calls };
+  const host = m.wrapper.vm as unknown as Host;
+  if (asking) host.tools.offer(null);
+  caught.tools = offeredNow();
+  return { ...m, calls, host };
 }
 
 describe('useNotebookTools', () => {
@@ -57,11 +64,19 @@ describe('useNotebookTools', () => {
     expect(m.calls.blocks).toEqual([answer]);
   });
 
+  it('offers its tools only while a request of the notebook runs, so the chat elsewhere keeps the Hub’s own', async () => {
+    const m = await setup(true, false);
+    expect(caught.tools).toEqual([]);
+    m.host.tools.offer(null);
+    expect(offeredNow().map((tool) => tool.name)).toEqual(['run_block', 'cannot_answer']);
+    m.host.tools.withdraw();
+    expect(offeredNow()).toEqual([]);
+  });
+
   it('asks for a change of the chosen block in words: the Hub has its code, the page never does', async () => {
     const m = await setup();
-    const host = m.wrapper.vm as unknown as { tools: { setTarget: (id: string | null) => void } };
-    host.tools.setTarget('b1');
-    caught.tools = toValue(caught.source as never) as readonly AssistantPageTool[];
+    m.host.tools.offer('b1');
+    caught.tools = offeredNow();
     expect(caught.tools[0].description).toContain('The person is changing block b1');
     m.answerBy({ '/api/reports/blocks/run': [200, { ...block(), told: 'changed' }] });
     expect(await caught.tools[0].run({ request: 'By week', sources: [] }, new AbortController().signal, PLAIN_CALL)).toBe('changed');

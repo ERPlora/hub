@@ -120,7 +120,8 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     );
     await askNotebook(page, 'Sales this month');
     await expect(page.locator('[data-block-id="e2e-block"]')).toBeVisible();
-    expect(turn.offered(0)).toEqual(expect.arrayContaining(['run_block', 'cannot_answer']));
+    // The notebook's tools go with every round of its request: the Hub then offers them alone.
+    expect([turn.offered(0), turn.offered(1)]).toEqual([['run_block', 'cannot_answer'], ['run_block', 'cannot_answer']]);
     // The block's calculation goes with the chat's call, so it counts in the message the chat already spent.
     expect(asked.map((body) => body.for_call)).toEqual([{ continuation: 'next', call_id: 'run-1' }]);
     expect(turn.bodies[1].messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'run-1', content: '{"ok":true,"block_id":"e2e-block"}' });

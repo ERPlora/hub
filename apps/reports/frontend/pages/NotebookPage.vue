@@ -36,8 +36,8 @@ const shell = useAssistant();
 const { confirm } = useConfirm();
 const notebook = useNotebook(props.id);
 const canManage = computed(() => session.can('reports.manage'));
-const asking = useNotebookAsk({ assistant: shell, setTarget: (id) => tools.setTarget(id) });
-const { cannot, pendingRequest, pendingBlockId, lastError, ask } = asking;
+const asking = useNotebookAsk({ assistant: shell, offer: (id) => tools.offer(id), withdraw: () => tools.withdraw() });
+const { cannot, missed, pendingRequest, pendingBlockId, lastError, ask } = asking;
 /** The shell's assistant as the notebook shows it: «Retry» asks again a request that got no block. */
 const assistant = { state: shell.state, retry: asking.retry };
 const acting = shallowRef(false);
@@ -220,6 +220,7 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
       <ion-footer class="notebook__ask">
         <NotebookNotices
           :cannot="cannot"
+          :missed="missed"
           :suggestions="suggestions"
           :error="lastError"
           :plan-url="planUrl"
