@@ -47,7 +47,8 @@ async function closedDay(context: BrowserContext, name: string): Promise<Day> {
 
 /** `iso` ten minutes earlier, on the business's clock, as a day and time field takes it (`2026-12-06T09:05`). */
 function tenMinutesBefore(iso: string): string {
-  const zone = psql("select timezone from base_hub where slug = 'a'");
+  // A hub with no zone of its own is on the deployment's, as the server reads it.
+  const zone = psql("select timezone from base_hub where slug = 'a'") || 'Europe/Madrid';
   const options = { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
   return new Intl.DateTimeFormat('sv-SE', options).format(new Date(Date.parse(iso) - 10 * 60_000)).replace(' ', 'T');
 }
