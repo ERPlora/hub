@@ -100,6 +100,7 @@ describe('guardrail: the bar’s Back is a screen’s only way back', () => {
     '    <ion-button @click="day -= 1"><HubIcon slot="icon-only" name="ion:chevron-back-outline" /></ion-button>',
     '    <ion-button @click="emit(\'back\')">{{ $t(\'x.step\') }}</ion-button>',
     '    <ListConfirm @deleted="router.replace(\'/demo/items\')" />',
+    '    <p>{{ $t(\'x.swipe\') }} ←</p>',
     '  </AppPage>',
     '</template>',
   ].join('\n');

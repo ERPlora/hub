@@ -3,7 +3,7 @@
 // in their content, and the bar's Back takes the person to the list the old button led to.
 import { expect, test } from '@playwright/test';
 
-import { A, capture, login, shown, THREE_SIZES } from './helpers';
+import { A, capture, login, saveSessionForTheSweep, shown, THREE_SIZES } from './helpers';
 
 /** A valid identifier that no record of the business has. */
 const NOWHERE = '01900000-0000-7000-8000-000000000000';
@@ -17,9 +17,10 @@ const SCREENS = [
   { name: 'verifactu-missing', path: `/verifactu/records/${NOWHERE}`, ready: 'verifactu-record-not-found', parent: '/verifactu/records' },
 ] as const;
 
-test('the screens that had their own Back keep only the bar’s, which leads to their list, at the three sizes', async ({ page }) => {
+test('the screens that had their own Back keep only the bar’s, which leads to their list, at the three sizes', async ({ page, context }) => {
   test.setTimeout(240_000);
   await login(page, A, '/');
+  await saveSessionForTheSweep(context);
   for (const vp of THREE_SIZES) {
     await page.setViewportSize(vp);
     for (const screen of SCREENS) {
