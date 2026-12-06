@@ -53,8 +53,11 @@ const answerOf = (page: Page, path: string) =>
  *  leaves the order's column out). */
 async function rowOf(page: Page, order: string, title: string) {
   await shown(page).locator(`[data-testid=${TABLE}-search] input`).fill(order);
-  await expect(shown(page).locator(`[data-testid=${TABLE}-row]`)).toHaveCount(1);
-  return shown(page).locator(`[data-testid=${TABLE}-row]`).filter({ hasText: title });
+  const rows = shown(page).locator(`[data-testid=${TABLE}-row]`);
+  await expect(rows).toHaveCount(1);
+  await expect(rows.filter({ hasText: title })).toHaveCount(1);
+  // The one row the search leaves: on a phone its check, which names it, waits under it.
+  return rows.first();
 }
 
 /** A table of the run whose phone started paying `quantity` of the run's dish: the payment's id, title and order. */
