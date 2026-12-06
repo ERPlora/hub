@@ -316,6 +316,7 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F35 | Declarar los alérgenos de un producto | hecho |
 | INVENTORY-F36 | Mostrar u ocultar un producto en la página web | hecho |
 | INVENTORY-F37 | Ordenar las categorías del TPV | no hecho — la pantalla de Categorías no enseña ni cambia la posición de las categorías: solo el asistente o la API la cambian (hub#2224) |
+| INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV | hecho |
 | INVENTORY-F10 | Importar categorías desde un CSV | hecho |
@@ -435,7 +436,7 @@ quien no los ve se le rechaza como una operación sin permiso, y el resto de un 
 Si al abrir el panel no se pueden leer la moneda del negocio, las categorías fiscales o las categorías, cada campo lo
 dice con el motivo, también mientras la conexión se recupera sola; la moneda, además, con «Reintentar». Lo guardado del
 producto no se pierde: al guardar solo se envía lo que se ha cambiado.
-Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119
+Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Activar y desactivar un producto
 Estado: hecho
@@ -511,7 +512,7 @@ Ventas la lee para la tira de categorías del TPV, y Cocina para elegir qué env
 Una categoría no se desactiva: se crea, se edita o se elimina.
 Si falla: «Guardar» está apagado sin Nombre. Un rechazo sale dentro del panel, con su
 motivo.
-Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37
+Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Eliminar una categoría
 Estado: hecho
@@ -1340,6 +1341,34 @@ dice «Las categorías han cambiado mientras las ordenabas: revisa el orden y vu
 Otro rechazo sale dentro de la ventana con su motivo y el orden movido se queda para guardarlo otra vez. Quien no puede
 cambiar categorías no ve el botón, y la acción se lo niega también por el asistente y la API.
 Implicados: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01
+
+### INVENTORY-F38 Traducir un producto o una categoría para la carta pública
+Estado: no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312)
+Actor: administrador, responsable, asistente, API
+Pantalla: Productos, Ficha del producto, Categorías
+Pasos:
+1. Un restaurante recibe clientes extranjeros y quiere que lean sus platos en su idioma. En **Productos**, abre el alta
+   con **+** o «Editar». Debajo de «Descripción» sale el bloque «En inglés» (en un negocio en inglés, «En español»), con
+   su «Nombre» y su «Descripción», vacíos hasta que se escriben, y la nota «Lo ven los clientes con el móvil en ese
+   idioma, en tu página web y en la carta para pedir.».
+2. Escribe el nombre y, si quieres, la descripción en ese idioma y pulsa «Guardar» o «Guardar cambios». Lo que se deja
+   vacío sale como se escribió.
+3. En **Categorías**, el formulario lleva igual el «Nombre» en el otro idioma, debajo del Nombre.
+4. La ficha del producto dice «En inglés: Galician-style octopus», o «Sin traducir al inglés» si no tiene nombre en ese
+   idioma.
+Entra: el producto o la categoría y su texto en el otro idioma de los dos que hablan el Hub y sus páginas públicas
+(español e inglés): el que no es el idioma del negocio.
+Sale: el producto o la categoría con su traducción, en el mismo paso que el resto del formulario: o se guarda todo o
+nada; Inventario avisa del cambio como de cualquier otro. La carta de la página web (WEBSITE-F13) y la carta para pedir
+(ONLINE_ORDER-F18) la enseñan a quien tiene el móvil en ese idioma. El TPV, Cocina, las comandas, los tiques y las
+facturas siguen con el nombre que se escribió: la traducción es solo para el cliente que lee la carta. Cambiar el nombre
+no borra la traducción. Lo mismo se hace por el asistente o la API, con los mismos permisos: «pon en inglés el nombre del
+pulpo» pide antes la tarjeta de confirmación con el texto que va a guardar. Una copia de seguridad o una plantilla de
+«Datos y copias» (BASE-F35) lleva las traducciones, y al cargarla (BASE-F31) vuelven con su producto o su categoría.
+Si falla: un nombre traducido más largo que el del producto (200 caracteres) o el de la categoría (100) se rechaza
+dentro del panel con su motivo, y no se guarda nada. Quien solo puede ver productos lee la línea de la ficha, pero no
+tiene el formulario.
+Implicados: INVENTORY-F02, INVENTORY-F06, WEBSITE-F13, ONLINE_ORDER-F18
 
 ## Qué comparten los verticales
 
