@@ -314,14 +314,14 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:d13335dc9b47 -->
+<!-- from WORKBOOK.md sha256:4619df5ce285 -->
 Status: done
 Actor: manager, assistant
 Screen: Services
 Steps:
 1. Tap the service's row or its **Edit**: "Editing service — Women's haircut" opens with its data.
-2. Change Name, Pricing, Price, Duration, Buffer after, Processing time, Finishing time (SERVICE-F37), Category or Tax
-   category (this one cannot be emptied).
+2. Change Name, Pricing, Price, Duration, Buffer after, Processing time, Finishing time, Category or Tax category (this
+   one cannot be emptied).
 3. Tap **Save changes**: the form closes and the table updates on its own.
 In: the whole service.
 Out: the changed service (`service.service.updated`); only what was touched changes. The appointments
@@ -331,7 +331,7 @@ If it fails: the same reasons as when adding it, each under its field; a service
 "That service does not exist in this business.". A service whose category was deleted shows "No category" and saves without trouble.
 Changing the internal cost belongs to whoever sees the costs: it is refused to someone who does not see them as an
 operation they may not run.
-Involved: SERVICE-F31, BASE-F119, APPOINTMENT-F02
+Involved: SERVICE-F31, SERVICE-F37, BASE-F119, APPOINTMENT-F02
 
 ### SERVICE-F03 Give a service an open price
 <!-- from WORKBOOK.md sha256:04fb852a6c31 -->
@@ -1101,12 +1101,12 @@ whoever cannot charge cannot say it. Nothing changes.
 Involved: SERVICE-F14, SERVICE-F17, SERVICE-F24, SALE-F28, STAFF-F21
 
 ### SERVICE-F37 Give a service a processing time
-<!-- from WORKBOOK.md sha256:e6b5b6389217 -->
+<!-- from WORKBOOK.md sha256:ab33f2ac547a -->
 Status: done
 Actor: manager, assistant
 Screen: Services
 Steps:
-1. Open the service, for example "Colour", of 60 minutes (or add it, SERVICE-F01).
+1. Open the service, for example "Colour", of 60 minutes, or add it.
 2. Type the **Processing time (min)**, the time the colour acts and the professional does nothing with that customer:
    30.
 3. **Finishing time (min)** appears: type what is left of the service after the processing time (rinsing and drying),

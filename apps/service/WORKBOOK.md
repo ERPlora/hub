@@ -307,8 +307,8 @@ Actor: responsable, asistente
 Pantalla: Servicios
 Pasos:
 1. Toca la fila del servicio o su **Editar**: se abre «Editando servicio — Corte de mujer» con sus datos.
-2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Exposición, Acabado (SERVICE-F37), Categoría o Categoría
-   fiscal (esta no se puede vaciar).
+2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Exposición, Acabado, Categoría o Categoría fiscal (esta no
+   se puede vaciar).
 3. Pulsa **Guardar cambios**: el formulario se cierra y la tabla se pone al día sola.
 Entra: el servicio completo.
 Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se tocó. Las citas ya
@@ -316,7 +316,7 @@ reservadas conservan el nombre, el precio, la duración y la exposición que ten
 Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; un servicio que ya no existe,
 «Ese servicio no existe en este negocio.». Un servicio cuya categoría se eliminó sale «Sin categoría» y se guarda sin problema.
 Cambiar el coste interno es de quien ve los costes: a quien no los ve se le rechaza como una operación sin permiso.
-Implicados: SERVICE-F31, BASE-F119, APPOINTMENT-F02
+Implicados: SERVICE-F31, SERVICE-F37, BASE-F119, APPOINTMENT-F02
 
 ### SERVICE-F03 Poner un servicio a precio abierto
 Estado: hecho
@@ -1045,7 +1045,7 @@ Estado: hecho
 Actor: responsable, asistente
 Pantalla: Servicios
 Pasos:
-1. Abre el servicio, por ejemplo «Tinte», de 60 minutos (o dalo de alta, SERVICE-F01).
+1. Abre el servicio, por ejemplo «Tinte», de 60 minutos, o dalo de alta.
 2. Escribe la **Exposición (min)**, el rato en que el color actúa y la profesional no hace nada con esa clienta: 30.
 3. Aparece **Acabado (min)**: escribe lo que queda del servicio después de la exposición (el aclarado y el secado), 15,
    o déjalo vacío si la exposición termina el servicio. La **aplicación** es el resto: 60 − 30 − 15 = 15 minutos.

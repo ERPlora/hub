@@ -312,7 +312,7 @@ Pasos:
    deja también el suyo antes de la siguiente cita: con 15 minutos de margen, tras una cita de 10:00 a 10:30 la
    primera hora libre es las 10:45. El margen solo aparta otras citas: no tiene que caber en el horario, un bloqueo
    no lo corta y no se pinta en la agenda. Al reservar, mover o recuperar una cita se juzga igual.
-   Durante la **exposición** de un servicio (SERVICE-F37) la profesional sale libre para otra cita (APPOINTMENT-F30).
+   Durante la **exposición** de un servicio la profesional sale libre para otra cita.
 4. Con las horas llegan los **tramos del día** en que trabaja el profesional, en orden: el horario del negocio
    cruzado con su turno y sin sus ausencias, dentro de la ventana del calendario (sin turno, el día menos sus
    ausencias). Los bloqueos y las citas no los parten (eso ya lo dicen las horas libres) y dos tramos seguidos
@@ -331,7 +331,7 @@ Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igu
 profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
 noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
-Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
+Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, SERVICE-F37, APPOINTMENT-F30
 
 ### APPOINTMENT-F03 Confirmar una cita pendiente
 Estado: hecho
@@ -855,14 +855,14 @@ Estado: hecho
 Actor: empleado, responsable, asistente, clienta
 Pantalla: Agenda (alta y edición)
 Pasos:
-1. El «Tinte» tiene 60 minutos: 15 de aplicación, 30 de exposición y 15 de acabado (SERVICE-F37). Lucía tiene tinte con
-   Ana el jueves a las 10:00.
+1. El «Tinte» tiene 60 minutos: 15 de aplicación, 30 de exposición y 15 de acabado, puestos en Servicios. Lucía tiene
+   tinte con Ana el jueves a las 10:00.
 2. Pulsa **Añadir cita** para otra clienta, elige «Corte» (30 minutos), a Ana y el jueves.
 3. En las **Horas libres** sale las 10:15: el corte cabe entero en la exposición de Lucía (de 10:15 a 10:45). No sale
    las 10:30, porque el corte acabaría a las 11:00 y Ana vuelve con Lucía a las 10:45 para el acabado.
 4. Toca las 10:15 y pulsa **Añadir cita**: entra sin preguntar por un solape, porque Ana está libre en ese rato.
-5. Lo mismo se ve en la reserva online (ONLINE_BOOKING-F01), en la conversación de WhatsApp que reserva sola y al
-   preguntar al asistente «¿a qué hora puede coger Ana un corte el jueves?».
+5. Lo mismo se ve en la reserva online, en la conversación de WhatsApp que reserva sola y al preguntar al
+   asistente «¿a qué hora puede coger Ana un corte el jueves?».
 Entra: los servicios de cada cita con su exposición y su acabado, congelados al reservarla (APPOINTMENT-F01).
 Sale: la cita nueva, como cualquier otra (APPOINTMENT-F01).
 Lo que cuenta:
@@ -876,8 +876,7 @@ Lo que cuenta:
   dura más, el tiempo añadido es de la profesional.
 - Mover una cita (APPOINTMENT-F04) lleva su exposición a la hora nueva; cambiarle los servicios toma la de los
   servicios nuevos.
-Si falla: lo mismo que al reservar (APPOINTMENT-F01): si la cita nueva pisa la aplicación o el acabado de otra, es un
-solape.
+Si falla: lo mismo que al reservar una cita: si la cita nueva pisa la aplicación o el acabado de otra, es un solape.
 Implicados: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, ONLINE_BOOKING-F01,
 WHATSAPP_INBOX-F14
 
@@ -892,7 +891,7 @@ Pasos:
    cita.
 Entra: la cita con la exposición de sus servicios.
 Sale: la exposición de esa cita cambiada; el servicio del catálogo no cambia.
-Si falla: lo mismo que al mover la cita (APPOINTMENT-F04).
+Si falla: lo mismo que al mover la cita.
 Implicados: APPOINTMENT-F30, SERVICE-F37
 
 ## Servicios: lo que entra y lo que sale

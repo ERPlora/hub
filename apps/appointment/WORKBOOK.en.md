@@ -307,7 +307,7 @@ BASE-F114 (ERPlora's staff recovers from a separate copy the appointments the bu
 booking; a deleted one comes back the same, APPOINTMENT-F11)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:d53fad276705 -->
+<!-- from WORKBOOK.md sha256:55557b7536af -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -329,8 +329,7 @@ Steps:
    its own before the next appointment: with a 15-minute buffer, after an appointment from 10:00 to 10:30 the first
    free time is 10:45. The buffer only keeps other appointments away: it does not have to fit in the opening hours,
    a block does not cut it and it is not drawn in the agenda. Booking, moving or bringing back an appointment is
-   judged the same way. During a service's **processing time** (SERVICE-F37) the professional is free for another
-   appointment (APPOINTMENT-F30).
+   judged the same way. During a service's **processing time** the professional is free for another appointment.
 4. With the times come the **spans of the day** the professional works, in order: the business's opening
    hours crossed with their shift and without their time off, inside the calendar window (without a shift,
    the day minus their time off). Blocks and appointments do not split them (the free times already say
@@ -351,7 +350,7 @@ If it fails: "The free times could not be loaded. You can still pick a time." wi
 professional. You can still pick a time.". If they do not work that day: "Pablo Serrano does not work on Thursday,
 November 26." and "Pick another day or another professional.", with no times and no **Enter another time**,
 because any time of that day would be refused when saving.
-Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
+Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, SERVICE-F37, APPOINTMENT-F30
 
 ### APPOINTMENT-F03 Confirm a pending appointment
 <!-- from WORKBOOK.md sha256:f495da635756 -->
@@ -909,19 +908,19 @@ usual size each time.
 Involved: none
 
 ### APPOINTMENT-F30 Give another appointment while a colour processes
-<!-- from WORKBOOK.md sha256:dc29563ce162 -->
+<!-- from WORKBOOK.md sha256:4285e825a232 -->
 Status: done
 Actor: employee, manager, assistant, customer
 Screen: Agenda (add and edit)
 Steps:
-1. "Colour" lasts 60 minutes: 15 of application, 30 of processing and 15 of finishing (SERVICE-F37). Lucía has a colour
-   with Ana on Thursday at 10:00.
+1. "Colour" lasts 60 minutes: 15 of application, 30 of processing and 15 of finishing, set in Services. Lucía has a
+   colour with Ana on Thursday at 10:00.
 2. Tap **Add appointment** for another customer, choose "Haircut" (30 minutes), Ana and Thursday.
 3. 10:15 shows in the **Free times**: the haircut fits whole in Lucía's processing time (from 10:15 to 10:45). 10:30
    does not show, because the haircut would end at 11:00 and Ana goes back to Lucía at 10:45 for the finishing.
 4. Tap 10:15 and **Add appointment**: it goes in without asking about an overlap, because Ana is free during that time.
-5. The same shows in online booking (ONLINE_BOOKING-F01), in the WhatsApp conversation that books on its own and when
-   asking the assistant "what time can Ana take a haircut on Thursday?".
+5. The same shows in online booking, in the WhatsApp conversation that books on its own and when asking the
+   assistant "what time can Ana take a haircut on Thursday?".
 In: the services of each appointment with their processing and finishing time, frozen when it was booked
 (APPOINTMENT-F01).
 Out: the new appointment, like any other (APPOINTMENT-F01).
@@ -937,13 +936,13 @@ What counts:
   the appointment does not count; if it lasts more, the time added is the professional's.
 - Moving an appointment (APPOINTMENT-F04) takes its processing time to the new time; changing its services takes the
   new services' one.
-If it fails: the same as when booking (APPOINTMENT-F01): if the new appointment steps on the application or the
-finishing of another, it is an overlap.
+If it fails: the same as when booking an appointment: if the new appointment steps on the application or the finishing
+of another, it is an overlap.
 Involved: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, ONLINE_BOOKING-F01,
 WHATSAPP_INBOX-F14
 
 ### APPOINTMENT-F31 See and adjust an appointment's processing time in the agenda
-<!-- from WORKBOOK.md sha256:e65b1cdaaf9b -->
+<!-- from WORKBOOK.md sha256:611b18b12ab4 -->
 Status: not done — the grid does not yet paint the processing time lighter nor can it be changed or removed in a single
 appointment
 Actor: employee, manager
@@ -955,7 +954,7 @@ Steps:
    appointment only.
 In: the appointment with its services' processing time.
 Out: that appointment's processing time changed; the catalogue's service does not change.
-If it fails: the same as when moving the appointment (APPOINTMENT-F04).
+If it fails: the same as when moving the appointment.
 Involved: APPOINTMENT-F30, SERVICE-F37
 
 ## Services: what goes in and what comes out
