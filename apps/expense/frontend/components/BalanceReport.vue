@@ -66,8 +66,7 @@ function retry(): void {
     data-testid="expense-balance"
   >
     <ion-segment
-      class="expense-balance__periods"
-      scrollable
+      class="expense-balance__periods expense-balance__periods--fit"
       :value="period"
       :aria-label="$t('expense.balance.period')"
       @ion-change="period = $event.detail.value as BalancePeriod"
@@ -213,10 +212,18 @@ function retry(): void {
 
 <style scoped>
 .expense-balance__periods {
+  width: 100%;
   max-width: 36rem;
 }
 .expense-balance__periods ion-segment-button {
+  min-width: 0;
   min-height: 44px;
+}
+.expense-balance__periods ion-label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  text-align: center;
 }
 .expense-balance__range,
 .expense-balance__muted {

@@ -27,6 +27,8 @@ describe('BalanceReport', () => {
     const s = await setup();
     expect(s.params('expense.balance.summary')).toEqual([{ period: 'this_month' }]);
     expect(s.params('expense.balance.breakdown')).toEqual([{ period: 'this_month' }]);
+    expect(s.wrapper.get('ion-segment').attributes('scrollable')).toBeUndefined();
+    expect(s.wrapper.get('ion-segment').classes()).toContain('expense-balance__periods--fit');
     s.wrapper.get('ion-segment').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'this_year' } }));
     await flush();
     expect(s.params('expense.balance.summary')).toContainEqual({ period: 'this_year' });
