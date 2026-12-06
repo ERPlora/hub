@@ -5,7 +5,8 @@
 // the check is still there. What a run creates, the product `E2E-OFFLINE-<run>` and its check, is deleted after it.
 import { expect, test } from '@playwright/test';
 
-import { A, shown } from './helpers';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import type { Product } from './inventory-helpers';
 import { checkWithDish, cleanTill, dishForTheTill, linesOf, stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';

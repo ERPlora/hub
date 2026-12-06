@@ -33,7 +33,7 @@ describe('appointment catalogues (en source + es)', () => {
       ['appointment.views.series', 'Repeating', 'Periódicas'],
       ['appointment.toolbar.add', 'Add appointment', 'Añadir cita'],
       ['appointment.toolbar.filterStatus', 'Filter by status', 'Filtrar por estado'],
-      ['appointment.list.search', 'Search no., customer or service…', 'Buscar nº, cliente o servicio…'],
+      ['appointment.list.search', 'Search customer, service…', 'Buscar cliente, servicio…'],
       ['appointment.list.empty', 'No appointments for this day.', 'Sin citas para este día.'],
       ['appointment.list.erasedCustomer', 'Deleted customer', 'Cliente borrado'],
       ['appointment.actions.charge', 'Charge', 'Cobrar'],

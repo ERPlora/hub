@@ -6,9 +6,12 @@
 // flow: BASE-F38 VERIFACTU-F01
 import { expect, test } from '@playwright/test';
 
+import { emptyOfTemplateData, registerBusinessIn, registrationOf } from './business';
+import { api } from './hub-api';
+import { signedInSpanish } from './login';
+import { shown, testid } from './page-on-view';
+import { A } from './stack';
 import { hubAApps, snapsAs, templateLoad, VIEWPORTS } from './base-template-helpers';
-import { emptyOfTemplateData } from './business';
-import { A, api, registerBusinessIn, registrationOf, shown, signedInSpanish, testid } from './helpers';
 
 const TEMPLATE = 'invoicing.es';
 const hubA = hubAApps('e2e_base_invoicing_template_rows');

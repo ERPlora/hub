@@ -104,8 +104,8 @@ Una barra con el día (‹ fecha › y **Hoy**, y el botón del calendario para 
 conmutador **Lista · Por profesional · Periódicas** (en el móvil, solo iconos). En **Lista** y en **Por
 profesional**, además, **Día · Semana**.
 
-- **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar nº, cliente
-  o servicio…» y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
+- **Lista**: columnas Hora, Nº, Cliente, Servicio, Profesional y Estado, buscador «Buscar cliente,
+  servicio…» (busca también el número y el profesional) y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
   Historial y Borrar**. La que no aplica al estado de la cita sale en gris, no se esconde; **Cobrar**
   sale en gris si la cita ya está cobrada y se llama **Ir a la cuenta** mientras su cuenta sigue abierta
   en el TPV (entonces No-show, Cancelar y Borrar salen en gris).
@@ -1155,11 +1155,13 @@ Lo que no entra, a propósito o hasta otra fase:
   que la regla «nada a medias ni simulado» prohíbe. Los mensajes son de la app de WhatsApp y de las
   automatizaciones.
 - **Pantalla de bloqueos**: se crean por el asistente o la API y la rejilla los pinta.
-- **Reserva online pública, depósitos o cargo por no presentarse, lista de espera, salas o equipos,
-  reservas de grupo y calendario externo**: fuera del MVP.
+- **Depósitos o cargo por no presentarse** (hub#2866), **lista de espera** (hub#2865), **salas o equipos**
+  (hub#2864), **reservas de grupo** y **calendario externo**: fuera del MVP.
 
 ## Lo que NO hace, a propósito
 
+- No tiene la página pública donde la clienta reserva sola: es de **Reservas online** (ONLINE_BOOKING-F01), y
+  cada reserva entra en la agenda como una cita de la clienta (APPOINTMENT-F18).
 - No guarda el horario del negocio (Horarios) ni el turno del profesional (Personal).
 - No cobra ni arma ventas: abre la cuenta en Venta y anota que se cobró.
 - No envía mensajes ni recordatorios.

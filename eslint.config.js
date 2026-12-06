@@ -16,6 +16,13 @@ const cutTime = {
   selector: 'CallExpression[callee.property.name=/^(slice|substring|substr)$/][arguments.length=2][arguments.0.value=0][arguments.1.value=5]',
   message: 'A time is shown with formatTimeOfDay and handed to a TimeField with isoTime (@erplora/ui/components), never cut to HH:MM by hand.',
 };
+// A forced hour cycle paints «17:30» in English too, unlike every other time on the screen. The business's wall clock
+// as data comes from the one module that reads it in 24 hours on purpose.
+const forcedCycle = {
+  selector: 'Property[key.name=/^(hourCycle|hour12)$/]',
+  message: 'A time is shown with formatTimeOfDay (@erplora/ui/components), in the hour cycle of the language; the business wall clock as data is wallClockIn (base/frontend/lib/zone.ts).',
+};
+const WALL_CLOCK = 'base/frontend/lib/zone.ts';
 
 export default [
   {
@@ -49,12 +56,16 @@ export default [
   {
     files: SCREENS,
     ignores: ['**/*.{test,spec}.ts', '**/__tests__/**'],
+    rules: { 'no-restricted-syntax': ['error', cutTime, forcedCycle] },
+  },
+  {
+    files: [WALL_CLOCK],
     rules: { 'no-restricted-syntax': ['error', cutTime] },
   },
   {
-    // The same cut written in a template, where `no-restricted-syntax` does not look.
+    // The same in a template, where `no-restricted-syntax` does not look.
     files: SCREENS.map((glob) => glob.replace('{ts,vue}', 'vue')),
-    rules: { 'vue/no-restricted-syntax': ['error', cutTime] },
+    rules: { 'vue/no-restricted-syntax': ['error', cutTime, forcedCycle] },
   },
   {
     // Functions small enough for a person to follow. What already broke a limit when it came in is in

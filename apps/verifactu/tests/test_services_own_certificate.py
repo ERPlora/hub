@@ -8,7 +8,7 @@ import socket
 import pytest
 
 from apps.verifactu import certificates
-from apps.verifactu.models import OwnCertificate
+from apps.verifactu.models.config import OwnCertificate
 from apps.verifactu.queries.route import production_open
 from apps.verifactu.tests.conftest import HUB_DB, b64, codes, make_p12, run
 

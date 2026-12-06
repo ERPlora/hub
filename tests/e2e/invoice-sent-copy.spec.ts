@@ -4,8 +4,11 @@
 // fit, in Spanish, on a phone, a tablet and a desktop.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
-import { A, api, login, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
 import { cleanInvoices, deleteQuotes, flowShots, issueByHand, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { pressBarAction, topbar } from './topbar';

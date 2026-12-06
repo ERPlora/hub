@@ -4,7 +4,12 @@
 // positive control: the same screen opens, with «+» and the row actions, for who may manage.
 import { expect, test } from '@playwright/test';
 
-import { A, api, EMPLOYEE, hostPage, shot, shown, testid } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { shown, testid } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 
 type Envelope = { error?: { code: string } };
 

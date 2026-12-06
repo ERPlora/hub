@@ -88,6 +88,32 @@ NOT_EVERY_APP = {
     "words-only": '"""It reads the registry, get_app_configs() and INSTALLED_APPS, in words."""\n\n\n' + A_TEST,
     "a-folder-of-its-own": 'def test_it(tmp_path):\n    (tmp_path / "apps" / "sale").mkdir(parents=True)\n',
 }
+#: The title of what the script says about the frontend job and the browser smoke.
+FRONTEND_TITLE = "Frontend and browser smoke"
+#: The server's own files: its Python where pytest looks for tests, Django's catalogs and the WORKBOOKs.
+SERVER_ONLY = [
+    "apps/table/services.py", "apps/sale/migrations/0002_note.py", "apps/sale/tests/test_sale.py",
+    "apps/sale/locale/es/LC_MESSAGES/django.po", "apps/sale/locale/es/LC_MESSAGES/django.mo", "apps/sale/WORKBOOK.md",
+    "apps/sale/WORKBOOK.en.md", "base/WORKBOOK.md", "base/locale/es/LC_MESSAGES/django.po",
+    "base/tests/test_platform_0.py", "base/tests/conftest.py", "base/queries/tests/test_hubs.py",
+    "control/models.py", "control/locale/es/LC_MESSAGES/django.po", "config/tests/test_settings.py",
+    "shared/money.py", "tests/test_listing.py",
+]
+#: Files of the frontend, or of the server that the frontend job or the smoke read: each one runs both.
+REACHES_THE_FRONTEND = [
+    "apps/sale/frontend/pages/SaleList.vue", "apps/sale/frontend/routes.ts", "base/frontend/locale/es.json",
+    "frontend/main.ts", "package.json", "pnpm-lock.yaml", "packages/ui", "tests/e2e/sale-pos.spec.ts",
+    "tests/e2e/qa/probes/sale.json", "qa/journeys/restaurant.md", "apps/sale/templates/sale/receipt.html",
+    "apps/sale/static/sale/receipt.css", ".github/workflows/test.yml", "pyproject.toml", "uv.lock", ".file-size-allow",
+    # The server's Python that Vitest reads: each app's menu and icons, the icons base names, the settings and the
+    # three modules that read the keys of the e2e's .env.
+    "apps/sale/apps.py", "base/helpers.py", "base/services/activation.py", "config/settings/core.py",
+    "apps/flow/vault.py", "apps/redsys/signing_key.py", "apps/verifactu/certificates.py",
+    # The lead of a reservation, which the clock of the e2e's Tables specs mirrors.
+    "apps/table/queries/floor.py",
+    # Python outside pytest's testpaths: the smoke's stack, the entry points and the image's checks.
+    "scripts/nightly_e2e.py", "manage.py", "conftest.py", "docker/test_image.py",
+]
 #: The Hub's tests outside the apps that walk every app and that the merge queue saw fail on a branch whose own run had
 #: not chosen them.
 SEEN_IN_THE_MERGE_QUEUE = [
@@ -165,14 +191,25 @@ def commit(repo: Path, *paths: str) -> None:
     git(repo, "commit", "-q", "-m", "work")
 
 
-def select(repo: Path, base: str = "origin/main") -> tuple[dict, str]:
-    """What the script hands to the python job (its outputs, with shards read as JSON) and its log."""
+def outputs_of(repo: Path, base: str) -> tuple[dict, str]:
+    """Every output the script hands to test.yml's jobs, each read as JSON but the paths, and its log."""
     done = subprocess.run([sys.executable, str(SCRIPT), "--base", base, "--shards", "3"], cwd=repo,
                           capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
     outputs = dict(line.split("=", 1) for line in done.stdout.splitlines())
-    outputs["shards"] = json.loads(outputs["shards"])
-    return outputs, done.stderr
+    return {name: value if name == "paths" else json.loads(value) for name, value in outputs.items()}, done.stderr
+
+
+def select(repo: Path, base: str = "origin/main") -> tuple[dict, str]:
+    """What the script hands to the python job (the paths pytest runs and the shards) and its log."""
+    outputs, log = outputs_of(repo, base)
+    return {name: outputs[name] for name in ("paths", "shards")}, log
+
+
+def frontend(repo: Path, base: str = "origin/main") -> tuple[bool, str]:
+    """Whether the script runs the frontend job and the browser smoke, and its log."""
+    outputs, log = outputs_of(repo, base)
+    return outputs["frontend"], log
 
 
 def test_a_change_inside_an_app_no_other_depends_on_runs_that_app_alone_in_one_shard(repo):
@@ -316,6 +353,43 @@ def test_when_a_test_that_reads_a_changed_file_is_missing_it_runs_the_whole_suit
     assert "::warning" in log and SIZE_TESTS[0] in log
 
 
+@pytest.fixture
+def server(tmp_path):
+    """The repository with the Hub's testpaths, so a branch's Python can be anywhere the server's is."""
+    return build(tmp_path, {"pytest.ini": "[pytest]\ntestpaths = base control config apps shared tests\n"})
+
+
+def test_a_branch_that_changes_only_the_server_s_own_files_runs_neither_the_frontend_nor_the_browser_smoke(server):
+    commit(server, *SERVER_ONLY)
+    runs, log = frontend(server)
+    assert runs is False
+    assert f"::notice title={FRONTEND_TITLE}::" in log
+
+
+@pytest.mark.parametrize("path", REACHES_THE_FRONTEND)
+def test_a_branch_that_also_changes_a_file_of_the_frontend_or_one_it_reads_runs_both_and_says_which(server, path):
+    commit(server, "apps/table/services.py", path)
+    runs, log = frontend(server)
+    assert runs is True
+    assert f"::notice title={FRONTEND_TITLE}::" in log and path in log
+
+
+def test_without_a_base_as_in_the_merge_queue_main_and_pre_the_frontend_and_the_browser_smoke_run(server):
+    commit(server, "apps/table/services.py")
+    assert frontend(server, base="")[0] is True
+
+
+def test_when_the_base_cannot_be_found_the_frontend_and_the_browser_smoke_run_and_it_warns(server):
+    commit(server, "apps/table/services.py")
+    runs, log = frontend(server, base="origin/nowhere")
+    assert runs is True
+    assert "::warning" in log
+
+
+def test_a_branch_that_changes_nothing_runs_the_frontend_and_the_browser_smoke(server):
+    assert frontend(server)[0] is True
+
+
 @functools.cache
 def script():
     spec = importlib.util.spec_from_file_location("affected_tests", SCRIPT)
@@ -327,6 +401,12 @@ def script():
 def test_every_test_the_script_runs_for_a_file_only_some_tests_read_exists_in_the_hub():
     named = sorted({test for _, tests in script().READ_BY for test in tests})
     assert named == READERS
+    assert [test for test in named if not (SCRIPT.parent.parent / test).is_file()] == []
+
+
+def test_every_vitest_test_named_as_reading_a_server_file_exists_in_the_hub():
+    named = sorted({test for _, tests in script().FRONTEND_READS for test in tests})
+    assert named
     assert [test for test in named if not (SCRIPT.parent.parent / test).is_file()] == []
 
 

@@ -10,7 +10,8 @@ from live.errors import Conflict
 from live.operations import operation
 
 from base import operations as platform
-from apps.verifactu.models import Environment, Record
+from apps.verifactu.models.config import Environment
+from apps.verifactu.models.records import Record
 from apps.verifactu.queries.config import config_out
 from apps.verifactu.queries.going_live import refuse_going_live, refuse_on_the_platform_hub
 from apps.verifactu.queries.route import effective_environment, issuer_identity, sending_route

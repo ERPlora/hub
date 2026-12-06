@@ -8,8 +8,11 @@
 // each size leaves its captures. Its automations are deleted however the test ends.
 import { expect, type Locator, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { confirmDialog, deleteFlowsNamed, expectInWords, ownerOnAutomations, runWithoutPermission } from './flow-helpers';
-import { A, capture, saveSessionForTheSweep, shown } from './helpers';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 const KEY = 'FIX-HUB-FLOW-NOT-ALLOWED-NAMES-THE-ACTION';

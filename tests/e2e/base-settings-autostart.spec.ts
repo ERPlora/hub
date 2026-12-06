@@ -5,7 +5,11 @@
 // refusal says it could not change and leaves the switch where the system is. Each state at the three sizes.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, login, OWNER, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { OWNER } from './saas-sign-in';
+import { A } from './stack';
 
 const KEY = 'BASE-F120-autostart';
 const ROW = '[data-testid="device-mode-card"] [data-testid="device-autostart"]';

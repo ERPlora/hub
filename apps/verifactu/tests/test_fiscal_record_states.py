@@ -16,7 +16,8 @@ from django.db import connections
 from django.utils import timezone
 
 from apps.verifactu import queries
-from apps.verifactu.models import Environment, Record
+from apps.verifactu.models.config import Environment
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB
 from apps.verifactu.tests.test_fiscal_backlog import record
 from base.tenancy.context import current_alias

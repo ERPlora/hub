@@ -7,7 +7,7 @@ import { DataTable } from '@erplora/ui/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { EMPLOYEE, flush, type MountOptions, mountAttendance, page } from '../__tests__/mount-attendance';
+import { EMPLOYEE, flush, type MountOptions, mountAttendance, page, settle } from '../__tests__/mount-attendance';
 import CorrectionModal from '../components/CorrectionModal.vue';
 import HistoryModal from '../components/HistoryModal.vue';
 import PresenceCard from '../components/PresenceCard.vue';
@@ -74,7 +74,7 @@ async function setup(options: MountOptions = {}, timezone = 'Europe/Madrid') {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="attendance-records-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().replace(/\s+/g, ' ').trim());
   return { ...m, table, prop, rows, cells, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -84,8 +84,18 @@ describe("RecordsPage on the business's clock (hub#779)", () => {
     await s.show(page(ROWS));
     // 07:00 UTC of the open day, and 07:02 and 15:05 of the closed one, in the Canaries in October (UTC+1), an hour
     // less than in Madrid.
-    expect(s.cells(0).slice(2, 4)).toEqual(['08:00', '—']);
-    expect(s.cells(1).slice(2, 4)).toEqual(['08:02', '16:05']);
+    expect(s.cells(0).slice(2, 4)).toEqual(['8:00 AM', '—']);
+    expect(s.cells(1).slice(2, 4)).toEqual(['8:02 AM', '4:05 PM']);
+  });
+
+  it.each(['en', 'es'] as const)('writes each hour in %s as the «Correct» dialog shows it (hub#3048)', async (locale) => {
+    const s = await setup({ locale, session: { ...EMPLOYEE, language: locale, permissions: ['attendance.clock', 'attendance.view_all', 'attendance.correct'] } });
+    await s.show(page([ROWS[1]]));
+    const [clockIn, clockOut] = s.cells(0).slice(2, 4);
+    s.table().vm.$emit('action', { actionId: 'correct', row: ROWS[1] });
+    await settle();
+    const shown = (name: string) => String((s.inDoc(`attendance-correct-${name}-time`) as HTMLElement & { value?: unknown }).value).replace(/\s+/g, ' ');
+    expect([clockIn, clockOut]).toEqual([shown('clock_in'), shown('clock_out')]);
   });
 
   it('starts on the month of the business, once it says its zone', async () => {
@@ -131,7 +141,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
       ['location', 'Location'],
     ]);
     const closed = s.cells(1);
-    expect(closed.slice(0, 7)).toEqual(['Mon, Oct 5', 'Ana López', '09:02', '17:05', '30', '7:32', 'Closed']);
+    expect(closed.slice(0, 7)).toEqual(['Mon, Oct 5', 'Ana López', '9:02 AM', '5:05 PM', '30', '7:32', 'Closed']);
     expect(s.rows()[1].find('[data-testid="attendance-records-location-in"]').attributes('aria-label')).toBe(
       'Clock-in inside the workplace radius',
     );
@@ -258,7 +268,7 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ session: { ...EMPLOYEE, language: 'es' }, locale: 'es' });
     await s.show(page([ROWS[1]]));
-    expect(s.cells(0).slice(0, 6)).toEqual(['lun, 5 oct', '09:02', '17:05', '30', '7:32', 'Cerrada']);
+    expect(s.cells(0).slice(0, 6)).toEqual(['lun, 5 oct', '9:02', '17:05', '30', '7:32', 'Cerrada']);
     const exportButton = s.find('attendance-export-csv');
     // The download icon alone: «Exportar CSV» is its name and its tooltip.
     expect([exportButton.text(), accessibleName(exportButton.element), exportButton.attributes('title')]).toEqual(['', 'Exportar CSV', 'Exportar CSV']);

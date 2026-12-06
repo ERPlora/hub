@@ -3,8 +3,13 @@
 // on after each test, the template's load by a click and its undo, and each step's capture.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
+import { untilStill } from './still';
 import { appRowsCopy, bounceTasks } from './app-rows-helpers';
-import { A, api, capture, horizontalOverflow, psql, shown, untilStill } from './helpers';
 
 export const VIEWPORTS = {
   390: { width: 390, height: 844 },

@@ -5,11 +5,16 @@
 // held by the server's tests (apps/online_booking/tests/test_queries_contact.py) and the page's (Vitest).
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { aMonday } from './appointment-helpers';
 import { spanishMobile } from './customer-helpers';
-import { A, api, capture, EMPLOYEE, saveSessionForTheSweep, shown } from './helpers';
 import { cast, keepTheBusiness } from './online-booking-helpers';
-import { FLOW_VIEWPORTS, ownerPage, post } from './service-helpers';
+import { ownerPage, post } from './service-helpers';
 import { recordOf } from './staff-helpers';
 import { signedIn } from './task-helpers';
 
@@ -44,7 +49,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       expect([detail.status, detail.data]).toMatchObject([200, { customer_name: customer.name, customer_phone: `+34${mobile}`, customer_email: email }]);
 
       const search = shown(employee.page).locator('[data-testid=ob-bookings-search] input');
-      await expect(search).toHaveAttribute('placeholder', 'Search no., customer, phone, service…');
+      await expect(search).toHaveAttribute('placeholder', 'Search customer or phone…');
       await search.fill(mobile.slice(-6));
       const row = shown(employee.page).locator('[data-testid=ob-bookings-row]', { hasText: booked.number });
       await expect(row).toContainText(customer.name);

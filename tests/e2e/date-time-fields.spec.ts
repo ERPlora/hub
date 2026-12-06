@@ -2,8 +2,8 @@
 // American English, so the wheel of the time has AM and PM.
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 
+import { shown } from './page-on-view';
 import { cutInPicker, openPicker, pickTime, timeAsShown } from './date-time-fields';
-import { shown } from './helpers';
 import { ownerPage } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 

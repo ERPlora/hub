@@ -8,40 +8,43 @@ Para qué: que cada persona entre como le toca (cuenta, PIN o placa), con su rol
 
 ## Punto de partida
 
-- Un negocio con tres personas en Empleados: el propietario, Marta y Javi.
+- Un negocio con tres personas en Empleados: el propietario y dos empleados.
 - La tableta de la barra y el móvil del propietario.
 - Una persona del soporte de ERPlora, con su cuenta del personal en erplora.com.
 
 ## Recorrido
 
 1. BASE-F81 — cómo entra cada persona.
-2. BASE-F82, BASE-F83 — antes del cambio, «Qué permite» de Encargado; Marta pasa a responsable.
+2. BASE-F82, BASE-F83 — antes del cambio, «Qué permite» de Encargado; uno de los dos empleados pasa a responsable: desde aquí, el responsable y el empleado.
 3. BASE-F127 — el propietario duplica «Empleado» con «Duplicar» y lo llama «Cajero»; después, «Nuevo rol» a partir de «Cajero» con el mismo nombre, que se rechaza en la ventana.
 4. BASE-F128 — a «Cajero» le quita «Cobrar», deja «Anular una venta» en «No» y lo guarda; lo vuelve a abrir desde «Editar».
-5. BASE-F131 — se enciende Mesas: la campana cuenta «Cajero», que se abre, lleva «Por revisar» y se guarda sin cambiar nada.
-6. BASE-F130 — en la ficha de Javi, el propietario le da «Cajero» en «Rol en este negocio» y la tableta de Javi deja de cobrar sin volver a entrar; lo devuelve a «El de la invitación (Empleado)». En su propia ficha, el propietario ve su rol sin nada que elegir.
+5. BASE-F131 — se enciende Informes, que la plantilla no trae: la campana cuenta «Cajero», que se abre, lleva «Por revisar» y se guarda sin cambiar nada.
+6. BASE-F130 — en la ficha del empleado, el propietario le da «Cajero» en «Rol en este negocio» y la tableta del empleado deja de cobrar sin volver a entrar; lo devuelve a «El de la invitación (Empleado)». En su propia ficha, el propietario ve su rol sin nada que elegir.
 7. BASE-F129 — nadie tiene «Cajero» y se borra.
-8. BASE-F119 — Marta, ya responsable, ve el email de todos en Personal; Javi, empleado, no ve el de nadie.
-9. BASE-F77 — el tope de personas del plan.
-10. BASE-F66 — el PIN del negocio, de cuatro dígitos.
-11. BASE-F67 — se pide PIN en la caja.
-12. BASE-F62 — la tableta de la barra es compartida; el móvil del propietario, personal.
-13. BASE-F04 — Marta entra y ve qué pasos tiene que configurar un administrador.
-14. BASE-F55 — Marta entra en la tableta con su PIN.
-15. BASE-F65 — Marta cambia su PIN en Mi perfil.
-16. BASE-F64 — su foto, su idioma y la apariencia oscura.
-17. BASE-F79, BASE-F56 — Javi recibe una placa y entra pasándola.
-18. BASE-F78 — a Javi se le retira el PIN.
-19. BASE-F84 — Javi necesita una aprobación y Marta la da con su PIN.
-20. BASE-F85 — quién aprobó qué.
-21. BASE-F118 — Javi abre por su dirección «Reglas» de Impuestos y después «Sistema»: en las dos, «Sin acceso», con el nombre del propietario.
-22. BASE-F57 — Marta abre sesión en otro dispositivo.
-23. BASE-F58 — la sesión termina mientras se trabaja.
-24. BASE-F59 — la tableta que nadie toca cierra la sesión.
-25. BASE-F68, BASE-F69 — los dispositivos; la tableta pasa a llamarse «Barra».
-26. BASE-F70 — se quita un móvil perdido.
-27. BASE-F71 — se quitan de golpe los que nadie usa.
-28. BASE-F13 — Javi sale del negocio y pierde el acceso.
-29. BASE-F80 — Javi vuelve al negocio.
-30. BASE-F126 — el propietario deja entrar al soporte de ERPlora para que le ayude a configurar el negocio y, al acabar, lo apaga.
-31. BASE-F61 — el propietario cierra la sesión.
+8. BASE-F127, BASE-F128 — un rol que se queda: «Camarero», duplicado de «Empleado», con «Anular una venta» en «No»; nadie lo tiene hasta `restaurant-refunds-and-voids.md`.
+9. STAFF-F01, STAFF-F03 — las fichas de Personal del responsable y del empleado, vinculadas a sus cuentas: en `restaurant-lunch-service.md` el responsable ficha y el empleado atiende las mesas.
+10. BASE-F119 — el responsable ve el email de todos en Personal; el empleado no ve el de nadie.
+11. BASE-F77 — el tope de personas del plan.
+12. BASE-F66 — el PIN del negocio, de cuatro dígitos.
+13. BASE-F67 — se pide PIN en la caja.
+14. BASE-F62 — la tableta de la barra es compartida; el móvil del propietario, personal.
+15. BASE-F04 — el responsable entra y ve qué pasos tiene que configurar un administrador.
+16. BASE-F55 — el responsable entra en la tableta con su PIN.
+17. BASE-F65 — el responsable cambia su PIN en Mi perfil.
+18. BASE-F64 — su foto, su idioma y la apariencia oscura.
+19. BASE-F79, BASE-F56 — el empleado recibe una placa y entra pasándola.
+20. BASE-F78 — al empleado se le retira el PIN.
+21. BASE-F137 — el empleado pierde la tarjeta: se le retira la placa.
+22. BASE-F84 — el empleado necesita una aprobación y el responsable la da con su PIN.
+23. BASE-F85 — quién aprobó qué.
+24. BASE-F118 — el empleado abre por su dirección «Reglas» de Impuestos y después «Sistema»: en las dos, «Sin acceso», con el nombre del propietario.
+25. BASE-F57 — el responsable abre sesión en otro dispositivo.
+26. BASE-F58 — la sesión termina mientras se trabaja.
+27. BASE-F59 — la tableta que nadie toca cierra la sesión.
+28. BASE-F68, BASE-F69 — los dispositivos; la tableta pasa a llamarse «Barra».
+29. BASE-F70 — se quita un móvil perdido.
+30. BASE-F71 — se quitan de golpe los que nadie usa.
+31. BASE-F13 — el empleado sale del negocio y pierde el acceso.
+32. BASE-F80 — el empleado vuelve al negocio.
+33. BASE-F126 — el propietario deja entrar al soporte de ERPlora para que le ayude a configurar el negocio y, al acabar, lo apaga.
+34. BASE-F61 — el propietario cierra la sesión.

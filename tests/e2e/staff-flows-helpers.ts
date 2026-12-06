@@ -2,7 +2,11 @@
 // off it makes through the API (all named «E2E…», taken away by the hooks).
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, EMPLOYEE, hubUserIdOf, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { hubUserIdOf } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { signedIn, staffCleanUp } from './staff-helpers';
 
 export const TAG = 'E2E';

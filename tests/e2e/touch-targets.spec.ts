@@ -3,7 +3,10 @@
 // come from the shared Playwright configuration; a passing run captures nothing.
 import { expect, type Locator, test } from '@playwright/test';
 
-import { A, horizontalOverflow, login, OWNER, shown } from './helpers';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { OWNER } from './saas-sign-in';
+import { A } from './stack';
 
 const VIEWPORTS = [
   { width: 390, height: 844 },

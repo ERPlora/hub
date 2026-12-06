@@ -7,7 +7,12 @@
 // flow: INVOICE-F03 — the manual invoice in the Canary Islands, Ceuta or Melilla
 import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
 
-import { A, api, login, psql, shot, shown } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { a4, cleanInvoices, ensureIssuer, invoiceOf, issueSheet, openManualInvoice, snapshotSeries } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { createRule, FLOW_VIEWPORTS, horizontalOverflow } from './tax-helpers';

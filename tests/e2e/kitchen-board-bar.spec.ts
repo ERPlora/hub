@@ -5,7 +5,12 @@
 // deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, psql, saveSessionForTheSweep, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { stamp } from './sale-helpers';
 import { ownerPage } from './service-helpers';
 

@@ -96,7 +96,9 @@ Cuatro pestañas abajo, las mismas que el menú: **Impresoras**, **Dispositivos*
 Aquí ves de un vistazo si el papel sale. Arriba, una tarjeta por función (Recibo, Cocina, Barra, Etiqueta) dice si
 tiene impresora y dispositivo, cuánto espera en cola y por qué impresora sale. Debajo están tus impresoras, con su
 conexión, su papel y su estado. Con «Añadir impresora» das de alta una por su dirección, o con «Buscar impresoras» la
-encuentras en la red; en cada fila, «Probar» saca una hoja de prueba y «Probar el cajón» abre el cajón conectado a ella.
+encuentras en la red; una impresora de red recién sacada de la caja la pones en automático desde esa búsqueda, con
+«Configurar mi impresora de red». En cada fila, «Probar» saca una hoja de prueba y «Probar el cajón» abre el cajón
+conectado a ella.
 
 #### Detalle
 Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este orden:
@@ -144,7 +146,15 @@ ninguna). Un rechazo de uno de esos campos despliega la sección.
 
 La ventana **Buscar impresoras** lista lo que encuentra la app del dispositivo (nombre, conexión y
 dirección), cada una con «Añadir» o «Ya añadida», con «Buscar otra vez», «Añadir por su dirección» y
-«Cerrar»; mientras busca, «Buscando impresoras…».
+«Cerrar»; mientras busca, «Buscando impresoras…». Dentro de la app, si sabe configurar alguna marca de impresora de
+red, lleva además «Configurar mi impresora de red» (PRINTING-F25).
+
+La ventana **Configurar mi impresora de red** tiene «Marca» (las que sabe configurar la app; hoy, Iggual) y lista las
+impresoras de esa marca que contestan, también una nueva en su dirección de fábrica: «Iggual · 192.168.1.100» y debajo
+«Dirección fija · MAC …» o «Dirección automática · MAC …», cada una con «Configurar» (la de dirección fija), «Añadir»
+(la que ya está en automático) o «Ya añadida» (el negocio ya tiene una impresora en esa dirección). Mientras busca,
+«Buscando impresoras Iggual…»; mientras configura una, «Poniendo la impresora en automático… tarda unos segundos.», y
+la ventana no se cierra hasta que acaba. Abajo, «Buscar otra vez» y «Cerrar».
 
 Quien no puede cambiar impresoras no ve «Buscar impresoras», «Añadir impresora», «Editar» ni
 «Desactivar»; quien no puede imprimir no ve «Probar», «Probar el cajón» ni «Imprimir la prueba por letras».
@@ -267,6 +277,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F22 | Sacar el tique y abrir el cajón en la caja que cobra | común | hecho |
 | PRINTING-F23 | Probar el cajón de una impresora | común | hecho |
 | PRINTING-F24 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
+| PRINTING-F25 | Poner en automático una impresora de red recién sacada de la caja | común | hecho |
 
 ### PRINTING-F01 Ver cómo va la impresión
 Estado: hecho
@@ -336,7 +347,8 @@ Pasos:
    ya tiene dicen «Ya añadida»; las impresoras de oficina (A4) no se ofrecen.
 3. Pulsa «Añadir» en la que quieras: se abre «Nueva impresora» con su nombre, conexión, dirección y
    papel ya puestos; elige su «Función» y pulsa «Guardar» (PRINTING-F03).
-4. Si no aparece, «Buscar otra vez» o «Añadir por su dirección».
+4. Si no aparece, «Buscar otra vez» o «Añadir por su dirección»; si es una impresora de red recién sacada de la caja,
+   «Configurar mi impresora de red» (PRINTING-F25).
 Entra: lo que encuentra la app del dispositivo.
 Sale: la impresora dada de alta en el negocio, como en PRINTING-F03.
 Si falla: desde un navegador, «Desde el navegador no se puede buscar impresoras: añádela por su
@@ -345,7 +357,7 @@ en los ajustes del dispositivo y vuelve a buscar.» (nunca una lista vacía); co
 app no está vinculada a este negocio: ábrelo desde la app para buscar sus impresoras.»; si la búsqueda
 falla, «No se pudo buscar impresoras.»; sin resultados, «No se ha encontrado ninguna impresora. Comprueba
 que está encendida y en la misma red, o añádela por su dirección.».
-Implicados: PRINTING-F03
+Implicados: PRINTING-F03, PRINTING-F25
 
 ### PRINTING-F03 Añadir una impresora por su dirección
 Estado: hecho
@@ -892,6 +904,35 @@ Si falla: una app del dispositivo que aún no lee el logo imprime el papel como 
 texto de una impresora, el papel sale sin logo.
 Implicados: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, INVOICE-F18
 
+### PRINTING-F25 Poner en automático una impresora de red recién sacada de la caja
+Estado: hecho
+Actor: administrador, responsable
+Pantalla: Impresoras (ventanas «Buscar impresoras» y «Configurar mi impresora de red»; solo dentro de la app de ERPlora)
+Pasos:
+1. Enchufa al router la impresora nueva. Sale de fábrica con una dirección fija (la Iggual, 192.168.1.100) que casi
+   nunca es la de la red del local, y por eso «Buscar impresoras» no la ve.
+2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
+3. Elige la marca en «Marca» (hoy, solo Iggual). La app pregunta a las impresoras de esa marca y lista las que
+   contestan, aunque estén en otra red: la nueva es la de «Dirección fija».
+4. Pulsa «Configurar» en la tuya. La app la pone en automático, la impresora se reinicia y unos segundos después
+   vuelve con la dirección que le da el router.
+5. Se abre «Nueva impresora» con su nombre («Iggual (192.168.100.174)»), su dirección y el puerto 9100 ya puestos, y
+   sale «Impresora lista en 192.168.100.174: dale su función y guárdala.». Elige su «Función» y pulsa «Guardar», como
+   al añadir una impresora por su dirección.
+6. Una que ya estaba en automático dice «Añadir»: no se reinicia, se añade tal cual.
+Entra: la marca y la impresora que eliges.
+Sale: la impresora en automático, con su dirección nueva, y dada de alta en el negocio como en PRINTING-F03.
+Si falla: si no contesta ninguna, «No ha contestado ninguna impresora Iggual.» y «Comprueba que está encendida y
+conectada al router con su cable.». Si la impresora no vuelve con su dirección nueva: «La impresora no ha vuelto con su
+dirección nueva. Imprime su hoja de configuración con el botón de la impresora y sigue su manual para ponerla en
+automático.». Si el dispositivo no llega a ella, «Este dispositivo no ha podido hablar con la impresora.». Sin permiso
+para la red local, con la app sin vincular al negocio o si la búsqueda falla, los mismos avisos que en «Buscar
+impresoras».
+Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
+192.168.100.174.», sin abrir «Nueva impresora». En un navegador, o con una app que aún no sabe configurar ninguna marca,
+«Configurar mi impresora de red» no sale.
+Implicados: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)
+
 ## Servicios: lo que entra y lo que sale
 
 Las demás apps y el asistente usan Impresión por estas operaciones, por su nombre; nunca sus tablas.
@@ -901,7 +942,7 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Los ajustes de impresión (los de fábrica si nunca se guardaron) | ver | F06 | `printing.settings.get` |
-| Las impresoras, con búsqueda por nombre, filtros (función, conexión, activa) y páginas, cada una con su estado | ver | F03, F04, F19 | `printing.printer.list` |
+| Las impresoras, con búsqueda por nombre, filtros (función, conexión, activa) y páginas, cada una con su estado | ver | F03, F04, F19, F25 | `printing.printer.list` |
 | Una impresora por id o por nombre | ver | F04 | `printing.printer.get` |
 | Los dispositivos que imprimen, por nombre, con sus impresoras, quién los dio de alta, cuándo se vieron por última vez y cuál es el que pregunta | ver | F18 | `printing.device.list` |
 | Un dispositivo que imprime, por su id de alta, con sus impresoras (uno retirado ya no está) | ver | F16, F18 | `printing.device.detail` |
@@ -919,7 +960,7 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Guarda los ajustes (solo lo que se manda) | ajustes | F06 | `printing.settings.update` |
-| Da de alta una impresora | ajustes | F03 | `printing.printer.create` |
+| Da de alta una impresora | ajustes | F03, F25 | `printing.printer.create` |
 | Cambia una impresora, o la desactiva y activa | ajustes | F04 | `printing.printer.update` |
 | Encola la hoja de prueba de una impresora, o su prueba por letras | imprimir | F05 | `printing.printer.test` |
 | Encola la prueba del cajón de una impresora: lo abre sin imprimir nada | imprimir | F23 | `printing.printer.test_drawer` |
@@ -1235,6 +1276,14 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   app, `/shell/` con `?shell=1`, saas#66); otra página recibe `not_the_linked_hub` y la ventana lo dice. El
   barrido toma la red de la ruta por defecto y la de cada dirección IPv4 privada del dispositivo
   (`subnet_prefixes`, app#19).
+- **Configurar mi impresora de red** (PRINTING-F25): tres órdenes de la app (`discovery::setup` de `ERPlora/app`,
+  HUB_APP-F34), solo para el hub vinculado como la búsqueda. `erplora_printer_setup_brands` dice las marcas que sabe
+  configurar; si la orden no existe (una app anterior) o se rechaza, la acción no sale. `erplora_find_printers_to_set_up
+  {brand}` devuelve `[{mac, ip, automatic}]` y rechaza con `local_network_permission_denied` o `io_error`;
+  `erplora_set_up_network_printer {brand, mac}` tarda unos 8 s (hasta 30) y devuelve la impresora como la búsqueda
+  (`network:<ip>:9100`), o rechaza con `printer_unreachable` o `io_error`. La pantalla solo configura una impresora que
+  la búsqueda acaba de encontrar: el permiso de red local solo lo mira la búsqueda. «Ya añadida» compara la dirección
+  con el `target` de las impresoras del negocio, como en la búsqueda (`lib/discovery.ts`, `isAdded`).
 - **Paso del Inicio**: «Configura la impresora» lo declara Impresión (`setup` de su `LiveAppConfig`, orden 70,
   «Recomendado»): queda hecho con un dispositivo dado de alta que llega a una impresora de recibos activa, y
   lleva a **Dispositivos**.

@@ -12,7 +12,9 @@ import pytest
 from django.utils import timezone
 
 from apps.verifactu import certificates, gateway
-from apps.verifactu.models import Config, Environment, OwnCertificate, Record, SendControl
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.config import Config, Environment, OwnCertificate
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     ISSUER,

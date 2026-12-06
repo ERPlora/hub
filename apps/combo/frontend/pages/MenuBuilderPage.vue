@@ -6,13 +6,13 @@
 // why. Then «Courses»: a card per course in the order the till asks them (the handle and the arrows save
 // the whole order at once; «Withdraw» asks first), and «Add a course», which edits the course whose
 // «Edit details» was pressed. Every change comes back through the stream; a menu withdrawn meanwhile
-// (here or on another device) leaves only «This menu no longer exists» with «All menus» in it. Each course's
+// (here or on another device) leaves only «This menu no longer exists», and the top bar's Back. Each course's
 // «Add choice» waits for the business's money (its supplement is read in it, hub#946): if that read fails, the page
 // says it once, above the courses, with «Retry», to whoever manages the menu.
 import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
-import { IonButton, IonReorderGroup } from '@ionic/vue';
+import { AppPage, useSession } from '@erplora/ui/shell';
+import { IonReorderGroup } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
@@ -131,22 +131,7 @@ async function confirmRemove(): Promise<void> {
         :heading="t('combo.builder.goneTitle')"
         data-testid="combo-builder-gone"
       >
-        <p class="combo-builder__gone">
-          {{ $t('combo.builder.goneMessage') }}
-        </p>
-        <ion-button
-          size="small"
-          fill="outline"
-          router-link="/combo/menus"
-          router-direction="back"
-          data-testid="combo-builder-back"
-        >
-          <HubIcon
-            slot="start"
-            name="ion:arrow-back-outline"
-          />
-          {{ $t('combo.builder.back') }}
-        </ion-button>
+        {{ $t('combo.builder.goneMessage') }}
       </InlineFeedback>
 
       <template v-if="shown">
@@ -261,9 +246,6 @@ async function confirmRemove(): Promise<void> {
 .combo-builder > *,
 .combo-builder__courses > * {
   min-width: 0;
-}
-.combo-builder__gone {
-  margin: 0 0 0.5rem;
 }
 .combo-builder__head {
   display: flex;

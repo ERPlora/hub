@@ -8,8 +8,12 @@
 // flow: none — the Hub's CSP, which WHATSAPP_INBOX-F06 needs
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, login, onSaas, SAAS, shot, shown } from './helpers';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { shot } from './captures';
+import { login } from './login';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { onSaas } from './problems';
+import { A, SAAS } from './stack';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, pushChannel, receive, restorePhoto } from './whatsapp-helpers';
 
 test.beforeAll(keepPhoto);

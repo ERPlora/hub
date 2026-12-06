@@ -2,7 +2,7 @@
 // ID» (Invoicing's), «Chain integrity» with the last verdict, «Validate chain», «Query AEAT», «Recover chain from
 // AEAT» (asks first), «Latest records at the AEAT» and «Continue chain manually (migration)» (a 64-hex fingerprint,
 // asks first). Without a tax ID the buttons are off; each is shown to whoever may use it. «Latest records at the AEAT»
-// is a server-side DataTable, as the old one: search «Search invoice, fingerprint or CSV…», sort on every column and
+// is a server-side DataTable, as the old one: search «Search invoice or CSV…», sort on every column and
 // the funnel's State and Date filters.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -118,7 +118,7 @@ describe('RecoveryPage', () => {
     const s = await setup();
     expect(s.params(AEAT_OP)).toEqual([{ sort: 'generated_on', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, filterable: true, testid: 'verifactu-recovery-aeat', pageSize: 50, total: 1 });
-    expect((s.table().props() as Record<string, unknown>).searchPlaceholder).toBe('Search invoice, fingerprint or CSV…');
+    expect((s.table().props() as Record<string, unknown>).searchPlaceholder).toBe('Search invoice or CSV…');
     expect(((s.table().props() as Record<string, unknown>).columns as Array<{ label: string }>).map((c) => c.label)).toEqual([
       'Invoice',
       'Date',

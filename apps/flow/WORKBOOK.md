@@ -105,7 +105,8 @@ y cada fila abren el editor, y **¿Cómo funciona esto?** abre la guía.
 #### Lo que enseña, de arriba abajo
 Menú **Automatizaciones**, una sola entrada. De arriba abajo:
 
-- El botón **Nueva automatización**, arriba a la derecha: solo su **+**, con su nombre al pasar el ratón.
+- El botón **Nueva automatización**, arriba a la derecha: solo su **+**, con su nombre al pasar el ratón. En el
+  teléfono va en el «⋮» de la barra, como una fila con su **+** y su nombre.
 - **Esperan tu respuesta** — solo si hay alguna pregunta que puedas contestar: cada tarjeta, de qué
   automatización viene, la pregunta y sus detalles (en un cambio del asistente, además, justo debajo de la
   pregunta, lo que quiere hacer —«Anular una reserva»— y cada dato que mandaría, en palabras), a quién se le hizo, qué pasa si nadie contesta y qué hace un no, **Añadir una nota
@@ -126,7 +127,8 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
   haga nada. Lleva el botón **¿Cómo funciona esto?** y las tarjetas en «Cualquier negocio», «Peluquería y
   estética» y «Bares y restaurantes»; debajo, una sección **Viene con …** por cada app que trae
   automatizaciones hechas (hoy, «Citas», «Reservas online» y «Bandeja de WhatsApp»), con sus tarjetas, su estado («Activa»,
-  «En pausa», «Versión nueva») y **Encenderla**, **Ponerla en pausa**, **Verla** y **Restaurar la de
+  «En pausa», «Versión nueva», cada etiqueta en una sola línea en los tres tamaños: lo que cede el sitio es el texto
+  de la tarjeta) y **Encenderla**, **Ponerla en pausa**, **Verla** y **Restaurar la de
   fábrica** (FLOW-F33 a F35); al final, la línea de lo que falta («Hay automatizaciones ocultas: necesitan
   Tareas.») (FLOW-F04).
 
@@ -153,8 +155,8 @@ nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pau
 #### Guía
 Botón **¿Cómo funciona esto?** de la galería. «Cómo funcionan las automatizaciones», con cinco
 apartados: «Qué es una automatización», «Tu primera automatización, paso a paso», «Los permisos: por
-qué hay que decir que sí», «Cómo saber si funcionó» y «Lo que todavía no puede hacer». **Volver a las
-automatizaciones** regresa (FLOW-F08).
+qué hay que decir que sí», «Cómo saber si funcionó» y «Lo que todavía no puede hacer». La flecha atrás de
+la barra vuelve a las automatizaciones (FLOW-F08).
 
 ## Estados de cada pantalla
 
@@ -363,7 +365,7 @@ Pasos:
 2. Lee los cinco apartados. «Lo que todavía no puede hacer» dice lo que de verdad falta: bifurcaciones,
    contar hacia atrás desde una fecha del aviso, que los mensajes a un cliente salen solo por WhatsApp (no por
    correo), y que el asistente solo escribe borradores.
-3. **Volver a las automatizaciones** regresa.
+3. La flecha atrás de la barra vuelve a las automatizaciones.
 Entra: nada; los textos van dentro de la app.
 Sale: nada guardado.
 Si falla: no lee nada del negocio; sin permiso, «No tienes permiso».
@@ -493,7 +495,10 @@ Entra: las acciones y consultas de las apps activas, el último aviso real de es
 pasos anteriores. Los datos se nombran en el idioma de la pantalla («Número de venta», «Teléfono del
 cliente») y con la palabra de la app que los tiene («Sección», como en Ventas / TPV; «Cambio temporal», como
 en Horarios), nunca con su nombre interno; las acciones y las consultas, también («Crear un cambio temporal»,
-nunca una «excepción»).
+nunca una «excepción»). Un dato cuyo nombre significa otra cosa en otra app se llama con la palabra de la suya,
+también lo que deja un paso: a quién se envió un correo es «Para», como en cualquier programa de correo, y no el
+«Hasta» de unas fechas; el orden de la lista de conversaciones del correo y el de una categoría o de un rol es
+«Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
 de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso. Si «¿Qué dato?» se
@@ -1841,7 +1846,11 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   en el único flujo vivo de la página: montada al llegar el recuento, el SDK cerraría el flujo y abriría otro
   (`net::ERR_ABORTED` en cada visita). El editor es una columna en CSS propio (sin librería de lienzos: no hay nodos), con `ion-reorder-group` para ordenar con el dedo.
 - Las palabras de avisos y acciones salen de `frontend/lib/phrasing.ts`: frases escritas a mano para
-  las conocidas y compuestas (app + palabras) para las demás, en `en` y `es`.
+  las conocidas y compuestas (app + palabras) para las demás, en `en` y `es`. Un dato se nombra por
+  `flow.fields.<nombre>`, salvo que en un paso de su app y entidad signifique otra cosa:
+  `flow.fieldsOf.<app>__<entidad>.<nombre>` (el `to` de un correo, el `order` de una categoría), como los estados
+  de `flow.statuses.<app>__<entidad>`; `tests/test_fields_of.py` comprueba que cada uno nombra un dato que esa
+  entidad pide o deja.
 - Los iconos son los registrados en la shell; los deseados esperan en `UI-REQUESTS.md`.
 
 ## Lo que NO hace, a propósito

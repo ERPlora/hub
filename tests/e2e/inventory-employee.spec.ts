@@ -7,7 +7,12 @@
 //     the form fits as a sheet.
 import { expect, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, hostPage, shot, shown, testid } from './helpers';
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { shown, testid } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { cleanInventory, createProduct, dialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { offersRowAction } from './service-helpers';
 

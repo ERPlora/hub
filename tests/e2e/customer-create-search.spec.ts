@@ -4,8 +4,11 @@
 // its phone however it is typed, and its email. The figures above the list count it live.
 import { expect, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cardOf, cleanUp, customersReady, e2eName, idFromUrl, inputOf, rowNamed, searchList, spanishMobile } from './customer-helpers';
-import { A, login, shot, shown } from './helpers';
 
 test.afterAll(() => cleanUp());
 

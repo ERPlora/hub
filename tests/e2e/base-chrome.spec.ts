@@ -16,9 +16,14 @@ import { expect, type Locator, type Page, type Route, test } from '@playwright/t
 
 import { openUserCard } from './access-door';
 import { actionBell, bellSays, closeActionCenter, featuredNotice, noticeButton, openActionCenter } from './action-center';
-import { A, capture, EMPLOYEE, login, psql, shot, shown, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
+import { capture, shot } from './captures';
+import { login } from './login';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { untilStill } from './still';
 import { decodeSubs } from './live-streams';
-import { STACK } from './stack';
+import { A, STACK } from './stack';
 import { topbarMore, topbarMoreMenu } from './topbar';
 
 /** The side menu is pinned from 992 px; below it is a drawer behind the bar's menu button. */
@@ -229,7 +234,7 @@ test('BASE-F11 — «Manage on erplora.com», right below «Upgrade plan», open
   for (const vp of VIEWPORTS) {
     await homeAt(page, vp);
     if (vp.width < 768) {
-      // On a phone «⋮» folds «My apps» and the assistant, and nothing else: the bell stays on the bar.
+      // On a phone «⋮» folds «My apps», the assistant and the help of Home, and nothing else: the bell stays on the bar.
       await expect(actionBell(page)).toBeVisible();
       const presented = page.evaluate(
         () => new Promise<void>((resolve) => document.addEventListener('ionPopoverDidPresent', () => resolve(), { once: true })),
@@ -237,8 +242,12 @@ test('BASE-F11 — «Manage on erplora.com», right below «Upgrade plan», open
       await topbarMore(page).click();
       await presented;
       const rows = topbarMoreMenu(page).locator('ion-button');
-      await expect(rows).toHaveCount(2);
-      expect(await rows.evaluateAll((items) => items.map((item) => item.getAttribute('data-testid')))).toEqual(['topbar-more-apps', 'assistant-button']);
+      await expect(rows).toHaveCount(3);
+      expect(await rows.evaluateAll((items) => items.map((item) => item.getAttribute('data-testid')))).toEqual([
+        'topbar-more-apps',
+        'assistant-button',
+        'help-button',
+      ]);
       expect(await linksOutsideMenu(page, address), `«⋮» leads nowhere near erplora.com at ${vp.label}`).toBe(0);
       const dismissed = page.evaluate(
         () => new Promise<void>((resolve) => document.addEventListener('ionPopoverDidDismiss', () => resolve(), { once: true })),

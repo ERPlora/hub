@@ -3,7 +3,11 @@
 // The zone this file makes is removed afterwards.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { capture, horizontalOverflow, psql, settled, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { settled } from './still';
 import { ownerPage, post } from './service-helpers';
 
 const ZONE = `E2E Mode ${Date.now().toString(36).toUpperCase()}`;

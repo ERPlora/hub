@@ -1,18 +1,24 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27 — every screen of the apps the salon's and the restaurant's QA journeys walk
-// (journey-screens.ts), in Spanish and with names as long as real ones (text-fits-seed.ts), at the three sizes, reads
-// its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no short word split over two
-// lines, and nothing past the right edge of the page. The screens of one record open the seed's record (its
+// (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at the three
+// sizes, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
+// longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
+// of one record open the seed's record (its
 // automation's editor and History). Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
 // behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
-// gives it whole is not enough. A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
+// gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
+import { settled } from './still';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
-import { A, capture, horizontalOverflow, settled, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
@@ -55,23 +61,51 @@ const SWITCHED: ReadonlyArray<{ screen: string; open: string[]; whole?: string }
 /** How long a step that waits on the browser may take: a navigation, a scan of the page, a screenshot. */
 const STEP_MS = 30_000;
 
-/** The cuts of the walk already seen that wait on their issue: its fix removes the line. */
-const DECLARED: readonly DeclaredCut[] = [
-  {
-    screen: '/verifactu/recovery',
-    size: '820-assistant',
-    kind: 'ellipsis',
-    text: 'Nº de factura',
-    issue: 'https://github.com/ERPlora/hub/issues/3107',
-  },
-  {
-    screen: '/verifactu/recovery',
-    size: '820-assistant',
-    kind: 'ellipsis',
-    text: 'Fecha de la factura',
-    issue: 'https://github.com/ERPlora/hub/issues/3107',
-  },
+/** The JavaScript a screen's page may hold, in MB: a page of its own holds a fraction of it. One page that loaded the
+ *  Hub screen after screen piled up gigabytes in its renderer, until Chrome cut every load of that page and its screen
+ *  never showed (hub#2874). */
+const PAGE_HEAP_MB = 400;
+
+/** What a screen of the walk must show whole, there and then, «…» or not: a title or a tap that gives it whole is not
+ *  enough for what the person decides by, such as the hour an order ahead is for. */
+const WHOLE: Readonly<Record<string, string>> = {
+  '/online_order/orders': '[data-testid=online-order-orders-row] > [role=cell]:first-of-type',
+};
+
+type Language = 'es' | 'en';
+const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
+  { code: 'es', name: 'Spanish' },
+  { code: 'en', name: 'English' },
 ];
+
+/** The cuts of the walk already seen that wait on their issue, in each language: its fix removes the line. */
+const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
+  en: [
+    {
+      screen: '/verifactu/recovery',
+      size: '820-assistant',
+      kind: 'ellipsis',
+      text: 'Invoice number',
+      issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
+  ],
+  es: [
+    {
+      screen: '/verifactu/recovery',
+      size: '820-assistant',
+      kind: 'ellipsis',
+      text: 'Nº de factura',
+      issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
+    {
+      screen: '/verifactu/recovery',
+      size: '820-assistant',
+      kind: 'ellipsis',
+      text: 'Fecha de la factura',
+      issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
+  ],
+};
 
 
 const addressOf = (screen: string): string => (screen === '/appointment/agenda' ? `${screen}?date=${BOOKED_DAY}` : screen);
@@ -113,24 +147,41 @@ async function measured(page: Page, screen: string, whole?: string, sizes: reado
     await expect(shown(page), `${where} on view`).not.toHaveClass(/ion-page-invisible/, { timeout: 20_000 });
     await expect(page.locator(LOADING), `${where} still loading`).toHaveCount(0, { timeout: 20_000 });
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
+    // What must read whole is there to measure, on the desk where the list is a table: never a pass on nothing.
+    if (whole && size === sizes[0]) await expect(page.locator(whole).first(), `${where}: what it must show whole`).toBeVisible();
     const cuts = (await withinTime(`the scan of ${where}`, cutsOnView(page, whole), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
     if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
     out.push(...cuts);
     if (size.assistant) await withinTime(`closing the assistant beside ${where}`, undocked(page), STEP_MS);
   }
+  const held = await withinTime(`the memory of ${screen}`, heldMegabytes(page), STEP_MS);
+  expect(held, `the JavaScript the page of ${screen} holds, in MB`).toBeLessThan(PAGE_HEAP_MB);
   return out;
 }
 
-/** Opens `address`, with a time limit: Playwright sets none on a navigation in this suite. */
-const opened = (page: Page, address: string): Promise<unknown> =>
-  withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
+async function heldMegabytes(page: Page): Promise<number> {
+  const devtools = await page.context().newCDPSession(page);
+  try {
+    const { usedSize } = await devtools.send('Runtime.getHeapUsage');
+    return Math.round(usedSize / 1e6);
+  } finally {
+    await devtools.detach();
+  }
+}
+
+/** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), with a time limit: Playwright sets
+ *  none on a navigation in this suite. */
+async function opened(address: string): Promise<void> {
+  await withinTime(`closing the page before ${address}`, page.close(), STEP_MS);
+  page = await withinTime(`a new page for ${address}`, context.newPage(), STEP_MS);
+  await withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
+}
 
 /** The texts cut on the agenda «By professional», by day and by week, on the booked day, at each of `sizes`. */
-async function agendaCuts(page: Page, sizes: readonly Size[]): Promise<SeenCut[]> {
+async function agendaCuts(sizes: readonly Size[]): Promise<SeenCut[]> {
   const seen: SeenCut[] = [];
   for (const switched of SWITCHED) {
-    await page.setViewportSize(SIZES[0]);
-    await opened(page, addressOf('/appointment/agenda'));
+    await opened(addressOf('/appointment/agenda'));
     for (const testid of switched.open) await page.locator(`[data-testid=${testid}]:visible`).click({ timeout: STEP_MS });
     seen.push(...(await measured(page, switched.screen, switched.whole, sizes)));
   }
@@ -142,6 +193,8 @@ let page: Page;
 const turnedOn: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
+  // In the business's last minutes the seed waits for its midnight (text-fits-seed.ts).
+  test.setTimeout(420_000);
   ({ context, page } = await signedInSpanish(browser, SIZES[0], '/'));
   await measureInOneFont(context);
   await turnOnMissing(context, A, journeyApps().filter((app) => app !== 'base'), turnedOn);
@@ -156,7 +209,7 @@ test.afterAll(async () => {
 
 test('the agenda «By professional», by day and by week, reads its customers and services whole at the three sizes @smoke', async () => {
   test.setTimeout(180_000);
-  const seen = await agendaCuts(page, SIZES);
+  const seen = await agendaCuts(SIZES);
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
@@ -165,23 +218,31 @@ test('every screen of one record the seed fills reads its texts whole, in Spanis
   expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
   const seen: SeenCut[] = [];
   for (const screen of recordScreens) {
-    await page.setViewportSize(SIZES[0]);
-    await opened(page, screen);
+    await opened(screen);
     seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
   }
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
-test('every screen of the salon and restaurant journeys reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
-  test.setTimeout(800_000);
-  await opened(page, '/');
-  const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), journeyApps());
-  const seen = await agendaCuts(page, NIGHT_SIZES);
-  for (const screen of screens) {
-    await opened(page, addressOf(screen));
-    seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
-  }
-  const { undeclared, gone } = againstDeclared(seen, DECLARED);
-  expect(undeclared.map(described), 'texts cut').toEqual([]);
-  expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line from DECLARED').toEqual([]);
-});
+/** The Hub in `language` from the next page it opens, as the person's choice leaves it. */
+async function speaking(language: Language): Promise<void> {
+  await context.addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
+  await opened('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`));
+}
+
+for (const language of LANGUAGES) {
+  test(`every screen of the salon and restaurant journeys reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
+    test.setTimeout(1_200_000);
+    await speaking(language.code);
+    const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), journeyApps());
+    const seen = await agendaCuts(NIGHT_SIZES);
+    for (const screen of screens) {
+      await opened(addressOf(screen));
+      seen.push(...(await measured(page, screen, WHOLE[screen], NIGHT_SIZES)));
+    }
+    const { undeclared, gone } = againstDeclared(seen, DECLARED[language.code]);
+    expect(undeclared.map(described), 'texts cut').toEqual([]);
+    expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line from DECLARED').toEqual([]);
+  });
+}

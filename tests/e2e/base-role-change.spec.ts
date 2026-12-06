@@ -6,7 +6,14 @@
 // photo, its roles and those of the business are put back after.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, hostPage, psql, shown, testid, THREE_SIZES, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage } from './login';
+import { shown, testid, THREE_SIZES } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
 
 type Member = { user_id: string; role: string };

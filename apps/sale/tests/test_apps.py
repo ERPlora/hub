@@ -371,6 +371,15 @@ TASK_VIDEOS = [
     (("SALE-F34",), "hGVDzQ5E0E0", "ZsUbgRPTcXs"),
     (("SALE-F35",), "xcjU2omEAI0", "EmgHg4RKKH0"),
     (("SALE-F36",), "vWyct5l3cNE", "j5pACMwpr98"),
+    (("SALE-F18",), "yZSiCnFPh8A", "0tmaLgyoP_w"),
+    (("SALE-F19",), "fSLSig0-6Mc", "TRR5KOsey3c"),
+    (("SALE-F40", "SALE-F41"), "mVJl5E8XDAo", "ocEV6ESKh78"),
+    (("SALE-F22",), "inL495Qixcs", "usj-9J4Mc5I"),
+    (("SALE-F28",), "ySch12K0kvE", "sTDSe44RBBk"),
+    (("SALE-F29",), "YXPwAyex2vU", "c-FdgtLo2gg"),
+    (("SALE-F38",), "rMUY0K2Liuc", "ebU9MAaBJR0"),
+    (("SALE-F12", "SALE-F42"), "SMaRABzKLgQ", "boesNBQ8SxA"),
+    (("SALE-F26",), "1OIOwXvr7r8", "UdLT6tAQOKU"),
 ]
 
 

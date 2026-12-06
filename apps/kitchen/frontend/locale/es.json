@@ -240,7 +240,7 @@
     "routing": {
       "title": "Enrutado producto/categoría → estación",
       "empty": "Nada enrutado todavía: todo sale en «Sin estación».",
-      "search": "Buscar producto o categoría…",
+      "search": "Buscar producto, categoría…",
       "route": "Enrutar",
       "remove": "Quitar",
       "loadError": "No se pudo cargar el enrutado",

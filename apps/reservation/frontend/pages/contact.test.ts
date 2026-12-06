@@ -29,7 +29,7 @@ async function painted(page: Component, path: string, session: SessionMe, locale
 describe.each(PAGES)('%s: the guests’ contact details', (_, page, path) => {
   it.each([OWNER, EMPLOYEE])('whoever sees them has «Phone», not sortable, and a search into them', async (session) => {
     const s = await painted(page, path, session);
-    expect(s).toEqual({ phone: [false], placeholder: 'Search guest, phone or email…' });
+    expect(s).toEqual({ phone: [false], placeholder: 'Search guest or phone…' });
   });
 
   it('whoever does not has no «Phone» and a search by the guest’s name, in both languages', async () => {

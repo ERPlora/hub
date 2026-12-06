@@ -8,7 +8,9 @@ Para qué: la comprobación rápida de que la plataforma funciona de punta a pun
 
 ## Punto de partida
 
-- Un negocio con Demo activada y dos tabletas con sesión: una del administrador y otra de una empleada.
+- La pila local de desarrollo: Demo no está en la tienda, así que en `pre` y en producción ningún negocio puede
+  añadirla.
+- Un negocio de esa pila con Demo activada y dos tabletas con sesión: una del administrador y otra de una empleada.
 
 ## Recorrido
 

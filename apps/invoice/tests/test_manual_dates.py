@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from apps.invoice.models import Invoice
 from apps.invoice.tests.conftest import HUB_DB, fields, run
 from apps.invoice.tests.manual import LINE, NOON, RECIPIENT, manual, page, refused, stored
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 

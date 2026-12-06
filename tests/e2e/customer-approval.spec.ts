@@ -5,6 +5,11 @@
 // The owner's PIN and the approvals go with the file (approval-helpers.ts), as everything else it creates (`afterAll`).
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { login } from './login';
+import { shown, testid } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { approvalDialog, forgetThePinAndTheApprovals, ownerApproves, ownerChoosesPin, type Side } from './approval-helpers';
 import {
   cardOf,
@@ -14,7 +19,6 @@ import {
   FLOW_VIEWPORTS,
   spanishMobile,
 } from './customer-helpers';
-import { A, capture, EMPLOYEE, login, shown, testid } from './helpers';
 import { toastSaying } from './toast-helpers';
 
 test.describe.configure({ mode: 'serial' });
