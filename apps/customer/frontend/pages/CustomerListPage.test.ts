@@ -98,7 +98,7 @@ describe('CustomerListPage: the screen', () => {
     const s = await setup();
     await s.show(PAGE);
     expect((s.testid('customer-list-search').element as HTMLElement & { placeholder?: string }).placeholder).toBe(
-      'Search name, phone or email…',
+      'Search name or phone…',
     );
     await s.search(' 600 111 222 ');
     expect(s.params(LIST)).toEqual([{ search: '600 111 222', sort: 'name', descending: false, limit: 50, offset: 0 }]);

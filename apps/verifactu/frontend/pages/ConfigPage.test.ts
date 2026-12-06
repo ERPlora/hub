@@ -55,6 +55,12 @@ describe('ConfigPage', () => {
     expect(s.find('verifactu-config-not-synced').text()).toBe('Your ERPlora account has not sent this yet.');
   });
 
+  it('sizes each tab to its name, so «ERPlora files for you» is never cut short on a phone', async () => {
+    const s = await setup();
+    const tabs = s.find('verifactu-config-tab-erplora').element.closest('ion-segment') as (HTMLElement & { scrollable?: boolean }) | null;
+    expect(tabs?.scrollable ?? tabs?.hasAttribute('scrollable')).toBe(true);
+  });
+
   it('the authorisation is signed and sent from here, not from the account', async () => {
     const s = await setup();
     expect(s.find('verifactu-config-manage').exists()).toBe(false);

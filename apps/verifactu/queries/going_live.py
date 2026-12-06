@@ -8,7 +8,7 @@ from live.errors import Conflict
 from live.operations import INTERNAL, operation
 
 from apps.verifactu import erplora_route
-from apps.verifactu.models import Config, Environment
+from apps.verifactu.models.config import Config, Environment
 from apps.verifactu.schemas.config import ConfigOut
 from apps.verifactu.schemas.fields import NoInput
 from base import operations as platform

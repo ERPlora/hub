@@ -18,7 +18,8 @@ from live.context import system_context
 from live.errors import OperationError
 
 from apps.verifactu import queries
-from apps.verifactu.models import Config, Environment, Record
+from apps.verifactu.models.config import Config, Environment
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, A, B, ISSUER, ctx_for, run
 
 pytestmark = HUB_DB

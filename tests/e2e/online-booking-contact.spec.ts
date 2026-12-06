@@ -44,7 +44,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       expect([detail.status, detail.data]).toMatchObject([200, { customer_name: customer.name, customer_phone: `+34${mobile}`, customer_email: email }]);
 
       const search = shown(employee.page).locator('[data-testid=ob-bookings-search] input');
-      await expect(search).toHaveAttribute('placeholder', 'Search no., customer, phone, service…');
+      await expect(search).toHaveAttribute('placeholder', 'Search customer or phone…');
       await search.fill(mobile.slice(-6));
       const row = shown(employee.page).locator('[data-testid=ob-bookings-row]', { hasText: booked.number });
       await expect(row).toContainText(customer.name);

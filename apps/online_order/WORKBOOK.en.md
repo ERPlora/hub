@@ -132,10 +132,11 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:cf153156983a -->
+<!-- from WORKBOOK.md sha256:358b5afc5b6b -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
-here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · Dec 2, 2026, 1:30 PM" for
-a pickup order and "Delivery · Dec 2, 2026, 9:30 PM" for a delivery one), Customer (the name and phone of who ordered
+here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
+a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
+sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
 "Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
@@ -440,12 +441,12 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F10 Accept or reject a pickup order
-<!-- from WORKBOOK.md sha256:1225f51959e0 -->
+<!-- from WORKBOOK.md sha256:43e3a1d34d1e -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
-1. The pickup order waits in **Orders** with "Pickup · Dec 2, 2026, 1:30 PM", the customer's name and phone, what it asks for and its
+1. The pickup order waits in **Orders** with "Pickup · 1:30 PM", the customer's name and phone, what it asks for and its
    total; the notification centre counts it with the tables'. It always waits: "Accept orders automatically" is the
    tables'.
 2. Taps **Accept**: a takeaway check of Sales opens, titled with the customer's name and the pickup time ("Ana García ·
@@ -567,12 +568,12 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:59feb50c6fd4 -->
+<!-- from WORKBOOK.md sha256:ee97f7956899 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
-1. The order waits in **Orders** with "Delivery · Dec 2, 2026, 9:30 PM", the customer's name and phone with their
+1. The order waits in **Orders** with "Delivery · 9:30 PM", the customer's name and phone with their
    address ("Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
    charge ("Delivery €2.50"; "Free delivery" if its zone charges nothing), and its total with the delivery charge; the
    notification centre counts it with the others. It always waits, like the pickup one.

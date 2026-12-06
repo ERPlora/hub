@@ -21,7 +21,7 @@ from apps.invoice.models import Invoice
 from apps.invoice.tests.test_platform import BODY, free_month
 from apps.invoice.tests.test_platform_invoices import PLATFORM, PLATFORM_ISSUER, system
 from apps.invoice.tests.conftest import run
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from base.tenancy import identity
 from base.tenancy.context import use_hub
 from base.tenancy.identity import HubIdentityMismatch

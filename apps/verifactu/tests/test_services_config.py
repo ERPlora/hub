@@ -8,7 +8,9 @@ from live.context import system_context
 from live.errors import Conflict, PermissionDenied
 
 from apps.invoice.models import Invoice
-from apps.verifactu.models import WAIT_REASONS, Chain, Config, OwnCertificate, Record
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.config import Config, OwnCertificate
+from apps.verifactu.models.records import WAIT_REASONS, Record
 from apps.verifactu.tests.conftest import HUB_DB, A, answering, ctx_for, deliver, run
 from apps.verifactu.tests.write_checks import code_of, create, open_production, own_certificate, ticket
 

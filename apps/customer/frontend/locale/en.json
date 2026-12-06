@@ -69,8 +69,8 @@
     },
     "list": {
       "title": "Customers",
-      "search": "Search name, phone or email…",
-      "searchWithoutContact": "Search name, tax ID or company…",
+      "search": "Search name or phone…",
+      "searchWithoutContact": "Search name or tax ID…",
       "loadError": "The customers could not be loaded",
       "empty": "No customers.",
       "emptyMessage": "Add the first one with “Add” or bring yours with “Import CSV”.",

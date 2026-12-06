@@ -35,16 +35,11 @@ from apps.verifactu.admin import (
     SendControlAdmin,
     _staff_context,
 )
-from apps.verifactu.models import (
-    AeatRecord,
-    Chain,
-    Config,
-    Event,
-    OwnCertificate,
-    Record,
-    SendControl,
-    wait_reason_text,
-)
+from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import Chain, SendControl
+from apps.verifactu.models.config import Config, OwnCertificate
+from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     ISSUER,

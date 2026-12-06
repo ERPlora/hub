@@ -1,6 +1,10 @@
 import type { LiveClient } from '@erplora/ui/sdk';
+import { useSession } from '@erplora/ui/shell';
+import { computed, type ComputedRef, shallowRef } from 'vue';
+import { useRoute } from 'vue-router';
 
 import type { AppHelp, HelpFlow, HelpScreen } from '../operations-help';
+import { type HubHome, readJsonBlock } from './embedded';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -12,6 +16,25 @@ declare module 'vue-router' {
 /** The app whose help is the one of the Hub's own screens, and the name it goes by until it is read. */
 export const PLATFORM = 'base';
 export const PLATFORM_NAME = 'ERPlora';
+
+/** Whether the help window of the screen in view (HelpEntry, beside the pane) is open. */
+export const helpOpen = shallowRef(false);
+
+/** Asks for the help of the screen in view: the bar's «?», or its row of «⋮» on a narrow page (HelpButton). */
+export function openHelp(): void {
+  helpOpen.value = true;
+}
+
+/** The app whose help the screen in view shows (the Hub's own, on its screens with help), and whether this person can
+ *  read it: its help is ready (`hub-home`'s `help_apps`) and they may see Home. */
+export function useScreenHelp(): { app: ComputedRef<string | undefined>; available: ComputedRef<boolean> } {
+  const route = useRoute();
+  const session = useSession();
+  const ready = readJsonBlock<HubHome & { help_apps?: string[] }>('hub-home')?.help_apps ?? [];
+  const app = computed(() => route.meta.app ?? (route.meta.help ? PLATFORM : undefined));
+  const available = computed(() => !!app.value && ready.includes(app.value) && session.can('base.view_home'));
+  return { app, available };
+}
 
 export interface HelpFlowGroup {
   screen: HelpScreen;

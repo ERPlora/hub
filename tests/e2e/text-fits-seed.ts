@@ -1,6 +1,7 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
-// online, so that the inbox of Online bookings lists them too, and an automation that ran, for the screens of one record.
+// online, so that the inbox of Online bookings lists them too, two orders ahead waiting in Online orders (for delivery
+// and for pickup, at an hour of two digits), and an automation that ran, for the screens of one record.
 import { type BrowserContext, expect } from '@playwright/test';
 
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
@@ -9,7 +10,9 @@ import { cardDeletes } from './customer-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { A, api, psql } from './helpers';
 import { createProduct } from './inventory-helpers';
+import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, publicCall, sendDelivery } from './online-order-helpers';
 import { post } from './service-helpers';
+import { clock, untilMidnight, wallTime } from './table-clock';
 
 /** The booked day: a Monday six weeks ahead, open from 09:00 to 20:00. */
 export const BOOKED_DAY = aMonday(1);
@@ -35,6 +38,13 @@ const BOOKINGS = [
 const CATEGORY = 'Entrantes y raciones para compartir';
 const PRODUCT = 'Croquetas caseras de jamón ibérico de bellota';
 const ZONE = 'Terraza cubierta del patio interior';
+/** The order ahead: today open all day, a delivery zone, and who orders it and where it goes. */
+const AHEAD_DAY = 'Encargos de hoy para llevar a domicilio';
+const DELIVERY_ZONE = 'Centro histórico y barrio de las Letras';
+const DELIVERY = { name: 'Margarita Villalobos de Castro', phone: '600 444 555', address: 'Calle de la Virgen de los Peligros 14, 3.º izquierda', postal_code: '28013' };
+const PICKUP = { name: 'Leonor Castellanos de la Vega', phone: '600 555 666' };
+/** The hour both orders ahead are for: two digits on each side, as wide as an hour is written («12:30 PM»). */
+const AHEAD_AT = 12 * 60 + 30;
 const AUTOMATION = 'Avisar a la encargada cuando una venta grande se queda sin cobrar';
 /** Goes on only for a total of 100 € or more, then creates a task: it was granted nothing, so that step stops it. */
 const AUTOMATION_STEPS = [
@@ -49,7 +59,9 @@ export const recordScreens: string[] = [];
 const opened = new Set<string>();
 
 const quoted = (names: string[]): string => names.map((name) => `'${name}'`).join(', ');
-const SALON_NAMES = `in (${quoted([...CUSTOMERS, ...SERVICES.map((s) => s.name), ...STAFF.map((s) => s.first_name), OPEN_DAY])})`;
+const SALON_NAMES = `in (${quoted([...CUSTOMERS, ...SERVICES.map((s) => s.name), ...STAFF.map((s) => s.first_name), OPEN_DAY, AHEAD_DAY])})`;
+const AHEAD_ORDERS = `select id from online_order_order where customer_id in (select id from customer_customer where name in (${quoted([DELIVERY.name, PICKUP.name])}))`;
+const DELIVERY_ZONES = `select id from online_order_deliveryzone where name = '${DELIVERY_ZONE}'`;
 
 /** Takes away what `seedLongTexts` puts, also what a run that fell left behind. */
 export async function removeLongTexts(context: BrowserContext): Promise<void> {
@@ -59,12 +71,18 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
   deleteFlowsNamed(AUTOMATION);
   psql(
     [
+      `delete from online_order_orderline where order_id in (${AHEAD_ORDERS})`,
+      `delete from online_order_order where id in (${AHEAD_ORDERS})`,
+      `delete from online_order_deliverypostalcode where zone_id in (${DELIVERY_ZONES})`,
+      `delete from online_order_deliveryzone where id in (${DELIVERY_ZONES})`,
       ...salonCleanUpWhere(SALON_NAMES),
-      ...cardDeletes(`select id from customer_customer where name in (${quoted(CUSTOMERS)})`),
+      ...cardDeletes(`select id from customer_customer where name in (${quoted([...CUSTOMERS, DELIVERY.name, PICKUP.name])})`),
       `delete from table_table where zone_id in (select id from table_zone where name = '${ZONE}')`,
       `delete from table_zone where name = '${ZONE}'`,
     ].join('; '),
   );
+  await pickupOrders(context, false);
+  await deliveryOrders(context, false);
   for (const [list, remove, name] of [
     ['/inventory/products', '/inventory/products/delete', PRODUCT],
     ['/inventory/categories', '/inventory/categories/delete', CATEGORY],
@@ -105,13 +123,42 @@ async function seedSalon(context: BrowserContext): Promise<void> {
   }
 }
 
-/** The restaurant's long names: a category with its product, open at the till, and a zone with a table. */
+/** The restaurant's long names: a category with its product, open at the till, and a zone with a table; the product,
+ *  ordered ahead for delivery. */
 async function seedRestaurant(context: BrowserContext): Promise<void> {
   const category = await post<{ id: string }>(context, '/inventory/categories', { name: CATEGORY });
-  await createProduct(context, { name: PRODUCT, sku: `TXT-${Date.now().toString(36)}`, category_ids: [category.id] });
+  const product = await createProduct(context, { name: PRODUCT, sku: `TXT-${Date.now().toString(36)}`, category_ids: [category.id] });
   await freshSession(context, opened);
   const zone = await post<{ id: string }>(context, '/table/zones', { name: ZONE });
   await post(context, '/table/tables', { zone_id: zone.id, number: '12', capacity: 6 });
+  await seedOrderAhead(context, product.id);
+}
+
+/** From this minute of the business's day no time is left to order ahead for: the seed waits for its midnight. */
+const LAST_AHEAD = 24 * 60 - 3;
+
+/** Two orders ahead of `productId`, for delivery and for pickup, sent from the business's public page as a customer
+ *  does and then moved to `AHEAD_AT`, whatever the hour of the run: the business only takes a time still to come, so
+ *  they go out for two minutes from now, and in its last minutes the seed first waits for its midnight. */
+async function seedOrderAhead(context: BrowserContext, productId: string): Promise<void> {
+  const [hour, minute] = wallTime(new Date()).time.split(':').map(Number);
+  if (hour * 60 + minute >= LAST_AHEAD) await new Promise((done) => setTimeout(done, untilMidnight(new Date()) + 1_000));
+  await openTodayForPickup(context, AHEAD_DAY);
+  await deliverTo(context, { name: DELIVERY_ZONE, postal_codes: [DELIVERY.postal_code], min_order: 0, delivery_fee: 250 });
+  const now = await api<{ current_time: string }>(context, A, 'GET', '/schedule/is_open');
+  const [hours, minutes] = now.data.current_time.split(':').map(Number);
+  const soon = hours * 60 + minutes + 2;
+  expect(soon, 'a time still to come today, for the orders ahead').toBeLessThan(24 * 60);
+  const line = { product_id: productId, quantity: 2 };
+  const phone = await context.newPage();
+  try {
+    await sendDelivery(phone, line, { ...DELIVERY, time: clock(soon) });
+    const pickup = await publicCall(phone, 'online_order.public.send', { lines: [line], pickup: { ...PICKUP, time: clock(soon) } });
+    expect(pickup.status, JSON.stringify(pickup.body)).toBe(200);
+  } finally {
+    await phone.close();
+  }
+  psql(`update online_order_order set pickup_at = pickup_at + interval '${AHEAD_AT - soon} minutes' where id in (${AHEAD_ORDERS})`);
 }
 
 /** An automation started by hand that ran twice: once it stopped at its condition, once by an error. Its editor and
