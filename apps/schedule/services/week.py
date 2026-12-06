@@ -1,4 +1,5 @@
-"""The usual week (SCHEDULE-F02, F03): the hours of one day, and the confirmation of the week as it is saved."""
+"""The usual week (SCHEDULE-F02, F03, F14): the hours of one day or of several at once, and the confirmation of the week
+as it is saved."""
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -6,11 +7,11 @@ from live.errors import Conflict
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.schedule import events
+from apps.schedule import assistant_cards, events
 from apps.schedule.models import WeekDay, WeekDayInterval
 from apps.schedule.queries.outputs import week_out
 from apps.schedule.schemas.fields import NoParamsIn
-from apps.schedule.schemas.week import SetDayIn, WeekOut
+from apps.schedule.schemas.week import SetDayIn, SetDaysIn, WeekOut
 
 from .writes import _locked_settings, _write_intervals
 
@@ -43,17 +44,50 @@ NO_WEEK = _("There are no weekly opening hours to confirm.")
 )
 def set_day(ctx: OperationContext, data: SetDayIn) -> dict:
     """SCHEDULE-F02: the day's intervals are replaced, and whoever saves a day has seen the week."""
+    return _save_days(ctx, [data])
+
+
+@operation(
+    "schedule.week.set_days",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="schedule.change",
+    input=SetDaysIn,
+    output=WeekOut,
+    ai={
+        "description": "Sets the opening hours of several days of the usual week at once (the whole week said in one "
+        "go), each day closed or with its intervals as for one day; the days not sent keep theirs. One confirmation "
+        "for all of them.",
+        "risk": "normal", "summary": assistant_cards.week_days,
+        "asks": {
+            "en": (
+                "set the whole week in one go: open Monday through Friday 9 to 5, shut at the weekend",
+                "from Tuesday to Saturday we're open 10 to 8, and on Sundays and Mondays we stay shut",
+            ),
+            "es": (
+                "pon el horario de toda la semana: de lunes a viernes de 9 a 17 y el fin de semana cerrado",
+                "de martes a sábado abrimos de 10 a 20, domingo y lunes descansamos",
+                "entre semana hacemos jornada partida de 9 a 13 y de 16 a 20 y el sábado solo por la mañana",
+            ),
+        },
+    },
+)
+def set_days(ctx: OperationContext, data: SetDaysIn) -> dict:
+    """SCHEDULE-F14: each day sent is saved as SCHEDULE-F02 saves one, all in one write."""
+    return _save_days(ctx, data.days)
+
+
+def _save_days(ctx: OperationContext, days: list[SetDayIn]) -> dict:
     settings = _locked_settings()
-    day, _created = WeekDay.objects.select_for_update().get_or_create(
-        weekday=data.weekday
-    )
-    day.is_closed = data.is_closed
-    day.save()
-    _write_intervals(WeekDayInterval, {"day": day}, data.intervals)
+    for data in days:
+        day, _created = WeekDay.objects.select_for_update().get_or_create(weekday=data.weekday)
+        day.is_closed = data.is_closed
+        day.save()
+        _write_intervals(WeekDayInterval, {"day": day}, data.intervals)
+        record_event(ctx, events.WEEK_UPDATED, {"weekday": data.weekday})
     if not settings.hours_confirmed:
         settings.hours_confirmed = True
         settings.save(update_fields=["hours_confirmed", "updated_at"])
-    record_event(ctx, events.WEEK_UPDATED, {"weekday": data.weekday})
     return week_out()
 
 
