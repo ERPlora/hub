@@ -16,6 +16,9 @@ export interface EventLogEntry {
   id: string;
   at: string;
   level: 'info' | 'warning' | 'error';
+  /** The event in the person's words («A sale is charged»); its own name when nobody wrote them. */
+  label: string;
+  /** The event's own name (`sale.sale.completed`), for whoever has to look it up. */
   name: string;
   app: string;
   app_name: string;

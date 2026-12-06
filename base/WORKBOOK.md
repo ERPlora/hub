@@ -1612,9 +1612,10 @@ Pantalla: Sistema · Registros
 Pasos:
   1. Abre la pestaña «Registros»: el título es «Registro de eventos».
   2. Ve los 50 últimos sucesos entre las apps del negocio, el más reciente primero, con «Hora», «Nivel»
-     («Información», «Aviso» o «Error», en una pastilla) y «Evento»: su nombre, la app que lo anotó y qué ha pasado
-     con él en su idioma (entregado, esperando, en «Eventos caídos»…). Nunca lo que llevaba dentro.
-  3. Busca con «Buscar evento…», filtra por nivel y va de 20 en 20. En el móvil, cada suceso es una tarjeta
+     («Información», «Aviso» o «Error», en una pastilla) y «Evento»: qué pasó, en su idioma («Se cobra una venta»), la
+     app que lo anotó, qué ha pasado con él (entregado, esperando, en «Eventos caídos»…) y, debajo y pequeño, su nombre
+     interno («sale.sale.completed») para quien tenga que buscarlo. Nunca lo que llevaba dentro.
+  3. Busca con «Buscar evento…» (por lo que pasó o por su nombre interno), filtra por nivel y va de 20 en 20. En el móvil, cada suceso es una tarjeta
      encabezada por su hora.
   4. El registro se pone al día solo cuando un aviso cae, se reenvía o se descarta; lo demás, al volver a abrir la
      pestaña.
@@ -1632,8 +1633,10 @@ Pasos:
   1. Llega desde el aviso de los eventos caídos de la campana o pulsando la pestaña «Eventos caídos».
   2. Mientras carga: «Cargando los eventos caídos…». Con eventos: «Arregla la causa (un permiso, una app parada…) y
      reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
-  3. Cada aviso es una tarjeta con su nombre, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de
-     «Ventas / TPV» para «Facturación»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
+  3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
+     debajo y pequeño («sale.sale.completed»), cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de
+     «Ventas / TPV» para «Facturación»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar». El
+     asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»).
      Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar
      hasta activarla, sin «Reenviar».
   4. Salen los 100 más recientes; con más, la pantalla dice cuántos se ven de cuántos.
@@ -1690,9 +1693,9 @@ Pantalla: Sistema · Eventos caídos
 Pasos:
   1. Decide que un aviso no debe entregarse nunca (está repetido, ya se hizo a mano) y pulsa «Descartar» en su
      tarjeta.
-  2. Se abre la ventana «¿Descartar este evento para siempre?», que dice qué aviso no llegará nunca a qué app y que
-     se guarda quién lo descartó, cuándo y por qué, avisa «Si era una venta para Facturación, esa venta se queda sin
-     factura.» y pide «Por qué (opcional)».
+  2. Se abre la ventana «¿Descartar este evento para siempre?», que dice qué aviso, por lo que pasó («Se cobra una
+     venta»), no llegará nunca a qué app y que se guarda quién lo descartó, cuándo y por qué, avisa «Si era una venta
+     para Facturación, esa venta se queda sin factura.» y pide «Por qué (opcional)».
   3. Pulsa «Descartar para siempre» (o «Cancelar»: no pasa nada).
   4. Sale «Evento descartado (se guarda para auditoría).», la tarjeta desaparece y la campana baja.
 Entra: el aviso elegido y, si quiere, por qué.
