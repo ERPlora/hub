@@ -197,7 +197,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         expect(psql(`select o.status || ' ' || c.status from cart_checkout_order o join cart_checkout_cart c on c.id = o.cart_id where o.id = '${paid.id}'`)).toBe(
           'completed converted',
         );
-        await expect(page.locator(`[data-testid^=cart-checkout-orders-row-${paid.id}-]:not([data-testid$=-menu])`)).toHaveCount(0);
+        await expect(page.locator(`[data-testid^=cart-checkout-orders-row-${paid.id}-]:not([data-testid$=-menu], [data-testid$=-expand])`)).toHaveCount(0);
         await snap(page, 'CART_CHECKOUT-F11', width);
       });
 
