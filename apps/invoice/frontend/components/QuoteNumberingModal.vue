@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «Quote numbering» (INVOICE-F32): the prefix and the format of this year's quote numbers as the server keeps them
-// (`invoice.quote_numbering.get`, live), written as an invoice series' are, and the number the next quote will carry.
+// (`invoice.quote_numbering.get`, live), the format chosen as an invoice series' is, and the number the next quote will carry.
 // Save stays grey until something changes; it runs `invoice.quote_numbering.update`, which numbers the quotes made
 // from now on, says the next number and closes. A refusal stays in the window, under its field when it is one.
 import { FormModal, type FormModalError, InlineFeedback } from '@erplora/ui/components';
@@ -12,6 +12,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
 import { invalidMarks, refusal } from '../lib/refusal';
+import NumberFormatField from './NumberFormatField.vue';
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -23,6 +24,7 @@ const typedPrefix = shallowRef<string | null>(null);
 const typedFormat = shallowRef<string | null>(null);
 const prefix = computed(() => typedPrefix.value ?? numbering.data.value?.prefix ?? '');
 const format = computed(() => typedFormat.value ?? numbering.data.value?.format ?? '');
+const year = computed(() => numbering.data.value?.year ?? new Date().getFullYear());
 
 watch(
   open,
@@ -85,19 +87,13 @@ async function save(): Promise<void> {
         :class="invalidMarks(fieldErrors.prefix)"
         @ion-input="typedPrefix = String($event.detail.value ?? '')"
       />
-      <ion-input
-        data-testid="quote-numbering-format"
-        name="format"
-        :label="$t('invoice.series.form.format')"
-        :helper-text="$t('invoice.series.form.formatHint')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="60"
-        :value="format"
+      <NumberFormatField
+        testid="quote-numbering-format"
+        :model-value="format"
+        :prefix="prefix"
+        :year="year"
         :error-text="fieldErrors.format"
-        :class="invalidMarks(fieldErrors.format)"
-        @ion-input="typedFormat = String($event.detail.value ?? '')"
+        @update:model-value="typedFormat = $event"
       />
       <InlineFeedback
         v-if="numbering.data.value"

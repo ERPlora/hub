@@ -58,9 +58,7 @@ describe('SeriesFormModal: creating', () => {
       'Next number',
     ]);
     expect([prop(s.field('type'), 'value'), prop(s.field('year'), 'value'), prop(s.field('next-number'), 'value')]).toEqual(['F1', '2026', '1']);
-    expect(s.inDoc('invoice-series-format-hint')?.textContent).toContain('{seq:01d}…{seq:09d}');
-    // The year and a sequence are required, in plain letters (VeriFactu's NumSerieFactura).
-    expect(s.inDoc('invoice-series-format-hint')?.textContent).toContain('The year and a sequence are required');
+    expect([prop(s.field('format'), 'value'), s.field('format-other')]).toEqual(['', null]);
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Create series');
   });
 
@@ -69,7 +67,8 @@ describe('SeriesFormModal: creating', () => {
     await ionValue(s.field('code'), 'shop', 'ionInput');
     await ionValue(s.field('name'), 'Shop', 'ionInput');
     await ionValue(s.field('type'), 'F2');
-    await ionValue(s.field('format'), 'S{seq:04d}', 'ionInput');
+    await ionValue(s.field('format'), 'other');
+    await ionValue(s.field('format-other'), 'S{seq:04d}', 'ionInput');
     await ionValue(s.field('next-number'), '120', 'ionInput');
     await toggle(s.field('default'), true);
     s.answer(201, { ...SERIES, code: 'SHOP' });
@@ -84,6 +83,25 @@ describe('SeriesFormModal: creating', () => {
     ]);
     expect(toastSuccess).toHaveBeenCalledWith('Series SHOP created');
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('the number formats are said with the prefix, the code while there is no prefix, and the year', async () => {
+    const s = await setup();
+    const option = (index: number) => s.field('format')?.querySelectorAll('ion-select-option')[index]?.textContent?.trim();
+    await ionValue(s.field('code'), 'shop', 'ionInput');
+    expect(option(0)).toBe('SHOP-2026-000001 (default)');
+    await ionValue(s.field('prefix'), 'TDA', 'ionInput');
+    await ionValue(s.field('year'), '2027', 'ionInput');
+    expect(option(1)).toBe('TDA-2027-0001');
+  });
+
+  it('creates it with a format chosen from the list', async () => {
+    const s = await setup();
+    await ionValue(s.field('code'), 'FACT', 'ionInput');
+    await ionValue(s.field('format'), '{prefix}/{year}/{seq:04d}');
+    s.answer(201, SERIES);
+    await s.submit();
+    expect(s.sent()[0]?.body).toMatchObject({ code: 'FACT', prefix: '', format: '{prefix}/{year}/{seq:04d}' });
   });
 
   it('a refusal stays in the window, under its field', async () => {
@@ -208,6 +226,21 @@ describe('SeriesFormModal: editing', () => {
     await s.submit();
     expect(s.sent()[0]).toEqual({ method: 'POST', path: '/api/invoice/series/update', query: {}, body: { series_id: 's1', name: 'Main', is_active: false } });
     expect(toastSuccess).toHaveBeenCalledWith('Series FACT saved');
+  });
+
+  it('a saved format of the list comes chosen, and choosing another saves only the format', async () => {
+    const s = await setup({ ...SERIES, format: '{prefix}-{year}-{seq:04d}' });
+    expect(prop(s.field('format'), 'value')).toBe('{prefix}-{year}-{seq:04d}');
+    await ionValue(s.field('format'), '{prefix}{year}{seq:04d}');
+    s.answer(200, SERIES);
+    await s.submit();
+    expect(s.sent()[0]?.body).toEqual({ series_id: 's1', format: '{prefix}{year}{seq:04d}' });
+  });
+
+  it('a saved format out of the list comes under «Other format», written out', async () => {
+    const s = await setup({ ...SERIES, format: 'VFT{year}-A-{seq:04d}', format_locked: true });
+    expect([prop(s.field('format'), 'value'), prop(s.field('format-other'), 'value')]).toEqual(['other', 'VFT{year}-A-{seq:04d}']);
+    expect([prop(s.field('format'), 'disabled'), prop(s.field('format-other'), 'disabled')]).toEqual([true, true]);
   });
 
   describe('a series created by itself keeps its English name in the row and reads in the reader’s language (hub#2709)', () => {
