@@ -5,9 +5,9 @@
 // screen. Tauri is simulated only at the native bridge; the Hub, SaaS, live stream and database are real.
 import { expect, type Page, test } from '@playwright/test';
 
-import { nativeApp, type NativeAppOptions } from './device-notice-helpers';
 import { api } from './hub-api';
 import { A } from './stack';
+import { nativeApp, type NativeAppOptions } from './device-notice-helpers';
 import { ownerPage } from './service-helpers';
 import { toasts } from './toast-helpers';
 

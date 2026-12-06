@@ -5,14 +5,14 @@
 // also knows its check's lines by, and is deleted after it.
 import { expect, test } from '@playwright/test';
 
-import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { cardDeletes, spanishMobile } from './customer-helpers';
-import { pickDay } from './date-time-fields';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
+import { cardDeletes, spanishMobile } from './customer-helpers';
+import { pickDay } from './date-time-fields';
 import { chargeByCard } from './sale-charge-helpers';
 import { checkAtEachSize, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { FLOW_VIEWPORTS, ownerPage, post, rowAction } from './service-helpers';

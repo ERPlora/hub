@@ -5,11 +5,11 @@
 // is named «e2e Apt Opens <stamp>…» and deleted before and after it.
 import { type Page, expect, test } from '@playwright/test';
 
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { spanishMobile } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { shown } from './page-on-view';
-import { A } from './stack';
 import { stamp } from './sale-helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS, ownerPage, post, rowAction } from './service-helpers';
 

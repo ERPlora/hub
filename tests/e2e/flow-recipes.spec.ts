@@ -9,11 +9,11 @@
 // A business has one automation per recipe: it is removed before each size and after the run.
 import { expect, type Page, test } from '@playwright/test';
 
-import { confirmDialog, signedIn } from './flow-helpers';
 import { shot } from './captures';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { confirmDialog, signedIn } from './flow-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 
 const REF = 'appointment/customer_cancelled';

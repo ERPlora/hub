@@ -16,6 +16,13 @@ import { spawnSync } from 'node:child_process';
 
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   addChoice,
   addCourse,
@@ -41,13 +48,6 @@ import {
   TAG,
   titleOverCancel,
 } from './combo-menus-helpers';
-import { capture } from './captures';
-import { api } from './hub-api';
-import { login } from './login';
-import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
-import { HUB_DIR } from './paths';
-import { psql } from './psql';
-import { A } from './stack';
 import { fill } from './pricing-helpers';
 import { rowAction } from './service-helpers';
 

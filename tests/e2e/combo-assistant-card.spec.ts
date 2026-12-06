@@ -9,13 +9,13 @@
 // flow: COMBO-F03 COMBO-F04 COMBO-F05 COMBO-F06 BASE-F97 BASE-F98
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
-import { cancel, card, decide, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
+import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
+import { cancel, card, decide, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { createProduct, stamp } from './inventory-helpers';
 import { post } from './service-helpers';
 

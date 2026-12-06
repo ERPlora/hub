@@ -11,7 +11,6 @@ import { spawnSync } from 'node:child_process';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { pickDay, pickTime } from './date-time-fields';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { scrolledTo, shown } from './page-on-view';
@@ -19,6 +18,7 @@ import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
 import { settled, untilStill } from './still';
+import { pickDay, pickTime } from './date-time-fields';
 import { liveStreamsSettled, watchLiveStreams } from './live-streams';
 import {
   book,

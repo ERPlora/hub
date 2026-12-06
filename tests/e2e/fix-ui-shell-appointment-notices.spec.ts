@@ -9,6 +9,9 @@
 // «E2E Apn …», removed before and after.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { aMonday } from './appointment-helpers';
 import {
   expectNoRepeatOnReload,
@@ -17,9 +20,6 @@ import {
   startDeviceNotices,
   tapNotification,
 } from './device-notice-helpers';
-import { shot } from './captures';
-import { shown } from './page-on-view';
-import { psql } from './psql';
 import { FLOW_VIEWPORTS, ownerPage, post, settled } from './service-helpers';
 
 const TAG = 'E2E Apn';

@@ -9,7 +9,6 @@
 // both notices in the three viewports.
 import { expect, type Page, test } from '@playwright/test';
 
-import { approvalDialog, forgetThePinAndTheApprovals, ownerApproves, ownerChoosesPin, type Side } from './approval-helpers';
 import { uniqueName, usernameOf } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -17,6 +16,7 @@ import { THREE_SIZES } from './page-on-view';
 import { psql, usernamesOf } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
+import { approvalDialog, forgetThePinAndTheApprovals, ownerApproves, ownerChoosesPin, type Side } from './approval-helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { findSale, leaveTheTill, ownerAtSales, refundAll, saleRow } from './sale-approval-helpers';
 import { cashiersTill, chargeByApi, cleanSales, restoreDrawer, type SaleOut, stamp } from './sale-helpers';

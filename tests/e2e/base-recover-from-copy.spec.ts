@@ -53,12 +53,12 @@
 // through its apps' API with the owner's session, as in the other specs, but for what no person does.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { aProduct, aService, inA, made } from './base-recover-from-copy-helpers';
-import { nameOf } from './business';
-import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { capture } from './captures';
 import { psql } from './psql';
 import { OWNER } from './saas-sign-in';
+import { aProduct, aService, inA, made } from './base-recover-from-copy-helpers';
+import { nameOf } from './business';
+import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { GENERIC } from './inventory-helpers';
 import { openShell, type Shell } from './manage-shell';
 import { ownerPage, rowAction } from './service-helpers';

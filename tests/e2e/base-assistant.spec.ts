@@ -9,6 +9,13 @@ import {  } from 'node:child_process';
 
 import { expect, test } from '@playwright/test';
 
+import { capture, shot } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
+import { upgradeLandsInside } from './plan-upgrade';
+import { untilStill } from './still';
+import { A } from './stack';
 import {
   answers,
   ask,
@@ -32,13 +39,6 @@ import {
 import { userMenu } from './access-door';
 import { CLAIM_ANSWER, DICTATION, DONE, GREETING, LINK_ANSWER } from './assistant-provider';
 import { saasSql } from './assistant-real';
-import { capture, shot } from './captures';
-import { api } from './hub-api';
-import { login, saveSessionForTheSweep } from './login';
-import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
-import { upgradeLandsInside } from './plan-upgrade';
-import { untilStill } from './still';
-import { A } from './stack';
 import { chats, panelSpec, spend } from './provider-helpers';
 import { pressAssistant, topbarMore, topbarMoreMenu } from './topbar';
 

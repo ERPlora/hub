@@ -8,8 +8,6 @@ import { readFileSync } from 'node:fs';
 
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
-import { clockIn } from './attendance-helpers';
-import { pickDayTime } from './date-time-fields';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -17,6 +15,8 @@ import { shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { type Credentials, EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
+import { clockIn } from './attendance-helpers';
+import { pickDayTime } from './date-time-fields';
 import { offersRowAction, rowAction } from './service-helpers';
 
 type Envelope = { error?: { code: string } };

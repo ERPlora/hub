@@ -9,12 +9,12 @@
 // flow: INVENTORY-F04 INVENTORY-F07 INVENTORY-F08 INVENTORY-F13 INVENTORY-F29 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
-import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { A } from './stack';
 import { untilStill } from './still';
+import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
+import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
 
 /** A business is born with every app off; Inventory requires Taxes. */

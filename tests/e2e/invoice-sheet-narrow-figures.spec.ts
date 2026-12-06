@@ -7,12 +7,12 @@ import { writeFileSync } from 'node:fs';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { ask, panel } from './assistant-panel';
 import { capture } from './captures';
 import { login, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
+import { ask, panel } from './assistant-panel';
 import { asks, call, playedTurn, says } from './played-turn';
 import { cutFigures } from './sheet-figures';
 import { openAssistant } from './topbar';

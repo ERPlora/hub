@@ -9,13 +9,13 @@
 // What this file creates is deleted after it (`afterAll`).
 import { expect, type Page, test } from '@playwright/test';
 
-import { pickDay } from './date-time-fields';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
+import { pickDay } from './date-time-fields';
 import { rowAction } from './service-helpers';
 import { cleanInventory, createProduct, pick } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';

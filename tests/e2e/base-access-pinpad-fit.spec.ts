@@ -10,7 +10,6 @@
 // base-access.spec.ts), and goes with it (`afterAll`).
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { userMenu } from './access-door';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -19,6 +18,7 @@ import { psql } from './psql';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
+import { userMenu } from './access-door';
 
 const KEY = 'FIX-HUB-441-PINPAD-LANDSCAPE';
 /** The key the cut hid: the PIN has a 0. */

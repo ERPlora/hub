@@ -9,12 +9,12 @@
 // What it creates is deleted after the file (`afterAll`).
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { pickDay } from './date-time-fields';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
+import { pickDay } from './date-time-fields';
 import { THREE_SIZES_TALL_TABLET as VIEWPORTS } from './screen';
 import { noHorizontalScroll, rowAction } from './service-helpers';
 import { cleanUp, freshCategory, pickSelect as pick, type Rule, rulesOf } from './tax-helpers';

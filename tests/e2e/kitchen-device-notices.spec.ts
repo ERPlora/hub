@@ -4,6 +4,10 @@
 // SaaS, live stream and database are real. Checked at the three required viewports.
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import {
   expectNoRepeatOnReload,
   nativeApp,
@@ -11,10 +15,6 @@ import {
   startDeviceNotices,
   tapNotification,
 } from './device-notice-helpers';
-import { capture } from './captures';
-import { api } from './hub-api';
-import { shown } from './page-on-view';
-import { A } from './stack';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { cleanSales, stamp } from './sale-helpers';
 import { ownerPage, post, settled } from './service-helpers';

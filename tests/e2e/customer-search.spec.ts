@@ -5,11 +5,11 @@
 // one), never assigned in silence; «Remove customer» clears it.
 import { expect, test } from '@playwright/test';
 
-import { cleanUp, createCard, e2eName, inputOf, spanishMobile } from './customer-helpers';
 import { shot } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
+import { cleanUp, createCard, e2eName, inputOf, spanishMobile } from './customer-helpers';
 
 test.afterAll(() => cleanUp());
 

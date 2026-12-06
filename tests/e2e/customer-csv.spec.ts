@@ -8,11 +8,11 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
-import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { shot } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
+import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
 
 test.afterAll(() => cleanUp());
 

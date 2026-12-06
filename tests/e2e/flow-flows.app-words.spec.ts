@@ -3,9 +3,9 @@
 // what both share, in flow-flows-helpers.ts. Nothing is saved, so this spec has nothing to clean.
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { goesByItsWords, inSpanishEditor, onSomethingHappens, search } from './flow-flows-helpers';
 import { choose } from './flow-helpers';
-import { capture } from './captures';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 // flow: FLOW-F10 FLOW-F11 — in Spanish, what the «Secciones» tab of Sales lists is a «sección»

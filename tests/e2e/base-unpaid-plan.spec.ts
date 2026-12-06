@@ -7,6 +7,12 @@
 // and `a`'s photo is put back after the run.
 import { expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { internalPut } from './internal-door';
+import { saveSessionForTheSweep } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
 import {
   arrivalCard,
   bellRingLeft,
@@ -18,12 +24,6 @@ import {
   noticeButton,
   serverCounter,
 } from './action-center';
-import { capture } from './captures';
-import { internalPut } from './internal-door';
-import { saveSessionForTheSweep } from './login';
-import { horizontalOverflow } from './page-on-view';
-import { psql } from './psql';
-import { EMPLOYEE } from './saas-sign-in';
 import { spanishPerson } from './home-helpers';
 import { STACK } from './stack';
 

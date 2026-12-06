@@ -3,13 +3,13 @@
 // online, so that the inbox of Online bookings lists them too, and an automation that ran, for the screens of one record.
 import { type BrowserContext, expect } from '@playwright/test';
 
+import { api } from './hub-api';
+import { psql } from './psql';
+import { A } from './stack';
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cardDeletes } from './customer-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
-import { api } from './hub-api';
-import { psql } from './psql';
-import { A } from './stack';
 import { createProduct } from './inventory-helpers';
 import { post } from './service-helpers';
 

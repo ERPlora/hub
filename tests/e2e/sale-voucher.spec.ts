@@ -9,13 +9,13 @@
 // (SERVICE-F19), captured at the fleet's three sizes. What this file creates is deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { AN_ID, VIEWPORTS as FLEET_SIZES } from './assistant-card-helpers';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { AN_ID, VIEWPORTS as FLEET_SIZES } from './assistant-card-helpers';
 import { cleanUp as cleanCustomers, createCard, e2eName } from './customer-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { cleanDocumentsOf, shots } from './sale-helpers';

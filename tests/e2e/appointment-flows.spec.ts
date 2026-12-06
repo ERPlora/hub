@@ -11,15 +11,15 @@
 // removed before and after, and the settings of Citas are put back at the end.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { aMonday, salonCleanUp } from './appointment-helpers';
-import { cardDeletes } from './customer-helpers';
-import { pickDay, pickTime } from './date-time-fields';
-import { cutLabels } from './field-labels';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { aMonday, salonCleanUp } from './appointment-helpers';
+import { cardDeletes } from './customer-helpers';
+import { pickDay, pickTime } from './date-time-fields';
+import { cutLabels } from './field-labels';
 import { FLOW_VIEWPORTS, ownerPage, pick, post, rowAction, settled } from './service-helpers';
 
 const TAG = 'E2E Apf';

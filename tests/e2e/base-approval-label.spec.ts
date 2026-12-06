@@ -11,10 +11,6 @@
 // way in into the PIN pad), and everything this file creates goes with it (`afterAll`).
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { approvalDialog, forgetThePin, forgetThePinAndTheApprovalsSince, ownerChoosesPin } from './approval-helpers';
-import { type Provider } from './assistant-provider';
-import { box, card, openPanelAtTheDesk } from './assistant-panel';
-import { emptyMonth } from './assistant-real';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -23,6 +19,10 @@ import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
+import { approvalDialog, forgetThePin, forgetThePinAndTheApprovalsSince, ownerChoosesPin } from './approval-helpers';
+import { type Provider } from './assistant-provider';
+import { box, card, openPanelAtTheDesk } from './assistant-panel';
+import { emptyMonth } from './assistant-real';
 import { createItem } from './demo-items';
 import { seededProvider } from './provider-helpers';
 import { toastSaying } from './toast-helpers';

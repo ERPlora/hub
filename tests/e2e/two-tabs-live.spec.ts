@@ -5,7 +5,6 @@
 // figures, and tab 2 less than 1 s after tab 1, hold whatever the load; a list or a tab sitting on the notice does not.
 import { expect, test } from '@playwright/test';
 
-import { type Figures, figuresAt, shownFigures, watchFigures } from './demo-figures';
 import { uniqueName } from './business';
 import { record, shot } from './captures';
 import { api } from './hub-api';
@@ -13,6 +12,7 @@ import { login } from './login';
 import { runningTimeout } from './login-trip';
 import { shown } from './page-on-view';
 import { A } from './stack';
+import { type Figures, figuresAt, shownFigures, watchFigures } from './demo-figures';
 import { appearedAt, createViaPage, listReady, row, watchForRow } from './demo-items';
 import { recordResponses, responseEnd } from './resource-timing';
 

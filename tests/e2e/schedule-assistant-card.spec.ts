@@ -8,12 +8,12 @@
 // flow: SCHEDULE-F06 SCHEDULE-F13 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { AN_ID, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
-import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { A } from './stack';
 import { untilStill } from './still';
+import { AN_ID, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
+import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { post } from './pricing-helpers';
 import { cleanupExceptions, TAG } from './schedule-helpers';
 

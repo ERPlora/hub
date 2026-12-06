@@ -6,7 +6,6 @@
 // flow: PRINTING-F01 BASE-F10
 import { expect, test } from '@playwright/test';
 
-import { bellSays, bellTotal, closeActionCenter, noticeIn, openActionCenter } from './action-center';
 import { uniqueName } from './business';
 import { capture } from './captures';
 import { clearItems } from './demo-items';
@@ -14,6 +13,7 @@ import { api } from './hub-api';
 import { signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
+import { bellSays, bellTotal, closeActionCenter, noticeIn, openActionCenter } from './action-center';
 
 const VIEWPORTS = {
   390: { width: 390, height: 844 },

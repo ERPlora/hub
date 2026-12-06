@@ -11,12 +11,12 @@
 // (`online-booking-public-<state>-<width>`).
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { aMonday } from './appointment-helpers';
-import { removeBusinessLogo, setBusinessLogo } from './business-logo';
-import { pickDay } from './date-time-fields';
 import { capture } from './captures';
 import { psql } from './psql';
 import { A, B } from './stack';
+import { aMonday } from './appointment-helpers';
+import { removeBusinessLogo, setBusinessLogo } from './business-logo';
+import { pickDay } from './date-time-fields';
 import { cast, keepTheBusiness } from './online-booking-helpers';
 import { FLOW_VIEWPORTS, noHorizontalScroll, ownerPage, post } from './service-helpers';
 

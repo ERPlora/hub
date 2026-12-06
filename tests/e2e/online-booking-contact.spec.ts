@@ -5,14 +5,14 @@
 // held by the server's tests (apps/online_booking/tests/test_queries_contact.py) and the page's (Vitest).
 import { expect, test } from '@playwright/test';
 
-import { aMonday } from './appointment-helpers';
-import { spanishMobile } from './customer-helpers';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
+import { aMonday } from './appointment-helpers';
+import { spanishMobile } from './customer-helpers';
 import { cast, keepTheBusiness } from './online-booking-helpers';
 import { FLOW_VIEWPORTS, ownerPage, post } from './service-helpers';
 import { recordOf } from './staff-helpers';

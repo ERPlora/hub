@@ -10,7 +10,6 @@ import { readFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { createItem } from './demo-items';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -18,6 +17,7 @@ import { shown, testid, THREE_SIZES } from './page-on-view';
 import { psql, usernamesOf } from './psql';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
+import { createItem } from './demo-items';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';

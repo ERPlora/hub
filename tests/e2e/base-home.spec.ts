@@ -2,8 +2,6 @@
 // flow: BASE-F02 BASE-F01 BASE-F03 BASE-F05 BASE-F06 BASE-F07 BASE-F08 BASE-F09 BASE-F10 BASE-F11
 import { expect, type Page, test } from '@playwright/test';
 
-import { bellSays, bellTotal, featureNotice, noticeButton } from './action-center';
-import { countMovingOverlays, PINNED_MIN, recentPanelInSpanish, type Session, snap, VIEWPORTS } from './base-home-helpers';
 import { uniqueName } from './business';
 import { shot } from './captures';
 import { clearItems } from './demo-items';
@@ -13,6 +11,8 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
+import { bellSays, bellTotal, featureNotice, noticeButton } from './action-center';
+import { countMovingOverlays, PINNED_MIN, recentPanelInSpanish, type Session, snap, VIEWPORTS } from './base-home-helpers';
 import { panelTitle, panelValue, spanishHome } from './home-helpers';
 
 const testid = (page: Page, id: string) => shown(page).locator(`[data-testid="${id}"]`);

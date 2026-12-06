@@ -6,11 +6,11 @@
 // preferences they had, since other specs sign in as them.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { askForACard, card, decide, openPanelAtTheDesk, shots } from './assistant-panel';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
+import { askForACard, card, decide, openPanelAtTheDesk, shots } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();

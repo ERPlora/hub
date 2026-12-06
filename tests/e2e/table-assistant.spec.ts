@@ -10,14 +10,14 @@
 // flow: TABLE-F04 TABLE-F15 BASE-F97
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { NOT_DONE } from './assistant-provider';
-import { cardSpec } from './assistant-card-helpers';
-import { askForACard, cancelAtComputerSize, card, decide, lastAnswer, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
+import { NOT_DONE } from './assistant-provider';
+import { cardSpec } from './assistant-card-helpers';
+import { askForACard, cancelAtComputerSize, card, decide, lastAnswer, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { cleanRoom } from './sale-helpers';
 
 const KEY = 'FIX-HUB-TABLE-ASSISTANT-CARD-LEAVES-OUT-ITS-RECORDS';

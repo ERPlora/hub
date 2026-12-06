@@ -4,7 +4,6 @@
 // they may do themselves. Every role is the run's own, deleted after it.
 import { type Browser, expect, type Locator, type Page, test, type ViewportSize } from '@playwright/test';
 
-import { cutLabels } from './field-labels';
 import { uniqueName } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -14,6 +13,7 @@ import { collectProblems } from './problems';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
+import { cutLabels } from './field-labels';
 import { spanishPerson } from './home-helpers';
 import { rowAction } from './service-helpers';
 

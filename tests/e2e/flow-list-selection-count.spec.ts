@@ -6,10 +6,10 @@
 // The two automations it makes are named «E2E FlowSelected …» and go before and after.
 import { expect, test } from '@playwright/test';
 
-import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { capture } from './captures';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
+import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { noHorizontalScroll } from './schedule-helpers';
 
 const KEY = 'ui-122-selection-count';

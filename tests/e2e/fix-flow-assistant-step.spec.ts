@@ -8,12 +8,12 @@
 // flow: FLOW-F37 FLOW-F38 FLOW-F39 FLOW-F17
 import { expect, test } from '@playwright/test';
 
-import { box, card, decide, lastAnswer, panel } from './assistant-panel';
-import { DONE } from './assistant-provider';
-import { emptyMonth, saasSql } from './assistant-real';
 import { capture } from './captures';
 import { shown } from './page-on-view';
 import { psql } from './psql';
+import { box, card, decide, lastAnswer, panel } from './assistant-panel';
+import { DONE } from './assistant-provider';
+import { emptyMonth, saasSql } from './assistant-real';
 import { confirmDialog, idFromUrl, openRun, signedIn } from './flow-helpers';
 import { chats, providerSpec, workerAsks } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';

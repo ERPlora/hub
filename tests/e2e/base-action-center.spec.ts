@@ -13,6 +13,14 @@
 // issuer is parked for the run and put back as it was after it, and Citas's «confirm automatically» too.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { clearItems } from './demo-items';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   actionBell,
   actionPanel,
@@ -31,14 +39,6 @@ import {
 } from './action-center';
 import { openForACut, salonCleanUp } from './appointment-helpers';
 import { cardDeletes } from './customer-helpers';
-import { uniqueName } from './business';
-import { capture } from './captures';
-import { clearItems } from './demo-items';
-import { api } from './hub-api';
-import { login } from './login';
-import { horizontalOverflow, shown } from './page-on-view';
-import { psql } from './psql';
-import { A } from './stack';
 import { spanishContext, spanishHome } from './home-helpers';
 import { cleanInventory, type Product, VIEWPORTS } from './inventory-helpers';
 import { type IssuerOut, issuerNow, parkIssuer, unparkIssuer } from './invoice-helpers';

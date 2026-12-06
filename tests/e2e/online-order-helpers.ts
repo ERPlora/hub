@@ -4,14 +4,14 @@
 // after it.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { cardDeletes } from './customer-helpers';
-import { pickTime } from './date-time-fields';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { cardDeletes } from './customer-helpers';
+import { pickTime } from './date-time-fields';
 import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
 import { drawerOff, restoreDrawer } from './sale-helpers';

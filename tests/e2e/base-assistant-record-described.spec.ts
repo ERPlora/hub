@@ -4,9 +4,9 @@
 // does. The provider answers each question with the lines after its `E2E-OFFER` (assistant-provider.ts).
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { answers, ask, openPanelInSpanish, shots } from './assistant-panel';
 import { login, saveSessionForTheSweep } from './login';
 import { A } from './stack';
+import { answers, ask, openPanelInSpanish, shots } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();

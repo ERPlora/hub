@@ -7,11 +7,11 @@ import { promisify } from 'node:util';
 
 import { expect, type Page, test } from '@playwright/test';
 
+import { HUB_DIR } from './paths';
+import { psql } from './psql';
 import { type Provider, startProvider } from './assistant-provider';
 import { emptyMonth, saasSql } from './assistant-real';
 import { parkedEvent, RELAY, runNowAsksTheAssistant } from './flow-helpers';
-import { HUB_DIR } from './paths';
-import { psql } from './psql';
 import { STACK } from './stack';
 
 const PROVIDER_PORT = Number(process.env.E2E_AI_PROVIDER_PORT ?? STACK.hubPort + 2);

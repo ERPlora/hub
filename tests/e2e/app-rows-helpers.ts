@@ -3,10 +3,10 @@
 // of a business in its cache for a minute (`base.activation`), it makes the Hub read them now.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { api } from './hub-api';
 import { psql } from './psql';
 import { A } from './stack';
+import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { openShell, type Shell } from './manage-shell';
 
 /** What writes `a`'s apps by hand (`base_appactivation`, or control's `base_hub.schema_apps`): it runs `sql` (`psql`)

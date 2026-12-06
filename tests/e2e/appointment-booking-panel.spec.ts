@@ -5,14 +5,14 @@
 // Everything is named «E2E Panel …» and removed before and after.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { aMonday, salonCleanUp } from './appointment-helpers';
-import { cardDeletes, pickCustomer } from './customer-helpers';
-import { pickDay } from './date-time-fields';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { aMonday, salonCleanUp } from './appointment-helpers';
+import { cardDeletes, pickCustomer } from './customer-helpers';
+import { pickDay } from './date-time-fields';
 import { ownerPage, pick, post, rowAction, VIEWPORTS } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 

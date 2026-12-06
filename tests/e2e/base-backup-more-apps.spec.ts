@@ -9,13 +9,13 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { importBack, rowsIn, snap } from './backup-file';
 import { api } from './hub-api';
 import { hostPage, signedInSpanish } from './login';
 import { shown, testid, THREE_SIZES } from './page-on-view';
 import { ARTIFACTS } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
+import { importBack, rowsIn, snap } from './backup-file';
 
 test.use({ actionTimeout: 30_000 });
 

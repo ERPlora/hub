@@ -2,11 +2,11 @@
 // three sizes, the sheet's paper, a new quote opened, and the assistant's panel closed back onto the sheet.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { panel } from './assistant-panel';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
+import { panel } from './assistant-panel';
 
 export const TOOL = 'invoice_sheet_propose';
 

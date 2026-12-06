@@ -7,6 +7,13 @@
 // the settings it changes go back as they were. That setup and cleanup, in cash-register-flows-helpers.ts.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import {
   cashRegisterAroundTheFile,
   charge,
@@ -25,13 +32,6 @@ import {
   shirt,
 } from './cash-register-flows-helpers';
 import { settings } from './cash-register-helpers';
-import { shot } from './captures';
-import { api } from './hub-api';
-import { login, saveSessionForTheSweep } from './login';
-import { shown } from './page-on-view';
-import { psql } from './psql';
-import { EMPLOYEE } from './saas-sign-in';
-import { A } from './stack';
 import { FLOW_VIEWPORTS, offersRowAction, rowAction } from './service-helpers';
 import { dialog, fill } from './inventory-helpers';
 import { oneHeaderOnScreen } from './screen';

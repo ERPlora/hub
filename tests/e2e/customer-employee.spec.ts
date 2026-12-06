@@ -5,13 +5,13 @@
 // (403), whatever the screen shows.
 import { expect, test } from '@playwright/test';
 
-import { cleanUp, customersReady, e2eName, idFromUrl, inputOf, rowNamed, searchList } from './customer-helpers';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { hostPage } from './login';
 import { shown } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
+import { cleanUp, customersReady, e2eName, idFromUrl, inputOf, rowNamed, searchList } from './customer-helpers';
 
 test.afterAll(() => cleanUp());
 

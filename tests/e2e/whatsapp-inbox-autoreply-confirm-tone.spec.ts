@@ -4,10 +4,10 @@
 // flow: WHATSAPP_INBOX-F14 WHATSAPP_INBOX-F18
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { signedIn } from './flow-helpers';
 import { capture } from './captures';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
+import { signedIn } from './flow-helpers';
 import { noHorizontalScroll } from './schedule-helpers';
 
 const TASK = 'WHATSAPP-INBOX-AUTOREPLY-CONFIRM-TONE';

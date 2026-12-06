@@ -9,13 +9,13 @@
 // flow: BASE-F31 BASE-F32 BASE-F33 BASE-F38
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { appRowsWriter } from './app-rows-helpers';
 import { APP_SET_UP_MS } from './app-commands';
 import { api } from './hub-api';
 import { hostPage, signedInSpanish } from './login';
 import { shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { appRowsWriter } from './app-rows-helpers';
 import { emptyOfTemplateData } from './business';
 import { settledCapture } from './screen';
 

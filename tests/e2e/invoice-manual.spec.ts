@@ -11,7 +11,6 @@
 // What this file creates is deleted after it, and the hub's issuer and numbering are left as found.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { actionPanel, bellSays, bellTotal, closeActionCenter, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -19,6 +18,7 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
+import { actionPanel, bellSays, bellTotal, closeActionCenter, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
 import { cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import {

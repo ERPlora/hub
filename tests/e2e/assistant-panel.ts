@@ -3,7 +3,6 @@
 // hooks of a spec of the panel are in provider-helpers.ts, those of a spec of the card in assistant-card-helpers.ts.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { DONE } from './assistant-provider';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { login } from './login';
@@ -11,6 +10,7 @@ import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { exposeMovingInPage, untilStill } from './still';
+import { DONE } from './assistant-provider';
 import { assistantDoor, openAssistant } from './topbar';
 
 // ── The panel ──

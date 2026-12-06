@@ -4,13 +4,13 @@
 // `ion-select` popover). A row action is service-helpers.ts's `rowAction`, on the table `tax-<section>`.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { countryRulesCleanup } from './country-rules';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { countryRulesCleanup } from './country-rules';
 import { snapshotSeries } from './invoice-helpers';
 import { drawerOff } from './sale-helpers';
 

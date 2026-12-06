@@ -5,13 +5,13 @@
 // flow: APPOINTMENT-F04, APPOINTMENT-F27
 import { type CDPSession, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
-import { pickDay } from './date-time-fields';
 import { capture } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { pickDay } from './date-time-fields';
 import { post } from './service-helpers';
 
 const TAG = 'E2E Finger';

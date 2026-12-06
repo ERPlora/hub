@@ -12,8 +12,6 @@ import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { AN_ID, cardSpec } from './assistant-card-helpers';
-import { askForACard, cancelAtComputerSize, cancelInSpanish, card, openPanelAtTheDesk, type SentCard, sentCard } from './assistant-panel';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -21,6 +19,8 @@ import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
+import { AN_ID, cardSpec } from './assistant-card-helpers';
+import { askForACard, cancelAtComputerSize, cancelInSpanish, card, openPanelAtTheDesk, type SentCard, sentCard } from './assistant-panel';
 import { forgetDevices } from './printing-helpers';
 
 const KEY = 'FIX-HUB-PRINTING-ASSISTANT-CARD-LEAVES-OUT-ITS-RECORDS';

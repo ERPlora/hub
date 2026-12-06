@@ -5,7 +5,6 @@
 // choice reached by keyboard. Every role is the run's own, deleted after it, and the employee ends with their invitation's.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { cutLabels } from './field-labels';
 import { uniqueName } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -15,6 +14,7 @@ import { collectProblems } from './problems';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
+import { cutLabels } from './field-labels';
 import { spanishPerson } from './home-helpers';
 import { toastSaying } from './toast-helpers';
 

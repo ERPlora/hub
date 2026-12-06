@@ -7,13 +7,13 @@
 // flow: FLOW-F28 FLOW-F12 FLOW-F37 FLOW-F38 APPOINTMENT-F06
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { aMonday, salonCleanUp } from './appointment-helpers';
-import { emptyMonth } from './assistant-real';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { aMonday, salonCleanUp } from './appointment-helpers';
+import { emptyMonth } from './assistant-real';
 import { approve, saveGrantAndSwitchOn, signedIn } from './flow-helpers';
 import { providerSpec, runAndAsk, runFinishes } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';

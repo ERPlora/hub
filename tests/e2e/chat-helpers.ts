@@ -5,7 +5,6 @@ import { join } from 'node:path';
 
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { closeWindows, connectAccount, FAKE_MAIL, fakeMailUp, forgetAccounts, ownerAt, readMailboxes } from './email-inbox-helpers';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { type Registration, registerBusinessIn, registrationOf } from './business';
 import { capture } from './captures';
@@ -14,6 +13,7 @@ import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
+import { closeWindows, connectAccount, FAKE_MAIL, fakeMailUp, forgetAccounts, ownerAt, readMailboxes } from './email-inbox-helpers';
 
 export const CHAT_ACCOUNT = 'citas@salon.example';
 export const OTHER_ACCOUNT = 'info@salon.example';

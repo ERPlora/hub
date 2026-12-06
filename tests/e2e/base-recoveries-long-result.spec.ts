@@ -5,8 +5,8 @@
 // The recovery is control's row as the worker leaves a failed one; no copy's database is made: the list only reads it.
 import { expect, test } from '@playwright/test';
 
-import { ADMIN_LIST_SIZES, adminPage, expectBrokenInItsCell, inControl, staffSession } from './admin-list-helpers';
 import { capture } from './captures';
+import { ADMIN_LIST_SIZES, adminPage, expectBrokenInItsCell, inControl, staffSession } from './admin-list-helpers';
 import { STACK } from './stack';
 
 const KEY = 'BASE-F114-RECOVERIES-LONG-RESULT';

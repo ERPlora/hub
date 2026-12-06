@@ -23,10 +23,6 @@
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { NOT_DONE, type Provider } from './assistant-provider';
-import { askForACard, cancelAtComputerSize, cancelInSpanish, captureConfirmation, card, confirmedWithTheWord, decide, lastAnswer, openPanel, panel, previewBlock, receipts } from './assistant-panel';
-import { emptyMonth } from './assistant-real';
-import { settings } from './cash-register-helpers';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -35,6 +31,10 @@ import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
+import { NOT_DONE, type Provider } from './assistant-provider';
+import { askForACard, cancelAtComputerSize, cancelInSpanish, captureConfirmation, card, confirmedWithTheWord, decide, lastAnswer, openPanel, panel, previewBlock, receipts } from './assistant-panel';
+import { emptyMonth } from './assistant-real';
+import { settings } from './cash-register-helpers';
 import { createProduct, type Product } from './inventory-helpers';
 import { seededProvider } from './provider-helpers';
 import { cleanDocumentsOf, stamp } from './sale-helpers';

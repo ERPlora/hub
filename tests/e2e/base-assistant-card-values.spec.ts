@@ -2,11 +2,11 @@
 // label, an object by its values, no attempt key, a file by its name and an amount in its currency.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { ask, askForACard, askForAPriceInDollars, cancelAtComputerSize, captureConfirmation, captureStill, card, decide, lastAnswer, leave, openPanelAtTheDesk, openPanelInSpanish, panel, sentCard, signedInWith } from './assistant-panel';
 import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { A } from './stack';
+import { ask, askForACard, askForAPriceInDollars, cancelAtComputerSize, captureConfirmation, captureStill, card, decide, lastAnswer, leave, openPanelAtTheDesk, openPanelInSpanish, panel, sentCard, signedInWith } from './assistant-panel';
 import { cleanPricing, CODE as PRICING_CODE, createProduct, post, TAG as PRICING_TAG } from './pricing-helpers';
 import { panelSpec } from './provider-helpers';
 

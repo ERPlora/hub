@@ -5,13 +5,13 @@
 // «e2e Apt ToConfirm <stamp>…» and is deleted after it, and the setting it changes goes back as it was.
 import { expect, type Page, test } from '@playwright/test';
 
-import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { cardDeletes, spanishMobile } from './customer-helpers';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
+import { cardDeletes, spanishMobile } from './customer-helpers';
 import { stamp } from './sale-helpers';
 import { FLOW_VIEWPORTS, ownerPage, post, rowAction } from './service-helpers';
 

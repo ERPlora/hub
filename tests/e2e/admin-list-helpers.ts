@@ -3,8 +3,8 @@
 // box asks for it and the last columns are out of sight, so both are measured.
 import { type Browser, expect, type Locator, type Page } from '@playwright/test';
 
-import { managePy } from './global-setup';
 import { horizontalOverflow } from './page-on-view';
+import { managePy } from './global-setup';
 import { STACK } from './stack';
 
 export const ADMIN_LIST_SIZES = [

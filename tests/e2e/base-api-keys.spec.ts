@@ -9,7 +9,6 @@
 // flow: BASE-F86 BASE-F87 BASE-F88 BASE-F89
 import { type APIRequestContext, type Browser, expect, type Page, test } from '@playwright/test';
 
-import { cutLabels } from './field-labels';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
@@ -18,6 +17,7 @@ import { collectProblems } from './problems';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
+import { cutLabels } from './field-labels';
 import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 

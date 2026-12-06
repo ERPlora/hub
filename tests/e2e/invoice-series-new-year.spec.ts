@@ -3,9 +3,9 @@
 // its year and numbers in it. The series go in codes of the run's own; what it creates is deleted.
 import { expect, test } from '@playwright/test';
 
-import { madridToday } from './assistant-setup';
 import { api } from './hub-api';
 import { A } from './stack';
+import { madridToday } from './assistant-setup';
 import { cleanInvoices, flowShots, invoiceOf, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 

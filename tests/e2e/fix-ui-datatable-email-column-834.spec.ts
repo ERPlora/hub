@@ -6,10 +6,10 @@
 // header still lines up with its cells.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { cleanUp, code, orderFrom, signedIn, VIEWPORTS } from './cart-checkout-helpers';
 import { record, shot } from './captures';
 import { horizontalOverflow, shown } from './page-on-view';
 import { untilStill } from './still';
+import { cleanUp, code, orderFrom, signedIn, VIEWPORTS } from './cart-checkout-helpers';
 import { steady } from './table-columns';
 
 const KEY = 'FIX-UI-DATATABLE-EMAIL-COLUMN-834';

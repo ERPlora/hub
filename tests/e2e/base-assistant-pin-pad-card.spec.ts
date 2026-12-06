@@ -6,10 +6,10 @@
 // flow: BASE-F67 BASE-F97 BASE-F98
 import { expect, test } from '@playwright/test';
 
-import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
-import { cancel, card, captureConfirmation, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { api } from './hub-api';
 import { A } from './stack';
+import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
+import { cancel, card, captureConfirmation, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 
 cardSpec([], () => undefined);
 

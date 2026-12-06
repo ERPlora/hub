@@ -6,13 +6,13 @@
 // override (F05) and deletes both after confirming (F06). What the hub had is put back after the file.
 import { expect, test } from '@playwright/test';
 
-import { dayAsShown, pickDay, pickTime } from './date-time-fields';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { dayAsShown, pickDay, pickTime } from './date-time-fields';
 import {
   cleanupExceptions,
   DEFAULT_WEEK,

@@ -7,8 +7,6 @@
 // flow: CUSTOMER-F16, CUSTOMER-F32, KITCHEN-F22, RESERVATION-F09, BASE-F50
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { cleanUp, createCard, e2eName, inputOf, spanishMobile } from './customer-helpers';
-import { expectRoomOverLabel, expectTextClearOfLabel } from './field-labels';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { hostPage, login, saveSessionForTheSweep, signedInSpanish } from './login';
@@ -16,6 +14,8 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
+import { cleanUp, createCard, e2eName, inputOf, spanishMobile } from './customer-helpers';
+import { expectRoomOverLabel, expectTextClearOfLabel } from './field-labels';
 import { presentedDialog } from './inventory-helpers';
 import { bookingOn, cleanUpTagged, guestRowInTheBook, madridDay } from './reservation-helpers';
 import { WINDOW_SIZES as SIZES } from './screen';

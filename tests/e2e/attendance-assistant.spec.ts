@@ -11,8 +11,6 @@
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { cardSpec } from './assistant-card-helpers';
-import { askForACard, cancelAtComputerSize, captureConfirmation, card, openPanelAtTheDesk } from './assistant-panel';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -20,6 +18,8 @@ import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
+import { cardSpec } from './assistant-card-helpers';
+import { askForACard, cancelAtComputerSize, captureConfirmation, card, openPanelAtTheDesk } from './assistant-panel';
 
 const KEY = 'FIX-HUB-ATTENDANCE-ASSISTANT-CARD-LEAVES-OUT-ITS-RECORDS';
 const TAG = 'E2EAac';

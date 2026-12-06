@@ -25,8 +25,6 @@ import { spawnSync } from 'node:child_process';
 
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
-import { choose, confirmDialog, openRun, signedIn } from './flow-helpers';
-import { aMonday } from './appointment-helpers';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
@@ -34,6 +32,8 @@ import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
+import { choose, confirmDialog, openRun, signedIn } from './flow-helpers';
+import { aMonday } from './appointment-helpers';
 import { FLOW_VIEWPORTS, noHorizontalScroll, post, rowAction, settled } from './service-helpers';
 import {
   cleanUp as cleanUpInbox,

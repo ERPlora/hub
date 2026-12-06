@@ -7,11 +7,11 @@
 // flow: ONLINE_ORDER-F09
 import { expect, test } from '@playwright/test';
 
-import { pickTime } from './date-time-fields';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { pickTime } from './date-time-fields';
 import {
   addDishAndOpenTheOrder,
   endPhoneRun,

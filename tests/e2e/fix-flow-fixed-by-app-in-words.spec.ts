@@ -9,7 +9,6 @@
 // each size and after the run.
 import { expect, type BrowserContext, type Page, test } from '@playwright/test';
 
-import { expectInWords, signedIn } from './flow-helpers';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
@@ -17,6 +16,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { settled } from './still';
+import { expectInWords, signedIn } from './flow-helpers';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 const KEY = 'FIX-HUB-FLOW-FIXED-BY-APP-IN-WORDS';

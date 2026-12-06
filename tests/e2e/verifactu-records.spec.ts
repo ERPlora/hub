@@ -13,13 +13,13 @@
 // What this file creates is deleted after it (VeriFactu's rows first: a record keeps its invoice).
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { localDay, pickDay } from './date-time-fields';
 import { capture, record as recordMetrics, shot } from './captures';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { localDay, pickDay } from './date-time-fields';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, shots, stamp } from './sale-helpers';

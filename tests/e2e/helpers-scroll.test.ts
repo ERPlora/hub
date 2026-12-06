@@ -15,8 +15,8 @@ import { join } from 'node:path';
 import type { Locator } from '@playwright/test';
 import { describe, expect, it } from 'vitest';
 
-import { E2E_DIR, helpersAndSpecs } from './e2e-sources';
 import { scrolledTo } from './page-on-view';
+import { E2E_DIR, helpersAndSpecs } from './e2e-sources';
 
 /** One element the fake list paints: a card (a phone) or a row (a tablet or a desk). */
 interface Painted {

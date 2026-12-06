@@ -5,13 +5,13 @@
 // and deletes (F07); in Spanish, every search box of Customers is read by its hint (customer-searchbar).
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { cardOf, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, inputOf, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { cardOf, cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, inputOf, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 

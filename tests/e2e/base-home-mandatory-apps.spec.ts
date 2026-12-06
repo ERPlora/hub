@@ -10,7 +10,6 @@
 // flow: BASE-F01 VERIFACTU-F01
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { bounceTasks } from './app-rows-helpers';
 import { registerBusinessIn, registrationOf, type Registration } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -18,6 +17,7 @@ import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { bounceTasks } from './app-rows-helpers';
 
 const VIEWPORTS = {
   390: { width: 390, height: 844 },

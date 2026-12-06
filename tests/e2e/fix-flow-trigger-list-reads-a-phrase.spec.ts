@@ -6,11 +6,11 @@
 // nothing is saved. Each size and language leaves its capture of the list searched by «WhatsApp».
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { choose } from './flow-helpers';
 import { capture } from './captures';
 import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
+import { choose } from './flow-helpers';
 
 const KEY = 'FIX-HUB-FLOW-TRIGGER-LIST-READS-A-PHRASE';
 const SIZES = [

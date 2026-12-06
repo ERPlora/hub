@@ -8,13 +8,13 @@
 // flow: BASE-F19 BASE-F23 BASE-F24 BASE-F98
 import { expect, type Page, test } from '@playwright/test';
 
-import { flipApp } from './apps-switch-helpers';
-import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
-import { cancel, card, openPanelAtTheDesk, ownerIn, panel } from './assistant-panel';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { testid } from './page-on-view';
 import { A } from './stack';
+import { flipApp } from './apps-switch-helpers';
+import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
+import { cancel, card, openPanelAtTheDesk, ownerIn, panel } from './assistant-panel';
 
 cardSpec(['reservation', 'online_booking'], () => undefined);
 
