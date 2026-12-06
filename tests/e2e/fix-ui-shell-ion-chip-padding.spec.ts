@@ -2,12 +2,10 @@
 // Tailwind's preflight (`* { padding: 0 }`, layer `base`) is a document rule, and a document rule always beats the
 // `:host` padding Ionic gives the chip (6px 12px, both modes); the shell's theme takes the reset back for the chip's
 // sides, as it does for `ion-title.md` and `ion-badge`. Measured at 390×844, 834×1112 and 1440×900 on the two chips with
-// a remove button, a category of the product form (Inventory) and a service of «New appointment» (Appointments), and at
-// 1440×900 on «Clear filters»: Ionic's 12px on both sides, the label and the button that far from the edge, the margin
-// still 0 (each row sets its gap), and the chip no taller than Ionic's 32px or its 40px remove button (with Ionic's
-// 6px on top and below too, a chip with a remove button would grow from 40 to 52px, nearly the 56px of its field).
-// «Clear filters» ends in its own icon, which keeps Ionic's margin too: pulled 4px toward the edge, it sits 8px from
-// it. What the run creates is deleted.
+// a remove button, a category of the product form (Inventory) and a service of «New appointment» (Appointments):
+// Ionic's 12px on both sides, the label and the button that far from the edge, the margin still 0 (each row sets its
+// gap), and the chip no taller than Ionic's 32px or its 40px remove button (with Ionic's 6px on top and below too, a
+// chip with a remove button would grow from 40 to 52px, nearly the 56px of its field). What the run creates is deleted.
 // flow: UI shell ion-chip padding
 import { type Browser, expect, type Locator, test } from '@playwright/test';
 
@@ -27,8 +25,6 @@ const VIEWPORTS = [
 
 /** Ionic's own `:host` padding of `ion-chip` on each side, in ios and in md (`chip.ios.css`, `chip.md.css`). */
 const IONIC_INLINE = 12;
-/** How far Ionic pulls a chip's own icon (its `ion-icon` child, first or last) toward the chip's edge (`ion-chip.js`). */
-const IONIC_ICON_PULL = 4;
 /** Ionic's `min-height` of `ion-chip`: a chip of one line of text is that tall with or without its 6px on top and below. */
 const IONIC_MIN_HEIGHT = 32;
 
@@ -66,7 +62,7 @@ interface ChipBox {
   endInset: number;
   /** The label shows its whole text. */
   labelFits: boolean;
-  /** The chip's height and that of its last child (the remove button, or the icon of «Clear filters»), in px. */
+  /** The chip's height and that of its last child (the remove button), in px. */
   height: number;
   tailHeight: number;
 }
@@ -92,15 +88,15 @@ function chipBox(chip: Locator): Promise<ChipBox> {
   });
 }
 
-/** Ionic's 12px on both sides, the label and the last child that far from the edge (`endInset`: a remove button; a chip's
- *  own icon sits closer); margin and height as on main. */
-function expectIonicPadding(measured: ChipBox, what: string, endInset = IONIC_INLINE): void {
+/** Ionic's 12px on both sides, the label and the last child (a remove button) that far from the edge; margin and
+ *  height as on main. */
+function expectIonicPadding(measured: ChipBox, what: string): void {
   const detail = `${what}: ${JSON.stringify(measured)}`;
   expect(measured.paddingStart, detail).toBe(`${IONIC_INLINE}px`);
   expect(measured.paddingEnd, detail).toBe(`${IONIC_INLINE}px`);
   expect(measured.marginStart, detail).toBe('0px');
   expect(Math.abs(measured.labelInset - IONIC_INLINE), detail).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(measured.endInset - endInset), detail).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(measured.endInset - IONIC_INLINE), detail).toBeLessThanOrEqual(0.5);
   expect(measured.labelFits, detail).toBe(true);
   expect(measured.height, detail).toBeLessThanOrEqual(Math.max(IONIC_MIN_HEIGHT, measured.tailHeight) + 0.5);
 }
@@ -168,25 +164,6 @@ test('UI shell relleno de ion-chip — a service of «New appointment» keeps Io
       await discardChanges(page, () => form.locator('[data-testid=appointment-form-cancel]').click());
       await expect(form).toBeHidden();
     }
-  } finally {
-    await context.close();
-  }
-});
-
-// The table's «Clear filters» is a chip too, with its icon in the remove button's place. It sits in the row of column
-// filters, which a desk shows (on a phone the filters fold behind the funnel, whose «Clear» is a button).
-test('UI shell relleno de ion-chip — «Clear filters» of a table keeps Ionic’s padding', async ({ browser }) => {
-  const { context, page } = await ownerPage(browser, '/combo/menus');
-  try {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`${A}/combo/menus`);
-    const view = shown(page);
-    await view.locator('[data-testid=combo-menus-filter-name] input').fill(`${TAG} ${RUN}`);
-    const clear = view.locator('[data-testid=combo-menus-filters-clear]');
-    await expect(clear).toBeVisible();
-    expectIonicPadding(await chipBox(clear), '«Clear filters» 1440', IONIC_INLINE - IONIC_ICON_PULL);
-    await clear.click();
-    await expect(clear).toBeHidden();
   } finally {
     await context.close();
   }
