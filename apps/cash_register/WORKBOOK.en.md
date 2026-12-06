@@ -97,7 +97,8 @@ the cash figures: "Current session" and "Recent discrepancies" (CASH_REGISTER-F1
 on the **Home** panels). Then the table of
 sessions, from the most recent to the oldest, 50 per page: Session, Opened on, Status ("Open", "Closed"),
 Opening, Expected, Counted, Difference. Search box "Search session…" (by number), filters (status, number
-and the four amounts) and table or card view. The amounts "from / to" are typed as in any amount field of the
+and the four amounts); when it does not fit, what leaves waits under the opened row: the amounts and the date first,
+the difference and the status last. The amounts "from / to" are typed as in any amount field of the
 Hub and as in the other lists (hub#1196: "1.000,50", "1,000.50", "2 500", "12,50 €"; only the difference takes
 a sign, "-5"); one that cannot be read does not filter and says so under its box in the words of the amount
 field ("This is not an amount…", "This amount cannot be negative." or, with "1.000" in euros, "This amount can
@@ -145,8 +146,8 @@ sales and Sales with other payment methods (this one only if there were any), Re
 Comps, Expected, Counted and Difference, and the opening and closing notes. Comps go at their cost: whoever does not
 see the costs sees them as "—". With the Tips app turned on, also
 "Tips in cash", "Tips by card" and "Tips paid out", just before Expected (CASH_REGISTER-F18). In an open session Counted
-and Difference show "—". Below, two tables, from the most recent to the oldest, 50 per page and as cards
-on the phone: **Movements** (When, Type, Amount with its sign, Method, Concept; the Type of a line another app
+and Difference show "—". Below, two tables, from the most recent to the oldest, 50 per page; when they do not fit,
+the time and the amount stay and the rest waits under the opened row: **Movements** (When, Type, Amount with its sign, Method, Concept; the Type of a line another app
 records is the name of that app, "Tips") and **Counts** (When,
 Count type, Total counted, Notes). Empty: "No movements in this session." and "No counts in this
 session.". The "Print" button prints the report on paper: "Partial report (X)" if the session is open,

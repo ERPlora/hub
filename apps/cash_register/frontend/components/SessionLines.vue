@@ -38,16 +38,17 @@ const when = (row: MovementRow): string => formatDateTime(row.created_at, locale
 
 const columns = computed<DataTableColumn<MovementRow>[]>(() => [
   { key: 'created_at', label: t('cash_register.lines.columns.when'), sortable: true, minWidth: '9.5rem', format: (_, row) => when(row) },
-  { key: 'type', label: t('cash_register.lines.columns.type'), sortable: true, format: (_, row) => typeOf(row, t) },
+  { key: 'type', label: t('cash_register.lines.columns.type'), sortable: true, priority: 2, format: (_, row) => typeOf(row, t) },
   {
     key: 'amount',
     label: t('cash_register.lines.columns.amount'),
     sortable: true,
     align: 'right',
+    priority: 1,
     format: (_, row) => formatSignedMoney(row.signed_amount, locale.value, business.value),
   },
-  { key: 'method_type', label: t('cash_register.lines.columns.method'), sortable: true, format: (_, row) => methodOf(row, t) },
-  { key: 'description', label: t('cash_register.lines.columns.concept'), format: (_, row) => conceptOf(row, t) },
+  { key: 'method_type', label: t('cash_register.lines.columns.method'), sortable: true, priority: 3, format: (_, row) => methodOf(row, t) },
+  { key: 'description', label: t('cash_register.lines.columns.concept'), priority: 4, format: (_, row) => conceptOf(row, t) },
 ]);
 </script>
 

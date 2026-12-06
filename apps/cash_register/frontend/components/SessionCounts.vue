@@ -29,9 +29,16 @@ const when = (row: CountOut): string => formatDateTime(row.counted_at, locale.va
 
 const columns = computed<DataTableColumn<CountOut>[]>(() => [
   { key: 'counted_at', label: t('cash_register.counts.columns.when'), sortable: true, minWidth: '9.5rem', format: (_, row) => when(row) },
-  { key: 'type', label: t('cash_register.counts.columns.type'), sortable: true, format: (_, row) => t(`cash_register.countTypes.${row.type}`) },
-  { key: 'total', label: t('cash_register.counts.columns.total'), sortable: true, align: 'right', format: (_, row) => formatMoney(row.total, locale.value, business.value) },
-  { key: 'notes', label: t('cash_register.counts.columns.notes'), priority: 20, format: (_, row) => row.notes || '—' },
+  { key: 'type', label: t('cash_register.counts.columns.type'), sortable: true, priority: 2, format: (_, row) => t(`cash_register.countTypes.${row.type}`) },
+  {
+    key: 'total',
+    label: t('cash_register.counts.columns.total'),
+    sortable: true,
+    align: 'right',
+    priority: 1,
+    format: (_, row) => formatMoney(row.total, locale.value, business.value),
+  },
+  { key: 'notes', label: t('cash_register.counts.columns.notes'), priority: 3, format: (_, row) => row.notes || '—' },
 ]);
 </script>
 
