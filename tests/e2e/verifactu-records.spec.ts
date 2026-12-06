@@ -23,7 +23,7 @@ import { localDay, pickDay } from './date-time-fields';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, shots, stamp } from './sale-helpers';
-import { openedRow } from './opened-row';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { CELL_VIEWPORTS, clippingAncestor, correctionCell, expectCorrectionBeside, openRecord, recordOf, type RecordOut } from './verifactu-records-helpers';
 
 const RUN = stamp();
@@ -192,7 +192,8 @@ test('VERIFACTU-F24: a rejection is listed «Pending correction» and, corrected
   await expect(view.locator('[data-testid=verifactu-records-filters-count]')).toHaveText('1');
   await expect(rejected).toBeVisible();
   await shots(page, 'VERIFACTU-F24-records-pending', async (p) => {
-    await expect(shown(p).locator(`[data-testid=verifactu-records-row][data-id="${record.id}"] [data-testid=verifactu-records-correction-pending]`)).toBeVisible();
+    const row = shown(p).locator(`[data-testid=verifactu-records-row][data-id="${record.id}"]`);
+    await expectInOpenedRow(p, row, (opened) => expect(opened.locator('[data-testid=verifactu-records-correction-pending]').first()).toBeVisible(ONE_LOOK));
   });
 
   // «Correct» from its record seals the correction; the rejection's page then links to it instead of what to do.

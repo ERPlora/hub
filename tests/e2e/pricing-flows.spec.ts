@@ -44,7 +44,7 @@ import {
 } from './pricing-helpers';
 import { rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
-import { openRowUnder } from './opened-row';
+import { expectRowShows, openRowUnder } from './opened-row';
 
 test.use({ viewport: DESKTOP, locale: 'en-US' });
 test.beforeAll(cleanPricing);
@@ -152,7 +152,7 @@ test('PRICING-F03: «Edit» opens the list with what it has and the row shows th
   await shootFlow(page, 'PRICING-F03');
   await page.locator('[data-testid=pricing-list-form-submit]').click();
   await expect(form).toBeHidden();
-  await expect(row(page, LISTS, list.code)).toContainText(`${TAG} Renamed ${s}`);
+  await expectRowShows(page, LISTS, list.id, `${TAG} Renamed ${s}`);
   expect(psql(`select name from pricing_pricelist where id = '${list.id}'`)).toBe(`${TAG} Renamed ${s}`);
 });
 
@@ -173,8 +173,9 @@ test('PRICING-F04: «Make general» asks first and the row says General', async 
     await ask();
     await page.locator('[data-testid=pricing-list-default-submit]').click();
     await expect(confirm).toBeHidden();
-    await expect(row(page, LISTS, list.code)).toContainText('General');
-    await expect(row(page, LISTS, list.code)).toContainText('Everybody');
+    // By its id: the code waits under the row where it does not fit.
+    await expectRowShows(page, LISTS, list.id, 'General');
+    await expectRowShows(page, LISTS, list.id, 'Everybody');
     expect(psql(`select count(*) from pricing_pricelist where is_default`)).toBe('1');
   } finally {
     // The hub's own general list, if it had one, is general again.
@@ -198,14 +199,14 @@ test('PRICING-F05: «Deactivate» asks first; the list waits under Inactive unti
   await ask();
   await page.locator('[data-testid=pricing-list-deactivate-submit]').click();
   await expect(confirm).toBeHidden();
-  await expect(row(page, LISTS, list.code)).toHaveCount(0);
+  await expect(shown(page).locator(`[data-testid=${LISTS}-row][data-id="${list.id}"]`)).toHaveCount(0);
 
   await filterStatus(page, LISTS, 'Inactive');
-  await expect(row(page, LISTS, list.code)).toContainText('Inactive');
+  await expectRowShows(page, LISTS, list.id, 'Inactive');
   await rowAction(page, LISTS, list.id, 'activate');
-  await expect(row(page, LISTS, list.code)).toHaveCount(0);
+  await expect(shown(page).locator(`[data-testid=${LISTS}-row][data-id="${list.id}"]`)).toHaveCount(0);
   await filterStatus(page, LISTS, 'Active');
-  await expect(row(page, LISTS, list.code)).toContainText('Active');
+  await expectRowShows(page, LISTS, list.id, 'Active');
   expect(psql(`select is_active from pricing_pricelist where id = '${list.id}'`)).toBe('t');
 });
 

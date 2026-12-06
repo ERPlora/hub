@@ -46,7 +46,7 @@ import { untilStill } from './still';
 import { openInside } from './router';
 import { menuApps } from './topbar';
 import { ensureIssuer, issuedIds } from './invoice-helpers';
-import { expectInOpenedRow, ONE_LOOK } from './opened-row';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { toastSaying } from './toast-helpers';
 
 /** The state `id`'s row reads, in the row or, where its column does not fit, under it. */
@@ -380,7 +380,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     try {
       const mandatory = 'Impuestos es obligatoria para los negocios de España: no se puede desactivar.';
       await search(page, 'Impuestos');
-      await expect(appRow(page, 'tax').locator('[data-testid="apps-mandatory"]')).toHaveText('Obligatoria en España');
+      await expectInOpenedRow(page, appRow(page, 'tax'), (opened) => expect(opened.locator('[data-testid="apps-mandatory"]').first()).toHaveText('Obligatoria en España', ONE_LOOK));
       await stateReads(page, 'tax', 'Activa');
       await expectSwitch(page, 'tax', { checked: true, disabled: true, note: mandatory });
       await snap(page, 'mandatory', width);
@@ -393,7 +393,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
 
       // BASE-F23 — «Desactivar» Sales names Customers, which came along only with it, never Taxes, which stays on.
       await search(page, 'Ventas');
-      await expect(appRow(page, 'sale').locator('[data-testid="apps-mandatory"]')).toHaveCount(0);
+      await expect((await openedRow(page, appRow(page, 'sale'))).locator('[data-testid="apps-mandatory"]')).toHaveCount(0);
       await flipApp(page, 'sale');
       const askOff = page.locator('.ep-confirm-dialog').last();
       await expect(askOff).toContainText('Clientes se desactiva con ella: solo la necesitaba Ventas / TPV.');
@@ -407,7 +407,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       // BASE-F16 — in «Añadir apps», VeriFactu, off, is labelled too, and can be turned on.
       await page.goto(`${A}/apps#all`);
       await search(page, 'VeriFactu');
-      await expect(appRow(page, 'verifactu').locator('[data-testid="apps-mandatory"]')).toHaveText('Obligatoria en España');
+      await expectInOpenedRow(page, appRow(page, 'verifactu'), (opened) => expect(opened.locator('[data-testid="apps-mandatory"]').first()).toHaveText('Obligatoria en España', ONE_LOOK));
       await stateReads(page, 'verifactu', 'Desactivada');
       await expectSwitch(page, 'verifactu', { checked: false, disabled: false });
       await snap(page, 'mandatory-off', width);
