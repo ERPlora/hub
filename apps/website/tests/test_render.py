@@ -211,12 +211,16 @@ def test_the_draft_is_validated_again_before_painting():
         render(theme={"palette": "custom", "mode": "light"})
 
 
-def test_the_images_are_the_uploads_urls():
-    content = full_content(
+def with_photos() -> dict:
+    """A content whose cover and photo of About us are uploads, both served at ``IMAGE_URL``."""
+    return full_content(
         hero={"cover": {"id": str(uuid.uuid4()), "url": IMAGE_URL}},
         about={"image": {"id": str(uuid.uuid4()), "url": IMAGE_URL}},
     )
-    assert render(content=content).count(f'src="{IMAGE_URL}"') == 2
+
+
+def test_the_images_are_the_uploads_urls():
+    assert render(content=with_photos()).count(f'src="{IMAGE_URL}"') == 2
 
 
 def test_the_bar_paints_the_logo_it_is_given_never_one_the_content_still_names():
@@ -706,11 +710,7 @@ def test_the_footer_has_columns_the_sections_and_log_in(template):
 
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_the_page_is_laid_out_with_bootstraps_grid_and_fluid_images(template):
-    content = full_content(
-        hero={"cover": {"id": str(uuid.uuid4()), "url": IMAGE_URL}},
-        about={"image": {"id": str(uuid.uuid4()), "url": IMAGE_URL}},
-    )
-    html = render(template, content=content)
+    html = render(template, content=with_photos())
     assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
     # The bar, the page and the footer sit in Bootstrap containers (minimal keeps one column for the whole page).
     assert html.count('class="container') >= 3 and 'class="row' in html and "col-md-" in html

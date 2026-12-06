@@ -15,31 +15,33 @@ defineProps<{ url: string; from: LogoFrom }>();
 
 <template>
   <ion-item
-    class="header-logo"
     lines="none"
     data-testid="website-logo"
   >
     <ion-thumbnail
       slot="start"
-      class="header-logo__thumb"
+      class="me-4"
     >
       <img
         v-if="url"
-        class="header-logo__image"
+        class="object-contain"
         :src="url"
         :alt="$t('website.fields.logo')"
         data-testid="website-logo-image"
       >
       <div
         v-else
-        class="header-logo__empty"
+        class="flex h-full items-center justify-center text-2xl"
         aria-hidden="true"
         data-testid="website-logo-empty"
       >
-        <HubIcon name="ion:image-outline" />
+        <HubIcon
+          name="ion:image-outline"
+          color="medium"
+        />
       </div>
     </ion-thumbnail>
-    <ion-label class="header-logo__text">
+    <ion-label class="ion-text-wrap">
       <h3>{{ $t('website.fields.logo') }}</h3>
       <p data-testid="website-logo-note">
         {{ $t(`website.logo.${from}`) }}
@@ -55,30 +57,3 @@ defineProps<{ url: string; from: LogoFrom }>();
     </ion-label>
   </ion-item>
 </template>
-
-<style scoped>
-.header-logo {
-  --inner-padding-end: 0;
-}
-.header-logo__thumb {
-  --size: 64px;
-  --border-radius: var(--ep-radius-sm, 6px);
-  margin-inline-end: var(--ep-spacing, var(--ion-padding, 16px));
-  background: var(--ep-surface-muted, var(--ion-color-step-50, #f2f2f2));
-}
-/* A logo is shown whole, not cropped. */
-.header-logo__image {
-  object-fit: contain;
-}
-.header-logo__empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: var(--ep-text-muted, var(--ion-color-medium));
-  font-size: 1.75rem;
-}
-.header-logo__text {
-  white-space: normal;
-}
-</style>
