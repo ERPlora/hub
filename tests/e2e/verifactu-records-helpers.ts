@@ -69,12 +69,19 @@ export async function correctionCell(page: Page, row: Locator): Promise<{ status
   });
 }
 
-/** The first box between `element` and its row that hides what overflows it (a focus ring past its edge would be cut),
- *  as `tag.class`; `null` when none does. */
+/** The first box between `element` and its row that cuts its focus ring (its outline, past its edge, falls outside a box
+ *  that hides what overflows it), as `tag.class`; `null` when none does. */
 export function clippingAncestor(element: Element): string | null {
+  const style = getComputedStyle(element);
+  const ring = (parseFloat(style.outlineWidth) || 0) + Math.max(0, parseFloat(style.outlineOffset) || 0);
+  const own = element.getBoundingClientRect();
   for (let box = element.parentElement; box && !box.matches('[data-testid=verifactu-records-row]'); box = box.parentElement) {
     const { overflowX, overflowY } = getComputedStyle(box);
-    if ([overflowX, overflowY].some((overflow) => overflow !== 'visible')) return `${box.tagName.toLowerCase()}.${box.className}`;
+    if ([overflowX, overflowY].every((overflow) => overflow === 'visible')) continue;
+    const edge = box.getBoundingClientRect();
+    if (own.left - ring < edge.left || own.right + ring > edge.right || own.top - ring < edge.top || own.bottom + ring > edge.bottom) {
+      return `${box.tagName.toLowerCase()}.${box.className}`;
+    }
   }
   return null;
 }
