@@ -122,8 +122,6 @@ describe('ServicesPage', () => {
     expect([img.attributes('src'), img.attributes('alt'), img.attributes('loading')]).toEqual([url, 'Haircut', 'lazy']);
     const first = s.rows()[0].find('th');
     expect([first.find('[data-testid="service-photo-s1"]').exists(), first.text()], 'in the name’s cell, not a column of its own').toEqual([true, 'Haircut']);
-    // Cut to «…» in a narrow column, the whole name stays on hand.
-    expect(first.find('[title]').attributes('title')).toBe('Haircut');
   });
 
   describe('on a phone', () => {

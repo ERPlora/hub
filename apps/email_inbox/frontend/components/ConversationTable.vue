@@ -254,9 +254,7 @@ function chooseOrder(value: unknown): void {
 }
 .ei-contact__name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .ei-contact--unread {
   font-weight: 700;

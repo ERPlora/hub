@@ -390,9 +390,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
 /* The table's cell gives «…» to its own span only: in the row with the mark, the name has its own. */
 .wa-inbox__display {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .wa-inbox__contact--unread {
   font-weight: 700;

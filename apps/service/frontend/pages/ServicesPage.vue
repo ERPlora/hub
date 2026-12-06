@@ -281,10 +281,7 @@ function onRowClick(row: ServiceOut): void {
             :src="row.image_url"
             :name="row.name"
           />
-          <span
-            class="service-name__text"
-            :title="row.name"
-          >{{ row.name }}</span>
+          <span class="service-name__text">{{ row.name }}</span>
         </span>
       </template>
       <template #status="{ row }">
@@ -339,9 +336,8 @@ function onRowClick(row: ServiceOut): void {
   min-width: 0;
 }
 .service-name__text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .service-photo {
   flex: 0 0 auto;
