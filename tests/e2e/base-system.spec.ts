@@ -129,11 +129,11 @@ for (const { label, ...viewport } of THREE_SIZES) {
         await expect(testid(page, 'system-usage-info-database')).toBeVisible();
       }
 
-      // Updates: the version running and that the hub updates itself.
+      // Updates: its title and the version running; that the hub updates itself is said by the help, not the tab.
       await testid(page, 'tab-updates').click();
       await expect(page).toHaveURL(`${A}/system#updates`);
+      await expect(testid(page, 'system-updates').locator('h2')).toHaveText('What we have updated');
       await expect(testid(page, 'system-release-version')).toContainText('You are on ');
-      await expect(testid(page, 'system-updates')).toContainText('This hub updates itself');
       await snap(page, 'BASE-G89', width);
 
       // Until the status answers, the tab says it is reading: never an empty tab.
