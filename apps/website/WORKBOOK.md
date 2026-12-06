@@ -435,7 +435,7 @@ Actor: cualquiera, sin cuenta
 Pantalla: La página pública
 Pasos:
 1. Un cliente con el navegador en inglés abre la página de un restaurante español (WEBSITE-F10).
-2. En el catálogo, cada producto que el negocio tradujo (INVENTORY-F37) sale con su nombre y su descripción en inglés, y
+2. En el catálogo, cada producto que el negocio tradujo (INVENTORY-F38) sale con su nombre y su descripción en inglés, y
    cada categoría traducida, con su nombre en inglés en su píldora y en su encabezado. Lo que no está traducido sale
    como se escribió.
 3. Con el navegador en el idioma del negocio, los productos salen como se escribieron. Con el navegador en un idioma que
@@ -445,7 +445,7 @@ Sale: el catálogo en el idioma en que ya sale la página (el del navegador, ing
 alérgenos y los precios como siempre. Una traducción nueva o cambiada se ve en la siguiente visita, como cualquier
 cambio del producto, sin volver a publicar. Los servicios (Servicios) salen como se escribieron.
 Si falla: sin traducción, el texto que se escribió, nunca un hueco ni un error.
-Implicados: INVENTORY-F37, WEBSITE-F05, WEBSITE-F10, ONLINE_ORDER-F18
+Implicados: INVENTORY-F38, WEBSITE-F05, WEBSITE-F10, ONLINE_ORDER-F18
 
 ## Servicios: lo que entra y lo que sale
 

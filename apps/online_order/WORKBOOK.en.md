@@ -634,14 +634,14 @@ If it fails: does not apply; the system does it on its own, and a notice not han
 Involved: ONLINE_ORDER-F15, ONLINE_ORDER-F16, CUSTOMER-F16
 
 ### ONLINE_ORDER-F18 The customer reads the menu in their language
-<!-- from WORKBOOK.md sha256:e3c72fb2fbbf -->
+<!-- from WORKBOOK.md sha256:5ec008d24d73 -->
 Status: not done — the menu shows the dishes as they were written (hub#2312)
 Actor: customer (no session)
 Screen: Table page, Ordering page
 Steps:
 1. A customer with their phone in English opens the menu of a Spanish restaurant from their table's QR
    (ONLINE_ORDER-F03) or from the address for ordering (ONLINE_ORDER-F09, ONLINE_ORDER-F14).
-2. Each dish the business translated (INVENTORY-F37) shows with its name and its description in English, also when it
+2. Each dish the business translated (INVENTORY-F38) shows with its name and its description in English, also when it
    is tapped and in **See order**, and each translated category, with its name in English. What is not translated
    shows as it was written.
 3. They order as always.
@@ -650,7 +650,7 @@ Out: the menu in the language the page already shows in (the phone's, Spanish or
 not the text the customer read: the check, Kitchen's ticket and the receipt show the name the business wrote. The
 add-ons and the set menus show as they were written.
 If it fails: without a translation, the text that was written, never a gap nor an error.
-Involved: INVENTORY-F37, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
+Involved: INVENTORY-F38, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:573fa44af031 -->

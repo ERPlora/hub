@@ -438,13 +438,13 @@ kept and they will show as soon as they are.».
 Involved: WEBSITE-F01, WEBSITE-F07, WEBSITE-F10
 
 ### WEBSITE-F13 Read the dishes in the visitor's language
-<!-- from WORKBOOK.md sha256:8f3c870172ac -->
+<!-- from WORKBOOK.md sha256:07b99e7cab7a -->
 Status: not done — the catalog shows the products as they were written (hub#2312)
 Actor: anyone, without an account
 Screen: The public page
 Steps:
 1. A customer with their browser in English opens the page of a Spanish restaurant (WEBSITE-F10).
-2. In the catalog, each product the business translated (INVENTORY-F37) shows with its name and its description in
+2. In the catalog, each product the business translated (INVENTORY-F38) shows with its name and its description in
    English, and each translated category, with its name in English in its pill and in its heading. What is not
    translated shows as it was written.
 3. With the browser in the business's language, the products show as they were written. With the browser in a language
@@ -454,7 +454,7 @@ Out: the catalog in the language the page already shows in (the browser's, Engli
 allergens and the prices as always. A new or changed translation shows on the next visit, like any change of the
 product, without publishing again. The services (Services) show as they were written.
 If it fails: without a translation, the text that was written, never a gap nor an error.
-Involved: INVENTORY-F37, WEBSITE-F05, WEBSITE-F10, ONLINE_ORDER-F18
+Involved: INVENTORY-F38, WEBSITE-F05, WEBSITE-F10, ONLINE_ORDER-F18
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:6a3f8d6826bc -->

@@ -600,7 +600,7 @@ Pantalla: Página de la mesa, Página para encargar
 Pasos:
 1. Un cliente con el móvil en inglés abre la carta de un restaurante español desde el QR de su mesa (ONLINE_ORDER-F03) o
    desde la dirección para encargar (ONLINE_ORDER-F09, ONLINE_ORDER-F14).
-2. Cada plato que el negocio tradujo (INVENTORY-F37) sale con su nombre y su descripción en inglés, también al tocarlo y
+2. Cada plato que el negocio tradujo (INVENTORY-F38) sale con su nombre y su descripción en inglés, también al tocarlo y
    en **Ver pedido**, y cada categoría traducida, con su nombre en inglés. Lo que no está traducido sale como se escribió.
 3. Pide como siempre.
 Entra: la carta y las traducciones de Inventario.
@@ -608,7 +608,7 @@ Sale: la carta en el idioma en que ya sale la página (el del móvil, español o
 texto que leyó el cliente: la cuenta, la comanda de Cocina y el tique salen con el nombre que escribió el negocio. Los
 suplementos y los menús salen como se escribieron.
 Si falla: sin traducción, el texto que se escribió, nunca un hueco ni un error.
-Implicados: INVENTORY-F37, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
+Implicados: INVENTORY-F38, ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F14, WEBSITE-F13
 
 ## Servicios: lo que entra y lo que sale
 

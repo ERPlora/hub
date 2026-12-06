@@ -289,7 +289,7 @@ When creating and editing a product, "Cancel" ("Cancel editing"), the panel's "�
 same, in the browser too (hub#1023).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:67131f5490cd -->
+<!-- from WORKBOOK.md sha256:06514a3a8a28 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -306,7 +306,7 @@ same, in the browser too (hub#1023).
 | INVENTORY-F34 | Recover a deleted product | done |
 | INVENTORY-F35 | Declare a product's allergens | done |
 | INVENTORY-F36 | Show or hide a product on the website | done |
-| INVENTORY-F37 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
+| INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
 | | **Import and export** | |
 | INVENTORY-F09 | Import products from a CSV | done |
 | INVENTORY-F10 | Import categories from a CSV | done |
@@ -397,7 +397,7 @@ the products the business no longer has at all, each by this same creation; a de
 INVENTORY-F34)
 
 ### INVENTORY-F02 Edit a product
-<!-- from WORKBOOK.md sha256:a8357c3c63db -->
+<!-- from WORKBOOK.md sha256:6431c5326306 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -428,7 +428,7 @@ them as an operation they may not run, and the rest of a change without a cost i
 If, when the panel opens, the business's currency, the tax categories or the categories cannot be read, each field
 says so with the reason, also while the connection recovers by itself; the currency also with "Retry". What the product
 has saved is not lost: saving sends only what was changed.
-Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F37
+Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Turn a product on and off
 <!-- from WORKBOOK.md sha256:3a29ddd33264 -->
@@ -487,7 +487,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:d4443dfe32bc -->
+<!-- from WORKBOOK.md sha256:b00f5c9c3a51 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -506,7 +506,7 @@ through the assistant or the API are kept. Sales
 reads it for the till's category strip, and Kitchen to choose what it sends to each station. A
 category is not turned off: it is created, edited or deleted.
 If it fails: "Save" is off without a Name. A refusal shows inside the panel, with its reason.
-Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37
+Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
 <!-- from WORKBOOK.md sha256:48a351afd4cb -->
@@ -1332,8 +1332,8 @@ If it fails: the reason shows above the table or inside the form ("The product c
 app gives). Whoever cannot change products sees the card's line, but not the actions nor the form.
 Involved: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
-### INVENTORY-F37 Translate a product or a category for the public menu
-<!-- from WORKBOOK.md sha256:79b25a275230 -->
+### INVENTORY-F38 Translate a product or a category for the public menu
+<!-- from WORKBOOK.md sha256:24699493083d -->
 Status: not done — the name and the description are kept in a single language (hub#2312)
 Actor: administrator, manager, assistant, API
 Screen: Products, Product card, Categories

@@ -296,7 +296,7 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F34 | Recuperar un producto eliminado | hecho |
 | INVENTORY-F35 | Declarar los alérgenos de un producto | hecho |
 | INVENTORY-F36 | Mostrar u ocultar un producto en la página web | hecho |
-| INVENTORY-F37 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
+| INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV | hecho |
 | INVENTORY-F10 | Importar categorías desde un CSV | hecho |
@@ -416,7 +416,7 @@ quien no los ve se le rechaza como una operación sin permiso, y el resto de un 
 Si al abrir el panel no se pueden leer la moneda del negocio, las categorías fiscales o las categorías, cada campo lo
 dice con el motivo, también mientras la conexión se recupera sola; la moneda, además, con «Reintentar». Lo guardado del
 producto no se pierde: al guardar solo se envía lo que se ha cambiado.
-Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F37
+Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Activar y desactivar un producto
 Estado: hecho
@@ -492,7 +492,7 @@ Ventas la lee para la tira de categorías del TPV, y Cocina para elegir qué env
 Una categoría no se desactiva: se crea, se edita o se elimina.
 Si falla: «Guardar» está apagado sin Nombre. Un rechazo sale dentro del panel, con su
 motivo.
-Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37
+Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F38
 
 ### INVENTORY-F07 Eliminar una categoría
 Estado: hecho
@@ -1291,7 +1291,7 @@ Si falla: el motivo sale encima de la tabla o dentro del formulario («No se pud
 la app). Quien no puede cambiar productos ve la línea de la ficha, pero no las acciones ni el formulario.
 Implicados: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
-### INVENTORY-F37 Traducir un producto o una categoría para la carta pública
+### INVENTORY-F38 Traducir un producto o una categoría para la carta pública
 Estado: no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312)
 Actor: administrador, responsable, asistente, API
 Pantalla: Productos, Ficha del producto, Categorías
