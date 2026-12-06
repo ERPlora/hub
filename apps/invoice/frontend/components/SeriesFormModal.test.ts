@@ -113,6 +113,14 @@ describe('SeriesFormModal: creating', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('a refused format is said under the list it was chosen from', async () => {
+    const s = await setup();
+    await ionValue(s.field('code'), 'FACT', 'ionInput');
+    s.answer(422, { error: { code: 'validation_error', message: 'Check the highlighted details.', fields: { format: 'The numbers would not fit.' } } });
+    await s.submit();
+    expect([prop(s.field('format'), 'errorText'), prop(s.field('format'), 'name')]).toEqual(['The numbers would not fit.', 'format']);
+  });
+
   it('a refused type is marked under its field, not only said on top (hub#461)', async () => {
     const s = await setup();
     await ionValue(s.field('code'), 'FACT', 'ionInput');

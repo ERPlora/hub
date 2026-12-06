@@ -89,6 +89,7 @@ async function save(): Promise<void> {
       />
       <NumberFormatField
         testid="quote-numbering-format"
+        name="format"
         :model-value="format"
         :prefix="prefix"
         :year="year"

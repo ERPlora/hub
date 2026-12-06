@@ -15,6 +15,7 @@ async function setup(modelValue = '', more: Record<string, unknown> = {}, locale
       prefix: 'FACT',
       year: 2026,
       testid: 'series-format',
+      name: 'format',
       'onUpdate:modelValue': (value: string) => m.wrapper.setProps({ modelValue: value }),
       ...more,
     },
@@ -104,12 +105,13 @@ describe('NumberFormatField', () => {
     expect([prop(s.list(), 'disabled'), prop(s.other(), 'disabled')]).toEqual([true, true]);
   });
 
-  it('a refusal is said under the list, or under the field when the format is written by hand, both named format', async () => {
+  it('a refusal is said under the list, or under the field when the format is written by hand, both with the name the window gives', async () => {
     const listed = await setup('', { errorText: 'The numbers would not fit.' });
     expect([prop(listed.list(), 'errorText'), prop(listed.list(), 'name')]).toEqual(['The numbers would not fit.', 'format']);
     expect(listed.list()?.classList.contains('ion-invalid')).toBe(true);
-    const written = await setup('PRE-{seq}', { errorText: 'The format needs the year.' });
+    const written = await setup('PRE-{seq}', { errorText: 'The format needs the year.', name: 'number_format' });
     expect([prop(written.list(), 'errorText'), prop(written.other(), 'errorText')]).toEqual([undefined, 'The format needs the year.']);
+    expect([prop(written.list(), 'name'), prop(written.other(), 'name')]).toEqual(['number_format', 'number_format']);
     expect(written.other()?.classList.contains('ion-invalid')).toBe(true);
   });
 });

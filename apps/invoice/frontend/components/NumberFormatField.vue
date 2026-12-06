@@ -16,6 +16,8 @@ const props = defineProps<{
   prefix: string;
   year: number;
   testid: string;
+  /** The key of the window's refusal this field paints: the window tells the corrected field by it. */
+  name: string;
   disabled?: boolean;
   errorText?: string;
 }>();
@@ -56,7 +58,7 @@ function choose(value: string): void {
 <template>
   <ion-select
     :data-testid="testid"
-    name="format"
+    :name="name"
     :label="$t('invoice.series.form.format')"
     label-placement="floating"
     fill="outline"
@@ -80,7 +82,7 @@ function choose(value: string): void {
   <ion-input
     v-if="byHand"
     :data-testid="`${testid}-other`"
-    name="format"
+    :name="name"
     :label="$t('invoice.series.form.formatOther')"
     :helper-text="$t('invoice.series.form.formatHint')"
     label-placement="floating"

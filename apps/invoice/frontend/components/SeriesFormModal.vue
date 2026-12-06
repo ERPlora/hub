@@ -244,6 +244,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
         />
         <NumberFormatField
           testid="invoice-series-format"
+          name="format"
           :model-value="form.format"
           :prefix="numberPrefix"
           :year="numberYear"
