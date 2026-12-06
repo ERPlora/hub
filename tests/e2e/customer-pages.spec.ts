@@ -2,7 +2,8 @@
 // Groups, Tags and Fields move between them (the address follows, Back leaves the section); a row
 // opens the card and its Back returns; every page at 390×844 (phone), 834×1194 (tablet) and
 // 1440×900 (desktop) without horizontal scroll, with a screenshot of each for the comparison with the
-// product's screens. On the phone the list shows cards and the side menu is a closed drawer. The list
+// product's screens. On the phone the list is the same table, with the name and the phone and the rest under the row,
+// and the side menu is a closed drawer. The list
 // filters behind the table's funnel, with its count, at every width.
 import { expect, test } from '@playwright/test';
 
@@ -50,7 +51,7 @@ test('the footer tabs move between Customers, Groups, Tags and Fields; a row ope
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 });
 
-test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows cards', async ({ page, context }) => {
+test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows the same table, the rest under the row', async ({ page, context }) => {
   await login(page, A, '/customer/customers');
   const card = await createCard(context, {
     name: e2eName('Viewport customer with a fairly long name to test wrapping'),
@@ -84,7 +85,10 @@ test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows 
     if (vp.label === '390') {
       await page.goto('/customer/customers');
       await customersReady(page);
-      await expect(shown(page).locator('.data-table__cards')).toBeVisible();
+      await searchList(page, 'customer-list', card.name);
+      await expect(rowNamed(page, 'customer-list', card.name)).toBeVisible();
+      await shown(page).locator(`[data-testid=customer-list-row-${card.id}-expand]`).click();
+      await expect(shown(page).locator(`[data-testid=customer-list-row-detail][data-id="${card.id}"]`)).toContainText('viewport.e2e@example.com');
       // The phone has the whole width: the side menu is a closed drawer.
       await expect(page.locator('ion-split-pane')).not.toHaveClass(/split-pane-visible/);
       await expect(page.locator('ion-menu.dash-menu')).toBeHidden();
