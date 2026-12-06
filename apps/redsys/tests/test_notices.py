@@ -155,7 +155,11 @@ def test_a_test_payment_on_production_charges_nothing(on_production):
     assert (answer.status, payment.status, payment.sale_id, payment.response_code) == ("test", "test", None, "0000")
     assert not Sale.objects.exists() and not Refund.objects.exists()
     assert Order.objects.get(pk=order.id).status == "open"
-    assert event_names() == ["redsys.payment.started"]
+    # Announced as a test payment, never as paid: a screen open on the payments follows it, and nothing that follows a
+    # charge hears of it.
+    assert event_names() == ["redsys.payment.started", "redsys.payment.tested"]
+    tested = OutboxEvent.objects.get(name="redsys.payment.tested").payload
+    assert tested == {"id": str(payment.id), "order_id": str(order.id), "amount": 1050}
 
 
 # ── A payment that is not made ─────────────────────────────────────────────────────────────────

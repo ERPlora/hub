@@ -208,6 +208,7 @@ def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
                 discount_amount=discount,
                 tax_category_key=sale_line.tax_category_key,
                 product_id=sale_line.product_id,
+                service_id=sale_line.service_id,
                 sale_line_id=sale_line.id,
             )
         )

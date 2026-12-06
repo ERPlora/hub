@@ -77,7 +77,7 @@ def test_arguments_that_are_not_an_object_propose_nothing():
 
 
 def test_the_answer_is_the_arguments_of_its_one_call():
-    from base.assistant.chat_turn import Answer
+    from base.assistant.once import Answer
 
     called = Answer("", [{"call_id": "c", "name": "record_expense", "arguments": '{"supplier_name": "Kiosk"}'}])
     assert proposal.of_answer(called).supplier_name == "Kiosk"

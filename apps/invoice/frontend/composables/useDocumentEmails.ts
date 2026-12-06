@@ -1,13 +1,16 @@
 // The emails of an open invoice or quote (INVOICE-F26, F34), followed live: the address «Send by email» proposes and the
-// business's own it may leave from, each email as a fact of the page and the last one while it did not leave.
+// business's own it may leave from, each email as a fact of the page and the last one while it did not leave. An email
+// that kept the PDF it carried downloads it from its line, and one that left without it says why there (INVOICE-F43).
 import { formatDateTime } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
+import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
-import type { DocumentFact } from '../components/DocumentFacts.vue';
+import type { DocumentFact, FactAction } from '../components/DocumentFacts.vue';
 import { type DocumentKind, emailLine, emailWords, lastFailure } from '../lib/emails';
+import type { ServerFile } from '../lib/files';
 import type { EmailListOut, InvoiceEmailOut } from '../operations/emails';
 import '../operations/emails';
+import { usePdfDownload } from './usePdfDownload';
 import { useLocale, useT } from './useT';
 
 export interface DocumentEmails {
@@ -25,10 +28,28 @@ function follow(kind: DocumentKind, id: () => string) {
     : useLive('invoice.email.list', () => ({ invoice_id: id() }));
 }
 
+/** The download of the PDF each email kept, by the document's own operation. */
+function useCopies(kind: DocumentKind, id: () => string): (email: InvoiceEmailOut) => FactAction {
+  const t = useT();
+  const client = useLiveClient();
+  const file = usePdfDownload('invoice.email.copyFailed');
+  const copy = (email: InvoiceEmailOut): Promise<ServerFile> =>
+    kind === 'quote'
+      ? client.api.call('invoice.quote_email.copy', { quote_id: id(), email_id: email.id })
+      : client.api.call('invoice.email.copy', { invoice_id: id(), email_id: email.id });
+  return (email) => ({
+    icon: 'ion:download-outline',
+    label: t('invoice.email.copy'),
+    disabled: file.preparing.value,
+    press: () => void file.download(() => copy(email)),
+  });
+}
+
 export function useDocumentEmails(kind: DocumentKind, id: () => string): DocumentEmails {
   const t = useT();
   const words = emailWords(t, kind);
   const locale = useLocale();
+  const download = useCopies(kind, id);
   const { data } = follow(kind, id);
   const list = computed<EmailListOut | undefined>(() => data.value ?? undefined);
   const emails = computed(() => list.value?.emails ?? []);
@@ -38,7 +59,12 @@ export function useDocumentEmails(kind: DocumentKind, id: () => string): Documen
     fact: computed(() => {
       if (!emails.value.length) return null;
       const when = (moment: string) => formatDateTime(moment, locale.value);
-      return { key: 'emailed', label: t('invoice.detail.fields.emailed'), value: emails.value.map((email) => emailLine(email, words, when)) };
+      const value = emails.value.map((email) => ({
+        text: emailLine(email, words, when),
+        note: email.copy_error,
+        action: email.copied ? download(email) : undefined,
+      }));
+      return { key: 'emailed', label: t('invoice.detail.fields.emailed'), value };
     }),
     unsent: computed(() => lastFailure(emails.value)),
   };

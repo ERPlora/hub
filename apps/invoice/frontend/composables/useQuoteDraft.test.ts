@@ -15,7 +15,7 @@ const SECTIONED: QuoteOut = {
   notes: '',
   blocks: [{ kind: 'text', title: 'Object', body: 'Move the shop' }, { kind: 'lines' }],
   lines: [
-    { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000, invoiced_quantity: '0.000' },
+    { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000, invoiced_quantity: '0.000', tax_category_key: '', product_id: null, service_id: null },
     QUOTE.lines[0],
   ],
 };
@@ -125,6 +125,23 @@ describe('useQuoteDraft', () => {
         { kind: 'lines' },
       ],
     });
+  });
+
+  it('keeps on each item the product or the service it was taken from and its tax category, and sends them back', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load({
+      ...QUOTE,
+      lines: [
+        { ...QUOTE.lines[0], service_id: 's1', tax_category_key: 'service.generic' },
+        { ...QUOTE.lines[0], position: 2, description: 'Shampoo', product_id: 'p1', tax_category_key: 'product.generic' },
+      ],
+    });
+    expect(d.dirty.value).toBe(false);
+    expect(d.payload(true)?.lines).toEqual([
+      { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', tax_category_key: 'service.generic', service_id: 's1' },
+      { description: 'Shampoo', quantity: '20', unit_price: 4000, tax_rate: '21', tax_category_key: 'product.generic', product_id: 'p1' },
+    ]);
   });
 
   it('names what cannot be sent, each under its row or its block', async () => {

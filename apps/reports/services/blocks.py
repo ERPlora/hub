@@ -1,4 +1,5 @@
-"""The writes on a report's blocks: keep a calculation's outcome, keep the chart chosen, duplicate, move and delete.
+"""The writes on a report's blocks: keep a calculation's outcome, keep the chart chosen, put it on the Home or take it
+off, duplicate, move and delete.
 
 Every write on a block holds its report's row first (``find_block(lock=True)``), so two writes never shuffle the
 order of one report at once."""
@@ -11,7 +12,6 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.reports import events
-from apps.reports.assistant import CODE_FAILURES
 from apps.reports.models import Block, Report
 from apps.reports.queries import BLOCK_NOT_FOUND, block_out, find_block, find_report
 from apps.reports.schemas import BlockChartIn, BlockMoveIn, BlockOut, BlockRecordIn, BlockRefIn, DeletedOut, OutcomeIn
@@ -38,19 +38,16 @@ KEPT = (
 )
 def record_block(ctx: OperationContext, data: BlockRecordIn) -> dict:
     """The outcome kept with its block, signed by whoever calculated it. With ``asked``, the block it asked for: a new
-    one at the end, or the one it changes; one that failed in its code and comes back right with the same request
-    corrected itself."""
+    one at the end, or the one it changes."""
     me = acting_hub_user(ctx)
     report = find_report(me, data.report_id, lock=True)
     block = _of_report(report, data.block_id) if data.block_id else _next(report)
-    corrected = _corrects(block, data)
     if data.asked is not None:
         block.request = data.asked.request
         block.code = data.asked.code
         block.sources = [source.model_dump() for source in data.asked.sources]
         _touch(report)
     _keep(block, data.outcome)
-    block.corrected = corrected
     block.calculated_by = me
     block.save()
     record_event(ctx, events.BLOCK_CALCULATED, {"id": str(block.pk), "report_id": str(report.pk)})
@@ -76,6 +73,38 @@ def set_chart(ctx: OperationContext, data: BlockChartIn) -> dict:
     block.save(update_fields=["chart"])
     record_event(ctx, events.BLOCK_UPDATED, {"id": str(block.pk), "report_id": str(block.report_id)})
     return block_out(block, me)
+
+
+@operation(
+    "reports.block.pin",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
+    permission="reports.manage",
+    input=BlockRefIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool: «Put on Home» in a block's menu.",
+        "risk": "high",
+    },
+)
+def pin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    return _set_pinned(ctx, data, pinned=True)
+
+
+@operation(
+    "reports.block.unpin",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
+    permission="reports.manage",
+    input=BlockRefIn,
+    output=BlockOut,
+    ai={
+        "description": "Not an assistant tool: «Remove from Home» in a block's menu.",
+        "risk": "high",
+    },
+)
+def unpin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    return _set_pinned(ctx, data, pinned=False)
 
 
 @operation(
@@ -153,6 +182,15 @@ def delete_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     return {"id": data.id}
 
 
+def _set_pinned(ctx: OperationContext, data: BlockRefIn, *, pinned: bool) -> dict:
+    me = acting_hub_user(ctx)
+    block = find_block(me, data.id, lock=True)
+    block.pinned = pinned
+    block.save(update_fields=["pinned"])
+    record_event(ctx, events.BLOCK_UPDATED, {"id": str(block.pk), "report_id": str(block.report_id)})
+    return block_out(block, me)
+
+
 def _of_report(report: Report, block_id) -> Block:
     block = report.blocks.filter(pk=block_id).first()
     if block is None:
@@ -165,17 +203,6 @@ def _next(report: Report) -> Block:
     return Block(report=report, position=last + 1)
 
 
-def _corrects(block: Block, data: BlockRecordIn) -> bool:
-    """Whether ``data`` is the right code for ``block`` after its code failed, asked again with the same request."""
-    return (
-        data.asked is not None
-        and not block._state.adding
-        and block.error_code in CODE_FAILURES
-        and block.request == data.asked.request
-        and data.outcome.status == Block.Status.DONE
-    )
-
-
 def _keep(block: Block, outcome: OutcomeIn) -> None:
     block.status = outcome.status
     block.outputs = [output.model_dump() for output in outcome.outputs]
@@ -184,6 +211,7 @@ def _keep(block: Block, outcome: OutcomeIn) -> None:
     block.error_message = outcome.error_message
     block.traceback = outcome.traceback
     block.duration_ms = outcome.duration_ms
+    block.corrected = outcome.corrected
     block.calculated_at = timezone.now()
 
 

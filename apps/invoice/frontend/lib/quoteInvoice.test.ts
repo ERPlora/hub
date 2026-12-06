@@ -20,6 +20,9 @@ const item = (position: number, description: string, quantity: string, invoiced 
   total_amount: 0,
   subtotal: null,
   invoiced_quantity: invoiced,
+  tax_category_key: '',
+  product_id: null,
+  service_id: null,
 });
 
 const text = (position: number, kind: 'section' | 'note', description: string): QuoteLineOut => ({

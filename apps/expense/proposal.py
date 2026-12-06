@@ -12,7 +12,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from apps.expense.schemas import CategoryName, Proposal, TaxLineIn
-from base.assistant.chat_turn import Answer
+from base.assistant.once import Answer
 
 NAME = "record_expense"
 _TEXT = {"type": "string"}

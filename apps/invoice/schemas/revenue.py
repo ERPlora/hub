@@ -1,4 +1,4 @@
-"""Schemas of the revenue of a period (INVOICE-F44, INVOICE-F45): its summary, for the Home's panel and the report's
+"""Schemas of the revenue of a period (INVOICE-F44 to INVOICE-F46): its summary, for the Home's panel and the report's
 figures, and its breakdown, for the report's charts. Money is whole cents of the business's currency, without tax
 unless a field says otherwise."""
 
@@ -6,13 +6,17 @@ import datetime as dt
 from typing import Annotated
 
 from ninja import Field, Schema
+from pydantic import StringConstraints
 
-from apps.invoice.revenue_periods import RevenuePeriod
+from apps.invoice.revenue_periods import GIVEN, RevenuePeriod
 
 MONEY = {"money": True}
+#: One of the report's periods, or a given month or year.
+Period = RevenuePeriod | Annotated[str, StringConstraints(pattern=GIVEN)]
 PERIOD = (
     "The period, on the business's calendar: this_month, last_month, this_quarter or this_year (this month by "
-    "default). One under way counts up to today."
+    "default), or a given month as YYYY-MM (2026-10; one said without its year is the latest that has started) or "
+    "year as YYYY (2025), compared with the month or the year before. One under way counts up to today."
 )
 DAILY = "The running total without tax at the end of each day, from the period's first day."
 #: A day's running total: an amount, so the mark goes on each one, never on the list.
@@ -22,11 +26,11 @@ DayTotal = Annotated[
 
 
 class RevenueIn(Schema):
-    period: RevenuePeriod = Field("this_month", description=PERIOD)
+    period: Period = Field("this_month", description=PERIOD)
 
 
 class PeriodOut(Schema):
-    period: RevenuePeriod = Field(description=PERIOD)
+    period: Period = Field(description=PERIOD)
     date_from: dt.date = Field(description="The period's first day.")
     date_to: dt.date = Field(description="The period's last day.")
     up_to: dt.date = Field(description="The last day counted: today in a period under way, else its last day.")

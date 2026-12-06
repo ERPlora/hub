@@ -92,8 +92,8 @@ def _customers(documents: QuerySet[Invoice]) -> list[dict]:
                 "reparto de los ingresos por tipo de IVA",
             ),
         },
-        "description": "How the business's income of a period (this month, last month, this quarter or this year) "
-        "is split, before tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
+        "description": "How the business's income of a period (this month, last month, this quarter, this year, or a "
+        "given month or year) is split, before tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
         "with the most income, rectifying invoices taken off. Amounts in cents.",
     },
 )

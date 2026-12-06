@@ -20,7 +20,7 @@ import pytest
 from live.context import system_context
 from live.errors import InvalidPayload
 
-from base.assistant import chat_turn as flow_gateway
+from base.assistant import once
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.reads import TURN
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
@@ -42,7 +42,7 @@ THEIRS = {CANCEL: {"on_behalf_of": "input.customer"}, UPDATE: {"on_behalf_of": "
 
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
-    monkeypatch.setattr(flow_gateway, "PAUSES", (0, 0))
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
 @pytest.fixture

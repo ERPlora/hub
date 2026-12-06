@@ -35,6 +35,8 @@ import { useCustomerImport } from '../lib/useCustomerImport';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import type { CustomerListIn, CustomerRow, CustomerSort } from '../operations/cards';
+import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
+import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');
@@ -233,6 +235,12 @@ function onSort(next: { sort: string; dir: SortDir }): void {
           <CustomerExportButton
             v-if="canExport"
             :filters="exportFilters"
+          />
+          <AnalyzeButton
+            source="customers"
+            :params="query"
+            :shown="filterTexts([...columns, ...filterFields], filters, { locale, t })"
+            testid="customer-analyze"
           />
         </template>
         <template #name="{ row }">

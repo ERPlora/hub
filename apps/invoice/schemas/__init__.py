@@ -22,6 +22,7 @@ from . import (
     public as public,
     quote_numbering as quote_numbering,
     quotes as quotes,
+    records as records,
     rectifying as rectifying,
     refunds as refunds,
     revenue as revenue,

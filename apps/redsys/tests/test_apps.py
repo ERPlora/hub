@@ -3,7 +3,7 @@
 import inspect
 
 from django.apps import apps
-from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
 from apps.redsys import models
@@ -30,20 +30,31 @@ def test_redsys_is_a_sales_module_that_requires_sales_and_comes_in_no_template()
     assert str(config.description)
 
 
-def test_it_is_out_of_the_store_without_notices_while_it_is_being_built():
+def test_it_is_in_the_store_with_its_help_ready():
     config = redsys()
-    assert config.listed is False
-    assert config.bell == []
+    assert config.listed is True
+    assert isinstance(config.help, Help)
+    # The customer pays on Online orders' table page: Redsys opens no page of its own.
     assert not hasattr(config, "public_pages")
+
+
+def test_the_notification_centre_counts_the_receipts_to_print_and_the_refunds_to_settle():
+    assert [(counter.key, counter.operation, counter.permission) for counter in redsys().bell] == [
+        ("receipts_to_print", "redsys.payment.count_to_print", "redsys.view_payment"),
+        ("refunds_to_settle", "redsys.refund.count_pending", "redsys.change_payment"),
+    ]
 
 
 def test_it_takes_redsys_s_signed_notice_by_the_hub_s_door_with_its_own_permission():
     assert redsys().public_notifications == ["redsys.notify"]
 
 
-def test_its_menu_has_the_settings_tab_only_for_whoever_changes_them():
+def test_its_menu_opens_with_the_payments_and_keeps_settings_for_whoever_changes_them():
     entries = [(nav.id, str(nav.label), nav.icon, nav.path, nav.permission) for nav in redsys().navigation]
-    assert entries == [("settings", "Settings", "ion:settings-outline", "/redsys/settings", SETTINGS)]
+    assert entries == [
+        ("payments", "Online payments", "ion:card-outline", "/redsys/payments", VIEW),
+        ("settings", "Settings", "ion:settings-outline", "/redsys/settings", SETTINGS),
+    ]
 
 
 def test_its_permissions_and_what_each_role_gets():

@@ -1,0 +1,178 @@
+/* The notebook page (NotebookPage): its header, the conversation beside the blocks on a wide screen, the box to ask
+ * (NotebookComposer) with its notices (NotebookNotices) in the page's footer, its menu (NotebookMenu) and the period
+ * window (PeriodPicker). The box lives in the footer because Ionic pads the content for an on-screen keyboard when a
+ * box inside it takes the cursor, and keeps that room if the cursor leaves before the keyboard shows. */
+.notebook {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.notebook__header {
+  flex: none;
+  border-block-end: 1px solid var(--ion-border-color);
+}
+
+.notebook__title {
+  min-height: 44px;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.notebook__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding-block-end: 0.625rem;
+}
+
+.notebook__chips ion-chip {
+  min-height: 44px;
+  margin: 0;
+}
+
+.notebook__layout {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.notebook__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  background: var(--ion-card-background);
+}
+
+.notebook__ask {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--ion-background-color);
+}
+
+.notebook__ask:empty {
+  display: none;
+}
+
+.notebook__conversation {
+  display: none;
+}
+
+.notebook__blocks {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.notebook-loading {
+  min-height: 12rem;
+}
+
+.notebook-loading ion-skeleton-text {
+  height: 12rem;
+  margin: 0;
+}
+
+@container (min-width: 1000px) {
+  .notebook__layout {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  .notebook__side {
+    min-height: 0;
+    border-block-start: 0;
+    border-inline-end: 1px solid var(--ion-border-color);
+  }
+
+  .notebook__conversation {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1rem 0.75rem;
+    overflow: auto;
+  }
+
+  .notebook__bubble {
+    max-width: 92%;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--ep-radius-md);
+    background: var(--ep-surface-muted);
+    white-space: pre-wrap;
+  }
+
+  .notebook__bubble.is-user {
+    align-self: flex-end;
+    color: var(--ion-color-primary-contrast);
+    background: var(--ion-color-primary);
+  }
+
+  .notebook__blocks {
+    padding: 1rem;
+  }
+}
+
+.notebook-composer__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding-block-end: 0.5rem;
+}
+
+.notebook-composer__suggestions ion-chip {
+  min-height: 44px;
+  margin: 0;
+}
+
+.notebook-composer__box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.notebook-composer__box ion-input {
+  flex: 1;
+  min-height: 48px;
+}
+
+.notebook-composer__box ion-button {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.notebook-notices__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block-start: 0.5rem;
+}
+
+.notebook-notices__suggestions ion-chip {
+  min-height: 44px;
+  margin: 0;
+}
+
+.notebook-menu ion-item {
+  --min-height: 44px;
+}
+
+.period-picker__days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}

@@ -177,7 +177,9 @@
       "sending": "Enviando…",
       "notSentTo": "No enviada a {to}",
       "notSent": "No enviada",
-      "unsent": "La factura no se ha enviado por correo"
+      "unsent": "La factura no se ha enviado por correo",
+      "copy": "Descargar el PDF enviado",
+      "copyFailed": "{reason}"
     },
     "verifactu": {
       "heading": "Justificante VeriFactu",
@@ -477,6 +479,14 @@
         "addItem": "Partida",
         "addSection": "Sección",
         "addNote": "Nota"
+      },
+      "catalog": {
+        "add": "Añadir del catálogo",
+        "field": "Producto o servicio",
+        "placeholder": "Nombre o SKU",
+        "empty": "No hay productos ni servicios con ese nombre.",
+        "product": "Producto",
+        "service": "Servicio"
       },
       "totals": {
         "base": "Base imponible",

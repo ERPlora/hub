@@ -31,6 +31,8 @@ export async function pushPhoto(plan: Record<string, unknown>): Promise<void> {
 
 /** The copy the run keeps of `a`'s rows with every app on (`seed_local_hubs`). */
 const ROWS = 'e2e_base_app_activation_rows';
+/** The apps on in that copy: the counter's first figure before a test turns one off, whatever apps the Hub has. */
+export let everyApp = 0;
 
 /** `a` back to every app on, its roots chosen: the rows `seed_local_hubs` wrote, kept at the start of the run. */
 const baseline = () =>
@@ -47,13 +49,14 @@ async function keepHubA(): Promise<void> {
     env: { ...process.env, DEBUG: 'True' },
     encoding: 'utf8',
   });
-  // Reports, out of the store until its screens exist, and Expenses stay off in `a`, as in a business that never turned
-  // them on: with them on, `a` would choose more apps than Gratis allows, and these tests count Gratis's 20.
-  await writeApps(
-    "update base_appactivation set state = 'off', chosen = false where host = 'a' and app in ('reports', 'expense')",
-  );
+  // The development reference stays on without taking a chosen place of Gratis; Reports is a customer app now.
+  await writeApps("update base_appactivation set chosen = false where host = 'a' and app = 'demo'");
+  // Expenses stays off in `a`, as in a business that never turned it on: with it on, `a` would choose one app more than
+  // Gratis allows, and these tests count Gratis's 20.
+  await writeApps("update base_appactivation set state = 'off', chosen = false where host = 'a' and app = 'expense'");
   psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
-  expect(Number(psql(`select count(*) from ${ROWS}`)), 'seed_local_hubs wrote every app of a').toBeGreaterThan(0);
+  everyApp = Number(psql(`select count(*) from ${ROWS} where state = 'on'`));
+  expect(everyApp, 'seed_local_hubs wrote every app of a, on').toBeGreaterThan(0);
   snapshotSeries();
 }
 

@@ -5,11 +5,9 @@
 // «Movement», «Count» and «Close», each by its permission. A closing count opens the close. The drawer charged with no
 // session open is said, and so is a forgotten session past its cut-off. Nothing here refetches: it all re-runs by
 // itself.
-import { DataTable } from '@erplora/ui/components';
 import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
-import type { Component } from 'vue';
 
 import {
   business,
@@ -17,10 +15,10 @@ import {
   errorFrame,
   flush,
   itPaintsTheTabsItsSessionOpens,
-  mountCash,
   type MountOptions,
   words,
 } from '../__tests__/mount-cash-register';
+import { mountSessions } from '../__tests__/sessions-page';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
 import CashFigures from '../components/CashFigures.vue';
 import CloseSessionModal from '../components/CloseSessionModal.vue';
@@ -29,7 +27,6 @@ import MovementModal from '../components/MovementModal.vue';
 import OpenSessionModal from '../components/OpenSessionModal.vue';
 import UnassignedModal from '../components/UnassignedModal.vue';
 import type { SessionRow } from '../operations/sessions';
-import SessionsPage from './SessionsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 
 const LIST = 'cash_register.session.list';
@@ -61,9 +58,7 @@ const PAGE = { rows: [OPEN, CLOSED], total: 2, limit: 50, offset: 0 };
 const NONE = { required: true, session: null, auto_close_at: null, unassigned_count: 0, unassigned_cash: 0 };
 
 async function setup(options: MountOptions = {}) {
-  const m = await mountCash(SessionsPage, { path: '/cash_register/sessions', ...options });
-  await m.live();
-  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const m = await mountSessions(options);
   const rows = () => m.wrapper.findAll('[data-testid="cash-register-sessions-row"]');
   const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => words(c.element));
   const action = async (id: string, actionId: string) => {
@@ -78,7 +73,7 @@ async function setup(options: MountOptions = {}) {
     await m.result(CURRENT, current);
     await m.result(LIST, page, { offset: 0 });
   };
-  return { ...m, table, rows, cells, action, offers, ready, tableParams };
+  return { ...m, rows, cells, action, offers, ready, tableParams };
 }
 
 describe('SessionsPage: the screen', () => {

@@ -14,10 +14,10 @@ from redsys.models import Response
 
 from apps.redsys import events, signed_notice, signing_key
 from apps.redsys.apps import NOTIFY
-from apps.redsys.models import Environment, Payment, Settings
-from apps.redsys.queries.settings import current_settings, on_production
+from apps.redsys.models import Payment, Settings
+from apps.redsys.queries.settings import current_settings
 from apps.redsys.schemas.notices import NoticeIn, NoticeOut
-from apps.redsys.services.charges import charge
+from apps.redsys.services.charges import authorised
 
 logger = logging.getLogger(__name__)
 
@@ -47,17 +47,6 @@ def _answered(payment: Payment, notice: Response) -> list[str]:
     return ["response_code", "authorization_code", "answered_at"]
 
 
-def _authorised(ctx: OperationContext, payment: Payment, notice: Response) -> None:
-    """Charged, or a test payment where money is real: Redsys's test cards are public."""
-    answered = _answered(payment, notice)
-    if payment.environment == Environment.TEST and on_production():
-        payment.status = Payment.Status.TEST
-        payment.save(update_fields=[*answered, "status"])
-        return
-    payment.save(update_fields=answered)
-    charge(ctx, payment)
-
-
 def _declined(ctx: OperationContext, payment: Payment, notice: Response) -> None:
     answered = _answered(payment, notice)
     payment.status = Payment.Status.NOT_PAID
@@ -82,7 +71,7 @@ def notify(ctx: OperationContext, data: NoticeIn) -> dict:
         logger.warning("A signed Redsys notice of order %s, not of a payment of business %s", notice.order, ctx.scope.key)
         raise _refused()
     if notice.is_paid() and payment.status in UNDECIDED:
-        _authorised(ctx, payment, notice)
+        authorised(ctx, payment, _answered(payment, notice))
     elif not notice.is_paid() and payment.status == Payment.Status.UNCONFIRMED:
         _declined(ctx, payment, notice)
     return {"id": payment.id, "status": payment.status}

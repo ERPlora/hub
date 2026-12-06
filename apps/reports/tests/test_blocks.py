@@ -2,18 +2,20 @@
 chosen, duplicate, move and delete, each with its event in the outbox."""
 
 import pytest
+from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 
 from apps.reports import events
 from apps.reports.models import Block, Report
 
-from .conftest import HUB_DB, ctx_for, outbox, person_ctx, run, saved
+from .conftest import HUB_DB, A, ctx_for, outbox, person_ctx, run, saved
 
 pytestmark = HUB_DB
 
 CODE = 'show.figure("Sales", data["sales"]["total"].sum(), format="currency")'
 DONE = {"status": "done", "outputs": [{"type": "text", "text": "You sold €12.50."}], "duration_ms": 512}
-FAILED = {"status": "failed", "error_code": "code_error", "error_message": "KeyError: 'total'", "traceback": "Traceback"}
+FAILED = {"status": "failed", "error_code": "code_error", "error_message": "This block could not be calculated.",
+          "traceback": "KeyError: 'total'"}
 
 
 
@@ -26,8 +28,8 @@ def blocks(report: Report, *requests: str) -> list[Block]:
     ]
 
 
-def asked(request: str = "Sales this month", block_id=None, code: str = CODE) -> dict:
-    return {"block_id": str(block_id) if block_id else None, "request": request, "sources": [{"key": "sales"}], "code": code}
+def asked(request: str = "Sales this month", code: str = CODE) -> dict:
+    return {"request": request, "sources": [{"key": "sales"}], "code": code}
 
 
 def record(report: Report, outcome: dict, *, ctx=None, block_id=None, ask: dict | None = None):
@@ -47,43 +49,34 @@ def test_a_new_block_goes_at_the_end_with_what_it_asked_and_its_result_signed_by
     blocks(report, "First")
     block = record(report, DONE, ctx=person_ctx(ana), ask=asked())
     row = Block.objects.get(pk=block.id)
-    assert (block.position, block.request, block.code, [source.key for source in block.sources]) == (
-        2,
-        "Sales this month",
-        CODE,
-        ["sales"],
-    )
+    assert (block.position, block.request, [source.key for source in block.sources]) == (2, "Sales this month", ["sales"])
     assert (block.result.status, block.result.outputs[0].text, block.result.duration_ms) == ("done", "You sold €12.50.", 512)
-    assert (row.calculated_by, row.calculated_at is not None, row.corrected) == (ana.person, True, False)
+    assert (row.code, row.calculated_by, row.calculated_at is not None, row.corrected) == (CODE, ana.person, True, False)
     assert outbox() == [events.BLOCK_CALCULATED]
 
 
-def test_a_failed_calculation_is_kept_with_its_error(ana):
+def test_a_failed_calculation_is_kept_with_its_reason_in_plain_words_and_its_error_on_the_hub(ana):
     block = record(saved(), FAILED, ctx=person_ctx(ana), ask=asked())
-    assert (block.result.status, block.result.error.code, block.result.error.message) == (
+    assert (block.result.status, block.result.error.reason, block.result.error.message) == (
         "failed",
         "code_error",
-        "KeyError: 'total'",
+        "This block could not be calculated.",
     )
+    assert Block.objects.get(pk=block.id).traceback == "KeyError: 'total'"
 
 
-def test_a_block_that_failed_and_comes_back_right_with_the_same_request_corrected_itself(ana):
+def test_a_block_corrected_on_the_hub_says_so_until_it_is_calculated_again(ana):
     report = saved()
     ctx = person_ctx(ana)
-    first = record(report, FAILED, ctx=ctx, ask=asked())
-    fixed = record(report, DONE, ctx=ctx, block_id=first.id, ask=asked(block_id=first.id, code="show.text(1)"))
-    assert (fixed.id, fixed.code, fixed.result.corrected, fixed.result.error) == (first.id, "show.text(1)", True, None)
-    changed = record(report, DONE, ctx=ctx, block_id=first.id, ask=asked("Sales this month, by week", first.id))
-    assert (changed.request, changed.result.corrected) == ("Sales this month, by week", False)
-
-
-def test_a_recalculation_keeps_what_the_block_asked_and_drops_its_correction_note(ana):
-    report = saved()
-    ctx = person_ctx(ana)
-    first = record(report, FAILED, ctx=ctx, ask=asked())
-    record(report, DONE, ctx=ctx, block_id=first.id, ask=asked(block_id=first.id))
-    again = record(report, {"status": "empty"}, ctx=ctx, block_id=first.id)
-    assert (again.request, again.code, again.result.status, again.result.corrected) == ("Sales this month", CODE, "empty", False)
+    fixed = record(report, {**DONE, "corrected": True}, ctx=ctx, ask=asked(code="show.text(1)"))
+    assert (Block.objects.get(pk=fixed.id).code, fixed.result.corrected, fixed.result.error) == ("show.text(1)", True, None)
+    again = record(report, {"status": "empty"}, ctx=ctx, block_id=fixed.id)
+    assert (again.request, Block.objects.get(pk=fixed.id).code, again.result.status, again.result.corrected) == (
+        "Sales this month",
+        "show.text(1)",
+        "empty",
+        False,
+    )
 
 
 def test_an_outcome_for_a_block_that_is_gone_or_another_reports_is_refused():
@@ -133,6 +126,33 @@ def test_deleting_a_block_closes_the_gap():
     assert run("reports.block.delete", {"id": str(second.pk)}).id == second.pk
     assert list(report.blocks.values_list("request", "position")) == [("A", 1), ("C", 2)]
     assert outbox() == [events.BLOCK_DELETED]
+
+
+# Putting a block on the Home
+
+
+def test_a_block_put_on_the_home_is_marked_and_taken_off_again():
+    [block] = blocks(saved(), "Sales this month")
+    assert run("reports.block.pin", {"id": str(block.pk)}).pinned is True
+    assert Block.objects.get(pk=block.pk).pinned is True
+    assert run("reports.block.unpin", {"id": str(block.pk)}).pinned is False
+    assert Block.objects.get(pk=block.pk).pinned is False
+    assert outbox() == [events.BLOCK_UPDATED] * 2
+
+
+def test_a_block_starts_off_the_home_and_its_duplicate_stays_off_it():
+    [block] = blocks(saved(), "Sales this month")
+    assert run("reports.report.detail", {"id": str(block.report_id)}).blocks[0].pinned is False
+    run("reports.block.pin", {"id": str(block.pk)})
+    assert run("reports.block.duplicate", {"id": str(block.pk)}).pinned is False
+
+
+def test_whoever_only_views_reports_puts_no_block_on_the_home():
+    [block] = blocks(saved(), "Sales this month")
+    viewer = OperationContext(scope=A, actor="tester", permissions=frozenset({"reports.view"}), language="en")
+    for name in ("reports.block.pin", "reports.block.unpin"):
+        with pytest.raises(PermissionDenied):
+            run(name, {"id": str(block.pk)}, viewer)
 
 
 def test_a_block_of_someone_elses_unsaved_notebook_is_not_there(ana, marta):

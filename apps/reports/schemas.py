@@ -23,9 +23,12 @@ ChartKind = Literal["line", "bar", "list"]
 ChartView = Literal["", "line", "bar", "list", "table"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Request = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+Shown = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 #: The longest code a block keeps: far more than a calculation needs, far less than the call to the function takes.
 MAX_CODE = 50_000
 MAX_SOURCES = 4
+#: The filters of a list, at most, as the notebook's header names them.
+MAX_SHOWN = 12
 
 NOT_A_FILTER = _("This list has no such filter.")
 ITS_OWN_ORDER = _("Reports reads every row in its own order: leave it out.")
@@ -60,30 +63,49 @@ class SourceIn(Schema):
         return value
 
 
+class ReportSourceIn(SourceIn):
+    """The data a notebook is opened with: a list and its filters, with those filters as the list showed them."""
+
+    shown: list[Shown] = Field(
+        default_factory=list,
+        max_length=MAX_SHOWN,
+        description="Each filter as the list showed it to the person («Card», «Total: 10 – 50»), for the notebook's "
+        "header.",
+    )
+
+
 class SourceOut(Schema):
     key: str
+    #: What a chip or a picker calls it: «Sales».
     label: str
     params: dict[str, Any]
+    shown: list[str] = Field(default_factory=list)
 
 
 # What a block asks for
 
 
 class BlockAskIn(Schema):
-    """A block asked of the notebook: what it answers, the data it reads and the code that answers it."""
+    """A block asked of the notebook in words: what it answers and the data it reads. The Hub writes how it is
+    calculated."""
 
-    block_id: UUID | None = Field(
-        None, description="The block to change, or to correct after its code failed; leave it out for a new block."
-    )
+    block_id: UUID | None = Field(None, description="The block to change; leave it out for a new block.")
     request: Request = Field(
         description="What the block answers, in the person's words and language, as its title (with the change asked)."
     )
     sources: list[SourceIn] = Field(min_length=1, max_length=MAX_SOURCES)
-    code: str = Field(min_length=1, max_length=MAX_CODE, description="The Python (pandas) that answers it.")
 
 
 class BlockRunIn(BlockAskIn):
     report_id: UUID
+
+
+class BlockKeptIn(Schema):
+    """A block asked for, as the Hub keeps it: with the code written for it, which never leaves the Hub."""
+
+    request: Request
+    sources: list[SourceIn] = Field(min_length=1, max_length=MAX_SOURCES)
+    code: str = Field(max_length=MAX_CODE)
 
 
 class BlockRefIn(Schema):
@@ -174,6 +196,8 @@ class OutcomeIn(Schema):
     error_message: str = ""
     traceback: str = ""
     duration_ms: int | None = None
+    #: A first code failed and a second came right.
+    corrected: bool = False
 
 
 class BlockRecordIn(Schema):
@@ -181,7 +205,7 @@ class BlockRecordIn(Schema):
 
     report_id: UUID
     block_id: UUID | None = None
-    asked: BlockAskIn | None = None
+    asked: BlockKeptIn | None = None
     outcome: OutcomeIn
 
     @model_validator(mode="after")
@@ -192,15 +216,13 @@ class BlockRecordIn(Schema):
 
 
 class BlockErrorOut(Schema):
-    code: str
-    message: str
-    traceback: str
+    reason: str = Field(description="Why it failed: a code of the function's or of its data (`timeout`, `source_forbidden`…).")
+    message: str = Field(description="What the person reads.")
 
 
 class BlockResultOut(Schema):
     status: Literal["done", "empty", "failed"]
     outputs: list[Output]
-    stdout: str
     error: BlockErrorOut | None
     duration_ms: int | None
     corrected: bool
@@ -212,19 +234,36 @@ class BlockOut(Schema):
     report_id: UUID
     position: int
     request: str
-    code: str
     sources: list[SourceOut]
     chart: ChartView
+    #: On the Home of every device, as a panel.
+    pinned: bool
     #: The last result whoever asks calculated; none when someone else did, or nobody yet.
     result: BlockResultOut | None
 
 
 class BlockRunOut(BlockOut):
-    told: str = Field(description="What the assistant hears of this calculation: its outputs, or its error to correct.")
+    told: str = Field(description="What the assistant hears of this calculation: its outputs, or why it failed.")
 
 
 class DeletedOut(Schema):
     id: UUID
+
+
+class PinnedBlocksIn(Schema):
+    pass
+
+
+class PinnedBlockOut(Schema):
+    """A block on the Home, as its panel: the Home's list of panels takes its title and its props from it."""
+
+    id: UUID
+    title: str = Field(description="The name of its report: the panel's title.")
+    request: str = Field(description="What the block asked.")
+
+
+class PinnedBlocksOut(Schema):
+    rows: list[PinnedBlockOut]
 
 
 # Reports
@@ -248,7 +287,7 @@ class PeriodIn(Schema):
 
 class ReportCreateIn(PeriodIn):
     title: str = Field("", max_length=120)
-    sources: list[SourceIn] = Field(default_factory=list, max_length=MAX_SOURCES)
+    sources: list[ReportSourceIn] = Field(default_factory=list, max_length=MAX_SOURCES)
 
 
 class ReportRefIn(Schema):
@@ -333,3 +372,11 @@ class ToolOut(Schema):
 
 class ToolListOut(Schema):
     tools: list[ToolOut]
+
+
+class ExportFileOut(Schema):
+    """A report or a block exported to a file, for the person to download."""
+
+    filename: str = Field(description="The file's name: the report's, or what the block asked.")
+    content_type: str = Field(description="The file's type: a PDF, an Excel or a CSV.")
+    content_base64: str = Field(description="The file, in base64.")

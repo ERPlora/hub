@@ -76,10 +76,10 @@ def test_a_report_comes_with_its_blocks_and_each_reader_sees_only_the_result_the
     mine = run("reports.report.detail", {"id": str(report.pk)}, person_ctx(ana))
     [block] = mine.blocks
     assert (mine.title, mine.saved, mine.period) == ("November", True, "last_month")
-    assert (block.request, block.sources[0].key, block.sources[0].label) == ("Sales this month", "sales", "the sales")
+    assert (block.request, block.sources[0].key, block.sources[0].label) == ("Sales this month", "sales", "Sales")
     assert (block.result.status, block.result.outputs[0].value, block.result.calculated_at) == ("done", 1250.5, NOW)
     [theirs] = run("reports.report.detail", {"id": str(report.pk)}, person_ctx(marta)).blocks
-    assert (theirs.code, theirs.result) == (block.code, None)
+    assert (theirs.request, theirs.result) == (block.request, None)
 
 
 def test_an_unsaved_notebook_is_only_its_openers(ana, marta):
@@ -95,6 +95,43 @@ def test_an_employee_sees_no_report():
         run("reports.report.list", {}, ctx_for("hub_employee"))
 
 
+# The blocks on the Home
+
+
+def test_the_blocks_on_the_home_are_those_of_saved_reports_by_report_name_and_place(ana):
+    top = Block.objects.create(report=saved("October"), position=1, request="Top products")
+    november_report = saved("November")
+    Block.objects.create(report=november_report, position=1, request="Off the Home")
+    november = calculated(november_report, ana.person, position=2)
+    draft = calculated(Report.objects.create(created_by=ana.person), ana.person)
+    Block.objects.filter(pk__in=[november.pk, top.pk, draft.pk]).update(pinned=True)
+
+    rows = run("reports.block.pinned", {}, person_ctx(ana)).rows
+
+    assert [(row.id, row.title, row.request) for row in rows] == [
+        (november.pk, "November", "Sales this month"),
+        (top.pk, "October", "Top products"),
+    ]
+
+
+def test_an_employee_sees_no_block_on_the_home():
+    with pytest.raises(PermissionDenied):
+        run("reports.block.pinned", {}, ctx_for("hub_employee"))
+
+
+def test_the_home_has_a_panel_per_block_on_it_for_whoever_views_reports_and_none_for_an_employee(ana):
+    block = calculated(saved("November"), ana.person)
+    Block.objects.filter(pk=block.pk).update(pinned=True)
+
+    def panels(ctx):
+        return [panel for panel in run("base.widget.list", {}, ctx).widgets if panel.app == "reports"]
+
+    [panel] = panels(person_ctx(ana))
+    assert (panel.key, panel.title, panel.component, panel.framed) == (f"reports.block.{block.pk}", "November", "BlockPanel", False)
+    assert panel.params == {"id": str(block.pk), "title": "November", "request": "Sales this month"}
+    assert panels(ctx_for("hub_employee")) == []
+
+
 # The sources and the tools
 
 
@@ -105,7 +142,7 @@ def test_the_sources_are_those_the_person_may_read_with_the_columns_they_see():
     [products] = run("reports.source.list", {}, ctx).sources
     assert (products.key, products.label, products.operation, products.dated) == (
         "products",
-        "the products",
+        "Products",
         "inventory.product.list",
         False,
     )

@@ -32,4 +32,5 @@ from . import (
     sales as sales,
     service_lines as service_lines,
     settings as settings,
+    sold_lines as sold_lines,
 )

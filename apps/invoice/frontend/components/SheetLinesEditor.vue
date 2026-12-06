@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The sheet's table (INVOICE-F36): its rows in their order, each item with its amount and each section closed by its
-// «Subtotal», as the paper prints them; «+ Item», «+ Section» and «+ Note» add one at the end, and each row moves by its
-// handle (a drag, or Space, the arrows and Space) or by its «⋮». The figures are the sheet's, computed while typing. The
-// rows the assistant proposes wait at their place, as the paper prints them and out of the figures (INVOICE-F40).
+// «Subtotal», as the paper prints them; «+ Item», «+ Section», «+ Note» and an item from the catalog (INVOICE-F47) add one
+// at the end, and each row moves by its handle (a drag, or Space, the arrows and Space) or by its «⋮». The figures are the
+// sheet's, computed while typing. The rows the assistant proposes wait at their place, as the paper prints them and out of
+// the figures (INVOICE-F40).
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonReorderGroup } from '@ionic/vue';
 import { computed } from 'vue';
@@ -12,6 +13,7 @@ import { useSheetRows } from '../composables/useSheetRows';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money } from '../lib/format';
 import type { SheetFigures } from '../lib/sheetFigures';
+import CatalogPicker from './CatalogPicker.vue';
 import type { DraftLine } from './lines';
 import SheetLineRow from './SheetLineRow.vue';
 import SheetProposal from './SheetProposal.vue';
@@ -147,6 +149,11 @@ const ADDS = [
         />
         {{ $t(`invoice.sheet.rows.add${add.kind[0].toUpperCase()}${add.kind.slice(1)}`) }}
       </ion-button>
+      <CatalogPicker
+        v-if="money"
+        :money="money"
+        @pick="rows.add"
+      />
     </div>
     <p
       v-if="errors.lines"

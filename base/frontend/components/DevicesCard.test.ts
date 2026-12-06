@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
+import { accessibleName, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import type { DeviceRow } from '../operations/devices';
 import DevicesCard from './DevicesCard.vue';
 
@@ -105,6 +105,17 @@ describe('DevicesCard — the list', () => {
 });
 
 describe('DevicesCard — name, remove, prune', () => {
+  it('«Name it» and the bin are icons alone, each named as a label and as a title', async () => {
+    const { row } = await card();
+    for (const [testid, label] of [['device-rename', 'Name it'], ['device-remove', 'Remove this device']]) {
+      const button = row(1).get(`[data-testid="${testid}"]`);
+      expect(button.text(), testid).toBe('');
+      expect(accessibleName(button.element), testid).toBe(label);
+      expect(button.attributes('title'), testid).toBe(label);
+      expect(button.find('[slot="icon-only"]').exists(), testid).toBe(true);
+    }
+  });
+
   it('«Name it» opens a field under the row; «Save» sends the name', async () => {
     const { wrapper, sent, click } = await card();
     await click('device-rename', 1);

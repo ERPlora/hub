@@ -927,6 +927,7 @@
       "redsys__payment__started": "a customer goes to pay their check by card",
       "redsys__payment__paid": "a card payment from a table is charged",
       "redsys__payment__declined": "a card payment from a table is not made",
+      "redsys__payment__tested": "a test card payment from a table is made",
       "redsys__refund__requested": "a card payment from a table is to be given back",
       "redsys__payment__receipt_printed": "the receipt of a card payment from a table is printed",
       "redsys__refund__done": "a card payment from a table is given back",
@@ -1166,6 +1167,7 @@
       "invoice__series__update": "Change an invoice series",
       "invoice__series__get": "Read an invoice series",
       "invoice__refund__get": "Read a sale refund",
+      "invoice__record__get": "Read the name of the product or service of an item",
       "invoice__quote__list": "Look for quotes",
       "invoice__quote__get": "Read a quote",
       "invoice__quote__page": "Read a quote's A4 page",
@@ -1383,6 +1385,7 @@
       "sale__sale__print": "Print a sale's receipt again",
       "sale__sale__voucher_sold": "Take a voucher sold off its seller's production",
       "sale__sale__voucher_unsold": "Count a voided voucher in its seller's production again",
+      "sale__sale_line__list": "Look for the lines of the sales",
       "sale__settings__get": "Read the sales settings",
       "sale__settings__update": "Change the sales settings",
       "sale__letterhead__get": "Read the business details printed on receipts",
@@ -3770,6 +3773,11 @@
         "voided": "Voided"
       },
       "sale__sale": {
+        "completed": "Completed",
+        "refunded": "Refunded",
+        "voided": "Voided"
+      },
+      "sale__sale_line": {
         "completed": "Completed",
         "refunded": "Refunded",
         "voided": "Voided"

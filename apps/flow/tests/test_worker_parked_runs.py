@@ -23,7 +23,7 @@ from django.utils import timezone
 from live.context import Scope, system_context
 from live.models import OutboxEvent
 
-from base.assistant import chat_turn as flow_gateway
+from base.assistant import once
 from apps.flow import http, services
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
@@ -57,7 +57,7 @@ THREAD_WAIT_SECONDS = 10
 def every_hub_in_one_pass(monkeypatch):
     """A pass that serves every hub however slow the machine, no retry pauses."""
     monkeypatch.setattr(hub_visits, "HUB_PASS_SECONDS", 3600)
-    monkeypatch.setattr(flow_gateway, "PAUSES", (0, 0))
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
 @pytest.fixture
@@ -257,7 +257,7 @@ def test_the_relay_and_the_sweep_in_one_tick_give_one_turn(gateway, held, hub_a,
 
     both_ways_in_one_tick(held, hub_b)
     assert held.jobs[0].fn is services.assistant_steps.dispatch_assistant
-    second_goes_while_the_first_waits(held, monkeypatch, flow_gateway, "turn")
+    second_goes_while_the_first_waits(held, monkeypatch, once, "turn")
     assert turns(gateway) == [hub_b.slug]
     went_on_in_its_business_alone(run_id, hub_b, hub_a, told)
 

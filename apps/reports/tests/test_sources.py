@@ -8,7 +8,7 @@ import io
 
 import pytest
 from django.utils import timezone
-from live.context import OperationContext
+from live.context import OperationContext, system_context
 
 from apps.customer.models import Customer
 from apps.inventory.models import Product
@@ -18,7 +18,7 @@ from base import activation
 from base.business import business_zone
 from base.models.activation import AppActivation
 
-from .conftest import HUB_DB, A, ctx_for
+from .conftest import HUB_DB, A, ctx_for, run
 
 pytestmark = HUB_DB
 
@@ -45,9 +45,10 @@ def turn_off(label: str) -> None:
 # Which sources a person may use
 
 
-def test_an_admin_with_every_app_on_has_the_five_sources():
+def test_an_admin_with_every_app_on_has_every_source():
     assert [source.key for source in sources.available(ctx_for("hub_admin"))] == [
         "sales",
+        "sale_lines",
         "products",
         "customers",
         "invoices",
@@ -58,6 +59,10 @@ def test_an_admin_with_every_app_on_has_the_five_sources():
 def test_a_person_has_only_the_sources_whose_list_they_may_read():
     ctx = ctx_with("inventory.view_product", "customer.view")
     assert [source.key for source in sources.available(ctx)] == ["products", "customers"]
+
+
+def test_whoever_reads_the_sales_reads_their_lines_too():
+    assert [source.key for source in sources.available(ctx_with("sale.view_sale"))] == ["sales", "sale_lines"]
 
 
 def test_the_source_of_an_app_turned_off_is_not_offered():
@@ -113,6 +118,42 @@ def test_the_filters_of_the_list_apply():
     assert [row["name"] for row in table(read("customers", is_active=False))] == ["Bea"]
 
 
+@pytest.fixture
+def menu():
+    """A coffee of 1,50 and a lunch of 12,00 in Inventory."""
+    for name, sku, price, tax in (("Coffee", "COF", 150, "restaurant.drink"), ("Lunch", "LUN", 1200, "restaurant.food")):
+        data = {"name": name, "sku": sku, "price": price, "tax_category_key": tax}
+        run("inventory.product.create", data, system_context(A))
+
+
+def charge(key: str, *lines: tuple[str, str]):
+    """A sale charged by card with a line of each ``(sku, quantity)``."""
+    data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
+    return run("sale.sale.complete", {**data, "payments": [{"method": "card"}]})
+
+
+def test_the_lines_of_the_sales_say_what_was_sold_of_each_product_in_units_of_its_currency(menu):
+    first = charge("source-lines-0001", ("COF", "2"), ("LUN", "1"))
+    second = charge("source-lines-0002", ("COF", "1"))
+    data = read("sale_lines")
+    rows = table(data)
+    assert (data.key, data.rows) == ("sale_lines", 3)
+    assert [(row["number"], row["name"], float(row["quantity"])) for row in rows] == [
+        (first.number, "Coffee", 2),
+        (first.number, "Lunch", 1),
+        (second.number, "Coffee", 1),
+    ]
+    coffee = rows[0]
+    assert (coffee["unit_price"], coffee["discount_percent"], coffee["line_total"], coffee["status"]) == (
+        "1.50",
+        "0.00",
+        "3.00",
+        "completed",
+    )
+    charged = timezone.localtime(first.created_at, business_zone()).replace(tzinfo=None)
+    assert coffee["created_at"] == charged.isoformat()
+
+
 # What is refused before anything is calculated
 
 
@@ -133,6 +174,15 @@ def test_more_bytes_than_the_limit_are_refused(monkeypatch):
     with pytest.raises(sources.SourceRefused) as refused:
         read("customers")
     assert refused.value.code == "source_too_large"
+
+
+def test_more_lines_of_the_sales_than_the_limit_are_refused(monkeypatch, menu):
+    monkeypatch.setattr(sources, "MAX_ROWS", 1)
+    charge("source-lines-0001", ("COF", "2"), ("LUN", "1"))
+    with pytest.raises(sources.SourceRefused) as refused:
+        read("sale_lines")
+    assert refused.value.code == "source_too_large"
+    assert "lines of the sales" in refused.value.message
 
 
 def test_a_source_the_person_may_not_read_is_refused_by_name():
@@ -173,4 +223,16 @@ def test_a_source_without_dates_keeps_its_filters_whatever_the_period():
         "is_active": True,
         "sort": "created_at",
         "descending": False,
+    }
+
+
+
+def test_the_period_sets_the_business_days_of_the_lines_of_the_sales_too():
+    period = (dt.date(2026, 11, 1), dt.date(2026, 11, 30))
+    assert sources.filters(sources.SOURCES["sale_lines"], {"status": "completed"}, period) == {
+        "status": "completed",
+        "date_from": "2026-11-01",
+        "date_to": "2026-11-30",
+        "sort": "created_at",
+        "dir": "asc",
     }

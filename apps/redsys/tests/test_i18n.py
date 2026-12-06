@@ -37,14 +37,15 @@ STAFF_REFUSALS = (DECIDED, NO_SALE)
 
 
 def visible_texts() -> set[str]:
-    """The English source of every lazy text the app shows: its name, its permissions, what the admin paints and what a
-    refused save says."""
+    """The English source of every lazy text the app shows: its name, its permissions, its notices of the notification
+    centre, what the admin paints and what a refused save says."""
     config = apps.get_app_config("redsys")
     # The field every single row has is base's, translated in base's catalogue.
     base_s = {SingleRow._meta.get_field("singleton").verbose_name}
     lazies = [
         *config_texts(config),
         *config.permissions.values(),
+        *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
         *(text for text in model_texts((Settings, Payment, Refund, OrderCounter)) if text not in base_s),
         *(label for choices in CHOICES for label in choices.labels),
         *REFUSALS,

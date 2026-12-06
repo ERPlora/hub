@@ -19,11 +19,26 @@ from .conftest import DETAILS, HOST, HUB_DB, SECRET, A, settings_saved
 
 __all__ = ["in_business_a"]
 
-ROUTES = {
+SETTINGS_ROUTES = {
     ("GET", "/redsys/settings", "redsys.settings.get"),
     ("POST", "/redsys/settings", "redsys.settings.update"),
     ("POST", "/redsys/settings/key", "redsys.settings.set_key"),
 }
+#: The staff's, over the online payments and their refunds.
+STAFF_ROUTES = {
+    ("GET", "/redsys/payments", "redsys.payment.list"),
+    ("GET", "/redsys/payments/detail", "redsys.payment.get"),
+    ("GET", "/redsys/payments/receipt", "redsys.payment.receipt"),
+    ("GET", "/redsys/payments/count_to_print", "redsys.payment.count_to_print"),
+    ("POST", "/redsys/payments/print_receipt", "redsys.payment.print_receipt"),
+    ("POST", "/redsys/payments/mark_paid", "redsys.payment.mark_paid"),
+    ("POST", "/redsys/payments/mark_not_paid", "redsys.payment.mark_not_paid"),
+    ("GET", "/redsys/refunds/detail", "redsys.refund.get"),
+    ("GET", "/redsys/refunds/count_pending", "redsys.refund.count_pending"),
+    ("POST", "/redsys/refunds/retry", "redsys.refund.retry"),
+    ("POST", "/redsys/refunds/mark_done", "redsys.refund.mark_done"),
+}
+ROUTES = SETTINGS_ROUTES | STAFF_ROUTES
 BEARER = "HTTP_AUTHORIZATION"
 
 
@@ -66,7 +81,8 @@ def test_the_key_is_declared_secret_and_only_goes_in(client):
     schemas = client.get("/api/openapi.json", HTTP_HOST=HOST).json()["components"]["schemas"]
     own = {name: schema["properties"] for name, schema in schemas.items() if "redsys" in name.lower()}
     secret = [(name, field) for name, fields in own.items() for field, prop in fields.items() if prop.get("writeOnly")]
-    assert len(own) == 3 and [field for _name, field in secret] == ["key"]
+    assert {"redsys.SettingsOut", "redsys.PaymentOut", "redsys.RefundOut"} <= set(own)
+    assert [field for _name, field in secret] == ["key"]
     assert own[secret[0][0]]["key"]["format"] == "password"
 
 
@@ -82,7 +98,7 @@ def test_anonymous_gets_the_401_envelope(client):
 @pytest.mark.parametrize("role", ["hub_manager", "hub_employee"])
 def test_who_runs_the_floor_neither_reads_nor_changes_them(client, make_user, role):
     client.force_login(make_user("ana", host=A.key, role=role))
-    for method, path, _operation in ROUTES:
+    for method, path, _operation in SETTINGS_ROUTES:
         answer = call(client, method, path, {"key": SECRET} if path.endswith("key") else DETAILS)
         assert (answer.status_code, answer.json()["error"]["code"]) == (403, "permission_denied"), path
     assert Settings.objects.count() == 0

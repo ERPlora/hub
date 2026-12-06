@@ -134,7 +134,8 @@ una acción de fila sale como aviso encima de la tabla.
 
 #### Ficha de factura
 Se abre desde una fila de **Facturas** (`/invoice/invoices/<id>`) y es la propia factura: su A4, el que genera el
-servidor, el mismo de su PDF, tal como lo recibe el cliente. Va centrado, en papel blanco con el tema claro y con el
+servidor, el mismo de su PDF: dice lo que dice la factura, con el logo y el color de su modelo de hoy (lo que recibió el
+cliente en cada correo se descarga de su línea de «Correo»). Va centrado, en papel blanco con el tema claro y con el
 oscuro, con el QR de VeriFactu arriba («QR tributario:» y «VERI*FACTU») si la factura tiene su registro; en una
 pantalla más estrecha que la hoja, el A4 entero se encoge al ancho, sin cortarse. En la barra, Atrás, «Factura
 {número}» y los botones de solo icono, que dicen su nombre al pasar el ratón: «Imprimir / PDF», «Descargar PDF» y, para
@@ -151,7 +152,9 @@ VeriFactu» en una línea: el estado del registro en la AEAT («Pendiente», «E
 «Aceptado con errores» o «Rechazado»; «Pruebas (AEAT de pruebas)» si es del entorno de pruebas), el «CSV» cuando la
 AEAT ya contestó y «Validar en la Agencia Tributaria ↗»; y los documentos con los que se enlaza, cada uno abre el
 suyo: «Presupuesto» (del que sale), «Rectifica a», «Sustituye a» / «Sustituida por» y «Rectificativas», con «Pagada
-el» y «Correo»: a quién y cuándo se ha enviado cada vez («Enviada a … el …», «Enviando a …» o «No enviada a …»).
+el» y «Correo»: a quién y cuándo se ha enviado cada vez («Enviada a … el …», «Enviando a …» o «No enviada a …»). Cada
+envío que salió con su copia lleva el botón de solo icono «Descargar el PDF enviado», que baja el PDF que recibió el
+cliente (INVOICE-F43); uno que salió sin ella dice debajo «No se guardó una copia del PDF.».
 Cargando: la forma de la hoja con líneas grises. Con VeriFactu, el A4 espera a su registro para salir con su QR y, si
 el registro llega después, se vuelve a cargar solo. Si no se puede leer el registro, en lugar del A4, «No se pudo leer
 su registro de VeriFactu, y una factura nunca se enseña ni se imprime sin su QR.», y no se imprime. Error al abrir:
@@ -202,7 +205,7 @@ de tiques), «Nº» con «—» hasta que se emite, la «Serie» (cada serie que
 elegir un día posterior; es también la de la operación), el «Vencimiento» (vacío de entrada; no antes que la fecha), la
 «Forma de pago» y el «IBAN» (de entrada, los datos de cobro del negocio; se cambian o se vacían). Debajo, el emisor y el
 cliente: el buscador de clientes de Clientes, «Nombre o razón social», «País», «Tipo de documento» (solo fuera de España),
-«NIF» y «Dirección», y «A la atención de». La tabla, como en el presupuesto: «Partida», «Sección» y «Nota» añaden filas, y
+«NIF» y «Dirección», y «A la atención de». La tabla, como en el presupuesto: «Partida», «Sección», «Nota» y «Añadir del catálogo» añaden filas, y
 cada partida lleva su descripción, «Cant.» (1 de entrada; admite decimales), «Precio» (sin impuesto, en la moneda del
 negocio y con sus decimales; su símbolo o su código alrededor de la cifra no cuentan, como en 12,50 zł) y el tipo, cuya
 columna lleva el nombre del impuesto del territorio fiscal del negocio: «IVA %» (21 de entrada), «IGIC %» en Canarias o
@@ -260,7 +263,8 @@ cada falta bajo su fila, su bloque o el cliente); el fallo al guardar («No se p
 «Facturado en parte en {números}» o «Facturado en {números}», estos dos con un botón con el número de cada factura, que
 la abre, y «Un presupuesto contestado ya no se puede cambiar.»); si el último correo no salió, «El presupuesto no se ha enviado por correo» y por qué; y, si se ha
 enviado alguna vez, «Correo»: a quién y cuándo se ha enviado cada vez («Enviado a … el …», «Enviando a …» o «No enviado
-a …»), como en la ficha de factura.
+a …»), con el botón «Descargar el PDF enviado» en cada envío que guardó su copia y «No se guardó una copia del PDF.» bajo
+el que salió sin ella, como en la ficha de factura.
 
 La hoja es un papel blanco centrado; en el teléfono, a todo el ancho. Arriba, el logo de su modelo o, sin modelos, el del
 negocio, si lo hay; el negocio, «Presupuesto», «Nº» («—»
@@ -268,7 +272,9 @@ mientras es nuevo), «Fecha» (hoy si no se elige) y «Válido hasta» (vacío, 
 fecha). Debajo, «Emisor», con el nombre fiscal, el NIF y la dirección del negocio, y «Cliente», con su nombre escrito a
 mano o elegido con el buscador de Clientes, cuya ficha pone el nombre, el NIF y la dirección, y «A la atención de». La
 tabla lleva «Partida», «Cant.», «Precio», el tipo con el nombre del impuesto del territorio fiscal del negocio («IVA %»,
-«IGIC %» o «IPSI %») e «Importe», y debajo los botones «Partida», «Sección» y «Nota», con icono y texto; cada sección
+«IGIC %» o «IPSI %») e «Importe», y debajo los botones «Partida», «Sección» y «Nota», con icono y texto, y, si el negocio tiene
+Inventario o Servicios y quien escribe puede ver sus productos o sus servicios, el de solo icono «Añadir del catálogo»,
+que abre debajo el buscador «Producto o servicio» y lo cierra al pulsarlo otra vez (INVOICE-F47); cada sección
 cierra con su «Subtotal». Bajo la tabla, «Base imponible», cada tipo con su base entre paréntesis y su cuota, y «Total»,
 que se recalculan al escribir. Cada fila lleva su asa («Mover {nombre}») y su «⋮» («Más opciones de {nombre}»: «Subir»,
 «Bajar», «Duplicar» y «Quitar»; quitar avisa «Fila quitada» con «Deshacer»). En el teléfono, cada partida se lee en tres
@@ -453,11 +459,11 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | hecho |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
 | INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
-| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — cada correo que sale guarda ya su PDF y se descarga por la API y el asistente, pero aún no desde la pantalla (hub#3115) |
+| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | hecho |
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
-| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — contesta los cuatro periodos del informe; un mes o un año concretos, no (hub#3129) |
-| INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130) |
+| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | hecho |
+| INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | hecho |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -936,7 +942,7 @@ Actor: empleado (sus facturas), responsable y administrador (las de todos)
 Pantalla: Ficha de factura
 Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
-2. Lee su A4, el mismo que recibe el cliente y que sale en su PDF: el emisor, la fecha y, los que tenga, el
+2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que tenga, el
    vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
    hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA), el desglose y los
    totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
@@ -1195,7 +1201,7 @@ Pasos:
 5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta. Si el cliente contesta,
    su respuesta llega al correo de la cuenta del propietario.
 6. Se puede volver a enviar las veces que haga falta, a la misma dirección o a otra: la ficha guarda cada envío, con el
-   último arriba.
+   último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como le llegó al cliente.
 7. Lo mismo se puede pedir al asistente («mándale la FACT-2026-000003 por correo a Ana»), que antes de enviarla enseña a
    qué dirección va y pide confirmación.
 Entra: la factura y la dirección (sin ella, la de la ficha del cliente).
@@ -1400,7 +1406,8 @@ Pasos:
 5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta, y si el cliente contesta,
    su respuesta llega al correo de la cuenta del propietario, como con una factura.
 6. Se envía las veces que haga falta, a la misma dirección o a otra, y en cualquier estado: la hoja enseña cada envío,
-   con el último arriba. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
+   con el último arriba, y el PDF que llevaba, que su botón «Descargar el PDF enviado» baja tal como le llegó al cliente,
+   aunque después se haya cambiado el presupuesto. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
 Entra: el presupuesto y la dirección (sin ella, la de la ficha del cliente).
 Sale: un correo y su línea en la hoja. Uno en borrador pasa a «Pendiente» al pedir el envío, también si después el
 correo no sale, y avisa `invoice.quote.sent`; cualquier otro no cambia. Avisa `invoice.quote_email.requested` y, al
@@ -1464,7 +1471,7 @@ como al emitir una factura a mano: en una serie de facturas, sin el nombre, el N
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
 datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
 facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba.
-Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
+Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
 Estado: hecho
@@ -1514,7 +1521,7 @@ presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar
 siguen en la hoja.», con «Reintentar», y lo escrito se queda. Salir con cambios sin guardar pregunta «¿Descartar los
 cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
-Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17
+Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
 
 ### INVOICE-F37 Pasar un presupuesto de borrador a pendiente
 Estado: hecho
@@ -1686,8 +1693,7 @@ Si falla: si no sabe qué fila o qué bloque es, pregunta antes de proponer.
 Implicados: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
-Estado: no hecho — cada correo que sale guarda ya el PDF que llevaba y se descarga por la API y el asistente: falta su
-botón en la lista de correos (hub#3115)
+Estado: hecho
 Actor: empleado (los de sus facturas y los de todos los presupuestos), responsable, administrador y propietario (todos),
 gestoría (los de las facturas), asistente
 Pantalla: Ficha de factura, Hoja del presupuesto, asistente, API
@@ -1756,8 +1762,7 @@ todos no tiene la pestaña y la API le responde que no tiene permiso.
 Implicados: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Preguntar al asistente cuánto ha facturado el negocio
-Estado: no hecho — contesta este mes, el mes pasado, el trimestre y el año en curso, con las mismas cifras del informe; un
-mes o un año concretos («en octubre», «el año pasado»), no (hub#3129)
+Estado: hecho
 Actor: propietario, administrador, responsable, gestoría, asistente
 Pantalla: asistente
 Pasos:
@@ -1766,30 +1771,35 @@ Pasos:
 2. Contesta con las cifras del periodo, las mismas del informe de ingresos: los ingresos sin IVA y cómo van frente al
    mismo tramo del periodo anterior, lo rectificado, el IVA y el total con IVA; y, si se le pide, el reparto por tipo de
    IVA o los mejores clientes.
-3. Para otro tramo («en octubre», «el año pasado») contesta lo mismo de ese tramo, comparado con el tramo anterior de la
-   misma duración.
+3. Para un mes o un año concretos («¿cuánto facturamos en octubre?», «¿y el año pasado?») contesta lo mismo de ese mes
+   o de ese año, en el calendario del negocio, comparado con el mes o el año anterior: octubre frente a septiembre, el
+   año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre, preguntado en diciembre, es el
+   de este año); el mes o el año en curso cuentan hasta hoy.
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál. A quien no ve las facturas de todos y los totales del negocio (un
-empleado) le dice que no tiene permiso para ver los ingresos del negocio.
+Si falla: si no entiende el periodo, pregunta cuál; si el mes o el año aún no ha empezado, lo dice. A quien no ve las
+facturas de todos y los totales del negocio (un empleado) le dice que no tiene permiso para ver los ingresos del negocio.
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
-Estado: no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130)
+Estado: hecho
 Actor: empleado, responsable, administrador
 Pantalla: Hoja del presupuesto, Hoja de la factura
 Pasos:
 1. En la hoja de un presupuesto o de una factura, junto a «Partida», «Sección» y «Nota», el botón con el icono de buscar,
-   «Añadir del catálogo», abre un buscador. Sale solo si el negocio tiene encendida Inventario o Servicios y quien
+   «Añadir del catálogo», abre debajo de la tabla el buscador «Producto o servicio», con los primeros del catálogo a la
+   vista; pulsarlo otra vez lo cierra. Sale solo si el negocio tiene encendida Inventario o Servicios y quien
    escribe puede ver sus productos o sus servicios.
 2. Escribe parte del nombre o del SKU, sin preocuparte de mayúsculas ni tildes («cafe» encuentra «Café con leche»). La
-   lista enseña los productos y los servicios que coinciden, cada uno con su precio y si es un producto o un servicio;
+   lista enseña los productos y los servicios que coinciden, cada uno con su precio sin impuesto y si es un producto o un
+   servicio;
    con una sola de las dos apps, solo lo suyo. Salen los que están a la venta y tienen su categoría fiscal; un producto
    agotado también, porque un presupuesto o una factura no dependen de las existencias de hoy.
 3. Elige uno: al final de la tabla se añade una partida con su nombre, cantidad 1, su precio sin impuesto y el tipo de su
    categoría fiscal. Si su precio es por una cantidad («100 g», «1 kg»), la descripción la dice. Si el precio de la
    ficha lleva el impuesto incluido (lo que digan los ajustes de Ventas en «Precios con IVA incluido»; sin Ventas, lo
    lleva, como en una caja), se le quita, y el importe de la partida puede quedarse a un céntimo del precio de la ficha.
+   El buscador se queda abierto y vacío para añadir otro.
 4. Esa partida se cambia, se mueve y se quita como cualquier otra: el texto, la cantidad, el precio y el tipo. Escribir una
    partida a mano sigue igual que siempre.
 5. Al guardar el presupuesto o al emitir la factura, cada partida recuerda de qué producto o servicio salió, y al convertir
@@ -1805,7 +1815,7 @@ factura que sale de una venta lleva también el servicio de cada línea, como ya
 existencias, no aplica los precios de Tarifas y no cambia el producto ni el servicio.
 Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
 la hoja queda como ahora. Si nada coincide, «No hay productos ni servicios con ese nombre.». Si el catálogo no contesta,
-el buscador dice «No se ha podido buscar en el catálogo.» y la partida se sigue escribiendo a mano. Un producto o un
+el buscador dice «No se han podido cargar las opciones», con «Reintentar», y la partida se sigue escribiendo a mano. Un producto o un
 servicio sin categoría fiscal no sale: se completa en su ficha. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
 Implicados: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
@@ -1848,6 +1858,7 @@ entera.
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
 | Una devolución de Ventas, por su id: la venta que devuelve, lo devuelto y el número de su rectificativa | ver | F09, F10 | `invoice.refund.get` |
+| El nombre del producto o del servicio de una partida, por su id, tal como lo nombran Inventario o Servicios a quien escribe: solo para la tarjeta del asistente; lo que no existe, una app apagada o lo que esa persona no puede leer no se nombra | ver | F47 | `invoice.record.get` |
 | Si la numeración del año está preparada | ver | F14 | `invoice.numbering.status` |
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
@@ -1897,7 +1908,7 @@ Todas menos el Excel, los PDF, los A4 de la pantalla y la búsqueda en el catál
 | Sube el logo propio de un modelo, o lo quita y le devuelve el del negocio | llevar las series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
-| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y la copia del PDF que llevaba y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34, F43 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y la copia del PDF que llevaba y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Guarda el emisor como el sistema; hoy no la llama nadie | solo el sistema | — | `invoice.issuer.sync` |
 | Emite una factura de ERPlora con su registro de VeriFactu | solo el sistema | F23 | `invoice.invoice.issue_platform` |
 
@@ -2110,7 +2121,9 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   visibilidad que la lista de correos de su documento, leyendo solo bajo el prefijo del negocio que pregunta y solo un
   nombre dentro de `invoice/sent/` (en un almacén en disco, `../` llegaría a los ficheros de otro negocio): un correo
   sin copia, o que no es de ese documento, es 404 `invoice.email_copy_not_found`, y un almacén que no la lee, 503
-  `invoice.email_copy_unavailable`. La lista de correos dice de cada uno `copied` y, si no se guardó, `copy_error`.
+  `invoice.email_copy_unavailable`. La lista de correos dice de cada uno `copied` y, si no se guardó, `copy_error`, ya
+  en el idioma de quien lee. En pantalla, `useDocumentEmails` da cada correo como una línea de `DocumentFacts` con su
+  botón de descarga (por `usePdfDownload`, que dice en un aviso el motivo del servidor) y, debajo, `copy_error` tal cual.
 - **El modelo de un documento** (INVOICE-F39): `Quote` e `Invoice` heredan su `template` de `Templated`
   (`models_template.py`, migración `0020`), y solo lo ponen `invoice.quote.create`, `invoice.quote.update` e
   `invoice.invoice.create`, con `new_document` (`queries/document_templates.py`), que decide los bloques y la nota con que
@@ -2884,6 +2897,33 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     | Atlassian (Pragmatic drag and drop) | arrastre accesible, con una alternativa por menú y por teclado | https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines |
     | CopilotKit | herramientas que registra la página y que el asistente llama para cambiar lo que hay en pantalla | https://docs.copilotkit.ai/frontend-actions |
 
+32. **El PDF de cada correo se guarda** (INVOICE-F43, INVOICE-F26, INVOICE-F34):
+    - **Lo que recibió el cliente es la copia de cada envío**, como el PDF que Odoo deja en el historial del documento:
+      el A4 de la ficha y «Descargar PDF» dicen lo que dice el documento hoy, con el logo y el color de su modelo de hoy
+      (decisión 27), y un presupuesto se sigue cambiando tras enviarlo, como en 9 de los 11 productos mirados. Bloquear
+      el presupuesto tras enviarlo (Stripe) o numerar sus versiones añade estados y una pantalla que mantener; la copia
+      ya contesta «qué le envié».
+    - **Los mismos bytes del adjunto**, guardados en cuanto el servidor de correo (o la cuenta de la Bandeja) aceptó el
+      mensaje, nunca impresos otra vez. Un fallo al guardarla no frena el correo: su línea lo dice.
+    - **Se baja desde la línea del envío**, con un botón de solo icono, como «Descargar» en la línea de la factura emitida
+      de Cegedim; un envío que no salió, o que salió sin copia, no lo lleva.
+    - **Fuera de Archivos y del espacio del plan**: es parte del documento, no un fichero del negocio, y se ve con los
+      permisos de los correos del documento.
+
+    | Producto | Al editar un presupuesto enviado | ¿Guarda copia de lo enviado? | Fuente |
+    |---|---|---|---|
+    | Odoo | Se sigue editando en «Presupuesto enviado» | Sí: el PDF del correo queda en el historial del documento | https://www.odoo.com/documentation/17.0/applications/sales/crm/acquire_leads/send_quotes.html |
+    | Business Central | Editable mientras está abierto | Sí, si se activa: versión archivada al enviar | https://learn.microsoft.com/en-us/dynamics365/business-central/across-how-to-archive-documents |
+    | Shopify (borradores) | Editable; el enlace muestra la versión actual | No consta | https://help.shopify.com/en/manual/fulfillment/managing-orders/create-orders/send-draft |
+    | WooCommerce + YITH | Editable | No consta | https://docs.yithemes.com/yith-woocommerce-request-a-quote/category/premium-version-settings |
+    | Lightspeed X-Series | Al editarlo vuelve a pendiente (beta) | Cambios en «Activity» | https://x-series-support.lightspeedhq.com/hc/articles/25534075147547 |
+    | QuickBooks Online | Editable; solo se ve la versión nueva | No el PDF; historial de auditoría | https://quickbooks.intuit.com/learn-support/en-uk/help-article/audit-log/view-transaction-changes-audit-history-quickbooks/L7obVhic2_GB_en_GB |
+    | Xero | Editable en cualquier estado | No; el historial solo dice «Edited» | https://central.xero.com/0/article/Edit-a-quote |
+    | Zoho Books | Editable | Historial de cambios | https://www.zoho.com/books/kb/quotes/track-changes-on-quotes.html |
+    | Stripe Quotes | Bloqueado; «Revise» crea una revisión | Sí: cada revisión con su PDF | https://docs.stripe.com/quotes/overview |
+    | Jobber | Editable; quita la firma del cliente | Sí: la versión anterior en PDF como nota | https://help.getjobber.com/es/articles/quote-approvals/ |
+    | Sage 200 | Editable mientras está vivo | No consta | https://desktophelp.sage.co.uk/sage200/professional/Content/SOP/AmendQuotation.htm |
+
 ### Lo que NO hace, a propósito
 
 - No envía nada a la AEAT ni calcula la huella ni el QR: eso es VeriFactu.
@@ -2918,4 +2958,3 @@ Lo que no entra tiene su issue abierta:
 - Cambiar hablando lo que ya está en la hoja de un presupuesto o de una factura, aceptado o escrito a mano (INVOICE-F42):
   hub#3106.
 - Elegir de una lista el formato del número de una serie: hub#3007.
-- Preguntar al asistente por lo facturado en un mes o un año concretos (INVOICE-F46): hub#3129.

@@ -1,7 +1,9 @@
 """Reports: a notebook of blocks the assistant fills with Python, run in an isolated environment outside the Hub."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig
+from live.meta import Category, LiveAppConfig, Nav, Widget
+
+from apps.reports import events
 
 
 class ReportsConfig(LiveAppConfig):
@@ -15,14 +17,15 @@ class ReportsConfig(LiveAppConfig):
     summary = _("Ask for figures and charts of your business in your own words, and keep them as reports.")
     description = _(
         "Reports is a notebook where you ask what you want to see of your sales, products, customers, invoices and "
-        "cash register, and each answer stays as a block with a sentence, its figures and a chart or a table. The "
-        "assistant writes the calculation and an isolated environment runs it, so every figure comes from your data. "
-        "Blocks are changed, repeated and ordered, and saved together as a report that recalculates with the data of "
-        "the moment each time it is opened, without spending assistant messages."
+        "cash register, and each answer stays as a block with a sentence, its figures and a chart or a table. Every "
+        "figure comes from your own data. Blocks are changed, repeated and ordered, and saved together as a report "
+        "that recalculates with the data of the moment each time it is opened, without spending assistant messages."
     )
     verticals = []
-    # Out of the store until its screens exist: the server is here, the notebook and the Reports page are not yet.
-    listed = False
+    listed = True
+    navigation = [
+        Nav(id="reports", label=_("Reports"), icon="ion:trending-up-outline", path="/reports/reports", permission="reports.view")
+    ]
     default_auto_field = "django.db.models.BigAutoField"
     # Nothing of it travels in an export of the business: a block is its last calculation on this business's data, and
     # a report is its blocks.
@@ -37,3 +40,16 @@ class ReportsConfig(LiveAppConfig):
         "hub_admin": ["reports.*"],
         "hub_manager": ["reports.*"],
     }
+    # A panel per block put on the Home (``widget_rows``): each takes its title, its report's name, from its row.
+    widgets = [
+        Widget(
+            key="block",
+            title=_("Reports"),
+            icon="ion:bar-chart-outline",
+            permission="reports.view",
+            refresh_on=[events.BLOCK_UPDATED, events.BLOCK_DELETED, events.REPORT_UPDATED, events.REPORT_DELETED],
+            component="BlockPanel",
+            framed=False,
+        )
+    ]
+    widget_rows = {"block": "reports.block.pinned"}

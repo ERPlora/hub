@@ -37,6 +37,7 @@ class InvoiceSourceLineOut(ChargedLineOut):
         json_schema_extra=MONEY,
     )
     product_id: UUID | None = Field(description="Inventory's product.")
+    service_id: UUID | None = Field(description="Services' service.")
 
 
 class InvoiceSourceOut(Schema):

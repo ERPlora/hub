@@ -4,6 +4,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
+  { path: '/redsys/payments', component: () => import('./pages/PaymentsPage.vue'), meta: { auth: true } },
   { path: '/redsys/settings', component: () => import('./pages/SettingsPage.vue'), meta: { auth: true } },
 ];
 

@@ -83,3 +83,11 @@ export async function setup(options: MountOptions = {}) {
   const businessDayCalls = () => m.sent().filter((c) => c.path === '/api/sale/business_day');
   return { ...m, paramsOf: m.params, call, table, prop, rows, cells, chip, list, show, showOnNewStream, period, filter, action, businessDayCalls };
 }
+
+/** The list on its second page, then filtered on the server by status, payment and total (in cents). */
+export async function filterFromSecondPage(s: Awaited<ReturnType<typeof setup>>): Promise<void> {
+  await s.show({ ...PAGE, total: 120 });
+  await s.find('sales-table-page-next').trigger('click');
+  await flush();
+  await s.filter({ status: 'voided', payment_method_name: 'Cash', total_min: '10', total_max: '12,5' });
+}

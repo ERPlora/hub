@@ -6,6 +6,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture, psql, scrolledTo, shown } from './helpers';
 import { ownerPage, post, rowAction } from './service-helpers';
+import { bookingDays, startAfter, type WallTime, wallTime } from './table-clock';
 
 const STAMP = Date.now().toString(36).toUpperCase();
 export const TAG = `E2E Rsv ${STAMP}`;
@@ -18,36 +19,17 @@ export const VIEWPORTS = [
   { label: '1440', width: 1440, height: 900 },
 ];
 
-/** The business's wall clock (Madrid, hub `a`'s zone), `now + minutes`, rounded up to 5 minutes. */
-export function madrid(minutes = 0): { date: string; time: string; weekday: number } {
-  const at = new Date(Date.now() + minutes * 60_000);
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Madrid',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    })
-      .formatToParts(at)
-      .map((part) => [part.type, part.value]),
-  );
-  const date = `${parts.year}-${parts.month}-${parts.day}`;
-  const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
-  return { date, time: `${parts.hour}:${parts.minute}`, weekday };
-}
-
-export function roundedUp(time: string): string {
-  const [hours, minutes] = time.split(':').map(Number);
-  const total = Math.min(hours * 60 + Math.ceil(minutes / 5) * 5, 23 * 60 + 55);
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+/** The business's wall clock (Madrid, hub `a`'s zone) `minutes` from now. */
+export function madrid(minutes = 0): WallTime {
+  return wallTime(new Date(Date.now() + minutes * 60_000));
 }
 
 export const TODAY = madrid();
-export const SOON = madrid(30);
-export const SOON_TIME = roundedUp(SOON.time);
+/** Half an hour from now on the book's grid, on the day of that time (tomorrow's late in the evening). */
+export const SOON = startAfter(new Date(), 30);
+export const SOON_TIME = SOON.time;
+/** The days the run books on: today and tomorrow, where a time late in the evening falls. */
+export const DAYS = bookingDays(new Date());
 /** The maximum every slot the run makes carries: how `cleanUp` knows them (slots have no name). */
 export const SENTINEL = 77;
 /** The run's table and zone, made once per spec file and worker by `beforeAll`. */
@@ -97,28 +79,29 @@ export async function shots(page: Page, flow: string, ready: () => Promise<void>
   await page.setViewportSize({ width: 1280, height: 860 });
 }
 
-/** A reservation taken through the API (the form is the first test's), on the run's day and with its tag. */
-export async function bookByApi(context: BrowserContext, guest: string, time: string, more: Record<string, unknown> = {}) {
+/** A reservation taken through the API (the form is the first test's), on the day and at the time of `when`, with the
+ *  run's tag. */
+export async function bookByApi(context: BrowserContext, guest: string, when: WallTime, more: Record<string, unknown> = {}) {
   return post<{ id: string; status: string }>(context, '/reservation/reservations', {
     guest_name: guest,
     guest_phone: `6${String(Date.now()).slice(-8)}`,
-    date: SOON.date,
-    time,
+    date: when.date,
+    time: when.time,
     party_size: 2,
     ...more,
   });
 }
 
-/** The book open all day on the run's days — a slot each (the dev database has no other: only these runs
+/** The book open all day on the run's days (`DAYS`) — a slot each (the dev database has no other: only these runs
  *  make slots) and a temporary change of Schedules open 24 hours, so the run never depends on the dev
  *  database's hours — and a zone with its table 51. */
 async function openTheBook(context: BrowserContext): Promise<void> {
-  for (const weekday of new Set([TODAY.weekday, SOON.weekday])) {
-    await post(context, '/reservation/time_slots', { day_of_week: weekday, start_time: '00:00', end_time: '23:59', max_reservations: SENTINEL });
+  for (const day of DAYS) {
+    await post(context, '/reservation/time_slots', { day_of_week: day.weekday, start_time: '00:00', end_time: '23:59', max_reservations: SENTINEL });
   }
   await post(context, '/schedule/overrides', {
-    start_date: TODAY.date,
-    end_date: SOON.date,
+    start_date: DAYS[0].date,
+    end_date: DAYS[1].date,
     reason: `${TAG} open`,
     is_closed: false,
     intervals: [{ open_time: '00:00', close_time: '00:00' }],
@@ -150,6 +133,14 @@ export async function saysWhy(page: Page, id: string, flow: string, why: string)
 
 export const book = (page: Page) => shown(page).locator('[data-testid=reservation-list-row]', { hasText: GUEST });
 export const tile = (page: Page, id: string) => shown(page).locator(`[data-testid=table-floor-tile-${id}]`);
+
+/** The book turned to `date`, the day before or after the one it opened on (the business's today when the test runs). */
+export async function showDay(page: Page, date: string): Promise<void> {
+  const day = shown(page).locator('[data-testid=reservation-day]');
+  const opened = (await day.getAttribute('data-day')) ?? '';
+  if (opened !== date) await shown(page).locator(`[data-testid=reservation-day-${opened < date ? 'next' : 'prev'}]`).click();
+  await expect(day).toHaveAttribute('data-day', date);
+}
 
 /** Once per spec file and worker (a failed test restarts it): what a previous run left goes, and the book opens again;
  *  after the file, what it made goes. */

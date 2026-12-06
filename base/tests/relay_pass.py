@@ -22,9 +22,9 @@ def _run(name: str, data, ctx: OperationContext | None):
 @pytest.fixture
 def no_pauses(monkeypatch):
     """The assistant's door retries at once."""
-    from base.assistant import chat_turn
+    from base.assistant import once
 
-    monkeypatch.setattr(chat_turn, "PAUSES", (0, 0))
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
 @pytest.fixture

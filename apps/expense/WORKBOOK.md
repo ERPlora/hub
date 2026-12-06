@@ -487,7 +487,7 @@ cifras del negocio (Facturación).
   los plazos vencidos. Cada envío cuenta en `reading_attempts`: un rechazo que la pasarela marca
   `retriable` deja el gasto «Leyendo» hasta el tercer envío, y el último lo deja `unavailable`; lo que
   decide si se reintenta es ese campo, nunca una lista de códigos del Hub.
-- La pregunta va por `POST /internal/assistant/chat` (`base/assistant/chat_turn.py`, el mismo turno que
+- La pregunta va por `POST /internal/assistant/chat` (`base/assistant/once.py`, el mismo turno que
   los pasos del asistente de Automatizaciones, con sus tres intentos): el documento como adjunto (la
   imagen reducida a WebP de 2048 px como `image_url`, el PDF de hasta 9 MB como `input_file`), unas
   instrucciones y una sola herramienta, `record_expense`, con `tool_choice` para que el modelo conteste

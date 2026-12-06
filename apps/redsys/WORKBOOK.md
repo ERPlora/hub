@@ -1,7 +1,7 @@
 # Workbook — Redsys (app)
 Prefijo: REDSYS
-Alcance MVP: restaurante (no viene en ninguna plantilla: la enciende desde la tienda el negocio que ya tiene un TPV virtual de su banco)
-Estado de la app: no hecha — descrita entera; se construye por pasos y todavía no se puede encender
+Alcance MVP: restaurante (en la tienda; no viene en ninguna plantilla: la enciende el negocio que ya tiene un TPV virtual de su banco)
+Estado de la app: completa (2026-12-05)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `redsys`. Se escribe **antes** que el código: no se
@@ -97,9 +97,9 @@ venta), en vista tabla o tarjetas. Los estados:
 - **Pago de prueba**: se hizo con el TPV virtual de pruebas y no cobró nada.
 
 Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página. Por fila, según su estado: **Imprimir tique**
-(el icono de la impresora) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
+(el icono del tique) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
 equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la marca) en uno con una devolución pendiente
-(con más de una, en su detalle). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
+(con más de una por resolver, abren su detalle para elegirla). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
 dice «Enciende Pedidos online para que las mesas puedan pagar.» a quien puede encender apps.
 
 #### Detalle del pago (ventana)
@@ -152,20 +152,20 @@ pago** con el importe y su estado:
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| REDSYS-F01 | Poner los datos del TPV virtual del banco | no hecho | restaurante |
-| REDSYS-F02 | Encender el pago de la cuenta desde la mesa | no hecho | restaurante |
-| REDSYS-F03 | El cliente paga la cuenta de su mesa con la tarjeta | no hecho | restaurante |
-| REDSYS-F04 | El cliente ve si su pago se ha hecho | no hecho | restaurante |
-| REDSYS-F05 | Cobrar la cuenta al confirmarse el pago | no hecho | restaurante |
-| REDSYS-F06 | Devolver solo un pago que ya no se puede cobrar | no hecho | restaurante |
-| REDSYS-F07 | Dar en caja el tique de un pago online | no hecho | restaurante |
-| REDSYS-F08 | Consultar los pagos online | no hecho | restaurante |
-| REDSYS-F09 | Decidir un pago sin confirmar | no hecho | restaurante |
-| REDSYS-F10 | Devolver a la tarjeta una venta devuelta o anulada | no hecho | restaurante |
-| REDSYS-F11 | Resolver una devolución que Redsys no ha hecho | no hecho | restaurante |
+| REDSYS-F01 | Poner los datos del TPV virtual del banco | hecho | restaurante |
+| REDSYS-F02 | Encender el pago de la cuenta desde la mesa | hecho | restaurante |
+| REDSYS-F03 | El cliente paga la cuenta de su mesa con la tarjeta | hecho | restaurante |
+| REDSYS-F04 | El cliente ve si su pago se ha hecho | hecho | restaurante |
+| REDSYS-F05 | Cobrar la cuenta al confirmarse el pago | hecho | restaurante |
+| REDSYS-F06 | Devolver solo un pago que ya no se puede cobrar | hecho | restaurante |
+| REDSYS-F07 | Dar en caja el tique de un pago online | hecho | restaurante |
+| REDSYS-F08 | Consultar los pagos online | hecho | restaurante |
+| REDSYS-F09 | Decidir un pago sin confirmar | hecho | restaurante |
+| REDSYS-F10 | Devolver a la tarjeta una venta devuelta o anulada | hecho | restaurante |
+| REDSYS-F11 | Resolver una devolución que Redsys no ha hecho | hecho | restaurante |
 
 ### REDSYS-F01 Poner los datos del TPV virtual del banco
-Estado: no hecho — falta el pago de prueba desde el QR de una mesa (paso 4)
+Estado: hecho
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla, todo menos la clave secreta
 Pantalla: Ajustes
@@ -187,7 +187,7 @@ guarde la clave, contesta que se escribe en **Ajustes**.
 Implicados: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Encender el pago de la cuenta desde la mesa
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes
@@ -204,7 +204,7 @@ guarda, pero ninguna mesa puede pagar hasta encenderla.
 Implicados: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 El cliente paga la cuenta de su mesa con la tarjeta
-Estado: no hecho — la app aún no se puede encender desde la tienda
+Estado: hecho
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
@@ -229,8 +229,7 @@ y no se paga nada. Cada vez que se vuelve a pulsar es un pago nuevo.
 Implicados: REDSYS-F02, REDSYS-F04, REDSYS-F05, ONLINE_ORDER-F03, ONLINE_ORDER-F05, SALE-F05, SALE-F22, TABLE-F17
 
 ### REDSYS-F04 El cliente ve si su pago se ha hecho
-Estado: no hecho — la app aún no se puede encender desde la tienda, y «Te hemos devuelto el pago» espera a que el Hub
-pida a Redsys las devoluciones
+Estado: hecho
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
@@ -251,7 +250,7 @@ pintado se queda.
 Implicados: REDSYS-F03, REDSYS-F05, REDSYS-F06, REDSYS-F09, ONLINE_ORDER-F06
 
 ### REDSYS-F05 Cobrar la cuenta al confirmarse el pago
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: hecho
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -268,7 +267,8 @@ Pasos:
    tarjeta de prueba.
 Entra: el aviso firmado de Redsys y la cuenta de Ventas.
 Sale: la venta con su cobro «Pago online», que no se mezcla con lo del datáfono en el cierre de caja; su documento fiscal
-y su tique; la mesa libre; avisos `redsys.payment.paid` o `redsys.payment.declined`, además de los de Ventas. El mismo
+y su tique; la mesa libre; avisos `redsys.payment.paid`, `redsys.payment.declined` o, en un **Pago de prueba**,
+`redsys.payment.tested`, además de los de Ventas. El mismo
 aviso otra vez no hace nada. «Pago online» solo la usa este cobro: no sale en la hoja de cobro del TPV ni se puede elegir
 para otra venta, y no cuenta como una forma de pago encendida del negocio.
 Si falla: un aviso sin la firma del negocio, o de otro importe o pedido, no cambia nada. Si Ventas no deja cobrar esas
@@ -278,7 +278,7 @@ Implicados: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, 
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Devolver solo un pago que ya no se puede cobrar
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: hecho
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -298,7 +298,7 @@ pide a una persona; no se vuelve a pedir sola.
 Implicados: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Dar en caja el tique de un pago online
-Estado: no hecho — faltan el aviso del tique por imprimir y su pantalla, Pagos online
+Estado: hecho
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -319,7 +319,7 @@ se pudo imprimir».
 Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06
 
 ### REDSYS-F08 Consultar los pagos online
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: hecho
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -336,7 +336,7 @@ Si falla: «No se han podido cargar los pagos online.» con **Reintentar**.
 Implicados: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decidir un pago sin confirmar
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -349,15 +349,15 @@ Pasos:
 4. Si la confirmación de Redsys llega después, manda: un pago ya cobrado no se cobra otra vez, y uno dado por no pagado
    se cobra o, si la cuenta ya se cobró de otra forma, se devuelve.
 Entra: el pago sin confirmar.
-Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió y cuándo; avisos `redsys.payment.paid` o
-`redsys.payment.declined`.
+Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió y cuándo; avisos `redsys.payment.paid`,
+`redsys.payment.declined` o, en un **Pago de prueba**, `redsys.payment.tested`.
 Si falla: no cambia nada y el aviso dice el motivo. Ya se confirmó o lo decidió otra persona («Este pago ya está
 decidido.»). Si Ventas no deja cobrar la cuenta, el pago pasa a **Devolución pendiente** y se devuelve, como con la
 confirmación. Un pago sin confirmar que nadie reclama se puede dejar: no cuenta en ningún aviso.
 Implicados: REDSYS-F05, REDSYS-F06, REDSYS-F08
 
 ### REDSYS-F10 Devolver a la tarjeta una venta devuelta o anulada
-Estado: no hecho — falta su pantalla, Pagos online
+Estado: hecho
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -375,7 +375,7 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — faltan el aviso de las devoluciones pendientes y su pantalla, Pagos online
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -447,6 +447,7 @@ Del sistema (sin ruta pública):
 | `redsys.payment.started` | Un cliente va a pagar | El pago (`id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.paid` | El pago cobra la cuenta | El pago (`id`), la venta (`sale_id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.declined` | El pago no se hace | El pago (`id`) y la cuenta (`order_id`) |
+| `redsys.payment.tested` | Un **Pago de prueba** se hace sin cobrar la cuenta | El pago (`id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.receipt_printed` | Se imprime el tique de un pago | El pago (`id`) y la venta (`sale_id`) |
 | `redsys.refund.requested` | Hay dinero por devolver | La devolución (`id`), el pago (`payment_id`) y el importe (`amount`) |
 | `redsys.refund.done` | Redsys lo ha devuelto, o una persona lo da por devuelto | La devolución (`id`), el pago (`payment_id`) y el importe (`amount`) |

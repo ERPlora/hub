@@ -8,8 +8,8 @@ an invoice series and VeriFactu never sees it.
   it is born a draft, becomes pending once sent and is changed only while a draft or pending. Expired is not a status:
   a pending quote past its validity reads as expired. It keeps the invoices issued from it, one or several when it is
   invoiced in parts: the link lives here because an issued invoice never changes.
-- ``QuoteLine`` is a row of its table: an item, its money squared (base + tax = total) and how much of it its invoices
-  took, or a section or a note, only its text (``line_kinds``). The free blocks around the table are a list on the
+- ``QuoteLine`` is a row of its table: an item, its money squared (base + tax = total), how much of it its invoices
+  took and the product or service it came from, or a section or a note, only its text (``line_kinds``). The free blocks around the table are a list on the
   quote.
 """
 
@@ -132,6 +132,11 @@ class QuoteLine(UUIDModel):
     invoiced_quantity = models.DecimalField(
         _("quantity invoiced"), max_digits=15, decimal_places=3, default=0, db_default=0
     )
+    # The catalogue's product or service an item came from and the tax category that priced it, as an invoice line keeps
+    # them: kept as they were saved, also once the product or the service is gone.
+    tax_category_key = models.CharField(_("tax category"), max_length=80, blank=True, default="", db_default="")
+    product_id = models.UUIDField(_("product"), null=True, blank=True)
+    service_id = models.UUIDField(_("service"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("quote line")

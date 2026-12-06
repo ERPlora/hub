@@ -62,7 +62,9 @@ export interface InvoiceLineOut {
   base_amount: number;
   tax_amount: number;
   total_amount: number;
+  /** The product (Inventory) or the service (Services) it came from. */
   product_id: string | null;
+  service_id: string | null;
   /** A section's: the sum of its items' bases, in cents; `null` on an item or a note. */
   subtotal: number | null;
 }
@@ -184,10 +186,12 @@ export interface ManualLineIn {
   quantity?: string | number;
   /** Cents, VAT not included. */
   unit_price?: number;
+  /** Its rule gives the rate; a rate changed by hand goes without it. */
   tax_category_key?: string;
   /** VAT % («21»), when the line has no tax category. */
   tax_rate?: string | number;
   product_id?: string;
+  service_id?: string;
 }
 
 /** What a manual invoice says besides its lines and notes. */

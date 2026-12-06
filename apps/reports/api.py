@@ -42,6 +42,26 @@ async def tool_list(request, params: Query[ToolListIn]):
     return await run_operation(request, queries.tool_list, params)
 
 
+@bind(router, "reports.report.pdf", "/reports/reports/pdf")
+async def report_pdf(request, params: Query[ReportRefIn]):
+    return await run_operation(request, queries.report_pdf, params)
+
+
+@bind(router, "reports.report.excel", "/reports/reports/excel")
+async def report_excel(request, params: Query[ReportRefIn]):
+    return await run_operation(request, queries.report_excel, params)
+
+
+@bind(router, "reports.block.csv", "/reports/blocks/csv")
+async def block_csv(request, params: Query[BlockRefIn]):
+    return await run_operation(request, queries.block_csv, params)
+
+
+@bind(router, "reports.block.pinned", "/reports/blocks/pinned")
+async def block_pinned(request):
+    return await run_operation(request, queries.pinned_blocks)
+
+
 @bind(router, "reports.report.create", "/reports/reports", status=201)
 async def report_create(request, data: ReportCreateIn):
     return await run_operation(request, reports.create_report, data)
@@ -100,3 +120,13 @@ async def block_move(request, data: BlockMoveIn):
 @bind(router, "reports.block.delete", "/reports/blocks/delete")
 async def block_delete(request, data: BlockRefIn):
     return await run_operation(request, blocks.delete_block, data)
+
+
+@bind(router, "reports.block.pin", "/reports/blocks/pin")
+async def block_pin(request, data: BlockRefIn):
+    return await run_operation(request, blocks.pin_block, data)
+
+
+@bind(router, "reports.block.unpin", "/reports/blocks/unpin")
+async def block_unpin(request, data: BlockRefIn):
+    return await run_operation(request, blocks.unpin_block, data)

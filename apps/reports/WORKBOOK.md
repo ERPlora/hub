@@ -2,8 +2,7 @@
 Prefijo: REPORTS
 Alcance MVP: restaurante y peluquería (no viene en ninguna plantilla: la enciende desde la tienda quien quiere sacar
 gráficos de sus datos)
-Estado de la app: en construcción — el servidor está hecho (cuaderno, bloques, cálculo fuera del Hub y herramienta del
-asistente); faltan las pantallas, «Analizar», exportar y el panel de Inicio, y hasta entonces no sale en la tienda
+Estado de la app: el cuaderno, sus pantallas, «Analizar», las exportaciones y el panel de Inicio están hechos
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `reports`. Se escribe **antes** que el código: no se
@@ -19,10 +18,11 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
 
 ### En detalle
 
-- **Las cifras no las inventa nadie.** El asistente no calcula: escribe el cálculo y lo ejecuta un entorno aislado con
-  los datos del negocio. Todo número que ves sale de ese cálculo, también los de la frase.
-- **Cada petición gasta un mensaje** del asistente de tu plan, también si el cálculo falla la primera vez y se corrige
-  solo. Abrir un informe, recalcularlo, cambiar el periodo o el gráfico, ver los datos y exportar no gastan ninguno.
+- **Las cifras no las inventa nadie.** El asistente no calcula: cada bloque se calcula con los datos del negocio, y
+  todo número que ves sale de ese cálculo, también los de la frase. Cómo se calcula por dentro no se enseña.
+- **Cada petición gasta dos mensajes** del asistente de tu plan: el de la conversación y el del cálculo, también si el
+  cálculo se ajusta solo la primera vez. Abrir un informe, recalcularlo, cambiar el periodo o el gráfico, ver los datos
+  y exportar no gastan ninguno.
 - **Cada uno ve lo suyo.** Los datos se leen con los permisos de quien pide o abre el informe: un informe guardado por
   el dueño, abierto por un responsable que no ve los costes, no le enseña esos costes. Cada bloque guarda el último
   resultado que calculó cada persona y solo se lo enseña a ella; al abrir el informe se calcula otra vez.
@@ -32,8 +32,7 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
   «Este mes» abierto el mes que viene enseña el mes nuevo.
 - **Desde una lista**: en Ventas, Productos, Clientes, Facturas y Caja, **Analizar** abre un informe nuevo con esa lista
   y sus filtros ya puestos.
-- **Se exporta**: el informe a PDF y a Excel, cada tabla a CSV, cada gráfico como imagen y el cuaderno entero para
-  Jupyter.
+- **Se exporta**: el informe a PDF y a Excel, cada tabla a CSV y cada gráfico como imagen.
 - **Un bloque puede ir a Inicio** como un panel más.
 
 ### Quién la usa y qué hace cada uno
@@ -50,8 +49,8 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
 gráfico, y con los permisos de quien pregunta (Toast IQ pide el permiso de informes de ventas; Square AI, ser
 propietario o administrador). **Shopify** guarda la pregunta como exploración propia y la vuelve a calcular al abrirla,
 como **Stripe Sigma**, que guarda la consulta con su gráfico de líneas o barras. **Square AI y Power BI** fijan un
-gráfico en el panel de inicio. **El análisis de datos de ChatGPT** ejecuta Python en un entorno aislado, pinta
-interactivos los gráficos de barras y líneas y el resto como imagen. Los periodos relativos son los de **Shopify** y
+gráfico en el panel de inicio. **El análisis de datos de ChatGPT** calcula cada respuesta aparte, pinta interactivos
+los gráficos de barras y líneas y el resto como imagen. Los periodos relativos son los de **Shopify** y
 **Square**. Tabla y enlaces en «Decisiones de mercado».
 
 ## Antes de empezar
@@ -80,35 +79,36 @@ caja para pedir.
 
 #### Detalle
 Se abre con **Nuevo informe**, con **Analizar** desde una lista o al abrir un informe guardado. Arriba, el nombre del
-informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista («Ventas · Tarjeta»)
-y el periodo («Este mes»), que se cambia tocándolo. En la barra: **Guardar**; **Recalcular** (el icono de las flechas en
-círculo), que calcula de nuevo todos los bloques; y **Exportar** (el icono de descarga), con **PDF**, **Excel** y
-**Jupyter**.
+informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista, con sus filtros como
+los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; si vino de una lista, el de la lista: «Hoy» o
+sus fechas, «1–5 dic 2026»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
+de nuevo todos los bloques, **Exportar como PDF** y **Exportar como Excel**.
 
 Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen las
 preguntas sugeridas de los datos que puedes ver; al tocar una, se pide.
 
 Cada **bloque** lleva lo que se pidió (en pequeño), la frase, sus cifras en una fila de tarjetas de cifra y su gráfico,
-su tabla o su imagen. Con un gráfico, el selector **Líneas**, **Barras**, **Lista** o **Tabla** cambia cómo se ve (solo
-los que admiten sus datos). Bajo el bloque, **Pedir un cambio** (el icono del lápiz) abre la caja para cambiar ese
-bloque. En su «⋮»: **Ver los datos**, **Ver el código**, **Repetir el cálculo**, **Duplicar**, **Subir**, **Bajar**,
-**Descargar CSV**, **Descargar imagen**, **Poner en Inicio** (o **Quitar de Inicio**) y **Eliminar**.
+su tabla o su imagen. En su fila, con un gráfico, el selector **Líneas**, **Barras** o **Lista** cambia cómo se ve
+(solo los que admiten sus datos); al lado, **Ver los datos** (el icono de la tabla) y **Repetir el cálculo**. En su «⋮»: **Pedir un cambio** (el icono del lápiz), que abre la caja para cambiar ese bloque, **Duplicar**,
+**Subir**, **Bajar**, **Descargar CSV**, **Descargar imagen**, **Poner en Inicio** (o **Quitar de Inicio**) y
+**Eliminar**. En una pantalla estrecha, el selector y **Ver los datos** pasan al «⋮».
 
 #### El bloque como panel de Inicio
-Un bloque puesto en Inicio es un panel más del tablero: su primera cifra, su gráfico o su lista con barras, con el
-nombre del informe por título. Se calcula al abrir Inicio, con los permisos de quien mira, y al tocarlo abre el informe.
+Un bloque puesto en Inicio es un panel más del tablero: su primera cifra y su gráfico o su lista con barras, como se ven
+en el cuaderno, con el nombre del informe por título y lo que se pidió debajo; sin gráfico, la tarjeta de su primera
+cifra. Se calcula al abrir Inicio, con los permisos de quien mira, y al tocarlo abre el informe.
 
 ## Estados de cada pantalla
 
 | Pantalla | Cargando | Vacío | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
 | Informes | las tarjetas en carga | «Todavía no hay informes», con **Nuevo informe**; con búsqueda, «Sin resultados» | «No se han podido cargar los informes.» con **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de las tarjetas |
-| Cuaderno | al abrir un informe, cada bloque con «Calculando…»; al pedir, el bloque nuevo con sus pasos («Leyendo las ventas…», «Calculando…» y, si el primer intento falla, «Corrigiendo el cálculo…»); mientras guarda, **Guardar** espera | las preguntas sugeridas sobre la caja | el de cada bloque, en el bloque (ver abajo); el de guardar o exportar, en un aviso efímero con su motivo | igual que Informes |
-| Bloque | «Calculando…» con sus pasos | «No hay datos en este periodo.», con lo que se pidió | «No se ha podido calcular este bloque.» con **Reintentar**; «El cálculo ha tardado demasiado.» con **Pedir un cambio**; «Hay demasiados datos en las ventas para calcularlos de una vez: acorta el periodo o filtra más.» con **Pedir un cambio**; «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar** si el entorno de cálculo no responde | «No puedes ver las ventas: pide ese permiso a quien lleva el negocio.» o «Las ventas no están disponibles: su app está apagada.», sin cifras |
+| Cuaderno | al abrir un informe, cada bloque con sus pasos; al pedir, el bloque nuevo con sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…»); mientras guarda, **Guardar** espera | las preguntas sugeridas sobre la caja | el de cada bloque, en el bloque (ver abajo); el de guardar o exportar, en un aviso efímero con su motivo | igual que Informes |
+| Bloque | sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…») | «No hay datos en este periodo.», con lo que se pidió | «No se ha podido calcular este bloque.» con **Reintentar**; «El cálculo ha tardado demasiado.» con **Pedir un cambio**; «Hay demasiados datos en las ventas para calcularlos de una vez: acorta el periodo o filtra más.» con **Pedir un cambio**; «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar** si el cálculo no está disponible; «Has usado los mensajes del asistente de tu plan este mes.» sin **Reintentar** | «No puedes ver las ventas: pide ese permiso a quien lleva el negocio.» o «Las ventas no están disponibles: su app está apagada.», sin cifras |
 | Panel de Inicio | el de cualquier panel | «Sin datos» | «No se pudo cargar» con **Reintentar** | no sale |
 
-Además, en el cuaderno: si se corrigió solo un error del cálculo, el bloque lo dice debajo («Se corrigió un error del
-cálculo»); si lo pedido no se puede contestar con los datos del negocio, el asistente lo dice y ofrece las preguntas
+Además, en el cuaderno: si el cálculo se ajustó solo, el bloque lo dice debajo («Se ajustó el análisis para obtener
+este resultado.»); si lo pedido no se puede contestar con los datos del negocio, el asistente lo dice y ofrece las preguntas
 sugeridas, sin bloque; con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan este mes.» con
 **Ver planes**, y lo que ya hay se sigue viendo, recalculando y exportando.
 
@@ -116,24 +116,22 @@ sugeridas, sin bloque; con los mensajes del mes gastados, «Has usado los mensaj
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| REPORTS-F01 | Calcular un bloque en el entorno aislado | parcial | todas |
-| REPORTS-F02 | Pedir un bloque en el cuaderno | parcial | todas |
-| REPORTS-F03 | Pedir un cambio sobre un bloque | parcial | todas |
-| REPORTS-F04 | Cambiar el tipo de gráfico y ver los datos | parcial | todas |
-| REPORTS-F05 | Repetir, duplicar, mover y eliminar un bloque | parcial | todas |
-| REPORTS-F06 | Guardar el cuaderno como informe | parcial | todas |
-| REPORTS-F07 | Ver, renombrar, duplicar y eliminar los informes | parcial | todas |
-| REPORTS-F08 | Abrir un informe guardado, calculado con los datos de ahora | parcial | todas |
-| REPORTS-F09 | Analizar una lista en un informe nuevo | parcial | todas |
-| REPORTS-F10 | Exportar el informe a PDF y a Excel | no hecho | todas |
-| REPORTS-F11 | Descargar la tabla de un bloque en CSV y su gráfico como imagen | no hecho | todas |
-| REPORTS-F12 | Descargar el cuaderno para Jupyter | no hecho | todas |
-| REPORTS-F13 | Poner un bloque en Inicio como panel | no hecho | todas |
-| REPORTS-F14 | Cambiar el periodo del informe | parcial | todas |
+| REPORTS-F01 | Calcular un bloque | hecho | todas |
+| REPORTS-F02 | Pedir un bloque en el cuaderno | hecho | todas |
+| REPORTS-F03 | Pedir un cambio sobre un bloque | hecho | todas |
+| REPORTS-F04 | Cambiar el tipo de gráfico y ver los datos | hecho | todas |
+| REPORTS-F05 | Repetir, duplicar, mover y eliminar un bloque | hecho | todas |
+| REPORTS-F06 | Guardar el cuaderno como informe | hecho | todas |
+| REPORTS-F07 | Ver, renombrar, duplicar y eliminar los informes | hecho | todas |
+| REPORTS-F08 | Abrir un informe guardado, calculado con los datos de ahora | hecho | todas |
+| REPORTS-F09 | Analizar una lista en un informe nuevo | hecho | todas |
+| REPORTS-F10 | Exportar el informe a PDF y a Excel | hecho | todas |
+| REPORTS-F11 | Descargar la tabla de un bloque en CSV y su gráfico como imagen | parcial | todas |
+| REPORTS-F13 | Poner un bloque en Inicio como panel | hecho | todas |
+| REPORTS-F14 | Cambiar el periodo del informe | hecho | todas |
 
-### REPORTS-F01 Calcular un bloque en el entorno aislado
-Estado: parcial — el lado del Hub está hecho (lee las fuentes, invoca la función y guarda el resultado); la función de
-AWS y su programa llegan con sus propios cambios
+### REPORTS-F01 Calcular un bloque
+Estado: hecho
 Vertical: todas
 Actor: sistema
 Pantalla: ninguna (lo usan el cuaderno, los informes guardados, las exportaciones y los paneles de Inicio)
@@ -141,26 +139,27 @@ Pasos:
 1. El Hub lee cada fuente del bloque con la consulta de lista de su app, entera, con los permisos de quien pide o abre,
    hasta 50.000 filas y 5 MB por fuente, y la prepara como un CSV: los importes en unidades de su moneda y las fechas y
    horas en el reloj del negocio. El periodo del informe pone las fechas de las fuentes que las tienen.
-2. Invoca la función aislada del negocio con el código del bloque, sus datos (hasta 6 MB en total), el periodo y la
-   fecha de hoy; el código tiene 30 segundos.
+2. Calcula el bloque aparte, con sus datos (hasta 6 MB en total), el periodo y la fecha de hoy, en 30 segundos como
+   mucho. Al pedir o cambiar un bloque, el cálculo lo prepara el asistente en el Hub, a partir de lo que se pidió, y se
+   ajusta solo una vez si no sale a la primera.
 3. Recoge las piezas del resultado (la frase, las cifras, la tabla, el gráfico de líneas, de barras o la lista con
    barras, la imagen o el fichero) y las guarda con el bloque, firmadas por quien lo calculó.
-Entra: el código del bloque, sus fuentes con sus filtros, el periodo del informe y la persona que pide o abre, con sus
-permisos.
-Sale: el último resultado del bloque, o el error del código con su traza; aviso `reports.block.calculated`. Mientras la
-función calcula no queda abierta ninguna transacción del negocio.
-Si falla: un código que falla devuelve su error (al asistente en REPORTS-F02 y REPORTS-F03, al bloque en lo demás); pasado
-el tiempo, «El cálculo ha tardado demasiado.»; una fuente por encima del tope, «Hay demasiados datos en las ventas para
-calcularlos de una vez: acorta el periodo o filtra más.», sin calcular nada sobre datos a medias; sin función o si no
-responde, «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar**. Una fuente que la
+Entra: lo que se pidió del bloque, sus fuentes con sus filtros, el periodo del informe y la persona que pide o abre,
+con sus permisos.
+Sale: el último resultado del bloque, o por qué no se pudo calcular, dicho en llano; aviso `reports.block.calculated`.
+Cómo se calcula por dentro no sale nunca a la pantalla. Mientras se calcula no queda abierta ninguna transacción del
+negocio.
+Si falla: un cálculo que no sale ni ajustado, «No se ha podido calcular este bloque.»; pasado el tiempo, «El cálculo ha
+tardado demasiado.»; una fuente por encima del tope, «Hay demasiados datos en las ventas para
+calcularlos de una vez: acorta el periodo o filtra más.», sin calcular nada sobre datos a medias; si el cálculo no
+está disponible, «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar**. Una fuente que la
 persona no puede leer, o de una app apagada, no se lee: el bloque dice cuál. Si ninguna fuente tiene filas en el
-periodo, no se calcula y el bloque dice «No hay datos en este periodo.». La función no tiene salida a ninguna red ni
-credenciales, y un entorno de ejecución nunca sirve a otro negocio.
-Implicados: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F12, REPORTS-F13, REPORTS-F14
+periodo, no se calcula y el bloque dice «No hay datos en este periodo.». El cálculo no tiene salida a internet y nunca
+ve los datos de otro negocio.
+Implicados: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Pedir un bloque en el cuaderno
-Estado: parcial — el servidor está hecho (el cálculo, el bloque guardado y el error que vuelve al asistente); falta el
-cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -169,46 +168,49 @@ Pasos:
    datos que puede ver: «¿Cuánto vendí este mes?», «¿Qué productos se venden más y cuáles menos?», «¿A qué horas vendo
    más?».
 2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida.
-3. Aparece el bloque nuevo con sus pasos: qué datos lee, el cálculo y, si el primer intento falla, «Corrigiendo el
-   cálculo…».
+3. Aparece el bloque nuevo con sus pasos: «Consultando tus datos…», «Analizando los datos…» y «Preparando el
+   resultado…».
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
    barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto.
-5. Si el cálculo se corrigió solo, el bloque lo dice debajo: «Se corrigió un error del cálculo».
+5. Si el cálculo se ajustó solo, el bloque lo dice debajo: «Se ajustó el análisis para obtener este resultado.».
 6. Pide lo siguiente: cada petición añade un bloque debajo.
 Entra: lo que pide la persona y los datos que ella puede ver.
 Sale: un bloque al final del cuaderno, guardado ya con él (un cuaderno sin guardar es solo de quien lo abrió);
-`reports.block.calculated`. Un mensaje del asistente del mes por petición, también si el cálculo se corrige.
+`reports.block.calculated`. Dos mensajes del asistente del mes por petición (el de la conversación y el del cálculo),
+también si el cálculo se ajusta solo.
 Si falla: sin datos en el periodo, el bloque dice «No hay datos en este periodo.» y conserva lo pedido. Si lo pedido no
 se puede contestar con los datos del negocio (el tiempo de mañana, los datos de otro negocio), el asistente lo dice y
-ofrece las preguntas sugeridas, sin bloque. Si el cálculo sigue fallando después de corregirse, «No se ha podido calcular
-este bloque.» con **Reintentar**. Con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan
+ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno dice «El
+asistente no ha podido contestar. Inténtalo de nuevo.» con **Reintentar**, que lo pide otra vez. Si el cálculo no
+sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan
 este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**.
 Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Pedir un cambio sobre un bloque
-Estado: parcial — el servidor está hecho; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. Bajo el bloque, pulsa **Pedir un cambio** (el icono del lápiz).
+1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
-3. El bloque se calcula de nuevo en su sitio, con sus pasos, y queda cambiado, con lo pedido como título.
+3. El bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando lo que no se pide cambiar
+   (la agrupación, las cifras, el gráfico), y queda cambiado, con lo pedido como título.
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
-Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
+Sale: el bloque cambiado en su sitio (`reports.block.calculated`); dos mensajes del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
 Para conservar las dos versiones, se duplica el bloque antes (REPORTS-F05).
 Implicados: REPORTS-F01, REPORTS-F02, REPORTS-F05
 
 ### REPORTS-F04 Cambiar el tipo de gráfico y ver los datos
-Estado: parcial — se guarda el tipo elegido; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. En un bloque con gráfico, elige **Líneas**, **Barras**, **Lista** o **Tabla**: el bloque se pinta así al momento.
-2. **Ver los datos** (en su «⋮») abre la tabla con los valores que pinta el gráfico, y **Ver el código** el Python del
-   bloque, de solo lectura.
+1. En un bloque con gráfico, elige **Líneas**, **Barras** o **Lista**: el bloque se pinta así al momento.
+2. **Ver los datos** (el icono de la tabla) abre bajo el gráfico la tabla con los valores que pinta. En una pantalla
+   estrecha, el selector y **Ver los datos** están en su «⋮».
 Entra: el bloque ya calculado.
 Sale: el tipo elegido, que se guarda con el bloque (`reports.block.updated`). No llama al asistente, no gasta mensajes y
 no calcula otra vez.
@@ -217,7 +219,7 @@ bloque ya no existe, «Este bloque ya no existe.».
 Implicados: REPORTS-F06, REPORTS-F11
 
 ### REPORTS-F05 Repetir, duplicar, mover y eliminar un bloque
-Estado: parcial — el servidor está hecho; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -234,7 +236,7 @@ existe.».
 Implicados: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Guardar el cuaderno como informe
-Estado: parcial — el servidor está hecho; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -250,7 +252,7 @@ informe ya no existe.».
 Implicados: REPORTS-F07, REPORTS-F08
 
 ### REPORTS-F07 Ver, renombrar, duplicar y eliminar los informes
-Estado: parcial — el servidor está hecho, y la lista también la da el asistente; falta la pantalla Informes
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla, para la lista
 Pantalla: Informes
@@ -268,14 +270,14 @@ motivo («Este informe ya no existe.»).
 Implicados: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Abrir un informe guardado, calculado con los datos de ahora
-Estado: parcial — el recálculo y el último resultado de cada persona están hechos; falta la pantalla
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Informes · Cuaderno
 Pasos:
 1. Toca la tarjeta del informe.
 2. Cada bloque se calcula de nuevo con los datos de ese momento, el periodo del informe y los permisos de quien abre,
-   cada uno con su «Calculando…»: un «este mes» es el mes de hoy.
+   cada uno con sus pasos: un «este mes» es el mes de hoy.
 3. **Recalcular** (en la barra) los calcula todos otra vez cuando quiera.
 Entra: el informe guardado y los datos que la persona puede ver.
 Sale: los bloques con las cifras de ahora (`reports.block.calculated`). No llama al asistente ni gasta mensajes. Cada
@@ -286,86 +288,87 @@ disponibles: su app está apagada.».
 Implicados: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analizar una lista en un informe nuevo
-Estado: parcial — un cuaderno nuevo ya admite los datos y los filtros de una lista; faltan el botón en las cinco listas
-y el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable, con permiso para ver esa lista
 Pantalla: Ventas, Productos, Clientes, Facturas y Caja (su lista) · Cuaderno
 Pasos:
 1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, junto a **Exportar** si la
    lista lo tiene).
-2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida («Ventas · Tarjeta») y las preguntas
-   sugeridas para esos datos.
+2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice como los enseña la
+   lista («Ventas · Pago: Tarjeta»), con el periodo de la lista («Hoy», «Últimos 7 días», sus fechas o «Todo»; una
+   lista sin fechas deja «Este mes») y las preguntas sugeridas para esos datos.
 3. Pide lo que quiere ver, como en REPORTS-F02.
-Entra: la lista y sus filtros.
-Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). No gasta mensajes hasta que se pide algo.
+Entra: la lista, sus filtros y su periodo.
+Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas
+ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
+abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. No gasta mensajes hasta que se pide algo.
 Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale.
 Implicados: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Exportar el informe a PDF y a Excel
-Estado: no hecho — faltan las exportaciones
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. Pulsa **Exportar** (el icono de descarga) y elige **PDF** o **Excel**.
-2. El informe se calcula con los datos de ahora y se descarga.
-3. El PDF lleva el nombre del informe, cuándo se calculó y quién, y cada bloque con su frase, sus cifras, su gráfico y su
-   tabla. El Excel lleva una hoja de resumen con las frases y las cifras, y una hoja por bloque con sus datos.
-Entra: el informe y los datos que la persona puede ver.
-Sale: el fichero descargado. No gasta mensajes.
-Si falla: «No se ha podido exportar el informe.» con **Reintentar**. Un bloque que no se puede calcular sale en el
-fichero con su motivo, y el resto sale igual.
-Implicados: REPORTS-F01, REPORTS-F11
+1. En el «⋮» de la cabecera, elige **Exportar como PDF** o **Exportar como Excel**.
+2. Se descarga el informe tal como lo tienes en pantalla: de cada bloque, el último resultado que calculaste tú. No se
+   calcula nada otra vez.
+3. El PDF lleva el nombre del informe, su periodo, quién lo calculó y cuándo, y cada bloque con lo que se pidió, su
+   frase, sus cifras, su tabla y su imagen. Un gráfico de líneas, de barras o de lista sale como la tabla de sus datos:
+   una columna con las categorías y otra con los valores.
+4. El Excel lleva una hoja de resumen con lo mismo que el PDF arriba (el nombre, el periodo, quién y cuándo) y, de cada
+   bloque, lo que se pidió, sus frases y sus cifras; y una hoja por cada tabla, gráfico o imagen de un bloque, que se
+   llama con el número del bloque y lo que se pidió.
+5. En el PDF, las cifras, los importes en la moneda del negocio y las fechas van como se escriben en el idioma de quien
+   exporta; en el Excel van como números y fechas, que la hoja de cálculo enseña en su idioma.
+Entra: el informe y, de cada bloque, el último resultado que calculó quien exporta.
+Sale: el fichero descargado, con el nombre del informe («Informe sin nombre» si no se ha guardado). No gasta mensajes ni
+calcula nada.
+Si falla: «No se ha podido exportar el informe.» con **Reintentar**. Un bloque sin resultado sale en el fichero con lo
+que se pidió y su motivo («Este bloque no se ha calculado.», «No hay datos en este periodo.», «El cálculo ha tardado
+demasiado.», «No se ha podido calcular este bloque.» o el de sus datos, como «No puedes ver las ventas…»), y el resto
+sale igual. Un fichero que haya preparado el cálculo no va dentro: se descarga desde su bloque.
+Implicados: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Descargar la tabla de un bloque en CSV y su gráfico como imagen
-Estado: no hecho — faltan las exportaciones
+Estado: parcial — el CSV ya se descarga desde el menú del bloque; falta la imagen, que la hace la pantalla
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. En el «⋮» del bloque, **Descargar CSV** baja la tabla de sus datos.
-2. **Descargar imagen** baja su gráfico, o su imagen, como PNG, tal como se ve.
-Entra: el bloque ya calculado.
-Sale: el fichero descargado. No calcula otra vez ni gasta mensajes.
-Si falla: un bloque sin calcular no ofrece descargas; si la descarga no se puede hacer, un aviso efímero lo dice.
+1. En el «⋮» del bloque, **Descargar CSV** baja su tabla; si el bloque no tiene tabla, los datos de su gráfico: una
+   columna con las categorías y otra con los valores.
+2. **Descargar imagen** baja su gráfico, o su imagen, como PNG, tal como se ve: la hace la pantalla con lo que ya pinta.
+Entra: el último resultado del bloque que calculó quien descarga.
+Sale: el fichero descargado, con lo que se pidió por nombre. El CSV lleva las cifras con punto decimal y las fechas como
+`2026-11-30`, como las da el cálculo, para que cualquier hoja de cálculo las lea. No calcula otra vez ni gasta mensajes.
+Si falla: un bloque sin tabla ni gráfico calculados por quien mira no ofrece **Descargar CSV**; si la descarga no se
+puede hacer, un aviso en el bloque lo dice.
 Implicados: REPORTS-F04, REPORTS-F10
 
-### REPORTS-F12 Descargar el cuaderno para Jupyter
-Estado: no hecho — faltan las exportaciones
-Vertical: todas
-Actor: propietario, administrador, responsable
-Pantalla: Cuaderno
-Pasos:
-1. Pulsa **Exportar** y elige **Jupyter**.
-2. Se descarga un `.zip` con el cuaderno (`.ipynb`: cada bloque con lo que se pidió y su cálculo), los datos que lee,
-   tal como los ve hoy esa persona, y la pequeña pieza que da forma a los resultados, para abrirlo en Jupyter.
-Entra: el informe y los datos que la persona puede ver.
-Sale: el fichero descargado. No gasta mensajes.
-Si falla: «No se ha podido exportar el informe.» con **Reintentar**.
-Implicados: REPORTS-F01, REPORTS-F10
-
 ### REPORTS-F13 Poner un bloque en Inicio como panel
-Estado: no hecho — falta el panel de Inicio de un bloque
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno · Inicio
 Pasos:
 1. En el «⋮» de un bloque de un informe guardado, pulsa **Poner en Inicio**. Solo lo ofrecen los bloques con una cifra,
    un gráfico o una lista con barras.
-2. El bloque sale en el tablero de Inicio de este dispositivo como un panel más, y en «Personalizar panel» de los demás,
-   entre los disponibles.
+2. Un aviso dice «Puesto en Inicio». El bloque sale al final del tablero de Inicio de este dispositivo como un panel
+   más, y en «Personalizar panel» de los demás, entre los disponibles.
 3. El panel se calcula al abrir Inicio, con los permisos de quien mira, y no cambia hasta volver a cargarlo. Al tocarlo
    se abre el informe.
-4. **Quitar de Inicio**, en el mismo menú, lo quita de todos los tableros.
+4. **Quitar de Inicio**, en el mismo menú, lo quita de todos los tableros («Quitado de Inicio»).
 Entra: el bloque guardado y los datos de quien mira Inicio.
-Sale: el bloque marcado para Inicio. No gasta mensajes.
+Sale: el bloque marcado para Inicio (`reports.block.updated`). No gasta mensajes.
 Si falla: como cualquier panel de Inicio: «No se pudo cargar» con **Reintentar**. Quien no puede ver informes no ve el
 panel; un bloque o un informe eliminado desaparece del tablero.
 Implicados: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Cambiar el periodo del informe
-Estado: parcial — el periodo y el recálculo están hechos; falta el cuaderno
+Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
@@ -396,6 +399,10 @@ en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrec
 | Un informe con sus bloques: lo pedido, el cálculo, sus fuentes, el tipo de gráfico y el último resultado que calculó quien pregunta | ver los informes | F08, F14 | `reports.report.detail` |
 | Los datos que la persona puede analizar: cada lista de las apps encendidas que puede leer, con sus columnas | ver los informes | F02, F09 | `reports.source.list` |
 | Las herramientas que el cuaderno ofrece al asistente, con las columnas y los filtros de cada lista que la persona puede usar | pedir informes | F02, F03 | `reports.tool.list` |
+| El informe en PDF, con el último resultado de cada bloque que calculó quien lo pide | ver los informes | F10 | `reports.report.pdf` |
+| El informe en Excel, con el último resultado de cada bloque que calculó quien lo pide | ver los informes | F10 | `reports.report.excel` |
+| La tabla de un bloque, o los datos de su gráfico, en CSV, del último resultado que calculó quien la pide | ver los informes | F11 | `reports.block.csv` |
+| Los bloques puestos en Inicio de los informes guardados, cada uno con el nombre de su informe y lo que se pidió: un panel de Inicio cada uno | ver los informes | F13 | `reports.block.pinned` |
 
 ### Lo que ofrece: acciones
 
@@ -407,12 +414,14 @@ en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrec
 | Cambia el periodo de un informe | pedir informes | F14 | `reports.report.set_period` |
 | Duplica un informe con sus bloques | pedir informes | F07 | `reports.report.duplicate` |
 | Elimina un informe con sus bloques | pedir informes | F07 | `reports.report.delete` |
-| Calcula en el entorno aislado un bloque nuevo o cambiado con el cálculo que escribe el asistente, y dice al asistente su resultado o su error | pedir informes | F01, F02, F03 | `reports.block.run` |
+| Calcula un bloque nuevo o cambiado a partir de lo que se pidió, y dice al asistente su resultado o por qué no se pudo calcular | pedir informes | F01, F02, F03 | `reports.block.run` |
 | Calcula otra vez un bloque guardado con los permisos de quien pide | ver los informes | F01, F05, F08, F14 | `reports.block.recalculate` |
 | Guarda el tipo de gráfico elegido | pedir informes | F04 | `reports.block.set_chart` |
 | Duplica un bloque justo debajo | pedir informes | F05 | `reports.block.duplicate` |
 | Mueve un bloque | pedir informes | F05 | `reports.block.move` |
 | Elimina un bloque | pedir informes | F05 | `reports.block.delete` |
+| Pone un bloque en Inicio | pedir informes | F13 | `reports.block.pin` |
+| Quita un bloque de Inicio | pedir informes | F13 | `reports.block.unpin` |
 
 ### Lo que avisa
 
@@ -423,7 +432,7 @@ en el cuaderno, donde el asistente usa las herramientas que el cuaderno le ofrec
 | `reports.report.deleted` | Se elimina un informe | El informe (`id`) |
 | `reports.block.calculated` | Se pide, se cambia o se calcula otra vez un bloque | El bloque (`id`) y su informe (`report_id`) |
 | `reports.block.created` | Se duplica un bloque | El bloque (`id`) y su informe (`report_id`) |
-| `reports.block.updated` | Se mueve un bloque o cambia su tipo de gráfico | El bloque (`id`) y su informe (`report_id`) |
+| `reports.block.updated` | Se mueve un bloque, cambia su tipo de gráfico o se pone en Inicio o se quita | El bloque (`id`) y su informe (`report_id`) |
 | `reports.block.deleted` | Se elimina un bloque | El bloque (`id`) y su informe (`report_id`) |
 
 ### A qué reacciona
@@ -434,7 +443,7 @@ A nada: lee las listas de las otras apps cuando calcula.
 
 | Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
 |---|---|---|---|---|---|
-| Ver los informes y calcularlos otra vez | sí | sí | sí | no | `reports.view` |
+| Ver los informes, calcularlos otra vez y exportarlos | sí | sí | sí | no | `reports.view` |
 | Pedir informes: pedir y cambiar bloques, guardar, renombrar, duplicar y eliminar informes | sí | sí | sí | no | `reports.manage` |
 
 Los datos de cada bloque se leen además con los permisos de quien pide o abre: los de cada lista y los de dato, como
@@ -445,13 +454,14 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 ### Modelo
 
 - `Report` (en la BD de cada negocio): `title`, `saved_at` y `saved_by` (vacío = cuaderno sin guardar, solo de quien lo
-  abrió, `created_by`), `sources` (los datos de partida que trajo **Analizar**: `[{key, params}]`), `period` con
+  abrió, `created_by`), `sources` (los datos de partida que trajo **Analizar**: `[{key, params, shown}]`, con `shown` los filtros como los
+  enseñaba la lista), `period` con
   `period_from` y `period_to` para «Personalizado» (vacío = «Todo»), `created_at` y `updated_at`. Al abrir un cuaderno
   nuevo se borran los que esa persona tenía sin guardar: nunca hay más de uno por persona.
 - `Block`: el informe, `position`, `request` (lo que se pidió, con el cambio), `code` (el cálculo en Python), `sources`
-  (`[{key, params}]`: una lista y sus filtros), `chart` (`line`, `bar`, `list`, `table` o vacío, lo que dio el cálculo)
-  y el último resultado: `status` (`done`, `empty`, `failed`), `outputs`, `stdout`, `error_code`, `error_message`,
-  `traceback`, `duration_ms`, `corrected`, `calculated_at` y `calculated_by`.
+  (`[{key, params}]`: una lista y sus filtros), `chart` (`line`, `bar`, `list`, `table` o vacío, lo que dio el cálculo),
+  `pinned` (puesto en Inicio) y el último resultado: `status` (`done`, `empty`, `failed`), `outputs`, `stdout`,
+  `error_code`, `error_message`, `traceback`, `duration_ms`, `corrected`, `calculated_at` y `calculated_by`.
 - Claves UUIDv7. Las personas son `base.HubUser`. Ninguna clave ajena a otra app: una fuente es una clave de
   `apps/reports/sources.py`, que dice la operación de lista de su app.
 
@@ -471,18 +481,36 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   tiempo sin uso). Una función que no existe es el mismo error visible. Contrato del evento: `{code, sources:
   {<fuente>: {format: "csv", content}}, params, timeout_seconds: 30}`; de la respuesta, `ok`, `outputs`, `stdout`,
   `duration_ms` y `error` (`code_error`, `timeout`, `output_too_large`, `bad_request`).
-- **Nada espera a la función con la base abierta.** `reports.block.run` y `reports.block.recalculate` no tienen base
-  propia (`database=False`): leen los datos aparte (`base.outbound.apart`), invocan la función sin ninguna transacción
-  abierta y guardan el resultado aparte con `reports.block.record` (interna, sin ruta).
+- **El código lo escribe el Hub, y nunca sale de él.** El chat solo pide el bloque con palabras (`run_block` lleva
+  `request`, `sources` y, para un cambio, `block_id`). `reports.block.run` pide el código al modelo en el servidor
+  (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.assistant.once`, la misma
+  del paso «Pedírselo al asistente» de Automatizaciones): le da las instrucciones de cómo se escribe (`data`, `params`,
+  `show.*`, sin red, un porcentaje es 21 para el 21 %, los textos, las cabeceras y los importes en el idioma del
+  negocio), lo pedido, las fuentes con sus columnas y sus filtros y, para un cambio, lo que el bloque pedía y su código,
+  para que lo reescriba conservando lo demás. El modelo contesta con la herramienta `run_code`; si el código falla en
+  sí mismo, oye su error y su traza y lo corrige una vez en el mismo turno, con su `continuation`, que no gasta otro
+  mensaje. El código se guarda en `Block.code`, solo para calcular otra vez: ninguna respuesta de `reports.*` lleva el
+  código, lo que imprimió (`stdout`) ni la traza de un error (`tests/test_schemas.py` recorre sus esquemas), y no
+  queda en la conversación del navegador.
+- **Nada espera al modelo ni a la función con la base abierta.** `reports.block.run` y `reports.block.recalculate` no
+  tienen base propia (`database=False`): leen los datos aparte (`base.outbound.apart`), piden el código y invocan la
+  función sin ninguna transacción abierta y guardan el resultado aparte con `reports.block.record` (interna, sin ruta).
 - **Los datos entran solo por las consultas de lista de las apps**, llamadas por su nombre con el contexto de quien pide
   o abre (`base.operations.call`): su permiso y sus datos ocultos según el rol se aplican solos, y las columnas que la
   persona no ve no salen (`base.exports.visible_columns`). Sin `requires`: una fuente de una app apagada no se ofrece
-  ni se lee. Las cinco fuentes son las de Ventas, Productos, Clientes, Facturas y Caja (sus sesiones), leídas de 100 en
-  100 en orden de creación hasta el conjunto entero.
+  ni se lee. Las seis fuentes son las de Ventas (las ventas y sus líneas, `sale.sale_line.list`), Productos, Clientes,
+  Facturas y Caja (sus sesiones), leídas de 100 en 100 en orden de creación hasta el conjunto entero. Las líneas de las
+  ventas son las que contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo
+  dice de esa fuente.
 - **Las horas, en el reloj del negocio y sin desfase**: con desfases de verano e invierno mezclados, pandas dejaría la
   columna como texto y el bloque no agruparía por día ni por hora. Los importes, en unidades de su moneda.
-- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas, facturas y caja) y llega
-  al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
+- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas y
+  caja) y llega al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
+  Con él llegan el idioma y la moneda del negocio (`language`, `currency`), con los que el código escribe sus textos,
+  sus cabeceras y los importes de la frase.
+- **Los datos de partida** del informe (`Report.sources`) filtran cada bloque que lee esa fuente, o una cuya lista
+  encuentra sus filas con los mismos filtros (las líneas de las ventas, `rows_of`), al leer, sobre los filtros del bloque:
+  un bloque nunca calcula sobre filas que la lista no enseñaba.
 - **El último resultado** se guarda con el bloque, firmado por quien lo calculó, y `reports.report.detail` solo se lo
   enseña a esa persona: otra pudo ver columnas que esta no ve, así que lo calcula otra vez con las suyas.
 - **Topes**: 30 segundos de código por cálculo; 50.000 filas (`MAX_ROWS`, que dice el primer `total` sin leer más) y
@@ -490,22 +518,41 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   bloque. Pasado un tope, el bloque falla con `source_too_large` sin calcular nada.
 - **Piezas con tipo**: frase, cifra (`label`, `value`, `format`: importe, número o porcentaje), tabla, líneas, barras y
   lista con barras (las de `LineChart`, `BarChart` y `BarList` de `@erplora/ui`, y las cifras en `StatCard`), imagen PNG y
-  fichero. Lo que no es una de ellas no se pinta.
-- **Los códigos de error de un bloque**: los de la función y `source_forbidden`, `source_unavailable`,
-  `source_too_large` y `runner_unavailable`. Unos datos vacíos en todas las fuentes dejan el bloque `empty` sin llamar
-  a la función. `corrected`: un cálculo que acierta sobre un bloque cuyo código falló con la misma petición; calcular
-  otra vez lo apaga.
+  fichero. Lo que no es una de ellas no se pinta. Una cifra en porcentaje vale 21 para el 21 %, como los porcentajes
+  del resto del Hub. Una tabla deja fuera los números de fila que pandas deja al filtrar u ordenar (un índice sin nombre
+  de números enteros); otro índice, como el que deja una agrupación o las etiquetas de una serie, son sus primeras
+  columnas.
+- **Exportar no calcula ni llama al modelo**: `reports.report.pdf`, `reports.report.excel` y `reports.block.csv` salen
+  del último resultado que calculó quien exporta (el mismo que le da `reports.report.detail`), sin el código de
+  ningún bloque. Las piezas que escriben cada fichero no tocan el ORM
+  (`queries` les da el informe): `exporting.py` dice el nombre, el periodo, el motivo de un bloque sin resultado y las
+  cifras y las fechas en el idioma de quien exporta; `pdf.py` imprime una página HTML (`reports/report.html`) con
+  su hoja (`reports/report.css`) por `base.pdf` (WeasyPrint); `excel.py` escribe con XlsxWriter; `csv_file.py`, con `csv` (un texto que empieza como una
+  fórmula lleva un apóstrofo delante, `base.exports.text_cell`). Las tres devuelven `{filename, content_type,
+  content_base64}`. Un gráfico sale como su tabla de datos: el servidor no
+  pinta gráficos, y la imagen de un gráfico la hace la pantalla.
+- **Por qué falla un bloque** (`error.reason`): los de la función (`code_error`, `timeout`, `output_too_large`,
+  `bad_request`, `runner_unavailable`), los de sus datos (`source_forbidden`, `source_unavailable`, `source_too_large`)
+  y los del modelo que escribe el código (`assistant.quota_exceeded`, `assistant.unavailable`). La persona lee un
+  mensaje en llano (`error.message`, `PLAIN` de `services/runs.py`); el error propio del código queda en
+  `Block.traceback`, en el Hub. Unos datos vacíos en todas las fuentes, o una fuente que no se puede leer, dejan el
+  bloque sin pedir código ni llamar a la función. `corrected`: el primer código falló y el segundo acertó; calcular otra
+  vez lo apaga.
 
 ### El asistente
 
 - **La petición es un turno del asistente de la pestaña.** El cuaderno ofrece sus herramientas de página
-  (`page_tools` de `base.assistant.turn`) mientras está abierto: `reports.tool.list` las da. `run_block` (su descripción
-  explica `data`, `params` y `show.*`, y sus parámetros dicen las columnas y los filtros de cada fuente que la persona
-  puede usar) la contesta la pantalla con `reports.block.run`, que guarda el bloque y devuelve en `told` lo que oye el
-  modelo: la frase, las cifras y las primeras filas, dentro del tope de lo que oye de una herramienta, o el error con
-  su traza para que lo corrija en el mismo turno, que no gasta otro mensaje. `cannot_answer` es para lo que ningún dato
-  contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Así la escritura no pide tarjeta ni el turno retiene
-  el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
+  (`page_tools` de `base.assistant.turn`) mientras está abierto: `reports.tool.list` las da. `run_block` (sus
+  parámetros dicen las columnas y los filtros de cada fuente que la persona puede usar) la contesta la pantalla con
+  `reports.block.run`, que escribe el código en el servidor, guarda el bloque y devuelve en `told` lo que oye el
+  modelo: la frase, las cifras y las primeras filas, dentro del tope de lo que oye de una herramienta, o por qué no se
+  pudo calcular, en llano. Su descripción pide que toda petición del cuaderno sea un bloque, aunque otra herramienta
+  del asistente pudiera contestarla, y que nunca enseñe, cite ni describa código, lenguajes, librerías ni cómo se
+  calcula por dentro, aunque se lo pidan. Para un cambio, la pantalla añade a su descripción qué bloque se cambia y
+  manda su `block_id`: el código lo pone el servidor. `cannot_answer` es para lo que ningún dato
+  contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Una petición nueva que el modelo contesta solo con
+  palabras no deja bloque: la pantalla lo trata como un fallo con **Reintentar**. Así la escritura no pide tarjeta ni el
+  turno retiene el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
 - En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
   `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás dice «Not an assistant tool» con `risk: high`, así que no es herramienta ni
   lo ofrece Automatizaciones, que ofrece todo lo que no pide una persona delante (`reports.block.record` guarda
@@ -517,20 +564,16 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `sources.<n>.params.<filtro>` con `invalid_filter` para un filtro que su lista no tiene, la paginación o el orden, o
   con el error de la propia lista); 403 `permission_denied`; 401 `unauthorized`; 404 `app_inactive`. Lo que falla al
   calcular no es un error de la operación: queda en el bloque con su código.
-- **Pruebas**: `tests/test_runner.py` prueba el cliente con el `Stubber` de botocore; `tests/test_runs.py` escribe de
-  verdad (el cálculo lee y guarda en hilos aparte) y sustituye la función. La prueba de aislamiento de la función
+- **Pruebas**: `tests/test_runner.py` prueba el cliente con el `Stubber` de botocore; `tests/test_writer.py`, el modelo
+  que escribe el código, con la puerta sustituida; `tests/test_runs.py` escribe de verdad (el cálculo lee y guarda en
+  hilos aparte) y sustituye la puerta y la función. La prueba de aislamiento de la función
   (sin internet ni servicios de la cuenta, un negocio no ve lo de otro y el arranque en frío) corre en `pre`, con la
   infraestructura.
 - **Coste**: la función se paga por invocación y por segundo de memoria; sin cálculos no cuesta nada.
 
 ### Lo que queda fuera
 
-- Las pantallas (la página Informes y el cuaderno), sus rutas y su menú: hasta que lleguen, la app no está en la tienda
-  (`listed = False`) ni tiene `navigation`.
-- **Analizar** en las cinco listas (una pieza de `base`, hermana de `ExportButton`), las preguntas sugeridas, exportar
-  (el PDF con WeasyPrint y el Excel con XlsxWriter, que el Hub ya usa) y el bloque en Inicio (`on_home`).
-- Una lista de las líneas de las ventas: sin ella, «¿qué productos se venden más?» no tiene de dónde salir, porque
-  ninguna de las cinco fuentes dice qué se vendió de cada producto. Esa lectura se añade en Ventas, con su permiso.
+- La imagen de un gráfico.
 - Nada de Informes viaja en la copia del negocio (`blueprint_stays`).
 - Mandar un informe por correo cada cierto tiempo.
 - Compartir un informe fuera del negocio o con un enlace.
@@ -560,6 +603,8 @@ por negocio) es configuración nuestra y sirve igual con cualquier modelo del as
 
 - **No inventa cifras**: si el cálculo no sale, lo dice.
 - **No ejecuta código en el Hub**: sin la función, el bloque falla con **Reintentar**.
+- **No enseña cómo se calcula**: ni el código, ni lo que imprimió, ni la traza de un error llegan a la pantalla, a la
+  conversación ni a los ficheros exportados.
 - **No calcula sobre datos a medias**: con demasiados datos lo dice y no calcula.
 - **No deja que el cálculo vea internet ni otro negocio.**
 - **No enseña a nadie datos que su rol no ve**, ni el resultado que calculó otra persona.

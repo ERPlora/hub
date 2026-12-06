@@ -12,7 +12,7 @@ from live.operations import get
 from apps.expense import documents, proposal
 from apps.expense.schemas import Proposal, ReadingRecordIn
 from base import outbound
-from base.assistant import chat_turn
+from base.assistant import once
 
 #: The gateway's refusals that say why a document was not read; any other is an assistant that did not answer. Whether
 #: one is tried again is the gateway's to say (``retriable``), never this list's.
@@ -34,10 +34,10 @@ def read_document(scope: Scope, expense_id: UUID, key: str, content_type: str, n
         return
     outbound.release()
     try:
-        answer = chat_turn.fill(
+        answer = once.fill(
             scope.key, messages=messages(name, part), tool=proposal.TOOL, instructions=proposal.INSTRUCTIONS
         )
-    except chat_turn.Failed as failed:
+    except once.Failed as failed:
         _record(scope, expense_id, failure=failure_of(failed.code), retriable=failed.retriable)
         return
     found = proposal.of_answer(answer)

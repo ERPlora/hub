@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next reports\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:03+0100\n"
+"POT-Creation-Date: 2026-12-05 15:25+0100\n"
 "PO-Revision-Date: 2026-12-04 23:50+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -31,19 +31,17 @@ msgstr ""
 msgid ""
 "Reports is a notebook where you ask what you want to see of your sales, "
 "products, customers, invoices and cash register, and each answer stays as a "
-"block with a sentence, its figures and a chart or a table. The assistant "
-"writes the calculation and an isolated environment runs it, so every figure "
-"comes from your data. Blocks are changed, repeated and ordered, and saved "
+"block with a sentence, its figures and a chart or a table. Every figure comes "
+"from your own data. Blocks are changed, repeated and ordered, and saved "
 "together as a report that recalculates with the data of the moment each time "
 "it is opened, without spending assistant messages."
 msgstr ""
 "Informes es un cuaderno donde pides lo que quieres ver de tus ventas, "
 "productos, clientes, facturas y caja, y cada respuesta queda como un bloque "
-"con una frase, sus cifras y un gráfico o una tabla. El asistente escribe el "
-"cálculo y un entorno aislado lo ejecuta, así que cada cifra sale de tus "
-"datos. Los bloques se cambian, se repiten y se ordenan, y se guardan juntos "
-"como un informe que se recalcula con los datos del momento cada vez que se "
-"abre, sin gastar mensajes del asistente."
+"con una frase, sus cifras y un gráfico o una tabla. Cada cifra sale de tus "
+"propios datos. Los bloques se cambian, se repiten y se ordenan, y se guardan "
+"juntos como un informe que se recalcula con los datos del momento cada vez "
+"que se abre, sin gastar mensajes del asistente."
 
 #: apps.py:32
 msgid "View and recalculate reports"
@@ -52,6 +50,59 @@ msgstr "Ver y recalcular informes"
 #: apps.py:33
 msgid "Ask for blocks and manage reports"
 msgstr "Pedir bloques y gestionar informes"
+
+#: excel.py:21
+msgctxt "reports export"
+msgid "Summary"
+msgstr "Resumen"
+
+#: exporting.py:21
+msgid "Untitled report"
+msgstr "Informe sin nombre"
+
+#: exporting.py:22
+msgctxt "reports period"
+msgid "All time"
+msgstr "Todo"
+
+#: exporting.py:23
+#, python-format
+msgid "Calculated by %(name)s on %(moment)s"
+msgstr "Calculado por %(name)s el %(moment)s"
+
+#: exporting.py:24
+msgid "This block has not been calculated."
+msgstr "Este bloque no se ha calculado."
+
+#: exporting.py:25
+msgid "No data in this period."
+msgstr "No hay datos en este periodo."
+
+#: exporting.py:26
+msgid "The calculation took too long."
+msgstr "El cálculo ha tardado demasiado."
+
+#: exporting.py:27
+msgid "This block could not be calculated."
+msgstr "No se ha podido calcular este bloque."
+
+#: exporting.py:28
+msgctxt "reports chart data"
+msgid "Category"
+msgstr "Categoría"
+
+#: exporting.py:29
+msgctxt "reports chart data"
+msgid "Value"
+msgstr "Valor"
+
+#: exporting.py:30
+msgid "Yes"
+msgstr "Sí"
+
+#: exporting.py:30
+msgid "No"
+msgstr "No"
 
 #: models.py:11
 msgid "Today"
@@ -190,6 +241,10 @@ msgstr "código"
 msgid "chart"
 msgstr "gráfico"
 
+#: models.py:73
+msgid "on the Home"
+msgstr "en Inicio"
+
 #: models.py:72
 msgid "status"
 msgstr "estado"
@@ -238,13 +293,17 @@ msgstr "bloque"
 msgid "blocks"
 msgstr "bloques"
 
-#: queries.py:33
+#: queries.py:39
 msgid "This report no longer exists."
 msgstr "Este informe ya no existe."
 
-#: queries.py:34
+#: queries.py:40
 msgid "This block no longer exists."
 msgstr "Este bloque ya no existe."
+
+#: queries.py:41
+msgid "This block has no table to download."
+msgstr "Este bloque no tiene una tabla que descargar."
 
 #: schemas.py:30
 msgid "This list has no such filter."
@@ -304,24 +363,54 @@ msgstr "No puedes ver %(source)s: pide ese permiso a quien lleva el negocio."
 msgid "%(source)s are not available: their app is off."
 msgstr "%(source)s no están disponibles: su app está apagada."
 
-#: sources.py:67
+#: sources.py:69
 msgid "the sales"
 msgstr "las ventas"
 
-#: sources.py:68
+#: sources.py:73
+msgid "the lines of the sales"
+msgstr "las líneas de las ventas"
+
+#: sources.py:79
 msgid "the products"
 msgstr "los productos"
 
-#: sources.py:69
+#: sources.py:80
 msgid "the customers"
 msgstr "los clientes"
 
-#: sources.py:73
+#: sources.py:84
 msgid "the invoices"
 msgstr "las facturas"
 
-#: sources.py:80
+#: sources.py:91
 msgid "the cash register sessions"
 msgstr "las sesiones de caja"
 
-#, python-format
+#: sources.py
+msgid "Sales"
+msgstr "Ventas"
+
+#: sources.py
+msgid "Sales lines"
+msgstr "Líneas de venta"
+
+#: sources.py
+msgid "Products"
+msgstr "Productos"
+
+#: sources.py
+msgid "Customers"
+msgstr "Clientes"
+
+#: sources.py
+msgid "Invoices"
+msgstr "Facturas"
+
+#: sources.py
+msgid "Cash register sessions"
+msgstr "Sesiones de caja"
+
+#: services/runs.py
+msgid "You have used the assistant's messages in your plan this month."
+msgstr "Has usado los mensajes del asistente de tu plan este mes."

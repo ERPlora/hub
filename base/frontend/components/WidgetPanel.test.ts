@@ -343,6 +343,15 @@ describe('WidgetPanel', () => {
     expect([card.attributes('data-testid'), card.attributes('data-key')]).toEqual(['widget', 'demo.open_items']);
   });
 
+  it("hands a component its panel's params as its props, framed or not", async () => {
+    // A panel an app makes one per row (a block put on the Home) learns which one it is from them.
+    for (const framed of [true, false]) {
+      const m = await panel({ kind: null, operation: null, component: 'ItemStats', live: false, framed, params: { 'data-row': 'r1' } });
+      await vi.waitFor(() => expect(m.wrapper.find('.demo-stats').exists()).toBe(true));
+      expect(m.wrapper.get('.demo-stats').attributes('data-row')).toBe('r1');
+    }
+  });
+
   it('a component that is not framed and fails to load is «Unavailable» in the frame', async () => {
     const m = await panel({ kind: null, operation: null, component: 'Nope', live: false, framed: false });
     await flush();

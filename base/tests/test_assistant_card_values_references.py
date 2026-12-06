@@ -427,9 +427,7 @@ def test_a_list_of_texts_nobody_marks_is_never_said_item_by_item():
 #: The references (``format: uuid``) of the assistant's writes no ``refers`` mark names, by app: their card leaves
 #: them out. An attempt key (``attempt_key``) is no reference. Only ever lower: an app that marks its own lowers its
 #: number here, and none comes in.
-UNNAMED_REFERENCES = {
-    "invoice": 1,
-}
+UNNAMED_REFERENCES: dict[str, int] = {}
 
 #: The closed lists (``enum`` of text) of the assistant's writes with a value the models give no label — of their app,
 #: or those their ``choices_of`` mark names —, by app: their card says that value as sent. Only ever lower, as above.

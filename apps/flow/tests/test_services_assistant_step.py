@@ -15,7 +15,7 @@ import pytest
 from django.utils import translation
 from live.context import system_context
 
-from base.assistant import chat_turn as flow_gateway
+from base.assistant import once
 from apps.flow import queries
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question
@@ -30,7 +30,7 @@ pytestmark = HUB_DB
 @pytest.fixture(autouse=True)
 def no_pauses(monkeypatch):
     """A retried call waits 1 s and 3 s in production; here, nothing."""
-    monkeypatch.setattr(flow_gateway, "PAUSES", (0, 0))
+    monkeypatch.setattr(once, "PAUSES", (0, 0))
 
 
 def said(text: str, **more) -> dict:

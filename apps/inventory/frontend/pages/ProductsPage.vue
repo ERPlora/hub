@@ -23,6 +23,8 @@ import { HubIcon } from '@erplora/ui/shell';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
+import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import CsvButtons from '../components/CsvButtons.vue';
 import ImportPreviewModal from '../components/ImportPreviewModal.vue';
@@ -88,12 +90,9 @@ watch(
 table.restart({ narrowed: filtersInUse(filters.value, business.value) > 0 });
 watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, business.value) > 0 }));
 
-const listFilters = () => filterParams(filters.value, business.value);
-const { data: result, status: listStatus, error, refresh } = useLiveList(
-  'inventory.product.list',
-  () => ({ ...listFilters(), ...table.params.value }),
-  table.windows,
-);
+/** The search, filters and sort of every window of the list; its export and «Analyze» take them too. */
+const listQuery = () => ({ ...filterParams(filters.value, business.value), ...table.params.value });
+const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', listQuery, table.windows);
 table.followResult(result);
 const rows = computed(() => result.value?.rows ?? []);
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -281,7 +280,7 @@ async function exportFile(): Promise<void> {
   pageError.value = '';
   exporting.value = true;
   try {
-    const file = await client.api.call('inventory.product.export', { ...listFilters(), ...table.params.value });
+    const file = await client.api.call('inventory.product.export', listQuery());
     await saveTextFile(file.filename, file.content, file.content_type, t);
   } catch (failure) {
     pageError.value = failure instanceof Error ? failure.message : t('inventory.products.exportError');
@@ -382,6 +381,12 @@ async function exportFile(): Promise<void> {
           @import="importFile"
           @export="exportFile"
           @read-error="pageError = $t('inventory.import.readError')"
+        />
+        <AnalyzeButton
+          source="products"
+          :params="listQuery()"
+          :shown="filterTexts(columns, filters, { locale, t })"
+          testid="inventory-products-analyze"
         />
       </template>
       <template #photo="{ row }">

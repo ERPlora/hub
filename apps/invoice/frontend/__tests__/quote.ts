@@ -19,7 +19,7 @@ export const QUOTE: QuoteOut = {
   customer_contact: '',
   blocks: [],
   lines: [
-    { position: 1, kind: 'item', description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800, subtotal: null, invoiced_quantity: '0.000' },
+    { position: 1, kind: 'item', description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800, subtotal: null, invoiced_quantity: '0.000', tax_category_key: '', product_id: null, service_id: null },
   ],
   decided_at: null,
   decided_by: '',
