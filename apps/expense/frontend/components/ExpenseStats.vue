@@ -6,6 +6,7 @@ import type { RouteLocationRaw } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { ALL_DATES } from '../lib/expensePeriod';
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -31,11 +32,11 @@ const cards = computed<Card[]>(() => {
     {
       key: 'review', label: t('expense.stats.review'), icon: 'ion:alert-circle-outline', tone: 1,
       value: review.data.value ? String(review.data.value.total) : null,
-      to: { path: '/expense', query: { status: 'to_review' } },
+      to: { path: '/expense', query: { status: 'to_review', period: ALL_DATES } },
     },
     {
       key: 'pending', label: t('expense.stats.pending'), icon: 'ion:time-outline', tone: 2,
-      value: amount(data?.payable), to: { path: '/expense', query: { status: 'confirmed', paid: 'false' } },
+      value: amount(data?.payable), to: { path: '/expense', query: { status: 'confirmed', paid: 'false', period: ALL_DATES } },
     },
     {
       key: 'month', label: t('expense.stats.month'), icon: 'ion:calendar-outline', tone: 3,

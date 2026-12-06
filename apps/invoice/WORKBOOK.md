@@ -1780,13 +1780,14 @@ Pasos:
 2. Contesta con las cifras del periodo, las mismas del informe de ingresos: los ingresos sin IVA y cómo van frente al
    mismo tramo del periodo anterior, lo rectificado, el IVA y el total con IVA; y, si se le pide, el reparto por tipo de
    IVA o los mejores clientes.
-3. Para un mes o un año concretos («¿cuánto facturamos en octubre?», «¿y el año pasado?») contesta lo mismo de ese mes
-   o de ese año, en el calendario del negocio, comparado con el mes o el año anterior: octubre frente a septiembre, el
-   año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre, preguntado en diciembre, es el
-   de este año); el mes o el año en curso cuentan hasta hoy.
+3. Para un mes, un trimestre, un semestre o un año concretos («¿cuánto facturamos en octubre?», «¿y en el primer
+   trimestre?», «¿y el año pasado?») contesta lo mismo de ese periodo, en el calendario del negocio, comparado con el
+   anterior: octubre frente a septiembre, el primer trimestre frente al último del año anterior, el segundo semestre
+   frente al primero, el año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre,
+   preguntado en diciembre, es el de este año); el periodo en curso cuenta hasta hoy.
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál; si el mes o el año aún no ha empezado, lo dice. A quien no ve las
+Si falla: si no entiende el periodo, pregunta cuál; si el periodo aún no ha empezado, lo dice. A quien no ve las
 facturas de todos y los totales del negocio (un empleado) le dice que no tiene permiso para ver los ingresos del negocio.
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 

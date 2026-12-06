@@ -1,11 +1,12 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:4ee4a817b989 -->
+<!-- from WORKBOOK.md sha256:6bc0ff6805ea -->
 
 Expenses keeps what the business **receives** from its suppliers: the **invoices** (electricity, goods,
 the accountant) and the **receipts** (fuel, the hardware shop). Drop the PDF or take a photo; the
 program reads the document and proposes its data; the person checks them beside the document and
 confirms. With what is confirmed and what is invoiced comes the **balance**: what comes in, what goes
-out, the VAT that will be due and what is owed to suppliers, by month, quarter or year.
+out, the VAT that will be due and what is owed to suppliers, by month, quarter, half-year or year, also
+for past periods, and always by each document's issue date.
 
 - Each document makes an expense **"Reading"** at once; the program reads it apart, without the person
   waiting, and leaves it **"To review"** with the data proposed.
@@ -80,8 +81,9 @@ The list of suppliers (name, tax ID and how many expenses they have) and their c
 the tax ID are changed. A supplier is born when its first expense is confirmed.
 
 ### Balance
-<!-- from WORKBOOK.md sha256:793d9d8434a9 -->
-Period: "This month", "Last month", "This quarter" or "This year". Figures: Income, Expenses, Result,
+<!-- from WORKBOOK.md sha256:f0d5368503e1 -->
+Period: "This month", "Last month", "This quarter" or "This year", or a given month, quarter, half-year or
+year, also past ones; everything counts by the issue date. Figures: Income, Expenses, Result,
 Output VAT, Input VAT, VAT to pay (or, if it comes out in your favour, VAT to offset), as an estimate,
 and Pending payment to suppliers. Below, the expenses by category and the next due dates.
 
@@ -291,13 +293,15 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:9d1ee1115819 -->
+<!-- from WORKBOOK.md sha256:24f7ce3cdb07 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Expenses
 Steps:
 1. Open **Expenses**: the list, newest first, 50 per page (up to 100).
-2. Tap "To review" to see only the queue, or search and filter.
+2. Tap "To review" to see only the queue, or search and filter. The dates filter by the document's
+   issue date, never by when it was uploaded or confirmed: a month, a quarter, a half-year or a year can
+   be picked, also past ones.
 3. Tap an expense to open it.
 In: the business's expenses.
 Out: nothing saved.
@@ -320,14 +324,17 @@ empty name shows under its field.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:3efbe4f4a47e -->
+<!-- from WORKBOOK.md sha256:1c4f135f7a95 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Balance
 Steps:
-1. Open **Balance** and pick the period: "This month", "Last month", "This quarter" or "This year".
+1. Open **Balance** and pick the period: "This month", "Last month", "This quarter" or "This year", or a
+   given month, quarter (first to fourth), half-year (first or second) or year, also of past years.
 2. Look at the figures, the expenses by category and the next due dates.
-In: Invoicing's income (INVOICE-F45) and the confirmed expenses by their date.
+In: Invoicing's income for the same period (INVOICE-F45, INVOICE-F46) and the confirmed expenses by their
+issue date, never by when they were uploaded or confirmed: a March invoice confirmed in December counts
+in March, in the first quarter, in the first half-year and in its year.
 Out: nothing saved. The figures:
 - Income: Invoicing's for the period, without VAT.
 - Expenses: of each confirmed invoice, its bases; of each confirmed receipt, its total, because its VAT
@@ -370,13 +377,13 @@ If it fails: the same as BASE-F72.
 Involved: BASE-F136, BASE-F72, EXPENSE-F08
 
 ### EXPENSE-F15 Ask the assistant about the expenses and the balance
-<!-- from WORKBOOK.md sha256:ae43156f3c42 -->
+<!-- from WORKBOOK.md sha256:74d83f88a22a -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: the assistant
 Steps:
-1. Ask the assistant, for example "how much have I spent this quarter?", "which invoices do I have to
-   review?" or "what do I owe my suppliers?".
+1. Ask the assistant, for example "how much have I spent this quarter?", "how much did I spend in the
+   first half of 2026?", "which invoices do I have to review?" or "what do I owe my suppliers?".
 2. Ask for a change, for example "mark Iberdrola's March invoice as paid": the assistant shows the card
    and does it when you say yes.
 In: the expenses, the suppliers and the balance the person can see.

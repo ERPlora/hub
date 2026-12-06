@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import type { Router } from 'vue-router';
 
 import { expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import ExpenseDetailPage from './ExpenseDetailPage.vue';
 
-async function setup(detail = expenseDetail(), queue = [expenseRow()]) {
+async function setup(detail = expenseDetail(), queue = [expenseRow()], router?: Router) {
   const mounted = await mountExpense(ExpenseDetailPage, {
     path: `/expense/expenses/${detail.id}`,
     props: { id: detail.id },
     stubs: { ExpenseDocument: true },
+    router,
   });
   await mounted.live();
   await mounted.result('expense.expense.get', detail, { id: detail.id });
@@ -51,6 +53,32 @@ describe('ExpenseDetailPage commands', () => {
     await flush();
     expect(s.wrapper.get('[data-testid="expense-review-complete"]').text()).toContain('All reviewed');
     expect(s.wrapper.get('[data-testid="expense-review-complete"]').text()).toContain('€121.00');
+    for (const action of ['expense-confirm', 'expense-save', 'expense-discard', 'expense-mark-paid', 'expense-edit']) {
+      expect(s.wrapper.find(`[data-testid="${action}"]`).exists(), action).toBe(false);
+    }
+  });
+
+  it('keeps all three confirmations in the batch summary across page navigation', async () => {
+    const ids = ['e1', 'e2', 'e3'];
+    let s = await setup(expenseDetail(), ids.map((id) => expenseRow({ id })));
+    for (const [index, id] of ids.entries()) {
+      const confirmed = expenseDetail({ id, status: 'confirmed', registry_year: 2026, registry_number: index + 1 });
+      s.answerBy({
+        '/api/expense/expenses/update': [200, expenseDetail({ id })],
+        '/api/expense/expenses/confirm': [200, confirmed],
+      });
+      await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+      await flush();
+      if (index === ids.length - 1) break;
+      const router = s.router;
+      s.wrapper.unmount();
+      const next = ids[index + 1];
+      s = await setup(expenseDetail({ id: next }), ids.slice(index + 1).map((rowId) => expenseRow({ id: rowId })), router);
+    }
+    const complete = s.wrapper.get('[data-testid="expense-review-complete"]').text();
+    expect(complete).toContain('3 expenses registered');
+    expect(complete).toContain('€363.00');
+    expect(complete).toContain('€63.00');
   });
 
   it('marks a confirmed unpaid expense as paid while keeping its readable detail', async () => {
@@ -98,6 +126,19 @@ describe('ExpenseDetailPage commands', () => {
     await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
     await flush();
     expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
+  });
+
+  it('puts the refusal of an emptied number under that field of a confirmed expense', async () => {
+    const s = await setup(expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 8 }), []);
+    s.answerBy({ '/api/expense/expenses/update': [422, { error: { code: 'invalid_payload', message: 'Missing', fields: { number: 'Fill this in' } } }] });
+    await s.wrapper.get('[data-testid="expense-edit"]').trigger('click');
+    s.wrapper.get('[data-testid="expense-form-number"]').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '' } }));
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/update', body: expect.objectContaining({ number: '' }) }));
+    const number = s.wrapper.get('[data-testid="expense-form-number"]');
+    expect((number.element as HTMLElement & { errorText?: string }).errorText).toBe('Fill this in');
+    expect(number.classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
   });
 
   it('maps a 422 refusal to the form fields', async () => {

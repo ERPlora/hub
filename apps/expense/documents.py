@@ -77,6 +77,8 @@ def shown_name(*, issue_date, supplier_name: str, number: str, file_name: str, e
     """«<date> <supplier> <number>.<extension>», what is known of them; the uploaded name when nothing is."""
     words = [issue_date.isoformat() if issue_date else "", supplier_name, number]
     said = " ".join(_UNSAFE.sub("-", word).strip() for word in words if word.strip())
+    # A trailing dot («S.L.») would be doubled by the one before the extension.
+    said = said.rstrip(". ")
     return f"{said}.{extension}" if said else file_name
 
 

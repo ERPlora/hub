@@ -12,7 +12,8 @@ const active = computed(() => {
 const sections = ['expenses', 'suppliers', 'balance'] as const;
 
 function open(section: (typeof sections)[number]): void {
-  void router.push({ path: '/expense', query: section === 'expenses' ? {} : { tab: section } });
+  const period = typeof route.query.period === 'string' ? { period: route.query.period } : {};
+  void router.push({ path: '/expense', query: section === 'expenses' ? period : { tab: section, ...period } });
 }
 </script>
 

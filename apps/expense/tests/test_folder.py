@@ -49,6 +49,15 @@ def test_each_document_is_named_by_its_date_supplier_and_number_and_opens_its_ex
     }
 
 
+def test_a_document_downloads_with_the_name_it_has_in_the_folder():
+    expense = ready_to_confirm(
+        status="confirmed", supplier_name="Hornos San Vicente, S.L.", number="", file_key="expense/a.pdf"
+    )
+    [shown] = folder("2026/invoices").files
+    downloaded = run("expense.expense.file", {"id": str(expense.id)})
+    assert shown.name == downloaded.name == "2026-03-14 Hornos San Vicente, S.L.pdf"
+
+
 def test_a_folder_that_is_not_there_is_not_found():
     for path in ("2019", "2026/other", "../files", "2026/invoices/x"):
         with pytest.raises(NotFound):

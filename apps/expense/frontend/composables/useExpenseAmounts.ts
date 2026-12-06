@@ -1,6 +1,7 @@
 import { useLiveClient } from '@erplora/ui/sdk';
 import { readonly, ref, watch, type Ref } from 'vue';
 
+import { mapConcurrent } from '../lib/mapConcurrent';
 import type { ExpenseDetail, ExpenseRow } from '../operations/expense';
 
 export interface ExpenseAmounts {
@@ -29,7 +30,13 @@ export function useExpenseAmounts(rows: Ref<readonly ExpenseRow[]>) {
       failed.value = false;
       return;
     }
-    const reads = await Promise.allSettled(current.map((row) => client.api.call('expense.expense.get', { id: row.id })));
+    const reads = await mapConcurrent(current, async (row): Promise<PromiseSettledResult<ExpenseDetail>> => {
+      try {
+        return { status: 'fulfilled', value: await client.api.call('expense.expense.get', { id: row.id }) };
+      } catch (reason) {
+        return { status: 'rejected', reason };
+      }
+    });
     if (mine !== generation) return;
     const next: Record<string, ExpenseAmounts> = {};
     reads.forEach((read, index) => {

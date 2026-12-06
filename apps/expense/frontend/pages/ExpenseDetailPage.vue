@@ -35,7 +35,13 @@ const synced = ref('');
 const complete = ref(false);
 const editing = ref(false);
 const locallySaved = ref<ExpenseDetail>();
-const summary = ref({ count: 0, total: 0, vat: 0 });
+interface ReviewSummary {
+  count: number;
+  total: number;
+  vat: number;
+}
+const carried = router.options.history.state.expenseReviewSummary as ReviewSummary | undefined;
+const summary = ref<ReviewSummary>(carried ?? { count: 0, total: 0, vat: 0 });
 const canManage = computed(() => session.can('expense.manage'));
 const current = computed(() => locallySaved.value?.id === props.id ? locallySaved.value : live.data.value?.id === props.id ? live.data.value : undefined);
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
@@ -96,6 +102,12 @@ async function saveCurrent(): Promise<void> {
   }
 }
 
+function openQueueExpense(id: string, replace = false): void {
+  const location = { path: `/expense/expenses/${id}`, state: { expenseReviewSummary: { ...summary.value } } };
+  if (replace) void router.replace(location);
+  else void router.push(location);
+}
+
 function finishConfirmation(confirmed: ExpenseDetail): void {
   summary.value = {
     count: summary.value.count + 1,
@@ -105,7 +117,7 @@ function finishConfirmation(confirmed: ExpenseDetail): void {
   toastSuccess(t('expense.review.confirmed'));
   const remaining = queueRows.value.filter((row) => row.id !== props.id);
   const next = queueRows.value[queueIndex.value + 1] ?? remaining[0];
-  if (next) void router.replace(`/expense/expenses/${next.id}`);
+  if (next) openQueueExpense(next.id, true);
   else complete.value = true;
 }
 
@@ -185,12 +197,12 @@ function onEnter(event: KeyboardEvent): void {
 
 <template>
   <AppPage
-    :title="current?.supplier_name || current?.file_name || $t('expense.detail.title')"
+    :title="complete ? $t('expense.detail.title') : current?.supplier_name || current?.file_name || $t('expense.detail.title')"
     back-href="/expense"
     content-layout="detail-fill"
   >
     <template
-      v-if="current && canManage"
+      v-if="current && canManage && !complete"
       #actions
     >
       <TopbarButton
@@ -246,7 +258,7 @@ function onEnter(event: KeyboardEvent): void {
           :aria-label="$t('expense.review.previous')"
           :title="$t('expense.review.previous')"
           :disabled="!previousId"
-          @click="router.push(`/expense/expenses/${previousId}`)"
+          @click="previousId && openQueueExpense(previousId)"
         >
           <HubIcon
             slot="icon-only"
@@ -260,7 +272,7 @@ function onEnter(event: KeyboardEvent): void {
           :aria-label="$t('expense.review.next')"
           :title="$t('expense.review.next')"
           :disabled="!nextId"
-          @click="router.push(`/expense/expenses/${nextId}`)"
+          @click="nextId && openQueueExpense(nextId)"
         >
           <HubIcon
             slot="icon-only"
@@ -299,7 +311,7 @@ function onEnter(event: KeyboardEvent): void {
       </div>
     </div>
     <template
-      v-if="canManage && (current?.status === 'to_review' || editing)"
+      v-if="canManage && !complete && (current?.status === 'to_review' || editing)"
       #footer
     >
       <div class="expense-review__actions">

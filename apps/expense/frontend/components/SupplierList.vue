@@ -77,6 +77,7 @@ async function submit(): Promise<void> {
       :page-size="50"
       :columns="columns"
       :actions="actions"
+      :views="['table', 'cards']"
       :row-clickable="canManage"
       :loading="!data && status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
@@ -115,6 +116,8 @@ async function submit(): Promise<void> {
           :label="$t('expense.suppliers.name')"
           :value="name"
           :error-text="fieldErrors.name"
+          :aria-invalid="fieldErrors.name ? 'true' : 'false'"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.name }"
           @ion-input="name = String($event.detail.value ?? '')"
         />
         <ion-input
@@ -128,6 +131,8 @@ async function submit(): Promise<void> {
           :label="$t('expense.suppliers.taxId')"
           :value="taxId"
           :error-text="fieldErrors.tax_id"
+          :aria-invalid="fieldErrors.tax_id ? 'true' : 'false'"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.tax_id }"
           @ion-input="taxId = String($event.detail.value ?? '')"
         />
       </template>

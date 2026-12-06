@@ -9,11 +9,12 @@ import { capture } from './captures';
 import { hostPage, signedInSpanish } from './login';
 import { relayPassAndWait } from './outbox-relay';
 import { horizontalOverflow, shown } from './page-on-view';
+import { seededProvider, spend } from './provider-helpers';
 import { psql } from './psql';
 import { A } from './stack';
-import { seededProvider, spend } from './provider-helpers';
+import { settled } from './still';
 
-const SHOTS = '/tmp/expense-kimi/screenshots';
+const SHOTS = '/tmp/expense-kimi/screenshots/round3';
 const SIZES = [390, 820, 1280] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const turnedOn: string[] = [];
@@ -39,6 +40,7 @@ test.afterAll(async ({ browser }) => {
 });
 
 async function snap(page: Page, name: string): Promise<void> {
+  await settled(page);
   expect(await horizontalOverflow(page), name).toBe(0);
   const png = await capture(page, name);
   writeFileSync(join(SHOTS, `${name}.png`), png);
@@ -57,8 +59,11 @@ async function documentReady(page: Page): Promise<void> {
   await expect(shown(page).getByTestId('expense-document-pdf').locator('canvas').first()).toBeVisible();
 }
 
+// The fake provider dates every document on 2026-12-05: its month is named so the figures do not move with the clock.
+const READ_MONTH = '2026-12';
+
 async function balance(page: Page, width: number, scheme: string): Promise<void> {
-  await page.goto('/expense?tab=balance');
+  await page.goto(`/expense?tab=balance&period=${READ_MONTH}`);
   await expect(shown(page).getByTestId('expense-balance-expenses')).toBeVisible();
   await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toContainText('100,00');
   await expect(shown(page).getByTestId('expense-balance-vat')).toContainText('IVA a compensar');
@@ -75,11 +80,16 @@ async function expectFooterClear(page: Page): Promise<void> {
   expect(field!.y + field!.height).toBeLessThanOrEqual(footer!.y);
 }
 
-async function uploadDocument(page: Page, context: BrowserContext, name: string): Promise<void> {
+async function documentPdf(context: BrowserContext, name: string): Promise<Buffer> {
   const document = await context.newPage();
   await document.setContent(`<h1>Iberdrola Clientes</h1><p>${name} · E2E-2026-01 · 121,00 €</p>`);
   const pdf = await document.pdf();
   await document.close();
+  return pdf;
+}
+
+async function uploadDocument(page: Page, context: BrowserContext, name: string): Promise<void> {
+  const pdf = await documentPdf(context, name);
   const uploaded = page.waitForResponse((response) => response.url().includes('/api/expense/expenses/upload') && response.status() === 200);
   await shown(page).getByTestId('expense-file-input').setInputFiles({ name, mimeType: 'application/pdf', buffer: pdf });
   await uploaded;
@@ -92,9 +102,17 @@ async function captureLinkedPages(page: Page): Promise<void> {
   await page.goto('/files?shown_by=expense');
   await expect(shown(page).getByTestId('files-folder-select')).toContainText('Gastos');
   await expect(shown(page).getByTestId('files-items')).toContainText('2026');
+  await snapAtSizes(page, 'expense-files-root');
+  await page.goto('/files?shown_by=expense&folder=2026%2Finvoices');
+  await expect(shown(page).locator('.files-crumbs')).toContainText('Archivos');
+  await expect(shown(page).locator('.files-crumbs')).toContainText('Gastos');
+  await expect(shown(page).locator('.files-crumbs')).toContainText('Facturas recibidas');
+  await expect.poll(async () => shown(page).getByTestId('files-folder-select').locator('ion-select').evaluate(
+    (element) => (element as HTMLElement & { selectedText?: string }).selectedText,
+  )).toBe('Facturas recibidas');
   await snapAtSizes(page, 'expense-files');
   await page.goto('/');
-  const panel = shown(page).getByTestId('expense-panel');
+  const panel = shown(page).locator('.expense-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId('expense-panel-balance')).toHaveAttribute('data-state', 'ready');
   await expect(panel.getByTestId('expense-panel-review')).toContainText('0 por revisar');
@@ -106,7 +124,7 @@ async function captureLinkedPages(page: Page): Promise<void> {
 async function captureConfirmed(page: Page, size: { width: number; scheme: string }, corrected: boolean): Promise<boolean> {
   await snap(page, `expense-list-${size.width}-${size.scheme}`);
   await balance(page, size.width, size.scheme);
-  await page.goto('/expense');
+  await page.goto(`/expense?period=${READ_MONTH}`);
   await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
   await expect(shown(page).getByTestId('expense-readonly')).toBeVisible();
   await expect(shown(page).getByTestId('expense-confirm')).toHaveCount(0);
@@ -148,7 +166,7 @@ test('EXPENSE-F01/F04/F08/F12: the complete expense flow at three sizes in both 
         await page.emulateMedia({ colorScheme: scheme });
         await expect(page.locator('html')).toHaveClass(scheme === 'dark' ? /ion-palette-dark/ : /^(?!.*ion-palette-dark)/);
         if (!reviewed) {
-          await expect(shown(page).locator('.data-table')).toContainText('Todavía no hay gastos');
+          await expect(shown(page).locator('.data-table')).toContainText('No hay gastos en este periodo');
           await snapAtSizes(page, 'expense-empty');
           await uploadDocument(page, context, 'expense-e2e.pdf');
           await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
@@ -175,13 +193,105 @@ test('EXPENSE-F01/F04/F08/F12: the complete expense flow at three sizes in both 
           await captureLinkedPages(page);
           linkedCaptured = true;
         }
-        await page.goto('/expense');
+        await page.goto(`/expense?period=${READ_MONTH}`);
         await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
         await snap(page, `expense-list-${width}-${scheme}`);
       } finally {
         await context.close();
       }
     }
+  }
+});
+
+test('EXPENSE-F03: three confirmations keep the whole review batch summary', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense');
+  context.setDefaultTimeout(30_000);
+  try {
+    const names = ['expense-batch-1.pdf', 'expense-batch-2.pdf', 'expense-batch-3.pdf'];
+    const files = await Promise.all(names.map(async (name) => ({ name, mimeType: 'application/pdf', buffer: await documentPdf(context, name) })));
+    await shown(page).getByTestId('expense-file-input').setInputFiles(files);
+    await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
+    await relayPassAndWait('a');
+    await page.goto('/expense?status=to_review&period=all');
+    await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
+    for (const index of names.keys()) {
+      await expect(shown(page).getByTestId('expense-form')).toBeVisible();
+      await shown(page).getByTestId('expense-form-number').locator('input').fill(`BATCH-2026-${index + 1}`);
+      const previous = page.url();
+      await shown(page).getByTestId('expense-confirm').click();
+      if (index < names.length - 1) await expect(page).not.toHaveURL(previous);
+      else await expect(shown(page).getByTestId('expense-review-complete')).toBeVisible();
+      expect(psql("select count(*) from expense_expense where file_name like 'expense-batch-%.pdf' and status = 'confirmed'")).toBe(String(index + 1));
+    }
+    const complete = shown(page).getByTestId('expense-review-complete');
+    await expect(complete).toContainText('3 gastos registrados');
+    await expect(complete).toContainText('363,00');
+    await expect(complete).toContainText('63,00');
+    await snapAtSizes(page, 'expense-complete-three');
+  } finally {
+    await context.close();
+  }
+});
+
+async function chooseKind(page: Page, kind: string): Promise<void> {
+  await shown(page).getByTestId('expense-period-type').click();
+  await page.locator('ion-select-popover ion-radio').filter({ hasText: kind }).click();
+  await expect(page.locator('ion-select-popover')).toHaveCount(0);
+}
+
+test('EXPENSE-F12: the period selector moves the balance and follows a category into the list', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, `/expense?tab=balance&period=${READ_MONTH}`);
+  context.setDefaultTimeout(30_000);
+  try {
+    const current = shown(page).getByTestId('expense-period-current');
+    const range = shown(page).locator('.expense-balance__range');
+    await expect(current).toHaveText('diciembre de 2026');
+    await expect(range).toHaveText('1/12/2026 – 31/12/2026');
+    await expect(shown(page).getByTestId('expense-category-supplies')).toBeVisible();
+    await snapAtSizes(page, 'expense-period-balance-month');
+    await shown(page).getByTestId('expense-period-previous').click();
+    await expect(current).toHaveText('noviembre de 2026');
+    await chooseKind(page, 'Trimestre');
+    await expect(current).toHaveText('4.º trimestre de 2026');
+    await expect(range).toHaveText('1/10/2026 – 31/12/2026');
+    await snapAtSizes(page, 'expense-period-balance-quarter');
+    await shown(page).getByTestId('expense-period-previous').click();
+    await expect(current).toHaveText('3.er trimestre de 2026');
+    await chooseKind(page, 'Semestre');
+    await expect(current).toHaveText('2.º semestre de 2026');
+    await shown(page).getByTestId('expense-period-previous').click();
+    await expect(current).toHaveText('1.er semestre de 2026');
+    await shown(page).getByTestId('expense-period-next').click();
+    await expect(current).toHaveText('2.º semestre de 2026');
+    await expect(range).toHaveText('1/7/2026 – 31/12/2026');
+    await expect(shown(page).getByTestId('expense-category-supplies')).toBeVisible();
+    await snapAtSizes(page, 'expense-period-balance-half');
+    await chooseKind(page, 'Año');
+    await expect(current).toHaveText('2026');
+    await shown(page).getByTestId('expense-period-previous').click();
+    await expect(current).toHaveText('2025');
+    await expect(range).toHaveText('1/1/2025 – 31/12/2025');
+    await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toHaveText(/^0,00\s*€$/);
+    await snapAtSizes(page, 'expense-period-balance-year');
+    await shown(page).getByTestId('expense-period-next').click();
+    await expect(current).toHaveText('2026');
+    await expect(shown(page).getByTestId('expense-category-supplies')).toBeVisible();
+    await shown(page).getByTestId('expense-category-supplies').click();
+    await expect(page).toHaveURL(/period=2026(&|$)/);
+    await expect(page).toHaveURL(/date_from=2026-01-01/);
+    await expect(page).toHaveURL(/date_to=2026-12-31/);
+    await expect(page).toHaveURL(/category=supplies/);
+    await expect(current).toHaveText('2026');
+    await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
+    await snapAtSizes(page, 'expense-period-list');
+    await chooseKind(page, 'Todas las fechas');
+    await expect(current).toHaveCount(0);
+    await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
+    await snapAtSizes(page, 'expense-period-list-all');
+  } finally {
+    await context.close();
   }
 });
 
@@ -218,6 +328,62 @@ test('EXPENSE-F05/F06/F17: duplicate, pending and recoverable reading states', a
     await snapAtSizes(page, 'expense-reading-failure');
   } finally {
     spend(0);
+    await context.close();
+  }
+});
+
+
+test('EXPENSE-F02: four documents upload one at a time without a rate-limit failure', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense');
+  context.setDefaultTimeout(30_000);
+  let active = 0;
+  let maximum = 0;
+  let answered = 0;
+  const isUpload = (url: string) => url.includes('/api/expense/expenses/upload');
+  page.on('request', (request) => {
+    if (!isUpload(request.url())) return;
+    active += 1;
+    maximum = Math.max(maximum, active);
+  });
+  const done = () => { active = Math.max(0, active - 1); };
+  page.on('requestfinished', (request) => { if (isUpload(request.url())) done(); });
+  page.on('requestfailed', (request) => { if (isUpload(request.url())) done(); });
+  page.on('response', (response) => { if (isUpload(response.url()) && response.status() === 200) answered += 1; });
+  try {
+    const names = ['expense-four-1.pdf', 'expense-four-2.pdf', 'expense-four-3.pdf', 'expense-four-4.pdf'];
+    const files = await Promise.all(names.map(async (name) => ({ name, mimeType: 'application/pdf', buffer: await documentPdf(context, name) })));
+    await shown(page).getByTestId('expense-file-input').setInputFiles(files);
+    await expect.poll(() => answered).toBe(4);
+    expect(maximum).toBe(1);
+    await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
+    await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
+    await expect(shown(page).getByText('Demasiadas peticiones', { exact: false })).toHaveCount(0);
+    await snapAtSizes(page, 'expense-upload-four');
+    await relayPassAndWait('a');
+    expect(psql("select count(*) from expense_expense where file_name like 'expense-four-%.pdf' and status = 'to_review'")).toBe('4');
+    await expect(shown(page).getByTestId('expense-reading-progress')).toHaveCount(0);
+    await expect(shown(page).locator('.data-table').getByText('Leyendo', { exact: true })).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F04: a document with no invoice data says so and can be filled in by hand', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense');
+  context.setDefaultTimeout(30_000);
+  try {
+    await uploadDocument(page, context, 'weekly-cleaning-plan.pdf');
+    // What a reading leaves when the model finds no invoice: read, nothing proposed and no failure.
+    psql("update expense_expense set status = 'to_review', reading_failure = '' where file_name = 'weekly-cleaning-plan.pdf'");
+    const id = psql("select id from expense_expense where file_name = 'weekly-cleaning-plan.pdf'");
+    await page.goto(`/expense/expenses/${id}`);
+    await expect(shown(page).getByTestId('expense-nothing-found')).toContainText('No hemos encontrado datos de una factura en este documento.');
+    await expect(shown(page).getByTestId('expense-form')).toBeVisible();
+    await documentReady(page);
+    await snapAtSizes(page, 'expense-nothing-found');
+  } finally {
     await context.close();
   }
 });

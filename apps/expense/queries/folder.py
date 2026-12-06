@@ -10,9 +10,8 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.expense.documents import shown_name
 from apps.expense.models import Expense
-from apps.expense.queries.expenses import VIEW
+from apps.expense.queries.expenses import VIEW, document_name
 from apps.expense.schemas import FolderIn, FolderOut
 from base.files.names import served
 
@@ -78,13 +77,7 @@ def _file(folder: str, expense: Expense) -> dict:
     _content_type, preview = served(expense.file_key)
     return {
         "path": f"{folder}/{expense.pk}.{extension}",
-        "name": shown_name(
-            issue_date=expense.issue_date,
-            supplier_name=expense.supplier_name,
-            number=expense.number,
-            file_name=expense.file_name,
-            extension=extension,
-        ),
+        "name": document_name(expense),
         "size": expense.file_size,
         "modified": expense.updated_at,
         "content_type": expense.file_type,

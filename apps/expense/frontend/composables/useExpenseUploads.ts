@@ -7,6 +7,7 @@ import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import type { ExpenseRow } from '../operations/expense';
 
 export interface UploadFailure {
+  id: string;
   file: File;
   message: string;
 }
@@ -22,6 +23,7 @@ interface UploadState {
   tracked: Ref<string[]>;
   finished: Ref<string[]>;
   total: Ref<number>;
+  queue: Promise<void>;
 }
 
 function provisional(file: File): ExpenseRow {
@@ -76,26 +78,27 @@ async function sendFile(state: UploadState, file: File, temporary: string): Prom
   } catch (error) {
     removeDraft(state, temporary);
     state.total.value = Math.max(0, state.total.value - 1);
-    state.failures.value.push({ file, message: error instanceof Error ? error.message : String(error) });
+    state.failures.value.push({ id: crypto.randomUUID(), file, message: error instanceof Error ? error.message : String(error) });
   }
 }
 
 async function addFiles(state: UploadState, files: File[]): Promise<void> {
   if (!files.length) return;
   state.total.value += files.length;
-  const additions = files.map((file) => {
+  for (const file of files) {
     const row = provisional(file);
     state.drafts.value.push(row);
-    return { file, id: row.id };
-  });
-  await Promise.all(additions.map(({ file, id }) => sendFile(state, file, id)));
+    // One upload at a time, also across drops, so a batch never trips the server's request limit.
+    state.queue = state.queue.then(() => sendFile(state, file, row.id));
+  }
+  await state.queue;
 }
 
 export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, open: (id: string) => void) {
   const { t } = useBaseI18n();
   const state: UploadState = {
     command: useCommand('expense.expense.upload'), source, open, t, drafts: ref([]), failures: ref([]),
-    actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0),
+    actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0), queue: Promise.resolve(),
   };
   const progress = computed(() => {
     const remaining = state.tracked.value.filter((id) => !state.finished.value.includes(id));
@@ -103,7 +106,7 @@ export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, open: (id:
   });
   watch(source, (rows) => syncBatch(state, rows), { immediate: true });
   async function retry(failure: UploadFailure): Promise<void> {
-    state.failures.value = state.failures.value.filter((candidate) => candidate !== failure);
+    state.failures.value = state.failures.value.filter((candidate) => candidate.id !== failure.id);
     await addFiles(state, [failure.file]);
   }
   return {

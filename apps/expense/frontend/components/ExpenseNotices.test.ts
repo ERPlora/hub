@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
 import { mountExpense } from '../__tests__/mount-expense';
+import type { ExpenseDetail } from '../operations/expense';
 import ExpenseNotices from './ExpenseNotices.vue';
 
 describe('ExpenseNotices', () => {
@@ -17,6 +18,33 @@ describe('ExpenseNotices', () => {
     const notices = mounted.wrapper.findAllComponents(InlineFeedback);
     expect(notices[0].props('heading')).toBe(heading);
     expect(notices[0].text()).toContain('by hand');
+  });
+
+  const NOTHING_READ = {
+    status: 'to_review', reading_failure: '', supplier_name: '', supplier_tax_id: '', number: '', issue_date: null,
+    total: 0, category: '',
+  } as const;
+
+  it('says plainly when a finished reading found no invoice data', async () => {
+    const mounted = await mountExpense(ExpenseNotices, {
+      locale: 'es', props: { expense: expenseDetail({ ...NOTHING_READ, vat_breakdown: [] }) },
+    });
+    const notice = mounted.wrapper.get('[data-testid="expense-nothing-found"]');
+    expect(notice.text()).toContain('No hemos encontrado datos de una factura en este documento.');
+    expect(notice.text()).toContain('Puedes rellenarlo a mano.');
+  });
+
+  it.each([
+    ['still being read', { status: 'reading' }],
+    ['a failed reading', { reading_failure: 'unreadable' }],
+    ['a supplier was read', { supplier_name: 'Iberdrola' }],
+    ['a total was read', { total: 1210 }],
+    ['a VAT line was read', { vat_breakdown: [{ base: 1000, rate: '21.00', tax: 210 }] }],
+  ] as [string, Partial<ExpenseDetail>][])('keeps that notice away when %s', async (_case, fields) => {
+    const mounted = await mountExpense(ExpenseNotices, {
+      props: { expense: expenseDetail({ ...NOTHING_READ, vat_breakdown: [], ...fields }) },
+    });
+    expect(mounted.wrapper.find('[data-testid="expense-nothing-found"]').exists()).toBe(false);
   });
 
   it('offers Read again only when waiting may mend the failure', async () => {

@@ -35,8 +35,8 @@ describe('ExpenseStats', () => {
       ['Expenses this month', '€1,000.00'],
     ]);
     expect(cards.map((card) => card.props('to'))).toEqual([
-      { path: '/expense', query: { status: 'to_review' } },
-      { path: '/expense', query: { status: 'confirmed', paid: 'false' } },
+      { path: '/expense', query: { status: 'to_review', period: 'all' } },
+      { path: '/expense', query: { status: 'confirmed', paid: 'false', period: 'all' } },
       { path: '/expense', query: { status: 'confirmed', date_from: '2026-12-01', date_to: '2026-12-31' } },
     ]);
   });

@@ -49,4 +49,53 @@ describe('useExpenseUploads', () => {
     expect(mounted.wrapper.vm.uploads.failures.value).toHaveLength(1);
     expect(mounted.wrapper.vm.uploads.failures.value[0].message).toContain('Too large');
   });
+
+  it('removes the failure after its retry is accepted', async () => {
+    const { mounted } = await setup();
+    mounted.answer(429, { error: { code: 'base.rate_limited', message: 'Too many requests' } });
+    await mounted.wrapper.get('[data-testid="send"]').trigger('click');
+    await flush();
+    const failure = mounted.wrapper.vm.uploads.failures.value[0];
+    mounted.answer(200, { expense: expenseDetail({ status: 'reading' }), existing: false });
+    await mounted.wrapper.vm.uploads.retry(failure);
+    await flush();
+    expect(mounted.wrapper.vm.uploads.failures.value).toEqual([]);
+  });
+
+  it('uploads four files one at a time and in their chosen order', async () => {
+    const { mounted } = await setup();
+    const waiting: { name: string; resolve: (response: Response) => void }[] = [];
+    mounted.net.onApi(({ init }) => {
+      const body = JSON.parse(String(init.body)) as { name: string };
+      return new Promise<Response>((resolve) => waiting.push({ name: body.name, resolve }));
+    });
+    const files = ['one.pdf', 'two.pdf', 'three.pdf', 'four.pdf'].map((name) => new File(['%PDF-1.4'], name));
+    const sending = mounted.wrapper.vm.uploads.upload(files);
+    await flush();
+    expect(waiting.map(({ name }) => name)).toEqual(['one.pdf']);
+    for (let index = 0; index < files.length; index += 1) {
+      waiting[index].resolve(Response.json({ expense: expenseDetail({ id: `e${index + 1}`, status: 'reading' }), existing: false }));
+      await flush();
+      expect(waiting.map(({ name }) => name)).toEqual(files.slice(0, index + 2).map((file) => file.name));
+    }
+    await sending;
+  });
+
+  it('keeps a second drop waiting until the first one has been sent', async () => {
+    const { mounted } = await setup();
+    const waiting: { name: string; resolve: (response: Response) => void }[] = [];
+    mounted.net.onApi(({ init }) => {
+      const body = JSON.parse(String(init.body)) as { name: string };
+      return new Promise<Response>((resolve) => waiting.push({ name: body.name, resolve }));
+    });
+    const first = mounted.wrapper.vm.uploads.upload([new File(['%PDF-1.4'], 'first.pdf')]);
+    const second = mounted.wrapper.vm.uploads.upload([new File(['%PDF-1.4'], 'second.pdf')]);
+    await flush();
+    expect(waiting.map(({ name }) => name)).toEqual(['first.pdf']);
+    waiting[0].resolve(Response.json({ expense: expenseDetail({ id: 'e1', status: 'reading' }), existing: false }));
+    await flush();
+    expect(waiting.map(({ name }) => name)).toEqual(['first.pdf', 'second.pdf']);
+    waiting[1].resolve(Response.json({ expense: expenseDetail({ id: 'e2', status: 'reading' }), existing: false }));
+    await Promise.all([first, second]);
+  });
 });

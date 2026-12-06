@@ -23,6 +23,7 @@ describe('SupplierList', () => {
     expect(s.prop('loading')).toBe(true);
     await s.result('expense.supplier.list', PAGE);
     expect(s.prop<{ key: string }[]>('columns').map((column) => column.key)).toEqual(['name', 'tax_id', 'expense_count']);
+    expect(s.prop('views')).toEqual(['table', 'cards']);
     expect(s.wrapper.text()).toContain('Iberdrola');
     expect(s.wrapper.text()).toContain('3');
   });
@@ -67,6 +68,22 @@ describe('SupplierList', () => {
     const tax = s.wrapper.get('[data-testid="expense-supplier-tax-id"]');
     expect((tax.element as HTMLElement & { errorText?: string }).errorText).toBe('There is already a supplier with that tax ID.');
     expect(s.wrapper.getComponent(FormModal).props('open')).toBe(true);
+  });
+
+  it('marks an empty rejected name and shows its reason under that field', async () => {
+    const s = await setup();
+    await s.result('expense.supplier.list', PAGE);
+    s.table().vm.$emit('rowClick', SUPPLIER);
+    await flush();
+    s.answerBy({
+      '/api/expense/suppliers/update': [422, { error: { code: 'invalid_payload', message: 'Check the fields', fields: { name: 'Fill in the supplier name.' } } }],
+    });
+    await s.wrapper.getComponent(FormModal).vm.$emit('submit');
+    await flush();
+    const name = s.wrapper.get('[data-testid="expense-supplier-name"]');
+    expect((name.element as HTMLElement & { errorText?: string }).errorText).toBe('Fill in the supplier name.');
+    expect(name.classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
+    expect(name.attributes('aria-invalid')).toBe('true');
   });
 
   it('offers no editor to a read-only person', async () => {

@@ -12,7 +12,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints
 
-from apps.invoice.revenue_periods import RevenuePeriod
+from apps.invoice.schemas.revenue import Period
 from base.schemas.assistant import names
 from base.schemas.files import FILE_UPLOAD_BASE64_MAX, FilePreview
 from base.sensitive import BUSINESS_TOTALS
@@ -231,12 +231,20 @@ SupplierPage = Page[SupplierOut]
 # ── Balance ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
+#: What the balance's period is, for its input and its answers.
+PERIOD = (
+    "The period, on the business's calendar and by each document's issue date: this_month, last_month, this_quarter "
+    "or this_year (this month by default), or a given month as YYYY-MM (2026-03), quarter as YYYY-Q1 to YYYY-Q4 "
+    "(2026-Q1), half-year as YYYY-H1 or YYYY-H2 (2026-H1, the first half) or year as YYYY (2025), also past ones."
+)
+
+
 class BalanceIn(Schema):
-    period: RevenuePeriod = Field("this_month", description="This month, last month, this quarter or this year.")
+    period: Period = Field("this_month", description=PERIOD)
 
 
 class BalanceOut(Schema):
-    period: RevenuePeriod
+    period: Period = Field(description=PERIOD)
     date_from: dt.date
     date_to: dt.date
     income: int | None = total("What was invoiced, without VAT, in cents.")
@@ -267,7 +275,7 @@ class DueOut(Schema):
 
 
 class BreakdownOut(Schema):
-    period: RevenuePeriod
+    period: Period = Field(description=PERIOD)
     date_from: dt.date
     date_to: dt.date
     categories: list[CategoryAmountOut]

@@ -6,8 +6,8 @@ The turn goes to ``POST /internal/assistant/chat`` (``saas`` ``assistant/interna
 ``/internal`` call (``base.signing``) and naming the business by its host. erplora.com counts it in the same monthly
 messages as the chat (the first round is one message; a round that answers its tools with the ``continuation`` it got
 costs none, and so does the first round of the work of a call the chat asked for, which names it with ``ForCall``) and
-keeps nothing of it. ``fill`` offers one tool and obliges the model to answer with it (``tool_choice``): data of a
-fixed shape.
+keeps nothing of it. ``fill`` offers one tool and obliges the model to answer with it (``tool_choice``): data of a fixed
+shape.
 
 A failure the SaaS says waiting may mend (``retriable``, a 5xx without a word, a rate limit, a door not reached) is
 tried again after ``PAUSES`` (three tries in all); anything else is final. Retrying a turn never repeats a read or an

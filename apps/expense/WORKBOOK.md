@@ -13,7 +13,8 @@ Gastos guarda lo que el negocio **recibe** de sus proveedores: las **facturas** 
 gestor) y los **tiques** (la gasolina, la ferretería). Se suelta el PDF o se hace una foto; el programa
 lee el documento y propone sus datos; la persona los revisa junto al documento y confirma. Con lo
 confirmado y lo facturado, el **balance**: lo que entra, lo que sale, el IVA que saldrá a pagar y lo que
-se debe a los proveedores, por mes, trimestre o año.
+se debe a los proveedores, por mes, trimestre, semestre o año, también de periodos pasados, y siempre
+por la fecha de emisión de cada documento.
 
 - Cada documento crea al momento un gasto **«Leyendo»**; el programa lo lee aparte, sin que la persona
   espere, y lo deja **«Por revisar»** con los datos propuestos.
@@ -82,7 +83,8 @@ La lista de los proveedores (nombre, NIF y cuántos gastos tienen) y su ficha, d
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
 ### Balance
-Periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año». Cifras: Ingresos, Gastos, Resultado,
+Periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año», o un mes, un trimestre, un semestre o
+un año concretos, también pasados; todo cuenta por la fecha de emisión. Cifras: Ingresos, Gastos, Resultado,
 IVA repercutido, IVA soportado, IVA a pagar (o, si sale a favor, IVA a compensar), como
 estimación, y Pendiente de pagar a proveedores. Debajo, los
 gastos por categoría y los próximos vencimientos.
@@ -285,7 +287,9 @@ Actor: propietario, administrador, responsable, gestoría
 Pantalla: Gastos
 Pasos:
 1. Abre **Gastos**: la lista, del más reciente al más antiguo, 50 por página (hasta 100).
-2. Pulsa «Por revisar» para ver solo la cola, o busca y filtra.
+2. Pulsa «Por revisar» para ver solo la cola, o busca y filtra. Las fechas filtran por la fecha de
+   emisión del documento, nunca por la de subida ni la de confirmación: se puede elegir un mes, un
+   trimestre, un semestre o un año, también pasados.
 3. Toca un gasto para abrirlo.
 Entra: los gastos del negocio.
 Sale: nada guardado.
@@ -311,9 +315,13 @@ Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Balance
 Pasos:
-1. Abre **Balance** y elige el periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año».
+1. Abre **Balance** y elige el periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año», o un
+   mes, un trimestre (del primero al cuarto), un semestre (el primero o el segundo) o un año concretos,
+   también de años pasados.
 2. Mira las cifras, los gastos por categoría y los próximos vencimientos.
-Entra: los ingresos de Facturación (INVOICE-F45) y los gastos confirmados por su fecha.
+Entra: los ingresos de Facturación del mismo periodo (INVOICE-F45, INVOICE-F46) y los gastos confirmados
+por su fecha de emisión, nunca por la de subida ni la de confirmación: una factura de marzo confirmada en
+diciembre cuenta en marzo, en el primer trimestre, en el primer semestre y en su año.
 Sale: nada guardado. Las cifras:
 - Ingresos: los de Facturación del periodo, sin IVA.
 - Gastos: de cada factura confirmada, sus bases; de cada tique confirmado, su total, porque su IVA no se
@@ -357,8 +365,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: el asistente
 Pasos:
-1. Pregunta al asistente, por ejemplo «¿cuánto he gastado este trimestre?», «¿qué facturas tengo por
-   revisar?» o «¿qué le debo a mis proveedores?».
+1. Pregunta al asistente, por ejemplo «¿cuánto he gastado este trimestre?», «¿cuánto gasté en el primer
+   semestre de 2026?», «¿qué facturas tengo por revisar?» o «¿qué le debo a mis proveedores?».
 2. Pide un cambio, por ejemplo «marca como pagada la factura de Iberdrola de marzo»: el asistente enseña
    la tarjeta y lo hace al decirle que sí.
 Entra: los gastos, los proveedores y el balance que la persona puede ver.

@@ -10,6 +10,22 @@
     "detail": {
       "title": "Revisar gasto"
     },
+    "period": {
+      "type": "Tipo de periodo",
+      "month": "Mes",
+      "quarter": "Trimestre",
+      "half": "Semestre",
+      "year": "Año",
+      "all": "Todas las fechas",
+      "previous": "Periodo anterior",
+      "next": "Periodo siguiente",
+      "quarter1": "1.er trimestre de {year}",
+      "quarter2": "2.º trimestre de {year}",
+      "quarter3": "3.er trimestre de {year}",
+      "quarter4": "4.º trimestre de {year}",
+      "half1": "1.er semestre de {year}",
+      "half2": "2.º semestre de {year}"
+    },
     "stats": {
       "review": "Por revisar",
       "pending": "Pendientes de pago",
@@ -20,6 +36,7 @@
       "search": "Buscar gastos",
       "loadError": "No se pudieron cargar los gastos",
       "emptyHeading": "Todavía no hay gastos",
+      "emptyPeriodHeading": "No hay gastos en este periodo",
       "emptyMessage": "Sube un PDF o una imagen, o haz una foto.",
       "noResultsHeading": "Sin resultados",
       "noResultsMessage": "Ningún gasto coincide con la búsqueda o los filtros.",
@@ -48,7 +65,8 @@
       "receipt": "Tique",
       "all": "Todos",
       "yes": "Sí",
-      "no": "No"
+      "no": "No",
+      "amountsFailed": "No se pudieron cargar la base y el IVA"
     },
     "categories": {
       "goods": "Género y materiales",
@@ -118,11 +136,6 @@
       "saved": "Proveedor guardado"
     },
     "balance": {
-      "period": "Periodo del balance",
-      "this_month": "Este mes",
-      "last_month": "Mes pasado",
-      "this_quarter": "Este trimestre",
-      "this_year": "Este año",
       "income": "Ingresos",
       "expenses": "Gastos",
       "result": "Resultado",
@@ -146,6 +159,7 @@
       "noPermissionBody": "El balance está oculto, no vale cero."
     },
     "panel": {
+      "result": "Resultado del mes",
       "monthSummary": "Ingresos {income} · Gastos {expenses}",
       "review": "{n} por revisar",
       "payable": "Pendiente de pagar: {amount}"
@@ -158,6 +172,8 @@
       "tooLarge": "El documento es demasiado grande para leerlo",
       "unreadable": "No se pudo leer el documento",
       "unavailable": "El asistente no contestó",
+      "nothingFound": "No hemos encontrado datos de una factura en este documento.",
+      "fillByHand": "Puedes rellenarlo a mano.",
       "readAgain": "Volver a leer",
       "viewPlans": "Ver planes",
       "duplicate": "Posible duplicado",
