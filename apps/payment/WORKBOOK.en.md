@@ -82,7 +82,7 @@ funnel filters by date, amount and status. Each row offers the step that is due:
 one.
 
 #### Payments table
-<!-- from WORKBOOK.md sha256:e9d9679e6f7a -->
+<!-- from WORKBOOK.md sha256:619e518b5433 -->
 
 A table with the columns **Reference**, **Date**, **Beneficiary**,
 **Amount** and **Status** (and **Method**, which waits under the opened row until the column picker puts it in the

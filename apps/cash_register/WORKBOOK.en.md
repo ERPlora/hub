@@ -90,7 +90,7 @@ Tap **Open session** to start the shift with the money in the drawer. In the row
 report to print.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:42e070c49efa -->
+<!-- from WORKBOOK.md sha256:987d3bd3271b -->
 Menu **Cash register**. At the top, the title "Cash register" and the "Open session" button (off while a
 session is open: "There is already an open cash session. Close it before opening another one."). Below,
 the cash figures: "Current session" and "Recent discrepancies" (CASH_REGISTER-F12; the same figures also show
@@ -137,7 +137,7 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:1fe2c3c014ef -->
+<!-- from WORKBOOK.md sha256:a8c2c37016cb -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow. Title
 "Session detail · S-…". A summary
 in two columns: Status, Drawer, Opened (when and by whom), Closed (when and by whom, or "Closed by
