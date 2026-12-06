@@ -69,7 +69,8 @@ test.afterAll(async ({ browser }) => {
 async function switchTo(page: Page, on: boolean): Promise<void> {
   const toggle = shown(page).getByTestId('combo-publish-toggle');
   await expect(toggle).toBeEnabled();
-  const saved = page.waitForResponse((response) => response.url().endsWith('/api/combo/combos/set_published'));
+  const path = on ? '/api/combo/combos/publish' : '/api/combo/combos/unpublish';
+  const saved = page.waitForResponse((response) => response.url().endsWith(path));
   await toggle.click();
   expect((await saved).status()).toBe(200);
   await expect(toggle).toHaveJSProperty('checked', on);

@@ -617,7 +617,7 @@ it since, like everything it no longer has.
 Involved: BASE-F114, INVENTORY-F01, INVENTORY-F34, COMBO-F02, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F12, COMBO-F13, COMBO-F14, COMBO-F16
 
 ### COMBO-F16 Publish a menu online
-<!-- from WORKBOOK.md sha256:745a3884320c -->
+<!-- from WORKBOOK.md sha256:0b71d6bedc60 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -629,9 +629,9 @@ Steps:
 4. To stop showing it, turn the switch off: it stops showing on the page as soon as the page is opened again. With no
    menu published, the address answers as a page that does not exist.
 5. Through the assistant, "publish the menu of the day online" or "take the kids' menu off the internet" comes in a
-   one-tap card, like the switch: "Change in Menus and combos" with the menu and how "Published online" is left, and
-   it is confirmed with "Run", without typing anything.
-In: the menu (by id or by name) and whether it is left published.
+   one-tap card, like the switch: "Publish" or "Unpublish" in Menus and combos, with the menu, and it is confirmed with
+   "Run", without typing anything.
+In: the menu (by id or by name); publishing it and taking it off the page are two actions.
 Out: the menu changed (announces: menu changed). A new menu is born unpublished.
 If it fails: the switch goes back to how it was and the reason shows below ("That menu does not exist in this
 business." if someone else withdrew it). A published menu the till does not offer (it is not on sale, or the "Not on
@@ -718,14 +718,15 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | The menus page: the business's name and logo and the published menus the till offers, with their courses and their available choices; with no menu published, 404 as a page that does not exist. It is no tool of the assistant and has no route in the API: the page asks for it, through the public door | anyone, without a session | F17 | `combo.public.menu` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:d2844b0c6e12 -->
+<!-- from WORKBOOK.md sha256:c9a5af588987 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Creates a menu | manage | F02 | `combo.combo.create` |
 | Changes a menu (only what is sent) | manage | F03 | `combo.combo.update` |
 | Puts a menu on sale or takes it off the till, changing nothing else | manage | F03 | `combo.combo.set_active` |
-| Publishes a menu on the menus page or takes it off it, changing nothing else | manage | F16 | `combo.combo.set_published` |
+| Publishes a menu on the menus page, changing nothing else | manage | F16 | `combo.combo.publish` |
+| Takes a menu off the menus page, changing nothing else | manage | F16 | `combo.combo.unpublish` |
 | Withdraws a menu with its courses and choices | manage | F04 | `combo.combo.delete` |
 | Adds a course (at the end) | manage | F05 | `combo.group.create` |
 | Changes a course (only what is sent) | manage | F05 | `combo.group.update` |

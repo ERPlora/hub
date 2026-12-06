@@ -50,8 +50,9 @@ COMMANDS = {
     "combo.combo.upload_image",
     # On sale or off the till, one tap on the assistant's card (hub#2216).
     "combo.combo.set_active",
-    # On the menus' public page or off it, one tap too (COMBO-F16).
-    "combo.combo.set_published",
+    # On the menus' public page or off it, one tap too (COMBO-F16), as the website publishes and unpublishes.
+    "combo.combo.publish",
+    "combo.combo.unpublish",
     # A menu, and a course, made again from a separate copy (BASE-F114, COMBO-F15).
     "combo.combo.recover",
     "combo.group.recover",
@@ -75,7 +76,8 @@ CHECKED_BY_THE_MENU = {
     "combo.combo.delete",
     "combo.combo.set_active",
     "combo.combo.set_image",
-    "combo.combo.set_published",
+    "combo.combo.publish",
+    "combo.combo.unpublish",
     "combo.combo.update",
     "combo.group.reorder",
 }

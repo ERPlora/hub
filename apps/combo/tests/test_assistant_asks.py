@@ -34,7 +34,8 @@ WRITES = {
     "combo.combo.delete",
     "combo.combo.set_image",
     "combo.combo.set_active",
-    "combo.combo.set_published",
+    "combo.combo.publish",
+    "combo.combo.unpublish",
     "combo.group.create",
     "combo.group.update",
     "combo.group.delete",
@@ -76,7 +77,8 @@ OWN_WORDS = [
     ("combo.combo.delete", "el de Navidad no vuelve, quítalo del todo"),
     ("combo.combo.set_image", "para el de invierno quiero el dibujo del cocido"),
     ("combo.combo.set_active", "el menú de verano, que no se venda más por ahora"),
-    ("combo.combo.set_published", "que la gente vea el vegano desde el móvil"),
+    ("combo.combo.publish", "que la gente vea el vegano desde el móvil"),
+    ("combo.combo.unpublish", "el infantil, que ya no lo vea nadie en internet"),
     ("combo.group.create", "al infantil le hace falta un plato más: el postre"),
     ("combo.group.update", "deja que elijan dos entrantes"),
     ("combo.group.delete", "el vegano se queda sin postre"),
@@ -100,12 +102,12 @@ def test_menus_and_combos_is_listed_so_layer_1_sweeps_every_ask_of_it():
     assert "combo" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
 
 
-def test_combo_offers_its_twenty_tools():
-    """Menus and combos' tools are its twenty operations (``AI``, never ``INTERNAL``): a silent drop of a tool fails.
+def test_combo_offers_its_twenty_one_tools():
+    """Menus and combos' tools are its twenty-one operations (``AI``, never ``INTERNAL``): a silent drop of a tool fails.
     The upload of a photo of its own (the form's file) and the reaction to Inventory's deletion are none."""
     tools = {name for name, op in registry.items() if op.app_label == "combo" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
-    assert len(tools) == 20
+    assert len(tools) == 21
     assert WRITES < tools
     assert not {"combo.combo.upload_image", "combo.option.drop_product"} & tools
 
@@ -171,7 +173,8 @@ OWN_WORDS_EN = [
     ("combo.combo.resolve", "how much would the tasting one come to with steak?"),
     ("combo.combo.set_image", "for the summer one use the paella drawing"),
     ("combo.combo.set_active", "stop selling the summer one for now"),
-    ("combo.combo.set_published", "stop showing the kids' one to customers online"),
+    ("combo.combo.publish", "customers should see the vegan one on the internet"),
+    ("combo.combo.unpublish", "stop showing the kids' one to customers online"),
     ("combo.combo.suggest_image", "what would suit the summer one?"),
     ("combo.combo.update", "bring the kids' one down to 8.50"),
     ("combo.group.create", "the kids' one needs one more: dessert"),

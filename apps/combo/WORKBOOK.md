@@ -605,10 +605,10 @@ Pasos:
    que ve el cliente. Es la misma para todos los menús: cada menú publicado sale en ella.
 4. Para dejar de enseñarlo, desactiva el interruptor: deja de salir en la página en cuanto se vuelve a abrir. Sin
    ningún menú publicado, la dirección responde como una página que no existe.
-5. Por el asistente, «publica el menú del día en la web» o «quita el menú infantil de internet» sale en una tarjeta de
-   un solo toque, como el interruptor: «Cambiar en Menús y combos» con el menú y cómo queda «Publicado en internet», y
-   se confirma con «Ejecutar», sin escribir nada.
-Entra: el menú (por id o por nombre) y si queda publicado.
+5. Por el asistente, «publica el menú del día en la web» o «que el menú infantil deje de salir en internet» sale en una
+   tarjeta de un solo toque, como el interruptor: «Publicar» o «Despublicar» en Menús y combos, con el menú, y se
+   confirma con «Ejecutar», sin escribir nada.
+Entra: el menú (por id o por nombre); publicarlo o quitarlo de la página son dos acciones.
 Sale: el menú cambiado (avisa: menú cambiado). Un menú nuevo nace sin publicar.
 Si falla: el interruptor vuelve a como estaba y el motivo sale debajo («Ese menú no existe en este negocio.» si otro lo
 retiró). Un menú publicado que el TPV no ofrece (no está a la venta, o el aviso «Todavía no sale en el TPV» dice qué le
@@ -698,7 +698,8 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Crea un menú | gestionar | F02 | `combo.combo.create` |
 | Cambia un menú (solo lo enviado) | gestionar | F03 | `combo.combo.update` |
 | Pone un menú a la venta o lo quita del TPV, sin cambiar nada más | gestionar | F03 | `combo.combo.set_active` |
-| Publica un menú en la página de los menús o lo quita de ella, sin cambiar nada más | gestionar | F16 | `combo.combo.set_published` |
+| Publica un menú en la página de los menús, sin cambiar nada más | gestionar | F16 | `combo.combo.publish` |
+| Quita un menú de la página de los menús, sin cambiar nada más | gestionar | F16 | `combo.combo.unpublish` |
 | Retira un menú con sus platos y elecciones | gestionar | F04 | `combo.combo.delete` |
 | Añade un plato (al final) | gestionar | F05 | `combo.group.create` |
 | Cambia un plato (solo lo enviado) | gestionar | F05 | `combo.group.update` |
@@ -875,7 +876,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   (`ai=INTERNAL`, sin API): dos que solo nombran un registro en la tarjeta del asistente, `combo.option.get` (hub#561) y
   `combo.group.get` (hub#669), y dos que comprueban antes de su tarjeta lo que nombra una elección nueva,
   `combo.option.check` y `combo.option.bulk_check` (hub#2213); el modelo lee los platos y las elecciones con su menú.
-- **Asks del asistente** (hub#1091): las 20 herramientas dicen lo que una persona escribe para pedir cada una, en `en`
+- **Asks del asistente** (hub#1091): las 21 herramientas dicen lo que una persona escribe para pedir cada una, en `en`
   y `es` (`combo` está en `LIVE_ASSISTANT_ASKS_REQUIRED` y `base/tests/test_assistant_asks.py` exige que cada frase
   traiga su herramienta entre las diez primeras, por rol). Sin ellos, «ordena las opciones de…» ofrecía antes cambiar el
   menú, la elección o una impresora que reordenar, y el modelo borraba las elecciones y las creaba de nuevo.
@@ -927,9 +928,11 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   cerradas de sus escrituras (cómo se vende el menú) ya llevan su etiqueta en `en` + `es` por los `choices` del
   modelo.
 - **La página de los menús** (F16, F17): `Combo.is_published` (migración `0004_combo_is_published`, falso de partida y
-  con `db_default`, para que un proceso con el código anterior siga creando menús) lo cambia `combo.combo.set_published`,
-  que es `combo.combo.update` con ese dato solo, como `set_active`: mismas reglas y mismo aviso, riesgo normal y tarjeta
-  de un toque. Su respuesta dice cómo queda el menú (a la venta, publicado y si sale en el TPV) y la dirección de la
+  con `db_default`, para que un proceso con el código anterior siga creando menús) lo cambian `combo.combo.publish` y
+  `combo.combo.unpublish`, una pareja como la de Página web (`website.site.publish` y `unpublish`); cada una es
+  `combo.combo.update` con ese dato solo, como `set_active`: mismas reglas y mismo aviso, riesgo normal y tarjeta de un
+  toque. No es un `set_*`: «pon … en el menú» es poner otra vez una app en el menú lateral (`base.app.enable`), y una
+  acción `set` de un menú se ponía delante. Su respuesta dice cómo queda el menú (a la venta, publicado y si sale en el TPV) y la dirección de la
   página, sin sus platos (`ComboPublishedOut`). La página la da la puerta pública de `base` (`base/public_door.py`): `public_pages = {"menu":
   "combo.public"}` en `apps.py`, y quien la abre tiene `combo.public` y nada más. La puerta sirve siempre el mismo HTML
   y su lectura, `combo.public.menu` (`queries/public.py`, `ai=INTERNAL`, sin ruta), responde 404 `not_found` sin ningún

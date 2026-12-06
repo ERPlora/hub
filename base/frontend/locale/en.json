@@ -1641,6 +1641,12 @@
               "disconnect": "Disconnect the number"
             }
           },
+          "website": {
+            "site": {
+              "publish": "Publish the website",
+              "unpublish": "Take the website offline"
+            }
+          },
           "redsys": {
             "payment": {
               "mark_paid": "Mark as paid",

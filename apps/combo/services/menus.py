@@ -107,7 +107,7 @@ def create_combo(ctx: OperationContext, data: ComboIn) -> dict:
         "description": "Change a menu: name, kitchen name, closed price, how it is sold, tax category or order. Only "
         "the fields sent change. Changing how it is sold or its tax category changes how it is billed. To put it on "
         "sale or take it off the till and change nothing else, combo.combo.set_active; to show it online or take it "
-        "off, combo.combo.set_published.",
+        "off, combo.combo.publish and combo.combo.unpublish.",
         "risk": "high",
         "check": "combo.combo.get",
         "asks": {

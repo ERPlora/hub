@@ -1,5 +1,6 @@
 """Publishing a menu on the menus' public page or taking it off (COMBO-F16): a switch of the menu builder that saves on
-the spot, and one tap on the assistant's card, like putting it on sale."""
+the spot, and one tap on the assistant's card, like putting it on sale. As the website does, publishing and taking off
+are two writes, «publish» and «unpublish»."""
 
 import pytest
 from live import assistant as shared
@@ -14,10 +15,15 @@ from base.tests import test_assistant_asks as asks
 
 from .conftest import HUB_DB, ctx_for, make_combo, run
 
-SET_PUBLISHED = "combo.combo.set_published"
-#: What an owner asks the assistant for, in each language.
-PUBLISH = ("publica el menú del día en la web", "es")
-TAKE_OFF = ("take the kids' menu off the internet", "en")
+PUBLISH = "combo.combo.publish"
+UNPUBLISH = "combo.combo.unpublish"
+#: What an owner asks the assistant for, in each language: none of the tools' asks.
+ASKED = [
+    (PUBLISH, "publica el menú del día en la web", "es"),
+    (PUBLISH, "show the kids' menu to people on the web", "en"),
+    (UNPUBLISH, "que el menú del día deje de salir en internet", "es"),
+    (UNPUBLISH, "take the kids' menu off the internet", "en"),
+]
 
 pytestmark = HUB_DB
 
@@ -34,32 +40,35 @@ def test_a_new_menu_is_not_published_until_the_business_says_so():
 
 def test_a_menu_is_published_and_taken_off_and_nothing_else_of_it_changes():
     combo = make_combo("Menu of the day", price=1350, kitchen_name="MENU", sort_order=3)
-    on = run(SET_PUBLISHED, {"combo": "menu of the day", "is_published": True}, ctx_for(actor="ana"))
+    on = run(PUBLISH, {"combo": "menu of the day"}, ctx_for(actor="ana"))
     combo.refresh_from_db()
     assert (on.is_published, combo.is_published, combo.updated_by) == (True, True, "ana")
     assert (combo.name, combo.price, combo.kitchen_name, combo.sort_order, combo.is_active) == (
         "Menu of the day", 1350, "MENU", 3, True,
     )
-    assert run(SET_PUBLISHED, {"id": str(combo.id), "is_published": False}).is_published is False
+    assert run(UNPUBLISH, {"id": str(combo.id)}).is_published is False
     assert updated() == [{"id": str(combo.id), "name": "Menu of the day"}] * 2
 
 
-def test_saying_what_it_already_is_changes_nothing():
-    make_combo("Menu of the day")
-    run(SET_PUBLISHED, {"combo": "Menu of the day", "is_published": False})
+@pytest.mark.parametrize("write", [PUBLISH, UNPUBLISH])
+def test_saying_what_it_already_is_changes_nothing(write):
+    make_combo("Menu of the day", is_published=write == PUBLISH)
+    run(write, {"combo": "Menu of the day"})
     assert updated() == []
 
 
-def test_only_a_manager_publishes_a_menu():
-    make_combo("Menu of the day")
+@pytest.mark.parametrize("write", [PUBLISH, UNPUBLISH])
+def test_only_a_manager_publishes_a_menu_or_takes_it_off(write):
+    make_combo("Menu of the day", is_published=write == UNPUBLISH)
     with pytest.raises(PermissionDenied):
-        run(SET_PUBLISHED, {"combo": "Menu of the day", "is_published": True}, ctx_for("hub_employee"))
-    assert Combo.objects.get().is_published is False
+        run(write, {"combo": "Menu of the day"}, ctx_for("hub_employee"))
+    assert Combo.objects.get().is_published is (write == UNPUBLISH)
 
 
-def test_a_menu_that_is_not_there_is_not_found():
+@pytest.mark.parametrize("write", [PUBLISH, UNPUBLISH])
+def test_a_menu_that_is_not_there_is_not_found(write):
     with pytest.raises(NotFound):
-        run(SET_PUBLISHED, {"combo": "brunch", "is_published": True})
+        run(write, {"combo": "brunch"})
 
 
 def test_the_menus_change_publishes_it_too_when_it_is_sent():
@@ -72,29 +81,26 @@ def test_the_menus_change_publishes_it_too_when_it_is_sent():
 # The assistant's card
 
 
-def card_of(write: str, combo, language: str) -> dict:
-    return assistant.cards.card(get(write), {"id": str(combo.id), "is_published": True}, language, ctx_for())
-
-
-@pytest.mark.parametrize(
-    ("language", "menu", "published"), [("en", "Menu", "Published online"), ("es", "Menú", "Publicado en internet")]
-)
-def test_its_card_is_one_tap_saying_the_menu_and_that_it_goes_online(language, menu, published):
+@pytest.mark.parametrize(("write", "language", "menu"), [(w, "en", "Menu") for w in (PUBLISH, UNPUBLISH)] + [
+    (w, "es", "Menú") for w in (PUBLISH, UNPUBLISH)
+])
+def test_its_card_is_one_tap_naming_the_menu(write, language, menu):
+    """Its verb («Publish», «Unpublish») is the screen's, as every write's (base/tests/test_assistant.py)."""
     combo = make_combo("Menú del día")
-    card = card_of(SET_PUBLISHED, combo, language)
+    card = assistant.cards.card(get(write), {"id": str(combo.id)}, language, ctx_for())
     assert (card["risk"], card["confirm_word"], card["blocked"]) == ("normal", "", False)
-    assert [(field["label"], field["value"]) for field in card["fields"]] == [(menu, "Menú del día"), (published, True)]
+    assert [(field["label"], field["value"]) for field in card["fields"]] == [(menu, "Menú del día")]
     assert shared.confirmed(card, "")
 
 
-@pytest.mark.parametrize(("phrase", "language"), [PUBLISH, TAKE_OFF], ids=["es", "en"])
-def test_the_owners_request_offers_the_switch_ahead_of_the_menus_change(catalog_of, phrase, language):
+@pytest.mark.parametrize(("write", "phrase", "language"), ASKED, ids=[f"{w}-{lang}" for w, _, lang in ASKED])
+def test_the_owners_request_offers_its_write_ahead_of_the_menus_change(catalog_of, write, phrase, language):
     tools = catalog_of(Membership.Role.OWNER, language)
-    place = asks.place_of_no_ask(tools, SET_PUBLISHED, phrase, language)
+    place = asks.place_of_no_ask(tools, write, phrase, language)
     assert place is not None and place <= asks.TOP, place
     assert "combo.combo.update" not in asks.offered_to(tools, phrase, language)[: place - 1]
 
 
-def test_the_menus_change_sends_the_model_to_the_switch_instead_of_offering_it():
+def test_the_menus_change_sends_the_model_to_publishing_instead_of_offering_it():
     description = get("combo.combo.update").ai_spec().description
-    assert SET_PUBLISHED in description
+    assert PUBLISH in description and UNPUBLISH in description

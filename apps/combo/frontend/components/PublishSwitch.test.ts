@@ -37,10 +37,16 @@ describe('PublishSwitch', () => {
     const s = await setup();
     s.answer(200, { ...MENU, is_published: true });
     await ionChecked(s.toggle(), true);
-    expect(s.sent()).toEqual([
-      { method: 'POST', path: '/api/combo/combos/set_published', query: {}, body: { id: 'm1', is_published: true } },
-    ]);
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/combo/combos/publish', query: {}, body: { id: 'm1' } }]);
     expect(s.toggle().checked).toBe(true);
+  });
+
+  it('takes the menu off the page the moment it is switched off', async () => {
+    const s = await setup({ is_published: true });
+    s.answer(200, { ...MENU, is_published: false });
+    await ionChecked(s.toggle(), false);
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/combo/combos/unpublish', query: {}, body: { id: 'm1' } }]);
+    expect(s.toggle().checked).toBe(false);
   });
 
   it('published, it says the page’s address, which opens in another tab', async () => {

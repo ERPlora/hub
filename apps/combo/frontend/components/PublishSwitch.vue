@@ -15,7 +15,10 @@ const props = defineProps<{ menu: ComboViewOut }>();
 
 const session = useSession();
 const canManage = computed(() => session.can('combo.manage'));
-const publish = useCommand('combo.combo.set_published');
+const publish = useCommand('combo.combo.publish');
+const unpublish = useCommand('combo.combo.unpublish');
+const pending = computed(() => publish.pending.value || unpublish.pending.value);
+const error = computed(() => publish.error.value ?? unpublish.error.value);
 const checked = ref(props.menu.is_published);
 
 watch(
@@ -28,8 +31,10 @@ watch(
 async function change(on: boolean): Promise<void> {
   if (on === props.menu.is_published) return;
   checked.value = on;
+  publish.error.value = null;
+  unpublish.error.value = null;
   try {
-    await publish.run({ id: props.menu.id, is_published: on });
+    await (on ? publish : unpublish).run({ id: props.menu.id });
   } catch {
     checked.value = props.menu.is_published; // Said under the switch.
   }
@@ -44,7 +49,7 @@ async function change(on: boolean): Promise<void> {
     <ion-toggle
       data-testid="combo-publish-toggle"
       :checked="checked"
-      :disabled="!canManage || publish.pending.value"
+      :disabled="!canManage || pending"
       label-placement="end"
       justify="start"
       @ion-change="change($event.detail.checked)"
@@ -68,11 +73,11 @@ async function change(on: boolean): Promise<void> {
       {{ $t('combo.publish.hidden') }}
     </p>
     <InlineFeedback
-      v-if="publish.error.value"
+      v-if="error"
       tone="danger"
       data-testid="combo-publish-error"
     >
-      {{ publish.error.value.message }}
+      {{ error.message }}
     </InlineFeedback>
   </div>
 </template>

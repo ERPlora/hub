@@ -32,7 +32,7 @@ def test_publishing_a_menu_answers_how_it_is_left_and_the_address_and_not_its_co
     """What whoever publishes needs to hear: the menu, whether it shows (on sale and on the till) and where; its courses
     and their choices are the builder's to read."""
     combo = make_combo("Menu of the day")
-    published = run("combo.combo.set_published", {"id": str(combo.id), "is_published": True})
+    published = run("combo.combo.publish", {"id": str(combo.id)})
     assert published.model_dump() == {
         "id": combo.id,
         "name": "Menu of the day",
