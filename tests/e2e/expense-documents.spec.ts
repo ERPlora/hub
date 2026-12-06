@@ -3,9 +3,14 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
-import { A, capture, horizontalOverflow, hostPage, psql, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { capture } from './captures';
+import { hostPage, signedInSpanish } from './login';
 import { relayPassAndWait } from './outbox-relay';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import { seededProvider, spend } from './provider-helpers';
 
 const SHOTS = '/tmp/expense-kimi/screenshots';
