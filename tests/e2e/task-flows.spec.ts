@@ -12,6 +12,7 @@ import { rowAction } from './service-helpers';
 import { recordOf } from './staff-helpers';
 import { choose, cleanUp, FLOW_VIEWPORTS, pick, post, rowOf, signedIn, snap, TAG } from './task-helpers';
 import { toastSaying } from './toast-helpers';
+import { openedRow } from './opened-row';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -69,9 +70,10 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await form.locator('[data-testid=task-form-submit]').click();
         await expect(form).toBeHidden();
         // The assignee's column gives way first on a narrow table: the sheet (TASK-F04) shows it.
-        const row = rowOf(page, 'task-tasks', title);
-        await expect(row).toContainText('To Do');
-        await expect(row).toContainText('High');
+        // Its status, priority and due date, in the row or under it where they do not fit (a phone).
+        const row = await openedRow(page, rowOf(page, 'task-tasks', title));
+        await expect(row.getByText('To Do').first()).toBeVisible();
+        await expect(row.getByText('High').first()).toBeVisible();
         await expect(row.locator('[data-testid=task-due]')).toHaveAttribute('aria-label', 'Overdue');
         const created = await find(title);
         expect(created.number).toMatch(/^TSK-\d{8}-\d{4}$/);
@@ -112,7 +114,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       await test.step('TASK-F05 start a task from its row', async () => {
         await rowAction(page, 'task-tasks', task.id, 'start');
         await expect(toastSaying(page, 'Task started')).toBeVisible();
-        await expect(rowOf(page, 'task-tasks', title)).toContainText('In Progress');
+        await expect((await openedRow(page, rowOf(page, 'task-tasks', title))).getByText('In Progress').first()).toBeVisible();
         await snap(page, 'TASK-F05', width);
       });
 
@@ -206,7 +208,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await snap(page, 'TASK-F06', width);
         await sheet.locator('[data-testid=task-sheet-close]').click();
         await expect(sheet).toBeHidden();
-        await expect(rowOf(page, 'task-tasks', renamed)).toContainText('Done');
+        await expect((await openedRow(page, rowOf(page, 'task-tasks', renamed))).getByText('Done', { exact: true }).first()).toBeVisible();
       });
 
       const dated = label('Restock shampoo');
