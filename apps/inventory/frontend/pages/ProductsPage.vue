@@ -395,10 +395,7 @@ async function exportFile(): Promise<void> {
             :src="row.image_url"
             :name="row.name"
           />
-          <span
-            class="inventory-products__name-text"
-            :title="row.name"
-          >{{ row.name }}</span>
+          <span class="inventory-products__name-text">{{ row.name }}</span>
         </span>
       </template>
       <template #stock="{ row }">
@@ -517,9 +514,8 @@ async function exportFile(): Promise<void> {
   min-width: 0;
 }
 .inventory-products__name-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .inventory-products__photo {
   flex: 0 0 auto;

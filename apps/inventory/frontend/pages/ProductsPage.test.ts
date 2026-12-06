@@ -60,8 +60,6 @@ describe('ProductsPage: the list', () => {
     expect(s.testid('inventory-product-photo-p2').text()).toBe('M');
     expect(rowCells(s.wrapper, 'p1')[0], 'the name’s cell, not a column of its own').toBe('Coffee');
     expect(rowCells(s.wrapper, 'p2')[0]).toMatch(/^M\s*Massage$/);
-    // Cut to «…» in a narrow column, the whole name stays on hand.
-    expect(s.rows()[0].find('th [title]').attributes('title')).toBe('Coffee');
   });
 
   describe('on a phone', () => {
