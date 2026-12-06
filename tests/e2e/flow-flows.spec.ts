@@ -16,7 +16,7 @@ import { pickTime } from './date-time-fields';
 import { asSpanishOwner, flowFlowsAroundTheFile, fromCards, inSpanishEditor, search, TAG } from './flow-flows-helpers';
 import { choose, confirmDialog, filterList, idFromUrl, signedIn } from './flow-helpers';
 import { A, api, shot, shown } from './helpers';
-import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
+import { expectInOpenedRow, expectRowShows, ONE_LOOK, openedRow } from './opened-row';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { rowAction } from './service-helpers';
 import { pick } from './task-helpers';
@@ -284,11 +284,12 @@ for (const viewport of VIEWPORTS) {
       await rowAction(page, 'flow-list', flowId, 'duplicate');
       await shown(page).locator('[data-testid=flow-list-search] input').fill(stamp);
       const copy = shown(page).locator('[data-testid=flow-list-row]', { hasText: `Copy of ${name}` });
-      await expect(copy).toContainText('Paused');
+      const copyId = await copy.getAttribute('data-id');
+      // Paused, in the row or, on a phone, under it.
+      await expectRowShows(page, 'flow-list', copyId!, 'Paused');
       await snap('FLOW-F06');
 
       // FLOW-F07: deleted, asked first.
-      const copyId = await copy.getAttribute('data-id');
       await rowAction(page, 'flow-list', copyId!, 'delete');
       await confirmDialog(page, `Delete “Copy of ${name}”?`, () => snap('FLOW-F07'));
       await expect(copy).toHaveCount(0);
