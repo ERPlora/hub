@@ -6,6 +6,7 @@ import type { DraftLine } from '../components/lines';
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { type TakenCustomer, useSheetProposals } from '../composables/useSheetProposals';
 import type { SheetBlock } from '../lib/sheetBlocks';
+import { PAGE_CALL } from './page-tools';
 import { say } from './sheet';
 
 export const EUR = { currency: 'EUR', decimals: 2 };
@@ -25,6 +26,6 @@ export interface QuoteCustomer {
 /** The proposals of a sheet with `lines` and `blocks` (and a quote's `customer`); `propose` runs the assistant's tool on it. */
 export function sheetProposals(lines: Ref<DraftLine[]>, blocks: Ref<SheetBlock[]> = ref([{ uid: 1, kind: 'lines' }]), customer?: QuoteCustomer) {
   const proposals = useSheetProposals({ lines: { lines, money: ref(EUR), defaultRate: ref('21') }, blocks, ...(customer ? { customer } : {}) }, { t: say, locale: () => 'en' });
-  const propose = (args: Record<string, unknown>) => proposals.tool.run(args, new AbortController().signal);
+  const propose = (args: Record<string, unknown>) => proposals.tool.run(args, new AbortController().signal, PAGE_CALL);
   return { proposals, propose };
 }

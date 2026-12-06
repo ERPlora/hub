@@ -1,4 +1,4 @@
-import { type AssistantPageTool, useAssistantPageTools } from '@erplora/ui/components';
+import { type AssistantPageTool, type PageCall, useAssistantPageTools } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 import { computed, onMounted, shallowRef } from 'vue';
@@ -40,12 +40,14 @@ export function useNotebookTools(options: Options) {
     }
   }
 
-  async function run(args: Record<string, unknown>, signal: AbortSignal): Promise<string> {
+  // The chat's call goes with the block: its calculation on the Hub then counts in the message the chat already spent.
+  async function run(args: Record<string, unknown>, signal: AbortSignal, call: PageCall): Promise<string> {
     if (signal.aborted) return 'Stopped.';
     const input = {
       ...args,
       report_id: options.reportId(),
       block_id: args.block_id ?? target.value ?? undefined,
+      for_call: call.continuation ? { continuation: call.continuation, call_id: call.call_id } : undefined,
     } as unknown as BlockRunIn;
     const answer = await client.api.call('reports.block.run', input);
     if (!signal.aborted) options.onBlock(answer);
