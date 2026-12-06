@@ -102,6 +102,12 @@ describe('ExpenseList', () => {
     expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('—');
   });
 
+  it('names a document by its file until its supplier is known', async () => {
+    const s = await setup();
+    await showRows(s, [expenseRow({ status: 'reading', supplier_name: '', file_name: 'scan-0457.pdf' })]);
+    expect(s.wrapper.get('.data-table__identity-title').text()).toBe('scan-0457.pdf');
+  });
+
   it('distinguishes an empty period, an empty business and a list emptied by filters', async () => {
     const s = await setup();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
