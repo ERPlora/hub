@@ -12,11 +12,20 @@ export async function openRowUnder(page: Page, row: Locator): Promise<Locator> {
   return page.locator(`[id="${await arrow.getAttribute('aria-controls')}"]`);
 }
 
-/** `row` with what waits under it, opened with its arrow where a column does not fit; the row alone where all fit. */
+/** How long the table may take, once the page settles, to give a row the arrow of what does not fit. */
+const ARROW_WAIT_MS = 1_000;
+
+/** `row` with what waits under it, opened with its arrow where a column does not fit; the row alone where all fit.
+ *  The table fits its columns a frame or more after the page settles (or after a search answers), so the arrow is
+ *  waited for a moment before the row is taken as whole. */
 export async function openedRow(page: Page, row: Locator): Promise<Locator> {
   await settled(page);
-  if ((await row.locator('.data-table__expand').count()) === 0) return row;
-  return row.or(await openRowUnder(page, row));
+  const arrow = row.locator('.data-table__expand').first();
+  const hasArrow = await arrow.waitFor({ state: 'attached', timeout: ARROW_WAIT_MS }).then(
+    () => true,
+    () => false,
+  );
+  return hasArrow ? row.or(await openRowUnder(page, row)) : row;
 }
 
 /** Retries `check` on `row` and what waits under it until it passes. After a resize the table fits its columns to its
