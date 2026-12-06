@@ -5,9 +5,12 @@ import datetime as dt
 import json
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import NotFound, PermissionDenied
 
 from apps.expense.tests.conftest import keep_file, HUB_DB, PDF, ctx_for, make_expense, ready_to_confirm, run
+from base.tenancy.context import current_alias
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_files")]
 
@@ -22,6 +25,27 @@ def test_the_list_is_newest_first_a_page_at_a_time():
     page = listed(limit=1)
     assert (page.total, [row.id for row in page.rows]) == (2, [second.id])
     assert [row.id for row in listed(limit=1, offset=1).rows] == [first.id]
+
+
+def test_each_row_carries_its_base_and_vat_summed_from_its_tax_lines():
+    split = make_expense(lines=[(10000, "21.00", 2100), (5000, "10.00", 500)])
+    without_lines = make_expense()
+    rows = {row.id: (row.base, row.vat) for row in listed().rows}
+    assert rows == {split.id: (15000, 2600), without_lines.id: (0, 0)}
+    shown = run("expense.expense.get", {"id": str(split.id)})
+    assert (shown.base, shown.vat) == (15000, 2600)
+
+
+def test_the_list_reads_the_amounts_in_as_many_queries_however_many_rows():
+    def queries(added: int) -> int:
+        for _ in range(added):
+            make_expense(lines=[(10000, "21.00", 2100), (100, "10.00", 10)])
+        with CaptureQueriesContext(connections[current_alias()]) as read:
+            listed()
+        return len(read)
+
+    queries(1)
+    assert queries(5) == queries(1)
 
 
 def test_the_list_searches_the_supplier_its_tax_id_and_the_number():

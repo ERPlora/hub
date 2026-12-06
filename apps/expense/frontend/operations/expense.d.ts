@@ -20,6 +20,8 @@ export interface ExpenseRow {
   supplier_tax_id: string;
   number: string;
   issue_date: string | null;
+  base: number;
+  vat: number;
   total: number;
   category: ExpenseCategory | '';
   paid: boolean;

@@ -17,7 +17,6 @@ async function setup(options: { path?: string; session?: typeof ACCOUNTANT } = {
 }
 
 async function showRows(mounted: Awaited<ReturnType<typeof setup>>, rows = [expenseRow()]): Promise<void> {
-  await mounted.answer(200, expenseDetail());
   await mounted.result('expense.expense.list', expensePage({ rows }), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
   await mounted.result('expense.expense.list', expensePage({ rows: [], total: 1 }), { status: 'to_review' });
   await mounted.result('expense.balance.summary', balance());
@@ -55,6 +54,7 @@ describe('ExpenseList', () => {
     expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('€100.00');
     expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('€21.00');
     expect(s.wrapper.get('[data-testid="expense-total"]').text()).toBe('€121.00');
+    expect(s.sent().filter((call) => call.path === '/api/expense/expenses/detail')).toEqual([]);
     expect(s.wrapper.getComponent(StatusPill).props('label')).toBe('To review');
   });
 
@@ -142,14 +142,6 @@ describe('ExpenseList', () => {
     expect(s.router.currentRoute.value.query).toEqual({ period: 'all' });
     expect(s.params('expense.expense.list')).toContainEqual({ limit: 50, offset: 0 });
     expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/upload' }));
-  });
-
-  it('names the base and VAT it could not load and retries them', async () => {
-    const s = await setup();
-    s.answer(500, { error: { code: 'expense.boom', message: 'Boom' } });
-    await s.result('expense.expense.list', expensePage(), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
-    await flush();
-    expect(s.wrapper.text()).toContain('The base and VAT could not be loaded');
   });
 
   it('shows a load failure with its reason and retries the live query', async () => {

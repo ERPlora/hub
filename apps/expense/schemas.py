@@ -153,6 +153,8 @@ class ExpenseRowOut(Schema):
     supplier_tax_id: str
     number: str
     issue_date: dt.date | None
+    base: int = money("In cents: the bases of its VAT lines, added up.")
+    vat: int = money("In cents: the VAT of its VAT lines, added up.")
     total: int = money("In cents.")
     category: CategoryName | Literal[""]
     paid: bool

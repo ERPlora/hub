@@ -18,7 +18,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import { useExpenseAmounts } from '../composables/useExpenseAmounts';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseStatus } from '../operations/expense';
@@ -68,7 +67,6 @@ const liveRows = computed(() => result.value?.rows ?? []);
 const open = (id: string) => router.push(`/expense/expenses/${id}`);
 const uploads = useExpenseUploads(liveRows, open);
 const rows = computed(() => [...uploads.rows.value, ...liveRows.value]);
-const amounts = useExpenseAmounts(liveRows);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 const filtered = computed(() => Boolean(query('search').trim() || FILTER_KEYS.some((key) => query(key))));
 const filters = computed<DataTableFilters>(() => Object.fromEntries(FILTER_KEYS.map((key) => [key, query(key)]).filter(([, value]) => value)));
@@ -177,17 +175,6 @@ async function send(files: File[]): Promise<void> {
         {{ $t('expense.live.reconnecting') }}
       </InlineFeedback>
       <InlineFeedback
-        v-if="amounts.failed.value"
-        tone="warning"
-        :heading="$t('expense.list.amountsFailed')"
-      >
-        <template #actions>
-          <ion-button @click="amounts.retry()">
-            {{ $t('expense.live.retry') }}
-          </ion-button>
-        </template>
-      </InlineFeedback>
-      <InlineFeedback
         v-for="failure in uploads.failures.value"
         :key="failure.id"
         tone="danger"
@@ -256,13 +243,13 @@ async function send(files: File[]): Promise<void> {
           <span
             class="expense-list__money"
             data-testid="expense-base"
-          >{{ row.status !== 'reading' && amounts.values.value[row.id] ? amount(amounts.values.value[row.id].base) : '—' }}</span>
+          >{{ row.status !== 'reading' ? amount(row.base) : '—' }}</span>
         </template>
         <template #vat="{ row }">
           <span
             class="expense-list__money"
             data-testid="expense-vat"
-          >{{ row.status !== 'reading' && amounts.values.value[row.id] ? amount(amounts.values.value[row.id].vat) : '—' }}</span>
+          >{{ row.status !== 'reading' ? amount(row.vat) : '—' }}</span>
         </template>
         <template #total="{ row }">
           <strong

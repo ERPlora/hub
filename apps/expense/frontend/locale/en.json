@@ -65,8 +65,7 @@
       "receipt": "Receipt",
       "all": "All",
       "yes": "Yes",
-      "no": "No",
-      "amountsFailed": "The base and VAT could not be loaded"
+      "no": "No"
     },
     "categories": {
       "goods": "Goods and materials",

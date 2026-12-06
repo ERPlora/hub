@@ -9,6 +9,8 @@ export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
     supplier_tax_id: 'A95758389',
     number: 'F-2026-12',
     issue_date: '2026-12-03',
+    base: 10000,
+    vat: 2100,
     total: 12100,
     category: 'supplies',
     paid: false,
