@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Taxes → Categories (TAX-F01, F02): the live `tax.category.list` in a server-side DataTable — Key,
-// Name, Description, Origin («System» or «Custom»), Active and the rate in force today in the
+// Taxes → Categories (TAX-F01, F02): the live `tax.category.list` in a server-side DataTable — Name,
+// Key, Description, Origin («System» or «Custom»), Active and the rate in force today in the
 // business's country —, search, column filters behind the table's funnel, sort by any column, 50 a page sorted by key. «+» opens
 // «New tax category» for whoever can manage; the new row arrives through the stream (no refetch).
 import { type DataTableColumn, type DataTableFilters, DataTable, EmptyState } from '@erplora/ui/components';
@@ -58,7 +58,6 @@ function rateToday(row: CategoryRowOut): string {
 
 const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
   // Each text filter as long as CategoryListIn takes it.
-  { key: 'key', label: t('tax.categories.columns.key'), sortable: true, priority: 1, filter: { type: 'text', maxlength: 80 } },
   {
     key: 'display_name',
     label: t('tax.categories.columns.name'),
@@ -66,11 +65,12 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     format: (_, row) => categoryDisplayName(row),
     filter: { type: 'text', maxlength: 255 },
   },
+  { key: 'key', label: t('tax.categories.columns.key'), sortable: true, priority: 4, filter: { type: 'text', maxlength: 80 } },
   {
     key: 'display_description',
     label: t('tax.categories.columns.description'),
     sortable: true,
-    priority: 20,
+    priority: 5,
     format: (_, row) => row.display_description.trim() || row.description.trim() || '—',
     filter: { type: 'text', maxlength: 1000 },
   },
@@ -78,6 +78,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     key: 'is_system',
     label: t('tax.categories.columns.origin'),
     sortable: true,
+    priority: 3,
     cell: 'origin',
     filter: {
       type: 'select',
@@ -91,10 +92,10 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     key: 'is_active',
     label: t('tax.categories.columns.active'),
     sortable: true,
-    priority: 20,
+    priority: 2,
     format: (value) => (value ? t('tax.yes') : t('tax.no')),
   },
-  { key: 'rate_pct', label: t('tax.categories.columns.rate'), align: 'right', format: (_, row) => rateToday(row) },
+  { key: 'rate_pct', label: t('tax.categories.columns.rate'), align: 'right', priority: 1, format: (_, row) => rateToday(row) },
 ]);
 </script>
 

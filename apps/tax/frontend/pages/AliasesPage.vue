@@ -51,12 +51,13 @@ const creating = ref(false);
 
 const columns = computed<DataTableColumn<AliasOut>[]>(() => [
   // As long as AliasListIn takes it.
-  { key: 'alias', label: t('tax.aliases.columns.alias'), sortable: true, priority: 1, filter: { type: 'text', maxlength: 200 } },
-  { key: 'tax_category_key', label: t('tax.aliases.columns.category'), sortable: true, filter: { type: 'lookup', load: findCategories } },
+  { key: 'alias', label: t('tax.aliases.columns.alias'), sortable: true, filter: { type: 'text', maxlength: 200 } },
+  { key: 'tax_category_key', label: t('tax.aliases.columns.category'), sortable: true, priority: 1, filter: { type: 'lookup', load: findCategories } },
   {
     key: 'source',
     label: t('tax.aliases.columns.source'),
     sortable: true,
+    priority: 3,
     format: (_, row) => t(`tax.aliases.source.${row.source}`),
     filter: { type: 'select', options: SOURCES.map((value) => ({ value, label: t(`tax.aliases.source.${value}`) })) },
   },
@@ -64,7 +65,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
     key: 'is_active',
     label: t('tax.aliases.columns.active'),
     sortable: true,
-    priority: 20,
+    priority: 2,
     format: (value) => (value ? t('tax.yes') : t('tax.no')),
   },
 ]);

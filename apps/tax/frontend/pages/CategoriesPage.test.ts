@@ -1,11 +1,12 @@
 // Taxes → Categories (TAX-F01, F02; the WORKBOOK's screens): the live `tax.category.list` in a
-// server-side DataTable — Key, Name, Description, Origin, Active and the rate in force today —,
+// server-side DataTable — Name, Key, Description, Origin, Active and the rate in force today —,
 // search «Search key or name…», filters by Key, Name, Description and Origin, sort by any column,
 // 50 a page sorted by key; «+» opens «New tax category» for whoever can manage; every state of the
 // screen (loading, empty, no results, error with Retry, reconnecting, app inactive, read-only) and
 // the tabbar of the three sections.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -17,6 +18,7 @@ import SetupNotice from '../components/SetupNotice.vue';
 import CategoriesPage from './CategoriesPage.vue';
 import source from './CategoriesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { PHONE_TABLE_PX, tableBox } from '../../../../frontend/testing/table-box';
 
 const OP = 'tax.category.list';
 
@@ -76,7 +78,7 @@ describe('CategoriesPage: the live list', () => {
     expect(s.wrapper.text()).not.toMatch(/\b0 categor(y|ies)\b/);
     await s.show(PAGE);
     expect(s.find('tax-categories-loading').exists()).toBe(false);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tax-categories', pageSize: 50, total: 3, page: 0, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tax-categories', pageSize: 50, total: 3, page: 0 });
     expect(s.prop('searchPlaceholder')).toBe('Search key or name…');
   });
 
@@ -93,22 +95,21 @@ describe('CategoriesPage: the live list', () => {
     ]);
   });
 
-  it('paints Key, Name, Description, Origin, Active and the rate in force today, one row per category', async () => {
+  it('paints Name, Key, Description, Origin, Active and the rate in force today, one row per category', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['key', 'Key'],
       ['display_name', 'Name'],
+      ['key', 'Key'],
       ['display_description', 'Description'],
       ['is_system', 'Origin'],
       ['is_active', 'Active'],
       ['rate_pct', 'Rate today'],
     ]);
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(['restaurant.food', 'service.health', 'product.books']);
-    const text = (i: number) => s.rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
-    expect(text(0)).toEqual(['restaurant.food', 'Restauración — comida', '—', 'System', 'Yes', '10.00%']);
-    expect(text(1)).toEqual(['service.health', 'Service — health', 'Exempt (art. 20)', 'System', 'Yes', 'Exempt']);
-    expect(text(2)).toEqual(['product.books', 'Books', '—', 'Custom', 'Yes', '—']);
+    expect(rowCells(s.wrapper, 'restaurant.food')).toEqual(['Restauración — comida', 'restaurant.food', '—', 'System', 'Yes', '10.00%']);
+    expect(rowCells(s.wrapper, 'service.health')).toEqual(['Service — health', 'service.health', 'Exempt (art. 20)', 'System', 'Yes', 'Exempt']);
+    expect(rowCells(s.wrapper, 'product.books')).toEqual(['Books', 'product.books', '—', 'Custom', 'Yes', '—']);
     expect(s.rows()[0].find('[data-testid="tax-category-system"] ion-icon').exists()).toBe(true);
   });
 
@@ -116,8 +117,8 @@ describe('CategoriesPage: the live list', () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.prop<Array<{ key: string; sortable?: boolean }>>('columns').map((c) => [c.key, !!c.sortable])).toEqual([
-      ['key', true],
       ['display_name', true],
+      ['key', true],
       ['display_description', true],
       ['is_system', true],
       ['is_active', true],
@@ -164,7 +165,6 @@ describe('CategoriesPage: the filters (Key, Name, Description, Origin)', () => {
   it('are the filters of their columns behind the table funnel, Origin as System or Custom', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
     expect(s.prop('filterFields') ?? []).toEqual([]);
     type Column = { key: string; label: string; filter?: { type: string; options?: unknown; maxlength?: number } };
     expect(
@@ -174,8 +174,8 @@ describe('CategoriesPage: the filters (Key, Name, Description, Origin)', () => {
         .map((c) => [c.key, c.label, c.filter?.type, c.filter?.options ?? c.filter?.maxlength ?? null]),
     ).toEqual([
       // As long as the schema takes each one (CategoryListIn): a longer text would be a 422.
-      ['key', 'Key', 'text', 80],
       ['display_name', 'Name', 'text', 255],
+      ['key', 'Key', 'text', 80],
       ['display_description', 'Description', 'text', 1000],
       [
         'is_system',
@@ -307,11 +307,12 @@ describe('CategoriesPage: who may create (TAX-F02)', () => {
 });
 
 describe('CategoriesPage: the rest', () => {
-  it('names its cards after the category a person reads', async () => {
+  it('on a phone keeps the name, the rate today and whether it is active; the key, the description and the origin wait under the row', async () => {
+    tableBox(PHONE_TABLE_PX);
     const s = await setup();
     await s.show(PAGE);
-    const title = s.prop<(row: CategoryRowOut) => string>('cardTitle');
-    expect(PAGE.rows.map(title)).toEqual(['Restauración — comida', 'Service — health', 'Books']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Active', 'Rate today']);
+    expect(await openRow(s.wrapper, 'service.health')).toEqual({ Key: 'service.health', Description: 'Exempt (art. 20)', Origin: 'System' });
   });
 
   it('has no OutfitKit tag and formats nothing by hand', () => {
@@ -323,17 +324,17 @@ describe('CategoriesPage: the rest', () => {
     const s = await setup({ locale: 'es' });
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Impuestos');
     await s.show(PAGE);
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Clave', 'Nombre', 'Descripción', 'Origen', 'Activa', 'Tipo vigente']);
-    expect(s.rows()[1].findAll('[role="cell"]').map((c) => c.text().trim())).toEqual([
-      'service.health',
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Nombre', 'Clave', 'Descripción', 'Origen', 'Activa', 'Tipo vigente']);
+    expect(rowCells(s.wrapper, 'service.health')).toEqual([
       'Service — health',
+      'service.health',
       'Exempt (art. 20)',
       'Sistema',
       'Sí',
       'Exenta',
     ]);
     // The rate as a Spanish reader writes it, not «10.00%».
-    expect(s.rows()[0].findAll('[role="cell"]').at(-1)?.text().replace(/[\u00a0\u202f]/g, ' ')).toBe('10,00 %');
+    expect(rowCells(s.wrapper, 'restaurant.food').at(-1)?.replace(/\u202f/g, ' ')).toBe('10,00 %');
     expect(s.prop('searchPlaceholder')).toBe('Buscar clave o nombre…');
     expect([s.find('tax-categories-add').text(), accessibleName(s.find('tax-categories-add').element), s.find('tax-categories-add').attributes('title')]).toEqual(['', 'Añadir', 'Añadir']);
   });

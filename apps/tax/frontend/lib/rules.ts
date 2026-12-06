@@ -31,14 +31,8 @@ export function chargesNoTax(operationClass: OperationClass | null | undefined):
   return !!operationClass && operationClass !== 'subject';
 }
 
-/** The Category cell of a rule: its key; a component, «↳» and its label, under its root. */
-export function ruleCategoryText(rule: RuleOut): string {
-  if (!rule.parent_id) return rule.tax_category_key;
-  return `↳ ${rule.component_label?.trim() || rule.tax_category_key}`;
-}
-
-/** A rule card's title: the category a person reads; a component names its root category and its label. */
-export function ruleCardTitle(rule: RuleOut): string {
+/** A rule's name: the category a person reads; a component names its root category and its label, under its root. */
+export function ruleName(rule: RuleOut): string {
   const name = rule.tax_category_name.trim() || rule.tax_category_key;
   const label = rule.component_label?.trim();
   return rule.parent_id && label ? `↳ ${name} · ${label}` : name;
