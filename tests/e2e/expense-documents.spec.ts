@@ -102,7 +102,7 @@ async function captureLinkedPages(page: Page): Promise<void> {
   )).toBe('Facturas recibidas');
   await snapAtSizes(page, 'expense-files');
   await page.goto('/');
-  const panel = shown(page).getByTestId('expense-panel');
+  const panel = shown(page).locator('.expense-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId('expense-panel-balance')).toHaveAttribute('data-state', 'ready');
   await expect(panel.getByTestId('expense-panel-review')).toContainText('0 por revisar');
