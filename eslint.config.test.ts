@@ -86,6 +86,7 @@ const CUT_IN_SETUP = `<script setup lang="ts">\nconst props = defineProps<{ time
 const forces = (option: string) =>
   `export const at = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', ${option} });\n`;
 const FORCED_IN_SETUP = `<script setup lang="ts">\nconst shown = new Date().toLocaleTimeString('en', { hour12: false });\n</script>\n<template><span>{{ shown }}</span></template>\n`;
+const FORCED_IN_TEMPLATE = `<script setup lang="ts">\ndefineProps<{ at: Date }>();\n</script>\n<template><span>{{ at.toLocaleTimeString('en', { hourCycle: 'h23' }) }}</span></template>\n`;
 /** The one module that reads the business's wall clock as data, in 24 hours on purpose. */
 const WALL_CLOCK = 'base/frontend/lib/zone.ts';
 /** A function with `branches` ifs: its complexity is `branches` + 1. */
@@ -136,6 +137,7 @@ const LINTS: readonly Lint[] = [
     [forces(option), WALL_CLOCK],
   ]),
   [FORCED_IN_SETUP, VUE_PAGE],
+  [FORCED_IN_TEMPLATE, VUE_PAGE],
   [cuts('slice'), WALL_CLOCK],
   ...['ion-icon', 'HubIcon', 'ok-icon'].map((tag): Lint => [slottedIn(tag), PROBE]),
   [AT_CAPS, PROBE],
@@ -220,6 +222,12 @@ describe('eslint config', () => {
 
   it('catches the forced hour cycle in the <script setup> of a .vue page too', () => {
     expect(said(FORCED_IN_SETUP, VUE_PAGE, CUT_TIME)).toHaveLength(1);
+  });
+
+  it('catches the forced hour cycle written in the <template> of a .vue page too', () => {
+    const message = said(FORCED_IN_TEMPLATE, VUE_PAGE, 'vue/no-restricted-syntax');
+    expect(message).toHaveLength(1);
+    expect(message[0]).toContain('formatTimeOfDay');
   });
 
   it('lets only the business wall clock read the time in 24 hours, and still keeps it from cutting a time by hand', () => {
