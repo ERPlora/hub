@@ -170,7 +170,8 @@ for (const viewport of VIEWPORTS) {
     await shown(page).locator('[data-testid=inventory-movements-search] input').fill(STOCKED!.sku);
     const newest = shown(page).locator('[data-testid=inventory-movements-row]').first();
     await expect(newest).toContainText(STOCKED!.name);
-    await expect(newest.locator('[data-testid=inventory-movement-type]')).toHaveText('Initial');
+    // Its type, in the row or under it where it does not fit (a phone).
+    await expect((await openedRow(page, newest)).locator('[data-testid=inventory-movement-type]')).toHaveText('Initial');
 
     await context.close();
   });
