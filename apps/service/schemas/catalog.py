@@ -127,7 +127,8 @@ class ServiceIn(In):
     processing_minutes: Buffer = Field(
         0,
         description="Minutes of its duration a product acts on the customer (a colour processing) while the professional "
-        "is free for another appointment; they come after the application, the minutes the other two leave. 0: none.",
+        "is free for another appointment; they come after the application, the minutes the other two leave. Without "
+        "it, none.",
     )
     finishing_minutes: Buffer = Field(
         0,
