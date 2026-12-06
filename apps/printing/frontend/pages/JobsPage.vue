@@ -70,17 +70,19 @@ const blocked = computed(() => (error.value?.code === 'app_inactive' || error.va
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? t('printing.jobs.loadError') : undefined));
 
 const columns = computed<DataTableColumn<JobOut>[]>(() => [
-  { key: 'document', label: t('printing.jobs.columns.document'), priority: 1, format: (_, row) => jobTitle(row, t, locale.value) },
+  { key: 'document', label: t('printing.jobs.columns.document'), format: (_, row) => jobTitle(row, t, locale.value) },
   {
     key: 'usage',
     label: t('printing.jobs.columns.usage'),
     sortable: true,
+    priority: 5,
     format: (_, row) => t(`printing.usage.${row.usage}`),
     filter: { type: 'select', options: USAGES.map((value) => ({ value, label: t(`printing.usage.${value}`) })) },
   },
   {
     key: 'printer_id',
     label: t('printing.jobs.columns.printer'),
+    priority: 4,
     format: (_, row) => row.printer_name ?? t('printing.jobs.noPrinter'),
     filter: { type: 'select', options: (printers.data.value?.rows ?? []).map((p) => ({ value: p.id, label: p.name })) },
   },
@@ -88,13 +90,14 @@ const columns = computed<DataTableColumn<JobOut>[]>(() => [
     key: 'status',
     label: t('printing.jobs.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     format: (_, row) => t(`printing.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`printing.status.${value}`) })) },
   },
-  { key: 'attempts', label: t('printing.jobs.columns.attempts'), sortable: true, align: 'right' },
-  { key: 'created_at', label: t('printing.jobs.columns.created'), sortable: true, format: (_, row) => formatDateTime(row.created_at, locale.value) },
-  { key: 'detail', label: t('printing.jobs.columns.detail'), priority: 20, format: (_, row) => jobDetail(row, t, now.value) },
+  { key: 'attempts', label: t('printing.jobs.columns.attempts'), sortable: true, priority: 6, align: 'right' },
+  { key: 'created_at', label: t('printing.jobs.columns.created'), sortable: true, priority: 3, format: (_, row) => formatDateTime(row.created_at, locale.value) },
+  { key: 'detail', label: t('printing.jobs.columns.detail'), priority: 7, format: (_, row) => jobDetail(row, t, now.value) },
 ]);
 
 const retrying = shallowRef<string | null>(null);

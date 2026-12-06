@@ -120,9 +120,9 @@ Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este 
   función: añade una abajo o dale esta función a una de ellas.» («1 trabajo … lleva …» si es uno). Con
   todo vacío (también sin ninguno desconocido): «Todo al día: no hay nada en cola.». Error de lectura: «No se pudo
   leer la cola de impresión.» con «Reintentar».
-- **Impresoras**: la tabla (o tarjetas en el móvil) con Nombre, Función, Conexión, Dirección, Papel,
-  Estado y Activa. El estado es «Lista», «Esperando» (tiene trabajos que no salen desde hace más de un
-  minuto), «Con errores» (el último intento falló: debajo, «Último error: …», dicho como en PRINTING-F19) o
+- **Impresoras**: la tabla con Nombre, Función, Conexión, Dirección, Papel, Estado y Activa (en el móvil, lo que no
+  cabe sale al abrir la fila; el estado es lo último que sale de la tabla). El estado es «Lista», «Esperando»
+  (tiene trabajos que no salen desde hace más de un minuto), «Con errores» (el último intento falló: debajo, «Último error: …», dicho como en PRINTING-F19) o
   «Inactiva». Por fila:
   «Editar», «Probar», «Probar el cajón» (no en la impresora del sistema, que no tiene cajón) y
   «Desactivar»/«Activar»; «Probar» y «Probar el cajón», solo en una activa. Arriba, «Buscar impresoras» (PRINTING-F02) y «Añadir
@@ -164,7 +164,7 @@ navegador no imprime: el papel lo saca la app de ERPlora. Instálala en el dispo
 y dalo de alta desde la app, en Impresión → Dispositivos.», con un botón por sistema para descargarla debajo, como en
 PRINTING-F21.
 
-La tabla (o tarjetas en el móvil), por nombre: Nombre (con «Este dispositivo» en el suyo, y «Sesión cerrada» en el
+La tabla, por nombre (en el móvil, lo que no cabe sale al abrir la fila): Nombre (con «Este dispositivo» en el suyo, y «Sesión cerrada» en el
 que perdió la sesión porque alguien entró en otro dispositivo y el plan no cubre más a la vez), Impresoras (una
 inactiva, «Cocina (inactiva)»), Visto por última vez («hace 3 min» o «Nunca») y Dado de alta por. Por cada uno con la
 sesión cerrada, encima de la tabla y en ámbar: ««Tableta barra» no imprime: perdió la sesión al entrar alguien en otro
@@ -196,7 +196,8 @@ antiguo, 50 por página: Documento («Recibo T-000123», o «Recibo · 14/10/26 
 Función, Impresora, Estado («Pendiente», «Enviado», «Impreso», «Fallido», «Desconocido: revisa el papel»,
 «Cancelado»), Intentos, Pedido el
 y Detalle («Último error: …», «El dispositivo no contestó», «Cancelado por Ana · Motivo: …», «Reenviado
-por Ana»); en tarjetas, cada dato lleva su nombre delante («Función Recibo», «Intentos 1»). Filtros por estado,
+por Ana»); en el móvil se ven el documento, su estado y cuándo se pidió, y lo demás sale al abrir la fila, cada dato con
+su nombre delante («Función Recibo», «Intentos 1»). Filtros por estado,
 función e impresora (el de estado ofrece también «Desconocido: revisa el papel»), y buscador por número de
 documento. Si la lista tiene algún trabajo «Desconocido», un aviso encima dice «No se sabe si salió: mira la
 impresora y reinténtalo o cancélalo.». Quien puede

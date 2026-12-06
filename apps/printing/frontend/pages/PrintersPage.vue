@@ -62,15 +62,22 @@ const rows = computed(() => list.data.value?.rows ?? []);
 const { blocked, tableError } = useListBlock(list, () => t('printing.printers.loadError'));
 
 const columns = computed<DataTableColumn<PrinterOut>[]>(() => [
-  { key: 'name', label: t('printing.printers.columns.name'), priority: 1 },
-  { key: 'usage', label: t('printing.printers.columns.usage'), format: (_, row) => t(`printing.usage.${row.usage}`) },
-  { key: 'kind', label: t('printing.printers.columns.kind'), format: (_, row) => t(`printing.kind.${row.kind}`) },
-  { key: 'address', label: t('printing.printers.columns.address'), priority: 20, format: (_, row) => printerAddress(row) },
-  { key: 'paper_width', label: t('printing.printers.columns.paper'), priority: 20, format: (_, row) => printerPaper(row, t) },
-  { key: 'state', label: t('printing.printers.columns.state'), cell: 'state', format: (_, row) => t(`printing.state.${printerState(row, now.value)}`) },
+  { key: 'name', label: t('printing.printers.columns.name') },
+  { key: 'usage', label: t('printing.printers.columns.usage'), priority: 4, format: (_, row) => t(`printing.usage.${row.usage}`) },
+  { key: 'kind', label: t('printing.printers.columns.kind'), priority: 5, format: (_, row) => t(`printing.kind.${row.kind}`) },
+  { key: 'address', label: t('printing.printers.columns.address'), priority: 6, format: (_, row) => printerAddress(row) },
+  { key: 'paper_width', label: t('printing.printers.columns.paper'), priority: 7, format: (_, row) => printerPaper(row, t) },
+  {
+    key: 'state',
+    label: t('printing.printers.columns.state'),
+    priority: 2,
+    cell: 'state',
+    format: (_, row) => t(`printing.state.${printerState(row, now.value)}`),
+  },
   {
     key: 'is_active',
     label: t('printing.printers.columns.active'),
+    priority: 3,
     format: (_, row) => (row.is_active ? t('printing.printers.yes') : t('printing.printers.no')),
   },
 ]);
