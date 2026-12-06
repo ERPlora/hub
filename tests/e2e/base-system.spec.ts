@@ -169,6 +169,9 @@ for (const { label, ...viewport } of THREE_SIZES) {
       // What happened is on the screen at every size, never pushed past its right edge (a phone gets cards).
       await expect(shown(page).getByText('Invoicing could not take it: it is in Failed events.').first()).toBeInViewport();
       await expect(shown(page).locator('[data-testid="system-log-level"]', { hasText: 'Error' }).first()).toBeVisible();
+      // Each event by what happened, in words; its internal name only small, under it (hub#2918).
+      await expect(testid(page, 'system-log-label').first()).toHaveText('A sale is charged');
+      await expect(testid(page, 'system-log-name').first()).toHaveText('sale.sale.completed');
       await snap(page, 'BASE-G90', width);
 
       // The old `#backups` is no tab any more: Settings › Data.
@@ -366,6 +369,8 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expect(shown(page).getByText('E2E of b')).toHaveCount(0);
       await expect(rows(page).first()).toContainText('From Sales & POS to Invoicing');
       await expect(rows(page).first()).toContainText('Attempts: 8');
+      await expect(rows(page).first().getByTestId('failed-event-label')).toHaveText('A sale is charged');
+      await expect(rows(page).first().getByTestId('failed-event-name')).toHaveText('sale.sale.completed');
       await expect(testid(page, 'failed-events-retry-all')).toBeEnabled();
       await snap(page, 'BASE-G91', width);
 
@@ -379,7 +384,7 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await rows(page).first().getByTestId('failed-event-discard').click();
       const dialog = page.locator('[data-testid="failed-event-discard-dialog"]');
       await expect(dialog).toBeVisible();
-      await expect(dialog).toContainText('will never reach Invoicing again');
+      await expect(dialog).toContainText('“A sale is charged” will never reach Invoicing again');
       await dialog.locator('[data-testid="failed-event-discard-reason"] textarea').fill('Invoiced by hand.');
       await expectTextClearOfLabel(dialog.locator('p').last(), dialog.getByTestId('failed-event-discard-reason'), `discarding an event at ${width}`);
       await untilStill(page);

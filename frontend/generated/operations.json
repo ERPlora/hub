@@ -967,6 +967,10 @@
     "method": "post",
     "path": "/api/schedule/week/set_day"
   },
+  "schedule.week.set_days": {
+    "method": "post",
+    "path": "/api/schedule/week/set_days"
+  },
   "schedule.week.confirm": {
     "method": "post",
     "path": "/api/schedule/week/confirm"

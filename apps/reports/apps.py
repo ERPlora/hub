@@ -53,3 +53,5 @@ class ReportsConfig(LiveAppConfig):
         )
     ]
     widget_rows = {"block": "reports.block.pinned"}
+    # What is asked in the notebook is a block or the notice that no data answers it, never words from another tool.
+    assistant_page_tools_alone = ("run_block", "cannot_answer")

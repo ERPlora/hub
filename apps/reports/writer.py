@@ -28,8 +28,9 @@ its key figures, `show.figure(label, value, format="currency" | "number" | "perc
 never 0.21; then one chart or one table:
   - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
 index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
-  - `show.table(dataframe)`: rows the person reads, its columns named in words (never business_day or \
-customer_name), its values in words (never a code such as completed), without ids or row numbers.
+  - `show.table(dataframe, formats={"<column>": "currency" | "percent"})`: rows the person reads, its columns named \
+in words (never business_day or customer_name), its values in words (never a code such as completed), without ids or \
+row numbers; `formats` names its columns of amounts ("currency") and of percentages ("percent"), kept as numbers.
   - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
   - `show.file(name, content, media_type)`: a file to download, only when asked for one.
 - Write every text, label and column in `params["language"]`, and an amount or a number inside a text as that \
@@ -49,16 +50,19 @@ RUN_CODE = {
 }
 #: The failures a corrected code may fix; the rest (data, permissions, the function) are the block's as they are.
 CODE_FAILURES = frozenset({"code_error", "timeout", "output_too_large", "bad_request"})
+#: A change starts from the block as it is: what it answers stays what is calculated, and the change is said apart.
 CHANGE = (
-    "This block answered «{before}» with this code:\n```python\n{code}\n```\n"
-    "Rewrite it so that it answers «{request}»: keep all the change does not touch (its grouping, its figures, its chart)."
+    "The block already answers it with this code:\n```python\n{code}\n```\n"
+    "Start from this code and apply only this change the person asked for: «{change}». Keep the same sources, what it "
+    "calculates and the same kind of output (its chart or its table), and all the change does not touch: its "
+    "grouping, its figures and its texts."
 )
 
 
 @dataclass(frozen=True)
 class Asked:
-    """A block to write: what it answers, its data as the person may read it, the code's ``params`` and, for a change,
-    the request and the code of the block it changes."""
+    """A block to write: what it answers (for a change, the change asked), its data as the person may read it, the
+    code's ``params`` and, for a change, what the block it changes answers and its code."""
 
     request: str
     data: str
@@ -118,10 +122,11 @@ def _code_call(hub: str, messages: list[dict], continuation: str | once.ForCall 
 
 
 def _request(asked: Asked) -> str:
-    said = [f"Calculate: {asked.request}", f"Data: {asked.data}", f"params: {json.dumps(asked.params, ensure_ascii=False)}"]
+    """What the model is asked to calculate; for a change, what the block answers, then its code and the change."""
+    answers = asked.before[0] if asked.before else asked.request
+    said = [f"Calculate: {answers}", f"Data: {asked.data}", f"params: {json.dumps(asked.params, ensure_ascii=False)}"]
     if asked.before is not None:
-        before, code = asked.before
-        said.append(CHANGE.format(before=before, code=code, request=asked.request))
+        said.append(CHANGE.format(code=asked.before[1], change=asked.request))
     return "\n\n".join(said)
 
 

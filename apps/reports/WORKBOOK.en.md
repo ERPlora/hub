@@ -165,7 +165,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:a38912d00e29 -->
+<!-- from WORKBOOK.md sha256:8b9f12d36672 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -176,9 +176,10 @@ Steps:
    what times do I sell the most?".
 2. Write in "What do you want to see?" what they want, in their own words or by voice, or tap a suggested one.
 3. The new block appears with its steps: "Looking up your data…", "Analyzing the data…" and "Preparing the
-   result…".
+   result…". In the conversation, the assistant's answer shows when it has one, without repeating what was asked.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
-   a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point.
+   a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point. In the
+   table, the amounts carry the business's currency and its decimals and the percentages their sign, as the figures.
 5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
 6. Ask for the next one: each request adds a block underneath.
 In: what the person asks for and the data they can see.
@@ -188,14 +189,15 @@ itself.
 If it fails: without data in the period, the block says "There is no data in this period." and keeps what was asked.
 If what was asked cannot be answered with the business's data (tomorrow's weather, another business's data), the
 assistant says so and offers the suggested questions, without a block. If the assistant answers in words alone,
-without a block, the notebook says "The assistant could not answer. Try again." with **Retry**, which asks it again. If
+without a block, the notebook says so under what was asked, "That question did not give a block. Ask it another way or
+try one of these:", with the suggested questions and **Retry**, which asks it again and spends another message. If
 the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
 plan's assistant messages this month." with **See plans**. Offline or with the assistant down, its usual notice with
 **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:357561d86dd9 -->
+<!-- from WORKBOOK.md sha256:2a1ded2b9471 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -204,7 +206,8 @@ Steps:
 1. In the block's "⋮", press **Ask for a change** (the pencil icon).
 2. Write the change: "sort it from lowest to highest", "only the card payments", "by weeks instead of by days".
 3. The block is calculated again in its place, with its steps, with the change and keeping what is not asked to
-   change (the grouping, the figures, the chart), and stays changed, with what was asked as its title.
+   change (what it calculates, its data, the grouping, the figures, the chart or the table), and stays changed with its
+   title. The title only changes if asked ("call it Sales by product").
 In: the block, what is asked to change and the data the person can see.
 Out: the block changed in its place (`reports.block.calculated`); one message of the month's assistant.
 If it fails: as REPORTS-F02. If the change cannot be made, the block stays as it was and the assistant says why. To keep
@@ -323,7 +326,7 @@ If it fails: without **Reports** turned on or without permission to ask for repo
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:f43a9eb2ba78 -->
+<!-- from WORKBOOK.md sha256:0c3a7d9b69f0 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -338,8 +341,10 @@ Steps:
 4. The Excel carries a summary sheet with the same as the top of the PDF (the name, the period, who and when) and, for
    each block, what was asked, its sentences and its figures; and one sheet for each table, chart or image of a block,
    named with the block's number and what was asked.
-5. In the PDF, the figures, the amounts in the business's currency and the dates are written as the language of whoever
-   exports writes them; in the Excel they go as numbers and dates, which the spreadsheet shows in its own language.
+5. In the PDF, the figures, the amounts in the business's currency (those of the tables too) and the dates are written
+   as the language of whoever exports writes them; in the Excel they go as numbers and dates, which the spreadsheet
+   shows in its own language, and a table's amounts and percentages with the format of its currency or of a
+   percentage, as the figures.
 In: the report and, for each block, the last result whoever exports calculated.
 Out: the downloaded file, with the report's name ("Untitled report" if it has not been saved). It spends no messages
 and calculates nothing.

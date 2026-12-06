@@ -41,6 +41,24 @@ export async function openForACut(
   return { service, member };
 }
 
+/** A customer named `<tag> <customer>` (Lucía by default) booked through the apps' own APIs for the cut of `openForACut`
+ *  at `time` (10:00 by default) on `day`. `salonCleanUp(tag)` takes the appointment away, `cleanSalonAndCards` the card. */
+export async function bookACut(
+  context: BrowserContext,
+  cut: { tag: string; day: string; service: { id: string }; member: { id: string }; customer?: string; time?: string },
+): Promise<{ id: string }> {
+  const customer = await post<{ id: string }>(context, '/customer/customers', {
+    name: `${cut.tag} ${cut.customer ?? 'Lucía'}`,
+    phone: `6${String(Date.now()).slice(-8)}`,
+  });
+  return post<{ id: string }>(context, '/appointment/appointments', {
+    customer_id: customer.id,
+    services: [{ service_id: cut.service.id }],
+    staff_id: cut.member.id,
+    start: `${cut.day}T${cut.time ?? '10:00'}`,
+  });
+}
+
 /** The statements that delete the appointments of the customers a spec named with `tag` (with the checks «Charge» opened
  *  for them in Sales, still without a sale, and their series), and the blocked times, the open day, the services and the
  *  professionals it named the same way. Its customers stay the spec's: it knows what else it left on them. */

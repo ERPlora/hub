@@ -119,8 +119,9 @@ def test_the_writes_of_settings_are_found_and_every_one_named_as_a_setting_is_am
 
 
 #: Heard as they ran though a read of theirs answers their data unasked: the website's whole document, which would be
-#: told three times over, and the mode of the device in use, read by another name.
-HEARD_AS_THEY_RAN = {"base.device.mode_set", "website.site.save"}
+#: told three times over, the mode of the device in use, read by another name, and several days of the usual week,
+#: whose answer is already the whole week as it stands.
+HEARD_AS_THEY_RAN = {"base.device.mode_set", "schedule.week.set_days", "website.site.save"}
 
 
 def read_back_unasked(op: Operation) -> bool:

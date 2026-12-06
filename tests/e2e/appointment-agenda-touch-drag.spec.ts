@@ -10,7 +10,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { pickDay } from './date-time-fields';
 import { post } from './service-helpers';
 
@@ -82,13 +82,7 @@ test('APPOINTMENT-F04 — on a tablet, a held appointment drags with the finger;
       is_closed: false,
       intervals: [{ open_time: '09:00', close_time: '18:00' }],
     });
-    const customer = await post<{ id: string }>(context, '/customer/customers', { name: `${TAG} Lucía`, phone: `6${String(Date.now()).slice(-8)}` });
-    const booked = await post<{ id: string }>(context, '/appointment/appointments', {
-      customer_id: customer.id,
-      services: [{ service_id: service.id }],
-      staff_id: member.id,
-      start: `${DAY}T10:00`,
-    });
+    const booked = await bookACut(context, { tag: TAG, day: DAY, service, member });
     const cdp = await context.newCDPSession(page);
     const moves: string[] = [];
     page.on('request', (request) => {

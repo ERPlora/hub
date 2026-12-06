@@ -18,7 +18,7 @@ from apps.invoice.models import Invoice
 from apps.invoice.queries.series import FULL, TICKET
 from apps.invoice.schemas.invoices import FromSaleIn, IssueOut
 from apps.invoice.services.issuer import _configured_issuer, _issuer_copy
-from apps.invoice.services.issuing import AUDIT_MESSAGES, GENERAL_REGIME, _issue, _issued_notice, _line_values
+from apps.invoice.services.issuing import AUDIT_MESSAGES, _issue, _issued_notice, _line_values
 from apps.invoice.services.numbering import series_of_year
 from apps.invoice.services.recipient import _recipient
 from apps.invoice.services.writes import _result, _today
@@ -89,7 +89,7 @@ def _sale_key(line, rules: dict) -> fiscal.FiscalKey:
     if rule is None:
         return fiscal.FiscalKey(
             tax=_charged_kind(line),
-            regime=GENERAL_REGIME,
+            regime=fiscal.GENERAL_REGIME,
             cls="subject",
             exempt_reason="",
             rate=main,
@@ -102,7 +102,7 @@ def _sale_key(line, rules: dict) -> fiscal.FiscalKey:
     )
     return fiscal.FiscalKey(
         tax=rule.tax_type or _charged_kind(line),
-        regime=rule.regime_key or GENERAL_REGIME,
+        regime=rule.regime_key or fiscal.GENERAL_REGIME,
         cls=rule.operation_class,
         exempt_reason=exempt,
         rate=main,

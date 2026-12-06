@@ -8,7 +8,7 @@
 // a drag moves it; the row actions run (`useAgendaActions`). An employee sees her own agenda, and is told when her
 // account has no record. The address may name the day (`?date=YYYY-MM-DD`: a tap on the device's notice of a
 // booking, APPOINTMENT-F28) or ask for the bookings to confirm (`?to_confirm=1`: the bell's «Confirm the
-// appointments», APPOINTMENT-F03).
+// appointments», APPOINTMENT-F03). «By professional · Day» zooms in and out, at the size this device keeps (F29).
 import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -21,12 +21,14 @@ import AppointmentFormModal, { type BookingPreset } from '../components/Appointm
 import AppointmentList from '../components/AppointmentList.vue';
 import CancelDialog from '../components/CancelDialog.vue';
 import DayGrid from '../components/DayGrid.vue';
+import GridZoom from '../components/GridZoom.vue';
 import HistoryModal from '../components/HistoryModal.vue';
 import PageNotices from '../components/PageNotices.vue';
 import SeriesList from '../components/SeriesList.vue';
 import ToConfirmList from '../components/ToConfirmList.vue';
 import WeekBoard from '../components/WeekBoard.vue';
 import { useAgendaActions } from '../composables/useAgendaActions';
+import { useGridZoom } from '../composables/useGridZoom';
 import { useWholeList } from '../composables/useLiveWindows';
 import { useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
@@ -162,6 +164,7 @@ function onOutcome(text: string): void {
   actions.notice.value = { tone: 'success', text };
 }
 
+const zoom = useGridZoom();
 const tabs = useAppTabs('appointment');
 const listError = computed(() => (list.status.value === 'error' ? t('appointment.list.loadError') : undefined));
 </script>
@@ -272,10 +275,18 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           {{ $t('appointment.grid.noStaff') }}
         </p>
         <div
-          v-if="canAdd"
-          class="agenda__add"
+          v-if="canAdd || span === 'day'"
+          class="agenda__grid-bar"
         >
+          <GridZoom
+            v-if="span === 'day'"
+            :can-zoom-in="zoom.canZoomIn.value"
+            :can-zoom-out="zoom.canZoomOut.value"
+            @zoom-in="zoom.zoomIn()"
+            @zoom-out="zoom.zoomOut()"
+          />
           <ion-button
+            v-if="canAdd"
             size="small"
             data-testid="appointment-agenda-add"
             @click="openNew()"
@@ -297,6 +308,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           :now="clock"
           :can-book="canAdd"
           :can-move="canChange"
+          :px-per-minute="zoom.pxPerMinute.value"
           @slot="onSlot"
           @open="openRow"
           @move="onMove"
@@ -375,9 +387,11 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
   gap: 8px;
   color: var(--ion-color-medium, #6b7280);
 }
-.agenda__add {
+.agenda__grid-bar {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px;
   margin-bottom: 8px;
 }
 </style>

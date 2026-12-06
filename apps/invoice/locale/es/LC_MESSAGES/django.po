@@ -679,11 +679,11 @@ msgstr ""
 "Esta factura la emitió erplora.com y allí se corrige, en su serie ERPR: aquí "
 "no se puede corregir a mano."
 
-#: services/manual.py:27
+#: queries/manual_figures.py
 msgid "This series is not active: activate it or choose another one."
 msgstr "Esta serie no está activa: actívala o elige otra."
 
-#: services/manual.py:30
+#: queries/manual_figures.py
 msgid "A manual invoice is numbered in an invoice (F1) or ticket (F2) series."
 msgstr ""
 "Una factura manual se numera en una serie de facturas (F1) o de tiques (F2)."
@@ -710,7 +710,7 @@ msgstr ""
 "Los números de esta serie no cabrían en 60 caracteres (el límite de "
 "VeriFactu): acorta el prefijo o el formato."
 
-#: services/manual.py:35
+#: queries/manual_figures.py
 msgid ""
 "That series numbers another year: a manual invoice is numbered in a series "
 "of the year of its date."
@@ -718,11 +718,11 @@ msgstr ""
 "Esa serie numera otro año: una factura manual se numera en una serie del año "
 "de su fecha."
 
-#: services/manual.py
+#: queries/manual_figures.py
 msgid "An invoice cannot be dated after today."
 msgstr "La fecha de una factura no puede ser posterior a hoy."
 
-#: services/manual.py
+#: queries/manual_figures.py
 #, python-format
 msgid ""
 "An invoice cannot be dated before the last one of its series, which is of "
@@ -731,11 +731,11 @@ msgstr ""
 "La fecha de una factura no puede ser anterior a la de la última de su serie, "
 "que es del %(date)s."
 
-#: services/manual.py
+#: queries/manual_figures.py
 msgid "The due date cannot be before the invoice's date."
 msgstr "El vencimiento no puede ser anterior a la fecha de la factura."
 
-#: services/manual.py
+#: queries/manual_figures.py
 msgid ""
 "IRPF withholding is a Spanish tax: a business outside Spain does not "
 "withhold it."
@@ -743,7 +743,7 @@ msgstr ""
 "La retención de IRPF es un impuesto español: un negocio de fuera de España no "
 "la practica."
 
-#: services/manual.py
+#: queries/manual_figures.py
 msgid ""
 "A ticket carries no IRPF withholding: issue an invoice (F1) with the "
 "customer's details."
@@ -751,7 +751,7 @@ msgstr ""
 "Un tique no lleva retención de IRPF: emite una factura (F1) con los datos del "
 "cliente."
 
-#: services/manual.py:40
+#: queries/manual_figures.py
 #, python-format
 msgid ""
 "Above %(limit)s a ticket cannot be issued: issue an invoice (F1) with the "
@@ -869,12 +869,12 @@ msgstr "La venta %(number)s no está anulada."
 msgid "That refund does not exist."
 msgstr "Esa devolución no existe."
 
-#: services/manual.py:45
+#: queries/manual_figures.py
 #, python-format
 msgid "There is no tax category “%(category)s”."
 msgstr "No hay ninguna categoría fiscal «%(category)s»."
 
-#: services/manual.py:48
+#: queries/manual_figures.py
 #, python-format
 msgid ""
 "No tax rule applies that day to the tax category “%(category)s”. Create its "
@@ -883,7 +883,7 @@ msgstr ""
 "Ninguna regla fiscal se aplica ese día a la categoría fiscal «%(category)s». "
 "Crea su regla en Impuestos › Reglas."
 
-#: services/manual.py:53
+#: queries/manual_figures.py
 #, python-format
 msgid ""
 "Line %(line)s: %(quantity)s at that price comes to 0.00, so no invoice was "
@@ -993,6 +993,10 @@ msgstr "— Sin líneas —"
 #: templates/invoice/invoice.html:116
 msgid "Tax base"
 msgstr "Base imponible"
+
+#: schemas/manual_figures.py
+msgid "Amount due"
+msgstr "Total a pagar"
 
 #: templates/invoice/invoice.html:120
 msgid "TOTAL"

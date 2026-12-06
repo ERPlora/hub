@@ -6,7 +6,7 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.verifactu import admin as verifactu_admin
+from apps.verifactu import admin_chains, admin_config, admin_records, admin_support
 from apps.verifactu import certificates, erplora_route, models, queries, schemas, services
 from apps.verifactu.models.aeat_records import AeatRecord
 from apps.verifactu.models.audit import EVENT_MESSAGES, Event
@@ -44,7 +44,8 @@ def visible_texts() -> set[str]:
             for value in panel.options.values()
             if type(value).__name__ == "__proxy__"
         ),
-        *module_texts(queries, schemas, services, models, verifactu_admin, erplora_route, certificates),
+        *module_texts(queries, schemas, services, models, erplora_route, certificates),
+        *module_texts(admin_support, admin_config, admin_chains, admin_records),
         *EVENT_MESSAGES.values(),
         *WAIT_REASONS.values(),
         *Environment.labels,

@@ -46,7 +46,7 @@ export interface SourceOut {
 export type Output =
   | { type: 'text'; text: string }
   | { type: 'figure'; label: string; value: number | null; format: 'currency' | 'number' | 'percent' }
-  | { type: 'table'; columns: string[]; rows: unknown[][] }
+  | { type: 'table'; columns: string[]; rows: unknown[][]; formats?: Record<string, 'currency' | 'number' | 'percent'> }
   | { type: 'chart'; kind: ChartKind; title: string; labels: string[]; values: (number | null)[] }
   | { type: 'image'; media_type: string; data: string }
   | { type: 'file'; name: string; media_type: string; data: string };
@@ -165,6 +165,8 @@ export interface BlockRunIn {
   block_id?: string | null;
   request: string;
   sources: SourceIn[];
+  /** A new title for the block changed, only when the person asks to rename it. */
+  title?: string | null;
   /** The chat's call it is asked from; none from elsewhere. */
   for_call?: ForCallIn | null;
 }

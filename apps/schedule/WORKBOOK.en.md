@@ -180,7 +180,7 @@ button asks "Discard changes?" when something typed or chosen has not been saved
 (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:318f41e9b1d2 -->
+<!-- from WORKBOOK.md sha256:8b701159e569 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -197,6 +197,7 @@ button asks "Discard changes?" when something typed or chosen has not been saved
 | SCHEDULE-F11 | Give Appointments the hours of some days | done (Appointments and Reservations read it) |
 | SCHEDULE-F12 | Start from a default week when turned on | done (when the tables are created) |
 | SCHEDULE-F13 | Correct a special day or a temporary change | done (server and screen) |
+| SCHEDULE-F14 | Set the hours of several days at once | done (assistant and API) |
 
 ### SCHEDULE-F01 See the week's hours
 <!-- from WORKBOOK.md sha256:33ace6cd56d9 -->
@@ -238,7 +239,7 @@ closed".
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week
-<!-- from WORKBOOK.md sha256:431216219319 -->
+<!-- from WORKBOOK.md sha256:e93ab9e74518 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Home, Hours
@@ -255,7 +256,7 @@ In: the week that is already saved; no hour is sent, so nobody confirms hours th
 Out: the week marked as confirmed, without changing a single hour, and a notice `schedule.week.updated`. From
 then on the week also governs table reservations (SCHEDULE-F12). Confirming twice changes nothing and
 announces nothing. "Confirm your opening hours" is "Done" on the Home without a reload; also if, instead
-of confirming, a day is saved (SCHEDULE-F02), even as closed. Changing "Week starts", a special day or
+of confirming, a day is saved (SCHEDULE-F02) or several at once (SCHEDULE-F14), even as closed. Changing "Week starts", a special day or
 a temporary change does not confirm the week. The done step stays on the list with the same line, which
 names no day and no hour: the assistant says it is done and, asked which hours there are, reads them in
 Schedules (SCHEDULE-F01), never from the step (BASE-F12).
@@ -461,6 +462,28 @@ someone else deleted it meanwhile, "That special day does not exist in this busi
 does not exist in this business.".
 Involved: Appointments, Reservations
 
+### SCHEDULE-F14 Set the hours of several days at once
+<!-- from WORKBOOK.md sha256:f2c8d4f8c9f1 -->
+Status: done (assistant and API)
+Actor: owner, administrator, manager, assistant, API
+Screen: assistant
+Steps:
+1. Tell the assistant the hours of several days, or of the whole week, in one sentence ("we open Tuesday to Sunday
+   from 12:00 to 23:30 and close on Mondays").
+2. One single card comes out for all those days, the way the week is reviewed in Google Business Profile or in
+   Square: each run of days in a row with the same hours goes on one line, with its days by their names and their
+   hours ("Monday · Closed", "Tuesday – Sunday · 12:00–23:30"); a day open 24 hours says "Open 24 hours".
+3. Accept the card: all the days are saved at once.
+In: one to seven days, each only once (the assistant also understands "on Monday"), each with the same as a day of
+SCHEDULE-F02: closed, open 24 hours or its intervals, up to 12.
+Out: the intervals of each day sent, which **replace** the previous ones; the days not sent stay as they were. A
+notice `schedule.week.updated` for each day, as if they were saved one by one, and the week becomes confirmed
+(SCHEDULE-F03).
+If it fails: no day is saved. A day whose intervals are not valid is refused with the messages of SCHEDULE-F02,
+under that day (`days.<n>.intervals`); a repeated day (also "lunes" and "monday"), with "Each weekday can appear only
+once."; an empty list or one of more than seven days is refused too.
+Involved: SCHEDULE-F02, SCHEDULE-F03, BASE-F97, BASE-F101
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:2099f80e580d -->
 
@@ -488,11 +511,12 @@ hours"). What the person asking cannot see is left out.
 | A temporary change by its id, with its intervals: what the assistant's card reads to name it (BASE-F97); not an assistant tool and no route in the API | view | F06, F13 | `schedule.override.get` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:4e16834c6e58 -->
+<!-- from WORKBOOK.md sha256:633f3600ef63 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Sets the intervals of a weekday | change the hours | F02 | `schedule.week.set_day` |
+| Sets the intervals of several weekdays at once | change the hours | F14 | `schedule.week.set_days` |
 | Confirms the saved week | change the hours | F03 | `schedule.week.confirm` |
 | Creates a special day | add | F04 | `schedule.special_day.create` |
 | Creates up to 366 special days at once | add | F07 | `schedule.special_day.bulk_create` |
@@ -504,11 +528,11 @@ hours"). What the person asking cannot see is left out.
 | Saves the settings (only what is sent) | settings | F08 | `schedule.settings.update` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:2cb00a6291d8 -->
+<!-- from WORKBOOK.md sha256:6c10fdad57ab -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
-| Week changed | Saving a day; confirming the week | The day (`weekday`) or nothing when confirming | `schedule.week.updated` |
+| Week changed | Saving a day (one per day when saving several at once); confirming the week | The day (`weekday`) or nothing when confirming | `schedule.week.updated` |
 | New special day | Creating it (one per day in the bulk load) | Which one (`id`) and its date | `schedule.special_day.created` |
 | Special day corrected | Correcting it with some change | Which one (`id`) and its date | `schedule.special_day.updated` |
 | Special day deleted | Deleting it | Which one (`id`) | `schedule.special_day.deleted` |

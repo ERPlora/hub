@@ -22,6 +22,7 @@ from . import (
     refunds as refunds,
     series as series,
     rectifying as rectifying,
+    manual_figures as manual_figures,
     numbering as numbering,
     issuer as issuer,
     platform_invoices as platform_invoices,

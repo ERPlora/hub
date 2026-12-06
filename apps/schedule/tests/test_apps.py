@@ -37,6 +37,7 @@ QUERIES = {
 CARD_ONLY = {"schedule.special_day.get", "schedule.override.get"}
 COMMANDS = {
     "schedule.week.set_day",
+    "schedule.week.set_days",
     "schedule.week.confirm",
     "schedule.special_day.create",
     "schedule.special_day.bulk_create",

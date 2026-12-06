@@ -19,7 +19,7 @@ from apps.schedule.schemas.special_days import (
     SpecialDayPatchIn,
     SpecialDayRefIn,
 )
-from apps.schedule.schemas.week import SetDayIn
+from apps.schedule.schemas.week import SetDayIn, SetDaysIn
 
 router = Router(tags=["schedule"])
 
@@ -35,6 +35,11 @@ async def week_get(request):
 @bind(router, "schedule.week.set_day", "/schedule/week/set_day")
 async def week_set_day(request, data: SetDayIn):
     return await run_operation(request, services.week.set_day, data)
+
+
+@bind(router, "schedule.week.set_days", "/schedule/week/set_days")
+async def week_set_days(request, data: SetDaysIn):
+    return await run_operation(request, services.week.set_days, data)
 
 
 @bind(router, "schedule.week.confirm", "/schedule/week/confirm")

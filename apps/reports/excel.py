@@ -72,18 +72,18 @@ class _Writer:
                 sheet.write_string(row, 0, output["text"])
             elif output["type"] == "figure":
                 sheet.write_string(row, 0, output["label"])
-                self._figure(sheet, row, output)
+                self._figure(sheet, (row, 1), output)
             else:
                 continue
             row += 1
         return row
 
-    def _figure(self, sheet, row: int, figure: dict[str, Any]) -> None:
+    def _figure(self, sheet, at: tuple[int, int], figure: dict[str, Any]) -> None:
         value = figure["value"]
         if value is None:
             return
         percent = figure["format"] == "percent"
-        sheet.write_number(row, 1, value / 100 if percent else value, self._format(self._figure_format(figure)))
+        sheet.write_number(*at, value / 100 if percent else value, self._format(self._figure_format(figure)))
 
     def _figure_format(self, figure: dict[str, Any]) -> str:
         """An amount with the decimals and the symbol of the business's currency; a percentage (21 is 21 %) and a
@@ -105,16 +105,22 @@ class _Writer:
             if piece["type"] == "image":
                 sheet.insert_image(0, 0, "image.png", {"image_data": io.BytesIO(base64.b64decode(piece["data"]))})
             else:
-                self._table(sheet, *exporting.as_table(piece))
+                self._table(sheet, piece)
 
-    def _table(self, sheet, columns: list[str], rows: list[list[Any]]) -> None:
+    def _table(self, sheet, piece: dict[str, Any]) -> None:
+        """A table, or a chart's data; in a column of amounts or percentages, each figure with its format."""
+        columns, rows = exporting.as_table(piece)
+        formats = exporting.column_formats(piece)
         for at, column in enumerate(columns):
             sheet.set_column(at, at, 18)
             sheet.write_string(0, at, str(column), self.bold)
         sheet.freeze_panes(1, 0)
         for line, values in enumerate(rows, start=1):
             for at, value in enumerate(values):
-                self._cell(sheet, (line, at), value)
+                if at in formats and exporting.is_number(value):
+                    self._figure(sheet, (line, at), {"value": value, "format": formats[at]})
+                else:
+                    self._cell(sheet, (line, at), value)
 
     def _cell(self, sheet, at: tuple[int, int], value: Any) -> None:
         """A day or a moment as one, a figure as a number, a text as text; nothing for an empty cell."""
