@@ -465,7 +465,7 @@ En la pantalla Archivos:
 | BASE-F76 | Borrar un archivo o una carpeta | hecho |
 | BASE-F77 | Llegar al tope de personas del plan | hecho |
 | BASE-F78 | Retirar el PIN a una persona | hecho |
-| BASE-F79 | Dar de alta o retirar la placa de una persona | hecho |
+| BASE-F79 | Dar de alta la placa de una persona | hecho |
 | BASE-F80 | Reincorporar a una persona que salió del negocio | hecho |
 | BASE-F81 | Entender cómo entra cada persona | hecho |
 | BASE-F82 | Ver los roles del negocio y lo que permite cada uno | hecho |
@@ -517,6 +517,7 @@ En la pantalla Archivos:
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
 | BASE-F135 | Hablar con soporte por el chat | hecho |
+| BASE-F137 | Retirar la placa de una persona | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -989,11 +990,14 @@ Pasos:
   4. Al confirmar con «Activar», el aviso nombra también las que se activaron con ella: «Reservas está activada.
      También se ha activado: Mesas.». Las que llegan así no cuentan para el límite de apps del plan: solo cuenta
      la que se eligió.
+  5. Con el asistente, lo que viene con una app lo dice la tarjeta de activarla: antes del sí, nombra las
+     que necesita y están desactivadas («Reservas necesita Horarios y Mesas: se activan con ella.»). Fuera de esa
+     tarjeta no sabe qué trae cada app: lo dice y manda a la columna «Viene con» de «Añadir apps».
 Entra: lo que necesita cada app y cuáles están desactivadas.
 Sale: nada guardado al preguntar; al confirmar, la app y las que necesita en marcha (BASE-F18).
 Si falla: si una app de pago trae otra de pago que no se ha contratado, las dos se contratan juntas: hasta
 entonces, «Necesita suscripción». Con «Cancelar», no cambia nada.
-Implicados: ninguno
+Implicados: BASE-F24
 
 ### BASE-F20 Intentar usar una app que necesita suscripción
 Estado: hecho
@@ -1593,12 +1597,13 @@ Pasos:
      fecha inventada.
   3. Este hub se actualiza solo cuando publicamos una versión nueva, sin cortar el servicio: no tienes que instalar
      nada, y no hay botón de actualizar.
-  4. Quien no administra el negocio ve el título, sin la versión.
+  4. Quien no administra el negocio no llega aquí, como al resto de «Sistema»: no lo tiene en el menú
+     lateral y la dirección de la pestaña le dice que no tiene acceso.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
 Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
 volver a intentarlo.» con «Reintentar».
-Implicados: BASE-F116
+Implicados: BASE-F39, BASE-F116
 
 ### BASE-F42 Ver el registro de sucesos del sistema
 Estado: hecho
@@ -2439,7 +2444,7 @@ Si falla: «No se pudo retirar el PIN.»; el acceso del propietario solo lo camb
 propietario cambia el acceso del propietario.».
 Implicados: BASE-F81, BASE-F55
 
-### BASE-F79 Dar de alta o retirar la placa de una persona
+### BASE-F79 Dar de alta la placa de una persona
 Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ficha de una persona
@@ -2448,15 +2453,28 @@ Pasos:
      También puedes teclear el número, para un llavero o una etiqueta grabada.».
   2. Pasa la tarjeta por el lector (o teclea el número) y pulsa «Guardar placa»: «Placa guardada.» y «Tiene placa
      desde el 24 nov 2026, 10:30.».
-  3. Para quitarla, «Retirar la placa»: «Placa retirada.» y «Sin placa.».
+  3. El asistente no da placas, porque una placa es una tarjeta que se pasa por el lector: lo dice y manda a la ficha
+     de la persona.
 Entra: la persona y su placa.
-Sale: la placa de la persona, guardada sin su número (solo lo que permite reconocerla). Eventos
-`base.person.badge_set` y `base.person.badge_removed`.
+Sale: la placa de la persona, guardada sin su número (solo lo que permite reconocerla). Evento `base.person.badge_set`.
 Si falla: «Una placa tiene entre 4 y 64 caracteres: letras, dígitos, «-» y «_».», «Esa placa ya la lleva otra
 persona. La placa dice quién está en la caja, así que no la pueden compartir dos personas.», «Demasiadas placas
-probadas. Espera unos minutos y vuelve a intentarlo.», «No se pudo guardar la placa.» o «No se pudo retirar la
-placa.». Nadie da de alta la suya: «Nadie da de alta su propia placa: pídeselo a otro administrador.».
-Implicados: BASE-F56, BASE-F81
+probadas. Espera unos minutos y vuelve a intentarlo.» o «No se pudo guardar la placa.». Nadie da de alta la suya:
+«Nadie da de alta su propia placa: pídeselo a otro administrador.».
+Implicados: BASE-F56, BASE-F81, BASE-F137
+
+### BASE-F137 Retirar la placa de una persona
+Estado: hecho
+Actor: propietario, administrador, asistente
+Pantalla: Ficha de una persona; asistente
+Pasos:
+  1. En la ficha de una persona con placa, «Retirar la placa»: «Placa retirada.» y «Sin placa.». Esa tarjeta ya no abre
+     la caja; su PIN y su cuenta siguen como estaban.
+  2. Con el asistente: «Luis ha perdido la tarjeta, quítale la placa».
+Entra: la persona.
+Sale: la persona sin placa. Evento `base.person.badge_removed`.
+Si falla: «No se pudo retirar la placa.»; a quien no tiene placa, «Esta persona no tiene placa que quitar.».
+Implicados: BASE-F79, BASE-F81
 
 ### BASE-F80 Reincorporar a una persona que salió del negocio
 Estado: hecho
@@ -2488,7 +2506,7 @@ Pasos:
 Entra: las personas del negocio.
 Sale: nada guardado. Se pone al día sola cuando alguien elige o pierde su PIN o su placa.
 Si falla: «No se pudo cargar el personal de este negocio.» con «Reintentar».
-Implicados: BASE-F77, BASE-F78, BASE-F79, BASE-F119
+Implicados: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F137
 
 ### BASE-F82 Ver los roles del negocio y lo que permite cada uno
 Estado: hecho
@@ -2768,7 +2786,10 @@ Pasos:
      dice «Copiado»). «Hecho» la cierra.
   4. Lo que puede hacer una llave son cuatro acciones, en todas las apps (también las que se añadan después) o app
      por app: leer, crear, modificar y borrar, cada una por separado. Una llave con «Leer» en Inventario lee sus
-     productos; crear, modificar o borrar uno, o abrir otra app, se le niega.
+     productos; crear, modificar o borrar uno, o abrir otra app, se le niega. En cada app, una llave solo llega a lo que
+     esa app publica para otros sistemas, que es lo que lista la documentación de la API: con «Leer» en todas
+     las apps, no lee lo que una app no publica, como las fichas de Clientes, que de una ficha publica su consentimiento
+     y sus pedidos.
   5. Una llave nunca recibe más de lo que puede hacer quien la crea: en una app, una acción que no puede hacer en
      ninguna de sus llamadas; en todas las apps, una acción que no puede hacer en alguna app que la publica.
 Entra: el nombre, el ritmo y lo que puede hacer.
@@ -5879,9 +5900,10 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.file.move`, `base.file.rename` | F75 |
 | `base.file.delete` | F76 |
 | `base.person.list` | F77, F80, F81, F119 |
-| `base.person.detail` | F78, F79 |
+| `base.person.detail` | F78, F79, F137 |
 | `base.person.pin_remove` | F78 |
-| `base.person.badge_set`, `base.person.badge_remove` | F79 |
+| `base.person.badge_set` | F79 |
+| `base.person.badge_remove` | F137 |
 | `base.role.list` | F82, F83, F127, F129, F130, F131 |
 | `base.role.detail` | F82, F97, F128, F129, F130, F131 |
 | `base.role.create` | F127 |
