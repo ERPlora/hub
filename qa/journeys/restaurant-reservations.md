@@ -10,6 +10,8 @@ Para qué: preparar cuándo se puede reservar, tomar y cambiar reservas por tel�
 
 - La sala montada (`restaurant-floor-and-kitchen-setup.md`) y el horario de la semana, con comidas y cenas todos los días (`restaurant-new-business.md`).
 - Una clienta con ficha, Lucía (`customers-crm.md`).
+- La mañana del día de `restaurant-lunch-service.md`, antes de las 13:30: las reservas de hoy no aceptan una hora que ya
+  ha pasado.
 
 ## Recorrido
 
