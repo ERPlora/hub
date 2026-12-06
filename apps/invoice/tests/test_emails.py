@@ -25,7 +25,7 @@ from apps.invoice.tests.conftest import A, B, HUB_DB, ctx_for, fields, run
 from apps.invoice.tests.emailed import ANA, OWNER, SEND, asked, emails, kept, key, mail_server_fails, owned, owner, send
 from apps.invoice.tests.manual import NOON, RECIPIENT, manual, stored, withheld
 from apps.invoice.tests.printed import qr_urls, text, unreadable_records, words
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from base import outbound, pdf
 from base.models import Hub
 from base.tenancy.context import current_alias, use_hub

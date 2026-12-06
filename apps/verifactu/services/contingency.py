@@ -9,7 +9,8 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.verifactu import events
-from apps.verifactu.models import Event, Record
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.records import Record
 from apps.verifactu.queries.records import find_record, summary
 from apps.verifactu.schemas.contingency import ContingencyRetryIn, TransmitOut
 from apps.verifactu.schemas.fields import NoInput

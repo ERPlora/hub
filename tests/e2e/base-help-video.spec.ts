@@ -11,6 +11,7 @@ import {
   openTask as openHelpTask,
 } from './help-video-helpers';
 import { THREE_SIZES_TALL_TABLET } from './screen';
+import { pressHelp } from './topbar';
 import { refusedToPlay } from './youtube-refusal';
 
 const VIDEO = 'dIppfjMEKWo';
@@ -29,7 +30,7 @@ const player = () => page.frameLocator('iframe.youtube-embed__player');
 
 async function playInventoryVideo(): Promise<void> {
   await page.goto(`${A}/inventory/products`);
-  await page.getByTestId('help-button').click();
+  await pressHelp(page);
   await expect(page.getByTestId('help-content')).toBeVisible();
   await page.locator('.youtube-embed__poster').click();
   await expect(player().locator('.html5-video-player')).toBeVisible();

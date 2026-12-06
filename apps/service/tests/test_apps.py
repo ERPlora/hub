@@ -289,6 +289,7 @@ TASK_VIDEOS = [
     (("SERVICE-F07", "SERVICE-F08"), "lSNrQpprRDU", "VXDOqc0EWU8"),
     (("SERVICE-F12", "SERVICE-F13"), "oD_kZLu2xYQ", "3XPQhS5SNrc"),
     (("SERVICE-F05",), "RWYUlcw0l1E", "Qsj0GNWpM4s"),
+    (("SERVICE-F34", "SERVICE-F35"), "iwYWp1dXD4M", "ySTtkglGMOk"),
 ]
 
 

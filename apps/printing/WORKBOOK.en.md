@@ -88,15 +88,16 @@ Initial setup, step by step:
 Four tabs at the bottom, the same as the menu: **Printers**, **Devices**, **Queue** and **Settings**.
 
 ### Printers
-<!-- from WORKBOOK.md sha256:43f8c11f80bc -->
+<!-- from WORKBOOK.md sha256:19eb01357420 -->
 Here you see at a glance whether the paper comes out. At the top, one card per role (Receipt, Kitchen, Bar, Label)
 says whether it has a printer and a device, how much is waiting in the queue and which printer it comes out of. Below
 are your printers, with their connection, their paper and their state. With "Add printer" you add one by its address,
-or with "Search printers" you find it on the network; on each row, "Test" prints a test page and "Test the drawer"
-opens the drawer connected to it.
+or with "Search printers" you find it on the network; a network printer straight out of the box you switch to
+automatic from that search, with "Set up my network printer". On each row, "Test" prints a test page and "Test the
+drawer" opens the drawer connected to it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f130906d4526 -->
+<!-- from WORKBOOK.md sha256:c99ead77b5fb -->
 Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
 
 - **Print queue**: one card for each role that has a printer or jobs
@@ -141,7 +142,15 @@ unfolds the section.
 
 The **Search printers** window lists what the device's app finds (name, connection and
 address), each one with "Add" or "Already added", with "Search again", "Add by its address" and
-"Close"; while it searches, "Searching for printers…".
+"Close"; while it searches, "Searching for printers…". Inside the app, when it can set up some brand of network
+printer, it also carries "Set up my network printer" (PRINTING-F25).
+
+The **Set up my network printer** window has "Brand" (the ones the app can set up; today, Iggual) and lists the
+printers of that brand that answer, also a new one at its factory address: "Iggual · 192.168.1.100" and under it
+"Fixed address · MAC …" or "Automatic address · MAC …", each one with "Set up" (the one with a fixed address), "Add"
+(the one already on automatic) or "Already added" (the business already has a printer at that address). While it
+searches, "Looking for Iggual printers…"; while it sets one up, "Switching the printer to automatic… it takes a few
+seconds.", and the window does not close until it is done. At the bottom, "Search again" and "Close".
 
 Whoever cannot change printers does not see "Search printers", "Add printer", "Edit" or
 "Deactivate"; whoever cannot print does not see "Test", "Test the drawer" or "Print the lettered test".
@@ -244,7 +253,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3a0829dffa6d -->
+<!-- from WORKBOOK.md sha256:3a5772cc03ac -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -272,6 +281,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F22 | Print the receipt and open the drawer at the till that charges | common | done |
 | PRINTING-F23 | Test the drawer of a printer | common | done |
 | PRINTING-F24 | The business's logo comes out on the receipt, the bill and the invoice | common | done |
+| PRINTING-F25 | Switch to automatic a network printer straight out of the box | common | done |
 
 ### PRINTING-F01 See how printing is going
 <!-- from WORKBOOK.md sha256:caf09a5741ae -->
@@ -329,7 +339,7 @@ minute does not make it ring (a device that restarts is not an alarm).
 Involved: PRINTING-F14, PRINTING-F18, CASH_REGISTER-F08, BASE-F01, BASE-F57
 
 ### PRINTING-F02 Find a network printer without typing its address
-<!-- from WORKBOOK.md sha256:5c8ee76752e6 -->
+<!-- from WORKBOOK.md sha256:b996a89d6968 -->
 Status: partial — the search is in Printers and the ERPlora app on the device does it for the
 business opened from it at erplora.com; since version 1.1.34 of the app, also on a network without internet
 access (it goes through the network of its Wi-Fi or its cable). It has yet to be tried on a device, with a real
@@ -343,7 +353,8 @@ Steps:
    already has say "Already added"; office printers (A4) are not offered.
 3. Press "Add" on the one you want: "New printer" opens with its name, connection, address and
    paper already filled in; choose its "Role" and press "Save" (PRINTING-F03).
-4. If it does not show up, "Search again" or "Add by its address".
+4. If it does not show up, "Search again" or "Add by its address"; if it is a network printer straight out of the box,
+   "Set up my network printer" (PRINTING-F25).
 In: what the device's app finds.
 Out: the printer added to the business, as in PRINTING-F03.
 If it fails: from a browser, "A browser cannot search for printers: add it by its
@@ -352,7 +363,7 @@ in the device’s settings and search again." (never an empty list); with the ap
 app is not linked to this business: open the business from the app to search for its printers."; if the search
 fails, "Could not search for printers."; with no results, "No printer found. Check
 that it is on and on the same network, or add it by its address.".
-Involved: PRINTING-F03
+Involved: PRINTING-F03, PRINTING-F25
 
 ### PRINTING-F03 Add a printer by its address
 <!-- from WORKBOOK.md sha256:2fde1ed43336 -->
@@ -917,18 +928,47 @@ If it fails: a device app that does not read the logo yet prints the paper as un
 text mode, the paper comes out without a logo.
 Involved: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, INVOICE-F18
 
+### PRINTING-F25 Switch to automatic a network printer straight out of the box
+<!-- from WORKBOOK.md sha256:3342be241fb6 -->
+Status: done
+Actor: administrator, manager
+Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app)
+Steps:
+1. Plug the new printer into the router. It leaves the factory with a fixed address (the Iggual, 192.168.1.100) that
+   is almost never the one of the shop's network, and that is why "Search printers" does not see it.
+2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
+3. Choose the brand in "Brand" (today, only Iggual). The app asks the printers of that brand and lists the ones that
+   answer, even on another network: the new one is the one with "Fixed address".
+4. Tap "Set up" on yours. The app switches it to automatic, the printer restarts and a few seconds later it comes back
+   with the address the router gives it.
+5. "New printer" opens with its name ("Iggual (192.168.100.174)"), its address and port 9100 already filled in, and
+   "Printer ready at 192.168.100.174: give it its role and save it." shows. Choose its "Role" and tap "Save", as when
+   adding a printer by its address.
+6. One already on automatic says "Add": it does not restart, it is added as it is.
+In: the brand and the printer you choose.
+Out: the printer on automatic, with its new address, and added to the business as in PRINTING-F03.
+If it fails: if none answers, "No Iggual printer answered." and "Check that it is on and plugged into the router with
+its cable.". If the printer does not come back with its new address: "The printer did not come back with its new
+address. Print its settings sheet with the printer's button and follow its manual to switch it to automatic.". If the
+device cannot reach it, "This device could not talk to the printer.". Without permission for the local network, with
+the app not linked to the business or if the search fails, the same notices as in "Search printers".
+If the business already had a printer at its new address: "The printer is ready: the business already had it at 192.168.100.174.", without
+opening "New printer". In a browser, or with an app that cannot set up any brand yet, "Set up my network printer" does
+not show.
+Involved: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->
 
 The other apps and the assistant use Printing through these operations, by their name; never its tables.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:d26bc2cffc46 -->
+<!-- from WORKBOOK.md sha256:bf1e94f48c20 -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
 | The print settings (the factory ones if they were never saved) | view | F06 | `printing.settings.get` |
-| The printers, with search by name, filters (role, connection, active) and pages, each one with its state | view | F03, F04, F19 | `printing.printer.list` |
+| The printers, with search by name, filters (role, connection, active) and pages, each one with its state | view | F03, F04, F19, F25 | `printing.printer.list` |
 | A printer by id or by name | view | F04 | `printing.printer.get` |
 | The devices that print, by name, with their printers, who set them up, when they were last seen and which one is the one asking | view | F18 | `printing.device.list` |
 | A device that prints, by its setup id, with its printers (a retired one is no longer there) | view | F16, F18 | `printing.device.detail` |
@@ -942,12 +982,12 @@ The other apps and the assistant use Printing through these operations, by their
 | Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s), not connected (set up, but silent) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:41f56694854c -->
+<!-- from WORKBOOK.md sha256:e890e8922707 -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
 | Saves the settings (only what is sent) | settings | F06 | `printing.settings.update` |
-| Adds a printer | settings | F03 | `printing.printer.create` |
+| Adds a printer | settings | F03, F25 | `printing.printer.create` |
 | Changes a printer, or deactivates and activates it | settings | F04 | `printing.printer.update` |
 | Queues a printer's test page, or its lettered test | print | F05 | `printing.printer.test` |
 | Queues a printer's drawer test: it opens the drawer and prints nothing | print | F23 | `printing.printer.test_drawer` |

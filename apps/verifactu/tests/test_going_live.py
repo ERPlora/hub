@@ -16,7 +16,7 @@ from live.context import system_context
 from live.errors import Conflict
 
 from apps.verifactu import certificates
-from apps.verifactu.models import Config, Environment, OwnCertificate
+from apps.verifactu.models.config import Config, Environment, OwnCertificate
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     ISSUER,

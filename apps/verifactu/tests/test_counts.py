@@ -6,7 +6,7 @@ from django.utils import translation
 from live.errors import Conflict
 
 from apps.verifactu import gateway
-from apps.verifactu.models import Event
+from apps.verifactu.models.audit import Event
 from apps.verifactu.services import aeat_query
 from apps.verifactu.tests.conftest import FIXTURES, HUB_DB, paged, run
 

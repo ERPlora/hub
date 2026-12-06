@@ -1,6 +1,6 @@
 // VeriFactu → Records (VERIFACTU-F16, F18; the old `erp-verifactu-records`): the live `verifactu.record.list` in a
 // server-side DataTable — Seq, Invoice, Date, Type, F., Issuer, Total, Environment, Status —, the last sealed first,
-// 50 a page, search «Search invoice, issuer or tax ID…» and the filters behind the table's funnel. A row opens its record; «Verify at
+// 50 a page, search «Search invoice or tax ID…» and the filters behind the table's funnel. A row opens its record; «Verify at
 // the AEAT» opens the QR's link. Every state of the screen and the tabbar.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
@@ -100,7 +100,7 @@ describe('RecordsPage', () => {
     expect(s.prop('loading')).toBe(true);
     await s.show(PAGE);
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'verifactu-records', pageSize: 50, total: 2, rowClickable: true });
-    expect(s.prop('searchPlaceholder')).toBe('Search invoice, issuer or tax ID…');
+    expect(s.prop('searchPlaceholder')).toBe('Search invoice or tax ID…');
   });
 
   it('sits under «VeriFactu» with the six tabs', async () => {

@@ -138,6 +138,7 @@ class StaffConfig(LiveAppConfig):
             "STAFF-F17": {"es": ["0LsycLDgSbE"], "en": ["TZviOQ5zg_o"]},
             "STAFF-F18": {"es": ["0LsycLDgSbE"], "en": ["TZviOQ5zg_o"]},
             "STAFF-F19": {"es": ["0LsycLDgSbE"], "en": ["TZviOQ5zg_o"]},
+            "STAFF-F21": {"es": ["_8TazUnxNlY"], "en": ["YXnATic10EM"]},
             "STAFF-F24": {"es": ["I5v2868sR3w"], "en": ["XOdtwmIA5qk"]},
         },
     )

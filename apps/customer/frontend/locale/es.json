@@ -69,8 +69,8 @@
     },
     "list": {
       "title": "Clientes",
-      "search": "Buscar nombre, teléfono o email…",
-      "searchWithoutContact": "Buscar nombre, NIF o empresa…",
+      "search": "Buscar nombre o teléfono…",
+      "searchWithoutContact": "Buscar nombre o NIF…",
       "loadError": "No se pudieron cargar los clientes",
       "empty": "Sin clientes.",
       "emptyMessage": "Da de alta el primero con «Añadir» o trae los tuyos con «Importar CSV».",

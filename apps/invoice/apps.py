@@ -152,8 +152,10 @@ class InvoiceConfig(LiveAppConfig):
             "INVOICE-F12": {"es": ["sBkI_RVM9rU"], "en": ["u_HuuvHPZjM"]},
             "INVOICE-F13": {"es": ["sBkI_RVM9rU"], "en": ["u_HuuvHPZjM"]},
             "INVOICE-F14": {"es": ["sBkI_RVM9rU"], "en": ["u_HuuvHPZjM"]},
+            "INVOICE-F16": {"es": ["0JY33Jw5W8A"], "en": ["UXjNIZTiPp0"]},
             "INVOICE-F17": {"es": ["Yc8UiKuP1s8"], "en": ["73SPPT0_dSY"]},
             "INVOICE-F18": {"es": ["Yc8UiKuP1s8"], "en": ["73SPPT0_dSY"]},
+            "INVOICE-F19": {"es": ["l_DN3HCpoO8"], "en": ["MMXWqJ0AFGo"]},
             "INVOICE-F21": {"es": ["3jb2tjLO8w8"], "en": ["ASShGRv53hc"]},
         },
     )

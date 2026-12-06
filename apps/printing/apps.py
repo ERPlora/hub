@@ -200,5 +200,6 @@ class PrintingConfig(LiveAppConfig):
             "PRINTING-F03": {"es": ["dyI_PmIvzTI"], "en": ["ULjehZ6kAd4"]},
             "PRINTING-F04": {"es": ["9W6PHb_rz_w"], "en": ["2B56aOPDrs0"]},
             "PRINTING-F06": {"es": ["RpcOHsdMT0M"], "en": ["7ljnN72MdDE"]},
+            "PRINTING-F14": {"es": ["OLntimP0iLo"], "en": ["FFGQX3i87TY"]},
         },
     )

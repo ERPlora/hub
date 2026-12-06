@@ -166,11 +166,17 @@ class SaleConfig(LiveAppConfig):
                 "es": ["C0jWNygnU0U", "GHkILBVV-Sk", "gtqSJWbcjQE"],
                 "en": ["3IQxiU3BnHU", "8IBXwlE-urA", "hRnc17QyZPA"],
             },
+            "SALE-F22": {"es": ["inL495Qixcs"], "en": ["usj-9J4Mc5I"]},
+            "SALE-F28": {"es": ["ySch12K0kvE"], "en": ["sTDSe44RBBk"]},
+            "SALE-F29": {"es": ["YXPwAyex2vU"], "en": ["c-FdgtLo2gg"]},
             "SALE-F30": {"es": ["f2hi4kRxNjY"], "en": ["VGsi3kyPx_s"]},
             "SALE-F31": {"es": ["lzKFSJAT-bc"], "en": ["GzlfnHMKBx4"]},
             "SALE-F34": {"es": ["hGVDzQ5E0E0"], "en": ["ZsUbgRPTcXs"]},
             "SALE-F35": {"es": ["xcjU2omEAI0"], "en": ["EmgHg4RKKH0"]},
             "SALE-F36": {"es": ["vWyct5l3cNE"], "en": ["j5pACMwpr98"]},
+            "SALE-F38": {"es": ["rMUY0K2Liuc"], "en": ["ebU9MAaBJR0"]},
+            "SALE-F40": {"es": ["mVJl5E8XDAo"], "en": ["ocEV6ESKh78"]},
+            "SALE-F41": {"es": ["mVJl5E8XDAo"], "en": ["ocEV6ESKh78"]},
         },
     )
     # The Home's panels, on the queries Sales' own screen reads, each refreshed by the events live.py re-runs its query

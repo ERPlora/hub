@@ -9,6 +9,8 @@
 //   an appointment of the agenda), a title does not make it whole: the person has to read it there.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
+// - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
+//   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
 import type { BrowserContext, Page } from '@playwright/test';
 
 export interface CutText {
@@ -192,10 +194,22 @@ function scan(whole: string): CutText[] {
     measureCut(node, rects);
     if (linesOf(range) > 1) measureSplit(node, range);
   };
+  const measureHint = (field: HTMLInputElement): void => {
+    if (!field.placeholder || !field.matches(':placeholder-shown')) return;
+    if (!field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+    const cs = style(field);
+    const room = field.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const pen = document.createElement('canvas').getContext('2d');
+    if (!pen || room <= 1) return;
+    pen.font = getComputedStyle(field, '::placeholder').font;
+    if (pen.measureText(field.placeholder).width <= room + 2) return;
+    note({ kind: cs.textOverflow === 'ellipsis' ? 'ellipsis' : 'cut', box: pathOf(field), text: words(field.placeholder) });
+  };
   const walk = (root: Node): void => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     for (let node: Node | null = walker.currentNode; node; node = walker.nextNode()) {
       if (node instanceof Text) measure(node);
+      else if (node instanceof HTMLInputElement) measureHint(node);
       else if (node instanceof Element && node.shadowRoot) walk(node.shadowRoot);
     }
   };

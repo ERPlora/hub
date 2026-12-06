@@ -30,7 +30,8 @@ from django.db import Error, connections
 from live.operations import atomic
 
 from apps.verifactu import gateway
-from apps.verifactu.models import AeatRecord, Record
+from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import (
     FIXTURES,
     HUB_DB_COMMITTED,

@@ -3,7 +3,7 @@
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.verifactu.models import Record, wait_reason_text
+from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.schemas.contingency import ContingencyListIn, QueueRowOut
 from apps.verifactu.schemas.fields import Page
 from base.text_search import contains_text

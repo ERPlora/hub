@@ -18,7 +18,7 @@ from live.operations import get
 from live.outbox import channel_for
 
 from apps.verifactu import certificates
-from apps.verifactu.models import OwnCertificate
+from apps.verifactu.models.config import OwnCertificate
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     HUB_DB_COMMITTED,

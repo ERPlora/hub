@@ -5,8 +5,8 @@
 // facturar» on top and the counters in rows, and closes with Esc or a tap outside, giving the focus back to the bell;
 // with the assistant open the card comes in to its left and the panel opens over it; with the till's charge sheet open
 // no card comes, the bell only counts; and once the business details are saved, «Todavía no puedes facturar» goes.
-// The bar keeps the title centred: on a phone its end holds «⋮» and the bell, and «⋮» lists «Mis apps» and «Asistente»,
-// each opening its own; from a tablet «Mis apps», the sparkles and the bell are all on it.
+// The bar keeps the title centred: on a phone its end holds «⋮» and the bell, and «⋮» lists «Mis apps», «Asistente» and
+// «Ayuda», each opening its own; from a tablet «Mis apps», the sparkles, the help and the bell are all on it.
 // The new notice is the demo's «open demo items» counter, raised and dropped through Demo's operations. A booking a
 // customer made, waiting for confirmation two days ahead, is the notice whose words the server gives: «N citas por
 // confirmar», its sentence, «Confirmar las citas» and its deadline, the booking's start, on the bell's ring. Hub `a`'s
@@ -37,7 +37,17 @@ import { cleanInventory, type Product, VIEWPORTS } from './inventory-helpers';
 import { type IssuerOut, issuerNow, parkIssuer, unparkIssuer } from './invoice-helpers';
 import { checkWithDish, cleanSales, dishForTheTill } from './sale-helpers';
 import { post } from './service-helpers';
-import { compactBar, expectTitleCentred, expectTitleWhole, openApps, openAssistant, pressAssistant, topbar, topbarMore, topbarMoreMenu } from './topbar';
+import {
+  compactBar,
+  endOfTheBar,
+  expectTitleCentred,
+  expectTitleWhole,
+  openApps,
+  openAssistant,
+  pressAssistant,
+  topbarMore,
+  topbarMoreMenu,
+} from './topbar';
 
 const KEY = 'BASE-ACTION-CENTER';
 /** Hub `a`'s issuer, parked while the run needs a business that cannot issue invoices yet. */
@@ -187,32 +197,19 @@ async function expectThePanel(page: Page, size: (typeof SIZES)[number], shotOf: 
   await expectFocusOnTheBell(page);
 }
 
-/** The buttons at the end of the bar as they read from the left, as `data-testid`s, without the rows of an open «⋮». */
-function endOfTheBar(page: Page): Promise<(string | null)[]> {
-  return topbar(page)
-    .locator('ion-buttons[slot=end]')
-    .evaluate((group) =>
-      [...group.querySelectorAll('ion-button')]
-        .filter((button) => !button.closest('ion-popover') && button.getBoundingClientRect().width > 0)
-        .sort((one, other) => one.getBoundingClientRect().left - other.getBoundingClientRect().left)
-        .map((button) => button.getAttribute('data-testid')),
-    );
-}
-
-/** On a phone, «⋮», the help and the bell at the end of the bar and the title whole; «⋮» lists «Mis apps» and
- *  «Asistente», and each one opens. From a tablet, «Mis apps», the sparkles, the help and the bell, all on the bar, and
- *  the title centred. */
+/** On a phone, «⋮» and the bell at the end of the bar and the title whole; «⋮» lists «Mis apps», «Asistente» and «Ayuda»,
+ *  and each one opens. From a tablet, «Mis apps», the sparkles, the help and the bell, all on the bar, and the title
+ *  centred. */
 async function expectTheBar(page: Page, size: (typeof SIZES)[number], shotOf: (state: string) => Promise<void>): Promise<void> {
-  await expect(topbar(page).locator('[data-testid=help-button]')).toBeVisible();
   if (!(await compactBar(page))) {
     await expectTitleCentred(page, size.label);
     expect(await endOfTheBar(page)).toEqual(['topbar-apps', 'assistant-button', 'help-button', 'action-bell']);
     return;
   }
   await expectTitleWhole(page, size.label);
-  expect(await endOfTheBar(page)).toEqual(['topbar-more', 'help-button', 'action-bell']);
+  expect(await endOfTheBar(page)).toEqual(['topbar-more', 'action-bell']);
   await topbarMore(page).click();
-  await expect(topbarMoreMenu(page).locator('ion-button')).toHaveText(['Mis apps', 'Asistente']);
+  await expect(topbarMoreMenu(page).locator('ion-button')).toHaveText(['Mis apps', 'Asistente', 'Ayuda']);
   await shotOf('bar-more');
   await page.keyboard.press('Escape');
   await expect(topbarMoreMenu(page)).toHaveCount(0);

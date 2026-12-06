@@ -18,7 +18,8 @@ from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import A, HUB_DB, HUB_DB_COMMITTED, run
 from apps.invoice.tests.manual import LINE, manual, page
 from apps.invoice.tests.test_platform import BODY, CREDIT_NOTE, free_month, line
-from apps.verifactu.models import Config, Record
+from apps.verifactu.models.config import Config
+from apps.verifactu.models.records import Record
 from base.tenancy.tests.concurrency import at_once
 
 pytestmark = HUB_DB

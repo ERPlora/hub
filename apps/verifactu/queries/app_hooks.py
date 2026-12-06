@@ -10,7 +10,8 @@ from live.context import OperationContext
 from psycopg import sql
 
 from base import activation
-from apps.verifactu.models import Environment, Record
+from apps.verifactu.models.config import Environment
+from apps.verifactu.models.records import Record
 
 from .country import ONLY_IN_SPAIN, outside_spain
 
