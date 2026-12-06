@@ -59,6 +59,11 @@ export interface SetDayIn {
   intervals?: IntervalIn[];
 }
 
+export interface SetDaysIn {
+  /** One to seven days, each once; the days not sent keep their hours. */
+  days: SetDayIn[];
+}
+
 // ── Special days ───────────────────────────────────────────────────────────────────────────────
 
 export interface SpecialDayOut {
@@ -214,6 +219,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'schedule.week.get': { input: NoParamsIn; output: WeekOut };
     'schedule.week.set_day': { input: SetDayIn; output: WeekOut };
+    'schedule.week.set_days': { input: SetDaysIn; output: WeekOut };
     'schedule.week.confirm': { input: NoParamsIn; output: WeekOut };
     'schedule.special_day.list': { input: SpecialDayListIn; output: Page<SpecialDayOut> };
     'schedule.special_day.create': { input: SpecialDayIn; output: SpecialDayOut };
