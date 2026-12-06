@@ -39,7 +39,7 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 21. VERIFACTU-F20 — sin conexión a internet, un cobro entra en la cola y sale al volver.
 22. VERIFACTU-F21, VERIFACTU-F22 — la cola, a mano y entrada a entrada.
 23. VERIFACTU-F35 — se pregunta a la AEAT si ya tiene uno de la cola.
-24. SALE-F04, VERIFACTU-F24 — un cobro con factura al NIF de persona 12345678Z: su letra cuadra, pero no está en el censo de la AEAT de pruebas, que lo rechaza con el código 1239 (otros NIF inventados, también uno de empresa con su dígito bien calculado, los acepta).
+24. SALE-F04, VERIFACTU-F24 — con el negocio en el entorno de pruebas de la AEAT, nunca en producción, un cobro con factura al NIF de persona 12345678Z: su letra cuadra, pero no está en el censo de la AEAT de pruebas, que lo rechaza con el código 1239 (otros NIF inventados, también uno de empresa con su dígito bien calculado, los acepta).
 25. VERIFACTU-F25 — el registro que lo subsana, enviado desde su ficha mientras espera en la cola; con el mismo NIF, la AEAT también lo rechaza.
 26. VERIFACTU-F30 — un registro enviado por error, anulado.
 27. VERIFACTU-F26 — la cadena de huellas, verificada.
