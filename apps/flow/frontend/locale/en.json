@@ -1011,7 +1011,15 @@
       "reports__block__calculated": "a block of a report is calculated",
       "reports__block__created": "a block of a report is duplicated",
       "reports__block__updated": "a block of a report is moved or its chart changes",
-      "reports__block__deleted": "a block of a report is deleted"
+      "reports__block__deleted": "a block of a report is deleted",
+      "expense__expense__confirmed": "an expense is confirmed",
+      "expense__expense__discarded": "an expense is discarded",
+      "expense__expense__paid": "an expense is paid",
+      "expense__expense__read": "an expense's document is read",
+      "expense__expense__updated": "an expense changes",
+      "expense__expense__uploaded": "an expense's document is uploaded",
+      "expense__supplier__created": "a supplier is added",
+      "expense__supplier__updated": "a supplier changes"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1696,7 +1704,21 @@
       "redsys__refund__get": "Read a refund of a card payment from a table",
       "invoice__invoice__revenue": "Read the income of a period",
       "invoice__invoice__revenue_breakdown": "Read the breakdown of the income of a period",
-      "reports__report__list": "Look for saved reports"
+      "reports__report__list": "Look for saved reports",
+      "expense__balance__breakdown": "Read the expenses by category and the next due dates",
+      "expense__balance__summary": "Read the balance of income and expenses",
+      "expense__expense__confirm": "Confirm an expense",
+      "expense__expense__file": "Read an expense's document",
+      "expense__expense__get": "Read an expense",
+      "expense__expense__list": "Look for expenses",
+      "expense__expense__mark_paid": "Mark an expense as paid",
+      "expense__expense__update": "Change an expense",
+      "expense__expense__upload": "Upload an expense's document",
+      "expense__folder__list": "Read the expenses' folder in Files",
+      "expense__reading__retry": "Read an expense's document again",
+      "expense__supplier__get": "Read a supplier",
+      "expense__supplier__list": "Look for suppliers",
+      "expense__supplier__update": "Change a supplier"
     },
     "facts": {
       "created": "created",
@@ -3221,7 +3243,34 @@
       "calculated_at": "Calculated at",
       "saved_at": "Saved at",
       "report_id": "Report",
-      "saved_by": "Saved by"
+      "saved_by": "Saved by",
+      "duplicates": "Possible duplicates",
+      "existing": "Already uploaded",
+      "expense": "Expense",
+      "expense_count": "Expenses",
+      "expenses": "Expenses",
+      "file_name": "File name",
+      "files": "Files",
+      "folders": "Folders",
+      "income": "Income",
+      "inline": "Shown in the page",
+      "other_invoice": "It's another invoice",
+      "payable_count": "Unpaid expenses",
+      "possible_duplicate": "Possible duplicate",
+      "preview": "Preview",
+      "reading_failure": "Why it was not read",
+      "registry_number": "Register number",
+      "registry_year": "Register year",
+      "supplier": "Supplier",
+      "supplier_id": "Supplier",
+      "supplier_name": "Supplier",
+      "supplier_tax_id": "Supplier's tax ID",
+      "vat": "VAT",
+      "vat_breakdown": "VAT breakdown",
+      "vat_due": "VAT to pay",
+      "vat_input": "Input VAT",
+      "vat_output": "Output VAT",
+      "vat_to_offset": "VAT to offset"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3276,7 +3325,17 @@
       "category": {
         "AUTHENTICATION": "Authentication",
         "MARKETING": "Marketing",
-        "UTILITY": "Utility"
+        "UTILITY": "Utility",
+        "bank_fees": "Bank fees",
+        "goods": "Goods and materials",
+        "insurance": "Insurance",
+        "marketing": "Advertising",
+        "other": "Other",
+        "rent": "Rent",
+        "repairs": "Repairs and maintenance",
+        "services": "Professional services",
+        "supplies": "Utilities",
+        "transport": "Transport"
       },
       "channel": {
         "delivery": "Delivery",
@@ -3421,7 +3480,9 @@
         "record_created": "Record created",
         "service": "Service",
         "system": "System printer (A4)",
-        "usb": "USB"
+        "usb": "USB",
+        "invoice": "Invoice",
+        "receipt": "Receipt"
       },
       "leave_type": {
         "other": "Other",
@@ -3898,6 +3959,11 @@
         "refunded": "Returned",
         "partly_refunded": "Partly returned",
         "test": "Test payment"
+      },
+      "expense__expense": {
+        "confirmed": "Confirmed",
+        "reading": "Reading",
+        "to_review": "To review"
       }
     },
     "choiceOrder": {

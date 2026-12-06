@@ -8,9 +8,6 @@ from django.utils.translation import pgettext_lazy
 from base.permissions import ADMINISTER_HUB, OPEN_MANAGEMENT, OWN_BUSINESS, VIEW_HOME
 from base.workbook_help import Tab
 
-#: How the help of these screens is named: base's own name means nothing to whoever uses the Hub.
-NAME = "ERPlora"
-
 #: A page with tabs has a screen per tab. Its label is the title of its section; its path, its route in the SPA's router
 #: (``frontend/routes.ts``, the parameters unread) with the hash of its tab; its permission, the one its page asks. In
 #: the order of the side menu.

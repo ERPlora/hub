@@ -1,11 +1,13 @@
 """erplora.com's assistant door for a turn answered at once, for what nobody watches in the chat: an automation's «Ask
-the assistant» step (FLOW-F38, F39) and the calculation of a report's block, written on the Hub's side (REPORTS-F02).
+the assistant» step (FLOW-F38, F39), the calculation of a report's block, written on the Hub's side (REPORTS-F02), and
+the reading of a received invoice or receipt (EXPENSE-F03).
 
 The turn goes to ``POST /internal/assistant/chat`` (``saas`` ``assistant/internal.py``, ASSISTANT-F13), signed as every
 ``/internal`` call (``base.signing``) and naming the business by its host. erplora.com counts it in the same monthly
 messages as the chat (the first round is one message; a round that answers its tools with the ``continuation`` it got
 costs none, and so does the first round of the work of a call the chat asked for, which names it with ``ForCall``) and
-keeps nothing of it.
+keeps nothing of it. ``fill`` offers one tool and obliges the model to answer with it (``tool_choice``): data of a fixed
+shape.
 
 A failure the SaaS says waiting may mend (``retriable``, a 5xx without a word, a rate limit, a door not reached) is
 tried again after ``PAUSES`` (three tries in all); anything else is final. Retrying a turn never repeats a read or an
@@ -108,6 +110,16 @@ def turn(
         payload["for_call"] = dataclasses.asdict(continuation)
     elif continuation:
         payload["continuation"] = continuation
+    return _tried(payload)
+
+
+def fill(hub: str, *, messages: list[dict], tool: dict, instructions: str) -> Answer:
+    """One turn that offers only ``tool`` and obliges the model to answer by calling it."""
+    payload = {"hub": hub, "messages": messages, "tools": [tool], "instructions": instructions, "tool_choice": tool["name"]}
+    return _tried(payload)
+
+
+def _tried(payload: dict) -> Answer:
     for pause in PAUSES:
         try:
             return _once(payload)

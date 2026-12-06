@@ -84,6 +84,7 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "customer",
     "demo",
     "email_inbox",
+    "expense",
     "flow",
     "inventory",
     "invoice",
