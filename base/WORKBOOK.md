@@ -1613,8 +1613,8 @@ Pasos:
   1. Abre la pestaña «Registros»: el título es «Registro de eventos».
   2. Ve los 50 últimos sucesos entre las apps del negocio, el más reciente primero, con «Hora», «Nivel»
      («Información», «Aviso» o «Error», en una pastilla) y «Evento»: qué pasó, en su idioma («Se cobra una venta»), la
-     app que lo anotó, qué ha pasado con él (entregado, esperando, en «Eventos caídos»…) y, debajo y pequeño, su nombre
-     interno para quien tenga que buscarlo. Nunca lo que llevaba dentro.
+     app que lo anotó («ERPlora» cuando lo anotó el propio Hub), qué ha pasado con él (entregado, esperando, en «Eventos
+     caídos»…) y, debajo y pequeño, su nombre interno para quien tenga que buscarlo. Nunca lo que llevaba dentro.
   3. Busca con «Buscar evento…» (por lo que pasó o por su nombre interno), filtra por nivel y va de 20 en 20. En el
      móvil, cada suceso es una tarjeta encabezada por su hora.
   4. El registro se pone al día solo cuando un aviso cae, se reenvía o se descarta; lo demás, al volver a abrir la
@@ -1635,9 +1635,10 @@ Pasos:
      reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
   3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
      debajo y pequeño, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de «Ventas / TPV» para
-     «Facturación»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar». El asistente lo nombra
-     igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar todos». Si la app a la
-     que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin «Reenviar».
+     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
+     El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar
+     todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin
+     «Reenviar».
   4. Salen los 100 más recientes; con más, la pantalla dice cuántos se ven de cuántos.
   5. La lista y la campana se ponen al día solas cuando un aviso cae, se reenvía o se descarta, y también cuando la
      app a la que iba hace por otro camino lo que pedía: si Facturación emite con «Emitir ahora» el documento de una
