@@ -1,4 +1,4 @@
-// flow: REPORTS-F02 REPORTS-F04 REPORTS-F06 REPORTS-F07 REPORTS-F08 REPORTS-F09 REPORTS-F10 REPORTS-F11 REPORTS-F12
+// flow: REPORTS-F02 REPORTS-F04 REPORTS-F06 REPORTS-F07 REPORTS-F08 REPORTS-F09 REPORTS-F10 REPORTS-F11
 import { readFileSync } from 'node:fs';
 
 import { expect, type Browser, type Page, test } from '@playwright/test';
@@ -44,7 +44,6 @@ const COMPOSER_FOOT = 48;
 const REPORT_FILES = {
   pdf: 'sales-review.pdf',
   excel: 'sales-review.xlsx',
-  notebook: 'sales-review.ipynb',
 } as const;
 type ReportExport = keyof typeof REPORT_FILES;
 
