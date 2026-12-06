@@ -24,7 +24,7 @@ from live.context import system_context
 from apps.invoice.models import Invoice
 from apps.invoice.tests.conftest import A, HUB_DB, deliver, run
 from apps.sale.models.sales import Sale, SaleLine
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves", "stamped_on_the_stopped_clock")]
 

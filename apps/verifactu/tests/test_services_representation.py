@@ -19,7 +19,8 @@ from live.errors import Conflict, InvalidPayload, OperationError, PermissionDeni
 from live.models import OutboxEvent
 
 from apps.verifactu import representation
-from apps.verifactu.models import Config, Event
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Config
 from apps.verifactu.tests.conftest import HUB_DB, A, ISSUER, ctx_for, run
 
 pytestmark = HUB_DB

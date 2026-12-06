@@ -9,7 +9,7 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.verifactu import aeat, events
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.queries.country import refuse_outside_spain
 from apps.verifactu.queries.records import can_cancel, can_correct, find_invoice, find_record, summary
 from apps.verifactu.queries.route import effective_environment

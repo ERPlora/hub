@@ -29,7 +29,7 @@ from live.context import OperationContext, Scope
 from live.models import OutboxEvent
 from live.operations import get as get_operation
 
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.test_fiscal_backlog import record as fiscal_record
 from base import apps_on, catalog, hub_visits, relay, scheduler, worker
 from base.catalog.register_apps import RegisterResult

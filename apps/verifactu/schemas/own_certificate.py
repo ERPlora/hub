@@ -8,7 +8,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import SecretStr, field_validator
 
-from apps.verifactu.models import OwnCertificate
+from apps.verifactu.models.config import OwnCertificate
 
 
 CERTIFICATE_TOO_LARGE = _("The certificate file has to be 1 MB at most.")

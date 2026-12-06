@@ -27,13 +27,13 @@ describe('CustomerListPage: the customers\' contact details', () => {
       ['lifecycle_stage', true],
       ['total_spent', true],
     ]);
-    expect(s.placeholder).toBe('Search name, phone or email…');
+    expect(s.placeholder).toBe('Search name or phone…');
   });
 
   it('whoever does not has neither column and a search into name, tax ID and company, in both languages', async () => {
     const s = await painted(WITHOUT_CONTACT);
     expect(s.columns.map(([key]) => key)).toEqual(['name', 'lifecycle_stage', 'total_spent']);
-    expect(s.placeholder).toBe('Search name, tax ID or company…');
-    expect((await painted(WITHOUT_CONTACT, 'es')).placeholder).toBe('Buscar nombre, NIF o empresa…');
+    expect(s.placeholder).toBe('Search name or tax ID…');
+    expect((await painted(WITHOUT_CONTACT, 'es')).placeholder).toBe('Buscar nombre o NIF…');
   });
 });

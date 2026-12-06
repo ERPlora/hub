@@ -98,14 +98,14 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c9b570a710b1 -->
+<!-- from WORKBOOK.md sha256:9cd6620ad1e2 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
 professional**, also **Day · Week**.
 
-- **List**: columns Time, No., Customer, Service, Professional and Status, the search "Search no., customer
-  or service…" and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
+- **List**: columns Time, No., Customer, Service, Professional and Status, the search "Search customer,
+  service…" (it also searches the number and the professional) and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
   Delete**. The one that does not apply to the appointment's state is greyed out, not hidden; **Charge** is
   greyed out if the appointment is already charged and is called **Go to the check** while its check is
   still open at the till (then No-show, Cancel and Delete are greyed out).

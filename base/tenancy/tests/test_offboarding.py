@@ -168,7 +168,8 @@ def one_invoice():
 
 
 def one_record():
-    from apps.verifactu.models import Config, Record
+    from apps.verifactu.models.config import Config
+    from apps.verifactu.models.records import Record
 
     invoice = one_invoice()  # a record always names its invoice
     Record.objects.create(

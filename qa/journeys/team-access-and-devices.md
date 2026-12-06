@@ -34,16 +34,17 @@ Para qué: que cada persona entre como le toca (cuenta, PIN o placa), con su rol
 18. BASE-F64 — su foto, su idioma y la apariencia oscura.
 19. BASE-F79, BASE-F56 — el empleado recibe una placa y entra pasándola.
 20. BASE-F78 — al empleado se le retira el PIN.
-21. BASE-F84 — el empleado necesita una aprobación y el responsable la da con su PIN.
-22. BASE-F85 — quién aprobó qué.
-23. BASE-F118 — el empleado abre por su dirección «Reglas» de Impuestos y después «Sistema»: en las dos, «Sin acceso», con el nombre del propietario.
-24. BASE-F57 — el responsable abre sesión en otro dispositivo.
-25. BASE-F58 — la sesión termina mientras se trabaja.
-26. BASE-F59 — la tableta que nadie toca cierra la sesión.
-27. BASE-F68, BASE-F69 — los dispositivos; la tableta pasa a llamarse «Barra».
-28. BASE-F70 — se quita un móvil perdido.
-29. BASE-F71 — se quitan de golpe los que nadie usa.
-30. BASE-F13 — el empleado sale del negocio y pierde el acceso.
-31. BASE-F80 — el empleado vuelve al negocio.
-32. BASE-F126 — el propietario deja entrar al soporte de ERPlora para que le ayude a configurar el negocio y, al acabar, lo apaga.
-33. BASE-F61 — el propietario cierra la sesión.
+21. BASE-F137 — el empleado pierde la tarjeta: se le retira la placa.
+22. BASE-F84 — el empleado necesita una aprobación y el responsable la da con su PIN.
+23. BASE-F85 — quién aprobó qué.
+24. BASE-F118 — el empleado abre por su dirección «Reglas» de Impuestos y después «Sistema»: en las dos, «Sin acceso», con el nombre del propietario.
+25. BASE-F57 — el responsable abre sesión en otro dispositivo.
+26. BASE-F58 — la sesión termina mientras se trabaja.
+27. BASE-F59 — la tableta que nadie toca cierra la sesión.
+28. BASE-F68, BASE-F69 — los dispositivos; la tableta pasa a llamarse «Barra».
+29. BASE-F70 — se quita un móvil perdido.
+30. BASE-F71 — se quitan de golpe los que nadie usa.
+31. BASE-F13 — el empleado sale del negocio y pierde el acceso.
+32. BASE-F80 — el empleado vuelve al negocio.
+33. BASE-F126 — el propietario deja entrar al soporte de ERPlora para que le ayude a configurar el negocio y, al acabar, lo apaga.
+34. BASE-F61 — el propietario cierra la sesión.

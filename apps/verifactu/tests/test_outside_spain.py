@@ -22,7 +22,7 @@ from live.operations import get
 
 from apps.invoice.models import Invoice
 from apps.verifactu import queries
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ISSUER, RECIPIENT, A, B, business_in, ctx_for, deliver, manual, run
 from base import activation
 from base.models import Hub

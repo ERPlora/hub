@@ -14,7 +14,9 @@ from live.errors import Conflict
 
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.verifactu import certificates, queries
-from apps.verifactu.models import Chain, Config, Environment, Record
+from apps.verifactu.models.chains import Chain
+from apps.verifactu.models.config import Config, Environment
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import (
     HUB_DB,
     A,

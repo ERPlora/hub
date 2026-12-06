@@ -9,7 +9,8 @@ from live.errors import Conflict, InvalidPayload
 from live.operations import operation
 
 from apps.verifactu import erplora_route, representation
-from apps.verifactu.models import Config, Event
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Config
 from apps.verifactu.queries.authorisation import saas_unreachable
 from apps.verifactu.queries.config import config_out
 from apps.verifactu.queries.country import refuse_outside_spain

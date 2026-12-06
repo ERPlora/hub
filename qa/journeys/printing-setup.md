@@ -9,22 +9,23 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 ## Punto de partida
 
 - Un negocio con Ventas, Caja e Impresión; en un restaurante, también Cocina.
-- Dos impresoras en la red del local, una en la barra y otra en la cocina, y la app de ERPlora instalada en la
-  tableta de la barra.
+- Dos impresoras en la red del local, una en la barra y otra en la cocina (esta, una Iggual recién sacada de la caja,
+  con su dirección de fábrica), y la app de ERPlora instalada en la tableta de la barra.
 - Para la segunda caja, otra impresora de tiques y otra tableta con la app de ERPlora en la terraza.
 
 ## Recorrido
 
 1. PRINTING-F18, PRINTING-F21 — la tableta de la barra recoge los trabajos; después, Sistema la da por lista.
-2. PRINTING-F03 — la impresora de la barra y la de la cocina, por su dirección.
+2. PRINTING-F25, PRINTING-F03 — la de la cocina se pone en automático desde la tableta; la de la barra, por su dirección.
 3. PRINTING-F19 — su estado.
 4. PRINTING-F05, PRINTING-F23 — una prueba de impresión y, en la impresora de la barra, la del cajón.
 5. PRINTING-F06 — cómo imprime el negocio.
 6. BASE-F134, PRINTING-F24 — el logo del negocio, que sale en blanco y negro en el tique y en la cuenta.
 7. PRINTING-F04 — la de la barra saca los tiques y las cuentas; la de la cocina, las comandas.
-8. PRINTING-F15 — el texto del tique, que se escribe en Ventas.
-9. PRINTING-F01 — cómo va la impresión, desde Inicio.
-10. INVENTORY-F25, PRINTING-F12 — la etiqueta del código de barras de un producto.
-11. PRINTING-F16 — que el asistente reimprima el último tique.
-12. PRINTING-F14 — con la impresora apagada, un trabajo atascado.
-13. PRINTING-F22 — la tableta de la terraza cobra: su tique sale por su impresora y abre su cajón, no el de la barra.
+8. PRINTING-F15 — la nota del texto del tique lleva a los ajustes de Ventas; también hablando, este paso se hace en pantalla.
+9. SALE-F34 — allí, el pie del tique «Gracias por su visita»; hablando, se le pide al asistente.
+10. PRINTING-F01 — cómo va la impresión, desde Inicio.
+11. INVENTORY-F25, PRINTING-F12 — la etiqueta del código de barras de un producto.
+12. PRINTING-F16 — que el asistente reimprima el último tique.
+13. PRINTING-F14 — con la impresora apagada, un trabajo atascado.
+14. PRINTING-F22 — la tableta de la terraza cobra: su tique sale por su impresora y abre su cajón, no el de la barra.

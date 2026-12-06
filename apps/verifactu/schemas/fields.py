@@ -8,7 +8,9 @@ from ninja import Field, Schema
 from pydantic import BeforeValidator, StringConstraints, model_validator
 
 from apps.verifactu import card_names
-from apps.verifactu.models import Config, Event, Record
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Config
+from apps.verifactu.models.records import Record
 
 
 T = TypeVar("T")

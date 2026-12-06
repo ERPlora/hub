@@ -12,7 +12,7 @@ from live.errors import PermissionDenied
 from live.operations import registry
 
 from apps.verifactu import gateway
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, aeat_holds, answering, ctx_for, run
 
 pytestmark = HUB_DB
