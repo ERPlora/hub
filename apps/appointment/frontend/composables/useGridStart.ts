@@ -1,6 +1,7 @@
 // Where «By professional · Day» opens, as the agendas of Google Calendar or Fresha: today, half an hour before the
 // business's time now; another day, at the hour the business opens; with neither, at the start of the calendar.
-import { type Ref, watch } from 'vue';
+// A new size of the agenda (APPOINTMENT-F29) keeps in view the minute that was at the top.
+import { nextTick, type Ref, watch } from 'vue';
 
 import { wallClockIn } from '../../../../base/frontend/lib/zone';
 import { minutesOf } from '../lib/clock';
@@ -31,7 +32,7 @@ export function startMinute(at: GridStart): number {
 
 /** Scrolls `scroller` there once it is on screen and when the day, the zone or the hours change: never as the clock
  *  ticks, which would take the person away from where they scrolled. */
-export function useGridStart(scroller: Ref<HTMLElement | null>, at: () => GridStart, pxPerMinute: number): void {
+export function useGridStart(scroller: Ref<HTMLElement | null>, at: () => GridStart, pxPerMinute: () => number): void {
   const key = (): string => {
     const { day, zone, closed, windowStart } = at();
     return `${day}|${zone}|${closed.join(';')}|${windowStart}`;
@@ -39,8 +40,16 @@ export function useGridStart(scroller: Ref<HTMLElement | null>, at: () => GridSt
   watch(
     [scroller, key],
     ([element]) => {
-      if (element) element.scrollTop = (startMinute(at()) - at().windowStart) * pxPerMinute;
+      if (element) element.scrollTop = (startMinute(at()) - at().windowStart) * pxPerMinute();
     },
     { flush: 'post' },
   );
+  // Read before the grid takes its new height, which may cut the scroll short, and set once it has it.
+  watch(pxPerMinute, async (now, before) => {
+    const element = scroller.value;
+    if (!element) return;
+    const minute = element.scrollTop / before;
+    await nextTick();
+    element.scrollTop = minute * now;
+  });
 }

@@ -77,6 +77,7 @@ async function setup(appointments: AppointmentRow[] = [], props: Record<string, 
       now: NOW,
       canBook: true,
       canMove: true,
+      pxPerMinute: 2,
       ...props,
     },
   });
@@ -285,6 +286,44 @@ describe('DayGrid', () => {
     const free = await setup([], { hours: hours({ source: 'none', spans: [] }) });
     expect(closed(free)).toEqual([]);
     expect(slot(free, '08:30').exists()).toBe(true);
+  });
+
+  // APPOINTMENT-F29: the agenda's size, 60 to 240 px an hour; every time keeps its place at any of them.
+  it('at another size the hours, the appointments, the blocks and the lines they hold keep their times', async () => {
+    const s = await setup([row('a1', 's1', '10:00', 30)], { pxPerMinute: 3 });
+    expect(s.wrapper.findAll('[data-testid="appointment-grid-hour"]')[0].attributes('style')).toContain('height: 180px');
+    const column = s.wrapper.find('[data-testid="appointment-grid-lane"][data-lane="s1"]').attributes('style');
+    expect(column).toContain('height: 2160px');
+    expect(column).toContain('background-size: 100% 180px');
+    expect(s.block('a1').attributes('style')).toContain('top: 360px; height: 90px;');
+    expect(s.block('a1').find('.day-grid__text').attributes('style')).toBe('--day-grid-lines: 5;');
+    expect(s.wrapper.find('[data-testid="appointment-grid-block"]').attributes('style')).toBe('top: 900px; height: 180px; --day-grid-lines: 10;');
+    const slot = s.wrapper.find('[data-testid="appointment-grid-slot"][data-time="09:00"]');
+    expect(slot.attributes('style')).toBe('top: 180px; height: 90px;');
+  });
+
+  it('at another size a drag moves by the time under the pointer', async () => {
+    const item = row('a1', 's1', '10:00');
+    const s = await setup([item], { pxPerMinute: 1 });
+    layColumnsOut();
+    const el = s.block('a1').element;
+    await s.pointer(el, 'pointerdown', 100, 300);
+    await s.pointer(el, 'pointermove', 100, 360); // 60 px down: an hour at 60 px an hour
+    expect(s.block('a1').attributes('style')).toContain('transform: translate(0px, 60px)');
+    await s.pointer(el, 'pointerup', 100, 360);
+    expect(s.wrapper.emitted('move')).toEqual([[{ row: item, staffId: 's1', time: '11:00' }]]);
+  });
+
+  it('a new size keeps the hour that was at the top of the agenda', async () => {
+    const s = await setup([], { day: '2026-10-20' });
+    const scroller = s.wrapper.find('.day-grid__scroller').element as HTMLElement;
+    scroller.scrollTop = 600; // 13:00 at 120 px an hour
+    await s.wrapper.setProps({ pxPerMinute: 4 });
+    await settle();
+    expect(scroller.scrollTop).toBe(1200);
+    await s.wrapper.setProps({ pxPerMinute: 1 });
+    await settle();
+    expect(scroller.scrollTop).toBe(300);
   });
 
   it('tapping an appointment opens it', async () => {

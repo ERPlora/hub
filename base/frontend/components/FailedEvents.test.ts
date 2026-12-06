@@ -17,6 +17,7 @@ function failed(id: string, over: Partial<FailedEvent> = {}): FailedEvent {
   return {
     id,
     event_id: `e-${id}`,
+    label: 'A sale is charged',
     name: 'sale.sale.completed',
     source_app: 'sale',
     source_app_name: 'Sales & POS',
@@ -72,7 +73,8 @@ describe('FailedEvents', () => {
     const m = await open();
     await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
     const row = m.wrapper.find('[data-testid="failed-event-row"]');
-    expect(row.find('code').text()).toBe('sale.sale.completed');
+    expect(row.find('[data-testid="failed-event-label"]').text()).toBe('A sale is charged');
+    expect(row.find('[data-testid="failed-event-name"]').text()).toBe('sale.sale.completed');
     expect(row.text()).toContain('From Sales & POS to Invoicing');
     expect(row.text()).toContain('Attempts: 8');
     expect(row.text()).toContain('Conflict: Set up the issuer first.');
@@ -166,7 +168,7 @@ describe('FailedEvents', () => {
     await flush();
     const dialog = inDoc('failed-event-discard-dialog');
     expect(dialog.textContent).toContain('Discard this event for good?');
-    expect(dialog.textContent).toContain('“sale.sale.completed” will never reach Invoicing again.');
+    expect(dialog.textContent).toContain('“A sale is charged” will never reach Invoicing again.');
     expect(dialog.textContent).toContain('that sale stays without its invoice');
     inDoc('failed-event-discard-reason').dispatchEvent(
       new CustomEvent('ionInput', { detail: { value: 'Invoiced by hand.' } }),

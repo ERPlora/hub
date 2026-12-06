@@ -8,7 +8,7 @@ from django.utils import translation
 
 from apps.reports import pdf
 
-from .conftest import HUB_DB, IMAGE, SALES, block, seen
+from .conftest import AMOUNTS, HUB_DB, IMAGE, SALES, block, seen
 
 pytestmark = HUB_DB
 
@@ -88,6 +88,12 @@ def test_a_column_of_figures_is_aligned_to_the_right_with_its_header():
     assert '<th class="num">Value</th>' in page
     assert "<th>Category</th>" in page
     assert '<td class="num">300.25</td>' in page
+
+
+def test_a_table_writes_its_amounts_and_percentages_as_its_figures_are_written():
+    for language, words in (("en", "Card €665.60 97.1% Cash €19.80"), ("es", "Card 665,60 € 97,1 % Cash 19,80 €")):
+        assert words in text_of(pdf.report_pdf(seen([block("Sales by method", [AMOUNTS])], language)))
+    assert '<td class="num">€665.60</td>' in pdf.report_page(seen([block("Sales by method", [AMOUNTS])]))
 
 
 def test_the_page_carries_no_styles_of_its_own_and_prints_with_the_report_s_stylesheet(monkeypatch):

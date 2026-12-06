@@ -19,6 +19,7 @@ from .conftest import HOST, HUB_DB, make_override, make_special_day
 ROUTES = {
     ("GET", "/schedule/week", "schedule.week.get"),
     ("POST", "/schedule/week/set_day", "schedule.week.set_day"),
+    ("POST", "/schedule/week/set_days", "schedule.week.set_days"),
     ("POST", "/schedule/week/confirm", "schedule.week.confirm"),
     ("GET", "/schedule/special_days", "schedule.special_day.list"),
     ("POST", "/schedule/special_days", "schedule.special_day.create"),
@@ -155,6 +156,30 @@ def test_a_bad_day_is_a_422_under_its_field(admin_client):
         "intervals": "Two intervals overlap (or one runs past midnight into another); adjust the times so they do not clash."
     }
 
+
+
+@HUB_DB
+def test_set_several_days_at_once_and_read_the_week(admin_client):
+    noon = [{"open_time": "12:00", "close_time": "23:30"}]
+    days = [{"weekday": "monday", "is_closed": True}, *({"weekday": day, "intervals": noon} for day in range(1, 7))]
+    assert post(admin_client, "/schedule/week/set_days", {"days": days}).status_code == 200
+    week = get(admin_client, "/schedule/week").json()
+    assert [(day["is_closed"], day["intervals"]) for day in week["days"]] == [
+        (True, []),
+        *[(False, [{"open_time": "12:00:00", "close_time": "23:30:00"}])] * 6,
+    ]
+
+
+@HUB_DB
+def test_a_bad_day_of_the_week_refuses_it_whole_under_its_place(admin_client):
+    before = get(admin_client, "/schedule/week").json()["days"]
+    days = [{"weekday": 0, "is_closed": True}, {"weekday": 1, "intervals": []}]
+    response = post(admin_client, "/schedule/week/set_days", {"days": days})
+    assert (response.status_code, response.json()["error"]["fields"]) == (
+        422,
+        {"days.1.intervals": "An open day needs at least one opening interval."},
+    )
+    assert get(admin_client, "/schedule/week").json()["days"] == before
 
 @HUB_DB
 def test_the_422_speaks_the_requests_language(admin_client):

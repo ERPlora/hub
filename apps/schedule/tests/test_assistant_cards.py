@@ -1,10 +1,12 @@
 """hub#2288: the card of a write of Schedules says the hours it keeps, never «1 item» nor a line without them. A day's
 intervals go by their times; a special day or a temporary change says what it is, when, and its hours or that it is
 closed, first, because a normal card's line is read from its start; the year's holidays loaded at once go by
-their day and their name, and by their hours when open (SCHEDULE-F02, SCHEDULE-F04, SCHEDULE-F05, SCHEDULE-F06).
+their day and their name, and by their hours when open; several days of the week saved at once go by their names, each
+run of days with the same hours on one line (SCHEDULE-F02, SCHEDULE-F04, SCHEDULE-F05, SCHEDULE-F06, SCHEDULE-F14).
 """
 
 import dataclasses
+import datetime as dt
 
 import pytest
 from live.assistant import NAMED
@@ -12,6 +14,7 @@ from live.operations import get
 
 from apps.schedule.tests.conftest import HUB_DB, ctx_for
 from base import assistant
+from base.assistant.card_period import period
 
 THIN = " "
 NARROW = " "
@@ -27,6 +30,9 @@ SAID = {
         "closed": "Closed",
     },
 }
+
+
+NOON_TO_HALF_ELEVEN = [{"open_time": "12:00", "close_time": "23:30"}]
 
 
 def drawn(write: str, arguments: dict, language: str) -> list[dict]:
@@ -146,6 +152,13 @@ def test_the_special_days_loaded_at_once_are_said_by_their_day_and_name(language
 
 
 @HUB_DB
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_a_special_day_open_24_hours_says_so(language):
+    days = [{"date": "2027-12-24", "name": "Nochebuena", "is_closed": False, "intervals": hours("00:00", "00:00")}]
+    special = {field["name"]: field for field in drawn("schedule.special_day.bulk_create", {"special_days": days}, language)}
+    assert special["special_days"]["value"][0]["hours"] == {"en": "Open 24 hours", "es": "Abierto 24 horas"}[language]
+
+@HUB_DB
 def test_an_automations_card_says_the_days_by_the_mark_of_their_name():
     """With nobody at hand (an automation's card) no summary runs: the name the person wrote still names each day."""
     days = [{"date": "2027-01-01", "name": "Año Nuevo"}]
@@ -172,3 +185,51 @@ def test_the_day_the_week_starts_on_is_said_by_its_name(language, day, said):
     card."""
     (start,) = drawn("schedule.settings.update", {"week_starts_on": day}, language)
     assert (start["value"], start.get("choice")) == (said, True)
+
+
+# ── Several days of the usual week at once ───────────────────────────────────────────────────────────────────────────
+
+
+def hours(start: str, end: str) -> list[dict]:
+    return [{"open_time": start, "close_time": end}]
+
+
+def week_said(arguments: dict, language: str) -> dict:
+    return {field["name"]: field for field in drawn("schedule.week.set_days", arguments, language)}["days"]
+
+
+@HUB_DB
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_week_saved_at_once_says_each_run_of_days_with_the_same_hours_on_one_line(language):
+    """hub#2253: «abrimos de martes a domingo de 12:00 a 23:30 y cerramos los lunes» asked for seven cards, one a day."""
+    days = [{"weekday": "lunes", "is_closed": True}, *({"weekday": day, "intervals": NOON_TO_HALF_ELEVEN} for day in range(1, 7))]
+    week = week_said({"days": days}, language)
+    monday, closed, tuesday_to_sunday = {
+        "en": ("Monday", "Closed", f"Tuesday{THIN}–{THIN}Sunday"),
+        "es": ("Lunes", "Cerrado", f"Martes{THIN}–{THIN}Domingo"),
+    }[language]
+    noon = period(dt.time(12), dt.time(23, 30), language)
+    assert (week["value"], week.get(NAMED)) == (
+        [{"days": monday, "hours": closed}, {"days": tuesday_to_sunday, "hours": noon}],
+        True,
+    )
+    assert week["label"] == {"en": "Week", "es": "Semana"}[language]
+
+
+@HUB_DB
+def test_a_day_open_24_hours_or_with_a_split_shift_says_its_hours_as_the_week_does():
+    days = [
+        {"weekday": 6, "intervals": [{"open_time": "17:00", "close_time": "20:00"}, {"open_time": "10:00", "close_time": "14:00"}]},
+        {"weekday": 5, "intervals": hours("00:00", "00:00")},
+    ]
+    assert week_said({"days": days}, "es")["value"] == [
+        {"days": "Sábado", "hours": "Abierto 24 horas"},
+        {"days": "Domingo", "hours": "10:00–14:00, 17:00–20:00"},
+    ]
+
+
+@HUB_DB
+def test_a_week_the_write_refuses_keeps_its_card_as_it_came():
+    """The same day twice: the whole week is refused, and the card makes up no line."""
+    days = [{"weekday": 0, "is_closed": True}, {"weekday": "lunes", "is_closed": True}]
+    assert week_said({"days": days}, "en").get(NAMED) is None
