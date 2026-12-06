@@ -112,14 +112,14 @@ describe('SetUpPrinterModal', () => {
     expect(s.find('printing-setup-empty').text()).toContain('No Iggual printer answered.');
     await click(s.inDoc('printing-setup-submit'));
     expect(invoke).toHaveBeenCalledTimes(2);
-    for (const [why, testid] of [
-      ['local_network_permission_denied', 'printing-setup-denied'],
-      ['not_the_linked_hub', 'printing-setup-unlinked'],
-      ['io_error', 'printing-setup-failed'],
+    for (const [why, testid, words] of [
+      ['local_network_permission_denied', 'printing-setup-denied', 'La app no tiene permiso para buscar en la red local: dáselo en los ajustes del dispositivo y vuelve a buscar.'],
+      ['not_the_linked_hub', 'printing-setup-unlinked', 'Esta app no está vinculada a este negocio: ábrelo desde la app para buscar sus impresoras.'],
+      ['io_error', 'printing-setup-failed', 'No se pudo buscar impresoras.'],
     ]) {
       inApp({ erplora_find_printers_to_set_up: () => Promise.reject(why) });
-      const refused = await setup();
-      expect(refused.find(testid).exists(), why).toBe(true);
+      const refused = await setup('es');
+      expect(refused.find(testid).text(), why).toBe(words);
       expect(refused.inDoc('printing-setup')?.textContent).not.toContain(why);
     }
   });

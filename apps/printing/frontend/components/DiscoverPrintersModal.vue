@@ -166,10 +166,6 @@ const canSearchAgain = (r: DiscoveryResult | null) => !!r && r.kind !== 'browser
         data-testid="printing-discover-set-up"
         @click="emit('setUp', brands)"
       >
-        <HubIcon
-          slot="start"
-          name="ion:settings-outline"
-        />
         {{ $t('printing.setUp.action') }}
       </ion-button>
     </div>
