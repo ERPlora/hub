@@ -33,7 +33,9 @@ import {
   shoot,
   shootFlow,
   stamp,
+  VIEWPORTS,
 } from './inventory-helpers';
+import { expectNameWhole } from './name-cell';
 import { openRowUnder } from './opened-row';
 import { rowAction } from './service-helpers';
 
@@ -327,6 +329,21 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
     }
   } finally {
     psql(`update tax_taxcategory set is_active = true where key = '${key}'`);
+  }
+});
+
+// flow: none — the list's first column names the product whole: never cut with «…», it wraps between words.
+test('a long product name is never cut with «…» nor split inside a word: it wraps between words, at every width', async ({ page, context }) => {
+  await login(page, A, '/inventory/products');
+  const product = await createProduct(context, { name: 'Café con leche de avena y canela para llevar', sku: `E2E-NAME-${stamp()}` });
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto(`${A}/inventory/products`);
+    await productsReady(page);
+    await searchProducts(page, product.sku);
+    const name = productRowById(page, product.id).locator('th');
+    await expect(name).toContainText(product.name);
+    await expectNameWhole(name, `the name at ${vp.label}`);
   }
 });
 
