@@ -163,7 +163,8 @@ test('on a phone (390×844) Staff is the same table: the name beside the row but
     await expect(row).not.toContainText(email);
     const detail = await openRowUnder(page, row);
     await expect(detail).toContainText(email);
-    await expect(detail).toContainText('Active');
+    // The status stays in the row beside the name.
+    await expect(row).toContainText('Active');
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
     await expect(shown(page).locator('ion-footer ion-segment')).toBeVisible();
     await page.screenshot({ path: shot('staff-members-phone') });

@@ -16,6 +16,7 @@ import { cleanInventory, createProduct, pick } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { refundAll } from './sale-approval-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, type SaleOut, shots, stamp } from './sale-helpers';
+import { openedRow } from './opened-row';
 
 const SKU = `E2E-SAL-${stamp()}`;
 let cash: SaleOut;
@@ -126,8 +127,9 @@ test('SALE-F28 and F03: a sale paid in cash and by card says both under «Paymen
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto(`${A}/sale/sales`);
     await tableReady(page);
-    await expect(row(page, split)).toContainText(BOTH_METHODS);
-    await expect(row(page, cash)).not.toContainText(BOTH_METHODS);
+    // «Payment», in the row or under it where it does not fit (a phone).
+    await expect((await openedRow(page, row(page, split))).getByText(BOTH_METHODS).first()).toBeVisible();
+    await expect((await openedRow(page, row(page, cash))).getByText(BOTH_METHODS)).toHaveCount(0);
     await row(page, split).scrollIntoViewIfNeeded();
     await capture(page, `SALE-F28-split-payment-row-${vp.label}`);
   }

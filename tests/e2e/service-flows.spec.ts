@@ -25,6 +25,7 @@ import {
   rowAction,
   settled,
 } from './service-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -89,9 +90,11 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await page.locator('[data-testid=service-form-submit]').click();
       await expect(page.locator('ion-modal[data-testid=service-form]')).toBeHidden();
       const row = view.locator('[data-testid=service-services-row]', { hasText: service });
-      await expect(row).toContainText(category);
-      await expect(row).toContainText('€22.50');
-      await expect(row).toContainText('Active');
+      // In the row or under it where a column does not fit (a phone).
+      await expectInOpenedRow(page, row, async (opened) => {
+        for (const text of [category, '€22.50']) await expect(opened.getByText(text).first()).toBeVisible(ONE_LOOK);
+        await expect(opened.getByText('Active', { exact: true }).first()).toBeVisible(ONE_LOOK);
+      });
       const serviceId = psql(`select id from service_service where name = '${service}'`);
 
       // SERVICE-F31: «Editing service» assigns the professional with their own minutes and price.
