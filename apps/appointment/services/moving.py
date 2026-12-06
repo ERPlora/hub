@@ -91,12 +91,13 @@ def _move(  # noqa: C901, PLR0913
     _lock_members(old_member, member)
     if member is not None and (handed or service_refs):
         check_member(member, services)
-    new_lines = lines_for(member, services) if service_refs else None
+    # The lines it has after the move: the new services' as a booking freezes them, or its own.
+    lines = lines_for(member, services) if service_refs else current
     explicit_minutes = minutes is not None
     if minutes is None:
         minutes = (
-            sum(line["duration_minutes"] for line in new_lines)
-            if new_lines
+            sum(line["duration_minutes"] for line in lines)
+            if service_refs
             else appointment.duration_minutes
         )
     new_start = start or appointment.start
@@ -108,7 +109,7 @@ def _move(  # noqa: C901, PLR0913
         new_end,
         customer=by_customer or strict,
         confirm_overlap=confirm_overlap,
-        keeps=keeps_of(new_lines if new_lines is not None else current),
+        keeps=keeps_of(lines),
         agenda=agenda_for(ctx, member, new_start, new_end, exclude=(appointment.id,)),
     )
     changes = []
@@ -133,10 +134,10 @@ def _move(  # noqa: C901, PLR0913
                 {"staff": member.full_name},
             )
         )
-    if new_lines is not None:
+    if service_refs:
         before = [(line.service_id, line.name, line.price) for line in current]
         after = [
-            (line["service"].id, line["name"], line["price"]) for line in new_lines
+            (line["service"].id, line["name"], line["price"]) for line in lines
         ]
         if before != after:
             changes.append(
@@ -144,13 +145,13 @@ def _move(  # noqa: C901, PLR0913
                     A.SERVICE_CHANGED,
                     {"services": [line.name for line in current]},
                     {
-                        "services": [line["name"] for line in new_lines],
+                        "services": [line["name"] for line in lines],
                         "duration_minutes": minutes,
                     },
                 )
             )
             appointment.lines.all().delete()
-            _save_lines(appointment, new_lines)
+            _save_lines(appointment, lines)
     if not changes:
         return False
     appointment.start, appointment.end, appointment.duration_minutes = (
