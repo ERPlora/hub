@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Online booking → Bookings (WORKBOOK «Reservas»; ONLINE_BOOKING-F02 to F06, F08): the live
-// `online_booking.booking.list` (the diary's appointments booked online) in a server-side DataTable — No.,
-// Customer with her phone, Service, Professional, Date, Time, Status and Booked —, the newest first, search,
+// `online_booking.booking.list` (the diary's appointments booked online) in a server-side DataTable — Customer
+// with her phone, No., Service, Professional, Date, Time, Status and Booked —, the newest first, search,
 // column filters, 50 a page. Per row Confirm, Complete, No-show, Cancel (its dialog, with a
 // reason) and Delete (its confirmation, only for who may delete), greyed out when the state does not allow
 // them (the diary's rules, `lib/actions.ts`). What changes comes back through the stream.
@@ -83,21 +83,22 @@ const day = (moment: string): string => formatShortDate(dayOf(moment), locale.va
 const time = (moment: string): string => formatTime(timeOf(moment), locale.value);
 
 const columns = computed<DataTableColumn<BookingRow>[]>(() => [
-  { key: 'number', label: t('online_booking.bookings.columns.number'), sortable: true, minWidth: '11rem', filter: { type: 'text' } },
   {
     key: 'customer_name',
     label: t('online_booking.bookings.columns.customer'),
     sortable: true,
-    priority: 1,
     cell: 'customer',
-    format: (_, row) => customer(row),
+    // The cell paints the customer with her phone; this text names the booking for its row actions.
+    format: (_, row) => `${row.number} · ${customer(row)}`,
     filter: { type: 'text' },
   },
-  { key: 'service_names', label: t('online_booking.bookings.columns.service'), filter: { type: 'text', key: 'service' } },
+  { key: 'number', label: t('online_booking.bookings.columns.number'), sortable: true, priority: 7, minWidth: '11rem', filter: { type: 'text' } },
+  { key: 'service_names', label: t('online_booking.bookings.columns.service'), priority: 5, filter: { type: 'text', key: 'service' } },
   {
     key: 'staff_name',
     label: t('online_booking.bookings.columns.staff'),
     sortable: true,
+    priority: 6,
     format: (_, row) => (row.staff_id ? row.staff_name : t('online_booking.bookings.unassigned')),
     filter: { type: 'text' },
   },
@@ -105,15 +106,16 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     key: 'start',
     label: t('online_booking.bookings.columns.date'),
     sortable: true,
-    priority: 1,
+    priority: 2,
     format: (_, row) => day(row.start),
     filter: { type: 'date', key: 'date' },
   },
-  { key: 'time', label: t('online_booking.bookings.columns.time'), format: (_, row) => time(row.start) },
+  { key: 'time', label: t('online_booking.bookings.columns.time'), priority: 3, format: (_, row) => time(row.start) },
   {
     key: 'status',
     label: t('online_booking.bookings.columns.status'),
     sortable: true,
+    priority: 4,
     cell: 'status',
     minWidth: '9rem',
     format: (_, row) => t(`online_booking.bookings.status.${row.status}`),
@@ -123,7 +125,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     key: 'booked_at',
     label: t('online_booking.bookings.columns.bookedAt'),
     sortable: true,
-    priority: 20,
+    priority: 8,
     format: (_, row) => `${day(row.booked_at)} · ${time(row.booked_at)}`,
   },
 ]);
