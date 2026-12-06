@@ -3,18 +3,14 @@
 // stays off without it); Void sends `service.grant.void` and closes; a refusal stays in the dialog.
 import { describe, expect, it } from 'vitest';
 
-import { business, click, ionValue, JAPANESE, type MountOptions, mountService, POLISH, settle } from '../__tests__/mount-service';
+import { business, click, ionValue, JAPANESE, mountOpenDialog, type MountOptions, POLISH } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import GrantVoidModal from './GrantVoidModal.vue';
 
 type Control = HTMLElement & { label?: string; disabled?: boolean; helperText?: string };
 
 async function setup(over = {}, locale: 'en' | 'es' = 'en', options: MountOptions = {}) {
-  const m = await mountService(GrantVoidModal, { props: { open: false, grant: grant({ used: 0, can_void: true, ...over }) }, locale, ...options });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  await m.live();
+  const m = await mountOpenDialog(GrantVoidModal, { props: { grant: grant({ used: 0, can_void: true, ...over }) }, locale, ...options });
   return { ...m, el: (id: string) => m.inDoc(id) as Control };
 }
 

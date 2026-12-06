@@ -1,10 +1,12 @@
 // What the e2e that book a real appointment through the apps' own APIs share (WHATSAPP_INBOX-F21, FLOW-F28): the day it
 // goes on, the salon it is booked in and how a spec takes away what it made.
-import type { BrowserContext } from '@playwright/test';
+import { type Browser, type BrowserContext, expect } from '@playwright/test';
 
+import { api } from './hub-api';
 import { psql } from './psql';
+import { A } from './stack';
 import { cardDeletes } from './customer-helpers';
-import { post } from './service-helpers';
+import { ownerPage, post } from './service-helpers';
 
 /** A Monday five weeks ahead, and `weeks` more (inside the 90 days of advance and past any notice), as `YYYY-MM-DD`. */
 export function aMonday(weeks = 0): string {
@@ -94,4 +96,23 @@ export function salonCleanUpWhere(matching: string): string[] {
 /** Deletes what a spec named with `tag` booked (`salonCleanUp`) and its customers' cards with what hangs from them. */
 export function cleanSalonAndCards(tag: string): void {
   psql([...salonCleanUp(tag), ...cardDeletes(`select id from customer_customer where name like '${tag}%'`)].join('; '));
+}
+
+/** The business's own settings of Appointments as they are now, without its zone (the business's, not a setting of
+ *  Appointments): what a spec that changes them keeps to put them back after (`putBackAppointmentSettings`). */
+export async function appointmentSettings(context: BrowserContext): Promise<Record<string, unknown>> {
+  const current = await api<Record<string, unknown>>(context, A, 'GET', '/appointment/settings');
+  expect(current.status).toBe(200);
+  return Object.fromEntries(Object.entries(current.data).filter(([key]) => key !== 'timezone'));
+}
+
+/** Puts back, as the owner, the settings of Appointments a spec kept with `appointmentSettings` (none kept: nothing). */
+export async function putBackAppointmentSettings(browser: Browser, saved: Record<string, unknown> | null): Promise<void> {
+  if (!saved) return;
+  const { context } = await ownerPage(browser, '/appointment/agenda');
+  try {
+    await post(context, '/appointment/settings', saved, 200);
+  } finally {
+    await context.close();
+  }
 }

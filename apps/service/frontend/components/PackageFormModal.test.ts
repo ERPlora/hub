@@ -12,18 +12,14 @@ import {
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import { business, click, ionValue, JAPANESE, type MountOptions, mountService, POLISH, settle } from '../__tests__/mount-service';
+import { business, click, ionValue, JAPANESE, mountOpenDialog, type MountOptions, mountService, POLISH, settle } from '../__tests__/mount-service';
 import { PACKAGE, pkg } from '../__tests__/package';
 import PackageFormModal from './PackageFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; helperText?: string };
 
 async function setup(current: typeof PACKAGE | null = null, locale: 'en' | 'es' = 'en', options: MountOptions = {}) {
-  const m = await mountService(PackageFormModal, { props: { open: false, pkg: current }, locale, path: '/service/packages', ...options });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  await m.live();
+  const m = await mountOpenDialog(PackageFormModal, { props: { pkg: current }, locale, path: '/service/packages', ...options });
   const field = (name: string) => m.inDoc(`service-package-form-${name}`) as Control;
   const save = () => m.inDoc('service-package-form-submit') as Control;
   const lines = () => m.wrapper.findAllComponents(Combo);

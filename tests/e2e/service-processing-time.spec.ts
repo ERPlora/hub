@@ -6,13 +6,11 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { aMonday, appointmentSettings, cleanSalonAndCards, openForACut, putBackAppointmentSettings } from './appointment-helpers';
 import { pickCustomer } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { A } from './stack';
 import { ownerPage, pick, post, VIEWPORTS } from './service-helpers';
 
 const TAG = 'E2E Expo';
@@ -42,9 +40,7 @@ test.beforeAll(async ({ browser }) => {
   cleanSalonAndCards(TAG);
   const { context } = await ownerPage(browser, '/service/services');
   try {
-    const current = await api<Record<string, unknown>>(context, A, 'GET', '/appointment/settings');
-    expect(current.status).toBe(200);
-    savedSettings = Object.fromEntries(Object.entries(current.data).filter(([key]) => key !== 'timezone'));
+    savedSettings = await appointmentSettings(context);
     const { service: cut, member } = await openForACut(context, TAG, DAY);
     const colour = await post<Named>(context, '/service/services', {
       name: `${TAG} Tinte`,
@@ -61,13 +57,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async ({ browser }) => {
   cleanSalonAndCards(TAG);
-  if (!savedSettings) return;
-  const { context } = await ownerPage(browser, '/appointment/agenda');
-  try {
-    await post(context, '/appointment/settings', savedSettings, 200);
-  } finally {
-    await context.close();
-  }
+  await putBackAppointmentSettings(browser, savedSettings);
 });
 
 const phases = (): string =>
