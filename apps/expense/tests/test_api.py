@@ -100,6 +100,20 @@ def test_what_confirming_lacks_is_said_field_by_field(client):
 
 
 @HUB_DB
+@pytest.mark.usefixtures("issuer")
+def test_the_balance_answers_a_past_quarter_and_refuses_a_period_that_is_not_one(client):
+    client = logged_in(client, "hub_accountant")
+    quarter = get(client, "/expense/balance", period="2025-Q2")
+    assert (quarter.status_code, quarter.json()["date_from"], quarter.json()["date_to"]) == (200, "2025-04-01", "2025-06-30")
+    for path in ("/expense/balance", "/expense/balance/breakdown"):
+        refused = get(client, path, period="2025-Q5")
+        assert (refused.status_code, refused.json()["error"]["code"]) == (422, "invalid_payload")
+        assert all(field.startswith("params.period") for field in refused.json()["error"]["fields"])
+    not_started = get(client, "/expense/balance", period="2999")
+    assert (not_started.status_code, not_started.json()["error"]["code"]) == (422, "invoice.revenue_not_started")
+
+
+@HUB_DB
 def test_a_missing_expense_is_404(client):
     response = get(logged_in(client, "hub_admin"), "/expense/expenses/detail", id=str(uuid.uuid7()))
     assert (response.status_code, response.json()["error"]["code"]) == (404, "not_found")

@@ -1,6 +1,7 @@
-"""The balance of income and expenses (``READ ONLY``): Invoicing's income and output VAT for a period, asked by name with
-the caller's permissions; the confirmed expenses issued in it, where an invoice costs its bases (its VAT is deducted)
-and a receipt its whole total; the VAT to pay or to offset; and what the business owes its suppliers today.
+"""The balance of income and expenses (``READ ONLY``): Invoicing's income and output VAT for a period, by name or a given
+month, quarter, half-year or year, asked with the caller's permissions; the confirmed expenses issued in it, where an
+invoice costs its bases (its VAT is deducted) and a receipt its whole total; the VAT to pay or to offset; and what the
+business owes its suppliers today.
 """
 
 from django.db.models import Count, QuerySet, Sum
@@ -19,13 +20,34 @@ from base.operations import call
 UPCOMING = 10
 
 _ASKS_SUMMARY = {
-    "en": ("how much did I spend this quarter and what is left after income?", "how much VAT will I have to pay this quarter?"),
-    "es": ("¿cuánto he gastado este trimestre y cuánto me queda?", "¿cuánto IVA me va a tocar pagar este trimestre?"),
+    "en": (
+        "how much did I spend this quarter and what is left after income?",
+        "how much VAT will I have to pay this quarter?",
+        "how much did I spend in the first half of 2026?",
+    ),
+    "es": (
+        "¿cuánto he gastado este trimestre y cuánto me queda?",
+        "¿cuánto IVA me va a tocar pagar este trimestre?",
+        "¿cuánto gasté en el primer semestre de 2026?",
+    ),
 }
 _ASKS_BREAKDOWN = {
-    "en": ("what did I spend most on this year, by category?", "which supplier bills fall due next?"),
-    "es": ("¿en qué categoría he gastado más este año?", "¿qué facturas de proveedores vencen pronto?"),
+    "en": (
+        "what did I spend most on this year, by category?",
+        "which supplier bills fall due next?",
+        "what did my expenses go on in the second quarter of 2025?",
+    ),
+    "es": (
+        "¿en qué categoría he gastado más este año?",
+        "¿qué facturas de proveedores vencen pronto?",
+        "¿en qué se me fueron los gastos en el segundo trimestre de 2025?",
+    ),
 }
+#: The periods both operations take, as their descriptions say them.
+_PERIODS = (
+    "this month, last month, this quarter, this year, or a given month, quarter, half-year or year, also past ones, "
+    "counted by each document's issue date"
+)
 
 
 @operation(
@@ -36,9 +58,9 @@ _ASKS_BREAKDOWN = {
     output=BalanceOut,
     expose_api=True,
     ai={
-        "description": "Income and expenses of a period (this month, last month, this quarter or this year): income invoiced "
-        "without VAT, confirmed expenses without the VAT that is deducted, the result, output and input VAT with the "
-        "VAT to pay or to offset (an estimate), and what is owed to suppliers today. Amounts in cents.",
+        "description": f"Income and expenses of a period ({_PERIODS}): income invoiced without VAT, confirmed expenses "
+        "without the VAT that is deducted, the result, output and input VAT with the VAT to pay or to offset (an "
+        "estimate), and what is owed to suppliers today. Amounts in cents.",
         "asks": _ASKS_SUMMARY,
     },
 )
@@ -78,8 +100,8 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
     output=BreakdownOut,
     expose_api=True,
     ai={
-        "description": "The confirmed expenses of a period (this month, last month, this quarter or this year) by "
-        "category, most first, and the next due dates of the unpaid ones, overdue first. Amounts in cents.",
+        "description": f"The confirmed expenses of a period ({_PERIODS}) by category, most first, and the next due "
+        "dates of the unpaid ones, overdue first. Amounts in cents.",
         "asks": _ASKS_BREAKDOWN,
     },
 )
