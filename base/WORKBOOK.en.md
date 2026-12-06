@@ -3120,7 +3120,7 @@ again.".
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:e4f9686d9ed8 -->
+<!-- from WORKBOOK.md sha256:49366edb8381 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3134,8 +3134,9 @@ Steps:
   3. The assistant does not read the copy of a business: if the person asks it to load it, the assistant loads it
      with its card, as Import does (BASE-F31, BASE-F97). Any attachment, a photo or a PDF too, it keeps in Files when
      asked: it uploads it to the folder with its card, which says it by its name, and the very same file is in the
-     folder, as with "Upload file" (BASE-F73). If the page was reloaded before saying "yes", it loads and keeps
-     nothing and asks for it to be attached again.
+     folder, as with "Upload file" (BASE-F73). It also attaches it to an email it writes from the Email inbox, with
+     the email's card, which names it among the attachments (EMAIL_INBOX-F19). If the page was reloaded before saying
+     "yes", it loads, keeps and attaches nothing and asks for it to be attached again.
   4. To dictate, they tap "Dictate by voice" (it only shows if the device can record). The browser (in the installed
      app, the device) asks for permission to use the microphone; while it asks, another tap does not open a second
      recording. While it records, the button turns red and is called "Stop recording"; after two minutes it stops by
@@ -3146,19 +3147,19 @@ Steps:
 In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question) or the
 recording.
 Out: the file travels with the question to erplora.com, which reads it; the copy of a business stays in the
-business: erplora.com only gets its name. What is loaded or kept in Files is the file the person attached, as it
-is. The recording goes through the business to erplora.com's transcription.
+business: erplora.com only gets its name. What is loaded, kept in Files or attached to an email is the file the person
+attached, as it is. The recording goes through the business to erplora.com's transcription.
 The browser never talks to erplora.com directly.
 If it fails: in one line over the box, and the file is not attached: "menu.pdf is too large: 8 MB at most per file.",
 "The file could not be read: the file is larger than 20 MB." (the copy of a business, as in Import), "The files of
 one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PDF, Word, Excel, text or CSV." or
-"menu.pdf could not be read.". A file no longer in the conversation is neither loaded nor kept: "There is no file
+"menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
 «copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
 your browser to dictate." and, in the installed app (Android or Windows), where there is no browser, "Microphone
 access is blocked. Allow it in your device settings to dictate."; a recording too long, "The recording is too long:
 dictate a shorter message."; no voice, "Nothing was heard. Try again closer to the microphone."; and if it cannot be
 transcribed, "The audio could not be transcribed. Try again.".
-Involved: BASE-F73, BASE-F93, BASE-F97
+Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
 <!-- from WORKBOOK.md sha256:a3d37589da50 -->

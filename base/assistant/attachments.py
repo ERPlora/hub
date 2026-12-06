@@ -4,15 +4,19 @@
 erplora.com reads images and documents for the model, but the model gets neither their names nor their bytes, and a
 file for a tool (``TOOL_TYPES``) is never read there. So each file reaches the gateway with its name (``for_gateway``):
 one it reads named before it, one for a tool by its name alone. The model gives that name in the datum its tool marks
-``AN_ATTACHED_FILE``, and the turn gives the operation the file the person attached (``with_files``). The panel keeps a
-file attached before the page reloaded by its name alone: then nothing runs and the model hears it must be attached
-again.
+``AN_ATTACHED_FILE``, and the turn gives the operation the file the person attached (``with_files``). A file inside a
+list of objects (an email's attachments) goes whole before its card, since its list's checks are about the files and
+the card says each item by its name (``in_lists``). The panel keeps a file attached before the page reloaded by its
+name alone: then nothing runs and the model hears it must be attached again.
 """
+
+import typing
 
 from django.utils import translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_noop as _
 from live import assistant as shared
+from pydantic import BaseModel
 
 from base.schemas.assistant import AN_ATTACHED_FILE
 
@@ -79,17 +83,52 @@ def for_gateway(messages: list[dict]) -> list[dict]:
     ]
 
 
+def _missing(name: str, language: str) -> shared.ToolOutcome:
+    with translation.override(language):
+        message = gettext(NOT_ATTACHED).format(name=name)
+    return shared.ToolOutcome("error", MISSING, shared.error_content(MISSING, message))
+
+
+def _given(model: type[BaseModel], data: dict, files: dict[str, str], language: str):
+    """``(data, None)`` with each datum of ``model`` marked ``AN_ATTACHED_FILE`` holding the file it names, or ``(None,
+    refusal)`` when it names none of ``files``."""
+    given = dict(data)
+    for name, field in model.model_fields.items():
+        said = data.get(name)
+        # What is not a text names no file: the write's own check refuses it.
+        if field.json_schema_extra != AN_ATTACHED_FILE or not isinstance(said, str) or not said:
+            continue
+        if said not in files:
+            return None, _missing(said, language)
+        given[name] = files[said]
+    return given, None
+
+
+def _item(field) -> type[BaseModel] | None:
+    """The model of the objects of a datum that is a list of them, or ``None``."""
+    item = next(iter(typing.get_args(field.annotation)), None) if typing.get_origin(field.annotation) is list else None
+    return item if isinstance(item, type) and issubclass(item, BaseModel) else None
+
+
+def in_lists(op, arguments: dict, files: dict[str, str], language: str):
+    """``(arguments, None)`` with each file named inside a list of objects of ``op`` given whole, or ``(None,
+    refusal)`` when one names none of ``files``: what the card of the write shows and checks."""
+    given = dict(arguments)
+    for name, field in op.input.model_fields.items():
+        item, rows = _item(field), arguments.get(name)
+        if item is None or not isinstance(rows, list):
+            continue
+        taken = []
+        for row in rows:
+            row, refused = _given(item, row, files, language) if isinstance(row, dict) else (row, None)
+            if refused is not None:
+                return None, refused
+            taken.append(row)
+        given[name] = taken
+    return given, None
+
+
 def with_files(op, arguments: dict, files: dict[str, str], language: str):
     """``(arguments, None)`` with each datum of ``op`` marked ``AN_ATTACHED_FILE`` holding the file it names, or
     ``(None, refusal)`` when it names none of ``files``: an error said in ``language``, as an app says its refusals."""
-    given = dict(arguments)
-    for name, field in op.input.model_fields.items():
-        said = arguments.get(name)
-        if field.json_schema_extra != AN_ATTACHED_FILE or not said:
-            continue
-        if said not in files:
-            with translation.override(language):
-                message = gettext(NOT_ATTACHED).format(name=said)
-            return None, shared.ToolOutcome("error", MISSING, shared.error_content(MISSING, message))
-        given[name] = files[said]
-    return given, None
+    return _given(op.input, arguments, files, language)
