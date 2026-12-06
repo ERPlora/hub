@@ -11,6 +11,7 @@ an invoice series and VeriFactu never sees it.
 - ``QuoteLine`` is a row of its table: an item, its money squared (base + tax = total), how much of it its invoices
   took and the product or service it came from, or a section or a note, only its text (``line_kinds``). The free blocks around the table are a list on the
   quote.
+- ``QuoteLineInvoicing`` is how much of an item one invoice took, so that rectifying that invoice whole gives it back.
 """
 
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -152,3 +153,21 @@ class QuoteLine(UUIDModel):
 
     def __str__(self) -> str:
         return f"{self.quantity} × {self.description}"
+
+
+class QuoteLineInvoicing(UUIDModel):
+    line = models.ForeignKey(QuoteLine, on_delete=models.CASCADE, related_name="invoicings", verbose_name=_("quote line"))
+    invoice = models.ForeignKey(
+        "invoice.Invoice", on_delete=models.CASCADE, related_name="+", verbose_name=_("invoice")
+    )
+    quantity = models.DecimalField(_("quantity"), max_digits=15, decimal_places=3)
+
+    class Meta:
+        verbose_name = _("quantity invoiced of a quote line")
+        verbose_name_plural = _("quantities invoiced of quote lines")
+        constraints = [
+            models.UniqueConstraint(fields=["line", "invoice"], name="invoice_quote_line_invoiced_once_by_an_invoice"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.quantity} × {self.line.description}"

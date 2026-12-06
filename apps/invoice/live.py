@@ -3,9 +3,10 @@
 A document changes when one is issued, rectified (its status, what is left) or paid; a series and its next
 number change when one is created, updated or numbers a document; the book and the gaps, when a document is
 issued; a rectification's preview, when a document is issued or rectified or a series changes; its emails, when
-one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when it is made, changed, sent, answered or invoiced, and its emails as an invoice's; the quotes' next number, when
-one is made or their numbering changes; what a typed line starts with, when the business's territory or
-a rule of Taxes changes; the templates, when one is saved or deleted and when the business's logo, the one a template
+one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when
+it is made, changed, sent, answered or invoiced and when one of its invoices is rectified, and its emails as an
+invoice's; the quotes' next number, when one is made or their numbering changes; what a typed line starts with, when the
+business's territory or a rule of Taxes changes; the templates, when one is saved or deleted and when the business's logo, the one a template
 without its own shows, changes, and with them the A4, which shows their look. An invoice and a quote say their template's
 name too, and take another when it is deleted.
 """
@@ -49,8 +50,8 @@ live("invoice.numbering.status", on=E.SERIES_EVENTS)
 live("invoice.numbering.gaps", on=[E.INVOICE_ISSUED])
 live("invoice.numbering.allocations", on=[E.INVOICE_ISSUED])
 live("invoice.issuer.get", on=[E.ISSUER_UPDATED])
-live("invoice.quote.list", on=E.QUOTE_EVENTS)
-live("invoice.quote.get", on=[*E.QUOTE_EVENTS, *E.TEMPLATE_EVENTS])
+live("invoice.quote.list", on=[*E.QUOTE_EVENTS, E.INVOICE_RECTIFIED])
+live("invoice.quote.get", on=[*E.QUOTE_EVENTS, E.INVOICE_RECTIFIED, *E.TEMPLATE_EVENTS])
 live(
     "invoice.quote_email.list",
     on=[
