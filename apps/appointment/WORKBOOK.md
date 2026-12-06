@@ -1155,11 +1155,13 @@ Lo que no entra, a propósito o hasta otra fase:
   que la regla «nada a medias ni simulado» prohíbe. Los mensajes son de la app de WhatsApp y de las
   automatizaciones.
 - **Pantalla de bloqueos**: se crean por el asistente o la API y la rejilla los pinta.
-- **Reserva online pública, depósitos o cargo por no presentarse, lista de espera, salas o equipos,
-  reservas de grupo y calendario externo**: fuera del MVP.
+- **Depósitos o cargo por no presentarse** (hub#2866), **lista de espera** (hub#2865), **salas o equipos**
+  (hub#2864), **reservas de grupo** y **calendario externo**: fuera del MVP.
 
 ## Lo que NO hace, a propósito
 
+- No tiene la página pública donde la clienta reserva sola: es de **Reservas online** (ONLINE_BOOKING-F01), y
+  cada reserva entra en la agenda como una cita de la clienta (APPOINTMENT-F18).
 - No guarda el horario del negocio (Horarios) ni el turno del profesional (Personal).
 - No cobra ni arma ventas: abre la cuenta en Venta y anota que se cobró.
 - No envía mensajes ni recordatorios.
