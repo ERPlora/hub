@@ -14,11 +14,12 @@ import { expect, type Locator, test } from '@playwright/test';
 import { pickDay, pickTime } from './date-time-fields';
 import { A, api, HUB_DIR, psql, scrolledTo, settled, shot, shown, untilStill } from './helpers';
 import { liveStreamsSettled, watchLiveStreams } from './live-streams';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import {
   book,
   bookByApi,
+  expectInReservation,
   GUEST,
-  inReservation,
   madrid,
   openTheBookAroundTheFile,
   roundedUp,
@@ -137,7 +138,8 @@ test('Keep the waitlist: add a guest, mark her contacted and convert her into a 
     const goneRow = view.locator(`[data-testid=reservation-waitlist-row][data-id="${gone.id}"]`);
     await expect(goneRow).toBeVisible();
     await shots(page, 'RESERVATION-F15', async () => {
-      await expect(row).toContainText('Yes');
+      // «Contacted» is in the row, or under it where it does not fit.
+      await expectInOpenedRow(page, row, (opened) => expect(opened.getByText('Yes', { exact: true })).toBeVisible(ONE_LOOK));
     });
     await rowAction(page, 'reservation-waitlist', gone.id, 'remove');
     await page.locator('[data-testid=reservation-waitlist-remove-submit]').click();
@@ -268,9 +270,11 @@ test('A pending reservation nobody confirmed turns Cancelled on the open book th
     expect(detail.data).toMatchObject({ status: 'cancelled', cancellation_reason: 'unconfirmed' });
     await shots(page, 'RESERVATION-F13', async () => {
       // Where the Status column does not fit, it is under the row.
-      const cancelled = await inReservation(page, stale.id, (scope) => scope.getByText('Cancelled'));
-      await expect(cancelled).toBeVisible();
-      await scrolledTo(cancelled);
+      await expectInReservation(page, stale.id, async (opened) => {
+        const cancelled = opened.getByText('Cancelled');
+        await expect(cancelled).toBeVisible(ONE_LOOK);
+        await scrolledTo(cancelled);
+      });
     });
   } finally {
     await context.close();
@@ -394,7 +398,7 @@ test('A phone typed without prefix for a chosen card is kept international; one 
     await expect(row).toContainText(grouped);
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await expect(await inReservation(page, id, (scope) => scope.getByText(grouped))).toBeVisible();
+      await expectInReservation(page, id, (opened) => expect(opened.getByText(grouped)).toBeVisible(ONE_LOOK));
       await expect(view.getByText(`+34${typed}`)).toHaveCount(0);
       await row.scrollIntoViewIfNeeded();
       await untilStill(page);

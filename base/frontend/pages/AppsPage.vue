@@ -156,7 +156,7 @@ const stateFilter = computed(() =>
 
 const narrow = useNarrowPage();
 // On a phone the column stays narrow, so the switch keeps its place beside the app, also next to a labelled «See plans».
-const stateWidth = computed(() => (statesSayWhy.value && !narrow.value ? '15rem' : '4rem'));
+const stateWidth = computed(() => (statesSayWhy.value && !narrow.value ? '16rem' : '4rem'));
 
 const columns = computed<DataTableColumn<AppRow>[]>(() => [
   {

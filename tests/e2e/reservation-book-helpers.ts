@@ -5,7 +5,7 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture, psql, scrolledTo, shown } from './helpers';
-import { openedRow } from './opened-row';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { ownerPage, post, rowAction } from './service-helpers';
 
 const STAMP = Date.now().toString(36).toUpperCase();
@@ -130,19 +130,21 @@ async function openTheBook(context: BrowserContext): Promise<void> {
   tableId = table.id;
 }
 
-/** What `find` finds of the reservation `id` at the size just set: in its row or, where its column does not fit, under
- *  the row. */
-export async function inReservation(page: Page, id: string, find: (scope: Locator) => Locator): Promise<Locator> {
-  return find(await openedRow(page, shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"]`)));
+/** Expects `check` of the reservation `id` at the size just set: of its row and, where a column does not fit, of what
+ *  waits under it (`expectInOpenedRow`). */
+export async function expectInReservation(page: Page, id: string, check: (opened: Locator) => Promise<void>): Promise<void> {
+  await expectInOpenedRow(page, shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"]`), check);
 }
 
 /** A cancelled reservation says why next to «Cancelled», at every size: in its row, or under it where its Status does
  *  not fit (`<flow>-<width>`), and on top of its panel, opened from the book (`<flow>-form-<width>`). */
 export async function saysWhy(page: Page, id: string, flow: string, why: string): Promise<void> {
   await shots(page, flow, async () => {
-    const reason = await inReservation(page, id, (scope) => scope.locator('[data-testid=reservation-list-reason]'));
-    await expect(reason).toHaveText(why);
-    await scrolledTo(reason);
+    await expectInReservation(page, id, async (opened) => {
+      const reason = opened.locator('[data-testid=reservation-list-reason]');
+      await expect(reason).toHaveText(why, ONE_LOOK);
+      await scrolledTo(reason);
+    });
   });
   const form = page.locator('[data-testid=reservation-form]');
   await rowAction(page, 'reservation-list', id, 'edit');

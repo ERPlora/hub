@@ -28,10 +28,11 @@ describe('the «Status» column of Apps, with a reason under a switch', () => {
     vi.restoreAllMocks();
   });
 
+  // 16rem: the column's padding taken off, the reason itself is 15rem (240 px) wide.
   it('on a wide page gives the reason the room of a sentence', async () => {
     const m = await open('/apps');
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [REFUSED, TAX] });
-    expect(stateWidth(m)).toBe('15rem');
+    expect(stateWidth(m)).toBe('16rem');
   });
 
   it('on a phone stays narrow, and the switch stays beside the app', async () => {
