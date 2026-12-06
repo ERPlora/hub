@@ -178,12 +178,16 @@ def _assistant_answer(ctx, calls: _Calls, call, decision, *, stopped: bool):
 
 
 def _assistant_given(ctx, op, arguments: dict, files: dict[str, str]):
-    """``(given, None)``: what a write runs with, the model's data with the files they name
-    (``assistant.attachments``); or ``(None, refusal)``: data the write would refuse, or a file not attached."""
-    refused = shared.invalid_arguments(op, arguments)
+    """``(on_card, given, None)``: what a write's card shows and checks, the model's data with each file inside a list
+    given whole, and what the write runs with, every file they name given (``assistant.attachments``); or ``(None, None,
+    refusal)``: data the write would refuse, or a file not attached."""
+    on_card, refused = assistant.attachments.in_lists(op, arguments, files, ctx.language)
+    if refused is None:
+        refused = shared.invalid_arguments(op, on_card)
     if refused is not None:
-        return None, refused
-    return assistant.attachments.with_files(op, arguments, files, ctx.language)
+        return None, None, refused
+    given, refused = assistant.attachments.with_files(op, on_card, files, ctx.language)
+    return on_card, given, refused
 
 
 def _assistant_write(ctx, op, call, decision, files: dict[str, str]):
@@ -194,14 +198,15 @@ def _assistant_write(ctx, op, call, decision, files: dict[str, str]):
     nothing to change (``assistant.edits``), once its check has found the record. The yes is for the card it
     answers (hub#1208): drawn again, a card that no longer shows what ``call.shown`` says — a record found by its name is
     another, a name or what it will do changed — runs nothing and is shown anew; a «no» or a word typed wrong never
-    needs it. The card shows the model's data, a file by the name it was attached with; the write runs with the file.
+    needs it. The card shows the model's data, a file by the name it was attached with (one inside a list, by the name
+    its item gives it); the write runs with the file.
     Once answered, the model hears how the data an edit sent stood and stand (``assistant.edits.heard``)."""
     arguments = json.loads(call.arguments or "{}")
-    given, refused = _assistant_given(ctx, op, arguments, files)
+    on_card, given, refused = _assistant_given(ctx, op, arguments, files)
     if refused is not None:
         return refused, None, ""
     found: list = []
-    card = assistant.cards.card(op, arguments, ctx.language, ctx, found=found)
+    card = assistant.cards.card(op, on_card, ctx.language, ctx, found=found)
     answered = decision is not None and decision.call_id == call.call_id
     if card["blocked"] and not answered:
         return None, card, ""
