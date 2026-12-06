@@ -56,11 +56,11 @@ const { data: templates, status, refresh } = useLiveList(
 table.followResult(templates);
 
 const columns = computed<DataTableColumn<TemplateOut>[]>(() => [
-  { key: 'name', label: t('whatsapp_inbox.templates.columns.name'), priority: 'high' },
+  { key: 'name', label: t('whatsapp_inbox.templates.columns.name'), priority: 1 },
   { key: 'language', label: t('whatsapp_inbox.templates.columns.language') },
   { key: 'category', label: t('whatsapp_inbox.templates.columns.category'), format: (value) => t(`whatsapp_inbox.templates.categories.${String(value)}`) },
   { key: 'status', label: t('whatsapp_inbox.templates.columns.status'), format: (value, row) => statusText(String(value), row) },
-  { key: 'body', label: t('whatsapp_inbox.templates.columns.body'), priority: 'low', format: (value, row) => bodyText(String(value), row) },
+  { key: 'body', label: t('whatsapp_inbox.templates.columns.body'), priority: 20, format: (value, row) => bodyText(String(value), row) },
 ]);
 
 const FILE_HEADERS: readonly string[] = ['IMAGE', 'VIDEO', 'DOCUMENT'];
@@ -227,8 +227,6 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         :total="templates?.total ?? 0"
         :page="table.page.value"
         :page-size="table.pageSize.value"
-        :views="['table', 'cards']"
-        :card-title="(row: TemplateOut) => row.name"
         :entity-label="{ one: $t('whatsapp_inbox.templates.entity.one'), many: $t('whatsapp_inbox.templates.entity.many') }"
         :loading="status === 'loading'"
         :error="status === 'error' ? $t('whatsapp_inbox.templates.loadError') : undefined"

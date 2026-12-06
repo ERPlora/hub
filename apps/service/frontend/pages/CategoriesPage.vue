@@ -31,7 +31,7 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<CategoryOut>[]>(() => [
-  { key: 'name', label: t('service.categories.columns.name'), sortable: true, priority: 'high' },
+  { key: 'name', label: t('service.categories.columns.name'), sortable: true, priority: 1 },
   { key: 'parent_name', label: t('service.categories.columns.parent'), sortable: true, format: (_, row) => row.parent_name ?? t('service.none') },
   { key: 'sort_order', label: t('service.categories.columns.order'), sortable: true, align: 'right', format: (_, row) => String(row.sort_order) },
   {
@@ -107,9 +107,6 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: CategoryOut) => row.name"
-      :card-icon="() => 'pricetags-outline'"
       :entity-label="{ one: $t('service.categories.entity.one'), many: $t('service.categories.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('service.categories.loadError') : undefined"

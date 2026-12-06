@@ -44,7 +44,7 @@ const blocked = computed(() => blockingError(error.value));
 const { data: activeList } = useLive('kitchen.station.list', { is_active: true, limit: 100 });
 
 const columns = computed<DataTableColumn<StationOut>[]>(() => [
-  { key: 'name', label: t('kitchen.stations.columns.name'), sortable: true, priority: 'high', cell: 'name' },
+  { key: 'name', label: t('kitchen.stations.columns.name'), sortable: true, priority: 1, cell: 'name' },
   { key: 'destination', label: t('kitchen.stations.columns.destination'), format: (_, s) => t(`kitchen.destination.${s.destination}`) },
   {
     key: 'printer_usage',
@@ -115,7 +115,7 @@ routes.followResult(routing);
 
 const routeColumns = computed<DataTableColumn<RouteOut>[]>(() => [
   { key: 'kind', label: t('kitchen.routing.columns.kind'), format: (_, r) => t(`kitchen.routing.kind.${r.kind}`) },
-  { key: 'target_name', label: t('kitchen.routing.columns.target'), priority: 'high' },
+  { key: 'target_name', label: t('kitchen.routing.columns.target'), priority: 1 },
   { key: 'station_name', label: t('kitchen.routing.columns.station') },
 ]);
 const routeActions = computed<DataTableAction<RouteOut>[]>(() =>
@@ -153,7 +153,6 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="kitchen-stations"
-      card-title-column="name"
       fill
       server-side
       searchable
@@ -221,7 +220,6 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
       <DataTable
         v-model:search="routes.search.value"
         testid="kitchen-routing"
-        card-title-column="target_name"
         server-side
         searchable
         :rows="routing?.rows ?? []"

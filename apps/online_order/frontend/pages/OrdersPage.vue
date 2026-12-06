@@ -76,14 +76,14 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   {
     key: 'summary',
     label: t('online_order.orders.columns.summary'),
-    priority: 'high',
+    priority: 1,
     format: (_, row) => summaryOf(row),
   },
   { key: 'total', label: t('online_order.orders.columns.total'), format: (_, row) => formatMoney(row.total, locale.value, money.value) },
   {
     key: 'created_at',
     label: t('online_order.orders.columns.createdAt'),
-    priority: 'low',
+    priority: 20,
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
 ]);
@@ -176,9 +176,6 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
       row-key="id"
       :columns="columns"
       :actions="actions"
-      :views="['table', 'cards']"
-      :card-title="tableOf"
-      :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('online_order.orders.entity.one'), many: $t('online_order.orders.entity.many') }"
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.orders.loadError')) : undefined"

@@ -38,7 +38,7 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<DepartmentOut>[]>(() => [
-  { key: 'name', label: t('sale.departments.columns.name'), sortable: true, priority: 'high' },
+  { key: 'name', label: t('sale.departments.columns.name'), sortable: true, priority: 1 },
   {
     key: 'tax_category_key',
     label: t('sale.departments.columns.taxCategory', { tax: taxName.value }),
@@ -98,7 +98,6 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
   else if (actionId === 'delete') void remove(row);
 }
 
-const cardTitle = (row: DepartmentOut): string => row.name;
 </script>
 
 <template>
@@ -127,8 +126,6 @@ const cardTitle = (row: DepartmentOut): string => row.name;
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="cardTitle"
       :entity-label="{ one: $t('sale.departments.entity.one'), many: $t('sale.departments.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

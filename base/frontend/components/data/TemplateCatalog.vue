@@ -40,17 +40,16 @@ const rows = computed<Row[]>(() =>
 
 const columns = computed<DataTableColumn<Row>[]>(() => [
   { key: 'name', label: t('base.data.review.name') },
-  { key: 'description', label: '', priority: 'low' },
-  { key: 'language_name', label: t('base.data.import.language'), cardIcon: 'ion:language-outline' },
-  { key: 'country_name', label: t('base.data.import.country'), cardIcon: 'ion:globe-outline' },
+  { key: 'description', label: '', priority: 20 },
+  { key: 'language_name', label: t('base.data.import.language') },
+  { key: 'country_name', label: t('base.data.import.country') },
   {
     key: 'version',
     label: t('base.data.import.version'),
-    priority: 'low',
-    cardIcon: 'ion:layers-outline',
+    priority: 20,
     format: (value) => t('base.data.import.versionValue', { version: String(value) }),
   },
-  { key: 'brings', label: t('base.data.import.brings'), cardIcon: 'ion:cube-outline' },
+  { key: 'brings', label: t('base.data.import.brings') },
 ]);
 
 const actions = computed<DataTableAction<Row>[]>(() => [
@@ -97,11 +96,8 @@ function onAction(event: DataTableActionEvent<Row>): void {
     :search-placeholder="t('base.data.import.search')"
     :empty-message="noMatch ? t('base.data.import.noMatch') : t('base.data.import.empty')"
     :error="error"
-    views
-    default-view="cards"
     :page-size-chooser="false"
     testid="templates"
-    card-title-column="name"
     @action="onAction"
     @retry="refresh"
   />

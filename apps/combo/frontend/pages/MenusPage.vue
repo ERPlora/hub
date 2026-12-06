@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Menus (WORKBOOK «Pantallas · Menús»; COMBO-F01 to F04): the live `combo.combo.list` in a server-side
 // DataTable — Name, Closed price (in the business's currency), How it is sold, On sale, Order —, «Search a menu…», filters by name,
-// how it is sold and on sale, by order then name, 50 a page, table or cards. With the right to manage,
+// how it is sold and on sale, by order then name, 50 a page. With the right to manage,
 // «+» opens «New menu» and each row «Edit details» and «Withdraw» (after its confirmation); the new or
 // changed row arrives through the stream. Tapping a row opens the menu's builder.
 import {
@@ -59,9 +59,9 @@ const yesNo = computed(() => [
 ]);
 
 const columns = computed<DataTableColumn<ComboOut>[]>(() => [
-  // COMBO-F14: the menu's photo thumbnail before its name (its initials without one), in the list and on the cards.
-  { key: 'photo', label: t('combo.menus.photo'), sortable: false, cell: 'photo', width: '4rem' },
-  { key: 'name', label: t('combo.menus.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  // COMBO-F14: the menu's photo thumbnail before its name (its initials without one).
+  { key: 'photo', label: t('combo.menus.photo'), sortable: false, cell: 'photo', minWidth: '4rem' },
+  { key: 'name', label: t('combo.menus.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
   { key: 'price', label: t('combo.menus.columns.price'), sortable: true, align: 'right', format: (_, row) => formatMoney(row.price, locale.value, money.value) },
   {
     key: 'supply_kind',
@@ -83,7 +83,7 @@ const columns = computed<DataTableColumn<ComboOut>[]>(() => [
     format: (_, row) => (row.is_active ? t('combo.yes') : t('combo.no')),
     filter: { type: 'select', options: yesNo.value },
   },
-  { key: 'sort_order', label: t('combo.menus.columns.order'), sortable: true, align: 'right', priority: 'low', format: (_, row) => String(row.sort_order) },
+  { key: 'sort_order', label: t('combo.menus.columns.order'), sortable: true, align: 'right', priority: 20, format: (_, row) => String(row.sort_order) },
 ]);
 
 const actions = computed<DataTableAction<ComboOut>[]>(() =>
@@ -157,9 +157,6 @@ function onRowClick(row: ComboOut): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: ComboOut) => row.name"
-      :card-icon="() => 'layers-outline'"
       :entity-label="{ one: $t('combo.menus.entity.one'), many: $t('combo.menus.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('combo.menus.loadError') : undefined"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Tables → Zones (WORKBOOK «Pantallas · Zonas»; TABLE-F01, F06): the live `table.zone.list` in a
 // server-side DataTable by Order — Name (with its colour), Tables, Free («free / total», right now), Order
-// and Status (Active, Inactive) —, «Search zone…», column filters (name, colour, status), list or cards,
+// and Status (Active, Inactive) —, «Search zone…», column filters (name, colour, status),
 // 50 a page. «+» (whoever may add zones) and Edit (whoever may change them) open the zone's dialog; Delete
 // (owner and admin) asks first, and is off for a zone with tables. Changes come back through the stream.
 import {
@@ -55,7 +55,7 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ZoneOut>[]>(() => [
-  { key: 'name', label: t('table.zones.columns.name'), sortable: true, priority: 'high', cell: 'name', filter: { type: 'text' } },
+  { key: 'name', label: t('table.zones.columns.name'), sortable: true, priority: 1, cell: 'name', filter: { type: 'text' } },
   { key: 'table_count', label: t('table.zones.columns.tables'), sortable: true, align: 'right', format: (_, row) => String(row.table_count) },
   {
     key: 'available_count',
@@ -130,7 +130,6 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -138,9 +137,6 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: ZoneOut) => row.name"
-      :card-icon="() => 'layers-outline'"
       :entity-label="{ one: $t('table.zones.entity.one'), many: $t('table.zones.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.zones.loadError') : undefined"

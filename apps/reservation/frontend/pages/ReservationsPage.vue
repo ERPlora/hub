@@ -5,7 +5,7 @@
 // `reservation.reservation.list` of that day by time — or, searching a guest's name (and phone or email, for
 // whoever sees them), the whole book in calendar order (the old module's rule). Columns Date, Time, Guest, Phone
 // (lib/guestContact), Party, Table and Status (a cancelled one says why next to it, F09 and F13), filters by time,
-// guest, phone, party and status, list or cards, 50 a page. «New reservation» and a
+// guest, phone, party and status, 50 a page. «New reservation» and a
 // row open the booking panel; per row Confirm, Seat (it seats the table and opens its check), Complete,
 // Cancel and No-show (asking first), Edit and Delete (the owner and the admin), as its status allows.
 import {
@@ -126,7 +126,7 @@ const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
     format: (_, row) => formatTime(row.time, locale.value),
     filter: { type: 'text' },
   },
-  { key: 'guest_name', label: t('reservation.list.columns.guest'), sortable: true, priority: 'high', cell: 'guest', filter: { type: 'text' } },
+  { key: 'guest_name', label: t('reservation.list.columns.guest'), sortable: true, priority: 1, cell: 'guest', filter: { type: 'text' } },
   ...phoneColumns<ReservationOut>(seesContact.value, t('reservation.list.columns.phone')),
   {
     key: 'party_size',
@@ -258,7 +258,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       testid="reservation-list"
       server-side
       searchable
-      filterable
       fill
       :filters="filters"
       :rows="result?.rows ?? []"
@@ -267,9 +266,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="guestOf"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('reservation.list.entity.one'), many: $t('reservation.list.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('reservation.list.loadError') : undefined"

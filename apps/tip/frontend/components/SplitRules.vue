@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tip pooling → «Rules» (TIP-F08, TIP-F09): the live rules of the split, a row per rule (a card on a phone) with how
+// Tip pooling → «Rules» (TIP-F08, TIP-F09): the live rules of the split, a row per rule with how
 // it is shared, its pool and its tip-outs. «+» and «Edit» open the rule's window; «Delete» asks first, and what the
 // server refuses is said above the list.
 import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, useConfirm } from '@erplora/ui/components';
@@ -13,9 +13,6 @@ import { poolText, tipOutTexts } from '../lib/split';
 import type { RuleOut } from '../operations/split';
 import RuleFormModal from './RuleFormModal.vue';
 
-/** A rule is its pool and its tip-outs, too long for a row on a tablet upright: there, cards keep them whole. */
-const RULES_AS_CARDS_BELOW = 900;
-
 const t = useT();
 const locale = useLocale();
 const { confirm } = useConfirm();
@@ -26,7 +23,7 @@ const tableError = computed(() => (status.value === 'error' ? error.value?.messa
 const rules = computed(() => data.value?.rules ?? []);
 
 const columns = computed<DataTableColumn<RuleOut>[]>(() => [
-  { key: 'name', label: t('tip.split.rules.columns.name'), priority: 'high' },
+  { key: 'name', label: t('tip.split.rules.columns.name'), priority: 1 },
   { key: 'split_by', label: t('tip.split.rules.columns.splitBy'), format: (_, row) => t(`tip.split.rules.splitBy.${row.split_by}`) },
   { key: 'roles', label: t('tip.split.rules.columns.pool'), format: (_, row) => poolText(row, locale.value) },
   {
@@ -102,10 +99,6 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
     row-key="id"
     :page-size="100"
     :page-size-chooser="false"
-    :views="['table', 'cards']"
-    :card-breakpoint="RULES_AS_CARDS_BELOW"
-    card-title-column="name"
-    :card-icon="() => 'people-outline'"
     :entity-label="{ one: $t('tip.split.rules.entity.one'), many: $t('tip.split.rules.entity.many') }"
     :loading="status === 'loading'"
     :error="tableError"

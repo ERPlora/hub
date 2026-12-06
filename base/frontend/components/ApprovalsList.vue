@@ -79,10 +79,6 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
       :rows="rows"
       :page-size="20"
       :page-size-options="[]"
-      :views="['table', 'cards']"
-      filterable
-      :card-title="(row: ApprovalRow) => row.action"
-      card-title-column="action"
       :search-keys="['action', 'approved_by', 'requested_by']"
       :search-placeholder="t('base.approvals.search')"
       :empty-message="t('base.approvals.empty')"

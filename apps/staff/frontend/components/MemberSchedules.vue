@@ -30,12 +30,12 @@ const blocked = computed(() => blockingError(error.value));
 const hasDefault = computed(() => (result.value?.rows ?? []).some((schedule) => schedule.is_default));
 
 const columns = computed<DataTableColumn<ScheduleOut>[]>(() => [
-  { key: 'name', label: t('staff.schedules.columns.name'), priority: 'high' },
+  { key: 'name', label: t('staff.schedules.columns.name'), priority: 1 },
   { key: 'is_default', label: t('staff.schedules.columns.default'), format: (_, row) => (row.is_default ? t('staff.yes') : '—') },
   { key: 'effective_from', label: t('staff.schedules.columns.from'), format: (_, row) => formatDate(row.effective_from, locale.value) },
   { key: 'effective_until', label: t('staff.schedules.columns.to'), format: (_, row) => formatDate(row.effective_until, locale.value) },
   { key: 'is_active', label: t('staff.schedules.columns.active'), format: (_, row) => (row.is_active ? t('staff.yes') : t('staff.no')) },
-  { key: 'hours', label: t('staff.schedules.columns.hours'), width: 'minmax(12rem,3fr)', sortable: false, cell: 'hours' },
+  { key: 'hours', label: t('staff.schedules.columns.hours'), minWidth: '12rem', sortable: false, cell: 'hours' },
 ]);
 /** The stretches of a schedule's week: each its own box in the cell, which the table puts under the one before when
  *  they do not fit side by side, so the week is read whole, never cut with «…». */
@@ -123,9 +123,6 @@ async function remove(): Promise<void> {
     testid="staff-schedules"
     fill
     :rows="result?.rows ?? []"
-    :views="['table', 'cards']"
-    :card-title="(row: ScheduleOut) => row.name"
-    :card-icon="() => 'time-outline'"
     :entity-label="{ one: $t('staff.schedules.entity.one'), many: $t('staff.schedules.entity.many') }"
     :loading="status === 'loading'"
     :error="status === 'error' && !blocked ? error?.message : undefined"

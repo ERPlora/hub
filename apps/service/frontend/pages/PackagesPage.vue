@@ -71,7 +71,7 @@ function discount(row: PackageOut): string {
 }
 
 const columns = computed<DataTableColumn<PackageOut>[]>(() => [
-  { key: 'name', label: t('service.packages.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'name', label: t('service.packages.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
   { key: 'discount', label: t('service.packages.columns.discount'), sortable: false, align: 'right', format: (_, row) => discount(row) },
   {
     key: 'fixed_price',
@@ -192,16 +192,12 @@ function onRowClick(row: PackageOut): void {
       server-side
       searchable
       :filters="filters"
-      filterable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: PackageOut) => row.name"
-      :card-icon="() => 'gift-outline'"
       :entity-label="{ one: $t('service.packages.entity.one'), many: $t('service.packages.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('service.packages.loadError') : undefined"

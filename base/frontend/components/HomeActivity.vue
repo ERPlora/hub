@@ -53,7 +53,7 @@ const columns = computed(() => [
     label: t('base.activity.columns.date'),
     format: (value: unknown) => formatDateTime(value as string, locale.value),
     // The widest date and time the format prints («May 30, 2028, 10:44 AM», 158 px) whole, with room to spare.
-    width: 'minmax(10.5rem, 1fr)',
+    minWidth: '10.5rem',
   },
   { key: 'number', label: t('base.activity.columns.sale') },
   { key: 'customer_name', label: t('base.activity.columns.customer') },
@@ -106,13 +106,11 @@ const columns = computed(() => [
       testid="home-activity"
       fill
       searchable
-      filterable
       column-picker
       :search-keys="['number', 'customer_name', 'payment_method_name']"
       :search-placeholder="$t('base.activity.search')"
       :page-size="PAGE_SIZES[0]"
       :page-size-options="PAGE_SIZES"
-      :views="['table', 'cards']"
       :rows="rows"
       :columns="columns"
       :loading="loading"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Tasks → Projects (WORKBOOK «Pantallas · Proyectos»; TASK-F12 to F14): the live `task.project.list` in a
 // server-side DataTable — Code, Name, Color (with its swatch) and Active (Yes / No, a list filter) —, the
-// newest first, «Search code or name…», column filters behind the toolbar funnel, list or cards, 50 a
+// newest first, «Search code or name…», column filters behind the toolbar funnel, 50 a
 // page. A row and its «Open» open the project's sheet; «+», for whoever manages projects, opens
 // «New project».
 import {
@@ -57,7 +57,7 @@ const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ProjectOut>[]>(() => [
   { key: 'code', label: t('task.projects.columns.code'), sortable: true, filter: { type: 'text' } },
-  { key: 'name', label: t('task.projects.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'name', label: t('task.projects.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
   {
     key: 'color',
     label: t('task.projects.columns.color'),
@@ -116,7 +116,6 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -124,9 +123,6 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: ProjectOut) => row.name"
-      :card-icon="() => 'folder-outline'"
       :entity-label="{ one: $t('task.projects.entity.one'), many: $t('task.projects.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('task.projects.loadError') : undefined"

@@ -90,7 +90,7 @@ const blocksLine = computed(() =>
 
 // The slots go by their start, as the server gives them: no sorting, as the old occupancy table.
 const occupancyColumns = computed<DataTableColumn<SlotLoadOut>[]>(() => [
-  { key: 'slot', label: t('reservation.availability.columns.slot'), cell: 'slot', priority: 'high', sortable: false },
+  { key: 'slot', label: t('reservation.availability.columns.slot'), cell: 'slot', priority: 1, sortable: false },
   { key: 'reserved', label: t('reservation.availability.columns.reserved'), align: 'right', cell: 'reserved', sortable: false },
   { key: 'max_reservations', label: t('reservation.availability.columns.max'), align: 'right', cell: 'max', sortable: false },
   { key: 'covers', label: t('reservation.availability.columns.covers'), align: 'right', cell: 'covers', sortable: false },
@@ -170,7 +170,7 @@ const blockedColumns = computed<DataTableColumn<BlockedDateOut>[]>(() => [
     format: (_, row) => formatShortDate(row.date, locale.value),
     filter: { type: 'date' },
   },
-  { key: 'reason', label: t('reservation.availability.columns.reason'), sortable: true, priority: 'high' },
+  { key: 'reason', label: t('reservation.availability.columns.reason'), sortable: true, priority: 1 },
   {
     key: 'is_full_day',
     label: t('reservation.availability.columns.hours'),
@@ -340,7 +340,6 @@ const isBlocked = computed(() => blockingError(noticeError.value));
         <DataTable
           testid="reservation-availability-slots"
           server-side
-          filterable
           :filters="slotFilters"
           :rows="slots.data.value?.rows ?? []"
           :total="slots.data.value?.total ?? 0"
@@ -348,8 +347,6 @@ const isBlocked = computed(() => blockingError(noticeError.value));
           :page-size="slotsTable.pageSize.value"
           :sort="slotsTable.sort.value"
           :sort-dir="slotsTable.dir.value"
-          :views="['table', 'cards']"
-          :card-title="(row: TimeSlotOut) => `${t(weekdayKey(row.day_of_week))} · ${time(row.start_time)}`"
           :entity-label="{ one: $t('reservation.availability.slotEntity.one'), many: $t('reservation.availability.slotEntity.many') }"
           :loading="slots.status.value === 'loading'"
           :error="slots.status.value === 'error' ? $t('reservation.availability.slotsError') : undefined"
@@ -380,7 +377,6 @@ const isBlocked = computed(() => blockingError(noticeError.value));
         <DataTable
           testid="reservation-availability-blocked"
           server-side
-          filterable
           :filters="blockedFilters"
           :rows="blocked.data.value?.rows ?? []"
           :total="blocked.data.value?.total ?? 0"
@@ -388,8 +384,6 @@ const isBlocked = computed(() => blockingError(noticeError.value));
           :page-size="blockedTable.pageSize.value"
           :sort="blockedTable.sort.value"
           :sort-dir="blockedTable.dir.value"
-          :views="['table', 'cards']"
-          :card-title="(row: BlockedDateOut) => formatShortDate(row.date, locale)"
           :entity-label="{ one: $t('reservation.availability.blockedEntity.one'), many: $t('reservation.availability.blockedEntity.many') }"
           :loading="blocked.status.value === 'loading'"
           :error="blocked.status.value === 'error' ? $t('reservation.availability.blockedError') : undefined"

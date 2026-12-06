@@ -116,7 +116,7 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     key: 'member_name',
     label: t('staff.timeOff.columns.member'),
     sortable: sortable.value,
-    priority: 'high',
+    priority: 1,
     ...byColumn({ type: 'lookup', key: 'member_id', load: findMembers }),
   },
   {
@@ -141,7 +141,7 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
         {
           key: 'reason',
           label: t('staff.timeOff.columns.reason'),
-          priority: 'low' as const,
+          priority: 20,
           format: (_: unknown, row: TimeOffOut) => (row as TimeOffDetailOut).reason?.trim() || '—',
         },
       ]
@@ -270,7 +270,6 @@ function add(): void {
       fill
       server-side
       :searchable="view === 'all'"
-      :filterable="filtering"
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -278,9 +277,6 @@ function add(): void {
       :page-size="table.pageSize.value"
       :sort="sortable ? table.sort.value : undefined"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: TimeOffOut) => row.member_name"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('staff.timeOff.entity.one'), many: $t('staff.timeOff.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? error?.message : undefined"

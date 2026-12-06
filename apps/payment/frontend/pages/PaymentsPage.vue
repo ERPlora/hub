@@ -3,7 +3,7 @@
 // `payment.payment.list` in a server-side DataTable with the old table's Reference, Date, Beneficiary,
 // Amount and Status (Method in the column chooser), «Search reference or beneficiary…», the column
 // filters behind the toolbar's funnel as in the old list (the date from / to), newest payment date
-// first, 50 a page, list or cards. Each row offers the step it can take
+// first, 50 a page. Each row offers the step it can take
 // (Approve, Mark as sent, Mark as completed) and «Cancel payment» while it is not finished, only to
 // whoever may; a refusal shows above the table. «New payment» opens the form; changes come back
 // through the stream. Each amount is painted in its payment's own currency with the decimals the server says for it;
@@ -87,7 +87,7 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<PaymentOut>[]>(() => [
-  { key: 'reference', label: t('payment.payments.columns.reference'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'reference', label: t('payment.payments.columns.reference'), sortable: true, priority: 1, filter: { type: 'text' } },
   {
     key: 'payment_date',
     label: t('payment.payments.columns.date'),
@@ -204,7 +204,6 @@ function onCreated(): void {
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -212,9 +211,6 @@ function onCreated(): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: PaymentOut) => row.reference"
-      :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('payment.payments.entity.one'), many: $t('payment.payments.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('payment.payments.loadError') : undefined"

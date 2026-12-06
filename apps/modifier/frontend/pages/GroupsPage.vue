@@ -57,7 +57,7 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<GroupOut>[]>(() => [
-  { key: 'name', label: t('modifier.groups.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'name', label: t('modifier.groups.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
   { key: 'kitchen_name', label: t('modifier.groups.columns.kitchen'), format: (_, row) => row.kitchen_name || row.name },
   {
     key: 'min_choices',
@@ -159,9 +159,6 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: GroupOut) => row.name"
-      :card-icon="() => 'lucide:sliders-horizontal'"
       :entity-label="{ one: $t('modifier.groups.entity.one'), many: $t('modifier.groups.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('modifier.groups.loadError') : undefined"

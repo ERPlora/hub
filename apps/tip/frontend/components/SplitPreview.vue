@@ -70,20 +70,20 @@ const amount = (key: Amount): DataTableColumn<PreviewLineOut> => ({
 });
 
 const columns = computed<DataTableColumn<PreviewLineOut>[]>(() => [
-  { key: 'member_name', label: t('tip.split.preview.columns.person'), priority: 'high' },
-  { key: 'role_name', label: t('tip.split.preview.columns.role'), priority: 'low', format: (_, row) => row.role_name || '—' },
+  { key: 'member_name', label: t('tip.split.preview.columns.person'), priority: 1 },
+  { key: 'role_name', label: t('tip.split.preview.columns.role'), priority: 20, format: (_, row) => row.role_name || '—' },
   {
     key: 'worked_seconds',
     label: t('tip.split.preview.columns.hours'),
     align: 'right',
-    priority: 'low',
+    priority: 20,
     format: (_, row) => hoursText(row.worked_seconds, locale.value),
   },
   amount('tips'),
-  { ...amount('declared'), priority: 'low' },
+  { ...amount('declared'), priority: 20 },
   amount('gives'),
   amount('receives'),
-  { ...amount('total'), priority: 'high' },
+  { ...amount('total'), priority: 1 },
 ]);
 
 const figures = computed(() =>
@@ -142,9 +142,6 @@ const figures = computed(() =>
       row-key="member_id"
       :page-size="100"
       :page-size-chooser="false"
-      :views="['table', 'cards']"
-      card-title-column="member_name"
-      :card-icon="() => 'person-outline'"
       :entity-label="{ one: $t('tip.split.preview.entity.one'), many: $t('tip.split.preview.entity.many') }"
       :loading="status === 'loading' && !fixed"
       :error="tableError"

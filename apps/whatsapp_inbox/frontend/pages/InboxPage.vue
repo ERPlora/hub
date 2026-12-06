@@ -133,7 +133,7 @@ const actions = computed<DataTableAction<ConversationOut>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
-  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, priority: 'high', cell: 'contact', format: (_, row) => row.display_name },
+  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, priority: 1, cell: 'contact', format: (_, row) => row.display_name },
   // The number only for whoever sees the customers' contact details, and never sorted: the order would tell it.
   ...(seesContact.value ? [{ key: 'phone', label: t('whatsapp_inbox.inbox.columns.phone') }] : []),
   {
@@ -146,7 +146,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
   {
     key: 'assigned_to_name',
     label: t('whatsapp_inbox.inbox.columns.assigned'),
-    priority: 'low',
+    priority: 20,
     format: (value) => (value ? String(value) : '—'),
     filter: {
       type: 'select',
@@ -288,7 +288,6 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       fill
       server-side
       searchable
-      filterable
       row-clickable
       :filters="filters"
       :rows="result?.rows ?? []"
@@ -297,9 +296,6 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: ConversationOut) => row.display_name"
-      card-title-column="contact"
       :entity-label="{ one: $t('whatsapp_inbox.inbox.entity.one'), many: $t('whatsapp_inbox.inbox.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' ? $t('whatsapp_inbox.inbox.loadError') : undefined"

@@ -62,31 +62,31 @@ const tableError = computed(() => (status.value === 'error' && !Object.keys(erro
 const options = (codes: readonly string[], label: (code: string) => string) => codes.map((value) => ({ value, label: label(value) }));
 
 const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
-  { key: 'sequence', label: t('verifactu.records.columns.seq'), sortable: true, width: 'minmax(3.5rem, 4.5rem)' },
-  { key: 'invoice_number', label: t('verifactu.records.columns.invoice'), sortable: true, priority: 'high', width: 'minmax(9rem, 11rem)' },
+  { key: 'sequence', label: t('verifactu.records.columns.seq'), sortable: true, minWidth: '3.5rem' },
+  { key: 'invoice_number', label: t('verifactu.records.columns.invoice'), sortable: true, priority: 1, minWidth: '9rem' },
   {
     key: 'issue_date',
     label: t('verifactu.records.columns.date'),
     sortable: true,
-    width: 'minmax(7rem, 8rem)',
+    minWidth: '7rem',
     format: (_, row) => formatDate(row.issue_date, locale.value),
     filter: { type: 'daterange', keys: ['issue_date_from', 'issue_date_to'] },
   },
   {
     key: 'record_type',
     label: t('verifactu.records.columns.type'),
-    width: 'minmax(6rem, 8rem)',
+    minWidth: '6rem',
     format: (_, row) => t(`verifactu.recordType.${row.record_type}`),
     filter: { type: 'select', options: options(RECORD_TYPES, (code) => t(`verifactu.recordType.${code}`)) },
   },
-  { key: 'invoice_type', label: t('verifactu.records.columns.invoiceType'), sortable: true, width: 'minmax(3rem, 4rem)', format: (_, row) => row.invoice_type || '—' },
-  { key: 'issuer_name', label: t('verifactu.records.columns.issuer'), sortable: true, priority: 'low', width: 'minmax(8rem, 1fr)' },
+  { key: 'invoice_type', label: t('verifactu.records.columns.invoiceType'), sortable: true, minWidth: '3rem', format: (_, row) => row.invoice_type || '—' },
+  { key: 'issuer_name', label: t('verifactu.records.columns.issuer'), sortable: true, priority: 20, minWidth: '8rem' },
   {
     key: 'total_amount',
     label: t('verifactu.records.columns.total'),
     sortable: true,
     align: 'right',
-    width: 'minmax(6rem, 7rem)',
+    minWidth: '6rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value),
     filter: { type: 'range', amount: true, keys: [...TOTAL_ENDS] },
   },
@@ -95,7 +95,7 @@ const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
     label: t('verifactu.records.columns.environment'),
     sortable: true,
     cell: 'environment',
-    width: 'minmax(7rem, 9rem)',
+    minWidth: '7rem',
     format: (_, row) => t(`verifactu.env.${row.environment}`),
     filter: { type: 'select', options: options(ENVIRONMENTS, (code) => t(`verifactu.env.${code}`)) },
   },
@@ -104,7 +104,7 @@ const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
     label: t('verifactu.records.columns.status'),
     sortable: true,
     cell: 'status',
-    width: 'minmax(7rem, 10rem)',
+    minWidth: '7rem',
     format: (_, row) => t(`verifactu.status.${row.status}`),
     filter: { type: 'select', options: options(STATUSES, (code) => t(`verifactu.status.${code}`)) },
   },
@@ -175,7 +175,6 @@ function onAction({ actionId, row }: { actionId: string; row: RecordRowOut }): v
       fill
       server-side
       searchable
-      filterable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"
       row-clickable
@@ -185,9 +184,6 @@ function onAction({ actionId, row }: { actionId: string; row: RecordRowOut }): v
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: RecordRowOut) => row.invoice_number"
-      :card-icon="() => 'list-outline'"
       :entity-label="{ one: $t('verifactu.records.entity.one'), many: $t('verifactu.records.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

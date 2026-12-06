@@ -48,13 +48,13 @@ const actions = computed<DataTableAction<AccountOut>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<AccountOut>[]>(() => [
-  { key: 'address', label: t('email_inbox.settings.columns.account'), priority: 'high', cell: 'account' },
+  { key: 'address', label: t('email_inbox.settings.columns.account'), priority: 1, cell: 'account' },
   { key: 'status', label: t('email_inbox.settings.columns.status'), cell: 'status', format: (v) => t(`email_inbox.settings.status.${String(v)}`) },
   { key: 'people', label: t('email_inbox.settings.columns.people'), format: (_, row) => (row.people ?? []).map((person) => person.name).join(', ') },
   {
     key: 'synced_at',
     label: t('email_inbox.settings.columns.lastRead'),
-    priority: 'low',
+    priority: 20,
     format: (value) => (value ? formatDateTime(String(value), locale.value, { timeZone: zone.value }) : '—'),
   },
 ]);
@@ -92,9 +92,6 @@ async function confirmDisconnect(): Promise<void> {
     addable
     :rows="data?.rows ?? []"
     :row-key="(row: AccountOut) => row.id"
-    :views="['table', 'cards']"
-    :card-title="(row: AccountOut) => row.address"
-    card-title-column="address"
     :entity-label="{ one: t('email_inbox.settings.entity.one'), many: t('email_inbox.settings.entity.many') }"
     :loading="status === 'loading'"
     :error="error ? t('email_inbox.settings.loadError') : undefined"

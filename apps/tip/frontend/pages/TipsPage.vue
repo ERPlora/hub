@@ -2,7 +2,7 @@
 // Tips → Tips (TIP-F03 to TIP-F06; WORKBOOK «Pantallas · Propinas»): the tips of the period — «Today» to begin with,
 // «7 days» or «30 days», counted back from the hub's business day — live and newest first (`tip.tip.list`) in a
 // server-side DataTable: Date, Sale («To the pool» for the jar's), For («Unassigned» for nobody's), Payment method,
-// Amount and Status; «Search sale or person…», filters by person, payment and status, table or cards, 50 a page.
+// Amount and Status; «Search sale or person…», filters by person, payment and status, 50 a page.
 // «Record tip» records one of a sale or to the pool; an active tip offers «Adjust» and «Void». What changes comes back
 // through the stream by itself.
 import {
@@ -79,7 +79,7 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     label: t('tip.list.columns.date'),
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
-  { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 'high', format: (_, row) => saleOf(row) },
+  { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 1, format: (_, row) => saleOf(row) },
   {
     key: 'member_name',
     label: t('tip.list.columns.for'),
@@ -148,9 +148,6 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :views="['table', 'cards']"
-      :card-title="saleOf"
-      :card-icon="() => 'wallet-outline'"
       :entity-label="{ one: $t('tip.list.entity.one'), many: $t('tip.list.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

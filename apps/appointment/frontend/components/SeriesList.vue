@@ -69,13 +69,13 @@ function ends(row: RecurringOut): string {
 }
 
 const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
-  { key: 'customer_name', label: t('appointment.series.columns.customer'), priority: 'high', format: (_, row) => row.customer_name || t('appointment.list.erasedCustomer') },
+  { key: 'customer_name', label: t('appointment.series.columns.customer'), priority: 1, format: (_, row) => row.customer_name || t('appointment.list.erasedCustomer') },
   { key: 'service_names', label: t('appointment.series.columns.service') },
   { key: 'staff_name', label: t('appointment.series.columns.staff'), format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')) },
   { key: 'frequency', label: t('appointment.series.columns.pattern'), format: (_, row) => pattern(row) },
-  { key: 'start_date', label: t('appointment.series.columns.starts'), format: (_, row) => formatShortDate(row.start_date, locale.value), priority: 'low' },
-  { key: 'end_date', label: t('appointment.series.columns.ends'), format: (_, row) => ends(row), priority: 'low' },
-  { key: 'is_active', label: t('appointment.series.columns.active'), cell: 'active', width: '6rem' },
+  { key: 'start_date', label: t('appointment.series.columns.starts'), format: (_, row) => formatShortDate(row.start_date, locale.value), priority: 20 },
+  { key: 'end_date', label: t('appointment.series.columns.ends'), format: (_, row) => ends(row), priority: 20 },
+  { key: 'is_active', label: t('appointment.series.columns.active'), cell: 'active', minWidth: '6rem' },
 ]);
 
 const actions = computed<DataTableAction<RecurringOut>[]>(() =>
@@ -199,9 +199,6 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       :page-size="100"
       :search-keys="['customer_name', 'service_names', 'staff_name']"
       :search-placeholder="$t('appointment.series.search')"
-      :views="['table', 'cards']"
-      :card-title="(row: RecurringOut) => `${row.customer_name || $t('appointment.list.erasedCustomer')} · ${pattern(row)}`"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('appointment.series.entity.one'), many: $t('appointment.series.entity.many') }"
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? $t('appointment.series.loadError') : undefined"

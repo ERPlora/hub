@@ -3,7 +3,7 @@
 // `cart_checkout.cart.list` in a server-side DataTable with the old table's Session, Email, Status, Items
 // and Total, «Search session or email…», filters per column behind the toolbar's funnel (as the old one; items
 // and total typed in the unit the column shows: the total in the business's currency, its country's, each cart
-// painted in its own; flow cart-checkout-business-currency), newest first, 50 a page, list or cards. «New cart» opens
+// painted in its own; flow cart-checkout-business-currency), newest first, 50 a page. «New cart» opens
 // the form; each row offers «Abandon» (an active cart) and «Delete» (confirmed), only to whoever may; a
 // refusal shows above the table. Changes come back through the stream. There is no screen for a cart's lines (as the old one): the assistant or
 // the API add them.
@@ -99,7 +99,7 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<CartOut>[]>(() => [
-  { key: 'session_token', label: t('cart_checkout.carts.columns.session'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'session_token', label: t('cart_checkout.carts.columns.session'), sortable: true, priority: 1, filter: { type: 'text' } },
   {
     key: 'customer_email',
     label: t('cart_checkout.carts.columns.email'),
@@ -225,7 +225,6 @@ function onCreated(): void {
       testid="cart-checkout-carts"
       server-side
       searchable
-      filterable
       fill
       :filters="filters"
       :filter-errors="filterErrors"
@@ -235,9 +234,6 @@ function onCreated(): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: CartOut) => row.customer_email || row.session_token"
-      :card-icon="() => 'cart-outline'"
       :entity-label="{ one: $t('cart_checkout.carts.entity.one'), many: $t('cart_checkout.carts.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('cart_checkout.carts.loadError') : undefined"

@@ -70,7 +70,7 @@ const inactive = computed(() => error.value?.code === 'app_inactive');
 const exportFilters = computed(() => query.value);
 
 const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
-  { key: 'name', label: t('customer.list.columns.name'), sortable: true, priority: 'high', cell: 'name' },
+  { key: 'name', label: t('customer.list.columns.name'), sortable: true, priority: 1, cell: 'name' },
   ...(canContact.value
     ? [
         { key: 'email', label: t('customer.list.columns.email') },
@@ -194,7 +194,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         fill
         server-side
         searchable
-        filterable
         :filter-fields="filterFields"
         :filter-errors="filterErrors"
         row-clickable
@@ -204,10 +203,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         :page-size="list.pageSize.value"
         :sort="list.sort.value"
         :sort-dir="list.dir.value"
-        :views="['table', 'cards']"
-        :card-title="(row: CustomerRow) => row.name"
-        card-title-column="name"
-        :card-icon="() => 'ion:person-outline'"
         :entity-label="{ one: $t('customer.list.entity.one'), many: $t('customer.list.entity.many') }"
         :loading="status === 'loading'"
         :error="status === 'error' ? error?.message : undefined"

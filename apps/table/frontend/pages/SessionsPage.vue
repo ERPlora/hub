@@ -96,9 +96,8 @@ const finishedColumns = (): DataTableColumn<SessionOut>[] => [
     sortable: true,
     align: 'right',
     format: (_, row) => formatMoney(row.paid_total, locale.value, recordMoney(row)),
-    cardIcon: 'ion:cash-outline',
   },
-  { key: 'closed_at', label: t('table.sessions.columns.closedAt'), sortable: true, width: 'minmax(8.5rem,1fr)', format: (_, row) => when(row.closed_at), cardIcon: 'ion:log-out-outline' },
+  { key: 'closed_at', label: t('table.sessions.columns.closedAt'), sortable: true, minWidth: '8.5rem', format: (_, row) => when(row.closed_at) },
 ];
 
 const columns = computed<DataTableColumn<SessionOut>[]>(() => {
@@ -108,7 +107,7 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       key: 'table_number',
       label: t('table.sessions.columns.table'),
       sortable: true,
-      priority: 'high',
+      priority: 1,
       format: (_, row) => row.table_number ?? t('table.sessions.noTable'),
     },
     ...(finished ? finishedColumns() : []),
@@ -117,25 +116,22 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       label: t('table.sessions.columns.zone'),
       sortable: true,
       format: (_, row) => row.zone_name ?? t('table.none'),
-      cardIcon: 'ion:layers-outline',
       filter: { type: 'select', key: 'zone_id', options: (zoneList.value?.rows ?? []).map((zone) => ({ value: zone.id, label: zone.name })) },
     },
     {
       key: 'waiter_name',
       label: t('table.sessions.columns.waiter'),
       format: (_, row) => row.waiter_name || t('table.none'),
-      cardIcon: 'ion:person-outline',
       filter: { type: 'select', key: 'waiter_id', options: (waiterList.value?.rows ?? []).map((waiter) => ({ value: waiter.id, label: waiter.name })) },
     },
-    { key: 'guests_count', label: t('table.sessions.columns.guests'), sortable: true, align: 'right', format: (_, row) => t('table.pax', { count: row.guests_count }), cardIcon: 'ion:people-outline' },
-    { key: 'opened_at', label: t('table.sessions.columns.openedAt'), sortable: true, width: 'minmax(8.5rem,1fr)', format: (_, row) => when(row.opened_at), cardIcon: 'ion:log-in-outline' },
+    { key: 'guests_count', label: t('table.sessions.columns.guests'), sortable: true, align: 'right', format: (_, row) => t('table.pax', { count: row.guests_count }) },
+    { key: 'opened_at', label: t('table.sessions.columns.openedAt'), sortable: true, minWidth: '8.5rem', format: (_, row) => when(row.opened_at) },
     {
       key: 'duration',
       label: t('table.sessions.columns.duration'),
       align: 'right',
       cell: 'duration',
       format: (_, row) => t('table.minutes', { minutes: minutesOf(row) }),
-      cardIcon: 'ion:time-outline',
     },
     {
       key: 'status',
@@ -249,7 +245,6 @@ async function confirmDelete(): Promise<void> {
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -257,10 +252,6 @@ async function confirmDelete(): Promise<void> {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: SessionOut) => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable'))"
-      card-title-column="table_number"
-      :card-icon="() => 'time-outline'"
       :entity-label="{ one: $t('table.sessions.entity.one'), many: $t('table.sessions.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.sessions.loadError') : undefined"
@@ -268,7 +259,6 @@ async function confirmDelete(): Promise<void> {
       :search-placeholder="$t('table.sessions.search')"
       :labels="{ loadError: $t('table.sessions.loadError'), retry: $t('table.live.retry') }"
       :columns="columns"
-      :card-breakpoint="900"
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

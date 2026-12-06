@@ -58,7 +58,7 @@ function rateToday(row: CategoryRowOut): string {
 
 const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
   // Each text filter as long as CategoryListIn takes it.
-  { key: 'key', label: t('tax.categories.columns.key'), sortable: true, priority: 'high', filter: { type: 'text', maxlength: 80 } },
+  { key: 'key', label: t('tax.categories.columns.key'), sortable: true, priority: 1, filter: { type: 'text', maxlength: 80 } },
   {
     key: 'display_name',
     label: t('tax.categories.columns.name'),
@@ -70,7 +70,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     key: 'display_description',
     label: t('tax.categories.columns.description'),
     sortable: true,
-    priority: 'low',
+    priority: 20,
     format: (_, row) => row.display_description.trim() || row.description.trim() || '—',
     filter: { type: 'text', maxlength: 1000 },
   },
@@ -91,7 +91,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     key: 'is_active',
     label: t('tax.categories.columns.active'),
     sortable: true,
-    priority: 'low',
+    priority: 20,
     format: (value) => (value ? t('tax.yes') : t('tax.no')),
   },
   { key: 'rate_pct', label: t('tax.categories.columns.rate'), align: 'right', format: (_, row) => rateToday(row) },
@@ -120,7 +120,6 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
       fill
       server-side
       searchable
-      filterable
       :filter-errors="filterErrors"
       row-key="key"
       :rows="result?.rows ?? []"
@@ -129,8 +128,6 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="categoryDisplayName"
       :entity-label="{ one: $t('tax.categories.entity.one'), many: $t('tax.categories.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

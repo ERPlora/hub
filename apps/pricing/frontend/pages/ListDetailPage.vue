@@ -78,21 +78,21 @@ const quantityLabel = (row: PriceItemOut): string =>
   row.unit ? `${formatQuantity(row.min_quantity, locale.value)} ${row.unit}` : formatQuantity(row.min_quantity, locale.value);
 
 const columns = computed<DataTableColumn<PriceItemOut>[]>(() => [
-  { key: 'name', label: t('pricing.items.columns.name'), sortable: true, priority: 'high' },
+  { key: 'name', label: t('pricing.items.columns.name'), sortable: true, priority: 1 },
   {
     key: 'kind',
     label: t('pricing.items.columns.kind'),
     format: (_, row) => t(`pricing.items.kind.${row.kind}`),
     filter: { type: 'select', options: KINDS.map((value) => ({ value, label: t(`pricing.items.kind.${value}`) })) },
   },
-  { key: 'sku', label: t('pricing.items.columns.sku'), priority: 'low', format: (_, row) => row.sku ?? t('pricing.none') },
+  { key: 'sku', label: t('pricing.items.columns.sku'), priority: 20, format: (_, row) => row.sku ?? t('pricing.none') },
   { key: 'min_quantity', label: t('pricing.items.columns.minQuantity'), sortable: true, align: 'right', format: (_, row) => quantityLabel(row) },
   { key: 'price', label: t('pricing.items.columns.price'), sortable: true, align: 'right', format: (_, row) => formatMoney(row.price, locale.value, money.value) },
   {
     key: 'base_price',
     label: t('pricing.items.columns.basePrice'),
     align: 'right',
-    priority: 'low',
+    priority: 20,
     format: (_, row) => (row.base_price === null ? t('pricing.none') : formatMoney(row.base_price, locale.value, business.value)),
   },
 ]);
@@ -308,7 +308,6 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           testid="pricing-items"
           server-side
           searchable
-          filterable
           :filters="filters"
           :rows="result?.rows ?? []"
           :total="result?.total ?? 0"
@@ -316,8 +315,6 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           :page-size="table.pageSize.value"
           :sort="table.sort.value"
           :sort-dir="table.dir.value"
-          :views="['table', 'cards']"
-          :card-title="(row: PriceItemOut) => row.name"
           :entity-label="{ one: $t('pricing.items.entity.one'), many: $t('pricing.items.entity.many') }"
           :loading="status === 'loading'"
           :error="status === 'error' && !blocked ? $t('pricing.items.loadError') : undefined"

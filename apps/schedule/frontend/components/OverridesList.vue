@@ -72,12 +72,12 @@ const columns = computed<DataTableColumn<OverrideOut>[]>(() => [
     format: (_, row) => formatDate(row.end_date, locale.value),
     filter: { type: 'daterange', keys: ['end_from', 'end_to'] },
   },
-  { key: 'reason', label: t('schedule.overrides.columns.reason'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'reason', label: t('schedule.overrides.columns.reason'), sortable: true, priority: 1, filter: { type: 'text' } },
   {
     key: 'is_closed',
     label: t('schedule.overrides.columns.status'),
     sortable: true,
-    width: 'minmax(10rem,2fr)',
+    minWidth: '10rem',
     format: (_, row) => hoursSummary(row, t, locale.value),
     filter: {
       type: 'select',
@@ -99,8 +99,6 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   filters: t('schedule.overrides.table.filters'),
   filtersActiveOne: t('schedule.overrides.table.filtersActive', { count: 1, n: '{n}' }),
   filtersActiveMany: t('schedule.overrides.table.filtersActive', { count: 2, n: '{n}' }),
-  viewList: t('schedule.overrides.table.viewList'),
-  viewCards: t('schedule.overrides.table.viewCards'),
 }));
 
 const actions = computed<DataTableAction<OverrideOut>[]>(() => [
@@ -173,16 +171,12 @@ async function remove(): Promise<void> {
       testid="schedule-overrides"
       server-side
       searchable
-      filterable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: OverrideOut) => row.reason"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('schedule.overrides.entity.one'), many: $t('schedule.overrides.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

@@ -80,7 +80,7 @@ const actions = computed<DataTableAction<Category>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<Category>[]>(() => [
-  { key: 'name', label: t('inventory.categories.columns.name'), sortable: true, priority: 'high' },
+  { key: 'name', label: t('inventory.categories.columns.name'), sortable: true, priority: 1 },
   { key: 'slug', label: t('inventory.categories.columns.slug'), sortable: true },
   { key: 'product_count', label: t('inventory.categories.columns.products'), sortable: true, align: 'right' },
 ]);
@@ -175,8 +175,6 @@ async function exportFile(): Promise<void> {
       :page-size="table.pageSize.value"
       :sort="table.sortKey.value"
       :sort-dir="table.sortDir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: Category) => row.name"
       :columns="columns"
       :actions="actions"
       :addable="canAdd"

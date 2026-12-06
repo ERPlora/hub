@@ -23,7 +23,7 @@ const rows = computed(() => list.data.value?.rows ?? []);
 const tableError = computed(() => (list.status.value === 'error' ? t('cash_register.registers.loadError') : undefined));
 
 const columns = computed<DataTableColumn<RegisterOut>[]>(() => [
-  { key: 'name', label: t('cash_register.registers.columns.name'), priority: 'high' },
+  { key: 'name', label: t('cash_register.registers.columns.name'), priority: 1 },
   {
     key: 'is_active',
     label: t('cash_register.registers.columns.active'),
@@ -82,7 +82,6 @@ function onAction({ actionId, row }: { actionId: string; row: RegisterOut }): vo
     </h2>
     <DataTable
       testid="cash-register-registers"
-      card-title-column="name"
       :rows="rows"
       :page-size="100"
       :page-size-options="[]"

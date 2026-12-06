@@ -59,7 +59,7 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<MethodOut>[]>(() => [
-  { key: 'name', label: t('payment.methods.columns.name'), sortable: true, priority: 'high' },
+  { key: 'name', label: t('payment.methods.columns.name'), sortable: true, priority: 1 },
   {
     key: 'method_type',
     label: t('payment.methods.columns.type'),
@@ -181,9 +181,6 @@ function onRowClick(row: MethodOut): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: MethodOut) => row.name"
-      :card-icon="() => 'wallet-outline'"
       :entity-label="{ one: $t('payment.methods.entity.one'), many: $t('payment.methods.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('payment.methods.loadError') : undefined"

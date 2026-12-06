@@ -2,7 +2,7 @@
 // Kitchen → Tickets (WORKBOOK «Pantallas · Comandas»; KITCHEN-F21 to F23): every ticket, live
 // (`kitchen.ticket.list`), newest first, 50 a page. Ticket (its full number YYYYMMDD-NNNN), Destination, Type,
 // Priority, Status, Dishes, Total and Sent; «Search ticket or destination…», filters by type, priority and
-// status, table or cards. Row actions, icon only, only for whoever may and only when the status allows:
+// status. Row actions, icon only, only for whoever may and only when the status allows:
 // Fire, Ready, Served, Recall, Reprint and Cancel (in «⋮», asks first with an optional reason). A row opens
 // its detail; «New ticket» opens the form (its type starts at the settings' default).
 import {
@@ -77,20 +77,18 @@ const options = (values: readonly string[], prefix: string) => values.map((value
 
 const columns = computed<DataTableColumn<TicketRowOut>[]>(() => [
   // The whole number (its end tells one ticket from another), never «20261021-00…».
-  { key: 'number', label: t('kitchen.tickets.columns.number'), sortable: true, priority: 'high', width: 'minmax(9.5rem, 1fr)', cardIcon: 'ion:receipt-outline' },
+  { key: 'number', label: t('kitchen.tickets.columns.number'), sortable: true, priority: 1, minWidth: '9.5rem' },
   { key: 'label', label: t('kitchen.tickets.columns.label'), format: (_, r) => r.label || '—' },
   {
     key: 'order_type',
     label: t('kitchen.tickets.columns.type'),
     format: (_, r) => t(`kitchen.orderType.${r.order_type}`),
-    cardIcon: 'ion:storefront-outline',
     filter: { type: 'select', options: options(TYPES, 'kitchen.orderType') },
   },
   {
     key: 'priority',
     label: t('kitchen.tickets.columns.priority'),
     format: (_, r) => t(`kitchen.priority.${r.priority}`),
-    cardIcon: 'ion:speedometer-outline',
     filter: { type: 'select', options: options(PRIORITIES, 'kitchen.priority') },
   },
   {
@@ -100,22 +98,20 @@ const columns = computed<DataTableColumn<TicketRowOut>[]>(() => [
     format: (_, r) => t(`kitchen.status.${r.status}`),
     filter: { type: 'select', options: options(STATUSES, 'kitchen.status') },
   },
-  { key: 'items_count', label: t('kitchen.tickets.columns.items'), align: 'right', format: (_, r) => t('kitchen.card.menuDishes', { n: r.items_count }), cardIcon: 'ion:list-outline' },
+  { key: 'items_count', label: t('kitchen.tickets.columns.items'), align: 'right', format: (_, r) => t('kitchen.card.menuDishes', { n: r.items_count }) },
   {
     key: 'total',
     label: t('kitchen.tickets.columns.total'),
     sortable: true,
     align: 'right',
     format: (_, r) => formatMoney(r.total, locale.value, money.value),
-    cardIcon: 'ion:cash-outline',
   },
   {
     key: 'received_at',
     label: t('kitchen.tickets.columns.received'),
     sortable: true,
-    width: 'minmax(8.5rem,1fr)',
+    minWidth: '8.5rem',
     format: (_, r) => formatDateTime(r.received_at, locale.value, timezone.value),
-    cardIcon: 'ion:time-outline',
   },
 ]);
 
@@ -251,10 +247,6 @@ async function confirmCancel(): Promise<void> {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(r: TicketRowOut) => `#${r.short_number} ${r.label}`.trim()"
-      card-title-column="label"
-      :card-icon="() => 'ticket-outline'"
       :entity-label="{ one: $t('kitchen.tickets.entity.one'), many: $t('kitchen.tickets.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('kitchen.tickets.loadError') : undefined"
@@ -263,7 +255,6 @@ async function confirmCancel(): Promise<void> {
       :search-placeholder="$t('kitchen.tickets.search')"
       :labels="{ loadError: $t('kitchen.tickets.loadError'), retry: $t('kitchen.live.retry') }"
       :columns="columns"
-      :card-breakpoint="900"
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

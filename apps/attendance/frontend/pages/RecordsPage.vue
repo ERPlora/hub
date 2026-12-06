@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Time clock → Records (WORKBOOK «Pantallas · Registros»; ATTENDANCE-F06, F07, F08, F09, F10, F11), the old
 // `erp-attendance-records`: the working days of the chosen month in a server-side DataTable — Date,
-// Person, Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, list or cards, 50 a page,
+// Person, Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, 50 a page,
 // with «Correct» (whoever may correct) and «History» on each row and «Export CSV» above. The server
 // limits an employee to their own days (no Person, no search); a manager sees the team, filters by
 // Person (searched on the server), Month (the four years the law keeps) and Status, and «Clocked in
@@ -115,18 +115,18 @@ const breakMinutes = (row: RecordOut): number =>
   Math.floor(liveSeconds(row.break_seconds, row.as_of, now.value, running(row) && !!row.break_started_at) / 60);
 
 const columns = computed<DataTableColumn<RecordOut>[]>(() => [
-  { key: 'work_date', label: t('attendance.records.columns.date'), sortable: true, priority: 'high', format: (_, row) => formatDay(row.work_date, locale.value) },
+  { key: 'work_date', label: t('attendance.records.columns.date'), sortable: true, priority: 1, format: (_, row) => formatDay(row.work_date, locale.value) },
   ...(team.value
     ? [
         // A whole name, so two people of the team never read the same («María G…»).
-        { key: 'member_name', label: t('attendance.records.columns.person'), sortable: true, priority: 'high', width: 'minmax(10rem, 2fr)' } as DataTableColumn<RecordOut>,
+        { key: 'member_name', label: t('attendance.records.columns.person'), sortable: true, priority: 1, minWidth: '10rem' } as DataTableColumn<RecordOut>,
       ]
     : []),
   { key: 'clock_in_at', label: t('attendance.records.columns.in'), sortable: true, format: (_, row) => timeOfDay(row.clock_in_at, row.work_date, locale.value, zone.value) },
   { key: 'clock_out_at', label: t('attendance.records.columns.out'), sortable: true, format: (_, row) => timeOfDay(row.clock_out_at, row.work_date, locale.value, zone.value) },
-  // Yields before the rest when the list is narrow (the worked time already takes the breaks off); the
-  // cards and the column chooser still show it.
-  { key: 'break_minutes', label: t('attendance.records.columns.breaks'), align: 'right', priority: 'low', format: (_, row) => String(breakMinutes(row)) },
+  // Leaves the table before the rest when the list is narrow (the worked time already takes the breaks off); it
+  // waits under its row.
+  { key: 'break_minutes', label: t('attendance.records.columns.breaks'), align: 'right', priority: 20, format: (_, row) => String(breakMinutes(row)) },
   { key: 'worked', label: t('attendance.records.columns.worked'), align: 'right', cell: 'worked' },
   {
     key: 'status',
@@ -134,10 +134,10 @@ const columns = computed<DataTableColumn<RecordOut>[]>(() => [
     sortable: true,
     cell: 'status',
     // Room for «Needs review» / «Por revisar» on one line.
-    width: 'minmax(7.5rem, 1fr)',
+    minWidth: '7.5rem',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`attendance.status.${value}`) })) },
   },
-  { key: 'location', label: t('attendance.records.columns.location'), cell: 'location', priority: 'low' },
+  { key: 'location', label: t('attendance.records.columns.location'), cell: 'location', priority: 20 },
 ]);
 
 const actions = computed<DataTableAction<RecordOut>[]>(() => [
@@ -188,10 +188,6 @@ async function exportCsv(): Promise<void> {
   }
 }
 
-const cardTitle = (row: RecordOut): string => {
-  const day = formatDay(row.work_date, locale.value);
-  return team.value ? `${day} · ${row.member_name}` : day;
-};
 </script>
 
 <template>
@@ -239,9 +235,6 @@ const cardTitle = (row: RecordOut): string => {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="cardTitle"
-      :card-icon="() => 'time-outline'"
       :entity-label="{ one: $t('attendance.records.entity.one'), many: $t('attendance.records.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('attendance.records.loadError') : undefined"

@@ -109,9 +109,6 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
       row-key="id"
       :columns="columns"
       :actions="actions"
-      :views="['table', 'cards']"
-      :card-title="(row: DeliveryZoneOut) => row.name"
-      :card-icon="() => 'home-outline'"
       :entity-label="{ one: t('online_order.zones.entity.one'), many: t('online_order.zones.entity.many') }"
       addable
       :loading="list.status.value === 'loading'"

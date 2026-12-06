@@ -3,7 +3,7 @@
 // `cart_checkout.order.list` in a server-side DataTable with the old table's Order, Email, Status, Payment
 // and Total (in the order's own currency), «Search order or email…», filters per column behind the toolbar's
 // funnel (as the old one; the total typed in the business's currency, its country's: flow
-// cart-checkout-business-currency), newest first, 50 a page, list or cards. Each row offers the step it can take —
+// cart-checkout-business-currency), newest first, 50 a page. Each row offers the step it can take —
 // «Mark paid», «Complete», «Fail» (asks for the reason) —, only to whoever may; a refusal shows above the
 // table. No «add»: an order is born from a cart (CART_CHECKOUT-F08). «Paid» is a mark: nothing here charges
 // or is fiscal.
@@ -91,9 +91,9 @@ const columns = computed<DataTableColumn<OrderOut>[]>(() => [
     key: 'order_number',
     label: t('cart_checkout.orders.columns.order'),
     sortable: true,
-    priority: 'high',
+    priority: 1,
     // A whole «OS-AAAAMMDD-NNNN» at any width: cut, two orders of a day read the same.
-    width: 'minmax(10.5rem, 1fr)',
+    minWidth: '10.5rem',
     filter: { type: 'text' },
   },
   { key: 'customer_email', label: t('cart_checkout.orders.columns.email'), sortable: true, filter: { type: 'text' } },
@@ -208,7 +208,6 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
@@ -217,9 +216,6 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: OrderOut) => row.order_number"
-      :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('cart_checkout.orders.entity.one'), many: $t('cart_checkout.orders.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('cart_checkout.orders.loadError') : undefined"

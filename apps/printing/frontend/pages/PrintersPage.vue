@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Printing → Printers (WORKBOOK «Pantallas · Impresoras»; the old «Printers» screen): the intro, the print
 // queue's summary by role (PRINTING-F01) and the business's printers, live, by name (PRINTING-F03, F04,
-// F19) — Name, Role, Connection, Address, Paper, Status (with the last error) and Active —, list or cards.
+// F19) — Name, Role, Connection, Address, Paper, Status (with the last error) and Active —.
 // Whoever manages the settings adds one («Add printer»), edits it and deactivates or activates it (a printer
 // is never deleted: the queue names it); whoever prints sends it a test page (PRINTING-F05) and tests the cash
 // drawer on it (PRINTING-F23, never on the computer's own printer), active ones only. Every change comes back
@@ -62,11 +62,11 @@ const rows = computed(() => list.data.value?.rows ?? []);
 const { blocked, tableError } = useListBlock(list, () => t('printing.printers.loadError'));
 
 const columns = computed<DataTableColumn<PrinterOut>[]>(() => [
-  { key: 'name', label: t('printing.printers.columns.name'), priority: 'high' },
+  { key: 'name', label: t('printing.printers.columns.name'), priority: 1 },
   { key: 'usage', label: t('printing.printers.columns.usage'), format: (_, row) => t(`printing.usage.${row.usage}`) },
   { key: 'kind', label: t('printing.printers.columns.kind'), format: (_, row) => t(`printing.kind.${row.kind}`) },
-  { key: 'address', label: t('printing.printers.columns.address'), priority: 'low', format: (_, row) => printerAddress(row) },
-  { key: 'paper_width', label: t('printing.printers.columns.paper'), priority: 'low', format: (_, row) => printerPaper(row, t) },
+  { key: 'address', label: t('printing.printers.columns.address'), priority: 20, format: (_, row) => printerAddress(row) },
+  { key: 'paper_width', label: t('printing.printers.columns.paper'), priority: 20, format: (_, row) => printerPaper(row, t) },
   { key: 'state', label: t('printing.printers.columns.state'), cell: 'state', format: (_, row) => t(`printing.state.${printerState(row, now.value)}`) },
   {
     key: 'is_active',
@@ -205,10 +205,6 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
           :page-size="100"
           :page-size-options="[]"
           :column-picker="false"
-          :views="['table', 'cards']"
-          :card-title="(row: PrinterOut) => row.name"
-          card-title-column="name"
-          :card-icon="() => 'lucide:receipt'"
           :loading="list.status.value === 'loading'"
           :error="tableError"
           :addable="canManage"

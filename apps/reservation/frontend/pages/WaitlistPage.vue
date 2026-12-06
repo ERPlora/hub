@@ -82,7 +82,7 @@ const columns = computed<DataTableColumn<WaitlistOut>[]>(() => [
     sortable: true,
     format: (_, row) => formatTime(row.preferred_time, locale.value),
   },
-  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, priority: 'high', cell: 'guest', filter: { type: 'text' } },
+  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, priority: 1, cell: 'guest', filter: { type: 'text' } },
   ...phoneColumns<WaitlistOut>(seesContact.value, t('reservation.waitlist.columns.phone')),
   { key: 'party_size', label: t('reservation.waitlist.columns.party'), sortable: true, align: 'right', format: (_, row) => String(row.party_size) },
   {
@@ -238,7 +238,6 @@ async function confirmRemove(): Promise<void> {
       testid="reservation-waitlist"
       server-side
       searchable
-      filterable
       fill
       :filters="filters"
       :rows="result?.rows ?? []"
@@ -247,9 +246,6 @@ async function confirmRemove(): Promise<void> {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="guestOf"
-      :card-icon="() => 'people-outline'"
       :entity-label="{ one: $t('reservation.waitlist.entity.one'), many: $t('reservation.waitlist.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('reservation.waitlist.loadError') : undefined"

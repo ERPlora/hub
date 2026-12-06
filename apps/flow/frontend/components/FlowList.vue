@@ -146,9 +146,9 @@ function when(iso: string): string {
 }
 
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
-  { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', priority: 'high', width: 'minmax(12rem,2fr)' },
-  { key: 'last_run', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 'low' },
-  { key: 'enabled', label: phrasing.value.t('flow.list.columns.state'), cell: 'state', width: '11rem' },
+  { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', priority: 1, minWidth: '12rem' },
+  { key: 'last_run', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 20 },
+  { key: 'enabled', label: phrasing.value.t('flow.list.columns.state'), cell: 'state', minWidth: '11rem' },
 ]);
 
 const actions = computed<DataTableAction<FlowOut>[]>(() => [
@@ -184,7 +184,6 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       testid="flow-list"
       server-side
       searchable
-      filterable
       selectable
       row-clickable
       row-key="id"
@@ -195,8 +194,6 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :views="['table', 'cards']"
-      :card-title="(row: FlowOut) => row.name"
       :entity-label="{ one: $t('flow.list.entity.one'), many: $t('flow.list.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

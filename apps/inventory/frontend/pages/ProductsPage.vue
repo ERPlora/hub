@@ -121,9 +121,9 @@ const STATUS_LABELS: Record<ProductStatus, string> = {
 const anyUnconfigured = computed(() => rows.value.some((row) => row.needs_tax_setup));
 
 const columns = computed<DataTableColumn<Product>[]>(() => [
-  // INVENTORY-F32: the photo's thumbnail before the name (its initials without one), in the list and on the cards.
-  { key: 'photo', label: t('inventory.products.photo'), sortable: false, cell: 'photo', width: '4rem' },
-  { key: 'name', label: t('inventory.common.name'), sortable: true, priority: 'high', filter: { type: 'text', maxlength: 200 } },
+  // INVENTORY-F32: the photo's thumbnail before the name (its initials without one).
+  { key: 'photo', label: t('inventory.products.photo'), sortable: false, cell: 'photo', minWidth: '4rem' },
+  { key: 'name', label: t('inventory.common.name'), sortable: true, priority: 1, filter: { type: 'text', maxlength: 200 } },
   { key: 'sku', label: t('inventory.common.sku'), sortable: true, filter: { type: 'text', maxlength: 64 } },
   {
     key: 'price',
@@ -344,7 +344,6 @@ async function exportFile(): Promise<void> {
       fill
       server-side
       searchable
-      filterable
       :filter-errors="filterErrors"
       row-clickable
       :rows="rows"
@@ -353,8 +352,6 @@ async function exportFile(): Promise<void> {
       :page-size="table.pageSize.value"
       :sort="table.sortKey.value"
       :sort-dir="table.sortDir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: Product) => row.name"
       :columns="columns"
       :actions="actions"
       :addable="canAdd"

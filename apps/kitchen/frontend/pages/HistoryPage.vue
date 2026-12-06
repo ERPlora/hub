@@ -64,7 +64,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
   {
     key: 'action',
     label: t('kitchen.history.columns.action'),
-    priority: 'high',
+    priority: 1,
     format: (_, e) => t(`kitchen.action.${e.action}`),
     filter: { type: 'select', options: ACTIONS.map((value) => ({ value, label: t(`kitchen.action.${value}`) })) },
   },
@@ -72,7 +72,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
   { key: 'item_name', label: t('kitchen.history.columns.dish'), format: (_, e) => [e.item_name, e.station_name && `(${e.station_name})`].filter(Boolean).join(' ') || '—' },
   { key: 'actor', label: t('kitchen.history.columns.who'), format: (_, e) => (e.by_platform ? t('kitchen.history.system') : e.actor) },
   { key: 'notes', label: t('kitchen.history.columns.notes'), format: (_, e) => e.notes || '—' },
-  { key: 'created_at', label: t('kitchen.history.columns.when'), width: 'minmax(8.5rem,1fr)', format: (_, e) => formatDateTime(e.created_at, locale.value, timezone.value) },
+  { key: 'created_at', label: t('kitchen.history.columns.when'), minWidth: '8.5rem', format: (_, e) => formatDateTime(e.created_at, locale.value, timezone.value) },
 ]);
 </script>
 

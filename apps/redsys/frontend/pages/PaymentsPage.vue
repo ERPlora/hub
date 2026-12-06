@@ -71,9 +71,9 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     label: t('redsys.payments.columns.created_at'),
     format: (_, row) => formatMoment(row.created_at, locale.value, { timeZone: zone.value })?.text ?? '—',
   },
-  { key: 'title', label: t('redsys.payments.columns.title'), priority: 'high' },
+  { key: 'title', label: t('redsys.payments.columns.title'), priority: 1 },
   { key: 'amount', label: t('redsys.payments.columns.amount'), align: 'right', cell: 'amount', format: (_, row) => amount(row.amount) },
-  { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 'low' },
+  { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 20 },
   {
     key: 'status',
     label: t('redsys.payments.columns.status'),
@@ -214,7 +214,6 @@ function decideSelected(action: Decision): void {
       fill
       server-side
       searchable
-      filterable
       row-key="id"
       row-clickable
       :rows="result?.rows ?? []"
@@ -222,9 +221,6 @@ function decideSelected(action: Decision): void {
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :page-size-chooser="false"
-      :views="['table', 'cards']"
-      :card-title="(row: PaymentRowOut) => row.title"
-      :card-icon="() => 'ion:card-outline'"
       :entity-label="{ one: $t('redsys.payments.entity.one'), many: $t('redsys.payments.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

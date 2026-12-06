@@ -82,8 +82,8 @@ const columns = computed<DataTableColumn<CommissionReportRow>[]>(() => [
     key: 'full_name',
     label: t('staff.commissions.columns.name'),
     sortable: true,
-    priority: 'high',
-    width: 'minmax(10rem, 2fr)',
+    priority: 1,
+    minWidth: '10rem',
     cell: 'name',
   },
   { key: 'role_name', label: t('staff.commissions.columns.role'), sortable: true, format: (_, row) => row.role_name || '—' },
@@ -98,7 +98,7 @@ const columns = computed<DataTableColumn<CommissionReportRow>[]>(() => [
     key: 'commission',
     label: t('staff.commissions.columns.commission'),
     sortable: true,
-    priority: 'high',
+    priority: 1,
     align: 'right',
     format: (_, row) => money(row.commission),
   },
@@ -110,9 +110,6 @@ function mark(row: CommissionReportRow): string {
   if (row.status === 'inactive') return t('staff.commissions.inactive');
   return '';
 }
-
-/** A card's title (on a phone): the name, with the mark the table paints as a pill beside it. */
-const cardTitle = (row: CommissionReportRow): string => (mark(row) ? `${row.full_name} · ${mark(row)}` : row.full_name);
 
 const totals = computed(() => {
   const shown = data.value;
@@ -249,10 +246,6 @@ const blocked = computed(() => blockingError(error.value));
           :search-placeholder="$t('staff.commissions.search')"
           :page-size="100"
           :page-size-chooser="false"
-          :views="['table', 'cards']"
-          :card-title="cardTitle"
-          card-title-column="full_name"
-          :card-icon="() => 'wallet-outline'"
           :entity-label="{ one: $t('staff.commissions.entity.one'), many: $t('staff.commissions.entity.many') }"
           :loading="status === 'loading'"
           :error="listError"

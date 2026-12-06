@@ -2,7 +2,7 @@
 // Online booking → Bookings (WORKBOOK «Reservas»; ONLINE_BOOKING-F02 to F06, F08): the live
 // `online_booking.booking.list` (the diary's appointments booked online) in a server-side DataTable — No.,
 // Customer with her phone, Service, Professional, Date, Time, Status and Booked —, the newest first, search,
-// column filters, list or cards, 50 a page. Per row Confirm, Complete, No-show, Cancel (its dialog, with a
+// column filters, 50 a page. Per row Confirm, Complete, No-show, Cancel (its dialog, with a
 // reason) and Delete (its confirmation, only for who may delete), greyed out when the state does not allow
 // them (the diary's rules, `lib/actions.ts`). What changes comes back through the stream.
 import {
@@ -83,12 +83,12 @@ const day = (moment: string): string => formatShortDate(dayOf(moment), locale.va
 const time = (moment: string): string => formatTime(timeOf(moment), locale.value);
 
 const columns = computed<DataTableColumn<BookingRow>[]>(() => [
-  { key: 'number', label: t('online_booking.bookings.columns.number'), sortable: true, width: '11rem', filter: { type: 'text' } },
+  { key: 'number', label: t('online_booking.bookings.columns.number'), sortable: true, minWidth: '11rem', filter: { type: 'text' } },
   {
     key: 'customer_name',
     label: t('online_booking.bookings.columns.customer'),
     sortable: true,
-    priority: 'high',
+    priority: 1,
     cell: 'customer',
     format: (_, row) => customer(row),
     filter: { type: 'text' },
@@ -105,7 +105,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     key: 'start',
     label: t('online_booking.bookings.columns.date'),
     sortable: true,
-    priority: 'high',
+    priority: 1,
     format: (_, row) => day(row.start),
     filter: { type: 'date', key: 'date' },
   },
@@ -115,7 +115,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     label: t('online_booking.bookings.columns.status'),
     sortable: true,
     cell: 'status',
-    width: '9rem',
+    minWidth: '9rem',
     format: (_, row) => t(`online_booking.bookings.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`online_booking.bookings.status.${value}`) })) },
   },
@@ -123,7 +123,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     key: 'booked_at',
     label: t('online_booking.bookings.columns.bookedAt'),
     sortable: true,
-    priority: 'low',
+    priority: 20,
     format: (_, row) => `${day(row.booked_at)} · ${time(row.booked_at)}`,
   },
 ]);
@@ -213,7 +213,6 @@ async function confirmDelete(): Promise<void> {
       fill
       server-side
       searchable
-      filterable
       row-key="id"
       :filters="filters"
       :rows="result?.rows ?? []"
@@ -222,9 +221,6 @@ async function confirmDelete(): Promise<void> {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: BookingRow) => `${row.number} · ${customer(row)}`"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('online_booking.bookings.entity.one'), many: $t('online_booking.bookings.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('online_booking.bookings.loadError') : undefined"

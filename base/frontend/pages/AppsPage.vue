@@ -158,26 +158,24 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
   {
     key: 'name',
     label: t('base.appsPage.columns.app'),
-    priority: 'high',
+    priority: 1,
     identity: { icon: (row) => row.icon, subtitle: (row) => priceLabel(row), testid: 'apps-plan' },
   },
   {
     key: 'category',
     label: t('base.appsPage.columns.category'),
-    cardIcon: 'ion:pricetag-outline',
     format: (_, row) => row.category_label,
     filter: { type: 'select', options: categories.value },
   },
   ...(catalogue.value
     ? ([
-        { key: 'summary', label: t('base.appsPage.columns.summary'), priority: 'low', width: 'minmax(12rem, 2fr)' },
+        { key: 'summary', label: t('base.appsPage.columns.summary'), priority: 20, minWidth: '12rem' },
         ...(paid.value
           ? ([
               {
                 key: 'right',
                 label: t('base.appsPage.columns.price'),
                 cell: 'price',
-                cardIcon: 'ion:wallet-outline',
                 sortValue: (row) => priceLabel(row),
               },
             ] satisfies DataTableColumn<AppRow>[])
@@ -185,8 +183,7 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
         {
           key: 'requires',
           label: t('base.appsPage.columns.comesWith'),
-          priority: 'low',
-          cardIcon: 'ion:cube-outline',
+          priority: 20,
           format: (_, row) => comesWith(row, apps.value).join(', ') || '—',
         },
       ] satisfies DataTableColumn<AppRow>[])
@@ -196,7 +193,7 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
     label: t('base.appsPage.columns.state'),
     cell: 'state',
     toggle: appSwitch(tableState.value),
-    ...(statesSayWhy.value ? { width: 'minmax(15rem, 1.5fr)' } : {}),
+    ...(statesSayWhy.value ? { minWidth: '15rem' } : {}),
     sortValue: (row) => stateLabel(row),
     filter: stateFilter.value,
   },
@@ -380,13 +377,9 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
         testid="apps"
         fill
         searchable
-        filterable
         column-picker
         :search-keys="['name', 'summary', 'category_label']"
         :search-placeholder="searchPlaceholder"
-        :views="['table', 'cards']"
-        :card-title="(row: AppRow) => row.name"
-        card-title-column="name"
         :rows="rows"
         :columns="columns"
         :actions="actions"

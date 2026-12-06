@@ -70,16 +70,16 @@ const when = (value: string | null) => listTime(value, { locale: locale.value, y
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
   // Its share of the row holds a name and the chat's mark beside it whole at a desk.
-  { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), priority: 'high', cell: 'contact', width: 'minmax(13rem,1.4fr)' },
+  { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), priority: 1, cell: 'contact', minWidth: '13rem' },
   {
     key: 'summary',
     label: t('email_inbox.inbox.columns.subject'),
     cell: 'summary',
-    width: 'minmax(12rem,2.4fr)',
+    minWidth: '12rem',
     format: (_, row) => [row.subject, row.last_message_preview].filter(Boolean).join(' — '),
   },
   ...(props.showAccount
-    ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 'low' as const, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
+    ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 20, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
     : []),
   { key: 'assigned_to_name', label: t('email_inbox.inbox.columns.assigned'), cell: 'assignee', format: (v) => String(v || t('email_inbox.inbox.unassigned')) },
   { key: 'status', label: t('email_inbox.inbox.columns.status'), cell: 'status', format: (v) => t(`email_inbox.status.${String(v)}`) },
@@ -97,7 +97,6 @@ function chooseOrder(value: unknown): void {
     fill
     server-side
     searchable
-    filterable
     :column-picker="false"
     :page-size-chooser="false"
     row-clickable
@@ -108,9 +107,6 @@ function chooseOrder(value: unknown): void {
     :total="total"
     :page="page"
     :page-size="pageSize"
-    :views="['table', 'cards']"
-    :card-title="(row: ConversationOut) => row.display_name"
-    card-title-column="display_name"
     :entity-label="{ one: t('email_inbox.inbox.entity.one'), many: t('email_inbox.inbox.entity.many') }"
     :loading="loading"
     :error="error"

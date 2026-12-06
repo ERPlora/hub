@@ -51,7 +51,7 @@ const creating = ref(false);
 
 const columns = computed<DataTableColumn<AliasOut>[]>(() => [
   // As long as AliasListIn takes it.
-  { key: 'alias', label: t('tax.aliases.columns.alias'), sortable: true, priority: 'high', filter: { type: 'text', maxlength: 200 } },
+  { key: 'alias', label: t('tax.aliases.columns.alias'), sortable: true, priority: 1, filter: { type: 'text', maxlength: 200 } },
   { key: 'tax_category_key', label: t('tax.aliases.columns.category'), sortable: true, filter: { type: 'lookup', load: findCategories } },
   {
     key: 'source',
@@ -64,12 +64,11 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
     key: 'is_active',
     label: t('tax.aliases.columns.active'),
     sortable: true,
-    priority: 'low',
+    priority: 20,
     format: (value) => (value ? t('tax.yes') : t('tax.no')),
   },
 ]);
 
-const cardTitle = (row: AliasOut): string => row.alias;
 </script>
 
 <template>
@@ -94,7 +93,6 @@ const cardTitle = (row: AliasOut): string => row.alias;
       fill
       server-side
       searchable
-      filterable
       :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -102,8 +100,6 @@ const cardTitle = (row: AliasOut): string => row.alias;
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="cardTitle"
       :entity-label="{ one: $t('tax.aliases.entity.one'), many: $t('tax.aliases.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

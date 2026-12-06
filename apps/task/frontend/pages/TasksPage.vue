@@ -2,7 +2,7 @@
 // Tasks → Tasks (WORKBOOK «Pantallas · Tareas»; TASK-F01 to F07). «All»: the live `task.task.list` in a
 // server-side DataTable — No., Title, Status, Priority (a coloured chip with its name), Due (red
 // «Overdue», amber «Due today»; a closed task is never late), Assignee and Project (hidden) —, the newest
-// first, «Search no. or title…», column filters behind the toolbar funnel, list or cards, 50 a page. «My
+// first, «Search no. or title…», column filters behind the toolbar funnel, 50 a page. «My
 // tasks», only for whoever has a staff record: the live `task.task.mine`, dated first; a task completed
 // from its card stays in its slot, as done, until the person leaves the tab. A row offers
 // Detail, Start and Complete where they apply; Start and Complete confirm with a short notice; the row and
@@ -110,8 +110,8 @@ const { data: projects } = useLive('task.project.list', { limit: 100, sort: 'nam
 
 const pill = (row: TaskOut) => row;
 const columns = computed<DataTableColumn<TaskOut>[]>(() => [
-  { key: 'number', label: t('task.columns.number'), sortable: true, width: '11rem', filter: { type: 'text' } },
-  { key: 'title', label: t('task.columns.title'), sortable: true, priority: 'high', width: 'minmax(10rem,2fr)', filter: { type: 'text' } },
+  { key: 'number', label: t('task.columns.number'), sortable: true, minWidth: '11rem', filter: { type: 'text' } },
+  { key: 'title', label: t('task.columns.title'), sortable: true, priority: 1, minWidth: '10rem', filter: { type: 'text' } },
   {
     key: 'status',
     label: t('task.columns.status'),
@@ -140,7 +140,7 @@ const columns = computed<DataTableColumn<TaskOut>[]>(() => [
     key: 'assignee_name',
     label: t('task.columns.assignee'),
     sortable: true,
-    priority: 'low',
+    priority: 20,
     format: (_, row) => row.assignee_name ?? '—',
     filter: { type: 'text' },
   },
@@ -264,7 +264,6 @@ const dueLabel = (row: TaskOut): string | undefined => {
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="all.data.value?.rows ?? []"
       :total="all.data.value?.total ?? 0"
@@ -272,9 +271,6 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: TaskOut) => row.title"
-      :card-icon="() => 'checkbox-outline'"
       :entity-label="{ one: $t('task.tasks.entity.one'), many: $t('task.tasks.entity.many') }"
       :loading="all.status.value === 'loading'"
       :error="all.status.value === 'error' && !blocked ? $t('task.tasks.loadError') : undefined"
@@ -337,9 +333,6 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :total="Math.max(mine.data.value?.total ?? 0, mineRows.length)"
       :page="mineTable.page.value"
       :page-size="mineTable.pageSize.value"
-      :views="['table', 'cards']"
-      :card-title="(row: TaskOut) => row.title"
-      :card-icon="() => 'checkbox-outline'"
       :entity-label="{ one: $t('task.tasks.entity.one'), many: $t('task.tasks.entity.many') }"
       :loading="mine.status.value === 'loading'"
       :error="mine.status.value === 'error' && !blocked ? $t('task.tasks.loadError') : undefined"

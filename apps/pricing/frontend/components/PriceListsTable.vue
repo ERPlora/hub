@@ -2,7 +2,7 @@
 // Price Lists → «Price lists» (WORKBOOK «Pantallas · Tarifas»; PRICING-F01 to F05): the live
 // `pricing.price_list.list` in a server-side DataTable — Code (with «General»), Name, Currency, Customer
 // group («Everybody» for the general one, «Deleted group» when Customers deleted it), Tax, Validity, Prices and Status —, «Search code or name…»,
-// column filters behind the funnel (Status opens on the active ones), list or cards, 50 a page by name. A row and its «Open»
+// column filters behind the funnel (Status opens on the active ones), 50 a page by name. A row and its «Open»
 // open the list's detail; whoever manages gets «+» (New price list), Edit, Make general (an active list
 // in the business's currency, its country's, without group that is not general; none until the business
 // answers), Deactivate (not the general one, asking first), Activate and Delete (not the general one, asking first).
@@ -83,7 +83,7 @@ function groupLabel(row: PriceListOut): string {
 
 const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
   { key: 'code', label: t('pricing.lists.columns.code'), sortable: true, cell: 'code', filter: { type: 'text' } },
-  { key: 'name', label: t('pricing.lists.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'name', label: t('pricing.lists.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
   { key: 'currency', label: t('pricing.lists.columns.currency'), sortable: true, filter: { type: 'text' } },
   {
     key: 'customer_group_name',
@@ -106,15 +106,15 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
   {
     key: 'validity',
     label: t('pricing.lists.columns.validity'),
-    priority: 'low',
+    priority: 20,
     format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
   },
-  { key: 'item_count', label: t('pricing.lists.columns.prices'), align: 'right', priority: 'low', format: (_, row) => String(row.item_count) },
+  { key: 'item_count', label: t('pricing.lists.columns.prices'), align: 'right', priority: 20, format: (_, row) => String(row.item_count) },
   {
     key: 'status',
     label: t('pricing.lists.columns.status'),
     cell: 'status',
-    priority: 'low',
+    priority: 20,
     format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
   },
@@ -218,7 +218,6 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
       testid="pricing-lists"
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -226,9 +225,6 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: PriceListOut) => row.name"
-      :card-icon="() => 'pricetag'"
       :entity-label="{ one: $t('pricing.lists.entity.one'), many: $t('pricing.lists.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('pricing.lists.loadError') : undefined"

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // System › Logs: the last events between the hub's apps, never their content; the error itself stays in Failed events.
-// On a phone each event is a card, because three columns pushed the event past the screen's edge. The list re-runs when
-// a failed event appears, is resent or discarded; other new events show when the tab opens again.
+// The list re-runs when a failed event appears, is resent or discarded; other new events show when the tab opens again.
 import { DataTable, type DataTableColumn, StatusPill, type StatusPillTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
@@ -23,16 +22,16 @@ const when = (iso: string) =>
   new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
-  { key: 'at', label: t('base.system.log.columns.at'), format: (_, row) => when(row.at), width: '11rem' },
+  { key: 'at', label: t('base.system.log.columns.at'), format: (_, row) => when(row.at), minWidth: '11rem' },
   {
     key: 'level',
     label: t('base.system.log.columns.level'),
     cell: 'level',
-    width: '8rem',
+    minWidth: '8rem',
     sortValue: (row) => LEVELS.indexOf(row.level),
     filter: { type: 'select', options: LEVELS.map((value) => ({ value, label: t(`base.system.log.levels.${value}`) })) },
   },
-  { key: 'event', label: t('base.system.log.columns.event'), cell: 'event', width: 'minmax(14rem,3fr)', sortable: false },
+  { key: 'event', label: t('base.system.log.columns.event'), cell: 'event', minWidth: '14rem', sortable: false },
 ]);
 </script>
 
@@ -44,9 +43,6 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
       :rows="rows"
       :page-size="20"
       :page-size-options="[]"
-      :views="['table', 'cards']"
-      :card-title="(row: EventLogEntry) => when(row.at)"
-      card-title-column="at"
       :search-keys="['name', 'app_name', 'detail']"
       :search-placeholder="t('base.system.log.search')"
       :empty-message="t('base.system.log.empty')"

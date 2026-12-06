@@ -35,8 +35,8 @@ const unconfirmed = computed(() => !!week.value && !week.value.confirmed && week
 const dayName = (weekday: number): string => t(`schedule.days.${weekday}`);
 
 const columns = computed<DataTableColumn<WeekDayOut>[]>(() => [
-  { key: 'weekday', label: t('schedule.hours.columns.day'), priority: 'high', format: (_, row) => dayName(row.weekday) },
-  { key: 'hours', label: t('schedule.hours.columns.hours'), width: 'minmax(12rem,2fr)', format: (_, row) => hoursSummary(row, t, locale.value) },
+  { key: 'weekday', label: t('schedule.hours.columns.day'), priority: 1, format: (_, row) => dayName(row.weekday) },
+  { key: 'hours', label: t('schedule.hours.columns.hours'), minWidth: '12rem', format: (_, row) => hoursSummary(row, t, locale.value) },
   { key: 'status', label: t('schedule.hours.columns.status'), format: (_, row) => statusOf(row, t) },
 ]);
 
@@ -114,10 +114,6 @@ async function confirmWeek(): Promise<void> {
       :rows="week?.days ?? []"
       :page-size="7"
       :page-size-options="[]"
-      :views="['table', 'cards']"
-      :card-title="(row: WeekDayOut) => dayName(row.weekday)"
-      :card-icon="() => 'time-outline'"
-      card-title-column="weekday"
       :entity-label="{ one: $t('schedule.hours.entity.one'), many: $t('schedule.hours.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

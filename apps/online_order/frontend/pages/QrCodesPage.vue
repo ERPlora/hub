@@ -46,9 +46,9 @@ const missing = computed(() => rows.value.filter((row) => !row.code));
 const { images, ready } = useQrImages(() => coded.value.map((row) => row.url!));
 
 const columns = computed<DataTableColumn<TableCodeOut>[]>(() => [
-  { key: 'number', label: t('online_order.qrCodes.columns.number'), priority: 'high' },
+  { key: 'number', label: t('online_order.qrCodes.columns.number'), priority: 1 },
   { key: 'zone_name', label: t('online_order.qrCodes.columns.zone'), format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone') },
-  { key: 'url', label: t('online_order.qrCodes.columns.url'), priority: 'low', format: (_, row) => row.url ?? t('online_order.qrCodes.noCode') },
+  { key: 'url', label: t('online_order.qrCodes.columns.url'), priority: 20, format: (_, row) => row.url ?? t('online_order.qrCodes.noCode') },
   {
     key: 'issued_at',
     label: t('online_order.qrCodes.columns.issuedAt'),
@@ -174,9 +174,6 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       row-key="table_id"
       :columns="columns"
       :actions="actions"
-      :views="['table', 'cards']"
-      :card-title="(row: TableCodeOut) => $t('online_order.sheet.table', { number: row.number })"
-      :card-icon="() => 'qr-code-outline'"
       :entity-label="{ one: $t('online_order.qrCodes.entity.one'), many: $t('online_order.qrCodes.entity.many') }"
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.qrCodes.loadError')) : undefined"

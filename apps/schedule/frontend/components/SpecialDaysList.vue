@@ -69,12 +69,12 @@ const columns = computed<DataTableColumn<SpecialDayOut>[]>(() => [
     format: (_, row) => formatDate(row.date, locale.value),
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
-  { key: 'name', label: t('schedule.specialDays.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'name', label: t('schedule.specialDays.columns.name'), sortable: true, priority: 1, filter: { type: 'text' } },
   {
     key: 'is_closed',
     label: t('schedule.specialDays.columns.status'),
     sortable: true,
-    width: 'minmax(10rem,2fr)',
+    minWidth: '10rem',
     format: (_, row) => hoursSummary(row, t, locale.value),
     filter: {
       type: 'select',
@@ -103,8 +103,6 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   filters: t('schedule.specialDays.table.filters'),
   filtersActiveOne: t('schedule.specialDays.table.filtersActive', { count: 1, n: '{n}' }),
   filtersActiveMany: t('schedule.specialDays.table.filtersActive', { count: 2, n: '{n}' }),
-  viewList: t('schedule.specialDays.table.viewList'),
-  viewCards: t('schedule.specialDays.table.viewCards'),
 }));
 
 const actions = computed<DataTableAction<SpecialDayOut>[]>(() => [
@@ -177,16 +175,12 @@ async function remove(): Promise<void> {
       testid="schedule-special-days"
       server-side
       searchable
-      filterable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: SpecialDayOut) => row.name"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('schedule.specialDays.entity.one'), many: $t('schedule.specialDays.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
