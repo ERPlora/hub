@@ -163,15 +163,14 @@ own ("Set up VeriFactu"). To whoever cannot set it up it says, with no buttons, 
 up.". It goes by itself as soon as the step is done, on any device.
 
 ### Apps
-<!-- from WORKBOOK.md sha256:4f3443a43270 -->
+<!-- from WORKBOOK.md sha256:75202a75fd00 -->
 From "Apps" in the side menu. Three tabs at the bottom: "My apps" (the apps the business has running), "Add
 apps" (every ERPlora app) and "Paid" (the ones subscribed to separately). At the top, how many apps the business has
 turned on and how many of the ones its plan allows it has chosen: "27 apps turned on · 17 of 20 in your plan".
 Each tab, a table with its search, the filters funnel, the order and "Columns": "App" (icon and name),
 "Category" and "Status"; in "Add apps" and "Paid", also "Description", "Price" and "Comes with". On the phone the
 app and its switch stay; the rest shows when the row is opened with its arrow. "Open", in the row's "⋮", on an app
-the person can open (so its switch does not move when it is turned on) and, for whoever runs the business, "Turn on"
-or "Turn off".
+the person can open and, for whoever runs the business, "Turn on" or "Turn off".
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
