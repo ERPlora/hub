@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // «New numbering series» and «Edit series <code>» (INVOICE-F12, F13; the old panel of the Series table): Code,
-// Name, Invoice type (F1–R5), Year (the business's to begin with), Prefix (empty = the code), Number format
-// and Next number (to continue another system), Active and Default series, with the hints of the old screen.
+// Name, Invoice type (F1–R5), Year (the business's to begin with), Prefix (empty = the code), Number format (one of
+// the usual ones or written by hand) and Next number (to continue another system), Active and Default series, with the
+// hints of the old screen.
 // Editing, code, type and year are locked, and once the series has numbered a document so are prefix, format
 // and next number (it says why: the number is part of the VeriFactu chain); «Next number» is the one the
 // server will hand out. Saving runs `invoice.series.create`, or `invoice.series.update` with only what
@@ -21,6 +22,7 @@ import { TYPE_CODES } from '../lib/invoice';
 import { refusal } from '../lib/refusal';
 import type { InvoiceType } from '../operations/fields';
 import type { SeriesOut, SeriesUpdateIn } from '../operations/series';
+import NumberFormatField from './NumberFormatField.vue';
 
 const props = defineProps<{
   /** The series to edit; none = a new one. */
@@ -100,6 +102,10 @@ function set<K extends keyof Form>(field: K, value: Form[K]): void {
 }
 
 const whole = (text: string): number => Number.parseInt(text.trim(), 10);
+
+/** The prefix the numbers will carry: the one written, else the code, as the server takes it. */
+const numberPrefix = computed(() => form.value.prefix.trim() || form.value.code.trim().toUpperCase());
+const numberYear = computed(() => whole(form.value.year) || props.year);
 
 /** What an edit changes: only the fields that differ from the series (locked ones never travel). */
 function changes(series: SeriesOut): SeriesUpdateIn {
@@ -236,19 +242,15 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :class="invalid(fieldErrors.prefix)"
           @ion-input="set('prefix', String($event.detail.value ?? ''))"
         />
-        <ion-input
-          data-testid="invoice-series-format"
+        <NumberFormatField
+          testid="invoice-series-format"
           name="format"
-          :label="$t('invoice.series.form.format')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="60"
+          :model-value="form.format"
+          :prefix="numberPrefix"
+          :year="numberYear"
           :disabled="locked"
-          :value="form.format"
           :error-text="fieldErrors.format"
-          :class="invalid(fieldErrors.format)"
-          @ion-input="set('format', String($event.detail.value ?? ''))"
+          @update:model-value="set('format', $event)"
         />
         <ion-input
           data-testid="invoice-series-next-number"
@@ -273,12 +275,6 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
         </p>
         <p class="invoice-series-form__hint">
           {{ $t('invoice.series.form.prefixHint') }}
-        </p>
-        <p
-          class="invoice-series-form__hint"
-          data-testid="invoice-series-format-hint"
-        >
-          {{ $t('invoice.series.form.formatHint') }}
         </p>
         <InlineFeedback
           v-if="locked"
