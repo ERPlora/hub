@@ -5,6 +5,7 @@ import type { Component } from 'vue';
 import { balance, expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
 import { ACCOUNTANT, errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
+import ExpenseUpload from './ExpenseUpload.vue';
 
 async function setup(options: { path?: string; session?: typeof ACCOUNTANT } = {}) {
   const mounted = await mountExpense(ExpenseList, { path: options.path ?? '/expense', session: options.session });
@@ -101,14 +102,48 @@ describe('ExpenseList', () => {
     expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('—');
   });
 
-  it('distinguishes an empty list from one emptied by filters', async () => {
+  it('distinguishes an empty period, an empty business and a list emptied by filters', async () => {
     const s = await setup();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+    expect(s.wrapper.getComponent(EmptyState).props()).toMatchObject({ heading: 'No expenses in this period', message: 'Upload a PDF or image, or take a photo.' });
+    await s.router.replace('/expense?period=all');
+    await s.reopen();
+    await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { limit: 50, offset: 0 });
     expect(s.wrapper.getComponent(EmptyState).props('heading')).toBe('No expenses yet');
-    await s.router.replace('/expense?status=to_review');
+    await s.router.replace('/expense?status=to_review&period=all');
     await s.reopen();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review', limit: 50, offset: 0 });
     expect(s.wrapper.getComponent(EmptyState).props('heading')).toBe('No results');
+  });
+
+  it('lists every date when all dates are chosen and goes back to a period from the picker', async () => {
+    const s = await setup({ path: '/expense?status=to_review&period=all' });
+    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', limit: 50, offset: 0 });
+    expect(s.wrapper.find('[data-testid="expense-period-current"]').exists()).toBe(false);
+    await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'month' } });
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ status: 'to_review', period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31' });
+    await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'all' } });
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ status: 'to_review', period: 'all' });
+  });
+
+  it('shows every date before uploading so the new documents stay in sight', async () => {
+    const s = await setup({ path: '/expense?status=confirmed' });
+    s.answer(200, { expense: expenseDetail({ status: 'reading', issue_date: null }), existing: false });
+    s.wrapper.getComponent(ExpenseUpload).vm.$emit('files', [new File(['%PDF-1.4'], 'old.pdf')]);
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ period: 'all' });
+    expect(s.params('expense.expense.list')).toContainEqual({ limit: 50, offset: 0 });
+    expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/upload' }));
+  });
+
+  it('names the base and VAT it could not load and retries them', async () => {
+    const s = await setup();
+    s.answer(500, { error: { code: 'expense.boom', message: 'Boom' } });
+    await s.result('expense.expense.list', expensePage(), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+    await flush();
+    expect(s.wrapper.text()).toContain('The base and VAT could not be loaded');
   });
 
   it('shows a load failure with its reason and retries the live query', async () => {

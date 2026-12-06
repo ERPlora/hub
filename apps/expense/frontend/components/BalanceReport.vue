@@ -62,7 +62,8 @@ function retry(): void {
   summary.refresh();
 }
 
-function selectPeriod(selection: ExpensePeriodSelection): void {
+function selectPeriod(selection: ExpensePeriodSelection | null): void {
+  if (!selection) return;
   void router.replace({ path: '/expense', query: { ...route.query, tab: 'balance', period: selection.period } });
 }
 

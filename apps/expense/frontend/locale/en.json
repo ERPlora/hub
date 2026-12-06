@@ -16,11 +16,15 @@
       "quarter": "Quarter",
       "half": "Half-year",
       "year": "Year",
+      "all": "All dates",
       "previous": "Previous period",
       "next": "Next period",
-      "quarterLabel": "Q{n} {year}",
-      "halfFirst": "First half {year}",
-      "halfSecond": "Second half {year}"
+      "quarter1": "Q1 {year}",
+      "quarter2": "Q2 {year}",
+      "quarter3": "Q3 {year}",
+      "quarter4": "Q4 {year}",
+      "half1": "First half of {year}",
+      "half2": "Second half of {year}"
     },
     "stats": {
       "review": "To review",
@@ -32,6 +36,7 @@
       "search": "Search expenses",
       "loadError": "The expenses could not be loaded",
       "emptyHeading": "No expenses yet",
+      "emptyPeriodHeading": "No expenses in this period",
       "emptyMessage": "Upload a PDF or image, or take a photo.",
       "noResultsHeading": "No results",
       "noResultsMessage": "No expense matches your search or filters.",
@@ -60,7 +65,8 @@
       "receipt": "Receipt",
       "all": "All",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "amountsFailed": "The base and VAT could not be loaded"
     },
     "categories": {
       "goods": "Goods and materials",
@@ -130,11 +136,6 @@
       "saved": "Supplier saved"
     },
     "balance": {
-      "period": "Balance period",
-      "this_month": "This month",
-      "last_month": "Last month",
-      "this_quarter": "This quarter",
-      "this_year": "This year",
       "income": "Income",
       "expenses": "Expenses",
       "result": "Result",
@@ -158,6 +159,7 @@
       "noPermissionBody": "The balance is hidden, not zero."
     },
     "panel": {
+      "result": "Result this month",
       "monthSummary": "Income {income} · Expenses {expenses}",
       "review": "{n} to review",
       "payable": "Pending payment: {amount}"
@@ -168,8 +170,10 @@
       "quota": "No AI readings left this month",
       "unsupported": "This document type cannot be read",
       "tooLarge": "The document is too large to read",
-      "unreadable": "We could not find invoice data in this document. You can fill it in by hand.",
+      "unreadable": "The document could not be read",
       "unavailable": "The assistant did not answer",
+      "nothingFound": "We could not find invoice data in this document.",
+      "fillByHand": "You can fill it in by hand.",
       "readAgain": "Read again",
       "viewPlans": "View plans",
       "duplicate": "Possible duplicate",

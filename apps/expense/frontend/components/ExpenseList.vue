@@ -20,14 +20,15 @@ import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/mon
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseAmounts } from '../composables/useExpenseAmounts';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
-import { readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
+import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseStatus } from '../operations/expense';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseStats from './ExpenseStats.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
 const PAGE_MAX = 100;
-const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'date_from', 'date_to'];
+const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id'];
+const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
 const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -49,6 +50,7 @@ const status = computed(() => (['reading', 'to_review', 'confirmed'].includes(qu
 const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? query('kind') as ExpenseKind : undefined));
 const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
 const period = computed(() => readExpensePeriod(query('period') || undefined, query('date_from') || undefined, query('date_to') || undefined));
+const everyDate = computed(() => query('period') === ALL_DATES);
 const input = computed(() => ({
   search: query('search').trim() || undefined,
   status: status.value,
@@ -56,8 +58,8 @@ const input = computed(() => ({
   category: category.value,
   paid: query('paid') ? query('paid') === 'true' : undefined,
   supplier_id: query('supplier_id') || undefined,
-  date_from: query('date_from') || period.value.date_from,
-  date_to: query('date_to') || period.value.date_to,
+  date_from: everyDate.value ? undefined : query('date_from') || period.value.date_from,
+  date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
   limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
   offset: page.value * pageSize.value,
 }));
@@ -112,16 +114,17 @@ const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? 
   hidden: (row) => row.paid || row.status === 'reading',
 }] : []);
 
-async function changeQuery(values: Record<string, string>): Promise<void> {
+async function changeQuery(values: Record<string, string>, replaced = ['search', ...FILTER_KEYS]): Promise<void> {
   const queryNext = { ...route.query };
-  for (const key of ['search', ...FILTER_KEYS]) delete queryNext[key];
+  for (const key of replaced) delete queryNext[key];
   await router.replace({ path: '/expense', query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
 }
 
-function selectPeriod(selection: ExpensePeriodSelection): void {
-  void changeQuery({
-    ...filters.value, period: selection.period, date_from: selection.date_from, date_to: selection.date_to,
-  });
+function selectPeriod(selection: ExpensePeriodSelection | null): void {
+  const dates: Record<string, string> = selection
+    ? { period: selection.period, date_from: selection.date_from, date_to: selection.date_to }
+    : { period: ALL_DATES };
+  void changeQuery(dates, PERIOD_KEYS);
 }
 
 const search = computed({ get: () => query('search'), set: (value: string) => void changeQuery({ ...filters.value, search: value.trim() }) });
@@ -141,7 +144,8 @@ function onAction(event: { actionId: string; row: ExpenseRow }): void {
 }
 
 async function send(files: File[]): Promise<void> {
-  if (filtered.value || query('search')) await changeQuery({});
+  // A document being read has no issue date yet: only the list of every date shows it.
+  if (filtered.value || !everyDate.value) await changeQuery({ period: ALL_DATES }, ['search', ...FILTER_KEYS, ...PERIOD_KEYS]);
   await uploads.upload(files);
 }
 </script>
@@ -159,7 +163,8 @@ async function send(files: File[]): Promise<void> {
       <ExpenseStats />
       <ExpensePeriodPicker
         class="expense-list__period"
-        :period="period.period"
+        :period="everyDate ? ALL_DATES : period.period"
+        allow-all
         @update="selectPeriod"
       />
       <InlineFeedback
@@ -171,6 +176,7 @@ async function send(files: File[]): Promise<void> {
       <InlineFeedback
         v-if="amounts.failed.value"
         tone="warning"
+        :heading="$t('expense.list.amountsFailed')"
       >
         <template #actions>
           <ion-button @click="amounts.retry()">
@@ -180,7 +186,7 @@ async function send(files: File[]): Promise<void> {
       </InlineFeedback>
       <InlineFeedback
         v-for="failure in uploads.failures.value"
-        :key="failure.file.name"
+        :key="failure.id"
         tone="danger"
         :heading="$t('expense.upload.failed', { name: failure.file.name })"
       >
@@ -294,7 +300,7 @@ async function send(files: File[]): Promise<void> {
         <template #empty>
           <EmptyState
             icon="ion:receipt-outline"
-            :heading="filtered ? $t('expense.list.noResultsHeading') : $t('expense.list.emptyHeading')"
+            :heading="$t(filtered ? 'expense.list.noResultsHeading' : everyDate ? 'expense.list.emptyHeading' : 'expense.list.emptyPeriodHeading')"
             :message="filtered ? $t('expense.list.noResultsMessage') : canManage ? $t('expense.list.emptyMessage') : undefined"
           />
         </template>

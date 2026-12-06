@@ -2,6 +2,9 @@ import type { BalancePeriod } from '../operations/expense';
 
 export type ExpensePeriodKind = 'month' | 'quarter' | 'half' | 'year';
 
+/** The list's choice of no period: every issue date, and documents without one yet. */
+export const ALL_DATES = 'all';
+
 export interface ExpensePeriodSelection {
   kind: ExpensePeriodKind;
   year: number;

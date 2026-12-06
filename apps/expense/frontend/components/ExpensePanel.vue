@@ -5,6 +5,7 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { ALL_DATES } from '../lib/expensePeriod';
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -26,7 +27,7 @@ const trend = computed(() => {
     data-testid="expense-panel"
   >
     <StatCard
-      :label="$t('expense.stats.month')"
+      :label="$t('expense.panel.result')"
       icon="ion:wallet-outline"
       :tone="3"
       :value="amount(summary.data.value?.result)"
@@ -41,13 +42,13 @@ const trend = computed(() => {
     />
     <div class="expense-panel__links">
       <RouterLink
-        to="/expense?status=to_review"
+        :to="`/expense?status=to_review&period=${ALL_DATES}`"
         data-testid="expense-panel-review"
       >
         {{ $t('expense.panel.review', { n: review.data.value?.total ?? '—' }) }}
       </RouterLink>
       <RouterLink
-        to="/expense?status=confirmed&paid=false"
+        :to="`/expense?status=confirmed&paid=false&period=${ALL_DATES}`"
         data-testid="expense-panel-payable"
       >
         {{ $t('expense.panel.payable', { amount: amount(summary.data.value?.payable) ?? '—' }) }}

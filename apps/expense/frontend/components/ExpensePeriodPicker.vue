@@ -6,6 +6,7 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import {
+  ALL_DATES,
   changeExpensePeriodKind,
   moveExpensePeriod,
   readExpensePeriod,
@@ -13,18 +14,22 @@ import {
   type ExpensePeriodSelection,
 } from '../lib/expensePeriod';
 
-const props = defineProps<{ period?: string; dateFrom?: string; dateTo?: string; error?: string }>();
-const emit = defineEmits<{ update: [selection: ExpensePeriodSelection] }>();
+const props = defineProps<{ period?: string; error?: string; allowAll?: boolean }>();
+const emit = defineEmits<{ update: [selection: ExpensePeriodSelection | null] }>();
 const { t, locale } = useBaseI18n();
-const selected = computed(() => readExpensePeriod(props.period, props.dateFrom, props.dateTo));
-const kinds: ExpensePeriodKind[] = ['month', 'quarter', 'half', 'year'];
+const selected = computed(() => readExpensePeriod(props.period));
+const everyDate = computed(() => props.allowAll && props.period === ALL_DATES);
+const kinds = computed(() => ['month', 'quarter', 'half', 'year', ...(props.allowAll ? [ALL_DATES] : [])]);
+
+function changeKind(value: string): void {
+  emit('update', value === ALL_DATES ? null : changeExpensePeriodKind(selected.value, value as ExpensePeriodKind));
+}
 const label = computed(() => {
   const { kind, year, index } = selected.value;
   if (kind === 'month') {
     return new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, index - 1, 1)));
   }
-  if (kind === 'quarter') return t('expense.period.quarterLabel', { n: index, year });
-  if (kind === 'half') return t(index === 1 ? 'expense.period.halfFirst' : 'expense.period.halfSecond', { year });
+  if (kind === 'quarter' || kind === 'half') return t(`expense.period.${kind}${index}`, { year });
   return String(year);
 });
 </script>
@@ -34,13 +39,14 @@ const label = computed(() => {
     <div class="expense-period__controls">
       <ion-select
         class="expense-period__type"
+        :class="{ 'expense-period__type--alone': everyDate }"
         data-testid="expense-period-type"
         mode="md"
         fill="outline"
         interface="popover"
-        :value="selected.kind"
+        :value="everyDate ? ALL_DATES : selected.kind"
         :aria-label="$t('expense.period.type')"
-        @ion-change="emit('update', changeExpensePeriodKind(selected, $event.detail.value as ExpensePeriodKind))"
+        @ion-change="changeKind(String($event.detail.value))"
       >
         <ion-select-option
           v-for="kind in kinds"
@@ -50,7 +56,10 @@ const label = computed(() => {
           {{ $t(`expense.period.${kind}`) }}
         </ion-select-option>
       </ion-select>
-      <div class="expense-period__stepper">
+      <div
+        v-if="!everyDate"
+        class="expense-period__stepper"
+      >
         <ion-button
           fill="clear"
           data-testid="expense-period-previous"
@@ -104,6 +113,9 @@ const label = computed(() => {
   flex: 0 0 7.5rem;
   min-height: 44px;
   padding: 0;
+}
+.expense-period__type--alone {
+  flex-basis: 12rem;
 }
 .expense-period__stepper {
   display: flex;

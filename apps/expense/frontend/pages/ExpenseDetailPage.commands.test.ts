@@ -125,6 +125,19 @@ describe('ExpenseDetailPage commands', () => {
     expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
   });
 
+  it('puts the refusal of an emptied number under that field of a confirmed expense', async () => {
+    const s = await setup(expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 8 }), []);
+    s.answerBy({ '/api/expense/expenses/update': [422, { error: { code: 'invalid_payload', message: 'Missing', fields: { number: 'Fill this in' } } }] });
+    await s.wrapper.get('[data-testid="expense-edit"]').trigger('click');
+    s.wrapper.get('[data-testid="expense-form-number"]').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '' } }));
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/update', body: expect.objectContaining({ number: '' }) }));
+    const number = s.wrapper.get('[data-testid="expense-form-number"]');
+    expect((number.element as HTMLElement & { errorText?: string }).errorText).toBe('Fill this in');
+    expect(number.classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
+  });
+
   it('maps a 422 refusal to the form fields', async () => {
     const s = await setup();
     s.answerBy({

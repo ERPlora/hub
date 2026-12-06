@@ -16,6 +16,10 @@ const { locale } = useBaseI18n();
 const money = useBusinessMoney();
 const failure = computed(() => props.expense.reading_failure);
 const canRetry = computed(() => failure.value === 'quota' || failure.value === 'unavailable');
+const READ_FIELDS = ['supplier_name', 'supplier_tax_id', 'number', 'issue_date', 'total', 'category'] as const;
+// A reading that ended without a failure but left every datum empty proposed nothing: the document holds no invoice.
+const nothingFound = computed(() => props.expense.status === 'to_review' && !failure.value
+  && !props.expense.vat_breakdown.length && READ_FIELDS.every((field) => !props.expense[field]));
 const headings: Record<Exclude<ReadingFailure, ''>, string> = {
   quota: 'expense.notices.quota',
   unsupported: 'expense.notices.unsupported',
@@ -33,14 +37,20 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
       :heading="$t('expense.notices.reading')"
     />
     <InlineFeedback
+      v-if="nothingFound"
+      tone="info"
+      data-testid="expense-nothing-found"
+      :heading="$t('expense.notices.nothingFound')"
+    >
+      {{ $t('expense.notices.fillByHand') }}
+    </InlineFeedback>
+    <InlineFeedback
       v-if="failure"
       :tone="failure === 'quota' || failure === 'unavailable' ? 'warning' : 'danger'"
       :heading="$t(headings[failure])"
       role="alert"
     >
-      <template v-if="failure !== 'unreadable'">
-        {{ $t('expense.notices.manual') }}
-      </template>
+      {{ $t('expense.notices.manual') }}
       <template #actions>
         <ion-button
           v-if="canRetry"

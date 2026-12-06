@@ -21,4 +21,14 @@ describe('ExpenseTabs', () => {
     const mounted = await mountExpense(ExpenseTabs, { path: '/expense?tab=suppliers' });
     expect((mounted.wrapper.get('ion-segment').element as HTMLElement & { value?: string }).value).toBe('suppliers');
   });
+
+  it('keeps the chosen period when moving between sections', async () => {
+    const mounted = await mountExpense(ExpenseTabs, { path: '/expense?tab=balance&period=2026-Q1' });
+    await mounted.wrapper.get('[data-testid="expense-tab-expenses"]').trigger('click');
+    await flush();
+    expect(mounted.router.currentRoute.value.fullPath).toBe('/expense?period=2026-Q1');
+    await mounted.wrapper.get('[data-testid="expense-tab-balance"]').trigger('click');
+    await flush();
+    expect(mounted.router.currentRoute.value.fullPath).toBe('/expense?tab=balance&period=2026-Q1');
+  });
 });
