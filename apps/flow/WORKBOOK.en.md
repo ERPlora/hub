@@ -100,10 +100,11 @@ gallery**, with ready-made automations to start from and the ones other apps bri
 and each row open the editor, and **How does this work?** opens the guide.
 
 #### What it shows, from top to bottom
-<!-- from WORKBOOK.md sha256:3d0d4e13ae08 -->
+<!-- from WORKBOOK.md sha256:3f3e9fd58dd2 -->
 Menu **Automations**, a single entry. From top to bottom:
 
-- The **New automation** button, top right: only its **+**, with its name on hover.
+- The **New automation** button, top right: only its **+**, with its name on hover. On a phone it goes in the
+  bar's «⋮», as a row with its **+** and its name.
 - **Waiting for your answer** — only if there is some question you can answer: each card, which automation
   it comes from, the question and its details (in a change by the assistant, also, right below the
   question, what it wants to do —"Cancel a reservation"— and each piece of data it would send, in words),

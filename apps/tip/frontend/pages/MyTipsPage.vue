@@ -4,7 +4,7 @@
 // managing the tips is here: whoever only records tips opens this screen alone.
 import { EmptyState, InlineFeedback, StatCard, type StatCardTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
+import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
@@ -60,21 +60,13 @@ const weekHeading = computed(() =>
     :tabs-label="$t('tip.tabs.label')"
   >
     <template #actions>
-      <ion-button
+      <TopbarButton
         v-if="canDeclare"
-        size="small"
-        fill="outline"
-        mode="md"
         data-testid="tip-mine-declare"
-        :aria-label="$t('tip.declare.title')"
-        :title="$t('tip.declare.title')"
-        @click="declaring = true"
-      >
-        <HubIcon
-          slot="icon-only"
-          name="ion:add-outline"
-        />
-      </ion-button>
+        icon="ion:add-outline"
+        :label="$t('tip.declare.title')"
+        @press="declaring = true"
+      />
     </template>
     <ListNotices
       testid="tip-mine"
