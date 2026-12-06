@@ -3144,6 +3144,20 @@
       "report_id": "Informe",
       "saved_by": "Guardado por"
     },
+    "fieldsOf": {
+      "email_inbox__conversation": {
+        "order": "Orden"
+      },
+      "email_inbox__message": {
+        "to": "Para"
+      },
+      "inventory__category": {
+        "order": "Orden"
+      },
+      "staff__role": {
+        "order": "Orden"
+      }
+    },
     "choices": {
       "action": {
         "cancelled": "Cancelada",

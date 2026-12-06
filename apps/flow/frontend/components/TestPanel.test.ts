@@ -105,6 +105,36 @@ describe('TestPanel', () => {
     expect(task.text()).toContain('Priority: Input should be low, medium, high or urgent');
   });
 
+  it('names each datum of a step and of a fixed datum by the word of its own app (FLOW-F11)', async () => {
+    const LIST = 'email_inbox.conversation.list';
+    const order = { name: 'order', type: 'string', required: false, description: '', choices: [] };
+    const catalog = { ...CATALOG, actions: [...CATALOG.actions, { ...CATALOG.actions[0], name: LIST, kind: 'query', app: 'email_inbox', fields: [order] }] } as unknown as CatalogOut;
+    const list = { id: 's3', kind: 'query' as const, operation: LIST, params: { order: '{{input.order}}' }, result: 'first' as const };
+    const would = { ...ANSWER.steps[2], kind: 'query', operation: LIST, params: { order: 'soon' }, empty: ['order'], unknown: ['order'], errors: { order: 'Not an order' } };
+    const assistant = { id: 's4', kind: 'assistant' as const, prompt: 'Help', tools: [LIST], mode: 'ask' as const, max_rounds: 6 };
+    const asks = {
+      ...ANSWER.steps[0],
+      id: 's4',
+      kind: 'assistant',
+      outcome: 'would_ask_assistant' as const,
+      params: { prompt: 'Help', tools: [LIST], mode: 'ask' },
+      pinned: [{ tool: LIST, field: 'order', said: null, state: 'empty' as const }, { tool: LIST, field: 'order', said: null, state: 'unknown' as const }],
+    };
+    const m = await mountFlow(TestPanel, {
+      locale: 'es',
+      props: { document: { ...DOC, steps: [list, assistant] }, flowId: 'f1', catalog },
+      answers: { '/api/flow/flows/test': [200, { ...ANSWER, steps: [would, asks] }] },
+    });
+    await settle();
+    const step = m.find('flow-test-step-s3').text();
+    expect(step).toContain('Ordensoon');
+    expect(step).toContain('Saldría vacío: Orden');
+    expect(step).toContain('Orden: Not an order');
+    expect(step).not.toContain('Pedido');
+    expect(m.find(`flow-test-pinnedempty-s4-${LIST}`).text()).toContain('«Orden»');
+    expect(m.find('flow-test-pinnedunknown-s4').text()).toContain('› Orden');
+  });
+
   it('says when it would not even start, and when nothing like it happened lately', async () => {
     const m = await setup([200, { ...ANSWER, starts: false, trigger_failed: [{ path: 'input.total', op: 'gte', value: 10000 }], sample: { ...ANSWER.sample } }]);
     expect(m.find('flow-test-notstart').text()).toContain('It would not even start');

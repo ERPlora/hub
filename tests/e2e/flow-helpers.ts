@@ -149,6 +149,16 @@ export async function confirmDialog(page: Page, title: string, beforeConfirm?: (
 
 export const idFromUrl = (page: Page): string => new URL(page.url()).pathname.split('/').at(-1)!;
 
+/** The ready-made automation Appointments brings, and a version of it no app brings: built from an older one. */
+export const RECIPE = 'appointment/customer_cancelled';
+export const OLDER_RECIPE = '0'.repeat(64);
+
+/** Deletes the automation of hub `a` built from `RECIPE`, with its runs: a business has one per recipe. */
+export function deleteRecipeFlow(): void {
+  const flows = `select id from flow_flow where recipe = '${RECIPE}'`;
+  psql([`delete from flow_flowrun where flow_id in (${flows})`, `delete from flow_flow where id in (${flows})`].join('; '));
+}
+
 /** Deletes the automations of hub `a` whose name starts with `tag`, with their runs. */
 export function deleteFlowsNamed(tag: string): void {
   const flows = `select id from flow_flow where name like '${tag}%'`;

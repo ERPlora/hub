@@ -80,8 +80,12 @@ export function actionLabel(name: string, catalog: CatalogOut | null | undefined
   return named ? `${verbWord} · ${named} (${humanize(entity)})` : `${verbWord} (${humanize(entity)})`;
 }
 
-/** «Title», or «Party size» for a field without a word. */
-export function fieldLabel(name: string, p: Phrasing): string {
+/** «Title», or «Party size» for a field without a word. A name that means something else in another app goes, in a
+ *  step of `operation`, by the word of its own app (`flow.fieldsOf.<app>__<entity>`): an email's «Para», never «Hasta». */
+export function fieldLabel(name: string, p: Phrasing, operation?: string): string {
+  const [app, entity] = operation?.split('.') ?? [];
+  const own = `flow.fieldsOf.${app}__${entity}.${name}`;
+  if (operation && p.te(own)) return p.t(own);
   const known = `flow.fields.${name}`;
   return p.te(known) ? p.t(known) : capitalize(humanize(name));
 }
@@ -104,7 +108,8 @@ export function pathLabel(path: string, steps: readonly Step[], catalog: Catalog
         : step.kind === 'http'
           ? describeStep(step, steps, catalog, p)
           : p.t(`flow.steps.add.${step.kind}`);
-    return `${index + 1}. ${what} › ${rest.slice(1).map((part) => fieldLabel(part, p)).join(' › ')}`;
+    const operation = 'operation' in step ? step.operation : undefined;
+    return `${index + 1}. ${what} › ${rest.slice(1).map((part) => fieldLabel(part, p, operation)).join(' › ')}`;
   }
   return path;
 }
