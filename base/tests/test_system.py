@@ -2,6 +2,7 @@
 
 import datetime as dt
 
+import pytest
 from django.utils import translation
 
 from base import system
@@ -12,6 +13,14 @@ def test_an_app_is_named_as_the_business_knows_it_in_its_language():
         assert system.app_name("invoice") == "Facturación"
     with translation.override("en"):
         assert system.app_name("invoice") == "Invoicing"
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize("label", ["base", "control"])
+def test_the_hub_itself_is_named_erplora_never_by_its_internal_part(label, language):
+    """Base and control are the parts of the Hub that are no app: nobody turned on an app called «Base»."""
+    with translation.override(language):
+        assert system.app_name(label) == "ERPlora"
 
 
 def test_an_app_the_deployment_no_longer_has_keeps_its_label():

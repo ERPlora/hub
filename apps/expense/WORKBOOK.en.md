@@ -55,13 +55,15 @@ Expenses opens from **"My apps"** and has four screens: the list, the review, th
 balance.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:ad952779b288 -->
-The list of what was received, newest first: Date, Supplier, Number, Category, Total, Status
-("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date). On top,
-the figures "To review" and "Pending payment", which filter the list. Search by supplier, tax ID or
-number, and filters by status, kind (invoice or receipt), category, payment, supplier and dates. Icon
-buttons to **upload** (drag or pick one or several PDFs or images) and to **take a photo**. Dropping
-files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
+<!-- from WORKBOOK.md sha256:b6d6552f9d60 -->
+The list of what was received, newest first: Register, Supplier, Number, Date, Base, VAT, Total, Status
+("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); while a
+document is being read, its base and VAT show "—". Above it, the period: Month, Quarter, Half-year, Year
+or "All dates", with arrows to the previous and the next period; it opens on the current month. On top,
+the figures "To review", "Pending payment" and "Expenses this month", which filter the list; the first
+two open it on "All dates". Search by supplier, tax ID or number, and filters by status, kind (invoice or
+receipt), category, payment and supplier. Icon buttons to **upload** (drag or pick one or several PDFs or
+images) and to **take a photo**. Dropping files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
 duplicate". Tapping a row opens the review.
 
 ### Expense review
@@ -81,9 +83,9 @@ The list of suppliers (name, tax ID and how many expenses they have) and their c
 the tax ID are changed. A supplier is born when its first expense is confirmed.
 
 ### Balance
-<!-- from WORKBOOK.md sha256:f0d5368503e1 -->
-Period: "This month", "Last month", "This quarter" or "This year", or a given month, quarter, half-year or
-year, also past ones; everything counts by the issue date. Figures: Income, Expenses, Result,
+<!-- from WORKBOOK.md sha256:c9cb7296cc06 -->
+Period: Month, Quarter, Half-year or Year, with arrows to the previous and the next period, also of past
+years; it opens on the current month and everything counts by the issue date. Figures: Income, Expenses, Result,
 Output VAT, Input VAT, VAT to pay (or, if it comes out in your favour, VAT to offset), as an estimate,
 and Pending payment to suppliers. Below, the expenses by category and the next due dates.
 
@@ -98,15 +100,16 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:87b0bb3baea2 -->
+<!-- from WORKBOOK.md sha256:2990fb349ab9 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" in the list, the balance and the suppliers; in the review, the document and the form are painted as they arrive. |
 | Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. |
-| Empty | "No expenses yet", with upload and take a photo; with a search or a filter, "No results". The balance of a period with nothing shows zeros. |
+| Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". The balance of a period with nothing shows zeros. |
 | Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
+| No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review". |
 | App inactive | "This app is not active in this business". |
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". |
 
@@ -134,14 +137,15 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F17 | Read a document again | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:2584b0de77c7 -->
+<!-- from WORKBOOK.md sha256:ca5e6193b0d1 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
 1. In **Expenses**, drop one or several PDFs or images on the list, or tap the upload button and pick
    them.
-2. Each file shows at once on top of the list as an expense "Reading".
+2. The list moves to "All dates", with no search or filters, because a document not read yet has no
+   date, and each file shows at once on top as an expense "Reading".
 3. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
 In: the files, up to 25 MB each.
 Out: one expense "Reading" per file, with the document kept as it is; Expenses announces each one
@@ -169,7 +173,7 @@ already taken can be picked.
 Involved: EXPENSE-F01, EXPENSE-F03
 
 ### EXPENSE-F03 Read the document and propose its data
-<!-- from WORKBOOK.md sha256:b5109215cb52 -->
+<!-- from WORKBOOK.md sha256:5cb043a1dc8c -->
 Status: done
 Actor: the system
 Screen: none (the result is seen in Expenses and in the review)
@@ -184,7 +188,9 @@ Steps:
 In: the document kept in EXPENSE-F01; one assistant message of the plan.
 Out: the expense "To review" with the data proposed; Expenses announces it (`expense.expense.read`). A
 datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside
-0 to 100, a category not on the list), stays empty to be filled in.
+0 to 100, a category not on the list), stays empty to be filled in. If it read no datum at all (the
+document is neither an invoice nor a receipt), the review says "We could not find invoice data in this
+document." and "You can fill it in by hand." (EXPENSE-F06).
 If it fails: if the assistant is busy for a moment, the expense stays "Reading" and is sent again a few
 minutes later (EXPENSE-F16), up to three times; if it still does not answer, it stays "To review" with
 "The assistant did not answer". What waiting does not mend leaves the expense "To review" with no
@@ -232,14 +238,16 @@ If it fails: the same as EXPENSE-F04 and EXPENSE-F07.
 Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
 
 ### EXPENSE-F06 Fill in by hand an expense that could not be read
-<!-- from WORKBOOK.md sha256:3dadc0356ce9 -->
+<!-- from WORKBOOK.md sha256:7280fb8c3e70 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. In **Expenses**, tap an expense "To review" with no proposal: on top it says why it was not read.
+1. In **Expenses**, tap an expense "To review" with no proposal: on top it says why it was not read or,
+   if the reading ended without reading any datum, "We could not find invoice data in this document." and
+   "You can fill it in by hand.".
 2. Fill in the form looking at the document and tap "Save" to go on later, or "Confirm".
-In: the expense "To review" with its reason.
+In: the expense "To review" with its reason, or with no datum read.
 Out: the expense with the data written; Expenses announces it (`expense.expense.updated`), and on
 confirming, that of EXPENSE-F04.
 If it fails: the same as EXPENSE-F04.
@@ -293,18 +301,20 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:24f7ce3cdb07 -->
+<!-- from WORKBOOK.md sha256:d79fa5a88dcd -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Expenses
 Steps:
-1. Open **Expenses**: the list, newest first, 50 per page (up to 100).
-2. Tap "To review" to see only the queue, or search and filter. The dates filter by the document's
-   issue date, never by when it was uploaded or confirmed: a month, a quarter, a half-year or a year can
-   be picked, also past ones.
-3. Tap an expense to open it.
+1. Open **Expenses**: the list of the current month, newest first, 50 per page (up to 100), with the
+   base, the VAT and the total of each expense.
+2. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
+   also of past years, or "All dates". The dates are the document's issue dates, never when it was
+   uploaded or confirmed; a document still being read has no date and only shows in "All dates".
+3. Tap "To review" or "Pending payment" to see only those, across all dates, or search and filter.
+4. Tap an expense to open it.
 In: the business's expenses.
-Out: nothing saved.
+Out: nothing saved. A period without expenses says "No expenses in this period".
 If it fails: "The expenses could not be loaded" with the reason and "Retry".
 Involved: EXPENSE-F04
 
@@ -324,13 +334,13 @@ empty name shows under its field.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:1c4f135f7a95 -->
+<!-- from WORKBOOK.md sha256:27db59cd223a -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Balance
 Steps:
-1. Open **Balance** and pick the period: "This month", "Last month", "This quarter" or "This year", or a
-   given month, quarter (first to fourth), half-year (first or second) or year, also of past years.
+1. Open **Balance**: the current month shows. Pick the period type (Month, Quarter, Half-year or Year)
+   and move to the previous or the next one with the arrows, also to past years.
 2. Look at the figures, the expenses by category and the next due dates.
 In: Invoicing's income for the same period (INVOICE-F45, INVOICE-F46) and the confirmed expenses by their
 issue date, never by when they were uploaded or confirmed: a March invoice confirmed in December counts

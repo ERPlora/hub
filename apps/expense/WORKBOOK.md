@@ -60,12 +60,15 @@ Gastos se abre desde **«Mis apps»** y tiene cuatro pantallas: la lista, la rev
 el balance.
 
 ### Gastos
-La lista de lo recibido, del más reciente al más antiguo: Fecha, Proveedor, Número, Categoría, Total,
-Estado («Leyendo», «Por revisar» o «Confirmado») y Pago («Pagada» o «Pendiente», con su vencimiento).
-Arriba, las cifras «Por revisar» y «Pendiente de pago», que filtran la lista. Buscador por proveedor,
-NIF o número y filtros de estado, tipo (factura o tique), categoría, pago, proveedor y fechas. Botones de
-icono para **subir** (arrastrar o elegir uno o varios PDF o imágenes) y para **hacer una foto**. Soltar
-ficheros sobre la lista también los sube. Un gasto que puede ser un duplicado lleva la marca «Posible
+La lista de lo recibido, del más reciente al más antiguo: Registro, Proveedor, Número, Fecha, Base, IVA,
+Total, Estado («Leyendo», «Por revisar» o «Confirmado») y Pago («Pagada» o «Pendiente», con su
+vencimiento); mientras un documento se lee, su base y su IVA salen con «—». Encima, el periodo: Mes,
+Trimestre, Semestre, Año o «Todas las fechas», con flechas al periodo anterior y al siguiente; se abre en el
+mes en curso. Arriba, las cifras «Por revisar», «Pendientes de pago» y «Gastos del mes», que filtran la
+lista; las dos primeras la abren en «Todas las fechas». Buscador por proveedor, NIF o número y filtros de
+estado, tipo (factura o tique), categoría, pago y proveedor. Botones de icono para **subir** (arrastrar o
+elegir uno o varios PDF o imágenes) y para **hacer una foto**. Soltar ficheros sobre la lista también los
+sube. Un gasto que puede ser un duplicado lleva la marca «Posible
 duplicado». Tocar una fila abre la revisión.
 
 ### Revisión del gasto
@@ -83,8 +86,8 @@ La lista de los proveedores (nombre, NIF y cuántos gastos tienen) y su ficha, d
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
 ### Balance
-Periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año», o un mes, un trimestre, un semestre o
-un año concretos, también pasados; todo cuenta por la fecha de emisión. Cifras: Ingresos, Gastos, Resultado,
+Periodo: Mes, Trimestre, Semestre o Año, con flechas al periodo anterior y al siguiente, también de años
+pasados; se abre en el mes en curso y todo cuenta por la fecha de emisión. Cifras: Ingresos, Gastos, Resultado,
 IVA repercutido, IVA soportado, IVA a pagar (o, si sale a favor, IVA a compensar), como
 estimación, y Pendiente de pagar a proveedores. Debajo, los
 gastos por categoría y los próximos vencimientos.
@@ -103,9 +106,10 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 |---|---|
 | Cargando | «Cargando…» en la lista, el balance y los proveedores; en la revisión, el documento y el formulario se pintan cuando llegan. |
 | Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. |
-| Vacío | «Todavía no hay gastos», con subir y hacer una foto; con búsqueda o filtro, «Sin resultados». El balance de un periodo sin nada sale a cero. |
+| Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». El balance de un periodo sin nada sale a cero. |
 | Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
+| Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar». |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
@@ -138,7 +142,8 @@ Pantalla: Gastos
 Pasos:
 1. En **Gastos**, suelta uno o varios PDF o imágenes sobre la lista, o pulsa el botón de subir y
    elígelos.
-2. Cada fichero aparece al momento arriba de la lista como un gasto «Leyendo».
+2. La lista pasa a «Todas las fechas», sin búsqueda ni filtros, porque un documento aún sin leer no tiene
+   fecha, y cada fichero aparece al momento arriba como un gasto «Leyendo».
 3. La lectura sigue aparte (EXPENSE-F03): la persona puede seguir trabajando o subir más.
 Entra: los ficheros, de hasta 25 MB cada uno.
 Sale: un gasto «Leyendo» por fichero, con el documento guardado tal cual; Gastos avisa de cada uno
@@ -180,7 +185,9 @@ Pasos:
 Entra: el documento guardado en EXPENSE-F01; un mensaje del asistente del plan.
 Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.expense.read`). Un dato
 que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
-una categoría que no es de la lista), queda vacío para rellenarlo.
+una categoría que no es de la lista), queda vacío para rellenarlo. Si no leyó ningún dato (el documento no
+es una factura ni un tique), la revisión dice «No hemos encontrado datos de una factura en este
+documento.» y «Puedes rellenarlo a mano.» (EXPENSE-F06).
 Si falla: si el asistente está ocupado un momento, el gasto sigue «Leyendo» y se vuelve a mandar
 pasados unos minutos (EXPENSE-F16), hasta tres veces; si sigue sin contestar, queda «Por revisar» con
 «El asistente no contestó». Lo que no se arregla esperando deja el gasto «Por revisar» sin propuesta y
@@ -229,9 +236,11 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
-1. En **Gastos**, toca un gasto «Por revisar» sin propuesta: arriba sale por qué no se leyó.
+1. En **Gastos**, toca un gasto «Por revisar» sin propuesta: arriba sale por qué no se leyó o, si la
+   lectura terminó sin leer ningún dato, «No hemos encontrado datos de una factura en este documento.» y
+   «Puedes rellenarlo a mano.».
 2. Rellena el formulario mirando el documento y pulsa «Guardar» para seguir más tarde, o «Confirmar».
-Entra: el gasto «Por revisar» con su motivo.
+Entra: el gasto «Por revisar» con su motivo, o sin ningún dato leído.
 Sale: el gasto con los datos escritos; Gastos avisa (`expense.expense.updated`), y al confirmar, lo de
 EXPENSE-F04.
 Si falla: lo mismo que EXPENSE-F04.
@@ -286,13 +295,16 @@ Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Gastos
 Pasos:
-1. Abre **Gastos**: la lista, del más reciente al más antiguo, 50 por página (hasta 100).
-2. Pulsa «Por revisar» para ver solo la cola, o busca y filtra. Las fechas filtran por la fecha de
-   emisión del documento, nunca por la de subida ni la de confirmación: se puede elegir un mes, un
-   trimestre, un semestre o un año, también pasados.
-3. Toca un gasto para abrirlo.
+1. Abre **Gastos**: la lista del mes en curso, del más reciente al más antiguo, 50 por página (hasta
+   100), con la base, el IVA y el total de cada gasto.
+2. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de
+   años pasados, o «Todas las fechas». Las fechas son las de emisión del documento, nunca la de subida ni
+   la de confirmación; un documento que aún se está leyendo no tiene fecha y solo sale en «Todas las
+   fechas».
+3. Pulsa «Por revisar» o «Pendientes de pago» para ver solo esos, en todas las fechas, o busca y filtra.
+4. Toca un gasto para abrirlo.
 Entra: los gastos del negocio.
-Sale: nada guardado.
+Sale: nada guardado. Un periodo sin gastos dice «No hay gastos en este periodo».
 Si falla: «No se pudieron cargar los gastos» con el motivo y «Reintentar».
 Implicados: EXPENSE-F04
 
@@ -315,9 +327,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Balance
 Pasos:
-1. Abre **Balance** y elige el periodo: «Este mes», «Mes pasado», «Este trimestre» o «Este año», o un
-   mes, un trimestre (del primero al cuarto), un semestre (el primero o el segundo) o un año concretos,
-   también de años pasados.
+1. Abre **Balance**: sale el mes en curso. Elige el tipo de periodo (Mes, Trimestre, Semestre o Año) y
+   pasa al anterior o al siguiente con las flechas, también a años pasados.
 2. Mira las cifras, los gastos por categoría y los próximos vencimientos.
 Entra: los ingresos de Facturación del mismo periodo (INVOICE-F45, INVOICE-F46) y los gastos confirmados
 por su fecha de emisión, nunca por la de subida ni la de confirmación: una factura de marzo confirmada en

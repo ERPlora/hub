@@ -7,8 +7,8 @@ none) and, with a number, the same number and year; a receipt without number, th
 
 from uuid import UUID
 
-from django.db.models import Q, QuerySet
-from django.db.models.functions import Trim, Upper
+from django.db.models import Q, QuerySet, Sum
+from django.db.models.functions import Coalesce, Trim, Upper
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
@@ -37,8 +37,8 @@ EXPENSE_GONE = _("This expense no longer exists.")
     expose_api=True,
     ai={
         "description": "Lists the invoices and receipts the business received, newest on top: who issued each, its "
-        "date, total, category, status (`reading`, `to_review` or `confirmed`) and whether it is settled; searches and "
-        "filters them, a page at a time.",
+        "date, base, VAT, total, category, status (`reading`, `to_review` or `confirmed`) and whether it is settled; "
+        "searches and filters them, a page at a time.",
         "asks": {
             "en": ("which received bills are still waiting to be reviewed?", "show me this month's expenses"),
             "es": ("¿qué gastos tengo por revisar?", "enséñame los gastos de este mes"),
@@ -47,7 +47,8 @@ EXPENSE_GONE = _("This expense no longer exists.")
 )
 def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
     rows = _filtered(Expense.objects.all(), params).order_by("-created_at", "-id")
-    page = list(rows[params.offset : params.offset + params.limit])
+    amounts = rows.annotate(base=Coalesce(Sum("tax_lines__base"), 0), vat=Coalesce(Sum("tax_lines__tax"), 0))
+    page = list(amounts[params.offset : params.offset + params.limit])
     flagged = _flagged(page)
     for expense in page:
         expense.possible_duplicate = expense.pk in flagged
@@ -133,10 +134,13 @@ def document_of(expense: Expense) -> dict:
 def detail(expense: Expense) -> dict:
     """``expense`` as ``expense.expense.get`` answers it."""
     duplicates = possible_duplicates(expense)
+    lines = list(expense.tax_lines.all())
     return {
         **{field.attname: getattr(expense, field.attname) for field in Expense._meta.concrete_fields},
+        "base": sum(line.base for line in lines),
+        "vat": sum(line.tax for line in lines),
         "supplier": expense.supplier,
-        "vat_breakdown": list(expense.tax_lines.all()),
+        "vat_breakdown": lines,
         "duplicates": duplicates,
         "possible_duplicate": bool(duplicates),
         "document": document_of(expense),

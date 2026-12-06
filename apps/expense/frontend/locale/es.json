@@ -65,8 +65,7 @@
       "receipt": "Tique",
       "all": "Todos",
       "yes": "Sí",
-      "no": "No",
-      "amountsFailed": "No se pudieron cargar la base y el IVA"
+      "no": "No"
     },
     "categories": {
       "goods": "Género y materiales",

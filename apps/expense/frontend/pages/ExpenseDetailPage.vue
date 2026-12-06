@@ -14,6 +14,7 @@ import ExpenseNotices from '../components/ExpenseNotices.vue';
 import ExpenseReviewComplete from '../components/ExpenseReviewComplete.vue';
 import ExpenseReadonly from '../components/ExpenseReadonly.vue';
 import { draftOf, inputOf, type ExpenseDraft } from '../lib/expenseDraft';
+import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { ExpenseDetail } from '../operations/expense';
 
@@ -112,7 +113,7 @@ function finishConfirmation(confirmed: ExpenseDetail): void {
   summary.value = {
     count: summary.value.count + 1,
     total: summary.value.total + confirmed.total,
-    vat: summary.value.vat + confirmed.vat_breakdown.reduce((sum, line) => sum + line.tax, 0),
+    vat: summary.value.vat + inputVat(confirmed),
   };
   toastSuccess(t('expense.review.confirmed'));
   const remaining = queueRows.value.filter((row) => row.id !== props.id);
