@@ -19,6 +19,10 @@ msgstr ""
 msgid "Expenses"
 msgstr "Gastos"
 
+#: apps.py:64
+msgid "Expenses this month"
+msgstr "Gastos del mes"
+
 #: apps.py:19
 msgid ""
 "The invoices and receipts you receive, read for you and checked by you, and "

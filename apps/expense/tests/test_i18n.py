@@ -63,6 +63,7 @@ def test_spanish_texts():
     with translation.override("es"):
         assert str(apps.get_app_config("expense").verbose_name) == "Gastos"
         assert str(models.Expense.Status.TO_REVIEW.label) == "Por revisar"
+        assert str(apps.get_app_config("expense").widgets[0].title) == "Gastos del mes"
         assert str(models.Category.SUPPLIES.label) == "Suministros"
         assert str(confirmation.STILL_READING) == "Este gasto aún se está leyendo."
         assert str(reading.NOT_READ_AGAIN) == "Este documento no se puede volver a leer: rellena el gasto a mano."
