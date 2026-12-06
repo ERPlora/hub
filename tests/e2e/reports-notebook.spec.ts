@@ -105,8 +105,10 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     await captureReports(page, `reports-notebook-empty-${size.width}`, 'light');
     await captureReports(page, `reports-notebook-empty-${size.width}`, 'dark');
     const turn = playedTurn(page);
+    const asked: { report_id: string; for_call?: unknown }[] = [];
     await page.route('**/api/reports/blocks/run', async (route) => {
       const body = route.request().postDataJSON() as { report_id: string };
+      asked.push(body);
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answerBlock(body.report_id)) });
     });
     turn.script.push(
@@ -119,6 +121,8 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     await askNotebook(page, 'Sales this month');
     await expect(page.locator('[data-block-id="e2e-block"]')).toBeVisible();
     expect(turn.offered(0)).toEqual(expect.arrayContaining(['run_block', 'cannot_answer']));
+    // The block's calculation goes with the chat's call, so it counts in the message the chat already spent.
+    expect(asked.map((body) => body.for_call)).toEqual([{ continuation: 'next', call_id: 'run-1' }]);
     expect(turn.bodies[1].messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'run-1', content: '{"ok":true,"block_id":"e2e-block"}' });
     await expect(page.locator('.ep-chart[data-kind="line"]')).toBeVisible();
     const segment = page.locator('ion-segment [data-testid="block-e2e-block-chart-bar"]');

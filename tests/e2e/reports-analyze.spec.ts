@@ -82,7 +82,12 @@ test('REPORTS-F03 — a change is asked in words for its block, and how it is ca
     await expect.poll(() => turn.bodies.length).toBe(4);
     expect(turn.offered(2)).toEqual(['run_block', 'cannot_answer']);
     expect(runs).toHaveLength(2);
-    expect(runs[1]).toEqual({ ...sorted, report_id: runs[0].report_id, block_id: 'e2e-block' });
+    expect(runs[1]).toEqual({
+      ...sorted,
+      report_id: runs[0].report_id,
+      block_id: 'e2e-block',
+      for_call: { continuation: 'next', call_id: 'run-2' },
+    });
     expect(JSON.stringify(turn.bodies)).not.toContain('show.');
     await expect(page.locator('pre, code')).toHaveCount(0);
   } finally {
