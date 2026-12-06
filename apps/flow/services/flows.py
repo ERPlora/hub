@@ -213,6 +213,7 @@ def _switch(ctx: OperationContext, flow: Flow, enabled: bool) -> None:
             "en": (
                 "make a copy of the welcome automation",
                 "duplicate the birthday automation",
+                "make another automation like the welcome one",
             ),
             "es": (
                 "haz una copia de la automatización de bienvenida",
