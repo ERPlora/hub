@@ -60,6 +60,7 @@ const filterErrors = computed<Record<string, string>>(() => ({
 }));
 const tableError = computed(() => (status.value === 'error' && !Object.keys(error.value?.fields ?? {}).length ? error.value?.message : undefined));
 const options = (codes: readonly string[], label: (code: string) => string) => codes.map((value) => ({ value, label: label(value) }));
+const recordType = (code: string): string => t(`verifactu.recordType.${code}`);
 
 const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
   { key: 'invoice_number', label: t('verifactu.records.columns.invoice'), sortable: true, minWidth: '9rem' },
@@ -73,14 +74,7 @@ const columns = computed<DataTableColumn<RecordRowOut>[]>(() => [
     format: (_, row) => formatDate(row.issue_date, locale.value),
     filter: { type: 'daterange', keys: ['issue_date_from', 'issue_date_to'] },
   },
-  {
-    key: 'record_type',
-    label: t('verifactu.records.columns.type'),
-    priority: 4,
-    minWidth: '6rem',
-    format: (_, row) => t(`verifactu.recordType.${row.record_type}`),
-    filter: { type: 'select', options: options(RECORD_TYPES, (code) => t(`verifactu.recordType.${code}`)) },
-  },
+  { key: 'record_type', label: t('verifactu.records.columns.type'), priority: 4, minWidth: '6rem', format: (_, row) => recordType(row.record_type), filter: { type: 'select', options: options(RECORD_TYPES, recordType) } },
   { key: 'invoice_type', label: t('verifactu.records.columns.invoiceType'), sortable: true, priority: 8, minWidth: '3rem', format: (_, row) => row.invoice_type || '—' },
   { key: 'issuer_name', label: t('verifactu.records.columns.issuer'), sortable: true, priority: 6, minWidth: '8rem' },
   {

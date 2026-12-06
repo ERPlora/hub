@@ -95,21 +95,8 @@ const money = (cents: number | null): string => formatMoney(cents, locale.value,
 const amountFilter = (range: keyof typeof AMOUNT_RANGES) => ({ type: 'range' as const, amount: true, keys: AMOUNT_RANGES[range] });
 
 const columns = computed<DataTableColumn<SessionRow>[]>(() => [
-  {
-    key: 'number',
-    label: t('cash_register.sessions.columns.number'),
-    sortable: true,
-    minWidth: '7rem',
-    filter: { type: 'text', maxlength: 24 },
-  },
-  {
-    key: 'opened_at',
-    label: t('cash_register.sessions.columns.openedAt'),
-    sortable: true,
-    priority: 3,
-    minWidth: '11rem',
-    format: (_, row) => formatDateTime(row.opened_at, locale.value),
-  },
+  { key: 'number', label: t('cash_register.sessions.columns.number'), sortable: true, minWidth: '7rem', filter: { type: 'text', maxlength: 24 } },
+  { key: 'opened_at', label: t('cash_register.sessions.columns.openedAt'), sortable: true, priority: 3, minWidth: '11rem', format: (_, row) => formatDateTime(row.opened_at, locale.value) },
   {
     key: 'status',
     label: t('cash_register.sessions.columns.status'),
