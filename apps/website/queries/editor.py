@@ -16,10 +16,11 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.website import reviews
+from apps.website.logo import header_logo
 from apps.website.models import Image, Site
 from apps.website.qr import qr_file
 from apps.website.queries.catalog import SOURCES, _service_categories, _source_on, read_catalog
-from apps.website.render import local_day, render_site
+from apps.website.render import Brand, local_day, render_site
 from apps.website.schemas import (
     CategoriesIn,
     CategoriesOut,
@@ -40,6 +41,7 @@ from apps.website.schemas import (
 from base.catalog_groups import product_categories
 from base.images import read_kept
 from base.operations import business_currency, business_name
+from base.queries.business_logo import logo_url
 from base.qr import public_url
 from base.registry import hub_by_slug
 
@@ -47,7 +49,7 @@ IMAGE_NOT_FOUND = _("This image was not uploaded to this business's website: upl
 CATEGORY_NOT_FOUND = _("This category is not in Inventory or Services.")
 
 #: The parts of the content that hold one image (the gallery holds a list of them).
-IMAGE_FIELDS = (("topbar", "logo"), ("hero", "cover"), ("about", "image"))
+IMAGE_FIELDS = (("hero", "cover"), ("about", "image"))
 #: What the site keeps of its content leaves out each image's name: every read writes it anew from the upload, so what
 #: was kept and published before the names were read compares as it always did.
 NOT_KEPT = {
@@ -123,6 +125,7 @@ def _has_changes(site: Site, now: dict[str, Any]) -> bool:
 
 def site_out(ctx: OperationContext, site: Site) -> dict[str, Any]:
     now = draft(site)
+    logo = header_logo(logo_url(ctx.scope), site.former_logo)
     return {
         **now,
         "content": with_image_names(now["content"]),
@@ -133,6 +136,8 @@ def site_out(ctx: OperationContext, site: Site) -> dict[str, Any]:
         "updated_at": site.updated_at,
         "public_url": public_url(ctx.scope.key, ctx.request),
         "reviews": _reviews_status(ctx.scope.key, now["content"], site.reviews_snapshot),
+        "logo_url": logo.url,
+        "logo_from": logo.source,
     }
 
 
@@ -205,7 +210,7 @@ def preview_site(ctx: OperationContext, data: NoIn) -> dict:
         now["theme"],
         now["content"],
         ctx.language,
-        name=business_name(ctx.scope) or ctx.scope.key,
+        brand=Brand(business_name(ctx.scope) or ctx.scope.key, header_logo(logo_url(ctx.scope), site.former_logo).url),
         currency=business_currency(ctx.scope),
         catalog=catalog,
         preview=True,

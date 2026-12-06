@@ -36,6 +36,8 @@ from apps.website.tests.conftest import (
     page_names,
 )
 from base.models import Hub
+from base.models.business_logo import BusinessLogo
+from base.storage import media_url
 from base.tenancy.context import current_alias, use_hub
 from base.tests.test_middleware import jump_target
 
@@ -184,8 +186,47 @@ def test_a_business_without_a_name_goes_by_its_address(client):
 
 def test_the_name_written_in_the_bar_is_the_one_the_page_goes_by(client):
     Hub.objects.filter(slug=A.key).update(name="Salón Aurora")
-    publish(topbar={"name": "Aurora Peluqueros", "logo": None}, hero={"title": "", "tagline": ""})
+    publish(topbar={"name": "Aurora Peluqueros"}, hero={"title": "", "tagline": ""})
     assert page_names(visit(client).content.decode()) == ["Aurora Peluqueros"] * 4
+
+
+BAR_LOGO = re.compile(r'<img class="ws-logo[^"]*" src="([^"]+)"')
+ICON = re.compile(r'<link rel="icon" href="([^"]+)">')
+
+
+def logos(response) -> tuple[list[str], list[str]]:
+    """The logo of the page's bar and its icon."""
+    page = response.content.decode()
+    return BAR_LOGO.findall(page), ICON.findall(page)
+
+
+def the_business_logo(name: str) -> str:
+    """The business uploads ``name`` in Settings › Business; where it is served."""
+    BusinessLogo.objects.update_or_create(defaults={"name": name})
+    return media_url(Hub.objects.get(slug=A.key).id, f"logo/{name}")
+
+
+def test_the_bar_carries_the_business_logo_and_a_page_kept_before_it_changed_is_painted_again(client):
+    # flow: WEBSITE-F10, BASE-F134 — the logo is uploaded once, in the business's data, never again for its website.
+    publish()
+    assert logos(visit(client))[0] == []
+    uploaded = the_business_logo("0a1b2c3d4e5f6071.png")
+    assert logos(visit(client)) == ([uploaded], [uploaded])
+    changed = the_business_logo("1b2c3d4e5f607182.webp")
+    assert logos(visit(client)) == ([changed], [changed])
+    BusinessLogo.objects.update(name="")
+    assert logos(visit(client))[0] == []
+
+
+def test_while_the_business_has_no_logo_the_page_keeps_the_one_it_published_with(client):
+    # The bar had a logo of its own before: the publication keeps it until the business uploads its own.
+    publish()
+    former = {"id": "0192f7c2-6a1b-7c3d-9e4f-5a6b7c8d9e0f", "url": f"/p/media/{'c' * 32}/website/img/abc.png"}
+    site = Site.objects.get()
+    Site.objects.update(published_content={**site.published_content, "former_logo": former})
+    assert logos(visit(client)) == ([former["url"]], [former["url"]])
+    uploaded = the_business_logo("2c3d4e5f60718293.png")
+    assert logos(visit(client)) == ([uploaded], [uploaded])
 
 
 def test_a_visit_served_from_the_cache_opens_no_transaction_of_its_own(client):

@@ -132,8 +132,8 @@ def test_an_image_that_is_no_upload_of_this_hub_is_refused(hub_files, hub_b):
     with use_hub(hub_b):
         other_hub = upload(png_bytes(), ctx=ctx_for(scope=B))
     with pytest.raises(InvalidPayload) as refused:
-        save(full_content(topbar={"logo": {"id": str(other_hub.id), "url": other_hub.url}}))
-    assert set(refused.value.fields) == {"content.topbar.logo"}
+        save(full_content(hero={"cover": {"id": str(other_hub.id), "url": other_hub.url}}))
+    assert set(refused.value.fields) == {"content.hero.cover"}
 
 
 def test_the_gallery_keeps_its_uploads_in_their_order_with_the_servers_urls(hub_files):
@@ -184,18 +184,18 @@ def test_saving_the_site_back_as_it_was_read_changes_nothing(hub_files):
 
 
 def test_a_published_site_keeps_every_image_unnamed_and_has_no_changes(hub_files):
-    """The logo, the cover, the photo of About us and the gallery are kept and published as they always were (id and
-    URL), so a site published before the reads named its images has no changes, also after sending back what it read."""
-    logo, cover, about, photo = (
+    """The cover, the photo of About us and the gallery are kept and published as they always were (id and URL), so a
+    site published before the reads named its images has no changes, also after sending back what it read."""
+    cover, about, photo = (
         {"id": str(image.id), "url": image.url}
-        for image in (upload(png_bytes(colour=(shade, 30, 30)), filename=f"photo-{shade}.png") for shade in range(4))
+        for image in (upload(png_bytes(colour=(shade, 30, 30)), filename=f"photo-{shade}.png") for shade in range(3))
     )
-    save(full_content(topbar={"logo": logo}, hero={"cover": cover}, about={"image": about}, gallery={"images": [photo]}))
+    save(full_content(hero={"cover": cover}, about={"image": about}, gallery={"images": [photo]}))
     run("website.site.publish")
     site = Site.objects.get()
     for content in (site.content, site.published_content["content"]):
-        places = [content["topbar"]["logo"], content["hero"]["cover"], content["about"]["image"]]
-        assert [*places, *content["gallery"]["images"]] == [logo, cover, about, photo]
+        places = [content["hero"]["cover"], content["about"]["image"]]
+        assert [*places, *content["gallery"]["images"]] == [cover, about, photo]
     read = run("website.site.get").model_dump(mode="json")
     assert read["has_changes"] is False
     save(read["content"], template=read["template"], theme=read["theme"])
@@ -332,8 +332,25 @@ def test_an_image_kept_in_the_business_database_is_its_upload():
     image = Image.objects.create(
         key=image_key_of(b"ours"), sha256="0" * 64, content_type="image/png", width=1, height=1, size=1
     )
-    save(full_content(topbar={"logo": {"id": str(image.id), "url": ""}}))
-    assert Site.objects.get().content["topbar"]["logo"]["id"] == str(image.id)
+    save(full_content(about={"image": {"id": str(image.id), "url": ""}}))
+    assert Site.objects.get().content["about"]["image"]["id"] == str(image.id)
+
+
+FORMER = {"id": "0192f7c2-6a1b-7c3d-9e4f-5a6b7c8d9e0f", "url": f"/p/media/{'c' * 32}/website/img/abc.png"}
+
+
+def test_the_logo_the_site_had_of_its_own_stays_with_a_save_and_goes_with_a_publication():
+    # flow: WEBSITE-F07 — the bar had a logo of its own before it took the business's: a save keeps it, and a
+    # publication carries the draft's, so the page still shows it while the business has none.
+    save()
+    Site.objects.update(former_logo=FORMER)
+    save(full_content(hero={"title": "Ours"}, topbar={"name": "Pepe", "logo": None}))
+    assert (Site.objects.get().former_logo, Site.objects.get().content["topbar"]) == (FORMER, {"name": "Pepe"})
+    run("website.site.publish")
+    assert Site.objects.get().published_content["former_logo"] == FORMER
+    Site.objects.update(former_logo={})
+    run("website.site.publish")
+    assert "former_logo" not in Site.objects.get().published_content
 
 
 def test_taking_offline_a_site_never_saved_keeps_it_unsaved():

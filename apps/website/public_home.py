@@ -25,10 +25,11 @@ business's own domain while the door opens its website there, else its address o
 the erplora.com address is still the team's way in.
 
 A page whose bar names nobody goes by the business's name, as erplora.com registered it (Settings › Business: the
-registry row the host loaded), or by its address's slug when it has none, as a demo (hub#2084). The business's Chat,
-while it wants it, puts its button on the page (``chat_button``, its answer kept a minute), to the chat page on the
-business's address on erplora.com. A page is kept with the main address, the name and the chat button it shows, and
-one kept before any of them changed is painted again, so it never shows those of before.
+registry row the host loaded), or by its address's slug when it has none, as a demo (hub#2084). Its bar carries the
+business's logo (``apps.website.logo``: the one of Settings › Business, else the publication's own of before). The
+business's Chat, while it wants it, puts its button on the page (``chat_button``, its answer kept a minute), to the chat
+page on the business's address on erplora.com. A page is kept with the main address, the name, the business's logo and
+the chat button it shows, and one kept before any of them changed is painted again, so it never shows those of before.
 """
 
 from django.core.cache import cache
@@ -40,10 +41,12 @@ from live.context import Scope
 
 from apps.website import chat_button, queries, services
 from apps.website.csp import own_domain_policy, public_policy
-from apps.website.render import local_day, render_site
+from apps.website.logo import header_logo
+from apps.website.render import Brand, local_day, render_site
 from base import custom_domains
 from base.business import currency_of
 from base.qr import public_url
+from base.queries.business_logo import logo_url
 
 #: What the browser may keep the page for: a minute, then it asks again (and the Hub answers from its cache).
 CACHE_CONTROL = "public, max-age=60"
@@ -68,7 +71,12 @@ def respond(request: HttpRequest) -> HttpResponse:
     language, today = visitor_language(request), local_day(request.hub.timezone)
     currency = currency_of(request.hub.country)
     version = queries.public.live_version(scope)
-    marks = {"main": main_address(request.hub), "name": request.hub.name or slug, "chat": _chat(scope, own_domain)}
+    marks = {
+        "main": main_address(request.hub),
+        "name": request.hub.name or slug,
+        "logo": logo_url(scope),
+        "chat": _chat(scope, own_domain),
+    }
     html = _kept(queries.public.page_cache_key(slug, version, language, today, currency, own_domain=own_domain), marks)
     if html is None:
         page = queries.public.published_page(scope)
@@ -83,7 +91,7 @@ def respond(request: HttpRequest) -> HttpResponse:
             page["theme"],
             page["content"],
             language,
-            name=marks["name"],
+            brand=Brand(marks["name"], header_logo(marks["logo"], page.get("former_logo")).url),
             currency=currency,
             catalog=queries.public.live_catalog(scope, page["content"]) if own_domain else page.get("catalog"),
             today=today,
@@ -120,8 +128,8 @@ def _chat(scope: Scope, own_domain: bool) -> str:
 
 
 def _kept(key: str, marks: dict[str, str]) -> str | None:
-    """The page kept under ``key`` if it was painted with ``marks``, its main address, its name and its chat button:
-    never one kept before a domain, the business's name or what its Chat wants changed."""
+    """The page kept under ``key`` if it was painted with ``marks``, its main address, its name, its logo and its chat
+    button: never one kept before a domain, the business's name or logo or what its Chat wants changed."""
     kept = cache.get(key)
     return kept["html"] if kept is not None and kept.get("marks") == marks else None
 

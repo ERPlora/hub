@@ -23,9 +23,11 @@ from apps.website.tests.conftest import (
     source_off,
     with_language,
 )
-from apps.website.models import Image
+from apps.website.models import Image, Site
 from apps.website.tests.test_services import png_bytes, run, upload
 from base.models import Hub
+from base.models.business_logo import BusinessLogo
+from base.storage import media_url
 from base.tenancy.context import use_hub
 from base.tests.test_qr import expected_dark, png_dark, svg_dark
 
@@ -65,15 +67,55 @@ def an_upload(filename: str, shade: int) -> dict:
 
 def test_the_site_names_each_image_by_the_file_it_was_uploaded_with(hub_files):
     # flow: WEBSITE-F04 — the name it was uploaded with is how the person and the assistant call it (WEBSITE-F11).
-    logo, cover, photo = an_upload("logo.png", 1), an_upload("portada.jpg", 2), an_upload("cocina.webp", 3)
+    cover, photo = an_upload("portada.jpg", 2), an_upload("cocina.webp", 3)
     first, second = an_upload("sala.png", 4), an_upload("terraza.png", 5)
     Image.objects.filter(pk=second["id"]).update(filename="")  # an upload of before its name was kept
     gallery = {"images": [first, second]}
-    save(full_content(topbar={"logo": logo}, hero={"cover": cover}, about={"image": photo}, gallery=gallery))
+    save(full_content(hero={"cover": cover}, about={"image": photo}, gallery=gallery))
     content = run("website.site.get", ctx=ctx_for("hub_manager")).content
-    names = (content.topbar.logo.name, content.hero.cover.name, content.about.image.name)
-    assert names == ("logo.png", "portada.jpg", "cocina.webp")
+    names = (content.hero.cover.name, content.about.image.name)
+    assert names == ("portada.jpg", "cocina.webp")
     assert [image.name for image in content.gallery.images] == ["sala.png", "PNG 4 × 3"]
+
+
+FORMER = {"id": "0192f7c2-6a1b-7c3d-9e4f-5a6b7c8d9e0f", "url": f"/p/media/{'c' * 32}/website/img/abc.png"}
+
+
+def the_business_logo(name: str) -> str:
+    """The business uploads ``name`` in Settings › Business; where it is served."""
+    BusinessLogo.objects.update_or_create(defaults={"name": name})
+    return media_url(Hub.objects.get(slug=A.key).id, f"logo/{name}")
+
+
+def test_the_site_says_which_logo_its_bar_shows_and_where_it_comes_from():
+    # flow: WEBSITE-F01, BASE-F134 — the bar's logo is the business's; a site that had one of its own keeps it meanwhile.
+    save()
+    out = run("website.site.get", ctx=ctx_for("hub_manager"))
+    assert (out.logo_url, out.logo_from) == ("", "none")
+    Site.objects.update(former_logo=FORMER)
+    out = run("website.site.get", ctx=ctx_for("hub_manager"))
+    assert (out.logo_url, out.logo_from) == (FORMER["url"], "site")
+    uploaded = the_business_logo("0a1b2c3d4e5f6071.png")
+    out = run("website.site.get", ctx=ctx_for("hub_manager"))
+    assert (out.logo_url, out.logo_from) == (uploaded, "business")
+
+
+@pytest.mark.usefixtures("website_manifest")
+def test_the_preview_paints_the_logo_the_bar_shows():
+    save()
+    assert '<img class="ws-logo' not in run("website.site.preview").html
+    Site.objects.update(former_logo=FORMER)
+    assert f'src="{FORMER["url"]}"' in run("website.site.preview").html
+    uploaded = the_business_logo("1b2c3d4e5f607182.png")
+    html = run("website.site.preview").html
+    assert f'src="{uploaded}"' in html and FORMER["url"] not in html
+
+
+def test_the_site_of_one_business_never_shows_the_logo_of_another(hub_b):
+    with use_hub(hub_b):
+        BusinessLogo.objects.create(name="9f8e7d6c5b4a3921.png")
+    save()
+    assert (run("website.site.get").logo_url, run("website.site.get").logo_from) == ("", "none")
 
 
 def test_an_employee_does_not_see_the_website():

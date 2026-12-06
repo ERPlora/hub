@@ -54,7 +54,7 @@ ADDRESS_LINE = pgettext_lazy("website", "Address line {n}")
 #: Each datum of each section by the label the editor shows beside it, in its order; one inside another by its path
 #: («socials.instagram») and each line of the address apart («address_lines.0»), as the editor asks them.
 FIELD_LABELS = {
-    "topbar": {"name": pgettext_lazy("website", "Business name"), "logo": pgettext_lazy("website", "Logo")},
+    "topbar": {"name": pgettext_lazy("website", "Business name")},
     "hero": {
         "title": pgettext_lazy("website", "Title"),
         "tagline": pgettext_lazy("website", "Tagline"),

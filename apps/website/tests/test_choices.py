@@ -79,7 +79,7 @@ def editor_fields(language: str) -> dict[str, dict[str, str]]:
     field, heading = words["fields"], words["fields"]["heading"]
     lines = LocationSection.model_fields["address_lines"].metadata[0].max_length
     return {
-        "topbar": {"name": field["name"], "logo": field["logo"]},
+        "topbar": {"name": field["name"]},
         "hero": {"title": field["title"], "tagline": field["tagline"], "cover": field["cover"]},
         "about": {"title": heading, "text": field["text"], "image": field["image"]},
         "catalog": {

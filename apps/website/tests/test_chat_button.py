@@ -12,7 +12,7 @@ from live.operations import registry
 from apps.chat.models import Settings
 from apps.email_inbox.tests.conftest import make_account
 from apps.website import chat_button
-from apps.website.render import render_site
+from apps.website.render import Brand, render_site
 from apps.website.schemas import TEMPLATES
 from apps.website.tests.conftest import HUB_DB, A, full_content, later
 
@@ -140,7 +140,7 @@ def page(template: str = "classic", lang: str = "en", chat_url: str = CHAT_URL) 
         {"palette": "ocean"},
         full_content(),
         lang,
-        name="a",
+        brand=Brand("a"),
         currency="EUR",
         catalog={},
         chat_url=chat_url,

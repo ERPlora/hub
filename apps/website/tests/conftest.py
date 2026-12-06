@@ -109,7 +109,7 @@ def hub_files(settings):
 def full_content(**overrides) -> dict:
     """A draft that fills every section (as the editor sends it)."""
     content = {
-        "topbar": {"name": "Pepe's Bistro", "logo": None},
+        "topbar": {"name": "Pepe's Bistro"},
         "hero": {"title": "Fresh food every day", "tagline": "Since 1998 in Gran Vía", "cover": None},
         "about": {"hidden": False, "title": "", "text": "We cook **everything** at home.", "image": None},
         "catalog": {"hidden": False, "title": "", "source": "service", "category_ids": [], "show_prices": True},
@@ -141,7 +141,7 @@ def full_content(**overrides) -> dict:
 
 
 #: Content whose bar names nobody and whose header has no title: the page goes by the business's own name.
-NAMELESS = {"topbar": {"name": "", "logo": None}, "hero": {"title": "", "tagline": "", "cover": None}}
+NAMELESS = {"topbar": {"name": ""}, "hero": {"title": "", "tagline": "", "cover": None}}
 
 
 def page_names(html: str) -> list[str]:

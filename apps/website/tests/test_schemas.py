@@ -35,6 +35,18 @@ def test_content_is_a_closed_set_of_sections_and_topbar_and_hero_cannot_hide():
         assert getattr(Content.model_validate({optional: {"hidden": True}}), optional).hidden is True
 
 
+def test_the_top_bar_has_no_logo_of_its_own_and_lets_go_of_one_still_sent():
+    """The bar shows the business's logo. A logo sent as before (an editor opened before the update, a backup file of
+    before, the code of before while an update migrates) is let go instead of refusing the whole draft."""
+    assert "logo" not in Content.model_fields["topbar"].annotation.model_fields
+    logo = {"id": str(uuid.uuid4()), "url": "/p/media/a/website/img/1.png"}
+    assert Content.model_validate({"topbar": {"name": "Pepe", "logo": logo}}).topbar.model_dump() == {"name": "Pepe"}
+    sent = SaveIn.model_validate({"template": "classic", "content": {"topbar": {"name": "", "logo": None}}})
+    assert sent.content.topbar.model_dump() == {"name": ""}
+    with pytest.raises(pydantic.ValidationError):
+        Content.model_validate({"topbar": {"name": "Pepe", "slogan": "x"}})
+
+
 def test_texts_are_bounded_and_trimmed():
     assert Content.model_validate({"hero": {"title": "  Pepe's  "}}).hero.title == "Pepe's"
     Content.model_validate({"hero": {"title": "x" * 80, "tagline": "y" * 160}, "about": {"text": "z" * 4000}})

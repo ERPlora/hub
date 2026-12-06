@@ -2,7 +2,7 @@
   <nav class="navbar navbar-expand-md py-3{% if nav_class %} {{ nav_class }}{% endif %}"{% if nav_theme %} data-bs-theme="{{ nav_theme }}"{% endif %}>
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2 {{ brand_class }}" href="/">
-        {% if content.topbar.logo %}<img class="ws-logo {{ logo_class }}" src="{{ content.topbar.logo.url }}" alt="{{ site_name }}">{% endif %}
+        {% if logo_url %}<img class="ws-logo {{ logo_class }}" src="{{ logo_url }}" alt="{{ site_name }}">{% endif %}
         <span>{{ site_name }}</span>
       </a>
       <div class="d-flex align-items-center gap-2 order-md-last">

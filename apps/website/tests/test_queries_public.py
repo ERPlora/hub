@@ -24,7 +24,8 @@ from apps.website.tests.conftest import (
     source_off,
     with_language,
 )
-from apps.website.tests.test_queries_editor import business_in, save
+from apps.website.models import Site
+from apps.website.tests.test_queries_editor import business_in, save, the_business_logo
 from apps.website.tests.test_services import run
 from base.tenancy.context import use_hub
 
@@ -60,6 +61,18 @@ def test_the_public_site_is_what_was_published_without_the_hidden_sections():
     assert (out.version, out.template) == (1, "classic")
     assert out.content.hero.title == "Fresh food every day"
     assert out.content.about.hidden is True and out.content.about.text == ""
+
+
+def test_the_public_site_names_the_logo_its_bar_shows():
+    save()
+    run("website.site.publish")
+    assert run("website.public.site", ctx=visitor()).logo_url == ""
+    former = {"id": "0192f7c2-6a1b-7c3d-9e4f-5a6b7c8d9e0f", "url": f"/p/media/{'c' * 32}/website/img/abc.png"}
+    site = Site.objects.get()
+    Site.objects.update(published_content={**site.published_content, "former_logo": former})
+    assert run("website.public.site", ctx=visitor()).logo_url == former["url"]
+    uploaded = the_business_logo("0a1b2c3d4e5f6071.png")
+    assert run("website.public.site", ctx=visitor()).logo_url == uploaded
 
 
 def test_a_hidden_gallery_leaves_no_photo_in_the_public_site(hub_files):

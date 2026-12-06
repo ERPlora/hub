@@ -3,8 +3,9 @@
 - ``website.site.save`` keeps the draft (template, theme, content); the images it names must be uploads of this hub,
   and their URLs are written here, never taken from the client. Its assistant card sums up the changes against the
   saved draft (``_save_summary``), never the whole site's loose values.
-- ``website.site.publish`` copies the draft to what visitors see, with the catalog's snapshot, under a new version,
-  and puts it online; after the COMMIT the previous version's cached page goes.
+- ``website.site.publish`` copies the draft to what visitors see, with the catalog's snapshot (and the draft's logo of
+  its own from before, ``apps.website.logo``), under a new version, and puts it online; after the COMMIT the previous
+  version's cached page goes.
 - ``website.site.unpublish`` takes it offline (``/`` jumps to the login again); publishing again goes on from the
   next version.
 - ``website.image.upload`` keeps an image as every public image of a business is kept (``base.public_images``: jpeg,
@@ -232,6 +233,8 @@ def publish_site(ctx: OperationContext, data: NoIn) -> dict:
         **now,
         "content": kept(content),
         "catalog": read_catalog(ctx, content.catalog),
+        # The bar's logo of its own from before (``apps.website.logo``) goes with the draft it belongs to.
+        **({"former_logo": site.former_logo} if site.former_logo else {}),
     }
     site.published_version = previous + 1
     site.published_at = timezone.now()

@@ -281,3 +281,74 @@ def test_a_site_is_never_written_with_the_theme_of_another_row(database, functio
     with database.schema_editor() as editor:
         function(old, editor)
     assert dict(OldSite.objects.using(alias).values_list("id", "theme")) == {changed.id: expected, untouched.id: FOREST}
+
+
+# 0007: the bar's logo is the business's
+
+LOGO_BEFORE = [(APP, "0006_one_site_per_database")]
+LOGO_AFTER = [(APP, "0007_site_former_logo")]
+
+
+def upload_ref(name: str) -> dict:
+    return {"id": str(uuid.uuid4()), "url": f"/p/media/{uuid.uuid4().hex}/website/img/{name}.png"}
+
+
+def bar_with(logo: dict | None) -> dict:
+    """A content as the code of before kept it: the bar with its own logo."""
+    return {"topbar": {"name": "Pepe", "logo": logo}, "hero": {"title": "Hola", "tagline": "", "cover": None}}
+
+
+def published(content: dict) -> dict:
+    return {"template": "bold", "theme": {"palette": "rose"}, "content": content, "catalog": {"source": None}}
+
+
+def test_the_bars_own_logo_leaves_the_draft_and_the_publication_and_each_keeps_its_own(database):
+    alias = database.alias
+    drafted, shown = upload_ref("drafted"), upload_ref("shown")
+    old = migrate(database, LOGO_BEFORE)
+    row = old.get_model(APP, "Site").objects.using(alias).create(
+        content=bar_with(drafted), published_content=published(bar_with(shown)), published_version=3, is_live=True
+    )
+
+    new = migrate(database, LOGO_AFTER)
+    site = new.get_model(APP, "Site").objects.using(alias).get(id=row.id)
+    without = {"topbar": {"name": "Pepe"}, "hero": {"title": "Hola", "tagline": "", "cover": None}}
+    assert (site.content, site.former_logo) == (without, drafted)
+    assert site.published_content == {**published(without), "former_logo": shown}
+    assert (site.published_version, site.is_live) == (3, True)
+
+    back = migrate(database, LOGO_BEFORE).get_model(APP, "Site").objects.using(alias).get(id=row.id)
+    assert (back.content, back.published_content) == (bar_with(drafted), published(bar_with(shown)))
+
+
+def test_a_site_without_a_logo_keeps_none_and_one_never_published_has_no_publication(database):
+    alias = database.alias
+    old = migrate(database, LOGO_BEFORE)
+    OldSite = old.get_model(APP, "Site")
+    row = OldSite.objects.using(alias).create(content=bar_with(None), published_content=published(bar_with(None)))
+
+    new = migrate(database, LOGO_AFTER).get_model(APP, "Site").objects.using(alias).get(id=row.id)
+    assert (new.former_logo, "former_logo" in new.published_content) == ({}, False)
+    assert new.content["topbar"] == new.published_content["content"]["topbar"] == {"name": "Pepe"}
+    back = migrate(database, LOGO_BEFORE).get_model(APP, "Site").objects.using(alias).get(id=row.id)
+    assert (back.content, back.published_content) == (bar_with(None), published(bar_with(None)))
+
+    OldSite.objects.using(alias).all().delete()
+    factory = OldSite.objects.using(alias).create()
+    new = migrate(database, LOGO_AFTER).get_model(APP, "Site").objects.using(alias).get(id=factory.id)
+    assert (new.content, new.published_content, new.former_logo) == ({}, {}, {})
+    back = migrate(database, LOGO_BEFORE).get_model(APP, "Site").objects.using(alias).get(id=factory.id)
+    assert (back.content, back.published_content) == ({}, {})
+
+
+def test_the_code_of_before_still_inserts_its_sites_once_the_logo_is_kept_apart(database):
+    alias = database.alias
+    migrate(database, LOGO_AFTER)
+    with database.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO website_site (id, singleton, template, theme, content, published_content, published_version,"
+            " is_live, reviews_snapshot, updated_at, updated_by) VALUES (%s, true, 'classic', '{}', '{}', '{}', 0, false,"
+            " '{}', now(), '')",
+            [uuid.uuid4()],
+        )
+    assert migrate(database, LOGO_AFTER).get_model(APP, "Site").objects.using(alias).get().former_logo == {}

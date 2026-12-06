@@ -6,7 +6,7 @@ strong grid: its eyebrow and heading on top, its content in rounded cards below,
 own classes only; the ws-* hooks are in apps/website/frontend/public/site.css.{% endcomment %}
 {% block body %}
 <body class="ws-modern text-break" data-ep-template="modern"{% if preview %} data-ep-preview{% endif %}>
-{% include "website/_topbar.html" with content=content body=body site_name=site_name login_url=login_url header_class="sticky-top ws-glass" brand_class="fw-bold text-wrap ws-display" logo_class="rounded-3" login_class="btn btn-outline-primary rounded-pill px-3" collapse_class="justify-content-md-end" menu_class="gap-md-1 me-md-3" link_class="fw-medium" only %}
+{% include "website/_topbar.html" with content=content body=body site_name=site_name logo_url=logo_url login_url=login_url header_class="sticky-top ws-glass" brand_class="fw-bold text-wrap ws-display" logo_class="rounded-3" login_class="btn btn-outline-primary rounded-pill px-3" collapse_class="justify-content-md-end" menu_class="gap-md-1 me-md-3" link_class="fw-medium" only %}
 <main>
   <section data-ep-section="hero" data-ep-hero="split" class="ws-hero">
     <div class="container">

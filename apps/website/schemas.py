@@ -20,6 +20,7 @@ from ninja import Field, Schema
 from pydantic import AfterValidator, ConfigDict, StringConstraints, field_validator, model_validator
 
 from apps.website import reviews
+from apps.website.logo import LogoFrom
 from apps.website.palettes import own_colours
 from base.allergens import AllergensOut
 from base.schemas.public_images import ImageType
@@ -178,10 +179,16 @@ class Theme(Strict):
 
 
 class TopbarSection(Strict):
-    """Always on the page: the logo, the business's name and «Log in» (to /auth/login)."""
+    """Always on the page: the business's logo (``apps.website.logo``), its name and «Log in» (to /auth/login)."""
 
     name: Text80 = Field("", description="The business's name, as the page shows it.")
-    logo: ImageRef | None = Field(None, description="The logo.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _logo_of_before(cls, data: object) -> object:
+        # The bar had a logo of its own: an editor opened before, a backup file or the code of before while an update
+        # migrates still send it, and the draft is kept without it rather than refused.
+        return {key: value for key, value in data.items() if key != "logo"} if isinstance(data, dict) else data
 
 
 class HeroSection(Strict):
@@ -296,7 +303,9 @@ class FooterSection(Strict):
 
 class Content(Strict):
     topbar: TopbarSection = Field(
-        default_factory=TopbarSection, description="The bar on top: the business's name and logo (always shown)."
+        default_factory=TopbarSection,
+        description="The bar on top: the business's name (always shown); its logo is the business's, uploaded in "
+        "Settings › Business.",
     )
     hero: HeroSection = Field(
         default_factory=HeroSection, description="The header: the big title, a tagline and a cover photo (always shown)."
@@ -425,6 +434,8 @@ class SiteOut(Schema):
     updated_at: datetime | None
     public_url: str = Field(description="The hub's public address, where the site is.")
     reviews: ReviewsStatusOut = Field(description="Whether Google's rating and reviews of the draft's place are there.")
+    logo_url: str = Field(description="The logo the page's top bar shows; empty = none.")
+    logo_from: LogoFrom = Field(description="business (Settings › Business), site (its own of before) or none.")
 
 
 class CategoryOut(Schema):
@@ -484,3 +495,4 @@ class PublicSiteOut(Schema):
     template: Template
     theme: Theme
     content: Content = Field(description="What visitors see; a hidden section comes empty.")
+    logo_url: str = Field(description="The logo the page's top bar shows; empty = none.")

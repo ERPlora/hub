@@ -25,6 +25,7 @@ passes it, and the public home keeps one page per day.
 import datetime as dt
 import math
 from html import escape
+from typing import NamedTuple
 from urllib.parse import quote
 
 from babel.numbers import format_decimal
@@ -49,6 +50,14 @@ WRITE_REVIEW_URL = "https://search.google.com/local/writereview?placeid="
 LOGIN_PATH = "auth/login"
 #: The longest review text a card shows; the whole text goes in its title.
 REVIEW_CHARS = 280
+
+
+class Brand(NamedTuple):
+    """The business the page is of: its name, for a bar that names nobody, and the logo its bar shows
+    (``apps.website.logo``; empty, none)."""
+
+    name: str
+    logo_url: str = ""
 
 
 def local_day(time_zone: str = "", now: dt.datetime | None = None) -> str:
@@ -79,7 +88,7 @@ def render_site(  # noqa: PLR0913
     content: dict,
     lang: str,
     *,
-    name: str,
+    brand: Brand,
     currency: str,
     catalog: dict | None = None,
     preview: bool = False,
@@ -89,8 +98,9 @@ def render_site(  # noqa: PLR0913
     canonical: str = "",
     chat_url: str = "",
 ) -> str:
-    """The page of ``template`` with ``theme`` and ``content`` in ``lang``, of the business that goes by ``name`` when
-    its bar names nobody (the one Settings › Business shows, or its address's slug when it has none, as a demo).
+    """The page of ``template`` with ``theme`` and ``content`` in ``lang``, of ``brand``: the business that goes by its
+    name when its bar names nobody (the one Settings › Business shows, or its address's slug when it has none, as a
+    demo), with its logo in the bar and as the page's icon.
 
     ``currency`` is the business's (ISO 4217), its catalog's prices'; ``catalog`` is the snapshot the catalog section paints; ``preview`` marks the editor's preview (not indexed,
     links inert, no refresh); ``today`` (``mon`` … ``sun``, :func:`local_day`) is marked in the opening hours;
@@ -108,7 +118,7 @@ def render_site(  # noqa: PLR0913
     valid_content = Content.model_validate(content or {})
     with translation.override(lang):
         body = _body(valid_content, catalog, currency, today, reviews, preview)
-        site_name = valid_content.topbar.name or name
+        site_name = valid_content.topbar.name or brand.name
         context = {
             "lang": lang,
             "template": template,
@@ -120,7 +130,8 @@ def render_site(  # noqa: PLR0913
             "site_name": site_name,
             # The letter on the header's gradient when there is no cover.
             "initial": site_name[:1].upper(),
-            "icon": _icon(valid_content, site_name, valid_theme),
+            "logo_url": brand.logo_url,
+            "icon": _icon(brand.logo_url, site_name, valid_theme),
             "content": valid_content,
             "body": body,
             "ctas": _calls_to_action(body),
@@ -129,12 +140,12 @@ def render_site(  # noqa: PLR0913
         return render_to_string(f"website/templates/{template}.html", context)
 
 
-def _icon(content: Content, site_name: str, theme: Theme) -> str:
+def _icon(logo_url: str, site_name: str, theme: Theme) -> str:
     """The page's own icon: the logo, or the name's initial on the palette's main colour (an SVG in a ``data:`` URL).
 
     Named so the browser never asks the hub for ``/favicon.ico``, which is no page of the website."""
-    if content.topbar.logo is not None and content.topbar.logo.url:
-        return content.topbar.logo.url
+    if logo_url:
+        return logo_url
     colours = resolve(theme.palette, theme.custom.model_dump() if theme.custom else None)["light"]
     svg = (
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"

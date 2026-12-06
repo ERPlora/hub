@@ -36,6 +36,9 @@ class Site(UUIDModel):
     #: Google's last good answer for the reviews section's place (``apps.website.reviews``): it stands in for the
     #: cache when it was flushed or Google fails, for 30 days at most.
     reviews_snapshot = models.JSONField(_("Google reviews"), default=dict, blank=True, db_default={})
+    #: The draft's logo of its own from before its bar took the business's (``apps.website.logo``), an upload's
+    #: ``{"id", "url"}``, shown while the business has none; the publication keeps its own as ``former_logo``.
+    former_logo = models.JSONField(_("former logo"), default=dict, blank=True, db_default={})
     #: Said with the app's context, like ``created_at`` of ``Image``: the site and its images are feminine in Spanish
     #: («actualizada el», like its «publicada el»), where Demo and Clientes, loaded before, say it masculine.
     updated_at = models.DateTimeField(pgettext_lazy("website", "updated at"), auto_now=True)

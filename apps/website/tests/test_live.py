@@ -1,4 +1,4 @@
-"""Live queries of the website app: the editor's site follows its saves and its publications."""
+"""Live queries of the website app: the editor's site follows its saves, its publications and the business's logo."""
 
 import json
 from pathlib import Path
@@ -13,10 +13,11 @@ from live.outbox import channel_for
 from psycopg.conninfo import make_conninfo
 
 from apps.website import events
+from base import events as base_events
 from apps.website.tests.conftest import HUB_DB_COMMITTED, A, B, ctx_for, full_content
 from base.tenancy.context import use_hub
 
-EVENTS_SOURCE = Path(events.__file__).read_text()
+EVENTS_SOURCE = Path(events.__file__).read_text() + Path(base_events.__file__).read_text()
 
 
 def website_queries():
@@ -27,13 +28,19 @@ def test_the_registry_is_valid():
     assert live_registry.check() == []
 
 
-def test_the_site_follows_its_saves_and_its_publications():
+def test_the_site_follows_its_saves_its_publications_and_the_business_logo():
+    # flow: WEBSITE-F01 — the bar's logo is the business's: uploading it in Settings › Business reaches the editor.
     assert website_queries() == {
-        "website.site.get": ["website.site.updated", "website.site.published", "website.site.unpublished"],
+        "website.site.get": [
+            "website.site.updated",
+            "website.site.published",
+            "website.site.unpublished",
+            "base.business.logo_changed",
+        ],
     }
 
 
-def test_every_event_is_a_literal_of_events_py():
+def test_every_event_is_a_literal_of_its_events_py():
     for on in website_queries().values():
         for event in on:
             assert f'"{event}"' in EVENTS_SOURCE, event

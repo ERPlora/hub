@@ -12,7 +12,7 @@ import pytest
 from django.utils import timezone
 
 from apps.website.palettes import PALETTES, resolve, rgb
-from apps.website.render import local_day, render_site, stars
+from apps.website.render import Brand, local_day, render_site, stars
 from apps.website.schemas import SECTIONS, TEMPLATES
 from apps.website.tests.conftest import (
     LONG_REVIEW,
@@ -52,6 +52,7 @@ def render(
     reviews=DEFAULT,
     currency="EUR",
     canonical="",
+    logo="",
 ) -> str:
     # A business in Spain (its prices in euros) unless a test says otherwise.
     return render_site(
@@ -59,7 +60,7 @@ def render(
         theme or THEME,
         full_content(gallery=gallery(), reviews={"place_ref": PLACE_ID}) if content is None else content,
         lang,
-        name="a",
+        brand=Brand("a", logo),
         currency=currency,
         catalog=catalog_snapshot() if catalog is None else catalog,
         preview=preview,
@@ -212,11 +213,18 @@ def test_the_draft_is_validated_again_before_painting():
 
 def test_the_images_are_the_uploads_urls():
     content = full_content(
-        topbar={"logo": {"id": str(uuid.uuid4()), "url": IMAGE_URL}},
         hero={"cover": {"id": str(uuid.uuid4()), "url": IMAGE_URL}},
         about={"image": {"id": str(uuid.uuid4()), "url": IMAGE_URL}},
     )
-    assert render(content=content).count(f'src="{IMAGE_URL}"') == 3
+    assert render(content=content).count(f'src="{IMAGE_URL}"') == 2
+
+
+def test_the_bar_paints_the_logo_it_is_given_never_one_the_content_still_names():
+    # flow: WEBSITE-F10 — the bar's logo is the business's (or the site's of before): a content kept by the code of
+    # before, with a logo of its own in the bar, paints the one it is given.
+    kept_before = full_content(topbar={"logo": {"id": str(uuid.uuid4()), "url": IMAGE_URL}})
+    assert f'src="{IMAGE_URL}"' not in render(content=kept_before)
+    assert render(content=kept_before, logo=GALLERY_URLS[0]).count(f'class="ws-logo') == 1
 
 
 def style_of(html: str) -> str:
@@ -288,14 +296,13 @@ ICON = re.compile(r'<link rel="icon" href="([^"]+)">')
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_the_page_names_its_own_icon_the_logo_when_there_is_one(template):
     # flow: WEBSITE-F10 — without one the browser asks the hub for /favicon.ico, which is no page of the website.
-    with_logo = full_content(topbar={"name": "Pepe", "logo": {"id": str(uuid.uuid4()), "url": IMAGE_URL}})
-    assert ICON.findall(render(template, content=with_logo)) == [IMAGE_URL]
+    assert ICON.findall(render(template, content=full_content(topbar={"name": "Pepe"}), logo=IMAGE_URL)) == [IMAGE_URL]
 
 
 def test_without_a_logo_the_icon_is_the_names_initial_on_the_palettes_colour():
     from urllib.parse import unquote
 
-    [icon] = ICON.findall(render(content=full_content(topbar={"name": "pepe", "logo": None})))
+    [icon] = ICON.findall(render(content=full_content(topbar={"name": "pepe"})))
     assert icon.startswith("data:image/svg+xml,")
     svg = unquote(icon.removeprefix("data:image/svg+xml,"))
     assert ">P</text>" in svg
@@ -305,7 +312,7 @@ def test_without_a_logo_the_icon_is_the_names_initial_on_the_palettes_colour():
 def test_an_initial_that_is_markup_is_written_as_text_in_the_icon():
     from urllib.parse import unquote
 
-    [icon] = ICON.findall(render(content=full_content(topbar={"name": "<b>&", "logo": None})))
+    [icon] = ICON.findall(render(content=full_content(topbar={"name": "<b>&"})))
     svg = unquote(icon.removeprefix("data:image/svg+xml,"))
     assert ">&lt;</text>" in svg
     assert "<b>" not in svg
@@ -440,8 +447,7 @@ def test_the_minimal_hero_stays_quiet():
 
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_the_top_bar_is_a_sticky_glass_bar_with_the_logo_and_an_outline_pill_to_log_in(template):
-    logo = {"id": str(uuid.uuid4()), "url": IMAGE_URL}
-    html = render(template, content=full_content(topbar={"logo": logo}))
+    html = render(template, logo=IMAGE_URL)
     header = re.search(r'<header[^>]*data-ep-section="topbar"[^>]*>.*?</header>', html, re.S).group(0)
     assert re.search(r'<header\b[^>]*\bclass="[^"]*\bsticky-top\b', header)
     assert "ws-glass" in header
