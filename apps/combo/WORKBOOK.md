@@ -34,6 +34,9 @@ Este módulo guarda el menú y dice lo que vale y cómo se factura; **Ventas** l
 cobra, **Inventario** baja el stock de cada plato y **Cocina** recibe cada plato en su estación. No es
 un descuento ni una variante, ni los extras de un plato (eso es Suplementos).
 
+Un menú también se puede **publicar en internet**: sale en la página de los menús del negocio, que cualquiera abre
+desde el móvil sin iniciar sesión y que enseña el menú tal como está en ese momento, sin depender de tener página web.
+
 ## Referencia adoptada
 
 Se adopta lo que hace el mercado:
@@ -56,6 +59,10 @@ Se adopta lo que hace el mercado:
   concreta como el precio de venta individual: [VATVAL03800](https://www.gov.uk/hmrc-internal-manuals/vat-valuation/vatval03800)).
 - Confirmar antes de borrar (Square, Odoo, Shopify): un menú, un plato o una elección se quitan con
   una pregunta antes.
+- La carta en el móvil del cliente, sin pedir desde ella: [Odoo — modo «QR menu»](https://www.odoo.com/documentation/18.0/applications/sales/point_of_sale/self_order.html)
+  enseña la carta a quien escanea el código, y [Square — QR code menu](https://squareup.com/us/en/point-of-sale/restaurants/features/qr-code-menu)
+  enseña platos, precios y fotos, y lo que se cambia en el panel se ve sin reimprimir el código. Se adopta una
+  dirección propia de los menús, que el negocio enciende menú a menú y que lee los menús al abrirse.
 
 ## Antes de empezar
 
@@ -110,6 +117,10 @@ se factura como entrega de bienes: su precio se repartirá entre los componentes
 por cada uno.». Debajo, si el menú todavía no sale en el TPV, otro aviso, «Todavía no sale en el TPV»,
 dice por qué, un motivo por línea.
 
+Debajo de los avisos, el interruptor «Publicar en internet» (COMBO-F16), que se guarda al tocarlo: encendido, dice
+debajo la dirección de la página de los menús, que se abre en otra pestaña, y, si el menú no sale en el TPV, «No se ve
+en la página mientras no salga en el TPV.». Sin permiso de gestión se ve, pero no se puede mover.
+
 Después, la sección «Platos», los pasos del menú (primero, segundo, postre, bebida) en el orden en que se
 preguntan, con una tarjeta por plato, en orden: nombre, su regla
 («Obligatorio · elige 1 · hasta 1 · sin repetir») y, con permiso de gestión, el asa de arrastre,
@@ -126,6 +137,12 @@ Al final, el formulario «Añadir un plato» (Nombre del plato, «Elecciones mí
 máximas», la casilla «Se puede elegir la misma opción más de una vez» y «Guardar»), que pasa a
 «Plato · {nombre}» al editar uno.
 
+### Página de los menús
+La que ve el cliente en su móvil, sin iniciar sesión, en `/p/<negocio>/menu` de la dirección del negocio
+(`https://bar-pepe.erplora.com/p/bar-pepe/menu`): el logo y el nombre del negocio con «Nuestros menús» y, debajo, cada
+menú publicado que el TPV ofrece ahora, con su foto, su nombre, su precio cerrado y sus platos con lo que se puede
+elegir hoy (COMBO-F17). No tiene menú lateral ni barra de la app: solo los menús.
+
 ## Estados de cada pantalla
 
 | Estado | Qué ve la persona |
@@ -137,6 +154,7 @@ máximas», la casilla «Se puede elegir la misma opción más de una vez» y «
 | Ya no existe | Si el menú se retira mientras su constructor está abierto (aquí o en otro dispositivo), el constructor se vacía y dice «Este menú ya no existe» («Se ha retirado, quizá desde otro dispositivo.»); la flecha atrás de la barra vuelve a Menús. |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
+| Página de los menús | Cargando: «Cargando los menús…». Sin ningún menú publicado: «Esta página no existe», como una dirección que el negocio no tiene. Con menús publicados pero ninguno a la venta ahora: «Ahora mismo no hay ningún menú a la venta.». Si no se pueden leer: «No se han podido cargar los menús.», con el motivo y «Reintentar». |
 
 ## Cambios sin guardar en Android
 
@@ -163,6 +181,8 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | COMBO-F13 | Cuando un producto deja el catálogo | hecho |
 | COMBO-F14 | La foto del menú | hecho |
 | COMBO-F15 | Recuperar los menús, sus platos y sus elecciones desde una copia aparte | hecho |
+| COMBO-F16 | Publicar un menú en internet | hecho |
+| COMBO-F17 | Ver los menús publicados desde el móvil, sin sesión | hecho |
 
 ### COMBO-F01 Consultar y buscar los menús
 Estado: hecho
@@ -534,7 +554,8 @@ Pasos:
    vuelve como uno nuevo, creado como lo crea la pantalla de Menús (COMBO-F02): con su nombre, su nombre de cocina, su
    precio cerrado, cómo se vende (en el local o para llevar), su categoría fiscal, su orden y a la venta o no, como
    estaba, y con la imagen de la librería que tenía (COMBO-F14). Su foto propia no vuelve: se borró al retirarlo, y la
-   copia es de la base de datos, no de los ficheros.
+   copia es de la base de datos, no de los ficheros. Vuelve sin publicar en internet, como nace un menú nuevo
+   (COMBO-F16): enseñarlo otra vez a los clientes lo decide el negocio.
 3. Después, cada plato que la copia tiene y su menú ya no (el menú acaba de volver, o el negocio retiró el plato,
    COMBO-F05) se vuelve a añadir a su menú como lo añade el constructor: con su nombre, sus elecciones mínimas y máximas
    y si se puede repetir la misma, al final del menú y en el orden que tenía en la copia.
@@ -569,7 +590,55 @@ desactivado o que ya no se vende por unidades (`combo.product_inactive`, `combo.
 (`combo.too_many_options`). El producto que hizo una recuperación se reconoce por su SKU la hiciera esta u otra anterior:
 pedida otra vez desde una copia anterior, le vuelve a ofrecer en sus platos las elecciones que el negocio le quitó
 después, como todo lo que ya no tiene.
-Implicados: BASE-F114, INVENTORY-F01, INVENTORY-F34, COMBO-F02, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F12, COMBO-F13, COMBO-F14
+Implicados: BASE-F114, INVENTORY-F01, INVENTORY-F34, COMBO-F02, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F12, COMBO-F13, COMBO-F14, COMBO-F16
+
+### COMBO-F16 Publicar un menú en internet
+Estado: hecho
+Actor: propietario, administrador, responsable, asistente
+Pantalla: Constructor del menú
+Pasos:
+1. Abre el menú (toca su fila en Menús).
+2. Activa «Publicar en internet». Se guarda al momento, sin pulsar «Guardar».
+3. Debajo del interruptor sale la dirección de la página de los menús del negocio
+   (`https://bar-pepe.erplora.com/p/bar-pepe/menu`); tócala para ver en otra pestaña lo que ve el cliente
+   (COMBO-F17). Es la misma para todos los menús: cada menú publicado sale en ella.
+4. Para dejar de enseñarlo, desactiva el interruptor: deja de salir en la página en cuanto se vuelve a abrir. Sin
+   ningún menú publicado, la dirección responde como una página que no existe.
+5. Por el asistente, «publica el menú del día en la web» o «quita el menú infantil de internet» sale en una tarjeta de
+   un solo toque, como el interruptor: «Cambiar en Menús y combos» con el menú y cómo queda «Publicado en internet», y
+   se confirma con «Ejecutar», sin escribir nada.
+Entra: el menú (por id o por nombre) y si queda publicado.
+Sale: el menú cambiado (avisa: menú cambiado). Un menú nuevo nace sin publicar.
+Si falla: el interruptor vuelve a como estaba y el motivo sale debajo («Ese menú no existe en este negocio.» si otro lo
+retiró). Un menú publicado que el TPV no ofrece (no está a la venta, o el aviso «Todavía no sale en el TPV» dice qué le
+falta) tampoco sale en la página, y debajo del interruptor se lee «No se ve en la página mientras no salga en el
+TPV.». Sin permiso de gestión, el interruptor se ve pero no se puede mover, y por el asistente no se ofrece. Por el
+asistente, un nombre que vale para varios menús o para ninguno no saca tarjeta.
+Implicados: COMBO-F03, COMBO-F04, COMBO-F17
+
+### COMBO-F17 Ver los menús publicados desde el móvil, sin sesión
+Estado: hecho
+Actor: cliente (sin sesión)
+Pantalla: Página de los menús
+Pasos:
+1. El cliente abre la dirección de los menús (`/p/<negocio>/menu`) desde un enlace, sin iniciar sesión.
+2. Arriba, el logo y el nombre del negocio con «Nuestros menús». Debajo, cada menú publicado que el TPV ofrece ahora,
+   en el orden de la lista de menús: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y
+   cada plato («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si
+   lo tiene («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»).
+3. La página lee los menús al abrirse: un plato que se agota, un precio que cambia o un menú que se quita de la venta
+   se ve al volver a abrirla, sin publicar nada otra vez.
+4. Los textos de la página salen en el idioma del cliente (español o inglés); los nombres de los menús, de los platos y
+   de los productos, como los escribió el negocio.
+Entra: los menús publicados, tal como el TPV los ofrece (COMBO-F07): a la venta, que se pueden completar y con sus
+elecciones disponibles; el nombre y el logo del negocio.
+Sale: nada; solo lee.
+Si falla: sin ningún menú publicado, o con Menús y combos apagada, la dirección responde como una página que no
+existe («Esta página no existe»). Con menús publicados pero ninguno a la venta ahora: «Ahora mismo no hay ningún menú
+a la venta.». Si no se pueden leer los menús: «No se han podido cargar los menús.», con el motivo y «Reintentar». Lo
+que es del equipo no sale nunca: el nombre de cocina, el tipo de IVA, cómo se factura, las elecciones agotadas o que
+ya no se venden y los menús sin publicar. La dirección de otro negocio no enseña nada de este.
+Implicados: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
 
 ## Servicios: lo que entra y lo que sale
 
@@ -611,7 +680,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Los menús, con búsqueda, filtros y orden, en páginas de hasta 100 (en vivo) | ver | F01 | `combo.combo.list` |
-| Un menú con sus platos y sus elecciones, si sale en el TPV y por qué no (en vivo) | ver | F05, F06, F12, F13 | `combo.combo.get` |
+| Un menú con sus platos y sus elecciones, si sale en el TPV y por qué no, y la dirección de la página de los menús (en vivo) | ver | F05, F06, F12, F13, F16 | `combo.combo.get` |
 | Una elección de un menú, por su id: solo para nombrar el plato en la tarjeta del asistente (SALE-F20, BASE-F97) | ver | F06 | `combo.option.get` |
 | Un plato de un menú con sus elecciones, por su id o por su nombre dentro del menú: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F05, F06 | `combo.group.get` |
 | Lo que nombra una elección nueva, antes de la tarjeta del asistente que la añade: el plato, con su menú, y el producto de Inventario; si alguno no existe o vale para varios, no sale tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `combo.option.check` |
@@ -619,6 +688,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | El catálogo de menús del TPV: los que se pueden vender, con sus platos y sus elecciones disponibles (en vivo) | ver | F07 | `combo.combo.for_sale` |
 | La línea de un menú con lo elegido: importe, componentes y reparto fiscal | ver | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Hasta cinco imágenes de la librería para la foto de un menú, por su nombre; no pone ninguna | ver | F14 | `combo.combo.suggest_image` |
+| La página de los menús: el nombre y el logo del negocio y los menús publicados que el TPV ofrece, con sus platos y sus elecciones disponibles; sin ningún menú publicado, 404 como una página que no existe. No es herramienta del asistente ni tiene ruta en la API: la pide la página, por la puerta pública | cualquiera, sin sesión | F17 | `combo.public.menu` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -627,6 +697,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Crea un menú | gestionar | F02 | `combo.combo.create` |
 | Cambia un menú (solo lo enviado) | gestionar | F03 | `combo.combo.update` |
 | Pone un menú a la venta o lo quita del TPV, sin cambiar nada más | gestionar | F03 | `combo.combo.set_active` |
+| Publica un menú en la página de los menús o lo quita de ella, sin cambiar nada más | gestionar | F16 | `combo.combo.set_published` |
 | Retira un menú con sus platos y elecciones | gestionar | F04 | `combo.combo.delete` |
 | Añade un plato (al final) | gestionar | F05 | `combo.group.create` |
 | Cambia un plato (solo lo enviado) | gestionar | F05 | `combo.group.update` |
@@ -646,7 +717,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Aviso | Cuándo | Qué lleva | Servicio |
 |---|---|---|---|
 | Menú nuevo | Crear un menú (o al recuperarlo desde una copia aparte) | `id`, `name` | `combo.combo.created` |
-| Menú cambiado | Guardar con algún cambio | `id`, `name` | `combo.combo.updated` |
+| Menú cambiado | Guardar con algún cambio, también publicarlo o dejar de publicarlo | `id`, `name` | `combo.combo.updated` |
 | Menú retirado | Retirar | `id`, `name` | `combo.combo.deleted` |
 | Plato nuevo, cambiado o retirado | Crear (o recuperarlo desde una copia aparte), guardar con cambios o retirar un plato | `id`, `combo_id` | `combo.group.created`, `.updated`, `.deleted` |
 | Platos reordenados | Cambiar el orden | `combo_id` | `combo.group.reordered` |
@@ -724,7 +795,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 | Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
 |---|---|---|---|---|---|
 | Ver los menús, el catálogo del TPV y calcular una línea de menú | sí | sí | sí | sí | `combo.view` |
-| Crear, cambiar, ordenar y retirar menús, platos y elecciones, y la foto de un menú | sí | sí | sí | no | `combo.manage` |
+| Crear, cambiar, ordenar y retirar menús, platos y elecciones, la foto de un menú y publicarlo en internet | sí | sí | sí | no | `combo.manage` |
+| Abrir la página de los menús: la tiene cualquiera que la abra, sin sesión, y nada más | sí | sí | sí | no | `combo.public` |
 
 ## Para quien lo mantiene
 
@@ -802,7 +874,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   (`ai=INTERNAL`, sin API): dos que solo nombran un registro en la tarjeta del asistente, `combo.option.get` (hub#561) y
   `combo.group.get` (hub#669), y dos que comprueban antes de su tarjeta lo que nombra una elección nueva,
   `combo.option.check` y `combo.option.bulk_check` (hub#2213); el modelo lee los platos y las elecciones con su menú.
-- **Asks del asistente** (hub#1091): las 19 herramientas dicen lo que una persona escribe para pedir cada una, en `en`
+- **Asks del asistente** (hub#1091): las 20 herramientas dicen lo que una persona escribe para pedir cada una, en `en`
   y `es` (`combo` está en `LIVE_ASSISTANT_ASKS_REQUIRED` y `base/tests/test_assistant_asks.py` exige que cada frase
   traiga su herramienta entre las diez primeras, por rol). Sin ellos, «ordena las opciones de…» ofrecía antes cambiar el
   menú, la elección o una impresora que reordenar, y el modelo borraba las elecciones y las creaba de nuevo.
@@ -853,6 +925,19 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   `base/tests/test_assistant_yes_for_its_card.py`). Las listas
   cerradas de sus escrituras (cómo se vende el menú) ya llevan su etiqueta en `en` + `es` por los `choices` del
   modelo.
+- **La página de los menús** (F16, F17): `Combo.is_published` (migración `0004_combo_is_published`, falso de partida y
+  con `db_default`, para que un proceso con el código anterior siga creando menús) lo cambia `combo.combo.set_published`,
+  que es `combo.combo.update` con ese dato solo, como `set_active`: mismas reglas y mismo aviso, riesgo normal y tarjeta
+  de un toque. La página la da la puerta pública de `base` (`base/public_door.py`): `public_pages = {"menu":
+  "combo.public"}` en `apps.py`, y quien la abre tiene `combo.public` y nada más. La puerta sirve siempre el mismo HTML
+  y su lectura, `combo.public.menu` (`queries/public.py`, `ai=INTERNAL`, sin ruta), responde 404 `not_found` sin ningún
+  menú publicado: la página pinta entonces «Esta página no existe». Los menús salen con la misma regla que el catálogo
+  del TPV (`queries.till.sale_row` y `offers.blockers`): a la venta, que se pueden completar y solo las elecciones
+  ofrecidas. `combo.combo.get` añade `page_url`, la dirección de la página con el host por el que llegó la petición
+  (`base.qr.public_url`, como Chat y Pedidos online). La publicación no viaja en una exportación del negocio
+  (`blueprint.MENU_FIELDS`) ni vuelve desde una copia aparte (`queries.recovery.COMBO_FIELDS`): esos menús nacen sin
+  publicar. Pruebas: `tests/test_publishing.py`, `tests/test_queries_public.py` y, en el navegador,
+  `tests/e2e/combo-public-menu.spec.ts`.
 - El admin de Django del Hub tiene **CRUD completo** sobre los tres modelos (PLAN §17); una
   escritura cruda del admin no deja aviso.
 - Tenencia: el ámbito es la primera parte del Host y cada negocio tiene su propia BD: los datos de `a` no se ven en `b`.
@@ -865,7 +950,10 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 ## Cómo son las páginas (para quien lo mantiene)
 
 - `frontend/routes.ts`: `/combo/menus` (lista) y `/combo/menus/:id` (constructor). Una sola entrada de
-  menú, sin pestañas.
+  menú, sin pestañas. La página de los menús, `/p/:slug/menu` (`pages/PublicMenuPage.vue`, sin sesión ni marco de la
+  app), llama por la puerta pública (`base/frontend/lib/public-door.ts`) y escribe los importes con la moneda que trae
+  su HTML; cada menú es `components/PublicMenuCard.vue`, con `AllergenRow` de `@erplora/ui`. El interruptor del
+  constructor es `components/PublishSwitch.vue`.
 - Lista en vivo con `useLiveList` + `useServerTable` (orden `sort` + `dir`), filtros de columna de
   `DataTable`; el constructor sigue `combo.combo.get` en vivo; escrituras con `useCommand`.
 - Formularios: `FormModal` para el menú; el plato y la elección se editan dentro del constructor.
