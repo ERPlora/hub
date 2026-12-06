@@ -2212,7 +2212,7 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
-  1. En la fila del dispositivo, pulsa «Ponerle nombre».
+  1. En la fila del dispositivo, pulsa el icono «Ponerle nombre».
   2. Debajo sale un campo: «Ponle el nombre del sitio: Barra, Cocina, Portátil del despacho» (hasta 60
      caracteres).
   3. Escribe y pulsa «Guardar» (o «Dejarlo» para cerrar). La fila pasa a titularse con ese nombre.
