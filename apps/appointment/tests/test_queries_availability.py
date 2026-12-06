@@ -354,3 +354,13 @@ def test_whether_a_time_can_be_booked_counts_the_processing_time(salon):
     assert run("appointment.availability.check", {**asked, "start": wall(MONDAY, "10:15")}).available
     clash = run("appointment.availability.check", {**asked, "start": wall(MONDAY, "10:30")})
     assert (clash.code, [item.number for item in clash.conflicts]) == ("overlap", ["APT-TEST-0001"])
+
+
+def test_whether_a_colour_can_be_booked_counts_its_own_processing_time(salon):
+    make_settings(allow_overlapping=False)
+    make_day(0, ("09:00", "13:00"))
+    with_processing(salon.colour, 30, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:15"))
+    asked = {"services": ["Colour"], "staff": "Ana"}
+    assert run("appointment.availability.check", {**asked, "start": wall(MONDAY, "10:00")}).available
+    assert run("appointment.availability.check", {**asked, "start": wall(MONDAY, "09:45")}).code == "overlap"

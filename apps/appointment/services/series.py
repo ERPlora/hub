@@ -132,8 +132,7 @@ def _book_window(
             occurrence=day,
             settings=settings,
         )
-        booked = engine.Period(start, end, id=appointment.id, margin=keeps.margin, processing=keeps.processing)
-        agenda = replace(agenda, busy=[*agenda.busy, booked])
+        agenda = replace(agenda, busy=[*agenda.busy, engine.Period(start, end, id=appointment.id, margin=agenda.margin)])
         report["booked"] += 1
     return report
 
