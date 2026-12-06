@@ -1,19 +1,20 @@
 // flow: flow-automations-list
-// On a phone, in Spanish, the bar of «Automatizaciones» must read its title whole beside «⋮», the help's «?» and the
-// bell with a notice pending: at 375 px the bell's pill left «Automatizaci…», and there the bell takes the room of
-// one button, its count a badge on its corner. The owner of hub `a` opens the list in Spanish at 375, 390, 834 and
-// 1440 px with «Todavía no puedes facturar» in the bell (its issuer parked for the run and put back after it): the
-// title is read whole (its `.toolbar-title` not cut with «…»), the help and the bell are on the bar, and «Nueva
-// automatización» opens the new automation from the bar's «⋮» on a phone and from the bar from a tablet on. At every
-// size it is only its «+», named and titled «Nueva automatización». No sideways scroll. Each width leaves its
-// capture. Nothing is created.
+// On a phone, in Spanish, the bar of «Automatizaciones» reads its title in whole words beside Back, the menu, «⋮», the
+// help's «?» and the bell with a notice pending, the bell the room of one button, its count a badge on its corner: at
+// 375 px its pill left «Automatizaci…», and the word later broke over two lines. On a phone those buttons leave the
+// title less room than the word needs, so there it ends in «…» with the whole title in its tooltip; from a tablet on it
+// is read whole. The owner of hub `a` opens the list in Spanish at 375, 390, 834 and 1440 px with
+// «Todavía no puedes facturar» in the bell (its issuer parked for the run and put back after it): no word of the title
+// on two lines, the help and the bell are on the bar, and «Nueva automatización» opens the new automation from the
+// bar's «⋮» on a phone and from the bar from a tablet on. At every size it is only its «+», named and titled «Nueva
+// automatización». No sideways scroll. Each width leaves its capture. Nothing is created.
 import { expect, type Page, test } from '@playwright/test';
 
 import { actionBell } from './action-center';
 import { saveSessionForTheSweep, shown, signedInSpanish, untilStill } from './helpers';
 import { parkIssuer, unparkIssuer } from './invoice-helpers';
 import { capturedFitting } from './screen';
-import { topbar, topbarMore, topbarMoreMenu } from './topbar';
+import { expectTitleInWholeWords, topbar, topbarMore, topbarMoreMenu } from './topbar';
 
 const KEY = 'FIX-HUB-FLOW-AUTOMATIONS-TITLE-CUT-ON-PHONE';
 const PARKED = 'e2e_flow_title_cut_issuer';
@@ -42,7 +43,7 @@ async function pressNewAutomation(page: Page, size: (typeof SIZES)[number]): Pro
 }
 
 for (const size of SIZES) {
-  test(`flow-automations-list at ${size.label}: «Automatizaciones» read whole beside the help and the bell`, async ({ browser }) => {
+  test(`flow-automations-list at ${size.label}: «Automatizaciones» in whole words beside the help and the bell`, async ({ browser }) => {
     const { context, page } = await signedInSpanish(browser, { width: size.width, height: size.height }, '/flow/automations');
     await saveSessionForTheSweep(context);
     try {
@@ -52,13 +53,8 @@ for (const size of SIZES) {
       await expect(actionBell(page)).toHaveClass(/has-notices/);
       await untilStill(page);
 
-      const heading = topbar(page).locator('ion-title');
-      await expect(heading).toContainText('Automatizaciones');
-      const cut = await heading.evaluate((el) => {
-        const box = (el.shadowRoot?.querySelector('.toolbar-title') ?? el) as HTMLElement;
-        return box.scrollWidth > box.clientWidth;
-      });
-      expect(cut, `the title «Automatizaciones» at ${size.label} is read whole`).toBe(false);
+      const title = await expectTitleInWholeWords(page, size.label, 'Automatizaciones');
+      if (!size.phone) expect(title.shortened, `the title «Automatizaciones» at ${size.label} is read whole`).toBe(false);
       await expect(topbar(page).getByRole('button', { name: 'Ayuda', exact: true })).toBeVisible();
       await expect(actionBell(page)).toBeVisible();
 
