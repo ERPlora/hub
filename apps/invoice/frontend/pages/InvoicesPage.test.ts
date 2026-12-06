@@ -28,7 +28,7 @@ import source from './InvoicesPage.vue?raw';
 import { row } from '../__tests__/invoice-row';
 import { EMPTY, OP, PAGE, setup } from '../__tests__/invoices-page';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutTables } from '../../../../frontend/testing/table-box';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -365,6 +365,14 @@ describe('InvoicesPage: a narrower list', () => {
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total', 'Status']);
     expect(Object.keys(await openRow(s.wrapper, PAGE.rows[0].id))).toEqual(['Customer', 'Date', 'Type']);
+  });
+
+  it('on a phone keeps the number and the total; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total']);
+    expect(Object.keys(await openRow(s.wrapper, PAGE.rows[0].id))).toEqual(['Customer', 'Status', 'Date', 'Type']);
   });
 
   it('on a tablet, the type and then the date wait under the row first', async () => {

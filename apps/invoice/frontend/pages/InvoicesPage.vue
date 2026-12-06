@@ -81,8 +81,7 @@ const filterErrors = computed<Record<string, string>>(() => ({
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 
 const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
-  // A whole «FACT-2026-000002»: cut, two invoices read the same.
-  { key: 'number', label: t('invoice.list.columns.number'), sortable: true, minWidth: '10rem' },
+  { key: 'number', label: t('invoice.list.columns.number'), sortable: true },
   { key: 'customer_name', label: t('invoice.list.columns.customer'), sortable: true, priority: 3, format: dash, minWidth: '12rem' },
   {
     key: 'total_amount',

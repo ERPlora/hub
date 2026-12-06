@@ -49,8 +49,7 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
-  // A whole «PRE-2026-000002»: cut, two quotes read the same.
-  { key: 'number', label: t('invoice.quotes.list.columns.number'), sortable: true, minWidth: '10rem' },
+  { key: 'number', label: t('invoice.quotes.list.columns.number'), sortable: true },
   { key: 'customer_name', label: t('invoice.quotes.list.columns.customer'), sortable: true, priority: 3, minWidth: '12rem' },
   {
     key: 'total_amount',
