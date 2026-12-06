@@ -767,7 +767,7 @@ Steps:
    "Number" and the "Reason" and, in "What will happen", the rectifying invoice about to be born: the "Type of rectifying invoice" by its name, never by its code alone
    ("Rectifying invoice: other causes (R4)"; also when the assistant asks for it when rectifying), the series' "Next number"
    (not reserved either) and the "Tax base", the "Tax" and the "Total", negative, in the business's
-   currency. Type "CONFIRM" and tap "Run". That same rectifying invoice is issued, in your name, just as
+   currency. Type "CONFIRM" and tap "Run it". That same rectifying invoice is issued, in your name, just as
    from the window: in **Invoices** the original shows "Cancelled" and there is a new "Rectifying" dated
    today.
 6. If you tap "Cancel", nothing is issued: the invoice stays "Issued" and the assistant says it was not
@@ -1065,7 +1065,7 @@ Steps:
 2. Confirm in "Mark FACT-2026-000001 as paid?" ("The payment is recorded with the current date and time.") with
    "Mark as paid", or go back with "Cancel".
 3. The invoice becomes "Paid" and the detail shows "Paid on" with the date and the time.
-4. With the assistant, "Run this action?" comes with the invoice by its number; tap "Run" and it becomes
+4. With the assistant, "Run this action?" comes with the invoice by its number; tap "Run it" and it becomes
    "Paid" as from the screen, or "Cancel" and nothing changes.
 In: the chosen invoice.
 Out: the status "Paid" and the payment date (announces `invoice.invoice.paid`). No amount changes and the

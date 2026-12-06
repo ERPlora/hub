@@ -27,6 +27,8 @@ BIRTHDAY = [
     {"description": "Alquiler del salón", "quantity": "1", "unit_price": 12397, "tax_rate": "21"},
 ]
 HOUR = [{"description": "Montaje", "quantity": "1", "unit_price": 10000, "tax_rate": "21"}]
+# One cent over the 3,000 € a ticket goes up to.
+OVER_THE_TICKET_LIMIT = [{"description": "Curso", "quantity": "1", "unit_price": 247935, "tax_rate": "21"}]
 
 
 def preview_of(arguments: dict, language: str = "es", ctx=None) -> list[dict]:
@@ -170,6 +172,7 @@ def test_another_invoice_issued_after_the_card_takes_its_number_and_the_yes_show
         ({"lines": HOUR, "series_code": "TICKET", "withholding_rate": 15}, "invoice.withholding_on_ticket"),
         ({"lines": HOUR, "issue_date": "2999-01-01", **RECIPIENT}, "invoice.issue_date_in_future"),
         ({"lines": HOUR, "series_code": "RECT", **RECIPIENT}, "invoice.series_not_issuable"),
+        ({"lines": OVER_THE_TICKET_LIMIT, "series_code": "TICKET"}, "invoice.ticket_over_limit"),
     ],
 )
 def test_what_issuing_would_refuse_shows_no_card_and_the_model_hears_why(issuer, arguments, code):
