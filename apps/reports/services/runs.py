@@ -54,6 +54,8 @@ class _Ready:
     told: str = ""
     #: The request and the code of the block a change rewrites.
     before: tuple[str, str] | None = None
+    #: The sources the block reads: those asked for a new block, its own for a change; none when they no longer read.
+    sources: tuple[SourceIn, ...] = ()
 
 
 @operation(
@@ -75,8 +77,8 @@ def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
     chat (``for_call``), writing its code counts in the message the chat already spent."""
     ready = outbound.apart(_ready_to_ask, ctx, data)
     code, outcome = _written(ctx, data, ready)
-    asked = {**data.model_dump(include={"request", "sources"}), "code": code}
-    block = outbound.apart(_keep, ctx, {"report_id": data.report_id, "block_id": data.block_id, "asked": asked, "outcome": outcome})
+    record = {"report_id": data.report_id, "block_id": data.block_id, "asked": _asked(data, ready, code), "outcome": outcome}
+    block = outbound.apart(_keep, ctx, record)
     return {**block, "told": assistant.told(block)}
 
 
@@ -100,16 +102,28 @@ def recalculate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
 
 
 def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
+    """What asking for ``data`` reads: a change reads the block's own sources, never others the chat names for it."""
     report = find_report(hub_user_of(ctx), data.report_id)
-    before = None
+    asked, before = data.sources, None
     if data.block_id is not None:
         block = report.blocks.filter(pk=data.block_id).first()
         if block is None:
             raise NotFound(BLOCK_NOT_FOUND)
-        before = (block.request, block.code)
-    ready = _read(ctx, report, data.sources)
-    told = "; ".join(_told_of(ctx, sources.narrowed(item, report.sources)) for item in data.sources)
-    return dataclasses.replace(ready, told=told, before=before)
+        asked, before = _sources_of(block), (block.request, block.code)
+        if asked is None:
+            return _Ready(_tenant(ctx), {}, [], _no_longer_read(), before=before)
+    ready = _read(ctx, report, asked)
+    told = "; ".join(_told_of(ctx, sources.narrowed(item, report.sources)) for item in asked)
+    return dataclasses.replace(ready, told=told, before=before, sources=tuple(asked))
+
+
+def _asked(data: BlockRunIn, ready: _Ready, code: str) -> dict | None:
+    """The block asked for, as it is kept: a change keeps its title, unless the person asked for a new one, and its
+    sources. A block whose sources no longer read keeps what it was."""
+    if not ready.sources:
+        return None
+    title = data.title or (ready.before[0] if ready.before else data.request)
+    return {"request": title, "sources": [item.model_dump() for item in ready.sources], "code": code}
 
 
 def _told_of(ctx: OperationContext, asked: SourceIn) -> str:
@@ -132,12 +146,22 @@ def _written(ctx: OperationContext, data: BlockRunIn, ready: _Ready) -> tuple[st
 
 def _ready_again(ctx: OperationContext, block_id) -> tuple[str, object, _Ready]:
     block = find_block(hub_user_of(ctx), block_id)
-    try:
-        asked = [SourceIn.model_validate(item) for item in block.sources]
-    except pydantic.ValidationError:
-        refused = sources.SourceRefused("source_unavailable", gettext(CHANGED))
-        return block.code, block.report_id, _Ready(_tenant(ctx), {}, [], refused)
+    asked = _sources_of(block)
+    if asked is None:
+        return block.code, block.report_id, _Ready(_tenant(ctx), {}, [], _no_longer_read())
     return block.code, block.report_id, _read(ctx, block.report, asked)
+
+
+def _sources_of(block) -> list[SourceIn] | None:
+    """The sources ``block`` reads, as it keeps them; none when their lists no longer take them."""
+    try:
+        return [SourceIn.model_validate(item) for item in block.sources]
+    except pydantic.ValidationError:
+        return None
+
+
+def _no_longer_read() -> sources.SourceRefused:
+    return sources.SourceRefused("source_unavailable", gettext(CHANGED))
 
 
 def _read(ctx: OperationContext, report: Report, asked: list[SourceIn]) -> _Ready:

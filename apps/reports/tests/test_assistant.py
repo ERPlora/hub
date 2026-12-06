@@ -10,6 +10,7 @@ from live.context import OperationContext
 
 from apps.reports import assistant
 from apps.reports.models import Report
+from base.assistant import page_tools
 from base.schemas.assistant import AssistantPageToolIn
 
 from .conftest import HUB_DB, A, ctx_for
@@ -57,6 +58,19 @@ def test_every_request_of_the_notebook_is_a_block_never_an_answer_in_words_or_fr
     description = tools()["run_block"]["description"]
     assert "Every request" in description and "even when another of your tools could answer it" in description
     assert "never answer it with text alone" in description
+
+
+def test_a_change_keeps_the_block_s_title_and_data_and_a_new_title_comes_only_when_the_person_asks_for_one():
+    run = tools()["run_block"]
+    title = run["parameters"]["properties"]["title"]
+    assert "title" not in run["parameters"]["required"] and "rename" in title["description"]
+    assert "keeps its title, its data" in run["description"] and "only the change" in run["description"]
+
+
+def test_a_request_the_notebook_offers_its_tools_for_is_answered_with_them_alone():
+    """The Hub's own tools stay out of that turn: a question its sales figures could answer in words is a block too."""
+    offered = [AssistantPageToolIn.model_validate(tool) for tool in tools().values()]
+    assert page_tools.alone(offered) and page_tools.alone(offered[-1:])
 
 
 def test_run_block_takes_the_words_and_the_sources_never_a_code_nor_a_title_for_the_model():

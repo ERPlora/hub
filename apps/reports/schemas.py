@@ -91,9 +91,13 @@ class BlockAskIn(Schema):
 
     block_id: UUID | None = Field(None, description="The block to change; leave it out for a new block.")
     request: Request = Field(
-        description="What the block answers, in the person's words and language, as its title (with the change asked)."
+        description="What the block answers, in the person's words and language, as its title; for a change, only the "
+        "change asked."
     )
     sources: list[SourceIn] = Field(min_length=1, max_length=MAX_SOURCES)
+    title: Request | None = Field(
+        None, description="A new title for the block changed, only when the person asks to rename it; else it keeps its own."
+    )
 
 
 class ForCallIn(Schema):
