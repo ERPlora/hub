@@ -10,7 +10,11 @@
 // ui's Vitest (`DataTable.filters.test.ts` and `DataTable.visual.test.ts`); this spec measures the panel and the sheet.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, login, record, shot, shown, untilStill } from './helpers';
+import { record, shot } from './captures';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
+import { untilStill } from './still';
 
 const KEY = 'FIX-UI-DATATABLE-RANGE-FILTER-LABELS';
 

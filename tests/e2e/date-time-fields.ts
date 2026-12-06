@@ -4,7 +4,7 @@
 // a field that is not required. The field then shows the value in the app's language.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { settled } from './helpers';
+import { settled } from './still';
 
 /** Opens the picker of `field`: the ion-datetime of the popover it presents (Ionic hides the inline popovers that are
  *  not presented), once ready (before, the calendar does not move to another month). */

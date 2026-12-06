@@ -163,7 +163,7 @@ describe('unkept', () => {
   });
 
   it('leaves alone a spec that does not drive the inbox', () => {
-    expect(unkept('x.spec.ts', "import { A } from './helpers'; test.afterAll(() => cleanUp());")).toEqual([]);
+    expect(unkept('x.spec.ts', "import { A } from './stack'; test.afterAll(() => cleanUp());")).toEqual([]);
   });
 
   it('and unrestored wants the restore of a scope that keeps it', () => {

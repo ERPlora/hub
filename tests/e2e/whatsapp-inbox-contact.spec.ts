@@ -7,9 +7,12 @@
 // deleted after it.
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { signedIn } from './flow-helpers';
-import { A, api, capture, EMPLOYEE, shown } from './helpers';
-import { FLOW_VIEWPORTS } from './service-helpers';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, receive, restorePhoto } from './whatsapp-helpers';
 
 const NAME = `${PREFIX}Ana ${Date.now().toString(36)}`;

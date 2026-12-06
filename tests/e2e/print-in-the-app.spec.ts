@@ -7,7 +7,11 @@
 // The business's printers are switched off for the run and back on after it; what it makes is deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { issueByHand, openInvoice } from './invoice-helpers';
 import { freshSession } from './cash-session-helpers';
 import { type Product } from './inventory-helpers';

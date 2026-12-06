@@ -7,7 +7,11 @@
 // deleted after the file (`afterAll`).
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, shot, shown, THREE_SIZES as FILTER_VIEWPORTS } from './helpers';
+import { shot } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { shown, THREE_SIZES as FILTER_VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { THREE_SIZES_TALL_TABLET as VIEWPORTS } from './screen';
 import { noHorizontalScroll } from './service-helpers';
 import { cleanUp } from './tax-helpers';

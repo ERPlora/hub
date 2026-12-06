@@ -8,7 +8,10 @@
 
 import { expect, test } from '@playwright/test';
 
-import { A, api, psql, shown } from './helpers';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { psql } from './psql';
+import { A } from './stack';
 import {
   addDishAndOpenTheOrder,
   endPhoneRun,

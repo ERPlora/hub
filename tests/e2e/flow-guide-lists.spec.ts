@@ -5,7 +5,10 @@
 // flow: FLOW-F08
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, login, saveSessionForTheSweep, shown, signedInSpanish, THREE_SIZES } from './helpers';
+import { capture } from './captures';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 
 const GUIDE = '/flow/automations/guide';
 /** The least room a «5.» or a bullet needs before the text of its item. */

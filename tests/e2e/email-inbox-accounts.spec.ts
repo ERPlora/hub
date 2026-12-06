@@ -7,9 +7,12 @@
 // window; «Correct» and «Disconnect». Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { A } from './stack';
 import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt } from './email-inbox-helpers';
-import { capturedAtSizes, FLOW_VIEWPORTS, rowAction } from './service-helpers';
+import { capturedAtSizes, rowAction } from './service-helpers';
 
 const ADDRESS = 'citas@salon.example';
 

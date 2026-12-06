@@ -3,7 +3,11 @@
 // (`pg_terminate_backend`) the Listener reconnects and the open screens keep receiving changes.
 import { type Page, expect, test } from '@playwright/test';
 
-import { A, B, hostPage, psql, record, uniqueName } from './helpers';
+import { uniqueName } from './business';
+import { record } from './captures';
+import { hostPage } from './login';
+import { psql } from './psql';
+import { A, B } from './stack';
 import { createItem, listReady, row } from './demo-items';
 import { listenerRows, waitFor } from './dev-server';
 

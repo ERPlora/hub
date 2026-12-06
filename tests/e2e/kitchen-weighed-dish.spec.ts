@@ -5,7 +5,10 @@
 // What a run creates — the products `E2E-KWD-<run>-…` and the check «e2e kwd <run>» — is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { shown } from './page-on-view';
+import { psql } from './psql';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { cleanSales, stamp } from './sale-helpers';
 import { ownerPage, post } from './service-helpers';

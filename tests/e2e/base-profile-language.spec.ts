@@ -3,7 +3,9 @@
 // language, in both directions, without reloading the document.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, hostPage, saveSessionForTheSweep, shown } from './helpers';
+import { hostPage, saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 
 async function openProfile(page: Page): Promise<void> {
   await page.locator('ion-menu [data-testid="user-menu-trigger"]').click();

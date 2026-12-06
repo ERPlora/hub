@@ -9,9 +9,11 @@
 // What it creates is «E2E Fhf …», `e2e_…` templates, `e2e-…` files and `+3469900…` conversations, and goes.
 import { expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
+import { psql } from './psql';
 import { choose, confirmDialog, grantAllAndSwitchOn, signedIn } from './flow-helpers';
-import { capture, psql, shown } from './helpers';
-import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
+import { noHorizontalScroll, settled } from './service-helpers';
 import { photo } from './website-helpers';
 import { cleanUp as cleanUpInbox, e2ePhone, metaGraph, pushChannel, receive, restorePhoto, seedErplora, template } from './whatsapp-helpers';
 

@@ -5,8 +5,9 @@
 // Spanish too. The e2e stack's worker makes databases only: nothing starts the move.
 import { expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { horizontalOverflow } from './page-on-view';
 import { ADMIN_PAGE_SIZES, adminPage, CLOSURE_SAID, inControl, staffSession } from './admin-list-helpers';
-import { capture, horizontalOverflow } from './helpers';
 import { STACK } from './stack';
 
 const KEY = 'MOVE-AT-NIGHT';

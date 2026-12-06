@@ -5,9 +5,13 @@
 // gets is held by the server's tests (apps/customer/tests/test_customer_contact.py) and the pages' (Vitest).
 import { expect, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
 import { cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { signedIn } from './flow-helpers';
-import { A, api, capture, EMPLOYEE, shown } from './helpers';
 
 type Row = { name: string; email: string | null; phone: string | null };
 type Page = { rows: Row[]; total: number };

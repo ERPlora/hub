@@ -6,7 +6,10 @@
 // removes all of it, sales included.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, shown } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { chargeByCard } from './sale-charge-helpers';
 import { cleanRoom, cleanSales } from './sale-helpers';

@@ -3,7 +3,11 @@
 // phone. A word wider than its tile ends in «…» and the whole name stays the tile's title and accessible name.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, saveSessionForTheSweep, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { horizontalOverflow } from './page-on-view';
+import { A } from './stack';
 import { openApps } from './topbar';
 import { splitWords } from './words';
 

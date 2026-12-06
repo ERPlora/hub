@@ -3,7 +3,9 @@
 // toolbar used to cap a filter the page adds at 8rem, which cut it to «Todos los tip…».
 import { expect, test } from '@playwright/test';
 
-import { capture, saveSessionForTheSweep, signedInSpanish, testid } from './helpers';
+import { capture } from './captures';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { testid } from './page-on-view';
 
 const SIZES = [
   { label: '375', width: 375, height: 667 },

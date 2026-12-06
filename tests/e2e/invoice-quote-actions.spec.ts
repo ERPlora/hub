@@ -7,8 +7,11 @@
 // deleted: the quotes first, as they point at their invoices, then the invoices and the card.
 import { expect, type Page, test } from '@playwright/test';
 
+import { api } from './hub-api';
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
-import { A, api, login, shown } from './helpers';
 import { a4, cleanInvoices, convertQuote, deleteQuotes, flowShots, issueSheet, openDialog, readyToInvoice } from './invoice-helpers';
 import { topbar } from './topbar';
 import { stamp } from './sale-helpers';

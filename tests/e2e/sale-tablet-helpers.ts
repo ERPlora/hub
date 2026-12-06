@@ -2,7 +2,7 @@
 // the page still as tall as without the address bar, which `underAddressBar` (screen.ts) then brings.
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
-import { A } from './helpers';
+import { A } from './stack';
 import { tillIn, type TILL_LANGUAGES } from './sale-helpers';
 import { CHROME_LANDSCAPE } from './screen';
 

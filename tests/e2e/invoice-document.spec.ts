@@ -6,7 +6,10 @@
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, login, shown } from './helpers';
+import { capture } from './captures';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { A } from './stack';
 import { a4, a4PageMargin, cleanInvoices, countPrints, FLOW_VIEWPORTS, issueByHand, openDialog, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { printersBackOn, printersOff } from './printing-helpers';
 import { stamp } from './sale-helpers';

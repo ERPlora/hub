@@ -11,8 +11,13 @@
 // put back after it (or removed, if the run made it).
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { api } from './hub-api';
+import { login } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { EMPLOYEE, OWNER } from './saas-sign-in';
+import { A } from './stack';
 import { bellSays, bellTotal, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
-import { A, api, capture, EMPLOYEE, horizontalOverflow, login, OWNER, shown } from './helpers';
 import { keepVerifactu, putVerifactuBack, revokedIn } from './verifactu-helpers';
 
 const KEY = 'FIX-HUB-HOME-VERIFACTU-LEGAL-LEVEL-IN-PRODUCTION';

@@ -11,18 +11,12 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import {
-  A,
-  api,
-  B,
-  ARTIFACTS,
-  hostPage,
-  psql,
-  shown,
-  signedInSpanish,
-  testid,
-  THREE_SIZES,
-} from './helpers';
+import { api } from './hub-api';
+import { hostPage, signedInSpanish } from './login';
+import { shown, testid, THREE_SIZES } from './page-on-view';
+import { ARTIFACTS } from './paths';
+import { psql } from './psql';
+import { A, B } from './stack';
 import { importBack, rowsIn, snap } from './backup-file';
 
 test.use({ actionTimeout: 30_000 });

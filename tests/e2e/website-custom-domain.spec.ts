@@ -8,9 +8,11 @@
 // fails: the other specs expect `/` of `a` to jump to the login.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, psql } from './helpers';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { psql } from './psql';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
-import { STACK } from './stack';
+import { A, STACK } from './stack';
 import { atRest, ownerOfTheSite, photo, PUBLIC_SIZES, type Site, siteBackOffline, WIDE } from './website-helpers';
 
 const KEY = 'HUBS-F17-CUSTOM-DOMAIN';

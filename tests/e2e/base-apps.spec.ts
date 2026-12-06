@@ -4,7 +4,14 @@
 // back after the run.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, turnOn, untilStill } from './helpers';
+import { turnOn } from './app-commands';
+import { shot } from './captures';
+import { hostPage } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { untilStill } from './still';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
 
 const VIEWPORTS = {

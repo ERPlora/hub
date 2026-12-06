@@ -7,8 +7,10 @@
 // own window and the account comes back chosen. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
+import { shown } from './page-on-view';
+import { A } from './stack';
 import { connectAccount, FAKE_MAIL, forgetAccounts, ownerAt, readMailboxes } from './email-inbox-helpers';
-import { A, capture, shown } from './helpers';
 import {
   atEachSize,
   BUSINESS,

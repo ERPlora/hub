@@ -4,7 +4,9 @@
 // their orders.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { capture, psql, scrolledTo, shown } from './helpers';
+import { capture } from './captures';
+import { scrolledTo, shown } from './page-on-view';
+import { psql } from './psql';
 import { ownerPage, post, rowAction } from './service-helpers';
 import { bookingDays, startAfter, type WallTime, wallTime } from './table-clock';
 

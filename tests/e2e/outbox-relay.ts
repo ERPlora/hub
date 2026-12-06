@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 
 import { expect } from '@playwright/test';
 
-import { HUB_DIR } from './helpers';
+import { HUB_DIR } from './paths';
 
 /** The relay as the worker runs it on every tick (`base.relay.run`), in `hub`'s database, tick after tick until a pass
  *  finds nothing to do: what other specs recorded is delivered too. */
