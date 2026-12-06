@@ -23,13 +23,13 @@ afterEach(() => {
 });
 
 describe('CustomerListPage: the screen', () => {
-  it('on a phone, the name and the stage; the rest waits under the row', async () => {
+  it('on a phone, the name and what it spent; the rest waits under the row', async () => {
     layOutTables(PHONE_BOX_PX);
     const s = await setup();
     await s.result(s.call, 'base.business.get', business());
     await s.show(PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stage']);
-    expect(await openRow(s.wrapper, 'c1')).toEqual({ Email: 'c1@x.es', Phone: '+34 600 111 222', Spent: '€45.50' });
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Spent']);
+    expect(await openRow(s.wrapper, 'c1')).toEqual({ Email: 'c1@x.es', Phone: '+34 600 111 222', Stage: 'Active' });
   });
 
   it('is «Customers» with the four section tabs', async () => {
