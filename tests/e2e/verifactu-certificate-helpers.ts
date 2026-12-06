@@ -50,7 +50,7 @@ export function makeP12(dir: string, path: string, nif: string, password: string
 export function keepCertificate(nif: string, password: string): void {
   const code = `${P12_PY}
 from apps.verifactu import certificates
-from apps.verifactu.models import OwnCertificate
+from apps.verifactu.models.config import OwnCertificate
 p12, cert = make(${JSON.stringify(nif)}, ${JSON.stringify(password)})
 OwnCertificate.objects.update_or_create(singleton=True, defaults={
     "holder": "${HOLDER}", "holder_tax_id": ${JSON.stringify(nif)}, "kind": "representative",

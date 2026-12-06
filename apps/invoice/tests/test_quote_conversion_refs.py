@@ -14,7 +14,7 @@ from apps.invoice.models import Invoice
 from apps.invoice.tests.conftest import HUB_DB, run
 from apps.invoice.tests.quoted import decide, make_quote
 from apps.invoice.tests.test_line_catalog_refs import bottles, physio, session, shampoo
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 #: The fixtures taken from the tests of the references: the catalogue's shampoo and physiotherapy session.

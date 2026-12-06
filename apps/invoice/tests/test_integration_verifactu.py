@@ -22,7 +22,7 @@ from apps.invoice.services import issuing
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
 from apps.verifactu import events as verifactu_events
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 
 pytestmark = HUB_DB
 

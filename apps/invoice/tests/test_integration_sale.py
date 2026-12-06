@@ -17,7 +17,7 @@ from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import A, HUB_DB, ISSUER, ctx_for, deliver, run
 from apps.sale import events as sale_events
 from apps.sale.models.sales import Sale, SaleLine
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 
 pytestmark = HUB_DB
 

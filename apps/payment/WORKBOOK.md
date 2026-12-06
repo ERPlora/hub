@@ -88,7 +88,7 @@ registrar uno.
 
 Una tabla con las columnas **Referencia**, **Fecha**, **Beneficiario**,
 **Importe** y **Estado** (y **Método**, que se puede mostrar con el selector de columnas). Buscador
-«Buscar referencia o beneficiario…» (busca también en la referencia de la factura del proveedor),
+«Buscar referencia…» (busca también en la referencia de la factura del proveedor),
 filtros por columna tras el embudo de la barra — referencia y beneficiario por un trozo del texto, la fecha
 «desde / hasta», el importe «desde / hasta» en la moneda del negocio, el estado por lista; se aplican con «Aplicar» y el
 embudo cuenta los que están en uso —, orden por columna, vista de lista o de tarjetas y 50 filas por página. Va ordenada por la **fecha del pago**, la más reciente arriba (no por la de alta).

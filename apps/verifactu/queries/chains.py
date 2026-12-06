@@ -3,7 +3,7 @@
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.verifactu.models import Chain
+from apps.verifactu.models.chains import Chain
 from apps.verifactu.schemas.chains import ChainOut, ChainStatusOut
 from apps.verifactu.schemas.fields import IssuerIn
 

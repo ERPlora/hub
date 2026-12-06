@@ -9,7 +9,7 @@ import datetime as dt
 
 from django.utils import timezone
 
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from apps.verifactu.services import chains, sealing
 from apps.verifactu.tests.conftest import HUB_DB, run, ticket
 from apps.verifactu.tests.test_chain import CASE_1, CASE_2, CASE_3

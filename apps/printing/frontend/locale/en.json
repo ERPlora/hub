@@ -223,6 +223,22 @@
       "manual": "Add by its address",
       "close": "Close"
     },
+    "setUp": {
+      "action": "Set up my network printer",
+      "title": "Set up my network printer",
+      "brand": "Brand",
+      "searching": "Looking for {brand} printers…",
+      "fixed": "Fixed address · MAC {mac}",
+      "automatic": "Automatic address · MAC {mac}",
+      "setUp": "Set up",
+      "working": "Switching the printer to automatic… it takes a few seconds.",
+      "empty": "No {brand} printer answered.",
+      "emptyHint": "Check that it is on and plugged into the router with its cable.",
+      "already": "The printer is ready: the business already had it at {address}.",
+      "unreachable": "The printer did not come back with its new address. Print its settings sheet with the printer’s button and follow its manual to switch it to automatic.",
+      "failed": "This device could not talk to the printer.",
+      "ready": "Printer ready at {address}: give it its role and save it."
+    },
     "summary": {
       "heading": "Print queue",
       "loadError": "Could not read the print queue.",

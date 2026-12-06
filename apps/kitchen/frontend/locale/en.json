@@ -240,7 +240,7 @@
     "routing": {
       "title": "Product/category routing → station",
       "empty": "Nothing routed yet: everything goes to “No station”.",
-      "search": "Search product or category…",
+      "search": "Search product, category…",
       "route": "Route",
       "remove": "Remove",
       "loadError": "Could not load the routing",

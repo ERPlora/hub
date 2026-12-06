@@ -9,6 +9,7 @@ import { horizontalOverflow, testid } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { settled } from './still';
+import { compactBar, expectBarAction, pressHelp } from './topbar';
 
 const DESK = { width: 1440, height: 900 };
 const TABLET = { width: 820, height: 1180 };
@@ -29,7 +30,7 @@ const taskGroups = (page: Page) => page.locator('[data-help-section="flows"] .he
 const task = (page: Page, screen: string, flow: string) => page.getByTestId(`help-flow-${screen}-${flow}`);
 
 async function openHelp(page: Page): Promise<void> {
-  await help(page).click();
+  await pressHelp(page);
   await expect(page.getByTestId('help-content')).toBeVisible();
   await expect(page.getByTestId('help-loading')).toHaveCount(0);
   await settled(page);
@@ -40,13 +41,16 @@ async function closeHelp(page: Page): Promise<void> {
   await expect(page.locator('ion-modal[data-testid="help-window"]').last()).toBeHidden();
 }
 
-/** The help button sits in the bar of the page in view, inside it, and the page fits its width. */
+/** The help is offered on the bar of the page in view, its button inside the bar (on a narrow page, the row «Ayuda» of
+ *  the bar's «⋮»), and the page fits its width. */
 async function inTheBar(page: Page): Promise<void> {
-  await expect(help(page)).toBeVisible();
-  const bar = (await testid(page, 'help-button').locator('xpath=ancestor::ion-header').boundingBox())!;
-  const button = (await help(page).boundingBox())!;
-  expect(button.x).toBeGreaterThanOrEqual(bar.x);
-  expect(button.x + button.width).toBeLessThanOrEqual(bar.x + bar.width);
+  await expectBarAction(page, 'help-button');
+  if (!(await compactBar(page))) {
+    const bar = (await testid(page, 'help-button').locator('xpath=ancestor::ion-header').boundingBox())!;
+    const button = (await help(page).boundingBox())!;
+    expect(button.x).toBeGreaterThanOrEqual(bar.x);
+    expect(button.x + button.width).toBeLessThanOrEqual(bar.x + bar.width);
+  }
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 }
 

@@ -7,7 +7,8 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.verifactu import erplora_route, gateway, producer
-from apps.verifactu.models import Config, Environment, OwnCertificate, Record
+from apps.verifactu.models.config import Config, Environment, OwnCertificate
+from apps.verifactu.models.records import Record
 from apps.verifactu.schemas.config import ConfigOut
 from apps.verifactu.schemas.fields import NoInput
 from apps.verifactu.schemas.own_certificate import CertificateOut

@@ -7,7 +7,7 @@ from django.db.models import Case, When
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.verifactu.models import Event
+from apps.verifactu.models.audit import Event
 from apps.verifactu.schemas.events import EventListIn, EventOut
 from apps.verifactu.schemas.fields import Page
 from base.text_search import contains_text

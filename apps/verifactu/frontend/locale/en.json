@@ -62,7 +62,7 @@
     },
     "records": {
       "title": "VeriFactu records",
-      "search": "Search invoice, issuer or tax ID…",
+      "search": "Search invoice or tax ID…",
       "empty": "No records yet. Every invoice you issue is sealed and listed here.",
       "noResults": "No results",
       "noResultsMessage": "Nothing matches the search or the filters.",
@@ -229,7 +229,7 @@
       "working": "Working…",
       "aeatTitle": "Latest records at the AEAT",
       "aeatEmpty": "No AEAT data. Press “Query AEAT”.",
-      "aeatSearch": "Search invoice, fingerprint or CSV…",
+      "aeatSearch": "Search invoice or CSV…",
       "aeatLoadError": "The records at the AEAT could not be loaded.",
       "aeatEntity": {
         "one": "record at the AEAT",

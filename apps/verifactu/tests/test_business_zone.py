@@ -11,7 +11,9 @@ from django.utils import timezone
 from live.errors import Conflict
 
 from apps.verifactu import certificates
-from apps.verifactu.models import Event, Record, SendControl
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import SendControl
+from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, aeat_holds, b64, make_p12, run, ticket
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("nothing_leaves")]

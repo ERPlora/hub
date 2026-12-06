@@ -5,7 +5,7 @@ so a reprint says what the original said. Real operations, no mocks."""
 
 from apps.invoice.models import Invoice
 from apps.invoice.tests.conftest import HUB_DB, ISSUER, ctx_for, run
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 
 pytestmark = HUB_DB
 

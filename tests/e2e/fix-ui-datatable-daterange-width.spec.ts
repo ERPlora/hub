@@ -154,11 +154,10 @@ for (const size of CASES) {
   });
 }
 
-// Between 641 and 1024 px the search box shrinks to leave room for the toolbar (12–22rem), and its example text was cut
-// short with no sign: «Search reference or benefic» at 820 and «…beneficia» at 834. As in the market (Shopify, Square,
-// Gmail) the example text fits whole where it has room and ends in «…» where it has none; the box keeps its widths.
-// Measured with the page in English and in Spanish («Buscar referencia o beneficiario…», the `django_language` the
-// account would pick).
+// The search box's example text was once cut short with no sign at 820 and 834 px, where the box shrank beside the
+// toolbar. Up to 1024 px the box now has a line of its own, and on a desk 22rem: as in the market (Shopify, Square,
+// Gmail) the example text fits whole where it has room and ends in «…» where it has none. Measured with the page in
+// English and in Spanish («Buscar referencia…», the `django_language` the account would pick).
 const SEARCH_SIZES = [
   { label: '820', width: 820, height: 1180 },
   { label: '834', width: 834, height: 1112 },
@@ -186,7 +185,7 @@ for (const size of SEARCH_SIZES) {
       try {
         await shown(page).locator(`[data-testid=${TABLE}-empty], [data-testid=${TABLE}-row]`).first().waitFor({ state: 'visible' });
         const input = shown(page).locator(`[data-testid=${TABLE}-search] input`);
-        await expect(input).toHaveAttribute('placeholder', language === 'es' ? 'Buscar referencia o beneficiario…' : 'Search reference or beneficiary…');
+        await expect(input).toHaveAttribute('placeholder', language === 'es' ? 'Buscar referencia…' : 'Search reference…');
         const own: SearchFit = await input.evaluate((field: HTMLInputElement) => {
           const style = getComputedStyle(field);
           const pen = document.createElement('canvas').getContext('2d')!;

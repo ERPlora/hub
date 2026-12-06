@@ -31,16 +31,11 @@ from live.context import OperationContext, Scope
 from live.errors import OperationError
 from live.operations import get
 
-from apps.verifactu.models import (
-    AeatRecord,
-    Chain,
-    Config,
-    Event,
-    OwnCertificate,
-    Record,
-    SendControl,
-    wait_reason_text,
-)
+from apps.verifactu.models.aeat_records import AeatRecord
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import Chain, SendControl
+from apps.verifactu.models.config import Config, OwnCertificate
+from apps.verifactu.models.records import Record, wait_reason_text
 from apps.verifactu.queries.route import config_row, waiting_of
 from base.admin import ADMIN_HUB_SESSION_KEY
 

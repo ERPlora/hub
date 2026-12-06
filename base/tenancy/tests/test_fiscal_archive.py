@@ -195,7 +195,7 @@ def test_a_record_is_archived_as_it_is_stored_never_rebuilt(business, dumps_buck
     hub = business(left_days_ago=91)
     with use_hub(hub):
         one_record()
-        from apps.verifactu.models import Record
+        from apps.verifactu.models.records import Record
 
         Record.objects.update(xml="<sf:RegistroAlta>as it was sent</sf:RegistroAlta>")
         stored = Record.objects.values("id", "fingerprint", "xml", "qr_url").get()
@@ -561,7 +561,8 @@ def test_records_still_waiting_for_the_aeat_are_not_archived_yet(business, dumps
     hub = business(left_days_ago=91)
     with use_hub(hub):
         one_record()
-        from apps.verifactu.models import Config, Record
+        from apps.verifactu.models.config import Config
+        from apps.verifactu.models.records import Record
 
         Record.objects.update(environment=Config.Environment.PRODUCTION, status=Record.Status.PENDING)
 

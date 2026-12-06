@@ -7,7 +7,8 @@ from live.context import OperationContext
 from live.outbox import record_event
 
 from apps.verifactu import aeat, certificates, events, gateway
-from apps.verifactu.models import Environment, Event, OwnCertificate
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.config import Environment, OwnCertificate
 
 from .writes import _event
 

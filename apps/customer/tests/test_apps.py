@@ -293,6 +293,8 @@ TASK_VIDEOS = [
     (("CUSTOMER-F27",), "qcRUx6geFOM", "PqBsh6c9Tws"),
     (("CUSTOMER-F28",), "j99LxL3KfoA", "NaUVuAl9Obw"),
     (("CUSTOMER-F29",), "yptV7z91fyM", "UoSCsyIBwto"),
+    (("CUSTOMER-F32",), "ALlhXdz_DWA", "zsQt4kSH9_g"),
+    (("CUSTOMER-F16",), "AKBG2a1EoL4", "4MVQPD6WbxE"),
 ]
 
 

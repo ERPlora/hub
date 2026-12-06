@@ -20,7 +20,7 @@ from apps.invoice.queries.documents import render_document
 from apps.invoice.tests.conftest import A, HUB_DB
 from apps.invoice.tests.test_integration_verifactu import manual
 from apps.verifactu import chain
-from apps.verifactu.models import Record
+from apps.verifactu.models.records import Record
 from base import pdf
 
 pytestmark = HUB_DB

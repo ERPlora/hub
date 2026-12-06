@@ -15,6 +15,8 @@ type Win = { __TAURI__?: unknown };
 const EPSON: FoundPrinter = { id: 'network:192.168.1.50:9100', name: 'EPSON TM-T20III', type: 'network', category: 'unknown', status: 'ready', paper_width: 80 };
 const MTP: FoundPrinter = { id: 'bluetooth:aa:bb:cc:dd:ee:ff', name: 'MTP-II', type: 'bluetooth', category: 'unknown', status: 'ready', paper_width: 58 };
 
+const IGGUAL = { id: 'iggual', name: 'Iggual' };
+
 function inApp(invoke: (command: string) => Promise<unknown>): void {
   (window as Win).__TAURI__ = { core: { invoke: vi.fn(invoke) } };
 }
@@ -53,7 +55,7 @@ describe('DiscoverPrintersModal', () => {
 
   it('searches while it waits for the device, and again on «Search again»', async () => {
     let answer: (value: unknown) => void = () => {};
-    inApp(() => new Promise((resolve) => (answer = resolve)));
+    inApp((command) => (command === 'erplora_discover_printers' ? new Promise((resolve) => (answer = resolve)) : Promise.reject('Command not found')));
     const s = await setup();
     expect(s.find('printing-discover-searching').text()).toBe('Searching for printers…');
     answer({ status: 'scanned', printers: [] });
@@ -61,8 +63,7 @@ describe('DiscoverPrintersModal', () => {
     expect(s.find('printing-discover-empty').text()).toContain('No printer found.');
     const invoke = ((window as Win).__TAURI__ as { core: { invoke: ReturnType<typeof vi.fn> } }).core.invoke;
     await click(s.inDoc('printing-discover-again'));
-    expect(invoke).toHaveBeenCalledTimes(2);
-    expect(invoke).toHaveBeenCalledWith('erplora_discover_printers');
+    expect(invoke.mock.calls.filter(([command]) => command === 'erplora_discover_printers')).toHaveLength(2);
   });
 
   it('«Search again» reads as a button, never as loose text: outlined, with its icon', async () => {
@@ -94,5 +95,23 @@ describe('DiscoverPrintersModal', () => {
     const failed = await setup();
     expect(failed.find('printing-discover-failed').text()).toBe('Could not search for printers.');
     expect(failed.inDoc('printing-discover')?.textContent).not.toContain('mDNS');
+  });
+
+  it('offers «Set up my network printer» when the app can set up a brand, with the brands it can', async () => {
+    inApp(async (command) => (command === 'erplora_printer_setup_brands' ? [IGGUAL] : { status: 'scanned', printers: [] }));
+    const s = await setup('es');
+    const action = s.find('printing-discover-set-up');
+    expect(action.text()).toBe('Configurar mi impresora de red');
+    await click(action.element);
+    expect(s.wrapper.emitted('setUp')).toEqual([[[IGGUAL]]]);
+  });
+
+  it('does not offer it in a browser nor in an app that cannot set up a printer', async () => {
+    const browser = await setup();
+    expect(browser.find('printing-discover-set-up').exists()).toBe(false);
+    inApp(async (command) => (command === 'erplora_printer_setup_brands' ? Promise.reject('Command not found') : { status: 'scanned', printers: [] }));
+    const older = await setup();
+    expect(older.find('printing-discover-empty').exists()).toBe(true);
+    expect(older.find('printing-discover-set-up').exists()).toBe(false);
   });
 });

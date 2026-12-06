@@ -6,7 +6,9 @@ from live.context import OperationContext
 from live.outbox import record_event
 
 from apps.verifactu import events
-from apps.verifactu.models import Chain, Config, Event, SendControl
+from apps.verifactu.models.audit import Event
+from apps.verifactu.models.chains import Chain, SendControl
+from apps.verifactu.models.config import Config
 
 CONFIGURE = "verifactu.configure"
 TRANSMIT = "verifactu.transmit_record"
