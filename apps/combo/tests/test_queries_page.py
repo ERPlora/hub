@@ -28,7 +28,16 @@ def test_the_builder_reads_it_with_the_menu():
     assert read.page_url == f"http://{HOST}/p/{A.key}/menu"
 
 
-def test_publishing_a_menu_answers_the_address():
+def test_publishing_a_menu_answers_how_it_is_left_and_the_address_and_not_its_courses():
+    """What whoever publishes needs to hear: the menu, whether it shows (on sale and on the till) and where; its courses
+    and their choices are the builder's to read."""
     combo = make_combo("Menu of the day")
     published = run("combo.combo.set_published", {"id": str(combo.id), "is_published": True})
-    assert (published.is_published, published.page_url) == (True, f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/p/{A.key}/menu")
+    assert published.model_dump() == {
+        "id": combo.id,
+        "name": "Menu of the day",
+        "is_active": True,
+        "is_published": True,
+        "sellable": False,
+        "page_url": f"https://{A.key}.{settings.HUB_BASE_DOMAIN}/p/{A.key}/menu",
+    }

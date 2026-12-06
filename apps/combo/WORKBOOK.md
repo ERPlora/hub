@@ -929,7 +929,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 - **La página de los menús** (F16, F17): `Combo.is_published` (migración `0004_combo_is_published`, falso de partida y
   con `db_default`, para que un proceso con el código anterior siga creando menús) lo cambia `combo.combo.set_published`,
   que es `combo.combo.update` con ese dato solo, como `set_active`: mismas reglas y mismo aviso, riesgo normal y tarjeta
-  de un toque. La página la da la puerta pública de `base` (`base/public_door.py`): `public_pages = {"menu":
+  de un toque. Su respuesta dice cómo queda el menú (a la venta, publicado y si sale en el TPV) y la dirección de la
+  página, sin sus platos (`ComboPublishedOut`). La página la da la puerta pública de `base` (`base/public_door.py`): `public_pages = {"menu":
   "combo.public"}` en `apps.py`, y quien la abre tiene `combo.public` y nada más. La puerta sirve siempre el mismo HTML
   y su lectura, `combo.public.menu` (`queries/public.py`, `ai=INTERNAL`, sin ruta), responde 404 `not_found` sin ningún
   menú publicado: la página pinta entonces «Esta página no existe». Los menús salen con la misma regla que el catálogo

@@ -12,6 +12,16 @@ export interface ComboPublishIn extends ComboRefIn {
   is_published: boolean;
 }
 
+/** How a menu is left once published or taken off: whether it shows (on sale and on the till) and where. */
+export interface ComboPublishedOut {
+  id: string;
+  name: string;
+  is_active: boolean;
+  is_published: boolean;
+  sellable: boolean;
+  page_url: string;
+}
+
 export interface PublicChoiceOut {
   id: string;
   product_name: string;
@@ -43,7 +53,7 @@ export interface PublicPageOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    'combo.combo.set_published': { input: ComboPublishIn; output: ComboViewOut };
+    'combo.combo.set_published': { input: ComboPublishIn; output: ComboPublishedOut };
     'combo.public.menu': { input: Record<string, never>; output: PublicPageOut };
   }
 }

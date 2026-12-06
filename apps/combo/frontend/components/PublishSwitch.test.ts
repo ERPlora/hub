@@ -1,12 +1,17 @@
 // «Publish online» in the menu builder (COMBO-F16): a switch that saves on the spot. On, it says the address of the
 // menus' public page, which opens in another tab, and, while the till does not offer the menu, that the page does not
 // show it. A refusal puts the switch back and says why; without the right to manage menus it is seen and not moved.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { MENU_VIEW } from '../__tests__/menu-view';
 import { EMPLOYEE, ionChecked, mountCombo, settle } from '../__tests__/mount-combo';
 import type { ComboViewOut } from '../operations-public';
 import PublishSwitch from './PublishSwitch.vue';
+
+// The way out of the Hub: in the installed app a `_blank` link opens nothing, so the page's address goes by
+// `openExternalLink`, which hands it to the system browser there.
+const openExternalLink = vi.hoisted(() => vi.fn((_url: string, event: Event) => event.preventDefault()));
+vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<object>()), openExternalLink }));
 
 type Toggle = HTMLElement & { checked?: boolean; disabled?: boolean };
 
@@ -41,8 +46,14 @@ describe('PublishSwitch', () => {
   it('published, it says the page’s address, which opens in another tab', async () => {
     const s = await setup({ is_published: true });
     const link = s.inDoc('combo-publish-url') as HTMLAnchorElement;
-    expect([link.textContent?.trim(), link.getAttribute('href'), link.target, link.rel]).toEqual([URL, URL, '_blank', 'noopener']);
+    expect([link.textContent?.trim(), link.getAttribute('href'), link.target, link.rel]).toEqual([URL, URL, '_blank', 'noopener noreferrer']);
     expect(s.inDoc('combo-publish-hidden')).toBeNull();
+  });
+
+  it('opens the page’s address the way out of the Hub, which the installed app hands to the system browser', async () => {
+    const s = await setup({ is_published: true });
+    (s.inDoc('combo-publish-url') as HTMLAnchorElement).click();
+    expect(openExternalLink).toHaveBeenCalledWith(URL, expect.any(MouseEvent));
   });
 
   it('published but not on the till, it says the page does not show it', async () => {

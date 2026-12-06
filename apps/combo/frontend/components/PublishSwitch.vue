@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // «Publish online» of the menu builder (COMBO-F16): saved the moment it moves. On, the address of the menus' public
-// page, opened in another tab, and, while the till does not offer the menu, that the page does not show it. A refusal
+// page, opened in another tab (in the installed app, in the system browser: `openExternalLink`), and, while the till does not offer the menu, that the page does not show it. A refusal
 // puts the switch back and says why; whoever may not manage menus sees it and cannot move it.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { useSession } from '@erplora/ui/shell';
+import { openExternalLink, useSession } from '@erplora/ui/shell';
 import { IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -57,7 +57,8 @@ async function change(on: boolean): Promise<void> {
       data-testid="combo-publish-url"
       :href="menu.page_url"
       target="_blank"
-      rel="noopener"
+      rel="noopener noreferrer"
+      @click="openExternalLink(menu.page_url, $event)"
     >{{ menu.page_url }}</a>
     <p
       v-if="menu.is_published && !menu.sellable"
