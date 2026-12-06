@@ -1329,7 +1329,7 @@ negocio, y una automatización sin nadie detrás, no ven esa línea. La marca de
 4. Facturación **no** pide nada al anular una venta: su R5 se registra como un alta más (VERIFACTU-F14). El
    registro de anulación (VERIFACTU-F30) es solo para una factura emitida por error.
 5. **Los e2e de Facturación**: como un registro guarda su factura con `PROTECT`, su limpieza tiene que borrar
-   antes los registros de VeriFactu de sus facturas (`tests/e2e/verifactu-records.spec.ts`, `cleanVerifactu`).
+   antes los registros de VeriFactu de sus facturas (`tests/e2e/verifactu-records-helpers.ts`, `cleanVerifactu`).
 
 ### Contrato con el SaaS
 
