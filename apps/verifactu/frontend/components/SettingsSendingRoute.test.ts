@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CONFIG, CONFIG_WITHOUT_ERPLORA_ROUTE, LOADED_CERTIFICATE } from '../__tests__/config-fixture';
 import { mountVerifactu } from '../__tests__/mount-verifactu';
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 import SettingsSendingRoute from './SettingsSendingRoute.vue';
 
 async function setup(config: ConfigOut, locale: 'en' | 'es' = 'en') {

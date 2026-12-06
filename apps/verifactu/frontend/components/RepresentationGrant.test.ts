@@ -10,7 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type BrowserDownload, browserDownloads, insideTheAppSaving, outOfTheApp } from '../../../../base/frontend/__tests__/app-download';
 import { click, EMPLOYEE, ionValue, mountVerifactu, settle } from '../__tests__/mount-verifactu';
-import type { ConfigOut, RepresentationOut } from '../operations';
+import type { RepresentationOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 import RepresentationGrant from './RepresentationGrant.vue';
 
 /** The files the page handed the browser through a link. */

@@ -1700,7 +1700,8 @@ partes dejaron de decir, y quien mantiene VeriFactu necesita:
 - El paso «Configura VeriFactu» del Inicio solo se da por hecho con el certificado propio cuando la AEAT de pruebas lo
   ha aceptado y, con la vía de ERPlora cerrada, solo habla de él: «Sube el certificado del negocio para enviar tus
   facturas a la AEAT.» (con la vía abierta, «Firma la autorización para que ERPlora envíe tus facturas a la AEAT, o
-  sube el certificado del negocio.»).
+  sube el certificado del negocio.»). En el negocio de la propia ERPlora, con el emisor de ERPlora, no pide nada:
+  «ERPlora envía sus propias facturas a la AEAT con su sello: no hay ninguna autorización que firmar.».
 - La pasada automática (F20) es la tarea programada `process_queue`, que corre la de VERIFACTU-F15; su evento es
   «Cola procesada. Enviados: {enviados} · aceptados: {aceptados} · rechazados: {rechazados} · en espera: {en espera}.»,
   que vale para cualquier cifra, también para 1. Cada

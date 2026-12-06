@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CONFIG, CONFIG_WITHOUT_ERPLORA_ROUTE, LOADED_CERTIFICATE } from '../__tests__/config-fixture';
 import { click, EMPLOYEE, ionValue, mountVerifactu, settle } from '../__tests__/mount-verifactu';
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 import ConfigPage from './ConfigPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));

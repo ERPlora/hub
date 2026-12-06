@@ -1,6 +1,6 @@
 // What `verifactu.config.get` answers for a business in testing on ERPlora's route, nothing signed nor uploaded yet:
 // the starting point of the Configuration and Settings pages' tests, each overriding what it looks at.
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations-config';
 
 export const CONFIG: ConfigOut = {
   environment: 'testing',
