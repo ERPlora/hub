@@ -1,6 +1,6 @@
 """An event between apps in the words of whoever reads it («Se cobra una venta»), not by the name it has inside the Hub
-(«sale.sale.completed»). Automations keeps those words, because its «Choose what happens» names every event; base
-imports no app, so Automations hands them over when it loads (``provide``)."""
+(«sale.sale.completed»). The words live with the app whose screens name every event; base imports no app, so that
+app hands them over when it loads (``provide``)."""
 
 from collections.abc import Callable
 
