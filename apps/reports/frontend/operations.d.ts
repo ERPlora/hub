@@ -165,6 +165,8 @@ export interface BlockRunIn {
   block_id?: string | null;
   request: string;
   sources: SourceIn[];
+  /** A new title for the block changed, only when the person asks to rename it. */
+  title?: string | null;
   /** The chat's call it is asked from; none from elsewhere. */
   for_call?: ForCallIn | null;
 }

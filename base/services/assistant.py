@@ -296,9 +296,10 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     last = rounds >= shared.MAX_ROUNDS
     with _assistant_switched(ctx, executed) as switched:
         tools = assistant.tools.catalog(ctx) if switched else tools
-        offered, unavailable = _assistant_offer(ctx, tools, still_open, last=last, switched=switched)
+        alone = assistant.page_tools.alone(data.page_tools)
+        offered, unavailable = _assistant_offer(ctx, tools, still_open, last=last or alone, switched=switched)
         on_page = assistant.page_tools.offered(data.page_tools, last=last)
-        said = [*unavailable, *assistant.page_tools.said(on_page)]
+        said = _assistant_said(unavailable, on_page, last)
         text = _assistant_instructions(ctx, business, offered, setup=data.setup, said=said)
     stop = "assistant.too_many_steps" if rounds > shared.MAX_ROUNDS + 1 else ""
     return {
@@ -354,14 +355,19 @@ def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, la
     return assistant.apps_not_on.with_switch(offered, tools, off), [block for block in said if block]
 
 
+def _assistant_said(unavailable: list[str], on_page: list[dict], last: bool) -> list[str]:
+    """What a round's instructions say of it: what was asked that the person cannot do here, the open page's tools and,
+    on the last round of the request, the one that offers no tool, ``LAST_ROUND``."""
+    return [*unavailable, *assistant.page_tools.said(on_page), *([LAST_ROUND] if last else [])]
+
+
 def _assistant_instructions(
     ctx: OperationContext, business: dict, offered: list, *, setup: bool, said: list[str]
 ) -> str:
     """The model's instructions for this round, with what it knows of the business (``assistant.business_facts``):
     to search before it says something cannot be done when the round offers the search (``prompt.SEARCH_FIRST``), what is
-    ``said`` of this round (what was asked that the person cannot do here, ``_assistant_offer``, and the tools of the
-    open page), the checklist, read again, in ``setup``, ``LAST_ROUND`` on the last round of the request, the one that
-    offers no tool, and last of all the language of everything it writes (``prompt.language_rule``)."""
+    ``said`` of this round (``_assistant_said``), the checklist, read again, in ``setup``, and last of all the language of
+    everything it writes (``prompt.language_rule``)."""
     apps = assistant.tools.active_apps(ctx.scope)
     held = queries.roles.signed_in_role_held(ctx)
     text = assistant.prompt.instructions(
@@ -384,8 +390,6 @@ def _assistant_instructions(
         text += "\n\n" + block
     if setup:
         text += "\n\n" + assistant.prompt.setup_block(_assistant_read(ctx, "base.setup.status"))
-    if not offered:
-        text += "\n\n" + LAST_ROUND
     return text + "\n\n" + assistant.prompt.language_rule(ctx.language)
 
 

@@ -72,7 +72,7 @@ function detail(id: string): Record<string, unknown> {
 }
 
 async function captureAt(page: Page, id: string, width: number): Promise<void> {
-  const target = ['cannot', 'quota'].includes(id)
+  const target = ['cannot', 'no-block', 'quota'].includes(id)
     ? testid(page, `notebook-${id}`)
     : page.locator(`[data-block-id="${id}"]`);
   await target.scrollIntoViewIfNeeded();
@@ -118,6 +118,12 @@ async function statesFlow(browser: Browser, size: (typeof REPORT_SIZES)[number])
     await askNotebook(page, 'Weather tomorrow');
     await expect(testid(page, 'notebook-cannot')).toBeVisible();
     await captureAt(page, 'cannot', size.width);
+    // Answered in words alone: said under what was asked, with the suggestions, also where the conversation is hidden.
+    turn.script.push(says('You sold €471.30 this month.'));
+    await askNotebook(page, 'How much did I sell this month?');
+    await expect(testid(page, 'notebook-no-block')).toBeVisible();
+    await expect(testid(page, 'notebook-notice-suggestion-0')).toBeVisible();
+    await captureAt(page, 'no-block', size.width);
     turn.script.push('data: {"type":"error","code":"assistant.quota_exceeded","used":30,"limit":30,"resets_at":"2027-01-01","demo":false}\n\n');
     await askNotebook(page, 'Sales by hour');
     await expect(testid(page, 'notebook-quota')).toBeVisible();

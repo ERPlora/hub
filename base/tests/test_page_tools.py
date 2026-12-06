@@ -5,6 +5,7 @@ after the Hub's own, and the page does their calls, never the Hub.
 import json
 
 import pytest
+from django.apps import apps
 from django.utils import timezone
 from live import assistant as shared
 from live.operations import registry
@@ -83,6 +84,33 @@ def test_the_model_hears_what_they_are_for_and_the_language_rule_stays_last():
     (line,) = [paragraph for paragraph in text.split("\n\n") if "`invoice_sheet_propose`" in paragraph]
     assert "`highlight`" in line
     assert text.endswith(assistant.prompt.language_rule("es"))
+
+
+@pytest.fixture
+def highlight_alone(monkeypatch):
+    """An app whose page offers ``highlight`` alone, as a report's notebook offers its tools."""
+    monkeypatch.setattr(apps.get_app_config("demo"), assistant.page_tools.ALONE_ATTRIBUTE, ("highlight",), raising=False)
+
+
+def test_a_tool_an_app_offers_alone_is_with_the_pages_own_all_the_turn_offers(highlight_alone):
+    plan = run("base.assistant.turn", messages=[ASK], page_tools=[PROPOSE, HIGHLIGHT])
+    assert names(plan) == [PROPOSE["name"], HIGHLIGHT["name"]]
+    paragraphs = plan["instructions"].split("\n\n")
+    assert any("`highlight`" in paragraph for paragraph in paragraphs)
+    # Not the last round of the request, and no search of the Hub's tools to send it to.
+    assert LAST_ROUND not in plan["instructions"] and assistant.prompt.SEARCH_FIRST not in plan["instructions"]
+    assert plan["instructions"].endswith(assistant.prompt.language_rule("es"))
+
+
+def test_without_it_the_page_s_tools_come_after_the_hubs_own_as_ever(highlight_alone):
+    assert "demo__item__create" in names(run("base.assistant.turn", messages=[ASK], page_tools=[PROPOSE]))
+
+
+def test_its_last_round_offers_none_and_says_it_is_the_last(highlight_alone):
+    answered_on_page = [(asked(page_call(f"p{at}")), done_on_the_page(f"p{at}")) for at in range(shared.MAX_ROUNDS)]
+    messages = [ASK, *(message for pair in answered_on_page for message in pair)]
+    last = run("base.assistant.turn", messages=messages, page_tools=[HIGHLIGHT])
+    assert (last["tools"], LAST_ROUND in last["instructions"]) == ([], True)
 
 
 def test_rounds_of_the_pages_tools_count_and_the_last_one_offers_none_nor_speaks_of_them():
