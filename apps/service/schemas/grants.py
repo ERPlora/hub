@@ -47,6 +47,7 @@ CLOCK_SKEW = timedelta(minutes=5)
 
 GrantStatus = Literal["active", "voided"]
 GrantSource = Literal["manual", "sale"]
+GrantSort = Literal["granted_at", "-granted_at", "amount", "-amount"]
 
 
 class GrantListIn(PageIn):
@@ -66,6 +67,10 @@ class GrantListIn(PageIn):
     )
     status: GrantStatus | None = Field(
         None, description="active or voided; without it, both."
+    )
+    sort: GrantSort = Field(
+        "-granted_at",
+        description="Order (the most recent first by default); a leading '-' is descending.",
     )
 
 

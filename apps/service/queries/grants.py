@@ -23,6 +23,7 @@ from apps.service.schemas.fields import ByIdIn, PageIn
 from apps.service.schemas.grants import GrantDetailOut, GrantListIn, GrantPage, OrphanPage
 from apps.service.schemas.sessions import SessionDetailOut, SessionRefIn
 from base.business import babel_locale, business_zone
+from base.ordering import list_order_for
 
 SESSION_NOT_FOUND = _("That voucher session does not exist in this business.")
 
@@ -270,7 +271,7 @@ def list_grants(ctx: OperationContext, params: GrantListIn) -> dict:
         sold = sold.filter(voided_at__isnull=params.status == "active")
     now = timezone.now()
     page = _page(
-        sold.order_by("-granted_at", "-id"),
+        sold.order_by(*list_order_for(params.sort)),
         params,
         lambda grant: grant_row(ctx, grant, now),
     )

@@ -106,7 +106,7 @@ test('a task for a person of Staff, from its project to done, live', async ({ br
     await page.goto(`${A}/task/projects`);
     await rowOf(page, 'task-projects', projectName).locator('th').click();
     const projectSheet = page.locator('ion-modal[data-testid=task-project-sheet]');
-    await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-heading]')).toHaveText('Tasks in this project (2)');
+    await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-row]')).toHaveCount(2);
     await projectSheet.locator('[data-testid=task-project-sheet-toggle]').click();
     await expect(projectSheet.locator('[data-testid=task-project-sheet-state]')).toHaveText('Inactive');
     await untilStill(page);

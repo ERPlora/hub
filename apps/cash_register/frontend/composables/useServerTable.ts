@@ -1,7 +1,7 @@
 // `useServerTable(op, options)`: a list query of the drawer followed live behind a server-side DataTable
 // (sessions, the lines and counts of a session). Search, sort, page and page size are the server's;
 // anything that changes WHICH rows there are (a search, a sort, a page size, the page's filters) starts
-// again from the first page. On a phone «Load more» grows the rows from the first one: they are asked in
+// again from the first page. On a phone the end of the list grows the rows from the first one: they are asked in
 // WINDOWS of at most `MAX_LIMIT` rows (the server refuses a bigger `limit`), each its own `useLive`
 // subscription, merged into one page for the table (the rows in order, the query's total, «loading» until
 // every window answered, the first error). A window less releases its subscription. A page emptied by
@@ -61,7 +61,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
   /** 0-based, as the DataTable counts. */
   const page = ref(0);
   const pageSize = ref(options.pageSize ?? 50);
-  /** Pages shown from `page` on: 1 on a desk; each «Load more» on a phone adds one. */
+  /** Pages shown from `page` on: 1 on a desk; each end of the list reached on a phone adds one. */
   const windowPages = ref(1);
   const sort = ref(options.sort);
   const dir = ref<SortDir>(options.dir ?? 'asc');

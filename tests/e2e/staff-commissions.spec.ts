@@ -97,7 +97,7 @@ async function reported(context: BrowserContext, id: string): Promise<ReportRow 
   return res.data.rows.find((row) => row.member_id === id);
 }
 
-/** A professional's row (or, on a phone, their card) in the Commissions list. */
+/** A professional's row in the Commissions list. */
 const rowOf = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=staff-commissions-row][data-id="${id}"]`);
 
 async function pickPeriod(page: Page, value: string): Promise<void> {
@@ -137,7 +137,7 @@ test('STAFF-F21 (paso 3: la comisión del día): the owner sees what each profes
 
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      // On a phone the rows turn into cards: what was painted is painted again, so it retries.
+      // A new size lays the list out again: what was painted is painted again, so it retries.
       await expect(async () => {
         await rowOf(page, ana.id).scrollIntoViewIfNeeded({ timeout: 2000 });
         await expect(rowOf(page, ana.id)).toBeInViewport({ timeout: 1000 });
@@ -250,7 +250,7 @@ test('STAFF-F21 (la fila propia): an employee opens Commissions and sees only he
     await expect(view.locator('ion-footer ion-segment-button')).toHaveText(['Staff', 'Time Off', 'Schedules', 'Commissions']);
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      // On a phone the row turns into a card: scrolledTo looks for it again while the list paints it again.
+      // A new size lays the list out again: scrolledTo looks for the row again while the list paints it again.
       await scrolledTo(rowOf(page, eva.id));
       await expect(rowOf(page, eva.id)).toBeInViewport();
       await expect(view.locator('[data-testid=staff-commissions-row]')).toHaveCount(1);

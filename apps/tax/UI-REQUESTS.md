@@ -36,7 +36,6 @@ Impuestos): con una compartida se cierran todas.
   `ion:arrow-undo-outline`: los llevan las pestañas, el menú y las acciones de Reglas.
 - `Combo` (el `ok-combo` del producto actual): el País y la Categoría de las altas de regla y de alias;
   el `SearchSelect` propio se ha borrado.
-- `cardTitleColumn` de `DataTable`: la tarjeta de Reglas usa el cuerpo de la tabla.
 - Los filtros de columna en el embudo del `DataTable` (hub#27) y la tabla a altura completa (`fill`,
   hub#24): el `FilterPanel` propio se ha borrado; el selector Estado de Reglas sigue fuera del embudo
   (taxes#50).

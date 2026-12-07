@@ -7,7 +7,6 @@
     "loading": "Loading…",
     "retry": "Retry",
     "noPermission": "You do not have permission",
-    "noResults": "No results",
     "live": {
       "reconnecting": "Reconnecting…",
       "appInactive": "This app is not active in this business"

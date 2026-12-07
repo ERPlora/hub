@@ -1,18 +1,49 @@
 {
   "task": {
     "title": "Tasks",
-    "tabs": { "label": "Sections of Tasks" },
-    "views": { "label": "Which tasks", "all": "All", "mine": "My tasks" },
-    "status": { "todo": "To Do", "in_progress": "In Progress", "blocked": "Blocked", "done": "Done", "cancelled": "Cancelled" },
-    "priority": { "low": "Low", "medium": "Medium", "high": "High", "urgent": "Urgent" },
-    "due": { "overdue": "Overdue", "today": "Due today" },
-    "columns": { "number": "No.", "title": "Title", "status": "Status", "priority": "Priority", "due": "Due", "assignee": "Assignee", "project": "Project" },
+    "tabs": {
+      "label": "Sections of Tasks"
+    },
+    "views": {
+      "label": "Which tasks",
+      "all": "All",
+      "mine": "My tasks"
+    },
+    "status": {
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "blocked": "Blocked",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "due": {
+      "overdue": "Overdue",
+      "today": "Due today"
+    },
+    "columns": {
+      "number": "No.",
+      "title": "Title",
+      "status": "Status",
+      "priority": "Priority",
+      "due": "Due",
+      "assignee": "Assignee",
+      "project": "Project"
+    },
     "tasks": {
       "search": "Search no. or title…",
       "empty": "No tasks.",
       "emptyMine": "No open tasks assigned to you.",
       "new": "New task",
-      "entity": { "one": "task", "many": "tasks" },
+      "entity": {
+        "one": "task",
+        "many": "tasks"
+      },
       "loadError": "The tasks could not be loaded.",
       "rowError": "Could not run the action",
       "started": "Task started",
@@ -80,11 +111,19 @@
       "confirm": "Delete"
     },
     "projects": {
-      "columns": { "code": "Code", "name": "Name", "color": "Color", "active": "Active" },
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "color": "Color",
+        "active": "Active"
+      },
       "search": "Search code or name…",
       "empty": "No projects.",
       "new": "New project",
-      "entity": { "one": "project", "many": "projects" },
+      "entity": {
+        "one": "project",
+        "many": "projects"
+      },
       "loadError": "The projects could not be loaded.",
       "form": {
         "titleNew": "New project",
@@ -100,8 +139,7 @@
         "active": "Active",
         "inactive": "Inactive",
         "code": "Code: {code}",
-        "tasks": "Tasks in this project ({count})",
-        "more": "Showing {shown} of {total}. Find the rest in Tasks.",
+        "tasksTitle": "Tasks in this project",
         "empty": "No tasks in this project yet.",
         "tasksError": "Could not load this project's tasks",
         "newTask": "New task…",
@@ -121,6 +159,10 @@
     "noResults": "No results",
     "noResultsMessage": "Try another search or clear the filters.",
     "noPermission": "You do not have permission",
-    "live": { "reconnecting": "Reconnecting…", "appInactive": "This app is not active in this business", "retry": "Retry" }
+    "live": {
+      "reconnecting": "Reconnecting…",
+      "appInactive": "This app is not active in this business",
+      "retry": "Retry"
+    }
   }
 }
