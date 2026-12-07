@@ -12,13 +12,18 @@ from live.operations import get
 from apps.combo.models import Combo
 from base import activation
 from base.models.activation import AppActivation
+from base.models.business_logo import BusinessLogo
 from base.tenancy.context import use_hub
+from base.tenancy.tests.business import named
+from base.tests.test_public_door import B_HOST
 
 from .conftest import HOST, HUB_DB, A, B, make_combo, make_group, make_option, make_product, menu_of_the_day
 
 pytestmark = HUB_DB
 
 READ = "combo.public.menu"
+#: The business's logo, as Settings › Business keeps it (``base.models.business_logo``).
+LOGO = "0123456789abcdef.png"
 
 
 def visitor(scope=A) -> OperationContext:
@@ -88,10 +93,19 @@ def test_it_shows_each_published_menu_with_what_can_be_picked_today():
     ]
 
 
-def test_it_says_whose_page_it_is():
+def test_it_says_whose_page_it_is(client, hub_b):
+    named(A, "Restaurante Aurora")
+    named(B, "Restaurante Boreal")
     published(menu_of_the_day()[0])
+    with use_hub(hub_b):
+        published(make_combo("Their menu"))
     page = read().model_dump()
     assert set(page) == {"business_name", "logo_url", "menus"}
+    assert (page["business_name"], page["logo_url"]) == ("Restaurante Aurora", "")
+    assert door(client, slug=B.key, host=B_HOST).json()["business_name"] == "Restaurante Boreal"
+    BusinessLogo.objects.create(name=LOGO)
+    shown = read().logo_url
+    assert shown.startswith("/p/media/") and shown.endswith(LOGO)
 
 
 def test_a_menu_not_published_stays_off_the_page():
@@ -102,7 +116,8 @@ def test_a_menu_not_published_stays_off_the_page():
 
 
 def test_menus_come_in_the_order_of_the_list_of_menus():
-    for name, order in (("Zucchini menu", 0), ("Autumn menu", 2), ("Bistro menu", 2)):
+    # The tied menus are created out of alphabetical order, so their ids cannot give the name's tie-break.
+    for name, order in (("Zucchini menu", 0), ("Bistro menu", 2), ("Autumn menu", 2)):
         combo = published(make_combo(name, sort_order=order))
         make_option(make_group(combo, "Main"), make_product(f"Dish of {name}"))
     assert [menu.name for menu in read().menus] == ["Zucchini menu", "Autumn menu", "Bistro menu"]
@@ -132,9 +147,9 @@ def test_another_business_s_published_menu_opens_nothing_here(hub_b):
 # Through the public door, as the page's script calls it
 
 
-def door(client, data: dict | None = None, **headers):
+def door(client, data: dict | None = None, *, slug=A.key, host=HOST, **headers):
     return client.post(
-        f"/p/{A.key}/api/{READ}", json.dumps(data or {}), content_type="application/json", HTTP_HOST=HOST, **headers
+        f"/p/{slug}/api/{READ}", json.dumps(data or {}), content_type="application/json", HTTP_HOST=host, **headers
     )
 
 
