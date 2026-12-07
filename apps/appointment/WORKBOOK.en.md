@@ -195,13 +195,14 @@ minutes apart the slots are and whether the appointments customers book are conf
 need and tap **Save**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a529086f739e -->
+<!-- from WORKBOOK.md sha256:db961d6ec424 -->
 **Settings** tab (only for whoever can change them): "Default duration (minutes)", "Minimum booking notice
 (minutes)" (only for the bookings made by the customer), "Book at most this far ahead (days; 0 = no
 limit)", "Allow overlapping appointments (the front desk is warned first)",
 "Let customers cancel their appointment", "Minimum cancellation notice (hours)", "Calendar starts at
-(hour)", "Calendar ends at (hour)", "Slot interval (minutes)" and "Confirm bookings made by the customer
-automatically"; **Save** button.
+(hour)", "Calendar ends at (hour)", "Slot interval (minutes)", "Confirm bookings made by the customer
+automatically" and "Offer only times next to other appointments" (customer only, off out of the box;
+ONLINE_BOOKING-F13); **Save** button.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:95e831c0d7a7 -->
@@ -309,7 +310,7 @@ BASE-F114 (ERPlora's staff recovers from a separate copy the appointments the bu
 booking; a deleted one comes back the same, APPOINTMENT-F11)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:21a8dfcba859 -->
+<!-- from WORKBOOK.md sha256:d7c6aad0344e -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -337,7 +338,12 @@ Steps:
    the day minus their time off). Blocks and appointments do not split them (the free times already say
    that) and two spans back to back are one. With no spans, they do not work that day.
 5. From the front desk the times inside the minimum notice show too (marked), never those already past; to
-   the customer, only those that respect the minimum notice.
+   the customer, only those that respect the minimum notice. With "Offer only times next to other appointments"
+   on (an Appointments setting, off out of the box), on a day with that professional's appointments or blocks the
+   customer is only offered the times next to them: those that start exactly when an appointment ends (with its
+   buffer) or a block ends, or at the start of a span they work; and those that end exactly before an appointment
+   (its buffer reaches the next one's start) or a block, or at the end of a span. On a day with no appointments or
+   blocks, all show. The front desk changes nothing (ONLINE_BOOKING-F13).
 6. Without a professional (the assistant: "what times are free tomorrow for a haircut?"), each time says
    which professionals have it free, and the spans are the business's opening hours: there is no shift to
    show.
@@ -352,7 +358,7 @@ If it fails: "The free times could not be loaded. You can still pick a time." wi
 professional. You can still pick a time.". If they do not work that day: "Pablo Serrano does not work on Thursday,
 November 26." and "Pick another day or another professional.", with no times and no **Enter another time**,
 because any time of that day would be refused when saving.
-Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
+Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirm a pending appointment
 <!-- from WORKBOOK.md sha256:f495da635756 -->
@@ -690,7 +696,7 @@ offers "Assign customer".
 Involved: SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
 
 ### APPOINTMENT-F18 Appointment booked by the customer
-<!-- from WORKBOOK.md sha256:63571113fd8c -->
+<!-- from WORKBOOK.md sha256:cb00b37449d2 -->
 Status: done
 Actor: customer (WhatsApp, online booking)
 Screen: none
@@ -711,7 +717,7 @@ Out: the **Confirmed** or **Pending** appointment with its origin and the `appoi
 event.
 If it fails: too soon (`appointment.too_soon`), in the past (`appointment.in_past`) or the time already
 taken (`appointment.slot_taken`); the automation offers another time.
-Involved: CUSTOMER-F26, ONLINE_BOOKING-F01
+Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
 <!-- from WORKBOOK.md sha256:48525661663a -->

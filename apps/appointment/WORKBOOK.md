@@ -191,8 +191,9 @@ Pestaña **Ajustes** (solo para quien puede cambiarlos): «Duración por defecto
 mínima para reservar (minutos)» (solo para las reservas de la clienta), «Reservar como máximo con esta
 antelación (días; 0 = sin límite)», «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
 «Permitir que la clienta cancele su cita», «Antelación mínima para cancelar (horas)», «El calendario empieza a las (hora)», «El calendario
-termina a las (hora)», «Intervalo entre huecos (minutos)» y «Confirmar automáticamente las citas que
-reserva la clienta»; botón **Guardar**.
+termina a las (hora)», «Intervalo entre huecos (minutos)», «Confirmar automáticamente las citas que
+reserva la clienta» y «Ofrecer solo horas pegadas a otras citas» (solo para la clienta, apagado de fábrica;
+ONLINE_BOOKING-F13); botón **Guardar**.
 
 ## Estados de cada pantalla
 
@@ -318,7 +319,12 @@ Pasos:
    ausencias). Los bloqueos y las citas no los parten (eso ya lo dicen las horas libres) y dos tramos seguidos
    son uno. Sin tramos, ese día no trabaja.
 5. Desde el mostrador salen también las horas dentro de la antelación mínima (marcadas), nunca las ya
-   pasadas; a la clienta, solo las que respetan la antelación mínima.
+   pasadas; a la clienta, solo las que respetan la antelación mínima. Con «Ofrecer solo horas pegadas a otras
+   citas» encendido (ajuste de Citas, apagado de fábrica), a la clienta solo se le ofrecen, en un día con citas
+   o bloqueos de ese profesional, las horas pegadas a ellos: las que empiezan justo al acabar una cita (con su
+   margen) o un bloqueo, o al principio de un tramo en que trabaja; y las que terminan justo antes de una cita
+   (su margen llega al empezar la siguiente) o un bloqueo, o al final de un tramo. En un día sin citas ni
+   bloqueos salen todas. Al mostrador no le cambia nada (ONLINE_BOOKING-F13).
 6. Sin profesional (el asistente: «¿qué horas hay mañana para corte?»), cada hora dice qué
    profesionales la tienen libre, y los tramos son los del horario del negocio: no hay un turno que enseñar.
 7. Al preguntar si una hora concreta se puede reservar, se contesta por qué no; con qué citas choca se
@@ -331,7 +337,7 @@ Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igu
 profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
 noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
-Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
+Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirmar una cita pendiente
 Estado: hecho
@@ -665,7 +671,7 @@ ajustes de Citas.
 Sale: la cita **Confirmada** o **Pendiente** con su origen y el aviso `appointment.appointment.created`.
 Si falla: demasiado pronto (`appointment.too_soon`), en el pasado (`appointment.in_past`) o la hora ya
 tomada (`appointment.slot_taken`); la automatización ofrece otra hora.
-Implicados: CUSTOMER-F26, ONLINE_BOOKING-F01
+Implicados: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Ajustar las reglas de reserva
 Estado: hecho
