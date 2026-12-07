@@ -320,7 +320,7 @@ sales) and the charge appears in F17.
 Involved: SALE-F08
 
 ### CASH_REGISTER-F05 Record cash in or cash out
-<!-- from WORKBOOK.md sha256:157ae90e7a17 -->
+<!-- from WORKBOOK.md sha256:247e014b28fb -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -348,7 +348,7 @@ read in it (without it, "1500" yen would be saved as 150,000). If the currency c
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Register" lights up.
 A wrong movement is neither edited nor deleted: the opposite one is recorded with a concept
 that says why.
-Involved: none
+Involved: CASH_REGISTER-F01, TIP-F12
 
 ### CASH_REGISTER-F06 Count the drawer by notes and coins
 <!-- from WORKBOOK.md sha256:13e5d7417494 -->
