@@ -91,6 +91,8 @@
       "notLinked": "Tu cuenta no está vinculada a ninguna ficha de Personal: no hay agenda tuya que enseñar.",
       "slot": "Reservar con {staff} a las {time}",
       "moved": "Cita movida.",
+      "resized": "Duración cambiada.",
+      "resize": "Arrastra para cambiar la duración",
       "moveError": "No se ha podido mover la cita.",
       "notMovable": "Esta cita ya no se puede mover (su estado es final).",
       "label": "Agenda del {date}",
