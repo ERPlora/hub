@@ -699,7 +699,7 @@ that is not the appointment's, the Sales sentence; without the right to sell, th
 customer's card is no longer available (deleted, merged into another or with its data erased) or whoever
 charges has no right to assign customers, the check opens all the same, without a customer, and the till still
 offers "Assign customer". If that appointment can no longer be read when the next one is asked for,
-"That appointment could no longer be read. Add the next one with «Add appointment».".
+"That appointment could no longer be read. Add the next one with “Add appointment”.".
 Involved: APPOINTMENT-F01, APPOINTMENT-F19, SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
 
 ### APPOINTMENT-F18 Appointment booked by the customer

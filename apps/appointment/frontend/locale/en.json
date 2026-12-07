@@ -42,7 +42,7 @@
       "deviceZone": "This device is on a different time zone. The agenda always shows the business clock: {zone}."
     },
     "rebooking": {
-    "notFound": "That appointment could no longer be read. Add the next one with «Add appointment»."
+    "notFound": "That appointment could no longer be read. Add the next one with “Add appointment”."
   },
   "list": {
       "search": "Search customer, service…",
