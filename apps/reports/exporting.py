@@ -113,7 +113,11 @@ def as_table(output: dict[str, Any]) -> tuple[list[str], list[list[Any]]]:
 
 
 def column_formats(output: dict[str, Any]) -> dict[int, str]:
-    """The format its code gave each column of a table that holds amounts or percentages, by the column's place."""
+    """The format its code gave each column that holds amounts or percentages, by the column's place; a chart's
+    values are its second column."""
+    if output["type"] == "chart":
+        marked = output.get("format", "number")
+        return {1: marked} if marked in {"currency", "percent"} else {}
     formats = output.get("formats") or {}
     columns, _ = as_table(output)
     return {at: formats[column] for at, column in enumerate(columns) if column in formats}
