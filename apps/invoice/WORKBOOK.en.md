@@ -1766,7 +1766,7 @@ assistant: its recipient goes in its head.
 Involved: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Change by talking what is already on the sheet
-<!-- from WORKBOOK.md sha256:f95adf226496 -->
+<!-- from WORKBOOK.md sha256:65b69a6eab4e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1781,6 +1781,9 @@ Steps:
    named by its text on the sheet or by the new one: after "remove the sanding", "make the sanding 3 hours" leaves the
    item at 3 hours instead of removing it.
 4. "Accept" changes it on the sheet; "Undo" leaves it as it was. Nothing is saved until "Save" (or "Issue invoice").
+   "Save", and what saves before doing its own part ("Download PDF", "Send by email" and "Mark as sent"), neither
+   saves the proposal nor removes it: it keeps waiting over what it changes, with "Accept" and "Undo", like the rest of
+   what is proposed.
 In: what the person asks, with the sheet open.
 Out: the change proposed on the sheet, which is not saved until "Save".
 If it fails: if two rows or two blocks have the same text, also when a change that waits gives one the text of another,
@@ -1788,7 +1791,8 @@ If it fails: if two rows or two blocks have the same text, also when a change th
    Removing a section removes only its title: its items stay on the sheet, in the section above if there is one;
    changing it changes only its title. The footnote is not changed by talking: it is changed by hand. If while it waits
    the row or the block is removed by hand, the proposal goes with it and does not come back even if the removal is
-   undone.
+   undone; the same if the sheet is loaded again with something else in its place because someone changed it from
+   another device.
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email

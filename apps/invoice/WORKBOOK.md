@@ -1713,13 +1713,16 @@ Pasos:
    texto en la hoja o por el nuevo: tras «quita el lijado», «pon el lijado a 3 horas» deja la partida a 3 horas en vez de
    quitarla.
 4. «Aceptar» lo cambia en la hoja; «Deshacer» la deja como estaba. Nada se guarda hasta «Guardar» (o «Emitir factura»).
+   «Guardar», y lo que guarda antes de hacer lo suyo («Descargar PDF», «Enviar por correo» y «Marcar como enviado»), no
+   guarda la propuesta ni la quita: sigue esperando sobre lo suyo, con «Aceptar» y «Deshacer», como lo demás propuesto.
 Entra: lo que pide la persona, con la hoja abierta.
 Sale: el cambio propuesto en la hoja, que no se guarda hasta «Guardar».
 Si falla: si dos filas o dos bloques tienen el mismo texto, también cuando un cambio que espera le da a uno el texto de
 otro, o lo que pide no está en la hoja ni propuesto, el asistente lo dice y pregunta antes de proponer. Quitar una sección
 quita solo su título: sus partidas se quedan en la hoja, en la sección de encima si la hay; cambiarla cambia solo su
 título. La nota al pie no se cambia hablando: se cambia a mano. Si mientras espera se quita a mano la fila o el bloque, la
-propuesta se va con él y no vuelve aunque se deshaga el quitado.
+propuesta se va con él y no vuelve aunque se deshaga el quitado; lo mismo si la hoja se vuelve a cargar con otra cosa en
+su sitio porque alguien la cambió desde otro dispositivo.
 Implicados: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
