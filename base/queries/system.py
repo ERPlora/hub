@@ -207,6 +207,7 @@ def _failed_event(delivery: EventDelivery, on: frozenset[str], language: str) ->
         "target_app_name": system.app_name(delivery.app_label),
         "attempts": delivery.attempts,
         "occurred_at": delivery.event.created_at,
-        "last_error": delivery.last_error[:FAILED_EVENT_ERROR_LENGTH],
+        # The reason is a translatable key: say it in the viewer's language (the caller overrides it), then cut it.
+        "last_error": gettext(delivery.last_error)[:FAILED_EVENT_ERROR_LENGTH],
         "retryable": delivery.app_label in on,
     }

@@ -3,7 +3,7 @@
 import csv
 import io
 
-from django.db.models import Q
+from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.utils import timezone
 from django.utils.translation import gettext, pgettext
 from live.context import OperationContext
@@ -12,6 +12,7 @@ from live.operations import AI, operation
 
 from base import access, approvals as approval_rules, blueprint, business
 from base.models.approvals import Approval
+from base.ordering import list_order
 from base.permissions import ADMINISTER_HUB, VIEW_HOME, access_for
 from base.schemas.approvals import ApprovalExportIn, ApprovalExportOut, ApprovalListIn, ApprovalListOut, ApproversIn, ApproversOut
 from base.text_search import contains_text
@@ -22,8 +23,14 @@ from .people import faces_of
 
 # ── People and permissions: a manager's approval ───────────────────────────────────────────────────────────────────
 
-#: Employees › Approvals shows the newest 500.
-APPROVALS_SHOWN = 500
+#: What each column of the list sorts by: «Status» puts the approvals never used apart from the actions done.
+APPROVAL_ORDER = {
+    "at": ("created_at",),
+    "approved_by": ("approved_by_name", "created_at"),
+    "requested_by": ("requested_by_name", "created_at"),
+    "way": ("way", "created_at"),
+    "used": (ExpressionWrapper(Q(used_at__isnull=False), output_field=BooleanField()), "created_at"),
+}
 
 
 def holds(user, scope, permission: str) -> bool:
@@ -52,9 +59,9 @@ def approval_action(operation: str, figures: dict | None = None, currency: str |
     output=ApprovalListOut,
     ai=AI(
         description=(
-            "Lists the actions that need a manager's approval, the newest first, the ones approved with a PIN or badge "
-            "and the ones done by somebody who needed no approval: when, what in words, who, who approved it, how, and "
-            "whether it was done."
+            "Lists, a page at a time and the newest first, the actions that need a manager's approval, the ones "
+            "approved with a PIN or badge and the ones done by somebody who needed no approval: when, what in words, "
+            "who, who approved it, how, and whether it was done; searches and filters them as the export does."
         ),
         asks={
             "en": (
@@ -71,10 +78,17 @@ def approval_action(operation: str, figures: dict | None = None, currency: str |
     ),
 )
 def approval_list(ctx: OperationContext, data: ApprovalListIn) -> dict:
-    """Employees › Approvals: the record, read only."""
-    rows = list(Approval.objects.order_by("-created_at", "-id")[:APPROVALS_SHOWN])
-    currency = approval_rules.currency_of(ctx.scope) if any(row.figures for row in rows) else None
+    """Employees › Approvals: a page of the record, read only, with the export's search and filters."""
+    currency = _currency_of_figures(ctx)
+    kept = _approvals_kept(data, currency)
+    order = list_order(*APPROVAL_ORDER[data.sort], descending=data.dir == "desc")
+    rows = list(kept.order_by(*order)[data.offset : data.offset + data.limit])
     return {
+        "total": kept.count(),
+        "actions": [
+            {"operation": name, "label": approval_action(name)}
+            for name in Approval.objects.order_by().values_list("operation", flat=True).distinct()
+        ],
         "approvals": [
             {
                 "id": row.id,
@@ -91,6 +105,11 @@ def approval_list(ctx: OperationContext, data: ApprovalListIn) -> dict:
             for row in rows
         ]
     }
+
+
+def _currency_of_figures(ctx: OperationContext) -> str | None:
+    """The business's currency, only read when some action of the record carries figures to say in it."""
+    return approval_rules.currency_of(ctx.scope) if Approval.objects.filter(figures__isnull=False).exists() else None
 
 
 def _approvals_kept(data: ApprovalExportIn, currency: str | None):
@@ -151,8 +170,8 @@ def _approval_cell(text: str) -> str:
     ),
 )
 def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
-    """Employees › Approvals › «Export CSV» (BASE-F85): all the list's search and filters keep, not only the newest it
-    shows, in words and in the person's language."""
+    """Employees › Approvals › «Export CSV» (BASE-F85): every action the list's search and filters keep, not only the
+    page it shows, in words and in the person's language."""
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow(
@@ -166,7 +185,7 @@ def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
         ]
     )
     count = 0
-    currency = approval_rules.currency_of(ctx.scope) if Approval.objects.filter(figures__isnull=False).exists() else None
+    currency = _currency_of_figures(ctx)
     for row in _approvals_kept(data, currency):
         writer.writerow(
             [

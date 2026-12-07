@@ -38,7 +38,7 @@ async function setup(options: MountOptions = {}) {
   const m = await mountRedsys(PaymentsPage, options);
   const call = await m.live();
   const table = () => m.wrapper.findComponent(DataTable);
-  const props = () => table().props() as { loading: boolean; columns: { key: string }[]; error?: string };
+  const props = () => table().props() as { loading: boolean; columns: { key: string; sortable?: boolean }[]; error?: string };
   const show = async (rows = [PAID], rev = 1) => {
     await m.result(OP, pageOf(rows), {}, rev);
     await flush();
@@ -62,7 +62,7 @@ describe('PaymentsPage: the live list', () => {
 
   it('asks for the newest page and paints when, check, amount, order, status and receipt', async () => {
     const s = await setup();
-    expect(s.params(OP)).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.props().loading).toBe(true);
     await s.show([PAID, { ...PAID, id: 'p4', refunded: 550, status: 'partly_refunded', receipt_pending: false }, UNCONFIRMED]);
     expect(s.props().loading).toBe(false);
@@ -91,7 +91,17 @@ describe('PaymentsPage: the live list', () => {
     s.table().vm.$emit('update:search', 'table 4');
     s.table().vm.$emit('update:filters', { status: 'paid' });
     await s.reopen();
-    expect(s.params(OP)).toContainEqual({ search: 'table 4', status: 'paid', limit: 50, offset: 0 });
+    expect(s.params(OP)).toContainEqual({ search: 'table 4', status: 'paid', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+  });
+
+  it('sorts on the server by when, check, amount, order and status, from the first page', async () => {
+    const s = await setup();
+    await s.show();
+    expect(s.props().columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['created_at', 'title', 'amount', 'order_number', 'status']);
+    s.table().vm.$emit('sortChange', { sort: 'amount', dir: 'asc' });
+    await s.reopen();
+    expect(s.params(OP)).toContainEqual({ sort: 'amount', dir: 'asc', limit: 50, offset: 0 });
+    expect(s.props()).toMatchObject({ sort: 'amount', sortDir: 'asc' });
   });
 
   it('has an empty state, and another one for a search or filter without matches', async () => {

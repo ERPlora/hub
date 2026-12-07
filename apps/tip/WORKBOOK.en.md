@@ -104,9 +104,10 @@ Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Tip pooling**
 also **My tips**; whoever cannot manage sees only **My tips**.
 
 ### Tips
-<!-- from WORKBOOK.md sha256:139a4dafb87d -->
+<!-- from WORKBOOK.md sha256:38c860d30a65 -->
 The list of the tips recorded, from the newest to the oldest, with their sale, who they go to, the payment method, the
-amount and their status. Choose the period, search by sale or person and filter. With **+** you record one that was not
+amount and their status. Choose the period, search by sale or person, filter, and sort by date, person, amount
+or status. With **+** you record one that was not
 set when charging or one of the pool with no ticket; on each row you adjust it or void it, with its reason, while its
 day is not distributed.
 

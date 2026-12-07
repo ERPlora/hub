@@ -71,9 +71,9 @@ The **Redsys** menu has two tabs: **Online payments**, which everyone who charge
 their table's QR opens on their phone, the one of Online orders.
 
 ### Online payments
-<!-- from WORKBOOK.md sha256:3c0f55f3cb51 -->
+<!-- from WORKBOOK.md sha256:3f03920f3d43 -->
 Here are the payments customers have made or started from their table's QR, from the most recent to the oldest, each with
-its status. From here you print the receipt of whoever stops by the till, decide what happened to a payment Redsys has
+its status; the date, the check, the amount, the order and the status sort them when their header is tapped. From here you print the receipt of whoever stops by the till, decide what happened to a payment Redsys has
 not confirmed and settle a refund that has not gone out. While there is a receipt to print or a refund to settle, the
 notification centre says so and brings you here.
 
@@ -417,12 +417,12 @@ speaks), with the same rules and permissions, except the secret key, which is on
 the API, and what the customer's phone and Redsys use, which comes in through the Hub's public door.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:b65a485e44ed -->
+<!-- from WORKBOOK.md sha256:6b204b388734 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The settings: the merchant code, the terminal, whether a key is saved, the environment, whether the live one can be chosen, whether a test payment charges here, whether tables can pay, whether the details are complete to charge and whether the server can store keys; never the key | change the settings | F01, F02 | `redsys.settings.get` |
-| The online payments, from the most recent to the oldest, with search by check or order and a status filter, in pages (up to 100) | see the online payments | F06, F07, F08, F10, F11 | `redsys.payment.list` |
+| The online payments, from the most recent to the oldest or by the column asked, with search by check or order and a status filter, in pages (up to 100) | see the online payments | F06, F07, F08, F10, F11 | `redsys.payment.list` |
 | A payment by its id, with its lines, its sale and its refunds | see the online payments | F08, F09 | `redsys.payment.get` |
 | The document of a payment's sale, to print it on this device | see the online payments | F07 | `redsys.payment.receipt` |
 | How many receipts of online payments are left to print (the notification centre's notice) | see the online payments | F07 | `redsys.payment.count_to_print` |

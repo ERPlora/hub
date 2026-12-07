@@ -5,7 +5,11 @@ import type { PageIn } from './fields';
 export interface RoutingListIn extends PageIn {
   station?: string | null;
   search?: string;
+  sort?: RouteSort;
 }
+
+/** The orders `kitchen.routing.list` takes; a leading «-» reverses one. */
+export type RouteSort = 'kind' | '-kind' | 'target_name' | '-target_name' | 'station_name' | '-station_name';
 
 export interface RouteOut {
   kind: 'product' | 'category';

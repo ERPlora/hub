@@ -53,6 +53,8 @@ const chosenStatus = computed(() => {
   return status && PAYMENT_STATUSES.includes(status) ? status : undefined;
 });
 const table = useServerTable('redsys.payment.list', {
+  sort: 'created_at',
+  dir: 'desc',
   maxSearch: MAX_SEARCH,
   filters: () => (chosenStatus.value ? { status: chosenStatus.value } : {}),
   narrowed: () => chosenStatus.value !== undefined,
@@ -69,15 +71,25 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
   {
     key: 'created_at',
     label: t('redsys.payments.columns.created_at'),
+    sortable: true,
     format: (_, row) => formatMoment(row.created_at, locale.value, { timeZone: zone.value })?.text ?? '—',
   },
-  { key: 'title', label: t('redsys.payments.columns.title'), priority: 3 },
-  { key: 'amount', label: t('redsys.payments.columns.amount'), align: 'right', priority: 2, cell: 'amount', format: (_, row) => amount(row.amount) },
-  { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 5 },
+  { key: 'title', label: t('redsys.payments.columns.title'), priority: 3, sortable: true },
+  {
+    key: 'amount',
+    label: t('redsys.payments.columns.amount'),
+    align: 'right',
+    priority: 2,
+    cell: 'amount',
+    sortable: true,
+    format: (_, row) => amount(row.amount),
+  },
+  { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 5, sortable: true },
   {
     key: 'status',
     label: t('redsys.payments.columns.status'),
     priority: 1,
+    sortable: true,
     cell: 'status',
     format: (_, row) => t(`redsys.payments.status.${row.status}`),
     filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
@@ -222,6 +234,8 @@ function decideSelected(action: Decision): void {
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :page-size-chooser="false"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :entity-label="{ one: $t('redsys.payments.entity.one'), many: $t('redsys.payments.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
@@ -232,6 +246,7 @@ function decideSelected(action: Decision): void {
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
+      @sort-change="table.setSort"
       @row-click="selected = $event"
       @action="onAction"
       @retry="refresh()"

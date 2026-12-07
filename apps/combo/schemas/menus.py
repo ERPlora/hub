@@ -9,6 +9,7 @@ from ninja import Field, Schema
 from apps.combo.schemas.courses import GroupOut
 from apps.combo.schemas.fields import (
     D_PRICE,
+    D_PUBLISHED,
     D_SUPPLY,
     D_TAX,
     VAT_CATEGORY,
@@ -94,6 +95,7 @@ class ComboPatchIn(ComboRefIn):
     is_active: bool | None = Field(
         None, description="Put on sale (true) or withdraw from the till (false)."
     )
+    is_published: bool | None = Field(None, description=D_PUBLISHED)
 
 
 class ComboOut(Schema):
@@ -106,6 +108,7 @@ class ComboOut(Schema):
     tax_category_name: str | None
     sort_order: int
     is_active: bool
+    is_published: bool = Field(description="Shown on the menus' public page while the till offers it.")
     group_count: int
     image: str = Field(
         description="Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, "

@@ -57,11 +57,37 @@ async function setup() {
 describe('SeriesList', () => {
   it('follows the series and paints their rule as the old table', async () => {
     const s = await setup();
-    expect(s.params(OP)).toEqual([{ sort: 'customer_name', limit: 100, offset: 0 }]);
-    await s.result(OP, page([series('r1'), series('r2', { frequency: 'monthly', day_of_week: null, max_occurrences: 6, staff_id: null, staff_name: '' }), series('r3', { end_date: '2027-03-01' })], 3, 100));
+    expect(s.params(OP)).toEqual([{ sort: 'customer_name', limit: 50, offset: 0 }]);
+    await s.result(OP, page([series('r1'), series('r2', { frequency: 'monthly', day_of_week: null, max_occurrences: 6, staff_id: null, staff_name: '' }), series('r3', { end_date: '2027-03-01' })], 3, 50));
     expect(s.cells(0).slice(0, 6)).toEqual(['Lucía Pérez', 'Haircut', 'Ana López', 'Every week · Monday · 11:00 AM', 'Oct 19, 2026', 'No end']);
     expect(s.cells(1).slice(2, 6)).toEqual(['Nobody: edit it', 'Every month · 11:00 AM', 'Oct 19, 2026', 'After 6 appointments']);
     expect(s.cells(2)[5]).toBe('Mar 1, 2027');
+  });
+
+  it('the server searches, sorts and pages every series: by customer, professional or start, both ways', async () => {
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 120, 50));
+    const table = s.table();
+    // DataTable is generic: its props are read as a plain record.
+    const props = table.props() as Record<string, unknown>;
+    expect([props.serverSide, props.total]).toEqual([true, 120]);
+    const columns = props.columns as { key: string; sortable?: boolean }[];
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['customer_name', 'staff_name', 'start_date']);
+    table.vm.$emit('pageChange', 2);
+    await settle();
+    expect(s.params(OP).at(-1)).toEqual({ sort: 'customer_name', limit: 50, offset: 100 });
+    table.vm.$emit('sortChange', { sort: 'start_date', dir: 'desc' });
+    table.vm.$emit('update:search', ' lucía ');
+    await settle();
+    expect(s.params(OP).at(-1)).toEqual({ search: 'lucía', sort: '-start_date', limit: 50, offset: 0 });
+  });
+
+  it('a search that finds no series says so, not that there are none yet', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:search', 'nadie');
+    await settle();
+    await s.result(OP, page([], 0, 50), { search: 'nadie' });
+    expect(s.wrapper.get('[data-testid="appointment-series-empty"]').text()).toContain('No repeating appointment matches your search.');
   });
 
   it('names a series by its customer and its rule: «Edit series: Lucía Pérez · Every week · Monday · 11:00 AM»', async () => {
