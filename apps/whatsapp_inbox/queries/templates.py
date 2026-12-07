@@ -12,6 +12,7 @@ from apps.whatsapp_inbox.queries.reads import page
 from apps.whatsapp_inbox.queries.reasons import template_reason
 from apps.whatsapp_inbox.queries.template_samples import sample_out
 from apps.whatsapp_inbox.schemas.templates import TemplateListIn, TemplateNamedOut, TemplatePage, TemplateRefIn
+from base.ordering import list_order
 from base.text_search import contains_text
 
 TEMPLATE_GONE = _("That template no longer exists.")
@@ -120,6 +121,15 @@ def template_out(row: Template) -> dict:
     }
 
 
+#: What each column of the list sorts by; ties by name and language.
+TEMPLATE_ORDER = {
+    "name": ("name", "language"),
+    "language": ("language", "name"),
+    "category": ("category", "name", "language"),
+    "status": ("status", "name", "language"),
+}
+
+
 @operation(
     "whatsapp_inbox.template.list",
     kind="query",
@@ -156,7 +166,8 @@ def list_templates(ctx: OperationContext, params: TemplateListIn) -> dict:
         rows = rows.filter(_SENDABLE if params.sendable else ~_SENDABLE)
     if params.fillable is not None:
         rows = rows.filter(_FILLABLE if params.fillable else ~_FILLABLE)
-    return page(rows.order_by("name", "language", "id"), params, template_out)
+    order = list_order(*TEMPLATE_ORDER[params.sort], descending=params.dir == "desc")
+    return page(rows.order_by(*order), params, template_out)
 
 
 # Not an assistant tool: what names a template on the card of its change, its deletion or its new hand-over to Meta

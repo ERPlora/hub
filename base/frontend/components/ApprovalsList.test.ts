@@ -24,6 +24,11 @@ function approval(fields: Partial<ApprovalRow> = {}): ApprovalRow {
   };
 }
 
+/** An answer of `base.approval.list`: a page of `approvals`, the record's `total` and each of its actions. */
+function page(approvals: ApprovalRow[], actions = [...new Map(approvals.map((row) => [row.operation, row.operation_label])).entries()]) {
+  return { approvals, total: approvals.length, actions: actions.map(([operation, label]) => ({ operation, label })) };
+}
+
 async function open(options: Parameters<typeof mountBase>[1] = {}) {
   const m = await mountBase(ApprovalsList, { path: '/employees#approvals', routes: ['/employees'], ...options });
   const call = await m.live();
@@ -36,16 +41,41 @@ afterEach(() => {
 });
 
 describe('ApprovalsList', () => {
-  it('follows the record live', async () => {
+  it('follows the record live, the newest first, 20 at a time', async () => {
     const m = await open({ locale: 'es' });
-    expect(m.client.stream.subscriptions('base.approval.list').map((sub) => sub.params)).toEqual([{}]);
+    expect(m.client.stream.subscriptions('base.approval.list').map((sub) => sub.params)).toEqual([
+      { sort: 'at', dir: 'desc', limit: 20, offset: 0 },
+    ]);
+  });
+
+  it('the server pages, searches, filters and sorts the whole record: a new search starts from its first page', async () => {
+    const m = await open();
+    await m.result(m.call, 'base.approval.list', { ...page([approval()]), total: 45 });
+    const table = m.wrapper.getComponent(DataTable);
+    const asked = () => m.client.stream.subscriptions('base.approval.list').at(-1)?.params;
+    // DataTable is generic: its props are read as a plain record.
+    const props = table.props() as Record<string, unknown>;
+    expect([props.serverSide, props.searchable, props.total]).toEqual([true, true, 45]);
+    expect(table.find('[data-testid="approvals-search"]').exists()).toBe(true);
+    table.vm.$emit('pageChange', 2);
+    await flush();
+    expect(asked()).toEqual({ sort: 'at', dir: 'desc', limit: 20, offset: 40 });
+    table.vm.$emit('sortChange', { sort: 'approved_by', dir: 'asc' });
+    table.vm.$emit('update:search', ' eva ');
+    table.vm.$emit('update:filters', { way: 'pin' });
+    await flush();
+    expect(asked()).toEqual({ search: 'eva', way: 'pin', sort: 'approved_by', dir: 'asc', limit: 20, offset: 0 });
+  });
+
+  it('lets the server sort by when, who approved it, who, how and whether it was done; never by the action in words', async () => {
+    const m = await open();
+    const columns = (m.wrapper.getComponent(DataTable).props() as Record<string, unknown>).columns as { key: string; sortable?: boolean }[];
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['at', 'approved_by', 'requested_by', 'way', 'used']);
   });
 
   it('a row per approval: what in words, who approved, who asked, how and whether it was used', async () => {
     const m = await open({ locale: 'es' });
-    await m.result(m.call, 'base.approval.list', {
-      approvals: [approval(), approval({ id: '0199aaaa-0000-7000-8000-000000000002', way: 'badge', used: false, used_at: null })],
-    });
+    await m.result(m.call, 'base.approval.list', page([approval(), approval({ id: '0199aaaa-0000-7000-8000-000000000002', way: 'badge', used: false, used_at: null })]));
     const rows = m.wrapper.findAll('[data-testid="approvals-row"]');
     expect(rows).toHaveLength(2);
     expect(rows[0].text()).toContain('Void a sale');
@@ -63,9 +93,7 @@ describe('ApprovalsList', () => {
     ['es', 'Su rol', 'Hecha'],
   ] as const)('what somebody did by their role names who did it and nobody who approved it (%s)', async (locale, way, state) => {
     const m = await open({ locale });
-    await m.result(m.call, 'base.approval.list', {
-      approvals: [approval({ requested_by: 'Mario', approved_by: '', way: 'role' })],
-    });
+    await m.result(m.call, 'base.approval.list', page([approval({ requested_by: 'Mario', approved_by: '', way: 'role' })]));
     const row = m.wrapper.get('[data-testid="approvals-row"]');
     expect(row.text()).toContain('Mario');
     expect(row.text()).not.toContain('Adam');
@@ -75,14 +103,14 @@ describe('ApprovalsList', () => {
 
   it('is read by its columns: what, when, who approved it, who, how and whether it was done', async () => {
     const m = await open({ locale: 'es' });
-    await m.result(m.call, 'base.approval.list', { approvals: [approval()] });
+    await m.result(m.call, 'base.approval.list', page([approval()]));
     expect(columnHeaders(m.wrapper)).toEqual(['Acción', 'Cuándo', 'Autorizado por', 'Quién', 'Con', 'Estado']);
   });
 
   it('on a phone keeps what was approved and when; who approved it, who asked, how and whether it was done open under it', async () => {
     layOutPhone();
     const m = await open();
-    await m.result(m.call, 'base.approval.list', { approvals: [approval()] });
+    await m.result(m.call, 'base.approval.list', page([approval()]));
     expect(columnHeaders(m.wrapper)).toEqual(['Action', 'When']);
     expect(Object.keys(await openRow(m.wrapper, '0199aaaa-0000-7000-8000-000000000001'))).toEqual(['Approved by', 'Who', 'With', 'State']);
   });
@@ -90,12 +118,10 @@ describe('ApprovalsList', () => {
   it('shows each row with its figure and offers each action once, without figures, behind the funnel', async () => {
     const m = await open({ locale: 'es' });
     const line = { operation: 'sale.order.set_line_discount_over_limit', operation_label: 'Descontar una línea por encima del máximo' };
-    await m.result(m.call, 'base.approval.list', {
-      approvals: [
-        approval({ ...line, action: 'Descontar una línea un 50\u00a0%' }),
-        approval({ ...line, id: '0199aaaa-0000-7000-8000-000000000002', action: 'Descontar una línea un 30\u00a0%' }),
-      ],
-    });
+    await m.result(m.call, 'base.approval.list', page([
+      approval({ ...line, action: 'Descontar una línea un 50\u00a0%' }),
+      approval({ ...line, id: '0199aaaa-0000-7000-8000-000000000002', action: 'Descontar una línea un 30\u00a0%' }),
+    ]));
     expect(m.wrapper.findAll('[data-testid="approvals-row"]').map((row) => row.text())).toEqual([
       expect.stringContaining('Descontar una línea un 50\u00a0%'),
       expect.stringContaining('Descontar una línea un 30\u00a0%'),
@@ -107,20 +133,13 @@ describe('ApprovalsList', () => {
     ]);
   });
 
-  it('filters by day, action, how and whether it was used behind the funnel', async () => {
+  it('filters by day, action (every one of the record, not only the page’s), how and whether it was used behind the funnel', async () => {
     const m = await open({ locale: 'es' });
-    await m.result(m.call, 'base.approval.list', {
-      approvals: [
-        approval(),
-        approval({
-          id: '0199aaaa-0000-7000-8000-000000000002',
-          action: 'Refund a sale',
-          operation_label: 'Refund a sale',
-          operation: 'sale.sale.refund',
-        }),
-        approval({ id: '0199aaaa-0000-7000-8000-000000000003', way: 'badge', used: false, used_at: null }),
-      ],
-    });
+    await m.result(
+      m.call,
+      'base.approval.list',
+      page([approval()], [['sale.sale.void', 'Void a sale'], ['sale.sale.refund', 'Refund a sale']]),
+    );
     // DataTable is generic: its props are read as a plain record.
     const props = m.wrapper.getComponent(DataTable).props() as Record<string, unknown>;
     const columns = props.columns as { key: string; filter?: unknown }[];
@@ -163,7 +182,7 @@ describe('ApprovalsList', () => {
 
   it('carries «Export CSV» in its bar, with the search and the filters on screen', async () => {
     const m = await open();
-    await m.result(m.call, 'base.approval.list', { approvals: [approval()] });
+    await m.result(m.call, 'base.approval.list', page([approval()]));
     const table = m.wrapper.getComponent(DataTable);
     const exported = () => m.wrapper.getComponent(ApprovalsExportButton).props('query');
     expect(table.find('[data-testid="approvals-export"]').exists()).toBe(true);
@@ -179,8 +198,17 @@ describe('ApprovalsList', () => {
 
   it('none yet says nothing of the kind was done', async () => {
     const m = await open({ locale: 'es' });
-    await m.result(m.call, 'base.approval.list', { approvals: [] });
+    await m.result(m.call, 'base.approval.list', page([]));
     expect(m.wrapper.text()).toContain('Todavía no hay ninguna acción de este tipo en este negocio.');
+  });
+
+  it('a search or a filter that keeps nothing says so, not that nothing was ever done', async () => {
+    const m = await open({ locale: 'es' });
+    m.wrapper.getComponent(DataTable).vm.$emit('update:search', 'nadie');
+    await flush();
+    await m.result(m.call, 'base.approval.list', page([]));
+    expect(m.wrapper.text()).toContain('Ninguna acción coincide con la búsqueda o los filtros.');
+    expect(m.wrapper.text()).not.toContain('Todavía no hay ninguna acción');
   });
 
   it('a record that cannot be read says so with «Retry», never «nobody»', async () => {

@@ -13,16 +13,17 @@ import {
   EmptyState,
   InlineFeedback,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
+import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import { useLiveWindows } from '../composables/useLiveWindows';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
 import { describeOutcome, describeUpdate, type OutcomeText, type SeriesChange } from '../lib/outcome';
 import type { MaterializeOut, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
+import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
+import { useServerPage } from '../../../../base/frontend/lib/server-page';
 
 const props = withDefaults(
   defineProps<{
@@ -39,7 +40,15 @@ const MAX_TURNS = 20;
 
 const t = useT();
 const locale = useLocale();
-const list = useLiveWindows<'appointment.recurring.list', RecurringOut>('appointment.recurring.list', () => ({ sort: 'customer_name' }), 100);
+/** The columns the server sorts the series by; `-` in front, the other way. */
+type SeriesSort = 'customer_name' | 'staff_name' | 'start_date';
+const table = useServerPage<SeriesSort>({ sort: 'customer_name' });
+const list = useLive('appointment.recurring.list', () => ({
+  ...(table.words.value ? { search: table.words.value } : {}),
+  sort: `${table.dir.value === 'desc' ? '-' : ''}${table.sort.value}`,
+  ...table.window.value,
+}));
+stepBackWhenEmptied(list.data, table.pageSize, table.goToPage);
 
 const activate = useCommand('appointment.recurring.activate');
 const deactivate = useCommand('appointment.recurring.deactivate');
@@ -72,11 +81,29 @@ function ends(row: RecurringOut): string {
 
 const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
   // The cell paints the customer; this text names the series for its row actions.
-  { key: 'customer_name', label: t('appointment.series.columns.customer'), cell: 'customer', format: (_, row) => `${customerOf(row)} · ${pattern(row)}` },
+  {
+    key: 'customer_name',
+    label: t('appointment.series.columns.customer'),
+    cell: 'customer',
+    sortable: true,
+    format: (_, row) => `${customerOf(row)} · ${pattern(row)}`,
+  },
   { key: 'service_names', label: t('appointment.series.columns.service'), priority: 4 },
-  { key: 'staff_name', label: t('appointment.series.columns.staff'), priority: 5, format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')) },
+  {
+    key: 'staff_name',
+    label: t('appointment.series.columns.staff'),
+    priority: 5,
+    sortable: true,
+    format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')),
+  },
   { key: 'frequency', label: t('appointment.series.columns.pattern'), priority: 2, format: (_, row) => pattern(row) },
-  { key: 'start_date', label: t('appointment.series.columns.starts'), format: (_, row) => formatShortDate(row.start_date, locale.value), priority: 7 },
+  {
+    key: 'start_date',
+    label: t('appointment.series.columns.starts'),
+    priority: 7,
+    sortable: true,
+    format: (_, row) => formatShortDate(row.start_date, locale.value),
+  },
   { key: 'end_date', label: t('appointment.series.columns.ends'), format: (_, row) => ends(row), priority: 6 },
   { key: 'is_active', label: t('appointment.series.columns.active'), priority: 3, cell: 'active', minWidth: '6rem' },
 ]);
@@ -193,14 +220,20 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       {{ rowError.message }}
     </InlineFeedback>
     <DataTable
+      v-model:search="table.search.value"
       testid="appointment-series"
       fill
       searchable
-      :rows="list.rows.value"
+      server-side
+      :rows="list.data.value?.rows ?? []"
+      :total="list.data.value?.total ?? 0"
+      :page="table.page.value"
+      :page-size="table.pageSize.value"
+      :max-window="table.max"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :columns="columns"
       :actions="actions"
-      :page-size="100"
-      :search-keys="['customer_name', 'service_names', 'staff_name']"
       :search-placeholder="$t('appointment.series.search')"
       :entity-label="{ one: $t('appointment.series.entity.one'), many: $t('appointment.series.entity.many') }"
       :loading="list.status.value === 'loading'"
@@ -209,6 +242,10 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       :labels="{ add: $t('appointment.series.add'), loadError: $t('appointment.series.loadError'), retry: $t('appointment.retry') }"
       @action="onAction"
       @add="openNew"
+      @page-change="table.goToPage"
+      @page-size-change="table.setPageSize"
+      @load-more="table.loadMore"
+      @sort-change="table.setSort"
       @retry="list.refresh()"
     >
       <template #customer="{ row }">
@@ -227,7 +264,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
         <EmptyState
           data-testid="appointment-series-empty"
           icon="calendar-outline"
-          :heading="$t('appointment.series.empty')"
+          :heading="table.filtered.value ? $t('appointment.series.noMatches') : $t('appointment.series.empty')"
         />
       </template>
     </DataTable>
