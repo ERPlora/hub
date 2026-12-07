@@ -137,7 +137,7 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block
-<!-- from WORKBOOK.md sha256:9dcb455c72af -->
+<!-- from WORKBOOK.md sha256:8f78b2e5ac2a -->
 Status: done
 Vertical: all
 Actor: system
@@ -150,7 +150,8 @@ Steps:
    most. When a block is asked for or changed, the assistant prepares the calculation in the Hub from what was asked,
    and it adjusts itself once if it does not come out the first time.
 3. It collects the pieces of the result (the sentence, the figures, the table, the line chart, the bar chart or the bar
-   list, the image or the file) and keeps them with the block, signed by whoever calculated it.
+   list, the image or the file) and keeps them with the block, signed by whoever calculated it. The sentence writes
+   its dates and its amounts as the rest of the app does, in the business's language ("December 1, 2026", "€1,234.50").
 In: what was asked of the block, its sources with their filters, the report's period and the person who asks or
 opens, with their permissions.
 Out: the block's last result, or why it could not be calculated, in plain words; notice `reports.block.calculated`.
@@ -165,7 +166,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:8b9f12d36672 -->
+<!-- from WORKBOOK.md sha256:9ae27e0ee6a0 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -179,7 +180,8 @@ Steps:
    result…". In the conversation, the assistant's answer shows when it has one, without repeating what was asked.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
    a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point. In the
-   table, the amounts carry the business's currency and its decimals and the percentages their sign, as the figures.
+   table and in the values of a chart, the amounts carry the business's currency and its decimals and the percentages
+   their sign, as the figures.
 5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
 6. Ask for the next one: each request adds a block underneath.
 In: what the person asks for and the data they can see.
@@ -326,7 +328,7 @@ If it fails: without **Reports** turned on or without permission to ask for repo
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:0c3a7d9b69f0 -->
+<!-- from WORKBOOK.md sha256:786b2f5fb5a0 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -341,10 +343,10 @@ Steps:
 4. The Excel carries a summary sheet with the same as the top of the PDF (the name, the period, who and when) and, for
    each block, what was asked, its sentences and its figures; and one sheet for each table, chart or image of a block,
    named with the block's number and what was asked.
-5. In the PDF, the figures, the amounts in the business's currency (those of the tables too) and the dates are written
-   as the language of whoever exports writes them; in the Excel they go as numbers and dates, which the spreadsheet
-   shows in its own language, and a table's amounts and percentages with the format of its currency or of a
-   percentage, as the figures.
+5. In the PDF, the figures, the amounts in the business's currency (those of the tables and the values of a chart
+   too) and the dates are written as the language of whoever exports writes them; in the Excel they go as numbers and
+   dates, which the spreadsheet shows in its own language, and the amounts and percentages of a table or of the values
+   of a chart with the format of its currency or of a percentage, as the figures.
 In: the report and, for each block, the last result whoever exports calculated.
 Out: the downloaded file, with the report's name ("Untitled report" if it has not been saved). It spends no messages
 and calculates nothing.

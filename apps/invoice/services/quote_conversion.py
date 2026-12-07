@@ -114,13 +114,20 @@ def _settle(ctx: OperationContext, quote: Quote, items) -> None:
     quote.save(update_fields=["status", "updated_by", "updated_at"])
 
 
-def give_back(ctx: OperationContext, rectified: Invoice) -> None:
-    """``rectified`` is cancelled: what it took of each item of its quote, or the ticket it replaced as a full invoice
-    took, is left to invoice again. The quote is locked first, as a conversion locks it, so the two count one after the
-    other."""
+def lock_quotes_of(invoice: Invoice) -> list[Quote]:
+    """The quotes ``invoice`` (or the ticket it replaced as a full invoice) took from, locked before anything is
+    issued: a conversion locks its quote before the VeriFactu chain, and a rectification must take them in the same
+    order or the two wait for each other's locks."""
+    taken_by = invoice.substitutes_id or invoice.id
+    return list(Quote.objects.select_for_update().filter(invoices=taken_by))
+
+
+def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) -> None:
+    """``rectified`` is cancelled: what it took of each item of its ``quotes``, locked before the rectification was
+    issued, is left to invoice again, and each quote is settled as a conversion settles it."""
     taken_by = rectified.substitutes_id or rectified.id
     taken = dict(QuoteLineInvoicing.objects.filter(invoice_id=taken_by).values_list("line_id", "quantity"))
-    for quote in Quote.objects.select_for_update().filter(invoices=taken_by):
+    for quote in quotes:
         items = list(quote.lines.filter(kind=LineKind.ITEM))
         for line in items:
             line.invoiced_quantity -= taken.get(line.id, 0)

@@ -26,15 +26,20 @@ on the business's clock and come as datetimes.
 - Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences; then \
 its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a percent as 21 for 21 %, \
 never 0.21; then one chart or one table:
-  - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
-index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
+  - `show.chart(series, kind="line" | "bar" | "list", title="", format="currency" | "number" | "percent")`: a Series \
+(or a mapping of label to value) whose index is the labels; "line" over time, "bar" to compare a few, "list" for a \
+ranking; `format` says what its values are, as a figure's: amounts, percentages (21 for 21 %) or plain numbers.
   - `show.table(dataframe, formats={"<column>": "currency" | "percent"})`: rows the person reads, its columns named \
 in words (never business_day or customer_name), its values in words (never a code such as completed), without ids or \
 row numbers; `formats` names its columns of amounts ("currency") and of percentages ("percent"), kept as numbers.
   - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
   - `show.file(name, content, media_type)`: a file to download, only when asked for one.
-- Write every text, label and column in `params["language"]`, and an amount or a number inside a text as that \
-language writes it, with the currency's decimals: in Spanish 1.234,50 € and 21,5 %, in English €1,234.50.
+- Write every text, label and column in `params["language"]`. In a text, write a date or a number with `fmt`, never \
+by hand: `fmt.date(day)` for a date, a datetime or an ISO date; `fmt.date_range(first, last)` for a period; \
+`fmt.amount(value)` for an amount, in the business's currency (never its code, such as EUR); `fmt.number(value)` and \
+`fmt.percent(value)`, 21 for 21 % (with at most three decimals). They write them as the language does: in Spanish 1 de diciembre de 2026, 1.234,50 € \
+and 21,5 %, in English December 1, 2026 and €1,234.50. Write the sentence as a person would say it, whole and correct in \
+that language. An all-time report has `params["date_from"]` and `params["date_to"]` null: write no period.
 - The code has no network: reaching the internet or resolving a name hangs about 20 s and fails, so compute only with \
 `data` and `params`. No file but the sources exists."""
 

@@ -75,6 +75,7 @@ const figure = computed(() => (view.value?.figure ? figureText(view.value.figure
       :chart="view.chart"
       :kind="view.view"
       :label="request"
+      :money="money"
     />
   </RouterLink>
   <StatCard

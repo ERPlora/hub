@@ -1,9 +1,9 @@
-import { LineChart, StatCard } from '@erplora/ui/components';
+import { BarList, LineChart, StatCard } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { business } from '../../../../base/frontend/__tests__/business';
 import { flush, mountReports } from '../__tests__/mount-reports';
-import { block } from '../__tests__/fixtures';
+import { block, CURRENCY_LIST_ITEMS } from '../__tests__/fixtures';
 import type { BlockOut, Output } from '../operations';
 import BlockPanel from './BlockPanel.vue';
 
@@ -46,6 +46,12 @@ describe('BlockPanel', () => {
     expect(card.text()).toContain('Sales this month');
     expect(m.find('reports-block-panel-figure').text()).toBe('€1,200.50');
     expect(m.wrapper.getComponent(LineChart).props('labels')).toEqual(['Mon', 'Tue']);
+  });
+
+  it('writes the values of its chart of amounts in the business currency, as the notebook writes them', async () => {
+    const amounts: Output = { type: 'chart', kind: 'list', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5], format: 'currency' };
+    const m = await setup([200, { ...answered([amounts]), chart: 'list' }]);
+    expect(m.wrapper.getComponent(BarList).props('items')).toEqual(CURRENCY_LIST_ITEMS);
   });
 
   it('shows a block with figures and no chart as its first figure, which opens the report', async () => {
