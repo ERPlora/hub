@@ -33,7 +33,7 @@ export function block(id = 'b1'): BlockOut {
       outputs: [
         { type: 'text', text: 'Sales are up.' },
         { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
-        { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5] },
+        { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5], format: 'number' },
       ],
       error: null,
       duration_ms: 20,
@@ -56,6 +56,11 @@ export function report(id = 'r1'): ReportOut {
     blocks: [block()],
   };
 }
+
+export const CURRENCY_LIST_ITEMS = [
+  { label: 'Mon', value: 500, text: '€500.00' },
+  { label: 'Tue', value: 700.5, text: '€700.50' },
+];
 
 export const EMPTY_PAGE = { rows: [], total: 0, limit: 50, offset: 0 };
 export const PAGE = { rows: [reportRow()], total: 1, limit: 50, offset: 0 };

@@ -2179,9 +2179,11 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `QuoteLine.invoiced_quantity`, que suma cada partida de la factura con `quote_position`, y lo que tomó cada factura de
   cada partida, `QuoteLineInvoicing` (migración `0026`, que lo rellena solo en los presupuestos de una sola factura: uno
   facturado en varias antes de ella no sabe qué tomó cada una y esas facturas no devuelven nada). Rectificar a mano una
-  factura entera (`services/rectifying.py::rectify`) llama a `quote_conversion.give_back`, que bloquea el presupuesto,
-  resta lo que tomó esa factura (o el tique al que sustituye una F3) y recalcula el estado con el mismo `_settle` de
-  convertir; la devolución o la anulación de una venta no llegan a una factura de presupuesto. Lo que queda por facturar lo
+  factura entera (`services/rectifying.py::rectify`) bloquea el presupuesto antes de emitir la rectificativa
+  (`quote_conversion.lock_quotes_of`), el mismo orden que convertir —el presupuesto antes que la cadena de VeriFactu—
+  para que los dos no se esperen mutuamente, y `quote_conversion.give_back` resta lo que tomó esa factura (o el tique al
+  que sustituye una F3) y recalcula el estado con el mismo `_settle` de convertir; la devolución o la anulación de una
+  venta no llegan a una factura de presupuesto. Lo que queda por facturar lo
   dicen `quote_rows.py` en el servidor (lo que convierte sin filas) y `rowsToInvoice` de `lib/quoteInvoice.ts` en la hoja. En pantalla, la hoja del
   presupuesto (`pages/QuoteSheetPage.vue`) junta sus piezas `Sheet*`, `BlockInserter` y `DocumentBlock` con los
   composables `useQuoteSheet` (lo que se lee y si se puede escribir), `useQuoteDraft` (lo escrito, sus faltas y si hay

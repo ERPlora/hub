@@ -27,6 +27,11 @@ export function figureText(output: FigureOutput, locale: string, money?: Money):
   return output.format === 'percent' ? `${value} %` : value;
 }
 
+/** The values of a chart, written as a figure of its format is written. */
+export function chartValueText(chart: ChartOutput, locale: string, money?: Money): (value: number | null) => string {
+  return (value) => figureText({ type: 'figure', label: '', value, format: chart.format }, locale, money);
+}
+
 export function chartOf(block: BlockOut): ChartOutput | undefined {
   return block.result?.outputs.find((output): output is ChartOutput => output.type === 'chart');
 }
@@ -48,11 +53,13 @@ export function availableViews(block: BlockOut): ChartKind[] {
 }
 
 export function tableOfChart(chart: ChartOutput, valueLabel = 'Value'): TableOutput {
-  return {
+  const table: TableOutput = {
     type: 'table',
     columns: [chart.title || valueLabel, valueLabel],
     rows: chart.labels.map((label, index) => [label, chart.values[index] ?? null]),
   };
+  if (chart.format !== 'number') table.formats = { [valueLabel]: chart.format };
+  return table;
 }
 
 export function tableCell(value: unknown, locale: string): string {

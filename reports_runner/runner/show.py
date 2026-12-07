@@ -94,13 +94,15 @@ class Show:
             "formats": column_formats(formats or {}, names),
         })
 
-    def chart(self, data, kind="bar", title="") -> None:
+    def chart(self, data, kind="bar", title="", format="number") -> None:
+        """``format`` says what its values are, with the formats of a figure."""
         kind = one_of("kind", kind, CHART_KINDS)
         series = as_series(data)
         self.outputs.append({
             "type": "chart", "kind": kind, "title": str(title),
             "labels": [str(jsonable(label)) for label in series.index],
             "values": [number(value) for value in series],
+            "format": one_of("format", format, FIGURE_FORMATS),
         })
 
     def image(self, figure=None) -> None:

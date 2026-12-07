@@ -31,8 +31,8 @@ export default [
       'staticfiles/**',
       'node_modules/**',
       'coverage/**',
-      // The uv virtualenv (Django's admin JavaScript).
-      '.venv/**',
+      // The uv virtualenvs, in the root and in any subproject such as reports_runner.
+      '**/.venv/**',
       // live and ui submodules, linted in their repos.
       'packages/**',
     ],
