@@ -5,10 +5,9 @@ import { expect, it } from 'vitest';
 
 import { flush } from './mount-task';
 
-/** A list of Tasks as its test sets it up: mounted, live, with its DataTable's props and a page to show. */
+/** A list of Tasks as its test sets it up: mounted, live, with a page to show. */
 export interface TaskList {
   wrapper: VueWrapper;
-  prop: <T = unknown>(name: string) => T;
   show: (data: unknown) => Promise<void>;
 }
 
@@ -17,7 +16,6 @@ export function itKeepsTheFiltersBehindTheFunnel(setup: () => Promise<TaskList>,
   it('keeps the filters behind the toolbar funnel until it is pressed', async () => {
     const s = await setup();
     await s.show(firstPage);
-    expect(s.prop('filterable')).toBe(true);
     expect(s.wrapper.find(`[data-testid="${id}-filters-toggle"]`).exists()).toBe(true);
     expect(s.wrapper.find(`[data-testid="${id}-filter-${filter}"]`).exists()).toBe(false);
     await s.wrapper.find(`[data-testid="${id}-filters-toggle"]`).trigger('click');

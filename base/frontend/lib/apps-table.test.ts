@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { app as appRow } from '../__tests__/app-row';
 import type { AppRow } from '../operations/apps';
-import { appActions, appSwitch, type AppsTableState } from './apps-table';
+import {
+  appActions,
+  appStateLabel,
+  appStateTone,
+  appSwitch,
+  appSwitchColumn,
+  type AppsTableState,
+  appWhy,
+  offersRetry,
+  offersUpgrade,
+} from './apps-table';
 
 function app(fields: Partial<AppRow> = {}): AppRow {
   return appRow('flow', { name: 'Flows', ...fields });
@@ -15,7 +25,7 @@ const ids = (state: AppsTableState, row: AppRow) => appActions(state).filter((a)
 describe('appSwitch: the switch of an app', () => {
   const read = (state: AppsTableState, row: AppRow) => {
     const s = appSwitch(state);
-    return { checked: s.checked(row), disabled: s.disabled?.(row), busy: s.busy?.(row), note: s.note?.(row) ?? null, tone: s.noteTone?.(row) };
+    return { checked: s.checked(row), disabled: s.disabled?.(row), busy: s.busy?.(row) };
   };
 
   it('on for an app on or being set up; off for one off, failed or without its right', () => {
@@ -48,20 +58,66 @@ describe('appSwitch: the switch of an app', () => {
     expect(read(state, app({ id: 'task' }))).toMatchObject({ busy: false, disabled: true });
   });
 
-  it('says why: a refusal, a failure in red, where a paid app is bought; nothing otherwise', () => {
-    expect(read(owner(), app({ refusal: 'Never off.' }))).toMatchObject({ note: 'Never off.', tone: 'muted' });
-    expect(read(owner(), app({ state: 'failed' }))).toMatchObject({ note: 'base.appBlocked.failed.heading(Flows)', tone: 'danger' });
-    expect(read(owner({ mayBuy: false }), app({ state: 'blocked' }))).toMatchObject({ note: 'base.appsPage.buyWhere' });
-    expect(read(owner(), app({ state: 'blocked' })).note).toBeNull();
-    expect(read(owner(), app()).note).toBeNull();
+  // The reason belongs to the state, which may wait under the row while the switch stays in it.
+  it('says nothing under itself: why it cannot move is said with the state', () => {
+    const s = appSwitch(owner());
+    expect([s.note, s.noteTone, s.hidden]).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe('appSwitchColumn: the column of its own that holds the switch', () => {
+  it('is «Turn on», right-aligned and not sorted, holding the switch', () => {
+    const column = appSwitchColumn(owner());
+    expect(column).toMatchObject({ key: 'switch', label: 'base.appsPage.columns.turnOn', align: 'right', sortable: false });
+    expect(column.toggle?.label(app())).toBe('base.appsPage.toggle.labelOn(Flows)');
   });
 
-  it('who does not run the business has no switch, and reads only where a paid app is bought', () => {
+  // Lower stays longest: only the app's name outlasts it, and the state leaves the table before it does.
+  it('outlasts every other column but the name', () => {
+    expect(appSwitchColumn(owner())).toMatchObject({ priority: 0, minWidth: '4rem' });
+  });
+});
+
+describe('the state of an app', () => {
+  it('reads on, off, not available, needs a subscription, turning on and could not turn on, in its tone', () => {
+    const read = (fields: Partial<AppRow>) => [appStateLabel(t, app(fields)), appStateTone(app(fields))];
+    expect([
+      read({}),
+      read({ state: 'off' }),
+      read({ state: 'off', refusal: 'Not here.' }),
+      read({ state: 'blocked' }),
+      read({ state: 'creating' }),
+      read({ state: 'failed' }),
+    ]).toEqual([
+      ['base.appsPage.state.on', 'success'],
+      ['base.appsPage.state.off', 'neutral'],
+      ['base.appsPage.state.unavailable', 'neutral'],
+      ['base.appsPage.state.blocked', 'warning'],
+      ['base.appsPage.state.creating', 'info'],
+      ['base.appsPage.state.failed', 'danger'],
+    ]);
+  });
+
+  it('says why: a refusal, a failure in red, where a paid app is bought; nothing otherwise', () => {
+    expect(appWhy(owner(), app({ refusal: 'Never off.' }))).toEqual({ text: 'Never off.', tone: 'muted' });
+    expect(appWhy(owner(), app({ state: 'failed' }))).toEqual({ text: 'base.appBlocked.failed.heading(Flows)', tone: 'danger' });
+    expect(appWhy(owner({ mayBuy: false }), app({ state: 'blocked' }))).toMatchObject({ text: 'base.appsPage.buyWhere' });
+    expect(appWhy(owner(), app({ state: 'blocked' }))).toBeNull();
+    expect(appWhy(owner(), app())).toBeNull();
+  });
+
+  it('who does not run the business reads only where a paid app is bought', () => {
     const employee = owner({ mayManage: false, mayBuy: false });
-    expect(appSwitch(employee).hidden?.(app())).toBe(true);
-    expect(read(employee, app({ refusal: 'Never off.' })).note).toBeNull();
-    expect(read(employee, app({ state: 'failed' })).note).toBeNull();
-    expect(read(employee, app({ state: 'blocked' })).note).toBe('base.appsPage.buyWhere');
+    expect(appWhy(employee, app({ refusal: 'Never off.' }))).toBeNull();
+    expect(appWhy(employee, app({ state: 'failed' }))).toBeNull();
+    expect(appWhy(employee, app({ state: 'blocked' }))?.text).toBe('base.appsPage.buyWhere');
+  });
+
+  it('offers «Upgrade plan» on a paid app without its right to whoever may buy it, and «Retry» on a failed one to whoever runs the business', () => {
+    expect([offersUpgrade(owner(), app({ state: 'blocked' })), offersUpgrade(owner({ mayBuy: false }), app({ state: 'blocked' }))]).toEqual([true, false]);
+    expect(offersUpgrade(owner(), app())).toBe(false);
+    expect([offersRetry(owner(), app({ state: 'failed' })), offersRetry(owner({ mayManage: false }), app({ state: 'failed' }))]).toEqual([true, false]);
+    expect(offersRetry(owner(), app({ state: 'off' }))).toBe(false);
   });
 });
 
@@ -71,16 +127,23 @@ describe('appActions: what a row offers besides its switch', () => {
     expect(ids(owner(), app({ path: null }))).toEqual([]);
   });
 
-  it('a paid app without its right: «Upgrade plan», with its text, only for whoever may buy it', () => {
-    expect(ids(owner(), app({ state: 'blocked', path: null }))).toEqual(['plans']);
-    expect(ids(owner({ mayBuy: false }), app({ state: 'blocked', path: null }))).toEqual([]);
-    expect(appActions(owner()).find((a) => a.id === 'plans')).toMatchObject({ showLabel: true, label: 'base.appsPage.buy' });
+  // An app turned on gains «Open»: as a button of its own it would widen the row's actions, and on a phone the switch
+  // just flipped would leave the row for the space under it.
+  it('«Open» waits in the row’s «⋮», so turning an app on never moves its switch', () => {
+    expect(appActions(owner()).find((a) => a.id === 'open')).toMatchObject({ menuOnly: true });
   });
 
-  it('a failed app: «Retry», with its text, and giving it up from «⋮»; one being set up can be given up too', () => {
+  // Their buttons stand beside the state; a button of their own at the row's end would take the switch's room.
+  it('a paid app without its right: «Upgrade plan» in «⋮», only for whoever may buy it', () => {
+    expect(ids(owner(), app({ state: 'blocked', path: null }))).toEqual(['plans']);
+    expect(ids(owner({ mayBuy: false }), app({ state: 'blocked', path: null }))).toEqual([]);
+    expect(appActions(owner()).find((a) => a.id === 'plans')).toMatchObject({ menuOnly: true, label: 'base.appsPage.buy' });
+  });
+
+  it('a failed app: «Retry» and giving it up, in «⋮»; one being set up can be given up too', () => {
     expect(ids(owner(), app({ state: 'failed', path: null }))).toEqual(['retry', 'off']);
     expect(ids(owner(), app({ state: 'creating', path: null }))).toEqual(['off']);
-    expect(appActions(owner()).find((a) => a.id === 'retry')).toMatchObject({ showLabel: true });
+    expect(appActions(owner()).find((a) => a.id === 'retry')).toMatchObject({ menuOnly: true });
     expect(appActions(owner()).find((a) => a.id === 'off')).toMatchObject({ menuOnly: true });
   });
 

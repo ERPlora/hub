@@ -92,9 +92,7 @@
       },
       "table": {
         "filters": "Special day filters",
-        "filtersActive": "Special day filters ({n} active) | Special day filters ({n} active)",
-        "viewList": "View special days as list",
-        "viewCards": "View special days as cards"
+        "filtersActive": "Special day filters ({n} active) | Special day filters ({n} active)"
       }
     },
     "overrides": {
@@ -124,9 +122,7 @@
       },
       "table": {
         "filters": "Override filters",
-        "filtersActive": "Override filters ({n} active) | Override filters ({n} active)",
-        "viewList": "View overrides as list",
-        "viewCards": "View overrides as cards"
+        "filtersActive": "Override filters ({n} active) | Override filters ({n} active)"
       }
     },
     "actions": {

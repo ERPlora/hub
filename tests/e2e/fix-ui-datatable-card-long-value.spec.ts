@@ -1,8 +1,7 @@
-// flow: ui:DataTable — on a phone, where a list becomes cards, a value with no spaces (a 54-character email in
-// Staff › Members) must not run past the right edge of its card and be cut with no «…» (hub#91). No value leaves its
-// card: a word too long for it ends in «…» (the whole value stays in its title and in the record the card
-// opens), as the list cell does at 834 and 1440 px. The text stays inside the card's content box, not only inside
-// ion-card's own clip.
+// flow: ui:DataTable — a value with no spaces (a 54-character email in Staff › Members) must not run past the right
+// edge of its cell and be cut with no «…» (hub#91). In the table it reads whole where its column has room, or ends in
+// «…» inside its own cell, with the whole value in its title; where it does not fit (a phone) it waits under the row,
+// and opened there it wraps inside its field, whole.
 import { type Browser, expect, type Locator, test } from '@playwright/test';
 
 import { shot } from './captures';
@@ -12,6 +11,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { settled, VIEWPORTS } from './schedule-helpers';
+import { openRowUnder } from './opened-row';
 
 const TAG = 'E2ELong';
 const EMAIL = 'fix.ui.datatable.card.long.value.clips.e2e@example.com';
@@ -38,23 +38,20 @@ async function signedIn(browser: Browser, viewport: { width: number; height: num
   return { context, page };
 }
 
-/** How the email of the seeded record is painted: in a card (390) or in a list cell (834, 1440).
- *  `visibleRight` is where the text stops being painted: its own right edge, cut by every box between
- *  it and the card (or the cell) that clips; `limit` is the right edge of the card's content box (or of
- *  the cell). `clipper` is the box nearest to the text that clips it, with its «…» and its title. */
+/** How the email of the seeded record is painted: in its cell of the row, or in its field under the opened row.
+ *  `visibleRight` is where the text stops being painted: its own right edge, cut by every box between it and the cell
+ *  (or the field) that clips; `limit` is the right edge of that cell or field. `clipper` is the box nearest to the
+ *  text that clips it, with its «…» and its title. */
 async function probe(table: Locator, email: string) {
   return table.evaluate((root, value) => {
-    const holder = [...root.querySelectorAll('.data-table__card, .data-table__row--data')].find((el) => el.textContent?.includes(value));
-    if (!holder) return null;
-    const text = [...holder.querySelectorAll('*')]
+    const text = [...root.querySelectorAll('tbody *')]
       .flatMap((el) => [...el.childNodes])
       .find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === value);
     if (!text?.parentElement) return null;
-    const card = holder.classList.contains('data-table__card');
-    const frame = card ? (holder.querySelector('.data-table__card-body') as HTMLElement) : (text.parentElement.closest('[role=cell]') as HTMLElement);
+    const holder = text.parentElement.closest('td, th, dd') as HTMLElement;
     const range = document.createRange();
     range.selectNodeContents(text);
-    let visibleRight = range.getBoundingClientRect().right;
+    let visibleRight = Math.max(...[...range.getClientRects()].map((rect) => rect.right));
     let clipper: HTMLElement | null = null;
     for (let el: HTMLElement | null = text.parentElement; el; el = el.parentElement) {
       if (getComputedStyle(el).overflowX !== 'visible') {
@@ -63,12 +60,10 @@ async function probe(table: Locator, email: string) {
       }
       if (el === holder) break;
     }
-    const box = frame.getBoundingClientRect();
-    const limit = card ? box.right - parseFloat(getComputedStyle(frame).paddingRight) : box.right;
     return {
-      card,
+      underRow: holder.localName === 'dd',
       visibleRight: Math.round(visibleRight * 10) / 10,
-      limit: Math.round(limit * 10) / 10,
+      limit: Math.round(holder.getBoundingClientRect().right * 10) / 10,
       clipped: !!clipper && clipper.scrollWidth > clipper.clientWidth,
       ellipsis: clipper ? getComputedStyle(clipper).textOverflow : null,
       clipperIsHolder: clipper === holder,
@@ -78,34 +73,37 @@ async function probe(table: Locator, email: string) {
 }
 
 for (const vp of VIEWPORTS) {
-  test(`ui:DataTable at ${vp.label}: a long email stays inside its card (or cell) and ends in «…»`, async ({ browser }) => {
+  test(`ui:DataTable at ${vp.label}: a long email stays inside its cell and ends in «…», or wraps whole under the row`, async ({ browser }) => {
     expect(EMAIL).toHaveLength(54);
     const owner = await signedIn(browser, { width: vp.width, height: vp.height });
     try {
       const { context, page } = owner;
       const name = `${TAG}${vp.label} Long`;
-      const created = await api(context, A, 'POST', '/staff/members', { first_name: `${TAG}${vp.label}`, last_name: 'Long', email: EMAIL });
+      const created = await api<{ id: string }>(context, A, 'POST', '/staff/members', { first_name: `${TAG}${vp.label}`, last_name: 'Long', email: EMAIL });
       expect(created.status, 'the seeded staff record').toBe(201);
       await page.goto(`${A}/staff/members`);
       const view = shown(page);
       const row = view.locator('[data-testid=staff-members-row]', { hasText: name }).first();
       await expect(row).toBeVisible();
-      await expect(row).toContainText(EMAIL.slice(0, 20));
       await settled(page);
+      // Where the email does not fit the table, it waits under the row: the phone opens it.
+      if (!(await row.textContent())?.includes(EMAIL.slice(0, 20))) await openRowUnder(page, row);
       const table = view.locator('.data-table').first();
-      // What the table gives up to fit its box settles in a few frames after the last resize; a phone always
-      // gets cards.
       await expect.poll(() => probe(table, EMAIL).then((seen) => seen !== null)).toBe(true);
       await settled(page);
       const seen = await probe(table, EMAIL);
       expect(seen, 'the email is painted').not.toBeNull();
-      if (vp.width <= 640) expect(seen!.card, 'a phone gets the cards').toBe(true);
-      expect(seen!.visibleRight, `the email ends inside its ${seen!.card ? 'card' : 'cell'} at ${vp.label}`).toBeLessThanOrEqual(seen!.limit + 0.5);
-      // The box that cuts the text is the value's own (never the card's edge), and it says so with «…».
-      expect(seen!.clipperIsHolder, 'the card (or row) itself is not what cuts the email').toBe(false);
-      if (seen!.clipped) expect(seen!.ellipsis).toBe('ellipsis');
-      if (vp.width <= 640) expect(seen!.clipped, 'on a phone the 54 characters do not fit: «…»').toBe(true);
-      expect(seen!.title).toBe(EMAIL);
+      if (vp.width <= 640) expect(seen!.underRow, 'a phone keeps the email under the row').toBe(true);
+      expect(seen!.visibleRight, `the email ends inside its ${seen!.underRow ? 'field' : 'cell'} at ${vp.label}`).toBeLessThanOrEqual(seen!.limit + 0.5);
+      if (seen!.underRow) {
+        // Under the row it wraps: the whole value is read, nothing cut.
+        expect(seen!.clipped, 'under the row the 54 characters are whole').toBe(false);
+      } else if (seen!.clipped) {
+        // In a row too narrow for it the box that cuts the text is the value's own (never the cell), and it says so with «…».
+        expect(seen!.clipperIsHolder, 'the cell itself is not what cuts the email').toBe(false);
+        expect(seen!.ellipsis).toBe('ellipsis');
+        expect(seen!.title).toBe(EMAIL);
+      }
       await row.scrollIntoViewIfNeeded();
       await page.screenshot({ path: shot(`FIX-UI-DATATABLE-CARD-LONG-VALUE-CLIP-${vp.label}`) });
     } finally {

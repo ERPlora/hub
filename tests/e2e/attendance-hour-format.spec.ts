@@ -13,6 +13,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { removeTagged } from './attendance-helpers';
 import { pickDayTime, timeAsShown } from './date-time-fields';
+import { expectRowShows, openedRow } from './opened-row';
 import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 
@@ -48,19 +49,22 @@ function tenMinutesBefore(iso: string): string {
 }
 
 /** Records with the row of `name`, and the «Correct» dialog of its `day` opened from it: the clock-in and clock-out the
- *  dialog shows, written as `time`, are the ones the row says. */
+ *  dialog shows, written as `time`, are the ones the row says (on a phone, under the row, opened before the dialog). */
 async function rowAgreesWithDialog(page: Page, name: string, day: Day, time: RegExp) {
   await page.goto('/attendance/records');
-  const row = shown(page).locator('[data-testid=attendance-records-row]', { hasText: name });
+  // By its id: on a narrow phone the person waits under the row with the hours.
+  const row = shown(page).locator(`[data-testid=attendance-records-row][data-id="${day.id}"]`);
   await expect(row).toBeVisible();
+  await expectRowShows(page, 'attendance-records', day.id, name);
+  await openedRow(page, row);
   await rowAction(page, 'attendance-records', day.id, 'correct');
   const dialog = page.locator('ion-modal[data-testid=attendance-correct]');
   const fields = [dialog.locator('[data-testid=attendance-correct-clock_in-time] input'), dialog.locator('[data-testid=attendance-correct-clock_out-time] input')];
   for (const field of fields) await expect(field).toHaveValue(time);
   const [clockIn, clockOut] = await Promise.all(fields.map((field) => field.inputValue()));
-  await expect(row).toContainText(whole(clockIn));
-  await expect(row).toContainText(whole(clockOut));
-  return { row, dialog, clockIn, clockOut };
+  await expectRowShows(page, 'attendance-records', day.id, whole(clockIn));
+  await expectRowShows(page, 'attendance-records', day.id, whole(clockOut));
+  return { dialog, clockIn, clockOut };
 }
 
 for (const size of THREE_SIZES) {
@@ -71,7 +75,7 @@ for (const size of THREE_SIZES) {
       await login(page, A, '/attendance/records');
       const name = `${TAG}${size.width}`;
       const day = await closedDay(context, name);
-      const { row, dialog, clockIn, clockOut } = await rowAgreesWithDialog(page, name, day, ENGLISH_TIME);
+      const { dialog, clockIn, clockOut } = await rowAgreesWithDialog(page, name, day, ENGLISH_TIME);
       await capture(page, `attendance-hour-correct-${size.width}x${size.height}`);
 
       const earlier = tenMinutesBefore(day.clock_in_at);
@@ -79,7 +83,7 @@ for (const size of THREE_SIZES) {
       await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('Arrived earlier, forgot to clock in');
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
       await expect(shown(page).locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
-      await expect(row).toContainText(whole(timeAsShown(earlier.slice(11))));
+      await expectRowShows(page, 'attendance-records', day.id, whole(timeAsShown(earlier.slice(11))));
       await capture(page, `attendance-hour-records-${size.width}x${size.height}`);
 
       await rowAction(page, 'attendance-records', day.id, 'history');

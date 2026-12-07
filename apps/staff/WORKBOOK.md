@@ -162,7 +162,8 @@ de la lista. Después, la lista con
 buscador «Buscar profesional…» y columnas **Nombre, Rol, Producción, Comisión %** y **Comisión**: cada
 persona que puede cobrar comisión (Activa o De baja), también sin ventas y con comisión 0, y quien vendió
 en el periodo aunque ya no esté («Ya no trabaja aquí» o «Inactivo» junto al nombre). Se ordena por
-nombre, rol, producción o comisión. En el móvil, una tarjeta por persona. Se pone al día sola al cobrar, anular
+nombre, rol, producción o comisión. En el móvil es la misma tabla, con el nombre y la comisión; lo demás se ve al
+abrir la fila con su flecha. Se pone al día sola al cobrar, anular
 o devolver una venta y al cambiar una ficha.
 
 ### Ajustes

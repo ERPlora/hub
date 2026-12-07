@@ -6,6 +6,7 @@
 // only their own pending request. «+» registers anyone's (managers) or asks for one's own (employee).
 // Whoever has a linked record switches to «My time off» (`staff.time_off.mine`, with the reason).
 import { ConfirmDialog, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -15,6 +16,7 @@ import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import TimeOffPage from './TimeOffPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.time_off.list';
 const off = (id: string, over: Partial<TimeOffOut> = {}): TimeOffOut => ({
@@ -46,7 +48,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="staff-time-off-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   type Action = { id: string; hidden?: (row: TimeOffOut) => boolean };
   /** The actions a row shows. */
   const shownActions = (row: TimeOffOut) => prop<Action[]>('actions').filter((a) => !a.hidden?.(row)).map((a) => a.id);
@@ -75,6 +77,14 @@ describe('TimeOffPage: the live list', () => {
     await s.show(page(ROWS));
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'staff-time-off', total: 3, sort: 'start_date', sortDir: 'desc' });
     expect(s.prop('searchPlaceholder')).toBe('Search member…');
+  });
+
+  it('on a phone, whoever answers the requests sees who and its status; a request opens under its row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Member', 'Status']);
+    expect(await openRow(s.wrapper, 't1')).toEqual({ Type: 'Vacation', From: '11/02/2026', To: '11/06/2026' });
   });
 
   it('paints Member, Type, From, To and Status; a part day with its hours; never the reason', async () => {
@@ -112,7 +122,7 @@ describe('TimeOffPage: the live list', () => {
   it('filters behind the table funnel: member (searched), type and status on their columns, then full day as a yes/no and dates', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('staff-time-off-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; options?: Array<{ value: string }>; load?: (query: string) => Promise<unknown> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.key ?? c.key, c.filter?.type])).toEqual([

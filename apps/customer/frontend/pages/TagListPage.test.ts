@@ -3,6 +3,7 @@
 // the same actions as Groups.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -13,6 +14,7 @@ import TagFormModal from '../components/TagFormModal.vue';
 import type { TagRow } from '../operations/tags';
 import TagListPage from './TagListPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -32,9 +34,12 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('TagListPage', () => {
-  it('on a phone the card names the row once: its title stands for the Name column', async () => {
+  it('on a phone, the name and how many customers wear it; the rest waits under the row', async () => {
+    layOutPhone();
     const s = await setup();
-    expect(s.prop('cardTitleColumn')).toBe('name');
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Customers']);
+    expect(await openRow(s.wrapper, 't1')).toEqual({ Color: 'Green', Active: 'Yes' });
   });
 
   it('is «Customer tags», following the tags by name', async () => {
@@ -59,7 +64,7 @@ describe('TagListPage', () => {
   it('filters by active behind the table funnel, on its column', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('customer-tags-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([['is_active', 'select']]);
@@ -115,11 +120,10 @@ describe('TagListPage', () => {
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Etiquetas de clientes');
   });
 
-  it('wears the product’s icon, pricetags, on each card and on the empty list', async () => {
+  it('wears the product’s icon, pricetags, on the empty list', async () => {
     const s = await setup();
     await s.show(pageOf([]));
     expect(s.wrapper.findComponent(EmptyState).props('icon')).toBe('pricetags');
-    expect(s.prop<(row: unknown) => string>('cardIcon')(PAGE.rows[0])).toBe('ion:pricetags');
   });
 });
 

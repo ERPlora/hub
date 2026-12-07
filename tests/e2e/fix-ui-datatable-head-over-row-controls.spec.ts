@@ -32,10 +32,9 @@ test.afterAll(cleanInventory);
  *  at that title's centre: inside the head, or the row content on top of it. */
 async function underItsTitle(table: Locator) {
   return table.evaluate((root) => {
-    const toggle = root.querySelector('.data-table__row--data ion-toggle');
-    const cell = toggle?.closest('[role=cell]');
-    const column = cell ? [...(cell.parentElement?.querySelectorAll(':scope > [role=cell]') ?? [])].indexOf(cell) : -1;
-    const title = root.querySelectorAll('.data-table__row--head > [role=columnheader]')[column];
+    const toggle = root.querySelector('tbody ion-toggle');
+    const cell = toggle?.closest('td');
+    const title = cell ? root.querySelector('thead tr')?.children[cell.cellIndex] : undefined;
     let box: Element | null = cell ?? null;
     while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
     if (!toggle || !title || !box) return { ready: false, inHead: false, painted: '' };
@@ -48,7 +47,7 @@ async function underItsTitle(table: Locator) {
     const hit = document.elementFromPoint(x, y);
     return {
       ready: under.top <= y && under.bottom >= y,
-      inHead: !!hit?.closest('.data-table__row--head'),
+      inHead: !!hit?.closest('thead'),
       painted: hit ? `${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}` : '',
     };
   });
@@ -61,8 +60,8 @@ for (const vp of TABLET) {
       const page = owner.page;
       await productsReady(page);
       const table = shown(page).locator('.data-table').first();
-      await expect(table.locator('.data-table__row--head')).toBeVisible();
-      await expect(table.locator('.data-table__row--data ion-toggle').first()).toBeVisible();
+      await expect(table.locator('thead')).toBeVisible();
+      await expect(table.locator('tbody ion-toggle').first()).toBeVisible();
       const seen = await underItsTitle(table);
       expect(seen.ready, 'a switch scrolled right under the title of its column').toBe(true);
       expect(seen.inHead, `the head shows at the centre of that title, not ${seen.painted}`).toBe(true);

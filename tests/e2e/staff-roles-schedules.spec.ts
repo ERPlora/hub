@@ -24,6 +24,7 @@ import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 import { measureInOneFont } from './text-cut';
 import { discardChanges } from './unsaved-back-helpers';
+import { openRowUnder } from './opened-row';
 
 const TAG = 'E2E';
 
@@ -254,43 +255,46 @@ const WORK_WEEK_READ = {
   es: 'Lun–Vie 9:00–18:00 (13:00–14:00) · Sáb 10:00–14:00',
 };
 
-/** The hours the first schedule of the list shows, read in order as one text, and the texts of them that cannot be
- *  read whole: past their cell (or their line of the card), or past a box between them and it that hides its
- *  overflow, «…» included. */
-async function hoursOnTheList(page: Page): Promise<{ read: string; cut: string[] }> {
-  return shown(page)
-    .locator('[data-testid=staff-schedules-row]')
-    .first()
-    .evaluate((row) => {
-      const read: string[] = [];
-      const cut: string[] = [];
-      const holds = (box: Element, rects: DOMRect[]): boolean => {
-        const edges = box.getBoundingClientRect();
-        return rects.every((rect) => rect.left >= edges.left - 1 && rect.right <= edges.right + 1);
-      };
-      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
-        if (!/\d:\d\d/.test(text)) continue;
-        read.push(text);
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        const rects = [...range.getClientRects()].filter((rect) => rect.width > 0.5);
-        const cell = node.parentElement!.closest('[role=cell], .data-table__card-meta')!;
-        for (let box: Element | null = node.parentElement; box && box !== cell.parentElement; box = box.parentElement) {
-          const hides = box === cell || ['hidden', 'clip'].includes(getComputedStyle(box).overflowX);
-          if (hides && !holds(box, rects)) {
-            cut.push(`«${text}» past ${box.localName}.${[...box.classList].join('.')}`);
-            break;
-          }
-        }
+/** The texts of hours inside `root`, read in order, and those that cannot be read whole: past their cell (or their
+ *  field under the row), or past a box between them and it that hides its overflow, «…» included. */
+function hoursIn(root: Element): { read: string[]; cut: string[] } {
+  const read: string[] = [];
+  const cut: string[] = [];
+  const holds = (box: Element, rects: DOMRect[]): boolean => {
+    const edges = box.getBoundingClientRect();
+    return rects.every((rect) => rect.left >= edges.left - 1 && rect.right <= edges.right + 1);
+  };
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (!/\d:\d\d/.test(text)) continue;
+    read.push(text);
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const rects = [...range.getClientRects()].filter((rect) => rect.width > 0.5);
+    const cell = node.parentElement!.closest('td, th, dd')!;
+    for (let box: Element | null = node.parentElement; box && box !== cell.parentElement; box = box.parentElement) {
+      const hides = box === cell || ['hidden', 'clip'].includes(getComputedStyle(box).overflowX);
+      if (hides && !holds(box, rects)) {
+        cut.push(`«${text}» past ${box.localName}.${[...box.classList].join('.')}`);
+        break;
       }
-      return { read: read.join(' '), cut };
-    });
+    }
+  }
+  return { read, cut };
+}
+
+/** The hours the first schedule of the list shows, in its row while they fit and under it, opened with its arrow,
+ *  when they do not: read in order as one text, with the texts of them that cannot be read whole. */
+async function hoursOnTheList(page: Page): Promise<{ read: string; cut: string[] }> {
+  const row = shown(page).locator('[data-testid=staff-schedules-row]').first();
+  const parts = [await row.evaluate(hoursIn)];
+  if (await row.locator('.data-table__expand').count()) parts.push(await (await openRowUnder(page, row)).evaluate(hoursIn));
+  return { read: parts.flatMap((part) => part.read).join(' '), cut: parts.flatMap((part) => part.cut) };
 }
 
 for (const language of ['en', 'es'] as const) {
-  test(`Schedules: in ${language}, the list reads the member's week whole, its days and hours, without opening it, from a phone to a desk`, async ({ browser }) => {
+  test(`Schedules: in ${language}, the list reads the member's week whole, its days and hours, in the row or under it, from a phone to a desk`, async ({ browser }) => {
     // flow: STAFF-F13 (hub#2642)
     const stamp = Date.now().toString(36);
     const { context, page } = await ownerPage(browser, '/staff/schedules');

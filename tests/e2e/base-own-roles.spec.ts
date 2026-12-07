@@ -15,6 +15,7 @@ import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { cutLabels } from './field-labels';
 import { spanishPerson } from './home-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { rowAction } from './service-helpers';
 
 const SIZES = [
@@ -30,7 +31,7 @@ interface Role {
 }
 
 const testid = (page: Page, id: string) => shown(page).locator(`[data-testid="${id}"]`);
-const rows = (page: Page) => shown(page).locator('[data-testid="roles-row"], [data-testid="roles-card"]');
+const rows = (page: Page) => shown(page).locator('[data-testid="roles-row"]');
 const named = (page: Page, name: string) => rows(page).filter({ hasText: name });
 const modal = (page: Page, id: string) => page.locator(`ion-modal[data-testid="${id}"]:not(.overlay-hidden)`);
 /** The choices of the three states whose text is cut, or which go past their strip (none should). */
@@ -132,7 +133,8 @@ for (const size of SIZES) {
       // And it is in the list.
       await page.goto(`${A}${ROLES}`);
       await expect(rows(page)).toHaveCount(6);
-      await expect(named(page, name)).toContainText('Propio');
+      // Its type: in the row, or under it on a phone.
+      await expectInOpenedRow(page, named(page, name), (opened) => expect(opened.getByText('Propio')).toBeVisible(ONE_LOOK));
       await snap(page, 'list-own', size.width, 'BASE-F82');
 
       await rowAction(page, 'roles', key, 'edit');
@@ -161,7 +163,9 @@ for (const size of SIZES) {
     await withRole(page, 'Cajero', async (role) => {
       expect((await give(role.key)).status).toBe(200);
       try {
-        await expect(named(page, role.label)).toContainText('1');
+        await expectInOpenedRow(page, named(page, role.label), (opened) =>
+          expect(opened.locator('[data-testid="roles-members"]')).toHaveText('1', ONE_LOOK),
+        );
         await rowAction(page, 'roles', role.key, 'delete');
         const question = modal(page, 'role-delete');
         await question.locator('[data-testid="role-delete-submit"]').click();
@@ -181,8 +185,9 @@ for (const size of SIZES) {
     await withRole(page, 'Cajero', async (role) => {
       psql(`update base_businessrole set states = states - 'sale.void_sale' where id = '${role.key}'`);
       expect((await api(context, A, 'POST', '/roles/update', { role: role.key, description: 'La caja' })).status).toBe(200);
-      const pill = named(page, role.label).locator('[data-testid="roles-to-review"]');
-      await expect(pill).toHaveText('Por revisar');
+      // «Por revisar» goes with its type: in the row, or under it on a phone.
+      const toReview = (opened: Locator) => opened.locator('[data-testid="roles-to-review"]');
+      await expectInOpenedRow(page, named(page, role.label), (opened) => expect(toReview(opened)).toHaveText('Por revisar', ONE_LOOK));
       await snap(page, 'list', size.width, 'BASE-F131');
 
       await named(page, role.label).click();
@@ -200,7 +205,7 @@ for (const size of SIZES) {
 
       await page.goto(`${A}${ROLES}`);
       await expect(named(page, role.label)).toBeVisible();
-      await expect(pill).toHaveCount(0);
+      await expectInOpenedRow(page, named(page, role.label), (opened) => expect(toReview(opened)).toHaveCount(0, ONE_LOOK));
     });
     await context.close();
   });

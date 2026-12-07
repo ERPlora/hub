@@ -96,10 +96,12 @@ iniciar sesión.
 
 #### Detalle
 Menú **Menús**. Tabla de menús con el buscador «Buscar un menú…» (busca por nombre y por nombre de
-cocina), vista de tabla o de tarjetas y columnas: «Foto» (la miniatura, o las iniciales sobre su color),
-Nombre (se ordena y se filtra), «Precio cerrado» (en la
+cocina) y columnas: Nombre, con la miniatura de su foto delante (o, sin foto, el icono de Menús; se
+ordena y se filtra), «Precio cerrado» (en la
 moneda del negocio; se ordena), «Cómo se vende» («En el local» o «Para llevar»; se ordena y se filtra), «A la venta» (Sí o No;
-se ordena y se filtra) y Orden (se ordena). Páginas de 50, por orden y nombre. Con permiso de gestión
+se ordena y se filtra) y Orden (se ordena). En una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero
+se van el orden y cómo se vende, y por último si está a la venta y el precio; en el teléfono queda el nombre). Páginas de 50, por orden y
+nombre. Con permiso de gestión
 hay botón **+** y, por fila, «Editar datos» y «Retirar»; sin él, solo se ve la lista. Tocar una fila
 abre el constructor.
 
@@ -540,7 +542,7 @@ foto pesa más de 2 MB. Elige una más ligera.» y «Ese archivo no es una foto.
 WebP.». Si el menú se guardó y la foto no, la ventana lo dice («El menú se ha guardado, pero la foto no:», seguido del motivo) con «Reintentar», que solo vuelve a mandar la foto, y el menú se queda con la foto que tenía;
 el motivo es «Esa imagen ya no está en la librería. Elige otra.», «No queda espacio para ese archivo: tu
 plan incluye 1 GB.» (con el espacio de tu plan) o «No se pudo guardar la foto. Inténtalo de nuevo.». Un menú sin foto, o cuya
-foto no carga, enseña sus iniciales.
+foto no carga, enseña sus iniciales en su baldosa del TPV y el icono de Menús en su fila de la lista.
 Implicados: COMBO-F03, COMBO-F04, COMBO-F07, INVENTORY-F30, INVENTORY-F31, INVENTORY-F32
 
 ### COMBO-F15 Recuperar los menús, sus platos y sus elecciones desde una copia aparte
@@ -979,8 +981,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   guardar (si no se puede, lo dice el campo).
 - La foto del menú (COMBO-F14): el campo común `base/frontend/components/ImageField.vue` al
   final de `MenuFormModal.vue` (tras guardar el menú, `combo.combo.set_image` o `combo.combo.upload_image`; un
-  fallo se queda en la ventana con «Reintentar», que solo manda la foto, y «Guardar» apagado), la columna `photo`
-  (`ItemImage` de 40 px) en `MenusPage.vue` y la baldosa del TPV en `apps/sale/frontend/components/pos/ComboTiles.vue`.
+  fallo se queda en la ventana con «Reintentar», que solo manda la foto, y «Guardar» apagado), la identidad de la
+  columna del nombre del `DataTable` (`identity.image`) en `MenusPage.vue` y la baldosa del TPV en `apps/sale/frontend/components/pos/ComboTiles.vue`.
   Tests: `frontend/components/MenuFormModal.test.ts` (`MenuFormModal: photo`), `frontend/pages/MenusPage.test.ts`,
   `apps/sale/frontend/components/pos/ComboTiles.test.ts` y en Chrome `tests/e2e/combo-photo.spec.ts`. Las cuatro
   imágenes `menu_*` de la librería son hoy el mismo archivo (una bandeja de desayuno) y su manifiesto las titula

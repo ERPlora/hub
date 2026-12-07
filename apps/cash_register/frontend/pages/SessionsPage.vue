@@ -5,7 +5,7 @@
 // newest first in a server-side DataTable — Session, Opened on, Status, Opening, Expected (live while open,
 // empty when a blind count hides it from this person), Counted, Difference with its sign — with search by
 // number, the filters behind the table's funnel (Session, Status and the four amounts on their columns,
-// the amounts typed in the business's money), table or cards and 50 a page. «Detail» on every row (the row opens it too) and, on
+// the amounts typed in the business's money) and 50 a page. «Detail» on every row (the row opens it too) and, on
 // the open session, «Movement», «Count» and «Close», each by its permission; a closing count opens the
 // close. The cash charged with no session open is said, with its list. Above the table, the drawer's figures
 // (CASH_REGISTER-F12: the open session's expected cash and the recent discrepancies). Every action comes back
@@ -98,19 +98,13 @@ const amountFilter = (range: keyof typeof AMOUNT_RANGES) => ({ type: 'range' as 
 /** «Analyze»: the list shows every session, so the report's period is the whole time. */
 const SESSION_DAYS = ['opened_from', 'opened_to'] as const;
 const columns = computed<DataTableColumn<SessionRow>[]>(() => [
-  {
-    key: 'number',
-    label: t('cash_register.sessions.columns.number'),
-    sortable: true,
-    priority: 'high',
-    width: 'minmax(7rem,1fr)',
-    filter: { type: 'text', maxlength: 24 },
-  },
-  { key: 'opened_at', label: t('cash_register.sessions.columns.openedAt'), sortable: true, width: 'minmax(11rem,1fr)', format: (_, row) => formatDateTime(row.opened_at, locale.value) },
+  { key: 'number', label: t('cash_register.sessions.columns.number'), sortable: true, filter: { type: 'text', maxlength: 24 } },
+  { key: 'opened_at', label: t('cash_register.sessions.columns.openedAt'), sortable: true, priority: 3, minWidth: '11rem', format: (_, row) => formatDateTime(row.opened_at, locale.value) },
   {
     key: 'status',
     label: t('cash_register.sessions.columns.status'),
     sortable: true,
+    priority: 1,
     format: (_, row) => t(`cash_register.status.${row.status}`),
     filter: { type: 'select', options: SESSION_STATUSES.map((value) => ({ value, label: t(`cash_register.status.${value}`) })) },
   },
@@ -118,6 +112,7 @@ const columns = computed<DataTableColumn<SessionRow>[]>(() => [
     key: 'opening_balance',
     label: t('cash_register.sessions.columns.opening'),
     sortable: true,
+    priority: 6,
     align: 'right',
     format: (_, row) => money(row.opening_balance),
     filter: amountFilter('opening'),
@@ -126,6 +121,7 @@ const columns = computed<DataTableColumn<SessionRow>[]>(() => [
     key: 'expected_balance',
     label: t('cash_register.sessions.columns.expected'),
     sortable: true,
+    priority: 4,
     align: 'right',
     format: (_, row) => money(row.expected_balance),
     filter: amountFilter('expected'),
@@ -134,6 +130,7 @@ const columns = computed<DataTableColumn<SessionRow>[]>(() => [
     key: 'closing_balance',
     label: t('cash_register.sessions.columns.counted'),
     sortable: true,
+    priority: 5,
     align: 'right',
     format: (_, row) => money(row.closing_balance),
     filter: amountFilter('counted'),
@@ -142,6 +139,7 @@ const columns = computed<DataTableColumn<SessionRow>[]>(() => [
     key: 'difference',
     label: t('cash_register.sessions.columns.difference'),
     sortable: true,
+    priority: 2,
     align: 'right',
     format: (_, row) => formatSignedMoney(row.difference, locale.value, business.value),
     filter: amountFilter('difference'),
@@ -267,7 +265,6 @@ function onCounted(count: { type: CountType; total: number }): void {
       fill
       server-side
       searchable
-      filterable
       :filter-errors="filterErrors"
       row-clickable
       :rows="result?.rows ?? []"
@@ -277,10 +274,6 @@ function onCounted(count: { type: CountType; total: number }): void {
       :page-size-chooser="false"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: SessionRow) => row.number"
-      card-title-column="number"
-      :card-icon="() => 'cash-outline'"
       :entity-label="{ one: $t('cash_register.sessions.entity.one'), many: $t('cash_register.sessions.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

@@ -5,6 +5,7 @@
 // tap on the row) and «Delete» (confirmed with «Delete section»); anyone else sees it read-only.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { rowCells } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -67,7 +68,7 @@ async function setup(options: MountOptions = {}) {
     await m.reopen();
   }
   const form = () => m.wrapper.findComponent(DepartmentFormModal);
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => plain(c.text().trim())).slice(0, 3);
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '').map(plain);
   return { ...m, table, prop, rows, show, emit, form, cells };
 }
 
@@ -84,7 +85,7 @@ describe('DepartmentsPage: the live list', () => {
     expect(s.params(OP)).toEqual([{ sort: 'sort_order', dir: 'asc', limit: 50, offset: 0 }]);
     expect(s.find('sale-departments-loading').text()).toContain('Loading sections…');
     await s.show(PAGE);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'sale-departments', pageSize: 50, total: 3, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'sale-departments', pageSize: 50, total: 3 });
     expect([s.prop('searchPlaceholder'), s.prop('entityLabel')]).toEqual(['Search a section…', { one: 'section', many: 'sections' }]);
   });
 

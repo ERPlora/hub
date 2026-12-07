@@ -55,10 +55,12 @@ Expenses opens from **"My apps"** and has four screens: the list, the review, th
 balance.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:b6d6552f9d60 -->
-The list of what was received, newest first: Register, Supplier, Number, Date, Base, VAT, Total, Status
+<!-- from WORKBOOK.md sha256:3cc5cf217f4d -->
+The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); while a
-document is being read, its base and VAT show "—". Above it, the period: Month, Quarter, Half-year, Year
+document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and
+the rest shows when the row is opened; with more width the status, the date and the payment come in first.
+Above it, the period: Month, Quarter, Half-year, Year
 or "All dates", with arrows to the previous and the next period; it opens on the current month. On top,
 the figures "To review", "Pending payment" and "Expenses this month", which filter the list; the first
 two open it on "All dates". Search by supplier, tax ID or number, and filters by status, kind (invoice or

@@ -5,7 +5,8 @@
 //   - «Set end date» 2026-05-31 on the first, then the new rate from 2026-06-01 goes through;
 //   - the jurisdiction filter (Country, Region) narrows to the Canary Islands rule;
 //   - «Deactivate» (confirmed) takes it off the list; Status «Deactivated» shows it with «Restore»;
-//   - a phone (390×844) shows the rules as cards. Screenshots of each step and of the 3 viewports.
+//   - a phone (390×844) shows the same table, with what does not fit under each row. Screenshots of each step and of
+//     the 3 viewports.
 // What it creates is deleted after the file (`afterAll`).
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -19,6 +20,7 @@ import { THREE_SIZES_TALL_TABLET as VIEWPORTS } from './screen';
 import { noHorizontalScroll, rowAction } from './service-helpers';
 import { cleanUp, freshCategory, pickSelect as pick, type Rule, rulesOf } from './tax-helpers';
 import { discardChanges } from './unsaved-back-helpers';
+import { openRowUnder } from './opened-row';
 
 // What this file made goes after it: categories are never deleted by the app (tax-helpers.ts).
 test.afterAll(cleanUp);
@@ -161,15 +163,21 @@ test('TAX-F11/F03: the jurisdiction filter narrows to the Canary Islands rule; d
   expect((await rulesOf(context, key, 'active')).map((r) => r.id)).toContain(regional.id);
 });
 
-test('Rules and Aliases in the three viewports: no horizontal scroll; cards on a phone', async ({ page }) => {
+/** What waits under a row on a phone, by a label it shows: a rule's country, an alias's source. */
+const UNDER_THE_ROW = { rules: 'Country', aliases: 'Source' } as const;
+
+test('Rules and Aliases in the three viewports: no horizontal scroll; on a phone what does not fit waits under the row', async ({ page }) => {
   await login(page, A, '/tax/rules');
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     for (const section of ['rules', 'aliases'] as const) {
       await page.goto(`${A}/tax/${section}`);
-      await shown(page).locator(`[data-testid=tax-${section}-row], [data-testid=tax-${section}-empty]`).first().waitFor({ state: 'visible' });
+      const first = shown(page).locator(`[data-testid=tax-${section}-row]`).first();
+      await first.waitFor({ state: 'visible' });
       await noHorizontalScroll(page, `${section} ${vp.label}`);
-      if (vp.width === 390) await expect(shown(page).locator('.data-table__cards')).toBeVisible();
+      if (vp.width === 390) {
+        await expect(await openRowUnder(page, first)).toContainText(UNDER_THE_ROW[section]);
+      }
       await page.screenshot({ path: shot(`tax-${section}-${vp.label}`) });
     }
   }

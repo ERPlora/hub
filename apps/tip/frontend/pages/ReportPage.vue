@@ -70,27 +70,26 @@ const inMoney = (cents: number): string => formatMoney(cents, locale.value, mone
 const duePending = computed(() => (due.data.value ? inMoney(due.data.value.pending) : null));
 const dueLines = computed<DueLine[]>(() => (due.data.value?.rows ?? []).map((row) => ({ ...row, key: row.member_id })));
 const dueColumns = computed<DataTableColumn<DueLine>[]>(() => [
-  { key: 'member_name', label: t('tip.report.columns.person'), priority: 'high' },
-  { key: 'paid', label: t('tip.report.due.columns.paid'), align: 'right', format: (_, row) => inMoney(row.paid) },
-  { key: 'pending', label: t('tip.report.due.columns.pending'), align: 'right', priority: 'high', format: (_, row) => inMoney(row.pending) },
+  { key: 'member_name', label: t('tip.report.columns.person') },
+  { key: 'paid', label: t('tip.report.due.columns.paid'), align: 'right', priority: 3, format: (_, row) => inMoney(row.paid) },
+  { key: 'pending', label: t('tip.report.due.columns.pending'), align: 'right', priority: 2, format: (_, row) => inMoney(row.pending) },
 ]);
 
 const columns = computed<DataTableColumn<Line>[]>(() => [
-  { key: 'member_name', label: t('tip.report.columns.person'), priority: 'high', format: (_, row) => lineName(row, shown.value, t) },
+  { key: 'member_name', label: t('tip.report.columns.person'), format: (_, row) => lineName(row, shown.value, t) },
   ...(shown.value === 'shift'
-    ? [{ key: 'clock_in_at', label: t('tip.report.columns.shift'), format: (_: unknown, row: Line) => shiftText(row, { t, locale: locale.value, zone: zone.value }) }]
+    ? [{ key: 'clock_in_at', label: t('tip.report.columns.shift'), priority: 4, format: (_: unknown, row: Line) => shiftText(row, { t, locale: locale.value, zone: zone.value }) }]
     : []),
-  { key: 'count', label: t('tip.report.columns.count'), align: 'right', format: (_, row) => String(row.count) },
-  amount('card'),
-  amount('cash'),
-  amount('other'),
-  { ...amount('total'), priority: 'high' },
+  { key: 'count', label: t('tip.report.columns.count'), align: 'right', priority: 3, format: (_, row) => String(row.count) },
+  { ...amount('card'), priority: 5 },
+  { ...amount('cash'), priority: 6 },
+  { ...amount('other'), priority: 7 },
+  { ...amount('total'), priority: 2 },
 ]);
 
 // One table shows either view: each view's columns read only the rows of their own view.
 const rows = computed<Row[]>(() => (owing.value ? dueLines.value : lines.value));
 const tableColumns = computed(() => (owing.value ? dueColumns.value : columns.value) as DataTableColumn<Row>[]);
-const cardTitle = (row: Row): string => ('owed' in row ? row.member_name : lineName(row, shown.value, t));
 
 const owedSomething = (row: Row): row is DueLine => 'owed' in row && row.pending > 0;
 const actions = computed<DataTableAction<Row>[]>(() =>
@@ -168,9 +167,6 @@ async function exportCsv(): Promise<void> {
         row-key="key"
         :page-size="100"
         :page-size-chooser="false"
-        :views="['table', 'cards']"
-        :card-title="cardTitle"
-        :card-icon="() => 'wallet-outline'"
         :entity-label="{ one: $t('tip.report.entity.one'), many: $t('tip.report.entity.many') }"
         :loading="onScreen.status.value === 'loading'"
         :error="tableError"

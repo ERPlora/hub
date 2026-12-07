@@ -22,7 +22,8 @@ import { hostPage } from './login';
 import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { A } from './stack';
-import { productRow, productsReady, searchProducts, VIEWPORTS } from './inventory-helpers';
+import { productRowById, productsReady, searchProducts, VIEWPORTS } from './inventory-helpers';
+import { openedRow } from './opened-row';
 
 test.use({ actionTimeout: 30_000 });
 
@@ -151,8 +152,9 @@ for (const viewport of VIEWPORTS) {
     await productsReady(page);
     for (const product of PRODUCTS.slice(0, 3)) {
       await searchProducts(page, product.sku);
-      await expect(productRow(page, product.sku)).toContainText(product.name);
-      await expect(productRow(page, product.sku)).not.toContainText('Not configured');
+      const row = productRowById(page, loaded.get(product.sku)!.id);
+      await expect(row).toContainText(product.name);
+      await expect((await openedRow(page, row)).getByText('Not configured')).toHaveCount(0);
     }
     await searchProducts(page, '');
     await expect(shown(page).locator('[data-testid=inventory-products-row]').first()).toBeVisible();
@@ -173,7 +175,8 @@ for (const viewport of VIEWPORTS) {
     await shown(page).locator('[data-testid=inventory-movements-search] input').fill(STOCKED!.sku);
     const newest = shown(page).locator('[data-testid=inventory-movements-row]').first();
     await expect(newest).toContainText(STOCKED!.name);
-    await expect(newest.locator('[data-testid=inventory-movement-type]')).toHaveText('Initial');
+    // Its type, in the row or under it where it does not fit (a phone).
+    await expect((await openedRow(page, newest)).locator('[data-testid=inventory-movement-type]')).toHaveText('Initial');
 
     await context.close();
   });

@@ -85,6 +85,16 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, scroller + srOnly + folded + off)).toEqual([]);
   });
 
+  test('e2e-text-cut: a text for screen readers only is not cut, whatever its box measures', async ({ page }) => {
+    const clipped = `display: flex; width: 16px; min-height: 44px; ${NOWRAP}`;
+    const inset = `<span style="position: absolute; ${clipped}; clip-path: inset(50%)">${LONG}</span>`;
+    const rect = `<span style="position: absolute; ${clipped}; clip: rect(0 0 0 0)">Acciones</span>`;
+    expect(await pageOf(page, inset + rect)).toEqual([]);
+    expect(await pageOf(page, `<span data-testid="who" style="position: absolute; ${clipped}">${LONG}</span>`), 'the same box, painted').toEqual([
+      { kind: 'cut', box: 'span[data-testid=who]', text: LONG },
+    ]);
+  });
+
   test('e2e-text-cut: a field’s hint longer than the field is cut, «…» or not; a hint that fits or a field with a value is not', async ({ page }) => {
     const hint = 'Buscar nº, cliente, teléfono, servicio…';
     const field = (width: number, more = '') =>

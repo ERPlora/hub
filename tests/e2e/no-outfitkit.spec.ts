@@ -1,15 +1,15 @@
 // OutfitKit is gone (the components are our own, in packages/ui): no `ok-*` element anywhere in the DOM
-// (shadow roots included) of the list (table and cards), the detail, «New item» and «Edit item»; no
+// (shadow roots included) of the list (with a row opened under itself), the detail, «New item» and «Edit item»; no
 // `ok-*` attribute on the demo's own markup; no `ok-*` custom element defined; no OutfitKit module
 // loaded; and no `--ok-*` custom property left in the DataTable's computed styles.
 import { type Page, expect, test } from '@playwright/test';
 
 import { uniqueName } from './business';
-import { record, shot } from './captures';
+import { capture, record } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { createItem, listReady } from './demo-items';
+import { chooseColumn, createItem, listReady, openRow, rowOf } from './demo-items';
 import { recordResponses, resourceUrls } from './resource-timing';
 
 /**
@@ -47,7 +47,7 @@ async function outfitkitTraces(page: Page) {
   return { ...traces, modules };
 }
 
-test('no ok-* element, attribute, definition, module or --ok-* token on list, cards, detail, create and edit', async ({ page, context }) => {
+test('no ok-* element, attribute, definition, module or --ok-* token on list, opened row, detail, create and edit', async ({ page, context }) => {
   await recordResponses(page);
   await login(page, A);
   const item = await createItem(context, A, uniqueName('No OutfitKit'));
@@ -74,11 +74,11 @@ test('no ok-* element, attribute, definition, module or --ok-* token on list, ca
   expect(probe.tags).toEqual(['ok-probe']);
   expect(probe.attributes).toEqual(['ok-text']);
   expect(probe.dataTableOkProps).toContain('--ok-probe');
-  await shown(page).locator('[data-testid=demo-items-view-cards]').click();
-  await expect(shown(page).locator('ion-card[data-testid=demo-items-row]').first()).toBeVisible();
-  screens.cards = await outfitkitTraces(page);
-  await page.screenshot({ path: shot('no-outfitkit--cards') });
-  await shown(page).locator('[data-testid=demo-items-view-table]').click();
+  await chooseColumn(page, 'updated_at');
+  await openRow(page, rowOf(page, item.id));
+  screens.openedRow = await outfitkitTraces(page);
+  await capture(page, 'no-outfitkit--opened-row');
+  await chooseColumn(page, 'automatic');
 
   await page.goto(`/demo/items/${item.id}`);
   await expect(shown(page).locator('[data-testid=demo-detail-status]')).toBeVisible();

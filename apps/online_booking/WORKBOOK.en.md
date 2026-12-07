@@ -73,13 +73,15 @@ its row, confirm it, complete it, mark it as a no-show, cancel it or delete it. 
 the ones in your diary.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ccf17b439172 -->
+<!-- from WORKBOOK.md sha256:10137de26b8c -->
 A table of 50 rows per page with a search box ("Search customer or phone…"; to whoever does not see
 the customers' contact details, "Search customer, service…", which does not look at the phone or the email)
 and filters by column behind the filter button of the bar: No., Customer, Service,
-Professional, Date (one day) and Status. Columns: **No.** (`APT-…`), **Customer** (with her
-phone, if whoever looks sees the customers' contact details), **Service**, **Professional**, **Date**, **Time**, **Status** and **Booked** (when she asked for it).
-Most recent first; sorted by column. List or cards.
+Professional, Date (one day) and Status. Columns: **Customer** (with her phone, if whoever looks sees the
+customers' contact details), **No.** (`APT-…`), **Service**, **Professional**, **Date**, **Time**, **Status** and **Booked** (when she asked for it).
+Most recent first; sorted by column. It is the same table on a phone: the customer shows and, if they fit, the date
+and the time; the rest shows when the row opens with its arrow. A row's actions name it by its number and its customer
+("Confirm: APT-20300305-0001 · Lucía Pérez").
 
 Per row: **Confirm**, **Complete**, **No-show**, **Cancel** and **Delete** (Delete only for whoever can
 delete). The one that does not apply to the status shows greyed out; it is not hidden. **Cancel** asks for

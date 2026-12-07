@@ -15,7 +15,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { E2E_DIR, helpersAndSpecs } from './e2e-sources';
 import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { STACK } from './stack';
-import { inErplora } from './whatsapp-helpers';
+import { forErplora, inErplora } from './whatsapp-helpers';
 
 const ERPLORA = vi.hoisted(() => {
   const before = { dir: process.env.E2E_SAAS_DIR, db: process.env.E2E_SAAS_DB };
@@ -88,6 +88,36 @@ describe('inErplora, a cold Python process of erplora.com', () => {
         WA_LIMIT: '0',
       }),
     });
+  });
+
+  // The nightly hands the specs the Hub's settings module and fake-mail certificate for the Hub's own processes;
+  // erplora.com has neither, so its Python must not inherit them.
+  it("keeps the Hub's settings module and fake-mail certificate out of erplora.com's process", () => {
+    const before = { settings: process.env.DJANGO_SETTINGS_MODULE, cert: process.env.SSL_CERT_FILE };
+    process.env.DJANGO_SETTINGS_MODULE = 'config.settings_e2e';
+    process.env.SSL_CERT_FILE = '/hub/.fake-mail/ca-bundle.pem';
+    try {
+      processesSee(inATestOf(180_000));
+      inErplora(['manage.py', 'shell', '-c', 'print("{}")']);
+      const options = vi.mocked(execFileSync).mock.calls[0]?.[2] as { env: NodeJS.ProcessEnv };
+      expect(options.env).not.toHaveProperty('DJANGO_SETTINGS_MODULE');
+      expect(options.env).not.toHaveProperty('SSL_CERT_FILE');
+      expect(options.env).toMatchObject({ DEBUG: 'True', DB_NAME: 'saas_e2e_checkout' });
+    } finally {
+      for (const [name, value] of [['DJANGO_SETTINGS_MODULE', before.settings], ['SSL_CERT_FILE', before.cert]] as const) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    }
+  });
+});
+
+describe("forErplora, the environment of erplora.com's Python", () => {
+  it("drops the Hub's settings module and fake-mail certificate, keeps the rest, and leaves the input untouched", () => {
+    const input = { DJANGO_SETTINGS_MODULE: 'config.settings_e2e', SSL_CERT_FILE: '/hub/ca.pem', DB_NAME: 'saas_e2e_checkout', PATH: '/usr/bin' };
+    expect(forErplora(input)).toEqual({ DB_NAME: 'saas_e2e_checkout', PATH: '/usr/bin' });
+    expect(input).toHaveProperty('DJANGO_SETTINGS_MODULE', 'config.settings_e2e');
+    expect(input).toHaveProperty('SSL_CERT_FILE', '/hub/ca.pem');
   });
 });
 

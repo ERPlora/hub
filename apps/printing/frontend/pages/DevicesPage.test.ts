@@ -5,6 +5,7 @@
 // any device and retire it after asking; everybody else reads.
 import { DataTable, type DataTableAction, type DataTableColumn } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
+import { columnHeaders } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -15,6 +16,7 @@ import DeviceModal from '../components/DeviceModal.vue';
 import type { DeviceOut } from '../operations/devices';
 import type { PrinterOut } from '../operations/printers';
 import DevicesPage from './DevicesPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -31,6 +33,7 @@ afterEach(() => {
   forgetHubHome();
 });
 
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const LIST = 'printing.device.list';
 const PRINTERS = 'printing.printer.list';
 const device = (id: string, more: Partial<DeviceOut> = {}): DeviceOut => ({
@@ -81,6 +84,13 @@ describe('DevicesPage', () => {
     expect((app.props('tabs') as Array<{ id: string }>).map((tab) => tab.id)).toEqual(['printers', 'devices', 'jobs', 'settings']);
     expect(s.find('printing-devices-heading').text()).toBe('Devices that print');
     expect(s.params(LIST)).toEqual([{ limit: 100 }]);
+  });
+
+  it('on a phone whoever only looks keeps the name, its printers and when it was last seen; who set it up waits under the row', async () => {
+    layOutPhone();
+    const s = await setup({ session: EMPLOYEE });
+    await s.result(LIST, page([THIS, OTHER]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Printers', 'Last seen']);
   });
 
   it('paints each device’s name, printers, last job asked and who set it up; this device is marked', async () => {

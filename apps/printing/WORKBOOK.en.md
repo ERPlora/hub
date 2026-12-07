@@ -97,7 +97,7 @@ automatic from that search, with "Set up my network printer". On each row, "Test
 drawer" opens the drawer connected to it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c99ead77b5fb -->
+<!-- from WORKBOOK.md sha256:1f112007cbbf -->
 Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
 
 - **Print queue**: one card for each role that has a printer or jobs
@@ -119,8 +119,8 @@ Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
   role: add one below or give this role to one of them." ("1 print job … has been waiting …" if there is one). With
   everything empty (no unknown one either): "All clear: nothing is waiting in the queue.". Read error: "Could not
   read the print queue." with "Retry".
-- **Printers**: the table (or cards on the phone) with Name, Role, Connection, Address, Paper,
-  Status and Active. The status is "Ready", "Waiting" (it has jobs that have not come out for more than a
+- **Printers**: the table with Name, Role, Connection, Address, Paper, Status and Active (on the phone, what does not
+  fit shows when the row opens; the status is the last to leave the table). The status is "Ready", "Waiting" (it has jobs that have not come out for more than a
   minute), "With errors" (the last attempt failed: underneath, "Last error: …", said as in PRINTING-F19) or
   "Inactive". Per row:
   "Edit", "Test", "Test the drawer" (not on the system printer, which has no drawer) and
@@ -162,7 +162,7 @@ the devices on this list print, with anybody's session. From that device, "Print
 the printers it reaches; the list says when each one was last seen, and on each row you can change it or retire it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:865f0977319f -->
+<!-- from WORKBOOK.md sha256:6090447bf018 -->
 Menu **Printing → Devices**. Title "Devices that print". Underneath, a note about the device it is being looked at on: "This device prints for: Till,
 Kitchen." (in green); if it is not set up, to whoever manages the printers "This device does not print yet:
 «Print from this device» sets it up with the printers it reaches." and to everybody else "This device does not
@@ -171,7 +171,7 @@ browser cannot print: the paper comes out of the ERPlora app. Install it on the 
 that device up from the app, in Printing → Devices.", with one button per system to download it underneath, as in
 PRINTING-F21.
 
-The table (or cards on the phone), by name: Name (with "This device" on its own, and "Session closed" on the one
+The table, by name (on the phone, what does not fit shows when the row opens): Name (with "This device" on its own, and "Session closed" on the one
 that lost its session because someone entered on another device and the plan covers no more at a time), Printers (an
 inactive one, "Kitchen (inactive)"), Last seen ("3 min ago" or "Never") and Set up by. For each one with its session
 closed, above the table and in amber: "“Bar tablet” is not printing: it lost its session when someone entered on
@@ -199,13 +199,14 @@ printer cut off halfway and nobody knows whether the paper came out) waits for s
 one of the two.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:70ded640543e -->
+<!-- from WORKBOOK.md sha256:61e062b99788 -->
 Menu **Printing → Queue**. Title "Print queue". The table of jobs, from the most recent to the
 oldest, 50 per page: Document ("Receipt T-000123", or "Receipt · 14/10/26 23:05" if it carries no number),
 Role, Printer, Status ("Pending", "Sent", "Printed", "Failed", "Unknown: check the paper", "Cancelled"), Attempts,
 Asked on
 and Detail ("Last error: …", "No answer from the device", "Cancelled by Ana · Reason: …", "Sent again
-by Ana"); as cards, each value carries its name before it ("Role Receipt", "Attempts 1"). Filters by status,
+by Ana"); on the phone the document, its status and when it was asked show, and the rest shows when the row opens,
+each value with its name before it ("Role Receipt", "Attempts 1"). Filters by status,
 role and printer (the status one offers "Unknown: check the paper" too), and a search by document number. If the
 list has any "Unknown" job, a notice above it says "Nobody knows whether it came out: check the printer, then try it
 again or cancel it.". Whoever may

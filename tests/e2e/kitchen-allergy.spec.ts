@@ -47,7 +47,8 @@ const notice = (page: Page, ticket: Ticket): Locator =>
 
 async function detail(page: Page, ticket: Ticket): Promise<Locator> {
   await shown(page).locator('[data-testid=kitchen-tickets-search] input').fill(ticket.number);
-  await shown(page).locator('[data-testid=kitchen-tickets-row]').filter({ hasText: ticket.number }).first().click();
+  // By its id: the number may wait under the row where the list is narrow.
+  await shown(page).locator(`[data-testid=kitchen-tickets-row][data-id="${ticket.id}"] th`).click();
   const dialog = page.locator('ion-modal[data-testid=kitchen-ticket-detail]');
   await expect(dialog).toBeVisible();
   return dialog;

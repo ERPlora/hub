@@ -12,6 +12,7 @@ import { A } from './stack';
 import { madridToday, shifted } from './assistant-setup';
 import { dayAsShown, pickDay } from './date-time-fields';
 import { a4, cleanInvoices, flowShots, issueSheet, readyToInvoice } from './invoice-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -74,10 +75,12 @@ test('INVOICE-F03, F16, F17 and F19: an invoice of yesterday that fell due is ov
     await expect(fact(p, 'Due date')).toBeVisible();
   });
   const invoicePage = page.url();
+  // Its row by its id: on a phone the customer waits under it.
+  const listRow = (p: Page) => shown(p).locator(`[data-testid=invoice-list-row][data-id="${new URL(invoicePage).pathname.split('/').pop()}"]`);
 
   // The list says so by itself, and keeps it among the overdue ones.
   await page.goto(`${A}/invoice/invoices`);
-  const row = shown(page).locator('[data-testid=invoice-list-row]', { hasText: customer });
+  const row = listRow(page);
   await expect(row.locator('[data-testid=invoice-list-status]')).toHaveText('Overdue');
   await shown(page).locator('[data-testid=invoice-list-filters-toggle]').click();
   const panel = shown(page).locator('[data-testid=invoice-list-filters-panel]');
@@ -87,7 +90,7 @@ test('INVOICE-F03, F16, F17 and F19: an invoice of yesterday that fell due is ov
   await expect(row).toBeVisible();
   await expect(shown(page).locator('[data-testid=invoice-list-status]').filter({ hasNotText: 'Overdue' })).toHaveCount(0);
   await flowShots(page, 'INVOICE-F16-overdue', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-list-row]', { hasText: customer }).locator('[data-testid=invoice-list-status]')).toBeVisible();
+    await expectInOpenedRow(p, listRow(p), (opened) => expect(opened.locator('[data-testid=invoice-list-status]').first()).toBeVisible(ONE_LOOK));
   });
 
   await page.goto(invoicePage);
@@ -98,7 +101,7 @@ test('INVOICE-F03, F16, F17 and F19: an invoice of yesterday that fell due is ov
   await expect(shown(page).locator('[data-testid=invoice-document-status]')).toHaveText('Paid');
   await expect(fact(page, 'Due date')).toHaveText(printedDay(YESTERDAY));
   await page.goto(`${A}/invoice/invoices`);
-  await expect(shown(page).locator('[data-testid=invoice-list-row]', { hasText: customer }).locator('[data-testid=invoice-list-status]')).toHaveText('Paid');
+  await expect(listRow(page).locator('[data-testid=invoice-list-status]')).toHaveText('Paid');
 
   // One of the day before would go before the last of its series: said under the field, and nothing is issued.
   const second = await newInvoice(page, `e2e Antes ${RUN}`);

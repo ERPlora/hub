@@ -32,8 +32,8 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<QuickNoteOut>[]>(() => [
-  { key: 'text', label: t('sale.quickNotes.columns.text'), sortable: true, priority: 'high' },
-  { key: 'sort_order', label: t('sale.quickNotes.columns.sortOrder'), sortable: true, align: 'right' },
+  { key: 'text', label: t('sale.quickNotes.columns.text'), sortable: true },
+  { key: 'sort_order', label: t('sale.quickNotes.columns.sortOrder'), sortable: true, align: 'right', minWidth: '6rem' },
 ]);
 
 // ── Add, edit, delete ─────────────────────────────────────────────────────────────────────────────
@@ -87,7 +87,6 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
   else if (actionId === 'delete') void remove(row);
 }
 
-const cardTitle = (row: QuickNoteOut): string => row.text;
 </script>
 
 <template>
@@ -116,8 +115,6 @@ const cardTitle = (row: QuickNoteOut): string => row.text;
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="cardTitle"
       :entity-label="{ one: $t('sale.quickNotes.entity.one'), many: $t('sale.quickNotes.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
