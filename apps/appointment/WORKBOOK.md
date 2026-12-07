@@ -331,7 +331,7 @@ Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igu
 profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
 noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
-Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
+Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirmar una cita pendiente
 Estado: hecho
@@ -665,7 +665,7 @@ ajustes de Citas.
 Sale: la cita **Confirmada** o **Pendiente** con su origen y el aviso `appointment.appointment.created`.
 Si falla: demasiado pronto (`appointment.too_soon`), en el pasado (`appointment.in_past`) o la hora ya
 tomada (`appointment.slot_taken`); la automatización ofrece otra hora.
-Implicados: CUSTOMER-F26, ONLINE_BOOKING-F01
+Implicados: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Ajustar las reglas de reserva
 Estado: hecho
@@ -683,7 +683,7 @@ tiene que terminar después de empezar.». Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento.
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
 Estado: hecho

@@ -116,7 +116,7 @@ Title "Booking page settings". Three blocks and a **Save** button:
 On saving: "Settings saved."; a refusal shows under its field ("Could not save").
 
 #### Booking page (the customer, no session)
-<!-- from WORKBOOK.md sha256:65b29fd55667 -->
+<!-- from WORKBOOK.md sha256:569b3e82372a -->
 Page `/p/<business>/book` at the business's address: anyone opens it, without signing in or seeing anything of the
 team's (no menu of theirs). At the top, the business's name, its logo (the business's, uploaded in Settings › Business, served
 from the business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
@@ -128,8 +128,8 @@ appointment number, the confirmation message, **See my booking**, **Cancel the b
 another business's address, or this one's at another's, there is no page. The confirmation gives a clickable link to
 the full address of her booking, including the business's origin (`https://<business>.erplora.com/p/<business>/book/<link>`). Opening it shows the business's header—its name and its logo if it has one—and only her booking: number, services, day, time,
 professional and status, and she can cancel it with confirmation if the policy still allows it, or change its time
-among the free times of her same service and professional, also with confirmation, if the rules of Appointments still
-allow it; one already cancelled, charged or past its notice does not offer those actions. An unknown link gives a
+among the free times for her booking's services and professional, also with confirmation and under the same policy
+as cancelling; one already cancelled, charged or past its notice does not offer those actions. An unknown link gives a
 clear notice, with no details or form.
 
 #### Booking preview (development only)
@@ -156,7 +156,7 @@ cancellation policy of Appointments applies the same when the team tries a booki
 Dates and times show on the business's clock and in the format of the language of whoever looks.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3968540264dc -->
+<!-- from WORKBOOK.md sha256:51e8ad97901a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -172,10 +172,11 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F10 | The customer sees her booking with her link | done |
 | ONLINE_BOOKING-F11 | The customer cancels her booking with her link | done |
 | ONLINE_BOOKING-F12 | Erase a customer's data (GDPR) | done |
+| ONLINE_BOOKING-F13 | Offer only times next to other appointments | not done — the setting and the customer's time filter are missing (hub#2868) |
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:aaf29da21c89 -->
+<!-- from WORKBOOK.md sha256:a2fc9763cd4e -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -218,7 +219,7 @@ upcoming online bookings with the same mobile than the Settings allow (3 out of 
 has upcoming bookings…", without saying how many); the form's hidden field filled in, which only a robot fills
 ("We could not take this booking. Try again, or call the business.", without saying why). Two customers who book the same time of the same
 professional at once: one gets in and the other gets "That time is no longer free".
-Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10
+Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13
 
 ### ONLINE_BOOKING-F02 Confirm a booking
 <!-- from WORKBOOK.md sha256:d67d290a106c -->
@@ -292,7 +293,7 @@ If it fails: an appointment in progress, completed or charged is not deleted ("T
 Involved: APPOINTMENT-F11
 
 ### ONLINE_BOOKING-F07 Set up the booking page
-<!-- from WORKBOOK.md sha256:3651d1120c7b -->
+<!-- from WORKBOOK.md sha256:bd14e28947a1 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -312,7 +313,7 @@ If it fails: a colour that is not a code such as #1A73E8, a number out of range 
 nothing is saved. As in the form windows, the notice goes as soon as something is
 changed and a field's reason as soon as that field is corrected; both come back if the next try is refused
 too. A refusal that names no field stays until the next try.
-Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134
+Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13
 
 ### ONLINE_BOOKING-F08 See and search the bookings
 <!-- from WORKBOOK.md sha256:391a267e4eff -->
@@ -396,23 +397,56 @@ Out: nothing of its own: the booking stays nameless in the inbox and its link no
 If it fails: the relay retries the reaction on its own; it is never left halfway.
 Involved: APPOINTMENT-F24, CUSTOMER-F16
 
+### ONLINE_BOOKING-F13 Offer only times next to other appointments
+<!-- from WORKBOOK.md sha256:2234fb29777b -->
+Status: not done — the booking-rules setting and the customer's time filter are missing (hub#2868)
+Actor: owner, administrator, assistant (they turn it on); customer (she notices it on the page and by WhatsApp)
+Screen: Settings, Booking page
+Steps:
+1. The switch "Offer only times next to other appointments" is off out of the box and is saved with **Save**, like
+   the other booking rules: from **Settings › Booking rules** of Online booking (ONLINE_BOOKING-F07) and from
+   **Settings** of Appointments (APPOINTMENT-F19), which is where the rule lives, shared with WhatsApp. Its help
+   warns that it may reduce the free times customers see, and that times only come every "Slot interval": if an
+   appointment ends off that grid, no time next to it is left after it, and a smaller interval (for example, 5
+   minutes) fits better.
+2. Turned on, on a day with the professional's appointments or blocks, the customer only sees the times next to
+   them: those that start exactly when an appointment ends (with its buffer) or a block ends, or at the start of a
+   span the professional works; and those that end exactly before an appointment (leaving the new one's buffer) or
+   a block, or at the end of a span. The loose times between two appointments, which leave a gap that cannot be
+   sold, are not offered. The filter only keeps the candidate times of the "Slot interval"; it does not add times
+   off that grid: if an appointment ends at a time that is not a candidate (with 15 minutes, an appointment from
+   10:00 to 10:45 with a 5-minute buffer leaves 10:50 free, which does not show), no time next to it is offered after
+   it. With "No preference", the time is offered if it would be offered to some professional when choosing them (by
+   the rules of this step and step 3), and the booking goes to the first of those in name order; not to the first who
+   has it free, as ONLINE_BOOKING-F01 does with the switch off, because it would land on whoever has it as a loose
+   time and leave the gap the setting is meant to avoid. The same by WhatsApp.
+3. On a day with no appointments or blocks of the professional, all the free times are offered, as with the switch off.
+4. It applies to the booking page and to the WhatsApp automation (APPOINTMENT-F18); the front desk's agenda keeps
+   seeing all the times (APPOINTMENT-F02).
+In: the free times, the appointments, the blocks and the buffers of Appointments (APPOINTMENT-F02) and the setting.
+Out: nothing of its own: the setting travels in the save of ONLINE_BOOKING-F07 and of APPOINTMENT-F19 (`appointment.settings.updated`).
+If it fails: if no time fits next to anything, the page shows the no-times state it already has; the front desk does
+not change. A refusal when saving the setting, under its field, as in ONLINE_BOOKING-F07 and APPOINTMENT-F19.
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
+
 ### ONLINE_BOOKING-F14 The customer changes the time of her booking with her link
-<!-- from WORKBOOK.md sha256:0d0af598a587 -->
+<!-- from WORKBOOK.md sha256:b089db6831c6 -->
 Status: not done — the link's public gate and the page's "Change the time" block are missing (hub#2867); the move with its rules already exists (APPOINTMENT-F06)
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
 itself; in development, the preview)
 Steps:
-1. From her link she presses **Change the time** and picks a day and a free time of her same service and professional,
-   as when booking; the page shows whether she can still change the time and until when.
-2. She confirms the change with the number and the new day and time. The move rules of Appointments apply
-   (APPOINTMENT-F06): the minimum notice and the same rules as a booking made by the customer. The appointment keeps
-   its number and its status, and its history records "requested by the customer".
+1. From her link she presses **Change the time** and picks a day and a free time for her booking's services and
+   professional, as when booking; the page shows whether she can still change the time and until when.
+2. She confirms the change with the number and the new day and time. The same policy as for cancelling applies
+   (ONLINE_BOOKING-F11): "Let the customer cancel her booking" and "Minimum notice to cancel"; the new time also
+   follows the move rules of Appointments (APPOINTMENT-F06), the same as a booking made by the customer. The
+   appointment keeps its number, its services and its status, and its history records "requested by the customer".
 In: the link of a pending or confirmed booking, not charged.
 Out: `appointment.appointment.rescheduled`.
-If it fails: one already cancelled, completed or charged, or past its notice, does not offer the action; the refusal
-from Appointments shows inside its confirmation; a link that does not exist, the notice of F10.
-Involved: APPOINTMENT-F06, APPOINTMENT-F19
+If it fails: one already cancelled, completed or charged, or past the cancellation notice, does not offer the action;
+the refusal from Appointments shows inside its confirmation; a link that does not exist, the notice of F10.
+Involved: ONLINE_BOOKING-F11, APPOINTMENT-F06, APPOINTMENT-F19
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f2e7d520451 -->

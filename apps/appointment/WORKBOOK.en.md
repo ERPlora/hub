@@ -309,7 +309,7 @@ BASE-F114 (ERPlora's staff recovers from a separate copy the appointments the bu
 booking; a deleted one comes back the same, APPOINTMENT-F11)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:21a8dfcba859 -->
+<!-- from WORKBOOK.md sha256:bf0c2907e3ae -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -352,7 +352,7 @@ If it fails: "The free times could not be loaded. You can still pick a time." wi
 professional. You can still pick a time.". If they do not work that day: "Pablo Serrano does not work on Thursday,
 November 26." and "Pick another day or another professional.", with no times and no **Enter another time**,
 because any time of that day would be refused when saving.
-Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
+Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirm a pending appointment
 <!-- from WORKBOOK.md sha256:f495da635756 -->
@@ -690,7 +690,7 @@ offers "Assign customer".
 Involved: SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
 
 ### APPOINTMENT-F18 Appointment booked by the customer
-<!-- from WORKBOOK.md sha256:63571113fd8c -->
+<!-- from WORKBOOK.md sha256:cb00b37449d2 -->
 Status: done
 Actor: customer (WhatsApp, online booking)
 Screen: none
@@ -711,10 +711,10 @@ Out: the **Confirmed** or **Pending** appointment with its origin and the `appoi
 event.
 If it fails: too soon (`appointment.too_soon`), in the past (`appointment.in_past`) or the time already
 taken (`appointment.slot_taken`); the automation offers another time.
-Involved: CUSTOMER-F26, ONLINE_BOOKING-F01
+Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:48525661663a -->
+<!-- from WORKBOOK.md sha256:d29d14d2d3ff -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -730,7 +730,7 @@ calendar has to end after it starts.". As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
 try.
-Involved: none
+Involved: ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F20 See a customer's appointments on their card
 <!-- from WORKBOOK.md sha256:6d7d1097b46f -->
