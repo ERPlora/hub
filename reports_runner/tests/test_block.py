@@ -35,7 +35,7 @@ def test_the_code_sees_data_params_and_show_and_its_outputs_come_back(request_fo
 
     assert result == {"ok": True, "outputs": [
         {"type": "figure", "label": "Sales", "value": 20.0, "format": "currency"},
-        {"type": "chart", "kind": "line", "title": "November", "labels": ["1", "2"], "values": [15.0, 5.0]},
+        {"type": "chart", "kind": "line", "title": "November", "labels": ["1", "2"], "values": [15.0, 5.0], "format": "number"},
     ]}
 
 

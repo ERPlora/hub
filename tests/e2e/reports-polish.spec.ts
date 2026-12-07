@@ -54,7 +54,7 @@ function answeredBlock(reportId: string) {
   const outputs = [
     { type: 'text', text: 'Sales reached €471.30.' },
     { type: 'figure', label: 'Sales', value: 471.3, format: 'currency' },
-    { type: 'chart', kind: 'line', title: 'Sales by hour', labels: ['18:00', '19:00', '20:00'], values: [100, 200, 171.3] },
+    { type: 'chart', kind: 'line', title: 'Sales by hour', labels: ['18:00', '19:00', '20:00'], values: [100, 200, 171.3], format: 'number' },
   ];
   return { ...base, request: 'Total sales', result: { ...base.result, outputs }, told: '{"ok":true,"block_id":"added"}' };
 }
