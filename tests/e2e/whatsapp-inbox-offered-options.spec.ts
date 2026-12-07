@@ -27,7 +27,7 @@ import { STACK } from './stack';
 import { toastSaying } from './toast-helpers';
 import { answerSpec, bookingCleanUp, customerWrites, tablesAnswered } from './whatsapp-answer-helpers';
 import { NUMBER_ID, TOKEN } from './whatsapp-graph-answers';
-import { e2ePhone, metaGraph, restorePhoto, seedErplora } from './whatsapp-helpers';
+import { e2ePhone, forErplora, metaGraph, restorePhoto, seedErplora } from './whatsapp-helpers';
 
 const TASK = 'CLOSE-WHATSAPP_INBOX';
 const ANSWER = 'whatsapp_inbox/reservation_from_whatsapp';
@@ -51,7 +51,7 @@ for number in PhoneNumber.objects.filter(phone_number_id='${NUMBER_ID}'):
     number.access_token = '${TOKEN}'
     number.needs_reconnect = False
     number.save()`;
-  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '-c', code], { cwd: SAAS_DIR, env: { ...process.env, DB_NAME: SAAS_DB } });
+  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '-c', code], { cwd: SAAS_DIR, env: forErplora({ ...process.env, DB_NAME: SAAS_DB }) });
 }
 
 /** The guest writes `text` from `phone` and the answer asks the assistant once: what the user turn of that request
