@@ -22,7 +22,7 @@ import {
   mountVerifactu,
 } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
-import type { RecordRowOut } from '../operations';
+import type { RecordRowOut } from '../operations/records';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';

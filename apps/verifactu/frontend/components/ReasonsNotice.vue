@@ -3,7 +3,7 @@
 // takes the bullet off every list, and `ep-prose` gives this one back its bullet and indent.
 import { InlineFeedback, type InlineFeedbackTone } from '@erplora/ui/components';
 
-import type { WaitOut } from '../operations';
+import type { WaitOut } from '../operations/fields';
 
 defineProps<{
   tone: InlineFeedbackTone;
