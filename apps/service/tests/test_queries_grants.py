@@ -159,6 +159,27 @@ def test_the_vouchers_of_a_customer_by_name_most_recent_first_voided_ones_includ
     ] == [old.id]
 
 
+def test_the_vouchers_of_a_package_sort_by_the_day_sold_or_the_amount_both_ways():
+    package = make_package("Bono", max_uses=5)
+    old = make_grant(package, make_customer("Ana"), days_ago=5, amount=3000)
+    mid = make_grant(package, make_customer("Bea"), days_ago=3, amount=9000)
+    new = make_grant(package, make_customer("Cris"), days_ago=1, amount=6000)
+
+    def ids(sort: str) -> list:
+        return [row.id for row in run("service.grant.list", GrantListIn(package_id=package.id, sort=sort)).rows]
+
+    assert ids("-granted_at") == [new.id, mid.id, old.id]
+    assert ids("granted_at") == [old.id, mid.id, new.id]
+    assert ids("amount") == [old.id, new.id, mid.id]
+    assert ids("-amount") == [mid.id, new.id, old.id]
+    assert run("service.grant.list", GrantListIn(package_id=package.id)).rows[0].id == new.id
+
+
+def test_the_vouchers_sort_only_by_the_columns_the_list_offers():
+    with pytest.raises(ValueError):
+        GrantListIn(sort="customer__name")
+
+
 def test_a_customer_name_is_shown_only_to_who_may_read_customers():
     package = make_package("Bono", max_uses=5)
     make_grant(package, make_customer("Lucía"))

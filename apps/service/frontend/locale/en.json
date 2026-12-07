@@ -16,8 +16,6 @@
     "cancel": "Cancel",
     "close": "Close",
     "add": "Add",
-    "loadMore": "Load more",
-    "showing": "Showing {shown} of {total}",
     "none": "—",
     "minutes": "{n} min",
     "pricing": {
@@ -211,20 +209,16 @@
     },
     "grants": {
       "title": "Sold vouchers",
-      "hint": "Every customer who bought this voucher, with the sessions used and left. On a live voucher you can spend a session done outside the till, give extra sessions or a later expiry as a courtesy, or remove sessions to correct its balance; a sale nothing was used from can be voided.",
       "empty": "Nobody has bought this voucher yet.",
       "error": "Could not load the sold vouchers",
       "status": {
         "active": "Active",
         "voided": "Voided"
       },
-      "customer": "Customer: {name}",
       "customerRef": "Customer reference: {id}",
-      "sale": "Sale: {number}",
       "used": "{count} used | {count} used",
       "left": "{count} left | {count} left",
       "noLimit": "no limit",
-      "expires": "Expires {when}",
       "noExpiry": "Never expires",
       "expired": "Expired",
       "given": "Given afterwards: +{sessions}, +{days}",
@@ -232,7 +226,21 @@
       "voidedBy": "Voided by {who} on {when}",
       "redeem": "Spend a session",
       "adjust": "Adjust",
-      "void": "Void"
+      "void": "Void",
+      "columns": {
+        "customer": "Customer",
+        "status": "Status",
+        "sessions": "Sessions",
+        "sold": "Sold",
+        "amount": "Amount",
+        "expiry": "Expiry",
+        "sale": "Sale",
+        "changes": "Changes"
+      },
+      "entity": {
+        "one": "sold voucher",
+        "many": "sold vouchers"
+      }
     },
     "void": {
       "title": "Void this voucher?",
@@ -282,7 +290,6 @@
     },
     "movements": {
       "title": "Voucher movements",
-      "hint": "Every session of this voucher spent, plus the courtesies given and the corrections made afterwards.",
       "empty": "This voucher has not been used yet.",
       "error": "Could not load the movements",
       "kind": {
@@ -294,29 +301,46 @@
         "adjusted": "Courtesy",
         "corrected": "Correction"
       },
-      "customer": "Customer: {name}",
-      "professional": "Professional: {name}",
-      "sale": "Sale: {number}",
       "noService": "No service on the line",
       "given": "+{sessions} · +{days}",
       "correctedDelta": "−{sessions} · +{days}",
       "givenBy": "Given by {who}",
       "correctedBy": "Corrected by {who}",
       "releasedBy": "Released by {who}",
-      "returnedBy": "Given back by {who}"
+      "returnedBy": "Given back by {who}",
+      "columns": {
+        "date": "Date",
+        "movement": "Movement",
+        "detail": "Detail",
+        "customer": "Customer",
+        "who": "Who and why",
+        "professional": "Professional",
+        "sale": "Sale"
+      },
+      "entity": {
+        "one": "movement",
+        "many": "movements"
+      }
     },
     "orphans": {
       "title": "Vouchers with no customer",
-      "hint": "Their customer card was deleted or anonymised. The voucher keeps everything it was sold with: to give the money back, find the sale in Sales; to void it if it was not used, open it from Sold vouchers.",
       "empty": "No voucher has lost its customer.",
       "error": "The vouchers with no customer could not be loaded.",
       "remaining": "{count} session left | {count} sessions left",
       "unlimited": "No session limit",
       "noValue": "Fully used",
-      "deletedAt": "Customer deleted on {when}",
       "expired": "Expired",
-      "customerRef": "Customer reference: {id}",
-      "count": "{shown} of {total}"
+      "columns": {
+        "voucher": "Voucher",
+        "left": "Left",
+        "amount": "Amount",
+        "deleted": "Customer deleted",
+        "reference": "Customer reference"
+      },
+      "entity": {
+        "one": "voucher",
+        "many": "vouchers"
+      }
     },
     "settings": {
       "title": "Services",
