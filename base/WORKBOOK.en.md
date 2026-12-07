@@ -233,8 +233,9 @@ the card "Notices are off" turns them back on.
 version, without stopping the service: there is nothing to install.
 
 ### System · Failed events
-<!-- from WORKBOOK.md sha256:e905914173b2 -->
-One card per notice between apps that ran out of retries, with "Resend" and "Discard"; on top, "Resend all".
+<!-- from WORKBOOK.md sha256:ebc2df71f2b8 -->
+A table with one row per notice between apps that ran out of retries, the most recent first and in pages, with
+"Resend" and "Discard" on the row; on top, "Resend all".
 
 ### System · Logs
 <!-- from WORKBOOK.md sha256:902afe85273a -->
@@ -1703,22 +1704,20 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: none
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:ce2354f2e00b -->
+<!-- from WORKBOOK.md sha256:7f65e5733cdd -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
 Steps:
   1. They come from the bell's notice of the failed events or tap the "Failed events" tab.
-  2. While it loads: "Loading the failed events…". With events: "Fix the cause (a permission, an app that is
-     off…) and resend. The event is never edited: if the cause is still there, it fails again and comes back
-     here.".
-  3. Each notice is a card headed by what happened, in their language ("A sale is charged"), with its internal
-     name under it and small, how many times it was tried, from which app to which it was going (for instance, from
-     "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), when it happened and its last error as it is, with
-     "Resend" and "Discard". The assistant names it the same way on its card when resending or discarding it
-     ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the card says it cannot be
-     resent until it is turned on, with no "Resend".
-  4. The 100 most recent show; with more, the screen says how many show out of how many.
+  2. While it loads, the table says so. Each notice is a row, the most recent first, in pages: When it happened,
+     Event (what happened, in their language: "A sale is charged"), Apps (from which app to which it was going, for
+     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (as it is) and
+     Internal name; what does not fit waits under the row, which opens with its arrow.
+  3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
+     discarding it ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the event says
+     it cannot be resent until it is turned on, with no "Resend".
+  4. With more than one page, the table turns the page; on a phone, the next rows come as you scroll down.
   5. The list and the bell get up to date by themselves when a notice fails, is resent or is discarded, and also when
      the app it was for does what it asked another way: if Invoicing issues a sale's document with "Issue now",
      that sale's notice goes by itself.
@@ -1731,14 +1730,14 @@ connection and try again." with "Retry" in sight: a failure never shows as "All 
 Involved: BASE-F10
 
 ### BASE-F44 Resend a failed event
-<!-- from WORKBOOK.md sha256:89f57c907252 -->
+<!-- from WORKBOOK.md sha256:07f84545daff -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
 Steps:
-  1. Whoever fixed the cause (turned the app on, completed the business's details…) taps "Resend" on its card;
+  1. Whoever fixed the cause (turned the app on, completed the business's details…) taps "Resend" on its row;
      the button is disabled while it works.
-  2. "Event resent." shows, the card goes away and the bell goes down at once.
+  2. "Event resent." shows, the row goes away and the bell goes down at once.
   3. The notice goes back to the queue with its attempts at zero and only the app that had failed gets it; if the
      cause is still there, it fails again and comes back here.
 In: the notice chosen.
@@ -1768,19 +1767,19 @@ If it fails: "Could not resend:" and the reason, as in "Resend a failed event".
 Involved: BASE-F44
 
 ### BASE-F46 Discard a failed event
-<!-- from WORKBOOK.md sha256:5690badb94ee -->
+<!-- from WORKBOOK.md sha256:d43c90335d8c -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
 Steps:
   1. They decide a notice must never be delivered (it is repeated, it was done by hand) and tap "Discard" on its
-     card.
+     row.
   2. The "Discard this event for good?" window opens: it says which notice, by what happened ("A sale is
      charged"), will never reach which app and that
      who discarded it, when and why are kept, warns "If it was a sale for Invoicing, that sale stays without its
      invoice." and asks "Why (optional)".
   3. They tap "Discard for good" (or "Cancel": nothing happens).
-  4. "Event discarded (kept for the audit)." shows, the card goes away and the bell goes down.
+  4. "Event discarded (kept for the audit)." shows, the row goes away and the bell goes down.
 In: the notice chosen and, if they want, why.
 Out: the notice closed for good, with who, when and why; it is neither deleted nor tried again.
 `base.failed_event.discarded`.
