@@ -33,6 +33,13 @@ describe('PublishSwitch', () => {
     expect(s.inDoc('combo-publish-url')).toBeNull();
   });
 
+  it('not published and not on the till, it says nothing of the page either', async () => {
+    const s = await setup({ is_published: false, sellable: false });
+    expect(s.toggle().checked).toBe(false);
+    expect(s.inDoc('combo-publish-hidden')).toBeNull();
+    expect(s.inDoc('combo-publish-url')).toBeNull();
+  });
+
   it('publishes the menu the moment it is switched on', async () => {
     const s = await setup();
     s.answer(200, { ...MENU, is_published: true });
@@ -47,6 +54,20 @@ describe('PublishSwitch', () => {
     await ionChecked(s.toggle(), false);
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/combo/combos/unpublish', query: {}, body: { id: 'm1' } }]);
     expect(s.toggle().checked).toBe(false);
+  });
+
+  it('the switch follows a change that arrives from outside', async () => {
+    // Another device or the assistant publishes it: the builder reads the menu live, nobody touches the switch.
+    const s = await setup();
+    await s.wrapper.setProps({ menu: { ...MENU, is_published: true } });
+    await settle();
+    expect(s.toggle().checked).toBe(true);
+    expect((s.inDoc('combo-publish-url') as HTMLAnchorElement).textContent?.trim()).toBe(URL);
+    await s.wrapper.setProps({ menu: { ...MENU, is_published: false } });
+    await settle();
+    expect(s.toggle().checked).toBe(false);
+    expect(s.inDoc('combo-publish-url')).toBeNull();
+    expect(s.sent()).toEqual([]);
   });
 
   it('published, it says the page’s address, which opens in another tab', async () => {
