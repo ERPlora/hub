@@ -219,10 +219,64 @@ def test_allowed_images_hidden_files_and_files_outside_docs_img_pass(tmp_path):
     assert build_registry([module(tmp_path, images=images + others)], icons=ICONS)
 
 
-def test_only_modules_are_registered(tmp_path):
-    platform = module(tmp_path, "base", kind="platform")
-    entries = build_registry([platform, module(tmp_path, "things")], icons=ICONS)
-    assert [entry.id for entry in entries] == ["things"]
+def test_the_platform_is_registered_with_its_documents_and_never_for_sale(tmp_path):
+    """``base`` documents the Hub's own screens (the Home, Apps, the bell): the assistants find that manual like any app's."""
+    platform = module(tmp_path, "base", kind="platform", en=translated(USER_PART))
+
+    [entry] = build_registry([platform], icons=ICONS)
+
+    assert entry == AppEntry(
+        id="base",
+        name_en="ERPlora",
+        name_es="ERPlora",
+        summary_en="",
+        summary_es="",
+        description_en="",
+        description_es="",
+        icon="",
+        icon_svg="",
+        category="",
+        premium=False,
+        requires=[],
+        verticals=[],
+        listed=False,
+        docs={"es": USER_PART, "en": ENGLISH},
+    )
+
+
+def test_a_platform_app_that_does_not_document_itself_is_not_registered(tmp_path):
+    platform = module(tmp_path, "control", kind="platform", workbook=None)
+
+    assert build_registry([platform], icons=ICONS) == []
+
+
+@pytest.mark.parametrize(
+    ("workbook", "en", "docs"),
+    [
+        (WORKBOOK, translated(OLD_PART), {"es": USER_PART}),
+        (WORKBOOK.replace("(#cómo-se-usa)", "(#no-existe)"), None, {}),
+    ],
+    ids=["stale-translation", "unreadable-workbook"],
+)
+def test_a_platform_document_that_lags_behind_does_not_stop_the_registry(
+    tmp_path, caplog, workbook, en, docs
+):
+    """The registry runs on every deploy: the platform is written with the documents it has and what is missing is
+    logged; only a module's problem stops the whole catalog."""
+    platform = module(tmp_path, "base", kind="platform", workbook=workbook, en=en)
+
+    with caplog.at_level("WARNING", logger="base.catalog"):
+        entries = {entry.id: entry for entry in build_registry([platform, module(tmp_path, "things")], icons=ICONS)}
+
+    assert set(entries) == {"base", "things"}
+    assert entries["base"].docs == docs
+    [record] = caplog.records
+    assert record.levelname == "WARNING" and "base: WORKBOOK" in record.getMessage()
+
+
+def test_a_module_with_the_same_stale_translation_still_stops_the_registry(tmp_path):
+    with pytest.raises(RegistryError):
+        build_registry([module(tmp_path, "things", en=translated(OLD_PART))], icons=ICONS)
 
 
 def test_the_order_is_by_label_whatever_the_order_of_the_apps(tmp_path):
@@ -287,3 +341,12 @@ def test_the_real_modules_build_their_registry():
     assert hashlib.sha256(demo.docs["es"].encode()).hexdigest() == source_hash(
         demo.docs["es"]
     )
+
+
+def test_the_real_platform_is_registered_with_its_manual_in_both_languages():
+    platform = {entry.id: entry for entry in build_registry()}["base"]
+
+    assert platform.listed is False
+    assert set(platform.docs) == {"es", "en"}
+    assert "BASE-F07" in platform.docs["es"]
+    assert "BASE-F07" in platform.docs["en"]

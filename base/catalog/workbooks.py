@@ -191,8 +191,8 @@ def workbook_translation(config, language: str = "en") -> Translation:
 
 
 def workbook_configs(configs: Iterable | None = None) -> list:
-    """The apps whose WORKBOOK is translated: every module, and every platform app with a WORKBOOK
-    (``base``, which documents the Hub without being a module of the store: never in ``catalog_modules``)."""
+    """Every module and every platform app with a WORKBOOK (``base``, which documents the Hub without being a
+    module of the store: never in ``catalog_modules``): what is translated and what ``build_registry`` registers."""
     return [
         config
         for config in (all_live_app_configs() if configs is None else configs)
