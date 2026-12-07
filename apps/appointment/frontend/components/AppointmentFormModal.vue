@@ -316,6 +316,8 @@ function thisOnly(): void {
           <BookedCustomer
             v-if="appointment"
             :appointment="appointment"
+            :may-leave="canDismiss"
+            @leave="open = false"
           />
           <InlineFeedback
             v-if="charged"

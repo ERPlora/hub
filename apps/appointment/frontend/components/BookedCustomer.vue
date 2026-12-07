@@ -2,6 +2,8 @@
 // The booked customer at the top of «Edit appointment» (APPOINTMENT-F04): her name opens her card in Customers
 // (only who may view customers), with the appointment's number, its status and the panel's hint. Her allergies,
 // when she has them, warn below. An erased customer keeps the erased label and no link.
+// Her card is another screen and the panel would stay on top of it: the name asks the panel first (`mayLeave`, its
+// question about what was typed), closes it (`leave`) and only then opens the card.
 import { StatusPill } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
@@ -11,13 +13,20 @@ import { STATUS_TONE } from '../lib/states';
 import type { AppointmentOut } from '../operations/appointments';
 import CustomerAllergyNotice from './CustomerAllergyNotice.vue';
 
-const props = defineProps<{ appointment: AppointmentOut }>();
+const props = defineProps<{ appointment: AppointmentOut; mayLeave: () => Promise<boolean> }>();
+const emit = defineEmits<{ leave: [] }>();
 
 const session = useSession();
 /** The card opens only for who may view customers, and only while the customer is named (an erased one has no card). */
 const canViewCard = computed(
   () => session.can('customer.view') && !!props.appointment.customer_name && !!props.appointment.customer_id,
 );
+
+async function openCard(navigate: () => Promise<unknown>): Promise<void> {
+  if (!(await props.mayLeave())) return;
+  emit('leave');
+  await navigate();
+}
 </script>
 
 <template>
@@ -27,11 +36,16 @@ const canViewCard = computed(
   >
     <RouterLink
       v-if="canViewCard"
-      class="booked-customer__name"
-      data-testid="appointment-customer-card-link"
+      v-slot="{ href, navigate }"
+      custom
       :to="`/customer/customers/${appointment.customer_id}`"
     >
-      {{ appointment.customer_name }}
+      <a
+        class="booked-customer__name"
+        data-testid="appointment-customer-card-link"
+        :href="href"
+        @click.prevent="openCard(navigate)"
+      >{{ appointment.customer_name }}</a>
     </RouterLink>
     <strong
       v-else

@@ -13,7 +13,7 @@ const { data, status, error } = useLive(
   computed(() => ({ customer_id: props.customerId })),
 );
 
-const allergies = computed(() => data.value?.allergies?.trim() ?? '');
+const allergies = computed(() => data.value?.allergies ?? '');
 /** The card is gone or the person may not view it: the warning does not apply, not an error to show. */
 const blocked = computed(
   () => error.value?.code === 'permission_denied' || error.value?.code === 'customer.customer_unavailable',
