@@ -1,4 +1,4 @@
-// Types of apps/appointment/schemas/agenda.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/appointment/schemas/agenda.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { AppointmentRow } from './appointments';
 import type { AppointmentStatus, PageIn } from './fields';
