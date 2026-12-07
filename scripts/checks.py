@@ -33,10 +33,10 @@ import sys
 from pathlib import Path
 
 #: How a Vitest test lists the files of a folder, instead of importing them one by one.
-WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta\.glob\(|\bglob\(|fast-glob|tinyglobby|globby")
+WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta\.glob[<(]|\bglob\(|fast-glob|tinyglobby|globby")
 IMPORT = re.compile(r"""(?:from|import)\s*\(?\s*['"](\.{1,2}/[^'"]+)['"]""")
-#: The folders whose modules only tests import.
-HELPERS = ("__tests__", "testing")
+#: The folders whose modules only tests import, the e2e's own code included.
+HELPERS = ("__tests__", "testing", "tests")
 WORKBOOK = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
 #: The tests that read every WORKBOOK of the repository, run when any of them changes.
 EVERY_WORKBOOK_TESTS = (

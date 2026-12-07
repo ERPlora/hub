@@ -144,13 +144,38 @@ def head_checked_out() -> Iterator[Path]:
         scratch.rmdir()
 
 
+#: The guardrail tests a tree keeps: what the command checks is told by what they report.
+TREE_GUARDS = (
+    "test_guardrails_size.py",
+    "test_guardrails_lint.py",
+    "test_guardrails_ruff.py",
+    "test_guardrails_complexity.py",
+    "test_guardrails_imports.py",
+    "test_guardrails_module_tests.py",
+)
+
+
+def without_the_other_guards(tree: Path) -> None:
+    """Removes every other guardrail test of the tree, and the functions they had frozen in the complexity snapshot.
+    This suite runs those tests itself, and inside each test of this file they took the CI a minute each."""
+    others = [path for path in (tree / "tests").glob("test_guardrails*.py") if path.name not in TREE_GUARDS]
+    for path in others:
+        path.unlink()
+    snapshot = tree / "complexipy-snapshot.json"
+    gone = {path.relative_to(tree).as_posix() for path in others}
+    kept = [entry for entry in json.loads(snapshot.read_text(encoding="utf-8")) if entry["path"] not in gone]
+    snapshot.write_text(json.dumps(kept, indent=2), encoding="utf-8")
+
+
 @pytest.fixture
 def head_tree():
     """HEAD checked out on its own, with this checkout's command committed on top, so that what a test adds stays out
     of the suite and the command, told to compare with the tree's HEAD, checks only that: were the command itself
-    touched, its own tests would run, and each of them runs the command again."""
+    touched, its own tests would run, and each of them runs the command again. The tree keeps only the guardrail tests
+    the command's reports need."""
     with head_checked_out() as tree:
         command = {path: (REPO / path).read_text(encoding="utf-8") for path in (COMMAND, *HELPERS) if (REPO / path).is_file()}
+        without_the_other_guards(tree)
         commit(tree, command)
         yield tree
 
@@ -182,6 +207,8 @@ def test_fast_fails_on_a_change_that_breaks_any_guardrail_test_with_no_database_
     assert done.returncode == 1, output[-6000:]
     assert "FAILED tests/test_guardrails_probe.py::test_probe" in output, output[-6000:]
     assert "tests/test_guardrails_database.py::" not in output, output[-6000:]
+    # The other guardrail tests of the repository are not run again inside every test of this file.
+    assert "test_guardrails_zone.py" not in output, output[-6000:]
 
 
 def test_every_guardrail_test_of_the_tests_folder_runs_with_four_workers_and_needs_no_database(tmp_path, monkeypatch):
@@ -687,15 +714,28 @@ TREE_TESTS = {
     "shop/frontend/pages.ts": WALKS,
     "shop/frontend/__tests__/plain.test.ts": "export const nothing = 1;\n",
     "tests/e2e/spec.test.ts": WALKS,
+    "tests/e2e/scroll.test.ts": "import { specs } from './e2e-sources';\n",
+    "tests/e2e/e2e-sources.ts": "import { globSync } from 'node:fs';\n\nexport const specs = () => globSync('*.spec.ts');\n",
+    "tests/e2e/journey.test.ts": "const pages = import.meta.glob<T>('../**/*.vue');\n",
+    "tests/e2e/reader.test.ts": "import { first } from './e2e-pages';\n",
+    "tests/e2e/e2e-pages.ts": READS,
+    "tests/e2e/plain.test.ts": READS,
     "frontend/node_modules/pkg/a.test.ts": WALKS,
 }
-GUARDS = ["shop/frontend/through.test.ts", "shop/frontend/walker.test.ts", "tests/e2e/spec.test.ts"]
+GUARDS = [
+    "shop/frontend/through.test.ts",
+    "shop/frontend/walker.test.ts",
+    "tests/e2e/journey.test.ts",
+    "tests/e2e/scroll.test.ts",
+    "tests/e2e/spec.test.ts",
+]
 
 
 def test_the_vitest_tests_that_walk_the_folders_of_the_repository_are_the_ones_the_command_always_runs(tmp_path, monkeypatch):
-    """A test that walks a folder itself or through the helpers it imports, whoever writes the next one. A module of
-    the app that walks does not make its unit tests guards: they import the app's code, so the related tests already
-    run, and a test that reads one file reads it for its own sake."""
+    """A test that walks a folder itself or through the helpers it imports, whoever writes the next one: the helpers
+    of a tests folder too, which read every spec for the tests that use them. A module of the app that walks does not
+    make its unit tests guards: they import the app's code, so the related tests already run, and a test that reads
+    one file reads it for its own sake."""
     helper = load_helper()
     monkeypatch.chdir(tmp_path)
     for path, text in TREE_TESTS.items():
