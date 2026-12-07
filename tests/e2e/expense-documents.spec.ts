@@ -4,6 +4,7 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
 import { hostPage, signedInSpanish } from './login';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { relayPassAndWait } from './outbox-relay';
 import { horizontalOverflow, shown } from './page-on-view';
 import { seededProvider, spend } from './provider-helpers';
@@ -90,6 +91,19 @@ async function uploadDocument(page: Page, context: BrowserContext, name: string)
   await uploaded;
 }
 
+/** The row of the newest expense of `file`. */
+function expenseRowOf(page: Page, file: string): Locator {
+  const id = psql(`select id from expense_expense where file_name = '${file}' order by created_at desc limit 1`);
+  return shown(page).locator(`[data-testid="expense-table-row"][data-id="${id}"]`);
+}
+
+/** The row of `file` shows `status`, in its column or, where the column does not fit, under the row. */
+async function expectRowStatus(page: Page, file: string, status: string): Promise<void> {
+  await expectInOpenedRow(page, expenseRowOf(page, file), (opened) =>
+    expect(opened.getByText(status, { exact: true }).first()).toBeVisible(ONE_LOOK),
+  );
+}
+
 async function captureLinkedPages(page: Page): Promise<void> {
   await page.goto('/expense/suppliers');
   await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
@@ -163,11 +177,11 @@ test('EXPENSE-F01/F04/F08/F12: the complete expense flow at three sizes in both 
           await expect(shown(page).locator('.data-table')).toContainText('No hay gastos en este periodo');
           await snapAtSizes(page, 'expense-empty');
           await uploadDocument(page, context, 'expense-e2e.pdf');
-          await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
+          await expectRowStatus(page, 'expense-e2e.pdf', 'Leyendo');
           await relayPassAndWait('a');
           expect(psql("select status || '|' || reading_failure || '|' || reading_attempts::text from expense_expense where file_name = 'expense-e2e.pdf'")).toBe('to_review||1');
           expect(provider?.seen.filter((seen) => seen.path === '/v1/chat/completions')).not.toHaveLength(0);
-          await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
+          await expectRowStatus(page, 'expense-e2e.pdf', 'Por revisar');
           await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
           await expect(shown(page).getByTestId('expense-form')).toBeVisible();
           await expect(shown(page).getByTestId('expense-form-number').locator('input')).toHaveValue('E2E-2026-01');
@@ -305,8 +319,8 @@ test('EXPENSE-F05/F06/F17: duplicate, pending and recoverable reading states', a
 
     await page.goto('/expense/expenses');
     await uploadDocument(page, context, 'expense-slow.pdf');
-    await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
-    await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
+    await expectRowStatus(page, 'expense-slow.pdf', 'Leyendo');
+    await expectRowStatus(page, 'expense-duplicate.pdf', 'Por revisar');
     const reading = relayPassAndWait('a');
     await snapAtSizes(page, 'expense-reading');
     await reading;
