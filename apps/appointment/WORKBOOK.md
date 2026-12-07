@@ -349,7 +349,7 @@ Pasos:
 Entra: una cita pendiente (la que reservó la clienta con la confirmación automática apagada).
 Sale: la cita confirmada, su línea de historial y el aviso `appointment.appointment.confirmed`.
 Si falla: «Esta cita ya no se puede confirmar: ya no está pendiente.»; no se escribe nada.
-Implicados: ninguno
+Implicados: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Mover una cita o cambiarle el profesional o los servicios
 Estado: hecho
@@ -411,13 +411,16 @@ Pasos:
    puede cancelar fuera de la política; una automatización, nunca.
 7. Una automatización solo cancela si pregunta antes: un paso **Pedírselo al asistente** con «Que me lo pregunte», al
    que se le permite, y tras el sí de quien puede cambiar las citas de cualquier profesional; entonces vale para la
-   cita de cualquiera, con la misma política (FLOW-F28, FLOW-F38). Sin esa pregunta, no puede.
+   cita de cualquiera, con la misma política (FLOW-F28, FLOW-F38). Sin esa pregunta, no puede. La excepción es el
+   botón **Anular** del recordatorio (APPOINTMENT-F30, WHATSAPP_INBOX-F39): no es una automatización que interpreta
+   lo que la clienta escribe, sino la propia clienta que anula su cita con un toque, y se aplica al momento con su
+   política, sin preguntar al equipo.
 Entra: la cita de la clienta y los ajustes de cancelación y de antelación.
 Sale: la cita cancelada o movida, su línea «Lo pidió la clienta» y el aviso
 `appointment.appointment.cancelled` o `appointment.appointment.rescheduled`.
 Si falla: `appointment.customer_cancellation_disabled`, `appointment.cancellation_notice_required`,
 `appointment.too_soon`, `appointment.appointment_not_found` o `permission_denied`.
-Implicados: FLOW-F28, FLOW-F38
+Implicados: FLOW-F28, FLOW-F38, APPOINTMENT-F30
 
 ### APPOINTMENT-F07 Empezar el servicio
 Estado: hecho
@@ -859,14 +862,14 @@ Pantalla: ninguna (se ve en la Agenda y en el historial de la cita)
 Pasos:
 1. Una tarea programada de Citas revisa cada minuto las citas que entran en la ventana del recordatorio: las que
    empiezan dentro de 24 horas, siguen pendientes o confirmadas y no han recibido ya el recordatorio. Por cada una
-   anota que ya lo tiene y lanza el aviso `appointment.appointment.reminder_due`, una sola vez por cita.
+   anota que ya lo tiene y lanza el aviso `appointment.appointment.reminder_due`, una sola vez por cita y hora.
 2. No recibe recordatorio una cita reservada con menos de 24 horas de antelación, ni una anulada, completada o
    marcada como no presentada. Si el sistema estuvo parado, las citas que siguen pendientes o confirmadas y entraron
    en la ventana mientras tanto lo reciben al volver, una sola vez.
 3. El aviso arranca la automatización de fábrica «Avisar por WhatsApp a la clienta antes de su cita» de la Bandeja de
    WhatsApp (WHATSAPP_INBOX-F39), que el negocio enciende en Automatizaciones. Citas no manda el mensaje: solo dice
-   qué cita entra en la ventana. El recordatorio sale por WhatsApp; por correo llegará cuando Automatizaciones pueda
-   mandar correos a clientes.
+   qué cita entra en la ventana. El recordatorio sale por WhatsApp; el correo queda para cuando Automatizaciones
+   pueda mandar correos a clientes (hub#3254): la Bandeja de correo ya los envía, pero Automatizaciones todavía no.
 4. La clienta recibe el WhatsApp con el día, la hora, el servicio y el profesional, y dos botones: **Confirmar** y
    **Anular**.
 5. **Confirmar** pasa su cita a **Confirmada** (APPOINTMENT-F03) sin que nadie del equipo tenga que aprobarlo: es la
@@ -875,16 +878,17 @@ Pasos:
    cita» y «Antelación mínima para cancelar (horas)». Fuera de plazo, o con la cancelación apagada, se le explica y
    la cita sigue. En el historial queda que lo pidió la clienta, como en F06.
 7. El botón actúa sobre la cita que nombraba el recordatorio, nunca sobre otra de la clienta aunque haya reservado
-   otra después (WHATSAPP_INBOX-F38). Mover la cita no repite un recordatorio ya enviado; si se mueve antes de
-   enviarlo, la ventana cuenta desde la hora nueva.
+   otra después (WHATSAPP_INBOX-F38). El recordatorio sale una vez por cita y hora: mover la cita a otra hora hace
+   que salga uno para la hora nueva (el de la hora vieja no se repite); si se mueve antes de enviarlo, la ventana
+   cuenta desde la hora nueva.
 Entra: las citas del negocio con su hora, su estado y la ficha de la clienta; los ajustes de cancelación de la
 clienta.
-Sale: el aviso `appointment.appointment.reminder_due` por cada cita que entra en la ventana, una vez; la cita
+Sale: el aviso `appointment.appointment.reminder_due` por cada cita y hora que entra en la ventana, una vez; la cita
 confirmada (`appointment.appointment.confirmed`) o anulada (`appointment.appointment.cancelled`) con su línea en el
 historial cuando la clienta toca el botón.
 Si falla: una cita sin ficha o sin teléfono no recibe nada; el motivo de lo que no sale queda en el historial de la
 automatización (WHATSAPP_INBOX-F39), nunca en la Agenda.
-Implicados: APPOINTMENT-F03, APPOINTMENT-F06, WHATSAPP_INBOX-F39, FLOW-F33
+Implicados: APPOINTMENT-F03, APPOINTMENT-F06, WHATSAPP_INBOX-F38, WHATSAPP_INBOX-F39, FLOW-F33
 
 ## Servicios: lo que entra y lo que sale
 
@@ -1261,8 +1265,8 @@ skill `market-decision` (10 referencias, todas con página leída).
 
 | Duda | Gana | Referencias |
 |---|---|---|
-| ¿Cuándo sale el recordatorio y cuántas veces? | **24 horas antes, una sola vez por cita**; no sale si se reservó con menos de 24 horas; una cita movida no repite el ya enviado (la ventana cuenta desde la hora nueva si se mueve antes de enviarlo) | Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS 24 h, se omite si se reservó con <24 h; email se omite con <8 h) · Vagaro (F) support.vagaro.com/hc/en-us/articles/115000439594-Send-Notifications-and-Reminders-to-Your-Customers («one time») · Square (F) squareup.com/help/us/en/article/6729-customer-confirmations-with-square-appointments (reenvía la petición de confirmación con el recordatorio, no un segundo aviso) · Booksy (F) biz.booksy.com/en-us/blog/appointment-confirmations-reminders (24–72 h, antes de la ventana de cancelación) · patio11 (F) kalzumeus.com/2011/04/15/appointment-reminder-update/ (cola no idempotente → 40 llamadas duplicadas; duplicar es peor que retrasar) |
+| ¿Cuándo sale el recordatorio y cuántas veces? | **24 horas antes, una sola vez por cita y hora**; no sale si se reservó con menos de 24 horas; una cita movida a otra hora recibe un recordatorio para la hora nueva (el de la hora vieja no se repite; la ventana cuenta desde la hora nueva si se mueve antes de enviarlo) | Fresha (F) fresha.com/help-center/knowledge-base/calendar/167-send-appointment-reminders (avisos de actualización al reprogramar; un recordatorio por cita y hasta tres) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS 24 h, se omite si se reservó con <24 h; email se omite con <8 h) · Vagaro (F) support.vagaro.com/hc/en-us/articles/115000439594-Send-Notifications-and-Reminders-to-Your-Customers («one time») · Square (F) squareup.com/help/us/en/article/6729-customer-confirmations-with-square-appointments (reenvía la petición de confirmación con el recordatorio) · Booksy (F) biz.booksy.com/en-us/blog/appointment-confirmations-reminders (24–72 h, antes de la ventana de cancelación) · patio11 (F) kalzumeus.com/2011/04/15/appointment-reminder-update/ (cola no idempotente → 40 llamadas duplicadas; el mismo recordatorio no se duplica) |
 | ¿Confirmar y Anular desde el mensaje esperan aprobación del equipo? | **No**: el toque de la clienta sobre su propia cita se aplica al momento (Confirmar → Confirmada; Anular → política de cancelación de la clienta, fuera de plazo se explica y la cita sigue). Lo que escribe libre sigue esperando «Aprobar» (WHATSAPP_INBOX-F22) | Square (F) squareup.com/help/us/en/article/6729-customer-confirmations-with-square-appointments (checkmark de confirmada, se marca confirmada) · Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html («Allow Cancelling» corta la anulación tardía de la clienta) · Ask HN (F) news.ycombinator.com/item?id=46512745 («the real problem is managing cancellations and reschedules, not the initial notification») |
 | ¿Dónde vive la cuenta atrás «el día antes de la cita»? | **En Citas**: una tarea programada lanza el aviso cuando la cita entra en la ventana; Automatizaciones lo manda con su receta de fábrica (FLOW-F33). No se añade un disparador nuevo «contar desde una fecha» a Automatizaciones; FLOW-F22 no se toca | Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html (el recordatorio es del tipo de cita) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings (confirmación 2 h–1 semana, recordatorio 1 h–3 días) |
 | ¿El recordatorio abre conversación si la clienta nunca escribió? | **Sí, con plantilla aprobada**: WhatsApp deja empezar una conversación con una plantilla y los botones de respuesta rápida solo existen en plantillas; sin esto, la clienta que reservó por teléfono o web no recibiría nada. Número internacional exacto de la ficha, nunca otra conversación | Meta (F) developers.facebook.com/docs/whatsapp/business-management-api/message-templates (fuera de la ventana de servicio, solo plantilla APPROVED) · Meta (F) developers.facebook.com/docs/whatsapp/business-management-api/message-templates/components (el botón de respuesta rápida manda su texto al negocio al tocarlo; ≤10 botones) |
-| ¿Correo además de WhatsApp? | **Más adelante**: el Hub todavía no manda correos a clientes desde Automatizaciones; el recordatorio sale por WhatsApp y el correo llega cuando exista ese envío | flow WORKBOOK «Qué queda fuera» (el Hub no manda correos a clientes) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS y email) · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings (recordatorio por SMS y email) |
+| ¿Correo además de WhatsApp? | **Más adelante (hub#3254)**: la Bandeja de correo ya manda correos a clientes; lo que falta es que los mande Automatizaciones. El recordatorio sale por WhatsApp y el correo llega cuando exista ese envío | flow WORKBOOK «Qué queda fuera» («Mandar un correo a un cliente desde una automatización»: FLOW-F31 lo manda por WhatsApp) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS y email) · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings (recordatorio por SMS y email) |

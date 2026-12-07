@@ -1075,7 +1075,7 @@ Sale: la opción guardada con el mensaje; aviso `whatsapp_inbox.message.received
 al que contesta y la opción, vacíos (nunca ausentes) cuando no contesta a nada que enviara este Hub.
 Si falla: si contesta a un mensaje que no envió este Hub (o cita uno suyo propio), el aviso no apunta a
 ninguno.
-Implicados: erplora.com; Citas y Reservas (APPOINTMENT-F30), el recordatorio con Confirmar y Anular (WHATSAPP_INBOX-F39)
+Implicados: erplora.com; la cita que nombra el recordatorio (APPOINTMENT-F30), el recordatorio con Confirmar y Anular (WHATSAPP_INBOX-F39)
 
 ### WHATSAPP_INBOX-F39 El recordatorio de la cita sale por WhatsApp con Confirmar y Anular
 Estado: no hecho — falta la receta de fábrica, la plantilla con botones que abre conversación y la respuesta a los

@@ -1087,7 +1087,7 @@ If it fails: Customers' reasons (for example, a number that is not valid).
 Involved: Customers, BASE-F119
 
 ### WHATSAPP_INBOX-F38 Know which question what the customer taps answers
-<!-- from WORKBOOK.md sha256:694461cf8329 -->
+<!-- from WORKBOOK.md sha256:33293ba42b6c -->
 Status: done
 Actor: customer, system
 Screen: Inbox
@@ -1101,7 +1101,7 @@ reads from what Meta sent.
 Out: the option saved with the message; notice `whatsapp_inbox.message.received` with the Hub's message it answers and
 the option, empty (never missing) when it does not answer anything this Hub sent.
 If it fails: if it answers a message this Hub did not send (or quotes one of its own), the notice points to none.
-Involved: erplora.com; Appointments and Reservations (APPOINTMENT-F30), the reminder with Confirm and Cancel (WHATSAPP_INBOX-F39)
+Involved: erplora.com; the appointment the reminder names (APPOINTMENT-F30), the reminder with Confirm and Cancel (WHATSAPP_INBOX-F39)
 
 ### WHATSAPP_INBOX-F39 The appointment reminder goes out by WhatsApp with Confirm and Cancel
 <!-- from WORKBOOK.md sha256:191ef085d7d6 -->

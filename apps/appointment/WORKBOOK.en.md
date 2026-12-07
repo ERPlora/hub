@@ -356,7 +356,7 @@ because any time of that day would be refused when saving.
 Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
 
 ### APPOINTMENT-F03 Confirm a pending appointment
-<!-- from WORKBOOK.md sha256:f495da635756 -->
+<!-- from WORKBOOK.md sha256:3707bf80c8c8 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -373,7 +373,7 @@ In: a pending appointment (the one the customer booked with automatic confirmati
 Out: the confirmed appointment, its history line and the `appointment.appointment.confirmed` event.
 If it fails: "This appointment can no longer be confirmed: it is not pending any more."; nothing is
 written.
-Involved: none
+Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
 <!-- from WORKBOOK.md sha256:a708ba94619a -->
@@ -422,7 +422,7 @@ charge it or void it there first.".
 Involved: none
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
-<!-- from WORKBOOK.md sha256:44bfc237a800 -->
+<!-- from WORKBOOK.md sha256:42eab3cb5616 -->
 Status: done
 Actor: customer (through WhatsApp or online booking)
 Screen: none
@@ -439,13 +439,16 @@ Steps:
    a colleague). A person of the team can cancel outside the policy; an automation, never.
 7. An automation only cancels if it asks first: an **Ask the assistant** step with "Ask me first" that is allowed to,
    after a yes from someone who can change any professional's appointments; then it works on anyone's appointment,
-   under the same policy (FLOW-F28, FLOW-F38). Without that question, it cannot.
+   under the same policy (FLOW-F28, FLOW-F38). Without that question, it cannot. The exception is the **Cancel**
+   button of the reminder (APPOINTMENT-F30, WHATSAPP_INBOX-F39): it is not an automation interpreting what the
+   customer writes, but the customer themselves cancelling their own appointment with a tap, and it applies at once
+   under their policy, without asking the team.
 In: the customer's appointment and the cancellation and notice settings.
 Out: the cancelled or moved appointment, its "Requested by the customer" line and the
 `appointment.appointment.cancelled` or `appointment.appointment.rescheduled` event.
 If it fails: `appointment.customer_cancellation_disabled`, `appointment.cancellation_notice_required`,
 `appointment.too_soon`, `appointment.appointment_not_found` or `permission_denied`.
-Involved: FLOW-F28, FLOW-F38
+Involved: FLOW-F28, FLOW-F38, APPOINTMENT-F30
 
 ### APPOINTMENT-F07 Start the service
 <!-- from WORKBOOK.md sha256:4ef2c4db09df -->
@@ -911,7 +914,7 @@ usual size each time.
 Involved: none
 
 ### APPOINTMENT-F30 The customer gets a reminder before their appointment
-<!-- from WORKBOOK.md sha256:a8bec9a205dd -->
+<!-- from WORKBOOK.md sha256:a5a07b392ed6 -->
 Status: not done — the scheduled task that gives notice when the appointment enters the window and the customer's
 confirmation from the message are missing (hub#2859)
 Actor: the platform, customer
@@ -919,14 +922,14 @@ Screen: none (it shows in the Agenda and in the appointment's history)
 Steps:
 1. A scheduled task of Appointments checks every minute the appointments that enter the reminder window: those that
    start within 24 hours, are still pending or confirmed and have not already received the reminder. For each one it
-   records that it already has it and raises the notice `appointment.appointment.reminder_due`, once per appointment.
+   records that it already has it and raises the notice `appointment.appointment.reminder_due`, once per appointment and time.
 2. An appointment booked with less than 24 hours' notice gets no reminder, nor does a cancelled, completed or no-show
    one. If the system was down, the appointments that are still pending or confirmed and entered the window meanwhile
    get it on return, once.
 3. The notice starts the factory automation "Tell the customer by WhatsApp before their appointment" of the WhatsApp
    Inbox (WHATSAPP_INBOX-F39), which the business turns on in Automations. Appointments does not send the message: it
-   only says which appointment enters the window. The reminder goes out by WhatsApp; by email it will come when
-   Automations can send emails to customers.
+   only says which appointment enters the window. The reminder goes out by WhatsApp; email is left for when
+   Automations can send emails to customers (hub#3254): the Email Inbox already sends them, but Automations does not yet.
 4. The customer gets the WhatsApp with the day, the time, the service and the professional, and two buttons: **Confirm**
    and **Cancel**.
 5. **Confirm** moves their appointment to **Confirmed** (APPOINTMENT-F03) without anyone on the team having to approve
@@ -936,16 +939,17 @@ Steps:
    appointment" and "Minimum cancellation notice (hours)". Out of time, or with cancellation off, it is explained and
    the appointment stands. In the history it records "Requested by the customer", as in F06.
 7. The button acts on the appointment the reminder named, never on another of the customer's even if they booked
-   another afterwards (WHATSAPP_INBOX-F38). Moving the appointment does not repeat a reminder already sent; if it is
-   moved before sending, the window counts from the new time.
+   another afterwards (WHATSAPP_INBOX-F38). The reminder goes out once per appointment and time: moving the appointment
+   to another time makes one go out for the new time (the old time's is not repeated); if it is moved before sending,
+   the window counts from the new time.
 In: the business's appointments with their time, their status and the customer's card; the customer's cancellation and
 notice settings.
-Out: the notice `appointment.appointment.reminder_due` for each appointment that enters the window, once; the
+Out: the notice `appointment.appointment.reminder_due` for each appointment and time that enters the window, once; the
 appointment confirmed (`appointment.appointment.confirmed`) or cancelled (`appointment.appointment.cancelled`) with its
 line in the history when the customer taps the button.
 If it fails: an appointment without a card or without a phone gets nothing; the reason for what does not go out stays
 in the automation's history (WHATSAPP_INBOX-F39), never in the Agenda.
-Involved: APPOINTMENT-F03, APPOINTMENT-F06, WHATSAPP_INBOX-F39, FLOW-F33
+Involved: APPOINTMENT-F03, APPOINTMENT-F06, WHATSAPP_INBOX-F38, WHATSAPP_INBOX-F39, FLOW-F33
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9ae791c6630b -->
