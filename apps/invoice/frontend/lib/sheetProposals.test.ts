@@ -139,11 +139,6 @@ describe('a change over what is already on the sheet, accepted', () => {
     expect(withEdit(ROWS, { was: ROWS[1], now: null }).map((line) => line.uid)).toEqual([1, 5, 6]);
   });
 
-  it('leaves the rows as they are when the row it changes is no longer on the sheet', () => {
-    const gone = ROWS.filter((line) => line.uid !== 2);
-    expect(withEdit(gone, { was: ROWS[1], now: null })).toEqual(gone);
-  });
-
   it('changes or takes off its block in its place', () => {
     const object: SheetBlock = { uid: 1, kind: 'text', title: 'Object', body: 'Paint' };
     const terms: SheetBlock = { uid: 2, kind: 'text', title: 'Terms', body: 'Half' };

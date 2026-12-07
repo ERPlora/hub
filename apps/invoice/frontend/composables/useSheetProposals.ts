@@ -15,7 +15,7 @@ import { type SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
 import { blockName, type BlockEdit, changeWaiting, type RowEdit } from '../lib/sheetProposalChanges';
 import { type Added, proposalReport, SHEET_PROPOSE } from '../lib/sheetProposalTool';
-import { type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withBlockEdit, withEdit, withRows } from '../lib/sheetProposals';
+import { overBlocks, overRows, type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withBlockEdit, withEdit, withRows } from '../lib/sheetProposals';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
 export type RowsProposal = Extract<Proposal, { kind: 'rows' }>;
@@ -93,13 +93,10 @@ export function useSheetProposals(target: Target, options: Options) {
   const blockEdits = computed<BlockEdit[]>(() => waiting.value.filter((proposal): proposal is BlockEdit => proposal.kind === 'block-edit'));
   const count = computed(() => waiting.value.length);
 
-  /** A change over a row or a block waits while that row or block is on the sheet: taken off by hand, it takes its change
-   *  with it for good, so the model never hears of a change the person cannot see. */
-  const onSheet = (proposal: Proposal) => {
-    if (proposal.kind === 'edit') return lines.value.includes(proposal.was);
-    return proposal.kind !== 'block-edit' || target.blocks.value.includes(proposal.was);
-  };
-  watch([lines, target.blocks], () => (waiting.value = waiting.value.filter(onSheet)), { flush: 'sync' });
+  // A change over a row or a block waits while it is on the sheet, also once «Save» loads the sheet again; taken off by
+  // hand, it takes its change with it for good, so the model never hears of a change the person cannot see.
+  watch(lines, (now, before) => (waiting.value = overRows(waiting.value, { before, now })), { flush: 'sync' });
+  watch(target.blocks, (now, before) => (waiting.value = overBlocks(waiting.value, { before, now })), { flush: 'sync' });
 
   /** Makes the changes `args` asks on what waits and on the sheet, then leaves `read` waiting (a customer in place of the one that
    *  waited), and says it all to the model; a change it cannot make leaves everything as it was. */

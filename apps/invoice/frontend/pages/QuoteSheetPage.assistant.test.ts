@@ -18,6 +18,7 @@ vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
 const CREATE = '/api/invoice/quotes';
+const UPDATE = '/api/invoice/quotes/update';
 
 beforeEach(forgetPageTools);
 
@@ -91,6 +92,47 @@ describe('QuoteSheetPage and the assistant', () => {
     expect(s.text('sheet-totals-total')).toMatch(/€108\.90$/);
     const body = (await saved(s)) as { lines: { description: string; price: unknown }[] };
     expect(body.lines).toMatchObject([{ description: 'Work' }, { description: 'Paint', unit_price: 5000 }]);
+  });
+
+  it('a change over a row or a block of a saved draft keeps waiting after «Save», with its id, its «Accept» and its «Undo»', async () => {
+    const quote = { ...QUOTE, status: 'draft' as const, customer_id: null, blocks: [{ kind: 'text' as const, title: 'Terms', body: 'Half now' }] };
+    const s = await setup('q1', { quote });
+    proposeOnPage({ change: [{ row: 'Hours of work', price: 45 }, { block: 'Terms', body: 'All now' }], rows: [{ description: 'Paint', price: 45 }] });
+    await flush();
+    const total = s.text('sheet-totals-total');
+    s.answerBy({ [UPDATE]: [200, quote] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect(s.sent().some((sent) => sent.path === UPDATE)).toBe(true);
+    expect([1, 2, 3].map((id) => s.find(`sheet-proposal-${id}`).exists())).toEqual([true, true, true]);
+    expect([s.text('sheet-proposal-2-was'), s.text('sheet-proposal-2-now'), s.text('sheet-totals-total')]).toEqual([
+      expect.stringContaining('€40.00'),
+      expect.stringContaining('€45.00'),
+      total,
+    ]);
+    await click(s.find('sheet-proposal-2-accept').element);
+    await click(s.find('sheet-proposal-3-undo').element);
+    await flush();
+    expect([s.find('sheet-proposal-1').exists(), s.find('sheet-proposal-2').exists(), s.find('sheet-proposal-3').exists()]).toEqual([true, false, false]);
+    expect((s.find('sheet-row-1-price').element as HTMLInputElement).value).toBe('45');
+    expect((s.find('sheet-block-1-body').element as HTMLTextAreaElement).value).toBe('Half now');
+  });
+
+  it('a change over a row typed by hand on a new quote keeps waiting once «Save» creates it', async () => {
+    const s = await setup();
+    await s.find('sheet-row-1-description').setValue('Work');
+    await s.find('sheet-row-1-price').setValue('40');
+    proposeOnPage({ change: [{ row: 'Work', price: 50 }], rows: [{ description: 'Paint', price: 45 }] });
+    await flush();
+    await s.find('sheet-customer-name').setValue('Bodas Mar');
+    s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft', customer_id: null, lines: [{ ...QUOTE.lines[0], description: 'Work', quantity: '1.000', unit_price: '4000.00', base_amount: 4000, tax_amount: 840, total_amount: 4840 }] }] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect([s.find('sheet-proposal-1').exists(), s.find('sheet-proposal-2').exists()]).toEqual([true, true]);
+    expect(s.text('sheet-totals-total')).toMatch(/€48\.40$/);
+    await click(s.find('sheet-proposal-2-accept').element);
+    await flush();
+    expect(s.text('sheet-totals-total')).toMatch(/€60\.50$/);
   });
 
   it('proposes who a document is for as the card of Customers that is them, and «Save» keeps it with who it is addressed to', async () => {

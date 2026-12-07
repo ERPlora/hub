@@ -246,6 +246,51 @@ describe('useSheetProposals', () => {
     expect([s.proposals.blockEdits.value, s.proposals.count.value]).toEqual([[], 1]);
   });
 
+  it('a sheet loaded again, as after «Save», keeps each change over the row or the block in its place, laid over what the load gives it', () => {
+    const s = setup();
+    const [painting, walls, upkeep] = s.lines.value;
+    s.lines.value = [{ ...walls, description: 'Walls ' }, painting, upkeep];
+    s.blocks.value = [{ uid: 1, kind: 'lines' }, { uid: 2, kind: 'text', title: 'Terms ', body: 'Half now ' }];
+    s.run({ change: [{ row: 'Walls', quantity: 3 }, { block: 'Terms', body: 'All now' }] });
+    const [row, block] = [s.proposals.edits.value[0].id, s.proposals.blockEdits.value[0].id];
+    s.lines.value = [s.lines.value[0], upkeep, painting];
+    expect(s.proposals.count.value).toBe(2);
+    s.lines.value = [{ ...walls, uid: 1 }, { ...upkeep, uid: 2 }, { ...painting, uid: 3 }];
+    s.blocks.value = [{ uid: 5, kind: 'lines' }, { uid: 6, kind: 'text', title: 'Terms', body: 'Half now' }];
+    expect(s.proposals.edits.value.map((edit) => [edit.id, edit.was === s.lines.value[0], edit.now?.uid])).toEqual([[row, true, 1]]);
+    expect(s.proposals.blockEdits.value.map((edit) => [edit.id, edit.was === s.blocks.value[1], edit.uid])).toEqual([[block, true, 6]]);
+    s.proposals.accept(row);
+    s.proposals.accept(block);
+    expect(s.lines.value.map((line) => [line.uid, line.description, line.quantity])).toEqual([[1, 'Walls', '3'], [2, 'Upkeep', ''], [3, 'Painting', '']]);
+    expect(s.blocks.value).toEqual([{ uid: 5, kind: 'lines' }, { uid: 6, kind: 'text', title: 'Terms', body: 'All now' }]);
+  });
+
+  it('a sheet loaded again with something else in the place of its row or block, or with more or fewer of them, takes the change away', () => {
+    const s = setup();
+    const ask = () => s.run({ change: [{ row: 'Walls', quantity: 3 }, { block: 'Terms', body: 'All now' }] });
+    const copied = <T>(list: T[], at: number, other: Partial<T>) => list.map((item, index) => ({ ...item, ...(index === at ? other : {}) }));
+    const loaded = (row: Partial<DraftLine>, block: Partial<SheetBlock>) => {
+      s.lines.value = copied(s.lines.value, 1, row);
+      s.blocks.value = copied(s.blocks.value, 1, block as Partial<SheetBlock>);
+    };
+    ask();
+    loaded({ description: 'Doors' }, { body: 'Changed elsewhere' });
+    expect(s.proposals.count.value).toBe(0);
+    loaded({ description: 'Walls' }, { body: 'Half now' });
+    ask();
+    loaded({ kind: 'section' }, { title: 'Other terms' });
+    expect(s.proposals.count.value).toBe(0);
+    loaded({ kind: 'item' }, { title: 'Terms' });
+    ask();
+    loaded({ kind: 'item' }, { kind: 'annex' });
+    expect(s.proposals.count.value).toBe(1);
+    loaded({}, { kind: 'text' });
+    ask();
+    s.lines.value = [...copied(s.lines.value, 0, {}), { uid: 9, kind: 'note', description: 'More', quantity: '', price: '', taxRate: '' }];
+    s.blocks.value = [...copied(s.blocks.value, 0, {}), { uid: 8, kind: 'annex', title: '', body: 'Plan' }];
+    expect(s.proposals.count.value).toBe(0);
+  });
+
   it('one change waits over a row or a block, with the id of the first: renamed and named again by its old name, or taken off and changed', () => {
     const s = setup();
     s.run({ change: [{ row: 'Walls', description: 'Ceiling walls' }, { block: 'Terms', title: 'Payment' }] });
