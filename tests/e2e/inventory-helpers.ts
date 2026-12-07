@@ -141,9 +141,13 @@ export async function savedCategoryRow(page: Page, form: Locator, name: string):
 export const productsReady = (page: Page) =>
   shown(page).locator('[data-testid=inventory-products-row], [data-testid=inventory-products-empty]').first().waitFor({ state: 'visible' });
 
-/** The row (or card) of the product with this SKU on the products list shown. */
+/** The row of the product with this SKU on the products list shown. */
 export const productRow = (page: Page, sku: string): Locator =>
   shown(page).locator('[data-testid=inventory-products-row]', { hasText: sku });
+
+/** The product's row by its id, whatever columns the width leaves in the table (on a phone the SKU waits under it). */
+export const productRowById = (page: Page, productId: string): Locator =>
+  shown(page).locator(`[data-testid=inventory-products-row][data-id="${productId}"]`);
 
 /** Narrows the products list to `text` with its search box. */
 export async function searchProducts(page: Page, text: string): Promise<void> {
@@ -168,7 +172,7 @@ export async function shootFlow(page: Page, key: string, restore = { width: 1280
   return shoot(page, `APP-INVENTORY-${key}`, restore);
 }
 
-/** How a «Not configured» chip sits in its box (`within`: the table cell, the card's value or the form's field):
+/** How a «Not configured» chip sits in its box (`within`: the table cell, its field under the row or the form's field):
  *  what is wrong with it (none = its icon in sight and its text on one line, whole or ending in «…»; `whole`: it
  *  has to be whole; `reads`: these words of its text end before what the chip cuts, its «…» included; `titled`: its
  *  `title` is its whole text) and its measurements for the report. A part is in sight when it lies inside the box
@@ -260,8 +264,8 @@ export async function chipFit(
   }, options);
 }
 
-/** A measurement's problems once the layout settles (`[]` = all is well): the table refits to its box after a resize
- *  (columns, cards) and a step on its way may look right, so a measurement counts only when the next one finds it
+/** A measurement's problems once the layout settles (`[]` = all is well): the table refits its columns to its box after
+ *  a resize and a step on its way may look right, so a measurement counts only when the next one finds it
  *  unchanged. Soft: one run says what is wrong at every width. */
 export async function settled<T extends { problems: string[] }>(measure: () => Promise<T>, message: string, empty: T): Promise<T> {
   let last = '';

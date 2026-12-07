@@ -71,7 +71,7 @@ export async function listShown(page: Page, table: 'cart-checkout-carts' | 'cart
   await shown(page).locator(`[data-testid=${table}-empty], [data-testid=${table}-row]`).first().waitFor({ state: 'visible' });
 }
 
-/** How many pixels of `text` the row (or card) hides: its own box cuts it («…»), or a box around it
+/** How many pixels of `text` the row hides: its own box cuts it («…»), or a box around it
  *  that clips (the cell) is narrower than the text. */
 export async function hidden(row: Locator, text: string): Promise<number> {
   return row
@@ -90,7 +90,7 @@ export async function hidden(row: Locator, text: string): Promise<number> {
     });
 }
 
-/** The row (or card) of a table with the record `id`. */
+/** The row of a table with the record `id`. */
 export const rowOf = (page: Page, table: string, id: string) => shown(page).locator(`[data-testid=${table}-row][data-id="${id}"]`).first();
 
 export interface Cart {

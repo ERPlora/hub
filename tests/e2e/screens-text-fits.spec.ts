@@ -69,7 +69,7 @@ const PAGE_HEAP_MB = 400;
 /** What a screen of the walk must show whole, there and then, «…» or not: a title or a tap that gives it whole is not
  *  enough for what the person decides by, such as the hour an order ahead is for. */
 const WHOLE: Readonly<Record<string, string>> = {
-  '/online_order/orders': '[data-testid=online-order-orders-row] > [role=cell]:first-of-type',
+  '/online_order/orders': '[data-testid=online-order-orders-row] > th',
 };
 
 type Language = 'es' | 'en';

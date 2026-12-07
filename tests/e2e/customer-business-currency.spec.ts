@@ -16,6 +16,7 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile, type Card } from './customer-helpers';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { settled } from './service-helpers';
 
 const KEY = 'FIX-HUB-CUSTOMER-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
@@ -103,9 +104,11 @@ test(`a business in Poland reads and types «Spent» in złoty in 390, 834 and 1
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await openList(page);
+    // «Spent» in the row or, where it does not fit, under it.
     const row = rowNamed(page, 'customer-list', card.name);
-    await expect(row.locator('[data-testid=customer-list-spent]'), size.name).toHaveText(ZLOTY);
-    await expect(row, size.name).not.toContainText('€');
+    const spent = (opened: Locator) => expect(opened.locator('[data-testid=customer-list-spent]').first(), size.name).toHaveText(ZLOTY, ONE_LOOK);
+    await expectInOpenedRow(page, row, spent);
+    await expect((await openedRow(page, row)).filter({ hasText: '€' }), size.name).toHaveCount(0);
     await expect(shown(page).locator('[data-testid=customer-stats-revenue]'), size.name).toContainText('zł');
     await expect(shown(page).locator('[data-testid=customer-stats-revenue]'), size.name).not.toContainText('€');
 

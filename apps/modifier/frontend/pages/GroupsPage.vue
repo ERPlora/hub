@@ -57,12 +57,15 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<GroupOut>[]>(() => [
-  { key: 'name', label: t('modifier.groups.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
-  { key: 'kitchen_name', label: t('modifier.groups.columns.kitchen'), format: (_, row) => row.kitchen_name || row.name },
+  { key: 'name', label: t('modifier.groups.columns.name'), sortable: true, filter: { type: 'text' } },
+  { key: 'kitchen_name', label: t('modifier.groups.columns.kitchen'), priority: 4, minWidth: '11rem', format: (_, row) => row.kitchen_name || row.name },
   {
     key: 'min_choices',
     label: t('modifier.groups.columns.choice'),
     sortable: true,
+    priority: 1,
+    // «Obligatorio (mín. 1) · máx. 1» whole.
+    minWidth: '14rem',
     format: (_, row) => choiceRule(row, t),
     filter: {
       type: 'select',
@@ -73,9 +76,17 @@ const columns = computed<DataTableColumn<GroupOut>[]>(() => [
       ],
     },
   },
-  { key: 'option_count', label: t('modifier.groups.columns.options'), sortable: true, align: 'right', format: (_, row) => String(row.option_count) },
-  { key: 'link_count', label: t('modifier.groups.columns.links'), sortable: true, align: 'right', format: (_, row) => String(row.link_count) },
-  { key: 'sort_order', label: t('modifier.groups.columns.order'), sortable: true, align: 'right', format: (_, row) => String(row.sort_order) },
+  {
+    key: 'option_count',
+    label: t('modifier.groups.columns.options'),
+    sortable: true,
+    priority: 2,
+    align: 'right',
+    minWidth: '6.25rem',
+    format: (_, row) => String(row.option_count),
+  },
+  { key: 'link_count', label: t('modifier.groups.columns.links'), sortable: true, priority: 3, align: 'right', minWidth: '7rem', format: (_, row) => String(row.link_count) },
+  { key: 'sort_order', label: t('modifier.groups.columns.order'), sortable: true, priority: 5, align: 'right', format: (_, row) => String(row.sort_order) },
 ]);
 
 const actions = computed<DataTableAction<GroupOut>[]>(() =>
@@ -159,9 +170,6 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: GroupOut) => row.name"
-      :card-icon="() => 'lucide:sliders-horizontal'"
       :entity-label="{ one: $t('modifier.groups.entity.one'), many: $t('modifier.groups.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('modifier.groups.loadError') : undefined"

@@ -60,9 +60,11 @@ Gastos se abre desde **«Mis apps»** y tiene cuatro pantallas: la lista, la rev
 el balance.
 
 ### Gastos
-La lista de lo recibido, del más reciente al más antiguo: Registro, Proveedor, Número, Fecha, Base, IVA,
+La lista de lo recibido, del más reciente al más antiguo: Proveedor, Registro, Número, Fecha, Base, IVA,
 Total, Estado («Leyendo», «Por revisar» o «Confirmado») y Pago («Pagada» o «Pendiente», con su
-vencimiento); mientras un documento se lee, su base y su IVA salen con «—». Encima, el periodo: Mes,
+vencimiento); mientras un documento se lee, su base y su IVA salen con «—». En el teléfono quedan a la vista
+el proveedor y el total, y lo demás sale al abrir la fila; con más ancho entran antes el estado, la fecha y el
+pago. Encima, el periodo: Mes,
 Trimestre, Semestre, Año o «Todas las fechas», con flechas al periodo anterior y al siguiente; se abre en el
 mes en curso. Arriba, las cifras «Por revisar», «Pendientes de pago» y «Gastos del mes», que filtran la
 lista; las dos primeras la abren en «Todas las fechas». Buscador por proveedor, NIF o número y filtros de

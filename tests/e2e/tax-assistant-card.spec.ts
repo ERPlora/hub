@@ -15,7 +15,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { cleanUp, createRule, freshCategory, rulesOf } from './tax-helpers';
+import { cleanUp, createRule, rulesOf } from './tax-helpers';
 
 /** A business is born with every app off. */
 const NEEDED = ['tax'];
@@ -47,9 +47,12 @@ const GENERIC = { es: 'Registro', en: 'Record' };
 
 cardSpec(NEEDED, cleanUp);
 
-/** A category of this run and its 10 % rule in Spain, through the app's own API. */
+/** A category of this run and its 10 % rule in Spain, through the app's own API. Its name, unlike the lists' fresh
+ *  categories, does not carry its key: the card must name the rule without the key. */
 async function aRule(context: BrowserContext) {
-  const key = await freshCategory(context, 'card');
+  const key = `e2e.card_${Date.now().toString(36)}`;
+  const made = await api(context, A, 'POST', '/tax/categories', { key, name: `E2E card ${key.slice(-6)}` });
+  expect(made.status, `create category ${key}`).toBe(201);
   const category = await api<{ display_name: string }>(context, A, 'GET', `/tax/categories/detail?key=${key}`);
   expect(category.status, JSON.stringify(category.data)).toBe(200);
   const rule = await createRule(context, { country_code: 'ES', tax_category_key: key, rate_pct: '10' });

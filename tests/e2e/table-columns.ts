@@ -19,18 +19,19 @@ export interface Painted {
 async function painted(table: Locator): Promise<Painted> {
   return table.evaluate((root) => {
     const scroll = root.querySelector('.data-table__scroll') as HTMLElement;
-    const head = root.querySelector('.data-table__row--head') as HTMLElement;
-    const headers = [...head.querySelectorAll<HTMLElement>(':scope > [role=columnheader]')];
-    const rows = [...root.querySelectorAll<HTMLElement>('.data-table__row--data')];
+    // The data columns: neither the arrow that opens a row nor the row's actions.
+    const data = ':not(.data-table__cell--expand):not(.data-table__cell--actions)';
+    const headers = [...root.querySelectorAll<HTMLElement>(`.data-table__table > thead th.data-table__cell--header${data}`)];
+    const rows = [...root.querySelectorAll<HTMLElement>('.data-table__table > tbody > tr.data-table__row')];
     const columns = headers.map((header, index) => {
       const own = header.getBoundingClientRect();
       const cut: string[] = [];
-      const label = header.querySelector<HTMLElement>(':scope > span');
+      const label = header.querySelector<HTMLElement>(':scope > span, :scope > .data-table__sort > span');
       if (label && label.scrollWidth > label.clientWidth) cut.push(`header ${label.textContent?.trim()}`);
       let drift = 0;
       let room = Infinity;
       for (const row of rows) {
-        const cell = row.querySelectorAll<HTMLElement>(':scope > [role=cell]')[index];
+        const cell = row.querySelectorAll<HTMLElement>(`:scope > th, :scope > td.data-table__cell${data}`)[index];
         const box = cell.getBoundingClientRect();
         drift = Math.max(drift, Math.abs(box.left - own.left), Math.abs(box.right - own.right));
         for (const span of cell.querySelectorAll<HTMLElement>(':scope > span')) {

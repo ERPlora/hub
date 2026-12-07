@@ -3,7 +3,7 @@
 // `service.service.list` in a server-side DataTable — Name, Category, Pricing, Price (in the business's currency,
 // service-business-currency), Duration (min) and Status (Active, Not configured with its reason, Archived) —,
 // «Search service…», column filters
-// (Status on Archived is the archived view), list or cards, 50 a page. «New service» (whoever may add)
+// (Status on Archived is the archived view), 50 a page. «New service» (whoever may add)
 // and a row (whoever may edit) open the form. A row offers Edit and Archive (with its confirmation);
 // the archived view only Restore. Changes come back through the stream.
 import {
@@ -20,7 +20,6 @@ import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/s
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
-import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
@@ -93,13 +92,12 @@ const blocked = computed(() => blockingError(error.value));
 const { data: categories } = useLive('service.category.list', { limit: 100 });
 
 const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
-  // SERVICE-F34: the photo's thumbnail before the name (its initials without one), in the list and on the cards.
-  { key: 'photo', label: t('service.services.photo'), sortable: false, cell: 'photo', width: '4rem' },
-  { key: 'name', label: t('service.services.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'name', label: t('service.services.columns.name'), sortable: true, identity: { icon: () => 'ion:briefcase-outline', image: (row) => row.image_url }, filter: { type: 'text' } },
   {
     key: 'category_name',
     label: t('service.services.columns.category'),
     sortable: true,
+    priority: 5,
     format: (_, row) => row.category_name ?? t('service.none'),
     filter: { type: 'select', key: 'category_id', options: (categories.value?.rows ?? []).map((c) => ({ value: c.id, label: c.name })) },
   },
@@ -107,6 +105,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'pricing_type',
     label: t('service.services.columns.pricingType'),
     sortable: true,
+    priority: 6,
     format: (_, row) => t(`service.pricing.${row.pricing_type}`),
     filter: { type: 'select', options: PRICING.map((value) => ({ value, label: t(`service.pricing.${value}`) })) },
   },
@@ -114,7 +113,9 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'price',
     label: t('service.services.columns.price'),
     sortable: true,
+    priority: 2,
     align: 'right',
+    minWidth: '5rem',
     format: (_, row) => formatMoney(row.price, locale.value, money.value),
     filter: { type: 'range' },
   },
@@ -122,6 +123,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'duration_minutes',
     label: t('service.services.columns.duration'),
     sortable: true,
+    priority: 4,
     align: 'right',
     format: (_, row) => String(row.duration_minutes),
     filter: { type: 'range' },
@@ -130,6 +132,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     key: 'status',
     label: t('service.services.columns.status'),
     sortable: true,
+    priority: 3,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`service.services.status.${value}`) })) },
   },
@@ -243,16 +246,12 @@ function onRowClick(row: ServiceOut): void {
       server-side
       searchable
       :filters="filters"
-      filterable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: ServiceOut) => row.name"
-      :card-icon="() => 'briefcase-outline'"
       :entity-label="{ one: $t('service.services.entity.one'), many: $t('service.services.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('service.services.loadError') : undefined"
@@ -272,14 +271,6 @@ function onRowClick(row: ServiceOut): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #photo="{ row }">
-        <ItemImage
-          class="service-photo"
-          :data-testid="`service-photo-${row.id}`"
-          :src="row.image_url"
-          :name="row.name"
-        />
-      </template>
       <template #status="{ row }">
         <span class="service-status">
           <StatusPill
@@ -325,12 +316,6 @@ function onRowClick(row: ServiceOut): void {
 </template>
 
 <style scoped>
-.service-photo {
-  width: 40px;
-  height: 40px;
-  font-size: 0.85rem;
-  border-radius: 8px;
-}
 .service-status {
   display: inline-flex;
   flex-direction: column;

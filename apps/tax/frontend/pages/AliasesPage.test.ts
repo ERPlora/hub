@@ -4,6 +4,7 @@
 // for whoever can manage; every state of the screen.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -25,6 +26,7 @@ import SetupNotice from '../components/SetupNotice.vue';
 import AliasesPage from './AliasesPage.vue';
 import source from './AliasesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'tax.alias.list';
 
@@ -81,7 +83,7 @@ describe('AliasesPage: the live list', () => {
     // While it loads, the list never counts «0 alias…» under the spinner.
     expect(s.wrapper.text()).not.toMatch(/\b0 alias(es)?\b/);
     await s.show(PAGE);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tax-aliases', total: 2, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tax-aliases', total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search alias or category…');
     expect(s.prop('entityLabel')).toEqual({ one: 'alias', many: 'aliases' });
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Taxes');
@@ -96,14 +98,21 @@ describe('AliasesPage: the live list', () => {
       ['source', 'Source', true],
       ['is_active', 'Active', true],
     ]);
-    expect(s.rows().map((r) => r.findAll('[role="cell"]').map((c) => c.text().trim()))).toEqual([
+    expect(['a1', 'a2'].map((id) => rowCells(s.wrapper, id))).toEqual([
       ['beer', 'restaurant.alcohol', 'Shipped', 'Yes'],
       ['comida', 'restaurant.food', 'Learned', 'Yes'],
     ]);
     s.table().vm.$emit('sortChange', { sort: 'source', dir: 'desc' });
     await flush();
     expect(s.listParams()).toEqual([{ sort: 'source', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(s.prop<(row: AliasOut) => string>('cardTitle')(PAGE.rows[0])).toBe('beer');
+  });
+
+  it('on a phone keeps the alias, its category and whether it is active; the source waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Alias', 'Category', 'Active']);
+    expect(await openRow(s.wrapper, 'a1')).toEqual({ Source: 'Shipped' });
   });
 
   it('searches on the server; an empty answer says «No results», no alias at all «No category aliases.»', async () => {
@@ -122,7 +131,6 @@ describe('AliasesPage: the filters (Alias, Category, Origin)', () => {
   it('offers, behind the table funnel, the alias as text (as long as the schema takes it), the category searched on the server and the origin', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
     type Filter = { type: string; options?: unknown; maxlength?: number; load?: (query: string) => Promise<unknown> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns').filter((c) => c.filter);
     expect(columns.map((c) => [c.key, c.label, c.filter?.type, c.filter?.options ?? c.filter?.maxlength ?? null])).toEqual([
@@ -198,7 +206,7 @@ describe('AliasesPage: who may create, and the states of the screen', () => {
     const s = await setup({ locale: 'es' });
     await s.show(PAGE);
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Alias', 'Categoría', 'Origen', 'Activo']);
-    expect(s.rows()[0].findAll('[role="cell"]').map((c) => c.text().trim())).toEqual(['beer', 'restaurant.alcohol', 'De fábrica', 'Sí']);
+    expect(rowCells(s.wrapper, 'a1')).toEqual(['beer', 'restaurant.alcohol', 'De fábrica', 'Sí']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar alias o categoría…');
   });
 });

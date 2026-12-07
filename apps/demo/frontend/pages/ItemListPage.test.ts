@@ -5,15 +5,17 @@
 // formatter, never by the page) and, for whoever can manage, the live figures above the table.
 import { EmptyState, formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { IonBadge } from '@ionic/vue';
 import type { DOMWrapper } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { row, setup } from '../__tests__/item-list';
 import { BYE, EMPLOYEE, errorFrame, flush, subId } from '../__tests__/mount-demo';
 import ItemStats from '../components/ItemStats.vue';
 import source from './ItemListPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const PAGE = {
   rows: [row('i1', 'Table 4', { status: 'open', lineCount: 2 }), row('i2', 'Terrace', { status: 'done', lineCount: 1 })],
@@ -40,16 +42,14 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
       pageSizeOptions: [10, 25, 50, 100],
       page: 0,
       total: 2,
-      views: ['table', 'cards'],
     });
   });
 
-  it('shows the rows-per-page selector, the column chooser and the list/cards segment', async () => {
+  it('shows the rows-per-page selector and the column chooser', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.wrapper.find('.data-table__page-size-select').exists()).toBe(true);
-    expect(s.wrapper.find('.data-table__columns-select').exists()).toBe(true);
-    expect(s.testid('demo-items-view').element.tagName).toBe('ION-SEGMENT');
+    expect(s.testid('demo-items-columns').exists()).toBe(true);
   });
 
   it('paints a row per item — name, status badge, line count, updated (WORKBOOK order) — hooked as demo-items-row with its id', async () => {
@@ -61,7 +61,7 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
       ['line_count', 'Lines'],
       ['updated_at', 'Updated'],
     ]);
-    expect(s.wrapper.findAll('[role="columnheader"]').map((h) => h.text().trim())).toEqual(['Name', 'Status', 'Lines', 'Updated']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status', 'Lines', 'Updated']);
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(['i1', 'i2']);
     expect(s.rows().map((r) => r.get('[data-testid="demo-item-name"]').text())).toEqual(['Table 4', 'Terrace']);
     expect(s.rows().map((r) => r.get('[data-testid="demo-item-lines"]').text())).toEqual(['2 lines', '1 line']);
@@ -71,6 +71,20 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
       ['Done', 'success'],
     ]);
     expect(badges.map((b) => b.attributes('data-testid'))).toEqual(['demo-item-status', 'demo-item-status']);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('keeps the name, the status and the lines in the table, and «Updated» under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(PAGE);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Status', 'Lines']);
+      expect(await openRow(s.wrapper, 'i1')).toEqual({ Updated: formatDateTime('2026-10-13T10:00:00Z', 'en') });
+    });
   });
 
   it('a row opens the detail of its item', async () => {
@@ -211,7 +225,7 @@ describe('ItemListPage: the status filter (WORKBOOK «Elementos»: All, Open, Do
   it('is the «Status» column filter of the table: the funnel opens its panel, «All» to begin with, then Open and Done', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect([s.prop('filterable'), s.prop('fill')]).toEqual([true, true]);
+    expect(s.prop('fill')).toBe(true);
     expect(s.testid('demo-items-filters-count').exists(), 'no filter in use: the funnel counts nothing').toBe(false);
     const panel = await s.openFilters();
     const select = panel.get('[data-testid="demo-items-filter-status"]');

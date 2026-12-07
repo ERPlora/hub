@@ -82,12 +82,13 @@ With **+** you create a task; from its row you start it or complete it, and tapp
 its comments, where you also assign it, edit it or delete it. If you are an employee, you only see your own.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1de5b4b7dd81 -->
+<!-- from WORKBOOK.md sha256:9447c986e2b8 -->
 At the top, the **All / My tasks** selector ("My tasks" only shows to whoever has a linked record).
 
 **All**: table with the search box "Search no. or title…" (number, title, description, assignee or
-project), columns **No., Title, Status, Priority, Due** and **Assignee**; **Project** exists
-but is hidden. It sorts by any column (by default, the newest first) and filters
+project), columns **Title, No., Status, Priority, Due** and **Assignee**; **Project** exists
+but shows when the row opens. It is the same table on a phone: the title shows and, if they fit, the status and
+the due day; the rest shows when the row opens with its arrow. It sorts by any column (by default, the newest first) and filters
 by No., Title, Status, Priority (both choosing from their list), Due (a day), Assignee and
 Project: the filters wait behind the funnel of the bar, which turns coloured with the number of
 filters set; 50 per page. The employee only sees their own.
@@ -105,7 +106,7 @@ filters set; 50 per page. The employee only sees their own.
 
 **My tasks**: the **open** tasks assigned to me, first the ones with a date (the nearest one
 at the top) and then the ones without, the newest first. Starting, assigning or commenting does not move the
-card. The one I complete from its card stays in its place, as done and without actions, until I
+row. The one I complete from its row stays in its place, as done and without actions, until I
 change tab.
 
 #### Task (sheet)
@@ -131,8 +132,8 @@ its colour, deactivate it or delete it (its tasks stay, without a project). Crea
 manager's; the employee sees the list.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c69c403df9b6 -->
-Table with the search box "Search code or name…", columns **Code, Name, Color** and **Active** (Yes /
+<!-- from WORKBOOK.md sha256:32a9bd71e867 -->
+Table with the search box "Search code or name…", columns **Name, Code, Color** and **Active** (Yes /
 No, list filter; Code, Name and Color filter by "contains"; the filters, behind the funnel of the
 bar); sort by any column, 50 per page. A project's task counters count only the ones whoever is looking can see. **+** opens **New project**:
 **Code** (required, unique: "q3-audit"), **Name** (required) and **Color** (optional,
@@ -228,7 +229,7 @@ If it fails: "The tasks could not be loaded." with **Retry**; through the API, a
 Involved: Staff (the assignee's name)
 
 ### TASK-F03 See my tasks
-<!-- from WORKBOOK.md sha256:5e5505f4427e -->
+<!-- from WORKBOOK.md sha256:b9bec9b2ac7a -->
 Status: done (server and screen)
 Actor: whoever has a record linked to their account, assistant
 Screen: Tasks (My tasks)
@@ -236,7 +237,7 @@ Steps:
 1. Tap **My tasks**.
 2. My **open** tasks show (to do, in progress and blocked): with a date first, the nearest
    at the top; then without a date, the newest first.
-3. The one I complete from its card stays in its place as done until I change tab.
+3. The one I complete from its row stays in its place as done until I change tab.
 In: optionally, "the ones due in the next N days" (only the ones with a date).
 Out: the tasks, as in TASK-F02. Without a linked record, the list is empty.
 If it fails: nothing of its own.

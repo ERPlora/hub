@@ -17,7 +17,8 @@ import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
 import { rowAction } from './service-helpers';
-import { createProduct, dialog, productsReady } from './inventory-helpers';
+import { createProduct, dialog, productRowById, productsReady } from './inventory-helpers';
+import { openedRow } from './opened-row';
 import { a4, ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, issueSheet, snapshotSeries } from './invoice-helpers';
 
 const KEY = 'FIX-HUB-APPS-CHARGE-IN-EUR-WHATEVER-THE-COUNTRY';
@@ -35,6 +36,7 @@ let original: Registration;
 let issuer: IssuerOut;
 /** The session this run opened (the only one its cleanup deletes). */
 let sessionId = '';
+let productId = '';
 
 test.describe.configure({ mode: 'serial' });
 test.use({ actionTimeout: 30_000 });
@@ -77,7 +79,7 @@ test.beforeAll(async ({ browser }) => {
     });
     expect(closed.status).toBe(200);
   }
-  await createProduct(context, { name: `E2E Gambas ${RUN}`, sku: SKU, price: 1250, cost: 820 });
+  productId = (await createProduct(context, { name: `E2E Gambas ${RUN}`, sku: SKU, price: 1250, cost: 820 })).id;
   const opened = await api<{ id: string }>(context, A, 'POST', '/cash_register/sessions/open', { opening_balance: 10000 });
   expect(opened.status, JSON.stringify(opened.data)).toBe(201);
   sessionId = opened.data.id;
@@ -110,9 +112,10 @@ test(`a business in Poland counts, invoices and prices in złoty in 390, 834 and
     // Cash register: the open session's float and expected cash, its count by the zloty's notes and coins, its close.
     await page.goto(`${A}/cash_register/sessions`);
     await sessionsReady(page);
-    const row = shown(page).locator(`[data-testid=cash-register-sessions-row][data-id="${sessionId}"]`).first();
-    await expect(row).toContainText('zł');
-    await expect(row).not.toContainText('€');
+    // The row with what waits under it where its money does not fit (a phone).
+    const row = await openedRow(page, shown(page).locator(`[data-testid=cash-register-sessions-row][data-id="${sessionId}"]`));
+    await expect(row.getByText('zł').first()).toBeVisible();
+    await expect(row.getByText('€')).toHaveCount(0);
     await untilStill(page);
     await page.screenshot({ path: shot(`${KEY}-${size.name}`), fullPage: true });
 
@@ -153,9 +156,9 @@ test(`a business in Poland counts, invoices and prices in złoty in 390, 834 and
     // Inventory: the product's price in the list and the form's «Cost (PLN)» with its cost.
     await page.goto(`${A}/inventory/products`);
     await productsReady(page);
-    const product = shown(page).locator('[data-testid=inventory-products-row]', { hasText: SKU }).first();
-    await expect(product).toContainText(/zł\s?12[.,]50|12[.,]50\s?zł/);
-    await expect(product).not.toContainText('€');
+    const product = await openedRow(page, productRowById(page, productId));
+    await expect(product.getByText(/zł\s?12[.,]50|12[.,]50\s?zł/).first()).toBeVisible();
+    await expect(product.getByText('€')).toHaveCount(0);
     await untilStill(page);
     await page.screenshot({ path: shot(`${KEY}-inventory-${size.name}`), fullPage: true });
     await shown(page).locator('[data-testid=inventory-products-add]').click();

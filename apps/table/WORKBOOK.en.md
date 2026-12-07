@@ -198,9 +198,10 @@ tables each one has and how many are free right now. With the "+" you add a zone
 change its name, its colour or its order.
 
 #### Details
-<!-- from WORKBOOK.md sha256:2e7133d35544 -->
+<!-- from WORKBOOK.md sha256:32a6a2b54bd0 -->
 Menu **Tables → Zones**. Table: Name (with its colour), Tables, Free ("free / total"), Order, Status
-(Active, Inactive); search box "Search zone…", column filters behind the funnel, table or cards view.
+(Active, Inactive); search box "Search zone…", column filters behind the funnel; on a narrow screen, the same
+table, with Free and Status before Tables and Order, and what does not fit when the row is opened with its arrow.
 The "+" (only for whoever can create zones) opens the panel with Name, Description, Colour (Blue, Cyan,
 Purple, Green, Amber, Red, Grey), Order and "Add zone"; per row "Edit" (the same panel with the
 "Active" switch and "Save changes") and "Delete" (the administrator only), which asks for confirmation
@@ -214,10 +215,11 @@ going through the plan. A new table appears in the first free spot of its zone; 
 use **Edit plan** on the **Floor plan**.
 
 #### Details
-<!-- from WORKBOOK.md sha256:4e15f81e8669 -->
-Menu **Tables → Tables**. Table in natural order (2 before 10): Number, Name, Zone, Capacity, Status;
+<!-- from WORKBOOK.md sha256:89797373fc76 -->
+Menu **Tables → Tables**. Table in natural order (2 before 10): Number ("Table 2"), Name, Zone, Capacity, Status;
 search box "Search table…" (number and name), column filters behind the funnel (zone, status, shape,
-capacity), table or cards view. The "+" opens the panel with Number, Capacity, Width, Height, Zone and
+capacity); on a narrow screen, the same table, with Status and Capacity before Zone and Name, and what does not
+fit when the row is opened with its arrow. The "+" opens the panel with Number, Capacity, Width, Height, Zone and
 "Add table". Per row, "Edit" (Number, Name, Capacity, Width, Height, Shape, Zone, Status and Active) and
 "Delete" (the administrator only, with confirmation).
 
@@ -229,13 +231,13 @@ check, close one that was left open or, with **Seat again**, take a check that w
 to a free one.
 
 #### Details
-<!-- from WORKBOOK.md sha256:5020f8ed3fd9 -->
-Menu **Tables → Sessions**: the checks of the room. Tabs "Open", "Closed" and "All". Table: Table ("No
-table (parked)" if it has none), Charged and Closed (they do not show in Open), Zone, Server, Guests,
+<!-- from WORKBOOK.md sha256:3c111cc257d1 -->
+Menu **Tables → Sessions**: the checks of the room. Tabs "Open", "Closed" and "All". Table: Table ("Table 4";
+"No table (parked)" if it has none), Charged and Closed (they do not show in Open), Zone, Server, Guests,
 Opened, Time, Status (Open, Closed, Transferred, Merged, Parked); the time of an open check turns amber
-and red according to the Settings. Table or card view: the card's title is the table ("Table 4"), the
-status goes in its tag and, below, every other datum has its column's icon in front, without repeating the
-table; the opening and the closing each have their own, so two equal times are not mixed up. Search box "Search table…", filters behind the funnel by zone, server
+and red according to the Settings. On a narrow screen it is the same table: the table and its actions stay, and of
+the rest what was charged, the closing and the time stay longest; on the phone, the table and its time, and what does
+not fit shows when the row is opened with its arrow, each datum with the name of its column. Search box "Search table…", filters behind the funnel by zone, server
 and status. Per row "Details" (window with zone, server, status, guests, opening, closing, time, charged
 and notes), on the open ones "Close session" (with confirmation), on the parked ones "Seat again" (pick
 the free table) and, on the finished ones, "Delete" (the administrator only). The times are in the

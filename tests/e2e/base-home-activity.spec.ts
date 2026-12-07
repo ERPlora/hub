@@ -12,6 +12,7 @@ import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { exposeMovingInPage, untilStill } from './still';
 import { cleanInventory, createProduct, pick, type Product } from './inventory-helpers';
+import { openedRow } from './opened-row';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -31,14 +32,15 @@ test.afterAll(() => {
   restoreDrawer();
 });
 
-/** What cuts `el`'s text: the boxes that clip it, up to its table cell (or card field). Empty = whole. */
+/** What cuts `el`'s text: the boxes that clip it, up to its table cell (or its field under an opened row). Empty =
+ *  whole. */
 function cuts(el: Locator): Promise<string[]> {
   return el.evaluate((node) => {
     const range = document.createRange();
     range.selectNodeContents(node);
     const text = range.getBoundingClientRect();
     const found: string[] = [];
-    const cell = node.closest('.data-table__cell, .data-table__card-meta-value') ?? node;
+    const cell = node.closest('.data-table__cell, .data-table__field dd') ?? node;
     for (let at: Element | null = node as Element; at; at = at.parentElement) {
       const style = getComputedStyle(at);
       const box = at.getBoundingClientRect();
@@ -93,10 +95,10 @@ type Size = { width: number; height: number };
  * The toolbar row of «Activity» and each control painted in it (`display: none` ones left out), read once the page has
  * settled at `size`. Armed in the page BEFORE the resize (a `goto` to the same `/#actividad` reloads nothing: a read
  * right after `setViewportSize` raced the page answering the new size, and at 820 coming from 1440 it read the bar
- * still beside the side menu, 516 px wide, list/cards on a second line). From the `resize` on, each frame, until:
+ * still beside the side menu, 516 px wide, controls on a second line). From the `resize` on, each frame, until:
  *   - the shell answered the size: `ion-split-pane` shows or hides the side menu a frame AFTER the window changes,
  *     by its `when` (`lg` = 992 px, Ionic's breakpoints);
- *   - nothing animates (the list/cards switch slides its indicator), in the document or in a shadow root;
+ *   - nothing animates, in the document or in a shadow root;
  *   - the bar holds still: the same boxes two frames in a row.
  * Never a fixed wait; `settled` is false when 600 frames go by without that.
  */
@@ -170,6 +172,11 @@ async function rowOf(page: Page, id: string): Promise<Locator> {
   return row;
 }
 
+/** The sale `id`'s row with what waits under it where a column does not fit. */
+async function rowAndDetail(page: Page, id: string): Promise<Locator> {
+  return openedRow(page, await rowOf(page, id));
+}
+
 test('BASE-F09 — the address `/#actividad` opens «Activity» on a full load too (a link, a bookmark, a reload)', async ({ page }) => {
   await login(page, A, '/');
   await page.goto('about:blank');
@@ -196,8 +203,11 @@ test('BASE-F09 — a sale shows up live in «Activity», its date and time whole
   for (const vp of [THREE_SIZES[1], THREE_SIZES[0], THREE_SIZES[2]]) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto(`${A}/#actividad`);
-    const seen = await rowOf(page, sale.id);
-    const cells = seen.locator('.data-table__cell, .data-table__card-meta-value');
+    // The row's cells and, where a column does not fit, the fields under it.
+    await rowAndDetail(page, sale.id);
+    const cells = shown(page).locator(
+      `[data-testid=home-activity-row][data-id="${sale.id}"] .data-table__cell:not(.data-table__cell--expand), [data-testid=home-activity-row-detail] .data-table__field dd`,
+    );
     const date = cells.first();
     // The date carries its time («22/10/2026, 9:30»), and nothing clips it, nor any other value of the row.
     await expect(date).toHaveText(/\d{1,2}:\d{2}/);
@@ -206,20 +216,17 @@ test('BASE-F09 — a sale shows up live in «Activity», its date and time whole
       expect(await cuts(cell), `«${await cell.innerText()}» at ${vp.label}`).toEqual([]);
     }
     // Nor would the widest date the format prints, whatever the hour of this run: a table cell keeps its value on one
-    // line and ends it in «…»; a card's value wraps between words, so it never needs the widest on one line.
-    if (await date.evaluate((node) => node.matches('.data-table__cell'))) {
-      const widest = await widestDate(date);
-      expect(widest.width, `«${widest.text}» in ${widest.room.toFixed(1)} px at ${vp.label}`).toBeLessThanOrEqual(widest.room + 0.5);
-    }
+    // line and ends it in «…».
+    const widest = await widestDate(date);
+    expect(widest.width, `«${widest.text}» in ${widest.room.toFixed(1)} px at ${vp.label}`).toBeLessThanOrEqual(widest.room + 0.5);
     const overflow = await horizontalOverflow(page);
     expect(overflow, `no sideways scroll at ${vp.label}`).toBeLessThanOrEqual(0);
-    // The list/cards switch slides its indicator when the width changes the view: capture it settled.
     await untilStill(page);
     await page.screenshot({ path: shot(`APP-BASE-1-BASE-F09-sale-${vp.label}`) });
   }
 });
 
-/** A desk, a tablet upright and a small phone (cards): where the method filter is checked. */
+/** A desk, a tablet upright and a small phone: where the method filter is checked. */
 const METHOD_VIEWPORTS = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '820x1180', width: 820, height: 1180 },
@@ -241,7 +248,7 @@ test('BASE-F09 — a sale paid in cash and by card is found under «Method» by 
   for (const vp of METHOD_VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto(`${A}/#actividad`);
-    await expect(await rowOf(page, split.id)).toContainText(/Card \+ Cash|Tarjeta \+ Efectivo/);
+    await expect((await rowAndDetail(page, split.id)).getByText(/Card \+ Cash|Tarjeta \+ Efectivo/)).toBeVisible();
     await shown(page).locator('[data-testid=home-activity-filters-toggle]').click();
     const panel = shown(page).locator('[data-testid=home-activity-filters-panel]');
     await pick(page, panel.locator('[data-testid=home-activity-filter-payment_methods]'), /^(Cash|Efectivo)$/);
@@ -267,8 +274,8 @@ test('BASE-F09 — the toolbar of «Activity» is one row from 820 to 1440, as i
       expect(control.right, `${control.name} inside the bar at ${vp.label}`).toBeLessThanOrEqual(bar.right + 0.5);
     }
     if (vp.label === '390') continue; // On a phone the search takes its own line (the old hub's too).
-    // As in the old hub: search, columns, rows per page, list/cards and the
-    // funnel on one line. Every control shares the search's line.
+    // As in the old hub: search, columns, rows per page and the funnel on one line. Every control shares the search's
+    // line.
     const search = controls.find((c) => c.name === 'data-table__search');
     expect(search, `the search at ${vp.label}`).toBeDefined();
     for (const control of controls) {

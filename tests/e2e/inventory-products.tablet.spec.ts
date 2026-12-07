@@ -9,7 +9,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { cleanInventory, createProduct, productsReady, searchProducts, settledChipFit, stamp } from './inventory-helpers';
+import { cleanInventory, createProduct, productsReady, settledChipFit, stamp } from './inventory-helpers';
 
 test.afterAll(() => {
   cleanInventory();
@@ -57,7 +57,7 @@ test('INVENTORY-F05 · hub#703: on a tablet the «Not configured» chip reads it
         for (const vp of TABLET_VIEWPORTS) {
           await tablet.setViewportSize({ width: vp.width, height: vp.height });
           await expect(chip).toBeVisible();
-          const options = { within: '[role=cell]', reads: language.reads, titled: true };
+          const options = { within: 'td', reads: language.reads, titled: true };
           const fit = await settledChipFit(chip, options, `${language.code} list at ${vp.label}`);
           record(`hub-703-chip-${language.code}-${vp.label}`, { ...fit.metrics, problems: fit.problems });
           const scroll = shown(tablet).locator('.data-table__scroll').first();
@@ -68,14 +68,6 @@ test('INVENTORY-F05 · hub#703: on a tablet the «Not configured» chip reads it
         await own.close();
       }
     }
-
-    // The mark gone, its room goes with it: the row's actions come back out of «⋮».
-    psql(`update tax_taxcategory set is_active = true where key = '${key}'`);
-    await page.setViewportSize({ width: 820, height: 1180 });
-    await page.goto(`${A}/inventory/products`);
-    await productsReady(page);
-    await searchProducts(page, long.sku);
-    await expect(shown(page).locator(`[data-testid=inventory-products-row-${long.id}-receive]`)).toBeVisible();
   } finally {
     psql(`update tax_taxcategory set is_active = true where key = '${key}'`);
   }

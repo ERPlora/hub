@@ -82,13 +82,14 @@ it, change its status or leave an internal note. Above the list, the warnings ab
 messages.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:934f47a73f68 -->
+<!-- from WORKBOOK.md sha256:fd61e0c5eeba -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
 search box "Filter contact or phone…"; filters **Status**, **Assigned to** (Me, Unassigned), **Unread** and
 **Waiting for a reply** behind **Filters**, next to the search box (on the phone they open in a sheet over the list)
-and with **Apply**; 50 per page; the most recent activity first. Row action **Open** (or tap the row): the conversation opens in a panel on top
+and with **Apply**; 50 per page; the most recent activity first. On the phone the table keeps the contact and the time
+of the last message in sight; the rest shows when the row opens with its arrow. Row action **Open** (or tap the row): the conversation opens in a panel on top
 of the list, which stays underneath. Whoever does not see the customers' contact details works the inbox the same
 (reads, answers, assigns and changes the status), but without the number: the table has no "Phone", the search box
 says "Filter contact…" and only looks at the names, the panel does not show the number, and whoever wrote without a

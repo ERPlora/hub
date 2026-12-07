@@ -20,8 +20,6 @@ const PAINTED_LABELS: Readonly<Record<string, string>> = {
   'apps/payment/frontend/pages/PaymentsPage.vue#advance':
     'the next step changes with the payment (Approve, Mark as sent, Mark as completed): one icon cannot say which',
   'apps/printing/frontend/pages/JobsPage.vue#retry': '«Try again» has no icon of its own (a refresh arrow reloads)',
-  'base/frontend/lib/apps-table.ts#plans': '«See plans» has no icon of its own',
-  'base/frontend/lib/apps-table.ts#retry': '«Try again» has no icon of its own (a refresh arrow reloads)',
 };
 
 const ICON_ALONE =

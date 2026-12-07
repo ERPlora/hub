@@ -4,7 +4,7 @@
 // every state of the screen, the «Updated» column (shared formatter) and, for whoever can manage,
 // the live figures above it.
 // Nothing here refetches: a write anywhere in this business re-runs the queries on the server and
-// the new results arrive through the stream. The cards (and a phone) grow ONE live window from the
+// the new results arrive through the stream. A phone grows ONE live window from the
 // first row at the end of their scroll (a bigger `limit`, `offset` 0), so every row on screen stays
 // live; a desk list pages one page at a time. That window never passes the server's longest page (`PAGE_MAX`): past it a phone
 // pages too (`maxWindow`).
@@ -34,7 +34,7 @@ const statusFilter = ref<StatusFilter>('all');
 /** 0-based, as the table counts. */
 const page = ref(0);
 const pageSize = ref(50);
-/** Pages the live window holds from `page` on: 1 for a desk list; each end of the cards adds one. */
+/** Pages the live window holds from `page` on: 1 for a desk list; each end of a phone's scroll adds one. */
 const windowPages = ref(1);
 
 /** Shows `n` alone (the desk pager, a new search or page size, a crossed breakpoint). */
@@ -117,7 +117,6 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         server-side
         searchable
         fill
-        filterable
         :filters="tableFilters"
         row-clickable
         :rows="result?.rows ?? []"
@@ -126,7 +125,6 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         :page-size="pageSize"
         :page-size-options="PAGE_SIZES"
         :max-window="PAGE_MAX"
-        :views="['table', 'cards']"
         :loading="status === 'loading'"
         :error="status === 'error' ? error?.message : undefined"
         :addable="canManage"

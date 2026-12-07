@@ -104,7 +104,7 @@ test('a task for a person of Staff, from its project to done, live', async ({ br
 
     // TASK-F13, F14: the project's sheet lists both tasks, is deactivated, then deleted; the tasks stay.
     await page.goto(`${A}/task/projects`);
-    await rowOf(page, 'task-projects', projectName).click();
+    await rowOf(page, 'task-projects', projectName).locator('th').click();
     const projectSheet = page.locator('ion-modal[data-testid=task-project-sheet]');
     await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-heading]')).toHaveText('Tasks in this project (2)');
     await projectSheet.locator('[data-testid=task-project-sheet-toggle]').click();

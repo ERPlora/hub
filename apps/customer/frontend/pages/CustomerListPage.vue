@@ -71,17 +71,20 @@ const inactive = computed(() => error.value?.code === 'app_inactive');
 const exportFilters = computed(() => query.value);
 
 const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
-  { key: 'name', label: t('customer.list.columns.name'), sortable: true, priority: 'high', cell: 'name' },
+  { key: 'name', label: t('customer.list.columns.name'), sortable: true },
   ...(canContact.value
     ? [
-        { key: 'email', label: t('customer.list.columns.email') },
-        { key: 'phone', label: t('customer.list.columns.phone'), cell: 'phone' },
+        { key: 'email', label: t('customer.list.columns.email'), priority: 4, minWidth: '14rem' },
+        // A number with its country code («+34 612 345 678») on one line.
+        { key: 'phone', label: t('customer.list.columns.phone'), priority: 3, minWidth: '7.75rem', cell: 'phone' },
       ]
     : []),
   {
     key: 'lifecycle_stage',
     label: t('customer.list.columns.stage'),
     sortable: true,
+    priority: 2,
+    minWidth: '6.5rem',
     cell: 'stage',
     filter: { type: 'select', options: STAGES.map((stage) => ({ value: stage, label: t(`customer.stage.${stage}`) })) },
   },
@@ -90,6 +93,8 @@ const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
     label: t('customer.list.columns.spent'),
     sortable: true,
     align: 'right',
+    priority: 1,
+    minWidth: '6rem',
     cell: 'spent',
     filter: { type: 'range', amount: true, keys: ['spent_from', 'spent_to'] },
   },
@@ -195,7 +200,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         fill
         server-side
         searchable
-        filterable
         :filter-fields="filterFields"
         :filter-errors="filterErrors"
         row-clickable
@@ -205,10 +209,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         :page-size="list.pageSize.value"
         :sort="list.sort.value"
         :sort-dir="list.dir.value"
-        :views="['table', 'cards']"
-        :card-title="(row: CustomerRow) => row.name"
-        card-title-column="name"
-        :card-icon="() => 'ion:person-outline'"
         :entity-label="{ one: $t('customer.list.entity.one'), many: $t('customer.list.entity.many') }"
         :loading="status === 'loading'"
         :error="status === 'error' ? error?.message : undefined"
@@ -242,12 +242,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
             :shown="filterTexts([...columns, ...filterFields], filters, { locale, t })"
             testid="customer-analyze"
           />
-        </template>
-        <template #name="{ row }">
-          <span
-            data-testid="customer-list-name"
-            :title="row.name"
-          >{{ row.name }}</span>
         </template>
         <template #phone="{ row }">
           <span data-testid="customer-list-phone">{{ formatPhone(row.phone) }}</span>

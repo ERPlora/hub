@@ -23,6 +23,7 @@ from apps.invoice.services.from_sale import SALE_INVOICE_SOURCE, _ask_sales, _sa
 from apps.invoice.services.issuer import _issuer_of
 from apps.invoice.services.issuing import VERBATIM, _issue, _origin_of, _settle_rectified
 from apps.invoice.services.numbering import series_of_year
+from apps.invoice.services.quote_conversion import give_back
 from apps.invoice.services.recipient import _recipient_of
 from apps.invoice.services.writes import _now, _result, _today
 from apps.invoice.withholding import columns
@@ -140,6 +141,8 @@ def rectify(ctx: OperationContext, data: RectifyIn) -> dict:
         operation_date=original.operation_date,
         line_description=data.reason,
     )
+    # Only a rectification by hand reaches an invoice of a quote: a refund or a void rectifies a sale's document.
+    give_back(ctx, original)
     return _result(ctx, rectification, issued=True)
 
 

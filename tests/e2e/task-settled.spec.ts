@@ -12,6 +12,7 @@ import { capture } from './captures';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { moving, playbackRate, untilStill } from './still';
+import { expectRowShows } from './opened-row';
 import { rowAction } from './service-helpers';
 import { cleanUp, FLOW_VIEWPORTS, named, post, rowOf, signedIn, snap, VIEWPORTS } from './task-helpers';
 import { toastSaying } from './toast-helpers';
@@ -48,7 +49,8 @@ test('task-e2e-wait: after snap() the «Task started» notice has stopped enteri
       await playbackRate(devtools, 1);
       await page.goto(`${A}/task/tasks`);
       await shown(page).locator('[data-testid=task-tasks-search] input').fill(stamp);
-      await expect(rowOf(page, 'task-tasks', title)).toContainText('To Do');
+      await expect(rowOf(page, 'task-tasks', title)).toBeVisible();
+      await expectRowShows(page, 'task-tasks', task.id, 'To Do');
       await untilStill(page);
 
       const release = await holdStart(page);
@@ -66,7 +68,7 @@ test('task-e2e-wait: after snap() the «Task started» notice has stopped enteri
 
       await page.unroute(SET_STATUS);
       await playbackRate(devtools, 1);
-      await expect(rowOf(page, 'task-tasks', title)).toContainText('In Progress');
+      await expectRowShows(page, 'task-tasks', task.id, 'In Progress');
       // Off the stack: with the pointer over it, its toasts stay until the pointer leaves.
       await page.mouse.move(0, 0);
       await expect(notice).toBeHidden({ timeout: 15_000 });

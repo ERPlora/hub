@@ -5,9 +5,10 @@
 //   - the form's refusals under their field: 422 (a price over the limit) and 409 (a SKU taken);
 //   - INVENTORY-F05: a product whose tax category Taxes deactivated is «Not configured», the sale
 //     catalog says it cannot be sold, and saving it with that category is refused; picking another
-//     one in the form fixes it; its «Not configured» chip keeps its icon in sight and its text whole while the
-//     row has room, or ending in «…» with the whole text as its title, at 390, 834, 1280 and 1440, in English and
-//     in Spanish (on a tablet beside a long name, inventory-products.tablet.spec.ts);
+//     one in the form fixes it; its «Not configured» chip keeps its icon and those words in sight, the reason
+//     ending in «…» with the whole text as its title, at 390 (under the row, opened with its arrow),
+//     834, 1280 and 1440, in English and in Spanish (on a tablet beside a long name,
+//     inventory-products.tablet.spec.ts);
 //   - INVENTORY-F11: the export downloads the filtered catalog with the headers the import reads;
 //   - `/inventory` lands on the dashboard and the tabs walk the five sections; screenshots of every page in three
 //     viewports;
@@ -30,13 +31,17 @@ import {
   pickCombo,
   productBySku,
   productRow,
+  productRowById,
   productsReady,
   searchProducts,
   settledChipFit,
   shoot,
   shootFlow,
   stamp,
+  VIEWPORTS,
 } from './inventory-helpers';
+import { expectNameWhole } from './name-cell';
+import { openRowUnder } from './opened-row';
 import { rowAction } from './service-helpers';
 
 test.afterAll(() => {
@@ -254,14 +259,14 @@ test('INVENTORY-F05: a product whose tax category Taxes deactivated is «Not con
   }
 });
 
-/** The widths of the «Not configured» chip check: a phone (cards), a tablet, the old report's 1280 and a desk
- *  (`roomy`: the row has room for the whole chip). */
+/** The widths of the «Not configured» chip check: a phone (`under`: Status waits under the row), a tablet, the old
+ *  report's 1280 and a desk. */
 const CHIP_VIEWPORTS = [
-  { label: '390', width: 390, height: 844, roomy: false },
-  { label: '820', width: 820, height: 1180, roomy: false },
-  { label: '834', width: 834, height: 1112, roomy: false },
-  { label: '1280', width: 1280, height: 800, roomy: true },
-  { label: '1440', width: 1440, height: 900, roomy: true },
+  { label: '390', width: 390, height: 844, under: true },
+  { label: '820', width: 820, height: 1180, under: false },
+  { label: '834', width: 834, height: 1112, under: false },
+  { label: '1280', width: 1280, height: 800, under: false },
+  { label: '1440', width: 1440, height: 900, under: false },
 ];
 
 // flow: INVENTORY-F05 (the «Not configured» chip of Products)
@@ -285,8 +290,9 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
     // Soft checks: one run says what is wrong at every width.
     for (const vp of CHIP_VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
+      if (vp.under) await openRowUnder(page, productRowById(page, product.id));
       await expect(marker).toBeVisible();
-      const options = { within: '[role=cell], .data-table__card-status', whole: vp.roomy, reads: 'Not configured', titled: true };
+      const options = { within: 'td, dd', reads: 'Not configured', titled: true };
       const fit = await settledChipFit(marker, options, `list at ${vp.label}`);
       record(`FIX-INVENTORY-PRODUCTS-UNCONFIGURED-CHIP-CLIPPED-${vp.label}`, { ...fit.metrics, problems: fit.problems });
       await page.screenshot({ path: shot(`FIX-INVENTORY-PRODUCTS-UNCONFIGURED-CHIP-CLIPPED-${vp.label}`) });
@@ -302,9 +308,8 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
       await settledChipFit(formChip, { within: '.tax-category-select' }, `form at ${vp.label}`);
     }
 
-    // hub#530: the business sees it in Spanish, «Sin configurar · Falta la categoría fiscal», wider than the English
-    // one: whole at 1280 too, beside the «Photo» column (INVENTORY-F32). The Hub's language cookie, as the sign-in
-    // sets it from the account.
+    // The business sees it in Spanish, «Sin configurar · Falta la categoría fiscal», wider than the English one: its
+    // first words in sight too. The Hub's language cookie, as the sign-in sets it from the account.
     const spanish = await browser.newContext({ baseURL: A, viewport: { width: 1280, height: 800 }, locale: 'es-ES' });
     try {
       const es = await spanish.newPage();
@@ -317,8 +322,9 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
       await expect(chip).toContainText('Sin configurar · Falta la categoría fiscal');
       for (const vp of CHIP_VIEWPORTS) {
         await es.setViewportSize({ width: vp.width, height: vp.height });
+        if (vp.under) await openRowUnder(es, productRowById(es, product.id));
         await expect(chip).toBeVisible();
-        const options = { within: '[role=cell], .data-table__card-status', whole: vp.roomy, reads: 'Sin configurar', titled: true };
+        const options = { within: 'td, dd', reads: 'Sin configurar', titled: true };
         const fit = await settledChipFit(chip, options, `Spanish list at ${vp.label}`);
         record(`FIX-INVENTORY-PRODUCTS-UNCONFIGURED-CHIP-CLIPPED-es-${vp.label}`, { ...fit.metrics, problems: fit.problems });
         await capture(es, `FIX-INVENTORY-PRODUCTS-UNCONFIGURED-CHIP-CLIPPED-es-${vp.label}`);
@@ -328,6 +334,21 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
     }
   } finally {
     psql(`update tax_taxcategory set is_active = true where key = '${key}'`);
+  }
+});
+
+// flow: none — the list's first column names the product whole: never cut with «…», it wraps between words.
+test('a long product name is never cut with «…» nor split inside a word: it wraps between words, at every width', async ({ page, context }) => {
+  await login(page, A, '/inventory/products');
+  const product = await createProduct(context, { name: 'Café con leche de avena y canela para llevar', sku: `E2E-NAME-${stamp()}` });
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto(`${A}/inventory/products`);
+    await productsReady(page);
+    await searchProducts(page, product.sku);
+    const name = productRowById(page, product.id).locator('th');
+    await expect(name).toContainText(product.name);
+    await expectNameWhole(name, `the name at ${vp.label}`);
   }
 });
 
@@ -394,16 +415,16 @@ test('Products filter by price in euros behind the funnel, with its count; an am
     await page.goto(`${A}/inventory/products`);
     await productsReady(page);
     await searchProducts(page, run);
-    await expect(productRow(page, cheap.sku)).toBeVisible();
-    await expect(productRow(page, dear.sku)).toBeVisible();
+    await expect(productRowById(page, cheap.id)).toBeVisible();
+    await expect(productRowById(page, dear.id)).toBeVisible();
     await toggle.click();
     await expect(panel).toBeVisible();
     await priceFrom.locator('input').fill('10');
     await panel.locator('[data-testid=inventory-products-filters-apply]').click();
     await expect(panel).toBeHidden();
     await expect(count).toHaveText('1');
-    await expect(productRow(page, dear.sku)).toBeVisible();
-    await expect(productRow(page, cheap.sku)).toHaveCount(0);
+    await expect(productRowById(page, dear.id)).toBeVisible();
+    await expect(productRowById(page, cheap.id)).toHaveCount(0);
     await toggle.click();
     await expect(panel).toBeVisible();
     await page.waitForTimeout(400);
@@ -412,7 +433,7 @@ test('Products filter by price in euros behind the funnel, with its count; an am
     await expect(count).toHaveCount(0);
     await panel.locator('[data-testid=inventory-products-filters-close]').click();
     await expect(panel).toBeHidden();
-    await expect(productRow(page, cheap.sku)).toBeVisible();
+    await expect(productRowById(page, cheap.id)).toBeVisible();
   }
 
   // «doce» is not an amount: said under «Price from», the funnel turns red, and nothing is filtered.
@@ -420,8 +441,8 @@ test('Products filter by price in euros behind the funnel, with its count; an am
   await priceFrom.locator('input').fill('doce');
   await panel.locator('[data-testid=inventory-products-filters-apply]').click();
   await expect(toggle).toHaveAttribute('data-invalid', 'true');
-  await expect(productRow(page, cheap.sku)).toBeVisible();
-  await expect(productRow(page, dear.sku)).toBeVisible();
+  await expect(productRowById(page, cheap.id)).toBeVisible();
+  await expect(productRowById(page, dear.id)).toBeVisible();
   await toggle.click();
   await expect(priceFrom).toHaveClass(/ion-invalid/);
   await expect(priceFrom.locator('.error-text')).toHaveText(/This is not an amount|Esto no es un importe/);

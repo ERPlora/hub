@@ -115,7 +115,8 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
   respuesta** y **Recibidas desde** (un día), y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
   fila (o **Abrir**) abre la conversación.
 
-En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada.
+En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada. La lista es
+la misma tabla y deja a la vista el contacto y la hora del último correo; lo demás sale al abrir la fila con su flecha.
 
 Arriba, **Escribir un correo**, para quien puede contestar en alguna cuenta.
 
@@ -581,12 +582,16 @@ Pasos:
 2. Busca, filtra, ordena y resume sobre las cuentas a las que tienes acceso, con lo que tu papel te deja ver.
 3. Para contestar o escribir, redacta el correo y lo enseña entero en su tarjeta de confirmación: desde qué cuenta,
    para quién, el asunto, el texto y los adjuntos. Lo envías tú al confirmar; si pides cambios, vuelve a enseñarlo.
+   Un archivo que le pasas en la conversación (una foto, un PDF) va adjunto si se lo pides («mándale este presupuesto
+   a pedidos@proveedor.es»), y la tarjeta lo nombra entre los adjuntos.
 4. También asigna, cambia el estado, deja notas y mueve conversaciones, siempre con su tarjeta antes de hacer nada.
-Entra: lo que pide la persona, con sus cuentas y sus permisos.
-Sale: lo mismo que en la pantalla: las mismas operaciones y los mismos avisos.
+Entra: lo que pide la persona, con sus cuentas y sus permisos, y los archivos que le pasa en la conversación.
+Sale: lo mismo que en la pantalla: las mismas operaciones y los mismos avisos. Lo que va adjunto es el archivo que pasó
+la persona, tal cual.
 Si falla: lo que la persona no puede ver no sale, y lo que no puede hacer se le dice. El asistente nunca envía un
-correo sin la confirmación de la persona.
-Implicados: BASE-F97
+correo sin la confirmación de la persona. Un archivo que ya no está en la conversación (la página se recargó) no se
+adjunta: el asistente pide adjuntarlo otra vez.
+Implicados: BASE-F94, BASE-F97
 
 ### EMAIL_INBOX-F20 Enviar un presupuesto o una factura desde una cuenta del negocio
 Estado: hecho

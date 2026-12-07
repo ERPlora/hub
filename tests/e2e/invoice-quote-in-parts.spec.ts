@@ -1,8 +1,10 @@
 // A quote invoiced in parts in Chrome (apps/invoice/WORKBOOK.md, INVOICE-F35): «Convert into invoice» opens the sheet of
 // its invoice, not issued yet, with all the quote says; there a row is retold and lowered, a section with its item and
 // the footnote are taken away and «Attention of» is emptied, and issuing it leaves the quote «Partially invoiced» with
-// that invoice. Converting it again brings only what is left, and issuing that leaves it «Invoiced» with both. Each step
-// is captured in the three sizes. What the run makes is deleted: the quote first, then the invoices and the card.
+// that invoice. Converting it again brings only what is left, and issuing that leaves it «Invoiced» with both. The first
+// invoice rectified in full gives its hours back: the quote is «Partially invoiced» again and converting it brings them.
+// Each step is captured in the three sizes. What the run makes is deleted: the quote first, then the invoices and the
+// card.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -74,7 +76,7 @@ async function numberOf(page: Page, id: string): Promise<string> {
 }
 
 test('INVOICE-F35: a quote invoiced a week at a time is partially invoiced, and invoiced once nothing is left', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
   await openQuote(page);
@@ -138,4 +140,19 @@ test('INVOICE-F35: a quote invoiced a week at a time is partially invoiced, and 
   await expect(done.locator('[data-testid=quote-sheet-status]')).toHaveText('Invoiced');
   await expect(done.locator('[data-testid=quote-sheet-answered]')).toContainText(`Invoiced in ${firstNumber} and ${await numberOf(page, second)}`);
   await expect(done.locator('[data-testid=quote-sheet-convert]')).toHaveCount(0);
+
+  // The first invoice rectified in full: its eight hours are left to invoice again.
+  const rectified = await api(page.context(), A, 'POST', '/invoice/invoices/rectify', { invoice_id: first, reason: 'e2e' });
+  expect(rectified.status, JSON.stringify(rectified.data)).toBeLessThan(300);
+  const back = await openQuote(page);
+  await expect(back.locator('[data-testid=quote-sheet-status]')).toHaveText('Partially invoiced');
+  await expect(back.locator('[data-testid=quote-sheet-invoice-link]')).toHaveCount(2);
+  await flowShots(page, 'INVOICE-F35-parts-6-rectified', async (p) => {
+    await expect(shown(p).locator('[data-testid=quote-sheet-convert]')).toBeVisible();
+  });
+  const again = await convert(page);
+  await expect(again.locator('[data-testid=sheet-row-2-description]')).toHaveValue('Hours of work');
+  await expect(again.locator('[data-testid=sheet-row-2-qty]')).toHaveValue('8');
+  await expect(again.locator('[data-testid=sheet-row-5]')).toHaveCount(0);
+  await flowShots(page, 'INVOICE-F35-parts-7-given-back', paper);
 });

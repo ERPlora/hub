@@ -111,10 +111,10 @@ set when charging or one of the pool with no ticket; on each row you adjust it o
 day is not distributed.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:d369583a18cd -->
+<!-- from WORKBOOK.md sha256:24b8f3f443fe -->
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
-Status) with the search "Search sale or person…", filters (person, payment method, status), table or
-card view, 50 per page. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
+Status) with the search "Search sale or person…", filters (person, payment method, status), 50 per page; on a
+phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
 distributed). Empty: "No tips yet."; loading: "Loading tips…".
 
 ### Tip pooling
@@ -125,10 +125,10 @@ waiter's sales for the kitchen. In "Preview" you choose a day and see what each 
 left with; when it adds up, you approve it to fix it, and if something needs correcting, you reopen it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:d5907e53dd2b -->
+<!-- from WORKBOOK.md sha256:327351a81373 -->
 At the top, "Rules" and "Preview".
 
-- **Rules** (TIP-F08, TIP-F09): one card per rule (one row in the table) with its name, how it is shared ("By clocked
+- **Rules** (TIP-F08, TIP-F09): one row per rule with its name, how it is shared ("By clocked
   hours" or "In equal parts"), the roles of the pool with their points ("Waiter 1 · Kitchen 0.5") and the tip-outs to
   another role ("Waiter → Kitchen: 2% of sales"). **+** "New rule" and, per rule, "Edit" and "Delete" (it asks first).
   The rule's window has "Name", "How it is shared", "Roles of the pool" (each with its role and its points, and "Add
@@ -138,7 +138,8 @@ At the top, "Rules" and "Preview".
   the rules…".
 - **Preview** (TIP-F10): the day (today by default); at the top, the day's figures, "Tips", "Declared" and
   "Unassigned"; below, one line per person with their role, their clocked hours, their tips, what they declared, what
-  they contribute, what they receive and what they are left with, as a table or as cards. Without rules, above it, "No
+  they contribute, what they receive and what they are left with (on a phone, the person, their tips and what they are
+  left with; the rest, when the row opens). Without rules, above it, "No
   distribution: each tip belongs to whoever served.". A day without tips is not an error: "That day has no tips." shows
   as the empty state (the query answers it with the code `tip.day_without_tips`); loading: "Loading the preview…".
   Above the table, the day's state (TIP-F11). Not approved, "Not approved: each person's share still follows the tips
@@ -158,11 +159,11 @@ pay" you see what is owed to each person and pay it with "Pay", in cash from the
 "Export" downloads what is shown as CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f880341e5b76 -->
+<!-- from WORKBOOK.md sha256:1f84b75628df -->
 The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13). At the top,
 the period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
-person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total", as a table or as
-cards, and "Export", which downloads what is shown as CSV. "To pay" does not go by period: at the top, "Pending
+person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total" (on a phone, the
+person, their tips and the total; the rest, when the row opens), and "Export", which downloads what is shown as CSV. "To pay" does not go by period: at the top, "Pending
 payout", what is owed to the team as of today, and below one line per person with "Paid" and "Pending" and, if
 something is left to pay them, "Pay" (TIP-F12). Empty: "No tips in this period." (in "To pay", "No tips to pay.");
 loading: "Loading the report…".

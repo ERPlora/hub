@@ -94,7 +94,7 @@ who is waiting for a reply or from which day they were received. When you open o
 change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ab203a4bc301 -->
+<!-- from WORKBOOK.md sha256:51dea5024ec2 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -110,7 +110,9 @@ to. On desktop and tablet, two columns:
   **Waiting for a reply** and **Received since** (a day), and **Apply**; the order, **Newest first** or **Oldest
   first**; 50 per page. Tapping the row (or **Open**) opens the conversation.
 
-On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with.
+On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with. The list is
+the same table and keeps the contact and the time of the last email in sight; the rest shows when the row opens with
+its arrow.
 
 At the top, **Write an email**, for whoever can answer in some account.
 
@@ -588,7 +590,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:4dbc6330cc51 -->
+<!-- from WORKBOOK.md sha256:8ced970aba23 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -600,13 +602,17 @@ Steps:
 2. It searches, filters, sorts and summarises over the accounts you have access to, with what your role lets you see.
 3. To answer or write, it drafts the email and shows it whole in its confirmation card: from which account, to whom,
    the subject, the text and the attachments. You send it when you confirm; if you ask for changes, it shows it again.
+   A file you hand it in the conversation (a photo, a PDF) goes attached if you ask ("send this quote to
+   pedidos@proveedor.es"), and the card names it among the attachments.
 4. It also assigns, changes the status, leaves notes and moves conversations, always with its card before doing
    anything.
-In: what the person asks, with their accounts and permissions.
-Out: the same as on the screen: the same operations and the same notices.
+In: what the person asks, with their accounts and permissions, and the files they hand it in the conversation.
+Out: the same as on the screen: the same operations and the same notices. What goes attached is the file the person
+handed it, as it is.
 If it fails: what the person cannot see does not come out, and what they cannot do is told to them. The assistant never
-sends an email without the person's confirmation.
-Involved: BASE-F97
+sends an email without the person's confirmation. A file no longer in the conversation (the page was reloaded) is not
+attached: the assistant asks for it to be attached again.
+Involved: BASE-F94, BASE-F97
 
 ### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
 <!-- from WORKBOOK.md sha256:26f7108b201a -->

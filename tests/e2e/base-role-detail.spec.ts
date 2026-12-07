@@ -12,6 +12,7 @@ import { collectProblems } from './problems';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
+import { openedRow } from './opened-row';
 
 const VIEWPORTS = {
   375: { width: 375, height: 667 },
@@ -41,7 +42,7 @@ async function expectLine(page: Page, permission: string, phrase: string, tone: 
 async function openRoles(browser: Browser, viewport: ViewportSize) {
   const { context, page } = await hostPage(browser, A, { viewport, next: '/employees#roles' });
   const problems = await collectProblems(page);
-  const rows = shown(page).locator('[data-testid="roles-row"], [data-testid="roles-card"]');
+  const rows = shown(page).locator('[data-testid="roles-row"]');
   await expect(rows).toHaveCount(5);
   return { context, page, problems, rows };
 }
@@ -87,7 +88,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await withRole(context, async ({ key, label: name }) => {
       await expect(rows).toHaveCount(6);
       await expect(rows.nth(5)).toContainText(name);
-      await expect(rows.nth(5)).toContainText('Custom');
+      // Its type: in the row, or under it on a phone.
+      await expect((await openedRow(page, rows.nth(5))).getByText('Custom')).toBeVisible();
       await snap(page, 'list-own', width);
       await rows.nth(5).click();
       await expect(page).toHaveURL(new RegExp(`/employees/roles/${key}$`));

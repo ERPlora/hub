@@ -84,16 +84,17 @@ whole team's and who is clocked in now, and corrects a wrongly clocked day with 
 changed a working day and why, and "Export CSV" downloads the month.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:49def273609f -->
+<!-- from WORKBOOK.md sha256:7f58f50c376d -->
 Reached from the app's menu, "Records". A table of the working days of the chosen month: Date, Person,
-Clock-in, Clock-out, Breaks (min), Worked, Status and Location, with the actions "Correct" and "History"
-on each row; on a phone, cards, with each value's name before it ("Clock-in 9:01 PM",
-"Breaks (min) 0"). An employee sees only their own (without the Person column, with
-"History"); the manager sees those of the whole team with the filters "Person" (with a search box),
-"Month" and "Status", and above the table "Clocked in now": how many people have their working day open
-and who, since what time and whether they are on a break. At the top, "Export CSV". On a narrow screen,
-"Location" and "Breaks (min)" give way first (they stay in the cards and in "Columns"); each person's
-name and their status read in full.
+Clock-in, Clock-out, Breaks (min), Worked, Status and Location, with the actions "Correct" and "History" on
+each row, which name the day and the person ("Correct: Mon, Oct 5 · Ana López"). An employee sees only their
+own (without the Person column, with "History"); the manager sees those of the whole team, sortable by date
+or by person, with the filters "Person" (with a search box), "Month" and "Status", and above the table
+"Clocked in now": how many people have their working day open and who, since what time and whether they are
+on a break. At the top, "Export CSV". On a narrow screen the columns leave the table one at a time, "Breaks
+(min)" and "Location" first, and wait under the row, which opens with its arrow; the date never leaves and
+the person is the last to leave. On a phone, the manager sees the day and the person and opens the row for
+the rest; the employee sees the day and its status.
 
 #### Home panel
 <!-- from WORKBOOK.md sha256:d3d945b616ee -->

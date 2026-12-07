@@ -5,6 +5,7 @@
 // roles; everyone else only reads. Changes come back through the stream.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -13,6 +14,7 @@ import { EMPLOYEE, flush, type MountOptions, mountStaff, page } from '../__tests
 import RoleFormModal from '../components/RoleFormModal.vue';
 import RolesPage from './RolesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.role.list';
 const role = (id: string, over: Partial<RoleOut> = {}): RoleOut => ({
@@ -33,7 +35,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="staff-roles-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   return { ...m, table, prop, rows, cells, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -42,7 +44,7 @@ describe('RolesPage', () => {
     const s = await setup();
     expect(s.list()).toEqual([{ sort: 'name', limit: 50, offset: 0 }]);
     await s.show(page(ROWS));
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'staff-roles', total: 2, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'staff-roles', total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search role…');
     expect(s.prop('entityLabel')).toEqual({ one: 'role', many: 'roles' });
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Staff');
@@ -63,6 +65,14 @@ describe('RolesPage', () => {
     expect(s.find('staff-roles-retired').exists()).toBe(true);
   });
 
+  it('on a phone, the role and how many hold it; its description waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Role', 'Members']);
+    expect(await openRow(s.wrapper, 'r1')).toEqual({ Description: 'Cuts and colour' });
+  });
+
   it('sorts and searches on the server; no role at all says «No roles defined.»', async () => {
     const s = await setup();
     await s.show(page([]));
@@ -76,7 +86,7 @@ describe('RolesPage', () => {
   it('filters behind the table funnel: members from–to on its column, then status (a yes/no on the server) and colour', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('staff-roles-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; min?: number; step?: number; options?: unknown[] };
     const columns = s.prop<Array<{ key: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter])).toEqual([

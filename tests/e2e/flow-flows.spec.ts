@@ -19,6 +19,7 @@ import { A } from './stack';
 import { pickTime } from './date-time-fields';
 import { asSpanishOwner, flowFlowsAroundTheFile, fromCards, inSpanishEditor, search, TAG } from './flow-flows-helpers';
 import { choose, confirmDialog, filterList, idFromUrl, signedIn } from './flow-helpers';
+import { expectInOpenedRow, expectRowShows, ONE_LOOK, openedRow } from './opened-row';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { rowAction } from './service-helpers';
 import { pick } from './task-helpers';
@@ -247,7 +248,8 @@ for (const viewport of VIEWPORTS) {
       await shown(page).locator('[data-testid=flow-list-search] input').fill(stamp);
       const row = shown(page).locator('[data-testid=flow-list-row]', { hasText: name });
       await expect(row).toContainText('Every Friday at 6:00 PM');
-      await expect(row).toContainText('Finished well');
+      // Its last run waits under the row where it does not fit (a phone).
+      await expectInOpenedRow(page, row, (opened) => expect(opened.getByText('Finished well').first()).toBeVisible(ONE_LOOK));
       await choose(page, 'flow-list-sort', 'Name');
       await filterList(page, 'flow-list', 'state', 'Only the paused ones');
       await expect(shown(page).locator('[data-testid=flow-list-nomatch]')).toContainText('Nothing here matches that.');
@@ -261,17 +263,19 @@ for (const viewport of VIEWPORTS) {
       // FLOW-F03: the switch of a row has its name; several, in bulk.
       const named = shown(page).getByRole('switch', { name: `Turn “${name}” on or off` });
       await named.click();
-      await expect(row).toContainText('Paused');
-      await expect(row.locator('ion-toggle')).not.toHaveClass(/toggle-checked/);
+      // Its state and its switch, in the row or under it where they do not fit (a phone).
+      const state = await openedRow(page, row);
+      await expect(state.getByText('Paused', { exact: true }).first()).toBeVisible();
+      await expect(state.locator('ion-toggle')).not.toHaveClass(/toggle-checked/);
       await row.locator('ion-checkbox').click();
       await shown(page).locator('[data-testid=flow-list-bulk-enable]').click();
-      await expect(row).toContainText('Active');
-      await expect(row.locator('ion-toggle')).toHaveClass(/toggle-checked/);
+      await expect(state.getByText('Active', { exact: true }).first()).toBeVisible();
+      await expect(state.locator('ion-toggle')).toHaveClass(/toggle-checked/);
       // The knob is on the «on» side; it slides there in its shadow root, which `settled` (in `snap`) sees too, so the
       // shot waits until it rests.
       await expect
         .poll(() =>
-          row.locator('ion-toggle').evaluate((toggle) => {
+          state.locator('ion-toggle').evaluate((toggle) => {
             const knob = toggle.shadowRoot?.querySelector('.toggle-icon-wrapper');
             return !!knob && new DOMMatrix(getComputedStyle(knob).transform).m41 > 0;
           }),
@@ -283,11 +287,12 @@ for (const viewport of VIEWPORTS) {
       await rowAction(page, 'flow-list', flowId, 'duplicate');
       await shown(page).locator('[data-testid=flow-list-search] input').fill(stamp);
       const copy = shown(page).locator('[data-testid=flow-list-row]', { hasText: `Copy of ${name}` });
-      await expect(copy).toContainText('Paused');
+      const copyId = await copy.getAttribute('data-id');
+      // Paused, in the row or, on a phone, under it.
+      await expectRowShows(page, 'flow-list', copyId!, 'Paused');
       await snap('FLOW-F06');
 
       // FLOW-F07: deleted, asked first.
-      const copyId = await copy.getAttribute('data-id');
       await rowAction(page, 'flow-list', copyId!, 'delete');
       await confirmDialog(page, `Delete “Copy of ${name}”?`, () => snap('FLOW-F07'));
       await expect(copy).toHaveCount(0);

@@ -74,19 +74,24 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   {
     key: 'customer',
     label: t('online_order.orders.columns.customer'),
+    priority: 4,
+    minWidth: '10rem',
     format: (_, row) => customerOf(row),
   },
   {
     key: 'summary',
     label: t('online_order.orders.columns.summary'),
-    priority: 'high',
+    priority: 1,
+    minWidth: '10rem',
     format: (_, row) => summaryOf(row),
   },
-  { key: 'total', label: t('online_order.orders.columns.total'), format: (_, row) => formatMoney(row.total, locale.value, money.value) },
+  { key: 'total', label: t('online_order.orders.columns.total'), priority: 3, minWidth: '6rem', format: (_, row) => formatMoney(row.total, locale.value, money.value) },
   {
     key: 'created_at',
     label: t('online_order.orders.columns.createdAt'),
-    priority: 'low',
+    priority: 2,
+    // «10/14/2026, 10:05 AM» whole.
+    minWidth: '11rem',
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
 ]);
@@ -179,9 +184,6 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
       row-key="id"
       :columns="columns"
       :actions="actions"
-      :views="['table', 'cards']"
-      :card-title="tableOf"
-      :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('online_order.orders.entity.one'), many: $t('online_order.orders.entity.many') }"
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.orders.loadError')) : undefined"

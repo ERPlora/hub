@@ -33,7 +33,7 @@ const run = chatSpec({ open: false });
 const radio = (page: Page, address: string) => shown(page).getByTestId(`chat-account-${address}`);
 const status = (page: Page) => shown(page).getByTestId('chat-page-status');
 const inboxRow = (page: Page, name: string) =>
-  shown(page).locator('.data-table__row:visible, .data-table__card:visible', { hasText: name }).first();
+  shown(page).locator('[data-testid=email-inbox-row]:visible', { hasText: name }).first();
 /** The accounts of the inbox's column, in their order, «All» left out. */
 const accountItems = (page: Page) =>
   shown(page).locator('[data-testid=email-inbox-accounts] li > button:not([data-testid=email-inbox-account-all])');

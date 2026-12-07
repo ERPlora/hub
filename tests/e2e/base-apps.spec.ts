@@ -12,7 +12,9 @@ import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
+import { rowAction } from './service-helpers';
 
 const VIEWPORTS = {
   390: { width: 390, height: 844 },
@@ -74,11 +76,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(testid(page, 'tab-mine')).toHaveClass(/segment-button-checked/);
     const demo = appRow(page, 'demo');
     await expect(demo).toBeVisible();
-    await expect(demo.locator('[data-testid="apps-state"]')).toContainText('Active');
+    await expectInOpenedRow(page, demo, (opened) => expect(opened.locator('[data-testid="apps-state"]').first()).toContainText('Active', ONE_LOOK));
     await snap(page, 'BASE-G67', width);
 
-    // «Open» leads to the app's first screen.
-    await testid(page, 'apps-row-demo-open').click();
+    // «Open», in the row's «⋮», leads to the app's first screen.
+    await rowAction(page, 'apps', 'demo', 'open');
     await expect(page).toHaveURL(`${A}/demo/items`);
     await snap(page, 'BASE-G68', width);
 
@@ -96,15 +98,16 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(appRow(page, 'demo')).toBeVisible();
 
     // Every app in every plan: nothing is sold apart, so there is no «Paid» tab and «Add apps»
-    // has no «Price» (it would say «Free» on every row), neither in the table nor in the phone's cards; «Comes with»
-    // still names what an app brings (BASE-F19). The demo is «Active» in the catalogue.
-    const labels = shown(page).locator('[role="columnheader"], .data-table__card-meta-label');
+    // has no «Price» (it would say «Free» on every row), neither in the table nor under a row opened on a narrow
+    // screen; «Comes with» still names what an app brings (BASE-F19). The demo is «Active» in the catalogue.
+    const opened = await openedRow(page, appRow(page, 'demo'));
+    const labels = shown(page).locator('thead th.data-table__cell--header').or(opened.locator('dt'));
     await expect(labels.filter({ hasText: /^Category$/ }).first()).toHaveText('Category');
     await expect(labels.filter({ hasText: /^Price$/ })).toHaveCount(0);
     await expect(shown(page).locator('[data-testid="apps-price"]')).toHaveCount(0);
     await expect(testid(page, 'tab-all')).toBeVisible();
     await expect(testid(page, 'tab-paid')).toHaveCount(0);
-    await expect(appRow(page, 'demo').locator('[data-testid="apps-state"]')).toContainText('Active');
+    await expectInOpenedRow(page, appRow(page, 'demo'), (opened) => expect(opened.locator('[data-testid="apps-state"]').first()).toContainText('Active', ONE_LOOK));
     await snap(page, 'BASE-G70', width);
     // An old link to «Paid» (`#paid`) opens «Add apps», where whatever was sold apart would be.
     await page.goto(`${A}/apps#paid`);
@@ -162,10 +165,10 @@ test('the employee reads the apps on a phone', async ({ browser }) => {
   const viewport = VIEWPORTS[390];
   const { context, page } = await signedIn(browser, viewport, '/apps', true);
   try {
-    // Nothing above the list cuts it on a phone: the demo's row and «Open» are in view.
+    // Nothing above the list cuts it on a phone: the demo's row and its «⋮», with «Open», are in view.
     const demo = appRow(page, 'demo');
     await expect(demo).toBeVisible();
-    await expect(testid(page, 'apps-row-demo-open')).toBeInViewport();
+    await expect(testid(page, 'apps-row-demo-menu')).toBeInViewport();
     await snap(page, 'BASE-G67-employee', 390);
   } finally {
     await (context as BrowserContext).close();

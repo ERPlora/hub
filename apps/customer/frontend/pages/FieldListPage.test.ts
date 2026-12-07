@@ -3,6 +3,7 @@
 // behind the table's funnel by type, required and active; «Add», «Edit» and «Delete» to whoever configures.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -13,6 +14,7 @@ import FieldFormModal from '../components/FieldFormModal.vue';
 import type { FieldRow } from '../operations/custom_fields';
 import FieldListPage from './FieldListPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -41,9 +43,12 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('FieldListPage', () => {
-  it('on a phone the card names the row once: its title stands for the Name column', async () => {
+  it('on a phone, the name and its type; the rest waits under the row', async () => {
+    layOutPhone();
     const s = await setup();
-    expect(s.prop('cardTitleColumn')).toBe('name');
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Type']);
+    expect(await openRow(s.wrapper, 'f1')).toEqual({ Required: 'Yes', Order: '0', Active: 'Yes' });
   });
 
   it('is «Custom fields», following the fields by their order', async () => {
@@ -69,7 +74,7 @@ describe('FieldListPage', () => {
   it('filters behind the table funnel: type, required and active (yes/no) on their columns', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('customer-fields-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.label, c.filter?.type])).toEqual([

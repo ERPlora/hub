@@ -3,6 +3,7 @@
 // «Active» switch — with «Edit series», «Book appointments» and «Delete» (asked first) per row, and add.
 // Booking runs turn after turn until the window is booked, then says what was booked and skipped.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -10,8 +11,10 @@ import type { MaterializeOut, RecurringOut } from '../operations/series';
 import { ionChecked, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import SeriesFormModal from './SeriesFormModal.vue';
 import SeriesList from './SeriesList.vue';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 const OP = 'appointment.recurring.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const series = (id: string, over: Partial<RecurringOut> = {}): RecurringOut => ({
   id,
   customer_id: 'c1',
@@ -47,7 +50,7 @@ async function setup() {
   const m = await mountAppointment(SeriesList, { props: { canAdd: true, canChange: true, businessToday: '2026-10-14' } });
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
-  const cells = (i: number) => m.wrapper.findAll('[data-testid="appointment-series-row"]')[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, m.wrapper.findAll('[data-testid="appointment-series-row"]')[i].attributes('data-id') ?? '');
   return { ...m, table, cells };
 }
 
@@ -59,6 +62,20 @@ describe('SeriesList', () => {
     expect(s.cells(0).slice(0, 6)).toEqual(['Lucía Pérez', 'Haircut', 'Ana López', 'Every week · Monday · 11:00 AM', 'Oct 19, 2026', 'No end']);
     expect(s.cells(1).slice(2, 6)).toEqual(['Nobody: edit it', 'Every month · 11:00 AM', 'Oct 19, 2026', 'After 6 appointments']);
     expect(s.cells(2)[5]).toBe('Mar 1, 2027');
+  });
+
+  it('names a series by its customer and its rule: «Edit series: Lucía Pérez · Every week · Monday · 11:00 AM»', async () => {
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 1, 100));
+    const edit = s.wrapper.findAll('[data-testid="appointment-series-row"]')[0].find('ion-button');
+    expect(edit.attributes('aria-label')).toBe('Edit series: Lucía Pérez · Every week · Monday · 11:00 AM');
+  });
+
+  it('with room beside the customer, how the series repeats comes first, then whether it is active', async () => {
+    layOutTables(PHONE_BOX_PX + 100);
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 1, 100));
+    expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Repeats', 'Active']);
   });
 
   // hub#2063: a series of one says «After 1 appointment», never «After 1 appointments».
