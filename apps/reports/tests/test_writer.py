@@ -108,3 +108,8 @@ def test_without_a_code_nothing_is_run_and_the_reason_is_said(door, answer, reas
 def test_the_model_marks_the_columns_of_amounts_and_percentages_of_a_table_and_keeps_them_numbers():
     for said in ('show.table(dataframe, formats={"<column>": "currency" | "percent"})', "kept as numbers"):
         assert said in writer.WRITE, said
+
+
+def test_the_model_marks_the_values_of_a_chart_of_amounts_or_percentages():
+    said = 'show.chart(series, kind="line" | "bar" | "list", title="", format="currency" | "number" | "percent")'
+    assert said in writer.WRITE

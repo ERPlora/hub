@@ -170,8 +170,9 @@ Pasos:
 3. Aparece el bloque nuevo con sus pasos: «Consultando tus datos…», «Analizando los datos…» y «Preparando el
    resultado…». En la conversación, la respuesta del asistente sale cuando la tiene, sin repetir lo pedido.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
-   barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla,
-   los importes llevan la moneda del negocio y sus decimales y los porcentajes su signo, como las cifras.
+   barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla
+   y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
+   signo, como las cifras.
 5. Si el cálculo se ajustó solo, el bloque lo dice debajo: «Se ajustó el análisis para obtener este resultado.».
 6. Pide lo siguiente: cada petición añade un bloque debajo.
 Entra: lo que pide la persona y los datos que ella puede ver.
@@ -322,9 +323,10 @@ Pasos:
 4. El Excel lleva una hoja de resumen con lo mismo que el PDF arriba (el nombre, el periodo, quién y cuándo) y, de cada
    bloque, lo que se pidió, sus frases y sus cifras; y una hoja por cada tabla, gráfico o imagen de un bloque, que se
    llama con el número del bloque y lo que se pidió.
-5. En el PDF, las cifras, los importes en la moneda del negocio (también los de las tablas) y las fechas van como se
-   escriben en el idioma de quien exporta; en el Excel van como números y fechas, que la hoja de cálculo enseña en su
-   idioma, y los importes y los porcentajes de una tabla con el formato de su moneda o de porcentaje, como las cifras.
+5. En el PDF, las cifras, los importes en la moneda del negocio (también los de las tablas y los valores de un
+   gráfico) y las fechas van como se escriben en el idioma de quien exporta; en el Excel van como números y fechas,
+   que la hoja de cálculo enseña en su idioma, y los importes y los porcentajes de una tabla o de los valores de un
+   gráfico con el formato de su moneda o de porcentaje, como las cifras.
 Entra: el informe y, de cada bloque, el último resultado que calculó quien exporta.
 Sale: el fichero descargado, con el nombre del informe («Informe sin nombre» si no se ha guardado). No gasta mensajes ni
 calcula nada.
@@ -488,7 +490,8 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.assistant.once`, la misma
   del paso «Pedírselo al asistente» de Automatizaciones): le da las instrucciones de cómo se escribe (`data`, `params`,
   `show.*`, sin red, un porcentaje es 21 para el 21 %, las columnas de importes y de porcentajes de una tabla
-  marcadas en `formats`, los textos, las cabeceras y los importes en el idioma del negocio), lo pedido, las fuentes
+  marcadas en `formats` y los valores de un gráfico en `format`, los textos, las cabeceras y los importes en el
+  idioma del negocio), lo pedido, las fuentes
   con sus columnas y sus filtros y, para un cambio, lo que el bloque calcula, su código y el cambio aparte, para que
   parta de ese código, conserve las fuentes, lo que calcula y el tipo de resultado, y aplique solo lo pedido. Un
   cambio lee siempre las fuentes del bloque, no las que mande el chat, y el bloque conserva su título salvo que la
@@ -530,7 +533,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   fichero. Lo que no es una de ellas no se pinta. Una cifra en porcentaje vale 21 para el 21 %, como los porcentajes
   del resto del Hub. Una tabla dice en `formats` qué columnas son importes o porcentajes, con los formatos de una
   cifra (`show.table(tabla, formats={"Importe": "currency"})`), y la pantalla, el PDF y el Excel las escriben como
-  esas cifras; el CSV deja el número tal cual. Una tabla deja fuera los números de fila que pandas deja al filtrar u
+  esas cifras; el CSV deja el número tal cual. Un gráfico dice en `format` qué son sus valores, con los formatos de
+  una cifra (`show.chart(serie, format="currency")`), y la pantalla, el PDF y el Excel los escriben como esas cifras.
+  Una tabla deja fuera los números de fila que pandas deja al filtrar u
   ordenar (un índice sin nombre
   de números enteros); otro índice, como el que deja una agrupación o las etiquetas de una serie, son sus primeras
   columnas.

@@ -10,7 +10,7 @@ from django.utils import translation
 
 from apps.reports import excel, exporting
 
-from .conftest import AMOUNTS, CHART, HUB_DB, SALES, TABLE, block, seen
+from .conftest import AMOUNTS, CHART, CHART_AMOUNTS, HUB_DB, SALES, TABLE, block, seen
 
 pytestmark = HUB_DB
 
@@ -84,6 +84,12 @@ def test_a_table_writes_its_amounts_and_percentages_as_numbers_with_the_formats_
     sheet = opened(seen([block("Sales by method", [AMOUNTS])]))["1 Sales by method"]
     assert values(sheet) == [["Method", "Amount", "Share"], ["Card", 665.6, 0.971], ["Cash", 19.8]]
     assert [sheet[at].number_format for at in ("B2", "B3", "C2")] == ['#,##0.00 "€"', '#,##0.00 "€"', "0.00%"]
+
+
+def test_a_chart_of_amounts_keeps_its_values_numbers_with_the_format_of_its_figures():
+    sheet = opened(seen([block("Sales by weekday", [CHART_AMOUNTS])]))["1 Sales by weekday"]
+    assert values(sheet) == [["Category", "Value"], ["Monday", 300.25], ["Tuesday", 950]]
+    assert [sheet[at].number_format for at in ("B2", "B3")] == ['#,##0.00 "€"', '#,##0.00 "€"']
 
 
 def test_an_image_has_its_own_sheet():
