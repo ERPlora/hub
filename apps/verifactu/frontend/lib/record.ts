@@ -2,7 +2,8 @@
 // the server knows (apps/verifactu/models.py) and the tone of a status, an environment and a severity.
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { AeatState, Environment, EventKind, InvoiceType, RecordStatus, RecordType, Severity } from '../operations';
+import type { AeatState } from '../operations/aeat_records';
+import type { Environment, EventKind, InvoiceType, RecordStatus, RecordType, Severity } from '../operations/fields';
 
 export const STATUSES: readonly RecordStatus[] = ['pending', 'sent', 'accepted', 'accepted_with_errors', 'rejected'];
 export const RECORD_TYPES: readonly RecordType[] = ['alta', 'anulacion'];
