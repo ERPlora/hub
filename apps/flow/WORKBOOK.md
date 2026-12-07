@@ -236,10 +236,8 @@ Pantalla: Automatizaciones
 Pasos:
 1. En **Tus automatizaciones** cada fila dice el nombre, cuándo arranca en palabras, cuándo se ejecutó
    por última vez y cómo acabó, y si está «Activa» o «En pausa». Un nombre largo se lee entero, nunca
-   partido a media palabra: en la tableta y en el escritorio ocupa en su fila las líneas que necesita,
-   cortadas entre palabras, y sale también al dejar el puntero encima; en la tarjeta del teléfono, el
-   título acaba en puntos suspensivos pasadas dos líneas y el nombre se lee entero debajo, en «Nombre», y
-   al abrirla.
+   partido a media palabra: en los tres tamaños ocupa en su fila las líneas que necesita, cortadas entre
+   palabras, y sale también al dejar el puntero encima.
 2. Escribe en el buscador (nombre, el aviso que la arranca o las acciones que hace) o, con el botón de
    filtros, filtra por **Ver** y **Arranca con**; ordena por **Últimas tocadas primero** o **Nombre**. En
    el escritorio el buscador, el orden y el botón de filtros caben en una línea; en el teléfono el buscador

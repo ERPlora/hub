@@ -1,7 +1,7 @@
 // A server-side list followed live as ONE page, whatever its window: the API serves at most 100 rows
 // per query, so each window of useServerTable (≤ 100 rows) is its own `useLive` subscription and their
 // rows are joined in order. The first window lives with the page (Ionic's view lifecycle pauses it);
-// a phone's «Load more» past 100 rows adds the next ones in their own effect scope, and fewer windows
+// a phone's end of the list past 100 rows adds the next ones in their own effect scope, and fewer windows
 // stop the extra scopes. Status and error are the list's: loading while any window has no result,
 // the first error otherwise.
 import { type ApiError, type InputOf, type LiveStatus, type OpName, type OutputOf, useLive, useLiveClient, type UseLive } from '@erplora/ui/sdk';

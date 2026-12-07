@@ -7,9 +7,9 @@ const many = (n: number, from = 1) =>
   Array.from({ length: n }, (_, i) => row(`i${from + i}`, `Item ${from + i}`, { status: 'open', lineCount: 0 }));
 const ids = (n: number, from = 1) => many(n, from).map((r) => r.id);
 
-// On a phone the end of the cards must ADD the next rows below the ones shown. The page keeps one
+// On a phone the end of the list must ADD the next rows below the ones shown. The page keeps one
 // live window from the first row (a bigger `limit`, `offset` 0), so every row on screen stays live.
-describe('ItemListPage on a phone: the end of the cards grows the live window', () => {
+describe('ItemListPage on a phone: the end of the list grows the live window', () => {
   type MediaListener = (e: { matches: boolean }) => void;
   let listeners: MediaListener[] = [];
   /** happy-dom lays nothing out: the DataTable's phone breakpoint answers what this says. */
@@ -31,7 +31,7 @@ describe('ItemListPage on a phone: the end of the cards grows the live window', 
     await flush();
   }
   const infinite = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.find('ion-infinite-scroll');
-  /** The cards scrolled to their end (Ionic asks for the next ones), and what was asked for sent. */
+  /** The list scrolled to its end (Ionic asks for the next ones), and what was asked for sent. */
   const scrollToEnd = (s: Awaited<ReturnType<typeof setup>>) => infinite(s).element.dispatchEvent(new CustomEvent('ionInfinite')) && flush();
   const ended = (s: Awaited<ReturnType<typeof setup>>) => !infinite(s).exists() || (infinite(s).element as { disabled?: boolean }).disabled === true;
 
@@ -39,7 +39,7 @@ describe('ItemListPage on a phone: the end of the cards grows the live window', 
     vi.unstubAllGlobals();
   });
 
-  it('10 per page picked on a desk, then on a phone the end of the cards asks for 20 from row 0 and shows both pages', async () => {
+  it('10 per page picked on a desk, then on a phone the end of the list asks for 20 from row 0 and shows both pages', async () => {
     viewport(false);
     const s = await setup();
     await s.show({ rows: many(12), total: 12, limit: 50, offset: 0 });
@@ -64,10 +64,10 @@ describe('ItemListPage on a phone: the end of the cards grows the live window', 
     expect(s.wrapper.text()).toContain('Renamed 11');
   });
 
-  // One page of `demo.item.list` holds 100 rows at most (`ItemListIn.limit`, le=100). The end of the cards never asks for
+  // One page of `demo.item.list` holds 100 rows at most (`ItemListIn.limit`, le=100). The end of the list never asks for
   // more (at 50 per page the second one asked for 150 and the 422 left «The items could not be loaded»), and past
   // 100 rows a phone pages too (`maxWindow`), so every row stays in reach.
-  it('the end of the cards never asks for more than the server’s 100 rows', async () => {
+  it('the end of the list never asks for more than the server’s 100 rows', async () => {
     viewport(true);
     const s = await setup();
     await s.show({ rows: many(50), total: 100, limit: 50, offset: 0 });

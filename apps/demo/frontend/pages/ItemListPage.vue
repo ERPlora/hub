@@ -50,7 +50,7 @@ const query = computed({
     goToPage(0);
   },
 });
-/** The status filter lives behind the table's funnel (`filterable`, the `status` column's filter). */
+/** The status filter lives behind the table's funnel (the `status` column's filter). */
 const tableFilters = computed((): Record<string, string> => (statusFilter.value === 'all' ? {} : { status: statusFilter.value }));
 /** A new filter starts from the first page, as a search does; a status the query does not know is «All». */
 function onFilters(filters: Record<string, string>): void {
