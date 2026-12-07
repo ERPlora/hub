@@ -104,7 +104,7 @@ cifra. Se calcula al abrir Inicio, con los permisos de quien mira, y al tocarlo 
 | Pantalla | Cargando | Vacío | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
 | Informes | la tabla en carga | «Todavía no hay informes», con **Nuevo informe**; con búsqueda, «Sin resultados» | «No se han podido cargar los informes.» con **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la tabla |
-| Cuaderno | al abrir un informe, cada bloque con sus pasos; al pedir, el bloque nuevo con sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…»); mientras guarda, **Guardar** espera | las preguntas sugeridas sobre la caja | el de cada bloque, en el bloque (ver abajo); el de guardar o exportar, en un aviso efímero con su motivo | igual que Informes |
+| Cuaderno | al abrir un informe, cada bloque con sus pasos; al pedir, la espera del asistente mientras decide y, en cuanto empieza el cálculo, el bloque nuevo con sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…»); mientras guarda, **Guardar** espera | las preguntas sugeridas sobre la caja | el de cada bloque, en el bloque (ver abajo); el de guardar o exportar, en un aviso efímero con su motivo | igual que Informes |
 | Bloque | sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…») | «No hay datos en este periodo.», con lo que se pidió | «No se ha podido calcular este bloque.» con **Reintentar**; «El cálculo ha tardado demasiado.» con **Pedir un cambio**; «Hay demasiados datos en las ventas para calcularlos de una vez: acorta el periodo o filtra más.» con **Pedir un cambio**; «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar** si el cálculo no está disponible; «Has usado los mensajes del asistente de tu plan este mes.» sin **Reintentar** | «No puedes ver las ventas: pide ese permiso a quien lleva el negocio.» o «Las ventas no están disponibles: su app está apagada.», sin cifras |
 | Panel de Inicio | el de cualquier panel | «Sin datos» | «No se pudo cargar» con **Reintentar** | no sale |
 
@@ -170,8 +170,10 @@ Pasos:
    datos que puede ver: «¿Cuánto vendí este mes?», «¿Qué productos se venden más y cuáles menos?», «¿A qué horas vendo
    más?».
 2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida.
-3. Aparece el bloque nuevo con sus pasos: «Consultando tus datos…», «Analizando los datos…» y «Preparando el
-   resultado…». En la conversación, la respuesta del asistente sale cuando la tiene, sin repetir lo pedido.
+3. Mientras el asistente decide qué calcular, se ve su espera: tres puntos que parpadean donde va a salir el
+   bloque, sin pasos. En cuanto empieza el cálculo, aparece el bloque nuevo con sus pasos: «Consultando tus
+   datos…», «Analizando los datos…» y «Preparando el resultado…». En la conversación, la respuesta del asistente sale
+   cuando la tiene, sin repetir lo pedido.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
    barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla
    y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
@@ -198,9 +200,11 @@ Pantalla: Cuaderno
 Pasos:
 1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
-3. El bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando lo que no se pide cambiar
-   (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda cambiado con su título. El
-   título solo cambia si se pide («llámalo Ventas por producto»).
+3. Mientras el asistente decide cómo cambiar el bloque, el bloque se queda como estaba, con su último resultado, y
+   la espera del asistente (tres puntos que parpadean) sale al final del cuaderno, debajo del último bloque. En
+   cuanto empieza el cálculo, el bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando
+   lo que no se pide cambiar (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda
+   cambiado con su título. El título solo cambia si se pide («llámalo Ventas por producto»).
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.

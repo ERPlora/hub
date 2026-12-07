@@ -28,6 +28,7 @@ export function useNotebookAsk(options: Options) {
   const { assistant } = options;
   const cannot = shallowRef('');
   const pendingRequest = shallowRef('');
+  /** The block the request in flight brought, once it has one. */
   const pendingBlockId = shallowRef<string | null>(null);
   /** The new request the assistant answered in words alone, without a block. */
   const missed = shallowRef('');
@@ -52,7 +53,6 @@ export function useNotebookAsk(options: Options) {
     answered = false;
     last = request;
     pendingRequest.value = request.text;
-    pendingBlockId.value = request.target?.id ?? null;
     options.offer(request.target?.id ?? null);
     try {
       await send();
