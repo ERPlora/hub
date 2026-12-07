@@ -102,7 +102,7 @@ test('WHATSAPP_INBOX-F27, F28: the templates erplora.com brings from Meta show w
   await rowOf(page, manager).click();
   await expect(page.locator('ion-modal[data-testid=whatsapp-inbox-template-editor]')).toBeHidden();
   await shots(page, 'F28', async (p) => {
-    await expect(rowOf(p, manager)).toContainText(unfillable);
+    await expectRowShows(p, TABLE, idOf(manager), unfillable);
   });
 
   // F28: and «Template» in a conversation offers the approved one the Hub fills, never the WhatsApp Manager one.

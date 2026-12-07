@@ -15,8 +15,8 @@ optimista e idempotente, permisos por papel) y es la que se copia para escribir 
 ## Qué hace hoy
 
 - **Lista** (F01, F05, F06): tabla del servidor con buscador por nombre, filtro de estado tras el
-  embudo, 50 por página (10, 25, 50 o 100), tabla o tarjetas y, en el móvil, «Cargar más» hasta 100
-  elementos y páginas a partir de ahí; encima, las cifras «Abiertos», «Hechos» y «Líneas» para quien
+  embudo, 50 por página (10, 25, 50 o 100), la misma tabla en los tres tamaños y, en el móvil, más filas
+  al llegar al final hasta 100 elementos y páginas a partir de ahí; encima, las cifras «Abiertos», «Hechos» y «Líneas» para quien
   gestiona.
 - **Crear, editar y borrar** (F01, F02, F03): formularios con el error bajo cada campo; editar solo
   cambia lo enviado y, sin cambios, no avisa; borrar pide confirmación y se lleva las líneas.
@@ -68,7 +68,7 @@ pnpm e2e tests/e2e/demo-flows.spec.ts tests/e2e/two-tabs-live.spec.ts tests/e2e/
 - Un `tests/test_<fichero>.py` por fichero de la app; `test_services.py` incluye la concurrencia de
   `add_line` con dos sesiones reales.
 - `demo-flows.spec.ts` recorre los 6 flujos en 390, 834 y 1440, con su captura `APP-DEMO-<flujo>-<ancho>`, y la
-  lista con más de 100 elementos (el móvil pagina; tres «Cargar más» seguidos dentro de esos 100).
+  lista con más de 100 elementos (el móvil pagina; llega tres veces seguidas al final de la lista dentro de esos 100).
 
 ## Qué queda fuera
 

@@ -46,7 +46,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('tax.'))).toHaveLength(18);
   });
 
-  it('binds the thirty-one routed inventory operations to apps/inventory/api.py (the two sale reactions have no route)', () => {
+  it('binds the thirty-two routed inventory operations to apps/inventory/api.py (the two sale reactions have no route)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'inventory.product.list': { method: 'get', path: '/api/inventory/products' },
       'inventory.product.get': { method: 'get', path: '/api/inventory/products/detail' },
@@ -73,6 +73,7 @@ describe('OPERATION_ROUTES', () => {
       'inventory.category.bulk_create': { method: 'post', path: '/api/inventory/categories/bulk_create' },
       'inventory.category.update': { method: 'post', path: '/api/inventory/categories/update' },
       'inventory.category.delete': { method: 'post', path: '/api/inventory/categories/delete' },
+      'inventory.category.reorder': { method: 'post', path: '/api/inventory/categories/reorder' },
       'inventory.movement.list': { method: 'get', path: '/api/inventory/movements' },
       'inventory.stock.get_summary': { method: 'get', path: '/api/inventory/stock/summary' },
       'inventory.stock.receive': { method: 'post', path: '/api/inventory/stock/receive' },
@@ -82,7 +83,7 @@ describe('OPERATION_ROUTES', () => {
       'inventory.config.get': { method: 'get', path: '/api/inventory/config' },
       'inventory.config.update': { method: 'post', path: '/api/inventory/config' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('inventory.'))).toHaveLength(31);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('inventory.'))).toHaveLength(32);
   });
 
   it('binds the 41 customer operations that have a route (apps/customer/api.py); purchase.record/void are the system\'s', () => {

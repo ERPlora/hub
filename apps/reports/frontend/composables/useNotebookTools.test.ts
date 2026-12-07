@@ -24,7 +24,7 @@ const TOOLS = {
   ],
 };
 
-type Host = { tools: { offer: (id: string | null) => void; withdraw: () => void } };
+type Host = { tools: { offer: (id: string | null) => void; withdraw: () => void; computing: { value: string | null | undefined } } };
 
 const offeredNow = () => toValue(caught.source as never) as readonly AssistantPageTool[];
 
@@ -62,6 +62,41 @@ describe('useNotebookTools', () => {
     expect(heard).toBe('{"ok":true}');
     expect(m.sent().find((call) => call.path === '/api/reports/blocks/run')?.body).toEqual({ ...args, report_id: 'r1' });
     expect(m.calls.blocks).toEqual([answer]);
+  });
+
+  it('says which block it is calculating, a new one or the one changed, only from when its calculation starts until it ends', async () => {
+    const m = await setup();
+    expect(m.host.tools.computing.value).toBeUndefined();
+    let answer = () => {};
+    m.answerBy({
+      '/api/reports/blocks/run': async () => {
+        await new Promise<void>((resolve) => (answer = resolve));
+        return Response.json(block('b2'));
+      },
+    });
+    const args = { request: 'Sales', sources: [] };
+    const calculating = caught.tools[0].run(args, new AbortController().signal, PLAIN_CALL);
+    await flush();
+    expect(m.host.tools.computing.value).toBeNull();
+    answer();
+    await calculating;
+    expect(m.host.tools.computing.value).toBeUndefined();
+
+    m.host.tools.offer('b1');
+    caught.tools = offeredNow();
+    const changing = caught.tools[0].run({ ...args, block_id: 'b1' }, new AbortController().signal, PLAIN_CALL);
+    await flush();
+    expect(m.host.tools.computing.value).toBe('b1');
+    answer();
+    await changing;
+    expect(m.host.tools.computing.value).toBeUndefined();
+  });
+
+  it('calculates nothing any more when its calculation fails', async () => {
+    const m = await setup();
+    m.answerBy({ '/api/reports/blocks/run': [500, { error: { code: 'reports.failed', message: 'It did not run.' } }] });
+    await expect(caught.tools[0].run({ request: 'Sales', sources: [] }, new AbortController().signal, PLAIN_CALL)).rejects.toThrow();
+    expect(m.host.tools.computing.value).toBeUndefined();
   });
 
   it('offers its tools only while a request of the notebook runs, so the chat elsewhere keeps the Hub’s own', async () => {

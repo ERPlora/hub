@@ -13,7 +13,15 @@ from live.markdown import IMAGE_EXTENSIONS
 from live.meta import module_configs
 
 from base.catalog.errors import RegistryError, WorkbookError
-from base.catalog.workbooks import WORKBOOK, WORKBOOK_EN, check_anchors, translate_by_hand, workbook_translation
+from base.catalog.workbooks import (
+    WORKBOOK,
+    WORKBOOK_EN,
+    check_anchors,
+    translate_by_hand,
+    workbook_configs,
+    workbook_translation,
+)
+from base.system import HUB_NAME
 
 #: The images of a module's documentation, linked relatively from its WORKBOOK.
 IMAGES_DIR = PurePosixPath("docs/img")
@@ -24,6 +32,7 @@ APP_ICONS = PurePosixPath("frontend/generated/app-icons.json")
 SPANISH_CATALOG = PurePosixPath("locale/es/LC_MESSAGES/django.mo")
 #: Column lengths of ``shared.app`` the texts must fit in (``live.shared_catalog``).
 TEXT_LIMITS = {"verbose_name": 80, "summary": 120}
+
 
 
 @dataclass(frozen=True)
@@ -130,18 +139,20 @@ def _texts(config, problems: list[str]) -> dict[str, str]:
     return texts
 
 
-def _documents(config, problems: list[str]) -> dict[str, str]:
-    """``{"es": <user part>, "en": <translation>}``: ``en`` only when it exists and is current."""
+def _documents(config) -> tuple[dict[str, str], list[str]]:
+    """``(docs, problems)``: ``docs`` is ``{"es": <user part>, "en": <translation>}``, with ``en`` only when it exists
+    and is current; ``problems`` those of the WORKBOOK and of its translation (missing, unreadable, out of date)."""
+    problems: list[str] = []
     if not (Path(config.path) / WORKBOOK).is_file():
         problems.append(
             f"{config.label}: {WORKBOOK}: missing; every module documents itself there."
         )
-        return {}
+        return {}, problems
     try:
         state = workbook_translation(config)
     except WorkbookError as error:
         problems.append(f"{config.label}: {WORKBOOK}: {error}")
-        return {}
+        return {}, problems
     docs = {"es": state.source}
     if state.state == "stale":
         problems.append(
@@ -155,7 +166,7 @@ def _documents(config, problems: list[str]) -> dict[str, str]:
             problems.append(f"{config.label}: {WORKBOOK_EN}: {error}")
         else:
             docs["en"] = state.body
-    return docs
+    return docs, problems
 
 
 def _videos(config) -> dict[str, str]:
@@ -191,66 +202,97 @@ def _image_files(app: Path) -> Iterator[tuple[PurePosixPath, str | None]]:
             )
 
 
+def _module(config, icons: dict[str, str]) -> tuple[list[str], AppEntry | None]:
+    """``(problems, entry)`` of a module; the entry is ``None`` when it has any problem."""
+    found: list[str] = []
+    texts = _texts(config, found)
+    icon_svg = (icons or {}).get(config.icon, "")
+    if not icon_svg:
+        found.append(
+            f"{config.label}: icon: {config.icon!r} is not baked in {APP_ICONS}: run `pnpm gen:app-icons` "
+            "and commit the result."
+        )
+    docs, document_problems = _documents(config)
+    found += document_problems
+    files = list(_image_files(Path(config.path)))
+    links = [str(path) for path, problem in files if problem == SYMLINK]
+    if links:
+        found.append(
+            f"{config.label}: {IMAGES_DIR}: a symbolic link is never published (it could publish any "
+            f"file of the image): replace {', '.join(links)} with the file or folder itself."
+        )
+    rejected = [
+        str(path.relative_to(IMAGES_DIR))
+        for path, problem in files
+        if problem == OTHER_FORMAT
+    ]
+    if rejected:
+        found.append(
+            f"{config.label}: {IMAGES_DIR}: only {', '.join(sorted(IMAGE_EXTENSIONS))} are published; "
+            f"remove or convert {', '.join(rejected)}."
+        )
+    if found:
+        return found, None
+    return [], AppEntry(
+        id=config.label,
+        **texts,
+        icon=config.icon,
+        icon_svg=icon_svg,
+        category=str(
+            config.category.value
+            if hasattr(config.category, "value")
+            else config.category
+        ),
+        premium=bool(config.premium),
+        requires=sorted(config.requires),
+        verticals=sorted(config.verticals),
+        listed=bool(config.listed),
+        docs=docs,
+        videos=_videos(config),
+    )
+
+
+def _platform(config) -> tuple[list[str], AppEntry]:
+    """``(problems, entry)`` of a platform app: never for sale, with neither icon nor texts of a store it is not in,
+    named as the Hub itself (``base.system.app_name``) and with its manual in Spanish and in English."""
+    docs, problems = _documents(config)
+    return problems, AppEntry(
+        id=config.label,
+        name_en=HUB_NAME,
+        name_es=HUB_NAME,
+        summary_en="",
+        summary_es="",
+        description_en="",
+        description_es="",
+        icon="",
+        icon_svg="",
+        category="",
+        premium=False,
+        requires=[],
+        verticals=[],
+        listed=False,
+        docs=docs,
+    )
+
+
 def build_registry(
     configs: Iterable | None = None, *, icons: dict[str, str] | None = None
 ) -> list[AppEntry]:
     """What ``register_apps`` writes, read from the code alone: no database, no network.
 
-    ``configs`` defaults to the installed modules (only ``kind = "app"``: platform apps are no
-    products) and ``icons`` to ``frontend/generated/app-icons.json``. Sorted by label, with
-    ``requires`` and ``verticals`` sorted. Raises ``RegistryError`` with every problem found.
+    ``configs`` defaults to the installed modules and to the platform apps that document themselves
+    (``workbook_configs``), and ``icons`` to ``frontend/generated/app-icons.json``. Sorted by label, with
+    ``requires`` and ``verticals`` sorted. Raises ``RegistryError`` with every problem of any of them: a manual
+    that lags behind or cannot be read is never registered without a language, which would empty it in the SaaS.
     """
     icons = load_app_icons() if icons is None else icons
     problems: list[str] = []
     entries = []
-    for config in sorted(catalog_modules(configs), key=lambda config: config.label):
-        found: list[str] = []
-        texts = _texts(config, found)
-        icon_svg = (icons or {}).get(config.icon, "")
-        if not icon_svg:
-            found.append(
-                f"{config.label}: icon: {config.icon!r} is not baked in {APP_ICONS}: run `pnpm gen:app-icons` "
-                "and commit the result."
-            )
-        docs = _documents(config, found)
-        files = list(_image_files(Path(config.path)))
-        links = [str(path) for path, problem in files if problem == SYMLINK]
-        if links:
-            found.append(
-                f"{config.label}: {IMAGES_DIR}: a symbolic link is never published (it could publish any "
-                f"file of the image): replace {', '.join(links)} with the file or folder itself."
-            )
-        rejected = [
-            str(path.relative_to(IMAGES_DIR))
-            for path, problem in files
-            if problem == OTHER_FORMAT
-        ]
-        if rejected:
-            found.append(
-                f"{config.label}: {IMAGES_DIR}: only {', '.join(sorted(IMAGE_EXTENSIONS))} are published; "
-                f"remove or convert {', '.join(rejected)}."
-            )
+    for config in sorted(workbook_configs(configs), key=lambda config: config.label):
+        found, entry = _module(config, icons) if config.kind == "app" else _platform(config)
         problems += found
-        if not found:
-            entries.append(
-                AppEntry(
-                    id=config.label,
-                    **texts,
-                    icon=config.icon,
-                    icon_svg=icon_svg,
-                    category=str(
-                        config.category.value
-                        if hasattr(config.category, "value")
-                        else config.category
-                    ),
-                    premium=bool(config.premium),
-                    requires=sorted(config.requires),
-                    verticals=sorted(config.verticals),
-                    listed=bool(config.listed),
-                    docs=docs,
-                    videos=_videos(config),
-                )
-            )
+        if entry is not None:
+            entries.append(entry)
     if problems:
         raise RegistryError(problems)
     return entries

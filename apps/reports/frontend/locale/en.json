@@ -3,7 +3,6 @@
     "title": "Reports",
     "new": "New report",
     "search": "Search reports…",
-    "loading": "Loading reports",
     "empty": "No reports yet",
     "emptyAction": "Create the first one with New report.",
     "noResults": "No results",
@@ -18,17 +17,6 @@
       "placeholder": "Choose a list",
       "submit": "New report",
       "failed": "The report could not be created."
-    },
-    "card": {
-      "blocks": "No blocks | 1 block | {count} blocks",
-      "savedBy": "Saved by {name}",
-      "calculated": "Calculated {at}",
-      "neverCalculated": "Not calculated yet",
-      "open": "Open {title}",
-      "actions": "Report actions",
-      "rename": "Rename",
-      "duplicate": "Duplicate",
-      "delete": "Delete"
     },
     "rename": {
       "title": "Rename report",
@@ -46,6 +34,26 @@
       "done": "Report duplicated"
     },
     "actionFailed": "The action could not be completed: {reason}",
+    "card": {
+      "actions": "Report actions"
+    },
+    "list": {
+      "columns": {
+        "title": "Report",
+        "changed": "Changed",
+        "savedBy": "Saved by",
+        "blocks": "Blocks",
+        "calculated": "Calculated"
+      },
+      "entity": {
+        "one": "report",
+        "many": "reports"
+      },
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "neverCalculated": "Not calculated yet"
+    },
     "notebook": {
       "untitled": "Untitled report",
       "title": "Report title",

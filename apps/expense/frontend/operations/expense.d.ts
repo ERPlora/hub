@@ -66,7 +66,14 @@ export interface ExpenseListInput {
   date_from?: string;
   date_to?: string;
   no_data?: boolean;
+  sort?: ExpenseSort;
+  dir?: 'asc' | 'desc';
 }
+
+/** The columns `expense.expense.list` sorts by; `created_at` is when the document arrived. */
+export type ExpenseSort = 'created_at' | 'supplier_name' | 'number' | 'issue_date' | 'total' | 'status' | 'paid';
+/** The columns `expense.supplier.list` sorts by. */
+export type SupplierSort = 'name' | 'tax_id' | 'expense_count';
 
 export interface ExpensePatchInput {
   id: string;
@@ -135,7 +142,7 @@ declare module '@erplora/ui/sdk' {
     'expense.expense.mark_paid': { input: { id: string }; output: ExpenseDetail };
     'expense.reading.retry': { input: { id: string }; output: ExpenseDetail };
     'expense.supplier.list': {
-      input: { limit?: number; offset?: number; search?: string };
+      input: { limit?: number; offset?: number; search?: string; sort?: SupplierSort; dir?: 'asc' | 'desc' };
       output: { rows: Supplier[]; total: number; limit: number; offset: number };
     };
     'expense.supplier.get': { input: { id: string }; output: Supplier };

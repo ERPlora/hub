@@ -130,6 +130,19 @@ describe('StationsPage', () => {
     expect(prop(dialog, 'error')).toMatchObject({ code: 'kitchen.station_in_use' });
   });
 
+  it('sorts the routing on the server by what is routed, its kind or its station', async () => {
+    const s = await setup();
+    await s.show([GRILL], [BURGER]);
+    const columns = prop(s.routing(), 'columns') as Array<{ key: string; sortable?: boolean }>;
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['target_name', 'kind', 'station_name']);
+    expect(s.params('kitchen.routing.list')).toEqual([{ sort: 'kind', limit: 50, offset: 0 }]);
+    s.routing().vm.$emit('sortChange', { sort: 'station_name', dir: 'desc' });
+    await settle();
+    await s.reopen();
+    expect(s.params('kitchen.routing.list')).toEqual([{ sort: '-station_name', limit: 50, offset: 0 }]);
+    expect([prop(s.routing(), 'sort'), prop(s.routing(), 'sortDir')]).toEqual(['station_name', 'desc']);
+  });
+
   it('removes a route', async () => {
     const s = await setup();
     await s.show([GRILL], [BURGER, route('c1', { kind: 'category', target_name: 'Drinks' })]);

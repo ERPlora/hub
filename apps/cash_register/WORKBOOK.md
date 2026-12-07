@@ -935,7 +935,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   el resumen del detalle, su papel y la ventana de cierre pintan `summary.app_lines` tal como llegan
   (`appLineItems` de `frontend/lib/summary.ts`, con `FigureList.vue`), y cada fila de `cash_register.movement.list`
   trae `app_name`, el nombre de la app en el idioma de quien lee, que la tabla enseña como su tipo. Los tipos de
-  `app`, `app_name` y `app_lines` están en `frontend/operations/app-lines.d.ts`.
+  `app`, `app_name` y `app_lines` están en `frontend/operations/app-lines.ts`.
 - **El cierre por el asistente** (F09; PLAN §30): la
   descripción de `session.close` le pide leer antes `session.closing_summary` con el mismo contado,
   decir su resumen y cerrar nombrando la sesión por el número que dio (así nunca cierra otra que se

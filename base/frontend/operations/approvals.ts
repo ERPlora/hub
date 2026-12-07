@@ -1,8 +1,6 @@
 // Types of base/schemas/approvals.py for the SDK (`useLive`, `useCommand`, `client.api.call`), written by
 // hand: keep them in step with it and with `frontend/generated/operations.json`.
 
-type NoInput = Record<string, never>;
-
 /** How an action of the record was let through: a manager's PIN or badge, or the role of whoever did it. */
 export type ApprovalWay = 'pin' | 'badge' | 'role';
 
@@ -34,6 +32,24 @@ export interface ApprovalExportQuery {
   operation?: string;
   way?: string;
   used?: string;
+}
+
+/** The columns `base.approval.list` sorts by. */
+export type ApprovalSort = 'at' | 'approved_by' | 'requested_by' | 'way' | 'used';
+
+/** `base.ApprovalListIn`: a page of the record, with the export's search and filters. */
+export interface ApprovalListQuery extends ApprovalExportQuery {
+  sort?: ApprovalSort;
+  dir?: 'asc' | 'desc';
+  limit?: number;
+  offset?: number;
+}
+
+/** `base.ApprovalListOut`: a page of the record, how many the search and filters keep, and each action once. */
+export interface ApprovalPage {
+  approvals: ApprovalRow[];
+  total: number;
+  actions: { operation: string; label: string }[];
 }
 
 /** `base.ApprovalExportOut`: the CSV the server wrote. */
@@ -69,7 +85,7 @@ export interface ApprovalPass {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    'base.approval.list': { input: NoInput; output: { approvals: ApprovalRow[] } };
+    'base.approval.list': { input: ApprovalListQuery; output: ApprovalPage };
     'base.approval.approvers': { input: { operation: string }; output: { people: Approver[]; pin_length: number } };
     'base.approval.export': { input: ApprovalExportQuery; output: ApprovalExport };
     'base.approval.approve': { input: ApprovalInput; output: ApprovalPass };

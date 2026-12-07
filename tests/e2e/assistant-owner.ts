@@ -3,6 +3,7 @@
 // up. It goes through OpenRouter (`QA_OWNER_MODEL`, Sonnet by default) with the least randomness the API allows; the key
 // is read from QA_OPENROUTER_API_KEY and never written anywhere. Its tokens and cost are kept apart from the
 // assistant's. Pure but for the fetch it is given, so Vitest proves it (assistant-owner.test.ts).
+import { askWithRetry, type CallDeps, type Completion } from './assistant-openrouter.ts';
 import type { Scenario } from './assistant-scenario.ts';
 
 export const OWNER_DEFAULT = 'anthropic/claude-sonnet-5.5';
@@ -36,12 +37,8 @@ export interface OwnerReply {
   costUsd: number | null;
 }
 
-export interface OwnerDeps {
-  fetcher: (url: string, init: RequestInit) => Promise<Response>;
+export interface OwnerDeps extends CallDeps {
   choice: OwnerChoice;
-  key: string;
-  /** How long the owner's model may take to answer (2 minutes by default). */
-  timeoutMs?: number;
 }
 
 type Env = Record<string, string | undefined>;
@@ -105,12 +102,6 @@ export function ownerRequest(choice: OwnerChoice, scenario: Scenario, transcript
   };
 }
 
-interface Completion {
-  choices?: { message?: { content?: string } }[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
-  error?: { message?: string };
-}
-
 /** The owner's reply from the API's answer: what it says, or how it ends, and what it spent. */
 export function parseOwnerReply(answer: Completion): OwnerReply {
   if (answer.error) throw new Error(`the owner's model failed: ${answer.error.message ?? JSON.stringify(answer.error)}`);
@@ -129,35 +120,10 @@ export function parseOwnerReply(answer: Completion): OwnerReply {
   };
 }
 
-async function completion(deps: OwnerDeps, request: ReturnType<typeof ownerRequest>): Promise<Completion> {
-  const response = await deps.fetcher(request.url, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${deps.key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(request.body),
-    signal: AbortSignal.timeout(deps.timeoutMs ?? 120_000),
-  });
-  const body = await response.text();
-  if (!response.ok) throw new Error(`the owner's model answered ${response.status}: ${body.slice(0, 300)}`);
-  return JSON.parse(body) as Completion;
-}
-
-type Spent = Pick<OwnerReply, 'tokensIn' | 'tokensOut' | 'costUsd'>;
-
-const added = (spent: Spent, answer: Completion): Spent => ({
-  tokensIn: spent.tokensIn + (answer.usage?.prompt_tokens ?? 0),
-  tokensOut: spent.tokensOut + (answer.usage?.completion_tokens ?? 0),
-  costUsd: spent.costUsd === null || typeof answer.usage?.cost !== 'number' ? null : spent.costUsd + answer.usage.cost,
-});
-
 /** Asks the owner's model for its next message, once more if it says nothing; what both asks spent is counted. A
  *  failure says the status and what the API said, never the key. */
 export async function askOwner(deps: OwnerDeps, scenario: Scenario, transcript: Exchange[]): Promise<OwnerReply> {
   const request = ownerRequest(deps.choice, scenario, transcript);
-  let spent: Spent = { tokensIn: 0, tokensOut: 0, costUsd: 0 };
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const answer = await completion(deps, request);
-    spent = added(spent, answer);
-    if (answer.error || answer.choices?.[0]?.message?.content?.trim()) return { ...parseOwnerReply(answer), ...spent };
-  }
-  throw new Error('the owner\'s model said nothing, twice');
+  const { value, spent } = await askWithRetry(deps, request, parseOwnerReply);
+  return { ...value, ...spent };
 }

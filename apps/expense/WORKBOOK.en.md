@@ -61,9 +61,10 @@ The app's figures: "To review", "No invoice data", "Pending payment" and "Expens
 opens the list with those expenses; the first three, on "All dates".
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:b4a7df16e625 -->
+<!-- from WORKBOOK.md sha256:c69b53c5c66f -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
-("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); while a
+("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
+Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
 document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and
 the rest shows when the row is opened; with more width the status, the date and the payment come in first.
 Above it, the period: Month, Quarter, Half-year, Year
@@ -85,8 +86,8 @@ Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (
 answer or the messages ran out) and opening the document.
 
 ### Suppliers
-<!-- from WORKBOOK.md sha256:f042d5f01135 -->
-The list of suppliers (name, tax ID and how many expenses they have) and their card, where the name and
+<!-- from WORKBOOK.md sha256:76fb1fa5457f -->
+The list of suppliers (name, tax ID and how many expenses they have, each column sorting it) and their card, where the name and
 the tax ID are changed. A supplier is born when its first expense is confirmed.
 
 ### Balance

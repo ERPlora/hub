@@ -8,7 +8,11 @@ export interface LogListIn extends PageIn {
   ticket_id?: string;
   date_from?: string;
   date_to?: string;
+  sort?: LogSort;
 }
+
+/** The orders `kitchen.log.list` takes; a leading «-» reverses one. */
+export type LogSort = 'created_at' | '-created_at' | 'action' | '-action';
 
 export interface LogOut {
   id: string;

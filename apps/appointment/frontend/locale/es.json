@@ -7,7 +7,6 @@
     "loading": "Cargando…",
     "retry": "Reintentar",
     "noPermission": "No tienes permiso",
-    "noResults": "Sin resultados",
     "live": {
       "reconnecting": "Reconectando…",
       "appInactive": "Esta app no está activa en este negocio"
@@ -92,6 +91,8 @@
       "notLinked": "Tu cuenta no está vinculada a ninguna ficha de Personal: no hay agenda tuya que enseñar.",
       "slot": "Reservar con {staff} a las {time}",
       "moved": "Cita movida.",
+      "resized": "Duración cambiada.",
+      "resize": "Arrastra para cambiar la duración",
       "moveError": "No se ha podido mover la cita.",
       "notMovable": "Esta cita ya no se puede mover (su estado es final).",
       "label": "Agenda del {date}",
@@ -120,6 +121,8 @@
       "save": "Guardar cambios",
       "pastNotice": "Esta cita empieza en el pasado. Se guardará a esa hora.",
       "hint": "Cambia la hora, los servicios o el profesional. La clienta no cambia.",
+      "allergies": "Alergias: {text}",
+      "allergiesError": "No se pudieron cargar las alergias de la clienta.",
       "staffNotForService": "El profesional que habías elegido no hace estos servicios: elige uno de los que los hacen.",
       "servicesLoading": "Cargando servicios…",
       "servicesError": "No se han podido cargar los servicios.",
@@ -212,6 +215,7 @@
     "series": {
       "search": "Buscar cliente o servicio…",
       "empty": "Todavía no hay citas periódicas.",
+      "noMatches": "Ninguna cita periódica coincide con la búsqueda.",
       "loadError": "No se han podido cargar las citas periódicas.",
       "add": "Nueva cita periódica",
       "entity": {

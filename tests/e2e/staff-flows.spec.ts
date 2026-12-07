@@ -27,7 +27,8 @@ async function threeShots(page: Page, key: string, target: () => Locator, alsoAs
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     const seen = target();
-    // A list turns its rows into cards on a phone: what was there is painted again, so it retries.
+    // A new size lays the list out again (its columns go to or come back from under the row): what was there is
+    // painted again, so it retries.
     await expect(async () => {
       await seen.scrollIntoViewIfNeeded({ timeout: 2000 });
       await expect(seen).toBeInViewport({ timeout: 1000 });

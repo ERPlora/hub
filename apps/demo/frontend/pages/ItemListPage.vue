@@ -1,63 +1,40 @@
 <script setup lang="ts">
 // Demo items (DEMO-F01, F05, F06): the live list of `demo.item.list` in a server-side DataTable —
-// search, status filter (behind the table's funnel), page and page size are the server's — with
+// search, status filter (behind the table's funnel), sort, page and page size are the server's — with
 // every state of the screen, the «Updated» column (shared formatter) and, for whoever can manage,
 // the live figures above it.
 // Nothing here refetches: a write anywhere in this business re-runs the queries on the server and
-// the new results arrive through the stream. A phone grows ONE live window from the
-// first row at the end of their scroll (a bigger `limit`, `offset` 0), so every row on screen stays
-// live; a desk list pages one page at a time. That window never passes the server's longest page (`PAGE_MAX`): past it a phone
-// pages too (`maxWindow`).
+// the new results arrive through the stream. The table's state is the shared `useServerPage`: a phone grows one live
+// window from the first row at the end of the list, never past the server's longest page.
 import { DataTable, EmptyState, formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonBadge } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemStats from '../components/ItemStats.vue';
+import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
+import { useServerPage } from '../../../../base/frontend/lib/server-page';
 
 type Row = OutputOf<'demo.item.list'>['rows'][number];
-/** «All» is no `status` at all. */
-type StatusFilter = NonNullable<InputOf<'demo.item.list'>['status']> | 'all';
+type Sort = NonNullable<InputOf<'demo.item.list'>['sort']>;
 
 const PAGE_SIZES = [10, 25, 50, 100];
-/** The most rows one page of `demo.item.list` holds (`ItemListIn.limit`, 100): past it a phone pages (`maxWindow`). */
-const PAGE_MAX = 100;
 
 const router = useRouter();
 const session = useSession();
 const canManage = computed(() => session.can('demo.manage'));
 
-const search = ref('');
-const statusFilter = ref<StatusFilter>('all');
-/** 0-based, as the table counts. */
-const page = ref(0);
-const pageSize = ref(50);
-/** Pages the live window holds from `page` on: 1 for a desk list; each end of a phone's scroll adds one. */
-const windowPages = ref(1);
-
-/** Shows `n` alone (the desk pager, a new search or page size, a crossed breakpoint). */
-function goToPage(n: number): void {
-  page.value = n;
-  windowPages.value = 1;
-}
-/** `v-model:search` of the table: a new search starts from the first page. */
-const query = computed({
-  get: () => search.value,
-  set: (value: string) => {
-    search.value = value;
-    goToPage(0);
-  },
+const table = useServerPage<Sort>({ sort: 'updated_at', dir: 'desc' });
+/** The status filter lives behind the table's funnel (the `status` column's filter); one the query does not know is
+ *  «All». */
+const statusFilter = computed(() => {
+  const chosen = table.filters.value.status;
+  return chosen === 'open' || chosen === 'done' ? chosen : undefined;
 });
-/** The status filter lives behind the table's funnel (`filterable`, the `status` column's filter). */
-const tableFilters = computed((): Record<string, string> => (statusFilter.value === 'all' ? {} : { status: statusFilter.value }));
-/** A new filter starts from the first page, as a search does; a status the query does not know is «All». */
-function onFilters(filters: Record<string, string>): void {
-  statusFilter.value = filters.status === 'open' || filters.status === 'done' ? filters.status : 'all';
-  goToPage(0);
-}
-const filtered = computed(() => search.value.trim() !== '' || statusFilter.value !== 'all');
+const tableFilters = computed((): Record<string, string> => (statusFilter.value ? { status: statusFilter.value } : {}));
+const filtered = computed(() => table.words.value !== '' || statusFilter.value !== undefined);
 
 const {
   data: result,
@@ -65,25 +42,15 @@ const {
   error,
   refresh,
 } = useLive('demo.item.list', () => ({
-  search: search.value.trim() || undefined,
-  status: statusFilter.value === 'all' ? undefined : statusFilter.value,
-  limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
-  offset: page.value * pageSize.value,
+  ...(table.words.value ? { search: table.words.value } : {}),
+  ...(statusFilter.value ? { status: statusFilter.value } : {}),
+  sort: table.sort.value,
+  dir: table.dir.value,
+  ...table.window.value,
 }));
+stepBackWhenEmptied(result, table.pageSize, table.goToPage);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
-
-// A page emptied by deletions elsewhere steps back to the last page that still has rows.
-watch(result, (now) => {
-  if (now && now.rows.length === 0 && now.total > 0 && now.offset >= now.total) {
-    goToPage(Math.ceil(now.total / pageSize.value) - 1);
-  }
-});
-
-function setPageSize(size: number): void {
-  pageSize.value = size;
-  goToPage(0);
-}
 
 const open = (row: Row) => router.push(`/demo/items/${row.id}`);
 </script>
@@ -112,7 +79,7 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
     <template v-else>
       <ItemStats v-if="canManage" />
       <DataTable
-        v-model:search="query"
+        v-model:search="table.search.value"
         testid="demo-items"
         server-side
         searchable
@@ -121,21 +88,24 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         row-clickable
         :rows="result?.rows ?? []"
         :total="result?.total ?? 0"
-        :page="page"
-        :page-size="pageSize"
+        :page="table.page.value"
+        :page-size="table.pageSize.value"
         :page-size-options="PAGE_SIZES"
-        :max-window="PAGE_MAX"
+        :max-window="table.max"
+        :sort="table.sort.value"
+        :sort-dir="table.dir.value"
         :loading="status === 'loading'"
         :error="status === 'error' ? error?.message : undefined"
         :addable="canManage"
         :search-placeholder="$t('demo.items.search')"
         :labels="{ add: $t('demo.items.new'), loadError: $t('demo.items.loadError'), retry: $t('demo.live.retry') }"
         :columns="[
-          { key: 'name', label: $t('demo.items.columns.name'), cell: 'name' },
+          { key: 'name', label: $t('demo.items.columns.name'), cell: 'name', sortable: true },
           {
             key: 'status',
             label: $t('demo.items.columns.status'),
             cell: 'status',
+            sortable: true,
             filter: {
               type: 'select',
               options: [
@@ -144,16 +114,17 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
               ],
             },
           },
-          { key: 'line_count', label: $t('demo.items.columns.lines'), cell: 'lines' },
-          { key: 'updated_at', label: $t('demo.items.columns.updated'), cell: 'updated' },
+          { key: 'line_count', label: $t('demo.items.columns.lines'), cell: 'lines', sortable: true },
+          { key: 'updated_at', label: $t('demo.items.columns.updated'), cell: 'updated', sortable: true },
         ]"
-        @page-change="goToPage"
-        @load-more="windowPages += 1"
-        @page-size-change="setPageSize"
+        @page-change="table.goToPage"
+        @load-more="table.loadMore"
+        @page-size-change="table.setPageSize"
+        @sort-change="table.setSort"
         @row-click="open"
         @add="router.push('/demo/items/new')"
         @retry="refresh()"
-        @filters-change="onFilters"
+        @filters-change="table.setFilters"
       >
         <template #name="{ row }">
           <span

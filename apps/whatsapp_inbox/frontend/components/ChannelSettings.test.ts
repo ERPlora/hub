@@ -11,7 +11,7 @@ describe('ChannelSettings', () => {
     const m = await mountInbox(ChannelSettings, { path: '/whatsapp_inbox/settings' });
     await m.live();
     expect(m.params('whatsapp_inbox.channel.get')).toEqual([{}]);
-    expect(m.params('whatsapp_inbox.template.list')).toEqual([{ limit: 50, offset: 0 }]);
+    expect(m.params('whatsapp_inbox.template.list')).toEqual([{ sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
     await m.result('whatsapp_inbox.channel.get', {
       status: 'not_connected',
       phone_number: '',

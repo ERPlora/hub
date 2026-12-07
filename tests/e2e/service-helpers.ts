@@ -8,6 +8,7 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page } fr
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
+import { expectRowShows } from './opened-row';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -80,24 +81,25 @@ export async function pick(page: Page, testid: string, query: string, text: stri
  * measuring its box, a frame or more after a resize or new rows (`DataTable`), so what the row showed a moment ago
  * is not what the click finds: the click goes to whichever of the two the row shows when it lands, and the entry is
  * looked for in «⋮» only when that is where it landed. Deciding first and clicking after waited for an «Edit» the table
- * had folded meanwhile until the test's time ran out (hub#1279; service-helpers.spec.ts). It is the one every spec of the
+ * had folded meanwhile until the test's time ran out (service-helpers.spec.ts). It is the one every spec of the
  * e2e takes, with its table's hook prefix (`inventory-products`, `tax-rules`, `members`…): nineteen copies of the old
- * one hung the same way, and row-action.test.ts keeps a second one from coming back (hub#1302).
+ * one hung the same way, and row-action.test.ts keeps a second one from coming back. A table inside a sheet
+ * passes the sheet as `within`: the page on screen does not hold its overlays.
  */
-export async function rowAction(page: Page, table: string, id: string, action: string): Promise<void> {
+export async function rowAction(page: Page, table: string, id: string, action: string, within: Locator = shown(page)): Promise<void> {
   const { hook, menuHook } = rowHooks(table, id, action);
-  const landed = await clickLanding(page, shown(page).locator(`[data-testid=${hook}]`).or(shown(page).locator(`[data-testid=${menuHook}]`)).first());
+  const landed = await clickLanding(page, within.locator(`[data-testid=${hook}]`).or(within.locator(`[data-testid=${menuHook}]`)).first());
   if (landed === hook) return;
   if (landed !== menuHook) throw new Error(`rowAction ${hook}: the click landed on ${landed ?? 'nothing'}, neither the button nor «⋮»`);
   await page.locator(`ion-popover [data-testid=${hook}]`).click();
 }
 
 /** `table`'s row `id` offers `action`: its button, or an entry of its «⋮» (a row shows two buttons at most), which is
- *  opened to look and closed again. */
-export async function offersRowAction(page: Page, table: string, id: string, action: string): Promise<boolean> {
+ *  opened to look and closed again. A table inside a sheet passes the sheet as `within`. */
+export async function offersRowAction(page: Page, table: string, id: string, action: string, within: Locator = shown(page)): Promise<boolean> {
   const { hook, menuHook } = rowHooks(table, id, action);
-  if (await shown(page).locator(`[data-testid=${hook}]:visible`).count()) return true;
-  const menu = shown(page).locator(`[data-testid=${menuHook}]:visible`).first();
+  if (await within.locator(`[data-testid=${hook}]:visible`).count()) return true;
+  const menu = within.locator(`[data-testid=${menuHook}]:visible`).first();
   if (!(await menu.count())) return false;
   await menu.click();
   const popover = page.locator('ion-popover.data-table__row-menu').last();
@@ -243,7 +245,7 @@ export async function voucherWithNoCustomer(page: Page, context: BrowserContext,
   await post(context, '/customer/customers/delete', { id: customerId }, 200);
   await shown(page).locator('[data-testid=service-packages-orphans-open]').click();
   const orphans = page.locator('ion-modal[data-testid=service-orphans]');
-  await expect(orphans.locator(`[data-testid=service-orphans-row-${voucherId}]`)).toContainText(`Customer reference: ${customerId}`);
-  await expect(orphans.locator(`[data-testid=service-orphans-row-${voucherId}]`)).toContainText('5 sessions left');
+  await expectRowShows(page, 'service-orphans', voucherId, customerId, orphans);
+  await expectRowShows(page, 'service-orphans', voucherId, '5 sessions left', orphans);
   return orphans;
 }

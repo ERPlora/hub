@@ -13,6 +13,7 @@ one already under way is read once it ends, gone, as one deleted before (a 422 o
 # lists them, and the helpers follow.
 from . import (
     on_sale as on_sale,
+    publishing as publishing,
     menus as menus,
     courses as courses,
     choices as choices,

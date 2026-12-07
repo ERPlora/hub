@@ -188,9 +188,10 @@ to «No station».". Loading: the skeleton. Error: the table's, with retry; each
 its dialog. The actions only show to whoever can manage stations (manager, administrator, owner).
 
 ### History
-<!-- from WORKBOOK.md sha256:6757be72879f -->
+<!-- from WORKBOOK.md sha256:4f37fd6b4274 -->
 What has happened in the kitchen, latest first: what was done, on which ticket and with which dish, who and when.
-Search by the ticket's number or by words of its notes, and filter by action ("Received", "Ready", "Cancelled"…).
+Search by the ticket's number or by words of its notes, filter by action ("Received", "Ready", "Cancelled"…) and sort
+by action or by when.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:b5f628f3cab3 -->

@@ -44,6 +44,13 @@ def test_a_menu_has_a_uuid7_key_and_the_old_defaults():
     assert str(combo) == "Menu of the day"
 
 
+def test_a_menu_is_born_off_the_menus_public_page():
+    """COMBO-F16: publishing a menu online is the business's own gesture, menu by menu."""
+    combo = make_combo()
+    combo.refresh_from_db()
+    assert combo.is_published is False
+
+
 def test_the_two_ways_a_menu_is_sold():
     assert [value for value, _ in Combo.SupplyKind.choices] == ["service", "goods"]
 

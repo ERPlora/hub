@@ -14,6 +14,7 @@ import routes from './routes';
 // this file does not stub.
 vi.mock('./pages/MenusPage.vue', () => ({ default: { name: 'MenusPage' } }));
 vi.mock('./pages/MenuBuilderPage.vue', () => ({ default: { name: 'MenuBuilderPage' } }));
+vi.mock('./pages/PublicMenuPage.vue', () => ({ default: { name: 'PublicMenuPage' } }));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -23,17 +24,22 @@ async function load(r: RouteRecordRaw): Promise<RouteComponent> {
 }
 
 describe('combo routes.ts', () => {
-  it('maps Menus and the builder of one menu (its id as a prop), both behind a session', () => {
+  it('maps Menus and the builder of one menu (its id as a prop) behind a session, and the menus\' public page without one', () => {
     expect(routes.map((r) => [r.path, r.meta?.auth, Boolean(r.props)])).toEqual([
       ['/combo/menus', true, false],
       ['/combo/menus/:id', true, true],
+      ['/p/:slug/menu', false, false],
     ]);
+  });
+
+  it('paints the public page without the app\'s frame: a visitor has no menu nor top bar', () => {
+    expect(routes.find((r) => r.path === '/p/:slug/menu')?.meta).toEqual({ auth: false, chrome: false });
   });
 
   it('loads each page on demand (one chunk per page), not at boot', async () => {
     for (const r of routes) expect(typeof r.component).toBe('function');
     const pages = await Promise.all(routes.map(load));
-    expect(pages).toEqual([{ name: 'MenusPage' }, { name: 'MenuBuilderPage' }]);
+    expect(pages).toEqual([{ name: 'MenusPage' }, { name: 'MenuBuilderPage' }, { name: 'PublicMenuPage' }]);
   });
 
   it('imports types only: Vite hoists the eager glob of main.ts above the shell boot hooks', () => {

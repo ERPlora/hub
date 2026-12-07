@@ -2,7 +2,7 @@
 // server's. The payment lists take the sort as one value (`name`, `-price`: a leading «-» sorts
 // descending); the DataTable speaks column + direction, so both are kept here. Anything that changes
 // WHICH rows there are (a search, a filter, a sort, a page size) starts again from the first page. On
-// a phone «Load more» grows the rows from the first one, so every row on screen stays live; a desk
+// a phone the end of the list grows the rows from the first one, so every row on screen stays live; a desk
 // pages one page at a time. The server never gives more than 100 rows at once (`PageIn`, 422 above),
 // so the rows on screen are cut into `windows` of at most 100, each its own live subscription
 // (`useLiveList`); `params` is the first window, which is the whole page on a desk.
@@ -51,7 +51,7 @@ export function useServerTable(options: ServerTableOptions) {
   /** 0-based, as the DataTable counts. */
   const page = ref(0);
   const pageSize = ref(options.pageSize ?? 50);
-  /** Pages the live window holds from `page` on: 1 on a desk; each «Load more» on a phone adds one. */
+  /** Pages the live window holds from `page` on: 1 on a desk; each end of the list reached on a phone adds one. */
   const windowPages = ref(1);
   const sort = ref(options.sort.replace(/^-/, ''));
   const dir = ref<SortDir>(options.sort.startsWith('-') ? 'desc' : 'asc');

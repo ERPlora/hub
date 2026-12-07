@@ -15,7 +15,7 @@ Sigue abierto el panel lateral, en «Fuera por ahora» (`## 6` de `archive/migra
 ## Hechas
 
 - Los filtros por columna de Servicios y de Bonos y paquetes van tras el botón «Filtros» del `DataTable`
-  (`filterable`), como en el producto actual, y en su panel cada rango dice su columna (hub#107).
+  (el `filter` de cada columna), como en el producto actual, y en su panel cada rango dice su columna (hub#107).
 - Los iconos del producto actual, registrados en `ION_ICONS` (FIX-UI-SHELL-ICONS-SERVICE-TASK):
   `ion:briefcase-outline` en el módulo, el menú y la pestaña **Servicios** (y en sus tarjetas y su lista
   vacía), `ion:gift-outline` en **Bonos y paquetes**, `ion:archive-outline` en **Archivar** y la estrella de

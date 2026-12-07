@@ -67,6 +67,27 @@ def test_the_list_searches_by_a_piece_of_the_title_and_pages():
     assert (len(page.rows), page.total, page.limit, page.offset) == (1, 3, 1, 1)
 
 
+def test_the_list_sorts_by_the_title_or_the_last_change_both_ways(ana):
+    for title in ("b Staff", "A Sales", "c Cafes"):
+        saved(title)
+    calculated(Report.objects.get(title="A Sales"), ana.person)
+    Report.objects.filter(title="A Sales").update(updated_at=NOW)
+
+    def titles(sort: str) -> list[str]:
+        return [row.title for row in run("reports.report.list", {"sort": sort}).rows]
+
+    assert titles("title") == ["A Sales", "b Staff", "c Cafes"]
+    assert titles("-title") == ["c Cafes", "b Staff", "A Sales"]
+    assert titles("-updated_at")[0] == titles("updated_at")[-1]
+    assert titles("updated_at") == list(reversed(titles("-updated_at")))
+    assert run("reports.report.list", {}).rows[0].title == titles("-updated_at")[0]
+
+
+def test_the_list_sorts_only_by_what_it_offers():
+    with pytest.raises(ValueError):
+        run("reports.report.list", {"sort": "saved_by__name"})
+
+
 # A report with its blocks
 
 

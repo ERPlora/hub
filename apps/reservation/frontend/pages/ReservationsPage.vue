@@ -287,7 +287,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       </template>
       <template #status="{ row }">
         <!-- One box (not a span: the cell cuts its spans to one line), so a cancelled one's reason runs on after the
-             pill, a space apart, and wraps under it, in the list as in the card. -->
+             pill, a space apart, and wraps under it. -->
         <div>
           <StatusPill
             size="sm"

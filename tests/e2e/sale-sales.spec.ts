@@ -117,7 +117,7 @@ test('SALE-F28 and F29: the history lists the sales, finds one by number and sho
   await expect(receipt).toBeHidden();
 });
 
-/** A desk, a tablet upright and a small phone (cards): where the split sale's methods are checked whole. */
+/** A desk, a tablet upright and a small phone: where the split sale's methods are checked whole. */
 const ROW_VIEWPORTS = [
   { label: '1440', width: 1440, height: 900 },
   { label: '820', width: 820, height: 1180 },

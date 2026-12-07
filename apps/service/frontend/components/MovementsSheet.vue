@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// SERVICE-F19 «Ver los movimientos de un bono»: «Voucher movements — {package}» follows
-// `service.movement.list` live, the most recent first, 20 at a time: each session with its step (Held at
-// the till, Delivered, Released, Expired, Given back by a refund or a void: its service, or «No service on
-// the line»), each Courtesy and Correction (what moved, who and why), with the date, the customer (their
-// reference when the card is gone), the professional who did a session when it was known and the sale by its number.
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+// SERVICE-F19 «Ver los movimientos de un bono»: «Voucher movements — {package}» lists `service.movement.list` live in
+// a server-side table, the most recent first: each session with its step and its service, and each courtesy and
+// correction with what moved, who and why.
+import { DataTable, type DataTableColumn, EmptyState, StatusPill } from '@erplora/ui/components';
+import { computed } from 'vue';
 
-import { useSheetList } from '../composables/useSheetList';
+import { useLiveList } from '../composables/useLiveList';
+import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, sessionsAndDays } from '../lib/format';
 import type { MovementKind, MovementOut } from '../operations/movements';
@@ -30,7 +30,10 @@ const SESSION: readonly MovementKind[] = ['held', 'consumed', 'released', 'expir
 
 const t = useT();
 const locale = useLocale();
-const list = useSheetList('service.movement.list', () => ({ package_id: props.pkg.id }));
+
+const table = useServerTable({ sort: '-at' });
+const { data: result, status, error, refresh } = useLiveList('service.movement.list', () => ({ package_id: props.pkg.id }), () => table.windows.value);
+table.followResult(result);
 
 function what(movement: MovementOut): string {
   if (SESSION.includes(movement.kind)) return movement.service_name ?? t('service.movements.noService');
@@ -45,6 +48,16 @@ function who(movement: MovementOut): string {
   const key = movement.kind === 'corrected' ? 'service.movements.correctedBy' : 'service.movements.givenBy';
   return `${t(key, { who: movement.actor })} — ${movement.reason}`;
 }
+
+const columns = computed<DataTableColumn<MovementOut>[]>(() => [
+  { key: 'at', label: t('service.movements.columns.date'), minWidth: '6.5rem', format: (_, row) => formatDate(row.at, locale.value) },
+  { key: 'kind', label: t('service.movements.columns.movement'), priority: 1, cell: 'kind' },
+  { key: 'what', label: t('service.movements.columns.detail'), priority: 2, minWidth: '8rem', cell: 'what' },
+  { key: 'customer', label: t('service.movements.columns.customer'), priority: 3, minWidth: '9rem', cell: 'customer' },
+  { key: 'who', label: t('service.movements.columns.who'), priority: 4, minWidth: '11rem', cell: 'who' },
+  { key: 'member_name', label: t('service.movements.columns.professional'), priority: 5, minWidth: '9rem', cell: 'member' },
+  { key: 'sale_number', label: t('service.movements.columns.sale'), priority: 6, format: (_, row) => row.sale_number ?? '' },
+]);
 </script>
 
 <template>
@@ -52,90 +65,50 @@ function who(movement: MovementOut): string {
     v-model:open="open"
     testid="service-movements"
     :title="`${t('service.movements.title')} — ${pkg.name}`"
-    :hint="t('service.movements.hint')"
-    :shown="list.rows.value.length"
-    :total="list.total.value"
-    @more="list.loadMore"
   >
-    <InlineFeedback
-      v-if="list.status.value === 'error'"
-      tone="danger"
-      data-testid="service-movements-error"
-      :heading="t('service.movements.error')"
+    <DataTable
+      testid="service-movements"
+      server-side
+      :rows="result?.rows ?? []"
+      :total="result?.total ?? 0"
+      :page="table.page.value"
+      :page-size="table.pageSize.value"
+      :entity-label="{ one: t('service.movements.entity.one'), many: t('service.movements.entity.many') }"
+      :loading="status === 'loading'"
+      :error="status === 'error' ? error?.message || t('service.movements.error') : undefined"
+      :labels="{ loadError: t('service.movements.error'), retry: t('service.live.retry') }"
+      :columns="columns"
+      @page-change="table.goToPage"
+      @load-more="table.loadMore"
+      @page-size-change="table.setPageSize"
+      @retry="refresh()"
     >
-      {{ list.error.value?.message }}
-    </InlineFeedback>
-    <p
-      v-if="list.data.value === undefined && list.status.value !== 'error'"
-      data-testid="service-movements-loading"
-    >
-      {{ t('service.loading') }}
-    </p>
-    <p
-      v-else-if="list.data.value && list.rows.value.length === 0"
-      data-testid="service-movements-empty"
-    >
-      {{ t('service.movements.empty') }}
-    </p>
-    <ul class="service-sheet-list">
-      <li
-        v-for="movement in list.rows.value"
-        :key="movement.id"
-        class="service-sheet-list__row"
-        :data-testid="`service-movements-row-${movement.id}`"
-      >
-        <div class="service-sheet-list__head">
-          <StatusPill
-            size="sm"
-            :tone="TONE[movement.kind]"
-            :label="t(`service.movements.kind.${movement.kind}`)"
-          />
-          <strong>{{ what(movement) }}</strong>
-          <span>{{ formatDate(movement.at, locale) }}</span>
-        </div>
-        <div class="service-sheet-list__line">
-          {{ t('service.movements.customer', { name: movement.customer_name ?? movement.customer_id }) }}
-          <template v-if="movement.member_name">
-            · {{ t('service.movements.professional', { name: movement.member_name }) }}
-          </template>
-          <template v-if="movement.sale_number">
-            · {{ t('service.movements.sale', { number: movement.sale_number }) }}
-          </template>
-        </div>
-        <div
-          v-if="who(movement)"
-          class="service-sheet-list__line"
-        >
-          {{ who(movement) }}
-        </div>
-      </li>
-    </ul>
+      <template #kind="{ row }">
+        <StatusPill
+          size="sm"
+          :tone="TONE[row.kind]"
+          :label="t(`service.movements.kind.${row.kind}`)"
+        />
+      </template>
+      <template #what="{ row }">
+        <span>{{ what(row) }}</span>
+      </template>
+      <template #customer="{ row }">
+        <span>{{ row.customer_name ?? row.customer_id }}</span>
+      </template>
+      <template #who="{ row }">
+        <span>{{ who(row) }}</span>
+      </template>
+      <template #member="{ row }">
+        <span>{{ row.member_name ?? '' }}</span>
+      </template>
+      <template #empty>
+        <EmptyState
+          data-testid="service-movements-empty"
+          icon="time-outline"
+          :heading="t('service.movements.empty')"
+        />
+      </template>
+    </DataTable>
   </SheetModal>
 </template>
-
-<style scoped>
-.service-sheet-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.service-sheet-list__row {
-  display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--ion-border-color, #e5e3dd);
-  border-radius: 10px;
-}
-.service-sheet-list__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.service-sheet-list__line {
-  font-size: 0.88rem;
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-</style>

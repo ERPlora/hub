@@ -219,7 +219,7 @@ check("select runs scripts/affected_tests.py with test.yml's base into the step'
       and (select_step.get("env") or {}).get("AFFECTED_BASE") == "${{ inputs.affected-base }}"
       and select_run[6:] == [">>", '"$GITHUB_OUTPUT"'])
 whole_suite = select_run[5] if len(select_run) > 5 and select_run[4] == "--shards" else ""
-check("the whole suite runs in at least 2 shards", whole_suite.isdigit() and int(whole_suite) >= 2)
+check("the whole suite runs in at least 4 shards, so none nears the 20-minute warning", whole_suite.isdigit() and int(whole_suite) >= 4)
 check("select hands on the step's paths, shards and whether the branch reaches the frontend",
       select_job.get("outputs") == {name: f"${{{{ steps.{select_step.get('id')}.outputs.{name} }}}}"
                                     for name in ("paths", "shards", "frontend")})

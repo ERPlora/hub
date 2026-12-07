@@ -27,6 +27,24 @@ def test_the_list_is_newest_first_a_page_at_a_time():
     assert [row.id for row in listed(limit=1, offset=1).rows] == [first.id]
 
 
+def test_the_list_sorts_by_the_column_asked_both_ways_over_every_page():
+    reading = make_expense(file_name="scan.pdf", status="reading", total=300, issue_date=None)
+    bar = make_expense(supplier_name="bar Pepe", number="B-2", total=1200, issue_date=dt.date(2026, 11, 2), paid=True)
+    acme = make_expense(supplier_name="Acme", number="A-9", total=500, issue_date=dt.date(2026, 11, 5), status="confirmed")
+
+    def ids(**params) -> list:
+        return [row.id for row in listed(**params).rows]
+
+    assert ids(sort="supplier_name", dir="asc") == [acme.id, bar.id, reading.id]
+    assert ids(sort="supplier_name", dir="desc", limit=1) == [reading.id]
+    assert ids(sort="total", dir="desc") == [bar.id, acme.id, reading.id]
+    assert ids(sort="issue_date", dir="asc") == [bar.id, acme.id, reading.id]
+    assert ids(sort="issue_date", dir="desc") == [acme.id, bar.id, reading.id]
+    assert ids(sort="number", dir="asc")[0] == reading.id
+    assert ids(sort="status", dir="asc") == [acme.id, reading.id, bar.id]
+    assert ids(sort="paid", dir="desc")[0] == bar.id
+
+
 def test_each_row_carries_its_base_and_vat_summed_from_its_tax_lines():
     split = make_expense(lines=[(10000, "21.00", 2100), (5000, "10.00", 500)])
     without_lines = make_expense()

@@ -28,7 +28,13 @@ from apps.inventory.models import (
     Settings,
     StockMovement,
 )
-from apps.inventory.schemas.categories import CategoryIn, CategoryOut, CategoryPatchIn
+from apps.inventory.schemas.categories import (
+    CategoryIn,
+    CategoryOut,
+    CategoryPatchIn,
+    CategoryReorderIn,
+    CategoryReorderOut,
+)
 from apps.inventory.schemas.fields import CategoryRefIn, DeletedOut, ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ImportReportOut, ProductImportIn
 from apps.inventory.schemas.product_categories import ProductCategoryIn, ProductCategoryLinkOut
@@ -41,7 +47,7 @@ from base.tenancy.context import use_hub
 from base.tenancy.tests.concurrency import in_a_thread
 
 from .conftest import A, B, HUB_DB, HUB_DB_COMMITTED, ctx_for
-from .test_apps import CHECKS
+from .test_apps import CHECKS, ORDER_SAID
 
 pytestmark = HUB_DB
 
@@ -168,6 +174,7 @@ def refused(exc_type, action):
         ("inventory.category.bulk_create", "inventory.add_category", CategoryImportIn, ImportReportOut, "high"),
         ("inventory.category.update", "inventory.change_category", CategoryPatchIn, CategoryOut, "normal"),
         ("inventory.category.delete", "inventory.delete_category", CategoryRefIn, DeletedOut, "high"),
+        ("inventory.category.reorder", "inventory.change_category", CategoryReorderIn, CategoryReorderOut, "normal"),
         ("inventory.stock.receive", "inventory.adjust_stock", ReceiveIn, ProductsOut, "normal"),
         ("inventory.stock.count", "inventory.adjust_stock", CountIn, ProductOut, "normal"),
         ("inventory.stock.write_off", "inventory.adjust_stock", WriteOffIn, ProductOut, "normal"),
@@ -183,7 +190,9 @@ def test_declarations(name, permission, input, output, risk):
     summary = {"summary"} if input in (ProductImportIn, CategoryImportIn, ProductIn) else set()
     # A write that names a product or a category checks it before its card (hub#2295).
     check = {"check"} if name in CHECKS else set()
-    assert set(op.ai) == {"description", "risk", "asks", *summary, *check} and op.ai["description"]
+    # The reorder's card says each category of the new order by its name, as the till's strip reads it.
+    items = {"items"} if name in ORDER_SAID else set()
+    assert set(op.ai) == {"description", "risk", "asks", *summary, *check, *items} and op.ai["description"]
     assert op.ai.get("check") == CHECKS.get(name)
     assert op.ai["risk"] == risk
 

@@ -12,7 +12,7 @@
 import type { OpName, OutputOf } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
-import type { SortDir } from '../operations';
+import type { SortDir } from '../operations/fields';
 import { type ListWindow, MAX_WINDOW, useLiveWindows } from './useLiveWindows';
 
 /** The largest page the server serves (`schemas.PageIn.limit`). */
@@ -46,7 +46,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
   /** 0-based, as the DataTable counts. */
   const page = ref(0);
   const pageSize = ref(options.pageSize ?? 50);
-  /** Pages shown from `page` on: 1 on a desk; each «Load more» on a phone adds one. */
+  /** Pages shown from `page` on: 1 on a desk; each end of the list reached on a phone adds one. */
   const windowPages = ref(1);
   const sort = ref(options.sort);
   const dir = ref<SortDir>(options.dir ?? 'asc');

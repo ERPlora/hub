@@ -127,6 +127,14 @@ def get_station(ctx: OperationContext, params: StationRefIn) -> dict:
     return station_row(station, in_progress_by_station(current_settings()).get(station.id, 0), routes)
 
 
+#: What each column of the routing sorts by, names in any case; a descending sort reads the ascending one backwards.
+ROUTE_ORDER = {
+    "kind": ("kind", "target_name"),
+    "target_name": ("target_name", "kind"),
+    "station_name": ("station_name", "kind", "target_name"),
+}
+
+
 @operation(
     "kitchen.routing.list",
     kind="query",
@@ -180,8 +188,10 @@ def list_routing(ctx: OperationContext, params: RoutingListIn) -> dict:
     if params.search:
         text = params.search.casefold()
         rows = [row for row in rows if text in row["target_name"].casefold()]
+    key = ROUTE_ORDER[params.sort.removeprefix("-")]
     rows.sort(
-        key=lambda row: (row["kind"], row["target_name"].casefold(), row["target_id"])
+        key=lambda row: (*(str(row[field]).casefold() for field in key), str(row["target_id"])),
+        reverse=params.sort.startswith("-"),
     )
     return {
         "rows": rows[params.offset : params.offset + params.limit],

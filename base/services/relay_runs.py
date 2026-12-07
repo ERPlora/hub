@@ -220,10 +220,14 @@ def relay_deliver_next(  # noqa: PLR0913
                 _hand_over(kept, now=now, depth=delivery.depth + 1, listeners=listeners, max_depth=max_depth)
         except Exception as error:
             delivered = False
-            delivery.last_error = f"{type(error).__name__}: {error}"[:LAST_ERROR_MAX_LENGTH]
+            refused = isinstance(error, OperationError)
+            # A refusal keeps its message, a translatable key read in the viewer's language; a crash keeps its class
+            # and text, the technical detail of what broke.
+            delivery.last_error = (str(error) if refused else f"{type(error).__name__}: {error}")[
+                :LAST_ERROR_MAX_LENGTH
+            ]
             # A refusal of the business (an ``OperationError``: no issuer yet…) is expected and has its code; a
             # traceback only for the unexpected, and for the delivery given up.
-            refused = isinstance(error, OperationError)
             reason = error.code if refused else type(error).__name__
             if delivery.attempts >= max_attempts:
                 delivery.status = EventDelivery.Status.DEAD

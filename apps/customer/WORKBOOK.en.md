@@ -112,12 +112,13 @@ customers' contact details gets the table without "Email" or "Phone" and the sea
 may manage cards, and **Export CSV** for whoever may export. Tapping a row opens the card.
 
 #### Customer card
-<!-- from WORKBOOK.md sha256:77d17c67449e -->
+<!-- from WORKBOOK.md sha256:0f1c6f95ca84 -->
 The name and the buttons the profile allows: **Edit**, **Delete**, **Merge with…** and **Erase personal
 data** (the employee sees **Merge with…**, which they do with a manager's PIN). Blocks: the details (Email, Phone, Tax ID, Company, Address, Stage, Source, Preferred channel,
 Purchases, Spent, Last purchase, Active, internal notes, birthday, anniversary and custom fields);
 "Groups" and "Tags" with checkboxes; "Marketing consent" with one line per channel and "Everything that
-was decided"; "Add note"; "Activity"; "Purchases" (each sale with its amount and its status); and at the
+was decided"; "Add note"; "Activity"; "Purchases", a table with the date, the amount and the status of each sale; "Linked orders", a
+table with each order and when it was linked; and at the
 end the blocks of other apps (today, the "Visit history" of Appointments). Whoever does not see the customers'
 contact details gets the card without "Email" or "Phone" and the consent without the address it was given for.
 
@@ -747,15 +748,15 @@ activity.
 Involved: SALE-F31
 
 ### CUSTOMER-F23 See a customer's purchase history
-<!-- from WORKBOOK.md sha256:0285d3d50a6a -->
+<!-- from WORKBOOK.md sha256:f6cb804762a8 -->
 Status: done
 Actor: everyone
 Screen: Customer card
 Steps:
 1. Open the customer's card from **Customers**.
-2. In "Purchases" each sale shows with its date, its amount (in the currency it was charged in) and its
-   status ("Paid" or "Voided"), and each refund on its own line ("Refund", amount negative), the newest
-   first, 50 per page; it can be filtered by status.
+2. In the "Purchases" table each sale shows with its Date, its Amount (in the currency it was charged in) and its
+   Status ("Paid" or "Voided"), and each refund on its own line ("Refund", amount negative), the newest first, in
+   pages; it sorts by any of the three columns and filters by status.
 In: the card's purchase history.
 Out: nothing; read only.
 If it fails: "No purchases." if there are none.
@@ -935,7 +936,7 @@ row of its own.
 Involved: BASE-F119
 
 ### CUSTOMER-F32 Note allergies or the sensitivity test with their permission
-<!-- from WORKBOOK.md sha256:7e76caefffb6 -->
+<!-- from WORKBOOK.md sha256:329bd94433fc -->
 Status: done
 Actor: everyone who manages cards (seeing it: everyone)
 Screen: Customer card
@@ -969,7 +970,7 @@ the date of the test.", each under its field: it goes as soon as that field is c
 the next try is refused too; what is not of a field shows in the block and stays until the next try.
 "This customer is no longer available." if the card is no longer there. Whoever
 does not manage cards sees the block without buttons.
-Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41
+Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
 ### CUSTOMER-F33 Recover a deleted card
 <!-- from WORKBOOK.md sha256:d22a2a0e055b -->

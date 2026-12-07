@@ -11,6 +11,8 @@ export type SortDir = 'asc' | 'desc';
 
 export interface ListStateOptions {
   sort: string;
+  /** The first sort runs descending (newest or highest first). */
+  descending?: boolean;
   pageSize?: number;
 }
 
@@ -54,7 +56,7 @@ export function useListState(options: ListStateOptions) {
   /** Pages the live window holds from `page` on: 1 on a desk; each «Load more» on a phone adds one. */
   const windowPages = ref(1);
   const sort = ref(options.sort);
-  const dir = ref<SortDir>('asc');
+  const dir = ref<SortDir>(options.descending ? 'desc' : 'asc');
   const narrowed = ref(false);
 
   function goToPage(n: number): void {

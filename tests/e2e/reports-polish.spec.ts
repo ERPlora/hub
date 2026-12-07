@@ -6,6 +6,7 @@ import { expect, type Browser, type Locator, type Page, test } from '@playwright
 
 import { capture } from './captures';
 import { api } from './hub-api';
+import { expectRowShows } from './opened-row';
 import { horizontalOverflow, testid } from './page-on-view';
 import { A } from './stack';
 import { asks, call, playedTurn, says } from './played-turn';
@@ -54,7 +55,7 @@ function answeredBlock(reportId: string) {
   const outputs = [
     { type: 'text', text: 'Sales reached €471.30.' },
     { type: 'figure', label: 'Sales', value: 471.3, format: 'currency' },
-    { type: 'chart', kind: 'line', title: 'Sales by hour', labels: ['18:00', '19:00', '20:00'], values: [100, 200, 171.3] },
+    { type: 'chart', kind: 'line', title: 'Sales by hour', labels: ['18:00', '19:00', '20:00'], values: [100, 200, 171.3], format: 'number' },
   ];
   return { ...base, request: 'Total sales', result: { ...base.result, outputs }, told: '{"ok":true,"block_id":"added"}' };
 }
@@ -79,8 +80,10 @@ function createCalculatedReport(): string {
     'import json',
     'from django.utils import timezone',
     'from apps.reports.models import Report, Block',
-    'from base.models import HubUser',
-    'user = HubUser.objects.get(username="reports-e2e-owner")',
+    'from django.contrib.auth import get_user_model',
+    'from base.services.sessions import ensure_hub_user',
+    'user, _ = get_user_model().objects.get_or_create(username="reports-e2e-owner", defaults={"email": "reports@example.com", "first_name": "Reports"})',
+    'user = ensure_hub_user(user)',
     'report = Report.objects.create(title="Calculated today", saved_at=timezone.now(), saved_by=user, created_by=user, sources=[{"key":"sales","params":{}}], period="this_month")',
     'Block.objects.create(report=report, position=1, request="Sales today", sources=[{"key":"sales","params":{}}], status="done", outputs=[{"type":"figure","label":"Sales","value":10,"format":"number"}], calculated_at=timezone.now(), calculated_by=user)',
     'print(json.dumps(str(report.id)))',
@@ -104,12 +107,11 @@ async function expectInside(inner: Locator, outer: Locator, what: string): Promi
   expect(box!.x + box!.width, `${what}: right edge`).toBeLessThanOrEqual(frame!.x + frame!.width + 0.5);
 }
 
-async function cardSaysTheTimeOnly(page: Page, size: Size, reportId: string): Promise<void> {
+async function rowSaysTheTimeOnly(page: Page, size: Size, reportId: string): Promise<void> {
   await page.goto(`${A}/reports/reports`);
-  const card = page.locator(`[data-report-id="${reportId}"]`);
-  await expect(card).toContainText(/Calculated \d{1,2}:\d{2}\s?[AP]M/);
-  await expect(card).not.toContainText('2026');
-  await shot(page, '05-card', size.width);
+  await expectRowShows(page, 'reports-list', reportId, /\d{1,2}:\d{2}\s?[AP]M/);
+  await expect(testid(page, 'reports-list-row').and(page.locator(`[data-id="${reportId}"]`))).not.toContainText('2026');
+  await shot(page, '05-row', size.width);
 }
 
 async function titleWrapsBeforeClipping(page: Page, size: Size): Promise<void> {
@@ -163,9 +165,24 @@ async function askWithoutReloading(page: Page, size: Size, reportId: string): Pr
     says('The total is **€471.30**.'),
   );
   await page.evaluate(() => (document.documentElement.dataset.polish = 'not-reloaded'));
+  // The assistant's first round waits, as when the model takes its time to decide what to calculate.
+  let decided = () => {};
+  let deciding = true;
+  await page.route('**/api/assistant/turn', async (route) => {
+    if (!deciding) return route.fallback();
+    deciding = false;
+    await new Promise<void>((resolve) => (decided = resolve));
+    return route.fallback();
+  });
   await testid(page, 'notebook-question').locator('input').fill('Total sales');
   await testid(page, 'notebook-ask').click();
+  await expect(testid(page, 'notebook-writing'), 'the assistant waits before any block is calculated').toBeVisible();
+  await expect(testid(page, 'notebook-pending'), 'no block steps until its calculation starts').toHaveCount(0);
+  await testid(page, 'notebook-writing').scrollIntoViewIfNeeded();
+  await shot(page, '00-waiting', size.width);
+  decided();
   await expect(testid(page, 'notebook-pending')).toBeVisible();
+  await expect(testid(page, 'notebook-writing')).toHaveCount(0);
   await expect(page.locator('.notebook__bubble', { hasText: 'Total sales' }), 'the answer never repeats the question').toHaveCount(1);
   await expectComposerAtFoot(page, size, 'while the block is calculated');
   calculated();
@@ -195,7 +212,7 @@ async function polishFlow(browser: Browser, size: Size): Promise<void> {
   const { context, page } = await localOwner(browser, size, { hasTouch: size.width <= PHONE });
   const reportId = createCalculatedReport();
   try {
-    await cardSaysTheTimeOnly(page, size, reportId);
+    await rowSaysTheTimeOnly(page, size, reportId);
     await page.route(/\/api\/reports\/reports\/detail(?:\?.*)?$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(detail(reportId)) }));
     await page.route('**/api/reports/blocks/recalculate', (route) =>

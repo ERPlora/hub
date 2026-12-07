@@ -17,6 +17,8 @@ T = TypeVar("T")
 MAX_CENTS = 9_999_999_999_999
 #: Rows of one bulk create (CSV import) or lines of one reception.
 MAX_BATCH = 100
+#: Categories one reorder lists: the whole strip, bounded so a single call cannot carry an unbounded payload.
+MAX_CATEGORIES = 1000
 
 SAY_WHICH_PRODUCT = _("Say which product: its id, or its SKU or name.")
 SAY_WHICH_CATEGORY = _("Say which category: its id, or its name.")
@@ -31,6 +33,8 @@ TAX_RATE = gettext_noop("Tax rate")
 # screens call one («Delete product», «New category»), never «Record».
 T_PRODUCT = gettext_noop("Product")
 T_CATEGORY = gettext_noop("Category")
+#: The categories' new order, as the assistant's card titles it («Orden»). Not «Order»: that msgid is another app's «Pedido».
+ORDER = gettext_noop("Display order")
 
 UnitCode = Literal["ud", "kg", "g", "t", "l", "ml", "min", "h"]
 

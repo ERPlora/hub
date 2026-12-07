@@ -641,6 +641,21 @@ def test_the_routing_lists_products_and_categories_with_their_station(
     ] == ["Burger"]
 
 
+def test_the_routing_sorts_by_what_kind_or_station_both_ways(product, category):
+    grill, bar = make_station("Grill"), make_station("bar")
+    route_product(product("Burger").id, grill)
+    route_product(product("Beer").id, bar)
+    route_category(category("Mains").id, grill)
+
+    def names(sort: str) -> list[str]:
+        return [r.target_name for r in run("kitchen.routing.list", {"sort": sort}).rows]
+
+    assert names("target_name") == ["Beer", "Burger", "Mains"]
+    assert names("-target_name") == ["Mains", "Burger", "Beer"]
+    assert names("-kind") == ["Burger", "Beer", "Mains"]
+    assert names("station_name") == ["Beer", "Mains", "Burger"]
+
+
 def test_the_settings_are_the_factory_ones_with_the_business_zone():
     result = run("kitchen.settings.get", {})
     assert (
@@ -681,6 +696,19 @@ def test_the_history_is_newest_first_with_who_and_which_dish(clock, product):
     assert run("kitchen.log.list", {"search": "0001"}).total == 4
     assert run("kitchen.log.list", {"date_from": "2026-10-15"}).rows == []
     assert run("kitchen.log.list", {"date_to": "2026-10-14"}).total == 4
+
+
+def test_the_history_sorts_by_when_or_by_action_both_ways(clock, product):
+    _, lines = fired_round(product, "Burger", label="Table 4")
+    clock.advance(minutes=1)
+    run("kitchen.ticket.cancel", {"ticket_id": str(lines[0].id), "reason": "Customer left"})
+
+    def actions(sort: str) -> list[str]:
+        return [r.action for r in run("kitchen.log.list", {"sort": sort}).rows]
+
+    assert actions("created_at") == ["received", "cancelled"]
+    assert actions("action") == ["cancelled", "received"]
+    assert actions("-action") == ["received", "cancelled"]
 
 
 def test_the_history_pages_and_finds_a_reason_by_its_words(clock, product):

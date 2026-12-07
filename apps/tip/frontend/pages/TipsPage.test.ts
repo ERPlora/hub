@@ -82,7 +82,7 @@ describe('TipsPage: the list', () => {
 
   it('follows today’s tips, 50 from the first, «Loading tips…» until the first result', async () => {
     const s = await setup();
-    expect(s.params(OP)).toEqual([{ ...TODAY, limit: 50, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ ...TODAY, sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.find('tip-list-loading').text()).toContain('Loading tips…');
     await s.show(PAGE);
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tip-list', pageSize: 50, total: 3 });
@@ -113,16 +113,25 @@ describe('TipsPage: the list', () => {
   it('counts the period back from today: 7 days, 30 days', async () => {
     const s = await setup();
     await s.period('week');
-    expect(s.params(OP)).toEqual([{ date_from: '2026-11-19', date_to: '2026-11-25', limit: 50, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ date_from: '2026-11-19', date_to: '2026-11-25', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     await s.period('month');
-    expect(s.params(OP)).toEqual([{ date_from: '2026-10-27', date_to: '2026-11-25', limit: 50, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ date_from: '2026-10-27', date_to: '2026-11-25', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
   it('searches and filters by person, payment and status on the server', async () => {
     const s = await setup();
     await s.emit('update:search', ' bea ');
     await s.emit('update:filters', { member_id: 'm-bea', method_type: 'cash', status: 'voided' });
-    expect(s.params(OP)).toEqual([{ ...TODAY, search: 'bea', member_id: 'm-bea', method_type: 'cash', status: 'voided', limit: 50, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ ...TODAY, search: 'bea', member_id: 'm-bea', method_type: 'cash', status: 'voided', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+  });
+
+  it('sorts on the server by date, person, amount and status, from the first page; the newest first to begin with', async () => {
+    const s = await setup();
+    const columns = s.prop<{ key: string; sortable?: boolean }[]>('columns');
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['created_at', 'member_name', 'amount', 'status']);
+    expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['created_at', 'desc']);
+    await s.emit('sortChange', { sort: 'amount', dir: 'asc' });
+    expect(s.params(OP)).toEqual([{ ...TODAY, sort: 'amount', dir: 'asc', limit: 50, offset: 0 }]);
   });
 
   it('says «There are no tips yet.» with nothing, and «No tips match» when searched or filtered', async () => {

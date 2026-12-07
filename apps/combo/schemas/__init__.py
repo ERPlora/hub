@@ -16,6 +16,8 @@ from . import (
     images as images,
     menus as menus,
     on_sale as on_sale,
+    public as public,
+    publishing as publishing,
     references as references,
     till as till,
 )

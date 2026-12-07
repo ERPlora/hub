@@ -187,8 +187,8 @@ acciones solo salen a quien puede gestionar estaciones (responsable, administrad
 
 ### Historial
 Lo que ha pasado en la cocina, lo último primero: qué se hizo, en qué comanda y con qué plato, quién y cuándo.
-Busca por el número de la comanda o por palabras de sus notas, y filtra por acción («Recibida», «Lista»,
-«Cancelada»…).
+Busca por el número de la comanda o por palabras de sus notas, filtra por acción («Recibida», «Lista»,
+«Cancelada»…) y ordena por acción o por cuándo.
 
 #### Detalle
 Menú **Cocina → Historial**, título «Historial de cocina». Tabla de lo que pasó en cocina, lo último

@@ -231,16 +231,15 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:a5a77530ac5d -->
+<!-- from WORKBOOK.md sha256:a3c71ebb0e14 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
 Steps:
 1. In **Your automations** each row says the name, when it starts in words, when it last ran and how it
-   ended, and whether it is "Active" or "Paused". A long name is read in full, never split mid-word: on a
-   tablet and on a desk it takes the lines it needs in its row, broken between words, and it also shows when
-   resting the pointer on it; on the phone's card the title ends in an ellipsis past two lines and the name
-   is read in full below, under "Name", and when opening it.
+   ended, and whether it is "Active" or "Paused". A long name is read in full, never split mid-word: at
+   the three sizes it takes the lines it needs in its row, broken between words, and it also shows when
+   resting the pointer on it.
 2. Type in the search box (name, the notice that starts it or the actions it does) or, with the filters
    button, filter by **Showing** and **Starts with**; sort by **Last touched** or **Name**. On a desk the
    search box, the order and the filters button fit on one line; on a phone the search box takes its own
@@ -1025,7 +1024,7 @@ waited."). If someone answers just as the pass closes it, only one wins.
 Involved: FLOW-F16, FLOW-F28, FLOW-F29
 
 ### FLOW-F31 Send a message to a customer
-<!-- from WORKBOOK.md sha256:818b57ce996f -->
+<!-- from WORKBOOK.md sha256:d3fa8d3d122d -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1034,7 +1033,9 @@ Steps:
    step appears at the end, open, with the title "Send a WhatsApp to a customer".
 2. In "To (their phone)" insert the customer's phone with **Insert data** (the one on their card, which is
    already in international format): only the WhatsApp conversation of exactly that international number
-   gets it, never a new one. An incomplete number typed by hand reaches nobody.
+   gets it, never a new one. An incomplete number typed by hand reaches nobody. The exception is the appointment
+   reminder, which goes out by the inbox's template send and opens the conversation if that number has none, with
+   its approved template and only to the exact international number on the card.
 3. Write the "Message", with inserted data: it goes as it is if the customer wrote to you in the last 24
    hours, with each piece of data in words (a yes or a no, a date and a time, an amount of the
    notice or of a previous step), also in the template's blanks.
@@ -1051,11 +1052,12 @@ twice.
 If it fails: nothing goes out and the reason stays in the automation's history: a number that is
 not in international format, with "+" and the country prefix (nothing is sent, so that it never reaches
 another person), a number with no conversation in this business ("There is no WhatsApp conversation with …
-in this business: nothing was sent."), more than 24 hours without a template, the WhatsApp number not
+in this business: nothing was sent."), except the appointment reminder, which opens the conversation with its
+approved template, more than 24 hours without a template, the WhatsApp number not
 connected or the plan's messages of this month used up. A marketing template only reaches a customer who
 has accepted it in Customers. What Meta refuses afterwards is seen in the inbox's conversation ("Not
 delivered"). Without the WhatsApp inbox the button does not appear; by email it cannot be done yet.
-Involved: FLOW-F11, FLOW-F12, FLOW-F16, FLOW-F32, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F33
+Involved: FLOW-F11, FLOW-F12, FLOW-F16, FLOW-F32, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F33, WHATSAPP_INBOX-F39
 
 ### FLOW-F32 Put a photo, a video or a PDF at the top of a WhatsApp
 <!-- from WORKBOOK.md sha256:98ebbf594b97 -->

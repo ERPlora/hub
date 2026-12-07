@@ -79,6 +79,8 @@ export interface TipListIn {
   /** Business days, ISO, both included. */
   date_from?: string;
   date_to?: string;
+  sort?: 'created_at' | 'member_name' | 'amount' | 'status';
+  dir?: 'asc' | 'desc';
 }
 
 export interface TipPage {

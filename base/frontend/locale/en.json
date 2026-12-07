@@ -508,19 +508,15 @@
       },
       "failed": {
         "heading": "Failed events",
-        "hint": "Fix the cause (a permission, an app that is off…) and resend. The event is never edited: if the cause is still there, it fails again and comes back here.",
-        "attempts": "Attempts: {n}",
         "route": "From {source} to {target}",
         "notRetryable": "This one cannot be resent: {app} is no longer on in this business. Turn it on and resend it.",
         "retry": "Resend",
         "discard": "Discard",
         "retryAll": "Resend all",
-        "more": "Showing the most recent of {total}. | Showing the {count} most recent of {total}.",
         "empty": {
           "heading": "All in order",
           "body": "No failed events. The queue of events lives in the database: a restart never loses it."
         },
-        "loading": "Loading the failed events…",
         "errorBody": "The queue of failed events could not be loaded. Check the connection and try again.",
         "retried": "Event resent.",
         "retriedAll": "Events resent: {count}.",
@@ -545,6 +541,18 @@
           "appOff": "the app it was for is no longer on in this business; turn it on and resend it.",
           "denied": "only the owner or an administrator can do it.",
           "unknown": "the reason could not be read."
+        },
+        "columns": {
+          "when": "When",
+          "event": "Event",
+          "apps": "Apps",
+          "attempts": "Attempts",
+          "lastError": "Last error",
+          "name": "Internal name"
+        },
+        "entity": {
+          "one": "failed event",
+          "many": "failed events"
         }
       },
       "log": {
@@ -1167,6 +1175,7 @@
     "approvals": {
       "search": "Search person or action…",
       "empty": "There is no action of this kind in this business yet.",
+      "noMatches": "No action matches your search or filters.",
       "error": "Could not load the record of approvals.",
       "used": "Done",
       "unused": "Not done",
@@ -1643,6 +1652,12 @@
           "whatsapp_inbox": {
             "channel": {
               "disconnect": "Disconnect the number"
+            }
+          },
+          "website": {
+            "site": {
+              "publish": "Publish the website",
+              "unpublish": "Take the website offline"
             }
           },
           "redsys": {

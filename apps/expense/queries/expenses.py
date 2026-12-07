@@ -7,8 +7,8 @@ none) and, with a number, the same number and year; a receipt without number, th
 
 from uuid import UUID
 
-from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q, QuerySet, Sum
-from django.db.models.functions import Coalesce, Trim, Upper
+from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q, QuerySet, Sum, Value
+from django.db.models.functions import Coalesce, Lower, NullIf, Trim, Upper
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
@@ -18,6 +18,7 @@ from apps.expense.documents import shown_name
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.schemas import ExpenseFileIn, ExpenseFileOut, ExpenseListIn, ExpenseOut, ExpensePage, ExpenseRefIn
 from base.files.names import served
+from base.ordering import list_order
 from base.text_search import contains_text
 
 VIEW = "expense.view"
@@ -26,6 +27,17 @@ VIEW_BALANCE = "expense.view_balance"
 #: Reading a document is the system's: no role holds it.
 SYSTEM = "expense.system"
 EXPENSE_GONE = _("This expense no longer exists.")
+#: What each column of the list sorts by: the name the row shows (the supplier's, or the file's while it is being
+#: read), in any case; ties by arrival.
+EXPENSE_ORDER = {
+    "created_at": ("created_at",),
+    "supplier_name": (Lower(Coalesce(NullIf("supplier_name", Value("")), "file_name")), "created_at"),
+    "number": (Lower("number"), "created_at"),
+    "issue_date": ("issue_date", "created_at"),
+    "total": ("total", "created_at"),
+    "status": ("status", "created_at"),
+    "paid": ("paid", "created_at"),
+}
 
 
 @operation(
@@ -36,7 +48,8 @@ EXPENSE_GONE = _("This expense no longer exists.")
     output=ExpensePage,
     expose_api=True,
     ai={
-        "description": "Lists the invoices and receipts the business received, newest on top: who issued each, its "
+        "description": "Lists the invoices and receipts the business received, newest on top unless sorted by another "
+        "column: who issued each, its "
         "date, base, VAT, total, category, status (`reading`, `to_review` or `confirmed`) and whether it is settled; "
         "searches and filters them, a page at a time.",
         "asks": {
@@ -46,7 +59,8 @@ EXPENSE_GONE = _("This expense no longer exists.")
     },
 )
 def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
-    rows = _filtered(_with_no_data(Expense.objects.all()), params).order_by("-created_at", "-id")
+    order = list_order(*EXPENSE_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
+    rows = _filtered(_with_no_data(Expense.objects.all()), params).order_by(*order)
     amounts = rows.annotate(base=Coalesce(Sum("tax_lines__base"), 0), vat=Coalesce(Sum("tax_lines__tax"), 0))
     page = list(amounts[params.offset : params.offset + params.limit])
     flagged = _flagged(page)

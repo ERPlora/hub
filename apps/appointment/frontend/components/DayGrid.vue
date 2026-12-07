@@ -4,9 +4,10 @@
 // the calendar's hours down the side, with what is blocked or closed (Schedules) painted. It opens at the business's
 // time now today, at its opening hour another day. Tapping a free slot books there (a button per slot; a closed hour
 // has none); tapping an appointment opens it; dragging one moves it to another time or column with pointer events (a
-// finger holds it 400 ms first, as Vagaro asks, so a scroll moves nothing). A drag snaps to the slot interval, lands in
-// the column under the pointer, never in the past or outside the window, and only what may still move drags; the
-// server decides. Its size (APPOINTMENT-F29) is the page's: the pixels a minute takes down.
+// finger holds it 400 ms first, as Vagaro asks, so a scroll moves nothing), and its bottom grip stretches it. A drag
+// snaps to the slot interval, lands in the column under the pointer, never in the past or outside the window; a stretch
+// never goes below one slot nor past the window's end; only what may still move drags; the server decides. Its size
+// (APPOINTMENT-F29) is the page's: the pixels a minute takes down.
 import { InlineFeedback } from '@erplora/ui/components';
 import type { OutputOf } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
@@ -19,6 +20,7 @@ import { allows, customerLabel } from '../lib/states';
 import type { LaneOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
 import type { BlockedTimeOut } from '../operations/blocked_times';
+import DayGridBlock from './DayGridBlock.vue';
 
 /** The day's hours from Schedules (`schedule.hours.for_range`). */
 export type DayHours = OutputOf<'schedule.hours.for_range'>['days'][number];
@@ -47,6 +49,7 @@ const emit = defineEmits<{
   slot: [slot: { staffId: string | null; staffName: string; time: string }];
   open: [row: AppointmentRow];
   move: [move: { row: AppointmentRow; staffId: string | null; time: string }];
+  resize: [resize: { row: AppointmentRow; minutes: number }];
 }>();
 
 const t = useT();
@@ -187,9 +190,15 @@ const placed = computed(() => {
 
 function blockStyle(row: AppointmentRow): Record<string, string> {
   const across = placed.value.get(row.id) ?? { left: 0, width: 100 };
-  const style = { ...px(spanOf(row) ?? { top: 0, height: 0 }), left: `${across.left}%`, width: `${across.width}%` };
-  if (drag.value?.item.id !== row.id) return style;
-  return { ...style, transform: `translate(${drag.value.dx}px, ${movedMinutes(drag.value) * props.pxPerMinute}px)`, zIndex: '5' };
+  const span = spanOf(row) ?? { top: 0, height: 0 };
+  const style = { ...px(span), left: `${across.left}%`, width: `${across.width}%` };
+  const dragged = drag.value;
+  if (dragged?.item.id !== row.id) return style;
+  if (dragged.mode === 'resize') {
+    const grown = (stretchedMinutes(row, dragged) - row.duration_minutes) * props.pxPerMinute;
+    return { ...style, height: `${span.height + grown}px`, zIndex: '5' };
+  }
+  return { ...style, transform: `translate(${dragged.dx}px, ${snappedMinutes(dragged) * props.pxPerMinute}px)`, zIndex: '5' };
 }
 
 const visibleRows = (lane: Lane) => props.appointments.filter((row) => laneKeyOf(row) === lane.key && spanOf(row));
@@ -216,7 +225,20 @@ const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit'
 // ── Dragging ──────────────────────────────────────────────────────────────────────────────────
 
 /** How far down a drag has gone, in minutes snapped to the slot interval. */
-const movedMinutes = ({ dy }: Dragged<AppointmentRow>): number => Math.round(dy / props.pxPerMinute / step.value) * step.value;
+const snappedMinutes = ({ dy }: Dragged<AppointmentRow>): number => Math.round(dy / props.pxPerMinute / step.value) * step.value;
+
+/** The length a stretch leaves: at least one slot (or what the window still holds), never past the window's end. */
+function stretchedMinutes(row: AppointmentRow, dragged: Dragged<AppointmentRow>): number {
+  const cap = windowEnd.value - minutesOf(row.start);
+  const wanted = row.duration_minutes + snappedMinutes(dragged);
+  return Math.min(Math.max(wanted, Math.min(step.value, cap)), cap);
+}
+
+function onResize(dragged: Dragged<AppointmentRow>): void {
+  const row = dragged.item;
+  const minutes = stretchedMinutes(row, dragged);
+  if (minutes !== row.duration_minutes) emit('resize', { row, minutes });
+}
 
 /** The column under `x`: the first one past either end. */
 function laneAt(x: number): Lane | undefined {
@@ -227,7 +249,7 @@ function laneAt(x: number): Lane | undefined {
 
 function onDrop(dragged: Dragged<AppointmentRow>, event: PointerEvent): void {
   const row = dragged.item;
-  const minute = minutesOf(row.start) + movedMinutes(dragged);
+  const minute = minutesOf(row.start) + snappedMinutes(dragged);
   const target = laneAt(event.clientX);
   if (!target) return;
   const startsAt = new Date(`${props.day}T${hhmm(Math.max(0, minute))}:00${row.start.slice(19)}`);
@@ -237,10 +259,11 @@ function onDrop(dragged: Dragged<AppointmentRow>, event: PointerEvent): void {
   emit('move', { row, staffId: target.staffId, time: hhmm(minute) });
 }
 
-const { drag, onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
+const { drag, onPointerDown, onResizeDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
   movable,
   drop: onDrop,
   open: (row) => emit('open', row),
+  resize: onResize,
 });
 
 const label = (row: AppointmentRow): string =>
@@ -337,16 +360,13 @@ const label = (row: AppointmentRow): string =>
           >
             {{ painted.block.title }}
           </div>
-          <button
+          <DayGridBlock
             v-for="row in visibleRows(lane)"
             :key="row.id"
-            type="button"
-            class="day-grid__appointment"
-            :class="[`day-grid__appointment--${row.status}`, { 'day-grid__appointment--movable': movable(row) }]"
-            data-testid="appointment-grid-appointment"
-            :data-id="row.id"
-            :aria-label="label(row)"
-            :title="label(row)"
+            :row="row"
+            :movable="movable(row)"
+            :label="label(row)"
+            :lines="linesIn(spanOf(row)?.height ?? 0)"
             :style="blockStyle(row)"
             @pointerdown="onPointerDown($event, row)"
             @pointermove="onPointerMove"
@@ -354,12 +374,8 @@ const label = (row: AppointmentRow): string =>
             @pointerup="onPointerUp"
             @pointercancel="cancelDrag"
             @click="onClick(row)"
-          >
-            <span
-              class="day-grid__text"
-              :style="{ '--day-grid-lines': linesIn(spanOf(row)?.height ?? 0) }"
-            ><strong>{{ customerLabel(row, t) }}</strong><br>{{ row.service_names }}</span>
-          </button>
+            @resize-down="onResizeDown($event, row)"
+          />
         </div>
       </div>
     </div>
@@ -444,8 +460,7 @@ const label = (row: AppointmentRow): string =>
 }
 .day-grid__slot,
 .day-grid__closed,
-.day-grid__blocked,
-.day-grid__appointment {
+.day-grid__blocked {
   position: absolute;
   inset-inline: 0;
   box-sizing: border-box;
@@ -472,9 +487,8 @@ const label = (row: AppointmentRow): string =>
   color: var(--ion-color-medium, #6b7280);
   background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ion-color-medium, #9ca3af) 18%, transparent) 0 6px, transparent 6px 12px);
 }
-/* An appointment or a blocked period shows the lines its height holds; past them «…», and its title says it whole. */
-.day-grid__blocked,
-.day-grid__text {
+/* A blocked period shows the lines its height holds; past them «…», and its title says it whole. */
+.day-grid__blocked {
   display: -webkit-box;
   overflow: hidden;
   line-height: 1rem;
@@ -482,39 +496,5 @@ const label = (row: AppointmentRow): string =>
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--day-grid-lines);
   line-clamp: var(--day-grid-lines);
-}
-.day-grid__appointment {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 3px 6px;
-  border: 0;
-  border-left: 4px solid var(--ion-color-primary, #3880ff);
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px var(--ion-background-color, #fff);
-  text-align: left;
-  font-size: 0.78rem;
-  color: var(--ion-text-color, #1c1b17);
-  background: color-mix(in srgb, var(--ion-color-primary, #3880ff) 16%, var(--ion-background-color, #fff));
-  cursor: pointer;
-  touch-action: pan-x pan-y;
-}
-.day-grid__appointment--movable {
-  cursor: grab;
-}
-.day-grid__appointment--pending {
-  border-left-color: var(--ion-color-warning, #ffc409);
-}
-.day-grid__appointment--in_progress {
-  border-left-color: var(--ion-color-tertiary, #5260ff);
-}
-.day-grid__appointment--completed {
-  border-left-color: var(--ion-color-success, #2dd36f);
-}
-.day-grid__appointment--cancelled,
-.day-grid__appointment--no_show {
-  opacity: 0.55;
-  border-left-color: var(--ion-color-medium, #9ca3af);
-  text-decoration: line-through;
 }
 </style>

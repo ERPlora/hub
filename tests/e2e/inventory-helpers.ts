@@ -62,6 +62,13 @@ export async function productBySku(context: BrowserContext, sku: string): Promis
   return res.data;
 }
 
+/** A category made through the API (setup, never the check), at this position of the till's strip. */
+export async function createCategory(context: BrowserContext, name: string, order: number): Promise<string> {
+  const res = await api<{ id: string }>(context, A, 'POST', '/inventory/categories', { name, order });
+  expect(res.status, `create ${name}`).toBe(201);
+  return res.data.id;
+}
+
 /** Opens an `ion-select` and picks the option whose text matches (popover, or alert + OK for a multiple one). */
 export async function pick(page: Page, select: Locator, text: string | RegExp): Promise<void> {
   await select.click();

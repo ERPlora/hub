@@ -66,10 +66,17 @@ const kpis = computed(() => {
 
 // Each cell has its own hook: the figures are read exactly, never out of the whole row.
 const columns = computed<DataTableColumn<LowRow>[]>(() => [
-  { key: 'name', label: t('inventory.common.name'), cell: 'name' },
-  { key: 'sku', label: t('inventory.common.sku'), priority: 4 },
-  { key: 'stock', label: t('inventory.common.stock'), priority: 2, align: 'right', cell: 'stock' },
-  { key: 'low_stock_threshold', label: t('inventory.common.threshold'), priority: 3, align: 'right', cell: 'threshold' },
+  { key: 'name', label: t('inventory.common.name'), cell: 'name', sortable: true },
+  { key: 'sku', label: t('inventory.common.sku'), priority: 4, sortable: true },
+  { key: 'stock', label: t('inventory.common.stock'), priority: 2, align: 'right', cell: 'stock', sortable: true },
+  {
+    key: 'low_stock_threshold',
+    label: t('inventory.common.threshold'),
+    priority: 3,
+    align: 'right',
+    cell: 'threshold',
+    sortable: true,
+  },
 ]);
 </script>
 
@@ -150,6 +157,8 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :total="lowStock?.total ?? 0"
           :page="table.page.value"
           :page-size="table.pageSize.value"
+          :sort="table.sortKey.value"
+          :sort-dir="table.sortDir.value"
           :columns="columns"
           :loading="lowStatus === 'loading'"
           :error="lowStatus === 'error' ? lowError?.message : undefined"
@@ -157,6 +166,7 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :labels="{ loadError: $t('inventory.dashboard.lowStockLoadError'), retry: $t('inventory.live.retry') }"
           @page-change="table.goToPage"
           @load-more="table.loadMore"
+          @sort-change="table.setSort"
           @retry="refresh()"
         >
           <template #name="{ row }">

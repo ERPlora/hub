@@ -236,10 +236,8 @@ Pantalla: Automatizaciones
 Pasos:
 1. En **Tus automatizaciones** cada fila dice el nombre, cuándo arranca en palabras, cuándo se ejecutó
    por última vez y cómo acabó, y si está «Activa» o «En pausa». Un nombre largo se lee entero, nunca
-   partido a media palabra: en la tableta y en el escritorio ocupa en su fila las líneas que necesita,
-   cortadas entre palabras, y sale también al dejar el puntero encima; en la tarjeta del teléfono, el
-   título acaba en puntos suspensivos pasadas dos líneas y el nombre se lee entero debajo, en «Nombre», y
-   al abrirla.
+   partido a media palabra: en los tres tamaños ocupa en su fila las líneas que necesita, cortadas entre
+   palabras, y sale también al dejar el puntero encima.
 2. Escribe en el buscador (nombre, el aviso que la arranca o las acciones que hace) o, con el botón de
    filtros, filtra por **Ver** y **Arranca con**; ordena por **Últimas tocadas primero** o **Nombre**. En
    el escritorio el buscador, el orden y el botón de filtros caben en una línea; en el teléfono el buscador
@@ -1010,7 +1008,9 @@ Pasos:
    **Pasos**: el paso sale al final, abierto, con el título «Enviar un WhatsApp a un cliente».
 2. En «A quién (su teléfono)» inserta el teléfono del cliente con **Insertar un dato** (el de su ficha, que ya
    está en formato internacional): solo lo recibe la conversación de WhatsApp de justo ese número
-   internacional, nunca una nueva. Un número escrito a mano incompleto no le llega a nadie.
+   internacional, nunca una nueva. Un número escrito a mano incompleto no le llega a nadie. La excepción es el
+   recordatorio de la cita, que sale por el envío de plantilla de la bandeja y abre la conversación si ese número
+   no tiene ninguna, con su plantilla aprobada y solo al número internacional exacto de la ficha.
 3. Escribe el «Mensaje», con datos insertados: sale tal cual si el cliente te escribió en las últimas 24 horas,
    con cada dato en palabras (un sí o un no, una fecha y una hora, un importe del aviso o de un paso anterior),
    también en los huecos de la plantilla.
@@ -1027,12 +1027,13 @@ veces.
 Si falla: no sale nada y el motivo queda en el historial de la automatización: un número que no
 está en formato internacional, con «+» y el prefijo del país (no se envía nada, para que nunca le llegue a
 otra persona), un número sin conversación en este negocio («No hay ninguna
-conversación de WhatsApp con el … en este negocio: no se ha enviado nada.»), más de 24 horas sin plantilla,
+conversación de WhatsApp con el … en este negocio: no se ha enviado nada.»), salvo el recordatorio de la cita,
+que abre la conversación con su plantilla aprobada, más de 24 horas sin plantilla,
 el número de WhatsApp sin conectar o los mensajes del plan de este mes gastados. Una plantilla de publicidad
 solo le llega a un cliente que lo haya aceptado en Clientes. Lo que Meta rechace después se ve en la
 conversación de la bandeja («No entregado»). Sin la Bandeja de WhatsApp el botón no aparece; por correo
 todavía no se puede.
-Implicados: FLOW-F11, FLOW-F12, FLOW-F16, FLOW-F32, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F33
+Implicados: FLOW-F11, FLOW-F12, FLOW-F16, FLOW-F32, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F33, WHATSAPP_INBOX-F39
 
 ### FLOW-F32 Poner una foto, un vídeo o un PDF en la cabecera de un WhatsApp
 Estado: hecho

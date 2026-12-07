@@ -29,7 +29,7 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
   it('follows demo.item.list, 50 from the first, with the table spinner until the first result', async () => {
     const s = await setup();
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Demo items');
-    expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     expect(s.testid('demo-items-loading').exists()).toBe(true);
     await s.show(PAGE);
     expect(s.testid('demo-items-loading').exists()).toBe(false);
@@ -100,13 +100,27 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
     await s.show({ ...PAGE, total: 120 });
     await s.testid('demo-items-page-next').trigger('click');
     await flush();
-    expect(s.params()).toEqual([{ limit: 50, offset: 50 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 50, sort: 'updated_at', dir: 'desc' }]);
     expect(s.prop('page')).toBe(1);
     await s.showOnNewStream({ ...PAGE, total: 120, offset: 50 });
     s.wrapper.get('.data-table__page-size-select').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 25 } }));
     await flush();
-    expect(s.params()).toEqual([{ limit: 25, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 25, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     expect(s.table().props()).toMatchObject({ page: 0, pageSize: 25 });
+  });
+
+  it('sorts on the server by name, status, lines or when it changed, from the first page; the newest change first to begin with', async () => {
+    const s = await setup();
+    await s.show({ ...PAGE, total: 120 });
+    const columns = (s.table().props() as Record<string, unknown>).columns as { key: string; sortable?: boolean }[];
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['name', 'status', 'line_count', 'updated_at']);
+    expect(s.table().props()).toMatchObject({ sort: 'updated_at', sortDir: 'desc' });
+    await s.testid('demo-items-page-next').trigger('click');
+    await flush();
+    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'asc' });
+    await flush();
+    expect(s.params()).toEqual([{ sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
+    expect(s.table().props()).toMatchObject({ sort: 'name', sortDir: 'asc', page: 0 });
   });
 
   it('a page left empty by deletions elsewhere steps back to the last page that has rows', async () => {
@@ -115,7 +129,7 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
     await s.testid('demo-items-page-next').trigger('click');
     await flush();
     await s.showOnNewStream({ rows: [], total: 50, limit: 50, offset: 50 });
-    expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
   });
 
   it('searches on the server: the trimmed text, from the first page; an empty answer says «No results»', async () => {
@@ -128,7 +142,7 @@ describe('ItemListPage: the live list in a server-side DataTable', () => {
     bar.value = '  terr ';
     bar.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '  terr ' } }));
     await flush();
-    expect(s.params()).toEqual([{ search: 'terr', limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ search: 'terr', limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     expect(s.prop('search')).toBe('  terr ');
     await s.showOnNewStream(EMPTY);
     const empty = s.wrapper.findComponent(EmptyState);
@@ -244,14 +258,14 @@ describe('ItemListPage: the status filter (WORKBOOK «Elementos»: All, Open, Do
     await s.show({ ...PAGE, total: 120 });
     await s.testid('demo-items-page-next').trigger('click');
     await flush();
-    expect(s.params()).toEqual([{ limit: 50, offset: 50 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 50, sort: 'updated_at', dir: 'desc' }]);
     await s.filterBy('done');
-    expect(s.params()).toEqual([{ status: 'done', limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ status: 'done', limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     expect(s.prop('page')).toBe(0);
     expect(s.prop('filters')).toEqual({ status: 'done' });
     expect(s.testid('demo-items-filters-count').text()).toBe('1');
     await s.filterBy('all');
-    expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     expect(s.prop('filters')).toEqual({});
     expect(s.testid('demo-items-filters-count').exists()).toBe(false);
   });
@@ -261,7 +275,7 @@ describe('ItemListPage: the status filter (WORKBOOK «Elementos»: All, Open, Do
     await s.show(PAGE);
     s.table().vm.$emit('filtersChange', { status: 'archived' });
     await flush();
-    expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     expect(s.prop('filters')).toEqual({});
   });
 
@@ -273,7 +287,7 @@ describe('ItemListPage: the status filter (WORKBOOK «Elementos»: All, Open, Do
     bar.value = 'terr';
     bar.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'terr' } }));
     await flush();
-    expect(s.params()).toEqual([{ search: 'terr', status: 'open', limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ search: 'terr', status: 'open', limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
   });
 
   it('an empty answer under the filter says «No results», not «No items yet»', async () => {

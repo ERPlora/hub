@@ -196,7 +196,9 @@ for (const vp of VIEWPORTS) {
         // is the page's notices, so a probe under it never met the list and always passed.
         const scroll = view.locator('.data-table', { has: page.locator('[data-testid=attendance-records-row]') }).locator('.data-table__scroll');
         await expect(scroll, `the list of days at ${vp.label}`).toHaveCount(1);
-        await expect(scroll, `the list of days fits its box at ${vp.label}`).not.toHaveClass(/(^|\s)data-table__scroll--overflow(\s|$)/);
+        await expect
+          .poll(() => scroll.evaluate((el) => el.scrollWidth - el.clientWidth), `the list of days fits its box at ${vp.label}`)
+          .toBeLessThanOrEqual(1);
         // In the list, each day with its person's whole name is read, never cut to «E2EAtt834B…».
         for (const [id, who] of [[beaDay.id, bea], [cidDay.id, cid]]) {
           const name = recordRow(page, id).locator('td .data-table__text', { hasText: `${who} Clock` });
