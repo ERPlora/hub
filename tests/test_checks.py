@@ -1,10 +1,10 @@
 """``scripts/checks.sh fast``: what a change passes before it is pushed (.githooks/pre-push runs it on the pushed commit).
 
-It runs the guardrail tests of the size of each file, ruff, the import contracts, the cognitive complexity and a test
-named after each module the branch adds, the lists that only shrink included, in seconds, without the network or a
-database. Then it checks what the change touches:
+It runs every guardrail test of the tests folder, the lists that only shrink included, without the network or a
+database: the ones that need one are left for the CI. Then it checks what the change touches:
 ESLint on its TypeScript and Vue files, the typecheck when it touches any, the Vitest tests related to them and to its
-.json files (those of the root configure the tools), and pytest
+.json files (those of the root configure the tools), every Vitest test that walks the folders of the repository unless
+the change touches the server's own files alone, and pytest
 on its test files and on each touched module's ``tests/test_<module>.py``, on Postgres; a touched WORKBOOK runs the
 tests that read the WORKBOOKs. A tree that breaks any of them fails the command, and its output names the file and the
 reason.
@@ -144,15 +144,89 @@ def head_checked_out() -> Iterator[Path]:
         scratch.rmdir()
 
 
+#: The guardrail tests a tree keeps: what the command checks is told by what they report.
+TREE_GUARDS = (
+    "test_guardrails_size.py",
+    "test_guardrails_lint.py",
+    "test_guardrails_ruff.py",
+    "test_guardrails_complexity.py",
+    "test_guardrails_imports.py",
+    "test_guardrails_module_tests.py",
+)
+
+
+def without_the_other_guards(tree: Path) -> dict[str, str]:
+    """Removes every other guardrail test of the tree, and returns the complexity snapshot without the functions they
+    had frozen in it. This suite runs those tests itself, and inside each test of this file they took the CI a minute
+    each. The removal goes in the tree's commit: left as a change, it would be checked as one."""
+    others = [path.relative_to(tree).as_posix() for path in (tree / "tests").glob("test_guardrails*.py")]
+    others = [path for path in others if Path(path).name not in TREE_GUARDS]
+    subprocess.run(["git", "rm", "-q", *others], cwd=tree, check=True)
+    snapshot = json.loads((tree / "complexipy-snapshot.json").read_text(encoding="utf-8"))
+    kept = [entry for entry in snapshot if entry["path"] not in others]
+    return {"complexipy-snapshot.json": json.dumps(kept, indent=2)}
+
+
 @pytest.fixture
 def head_tree():
     """HEAD checked out on its own, with this checkout's command committed on top, so that what a test adds stays out
     of the suite and the command, told to compare with the tree's HEAD, checks only that: were the command itself
-    touched, its own tests would run, and each of them runs the command again."""
+    touched, its own tests would run, and each of them runs the command again. The tree keeps only the guardrail tests
+    the command's reports need."""
     with head_checked_out() as tree:
         command = {path: (REPO / path).read_text(encoding="utf-8") for path in (COMMAND, *HELPERS) if (REPO / path).is_file()}
-        commit(tree, command)
+        commit(tree, {**command, **without_the_other_guards(tree)})
         yield tree
+
+
+#: A guardrail test the command has no list of, and one that needs a database.
+PROBE_GUARD = '''from pathlib import Path
+
+
+def test_probe():
+    assert Path("probe.txt").read_text(encoding="utf-8") == "whole"
+'''
+#: Few guards, which run one after the other, and more than the number from which four workers finish sooner.
+FEW_GUARDS = [f"tests/test_guardrails_{name}.py" for name in ("size", "ruff")]
+MANY_GUARDS = [f"tests/test_guardrails_{number}.py" for number in range(12)]
+DATABASE_GUARD = """import pytest
+
+
+@pytest.mark.django_db
+def test_needs_a_database():
+    assert 1 == 1
+"""
+
+
+def test_fast_fails_on_a_change_that_breaks_any_guardrail_test_with_no_database_up(head_tree):
+    """Every guardrail test of the tests folder runs, whoever wrote it and whatever the change touched. The ones that
+    need a database are left out, because without one they stop on an error instead of on what they check."""
+    files = {"probe.txt": "whole\n", "tests/test_guardrails_probe.py": PROBE_GUARD}
+    commit(head_tree, {**files, "tests/test_guardrails_database.py": DATABASE_GUARD})
+    (head_tree / "probe.txt").write_text("broken\n", encoding="utf-8")
+    done = checks(head_tree, "fast", "HEAD")
+    output = done.stdout + done.stderr
+    assert done.returncode == 1, output[-6000:]
+    assert "FAILED tests/test_guardrails_probe.py::test_probe" in output, output[-6000:]
+    assert "tests/test_guardrails_database.py::" not in output, output[-6000:]
+    # The other guardrail tests of the repository are not run again inside every test of this file, nor on workers
+    # whose start costs more than they take.
+    assert "test_guardrails_zone.py" not in output, output[-6000:]
+    assert "-n 4" not in output, output[-6000:]
+
+
+def test_every_guardrail_test_of_the_tests_folder_runs_with_four_workers_and_needs_no_database(tmp_path, monkeypatch):
+    """Whoever wrote it and whatever the change touched. Many guards run on four workers, as the CI runs its shard:
+    one after the other, they take minutes on every push."""
+    ran = ran_on(tmp_path, monkeypatch, ["shop/orders.py"], kept=[*MANY_GUARDS, "tests/test_orders.py"])
+    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", "-n", "4", *sorted(MANY_GUARDS), "-m", "not django_db"]
+
+
+def test_few_guardrail_tests_run_one_after_the_other(tmp_path, monkeypatch):
+    """Starting four workers takes longer than running a few guards, and every test of the command in the CI pays
+    for it."""
+    ran = ran_on(tmp_path, monkeypatch, ["shop/orders.py"], kept=[*FEW_GUARDS, "tests/test_orders.py"])
+    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", *sorted(FEW_GUARDS), "-m", "not django_db"]
 
 
 def test_fast_passes_on_this_tree(head_tree):
@@ -288,14 +362,15 @@ def test_a_python_change_whose_tests_read_the_image_library_finds_the_one_beside
     assert "apps/demo/tests/test_reads_catalog.py" in output, output[-4000:]
 
 
-#: A change that runs every check: a frontend file, and a test file.
+#: A change that runs every check: a frontend file, and a test file. The tree has a guardrail test for the first check.
 EVERY_CHECK = ["shop/frontend/probe.ts", "shop/tests/test_orders.py"]
+A_GUARD = ["tests/test_guardrails_probe.py"]
 
 
 def test_every_check_runs_with_what_the_tree_borrowed(tmp_path, monkeypatch):
     """A Vitest test may run ``uv run python`` as much as a Python test may read the image library."""
     monkeypatch.delenv("CATALOG_DIR", raising=False)
-    records = recorded(tmp_path, monkeypatch, EVERY_CHECK, lender=tmp_path / "lender")
+    records = recorded(tmp_path, monkeypatch, EVERY_CHECK, lender=tmp_path / "lender", kept=A_GUARD)
     assert len(records) == 5, records
     lent = {"UV_NO_SYNC": "1", "CATALOG_DIR": str(tmp_path / "blueprints/img")}
     assert [command for command, env in records if not lent.items() <= env.items()] == []
@@ -312,7 +387,7 @@ def test_a_check_run_in_the_checkout_itself_leaves_the_image_library_to_its_sett
     """The checkout's .env may name its own CATALOG_DIR or a bucket, and a variable in the environment wins over it;
     and uv keeps the checkout's own environment in step with it, as it always does there."""
     monkeypatch.delenv("CATALOG_DIR", raising=False)
-    records = recorded(tmp_path, monkeypatch, EVERY_CHECK)
+    records = recorded(tmp_path, monkeypatch, EVERY_CHECK, kept=A_GUARD)
     assert len(records) == 5, records
     assert [env for _, env in records if variable in env] == []
 
@@ -489,6 +564,21 @@ def test_a_change_to_a_json_file_alone_fails_on_the_vitest_tests_that_import_it(
     assert "checks: pnpm exec eslint" not in output, output[-6000:]
 
 
+@needs_lent_frontend
+def test_a_vue_change_that_breaks_a_vitest_test_reading_the_tree_fails_the_command(head_tree):
+    """``vitest related`` finds the tests that import the changed file; the ones that read the repository's files run
+    on every change to the frontend, as this one does for a link that opens outside the app."""
+    form = head_tree / "apps/demo/frontend/components/ItemForm.vue"
+    text = form.read_text(encoding="utf-8")
+    link = '<template>\n  <a target="_blank" href="https://example.com">probe</a>'
+    assert text.count("<template>") == 1, "the probe replaces the template's opening tag"
+    form.write_text(text.replace("<template>", link, 1), encoding="utf-8")
+    done = checks(head_tree, "fast", "HEAD", CHECKS_DEPENDENCIES_FROM=str(LENDER))
+    output = done.stdout + done.stderr
+    assert done.returncode == 1, output[-6000:]
+    assert "FAIL  frontend/external-links.test.ts" in output, output[-6000:]
+
+
 FIXES = {"node_modules": "pnpm install", "packages/ui": "git submodule update --init"}
 
 
@@ -549,12 +639,17 @@ def load_helper():
     return module
 
 
-def recorded(tmp_path, monkeypatch, files: list[str], lender: Path | None = None) -> list[tuple[list[str], dict]]:
+def recorded(
+    tmp_path, monkeypatch, files: list[str], lender: Path | None = None, kept: list[str] | dict[str, str] = ()
+) -> list[tuple[list[str], dict]]:
     """The commands the command runs on a tree whose change since HEAD is ``files``, each with the variables it is
-    given, recorded instead of run, with the frontend's dependencies in place and ``lender`` lending them, if any."""
+    given, recorded instead of run, with the frontend's dependencies in place and ``lender`` lending them, if any.
+    ``kept`` are files of the tree the change leaves as they are. The tree has the repository's pytest.ini, whose test
+    folders tell the server's own files."""
     helper = load_helper()
     tree = tmp_path / "tree"
     tree.mkdir()
+    kept = dict.fromkeys(kept, "pass\n") if not isinstance(kept, dict) else kept
     monkeypatch.chdir(tree)
     for variable in [key for key in os.environ if key.startswith("GIT_")] + ["CHECKS_DEPENDENCIES_FROM"]:
         monkeypatch.delenv(variable, raising=False)
@@ -563,7 +658,11 @@ def recorded(tmp_path, monkeypatch, files: list[str], lender: Path | None = None
     subprocess.run(["git", "init", "-q"], check=True)
     (tree / "node_modules").mkdir()
     (tree / "packages/ui").mkdir(parents=True)
-    commit(tree, {"packages/ui/package.json": "{}\n"})
+    for path in kept:
+        (tree / path).parent.mkdir(parents=True, exist_ok=True)
+        (tree / path).write_text(kept[path], encoding="utf-8")
+    settings = {"packages/ui/package.json": "{}\n", "pytest.ini": (REPO / "pytest.ini").read_text(encoding="utf-8")}
+    commit(tree, {**settings, **kept})
     for path in files:
         (tree / path).parent.mkdir(parents=True, exist_ok=True)
         (tree / path).write_text("{}\n", encoding="utf-8")
@@ -578,8 +677,8 @@ def recorded(tmp_path, monkeypatch, files: list[str], lender: Path | None = None
     return records
 
 
-def ran_on(tmp_path, monkeypatch, files: list[str]) -> list[list[str]]:
-    return [command for command, _ in recorded(tmp_path, monkeypatch, files)]
+def ran_on(tmp_path, monkeypatch, files: list[str], kept: list[str] | dict[str, str] = ()) -> list[list[str]]:
+    return [command for command, _ in recorded(tmp_path, monkeypatch, files, kept=kept)]
 
 
 def given_to(ran: list[list[str]], *program: str) -> set[str] | None:
@@ -608,6 +707,86 @@ def test_a_json_file_goes_to_the_related_vitest_tests_and_never_to_eslint(tmp_pa
     assert given_to(ran, "pnpm", "exec", "eslint") == linted
     assert (["pnpm", "typecheck"] in ran) == bool(linted)
     assert given_to(ran, "pnpm", "exec", "vitest", "related") == related
+
+
+READS = "import { readFileSync } from 'node:fs';\n\nexport const first = () => readFileSync('a', 'utf8');\n"
+WALKS = "import { readdirSync } from 'node:fs';\n\nexport const apps = () => readdirSync('.');\n"
+#: Tests that walk a folder themselves or through helpers that import each other, tests that only read one file, a
+#: test that imports a module of the app which walks, a test in a helpers' folder that walks nothing, and one that
+#: git ignores.
+TREE_TESTS = {
+    "shop/frontend/walker.test.ts": WALKS,
+    "shop/frontend/through.test.ts": "import { sources } from './__tests__/sources';\n",
+    "shop/frontend/__tests__/sources.ts": "export { apps } from '../../testing/tree';\n",
+    "shop/testing/tree.ts": WALKS,
+    "shop/frontend/cycle.test.ts": "import { a } from './__tests__/a';\n",
+    "shop/frontend/__tests__/a.ts": "export { b } from '../../testing/b';\n",
+    "shop/testing/b.ts": "export { a } from '../../shop/frontend/__tests__/a';\n",
+    "shop/frontend/reader.test.ts": READS,
+    "shop/frontend/pages.test.ts": "import { apps } from './pages';\n",
+    "shop/frontend/pages.ts": WALKS,
+    "shop/frontend/__tests__/plain.test.ts": "export const nothing = 1;\n",
+    "tests/e2e/spec.test.ts": WALKS,
+    "tests/e2e/scroll.test.ts": "import { specs } from './e2e-sources';\n",
+    "tests/e2e/e2e-sources.ts": "import { globSync } from 'node:fs';\n\nexport const specs = () => globSync('*.spec.ts');\n",
+    "tests/e2e/journey.test.ts": "const pages = import.meta.glob<T>('../**/*.vue');\n",
+    "tests/e2e/reader.test.ts": "import { first } from './e2e-pages';\n",
+    "tests/e2e/e2e-pages.ts": READS,
+    "tests/e2e/plain.test.ts": READS,
+    "frontend/node_modules/pkg/a.test.ts": WALKS,
+}
+GUARDS = [
+    "shop/frontend/through.test.ts",
+    "shop/frontend/walker.test.ts",
+    "tests/e2e/journey.test.ts",
+    "tests/e2e/scroll.test.ts",
+    "tests/e2e/spec.test.ts",
+]
+
+
+def test_the_vitest_tests_that_walk_the_folders_of_the_repository_are_the_ones_the_command_always_runs(tmp_path, monkeypatch):
+    """A test that walks a folder itself or through the helpers it imports, whoever writes the next one: the helpers
+    of a tests folder too, which read every spec for the tests that use them. A module of the app that walks does not
+    make its unit tests guards: they import the app's code, so the related tests already run, and a test that reads
+    one file reads it for its own sake."""
+    helper = load_helper()
+    monkeypatch.chdir(tmp_path)
+    for path, text in TREE_TESTS.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text, encoding="utf-8")
+    (tmp_path / "frontend/node_modules/pkg/.gitignore").write_text("*\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], check=True)
+    subprocess.run(["git", "add", "."], check=True)
+
+    assert helper.vitest_guards() == GUARDS
+
+
+#: A change to the frontend, one to a server file the frontend reads (the icon of an app's menu), and one to the
+#: server's own files alone, which the CI's frontend job skips too.
+REACHING = {
+    "frontend": [CODE],
+    "menu": ["apps/expense/apps.py"],
+    "server": ["apps/expense/services.py", "apps/expense/locale/es/LC_MESSAGES/django.po"],
+}
+
+
+def test_the_vitest_tests_that_walk_the_repository_run_with_every_change_the_frontend_job_of_the_ci_runs_for(
+    tmp_path, monkeypatch
+):
+    """Beside the tests related to a frontend change, and with a change to a server file they read, as the icons
+    frontend/icons.test.ts reads in each apps.py: the CI decides with scripts/affected_tests.py, and before a push the
+    same rule. Without a frontend file, nothing is related to the change and nothing is linted."""
+    kept = {"shop/frontend/walker.test.ts": WALKS}
+    ran = {}
+    for name, files in REACHING.items():
+        (tmp_path / name).mkdir()
+        ran[name] = ran_on(tmp_path / name, monkeypatch, files, kept=kept)
+    guards = ["pnpm", "exec", "vitest", "run", "shop/frontend/walker.test.ts"]
+    assert guards in ran["frontend"]
+    assert given_to(ran["frontend"], "pnpm", "exec", "vitest", "related") == {CODE}
+    assert [command for command in ran["menu"] if command[:3] == ["pnpm", "exec", "vitest"]] == [guards]
+    assert given_to(ran["menu"], "pnpm", "exec", "eslint") is None
+    assert [command for command in ran["server"] if "vitest" in command] == []
 
 
 def test_by_default_the_change_is_what_differs_from_where_head_left_origin_main(tmp_path, monkeypatch):
@@ -653,7 +832,7 @@ def test_the_tests_of_a_project_of_its_own_run_with_uv_in_that_project(tmp_path,
     in its own environment, never on the Hub's."""
     project = ["runner/pyproject.toml", "runner/code/handler.py", "runner/tests/test_handler.py"]
 
-    ran = ran_on(tmp_path, monkeypatch, [*project, "shop/orders.py", "shop/tests/test_orders.py"])
+    ran = ran_on(tmp_path, monkeypatch, [*project, "shop/orders.py", "shop/tests/test_orders.py"], kept=A_GUARD)
 
     own_project = ["uv", "run", "--directory", "runner", "--locked", "pytest", "-q", "--tb=short"]
     assert [*own_project, "tests/test_handler.py"] in ran

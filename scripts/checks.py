@@ -1,12 +1,16 @@
 """What ``scripts/checks.sh fast [<since>]`` runs before a change is pushed; .githooks/pre-push runs it on every pushed
 commit, in a temporary worktree.
 
-1. The guardrail tests of file size, ruff, the import contracts, cognitive complexity and a test named after each module
-   the branch adds, the lists that only shrink included: seconds, without the network or a database.
+1. Every guardrail test of the tests folder (``tests/test_guardrails*.py``), whichever file the change touches: they
+   read the repository as text, so no test is related to the change. They run without a network or a database, on four
+   workers when they are many: the ones that need a database are left out, and the CI runs them.
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
    left origin/main, or HEAD's parent on origin/main itself (the point the guardrails' exception lists compare with).
    - ESLint on its TypeScript, JavaScript and Vue files, the typecheck when it touches any, and the Vitest tests related
      to them and to its .json files (``frontend_data``).
+   - Every Vitest test that walks the folders of the repository, with any change but one to the server's own files
+     alone: the rule the CI's frontend job runs by (scripts/affected_tests.py), since those tests read files no Vitest
+     test imports, as the icons each app's apps.py names.
    - pytest on its test files and on each touched module's ``test_<module>.py``, on the Postgres of compose.yaml, in a
      test database of this checkout's own unless TEST_DB_NAME names one. A touched WORKBOOK runs its module's
      ``test_workbook.py`` and the tests that read every WORKBOOK. The tests of a folder with a pyproject.toml of its
@@ -31,14 +35,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-GUARDRAILS = (
-    "tests/test_guardrails_size.py",
-    "tests/test_guardrails_lint.py",
-    "tests/test_guardrails_ruff.py",
-    "tests/test_guardrails_complexity.py",
-    "tests/test_guardrails_imports.py",
-    "tests/test_guardrails_module_tests.py",
-)
+from scripts.affected_tests import server_only, testpaths
+
+#: How a Vitest test lists the files of a folder, instead of importing them one by one.
+WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta\.glob[<(]|\bglob\(|fast-glob|tinyglobby|globby")
+IMPORT = re.compile(r"""(?:from|import)\s*\(?\s*['"](\.{1,2}/[^'"]+)['"]""")
+#: The folders whose modules only tests import, the e2e's own code included.
+HELPERS = ("__tests__", "testing", "tests")
+#: The number of guardrail tests from which four workers finish sooner than one after the other. Starting the workers
+#: costs more than a few guards take: six files take 8 s alone and 11 s on four workers, fifteen take 27 s and 19 s.
+MANY = 10
 WORKBOOK = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
 #: The tests that read every WORKBOOK of the repository, run when any of them changes.
 EVERY_WORKBOOK_TESTS = (
@@ -162,8 +168,51 @@ def frontend_failed(code: list[str], data: list[str], lent: dict[str, str]) -> b
         print(f"checks: ESLint, the typecheck and Vitest need {'; '.join(missing)}", flush=True)
         return True
     linted = [["pnpm", "exec", "eslint", "--no-warn-ignored", *code], ["pnpm", "typecheck"]] if code else []
-    related = ["pnpm", "exec", "vitest", "related", "--run", "--passWithNoTests", *code, *data]
-    return any([run(step, **lent) for step in (*linted, related)])
+    related = [["pnpm", "exec", "vitest", "related", "--run", "--passWithNoTests", *code, *data]] if code or data else []
+    guards = vitest_guards()
+    guarded = [["pnpm", "exec", "vitest", "run", *guards]] if guards else []
+    return any([run(step, **lent) for step in (*linted, *related, *guarded)])
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
+def imports_of(path: Path) -> list[Path]:
+    """The files a module imports by a relative path, with the extension Node leaves out."""
+    found = []
+    for spec in IMPORT.findall(read(path)):
+        base = Path(os.path.normpath(path.parent / spec))
+        found += [file for file in (base, *(base.with_name(base.name + ext) for ext in (".ts", ".js", ".mjs"))) if file.is_file()]
+    return found
+
+
+def is_helper(path: Path) -> bool:
+    return not path.name.endswith(".test.ts") and any(folder in HELPERS for folder in path.parts)
+
+
+def walks_tree(test: Path) -> bool:
+    """Whether a Vitest test lists the files of a folder, itself or through a test helper it imports. A module of the
+    app that lists them does not count: the tests that import it are related to its changes already."""
+    if WALKS.search(read(test)):
+        return True
+    seen: set[Path] = set()
+    pending = [test]
+    while pending:
+        for path in imports_of(pending.pop()):
+            if path not in seen and is_helper(path):
+                if WALKS.search(read(path)):
+                    return True
+                seen.add(path)
+                pending.append(path)
+    return False
+
+
+def vitest_guards() -> list[str]:
+    """The Vitest tests that walk the folders of the repository: ``vitest related`` never finds them, so they run on
+    every change to the frontend."""
+    listed = git("ls-files", "-co", "--exclude-standard", "-z", "--", "*.test.ts")
+    return sorted(name for name in listed.split("\0") if name and walks_tree(Path(name)))
 
 
 def project_of(test: Path) -> Path:
@@ -194,6 +243,17 @@ def hub_tests_failed(tests: list[Path], lent: dict[str, str]) -> bool:
     return run([sys.executable, "-m", "pytest", "-q", "--tb=short", *map(str, tests)], TEST_DB_NAME=database, **lent)
 
 
+def guardrails_failed(lent: dict[str, str]) -> bool:
+    """Every guardrail test of the tests folder. The ones that need a database are left out: without one they stop on
+    an error instead of on what they check, and the CI runs them."""
+    guards = sorted(path.as_posix() for path in Path("tests").glob("test_guardrails*.py"))
+    if not guards:
+        return False
+    workers = ["-n", "4"] if len(guards) > MANY else []
+    command = [sys.executable, "-m", "pytest", "-q", "--tb=short", *workers, *guards, "-m", "not django_db"]
+    return run(command, **lent)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scripts/checks.sh", description="The checks a change passes before a push.")
     parser.add_argument("mode", choices=["fast"])
@@ -202,12 +262,14 @@ def main(argv: list[str] | None = None) -> int:
     files = touched(comparison_point(args.since))
     frontend = [path for path in files if path.endswith(FRONTEND)]
     data = [path for path in files if frontend_data(path)]
+    roots = testpaths(Path.cwd())
+    reaching = [path for path in files if not server_only(path, roots)]
     tests = sorted({test for path in files for test in tests_of(Path(path))})
     # Before every check: a Python test may read packages/ui as much as a frontend one, and a Vitest one run uv.
     lender = os.environ.get(LENDER)
     lent = borrow(Path(lender)) if lender else {}
-    failed = run([sys.executable, "-m", "pytest", "-q", "--tb=short", *GUARDRAILS], **lent)
-    if frontend or data:
+    failed = guardrails_failed(lent)
+    if reaching:
         failed = frontend_failed(frontend, data, lent) or failed
     if tests:
         failed = tests_failed(tests, lent) or failed
