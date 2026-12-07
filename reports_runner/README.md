@@ -3,7 +3,7 @@
 El programa de la función de AWS Lambda que ejecuta el Python de un bloque de Informes, aislado del Hub: el código que
 escribe el asistente nunca corre en el servidor del Hub. El Hub invoca la función con el código y los datos y recibe el
 resultado en la misma llamada. No es una app de Django ni importa Django: es un proyecto de `uv` propio, con sus
-librerías fijadas en `pyproject.toml` (pandas, numpy, matplotlib, scipy, openpyxl y XlsxWriter) y su imagen.
+librerías fijadas en `pyproject.toml` (pandas, numpy, matplotlib, scipy, openpyxl, XlsxWriter y Babel) y su imagen.
 
 La red sin salida, el rol sin permisos y el aislamiento por negocio son configuración de la función, en `ERPlora/aws`.
 Lo que hace este programa en cada invocación:
@@ -68,6 +68,11 @@ hasta 10 000 bytes; si hay más, acaba en `[output truncated]`.
   con desfases UTC distintos entre filas se queda en texto, así que conviene mandar la hora local del negocio sin
   desfase. Una fuente vacía es un `DataFrame` vacío.
 - `params`: el diccionario del evento.
+- `fmt`, que escribe en los textos una fecha o un número como los escribe el idioma del negocio (`params`), con la
+  moneda del negocio: `fmt.date(fecha)` («1 de diciembre de 2026»; una fecha, una fecha con hora o su texto ISO),
+  `fmt.date_range(primera, última)` («1–6 de diciembre de 2026»), `fmt.amount(importe)` («1.234,50 €»),
+  `fmt.number(cantidad)` («1.234,5») y `fmt.percent(porcentaje)` («21,5 %», con 21,5 para 21,5 %); una cantidad y un
+  porcentaje escriben tres decimales como mucho y ninguno que sobre, aunque el cálculo deje más («0,3» para 0,1 + 0,2).
 - `show`, que devuelve las salidas en el orden en que se llama:
   - `show.text(text)`;
   - `show.figure(label, value, format="number")`, con `format` `currency`, `number` o `percent`;

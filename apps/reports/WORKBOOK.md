@@ -142,7 +142,8 @@ Pasos:
    mucho. Al pedir o cambiar un bloque, el cálculo lo prepara el asistente en el Hub, a partir de lo que se pidió, y se
    ajusta solo una vez si no sale a la primera.
 3. Recoge las piezas del resultado (la frase, las cifras, la tabla, el gráfico de líneas, de barras o la lista con
-   barras, la imagen o el fichero) y las guarda con el bloque, firmadas por quien lo calculó.
+   barras, la imagen o el fichero) y las guarda con el bloque, firmadas por quien lo calculó. La frase escribe sus
+   fechas y sus importes como el resto de la app, en el idioma del negocio («1 de diciembre de 2026», «1.234,50 €»).
 Entra: lo que se pidió del bloque, sus fuentes con sus filtros, el periodo del informe y la persona que pide o abre,
 con sus permisos.
 Sale: el último resultado del bloque, o por qué no se pudo calcular, dicho en llano; aviso `reports.block.calculated`.

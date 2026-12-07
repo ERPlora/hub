@@ -105,6 +105,14 @@ def test_without_a_code_nothing_is_run_and_the_reason_is_said(door, answer, reas
     assert failed.value.reason == reason
 
 
+def test_the_model_is_told_to_write_the_dates_and_the_amounts_of_the_texts_with_fmt_and_never_by_hand():
+    """A date or an amount written by hand comes out technical («2026-12-01», «EUR»): ``fmt`` writes them."""
+    for said in ("fmt.date(", "fmt.date_range(", "fmt.amount(", "fmt.number(", "fmt.percent(", "never by hand", "1 de diciembre de 2026"):
+        assert said in writer.WRITE, said
+    # An all-time report has no dates to give ``fmt.date_range``: without this, the model tries and fails.
+    assert "write no period" in writer.WRITE
+
+
 def test_the_model_marks_the_columns_of_amounts_and_percentages_of_a_table_and_keeps_them_numbers():
     for said in ('show.table(dataframe, formats={"<column>": "currency" | "percent"})', "kept as numbers"):
         assert said in writer.WRITE, said
