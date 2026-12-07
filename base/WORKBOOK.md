@@ -1637,7 +1637,9 @@ Pasos:
      reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
   3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
      debajo y pequeño, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de «Ventas / TPV» para
-     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
+     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y el motivo de que no se entregara: un rechazo del negocio
+     (por ejemplo, «Configura el emisor…») se lee en su idioma; un fallo inesperado sale tal cual, con el nombre del
+     error. Lleva «Reenviar» y «Descartar».
      El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar
      todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin
      «Reenviar».

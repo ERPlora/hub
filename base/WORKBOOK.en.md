@@ -1703,7 +1703,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: none
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:ce2354f2e00b -->
+<!-- from WORKBOOK.md sha256:825660c5f1e8 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1714,10 +1714,11 @@ Steps:
      here.".
   3. Each notice is a card headed by what happened, in their language ("A sale is charged"), with its internal
      name under it and small, how many times it was tried, from which app to which it was going (for instance, from
-     "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), when it happened and its last error as it is, with
-     "Resend" and "Discard". The assistant names it the same way on its card when resending or discarding it
-     ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the card says it cannot be
-     resent until it is turned on, with no "Resend".
+     "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), when it happened and why it could not be delivered: a
+     refusal of the business (for instance, "Set up the issuer…") reads in their language; an unexpected failure
+     shows as it is, with the error's name. It carries "Resend" and "Discard". The assistant names it the same way
+     on its card when resending or discarding it ("A sale is charged"). On top, "Resend all". If the app it was for
+     is no longer on, the card says it cannot be resent until it is turned on, with no "Resend".
   4. The 100 most recent show; with more, the screen says how many show out of how many.
   5. The list and the bell get up to date by themselves when a notice fails, is resent or is discarded, and also when
      the app it was for does what it asked another way: if Invoicing issues a sale's document with "Issue now",
