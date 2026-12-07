@@ -152,7 +152,7 @@ describe('PosPage + the real checkout sheet', () => {
   });
 
   // APPOINTMENT-F17: once an appointment's check is charged whole, its document offers to book the next appointment.
-  async function chargeAppointment(marked: string | null, settings: unknown = { offer_rebooking: true }): Promise<S> {
+  async function chargeAppointment(marked: string | null, settings: unknown = { offer_rebooking: true }): Promise<Awaited<ReturnType<typeof setup>>> {
     const s = await setup(settings);
     await s.openCheck();
     await s.chargeMarked(marked);
