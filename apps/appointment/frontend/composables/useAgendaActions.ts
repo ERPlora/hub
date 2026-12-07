@@ -3,8 +3,9 @@
 // first (their dialogs read `target`); History opens the history; Edit hands the row to the page's panel;
 // Charge («Go to the check» while it is open) opens the appointment's check in the till
 // (`appointment.appointment.charge`, one per appointment) and goes to Sell, which shows it
-// (`/sale/pos?order=<id>`). A drag moves the appointment; an overlap asks «Book anyway» first. Every refusal is told
-// on the page (`notice`), never swallowed; the agenda itself changes through its live lists.
+// (`/sale/pos?order=<id>`). A drag moves the appointment, a stretch changes its length; an overlap asks
+// «Book anyway» first. Every refusal is told on the page (`notice`), never swallowed; the agenda itself
+// changes through its live lists.
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { type Ref, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -18,10 +19,12 @@ export interface Notice {
 }
 
 export interface Move {
-  /** The new start, business wall clock (`2026-10-19T11:00`). */
-  start: string;
+  /** The new start, business wall clock (`2026-10-19T11:00`); `undefined` keeps it, so a stretch sends the length alone. */
+  start?: string;
   /** The new professional; `undefined` keeps it, `null` is refused by the server (nobody). */
   staffId?: string | null;
+  /** The new length in minutes; `undefined` keeps it. */
+  durationMinutes?: number;
 }
 
 export interface AgendaActions {
@@ -101,11 +104,13 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
     try {
       await reschedule.run({
         id: row.id,
-        start: move.start,
+        ...(move.start !== undefined ? { start: move.start } : {}),
         ...(move.staffId !== undefined ? { staff_id: move.staffId } : {}),
+        ...(move.durationMinutes !== undefined ? { duration_minutes: move.durationMinutes } : {}),
         confirm_overlap: confirmOverlap,
       });
-      notice.value = { tone: 'success', text: t('appointment.grid.moved') };
+      const resized = move.durationMinutes !== undefined;
+      notice.value = { tone: 'success', text: t(resized ? 'appointment.grid.resized' : 'appointment.grid.moved') };
     } catch (error) {
       if ((error as ApiError)?.code === 'appointment.overlap_needs_confirmation') {
         pendingMove = { row, move };

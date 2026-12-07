@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7837afd8b8ad -->
+<!-- from WORKBOOK.md sha256:9618af911c05 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
@@ -129,7 +129,8 @@ professional**, also **Day · Week**.
   a notice "Ana no longer takes new appointments: their appointments for the day stay in their column so you can
   move them to someone else.". Tapping a free slot opens the new appointment with that professional and that time;
   tapping an appointment opens its card; dragging an appointment moves it to another time, up or down, or to another
-  professional's column (with the mouse, on release; on a touch screen, holding it down before dragging).
+  professional's column, and the grip on its bottom edge changes its length (with the mouse, on release; on a touch
+  screen, holding down before dragging).
 - **By professional · Week**: one row per professional and one column per day of the week, with each day's
   appointments in order. Tapping an appointment opens its card; dragging it to another day or another row
   moves it keeping the time.
@@ -376,7 +377,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:a708ba94619a -->
+<!-- from WORKBOOK.md sha256:a78120ad1b7c -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -390,17 +391,18 @@ Steps:
    sum**, which takes it to that sum.
 3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
-   panel).
+   panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
+   never less than one slot nor past the end of the calendar window.
 4. The appointment keeps its number and the history says "Time changed", "Professional changed" or
    "Service changed".
 In: a **Pending** or **Confirmed** appointment.
 Out: the moved appointment (new services bring their name and price from the catalogue and their
 duration, the professional's own if they have one; a new professional keeps the price and the duration),
 its history and the `appointment.appointment.rescheduled` event.
-If it fails: the reason in the panel and in a notice; a dragged block goes back to its place. An
-appointment in progress, completed, cancelled or no-show does not move (**Edit** is greyed out). An employee
-only moves their own; an automation allowed to move them, those of any professional, by the customer's
-rules.
+If it fails: the reason in the panel and in a notice; a dragged block goes back to its place and a stretched
+one to its size. An appointment in progress, completed, cancelled or no-show does not move (**Edit** is greyed
+out). An employee only moves their own; an automation allowed to move them, those of any professional, by the
+customer's rules.
 Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11
 
 ### APPOINTMENT-F05 Cancel an appointment from the agenda
