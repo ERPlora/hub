@@ -1,4 +1,4 @@
-// Types of apps/appointment/schemas/booking.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/appointment/schemas/booking.py for the SDK; what they follow, in ./fields.ts.
 import type { AppointmentOut } from './appointments';
 import type { AppointmentSource } from './fields';
 import type { ServiceRefIn } from './references';
