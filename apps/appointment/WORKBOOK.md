@@ -184,7 +184,8 @@ la clienta» cuando fue ella) y qué cambió.
 Aquí decides las reglas de la agenda para todo el negocio: la duración por defecto de una cita, con cuánta
 antelación pueden reservar las clientas y hasta cuántos días antes, si se permiten citas que se pisan, si la clienta puede
 cancelar sola y con cuántas horas de margen, a qué hora empieza y termina el calendario, cada cuántos minutos hay
-un hueco y si las citas que reservan las clientas se confirman solas. Cambia lo que necesites y pulsa **Guardar**.
+un hueco, si las citas que reservan las clientas se confirman solas y si, al cobrar una cita, el TPV
+ofrece reservar la siguiente. Cambia lo que necesites y pulsa **Guardar**.
 
 #### Detalle
 Pestaña **Ajustes** (solo para quien puede cambiarlos): «Duración por defecto (minutos)», «Antelación
@@ -192,7 +193,7 @@ mínima para reservar (minutos)» (solo para las reservas de la clienta), «Rese
 antelación (días; 0 = sin límite)», «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
 «Permitir que la clienta cancele su cita», «Antelación mínima para cancelar (horas)», «El calendario empieza a las (hora)», «El calendario
 termina a las (hora)», «Intervalo entre huecos (minutos)» y «Confirmar automáticamente las citas que
-reserva la clienta»; botón **Guardar**.
+reserva la clienta» y «Ofrecer reservar la próxima cita al cobrar una»; botón **Guardar**.
 
 ## Estados de cada pantalla
 
@@ -261,7 +262,8 @@ Estado: hecho
 Actor: empleado (para sí), responsable, asistente
 Pantalla: Agenda
 Pasos:
-1. Pulsa **Añadir cita**, o en «Por profesional» toca un hueco libre (rellena profesional y hora).
+1. Pulsa **Añadir cita**, o en «Por profesional» toca un hueco libre (rellena profesional y hora); también
+   llega ya rellenada desde el TPV, al cobrar una cita entera (APPOINTMENT-F17).
 2. Elige la clienta (se busca por nombre, teléfono o email, y por teléfono o email solo quien ve el contacto de
    los clientes; si no está, **+ Nuevo cliente** la crea con nombre y teléfono), uno o varios servicios y el profesional. Con servicios elegidos solo salen los
    profesionales **Activos y Reservables que los hacen todos**; si un servicio no tiene a nadie
@@ -276,7 +278,8 @@ Pasos:
    la profesional.
 Entra: la ficha de la clienta (Clientes), los servicios con su precio y duración (Servicios), el
 profesional y quién hace qué (Personal y Servicios), el horario del negocio (Horarios) y el turno y las
-ausencias del profesional (Personal).
+ausencias del profesional (Personal); si se llega desde el TPV tras cobrar una cita (APPOINTMENT-F17),
+esa cita (`appointment.appointment.get`).
 Sale: la cita con el nombre, el teléfono y el email de la clienta y el nombre, precio y duración de
 cada servicio **congelados** (cambiar el catálogo después no cambia la cita), su línea «Reservada» en
 el historial y el aviso de cita creada (`appointment.appointment.created`), el mismo para una cita
@@ -290,7 +293,8 @@ solo reserva para sí; una automatización a la que se permite reservar, con cua
 que reservan a la vez el mismo hueco del mismo profesional: entra una y la otra recibe el rechazo.
 Implicados: CUSTOMER-F11, CUSTOMER-F25, CUSTOMER-F30, SERVICE-F10, SERVICE-F33, STAFF-F16, SCHEDULE-F11, BASE-F119,
 BASE-F114 (el personal de ERPlora recupera desde una copia aparte las citas que el negocio ya no tiene, cada una por esta misma
-reserva; una borrada vuelve la misma, APPOINTMENT-F11)
+reserva; una borrada vuelve la misma, APPOINTMENT-F11),
+APPOINTMENT-F17 (al cobrar una cita, el TPV pide la próxima)
 
 ### APPOINTMENT-F02 Ver qué horas quedan libres
 Estado: hecho
@@ -633,7 +637,14 @@ Pasos:
    Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a estar activo. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
    el TPV, como el resto de cambios.
-Entra: una cita pendiente, confirmada, en curso o completada que no esté cobrada.
+6. Al cobrar la cita entera, el documento de la venta en el TPV ofrece **Reservar la próxima cita**: se abre
+   la agenda con «Nueva cita» (APPOINTMENT-F01) ya rellenada con la clienta, los servicios y el profesional
+   de la cita cobrada, en el día de hoy; solo queda elegir día y hora y pulsar **Añadir cita**. Se puede
+   cerrar sin reservar. No se ofrece si se cobra solo una parte de la cuenta, ni a quien no puede reservar
+   citas, ni con **Ofrecer reservar la próxima cita al cobrar una** apagado en Ajustes (APPOINTMENT-F19).
+Entra: una cita pendiente, confirmada, en curso o completada que no esté cobrada; para la próxima, la cita
+recién cobrada (`appointment.appointment.get`) y los ajustes de Citas, que el TPV lee al abrir el documento
+(`appointment.settings.get`).
 Sale: la cuenta abierta en Venta (`sale.order.opened`) y aquí `appointment.appointment.check_opened`; al
 cobrar, el aviso de Venta `sale.sale.created_from_appointment` y aquí `appointment.appointment.charged`;
 al anular la cuenta, `sale.order.voided` y aquí `appointment.appointment.check_closed`.
@@ -643,8 +654,9 @@ hay que ponérsela en Servicios antes de cobrar; con Venta apagada, «El TPV (Ve
 negocio: la cita no se puede cobrar allí.»; un servicio que ya no se ofrece o un precio que no es el de la cita, la
 frase de Venta; sin permiso de vender, el aviso de Venta. Si la ficha de la clienta ya no está disponible
 (eliminada, unida a otra o con los datos borrados) o quien cobra no tiene permiso para asignar clientes, la
-cuenta se abre igual, sin cliente, y el TPV sigue ofreciendo «Asignar cliente».
-Implicados: SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
+cuenta se abre igual, sin cliente, y el TPV sigue ofreciendo «Asignar cliente». Si la cita ya no se pudo
+leer al pedir la próxima, «Esa cita ya no se pudo leer. Añade la próxima con «Añadir cita».».
+Implicados: APPOINTMENT-F01, APPOINTMENT-F19, SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
 
 ### APPOINTMENT-F18 Cita que reserva la clienta
 Estado: hecho
@@ -675,6 +687,8 @@ Pasos:
 1. Abre la pestaña **Ajustes** de Citas.
 2. Cambia los ajustes y pulsa **Guardar**: «Ajustes guardados.» Se guarda solo lo que cambia.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
+   Con **Ofrecer reservar la próxima cita al cobrar una** (encendido de fábrica), al cobrar una cita entera
+   el TPV ofrece reservar la siguiente (APPOINTMENT-F17).
 Entra: los ajustes actuales de Citas.
 Sale: `appointment.settings.updated`.
 Si falla: cada motivo bajo su campo, una sola vez, sin perder lo escrito: el aviso «No se pudieron
@@ -683,7 +697,7 @@ tiene que terminar después de empezar.». Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento.
-Implicados: ninguno
+Implicados: APPOINTMENT-F17
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
 Estado: hecho
