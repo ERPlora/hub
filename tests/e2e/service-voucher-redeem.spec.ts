@@ -9,9 +9,10 @@ import { expect, type Locator, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
+import { expectInOpenedRow, expectRowShows, ONE_LOOK } from './opened-row';
 import { A } from './stack';
 import { chargeByApi, cleanSales } from './sale-helpers';
-import { cleanUp, named, noHorizontalScroll, ownerPage, pick, post, rowAction, settled, VIEWPORTS } from './service-helpers';
+import { cleanUp, named, noHorizontalScroll, offersRowAction, ownerPage, pick, post, rowAction, settled, VIEWPORTS } from './service-helpers';
 
 interface StaffTotal {
   staff_id: string;
@@ -70,18 +71,18 @@ test('Sold vouchers: a session spent outside the till, choosing the service and 
 
   await rowAction(page, 'service-packages', voucher.id, 'grants');
   const sheet = page.locator('ion-modal[data-testid=service-grants]');
-  const row = sheet.locator(`[data-testid=service-grants-row-${lucias.id}]`);
-  await expect(row).toContainText('0 used · 5 left');
-  await expect(row).toContainText(`Sale: ${sold.number}`);
-  await atEachSize('service-grants-redeem', sheet.locator(`[data-testid=service-grants-redeem-${lucias.id}]`));
+  const row = sheet.locator(`[data-testid=service-grants-row][data-id="${lucias.id}"]`);
+  await expectRowShows(page, 'service-grants', lucias.id, '0 used · 5 left', sheet);
+  await expectRowShows(page, 'service-grants', lucias.id, sold.number, sheet);
+  await atEachSize('service-grants-redeem', row);
 
   // A voucher with nothing left: its row says so and offers no session to spend (Adjust gives it sessions back).
-  await expect(sheet.locator(`[data-testid=service-grants-row-${martas.id}]`)).toContainText('0 left');
-  await expect(sheet.locator(`[data-testid=service-grants-redeem-${martas.id}]`)).toHaveCount(0);
+  await expectRowShows(page, 'service-grants', martas.id, '0 left', sheet);
+  expect(await offersRowAction(page, 'service-grants', martas.id, 'redeem', sheet)).toBe(false);
   const dialog = page.locator('ion-modal[data-testid=service-grant-redeem]');
 
   // Lucía's: the only service it covers comes chosen; Ana is picked from the team.
-  await sheet.locator(`[data-testid=service-grants-redeem-${lucias.id}]`).click();
+  await rowAction(page, 'service-grants', lucias.id, 'redeem', sheet);
   await expect(dialog.locator('[data-testid=service-grant-redeem-message]')).toContainText(lucia.name);
   await expect(dialog.locator('[data-testid=service-grant-redeem-service]')).toContainText(cut.name);
   await expect(dialog.locator('[data-testid=service-grant-redeem-balance]')).toHaveText('5 sessions left · 4 after this one');
@@ -92,16 +93,20 @@ test('Sold vouchers: a session spent outside the till, choosing the service and 
   await expect(dialog).toBeHidden();
 
   // The row follows the live list; the session counts in Ana's production in Sales.
-  await expect(row).toContainText('1 used · 4 left');
+  await expectRowShows(page, 'service-grants', lucias.id, '1 used · 4 left', sheet);
   await expect.poll(() => productionOf(ana.id)).toBe(before + 1800);
   await sheet.locator('[data-testid=service-grants-close]').click();
 
   // «Movements»: the session names who did it, beside its customer.
   await rowAction(page, 'service-packages', voucher.id, 'movements');
   const movements = page.locator('ion-modal[data-testid=service-movements]');
-  const session = movements.locator('[data-testid^=service-movements-row-]', { hasText: 'Delivered' });
-  await expect(session).toContainText(`Customer: ${lucia.name} · Professional: ${ana.full_name}`);
-  await expect(movements.locator('[data-testid^=service-movements-row-]', { hasText: 'Correction' })).not.toContainText('Professional');
+  const session = movements.locator('[data-testid=service-movements-row]', { hasText: 'Delivered' });
+  await expectInOpenedRow(page, session, async (opened) => {
+    await expect(opened.filter({ hasText: lucia.name }).first()).toBeVisible(ONE_LOOK);
+    await expect(opened.filter({ hasText: ana.full_name }).first()).toBeVisible(ONE_LOOK);
+  });
+  const correction = movements.locator('[data-testid=service-movements-row]', { hasText: 'Correction' });
+  await expectInOpenedRow(page, correction, (opened) => expect(opened.filter({ hasText: ana.full_name })).toHaveCount(0, ONE_LOOK));
   await atEachSize('service-movements-professional', session);
   await context.close();
 });

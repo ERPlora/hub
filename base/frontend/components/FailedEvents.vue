@@ -37,12 +37,7 @@ const loading = computed(() => data.value === undefined && !failed.value);
 const columns = computed<DataTableColumn<FailedEvent>[]>(() => [
   { key: 'occurred_at', label: t('base.system.failed.columns.when'), format: (_, row) => when(row.occurred_at) },
   { key: 'label', label: t('base.system.failed.columns.event'), priority: 1, cell: 'event' },
-  {
-    key: 'route',
-    label: t('base.system.failed.columns.apps'),
-    priority: 2,
-    format: (_, row) => t('base.system.failed.route', { source: row.source_app_name, target: row.target_app_name }),
-  },
+  { key: 'route', label: t('base.system.failed.columns.apps'), priority: 2, minWidth: '9rem', cell: 'route' },
   { key: 'attempts', label: t('base.system.failed.columns.attempts'), priority: 3, align: 'right' },
   { key: 'last_error', label: t('base.system.failed.columns.lastError'), priority: 4, cell: 'lastError' },
   { key: 'name', label: t('base.system.failed.columns.name'), priority: 5, cell: 'name' },
@@ -175,6 +170,9 @@ async function confirmDiscard(): Promise<void> {
             data-testid="failed-event-not-retryable"
           >{{ t('base.system.failed.notRetryable', { app: row.target_app_name }) }}</span>
         </span>
+      </template>
+      <template #route="{ row }">
+        <span>{{ t('base.system.failed.route', { source: row.source_app_name, target: row.target_app_name }) }}</span>
       </template>
       <template #lastError="{ row }">
         <span class="failed-event-error">{{ row.last_error }}</span>

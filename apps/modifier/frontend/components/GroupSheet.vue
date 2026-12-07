@@ -76,7 +76,7 @@ const optionColumns = computed<DataTableColumn<OptionOut>[]>(() => [
   { key: 'price_delta', label: t('modifier.sheet.columns.supplement'), sortable: true, priority: 1, align: 'right', format: (_, row) => delta(row.price_delta) },
   { key: 'is_default', label: t('modifier.sheet.columns.default'), priority: 2, cell: 'byDefault' },
   { key: 'kitchen_name', label: t('modifier.sheet.columns.kitchen'), priority: 3 },
-  { key: 'tax_category_name', label: t('modifier.sheet.columns.tax'), priority: 4, format: (_, row) => row.tax_category_name ?? '' },
+  { key: 'tax_category_name', label: t('modifier.sheet.columns.tax'), priority: 4, cell: 'tax' },
 ]);
 const linkColumns = computed<DataTableColumn<LinkOut>[]>(() => [
   { key: 'target', label: t('modifier.sheet.columns.target'), format: (_, row) => target(row) },
@@ -91,7 +91,7 @@ const optionActions = computed<DataTableAction<OptionOut>[]>(() =>
     : [],
 );
 const linkActions = computed<DataTableAction<LinkOut>[]>(() =>
-  canManage.value ? [{ id: 'detach', label: t('modifier.sheet.detach'), icon: 'unlink-outline', color: 'danger' }] : [],
+  canManage.value ? [{ id: 'detach', label: t('modifier.sheet.detach'), icon: 'close-circle-outline', color: 'danger' }] : [],
 );
 
 // Options: the form and the deletion.
@@ -242,6 +242,9 @@ watch(
             :label="t('modifier.sheet.default')"
           />
         </template>
+        <template #tax="{ row }">
+          <span>{{ row.tax_category_name ?? '' }}</span>
+        </template>
         <template #empty>
           <EmptyState
             data-testid="modifier-sheet-options-empty"
@@ -277,7 +280,7 @@ watch(
         <template #empty>
           <EmptyState
             data-testid="modifier-sheet-links-empty"
-            icon="link-outline"
+            icon="pricetags-outline"
             :heading="t('modifier.sheet.noLinks')"
           />
         </template>

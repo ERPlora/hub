@@ -192,8 +192,9 @@ for (const language of LANGUAGES) {
         await expect(facts, where).not.toContainText(UNGROUPED);
         await facts.getByText(language.amount).scrollIntoViewIfNeeded();
         await capture(page, `${KEY}-customer-facts-${where}`);
-        const purchase = shown(page).locator('[data-testid=customer-purchase]').first().locator('.customer-purchases__amount');
-        await expect(purchase, where).toHaveText(language.amount);
+        const purchase = shown(page).locator('[data-testid=customer-purchases-row]').first();
+        await expect(purchase, where).toContainText(language.amount);
+        await expect(purchase, where).not.toContainText(UNGROUPED);
         await purchase.scrollIntoViewIfNeeded();
         await noHorizontalScroll(page, where);
         await capture(page, `${KEY}-customer-card-${where}`);
@@ -252,7 +253,7 @@ for (const language of LANGUAGES) {
       await view.locator(`[data-testid=modifier-groups-row][data-id="${groupId}"] th`).click();
       const sheet = dialog(page, 'modifier-sheet');
       await expect(sheet).toBeVisible();
-      const cheese = sheet.locator('[data-testid^=modifier-sheet-options-row-]').filter({ hasText: 'Cheese' });
+      const cheese = sheet.locator('[data-testid=modifier-sheet-options-row]').filter({ hasText: 'Cheese' });
       for (const size of SIZES) {
         const where = atSize(language, size);
         await page.setViewportSize({ width: size.width, height: size.height });

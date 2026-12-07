@@ -140,7 +140,7 @@ async function confirmDelete(): Promise<void> {
 const columns = computed<DataTableColumn<TaskOut>[]>(() => [
   { key: 'title', label: t('task.columns.title'), sortable: true },
   { key: 'status', label: t('task.columns.status'), sortable: true, priority: 1, cell: 'status' },
-  { key: 'number', label: t('task.columns.number'), sortable: true, priority: 2 },
+  { key: 'number', label: t('task.columns.number'), sortable: true, priority: 2, minWidth: '11rem' },
 ]);
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 </script>

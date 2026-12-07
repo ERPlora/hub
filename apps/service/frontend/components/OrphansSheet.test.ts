@@ -74,12 +74,13 @@ describe('OrphansSheet', () => {
     expect(await openRow(s.wrapper, 'o1')).toMatchObject({ 'Customer reference': 'cust-1' });
   });
 
-  it('in the sheet of a tablet or a desk, every column', async () => {
+  it('in the sheet of a tablet or a desk, the amount and when the card went too; the long reference waits whole under the row', async () => {
     layOutBox(SHEET_BOX_PX, 1280);
     onTestFinished(clearLayout);
     const s = await setup();
     await s.show(page(ROWS));
-    expect(columnHeaders(s.wrapper)).toEqual(['Voucher', 'Left', 'Amount', 'Customer deleted', 'Customer reference']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Voucher', 'Left', 'Amount', 'Customer deleted']);
+    expect(await openRow(s.wrapper, 'o1')).toEqual({ 'Customer reference': 'cust-1' });
   });
 
   // flow service-business-currency: the amount paid is the business's currency (the yen without decimals).

@@ -50,12 +50,12 @@ function who(movement: MovementOut): string {
 }
 
 const columns = computed<DataTableColumn<MovementOut>[]>(() => [
-  { key: 'at', label: t('service.movements.columns.date'), format: (_, row) => formatDate(row.at, locale.value) },
+  { key: 'at', label: t('service.movements.columns.date'), minWidth: '6.5rem', format: (_, row) => formatDate(row.at, locale.value) },
   { key: 'kind', label: t('service.movements.columns.movement'), priority: 1, cell: 'kind' },
-  { key: 'what', label: t('service.movements.columns.detail'), priority: 2, format: (_, row) => what(row) },
-  { key: 'customer', label: t('service.movements.columns.customer'), priority: 3, format: (_, row) => row.customer_name ?? row.customer_id },
-  { key: 'who', label: t('service.movements.columns.who'), priority: 4, format: (_, row) => who(row) },
-  { key: 'member_name', label: t('service.movements.columns.professional'), priority: 5, format: (_, row) => row.member_name ?? '' },
+  { key: 'what', label: t('service.movements.columns.detail'), priority: 2, minWidth: '8rem', cell: 'what' },
+  { key: 'customer', label: t('service.movements.columns.customer'), priority: 3, minWidth: '9rem', cell: 'customer' },
+  { key: 'who', label: t('service.movements.columns.who'), priority: 4, minWidth: '11rem', cell: 'who' },
+  { key: 'member_name', label: t('service.movements.columns.professional'), priority: 5, minWidth: '9rem', cell: 'member' },
   { key: 'sale_number', label: t('service.movements.columns.sale'), priority: 6, format: (_, row) => row.sale_number ?? '' },
 ]);
 </script>
@@ -89,6 +89,18 @@ const columns = computed<DataTableColumn<MovementOut>[]>(() => [
           :tone="TONE[row.kind]"
           :label="t(`service.movements.kind.${row.kind}`)"
         />
+      </template>
+      <template #what="{ row }">
+        <span>{{ what(row) }}</span>
+      </template>
+      <template #customer="{ row }">
+        <span>{{ row.customer_name ?? row.customer_id }}</span>
+      </template>
+      <template #who="{ row }">
+        <span>{{ who(row) }}</span>
+      </template>
+      <template #member="{ row }">
+        <span>{{ row.member_name ?? '' }}</span>
       </template>
       <template #empty>
         <EmptyState

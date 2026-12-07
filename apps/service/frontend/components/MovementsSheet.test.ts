@@ -87,20 +87,20 @@ describe('MovementsSheet', () => {
     expect(s.cells('m0').slice(2, 4)).toEqual(['No service on the line', 'cust-2']);
   });
 
-  it('on a phone, the date, the movement and what moved; the rest waits under the row', async () => {
+  it('on a phone, the date and the movement; the rest waits under the row', async () => {
     layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
-    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Movement', 'Detail']);
-    expect(await openRow(s.wrapper, 'm1')).toMatchObject({ Customer: 'Lucía Pérez', Professional: 'Ana López', Sale: '20261123-0003' });
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Movement']);
+    expect(await openRow(s.wrapper, 'm1')).toMatchObject({ Detail: 'Cut', Customer: 'Lucía Pérez', Professional: 'Ana López', Sale: '20261123-0003' });
   });
 
-  it('in the sheet of a tablet or a desk, what moved, whose it is and who did it too', async () => {
+  it('in the sheet of a tablet or a desk, what moved and whose it is too', async () => {
     layOutBox(SHEET_BOX_PX, 1280);
     onTestFinished(clearLayout);
     const s = await setup();
     await s.show(page(ROWS));
-    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Movement', 'Detail', 'Customer', 'Who and why']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Movement', 'Detail', 'Customer']);
   });
 
   // hub#1147: a courtesy and a correction say one session or day in the singular and several in the plural.

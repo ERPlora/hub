@@ -95,7 +95,7 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     const existing = await api<{ rows: { id: string }[] }>(context, A, 'GET', '/reports/reports?limit=50');
     for (const row of existing.data.rows) await api(context, A, 'POST', '/reports/reports/delete', { id: row.id });
     await expect(testid(page, 'reports-empty')).toBeVisible();
-    await expect(testid(page, 'reports-new')).toHaveCount(0);
+    await expect(testid(page, 'reports-list-add')).toHaveCount(0);
     await captureReports(page, `reports-list-${size.width}`, 'light');
     await captureReports(page, `reports-list-${size.width}`, 'dark');
     const reportId = await newNotebook(page);
