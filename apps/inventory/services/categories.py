@@ -203,11 +203,11 @@ def category_names(ctx: OperationContext, items: list[CategoryRefIn]) -> list[st
         "asks": {
             "en": (
                 "reorder the categories: starters, mains, desserts, drinks",
-                "put the Drinks category first on the till",
+                "put the categories in this order: drinks, starters, mains",
             ),
             "es": (
                 "ordena las categorías: entrantes, principales, postres, bebidas",
-                "pon la categoría Bebidas la primera en el TPV",
+                "ordena las categorías del TPV: bebidas, entrantes, principales",
             ),
         },
     },

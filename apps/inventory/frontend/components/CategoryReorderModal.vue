@@ -49,7 +49,11 @@ async function load(): Promise<void> {
   }
 }
 
-watch(open, (isOpen) => { if (isOpen) void load(); }, { immediate: true });
+watch(open, (isOpen) => {
+  if (!isOpen) return;
+  reorder.error.value = null;
+  void load();
+}, { immediate: true });
 
 function onReorder(ids: string[]): void {
   const byId = new Map(order.value.map((c) => [c.id, c]));

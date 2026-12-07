@@ -259,7 +259,9 @@ categorías en un fichero CSV.
 #### Detalle
 Tabla con Nombre, Slug y Productos (cuántos activos tiene, agotados incluidos: la misma cifra que la
 tira de categorías del TPV, que también los enseña); buscador «Buscar categoría…»; 25 por página; importar y
-exportar CSV. El **+** y la fila (o «Editar») abren el panel: Nombre, «Slug
+exportar CSV. Abre en el orden del TPV: la posición de cada categoría y, a igual posición, el nombre. El
+botón «Ordenar categorías» (solo el icono, con su nombre como etiqueta y título) abre la ventana que ordena
+la tira entera (F37): sale a quien puede cambiar categorías y cuando hay dos o más. El **+** y la fila (o «Editar») abren el panel: Nombre, «Slug
 (opcional)», «Tipo de IVA / Impuesto» («— (por defecto)» o una categoría fiscal), «Cancelar
 edición» y «Guardar» / «Guardar cambios». «Eliminar» abre «Eliminar categoría» con lo que va a
 pasar y «Eliminar y desvincular» / «Cancelar». Vacía: «Sin categorías.». Cargando: «Cargando…».
@@ -1323,8 +1325,8 @@ Pasos:
 3. Arrastra cada categoría por su asa hasta su sitio, o muévela con «Subir» y «Bajar», que hacen lo mismo con un toque o
    con el teclado, sin arrastrar.
 4. Pulsa «Guardar»: el orden se guarda entero de una vez y la tabla y la tira de categorías del TPV lo enseñan sin
-   recargar. «Cancelar» o la «×» cierran la ventana sin cambiar nada; con algo movido, el botón atrás del móvil
-   pregunta antes «¿Descartar los cambios?», como en la ventana de la categoría.
+   recargar. «Cancelar», la «×», Escape o el botón atrás del móvil cierran la ventana sin cambiar nada cuando no hay
+   nada movido; con algo movido preguntan antes «¿Descartar los cambios?», como en la ventana de la categoría.
 Entra: todas las categorías del negocio en el orden nuevo (`inventory.category.reorder`, con el permiso de cambiar
 categorías). El asistente y la API ordenan con la misma acción, nombrando cada categoría por su nombre o su
 identificador, y la tarjeta de confirmación las enseña en el orden nuevo («Orden: Entrantes, Principales, Postres,

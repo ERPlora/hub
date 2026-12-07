@@ -263,10 +263,13 @@ without deleting its products: they just stop being in it. The table's buttons i
 categories as a CSV file.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8f710badce80 -->
+<!-- from WORKBOOK.md sha256:0c9649625818 -->
 Table with Name, Slug and Products (how many active ones it has, sold-out ones included: the same
 figure as the till's category strip, which shows them too); search box "Search category…"; 25 per page;
-import and export CSV. The **+** and the row (or "Edit") open the panel: Name, "Slug (optional)",
+import and export CSV. It opens in the till's order: each category's position and, at the same position,
+its name. The "Sort categories" button (the icon alone, with its name as label and title) opens the
+window that orders the whole strip (F37): it is there for whoever may change categories and when there
+are two or more. The **+** and the row (or "Edit") open the panel: Name, "Slug (optional)",
 "Tax rate" ("— (default)" or a tax category), "Cancel editing" and "Save" / "Save changes". "Delete"
 opens "Delete category" with what is going to happen and "Delete and unlink" / "Cancel". Empty: "No
 categories.". Loading: "Loading…".
@@ -1352,7 +1355,7 @@ app gives). Whoever cannot change products sees the card's line, but not the act
 Involved: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
 ### INVENTORY-F37 Order the till's categories
-<!-- from WORKBOOK.md sha256:977de1fd723f -->
+<!-- from WORKBOOK.md sha256:23c22ac0a3fd -->
 Status: done
 Actor: administrator, manager, assistant, API
 Screen: Categories
@@ -1366,8 +1369,8 @@ Steps:
 3. Drag each category by its handle to its place, or move it with "Move up" and "Move down", which do the same with a tap
    or with the keyboard, without dragging.
 4. Press "Save": the order is saved whole at once and the table and the till's category strip show it without
-   reloading. "Cancel" or the "×" close the window without changing anything; with something moved, the phone's Back
-   button asks first "Discard changes?", as in the category window.
+   reloading. "Cancel", the "×", Escape or the phone's Back button close the window without changing anything when
+   nothing has been moved; with something moved they ask first "Discard changes?", as in the category window.
 In: all the business's categories in the new order (`inventory.category.reorder`, with the right to change
 categories). The assistant and the API order them with the same action, naming each category by its name or its
 identifier, and the confirmation card shows them in the new order ("Order: Starters, Mains, Desserts, Drinks"). Moving

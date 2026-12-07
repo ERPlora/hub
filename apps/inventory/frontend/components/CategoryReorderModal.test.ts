@@ -63,6 +63,15 @@ async function setup(options: Options = {}) {
   return { ...m, el, strip, labels, move, submit, disabled };
 }
 
+/** A moved strip whose save the API refuses with «Nope»: the refusal is on screen. */
+async function refused() {
+  const s = await setup({ reorder: () => refusal(422, 'invalid_payload', 'Nope') });
+  await s.move(['c3', 'c1', 'c2']);
+  await s.submit();
+  expect(s.el('inventory-category-reorder-error')?.textContent).toContain('Nope');
+  return s;
+}
+
 describe('CategoryReorderModal', () => {
   it('fetches every category in the till’s order and paints them as a strip', async () => {
     const s = await setup();
@@ -113,16 +122,23 @@ describe('CategoryReorderModal', () => {
   });
 
   it('another refusal keeps the moved order to save again', async () => {
-    const s = await setup({ reorder: () => refusal(422, 'invalid_payload', 'Nope') });
-    await s.move(['c3', 'c1', 'c2']);
-    await s.submit();
-    expect(s.el('inventory-category-reorder-error')?.textContent).toContain('Nope');
+    const s = await refused();
     expect(s.labels()).toEqual(['Wines', 'Drinks', 'Food']);
     await s.submit();
     const calls = s.calls('/api/inventory/categories/reorder');
     expect(calls.length).toBe(2);
     expect(s.body(calls[1])).toEqual({ categories: [{ id: 'c3' }, { id: 'c1' }, { id: 'c2' }] });
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
+  });
+
+  it('reopening after a refused save clears the old refusal', async () => {
+    const s = await refused();
+    await s.wrapper.setProps({ open: false });
+    await flush();
+    await s.wrapper.setProps({ open: true });
+    await flush();
+    expect(s.el('inventory-category-reorder-error')).toBeNull();
+    expect(s.labels()).toEqual(['Drinks', 'Food', 'Wines']);
   });
 
   it('a failed load says so with Retry, Save off; Retry loads the strip', async () => {
