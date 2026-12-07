@@ -912,7 +912,7 @@ usual size each time.
 Involved: none
 
 ### APPOINTMENT-F30 Give another appointment while a colour processes
-<!-- from WORKBOOK.md sha256:4285e825a232 -->
+<!-- from WORKBOOK.md sha256:ba1faf8c2d45 -->
 Status: done
 Actor: employee, manager, assistant, customer
 Screen: Agenda (add and edit)
@@ -920,10 +920,14 @@ Steps:
 1. "Colour" lasts 60 minutes: 15 of application, 30 of processing and 15 of finishing, set in Services. Lucía has a
    colour with Ana on Thursday at 10:00.
 2. Tap **Add appointment** for another customer, choose "Haircut" (30 minutes), Ana and Thursday.
-3. 10:15 shows in the **Free times**: the haircut fits whole in Lucía's processing time (from 10:15 to 10:45). 10:30
-   does not show, because the haircut would end at 11:00 and Ana goes back to Lucía at 10:45 for the finishing.
+3. 10:15 shows in the **Free times**: the haircut fits whole in Lucía's processing time (from 10:15 to 10:45).
 4. Tap 10:15 and **Add appointment**: it goes in without asking about an overlap, because Ana is free during that time.
-5. The same shows in online booking, in the WhatsApp conversation that books on its own and when asking the
+5. 10:00 and 10:30 are busy times: the 10:30 haircut would end at 11:00 and Ana goes back to Lucía at 10:45 for the
+   finishing. What happens with them depends on **Allow overlapping appointments**, in the Appointments settings:
+   - off: they do not show, like any other busy time;
+   - allowed, which is how it comes from the factory: they show too, and choosing one of them asks to confirm the
+     overlap with "Book anyway". 10:15 asks nothing.
+6. 10:15 shows the same in online booking, in the WhatsApp conversation that books on its own and when asking the
    assistant "what time can Ana take a haircut on Thursday?".
 In: the services of each appointment with their processing and finishing time, frozen when it was booked
 (APPOINTMENT-F01).
@@ -942,7 +946,8 @@ What counts:
   new services' one.
 If it fails: the same as when booking an appointment: if the new appointment steps on the application or the finishing
 of another, it is an overlap.
-Involved: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, ONLINE_BOOKING-F01,
+Involved: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, APPOINTMENT-F19,
+ONLINE_BOOKING-F01,
 WHATSAPP_INBOX-F14
 
 ### APPOINTMENT-F31 See and adjust an appointment's processing time in the agenda

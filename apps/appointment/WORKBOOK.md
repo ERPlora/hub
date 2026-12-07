@@ -861,10 +861,14 @@ Pasos:
 1. El «Tinte» tiene 60 minutos: 15 de aplicación, 30 de exposición y 15 de acabado, puestos en Servicios. Lucía tiene
    tinte con Ana el jueves a las 10:00.
 2. Pulsa **Añadir cita** para otra clienta, elige «Corte» (30 minutos), a Ana y el jueves.
-3. En las **Horas libres** sale las 10:15: el corte cabe entero en la exposición de Lucía (de 10:15 a 10:45). No sale
-   las 10:30, porque el corte acabaría a las 11:00 y Ana vuelve con Lucía a las 10:45 para el acabado.
+3. En las **Horas libres** sale las 10:15: el corte cabe entero en la exposición de Lucía (de 10:15 a 10:45).
 4. Toca las 10:15 y pulsa **Añadir cita**: entra sin preguntar por un solape, porque Ana está libre en ese rato.
-5. Lo mismo se ve en la reserva online, en la conversación de WhatsApp que reserva sola y al preguntar al
+5. Las 10:00 y las 10:30 son horas ocupadas: el corte de 10:30 acabaría a las 11:00 y Ana vuelve con Lucía a las
+   10:45 para el acabado. Qué pasa con ellas depende de **Permitir citas solapadas**, en los ajustes de Citas:
+   - apagado: no salen, como cualquier otra hora ocupada;
+   - permitido, que es como viene de fábrica: también salen, y al elegirlas se pide confirmar el solape con
+     «Reservar igual». Las 10:15 no piden nada.
+6. Las 10:15 salen igual en la reserva online, en la conversación de WhatsApp que reserva sola y al preguntar al
    asistente «¿a qué hora puede coger Ana un corte el jueves?».
 Entra: los servicios de cada cita con su exposición y su acabado, congelados al reservarla (APPOINTMENT-F01).
 Sale: la cita nueva, como cualquier otra (APPOINTMENT-F01).
@@ -880,7 +884,8 @@ Lo que cuenta:
 - Mover una cita (APPOINTMENT-F04) lleva su exposición a la hora nueva; cambiarle los servicios toma la de los
   servicios nuevos.
 Si falla: lo mismo que al reservar una cita: si la cita nueva pisa la aplicación o el acabado de otra, es un solape.
-Implicados: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, ONLINE_BOOKING-F01,
+Implicados: SERVICE-F37, SERVICE-F31, APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, APPOINTMENT-F19,
+ONLINE_BOOKING-F01,
 WHATSAPP_INBOX-F14
 
 ### APPOINTMENT-F31 Ver y ajustar la exposición de una cita en la agenda

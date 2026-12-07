@@ -17,7 +17,7 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
 2. CASH_REGISTER-F03 — abre la caja.
 3. APPOINTMENT-F27, APPOINTMENT-F29 — la agenda de la semana; después, la del día por profesional, ampliada en la tableta para leer enteras las citas de media hora.
 4. APPOINTMENT-F02, APPOINTMENT-F01 — una llamada: corte el jueves a las 10:00 con Ana.
-5. APPOINTMENT-F01, APPOINTMENT-F30 — otra llamada: unas mechas el jueves a las 9:00 con quien hace «Mechas», que desde la preparación del salón no es Ana. Y para otra clienta, un «Corte de hombre» (30 minutos) con ese profesional el jueves: en las horas libres sale las 10:15, cuando las mechas están en exposición (de 10:15 a 10:45), y no salen las 10:00 ni las 10:30, porque el corte pisaría su aplicación o su acabado.
+5. APPOINTMENT-F01, APPOINTMENT-F30 — otra llamada: unas mechas el jueves a las 9:00 con quien hace «Mechas», que desde la preparación del salón no es Ana. Y para otra clienta, un «Corte de hombre» (30 minutos) con ese profesional el jueves, con las citas solapadas permitidas, como vienen de fábrica: en las horas libres salen las 10:15, cuando las mechas están en exposición (de 10:15 a 10:45), y entran sin preguntar; se reservan. Las 10:00 y las 10:30, que pisan su aplicación o su acabado, también salen y piden «Reservar igual». Con los solapes apagados (APPOINTMENT-F19), esas dos horas no salen.
 6. CUSTOMER-F25 — la clienta es nueva: su ficha, sin salir de la agenda.
 7. APPOINTMENT-F28 — el aviso de la cita nueva.
 8. APPOINTMENT-F03 — una cita pendiente, confirmada.

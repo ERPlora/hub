@@ -1,7 +1,9 @@
 // flow: SERVICE-F37, APPOINTMENT-F30 — «Processing time (min)» and «Finishing time (min)» typed in «Editing service» at
 // the three sizes; then, with a colour booked at 10:00 (15 applying, 30 processing, 15 finishing) and overlaps off,
 // «New appointment» offers its professional at 10:15 for a cut, inside the colour's processing time, and not at 10:30,
-// when she is back for the finishing; the cut is booked without being asked about an overlap. Everything is named
+// when she is back for the finishing; the cut is booked without being asked about an overlap. With overlaps allowed,
+// as the settings come, the busy times show too and ask before booking. The captures are taken at the three sizes of
+// the visual review. Everything is named
 // «E2E Expo …» and removed before and after, and the settings of Appointments are put back as they were.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -31,6 +33,12 @@ interface Salon {
 }
 
 let salon!: Salon;
+/** The sizes of the visual review; the browser test's own desktop and phone are shorter. */
+const REVIEW_SIZES: Record<string, { width: number; height: number }> = {
+  desktop: { width: 1440, height: 900 },
+  tablet: VIEWPORTS.tablet,
+  phone: { width: 375, height: 667 },
+};
 /** The business's own settings of Appointments, kept before the spec turns overlaps off and put back after. */
 let savedSettings: Record<string, unknown> | null = null;
 
@@ -126,6 +134,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
       await expect(freeTime(form, /^10:30\sAM$/)).toHaveCount(0);
       await expect(freeTime(form, /^11:00\sAM$/)).toBeVisible();
       await freeTime(form, /^10:15\sAM$/).click();
+      await page.setViewportSize(REVIEW_SIZES[size]);
       await freeTime(form, /^11:00\sAM$/).scrollIntoViewIfNeeded();
       await capture(page, `APPOINTMENT-F30-panel-${size}`);
       await form.locator('[data-testid=appointment-form-submit]').click();
@@ -135,6 +144,19 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
           `select to_char(start at time zone 'Europe/Madrid', 'HH24:MI') from appointment_appointment where customer_id = '${salon.marta.id}'`,
         );
       await expect.poll(marta).toBe('10:15');
+      // With overlaps allowed, as the settings come, a time the professional is busy at shows too and asks first.
+      await post(context, '/appointment/settings', { allow_overlapping: true }, 200);
+      const again = await aCutForMarta(page);
+      await expect(freeTime(again, /^10:15\sAM$/)).toBeVisible();
+      for (const busy of [/^10:00\sAM$/, /^10:30\sAM$/]) {
+        await freeTime(again, busy).click();
+        await again.locator('[data-testid=appointment-form-submit]').click();
+        const warning = page.locator('[data-testid=appointment-overlap]');
+        await expect(warning).toBeVisible();
+        await expect(warning).toContainText('Book anyway');
+        await warning.locator('[data-testid=appointment-overlap-cancel]').click();
+        await expect(warning).toBeHidden();
+      }
     } finally {
       await context.close();
     }
