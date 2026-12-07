@@ -20,6 +20,7 @@ from live.meta import (
 from live.operations import AI, INTERNAL, get, registry
 
 from apps.inventory import events as E
+from apps.inventory.services.categories import category_names
 from base import home
 from base.queries import app_help
 from base.schemas.app_help import AppHelpIn
@@ -177,6 +178,7 @@ def test_each_task_of_the_help_window_shows_its_short_video_in_the_person_s_lang
 #: The reads that only name a record on the assistant's card, or check what a write names before it: no tool, no route.
 CARD_ONLY = {
     "inventory.category.get",
+    "inventory.category.bulk_check",
     "inventory.product.check",
     "inventory.product.bulk_check",
     "inventory.product_category.check",
@@ -199,10 +201,13 @@ CHECKS = {
         ("inventory.product_category.add", "inventory.product_category.remove"), "inventory.product_category.check"
     ),
     **dict.fromkeys(("inventory.category.update", "inventory.category.delete"), "inventory.category.get"),
+    "inventory.category.reorder": "inventory.category.bulk_check",
 }
 #: The writes whose card says their data by a summary of their own: the rows of a file by their names, and a new
 #: product by its name, its price and the VAT it charges before the rest.
 CARD_SUMMARY = {"inventory.product.bulk_create", "inventory.category.bulk_create", "inventory.product.create"}
+#: The write whose card says each category of the new order by its name, as the till's strip reads it (``ai={"items": …}``).
+ORDER_SAID = {"inventory.category.reorder"}
 
 
 def test_every_operation_is_a_tool_of_the_assistant():
@@ -211,25 +216,32 @@ def test_every_operation_is_a_tool_of_the_assistant():
     operations = [op for name, op in registry.items() if name.startswith("inventory.")]
     # 31 + the product's image (INVENTORY-F30, F31): set_image, upload_image, suggest_image; + the category the
     # assistant's card names; + the restore of a deleted product, the recovery of a deleted category and of a product
-    # no longer held, the platform's alone (INVENTORY-F34, INVENTORY-F07, BASE-F114); + the three checks of what a
-    # write names (hub#2295).
-    assert len(operations) == 41
+    # no longer held, the platform's alone (INVENTORY-F34, INVENTORY-F07, BASE-F114); + the four checks of what a
+    # write names (hub#2295); + the reorder of the till's strip (INVENTORY-F37).
+    assert len(operations) == 43
     for op in operations:
-        if op.name in CARD_ONLY:
-            assert op.ai is INTERNAL and op.expose_api is False, op.name
-            continue
-        assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
-            expected |= {"asks"}
-        if op.name in CARD_SUMMARY:
-            expected |= {"summary"}
-        if op.name in CHECKS:
-            expected |= {"check"}
-            assert op.ai["check"] == CHECKS[op.name], op.name
-        assert set(op.ai) == expected, op.name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, op.name
+        _assert_tool_declaration(op)
+
+
+def _assert_tool_declaration(op) -> None:
+    if op.name in CARD_ONLY:
+        assert op.ai is INTERNAL and op.expose_api is False, op.name
+        return
+    assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
+    expected = {"description", "risk"} if op.kind == "command" else {"description"}
+    if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
+        expected |= {"asks"}
+    if op.name in CARD_SUMMARY:
+        expected |= {"summary"}
+    if op.name in ORDER_SAID:
+        expected |= {"items"}
+        assert op.ai["items"] == {"categories": category_names}, op.name
+    if op.name in CHECKS:
+        expected |= {"check"}
+        assert op.ai["check"] == CHECKS[op.name], op.name
+    assert set(op.ai) == expected, op.name
+    if op.kind == "command":
+        assert op.ai["risk"] in {"normal", "high"}, op.name
 
 
 # The Home's hooks, on the queries the Panel already reads (INVENTORY-F17, INVENTORY-F28).

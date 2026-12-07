@@ -8,6 +8,7 @@ from live.live_registry import live
 from apps.inventory.events import (
     CATEGORY_CREATED,
     CATEGORY_DELETED,
+    CATEGORY_REORDERED,
     CATEGORY_UPDATED,
     CONFIG_UPDATED,
     FIGURE_EVENTS,
@@ -42,7 +43,16 @@ live(
 # Each category counts its active products.
 live(
     "inventory.category.list",
-    on=[CATEGORY_CREATED, CATEGORY_UPDATED, CATEGORY_DELETED, *LINKS, PRODUCT_UPDATED, PRODUCT_DELETED, PRODUCT_RESTORED],
+    on=[
+        CATEGORY_CREATED,
+        CATEGORY_UPDATED,
+        CATEGORY_DELETED,
+        CATEGORY_REORDERED,
+        *LINKS,
+        PRODUCT_UPDATED,
+        PRODUCT_DELETED,
+        PRODUCT_RESTORED,
+    ],
 )
 # A movement shows its product's name and SKU, which it keeps while the product is deleted (INVENTORY-F04).
 live("inventory.movement.list", on=[STOCK_CHANGED, PRODUCT_UPDATED])

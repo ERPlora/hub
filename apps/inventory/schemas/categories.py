@@ -6,7 +6,18 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints
 
-from apps.inventory.schemas.fields import MAX_BATCH, TAX_RATE, CategoryRefIn, Description, Page, PageIn, TaxKey, _text
+from apps.inventory.schemas.fields import (
+    MAX_BATCH,
+    MAX_CATEGORIES,
+    ORDER,
+    TAX_RATE,
+    CategoryRefIn,
+    Description,
+    Page,
+    PageIn,
+    TaxKey,
+    _text,
+)
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.schemas.assistant import colour
 
@@ -113,6 +124,15 @@ class CategoryPatchIn(CategoryRefIn):
     )
 
 
+class CategoryReorderIn(Schema):
+    categories: list[CategoryRefIn] = Field(
+        min_length=1,
+        max_length=MAX_CATEGORIES,
+        title=ORDER,
+        description="Every category of the business, by id or name, in the new order.",
+    )
+
+
 class CategoryOut(Schema):
     id: UUID = Field(description="The category's id.")
     name: str = Field(description="Name.")
@@ -127,3 +147,7 @@ class CategoryOut(Schema):
 
 
 CategoryPage = Page[CategoryOut]
+
+
+class CategoryReorderOut(Schema):
+    categories: list[CategoryOut] = Field(description="Every category, in the order saved.")
