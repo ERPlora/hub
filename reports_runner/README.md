@@ -71,7 +71,8 @@ hasta 10 000 bytes; si hay más, acaba en `[output truncated]`.
 - `fmt`, que escribe en los textos una fecha o un número como los escribe el idioma del negocio (`params`), con la
   moneda del negocio: `fmt.date(fecha)` («1 de diciembre de 2026»; una fecha, una fecha con hora o su texto ISO),
   `fmt.date_range(primera, última)` («1–6 de diciembre de 2026»), `fmt.amount(importe)` («1.234,50 €»),
-  `fmt.number(cantidad)` («1.234,5») y `fmt.percent(porcentaje)` («21,5 %», con 21,5 para 21,5 %).
+  `fmt.number(cantidad)` («1.234,5») y `fmt.percent(porcentaje)` («21,5 %», con 21,5 para 21,5 %); una cantidad y un
+  porcentaje escriben tres decimales como mucho y ninguno que sobre, aunque el cálculo deje más («0,3» para 0,1 + 0,2).
 - `show`, que devuelve las salidas en el orden en que se llama:
   - `show.text(text)`;
   - `show.figure(label, value, format="number")`, con `format` `currency`, `number` o `percent`;

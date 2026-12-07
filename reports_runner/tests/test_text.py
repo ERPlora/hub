@@ -76,6 +76,14 @@ def test_a_number_and_a_percentage_are_written_as_the_language_writes_them():
     assert (Text("en").number(1234.5), Text("en").percent(21.5)) == ("1,234.5", "21.5%")
 
 
+def test_a_number_that_a_calculation_leaves_with_float_noise_keeps_three_decimals_and_no_more():
+    share = pd.Series([10.0]).sum() / pd.Series([30.0]).sum() * 100
+    noise = pd.Series([0.1, 0.2]).sum()
+    assert (SPANISH.percent(share), SPANISH.number(noise)) == ("33,333\xa0%", "0,3")
+    assert (Text("en").percent(share), Text("en").number(noise)) == ("33.333%", "0.3")
+    assert (SPANISH.number(pd.Series([1 / 3]).sum()), Text("en").number(Decimal("2.5"))) == ("0,333", "2.5")
+
+
 def test_a_language_nobody_writes_in_is_english():
     assert Text("xx", "EUR").amount(10) == "€10.00"
     assert Text("", "EUR").date("2026-12-01") == "December 1, 2026"

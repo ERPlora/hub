@@ -11,6 +11,8 @@ from babel.dates import format_date, format_interval
 from babel.numbers import format_currency, format_decimal, format_percent
 
 ENGLISH = "en"
+#: The decimals a text keeps of a number: the most a block's figure shows, so that both say the same.
+DECIMALS = 3
 
 
 class Text:
@@ -36,12 +38,12 @@ class Text:
         return format_currency(_number(value), self.currency, locale=self.locale)
 
     def number(self, value) -> str:
-        """A quantity with the decimals it carries: «1.234,5»."""
-        return format_decimal(_number(value), locale=self.locale, decimal_quantization=False)
+        """A quantity with at most three decimals, and only those it carries: «1.234,5»."""
+        return format_decimal(_rounded(value), locale=self.locale)
 
     def percent(self, value) -> str:
-        """A percentage (21.5 is 21.5 %): «21,5 %»."""
-        return format_percent(_number(value) / 100, locale=self.locale, decimal_quantization=False)
+        """A percentage with at most three decimals (21.5 is 21.5 %): «21,5 %»."""
+        return format_percent(_rounded(value) / 100, locale=self.locale, decimal_quantization=False)
 
 
 def _day(value) -> dt.date:
@@ -52,6 +54,12 @@ def _day(value) -> dt.date:
     if isinstance(value, str):
         return dt.datetime.fromisoformat(value).date()
     raise TypeError(f"not a date, a datetime or an ISO date: {value!r}")
+
+
+def _rounded(value) -> Decimal:
+    """A calculation with floats leaves noise beyond the third decimal (a third is 33.333333333333326)."""
+    value = _number(value)
+    return round(value if isinstance(value, Decimal) else Decimal(str(value)), DECIMALS)
 
 
 def _number(value) -> Decimal | float:
