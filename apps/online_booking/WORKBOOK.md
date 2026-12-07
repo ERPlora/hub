@@ -164,6 +164,7 @@ Fechas y horas salen en el reloj del negocio y con el formato del idioma de quie
 | ONLINE_BOOKING-F10 | La clienta ve su reserva con su enlace | hecho |
 | ONLINE_BOOKING-F11 | La clienta cancela su reserva con su enlace | hecho |
 | ONLINE_BOOKING-F12 | Borrar los datos de una clienta (RGPD) | hecho |
+| ONLINE_BOOKING-F13 | Ofrecer solo horas pegadas a otras citas | no hecho — falta el ajuste y el filtro de horas para la clienta (hub#2868) |
 
 ### ONLINE_BOOKING-F01 La clienta reserva desde la página de reservas
 Estado: hecho
@@ -207,7 +208,7 @@ reservas online próximas con el mismo móvil de las que permiten los Ajustes (3
 tiene reservas próximas…», sin decir cuántas); el campo oculto del formulario relleno, que solo rellena un robot
 («No hemos podido hacer esta reserva. Inténtalo de nuevo o llama al negocio.», sin decir por qué). Dos clientas que reservan a la vez la misma hora del mismo
 profesional: entra una y la otra recibe «Esa hora ya no está libre».
-Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10
+Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13
 
 ### ONLINE_BOOKING-F02 Confirmar una reserva
 Estado: hecho
@@ -295,7 +296,7 @@ Si falla: un color que no es un código como #1A73E8, un número fuera de rango 
 campo; no se guarda nada. Como en las ventanas de formulario, el aviso se quita
 en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
 siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
-Implicados: APPOINTMENT-F19, SERVICE-F02, BASE-F134
+Implicados: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13
 
 ### ONLINE_BOOKING-F08 Ver y buscar las reservas
 Estado: hecho
@@ -372,6 +373,37 @@ Entra: el aviso de Clientes con la ficha borrada, que entrega el relay del worke
 Sale: nada propio: la reserva queda sin nombre en la bandeja y su enlace ya no abre nada.
 Si falla: el relay reintenta la reacción sola; no se queda a medias.
 Implicados: APPOINTMENT-F24, CUSTOMER-F16
+
+### ONLINE_BOOKING-F13 Ofrecer solo horas pegadas a otras citas
+Estado: no hecho — falta el ajuste en las reglas de reserva y el filtro de horas para la clienta (hub#2868)
+Actor: propietario, administrador, asistente (lo activan); clienta (lo nota en la página y por WhatsApp)
+Pantalla: Ajustes, Página de reservas
+Pasos:
+1. El interruptor «Ofrecer solo horas pegadas a otras citas» está apagado de fábrica y se guarda con **Guardar**,
+   como las demás reglas de reserva: desde **Ajustes › Reglas de reserva** de Reservas online (ONLINE_BOOKING-F07)
+   y desde **Ajustes** de Citas (APPOINTMENT-F19), que es donde vive la regla, compartida con WhatsApp. Su ayuda
+   avisa de que puede reducir las horas libres que ven las clientas, y de que las horas solo salen cada «Intervalo
+   entre huecos»: si una cita termina fuera de esa cuadrícula, detrás de ella no queda ninguna hora pegada, y un
+   intervalo más pequeño (por ejemplo, 5 minutos) encaja mejor.
+2. Encendido, en un día con citas o bloqueos del profesional, la clienta solo ve las horas pegadas a ellos: las que
+   empiezan justo al acabar una cita (con su margen) o un bloqueo, o al principio de un tramo en que trabaja el
+   profesional; y las que terminan justo antes de una cita (dejando el margen de la nueva) o un bloqueo, o al final
+   de un tramo. Las horas sueltas entre dos citas, que dejan un hueco que no se puede vender, no se ofrecen. El
+   filtro solo conserva las horas candidatas del «Intervalo entre huecos»; no añade horas fuera de esa cuadrícula:
+   si una cita termina a una hora que no es candidata (con 15 minutos, una cita de 10:00 a 10:45 con 5 minutos de
+   margen deja libre a las 10:50, que no sale), detrás de ella no se ofrece ninguna hora pegada. Con «Sin
+   preferencia», la hora se ofrece si se le ofrecería a algún profesional eligiéndolo a él (con las reglas de este
+   paso y del paso 3), y la reserva va al primero de esos por orden de nombre; no al primero que la tiene libre,
+   como hace ONLINE_BOOKING-F01 con el interruptor apagado, porque caería en quien la tiene suelta y dejaría el
+   hueco que el ajuste quiere evitar. Igual por WhatsApp.
+3. En un día sin citas ni bloqueos del profesional se ofrecen todas las horas libres, como con el interruptor apagado.
+4. Vale para la página de reservas y para la automatización de WhatsApp (APPOINTMENT-F18); la agenda del mostrador
+   sigue viendo todas las horas (APPOINTMENT-F02).
+Entra: las horas libres, las citas, los bloqueos y los márgenes de Citas (APPOINTMENT-F02) y el ajuste.
+Sale: nada propio: el ajuste viaja en el guardado de ONLINE_BOOKING-F07 y de APPOINTMENT-F19 (`appointment.settings.updated`).
+Si falla: si ninguna hora cabe pegada, la página enseña el estado de día sin horas que ya tiene; el mostrador no
+cambia. Un rechazo al guardar el ajuste, debajo de su campo, como en ONLINE_BOOKING-F07 y APPOINTMENT-F19.
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
 
 ## Servicios: lo que entra y lo que sale
 
@@ -624,3 +656,4 @@ leída, (S) solo el extracto del buscador).
 | ¿Cómo gestiona su reserva la clienta sin cuenta? | **Enlace secreto en la confirmación** que enseña la cita y la cancela; el corte en horas lo aplica el servidor y, pasado, «contacta con el negocio» | Square (F) community.squareup.com/t5/Using-Square/How-do-clients-cancel-their-own-appointments/m-p/21338 y squareup.com/gb/en/appointments/features/cancellation-policy · Treatwell (F) treatwell.es/en/info/booking-terms-and-conditions · SimplyBook.me (F) help.simplybook.me/wiki/Cancellation_Policy_custom_feature · Acuity (F) acuityscheduling.com/learn/how-clients-book-with-acuity · Odoo (F) odoo.com/documentation/19.0/applications/productivity/appointments.html · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/set-scheduling-policies · Fresha (S) fresha.com/help-center/knowledge-base/calendar/102184-manage-online-bookings-settings · Calendly (F, sin corte: queja en su foro) calendly.com/help/how-to-add-a-cancellation-policy |
 | «Sin preferencia» de profesional | **Estándar**; se asigna al **primer profesional libre por un orden fijo del equipo** (determinista, se puede probar); el negocio puede ocultar la elección | Fresha (F) fresha.com/help-center/knowledge-base/calendar/102178-set-up-new-appointment-assignment · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings · Mangomint (F) mangomint.com/learn/adjusting-staff-selection-options-in-online-booking · SimplyBook.me (F) help.simplybook.me/wiki/Any_Employee_Selector_custom_feature · Timely (S) help.gettimely.com/hc/en-gb/articles/1500002268342 · Acuity (S) help.acuityscheduling.com/hc/articles/16676903042829 · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/define-service-offerings · Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html · Calendly (S) help.calendly.com/hc/en-us/articles/4402432846999 |
 | ¿Dónde viven antelaciones, intervalo y confirmación automática? | **En los ajustes de reserva online del negocio, un solo bloque**, que solo ata al canal de la clienta (la agenda interna no). Aquí son las reglas de Citas (que ya solo atan a la clienta y valen también para WhatsApp) y se editan desde los Ajustes de esta app | Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings · Fresha (S) fresha.com/help-center/knowledge-base/calendar/102184-manage-online-bookings-settings · Phorest (S) phorest.helpjuice.com/305579-your-checklist-for-going-live-with-online-bookings-gb · Vagaro (F) vagaro.com/learn/the-quickstart-guide-to-vagaro · Timely (S) help.gettimely.com/hc/en-gb/articles/33525019868183 · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/set-scheduling-policies · Odoo (F) odoo.com/documentation/19.0/applications/productivity/appointments.html · Google Calendar (F) support.google.com/calendar/answer/10729749 · Calendly (S) help.calendly.com/hc/en-us/articles/1500004754122 |
+| ¿Cómo se evitan los huecos sueltos entre citas en la reserva online? (2026-12-07) | **Un interruptor opt-in en las reglas de reserva, «Ofrecer solo horas pegadas a otras citas», apagado de fábrica**: encendido, en un día con citas o bloqueos del profesional solo se ofrecen a la clienta las horas pegadas a ellos (justo al acabar una cita, con su margen, o un bloqueo, o al principio del tramo; y justo antes de una cita, dejando el margen de la nueva, o un bloqueo, o al final del tramo); en un día vacío, todas. Solo el canal de la clienta (página y WhatsApp); el mostrador, sin cambios. Es el «Eliminate calendar gaps» de Fresha y el «Avoid any gaps» de Acuity: lo más simple y lo que menos mantenimiento deja. El umbral de Vagaro/Fresha-Reduce/Acuity-small-gaps (más ajustes) y el alcance al planner interno de Phorest (el mostrador necesita la agenda entera) se descartan; look-busy/lista de espera (Square Fake-it, SimplyBook) no evitan la fragmentación. La ayuda avisa de que puede reducir las horas ofrecidas (Fresha) | Fresha (F) fresha.com/help-center/knowledge-base/calendar/496-optimize-online-schedule-availability · Vagaro (F) support.vagaro.com/hc/en-us/articles/41075820738843-Minimize-Gaps-in-Your-Schedule · Timely (F) help.gettimely.com/hc/en-gb/articles/360062490973-How-to-minimise-time-gaps-between-appointments · Acuity (F) help.acuityscheduling.com/hc/en-us/articles/16676902843661-Hiding-your-availability-using-the-look-busy-or-minimize-gaps-settings · Phorest (F) support.phorest.com/hc/en-us/articles/29392945980178 · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings · Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html · SimplyBook.me (F) help.simplybook.me/wiki/Custom_Features |

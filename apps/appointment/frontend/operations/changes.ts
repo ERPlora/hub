@@ -1,4 +1,4 @@
-// Types of apps/appointment/schemas/changes.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/appointment/schemas/changes.py for the SDK; what they follow, in ./fields.ts.
 import type { AppointmentOut, AppointmentRefIn } from './appointments';
 import type { ServiceRefIn } from './references';
 

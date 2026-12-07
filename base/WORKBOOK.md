@@ -2960,10 +2960,10 @@ Pasos:
      respuesta va apareciendo; la conversación baja sola hasta el final. Se puede ir escribiendo la siguiente
      pregunta, pero no se envía hasta que acaba esta.
   5. Si pregunta cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿Cómo abro la caja?»),
-     el asistente busca en la documentación de ERPlora (la ayuda, la de cada app y los planes) y contesta solo con lo
-     que dice, y termina la respuesta con una línea «Fuente: …» que nombra la sección de la que sale (sus títulos o, si
-     no los tiene, su ruta), para que la persona pueda comprobarla y leer más; si la documentación no lo cubre, lo dice
-     en lugar de inventarlo.
+     el asistente busca en la documentación de ERPlora (la ayuda, la de cada app, el manual de las pantallas propias
+     del Hub, como el Inicio o los avisos, y los planes) y contesta solo con lo que dice, y termina la respuesta con
+     una línea «Fuente: …» que nombra la sección de la que sale (sus títulos o, si no los tiene, su ruta), para que la
+     persona pueda comprobarla y leer más; si la documentación no lo cubre, lo dice en lugar de inventarlo.
   6. Si el asistente acaba sin decir nada, la burbuja dice «(sin respuesta)».
   7. «Detener» corta lo que faltaba: lo ya escrito se queda, con «Detenido.» debajo.
   8. Bajo cada respuesta terminada, «Leer en voz alta» la lee con la voz del dispositivo, si la tiene, y «Dejar de

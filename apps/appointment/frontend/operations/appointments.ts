@@ -1,4 +1,4 @@
-// Types of apps/appointment/schemas/appointments.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/appointment/schemas/appointments.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { AppointmentSource, AppointmentStatus, DeletedOut, NoInput, PageIn } from './fields';
 import type { ServiceRefIn } from './references';
