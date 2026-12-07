@@ -126,8 +126,8 @@ profesional**, además, **Día · Semana**.
   detrás de los reservables, los días en que aún tiene citas, y encima de la agenda un aviso «Ana ya no admite citas
   nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.». Tocar un
   hueco abre el alta con ese profesional y esa hora; tocar una cita abre su ficha; arrastrar una cita la mueve a otra
-  hora, hacia arriba o hacia abajo, o a la columna de otro profesional (con el ratón, al soltar; en una pantalla
-  táctil, manteniéndola pulsada antes de arrastrar).
+  hora, hacia arriba o hacia abajo, o a la columna de otro profesional, y el tirador de su borde inferior cambia su
+  duración (con el ratón, al soltar; en una pantalla táctil, manteniendo pulsado antes de arrastrar).
 - **Por profesional · Semana**: una fila por profesional y una columna por día de la semana, con las
   citas de cada día en orden. Tocar una cita abre su ficha; arrastrarla a otro día u otra fila la
   mueve conservando la hora.
@@ -366,19 +366,20 @@ Pasos:
    mostrador se puede llevar a una hora ya pasada (para apuntar lo que ya ocurrió). Una cita reservada con otra
    duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma.
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
-   otro día u otra fila). Arrastrando no se lleva a
-   una hora ya pasada (eso, desde el panel).
+   otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
+   del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
+   ni más allá del final de la ventana del calendario.
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
    de servicio».
 Entra: una cita **Pendiente** o **Confirmada**.
 Sale: la cita movida (servicios nuevos traen su nombre y precio del catálogo y su duración, la propia
 del profesional si la tiene; un profesional nuevo conserva el precio y la duración), su historial y el
 aviso `appointment.appointment.rescheduled`.
-Si falla: el motivo en el panel y en un aviso; un bloque arrastrado vuelve a su sitio. Una cita en
-curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Un empleado solo mueve
-las suyas; una automatización a la que se permite moverlas, las de cualquier profesional, con las reglas de
-la clienta. Si no se pueden leer las alergias, el panel dice «No se pudieron cargar las alergias de la clienta.»
-y se puede seguir editando la cita.
+Si falla: el motivo en el panel y en un aviso; un bloque arrastrado vuelve a su sitio y uno estirado, a su
+tamaño. Una cita en curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Un
+empleado solo mueve las suyas; una automatización a la que se permite moverlas, las de cualquier profesional,
+con las reglas de la clienta. Si no se pueden leer las alergias, el panel dice «No se pudieron cargar las
+alergias de la clienta.» y se puede seguir editando la cita.
 Implicados: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancelar una cita desde la agenda
@@ -424,7 +425,7 @@ Sale: la cita cancelada o movida, su línea «Lo pidió la clienta» y el aviso
 `appointment.appointment.cancelled` o `appointment.appointment.rescheduled`.
 Si falla: `appointment.customer_cancellation_disabled`, `appointment.cancellation_notice_required`,
 `appointment.too_soon`, `appointment.appointment_not_found` o `permission_denied`.
-Implicados: FLOW-F28, FLOW-F38, APPOINTMENT-F30, WHATSAPP_INBOX-F39
+Implicados: FLOW-F28, FLOW-F38, APPOINTMENT-F30, WHATSAPP_INBOX-F39, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F07 Empezar el servicio
 Estado: hecho
@@ -691,7 +692,7 @@ tiene que terminar después de empezar.». Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento.
-Implicados: ONLINE_BOOKING-F13
+Implicados: ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
 Estado: hecho

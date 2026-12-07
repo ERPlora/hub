@@ -91,6 +91,8 @@
       "notLinked": "Your account is not linked to any Staff record: there is no agenda of yours to show.",
       "slot": "Book with {staff} at {time}",
       "moved": "Appointment moved.",
+      "resized": "Duration changed.",
+      "resize": "Drag to change the duration",
       "moveError": "The appointment could not be moved.",
       "notMovable": "This appointment can no longer be moved (its state is final).",
       "label": "Agenda of {date}",
