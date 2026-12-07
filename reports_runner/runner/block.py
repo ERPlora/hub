@@ -1,7 +1,8 @@
 """The process that runs one block: ``python -m runner.block`` in the block's folder, which holds request.json.
 
-It loads the data, runs the code with ``data``, ``params`` and ``show``, and writes result.json: the outputs, or the
-error with a traceback that starts at the block's own code. What the code prints goes to this process's stdout.
+It loads the data, runs the code with ``data``, ``params``, ``show`` and ``fmt`` (the business's language and currency,
+for its texts), and writes result.json: the outputs, or the error with a traceback that starts at the block's own code.
+What the code prints goes to this process's stdout.
 """
 
 import json
@@ -12,6 +13,7 @@ from pathlib import Path
 from runner import sources
 from runner.protocol import REQUEST, RESULT, failure, success
 from runner.show import Show
+from runner.text import Text
 
 #: The file name the block's code runs under, in its tracebacks.
 BLOCK = "<block>"
@@ -23,7 +25,9 @@ def execute(request: dict) -> dict:
     except ValueError as error:
         return failure("bad_request", str(error))
     show = Show()
-    namespace = {"__name__": "__main__", "data": data, "params": request["params"], "show": show}
+    params = request["params"]
+    namespace = {"__name__": "__main__", "data": data, "params": params, "show": show,
+                 "fmt": Text(params.get("language"), params.get("currency"))}
     return run(request["code"], namespace) or success(show.outputs)
 
 

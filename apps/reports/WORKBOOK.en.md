@@ -137,7 +137,7 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block
-<!-- from WORKBOOK.md sha256:9dcb455c72af -->
+<!-- from WORKBOOK.md sha256:8f78b2e5ac2a -->
 Status: done
 Vertical: all
 Actor: system
@@ -150,7 +150,8 @@ Steps:
    most. When a block is asked for or changed, the assistant prepares the calculation in the Hub from what was asked,
    and it adjusts itself once if it does not come out the first time.
 3. It collects the pieces of the result (the sentence, the figures, the table, the line chart, the bar chart or the bar
-   list, the image or the file) and keeps them with the block, signed by whoever calculated it.
+   list, the image or the file) and keeps them with the block, signed by whoever calculated it. The sentence writes
+   its dates and its amounts as the rest of the app does, in the business's language ("December 1, 2026", "€1,234.50").
 In: what was asked of the block, its sources with their filters, the report's period and the person who asks or
 opens, with their permissions.
 Out: the block's last result, or why it could not be calculated, in plain words; notice `reports.block.calculated`.
