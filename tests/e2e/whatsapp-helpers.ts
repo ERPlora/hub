@@ -156,6 +156,16 @@ export const BUSINESS_PHONE = '34910000101';
 const SAAS_DIR = resolve(process.env.E2E_SAAS_DIR || join(REPO_DIR, 'saas'));
 const SAAS_DB = process.env.E2E_SAAS_DB || `saas_e2e_${new URL(SAAS).port || '80'}`;
 
+/** The Hub's settings module and fake-mail certificate are the Hub's alone: the nightly hands both to the specs for
+ *  the Hub's own processes, and erplora.com has neither, so its Python must not inherit them. */
+const HUB_ONLY = ['DJANGO_SETTINGS_MODULE', 'SSL_CERT_FILE'] as const;
+
+export function forErplora(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const copy = { ...env };
+  for (const name of HUB_ONLY) delete copy[name];
+  return copy;
+}
+
 /** Runs erplora.com's Python (`uv run python <args>`) in its checkout, on the run's database and with this Hub as its
  *  Hub (`env` adds to that), and returns the JSON of its last line. Each run is a cold start: seconds on a quiet machine,
  *  a minute or more on a loaded one, and none of it is the test's time. So the test or hook it runs in gets, before it
@@ -167,7 +177,7 @@ export function inErplora<T>(args: string[], env: Record<string, string> = {}): 
   const out = execFileSync('uv', ['run', 'python', ...args], {
     cwd: SAAS_DIR,
     encoding: 'utf8',
-    env: { ...process.env, DEBUG: 'True', DB_NAME: SAAS_DB, HUB_INTERNAL_URL: `http://127.0.0.1:${STACK.hubPort}`, ...env },
+    env: { ...forErplora(process.env), DEBUG: 'True', DB_NAME: SAAS_DB, HUB_INTERNAL_URL: `http://127.0.0.1:${STACK.hubPort}`, ...env },
   });
   return JSON.parse(out.trim().split('\n').at(-1) ?? '{}') as T;
 }
