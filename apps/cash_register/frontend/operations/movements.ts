@@ -1,4 +1,4 @@
-// Types of apps/cash_register/schemas/movements.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/cash_register/schemas/movements.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { ManualType, MethodType, MovementType, PageIn, SortDir } from './fields';
 import type { SessionRefIn } from './sessions';
