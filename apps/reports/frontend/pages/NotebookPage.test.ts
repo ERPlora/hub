@@ -207,6 +207,7 @@ describe('NotebookPage', () => {
     gates.calculate();
     await calculation;
     expect(m.find('notebook-pending').exists()).toBe(false);
+    expect(m.find('notebook-writing').exists(), 'the wait does not come back while the assistant finishes answering').toBe(false);
     gates.decide();
     mocks.state.busy = false;
     await flush();

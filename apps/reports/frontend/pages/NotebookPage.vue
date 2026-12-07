@@ -384,7 +384,6 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
           />
           <AssistantWriting
             v-if="waiting"
-            class="notebook__wait"
             data-testid="notebook-writing"
           />
         </section>

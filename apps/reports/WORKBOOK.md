@@ -196,9 +196,11 @@ Pantalla: Cuaderno
 Pasos:
 1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
-3. El bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando lo que no se pide cambiar
-   (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda cambiado con su título. El
-   título solo cambia si se pide («llámalo Ventas por producto»).
+3. Mientras el asistente decide cómo cambiar el bloque, el bloque se queda como estaba, con su último resultado, y
+   la espera del asistente (tres puntos que parpadean) sale al final del cuaderno, debajo del último bloque. En
+   cuanto empieza el cálculo, el bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando
+   lo que no se pide cambiar (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda
+   cambiado con su título. El título solo cambia si se pide («llámalo Ventas por producto»).
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
