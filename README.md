@@ -40,11 +40,13 @@ un error en vez de en lo que comprueban, y los corre la CI. Después comprueba l
 anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 
 - ESLint sobre sus ficheros TypeScript, JavaScript y Vue y, si toca alguno, la comprobación de tipos (`pnpm typecheck`)
-  y las pruebas de Vitest relacionadas (`vitest related`), y además las de Vitest que recorren las carpetas del
-  repositorio (`frontend/external-links.test.ts`, las de los textos, las de los formularios de ajustes…), que no
-  importan el fichero cambiado y por eso `vitest related` no las encuentra. Un `.json` que no esté en la raíz (los textos, el mapa de
+  y las pruebas de Vitest relacionadas (`vitest related`). Un `.json` que no esté en la raíz (los textos, el mapa de
   rutas de `frontend/generated/`) pasa solo a `vitest related`: ESLint no lo lee, y los de la raíz configuran las
   herramientas (con `package.json`, Vitest correría su suite entera).
+- Las pruebas de Vitest que recorren las carpetas del repositorio (`frontend/external-links.test.ts`, la de los iconos
+  de cada `apps.py`, las de los textos, las de los formularios de ajustes…), que no importan el fichero cambiado y por
+  eso `vitest related` no las encuentra. Corren con todo cambio salvo uno solo de los ficheros propios del servidor, la
+  misma regla con la que la CI decide si corre el frontend (`scripts/affected_tests.py`).
 - pytest sobre sus ficheros de prueba y sobre el `test_<módulo>.py` de cada módulo tocado (también
   `test_<paquete>_<módulo>.py`, para un módulo de un paquete como `services/`) en la carpeta `tests/` más cercana,
   contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un

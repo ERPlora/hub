@@ -3,8 +3,8 @@
 It runs every guardrail test of the tests folder, the lists that only shrink included, without the network or a
 database: the ones that need one are left for the CI. Then it checks what the change touches:
 ESLint on its TypeScript and Vue files, the typecheck when it touches any, the Vitest tests related to them and to its
-.json files (those of the root configure the tools) and every Vitest test that walks the folders of the repository,
-and pytest
+.json files (those of the root configure the tools), every Vitest test that walks the folders of the repository unless
+the change touches the server's own files alone, and pytest
 on its test files and on each touched module's ``tests/test_<module>.py``, on Postgres; a touched WORKBOOK runs the
 tests that read the WORKBOOKs. A tree that breaks any of them fails the command, and its output names the file and the
 reason.
@@ -645,7 +645,8 @@ def recorded(
 ) -> list[tuple[list[str], dict]]:
     """The commands the command runs on a tree whose change since HEAD is ``files``, each with the variables it is
     given, recorded instead of run, with the frontend's dependencies in place and ``lender`` lending them, if any.
-    ``kept`` are files of the tree the change leaves as they are."""
+    ``kept`` are files of the tree the change leaves as they are. The tree has the repository's pytest.ini, whose test
+    folders tell the server's own files."""
     helper = load_helper()
     tree = tmp_path / "tree"
     tree.mkdir()
@@ -661,7 +662,8 @@ def recorded(
     for path in kept:
         (tree / path).parent.mkdir(parents=True, exist_ok=True)
         (tree / path).write_text(kept[path], encoding="utf-8")
-    commit(tree, {"packages/ui/package.json": "{}\n", **kept})
+    settings = {"packages/ui/package.json": "{}\n", "pytest.ini": (REPO / "pytest.ini").read_text(encoding="utf-8")}
+    commit(tree, {**settings, **kept})
     for path in files:
         (tree / path).parent.mkdir(parents=True, exist_ok=True)
         (tree / path).write_text("{}\n", encoding="utf-8")
@@ -760,17 +762,32 @@ def test_the_vitest_tests_that_walk_the_folders_of_the_repository_are_the_ones_t
     assert helper.vitest_guards() == GUARDS
 
 
-def test_the_vitest_tests_that_walk_the_repository_run_with_every_frontend_change_and_with_no_other(tmp_path, monkeypatch):
-    """Beside the tests related to the change, and never for a change Python alone."""
-    for folder in ("frontend", "python"):
-        (tmp_path / folder).mkdir()
-    kept = {"shop/frontend/walker.test.ts": WALKS}
-    ran = ran_on(tmp_path / "frontend", monkeypatch, [CODE], kept=kept)
-    assert ["pnpm", "exec", "vitest", "run", "shop/frontend/walker.test.ts"] in ran
-    assert given_to(ran, "pnpm", "exec", "vitest", "related") == {CODE}
+#: A change to the frontend, one to a server file the frontend reads (the icon of an app's menu), and one to the
+#: server's own files alone, which the CI's frontend job skips too.
+REACHING = {
+    "frontend": [CODE],
+    "menu": ["apps/expense/apps.py"],
+    "server": ["apps/expense/services.py", "apps/expense/locale/es/LC_MESSAGES/django.po"],
+}
 
-    ran = ran_on(tmp_path / "python", monkeypatch, ["shop/orders.py"], kept=kept)
-    assert [command for command in ran if "vitest" in command] == []
+
+def test_the_vitest_tests_that_walk_the_repository_run_with_every_change_the_frontend_job_of_the_ci_runs_for(
+    tmp_path, monkeypatch
+):
+    """Beside the tests related to a frontend change, and with a change to a server file they read, as the icons
+    frontend/icons.test.ts reads in each apps.py: the CI decides with scripts/affected_tests.py, and before a push the
+    same rule. Without a frontend file, nothing is related to the change and nothing is linted."""
+    kept = {"shop/frontend/walker.test.ts": WALKS}
+    ran = {}
+    for name, files in REACHING.items():
+        (tmp_path / name).mkdir()
+        ran[name] = ran_on(tmp_path / name, monkeypatch, files, kept=kept)
+    guards = ["pnpm", "exec", "vitest", "run", "shop/frontend/walker.test.ts"]
+    assert guards in ran["frontend"]
+    assert given_to(ran["frontend"], "pnpm", "exec", "vitest", "related") == {CODE}
+    assert [command for command in ran["menu"] if command[:3] == ["pnpm", "exec", "vitest"]] == [guards]
+    assert given_to(ran["menu"], "pnpm", "exec", "eslint") is None
+    assert [command for command in ran["server"] if "vitest" in command] == []
 
 
 def test_by_default_the_change_is_what_differs_from_where_head_left_origin_main(tmp_path, monkeypatch):

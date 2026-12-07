@@ -7,7 +7,10 @@ commit, in a temporary worktree.
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
    left origin/main, or HEAD's parent on origin/main itself (the point the guardrails' exception lists compare with).
    - ESLint on its TypeScript, JavaScript and Vue files, the typecheck when it touches any, and the Vitest tests related
-     to them and to its .json files (``frontend_data``), with every Vitest test that walks the folders of the repository.
+     to them and to its .json files (``frontend_data``).
+   - Every Vitest test that walks the folders of the repository, with any change but one to the server's own files
+     alone: the rule the CI's frontend job runs by (scripts/affected_tests.py), since those tests read files no Vitest
+     test imports, as the icons each app's apps.py names.
    - pytest on its test files and on each touched module's ``test_<module>.py``, on the Postgres of compose.yaml, in a
      test database of this checkout's own unless TEST_DB_NAME names one. A touched WORKBOOK runs its module's
      ``test_workbook.py`` and the tests that read every WORKBOOK. The tests of a folder with a pyproject.toml of its
@@ -31,6 +34,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from scripts.affected_tests import server_only, testpaths
 
 #: How a Vitest test lists the files of a folder, instead of importing them one by one.
 WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta\.glob[<(]|\bglob\(|fast-glob|tinyglobby|globby")
@@ -163,10 +168,10 @@ def frontend_failed(code: list[str], data: list[str], lent: dict[str, str]) -> b
         print(f"checks: ESLint, the typecheck and Vitest need {'; '.join(missing)}", flush=True)
         return True
     linted = [["pnpm", "exec", "eslint", "--no-warn-ignored", *code], ["pnpm", "typecheck"]] if code else []
-    related = ["pnpm", "exec", "vitest", "related", "--run", "--passWithNoTests", *code, *data]
+    related = [["pnpm", "exec", "vitest", "related", "--run", "--passWithNoTests", *code, *data]] if code or data else []
     guards = vitest_guards()
     guarded = [["pnpm", "exec", "vitest", "run", *guards]] if guards else []
-    return any([run(step, **lent) for step in (*linted, related, *guarded)])
+    return any([run(step, **lent) for step in (*linted, *related, *guarded)])
 
 
 def read(path: Path) -> str:
@@ -257,12 +262,14 @@ def main(argv: list[str] | None = None) -> int:
     files = touched(comparison_point(args.since))
     frontend = [path for path in files if path.endswith(FRONTEND)]
     data = [path for path in files if frontend_data(path)]
+    roots = testpaths(Path.cwd())
+    reaching = [path for path in files if not server_only(path, roots)]
     tests = sorted({test for path in files for test in tests_of(Path(path))})
     # Before every check: a Python test may read packages/ui as much as a frontend one, and a Vitest one run uv.
     lender = os.environ.get(LENDER)
     lent = borrow(Path(lender)) if lender else {}
     failed = guardrails_failed(lent)
-    if frontend or data:
+    if reaching:
         failed = frontend_failed(frontend, data, lent) or failed
     if tests:
         failed = tests_failed(tests, lent) or failed

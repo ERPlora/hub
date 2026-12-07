@@ -5,4 +5,4 @@
 # Without DEBUG the settings demand a SECRET_KEY: these checks read no secret, and a fresh worktree has no .env.
 set -u
 cd "$(dirname "$0")/.." || exit 1
-DEBUG=True exec uv run --no-sync python scripts/checks.py "$@"
+DEBUG=True exec uv run --no-sync python -m scripts.checks "$@"
