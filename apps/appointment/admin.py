@@ -12,7 +12,7 @@ from django.contrib import admin
 from live.operations import atomic
 
 from apps.appointment.models.appointments import Appointment, AppointmentService, History
-from apps.appointment.models.blocked_times import BlockedTime
+from apps.appointment.models.blocked_times import BlockedTime, BlockedTimeSeries
 from apps.appointment.models.numbering import Counter
 from apps.appointment.models.series import Recurring, RecurringService
 from apps.appointment.models.settings import Settings
@@ -129,11 +129,36 @@ class BlockedTimeAdmin(admin.ModelAdmin):
         "start",
         "end",
         "all_day",
+        "series",
         "staff",
         "reason",
         "created_at",
         "updated_at",
         "created_by",
+    )
+
+
+@admin.register(BlockedTimeSeries)
+class BlockedTimeSeriesAdmin(admin.ModelAdmin):
+    list_display = ("title", "block_type", "frequency", "start_date", "end_date", "time", "staff")
+    list_filter = ("block_type", "frequency")
+    search_fields = ("title", "reason")
+    raw_id_fields = ("staff", "split_from")
+    readonly_fields = ("id",)
+    fields = (
+        "id",
+        "title",
+        "block_type",
+        "frequency",
+        "day_of_week",
+        "start_date",
+        "end_date",
+        "time",
+        "duration_minutes",
+        "all_day",
+        "staff",
+        "reason",
+        "split_from",
     )
 
 

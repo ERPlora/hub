@@ -158,8 +158,9 @@ profesional**, además, **Día · Semana**.
   clienta no se cambia); Servicios, Profesional, Día, «Duración (min)», Hora y las notas (las que tienen texto
   salen abiertas) y **Guardar cambios**; debajo, plegado, el historial.
 - Diálogos: **Cita solapada** (**Reservar igual** / **Elegir otra hora**), **Editar cita periódica**
-  (**Solo esta cita** / **Esta y todas las siguientes**), **Cancelar la cita** (motivo opcional) y
-  **Borrar la cita** (confirmación).
+  (**Solo esta cita** / **Esta y todas las siguientes**), **Cancelar la cita** (motivo opcional),
+  **Borrar la cita** (confirmación), **Bloquear tiempo** (APPOINTMENT-F16) y **Quitar hueco** y
+  **Cambiar hueco bloqueado** de un bloqueo que se repite (**Solo este** / **Este y los siguientes**).
 
 #### Periódicas
 Tercer segmento de la Agenda. Tabla: Cliente, Servicio, Profesional, Repetición (por ejemplo «Cada
@@ -594,19 +595,31 @@ Implicados: BASE-F114
 ### APPOINTMENT-F16 Bloquear tiempo en la agenda
 Estado: hecho
 Actor: responsable, asistente
-Pantalla: Agenda (lo pinta)
+Pantalla: Agenda (lo pinta) y el diálogo «Bloquear tiempo»
 Pasos:
-1. Pide al asistente un bloqueo con título, inicio y fin, tipo (festivo, vacaciones, descanso,
-   mantenimiento u otro), si es de día entero y, si es de un profesional, cuál.
-2. Desde ese momento nadie puede reservar en esa franja; sin profesional, bloquea todo el negocio. Un
+1. Pide al asistente un bloqueo con título, inicio y fin, tipo (festivo, vacaciones, descanso, comida,
+   reunión, mantenimiento u otro), si es de día entero y, si es de un profesional, cuál.
+2. O créalo desde la agenda: **Bloquear tiempo**, en la barra de la rejilla, abre el diálogo con el título, el
+   tipo (descanso, comida, reunión, mantenimiento u otro), para quién (todo el negocio o un profesional), el
+   día, la hora de inicio y la de fin o **Todo el día**, y la repetición: cada día, cada semana, cada dos
+   semanas o cada mes, hasta un día (incluido); sin repetición, el bloqueo es de una sola vez. Quien puede
+   bloquear y toca un hueco libre elige entre **Nueva cita** y **Bloquear este hueco**, que abre el mismo
+   diálogo con ese día y esa hora puestos.
+3. Desde ese momento nadie puede reservar en esa franja; sin profesional, bloquea todo el negocio. Un
    bloqueo de día entero cubre esos días enteros, en la reserva y en las horas libres.
-3. La agenda «Por profesional» del día lo pinta rayado en su columna (o en todas, si es del negocio).
-4. Por el asistente, la tarjeta de confirmación pone delante de quién es el bloqueo (si es de una persona), su
+4. La agenda «Por profesional» del día lo pinta rayado en su columna (o en todas, si es del negocio).
+5. Tocar un bloqueo pintado lo abre para cambiarlo o quitarlo con su icono de quitar. Si se repite, antes
+   pregunta **Solo este** o **Este y los siguientes**: lo anterior a ese día se queda como estaba, y el
+   bloqueo repetido se corta en dos. Una fecha que se cambió sola sigue perteneciendo a su repetición.
+6. Por el asistente, la tarjeta de confirmación pone delante de quién es el bloqueo (si es de una persona), su
    inicio y su fin como un periodo («26 nov 2026, 14:00–15:00») y qué es.
 Entra: el profesional (Personal), si el bloqueo es suyo.
-Sale: `appointment.blocked_time.created` / `appointment.blocked_time.deleted`.
-Si falla: «El final no puede ser anterior al inicio.»; quitar uno que ya no está, «Ese bloqueo no existe en
-este negocio.».
+Sale: `appointment.blocked_time.created` / `appointment.blocked_time.updated` /
+`appointment.blocked_time.deleted`.
+Si falla: «El final no puede ser anterior al inicio.»; una repetición que termina antes del primer día,
+«Un bloqueo no puede dejar de repetirse antes de su primer día»; cambiar desde una fecha hacia atrás,
+«Este cambio empieza antes de la fecha elegida: también cambiaría bloqueos anteriores»; quitar o cambiar
+uno que ya no está, «Ese bloqueo no existe en este negocio.».
 Implicados: ninguno
 
 ### APPOINTMENT-F17 Cobrar la cita en el TPV
@@ -892,7 +905,7 @@ elija.
 | Borra una cita / varias | borrar citas | F11 | `appointment.appointment.delete`, `.bulk_delete` |
 | Devuelve a la agenda una cita borrada, la misma | solo la plataforma (al recuperar desde una copia aparte) | F11 | `appointment.appointment.restore` |
 | Abre la cuenta de la cita en el TPV | cambiar citas + vender | F17 | `appointment.appointment.charge` |
-| Crea / quita un bloqueo | gestionar bloqueos | F16 | `appointment.blocked_time.create`, `.delete` |
+| Crea, cambia o quita un bloqueo | gestionar bloqueos | F16 | `appointment.blocked_time.create`, `.update`, `.delete` |
 | Crea una serie y reserva su ventana | reservar | F12, F13 | `appointment.recurring.create` |
 | Reserva las fechas de una serie | reservar | F13 | `appointment.recurring.materialize` |
 | Edita una serie desde una fecha | cambiar citas | F14 | `appointment.recurring.update` |
@@ -915,7 +928,7 @@ confirmación antes de hacerlas.
 | `appointment.appointment.check_opened` / `.check_closed` | **Cobrar** abre su cuenta / la cuenta se anula en el TPV | La cita y la cuenta |
 | `appointment.appointment.unassigned` | Baja de su profesional | La cita |
 | `appointment.appointment.reassigned` | Fusión de fichas | La ficha que queda y la absorbida |
-| `appointment.blocked_time.created`, `.deleted` | Bloqueos | El bloqueo |
+| `appointment.blocked_time.created`, `.updated`, `.deleted` | Bloqueos | El bloqueo |
 | `appointment.recurring.created`, `.updated`, `.deleted` | Series | La serie |
 | `appointment.recurring.restored` | Una serie borrada vuelve a Periódicas (recuperar desde una copia aparte) | La serie y su clienta |
 | `appointment.settings.updated` | Guardar ajustes con algún cambio | Nada |
@@ -1185,7 +1198,6 @@ Lo que no entra, a propósito o hasta otra fase:
 - **Recordatorios** («Enviar recordatorios»): no hay ajuste, porque un ajuste visible que no hace nada es lo
   que la regla «nada a medias ni simulado» prohíbe. Los mensajes son de la app de WhatsApp y de las
   automatizaciones.
-- **Pantalla de bloqueos**: se crean por el asistente o la API y la rejilla los pinta.
 - **Depósitos o cargo por no presentarse** (hub#2866), **lista de espera** (hub#2865), **salas o equipos**
   (hub#2864), **reservas de grupo** y **calendario externo**: fuera del MVP.
 

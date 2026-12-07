@@ -709,3 +709,30 @@ msgstr "Cuándo"
 
 msgid "Agenda blocks"
 msgstr "Bloqueos de la agenda"
+
+msgid "Lunch"
+msgstr "Comida"
+
+msgid "Meeting"
+msgstr "Reunión"
+
+msgid "A block cannot stop repeating before its first day"
+msgstr "Un bloqueo no puede dejar de repetirse antes de su primer día"
+
+msgid "This change starts before the date chosen: it would also change earlier blocks"
+msgstr "Este cambio empieza antes de la fecha elegida: también cambiaría bloqueos anteriores"
+
+msgid "A repetition can only be changed from a date on"
+msgstr "Una repetición solo se puede cambiar desde una fecha en adelante"
+
+msgid "Applies to"
+msgstr "Se aplica a"
+
+msgid "Repeats"
+msgstr "Se repite"
+
+msgid "repeating block"
+msgstr "bloqueo que se repite"
+
+msgid "repeating blocks"
+msgstr "bloqueos que se repiten"

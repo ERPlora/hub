@@ -2059,6 +2059,10 @@
     "method": "post",
     "path": "/api/appointment/blocked_times/delete"
   },
+  "appointment.blocked_time.update": {
+    "method": "post",
+    "path": "/api/appointment/blocked_times/update"
+  },
   "appointment.recurring.list": {
     "method": "get",
     "path": "/api/appointment/recurring"
