@@ -29,16 +29,20 @@ git config core.hooksPath .githooks   # una vez por clon, cuando su HEAD ya trae
 scripts/checks.sh fast                # lo mismo que corre el gancho, a mano, sobre el árbol de trabajo
 ```
 
-`scripts/checks.sh fast` pasa primero, en unos segundos y sin red ni base de datos, los tests de guardarraíles del
-tamaño de cada fichero, de ruff, de los contratos de import-linter y de la complejidad cognitiva, con sus listas de
-excepciones, que solo encogen (`.file-size-allow`, las de `pyproject.toml` y `complexipy-snapshot.json`), y el que
-exige que cada módulo de Python que añade la rama traiga su test con su nombre, el mismo que se corre cuando el módulo
-cambia (abajo); no cuentan los ficheros solo movidos ni un `__init__.py` que solo importa. Después
-comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
+`scripts/checks.sh fast` pasa primero, sin red ni base de datos y sobre cuatro procesos, todos los tests de guardarraíles
+de la carpeta `tests/` (`tests/test_guardrails*.py`, los que añade una rama incluidos), porque leen los ficheros del
+repositorio como texto y ningún cambio les es ajeno: los del tamaño de cada fichero, de ruff, de los contratos de
+import-linter y de la complejidad cognitiva, con sus listas de excepciones, que solo encogen (`.file-size-allow`, las
+de `pyproject.toml` y `complexipy-snapshot.json`), y el que exige que cada módulo de Python que añade la rama traiga su
+test con su nombre, el mismo que se corre cuando el módulo cambia (abajo); no cuentan los ficheros solo movidos ni un
+`__init__.py` que solo importa. Los guardarraíles que necesitan una base de datos no corren aquí: sin ella se paran en
+un error en vez de en lo que comprueban, y los corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
 anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 
 - ESLint sobre sus ficheros TypeScript, JavaScript y Vue y, si toca alguno, la comprobación de tipos (`pnpm typecheck`)
-  y las pruebas de Vitest relacionadas (`vitest related`). Un `.json` que no esté en la raíz (los textos, el mapa de
+  y las pruebas de Vitest relacionadas (`vitest related`), y además las de Vitest que recorren las carpetas del
+  repositorio (`frontend/external-links.test.ts`, las de los textos, las de los formularios de ajustes…), que no
+  importan el fichero cambiado y por eso `vitest related` no las encuentra. Un `.json` que no esté en la raíz (los textos, el mapa de
   rutas de `frontend/generated/`) pasa solo a `vitest related`: ESLint no lo lee, y los de la raíz configuran las
   herramientas (con `package.json`, Vitest correría su suite entera).
 - pytest sobre sus ficheros de prueba y sobre el `test_<módulo>.py` de cada módulo tocado (también
