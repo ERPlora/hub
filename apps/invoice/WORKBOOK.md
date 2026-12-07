@@ -662,7 +662,7 @@ documento que no es un tique, «Solo un tique (factura simplificada) se puede su
 completa.». Si el tique ya tiene su F3, responde con ella sin emitir otra ni gastar número. Un empleado solo
 encuentra sus tiques (los de sus ventas): el de otro no le sale en **Facturas** y la API o el asistente dicen
 «Factura no encontrada.»; lo pasa el responsable o el propio cliente con el código de su tique.
-Implicados: ninguno
+Implicados: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
 
 ### INVOICE-F06 Una venta cobrada que no se ha podido facturar
 Estado: hecho
@@ -829,7 +829,7 @@ Si falla: si la emisión se rechaza o falla, no se guarda nada y el contador no 
 Dos cobros a la vez en la misma serie esperan uno al otro y reciben números seguidos; dos documentos de
 la misma serie no pueden llevar el mismo número («El número {número} ya existe en la serie {código}…»: pasa si una serie
 de otro año usa un formato sin el año).
-Implicados: ninguno
+Implicados: INVOICE-F35
 
 ### INVOICE-F12 Crear una serie de numeración
 Estado: hecho
@@ -860,7 +860,7 @@ formato; un código que ya existe ese año, «Ya hay una serie con ese código e
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
-Implicados: ninguno
+Implicados: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Cambiar una serie
 Estado: hecho
@@ -882,7 +882,7 @@ rechaza) en el alta manual; las ventas siguen numerando en TICKET, FACT y RECT.
 Si falla: con la serie ya usada, prefijo, formato y siguiente número están bloqueados y lo dice «Esta
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
 cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.».
-Implicados: ninguno
+Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada
 Estado: hecho
@@ -908,7 +908,7 @@ Entra: las series del negocio.
 Sale: nada; solo se lee (ni el Inicio ni la pregunta crean ninguna serie).
 Si falla: nada que fallar; un negocio recién creado tiene el paso pendiente (recomendado) y, preguntado, el
 asistente dice que aún no hay series y que se crearán solas con la primera venta.
-Implicados: ninguno
+Implicados: INVOICE-F23
 
 ### INVOICE-F15 Comprobar que la numeración no tiene huecos
 Estado: hecho

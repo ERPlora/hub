@@ -351,7 +351,7 @@ Si falla: un grupo o una etiqueta que otra persona acaba de eliminar: «Ese grup
 «Esa etiqueta ya no existe.», y no se guarda nada; lo que se borró sale de tu selección (lo demás que
 marcaste se queda, aunque la búsqueda lo esconda) y el siguiente **Guardar grupos** o **Guardar
 etiquetas** funciona. Sin grupos o etiquetas: «No hay grupos.» / «No hay etiquetas.».
-Implicados: ninguno
+Implicados: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Eliminar una ficha
 Estado: hecho
