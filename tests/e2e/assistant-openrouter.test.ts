@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { added, askWithRetry, completion, type Completion } from './assistant-openrouter';
+import { neverAnswers } from './assistant-openrouter-helpers';
 
 const request = { url: 'https://openrouter.ai/api/v1/chat/completions', body: { model: 'm', messages: [] } };
 const answer = (content: string, usage: Record<string, number> = { prompt_tokens: 5, completion_tokens: 2, cost: 0.001 }): Completion => ({ choices: [{ message: { content } }], usage });
@@ -29,15 +30,10 @@ describe('completion', () => {
   });
 
   it('gives up on a model that does not answer, so a call never waits for ever', async () => {
-    let signal: AbortSignal | undefined;
-    const fetcher = (_url: string, init: RequestInit) =>
-      new Promise<Response>((_resolve, reject) => {
-        signal = init.signal ?? undefined;
-        signal?.addEventListener('abort', () => reject(signal?.reason as Error));
-      });
+    const { fetcher, aborted } = neverAnswers();
     const asked = completion({ fetcher, key: 'secret', timeoutMs: 20 }, request);
     await expect(asked).rejects.toThrow(/timed out|aborted/i);
-    expect(signal?.aborted).toBe(true);
+    expect(aborted()).toBe(true);
   });
 });
 
