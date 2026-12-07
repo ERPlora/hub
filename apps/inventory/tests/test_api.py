@@ -40,6 +40,7 @@ ROUTES = {
     ("POST", "/inventory/categories/bulk_create", "inventory.category.bulk_create"),
     ("POST", "/inventory/categories/update", "inventory.category.update"),
     ("POST", "/inventory/categories/delete", "inventory.category.delete"),
+    ("POST", "/inventory/categories/reorder", "inventory.category.reorder"),
     ("GET", "/inventory/movements", "inventory.movement.list"),
     ("GET", "/inventory/stock/summary", "inventory.stock.get_summary"),
     ("POST", "/inventory/stock/receive", "inventory.stock.receive"),
@@ -133,6 +134,7 @@ def test_an_employee_reads_but_does_not_write(employee_client):
         post(employee_client, "/inventory/products", {"name": "x", "sku": "X", "price": 1, "tax_category_key": TAX}),
         post(employee_client, "/inventory/stock/count", {"product": "x", "stock": 1, "reason": "count"}),
         post(employee_client, "/inventory/products/sold_out", {"product": "x", "sold_out": True}),
+        post(employee_client, "/inventory/categories/reorder", {"categories": [{"category": "Drinks"}]}),
     ):
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "permission_denied"
@@ -223,6 +225,48 @@ def test_inventory_f25_the_label_is_asked_for_over_http_and_lands_in_the_print_q
 def test_marking_sold_out_without_saying_which_is_422(admin_client):
     assert post(admin_client, "/inventory/products/sold_out", {"product": "CRO"}).status_code == 422
     assert post(admin_client, "/inventory/products/sold_out", {"sold_out": True}).status_code == 422
+
+
+# Reordering the till's strip (INVENTORY-F37)
+
+
+@HUB_DB
+def test_inventory_f37_the_categories_are_reordered_over_http(admin_client):
+    drinks = post(admin_client, "/inventory/categories", {"name": "Drinks"}).json()
+    wines = post(admin_client, "/inventory/categories", {"name": "Wines"}).json()
+
+    saved = post(
+        admin_client, "/inventory/categories/reorder", {"categories": [{"id": wines["id"]}, {"id": drinks["id"]}]}
+    )
+
+    assert saved.status_code == 200
+    assert [row["name"] for row in saved.json()["categories"]] == ["Wines", "Drinks"]
+    assert [row["order"] for row in saved.json()["categories"]] == [0, 1]
+    # The strip the till reads comes back in the new order.
+    listed = get(admin_client, "/inventory/categories", sort="order").json()["rows"]
+    assert [row["name"] for row in listed] == ["Wines", "Drinks"]
+
+
+@HUB_DB
+def test_reordering_a_stale_strip_is_a_409_with_its_code_and_message(admin_client):
+    drinks = post(admin_client, "/inventory/categories", {"name": "Drinks"}).json()
+    wines = post(admin_client, "/inventory/categories", {"name": "Wines"}).json()
+    post(admin_client, "/inventory/categories", {"name": "Food"})
+
+    stale = post(
+        admin_client, "/inventory/categories/reorder", {"categories": [{"id": drinks["id"]}, {"id": wines["id"]}]}
+    )
+
+    assert stale.status_code == 409
+    assert stale.json()["error"] == {
+        "code": "inventory.category_reorder_mismatch",
+        "message": "The categories changed while you were ordering them: review the order and save again.",
+    }
+
+
+@HUB_DB
+def test_reordering_an_empty_strip_is_422(admin_client):
+    assert post(admin_client, "/inventory/categories/reorder", {"categories": []}).status_code == 422
 
 
 # The whole app over HTTP

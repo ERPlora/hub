@@ -247,6 +247,9 @@
         "message": "{name} — {n} product will lose this category (unlinked; the product is kept) | {name} — {n} products will lose this category (unlinked; products are kept)",
         "confirm": "Delete and unlink",
         "error": "The category could not be deleted"
+      },
+      "reorder": {
+        "title": "Sort categories"
       }
     },
     "settings": {

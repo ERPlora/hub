@@ -46,6 +46,7 @@ def test_each_live_query_and_its_events():
             events.CATEGORY_CREATED,
             events.CATEGORY_UPDATED,
             events.CATEGORY_DELETED,
+            events.CATEGORY_REORDERED,
             *LINKS,
             events.PRODUCT_UPDATED,
             events.PRODUCT_DELETED,

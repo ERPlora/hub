@@ -25,6 +25,8 @@ PRODUCT_UNCATEGORIZED = "inventory.product.uncategorized"
 CATEGORY_CREATED = "inventory.category.created"
 CATEGORY_UPDATED = "inventory.category.updated"
 CATEGORY_DELETED = "inventory.category.deleted"
+# INVENTORY-F37: the whole strip put in a new order at once; the open screens and the till re-read it.
+CATEGORY_REORDERED = "inventory.category.reordered"
 STOCK_CHANGED = "inventory.stock.changed"
 STOCK_THRESHOLD_CROSSED = "inventory.stock.threshold_crossed"
 # Not in the WORKBOOK's list either: the settings decide what the panel counts, so it re-runs it.
@@ -40,6 +42,7 @@ ALL = [
     CATEGORY_CREATED,
     CATEGORY_UPDATED,
     CATEGORY_DELETED,
+    CATEGORY_REORDERED,
     STOCK_CHANGED,
     STOCK_THRESHOLD_CROSSED,
     CONFIG_UPDATED,

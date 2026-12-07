@@ -10,7 +10,14 @@ from live.operations import INTERNAL, operation
 
 from apps.inventory.models import Category, ProductCategory
 from apps.inventory.queries.reads import CATEGORY_NOT_FOUND, _bounds, _page, find_category
-from apps.inventory.schemas.categories import CategoryFiltersIn, CategoryListIn, CategoryOut, CategoryPage
+from apps.inventory.schemas.categories import (
+    CategoryFiltersIn,
+    CategoryListIn,
+    CategoryOut,
+    CategoryPage,
+    CategoryReorderIn,
+    CategoryReorderOut,
+)
 from apps.inventory.schemas.fields import CategoryRefIn
 from apps.inventory.schemas.product_categories import ProductCategoryListIn, ProductCategoryPage
 from base.ordering import list_order_for
@@ -23,6 +30,13 @@ CATEGORY_SORT_COLUMNS = {"order": ("order", "name")}
 def load_category(category_id: UUID) -> dict | None:
     category = _categories().filter(pk=category_id).first()
     return None if category is None else _category_row(category)
+
+
+def _category_of(ref: CategoryRefIn) -> dict:
+    row = load_category(find_category(ref.id, ref.category).pk)
+    if row is None:  # deleted between the two reads
+        raise NotFound(str(CATEGORY_NOT_FOUND))
+    return row
 
 
 @operation(
@@ -104,10 +118,21 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     ai=INTERNAL,
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
-    row = load_category(find_category(data.id, data.category).pk)
-    if row is None:  # deleted between the two reads
-        raise NotFound(str(CATEGORY_NOT_FOUND))
-    return row
+    return _category_of(data)
+
+
+# Not an assistant tool either: it checks every category a reorder names before its card, as ``category.get`` does for
+# one (BASE-F97). A name the business does not have, or several fit, is refused here, so no card is drawn for it.
+@operation(
+    "inventory.category.bulk_check",
+    kind="query",
+    permission="inventory.view_category",
+    input=CategoryReorderIn,
+    output=CategoryReorderOut,
+    ai=INTERNAL,
+)
+def check_categories(ctx: OperationContext, data: CategoryReorderIn) -> dict:
+    return {"categories": [_category_of(item) for item in data.categories]}
 
 
 def _filter_categories(categories, params: CategoryFiltersIn):

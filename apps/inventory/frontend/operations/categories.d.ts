@@ -53,11 +53,21 @@ export interface CategoryOut {
   product_count: number;
 }
 
+/** Every category of the business, by id or name, in the new order (the whole strip at once). */
+export interface CategoryReorderIn {
+  categories: CategoryRefIn[];
+}
+
+export interface CategoryReorderOut {
+  categories: CategoryOut[];
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'inventory.category.list': { input: CategoryListIn; output: Page<CategoryOut> };
     'inventory.category.create': { input: CategoryIn; output: CategoryOut };
     'inventory.category.update': { input: CategoryPatchIn; output: CategoryOut };
     'inventory.category.delete': { input: CategoryRefIn; output: DeletedOut };
+    'inventory.category.reorder': { input: CategoryReorderIn; output: CategoryReorderOut };
   }
 }
