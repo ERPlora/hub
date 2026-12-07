@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EUR, PAINTING } from '../__tests__/proposals';
-import { changeWaiting, type RowEdit } from './sheetProposalChanges';
+import { type BlockEdit, changeWaiting, type RowEdit } from './sheetProposalChanges';
 import type { FreeSheetBlock } from './sheetBlocks';
 import type { Proposal, ProposalSheet } from './sheetProposals';
 
@@ -143,7 +143,7 @@ describe('changeWaiting: what is already on the sheet', () => {
   it('goes on from the change waiting over the row or the block it names, not from another one', () => {
     const first = over({ row: 'Painting', description: 'Paint job' }, { row: 'Walls', price: 120 }, { block: 'Notes', body: 'Ask first' }, { block: 'Terms', body: 'All now' });
     const { edits } = changeWaiting({ change: [{ row: 'Walls', quantity: 3 }, { block: 'Terms', title: 'Payment' }] }, first.edits, ON_SHEET);
-    expect(edits.map((edit) => edit.now)).toEqual([
+    expect(edits.map((edit) => (edit as RowEdit | BlockEdit).now)).toEqual([
       { ...PAINTING[0], description: 'Paint job' },
       { ...WALLS, price: '120', quantity: '3' },
       { ...NOTES, body: 'Ask first' },
