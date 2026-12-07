@@ -1,23 +1,27 @@
 <script setup lang="ts">
-// «Purchases» of a card (CUSTOMER-F23): each sale with its date, amount and status, newest first,
-// 50 at a time, filterable by status; live (`customer.purchase.list` re-runs when a sale is paid,
-// voided or refunded). A refund is a line of its own, its amount negative (F22). Each amount in the currency
-// its sale was paid in (a record is never rewritten), one without, in the business's (customer-business-currency).
-// New on the card:
-// the product only gave them through the assistant.
-import { formatDateTime, formatMoney, StatusPill } from '@erplora/ui/components';
-import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
+// «Purchases» of a card (CUSTOMER-F23): a server-side table of its sales, newest first, sortable by date, amount and
+// status and filtered by status; live (`customer.purchase.list` re-runs when a sale is paid, voided or refunded). A
+// refund is a line of its own, its amount negative (F22). Each amount in the currency its sale was paid in (a record
+// is never rewritten), one without, in the business's (customer-business-currency).
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableFilters,
+  EmptyState,
+  formatDateTime,
+  formatMoney,
+  StatusPill,
+} from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
 import { recordMoney, useBusinessMoney } from '../lib/money';
-import { windowsOf } from '../lib/useListState';
+import { useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { PurchaseRow } from '../operations/purchases';
 
 const props = defineProps<{ customerId: string }>();
 
-const STEP = 50;
 const { t, locale } = useCustomerI18n();
 const money = useBusinessMoney();
 
@@ -30,136 +34,79 @@ const LOOK: Record<Status, { label: string; tone: 'success' | 'neutral' | 'warni
   refunded: { label: 'customer.purchases.refunded', tone: 'warning' },
 };
 
-const status = ref<'all' | Status>('all');
-const limit = ref(STEP);
-// «Show more» grows what is shown by 50; the server is asked in windows of ≤ 100 (`useLiveList`).
-const windows = computed(() => windowsOf(0, limit.value));
+const list = useListState({ sort: 'recorded_at', descending: true });
+const filters = ref<DataTableFilters>({});
 const live = useLiveList(
   'customer.purchase.list',
-  () => ({ customer_id: props.customerId, ...(status.value === 'all' ? {} : { status: status.value }) }),
-  windows,
+  () => ({ customer_id: props.customerId, ...(filters.value.status ? { status: filters.value.status as Status } : {}), ...list.base.value }),
+  list.windows,
 );
-const rows = computed(() => live.data.value?.rows ?? []);
-const more = computed(() => (live.data.value ? live.data.value.total > live.data.value.rows.length : false));
+list.followResult(live.data);
 
-function filterBy(event: CustomEvent<{ value?: unknown }>): void {
-  const value = event.detail.value;
-  status.value = STATUSES.includes(value as Status) ? (value as Status) : 'all';
-  limit.value = STEP;
+function onFilters(now: DataTableFilters): void {
+  filters.value = now;
+  list.restart({ narrowed: Object.keys(now).length > 0 });
 }
+
+const columns = computed<DataTableColumn<PurchaseRow>[]>(() => [
+  { key: 'recorded_at', label: t('customer.purchases.date'), sortable: true, format: (_, row) => formatDateTime(row.recorded_at, locale.value) },
+  {
+    key: 'amount',
+    label: t('customer.purchases.amount'),
+    sortable: true,
+    priority: 1,
+    align: 'right',
+    format: (_, row) => formatMoney(row.amount, locale.value, recordMoney(row, money.value)),
+  },
+  {
+    key: 'status',
+    label: t('customer.purchases.status'),
+    sortable: true,
+    priority: 2,
+    cell: 'status',
+    filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(LOOK[value].label) })) },
+  },
+]);
 </script>
 
 <template>
-  <div
-    class="customer-purchases"
-    data-testid="customer-purchases"
+  <DataTable
+    v-if="live.error.value?.code !== 'app_inactive'"
+    testid="customer-purchases"
+    server-side
+    :title="t('customer.purchases.heading')"
+    :rows="live.data.value?.rows ?? []"
+    :total="live.data.value?.total ?? 0"
+    :page="list.page.value"
+    :page-size="list.pageSize.value"
+    :sort="list.sort.value"
+    :sort-dir="list.dir.value"
+    :filters="filters"
+    :entity-label="{ one: t('customer.purchases.entity.one'), many: t('customer.purchases.entity.many') }"
+    :loading="live.status.value === 'loading'"
+    :error="live.status.value === 'error' ? live.error.value?.message || t('customer.purchases.loadError') : undefined"
+    :labels="{ loadError: t('customer.purchases.loadError'), retry: t('customer.live.retry') }"
+    :columns="columns"
+    @filters-change="onFilters"
+    @page-change="list.goToPage"
+    @load-more="list.loadMore"
+    @page-size-change="list.setPageSize"
+    @sort-change="list.setSort"
+    @retry="live.refresh()"
   >
-    <div class="customer-purchases__head">
-      <h3>{{ $t('customer.purchases.heading') }}</h3>
-      <ion-select
-        data-testid="customer-purchases-filter"
-        interface="popover"
-        :aria-label="$t('customer.purchases.filter')"
-        :value="status"
-        @ion-change="filterBy"
-      >
-        <ion-select-option value="all">
-          {{ $t('customer.common.all') }}
-        </ion-select-option>
-        <ion-select-option
-          v-for="option in STATUSES"
-          :key="option"
-          :value="option"
-        >
-          {{ $t(LOOK[option].label) }}
-        </ion-select-option>
-      </ion-select>
-    </div>
-    <p
-      v-if="live.status.value === 'error' && live.error.value?.code !== 'app_inactive'"
-      class="customer-purchases__error"
-      data-testid="customer-purchases-error"
-      role="alert"
-    >
-      {{ $t('customer.purchases.loadError') }}: {{ live.error.value?.message }}
-    </p>
-    <ul
-      v-if="rows.length"
-      class="customer-purchases__list"
-    >
-      <li
-        v-for="row in rows"
-        :key="row.id"
-        data-testid="customer-purchase"
-        :data-status="row.status"
-      >
-        <span class="customer-purchases__date">{{ formatDateTime(row.recorded_at, locale) }}</span>
-        <span class="customer-purchases__amount">{{ formatMoney(row.amount, locale, recordMoney(row, money)) }}</span>
-        <StatusPill
-          size="sm"
-          :tone="LOOK[row.status].tone"
-          :label="t(LOOK[row.status].label)"
-        />
-      </li>
-    </ul>
-    <p
-      v-else-if="live.data.value"
-      class="customer-purchases__empty"
-      data-testid="customer-purchases-empty"
-    >
-      {{ $t('customer.purchases.empty') }}
-    </p>
-    <ion-button
-      v-if="more"
-      size="small"
-      fill="clear"
-      data-testid="customer-purchases-more"
-      @click="limit += STEP"
-    >
-      {{ $t('customer.purchases.more') }}
-    </ion-button>
-  </div>
+    <template #status="{ row }">
+      <StatusPill
+        size="sm"
+        :tone="LOOK[row.status].tone"
+        :label="t(LOOK[row.status].label)"
+      />
+    </template>
+    <template #empty>
+      <EmptyState
+        data-testid="customer-purchases-empty"
+        icon="receipt-outline"
+        :heading="list.filtered.value ? t('customer.list.noResults') : t('customer.purchases.empty')"
+      />
+    </template>
+  </DataTable>
 </template>
-
-<style scoped>
-.customer-purchases__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.customer-purchases h3 {
-  margin: 0.25rem 0 0.5rem;
-  font-size: 1rem;
-}
-
-.customer-purchases__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.customer-purchases__list li {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 0.75rem;
-  align-items: center;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--ion-border-color, #e7e2d6);
-}
-
-.customer-purchases__amount {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.customer-purchases__empty {
-  opacity: 0.7;
-}
-
-.customer-purchases__error {
-  color: var(--ion-color-danger);
-  font-size: 0.875rem;
-}
-</style>

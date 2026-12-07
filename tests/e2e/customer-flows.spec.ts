@@ -38,7 +38,8 @@ async function threeShots(page: Page, key: string, target: () => Locator): Promi
   for (const vp of FLOW_VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     const seen = target();
-    // A list turns its rows into cards on a phone: what was there is painted again, so it retries.
+    // A new size lays the list out again (its columns go to or come back from under the row): what was there is
+    // painted again, so it retries.
     await expect(async () => {
       await seen.scrollIntoViewIfNeeded({ timeout: 2000 });
       await expect(seen).toBeInViewport({ timeout: 1000 });
@@ -87,8 +88,8 @@ test('CUSTOMER-F01: «Add» creates a card from its name; a refused phone is tol
   await expect(rowNamed(page, 'customer-list', name)).toBeVisible();
 });
 
-// flow: CUSTOMER-F02 — on a phone the card names the row once
-test('CUSTOMER-F02: the search finds a card by its phone however it is typed; the phone card names it once', async ({ page, context }) => {
+// flow: CUSTOMER-F02 — on a phone the row names the customer once
+test('CUSTOMER-F02: the search finds a card by its phone however it is typed; on a phone the row names it once', async ({ page, context }) => {
   await login(page, A, '/customer/customers');
   const phone = spanishMobile();
   const card = await createCard(context, { name: e2eName('F02 Search'), phone, email: 'f02.e2e@example.com' });
@@ -382,9 +383,9 @@ test('CUSTOMER-F23: «Purchases» lists each sale, void and refund of the card',
       `(gen_random_uuid(), '${card.id}', '${crypto.randomUUID()}', null, 1200, 'EUR', 'voided', now(), 'Wrong item')`,
   );
   await openCard(page, card.id);
-  const purchases = shown(page).locator('[data-testid=customer-purchases]');
-  await expect(purchases.locator('[data-testid=customer-purchase]')).toHaveCount(3);
-  await threeShots(page, 'CUSTOMER-F23', () => shown(page).locator('[data-testid=customer-purchases]'));
+  const purchases = shown(page).locator('[data-testid=customer-purchases-row]');
+  await expect(purchases).toHaveCount(3);
+  await threeShots(page, 'CUSTOMER-F23', () => purchases.first());
 });
 
 // flow: CUSTOMER-F24

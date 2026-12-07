@@ -52,7 +52,7 @@ la caja la enseña en su propia línea.
   propinas de los días sin aprobar en los que eran de quien atendió (sin reglas, o hasta el último pago hecho sin
   reglas, días que ya no se aprueban), menos lo pagado; en efectivo sale de la sesión abierta como «Pago de Propinas»
   (`cash_register.movement.add`). Reabrir y pagar bloquean a las mismas personas.
-- **Las pantallas** (`frontend/`): **Propinas** (`pages/TipsPage.vue`: el periodo, la tabla o las tarjetas, «Anotar
+- **Las pantallas** (`frontend/`): **Propinas** (`pages/TipsPage.vue`: el periodo, la tabla, «Anotar
   propina», «Ajustar» y «Anular»), **Informe** (`pages/ReportPage.vue`: el periodo, por persona o por turno, las cifras
   y «Exportar» en CSV) y **Ajustes** (`pages/SettingsPage.vue`), en el menú de quien gestiona (`tip.manage`; los
   cambios de los ajustes, solo con `tip.manage_settings`), y **Mis propinas** (`pages/MyTipsPage.vue`), en el de

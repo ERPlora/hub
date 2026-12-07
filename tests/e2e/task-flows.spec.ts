@@ -249,7 +249,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await page.goto(`${A}/task/projects`);
         await rowOf(page, 'task-projects', projectName).locator('th').click();
         await expect(projectSheet.locator('[data-testid=task-project-sheet-code]')).toContainText(code);
-        await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-heading]')).toHaveText('Tasks in this project (1)');
+        await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-row]')).toHaveCount(1);
         const nameInput = projectSheet.locator('[data-testid=task-project-sheet-name] input');
         await expect(nameInput).toHaveValue(projectName);
         expect(await nameInput.evaluate((input) => input.scrollWidth - input.clientWidth), 'the whole name is visible').toBeLessThanOrEqual(0);
@@ -273,7 +273,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await expect(projectSheet.locator('[data-testid=task-project-sheet-state]')).toHaveText('Inactive');
         await projectSheet.locator('[data-testid=task-project-sheet-new-task] input').fill(label('Paint the door'));
         await projectSheet.locator('[data-testid=task-project-sheet-add-task]').click();
-        await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-heading]')).toHaveText('Tasks in this project (2)');
+        await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-row]')).toHaveCount(2);
         await snap(page, 'TASK-F13', width);
       });
 

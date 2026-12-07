@@ -13,6 +13,7 @@ import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
+import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
 
@@ -111,13 +112,14 @@ for (const size of SIZES) {
     const name = `${GROUP} ${size.label}`;
     const group = await api<{ id: string }>(context, A, 'POST', '/modifier/groups', { name, max_choices: 2 });
     expect(group.status).toBe(201);
-    expect((await api(context, A, 'POST', '/modifier/options', { group_id: group.data.id, name: 'Mayo', price_delta: 0 })).status).toBe(201);
+    const option = await api<{ id: string }>(context, A, 'POST', '/modifier/options', { group_id: group.data.id, name: 'Mayo', price_delta: 0 });
+    expect(option.status).toBe(201);
     await page.reload();
     await shown(page).locator('[data-testid=modifier-groups-row], [data-testid=modifier-groups-empty]').first().waitFor({ state: 'visible' });
     await shown(page).locator('[data-testid=modifier-groups-search] input').fill(name);
     await shown(page).locator(`[data-testid=modifier-groups-row][data-id="${group.data.id}"] > th`).click();
     const sheet = page.locator('ion-modal[data-testid=modifier-sheet]');
-    await expect(sheet.locator('[data-testid^=modifier-sheet-options-row-]')).toHaveCount(1);
+    await expect(sheet.locator('[data-testid=modifier-sheet-options-row]')).toHaveCount(1);
 
     const optionForm = page.locator('ion-modal[data-testid=modifier-option-form]');
     const confirm = page.locator('ion-modal[data-testid=modifier-sheet-option-delete]');
@@ -131,13 +133,13 @@ for (const size of SIZES) {
       [
         'Edit option',
         optionForm,
-        () => sheet.locator('[data-testid^=modifier-sheet-options-edit-]').click(),
+        () => rowAction(page, 'modifier-sheet-options', option.data.id, 'edit', sheet),
         () => optionForm.locator('[data-testid=modifier-option-form-cancel]').click(),
       ],
       [
         'Delete option',
         confirm,
-        () => sheet.locator('[data-testid^=modifier-sheet-options-delete-]').click(),
+        () => rowAction(page, 'modifier-sheet-options', option.data.id, 'delete', sheet),
         () => confirm.locator('[data-testid=modifier-sheet-option-delete-cancel]').click(),
       ],
     ];

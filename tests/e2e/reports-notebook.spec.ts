@@ -55,6 +55,13 @@ async function chooseChart(page: Page): Promise<void> {
   else await openBlockItem(page, 'chart-bar');
 }
 
+// On a narrow screen the data button folds into the block's menu, as the chart kinds do.
+async function toggleData(page: Page): Promise<void> {
+  const button = testid(page, 'block-e2e-block-data');
+  if (await button.isVisible()) await button.click();
+  else await openBlockItem(page, 'data');
+}
+
 async function exportReport(page: Page, kind: ReportExport): Promise<void> {
   await pressBarAction(page, 'notebook-menu');
   const waiting = page.waitForEvent('download');
@@ -95,7 +102,7 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     const existing = await api<{ rows: { id: string }[] }>(context, A, 'GET', '/reports/reports?limit=50');
     for (const row of existing.data.rows) await api(context, A, 'POST', '/reports/reports/delete', { id: row.id });
     await expect(testid(page, 'reports-empty')).toBeVisible();
-    await expect(testid(page, 'reports-new')).toHaveCount(0);
+    await expect(testid(page, 'reports-list-add')).toHaveCount(0);
     await captureReports(page, `reports-list-${size.width}`, 'light');
     await captureReports(page, `reports-list-${size.width}`, 'dark');
     const reportId = await newNotebook(page);
@@ -136,6 +143,10 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     });
     await chooseChart(page);
     await expect(page.locator('.ep-chart[data-kind="bar"]')).toBeVisible();
+    await toggleData(page);
+    await expect(testid(page, 'block-e2e-block-data-panel')).toContainText('€400.00');
+    await toggleData(page);
+    await expect(testid(page, 'block-e2e-block-data-panel')).toBeHidden();
     const repeatBox = await testid(page, 'block-e2e-block-recalculate').boundingBox();
     const menuBox = await testid(page, 'block-e2e-block-menu').boundingBox();
     expect(repeatBox!.y).toBeCloseTo(menuBox!.y, 0);
