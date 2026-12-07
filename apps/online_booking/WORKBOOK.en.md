@@ -116,7 +116,7 @@ Title "Booking page settings". Three blocks and a **Save** button:
 On saving: "Settings saved."; a refusal shows under its field ("Could not save").
 
 #### Booking page (the customer, no session)
-<!-- from WORKBOOK.md sha256:569b3e82372a -->
+<!-- from WORKBOOK.md sha256:8f346b6d16b2 -->
 Page `/p/<business>/book` at the business's address: anyone opens it, without signing in or seeing anything of the
 team's (no menu of theirs). At the top, the business's name, its logo (the business's, uploaded in Settings › Business, served
 from the business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
@@ -128,9 +128,9 @@ appointment number, the confirmation message, **See my booking**, **Cancel the b
 another business's address, or this one's at another's, there is no page. The confirmation gives a clickable link to
 the full address of her booking, including the business's origin (`https://<business>.erplora.com/p/<business>/book/<link>`). Opening it shows the business's header—its name and its logo if it has one—and only her booking: number, services, day, time,
 professional and status, and she can cancel it with confirmation if the policy still allows it, or change its time
-among the free times for her booking's services and professional, also with confirmation and under the same policy
-as cancelling; one already cancelled, charged or past its notice does not offer those actions. An unknown link gives a
-clear notice, with no details or form.
+among the free times of her same services and professional, also with confirmation and under the same policy as
+cancelling; one already cancelled, completed, charged or past the cancellation notice does not offer those actions.
+An unknown link gives a clear notice, with no details or form.
 
 #### Booking preview (development only)
 <!-- from WORKBOOK.md sha256:4e5174848451 -->
@@ -430,22 +430,24 @@ not change. A refusal when saving the setting, under its field, as in ONLINE_BOO
 Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
 
 ### ONLINE_BOOKING-F14 The customer changes the time of her booking with her link
-<!-- from WORKBOOK.md sha256:b089db6831c6 -->
+<!-- from WORKBOOK.md sha256:8ff7b948c7f9 -->
 Status: not done — the link's public gate and the page's "Change the time" block are missing (hub#2867); the move with its rules already exists (APPOINTMENT-F06)
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
 itself; in development, the preview)
 Steps:
-1. From her link she presses **Change the time** and picks a day and a free time for her booking's services and
-   professional, as when booking; the page shows whether she can still change the time and until when.
+1. From her link she presses **Change the time** and picks a day and a free time of her same services and
+   professional, as when booking; the page shows whether she can still change the time and until when, the same
+   notice as for cancelling.
 2. She confirms the change with the number and the new day and time. The same policy as for cancelling applies
    (ONLINE_BOOKING-F11): "Let the customer cancel her booking" and "Minimum notice to cancel"; the new time also
    follows the move rules of Appointments (APPOINTMENT-F06), the same as a booking made by the customer. The
    appointment keeps its number, its services and its status, and its history records "requested by the customer".
-In: the link of a pending or confirmed booking, not charged.
+In: the link of a pending or confirmed booking, not charged, that can still be cancelled (ONLINE_BOOKING-F11).
 Out: `appointment.appointment.rescheduled`.
-If it fails: one already cancelled, completed or charged, or past the cancellation notice, does not offer the action;
-the refusal from Appointments shows inside its confirmation; a link that does not exist, the notice of F10.
+If it fails: one already cancelled, completed, charged or past the cancellation notice does not offer the action;
+if the notice passes while the page is open, or Appointments refuses the new time, the refusal shows inside its
+confirmation; a link that does not exist, the notice of F10.
 Involved: ONLINE_BOOKING-F11, APPOINTMENT-F06, APPOINTMENT-F19
 
 ## Services: what goes in and what comes out

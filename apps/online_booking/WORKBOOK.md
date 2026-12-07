@@ -125,9 +125,9 @@ de la cita, el mensaje de confirmación, **Ver mi reserva**, **Cancelar la reser
 dirección de otro negocio, o la de este en la de otro, no hay página. La confirmación da como enlace la dirección
 completa de su reserva, con el origen del negocio (`https://<negocio>.erplora.com/p/<negocio>/book/<enlace>`). Al abrirla ve la cabecera del negocio —su nombre y su logo si lo tiene— y solo su reserva: número, servicios, día, hora,
 profesional y estado, y puede cancelarla con confirmación si la política todavía lo permite, o cambiarla de hora entre
-las horas libres para los servicios de su reserva y su profesional, también con confirmación y con la misma
-política que cancelar; una ya cancelada, cobrada o fuera de plazo no ofrece esas acciones. Un enlace que no existe da un aviso
-claro, sin datos ni formulario.
+las horas libres de sus mismos servicios y profesional, también con confirmación y con la misma política que
+cancelar; una ya cancelada, completada, cobrada o fuera del plazo de cancelar no ofrece esas acciones. Un enlace
+que no existe da un aviso claro, sin datos ni formulario.
 
 #### Vista previa de la reserva (solo en desarrollo)
 Página `/online_booking/preview`, solo en el servidor de desarrollo: el mismo recorrido que la página de reservas
@@ -414,16 +414,18 @@ Actor: clienta (sin sesión)
 Pantalla: Página de reservas (la de su enlace, `/p/<negocio>/book/<enlace>`, en la dirección del negocio; tras
 reservar, la propia página; en desarrollo, la vista previa)
 Pasos:
-1. Desde su enlace pulsa **Cambiar la hora** y elige un día y una hora libre para los servicios de su reserva y su
-   profesional, como al reservar; la página enseña si todavía puede cambiar la hora y hasta cuándo.
+1. Desde su enlace pulsa **Cambiar la hora** y elige un día y una hora libre de sus mismos servicios y profesional,
+   como al reservar; la página enseña si todavía puede cambiar la hora y hasta cuándo, el mismo plazo que para
+   cancelar.
 2. Confirma el cambio con el número y el nuevo día y hora. Se aplica la misma política que para cancelar
    (ONLINE_BOOKING-F11): «Permitir que la clienta cancele su cita» y «Antelación mínima para cancelar»; la hora
    nueva sigue además las reglas de mover de Citas (APPOINTMENT-F06), las mismas que una reserva de la clienta.
    La cita conserva su número, sus servicios y su estado, y el historial guarda «Lo pidió la clienta».
-Entra: el enlace de una reserva pendiente o confirmada, sin cobrar.
+Entra: el enlace de una reserva pendiente o confirmada, sin cobrar, que todavía puede cancelarse (ONLINE_BOOKING-F11).
 Sale: `appointment.appointment.rescheduled`.
-Si falla: una ya cancelada, completada o cobrada, o fuera del plazo de cancelar, no ofrece la acción; el rechazo
-de Citas sale dentro de su confirmación; un enlace que no existe, el aviso de F10.
+Si falla: una ya cancelada, completada, cobrada o fuera del plazo de cancelar no ofrece la acción; si el plazo
+vence con la página abierta, o Citas rechaza la hora nueva, el rechazo sale dentro de su confirmación; un enlace
+que no existe, el aviso de F10.
 Implicados: ONLINE_BOOKING-F11, APPOINTMENT-F06, APPOINTMENT-F19
 
 ## Servicios: lo que entra y lo que sale
