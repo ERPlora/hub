@@ -152,14 +152,19 @@ describe('PosPage + the real checkout sheet', () => {
   });
 
   // APPOINTMENT-F17: once an appointment's check is charged whole, its document offers to book the next appointment.
-  it('a whole charge of an appointment offers to book the next appointment; a partial charge does not', async () => {
-    const s = await setup({ offer_rebooking: true });
+  async function chargeAppointment(marked: string | null, settings: unknown = { offer_rebooking: true }): Promise<S> {
+    const s = await setup(settings);
     await s.openCheck();
-    await s.chargeMarked(null);
+    await s.chargeMarked(marked);
     s.answers['/api/sale/sales'] = [Response.json(OF_AN_APPOINTMENT)];
     await click(s.find('sale-checkout-confirm').element);
     await settle();
     await s.reopen();
+    return s;
+  }
+
+  it('a whole charge of an appointment offers to book the next appointment; a partial charge does not', async () => {
+    const s = await chargeAppointment(null);
     expect(s.charges().at(-1)?.body).toMatchObject({ order_version: 2 });
     expect(Object.keys(s.charges().at(-1)?.body ?? {})).not.toContain('line_ids');
     expect(s.wrapper.findComponent(DocumentModal).props('appointmentId')).toBe('a1');
@@ -167,25 +172,13 @@ describe('PosPage + the real checkout sheet', () => {
   });
 
   it('a partial charge of an appointment offers nothing, whatever the settings say', async () => {
-    const s = await setup({ offer_rebooking: true });
-    await s.openCheck();
-    await s.chargeMarked('l1');
-    s.answers['/api/sale/sales'] = [Response.json(OF_AN_APPOINTMENT)];
-    await click(s.find('sale-checkout-confirm').element);
-    await settle();
-    await s.reopen();
+    const s = await chargeAppointment('l1');
     expect(s.wrapper.findComponent(DocumentModal).props('appointmentId')).toBeNull();
     expect(s.find('sale-document-book-next').exists()).toBe(false);
   });
 
   it('a whole charge offers nothing while Appointments’ settings turn the offer off', async () => {
-    const s = await setup({ offer_rebooking: false });
-    await s.openCheck();
-    await s.chargeMarked(null);
-    s.answers['/api/sale/sales'] = [Response.json(OF_AN_APPOINTMENT)];
-    await click(s.find('sale-checkout-confirm').element);
-    await settle();
-    await s.reopen();
+    const s = await chargeAppointment(null, { offer_rebooking: false });
     expect(s.wrapper.findComponent(DocumentModal).props('appointmentId')).toBe('a1');
     expect(s.find('sale-document-book-next').exists()).toBe(false);
   });

@@ -10,8 +10,8 @@ import { api } from './hub-api';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { cardDeletes, spanishMobile } from './customer-helpers';
+import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { spanishMobile } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { chargeByCard } from './sale-charge-helpers';
 import { cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
@@ -24,9 +24,10 @@ const offer = (page: Page): Locator => page.locator('[data-testid=sale-document-
 
 let who!: { customer: { id: string; name: string }; service: { id: string; name: string }; member: { id: string; full_name: string } };
 
+/** What the run leaves: its sales (`cleanSales`), its bookings and its customers' cards. */
 function cleanUp(): void {
   cleanSales();
-  psql([...salonCleanUp(TAG), ...cardDeletes(`select id from customer_customer where name like '${TAG}%'`)].join('; '));
+  cleanSalonAndCards(TAG);
 }
 
 test.beforeAll(async ({ browser }) => {
