@@ -41,7 +41,7 @@ def test_a_block_answers_its_outputs_what_it_printed_and_how_long_it_took():
     figure, chart, image = response["outputs"]
     assert figure == {"type": "figure", "label": "Sales", "value": 20.0, "format": "currency"}
     assert chart == {"type": "chart", "kind": "bar", "title": "From 2026-11-01", "labels": ["10", "11", "13"],
-                     "values": [10.5, 5.0, 4.5]}
+                     "values": [10.5, 5.0, 4.5], "format": "number"}
     assert base64.b64decode(image["data"]).startswith(b"\x89PNG")
     assert response["stdout"] == "rows: 3\n"
     assert isinstance(response["duration_ms"], int) and response["duration_ms"] > 0

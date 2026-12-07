@@ -5,12 +5,14 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.combo.models import Combo
-from apps.combo.schemas.menus import ComboDetailOut, ComboListIn, ComboPage
+from apps.combo.schemas.menus import ComboListIn, ComboPage
+from apps.combo.schemas.publishing import ComboViewOut
 from apps.combo.schemas.references import ComboRefIn
 from base import images
 from base.ordering import list_order
 from base.text_search import contains_text
 
+from .page import page_url
 from .reads import find_combo
 from .rows import _page, combo_row, detail_row, with_tree
 
@@ -62,11 +64,12 @@ def list_combos(ctx: OperationContext, params: ComboListIn) -> dict:
     kind="query",
     permission="combo.view",
     input=ComboRefIn,
-    output=ComboDetailOut,
+    output=ComboViewOut,
     expose_api=True,
     ai={
         "description": "One menu with its courses and the choices of each (product, supplement, sold out or not), "
-        "whether the till offers it and why not. Name it by id or by name («menu of the day»).",
+        "whether the till offers it and why not, whether it is published online and the address of the menus' public "
+        "page. Name it by id or by name («menu of the day»).",
         "asks": {
             "en": (
                 "what does the kids' menu come with?",
@@ -80,4 +83,5 @@ def list_combos(ctx: OperationContext, params: ComboListIn) -> dict:
     },
 )
 def get_combo(ctx: OperationContext, data: ComboRefIn) -> dict:
-    return detail_row(find_combo(data.id, data.combo, rows=with_tree(Combo.objects.all())), images.Urls(ctx.scope))
+    combo = find_combo(data.id, data.combo, rows=with_tree(Combo.objects.all()))
+    return detail_row(combo, images.Urls(ctx.scope)) | {"page_url": page_url(ctx)}

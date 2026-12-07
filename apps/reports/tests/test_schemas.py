@@ -11,6 +11,7 @@ from apps.reports.schemas import (
     BlockAskIn,
     BlockKeptIn,
     BlockRunIn,
+    ChartOut,
     ImageOut,
     PeriodIn,
     ReportCreateIn,
@@ -142,6 +143,17 @@ def test_a_table_keeps_which_columns_hold_amounts_or_percentages_and_marks_none_
     assert TableOut.model_validate(table).formats == {}
     with pytest.raises(pydantic.ValidationError):
         TableOut.model_validate({**table, "formats": {"Amount": "money"}})
+
+
+def test_a_chart_keeps_the_format_of_its_values_and_a_plain_one_is_a_number():
+    chart = {"type": "chart", "kind": "bar", "labels": ["Coffee"], "values": [19.8]}
+
+    marked = ChartOut.model_validate({**chart, "format": "currency"})
+
+    assert marked.format == "currency"
+    assert ChartOut.model_validate(chart).format == "number"
+    with pytest.raises(pydantic.ValidationError):
+        ChartOut.model_validate({**chart, "format": "money"})
 
 
 def test_a_failed_answer_says_its_error_and_a_good_one_needs_none():

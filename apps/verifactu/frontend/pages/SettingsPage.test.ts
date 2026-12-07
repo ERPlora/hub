@@ -10,7 +10,7 @@ import { outOfTheApp } from '../../../../base/frontend/__tests__/app-download';
 import { expectTapOpensInTheSystemBrowser, insideTheInstalledApp } from '../__tests__/system-browser';
 import { CONFIG as STARTING_CONFIG, CONFIG_WITHOUT_ERPLORA_ROUTE, LOADED_CERTIFICATE } from '../__tests__/config-fixture';
 import { ACCOUNTANT, click, EMPLOYEE, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
-import type { DiagnosticOut } from '../operations';
+import type { DiagnosticOut } from '../operations/diagnostics';
 import type { ConfigOut } from '../operations-config';
 import SettingsPage from './SettingsPage.vue';
 

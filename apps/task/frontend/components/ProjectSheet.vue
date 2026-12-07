@@ -3,10 +3,10 @@
 // name with its colour, Active or Inactive and its code; for whoever manages projects, Name and Color
 // editable with Save (only what this person changed, so another person's save meanwhile is never
 // overwritten; an untouched field follows the live project), Deactivate / Activate (which never sends
-// what was typed and not saved) and Delete, asked first; the 50 most recent tasks of the project, with how many more the
-// Tasks tab lists, and «Add task», which creates it inside the project. The project and its tasks are
-// followed live; a refusal is painted inside the sheet, which stays open.
-import { ConfirmDialog, InlineFeedback, StatusPill } from '@erplora/ui/components';
+// what was typed and not saved) and Delete, asked first; the project's tasks in a server-side table, the most recent
+// first, and «Add task», which creates it inside the project. The project and its tasks are followed live; a refusal is
+// painted inside the sheet, which stays open.
+import { ConfirmDialog, DataTable, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
@@ -14,12 +14,11 @@ import { computed, ref, watch } from 'vue';
 
 import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
+import { useLiveList } from '../composables/useLiveList';
+import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/format';
-import type { ProjectPatchIn } from '../operations';
-
-/** How many of a project's tasks the sheet lists; the rest are in the Tasks tab. */
-const PROJECT_TASKS = 50;
+import type { ProjectPatchIn, TaskOut, TaskSort } from '../operations';
 
 const props = defineProps<{ projectId: string }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -30,7 +29,9 @@ const canManage = computed(() => session.can('task.manage_project'));
 const canAdd = computed(() => session.can('task.add'));
 
 const detail = useLive('task.project.detail', () => ({ id: props.projectId }));
-const tasks = useLive('task.task.list', () => ({ project_id: props.projectId, sort: '-created_at' as const, limit: PROJECT_TASKS }));
+const table = useServerTable({ sort: '-created_at' });
+const tasks = useLiveList('task.task.list', () => ({ project_id: props.projectId, sort: table.query.value.sort as TaskSort }), () => table.windows.value);
+table.followResult(tasks.data);
 const project = computed(() => (detail.data.value?.id === props.projectId ? detail.data.value : undefined));
 const gone = computed(() => detail.error.value?.code === 'not_found');
 
@@ -136,8 +137,11 @@ async function confirmDelete(): Promise<void> {
   open.value = false;
 }
 
-const rows = computed(() => tasks.data.value?.rows ?? []);
-const total = computed(() => tasks.data.value?.total ?? 0);
+const columns = computed<DataTableColumn<TaskOut>[]>(() => [
+  { key: 'title', label: t('task.columns.title'), sortable: true },
+  { key: 'status', label: t('task.columns.status'), sortable: true, priority: 1, cell: 'status' },
+  { key: 'number', label: t('task.columns.number'), sortable: true, priority: 2, minWidth: '11rem' },
+]);
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 </script>
 
@@ -263,50 +267,43 @@ const text = (value: unknown): string => (value === null || value === undefined 
           {{ sheetError.message }}
         </InlineFeedback>
 
-        <h4 data-testid="task-project-sheet-tasks-heading">
-          {{ t('task.projects.sheet.tasks', { count: total }) }}
-        </h4>
-        <p
-          v-if="tasks.status.value === 'error'"
-          class="task-project-sheet__error"
-          data-testid="task-project-sheet-tasks-error"
+        <DataTable
+          testid="task-project-sheet-tasks"
+          class="task-project-sheet__tasks"
+          server-side
+          :title="t('task.projects.sheet.tasksTitle')"
+          :rows="tasks.data.value?.rows ?? []"
+          :total="tasks.data.value?.total ?? 0"
+          :page="table.page.value"
+          :page-size="table.pageSize.value"
+          :sort="table.sort.value"
+          :sort-dir="table.dir.value"
+          :entity-label="{ one: t('task.tasks.entity.one'), many: t('task.tasks.entity.many') }"
+          :loading="tasks.status.value === 'loading'"
+          :error="tasks.status.value === 'error' ? tasks.error.value?.message || t('task.projects.sheet.tasksError') : undefined"
+          :labels="{ loadError: t('task.projects.sheet.tasksError'), retry: t('task.live.retry') }"
+          :columns="columns"
+          @page-change="table.goToPage"
+          @load-more="table.loadMore"
+          @page-size-change="table.setPageSize"
+          @sort-change="table.setSort"
+          @retry="tasks.refresh()"
         >
-          {{ t('task.projects.sheet.tasksError') }}
-        </p>
-        <p
-          v-else-if="!tasks.data.value"
-          class="task-project-sheet__muted"
-          data-testid="task-project-sheet-tasks-loading"
-        >
-          {{ t('task.loading') }}
-        </p>
-        <p
-          v-else-if="!rows.length"
-          class="task-project-sheet__muted"
-          data-testid="task-project-sheet-tasks-empty"
-        >
-          {{ t('task.projects.sheet.empty') }}
-        </p>
-        <div
-          v-for="row in rows"
-          :key="row.id"
-          class="task-project-sheet__task"
-          :data-testid="`task-project-sheet-task-${row.id}`"
-        >
-          <span class="task-project-sheet__grow">{{ row.number }} — {{ row.title }}</span>
-          <StatusPill
-            size="sm"
-            :tone="STATUS_TONE[row.status]"
-            :label="t(`task.status.${row.status}`)"
-          />
-        </div>
-        <p
-          v-if="total > rows.length"
-          class="task-project-sheet__muted"
-          data-testid="task-project-sheet-more"
-        >
-          {{ t('task.projects.sheet.more', { shown: rows.length, total }) }}
-        </p>
+          <template #status="{ row }">
+            <StatusPill
+              size="sm"
+              :tone="STATUS_TONE[row.status]"
+              :label="t(`task.status.${row.status}`)"
+            />
+          </template>
+          <template #empty>
+            <EmptyState
+              data-testid="task-project-sheet-tasks-empty"
+              icon="checkbox-outline"
+              :heading="t('task.projects.sheet.empty')"
+            />
+          </template>
+        </DataTable>
         <div
           v-if="canAdd"
           class="task-project-sheet__row"
@@ -381,11 +378,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
   font-size: 0.9rem;
   color: var(--ion-color-medium-shade, #5f5f5f);
 }
-.task-project-sheet__error {
-  margin: 0;
-  color: var(--ion-color-danger, #c5000f);
-  font-weight: 600;
-}
 .task-project-sheet__fields {
   display: grid;
   gap: 14px;
@@ -402,20 +394,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
   flex: 1 1 11rem;
   min-width: 9rem;
 }
-.task-project-sheet__task {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  border-top: 1px solid var(--ion-border-color, #e7e2d6);
-  padding: 6px 0;
-}
-.task-project-sheet__grow {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-h4 {
-  margin: 16px 0 6px;
-  font-size: 0.95rem;
+.task-project-sheet__tasks {
+  margin: 16px 0 12px;
 }
 </style>

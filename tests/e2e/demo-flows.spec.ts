@@ -236,7 +236,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
  *  `MAX_BACKOFF_MS` of `@erplora/ui/sdk`), with the 150 ms of its resubscribe debounce and room for the reopen. */
 const LIVE_REOPEN_MS = 45_000;
 
-// More items than one page of `demo.item.list` holds (100, `ItemListIn.limit`). On a phone the end of the cards
+// More items than one page of `demo.item.list` holds (100, `ItemListIn.limit`). On a phone the end of the list
 // grows the window only within those 100 (three in a row at 25 per page), and past them the list pages instead, so
 // the oldest row is reached without «The items could not be loaded» (the second growth at 50 per page asked for
 // 150 rows and the server refused it with a 422).
@@ -296,7 +296,7 @@ test('DEMO-F05 with more than 100 items, every row in reach at 390, 834 and 1440
       await snap(page, 'CLOSE-DEMO-more-than-100', '390');
     });
 
-    await test.step('390: the end of the cards three times in a row at 25 per page, within the 100 rows', async () => {
+    await test.step('390: the end of the list three times in a row at 25 per page, within the 100 rows', async () => {
       await page.setViewportSize(FLOW_VIEWPORTS[1440]);
       await search(`LM${run} a`, name('a', 100));
       await shown(page).locator('ion-select.data-table__page-size-select').click();
@@ -305,7 +305,7 @@ test('DEMO-F05 with more than 100 items, every row in reach at 390, 834 and 1440
       await page.setViewportSize(FLOW_VIEWPORTS[390]);
       await expect(shown(page).locator('[data-testid=demo-items-row]')).toHaveCount(25);
       for (const shownRows of [50, 75, 100]) {
-        await advance(() => scrollToEnd(page), `the end of the cards to ${shownRows}`);
+        await advance(() => scrollToEnd(page), `the end of the list to ${shownRows}`);
         await expect(shown(page).locator('[data-testid=demo-items-row]')).toHaveCount(shownRows);
       }
       await expect(row(page, name('a', 1))).toBeVisible();

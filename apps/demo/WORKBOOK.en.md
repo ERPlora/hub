@@ -45,11 +45,11 @@ Odoo's "record that no longer exists".
 Demo opens from **"My apps"**, at the top right, and has two screens and two forms.
 
 ### Demo
-<!-- from WORKBOOK.md sha256:18b59c14b36e -->
+<!-- from WORKBOOK.md sha256:b5abd359bd5a -->
 The tab opens the "Items" list: a table with Name, Status ("Open" / "Done"), Lines (how many it has) and
 Updated. A "Search…" box by name (not case-sensitive); the funnel opens "Filters", with the status one
-("All", "Open", "Done"); 50 per page (it can be changed), from the most recently changed to the oldest,
-On a phone it is the same table, with Name, Status and Lines (Updated shows when the row is opened with its
+("All", "Open", "Done"); 50 per page (it can be changed), from the most recently changed to the oldest; the
+four columns sort the whole list when their header is tapped. On a phone it is the same table, with Name, Status and Lines (Updated shows when the row is opened with its
 arrow), and the next ones arrive at the end of the scroll up to 100 items and, with more, page by page ("Previous
 page", "Next page" and "1 / 3"). A **"New item"** button only for those who can manage. Tapping a row
 opens the item page. Above it, the figures "Open", "Done" and "Lines", only for those who can manage.
@@ -224,11 +224,11 @@ deleted, the assistant says so. If the item comes by its id beside another one's
 shows that name, which the action does not use: it says only the item of the id (hub#1272).
 
 ### What it offers: queries (they read and change nothing; all of them can be followed live)
-<!-- from WORKBOOK.md sha256:f71456703706 -->
+<!-- from WORKBOOK.md sha256:e68829e79bf7 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The items, with search by name, a status filter and pages (up to 100 per page) | view | F01–F06 | `demo.item.list` |
+| The items, with search by name, a status filter, sorting and pages (up to 100 per page) | view | F01–F06 | `demo.item.list` |
 | An item's page with its lines | view | F02–F06 | `demo.item.detail` |
 | The figures: total, open, done and lines | manage | F05 | `demo.item.stats` |
 | How many items are still open (the bell's counter) | view | F05 | `demo.item.open_count` |

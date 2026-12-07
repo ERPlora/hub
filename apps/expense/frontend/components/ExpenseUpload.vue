@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { HubIcon, useSession } from '@erplora/ui/shell';
-import { IonButton, IonIcon } from '@ionic/vue';
-import { addIcons } from 'ionicons';
-import { cameraOutline } from 'ionicons/icons';
+import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef } from 'vue';
-
-addIcons({ 'camera-outline': cameraOutline });
 
 const emit = defineEmits<{ files: [files: File[]] }>();
 const session = useSession();
@@ -79,9 +75,9 @@ function picked(event: Event): void {
         :title="$t('expense.upload.camera')"
         @click="camera?.click()"
       >
-        <IonIcon
+        <HubIcon
           slot="icon-only"
-          name="camera-outline"
+          name="lucide:camera"
         />
       </ion-button>
     </div>

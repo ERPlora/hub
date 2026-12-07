@@ -111,7 +111,7 @@ test('WHATSAPP_INBOX-F29, F33: a template with a photo header is kept with its f
   await expect(rowOf(page, name)).toContainText(`Photo: ${FILE_NAME}`);
   if (process.env.E2E_SAVE_STORAGE_STATE) await page.context().storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
   await shots(page, `${TASK}-list`, async (p) => {
-    // A new size paints the list again (table or cards): scrolled to once the row it ends with is there.
+    // A new size paints the list again: scrolled to once the row it ends with is there.
     await expect(async () => {
       await rowOf(p, name).scrollIntoViewIfNeeded({ timeout: 2_000 });
       await expect(rowOf(p, name)).toBeInViewport({ timeout: 1_000 });

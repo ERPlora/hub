@@ -1,25 +1,30 @@
 <script setup lang="ts">
-// System › Failed events: the most recent events between apps that the relay gave up on. The list is read again
-// whenever the relay gives one up or one is resent or discarded, so the bell and this list never disagree. A failed
-// read is never shown as «All in order», because a lost event may be fiscal.
-import { ConfirmDialog, EmptyState, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
+// System › Failed events: the events between apps that the relay gave up on, the most recent first, in a server-side
+// table. The list is read again whenever the relay gives one up or one is resent or discarded, so the bell and this
+// list never disagree. A failed read is never shown as «All in order», because a lost event may be fiscal.
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { stepBackWhenEmptied } from '../lib/emptied-page';
 import { useBaseI18n } from '../lib/i18n';
 import { failureKey } from '../lib/system';
+import { PAGE_MAX, usePageWindow } from '../lib/page-window';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
-
-/** The most the list shows; «Resend all» reaches the ones beyond it too. */
-const SHOWN = 100;
 
 const { t, locale } = useBaseI18n();
 const { confirm } = useConfirm();
 
-const { data, status, refresh } = useLive('base.failed_event.list', { limit: SHOWN });
+const list = usePageWindow();
+const { data, status, refresh } = useLive('base.failed_event.list', () => list.window.value);
+stepBackWhenEmptied(
+  computed(() => (data.value ? { rows: data.value.items, total: data.value.total, offset: list.window.value.offset } : undefined)),
+  list.pageSize,
+  list.goToPage,
+);
 const retry = useCommand('base.failed_event.retry');
 const retryAll = useCommand('base.failed_event.retry_all');
 const discard = useCommand('base.failed_event.discard');
@@ -28,6 +33,32 @@ const items = computed<FailedEvent[]>(() => data.value?.items ?? []);
 const total = computed(() => data.value?.total ?? 0);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
 const loading = computed(() => data.value === undefined && !failed.value);
+
+const columns = computed<DataTableColumn<FailedEvent>[]>(() => [
+  { key: 'occurred_at', label: t('base.system.failed.columns.when'), format: (_, row) => when(row.occurred_at) },
+  { key: 'label', label: t('base.system.failed.columns.event'), priority: 1, cell: 'event' },
+  { key: 'route', label: t('base.system.failed.columns.apps'), priority: 2, minWidth: '9rem', cell: 'route' },
+  { key: 'attempts', label: t('base.system.failed.columns.attempts'), priority: 3, align: 'right' },
+  { key: 'last_error', label: t('base.system.failed.columns.lastError'), priority: 4, cell: 'lastError' },
+  { key: 'name', label: t('base.system.failed.columns.name'), priority: 5, cell: 'name' },
+]);
+
+const actions = computed<DataTableAction<FailedEvent>[]>(() => [
+  {
+    id: 'retry',
+    label: t('base.system.failed.retry'),
+    icon: 'refresh-outline',
+    color: 'primary',
+    hidden: (row) => !row.retryable,
+    loading: (row) => resending.value === row.id,
+  },
+  { id: 'discard', label: t('base.system.failed.discard'), icon: 'trash-outline', color: 'danger' },
+]);
+
+function onAction({ actionId, row }: { actionId: string; row: FailedEvent }): void {
+  if (actionId === 'retry') void resend(row);
+  if (actionId === 'discard') askDiscard(row);
+}
 /** The row being resent: only its button waits. */
 const resending = ref<string | null>(null);
 const discarding = ref<FailedEvent | null>(null);
@@ -110,109 +141,57 @@ async function confirmDiscard(): Promise<void> {
         {{ t('base.system.failed.retryAll') }}
       </ion-button>
     </header>
-    <p
-      v-if="loading"
-      class="failed-events-muted"
-      data-testid="failed-events-loading"
-      role="status"
+    <DataTable
+      testid="failed-events"
+      server-side
+      :rows="items"
+      :total="total"
+      :page="list.page.value"
+      :page-size="list.pageSize.value"
+      :max-window="PAGE_MAX"
+      :entity-label="{ one: t('base.system.failed.entity.one'), many: t('base.system.failed.entity.many') }"
+      :loading="loading"
+      :error="failed ? t('base.system.failed.errorBody') : undefined"
+      :actions="actions"
+      :labels="{ loadError: t('base.system.error.heading'), retry: t('base.system.retry') }"
+      :columns="columns"
+      @page-change="list.goToPage"
+      @load-more="list.loadMore"
+      @page-size-change="list.setPageSize"
+      @action="onAction"
+      @retry="refresh()"
     >
-      {{ t('base.system.failed.loading') }}
-    </p>
-    <InlineFeedback
-      v-else-if="failed"
-      tone="danger"
-      data-testid="failed-events-error"
-      :heading="t('base.system.error.heading')"
-    >
-      {{ t('base.system.failed.errorBody') }}
-      <template #actions>
-        <ion-button
-          size="small"
-          fill="outline"
-          data-testid="failed-events-reload"
-          @click="refresh()"
-        >
-          {{ t('base.system.retry') }}
-        </ion-button>
-      </template>
-    </InlineFeedback>
-    <EmptyState
-      v-else-if="!items.length"
-      icon="ion:checkmark-circle-outline"
-      data-testid="failed-events-empty"
-      :heading="t('base.system.failed.empty.heading')"
-      :message="t('base.system.failed.empty.body')"
-    />
-    <template v-else>
-      <p class="failed-events-muted">
-        {{ t('base.system.failed.hint') }}
-      </p>
-      <ul class="failed-events-list">
-        <li
-          v-for="item in items"
-          :key="item.id"
-          class="failed-event"
-          data-testid="failed-event-row"
-        >
-          <div class="failed-event-head">
-            <span
-              class="failed-event-label"
-              data-testid="failed-event-label"
-            >{{ item.label }}</span>
-            <StatusPill
-              tone="warning"
-              size="sm"
-              :dot="false"
-              :label="t('base.system.failed.attempts', { n: item.attempts })"
-            />
-          </div>
-          <code
-            class="failed-event-name"
-            data-testid="failed-event-name"
-          >{{ item.name }}</code>
-          <p class="failed-event-route">
-            {{ t('base.system.failed.route', { source: item.source_app_name, target: item.target_app_name }) }}
-            · {{ when(item.occurred_at) }}
-          </p>
-          <pre class="failed-event-error">{{ item.last_error }}</pre>
-          <p
-            v-if="!item.retryable"
+      <template #event="{ row }">
+        <span class="failed-event-event">
+          <span data-testid="failed-event-label">{{ row.label }}</span>
+          <span
+            v-if="!row.retryable"
             class="failed-event-stuck"
             data-testid="failed-event-not-retryable"
-          >
-            {{ t('base.system.failed.notRetryable', { app: item.target_app_name }) }}
-          </p>
-          <div class="failed-event-actions">
-            <ion-button
-              v-if="item.retryable"
-              size="small"
-              fill="solid"
-              data-testid="failed-event-retry"
-              :disabled="resending === item.id"
-              @click="resend(item)"
-            >
-              {{ t('base.system.failed.retry') }}
-            </ion-button>
-            <ion-button
-              size="small"
-              fill="outline"
-              color="danger"
-              data-testid="failed-event-discard"
-              @click="askDiscard(item)"
-            >
-              {{ t('base.system.failed.discard') }}
-            </ion-button>
-          </div>
-        </li>
-      </ul>
-      <p
-        v-if="total > items.length"
-        class="failed-events-muted"
-        data-testid="failed-events-more"
-      >
-        {{ t('base.system.failed.more', { count: items.length, total }) }}
-      </p>
-    </template>
+          >{{ t('base.system.failed.notRetryable', { app: row.target_app_name }) }}</span>
+        </span>
+      </template>
+      <template #route="{ row }">
+        <span>{{ t('base.system.failed.route', { source: row.source_app_name, target: row.target_app_name }) }}</span>
+      </template>
+      <template #lastError="{ row }">
+        <span class="failed-event-error">{{ row.last_error }}</span>
+      </template>
+      <template #name="{ row }">
+        <code
+          class="failed-event-name"
+          data-testid="failed-event-name"
+        >{{ row.name }}</code>
+      </template>
+      <template #empty>
+        <EmptyState
+          icon="ion:checkmark-circle-outline"
+          data-testid="failed-events-empty"
+          :heading="t('base.system.failed.empty.heading')"
+          :message="t('base.system.failed.empty.body')"
+        />
+      </template>
+    </DataTable>
     <ConfirmDialog
       v-model:open="discardOpen"
       :can-dismiss="canDismiss"
@@ -250,6 +229,7 @@ async function confirmDiscard(): Promise<void> {
   </section>
 </template>
 
+
 <style scoped>
 .failed-events {
   display: flex;
@@ -271,44 +251,9 @@ async function confirmDiscard(): Promise<void> {
   font-weight: 700;
 }
 
-.failed-events-muted {
-  margin: 0;
-  color: var(--ion-color-medium-shade, #555);
-  font-size: 0.875rem;
-}
-
-.failed-events-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.failed-event {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
-  border-radius: var(--ep-radius, 12px);
-  background: var(--ion-card-background, var(--ion-background-color, #fff));
-}
-
-.failed-event-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.failed-event-label {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.failed-event-event {
+  display: grid;
+  gap: 4px;
 }
 
 .failed-event-name {
@@ -317,33 +262,14 @@ async function confirmDiscard(): Promise<void> {
   overflow-wrap: anywhere;
 }
 
-.failed-event-route,
 .failed-event-stuck {
   font-size: 0.875rem;
-}
-
-.failed-event-route {
-  color: var(--ion-color-medium-shade, #555);
-}
-
-.failed-event-stuck {
   color: var(--ion-color-warning-shade, #8a6d00);
 }
 
 .failed-event-error {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--ion-color-light, #f4f5f8);
   font-size: 0.8125rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.failed-event-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
 }
 </style>

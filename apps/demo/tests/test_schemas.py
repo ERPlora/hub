@@ -59,10 +59,19 @@ def test_offset_is_not_negative():
 
 
 def test_list_filters():
-    assert ItemListIn().model_dump() == {"limit": 50, "offset": 0, "search": None, "status": None}
+    assert ItemListIn().model_dump() == {
+        "limit": 50,
+        "offset": 0,
+        "search": None,
+        "status": None,
+        "sort": "updated_at",
+        "dir": "desc",
+    }
     assert ItemListIn(search="tab", status="done").status == "done"
     assert invalid_fields(ItemListIn, status="closed") == {"status"}
     assert invalid_fields(ItemListIn, limit=101) == {"limit"}
+    assert invalid_fields(ItemListIn, sort="notes") == {"sort"}
+    assert invalid_fields(ItemListIn, dir="up") == {"dir"}
 
 
 def test_item_page_is_the_generic_page_of_items():

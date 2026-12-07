@@ -1,12 +1,15 @@
-// SERVICE-F19 «Ver los movimientos de un bono»: the sheet «Voucher movements» of a package follows
-// `service.movement.list` live, the most recent first: each session Delivered (with its service, or «No
-// service on the line»), each Courtesy and Correction (with what moved, who and why), the date, the
-// customer, the professional who did a session and the sale by its number.
-import { StatusPill } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+// SERVICE-F19 «Ver los movimientos de un bono»: the sheet «Voucher movements — {package}» lists `service.movement.list`
+// live in a server-side table, the most recent first: the Date, the Movement (Held, Delivered, Released, Expired, Given
+// back, Courtesy, Correction), the Detail (a session's service, or what a courtesy or a correction moved), the
+// Customer, Who and why, the Professional who did a session and the Sale by its number.
+import { DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import type { Component } from 'vue';
 
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 import type { MovementOut } from '../operations/movements';
-import { mountService, page, settle } from '../__tests__/mount-service';
+import { errorFrame, flush, mountService, page, settle } from '../__tests__/mount-service';
 import { PACKAGE } from '../__tests__/package';
 import MovementsSheet from './MovementsSheet.vue';
 
@@ -35,49 +38,72 @@ const movement = (id: string, over: Partial<MovementOut> = {}): MovementOut => (
 const ROWS = [
   movement('m3', { kind: 'corrected', uses_delta: -1, service_id: null, service_name: null, actor: 'boss', reason: 'typo' }),
   movement('m2', { kind: 'adjusted', uses_delta: 2, days_delta: 30, service_id: null, service_name: null, actor: 'boss', reason: 'closed' }),
-  movement('m1', { sale_id: 'sale-9', sale_number: '20261123-0003' }),
+  movement('m1', { sale_id: 'sale-9', sale_number: '20261123-0003', member_id: 'mem-1', member_name: 'Ana López' }),
   movement('m0', { service_id: null, service_name: null, customer_name: null, customer_id: 'cust-2' }),
 ];
+/** The box the sheet gives its table on a tablet or a desk: Ionic's 600 px sheet, its padding and the table's border. */
+const SHEET_BOX_PX = 566;
 
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountService(MovementsSheet, { props: { open: true, pkg: PACKAGE }, locale });
   await settle();
   await m.live();
-  const text = (id: string) => m.inDoc(`service-movements-row-${id}`)?.textContent ?? '';
-  /** What a row reads on screen: the template's line breaks between its pieces collapse to one space. */
-  const line = (id: string) => text(id).replace(/\s+/g, ' ');
-  return { ...m, text, line, show: (data: unknown) => m.result(OP, data) };
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  const cells = (id: string) => rowCells(m.wrapper, id);
+  const kinds = () => m.wrapper.findAllComponents(StatusPill).map((pill) => pill.props('label'));
+  return { ...m, table, prop, cells, kinds, show: (data: unknown) => m.result(OP, data) };
 }
 
 describe('MovementsSheet', () => {
-  it('follows the movements of the package, 20 first', async () => {
+  it('lists the movements of the package from the server, the most recent first, a page at a time', async () => {
     const s = await setup();
-    expect(s.params(OP)).toEqual([{ package_id: 'p1', limit: 20, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ package_id: 'p1', limit: 50, offset: 0 }]);
     expect(s.inDoc('service-movements-title')?.textContent).toContain('Voucher movements — Bono 5 cortes');
+    await s.show(page(ROWS, 80));
+    expect([s.prop('serverSide'), s.prop('total')]).toEqual([true, 80]);
+    expect(s.prop<Array<{ sortable?: boolean }>>('columns').some((c) => c.sortable)).toBe(false);
+    s.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(s.params(OP)).toEqual([{ package_id: 'p1', limit: 50, offset: 50 }]);
   });
 
-  it('paints each session and each adjustment with its label, what moved, who and why', async () => {
+  it('paints the Date, Movement, Detail, Customer, Who and why, Professional and Sale of each one', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    const labels = s.wrapper.findAllComponents(StatusPill).map((p) => p.props('label'));
-    expect(labels).toEqual(['Correction', 'Courtesy', 'Delivered', 'Delivered']);
-    expect(s.text('m3')).toContain('−1 session · +0 days');
-    expect(s.text('m3')).toContain('Corrected by boss');
-    expect(s.text('m3')).toContain('typo');
-    expect(s.text('m2')).toContain('+2 sessions · +30 days');
-    expect(s.text('m2')).toContain('Given by boss');
-    expect(s.text('m1')).toContain('Cut');
-    expect(s.text('m1')).toContain('Customer: Lucía Pérez');
-    expect(s.text('m1')).toContain('Sale: 20261123-0003');
-    expect(s.text('m1')).not.toContain('sale-9');
-    expect(s.text('m1')).toContain('Oct 10, 2026');
-    expect(s.text('m0')).toContain('No service on the line');
-    expect(s.text('m0')).toContain('Customer: cust-2');
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
+      'Date',
+      'Movement',
+      'Detail',
+      'Customer',
+      'Who and why',
+      'Professional',
+      'Sale',
+    ]);
+    expect(s.kinds()).toEqual(['Correction', 'Courtesy', 'Delivered', 'Delivered']);
+    expect(s.cells('m3')).toEqual(['Oct 10, 2026', 'Correction', '−1 session · +0 days', 'Lucía Pérez', 'Corrected by boss — typo', '', '']);
+    expect(s.cells('m2').slice(2, 5)).toEqual(['+2 sessions · +30 days', 'Lucía Pérez', 'Given by boss — closed']);
+    expect(s.cells('m1').slice(2)).toEqual(['Cut', 'Lucía Pérez', '', 'Ana López', '20261123-0003']);
+    expect(s.cells('m0').slice(2, 4)).toEqual(['No service on the line', 'cust-2']);
   });
 
-  // SERVICE-F19, SERVICE-F21 (hub#1236): a session spent saying who did it names her beside its customer; one said by
-  // nobody, and a courtesy, name nobody.
-  // hub#1147: a courtesy and a correction say one session or day in the singular and several in the plural.
+  it('on a phone, the date and the movement; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Movement']);
+    expect(await openRow(s.wrapper, 'm1')).toMatchObject({ Detail: 'Cut', Customer: 'Lucía Pérez', Professional: 'Ana López', Sale: '20261123-0003' });
+  });
+
+  it('in the sheet of a tablet or a desk, what moved and whose it is too', async () => {
+    layOutBox(SHEET_BOX_PX, 1280);
+    onTestFinished(clearLayout);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Movement', 'Detail', 'Customer']);
+  });
+
+  // A courtesy and a correction say one session or day in the singular and several in the plural.
   it.each([
     { locale: 'en' as const, uses: 1, days: 1, given: '+1 session · +1 day', corrected: '−1 session · +1 day' },
     { locale: 'en' as const, uses: 2, days: 30, given: '+2 sessions · +30 days', corrected: '−2 sessions · +30 days' },
@@ -87,20 +113,7 @@ describe('MovementsSheet', () => {
     const s = await setup(locale);
     const moved = { service_id: null, service_name: null, actor: 'boss', reason: 'x', days_delta: days };
     await s.show(page([movement('m2', { ...moved, kind: 'adjusted', uses_delta: uses }), movement('m1', { ...moved, kind: 'corrected', uses_delta: -uses })]));
-    expect([s.line('m2').includes(given), s.line('m1').includes(corrected)]).toEqual([true, true]);
-  });
-
-  it('says the professional who did a session, beside its customer', async () => {
-    const s = await setup();
-    await s.show(
-      page([
-        movement('m2', { member_id: 'mem-1', member_name: 'Ana López', sale_id: 'sale-9', sale_number: '20261123-0003' }),
-        movement('m1'),
-        movement('m0', { kind: 'adjusted', uses_delta: 1, service_id: null, service_name: null, actor: 'boss', reason: 'gift' }),
-      ]),
-    );
-    expect(s.line('m2')).toContain('Customer: Lucía Pérez · Professional: Ana López · Sale: 20261123-0003');
-    expect([s.text('m1'), s.text('m0')].map((text) => text.includes('Professional'))).toEqual([false, false]);
+    expect([s.cells('m2')[2], s.cells('m1')[2]]).toEqual([given, corrected]);
   });
 
   // A sale the reader cannot read (Sales off, or not theirs to see) comes without its number: its id says nothing to
@@ -108,7 +121,7 @@ describe('MovementsSheet', () => {
   it('names a sale only by its number', async () => {
     const s = await setup();
     await s.show(page([movement('m1', { sale_id: 'sale-9' })]));
-    expect([s.text('m1').includes('Sale'), s.text('m1').includes('sale-9')]).toEqual([false, false]);
+    expect(s.cells('m1')[6]).toBe('');
   });
 
   it('paints every step of a session of the till: held, released, expired and given back with who and why', async () => {
@@ -121,39 +134,47 @@ describe('MovementsSheet', () => {
         movement('r1', { kind: 'held', uses_delta: -1 }),
       ]),
     );
-    const labels = s.wrapper.findAllComponents(StatusPill).map((p) => p.props('label'));
-    expect(labels).toEqual(['Given back', 'Expired', 'Released', 'Held']);
-    expect(s.text('r4')).toContain('Cut');
-    expect(s.text('r4')).toContain('Sale: 20261123-0002');
-    expect(s.text('r4')).toContain('Given back by boss — did not come');
-    expect(s.text('r2')).toContain('Released by ana');
-    expect(s.text('r3')).not.toContain('by');
-    expect(s.text('r1')).toContain('Cut');
+    expect(s.kinds()).toEqual(['Given back', 'Expired', 'Released', 'Held']);
+    expect([s.cells('r4')[2], s.cells('r4')[4], s.cells('r4')[6]]).toEqual(['Cut', 'Given back by boss — did not come', '20261123-0002']);
+    expect(s.cells('r2')[4]).toBe('Released by ana');
+    expect([s.cells('r3')[4], s.cells('r1')[4]]).toEqual(['', '']);
+    expect(s.cells('r1')[2]).toBe('Cut');
   });
 
   it('says the steps of a session in Spanish (WORKBOOK «Pantallas»)', async () => {
     const s = await setup('es');
     await s.show(page([movement('r1', { kind: 'held' }), movement('r2', { kind: 'released' }), movement('r3', { kind: 'expired' }), movement('r4', { kind: 'returned' })]));
-    const labels = s.wrapper.findAllComponents(StatusPill).map((p) => p.props('label'));
-    expect(labels).toEqual(['Reservada', 'Liberada', 'Caducada', 'Devuelta']);
+    expect(s.kinds()).toEqual(['Reservada', 'Liberada', 'Caducada', 'Devuelta']);
   });
 
   it('says when the voucher was never used', async () => {
     const s = await setup();
     await s.show(page([]));
-    expect(s.inDoc('service-movements-empty')?.textContent).toContain('This voucher has not been used yet.');
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('This voucher has not been used yet.');
+  });
+
+  it('says the movements could not be loaded, and why', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'boom'));
+    await flush();
+    const box = s.wrapper.find('.data-table__error');
+    expect(box.text().startsWith('Could not load the movements')).toBe(true);
+    expect(box.find('.data-table__error-reason').text()).toBe('msg boom');
   });
 
   it('speaks Spanish', async () => {
     const s = await setup('es');
     await s.show(page(ROWS));
-    expect(s.wrapper.findAllComponents(StatusPill).map((p) => p.props('label'))).toEqual([
-      'Corrección',
-      'Cortesía',
-      'Entregada',
-      'Entregada',
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
+      'Fecha',
+      'Movimiento',
+      'Detalle',
+      'Cliente',
+      'Quién y por qué',
+      'Profesional',
+      'Venta',
     ]);
-    await s.result(OP, page([movement('m9', { member_id: 'mem-1', member_name: 'Ana López', sale_id: 'sale-9', sale_number: '20261123-0003' })]), {}, 2);
-    expect(s.line('m9')).toContain('Cliente: Lucía Pérez · Profesional: Ana López · Venta: 20261123-0003');
+    expect(s.kinds()).toEqual(['Corrección', 'Cortesía', 'Entregada', 'Entregada']);
+    expect(s.cells('m2')[4]).toBe('Regalado por boss — closed');
   });
 });

@@ -30,6 +30,8 @@ export function useNotebookTools(options: Options) {
   const specs = shallowRef<ToolOut[]>([]);
   /** The notebook's own request running: the block it changes, `null` for a new one; `undefined` when none runs. */
   const asking = shallowRef<string | null | undefined>(undefined);
+  /** The block whose calculation the assistant asked of the Hub: `null` for a new one; `undefined` while none runs. */
+  const computing = shallowRef<string | null | undefined>(undefined);
 
   async function load(): Promise<void> {
     if (!options.canManage()) return;
@@ -50,9 +52,14 @@ export function useNotebookTools(options: Options) {
       block_id: args.block_id ?? asking.value ?? undefined,
       for_call: call.continuation ? { continuation: call.continuation, call_id: call.call_id } : undefined,
     } as unknown as BlockRunIn;
-    const answer = await client.api.call('reports.block.run', input);
-    if (!signal.aborted) options.onBlock(answer);
-    return answer.told;
+    computing.value = input.block_id ?? null;
+    try {
+      const answer = await client.api.call('reports.block.run', input);
+      if (!signal.aborted) options.onBlock(answer);
+      return answer.told;
+    } finally {
+      computing.value = undefined;
+    }
   }
 
   function cannot(args: Record<string, unknown>): string {
@@ -68,6 +75,7 @@ export function useNotebookTools(options: Options) {
 
   return {
     tools,
+    computing,
     offer: (id: string | null) => (asking.value = id),
     withdraw: () => (asking.value = undefined),
     reload: load,

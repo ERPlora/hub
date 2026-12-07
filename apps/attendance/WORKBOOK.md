@@ -624,10 +624,10 @@ Los avisos nunca llevan la posición ni el motivo de una corrección (datos pers
   servidor.
 - Registros: `useLiveList` + `useServerTable` (ventanas de hasta 100 filas, orden `columna`/`-columna`),
   la persona con `Combo` (busca en `attendance.person.list`), el mes y el estado como filtros; las
-  escrituras con `useCommand`. Pistas de la lista: «Persona» `minmax(10rem, 2fr)` y «Estado»
-  `minmax(7.5rem, 1fr)`, para que un nombre y «Por revisar» se lean enteros; «Pausas (min)» y
-  «Ubicación» con `priority: 'low'` (ceden primero en una caja estrecha, W-19). Lo prueba
-  `tests/e2e/attendance-flows.spec.ts` a 834 y 1440.
+  escrituras con `useCommand`. Anchos mínimos de la lista: «Persona» `10rem` y «Estado» `7.5rem`
+  (`minWidth`), para que un nombre y «Por revisar» se lean enteros; «Ubicación» y «Pausas (min)» llevan la
+  prioridad más baja (`priority` 5 y 6): en una caja estrecha son las primeras que pasan bajo la fila. Lo
+  prueba `tests/e2e/attendance-flows.spec.ts` a 834 y 1440.
 - Ajustes envía solo los campos que la persona tocó y cambió; lo que la pantalla juzga mal antes de
   enviar va bajo su campo, como el 422 del servidor, y la etiqueta larga del interruptor parte línea
   para que el formulario quepa en un móvil. Lo que falla al leer la ubicación sale bajo «Usar mi ubicación

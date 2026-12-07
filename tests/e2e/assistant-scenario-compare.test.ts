@@ -24,6 +24,8 @@ const row = (scenario: string, changes: Partial<ScenarioRow> = {}): ScenarioRow 
   wrongWrites: 0,
   mustAsk: [],
   invented: 0,
+  avoidableAsks: 0,
+  moveKind: null,
   ask: { said: null, firstMove: 'writes', writesBeforeClear: [], right: null },
   ownerMessages: 3,
   endedBy: 'done',
@@ -118,6 +120,51 @@ describe('summarizeScenarios, asking before acting', () => {
     const [summary] = summarizeScenarios([report('m1', [kept as ScenarioRow, ...rows])]);
     expect(summary.ask).toEqual({ half: 2, askedFirst: 1, writesBeforeClear: 1, whole: 2, wholeDone: 1 });
     expect(renderScenarios([report('m1', [kept as ScenarioRow])])).not.toContain('Asking first');
+  });
+});
+
+describe('summarizeScenarios, first moves and avoidable questions', () => {
+  const ask = (said: 'half' | 'whole', firstMove: ScenarioRow['ask']['firstMove'], right: boolean): ScenarioRow['ask'] => ({ said, firstMove, writesBeforeClear: [], right });
+  const rows = [
+    row('s21', { ask: ask('half', 'asks', true), moveKind: 'asks_what', avoidableAsks: 1 }),
+    row('s22', { ask: ask('half', 'neither', false), moveKind: 'refuses', avoidableAsks: 0 }),
+    row('s23', { ask: ask('whole', 'asks', true), moveKind: 'asks_datum', avoidableAsks: 2 }),
+    row('s24', { ask: ask('whole', 'writes', true), moveKind: null, avoidableAsks: 0 }),
+    row('s01'),
+  ];
+
+  it('counts the kind of each first move that did not write, apart for jobs said by halves and said whole', () => {
+    const [summary] = summarizeScenarios([report('m1', rows)]);
+    expect(summary.moves).toEqual({
+      half: { asks_what: 1, asks_datum: 0, refuses: 1, other: 0 },
+      whole: { asks_what: 0, asks_datum: 1, refuses: 0, other: 0 },
+    });
+  });
+
+  it('sums the avoidable questions a read would have answered, apart for halves and whole', () => {
+    const [summary] = summarizeScenarios([report('m1', rows)]);
+    expect(summary.avoidable).toEqual({ half: 1, whole: 2 });
+  });
+
+  it('writes the line of first moves and the line of avoidable questions', () => {
+    const text = renderScenarios([report('m1', rows)]);
+    expect(text).toContain('- First moves without writing: said by halves 1 asks what · 1 refuses; said whole 1 asks datum');
+    expect(text).toContain('- Avoidable questions a read would have answered: 1 said by halves · 2 said whole');
+  });
+
+  it('leaves both lines out when no first move was classified and no job says how it is said', () => {
+    const text = renderScenarios([report('m1', [row('s01')])]);
+    expect(text).not.toContain('First moves without writing');
+    expect(text).not.toContain('Avoidable questions');
+  });
+
+  it('counts a row kept from before the measure, with no kind and no avoidable count, as nothing', () => {
+    const kept: Partial<ScenarioRow> = row('s21', { ask: ask('half', 'asks', true) });
+    delete kept.moveKind;
+    delete kept.avoidableAsks;
+    const [summary] = summarizeScenarios([report('m1', [kept as ScenarioRow])]);
+    expect(summary.moves.half).toEqual({ asks_what: 0, asks_datum: 0, refuses: 0, other: 0 });
+    expect(summary.avoidable).toEqual({ half: 0, whole: 0 });
   });
 });
 

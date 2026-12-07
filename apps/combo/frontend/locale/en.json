@@ -154,6 +154,19 @@
       "categoryCount": "Products: {n}",
       "tickAll": "Tick all of “{category}” ({n})",
       "noMatch": "No products match."
+    },
+    "publish": {
+      "label": "Publish online",
+      "hidden": "Not shown on the page while the till does not offer it."
+    },
+    "door": {
+      "title": "Our menus",
+      "loading": "Loading the menus…",
+      "loadError": "The menus could not be loaded.",
+      "retry": "Retry",
+      "notFound": "This page does not exist",
+      "empty": "No menu is on sale right now.",
+      "photo": "Photo of {name}"
     }
   }
 }

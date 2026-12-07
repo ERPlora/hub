@@ -42,6 +42,8 @@ export interface ItemListIn {
   status?: ItemStatus;
   limit?: number;
   offset?: number;
+  sort?: 'name' | 'status' | 'line_count' | 'updated_at';
+  dir?: 'asc' | 'desc';
 }
 
 export interface ItemOut {

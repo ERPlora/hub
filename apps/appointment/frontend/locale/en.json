@@ -7,7 +7,6 @@
     "loading": "Loading…",
     "retry": "Retry",
     "noPermission": "You do not have permission",
-    "noResults": "No results",
     "live": {
       "reconnecting": "Reconnecting…",
       "appInactive": "This app is not active in this business"
@@ -212,6 +211,7 @@
     "series": {
       "search": "Search customer or service…",
       "empty": "No repeating appointments yet.",
+      "noMatches": "No repeating appointment matches your search.",
       "loadError": "Repeating appointments could not be loaded.",
       "add": "New repeating appointment",
       "entity": {

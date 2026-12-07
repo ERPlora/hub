@@ -1,13 +1,15 @@
-// SERVICE-F16 «Ver quién ha comprado un bono»: the sheet «Sold vouchers» of a package follows
-// `service.grant.list` live, the most recent first: Active or Voided, the customer (or their reference
-// when the card is gone), the date, the amount, the sessions used and left (or «no limit»), the sale,
-// the expiry, what was given or corrected afterwards and, on a voided one, who, when and why. Adjust
-// and Void show where they apply and for whoever may; they open their dialogs.
-import { StatusPill } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+// SERVICE-F16 «Ver quién ha comprado un bono»: the sheet «Sold vouchers — {package}» lists `service.grant.list` live in
+// a server-side table, the most recent first: Customer (their reference when the card is gone), Status, Sessions,
+// Sold, Amount, Expiry, Sale and Changes. Spend a session (SERVICE-F21), Adjust (SERVICE-F18) and Void (SERVICE-F17)
+// are the row's actions where they apply and for whoever may; they open their dialogs.
+import { DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import type { Component } from 'vue';
 
 import type { Business } from '../../../../base/frontend/operations/business';
-import { business, click, flush, MANAGER, EMPLOYEE, mountService, OWNER, page, POLISH, settle } from '../__tests__/mount-service';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
+import { business, EMPLOYEE, errorFrame, flush, MANAGER, mountService, OWNER, page, POLISH, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import { PACKAGE } from '../__tests__/package';
 import GrantAdjustModal from './GrantAdjustModal.vue';
@@ -22,89 +24,117 @@ const ROWS = [
   grant({ id: 'g3', status: 'voided', voided_at: '2026-10-05T10:00:00Z', voided_by: 'boss', void_reason: 'wrong customer', can_adjust: false, uses_removed: 1 }),
 ];
 
+/** The box the sheet gives its table on a tablet or a desk: Ionic's 600 px sheet, its padding and the table's border. */
+const SHEET_BOX_PX = 566;
+
 async function setup(session = MANAGER, locale: 'en' | 'es' = 'en', answer: Business | null = business()) {
   const m = await mountService(GrantsSheet, { props: { open: true, pkg: PACKAGE }, session, locale, business: answer });
   await settle();
   await m.live();
-  const text = (id: string) => m.inDoc(`service-grants-row-${id}`)?.textContent ?? '';
-  return { ...m, text, show: (data: unknown) => m.result(OP, data) };
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  const cells = (id: string) => rowCells(m.wrapper, id);
+  return { ...m, table, prop, cells, show: (data: unknown) => m.result(OP, data) };
 }
 
 describe('GrantsSheet', () => {
-  // flow service-business-currency: what was paid is the business's currency, never a euro fixed in the app.
-  it('paints the amount paid in złoty for a business in Poland', async () => {
-    const s = await setup(MANAGER, 'en', business(POLISH));
-    await s.show(page(ROWS));
-    expect(s.text('g1').replace(/\s/g, ' ')).toContain('zł 90.00');
-    expect(s.text('g1')).not.toContain('€');
-  });
-
-  it('follows the sales of the package, 20 first, named after it', async () => {
+  it('lists the sales of the package from the server, the most recent first, a page at a time', async () => {
     const s = await setup();
-    expect(s.params(OP)).toEqual([{ package_id: 'p1', limit: 20, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ package_id: 'p1', sort: '-granted_at', limit: 50, offset: 0 }]);
     expect(s.inDoc('service-grants-title')?.textContent).toContain('Sold vouchers — Bono 5 cortes');
-    expect(s.inDoc('service-grants-loading')?.textContent).toContain('Loading…');
+    expect(s.prop('loading')).toBe(true);
+    await s.show(page(ROWS, 120));
+    expect([s.prop('serverSide'), s.prop('total'), s.prop('loading')]).toEqual([true, 120, false]);
+    s.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(s.params(OP)).toEqual([{ package_id: 'p1', sort: '-granted_at', limit: 50, offset: 50 }]);
   });
 
-  it('paints each purchase as the old sheet did', async () => {
+  it('paints Customer, Status, Sessions, Sold, Amount, Expiry, Sale and Changes', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    const first = s.text('g1');
-    for (const part of ['Active', 'Customer: Lucía Pérez', 'Oct 1, 2026', '€90.00', '2 used · 3 left', 'Sale: 20261124-0001', 'Expires Mar 30, 2027', 'Given afterwards: +2 sessions, +30 days']) {
-      expect(first, part).toContain(part);
-    }
-    expect(s.text('g2')).toContain('Customer reference: cust-2');
-    expect(s.text('g2')).toContain('0 used · no limit');
-    expect(s.text('g2')).toContain('Never expires');
-    expect(s.text('g3')).toContain('Voided by boss on Oct 5, 2026');
-    expect(s.text('g3')).toContain('wrong customer');
-    expect(s.text('g3')).toContain('Corrected afterwards: −1 session');
-    const pills = s.wrapper.findAllComponents(StatusPill).map((p) => p.props('label'));
-    expect(pills).toEqual(['Active', 'Active', 'Voided']);
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
+      'Customer',
+      'Status',
+      'Sessions',
+      'Sold',
+      'Amount',
+      'Expiry',
+      'Sale',
+      'Changes',
+    ]);
+    expect(s.cells('g1')).toEqual(['Lucía Pérez', 'Active', '2 used · 3 left', 'Oct 1, 2026', '€90.00', 'Mar 30, 2027', '20261124-0001', 'Given afterwards: +2 sessions, +30 days']);
+    expect(s.cells('g2')).toEqual(['Customer reference: cust-2', 'Active', '0 used · no limit', 'Oct 1, 2026', '€90.00', 'Never expires', '', '']);
+    expect(s.cells('g3')[1]).toBe('Voided');
+    expect(s.cells('g3')[7]).toBe('Corrected afterwards: −1 session Voided by boss on Oct 5, 2026 — wrong customer');
   });
 
-  // A sale the reader cannot read (Sales off, or not theirs to see) comes without its number: its id says nothing to
-  // a person, so the row says no sale.
-  it('names the sale that charged a voucher only by its number', async () => {
+  it('says an expired voucher is expired beside its status', async () => {
     const s = await setup();
-    await s.show(page([grant({ sale_id: 'sale-9', sale_number: null })]));
-    expect([s.text('g1').includes('Sale'), s.text('g1').includes('sale-9')]).toEqual([false, false]);
+    await s.show(page([grant({ is_expired: true, expires_at: '2026-10-30T10:00:00Z' })]));
+    expect(s.wrapper.findAllComponents(StatusPill).map((pill) => pill.props('label'))).toEqual(['Active', 'Expired']);
   });
 
-  it('offers Adjust and Void where they apply, and opens their dialogs', async () => {
+  it('sorts on the server by the day sold and by the amount, from the first page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, 120));
+    const sortable = s.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key);
+    expect(sortable).toEqual(['granted_at', 'amount']);
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('sortChange', { sort: 'amount', dir: 'desc' });
+    await flush();
+    expect(s.params(OP)).toEqual([{ package_id: 'p1', sort: '-amount', limit: 50, offset: 0 }]);
+  });
+
+  it('on a phone, the customer and the status; the rest waits under the row', async () => {
+    layOutPhone();
     const s = await setup();
     await s.show(page(ROWS));
-    expect([s.inDoc('service-grants-adjust-g1'), s.inDoc('service-grants-void-g1')].map(Boolean)).toEqual([true, false]);
-    expect([s.inDoc('service-grants-adjust-g2'), s.inDoc('service-grants-void-g2')].map(Boolean)).toEqual([false, true]);
-    expect([s.inDoc('service-grants-adjust-g3'), s.inDoc('service-grants-void-g3')].map(Boolean)).toEqual([false, false]);
-    await click(s.inDoc('service-grants-void-g2'));
+    expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Status']);
+    expect(await openRow(s.wrapper, 'g1')).toMatchObject({ Sessions: '2 used · 3 left', Sold: 'Oct 1, 2026', Amount: '€90.00', Sale: '20261124-0001' });
+  });
+
+  it('in the sheet of a tablet or a desk, the sessions and the day sold too', async () => {
+    layOutBox(SHEET_BOX_PX, 1280);
+    onTestFinished(clearLayout);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Status', 'Sessions', 'Sold']);
+  });
+
+  it('offers Spend a session, Adjust and Void where they apply, and opens their dialogs', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(['g1', 'g2', 'g3'].map((id) => offeredRowActions(s.wrapper, id))).toEqual([['redeem', 'adjust'], ['redeem', 'void'], []]);
+    await pressRowAction(s.wrapper, 'g2', 'void');
     await flush();
     const voiding = s.wrapper.findComponent(GrantVoidModal);
     expect([voiding.props('open'), voiding.props('grant')]).toEqual([true, ROWS[1]]);
-    await click(s.inDoc('service-grants-adjust-g1'));
+    await pressRowAction(s.wrapper, 'g1', 'adjust');
     await flush();
     const adjusting = s.wrapper.findComponent(GrantAdjustModal);
     expect([adjusting.props('open'), adjusting.props('grant')]).toEqual([true, ROWS[0]]);
-  });
-
-  // SERVICE-F21 (hub#1058): a session is spent outside the till from the row of a live voucher, by whoever may spend one.
-  it('offers «Spend a session» on every voucher that can still be used, and opens its dialog on that voucher and package', async () => {
-    const s = await setup();
-    await s.show(page(ROWS));
-    expect(['g1', 'g2', 'g3'].map((id) => s.inDoc(`service-grants-redeem-${id}`)?.textContent?.trim() ?? null)).toEqual([
-      'Spend a session',
-      'Spend a session',
-      null,
-    ]);
-    await click(s.inDoc('service-grants-redeem-g2'));
+    await pressRowAction(s.wrapper, 'g2', 'redeem');
     await flush();
     const redeeming = s.wrapper.findComponent(GrantRedeemModal);
     expect([redeeming.props('open'), redeeming.props('grant'), redeeming.props('pkg')]).toEqual([true, ROWS[1], PACKAGE]);
   });
 
-  // The market's pattern (and this sheet's: Adjust and Void show only where they apply): a voucher that has expired or
-  // has no sessions left offers nothing to spend; its row already says why, and Adjust gives it sessions or days back.
-  it('offers no «Spend a session» on a voucher that has expired or has no sessions left; an unlimited one keeps it', async () => {
+  it('names each action with its icon only, for the customer of the row', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const actions = s.prop<Array<{ id: string; label: string; icon?: string; showLabel?: boolean }>>('actions');
+    expect(actions.map((a) => [a.id, a.label, Boolean(a.icon), a.showLabel ?? false])).toEqual([
+      ['redeem', 'Spend a session', true, false],
+      ['adjust', 'Adjust', true, false],
+      ['void', 'Void', true, false],
+    ]);
+    expect(s.find('service-grants-row-g1-redeem').attributes('aria-label')).toBe('Spend a session: Lucía Pérez');
+  });
+
+  // The market's pattern: a voucher that has expired or has no sessions left offers nothing to spend; its row already
+  // says why, and Adjust gives it sessions or days back.
+  it('offers no Spend a session on a voucher that has expired or has no sessions left; an unlimited one keeps it', async () => {
     const s = await setup();
     await s.show(
       page([
@@ -113,36 +143,44 @@ describe('GrantsSheet', () => {
         grant({ id: 'open', max_uses: null, remaining: null }),
       ]),
     );
-    expect(['spent', 'late', 'open'].map((id) => s.inDoc(`service-grants-redeem-${id}`) !== null)).toEqual([false, false, true]);
-    expect(s.inDoc('service-grants-adjust-spent')).not.toBeNull();
+    expect(['spent', 'late', 'open'].map((id) => offeredRowActions(s.wrapper, id).includes('redeem'))).toEqual([false, false, true]);
+    expect(offeredRowActions(s.wrapper, 'spent')).toContain('adjust');
   });
 
-  it('an employee spends sessions too; who may not spend them sees no button', async () => {
+  it('an employee spends sessions but neither adjusts nor voids; who may not spend them is offered nothing to spend', async () => {
     const employee = await setup(EMPLOYEE);
     await employee.show(page(ROWS));
-    expect(employee.inDoc('service-grants-redeem-g1')).not.toBeNull();
+    expect(employee.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['redeem']);
+    employee.wrapper.unmount();
     const reader = await setup({ ...OWNER, permissions: OWNER.permissions.filter((p) => p !== 'service.redeem_package') });
     await reader.show(page(ROWS));
-    expect(reader.inDoc('service-grants-redeem-g1')).toBeNull();
+    expect(reader.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['adjust', 'void']);
   });
 
-  it('an employee sees the sales but neither adjusts nor voids', async () => {
-    const s = await setup(EMPLOYEE);
+  // flow service-business-currency: what was paid is the business's currency, never a euro fixed in the app.
+  it('paints the amount paid in złoty for a business in Poland', async () => {
+    const s = await setup(MANAGER, 'en', business(POLISH));
     await s.show(page(ROWS));
-    expect(s.text('g1')).toContain('Lucía Pérez');
-    expect([s.inDoc('service-grants-adjust-g1'), s.inDoc('service-grants-void-g2')]).toEqual([null, null]);
+    expect(s.cells('g1')[4].replace(/\s/g, ' ')).toBe('zł 90.00');
   });
 
-  // hub#1147: what was given or corrected afterwards says one in the singular and several in the plural.
+  // A sale the reader cannot read (Sales off, or not theirs to see) comes without its number: its id says nothing to
+  // a person, so the row says no sale.
+  it('names the sale that charged a voucher only by its number', async () => {
+    const s = await setup();
+    await s.show(page([grant({ sale_id: 'sale-9', sale_number: null })]));
+    expect(s.cells('g1')[6]).toBe('');
+  });
+
   it.each([
-    { locale: 'en' as const, uses: 1, days: 1, given: 'Given afterwards: +1 session, +1 day', corrected: 'Corrected afterwards: −1 session' },
-    { locale: 'en' as const, uses: 2, days: 30, given: 'Given afterwards: +2 sessions, +30 days', corrected: 'Corrected afterwards: −2 sessions' },
-    { locale: 'es' as const, uses: 1, days: 1, given: 'Regalado después: +1 sesión, +1 día', corrected: 'Corregido después: −1 sesión' },
-    { locale: 'es' as const, uses: 2, days: 30, given: 'Regalado después: +2 sesiones, +30 días', corrected: 'Corregido después: −2 sesiones' },
-  ])('$uses and $days afterwards ($locale): «$given», «$corrected»', async ({ locale, uses, days, given, corrected }) => {
+    { locale: 'en' as const, uses: 1, days: 1, changes: 'Given afterwards: +1 session, +1 day Corrected afterwards: −1 session' },
+    { locale: 'en' as const, uses: 2, days: 30, changes: 'Given afterwards: +2 sessions, +30 days Corrected afterwards: −2 sessions' },
+    { locale: 'es' as const, uses: 1, days: 1, changes: 'Regalado después: +1 sesión, +1 día Corregido después: −1 sesión' },
+    { locale: 'es' as const, uses: 2, days: 30, changes: 'Regalado después: +2 sesiones, +30 días Corregido después: −2 sesiones' },
+  ])('$uses and $days afterwards ($locale): «$changes»', async ({ locale, uses, days, changes }) => {
     const s = await setup(MANAGER, locale);
     await s.show(page([grant({ uses_added: uses, days_added: days, uses_removed: uses })]));
-    expect([s.text('g1').includes(given), s.text('g1').includes(corrected)]).toEqual([true, true]);
+    expect(s.cells('g1')[7]).toBe(changes);
   });
 
   it.each([
@@ -153,22 +191,39 @@ describe('GrantsSheet', () => {
   ])('says the sessions used and left in the singular or the plural ($locale): «$says»', async ({ locale, used, remaining, says }) => {
     const s = await setup(MANAGER, locale);
     await s.show(page([grant({ used, remaining, max_uses: remaining === null ? null : used + remaining })]));
-    expect(s.text('g1').replace(/\s+/g, ' ')).toContain(says);
+    expect(s.cells('g1')[2]).toBe(says);
   });
 
-  it('says when nobody bought it, and when the sales cannot be loaded', async () => {
+  it('says when nobody bought it', async () => {
     const s = await setup();
     await s.show(page([]));
-    expect(s.inDoc('service-grants-empty')?.textContent).toContain('Nobody has bought this voucher yet.');
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Nobody has bought this voucher yet.');
+  });
+
+  it('says the sold vouchers could not be loaded, and why', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'boom'));
+    await flush();
+    const box = s.wrapper.find('.data-table__error');
+    expect(box.text().startsWith('Could not load the sold vouchers')).toBe(true);
+    expect(box.find('.data-table__error-reason').text()).toBe('msg boom');
   });
 
   it('speaks Spanish', async () => {
     const s = await setup(MANAGER, 'es');
     await s.show(page(ROWS));
-    expect(s.text('g1')).toContain('2 usadas · quedan 3');
-    expect(s.text('g1')).toContain('Cliente: Lucía Pérez');
-    expect(s.text('g1')).toContain('Venta: 20261124-0001');
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
+      'Cliente',
+      'Estado',
+      'Sesiones',
+      'Vendido',
+      'Importe',
+      'Caducidad',
+      'Venta',
+      'Cambios',
+    ]);
+    expect(s.cells('g1').slice(0, 3)).toEqual(['Lucía Pérez', 'Activo', '2 usadas · quedan 3']);
     expect(s.inDoc('service-grants-title')?.textContent).toContain('Bonos vendidos — Bono 5 cortes');
-    expect(s.inDoc('service-grants-redeem-g1')?.textContent?.trim()).toBe('Gastar una sesión');
+    expect(s.find('service-grants-row-g1-redeem').attributes('aria-label')).toBe('Gastar una sesión: Lucía Pérez');
   });
 });

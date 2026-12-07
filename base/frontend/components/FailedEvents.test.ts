@@ -1,5 +1,14 @@
+// System › Failed events (BASE-F43 to F46): a server-side table of the events between apps that the relay gave up on,
+// the most recent first, a page at a time: When, Event (and why one cannot be resent), Apps, Attempts, Last error and
+// Internal name. Resend and Discard are the row's actions; «Resend all» sits above. A failed read is never «All in
+// order».
+import { DataTable, EmptyState } from '@erplora/ui/components';
+import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import type { Component } from 'vue';
+
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import type { FailedEvent } from '../operations/failed_events';
@@ -34,8 +43,12 @@ function failed(id: string, over: Partial<FailedEvent> = {}): FailedEvent {
 async function open(options: Parameters<typeof mountBase>[1] = {}) {
   const m = await mountBase(FailedEvents, options);
   const call = await m.live();
-  return { ...m, call };
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  return { ...m, call, table, prop };
 }
+
+const WHEN = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date('2026-10-23T18:50:00Z'));
 
 function inDoc(testid: string): HTMLElement {
   const element = document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
@@ -55,49 +68,93 @@ afterEach(() => {
 });
 
 describe('FailedEvents', () => {
-  it('follows the 100 most recent failed events live, loading meanwhile', async () => {
+  it('lists the failed events from the server, the most recent first, a page at a time, loading meanwhile', async () => {
     const m = await open();
-    expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 100 }]);
-    expect(m.wrapper.find('[data-testid="failed-events-loading"]').exists()).toBe(true);
+    expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 50, offset: 0 }]);
+    expect(m.prop('loading')).toBe(true);
+    await m.result(m.call, OP, { items: [failed('d1'), failed('d2')], total: 130 });
+    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow')]).toEqual([true, 130, 100]);
+    expect(m.prop<Array<{ sortable?: boolean }>>('columns').some((c) => c.sortable)).toBe(false);
+    m.table().vm.$emit('pageChange', 2);
+    await flush();
+    expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 50, offset: 100 }]);
+  });
+
+  it('on a phone the rows grow at the end of the scroll, never past the 100 the server gives at once', async () => {
+    const m = await open();
+    await m.result(m.call, OP, { items: [failed('d1')], total: 300 });
+    for (let i = 0; i < 3; i++) {
+      m.table().vm.$emit('loadMore');
+      await flush();
+    }
+    expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 100, offset: 0 }]);
   });
 
   it('with none: «All in order», and no «Resend all»', async () => {
     const m = await open();
     await m.result(m.call, OP, { items: [], total: 0 });
-    expect(m.wrapper.find('[data-testid="failed-events-empty"]').text()).toContain('All in order');
-    expect(m.wrapper.text()).toContain('a restart never loses it');
+    const empty = m.wrapper.findComponent(EmptyState);
+    expect([empty.props('heading'), empty.props('message')]).toEqual([
+      'All in order',
+      'No failed events. The queue of events lives in the database: a restart never loses it.',
+    ]);
     expect(m.wrapper.find('[data-testid="failed-events-retry-all"]').exists()).toBe(false);
   });
 
-  it('each one says the event, where it went, its attempts and its last error, with labelled actions', async () => {
+  it('each one says when, the event, where it went, its attempts, its last error and its internal name', async () => {
     const m = await open();
     await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
-    const row = m.wrapper.find('[data-testid="failed-event-row"]');
-    expect(row.find('[data-testid="failed-event-label"]').text()).toBe('A sale is charged');
-    expect(row.find('[data-testid="failed-event-name"]').text()).toBe('sale.sale.completed');
-    expect(row.text()).toContain('From Sales & POS to Invoicing');
-    expect(row.text()).toContain('Attempts: 8');
-    expect(row.text()).toContain('Conflict: Set up the issuer first.');
-    expect(row.find('[data-testid="failed-event-retry"]').text()).toBe('Resend');
-    expect(row.find('[data-testid="failed-event-discard"]').text()).toBe('Discard');
-    expect(m.wrapper.text()).toContain('Fix the cause');
+    expect(m.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
+      'When',
+      'Event',
+      'Apps',
+      'Attempts',
+      'Last error',
+      'Internal name',
+    ]);
+    expect(rowCells(m.wrapper, 'd1')).toEqual([
+      WHEN,
+      'A sale is charged',
+      'From Sales & POS to Invoicing',
+      '8',
+      'Conflict: Set up the issuer first.',
+      'sale.sale.completed',
+    ]);
+    expect(m.wrapper.text()).not.toContain('Fix the cause');
+  });
+
+  it('on a phone, when and the event; the rest waits under the row', async () => {
+    layOutPhone();
+    const m = await open();
+    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
+    expect(columnHeaders(m.wrapper)).toEqual(['When', 'Event']);
+    expect(await openRow(m.wrapper, 'd1')).toMatchObject({ Apps: 'From Sales & POS to Invoicing', Attempts: '8' });
+  });
+
+  it('on a desk, where it went and its attempts too', async () => {
+    layOutBox(1000, 1280);
+    onTestFinished(clearLayout);
+    const m = await open();
+    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
+    expect(columnHeaders(m.wrapper).slice(0, 4)).toEqual(['When', 'Event', 'Apps', 'Attempts']);
+  });
+
+  it('offers Resend and Discard as icons named for the event', async () => {
+    const m = await open();
+    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
+    expect(offeredRowActions(m.wrapper, 'd1')).toEqual(['retry', 'discard']);
+    expect(m.prop<Array<{ icon?: string; showLabel?: boolean }>>('actions').map((a) => [Boolean(a.icon), a.showLabel ?? false])).toEqual([
+      [true, false],
+      [true, false],
+    ]);
+    expect(m.wrapper.find('[data-testid="failed-events-row-d1-retry"]').attributes('title')).toBe(`Resend: ${WHEN}`);
   });
 
   it('one that cannot be resent says why and has no «Resend», but can be discarded', async () => {
     const m = await open();
     await m.result(m.call, OP, { items: [failed('d1', { retryable: false })], total: 1 });
-    const row = m.wrapper.find('[data-testid="failed-event-row"]');
-    expect(row.find('[data-testid="failed-event-not-retryable"]').text()).toContain(
-      'Invoicing is no longer on in this business',
-    );
-    expect(row.find('[data-testid="failed-event-retry"]').exists()).toBe(false);
-    expect(row.find('[data-testid="failed-event-discard"]').exists()).toBe(true);
-  });
-
-  it('says when there are more than it shows', async () => {
-    const m = await open();
-    await m.result(m.call, OP, { items: [failed('d1'), failed('d2')], total: 130 });
-    expect(m.wrapper.find('[data-testid="failed-events-more"]').text()).toBe('Showing the 2 most recent of 130.');
+    expect(m.wrapper.find('[data-testid="failed-event-not-retryable"]').text()).toContain('Invoicing is no longer on in this business');
+    expect(offeredRowActions(m.wrapper, 'd1')).toEqual(['discard']);
   });
 
   it('resends one: its button waits while it goes, then says so', async () => {
@@ -105,14 +162,12 @@ describe('FailedEvents', () => {
     const m = await open({ onApi: () => new Promise<Response>((resolve) => (answer = resolve)) });
     await m.result(m.call, OP, { items: [failed('d1'), failed('d2')], total: 2 });
 
-    await m.wrapper.findAll('[data-testid="failed-event-retry"]')[0]!.trigger('click');
+    await pressRowAction(m.wrapper, 'd1', 'retry');
     await flush();
 
     expect(posted(m)).toEqual([['/api/system/failed-events/retry', { id: 'd1' }]]);
-    const disabled = m.wrapper
-      .findAll('[data-testid="failed-event-retry"]')
-      .map((button) => (button.element as HTMLElement & { disabled?: boolean }).disabled);
-    expect(disabled).toEqual([true, false]);
+    const retry = m.prop<Array<{ id: string; loading?: (row: FailedEvent) => boolean }>>('actions').find((a) => a.id === 'retry')!;
+    expect([retry.loading?.(failed('d1')), retry.loading?.(failed('d2'))]).toEqual([true, false]);
     answer(Response.json({ id: 'd1' }));
     await flush();
     expect(toastSuccess).toHaveBeenCalledWith('Event resent.');
@@ -124,7 +179,7 @@ describe('FailedEvents', () => {
     });
     await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
 
-    await m.wrapper.find('[data-testid="failed-event-retry"]').trigger('click');
+    await pressRowAction(m.wrapper, 'd1', 'retry');
     await flush();
 
     expect(toastError).toHaveBeenCalledWith('Could not resend: that event is no longer in the queue; refresh the list.');
@@ -164,7 +219,7 @@ describe('FailedEvents', () => {
     const m = await open({ onApi: () => Response.json({ id: 'd1' }) });
     await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
 
-    await m.wrapper.find('[data-testid="failed-event-discard"]').trigger('click');
+    await pressRowAction(m.wrapper, 'd1', 'discard');
     await flush();
     const dialog = inDoc('failed-event-discard-dialog');
     expect(dialog.textContent).toContain('Discard this event for good?');
@@ -185,10 +240,11 @@ describe('FailedEvents', () => {
     const m = await open();
     m.call.push(errorFrame(subId(m.client, OP), 'internal_error'));
     await flush();
-    const error = m.wrapper.find('[data-testid="failed-events-error"]');
+    const error = m.wrapper.find('.data-table__error');
+    expect(error.text().startsWith('We could not read the system')).toBe(true);
     expect(error.text()).toContain('The queue of failed events could not be loaded.');
-    expect(m.wrapper.find('[data-testid="failed-events-empty"]').exists()).toBe(false);
-    const retry = m.wrapper.find('[data-testid="failed-events-reload"]');
+    expect(m.wrapper.findComponent(EmptyState).exists()).toBe(false);
+    const retry = m.wrapper.find('[data-testid="failed-events-retry"]');
     expect(retry.isVisible()).toBe(true);
     const before = m.net.opened.length;
     await retry.trigger('click');
@@ -201,8 +257,16 @@ describe('FailedEvents', () => {
   it('speaks Spanish', async () => {
     const m = await open({ locale: 'es' });
     await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
-    expect(m.wrapper.find('[data-testid="failed-event-retry"]').text()).toBe('Reenviar');
-    expect(m.wrapper.find('[data-testid="failed-event-row"]').text()).toContain('De Sales & POS para Invoicing');
+    expect(m.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
+      'Cuándo',
+      'Evento',
+      'Apps',
+      'Intentos',
+      'Último error',
+      'Nombre interno',
+    ]);
+    expect(rowCells(m.wrapper, 'd1')[2]).toBe('De Sales & POS para Invoicing');
+    expect(m.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Reenviar', 'Descartar']);
     expect(m.wrapper.find('[data-testid="failed-events-retry-all"]').text()).toBe('Reenviar todos');
   });
 });
@@ -211,7 +275,7 @@ describe('FailedEvents: Android Back with unsaved changes (hub#1046, BASE-F05)',
   it('the discard dialog as opened closes; a typed reason asks; emptied again it closes', async () => {
     const m = await open();
     await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
-    await m.wrapper.find('[data-testid="failed-event-discard"]').trigger('click');
+    await pressRowAction(m.wrapper, 'd1', 'discard');
     await flush();
     const typed = async (value: string) => {
       inDoc('failed-event-discard-reason').dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));

@@ -7,11 +7,11 @@ from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_
 from live.operations import INTERNAL, registry
 
 from apps.combo import queries, services  # noqa: F401  (importing them registers the operations)
-from base import assistant
+from base import assistant, public_door
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 
-PERMISSIONS = ["combo.view", "combo.manage"]
+PERMISSIONS = ["combo.view", "combo.manage", "combo.public"]
 QUERIES = {
     "combo.combo.list",
     "combo.combo.get",
@@ -25,9 +25,13 @@ QUERIES = {
     # What a new choice names, checked before its card (hub#2213).
     "combo.option.check",
     "combo.option.bulk_check",
+    # The menus' public page, read by whoever opens it without a session (COMBO-F17).
+    "combo.public.menu",
 }
+#: The read of the menus' public page: the one permission its visitor holds, no tool and no route.
+PUBLIC_READS = {"combo.public.menu"}
 #: The reads that are no assistant tool.
-INTERNAL_READS = {"combo.option.get", "combo.group.get", "combo.option.check", "combo.option.bulk_check"}
+INTERNAL_READS = {"combo.option.get", "combo.group.get", "combo.option.check", "combo.option.bulk_check"} | PUBLIC_READS
 COMMANDS = {
     "combo.combo.create",
     "combo.combo.update",
@@ -46,6 +50,9 @@ COMMANDS = {
     "combo.combo.upload_image",
     # On sale or off the till, one tap on the assistant's card (hub#2216).
     "combo.combo.set_active",
+    # On the menus' public page or off it, one tap too (COMBO-F16), as the website publishes and unpublishes.
+    "combo.combo.publish",
+    "combo.combo.unpublish",
     # A menu, and a course, made again from a separate copy (BASE-F114, COMBO-F15).
     "combo.combo.recover",
     "combo.group.recover",
@@ -69,6 +76,8 @@ CHECKED_BY_THE_MENU = {
     "combo.combo.delete",
     "combo.combo.set_active",
     "combo.combo.set_image",
+    "combo.combo.publish",
+    "combo.combo.unpublish",
     "combo.combo.update",
     "combo.group.reorder",
 }
@@ -215,7 +224,7 @@ def test_every_operation_but_the_reaction_is_open_to_api_keys():
 
 def test_reading_needs_view_and_writing_needs_manage():
     for name, op in combo_operations().items():
-        if name in SYSTEM_ONLY:
+        if name in SYSTEM_ONLY | PUBLIC_READS:
             continue
         assert op.permission == (
             "combo.view" if op.kind == "query" else "combo.manage"
@@ -247,3 +256,11 @@ TASK_VIDEOS = [
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_each_task_of_the_help_window_shows_its_short_videos_in_the_person_s_language(language):
     assert help_videos.shown("combo", language) == help_videos.by_task(TASK_VIDEOS, language)
+
+
+def test_the_menus_page_is_a_public_page_of_its_own():
+    """COMBO-F17: base's public door serves it at /p/<slug>/menu, and whoever opens it holds ``combo.public`` and nothing
+    else; its one read asks exactly that."""
+    assert combo_app().public_pages == {"menu": "combo.public"}
+    assert public_door.pages()["menu"] == public_door.Entry("combo", "combo.public")
+    assert {name: registry[name].permission for name in PUBLIC_READS} == {"combo.public.menu": "combo.public"}

@@ -69,6 +69,16 @@ async def combo_set_active(request, data: ComboOnSaleIn):
     return await run_operation(request, services.on_sale.set_active, data)
 
 
+@bind(router, "combo.combo.publish", "/combo/combos/publish")
+async def combo_publish(request, data: ComboRefIn):
+    return await run_operation(request, services.publishing.publish, data)
+
+
+@bind(router, "combo.combo.unpublish", "/combo/combos/unpublish")
+async def combo_unpublish(request, data: ComboRefIn):
+    return await run_operation(request, services.publishing.unpublish, data)
+
+
 # Courses
 
 

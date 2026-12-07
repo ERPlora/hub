@@ -7,7 +7,6 @@
     "loading": "Cargando…",
     "retry": "Reintentar",
     "noPermission": "No tienes permiso",
-    "noResults": "Sin resultados",
     "live": {
       "reconnecting": "Reconectando…",
       "appInactive": "Esta app no está activa en este negocio"
@@ -212,6 +211,7 @@
     "series": {
       "search": "Buscar cliente o servicio…",
       "empty": "Todavía no hay citas periódicas.",
+      "noMatches": "Ninguna cita periódica coincide con la búsqueda.",
       "loadError": "No se han podido cargar las citas periódicas.",
       "add": "Nueva cita periódica",
       "entity": {

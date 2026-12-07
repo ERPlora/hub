@@ -222,6 +222,8 @@ class TemplateListIn(PageIn):
         "header asking for its file when it has none of its own: also what an automation's «Send a message» step "
         "offers, with the file chosen in the step.",
     )
+    sort: Literal["name", "language", "category", "status"] = Field("name", description="Column to sort by.")
+    dir: Literal["asc", "desc"] = Field("asc", description="Sort direction.")
 
 
 class TemplateOut(Schema):

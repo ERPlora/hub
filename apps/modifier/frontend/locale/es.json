@@ -1,14 +1,11 @@
 {
   "modifier": {
     "title": "Suplementos",
-    "loading": "Cargando…",
     "noResults": "Sin resultados",
     "noResultsMessage": "Nada coincide con la búsqueda o los filtros.",
     "noPermission": "No tienes permiso",
     "cancel": "Cancelar",
     "close": "Cerrar",
-    "loadMore": "Cargar más",
-    "showing": "Mostrando {shown} de {total}",
     "free": "Gratis",
     "tax": {
       "exempt": "exenta"
@@ -81,15 +78,34 @@
       "noLinks": "Este grupo todavía no se aplica a nada: no saldrá en el TPV.",
       "short": "Pide al menos {min} pero tiene {count} opción que no se repite: el TPV no podría completarlo. | Pide al menos {min} pero tiene {count} opciones que no se repiten: el TPV no podría completarlo.",
       "default": "Por defecto",
-      "ownTax": "IVA propio: {name}",
-      "product": "Producto · {name} ({sku})",
-      "category": "Categoría · {name}",
-      "kitchen": "Cocina: {name}",
       "edit": "Editar",
       "delete": "Borrar",
       "detach": "Dejar de aplicar",
       "optionsError": "No se pudieron cargar las opciones.",
-      "linksError": "No se pudo cargar a qué se aplica."
+      "linksError": "No se pudo cargar a qué se aplica.",
+      "columns": {
+        "option": "Opción",
+        "supplement": "Suplemento",
+        "default": "Por defecto",
+        "kitchen": "Nombre en cocina",
+        "tax": "Impuesto propio",
+        "target": "Producto o categoría",
+        "kind": "Tipo"
+      },
+      "kind": {
+        "product": "Producto",
+        "category": "Categoría"
+      },
+      "entity": {
+        "option": {
+          "one": "opción",
+          "many": "opciones"
+        },
+        "link": {
+          "one": "producto o categoría",
+          "many": "productos y categorías"
+        }
+      }
     },
     "options": {
       "form": {

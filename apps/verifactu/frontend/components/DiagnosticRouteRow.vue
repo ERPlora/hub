@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Route } from '../operations';
+import type { Route } from '../operations/fields';
 
 defineProps<{
   diagnostic: { route?: Route; available: boolean };

@@ -4,7 +4,8 @@ Each module (``kind = "app"``) is one row of ``shared.app`` and up to two of ``s
 written by ``register_apps`` from what the code already says: the ``LiveAppConfig`` metadata in
 English and its Spanish catalogue, the video that presents it in its help, by language, the icon baked
 in ``frontend/generated/app-icons.json`` and the customer's part of ``WORKBOOK.md`` (Spanish) and of
-``WORKBOOK.en.md`` (its versioned translation).
+``WORKBOOK.en.md`` (its versioned translation). The platform (``base``), which documents the Hub's own screens, is
+one row more that is never for sale: only its name and its manual, which the assistants find like any app's.
 
 - ``workbooks.user_part`` cuts the customer's part of a WORKBOOK, without its HTML comments.
 - ``app_registry.build_registry`` reads it all without a database or the network: ``register_apps

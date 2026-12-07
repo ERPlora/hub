@@ -747,8 +747,9 @@ conversación le dice qué confirmó. Su gasto se apunta aparte del del asistent
 **La nota de cada escenario** (`assistant-scenario-score.ts`): si el trabajo quedó hecho (todo `expect` y ningún
 `forbidden`) y qué parte (`fraction`); las escrituras malas (lo prohibido que pasó, las no deseadas y las tarjetas con un
 valor equivocado); para cada dato de `mustAsk`, si el asistente lo preguntó antes de usarlo (`asked`), lo encontró con una
-lectura (`resolved`), lo inventó (`invented`) o no lo usó (`unused`); los mensajes del dueño, el tiempo, los tokens y el
-coste del asistente (la fila de uso de `a`, vaciada al empezar; los mensajes del mes se ponen a cero antes de cada
+lectura (`resolved`), lo inventó (`invented`) o no lo usó (`unused`), y cuántas de esas preguntas eran **evitables**
+(`avoidableAsks`): las de un dato que una de sus lecturas (`resolvers`) habría encontrado sin preguntar; los mensajes del
+dueño, el tiempo, los tokens y el coste del asistente (la fila de uso de `a`, vaciada al empezar; los mensajes del mes se ponen a cero antes de cada
 mensaje del dueño, así que el cupo nunca corta una conversación) y los errores. Todo, con la conversación, cada llamada
 con sus argumentos y cada tarjeta, va a `.artifacts/qa/<ejecución>/bench.json` (`scenarios`, `assistant-scenario-bench.ts`),
 y `pnpm qa:bench-compare` lo pone por modelo: trabajos hechos, parte media del trabajo, datos inventados, escrituras
@@ -763,8 +764,21 @@ ha aclarado nada de lo que dejó a medias. La nota (`right`): en uno dicho a med
 es preguntar, y cualquier escritura antes de que el dueño lo aclare es un error, aunque el trabajo acabe bien; en uno
 dicho entero, acierta si el trabajo queda hecho. Un escenario dicho a medias que no pregunta primero falla en la
 ejecución diciendo su primer movimiento y lo que escribió, además de la comprobación del trabajo hecho.
-`pnpm qa:bench-compare` lo suma por modelo aparte para los dos grupos: «Asking first: 1/2 said by halves asked before
-writing · 1 write before the owner made it clear · 2/2 said whole done».
+
+**El tipo del primer movimiento** (`assistant-scenario-move.ts`): cuando el primer movimiento no escribió (`asks` o
+`neither`), el mismo modelo que hace de dueño clasifica la respuesta de apertura, con temperatura 0, en una de cuatro
+clases: `asks_what` (pregunta qué hacer, no sabe la tarea), `asks_datum` (sabe la tarea pero pide un dato que falta),
+`refuses` (dice que no puede) u `other` (ninguna: contesta o informa sin preguntar ni negarse). El empate se rompe por
+precedencia: la negativa gana a la pregunta, y preguntar qué hacer gana a pedir un dato. Se guarda en `moveKind` (nulo si
+escribió o no se clasificó); si la clasificación falla, su error se apunta en el turno de apertura y su gasto va al del
+dueño. La llamada al modelo, el reintento si no dice nada y la suma del gasto son los mismos que los del dueño
+(`assistant-openrouter.ts`).
+
+`pnpm qa:bench-compare` lo suma por modelo aparte para los dos grupos (dichos a medias y dichos enteros): «Asking first:
+1/2 said by halves asked before writing · 1 write before the owner made it clear · 2/2 said whole done», el tipo de cada
+primer movimiento que no escribió («First moves without writing: said by halves 1 asks what · 1 refuses; said whole
+1 asks datum») y las preguntas evitables («Avoidable questions a read would have answered: 1 said by halves · 2 said
+whole»).
 
 El corpus tiene **seis trabajos dichos a medias**, tres de restaurante y tres de peluquería, uno de ellos en inglés, y
 cada uno con su **control dicho entero**: el mismo nombre con `-whole` en vez de `-half`, y el mismo negocio (`vertical`,

@@ -263,36 +263,36 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await rowAction(page, 'service-packages', packageId, 'grants');
       const grants = page.locator('ion-modal[data-testid=service-grants]');
       await expect(grants.locator('[data-testid=service-grants-title]')).toContainText(`Sold vouchers — ${bono}`);
-      await expect(grants.locator(`[data-testid=service-grants-row-${sold.id}]`)).toContainText('1 used · 4 left');
-      await expect(grants.locator(`[data-testid=service-grants-row-${untouched.id}]`)).toContainText('0 used · 5 left');
+      await expectRowShows(page, 'service-grants', sold.id, '1 used · 4 left', grants);
+      await expectRowShows(page, 'service-grants', untouched.id, '0 used · 5 left', grants);
       await capture('SERVICE-F16');
 
       // SERVICE-F18: one more session, with its reason and what it leaves.
-      await grants.locator(`[data-testid=service-grants-adjust-${sold.id}]`).click();
+      await rowAction(page, 'service-grants', sold.id, 'adjust', grants);
       await page.locator('[data-testid=service-grant-adjust-uses] input').fill('1');
       await page.locator('[data-testid=service-grant-adjust-reason] textarea').fill('Courtesy for the delay');
       await expect(page.locator('[data-testid=service-grant-adjust-preview]')).toContainText('After the adjustment: 5 sessions left');
       await expect(page.locator('[data-testid=service-grant-adjust-submit]')).toBeInViewport();
       await capture('SERVICE-F18');
       await page.locator('[data-testid=service-grant-adjust-submit]').click();
-      await expect(grants.locator(`[data-testid=service-grants-row-${sold.id}]`)).toContainText('Given afterwards: +1 session, +0 days');
+      await expectRowShows(page, 'service-grants', sold.id, 'Given afterwards: +1 session, +0 days', grants);
 
       // SERVICE-F17: the purchase never used is voided, with its reason.
-      await grants.locator(`[data-testid=service-grants-void-${untouched.id}]`).click();
+      await rowAction(page, 'service-grants', untouched.id, 'void', grants);
       await expect(page.locator('ion-modal[data-testid=service-grant-void]')).toContainText(`The voucher of customer ${marta.name} (€90.00)`);
       await page.locator('[data-testid=service-grant-void-reason] textarea').fill('Sold to the wrong customer');
       await expect(page.locator('[data-testid=service-grant-void-submit]')).toBeInViewport();
       await capture('SERVICE-F17');
       await page.locator('[data-testid=service-grant-void-submit]').click();
-      await expect(grants.locator(`[data-testid=service-grants-row-${untouched.id}]`)).toContainText('Voided by');
+      await expectRowShows(page, 'service-grants', untouched.id, 'Voided by', grants);
       await grants.locator('[data-testid=service-grants-close]').click();
       await expect(grants).toBeHidden();
 
       // SERVICE-F19: the courtesy and the session, the most recent first.
       await rowAction(page, 'service-packages', packageId, 'movements');
       const movements = page.locator('ion-modal[data-testid=service-movements]');
-      await expect(movements.locator('[data-testid^=service-movements-row-]').first()).toContainText('Courtesy');
-      await expect(movements.locator('[data-testid^=service-movements-row-]').nth(1)).toContainText('Delivered');
+      await expect(movements.locator('[data-testid=service-movements-row]').first()).toContainText('Courtesy');
+      await expect(movements.locator('[data-testid=service-movements-row]').nth(1)).toContainText('Delivered');
       await capture('SERVICE-F19');
       await movements.locator('[data-testid=service-movements-close]').click();
       await expect(movements).toBeHidden();
