@@ -98,7 +98,7 @@ online. Your customers open it at your business's address ending in /book, for e
 aurora.erplora.com/p/aurora/book.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:d47cd133282f -->
+<!-- from WORKBOOK.md sha256:42dea22a265b -->
 Title "Booking page settings". Three blocks and a **Save** button:
 
 - **Public page**: "Public page on", "Page title", "Welcome message", "Primary colour"
@@ -107,9 +107,8 @@ Title "Booking page settings". Three blocks and a **Save** button:
   reads).
 - **Booking rules** (they are the rules of Appointments, shared with WhatsApp): "Minimum booking notice
   (minutes)", "Book at most this far ahead (days)" (0 = no limit), "Slot interval
-  (minutes)", "Confirm the customer's bookings automatically", "Let the customer cancel her booking",
-  "Minimum notice to cancel (hours)" and "Offer only times next to other appointments" (off out of the
-  box; ONLINE_BOOKING-F13).
+  (minutes)", "Confirm the customer's bookings automatically", "Let the customer cancel her booking"
+  and "Minimum notice to cancel (hours)".
 - **Services booked online**: the services on offer, each with a switch carrying its name (on, it is booked
   online; it is saved when touched, in Services); the one that cannot be booked in the diary says so ("Not
   bookable in the diary").
@@ -174,7 +173,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F13 | Offer only times next to other appointments | not done — the setting and the customer's time filter are missing (hub#2868) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:25b8c3a10743 -->
+<!-- from WORKBOOK.md sha256:a2fc9763cd4e -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -190,9 +189,7 @@ Steps:
 4. She taps the day in the calendar, which opens whole in the middle of the screen, and it is chosen with nothing
    more to press: the **free times** the diary would give the customer show (business hours, the professional's
    shift and absences, blocks, other appointments and the buffer of their services after each one; never inside
-   the minimum notice, beyond the maximum, in the past or on top of another appointment). With "Offer only times
-   next to other appointments" on, only those next to the day's appointments or blocks, or at the start or end of a
-   span the professional works (ONLINE_BOOKING-F13).
+   the minimum notice, beyond the maximum, in the past or on top of another appointment).
 5. She writes her name, her **mobile** (required), her email (if the business asks for it) and, if allowed,
    a note.
 6. She presses **Book**: the appointment goes into the diary with the origin "Online booking", **Confirmed**
@@ -398,27 +395,34 @@ If it fails: the relay retries the reaction on its own; it is never left halfway
 Involved: APPOINTMENT-F24, CUSTOMER-F16
 
 ### ONLINE_BOOKING-F13 Offer only times next to other appointments
-<!-- from WORKBOOK.md sha256:d9fc285a128a -->
+<!-- from WORKBOOK.md sha256:2aa14aa52ed3 -->
 Status: not done — the booking-rules setting and the customer's time filter are missing (hub#2868)
 Actor: owner, administrator, assistant (they turn it on); customer (she notices it on the page and by WhatsApp)
 Screen: Settings, Booking page
 Steps:
-1. In **Settings › Booking rules**, the switch "Offer only times next to other appointments" is off out of the
-   box; its help warns that it may reduce the free times customers see. It is saved with **Save**, like the other
-   rules (ONLINE_BOOKING-F07): it is a rule of Appointments, shared with WhatsApp.
+1. The switch "Offer only times next to other appointments" is off out of the box and is saved with **Save**, like
+   the other booking rules: from **Settings › Booking rules** of Online booking (ONLINE_BOOKING-F07) and from
+   **Settings** of Appointments (APPOINTMENT-F19), which is where the rule lives, shared with WhatsApp. Its help
+   warns that it may reduce the free times customers see, and that times only come every "Slot interval": if an
+   appointment ends off that grid, no time next to it is left after it, and a smaller interval (for example, 5
+   minutes) fits better.
 2. Turned on, on a day with the professional's appointments or blocks, the customer only sees the times next to
    them: those that start exactly when an appointment ends (with its buffer) or a block ends, or at the start of a
    span the professional works; and those that end exactly before an appointment (leaving the new one's buffer) or
    a block, or at the end of a span. The loose times between two appointments, which leave a gap that cannot be
-   sold, are not offered.
+   sold, are not offered. The filter only keeps the candidate times of the "Slot interval"; it does not add times
+   off that grid: if an appointment ends at a time that is not a candidate (with 15 minutes, a 45-minute appointment
+   with a 5-minute buffer leaves 10:50 free, which does not show), no time next to it is offered after it. With "No
+   preference", the time is offered if it is next to something for any professional who has it free, and the booking
+   goes to the first of those in team order; the same by WhatsApp.
 3. On a day with no appointments or blocks of the professional, all the free times are offered, as with the switch off.
 4. It applies to the booking page and to the WhatsApp automation (APPOINTMENT-F18); the front desk's agenda keeps
    seeing all the times (APPOINTMENT-F02).
 In: the free times, the appointments, the blocks and the buffers of Appointments (APPOINTMENT-F02) and the setting.
-Out: nothing of its own: the setting travels in the save of ONLINE_BOOKING-F07 (`appointment.settings.updated`).
+Out: nothing of its own: the setting travels in the save of ONLINE_BOOKING-F07 and of APPOINTMENT-F19 (`appointment.settings.updated`).
 If it fails: if no time fits next to anything, the page shows the no-times state it already has; the front desk does
-not change. A refusal when saving the setting, under its field, as in ONLINE_BOOKING-F07.
-Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18
+not change. A refusal when saving the setting, under its field, as in ONLINE_BOOKING-F07 and APPOINTMENT-F19.
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f2e7d520451 -->

@@ -191,9 +191,8 @@ Pestaña **Ajustes** (solo para quien puede cambiarlos): «Duración por defecto
 mínima para reservar (minutos)» (solo para las reservas de la clienta), «Reservar como máximo con esta
 antelación (días; 0 = sin límite)», «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
 «Permitir que la clienta cancele su cita», «Antelación mínima para cancelar (horas)», «El calendario empieza a las (hora)», «El calendario
-termina a las (hora)», «Intervalo entre huecos (minutos)», «Confirmar automáticamente las citas que
-reserva la clienta» y «Ofrecer solo horas pegadas a otras citas» (solo para la clienta, apagado de fábrica;
-ONLINE_BOOKING-F13); botón **Guardar**.
+termina a las (hora)», «Intervalo entre huecos (minutos)» y «Confirmar automáticamente las citas que
+reserva la clienta»; botón **Guardar**.
 
 ## Estados de cada pantalla
 
@@ -319,12 +318,7 @@ Pasos:
    ausencias). Los bloqueos y las citas no los parten (eso ya lo dicen las horas libres) y dos tramos seguidos
    son uno. Sin tramos, ese día no trabaja.
 5. Desde el mostrador salen también las horas dentro de la antelación mínima (marcadas), nunca las ya
-   pasadas; a la clienta, solo las que respetan la antelación mínima. Con «Ofrecer solo horas pegadas a otras
-   citas» encendido (ajuste de Citas, apagado de fábrica), a la clienta solo se le ofrecen, en un día con citas
-   o bloqueos de ese profesional, las horas pegadas a ellos: las que empiezan justo al acabar una cita (con su
-   margen) o un bloqueo, o al principio de un tramo en que trabaja; y las que terminan justo antes de una cita
-   (su margen llega al empezar la siguiente) o un bloqueo, o al final de un tramo. En un día sin citas ni
-   bloqueos salen todas. Al mostrador no le cambia nada (ONLINE_BOOKING-F13).
+   pasadas; a la clienta, solo las que respetan la antelación mínima.
 6. Sin profesional (el asistente: «¿qué horas hay mañana para corte?»), cada hora dice qué
    profesionales la tienen libre, y los tramos son los del horario del negocio: no hay un turno que enseñar.
 7. Al preguntar si una hora concreta se puede reservar, se contesta por qué no; con qué citas choca se
@@ -689,7 +683,7 @@ tiene que terminar después de empezar.». Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento.
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
 Estado: hecho

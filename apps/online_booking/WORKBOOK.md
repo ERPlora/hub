@@ -106,8 +106,7 @@ Título «Configuración de la página de reservas». Tres bloques y un botón *
 - **Reglas de reserva** (son las de Citas, compartidas con WhatsApp): «Antelación mínima para reservar
   (minutos)», «Reservar como máximo con esta antelación (días)» (0 = sin límite), «Intervalo entre huecos
   (minutos)», «Confirmar automáticamente las reservas de la clienta», «Permitir que la clienta cancele su
-  cita», «Antelación mínima para cancelar (horas)» y «Ofrecer solo horas pegadas a otras citas» (apagado de
-  fábrica; ONLINE_BOOKING-F13).
+  cita» y «Antelación mínima para cancelar (horas)».
 - **Servicios reservables online**: los servicios en oferta, cada uno con un interruptor con su nombre
   (encendido, se reserva online; se guarda al tocarlo, en Servicios); el que no se puede reservar en la
   agenda lo dice («No se puede reservar en la agenda»).
@@ -183,9 +182,7 @@ Pasos:
 4. Toca el día en el calendario, que se abre entero en el centro de la pantalla, y queda elegido sin pulsar más:
    salen las **horas libres** que la agenda daría a la clienta (horario del negocio, turno y ausencias del
    profesional, bloqueos, otras citas y el margen de sus servicios después de cada una; nunca dentro de la
-   antelación mínima, más allá de la máxima, en el pasado ni encima de otra cita). Con «Ofrecer solo horas pegadas
-   a otras citas» encendido, solo las pegadas a las citas o bloqueos del día, o al principio o al final de un tramo
-   en que trabaja el profesional (ONLINE_BOOKING-F13).
+   antelación mínima, más allá de la máxima, en el pasado ni encima de otra cita).
 5. Escribe su nombre, su **móvil** (obligatorio), su email (si el negocio lo pide) y, si se permite, una nota.
 6. Pulsa **Reservar**: la cita entra en la agenda con el origen «Reserva online», **Confirmada** o
    **Pendiente** según «Confirmar automáticamente las reservas de la clienta» (y siempre Pendiente si un
@@ -382,21 +379,29 @@ Estado: no hecho — falta el ajuste en las reglas de reserva y el filtro de hor
 Actor: propietario, administrador, asistente (lo activan); clienta (lo nota en la página y por WhatsApp)
 Pantalla: Ajustes, Página de reservas
 Pasos:
-1. En **Ajustes › Reglas de reserva**, el interruptor «Ofrecer solo horas pegadas a otras citas» está apagado de
-   fábrica; su ayuda avisa de que puede reducir las horas libres que ven las clientas. Se guarda con **Guardar**,
-   como las demás reglas (ONLINE_BOOKING-F07): es una regla de Citas, compartida con WhatsApp.
+1. El interruptor «Ofrecer solo horas pegadas a otras citas» está apagado de fábrica y se guarda con **Guardar**,
+   como las demás reglas de reserva: desde **Ajustes › Reglas de reserva** de Reservas online (ONLINE_BOOKING-F07)
+   y desde **Ajustes** de Citas (APPOINTMENT-F19), que es donde vive la regla, compartida con WhatsApp. Su ayuda
+   avisa de que puede reducir las horas libres que ven las clientas, y de que las horas solo salen cada «Intervalo
+   entre huecos»: si una cita termina fuera de esa cuadrícula, detrás de ella no queda ninguna hora pegada, y un
+   intervalo más pequeño (por ejemplo, 5 minutos) encaja mejor.
 2. Encendido, en un día con citas o bloqueos del profesional, la clienta solo ve las horas pegadas a ellos: las que
    empiezan justo al acabar una cita (con su margen) o un bloqueo, o al principio de un tramo en que trabaja el
    profesional; y las que terminan justo antes de una cita (dejando el margen de la nueva) o un bloqueo, o al final
-   de un tramo. Las horas sueltas entre dos citas, que dejan un hueco que no se puede vender, no se ofrecen.
+   de un tramo. Las horas sueltas entre dos citas, que dejan un hueco que no se puede vender, no se ofrecen. El
+   filtro solo conserva las horas candidatas del «Intervalo entre huecos»; no añade horas fuera de esa cuadrícula:
+   si una cita termina a una hora que no es candidata (con 15 minutos, una cita de 45 con 5 de margen deja libre a
+   las 10:50, que no sale), detrás de ella no se ofrece ninguna hora pegada. Con «Sin preferencia», la hora se
+   ofrece si está pegada para algún profesional que la tiene libre, y la reserva va al primero de esos en el orden
+   del equipo; igual por WhatsApp.
 3. En un día sin citas ni bloqueos del profesional se ofrecen todas las horas libres, como con el interruptor apagado.
 4. Vale para la página de reservas y para la automatización de WhatsApp (APPOINTMENT-F18); la agenda del mostrador
    sigue viendo todas las horas (APPOINTMENT-F02).
 Entra: las horas libres, las citas, los bloqueos y los márgenes de Citas (APPOINTMENT-F02) y el ajuste.
-Sale: nada propio: el ajuste viaja en el guardado de ONLINE_BOOKING-F07 (`appointment.settings.updated`).
+Sale: nada propio: el ajuste viaja en el guardado de ONLINE_BOOKING-F07 y de APPOINTMENT-F19 (`appointment.settings.updated`).
 Si falla: si ninguna hora cabe pegada, la página enseña el estado de día sin horas que ya tiene; el mostrador no
-cambia. Un rechazo al guardar el ajuste, debajo de su campo, como en ONLINE_BOOKING-F07.
-Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18
+cambia. Un rechazo al guardar el ajuste, debajo de su campo, como en ONLINE_BOOKING-F07 y APPOINTMENT-F19.
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
 
 ## Servicios: lo que entra y lo que sale
 

@@ -195,14 +195,13 @@ minutes apart the slots are and whether the appointments customers book are conf
 need and tap **Save**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:db961d6ec424 -->
+<!-- from WORKBOOK.md sha256:a529086f739e -->
 **Settings** tab (only for whoever can change them): "Default duration (minutes)", "Minimum booking notice
 (minutes)" (only for the bookings made by the customer), "Book at most this far ahead (days; 0 = no
 limit)", "Allow overlapping appointments (the front desk is warned first)",
 "Let customers cancel their appointment", "Minimum cancellation notice (hours)", "Calendar starts at
-(hour)", "Calendar ends at (hour)", "Slot interval (minutes)", "Confirm bookings made by the customer
-automatically" and "Offer only times next to other appointments" (customer only, off out of the box;
-ONLINE_BOOKING-F13); **Save** button.
+(hour)", "Calendar ends at (hour)", "Slot interval (minutes)" and "Confirm bookings made by the customer
+automatically"; **Save** button.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:95e831c0d7a7 -->
@@ -310,7 +309,7 @@ BASE-F114 (ERPlora's staff recovers from a separate copy the appointments the bu
 booking; a deleted one comes back the same, APPOINTMENT-F11)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:d7c6aad0344e -->
+<!-- from WORKBOOK.md sha256:bf0c2907e3ae -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -338,12 +337,7 @@ Steps:
    the day minus their time off). Blocks and appointments do not split them (the free times already say
    that) and two spans back to back are one. With no spans, they do not work that day.
 5. From the front desk the times inside the minimum notice show too (marked), never those already past; to
-   the customer, only those that respect the minimum notice. With "Offer only times next to other appointments"
-   on (an Appointments setting, off out of the box), on a day with that professional's appointments or blocks the
-   customer is only offered the times next to them: those that start exactly when an appointment ends (with its
-   buffer) or a block ends, or at the start of a span they work; and those that end exactly before an appointment
-   (its buffer reaches the next one's start) or a block, or at the end of a span. On a day with no appointments or
-   blocks, all show. The front desk changes nothing (ONLINE_BOOKING-F13).
+   the customer, only those that respect the minimum notice.
 6. Without a professional (the assistant: "what times are free tomorrow for a haircut?"), each time says
    which professionals have it free, and the spans are the business's opening hours: there is no shift to
    show.
@@ -720,7 +714,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:48525661663a -->
+<!-- from WORKBOOK.md sha256:d29d14d2d3ff -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -736,7 +730,7 @@ calendar has to end after it starts.". As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
 try.
-Involved: none
+Involved: ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F20 See a customer's appointments on their card
 <!-- from WORKBOOK.md sha256:6d7d1097b46f -->
