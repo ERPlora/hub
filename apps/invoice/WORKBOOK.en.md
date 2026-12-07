@@ -1712,7 +1712,7 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:392a60bbbf81 -->
+<!-- from WORKBOOK.md sha256:748d0a96031d -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1729,7 +1729,8 @@ Steps:
    place and keeps waiting, and the assistant says how it was left. What is already on the sheet is changed the same
    way, as a proposal over it.
 5. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice"),
-   and what is still proposed then is not saved.
+   and what is still proposed then is not saved: it keeps waiting in its place, the rows at the end of their section,
+   also when the first "Save" of a new quote opens the saved quote.
 In: what the person asks, with the sheet open.
 Out: the rows and the blocks proposed on the sheet, with their amounts worked out by the app. The assistant saves nothing
 and asks for no confirmation in its panel: what is proposed is accepted on the sheet.

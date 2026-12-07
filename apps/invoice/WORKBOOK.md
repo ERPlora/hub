@@ -1664,7 +1664,8 @@ Pasos:
 4. Lo que sigue propuesto se cambia o se quita también hablando («mejor a 50 €», «quita esa nota»): cambia en su sitio y
    sigue esperando, y el asistente dice cómo ha quedado. Lo que ya está en la hoja se cambia igual, como una propuesta sobre ello.
 5. «Aceptar» lo deja en la hoja como lo demás; «Deshacer» lo quita. Nada se guarda hasta «Guardar» (o «Emitir factura»), y
-   lo que sigue propuesto entonces no se guarda.
+   lo que sigue propuesto entonces no se guarda: sigue esperando en su sitio, las filas al final de su sección, también
+   cuando el primer «Guardar» de un presupuesto nuevo abre el presupuesto guardado.
 Entra: lo que pide la persona, con la hoja abierta.
 Sale: las filas y los bloques propuestos en la hoja, con sus importes calculados por la app. El asistente no guarda nada
 ni pide confirmación en su panel: lo propuesto se acepta en la hoja.
