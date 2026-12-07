@@ -2,7 +2,7 @@
 // Customers, Services, Staff, Schedules and Sales apps: a customer card of Customers, a service of
 // Services that a professional of Staff performs, a day Schedules opens. The owner books from «Add
 // appointment» with a free time; with overlaps off, the same time is refused (server and screen); «By
-// professional» paints the block and a drag moves it one hour; the week board shows it; cancelling asks
+// professional» paints the block, a drag moves it one hour and its bottom grip stretches it; the week board shows it; cancelling asks
 // first; «Charge» opens the check in the till; the series and the customer's «Visit history» show what was
 // booked. Each screen is captured in three viewports. CUSTOMER-F25: a customer who is not there yet is
 // created from the same «Customer» search of «New appointment», without leaving the agenda, and what was
@@ -115,7 +115,7 @@ async function chooseServiceStaffAndDay(page: Page, what: Offer, day: string): P
   await pickDay(page, page.locator('ion-modal[data-testid=appointment-form] [data-testid=appointment-form-day]'), day);
 }
 
-test('Agenda: book with a free time, an overlap refused, the grid and the week, drag, cancel, charge, series and the card @smoke', async ({ browser }) => {
+test('Agenda: book with a free time, an overlap refused, the grid and the week, drag, stretch, cancel, charge, series and the card @smoke', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/appointment/agenda');
   let who!: Cast;
   try {
@@ -176,6 +176,24 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
       .poll(() => psql(`select to_char(start at time zone 'Europe/Madrid', 'HH24:MI') from appointment_appointment where id = '${appointment.id}'`))
       .toBe('11:00');
     await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Appointment moved.');
+
+    // The grip on the block's bottom edge stretches it half an hour: the length changes, the start stays.
+    // The live list paints the block at its new time first: a stretch of the old row would send the old start.
+    await expect(block).toHaveAttribute('title', /^11:00\s?AM/);
+    const grip = block.locator('[data-testid=appointment-grid-resize]');
+    const gripBox = (await grip.boundingBox())!;
+    await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2 + hour / 4, { steps: 5 });
+    await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2 + hour / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect
+      .poll(() => psql(`select duration_minutes from appointment_appointment where id = '${appointment.id}'`))
+      .toBe('60');
+    expect(
+      psql(`select to_char(start at time zone 'Europe/Madrid', 'HH24:MI') from appointment_appointment where id = '${appointment.id}'`),
+    ).toBe('11:00');
+    await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Duration changed.');
 
     // «Week»: the week board, the appointment on its day.
     await view.locator('[data-testid=appointment-toolbar-span-week]').click();

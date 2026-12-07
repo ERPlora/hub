@@ -1,8 +1,9 @@
 // Appointments → Agenda (WORKBOOK «Pantallas · Agenda»): the bar, and «List», «By professional» (day or
 // week) or «Repeating», all live on the business's clock. The page follows the day's (or the week's)
 // appointments — every one of them, in windows of 100 —, the agenda's rows, the blocks and the bookings
-// to confirm; a tapped slot books there, an appointment opens its panel, a drag moves it, and the row
-// actions run. An employee sees her own agenda, and is told when her account has no staff record.
+// to confirm; a tapped slot books there, an appointment opens its panel, a drag moves it, a stretch
+// changes its length, and the row actions run. An employee sees her own agenda, and is told when her
+// account has no staff record.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LanesOut } from '../operations/agenda';
@@ -84,6 +85,16 @@ async function setup(session = OWNER) {
   const toolbar = () => m.wrapper.findComponent(AgendaToolbar);
   const today = () => toolbar().props('today') as string;
   return { ...m, toolbar, today };
+}
+
+/** «By professional · Day» with its lanes loaded and a move or stretch answered: the drag and the grip share it. */
+async function staffDayWithABlock() {
+  const s = await setup();
+  s.toolbar().vm.$emit('update:view', 'staff');
+  await settle();
+  await s.result('appointment.agenda.lanes', LANES);
+  s.answer(200, row('a1'));
+  return s;
 }
 
 /** Who may see the agenda but book nothing. */
@@ -292,17 +303,21 @@ describe('AgendaPage', () => {
   });
 
   it('a drag moves the appointment to the time and row it was dropped on', async () => {
-    const s = await setup();
-    s.toolbar().vm.$emit('update:view', 'staff');
-    await settle();
-    await s.result('appointment.agenda.lanes', LANES);
-    s.answer(200, row('a1'));
+    const s = await staffDayWithABlock();
     s.wrapper.findComponent(DayGrid).vm.$emit('move', { row: row('a1'), staffId: 's1', time: '11:00' });
     await settle();
     expect(s.sent().at(-1)).toMatchObject({
       path: '/api/appointment/appointments/reschedule',
       body: { id: 'a1', start: `${s.today()}T11:00`, staff_id: 's1', confirm_overlap: false },
     });
+  });
+
+  it('a stretch changes the length alone, keeping the time and the professional', async () => {
+    const s = await staffDayWithABlock();
+    s.wrapper.findComponent(DayGrid).vm.$emit('resize', { row: row('a1'), minutes: 60 });
+    await settle();
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/appointment/appointments/reschedule' });
+    expect(s.sent().at(-1)?.body).toEqual({ id: 'a1', start: '2026-10-19T10:00', duration_minutes: 60, confirm_overlap: false });
   });
 
   it.each([

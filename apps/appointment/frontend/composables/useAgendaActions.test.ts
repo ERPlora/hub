@@ -1,12 +1,12 @@
 // What the agenda's row actions do (WORKBOOK «Agenda»; APPOINTMENT-F03 to F11, F17): Confirm, Start,
 // Complete and No-show at once; Cancel and Delete ask first; History opens the history; Edit opens the
-// panel; Charge opens the check in the till and goes there. Dragging a block moves it; an overlap asks
-// «Book anyway» first. A refusal is told on the page, never swallowed.
+// panel; Charge opens the check in the till and goes there. Dragging a block moves it, its grip changes
+// its length; an overlap asks «Book anyway» first. A refusal is told on the page, never swallowed.
 import { describe, expect, it, vi } from 'vitest';
 
 import type { AppointmentRow } from '../operations/appointments';
 import { mountComposable, settle } from '../__tests__/mount-appointment';
-import { type AgendaActions, useAgendaActions } from './useAgendaActions';
+import { type AgendaActions, type Move, useAgendaActions } from './useAgendaActions';
 
 const ROW = { id: 'a1', number: 'APT-1', start: '2026-10-19T10:00:00+02:00', staff_id: 's1' } as AppointmentRow;
 
@@ -17,6 +17,17 @@ async function setup() {
     actions = useAgendaActions({ onEdit });
   });
   return { ...m, actions: () => actions, onEdit };
+}
+
+const OVERLAP = { error: { code: 'appointment.overlap_needs_confirmation', message: 'Overlaps APT-2. Book it anyway?' } };
+
+/** A move that overlaps asks «Book anyway» and resends confirmed; the bodies sent are the test's to check. */
+async function moveThroughOverlap(s: Awaited<ReturnType<typeof setup>>, change: Move): Promise<void> {
+  s.answer(409, OVERLAP);
+  await s.actions().move(ROW, change);
+  expect(s.actions().overlap.value).toBe('Overlaps APT-2. Book it anyway?');
+  s.answer(200, ROW);
+  await s.actions().confirmOverlap();
 }
 
 describe('useAgendaActions', () => {
@@ -76,15 +87,28 @@ describe('useAgendaActions', () => {
 
   it('a drag moves the appointment, asking first when it overlaps', async () => {
     const s = await setup();
-    s.answer(409, { error: { code: 'appointment.overlap_needs_confirmation', message: 'Overlaps APT-2. Book it anyway?' } });
-    await s.actions().move(ROW, { start: '2026-10-19T11:00', staffId: 's2' });
-    expect(s.actions().overlap.value).toBe('Overlaps APT-2. Book it anyway?');
-    s.answer(200, ROW);
-    await s.actions().confirmOverlap();
+    await moveThroughOverlap(s, { start: '2026-10-19T11:00', staffId: 's2' });
     expect(s.sent().map((call) => call.body)).toEqual([
       { id: 'a1', start: '2026-10-19T11:00', staff_id: 's2', confirm_overlap: false },
       { id: 'a1', start: '2026-10-19T11:00', staff_id: 's2', confirm_overlap: true },
     ]);
     expect([s.actions().overlap.value, s.actions().notice.value?.text]).toEqual([null, 'Appointment moved.']);
+  });
+
+  it('a stretch sends the length alone, and an overlap asks first and resends it', async () => {
+    const s = await setup();
+    await moveThroughOverlap(s, { start: '2026-10-19T10:00', durationMinutes: 60 });
+    expect(s.sent().map((call) => call.body)).toEqual([
+      { id: 'a1', start: '2026-10-19T10:00', duration_minutes: 60, confirm_overlap: false },
+      { id: 'a1', start: '2026-10-19T10:00', duration_minutes: 60, confirm_overlap: true },
+    ]);
+    expect([s.actions().overlap.value, s.actions().notice.value?.text]).toEqual([null, 'Duration changed.']);
+  });
+
+  it('a refusal of a stretch is told on the page', async () => {
+    const s = await setup();
+    s.answer(409, { error: { code: 'appointment.cannot_reschedule', message: 'It can no longer move.' } });
+    await s.actions().move(ROW, { start: '2026-10-19T10:00', durationMinutes: 60 });
+    expect(s.actions().notice.value).toEqual({ tone: 'danger', text: 'It can no longer move.' });
   });
 });
