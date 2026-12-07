@@ -1,4 +1,4 @@
-// Types of apps/verifactu/schemas/stats.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/verifactu/schemas/stats.py for the SDK; what they follow, in ./fields.
 import type { Environment, NoInput, RecordStatus } from './fields';
 import type { EventOut } from './events';
 
