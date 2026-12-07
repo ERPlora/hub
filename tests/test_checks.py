@@ -187,6 +187,9 @@ PROBE_GUARD = '''from pathlib import Path
 def test_probe():
     assert Path("probe.txt").read_text(encoding="utf-8") == "whole"
 '''
+#: Few guards, which run one after the other, and more than the number from which four workers finish sooner.
+FEW_GUARDS = [f"tests/test_guardrails_{name}.py" for name in ("size", "ruff")]
+MANY_GUARDS = [f"tests/test_guardrails_{number}.py" for number in range(12)]
 DATABASE_GUARD = """import pytest
 
 
@@ -207,15 +210,24 @@ def test_fast_fails_on_a_change_that_breaks_any_guardrail_test_with_no_database_
     assert done.returncode == 1, output[-6000:]
     assert "FAILED tests/test_guardrails_probe.py::test_probe" in output, output[-6000:]
     assert "tests/test_guardrails_database.py::" not in output, output[-6000:]
-    # The other guardrail tests of the repository are not run again inside every test of this file.
+    # The other guardrail tests of the repository are not run again inside every test of this file, nor on workers
+    # whose start costs more than they take.
     assert "test_guardrails_zone.py" not in output, output[-6000:]
+    assert "-n 4" not in output, output[-6000:]
 
 
 def test_every_guardrail_test_of_the_tests_folder_runs_with_four_workers_and_needs_no_database(tmp_path, monkeypatch):
-    """On four workers, as the CI runs its shard: one after the other, they take minutes on every push."""
-    guards = ["tests/test_guardrails_size.py", "tests/test_guardrails_zone.py"]
-    ran = ran_on(tmp_path, monkeypatch, ["shop/orders.py"], kept=[*guards, "tests/test_orders.py"])
-    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", "-n", "4", *guards, "-m", "not django_db"]
+    """Whoever wrote it and whatever the change touched. Many guards run on four workers, as the CI runs its shard:
+    one after the other, they take minutes on every push."""
+    ran = ran_on(tmp_path, monkeypatch, ["shop/orders.py"], kept=[*MANY_GUARDS, "tests/test_orders.py"])
+    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", "-n", "4", *sorted(MANY_GUARDS), "-m", "not django_db"]
+
+
+def test_few_guardrail_tests_run_one_after_the_other(tmp_path, monkeypatch):
+    """Starting four workers takes longer than running a few guards, and every test of the command in the CI pays
+    for it."""
+    ran = ran_on(tmp_path, monkeypatch, ["shop/orders.py"], kept=[*FEW_GUARDS, "tests/test_orders.py"])
+    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", *sorted(FEW_GUARDS), "-m", "not django_db"]
 
 
 def test_fast_passes_on_this_tree(head_tree):

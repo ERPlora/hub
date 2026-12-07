@@ -3,7 +3,7 @@ commit, in a temporary worktree.
 
 1. Every guardrail test of the tests folder (``tests/test_guardrails*.py``), whichever file the change touches: they
    read the repository as text, so no test is related to the change. They run without a network or a database, on four
-   workers: the ones that need a database are left out, and the CI runs them.
+   workers when they are many: the ones that need a database are left out, and the CI runs them.
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
    left origin/main, or HEAD's parent on origin/main itself (the point the guardrails' exception lists compare with).
    - ESLint on its TypeScript, JavaScript and Vue files, the typecheck when it touches any, and the Vitest tests related
@@ -37,6 +37,9 @@ WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta
 IMPORT = re.compile(r"""(?:from|import)\s*\(?\s*['"](\.{1,2}/[^'"]+)['"]""")
 #: The folders whose modules only tests import, the e2e's own code included.
 HELPERS = ("__tests__", "testing", "tests")
+#: The number of guardrail tests from which four workers finish sooner than one after the other. Starting the workers
+#: costs more than a few guards take: six files take 8 s alone and 11 s on four workers, fifteen take 27 s and 19 s.
+MANY = 10
 WORKBOOK = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
 #: The tests that read every WORKBOOK of the repository, run when any of them changes.
 EVERY_WORKBOOK_TESTS = (
@@ -236,12 +239,13 @@ def hub_tests_failed(tests: list[Path], lent: dict[str, str]) -> bool:
 
 
 def guardrails_failed(lent: dict[str, str]) -> bool:
-    """Every guardrail test of the tests folder, on four workers as the CI runs its shard. The ones that need a
-    database are left out: without one they stop on an error instead of on what they check, and the CI runs them."""
+    """Every guardrail test of the tests folder. The ones that need a database are left out: without one they stop on
+    an error instead of on what they check, and the CI runs them."""
     guards = sorted(path.as_posix() for path in Path("tests").glob("test_guardrails*.py"))
     if not guards:
         return False
-    command = [sys.executable, "-m", "pytest", "-q", "--tb=short", "-n", "4", *guards, "-m", "not django_db"]
+    workers = ["-n", "4"] if len(guards) > MANY else []
+    command = [sys.executable, "-m", "pytest", "-q", "--tb=short", *workers, *guards, "-m", "not django_db"]
     return run(command, **lent)
 
 

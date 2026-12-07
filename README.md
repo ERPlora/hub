@@ -29,7 +29,7 @@ git config core.hooksPath .githooks   # una vez por clon, cuando su HEAD ya trae
 scripts/checks.sh fast                # lo mismo que corre el gancho, a mano, sobre el árbol de trabajo
 ```
 
-`scripts/checks.sh fast` pasa primero, sin red ni base de datos y sobre cuatro procesos, todos los tests de guardarraíles
+`scripts/checks.sh fast` pasa primero, sin red ni base de datos y en cuatro procesos cuando son muchos, todos los tests de guardarraíles
 de la carpeta `tests/` (`tests/test_guardrails*.py`, los que añade una rama incluidos), porque leen los ficheros del
 repositorio como texto y ningún cambio les es ajeno: los del tamaño de cada fichero, de ruff, de los contratos de
 import-linter y de la complejidad cognitiva, con sus listas de excepciones, que solo encogen (`.file-size-allow`, las
