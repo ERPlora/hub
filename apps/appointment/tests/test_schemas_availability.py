@@ -9,7 +9,7 @@ from base.tests.typed_operations import ts_fields
 
 from .schema_checks import MONDAY, errors
 
-AVAILABILITY_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "availability.d.ts"
+AVAILABILITY_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "availability.ts"
 
 
 def test_free_times_take_a_day_and_the_services_or_the_minutes():

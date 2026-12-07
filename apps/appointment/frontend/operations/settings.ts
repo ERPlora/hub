@@ -1,4 +1,4 @@
-// Types of apps/appointment/schemas/settings.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/appointment/schemas/settings.py for the SDK; what they follow, in ./fields.ts.
 import type { NoInput } from './fields';
 
 export interface SettingsOut {
