@@ -687,7 +687,7 @@ tiene que terminar después de empezar.». Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento.
-Implicados: ONLINE_BOOKING-F13
+Implicados: ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
 Estado: hecho

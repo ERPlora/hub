@@ -718,7 +718,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:d29d14d2d3ff -->
+<!-- from WORKBOOK.md sha256:46e46cd7f0b9 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -734,7 +734,7 @@ calendar has to end after it starts.". As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
 try.
-Involved: ONLINE_BOOKING-F13
+Involved: ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 See a customer's appointments on their card
 <!-- from WORKBOOK.md sha256:6d7d1097b46f -->
