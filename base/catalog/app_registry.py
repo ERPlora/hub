@@ -214,8 +214,8 @@ def _module(config, icons: dict[str, str]) -> tuple[list[str], AppEntry | None]:
             f"{config.label}: icon: {config.icon!r} is not baked in {APP_ICONS}: run `pnpm gen:app-icons` "
             "and commit the result."
         )
-    docs, unread = _documents(config)
-    found += unread
+    docs, document_problems = _documents(config)
+    found += document_problems
     files = list(_image_files(Path(config.path)))
     links = [str(path) for path, problem in files if problem == SYMLINK]
     if links:
