@@ -20,6 +20,7 @@ import { allows, customerLabel } from '../lib/states';
 import type { LaneOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
 import type { BlockedTimeOut } from '../operations/blocked_times';
+import DayGridBlock from './DayGridBlock.vue';
 
 /** The day's hours from Schedules (`schedule.hours.for_range`). */
 export type DayHours = OutputOf<'schedule.hours.for_range'>['days'][number];
@@ -359,16 +360,13 @@ const label = (row: AppointmentRow): string =>
           >
             {{ painted.block.title }}
           </div>
-          <button
+          <DayGridBlock
             v-for="row in visibleRows(lane)"
             :key="row.id"
-            type="button"
-            class="day-grid__appointment"
-            :class="[`day-grid__appointment--${row.status}`, { 'day-grid__appointment--movable': movable(row) }]"
-            data-testid="appointment-grid-appointment"
-            :data-id="row.id"
-            :aria-label="label(row)"
-            :title="label(row)"
+            :row="row"
+            :movable="movable(row)"
+            :label="label(row)"
+            :lines="linesIn(spanOf(row)?.height ?? 0)"
             :style="blockStyle(row)"
             @pointerdown="onPointerDown($event, row)"
             @pointermove="onPointerMove"
@@ -376,20 +374,8 @@ const label = (row: AppointmentRow): string =>
             @pointerup="onPointerUp"
             @pointercancel="cancelDrag"
             @click="onClick(row)"
-          >
-            <span
-              class="day-grid__text"
-              :style="{ '--day-grid-lines': linesIn(spanOf(row)?.height ?? 0) }"
-            ><strong>{{ customerLabel(row, t) }}</strong><br>{{ row.service_names }}</span>
-            <span
-              v-if="movable(row)"
-              class="day-grid__grip"
-              data-testid="appointment-grid-resize"
-              aria-hidden="true"
-              :title="t('appointment.grid.resize')"
-              @pointerdown.stop="onResizeDown($event, row)"
-            />
-          </button>
+            @resize-down="onResizeDown($event, row)"
+          />
         </div>
       </div>
     </div>
@@ -474,9 +460,7 @@ const label = (row: AppointmentRow): string =>
 }
 .day-grid__slot,
 .day-grid__closed,
-.day-grid__blocked,
-.day-grid__appointment,
-.day-grid__grip {
+.day-grid__blocked {
   position: absolute;
   inset-inline: 0;
   box-sizing: border-box;
@@ -503,8 +487,8 @@ const label = (row: AppointmentRow): string =>
   color: var(--ion-color-medium, #6b7280);
   background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ion-color-medium, #9ca3af) 18%, transparent) 0 6px, transparent 6px 12px);
 }
-.day-grid__blocked,
-.day-grid__text {
+/* A blocked period shows the lines its height holds; past them «…», and its title says it whole. */
+.day-grid__blocked {
   display: -webkit-box;
   overflow: hidden;
   line-height: 1rem;
@@ -512,39 +496,5 @@ const label = (row: AppointmentRow): string =>
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--day-grid-lines);
   line-clamp: var(--day-grid-lines);
-}
-.day-grid__appointment {
-  overflow: hidden;
-  padding: 3px 6px;
-  border: 0;
-  border-left: 4px solid var(--ion-color-primary, #3880ff);
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px var(--ion-background-color, #fff);
-  text-align: left;
-  font-size: 0.78rem;
-  color: var(--ion-text-color, #1c1b17);
-  background: color-mix(in srgb, var(--ion-color-primary, #3880ff) 16%, var(--ion-background-color, #fff));
-  cursor: pointer;
-  touch-action: pan-x pan-y;
-}
-.day-grid__appointment--movable {
-  cursor: grab;
-}
-.day-grid__grip { bottom: 0; height: 10px; cursor: ns-resize; }
-.day-grid__grip::after { content: ''; position: absolute; bottom: 3px; left: 50%; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: var(--ion-color-medium, #9ca3af); }
-.day-grid__appointment--pending {
-  border-left-color: var(--ion-color-warning, #ffc409);
-}
-.day-grid__appointment--in_progress {
-  border-left-color: var(--ion-color-tertiary, #5260ff);
-}
-.day-grid__appointment--completed {
-  border-left-color: var(--ion-color-success, #2dd36f);
-}
-.day-grid__appointment--cancelled,
-.day-grid__appointment--no_show {
-  opacity: 0.55;
-  border-left-color: var(--ion-color-medium, #9ca3af);
-  text-decoration: line-through;
 }
 </style>
