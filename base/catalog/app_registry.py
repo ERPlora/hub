@@ -2,7 +2,6 @@
 
 import gettext
 import json
-import logging
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -34,7 +33,6 @@ SPANISH_CATALOG = PurePosixPath("locale/es/LC_MESSAGES/django.mo")
 #: Column lengths of ``shared.app`` the texts must fit in (``live.shared_catalog``).
 TEXT_LIMITS = {"verbose_name": 80, "summary": 120}
 
-logger = logging.getLogger("base.catalog")
 
 
 @dataclass(frozen=True)
@@ -256,7 +254,7 @@ def _module(config, icons: dict[str, str]) -> tuple[list[str], AppEntry | None]:
 
 def _platform(config) -> tuple[list[str], AppEntry]:
     """``(problems, entry)`` of a platform app: never for sale, with neither icon nor texts of a store it is not in,
-    named as the Hub itself (``base.system.app_name``) and with the documents it has."""
+    named as the Hub itself (``base.system.app_name``) and with its manual in Spanish and in English."""
     docs, problems = _documents(config)
     return problems, AppEntry(
         id=config.label,
@@ -284,27 +282,17 @@ def build_registry(
 
     ``configs`` defaults to the installed modules and to the platform apps that document themselves
     (``workbook_configs``), and ``icons`` to ``frontend/generated/app-icons.json``. Sorted by label, with
-    ``requires`` and ``verticals`` sorted. Raises ``RegistryError`` with every problem of the modules.
-
-    A platform app is registered with the documents it has whatever is wrong with them, and each
-    problem is logged as a warning: the registry is written on every deploy, and the platform's manual
-    lagging behind must not keep the whole catalog from being written.
+    ``requires`` and ``verticals`` sorted. Raises ``RegistryError`` with every problem of any of them: a manual
+    that lags behind or cannot be read is never registered without a language, which would empty it in the SaaS.
     """
     icons = load_app_icons() if icons is None else icons
     problems: list[str] = []
-    lagging: list[str] = []
     entries = []
     for config in sorted(workbook_configs(configs), key=lambda config: config.label):
-        if config.kind == "app":
-            found, entry = _module(config, icons)
-            problems += found
-        else:
-            found, entry = _platform(config)
-            lagging += found
+        found, entry = _module(config, icons) if config.kind == "app" else _platform(config)
+        problems += found
         if entry is not None:
             entries.append(entry)
-    for problem in lagging:
-        logger.warning("register_apps: the platform is registered without that document: %s", problem)
     if problems:
         raise RegistryError(problems)
     return entries

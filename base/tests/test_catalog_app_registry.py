@@ -250,33 +250,26 @@ def test_a_platform_app_that_does_not_document_itself_is_not_registered(tmp_path
     assert build_registry([platform], icons=ICONS) == []
 
 
+@pytest.mark.parametrize(("label", "kind"), [("things", "app"), ("base", "platform")])
 @pytest.mark.parametrize(
-    ("workbook", "en", "docs"),
+    ("workbook", "en"),
     [
-        (WORKBOOK, translated(OLD_PART), {"es": USER_PART}),
-        (WORKBOOK.replace("(#cómo-se-usa)", "(#no-existe)"), None, {}),
+        (WORKBOOK, translated(OLD_PART)),
+        (WORKBOOK.replace("(#cómo-se-usa)", "(#no-existe)"), None),
     ],
     ids=["stale-translation", "unreadable-workbook"],
 )
-def test_a_platform_document_that_lags_behind_does_not_stop_the_registry(
-    tmp_path, caplog, workbook, en, docs
+def test_a_manual_with_a_problem_stops_the_whole_registry_whatever_app_it_belongs_to(
+    tmp_path, label, kind, workbook, en
 ):
-    """The registry runs on every deploy: the platform is written with the documents it has and what is missing is
-    logged; only a module's problem stops the whole catalog."""
-    platform = module(tmp_path, "base", kind="platform", workbook=workbook, en=en)
+    """Stopping keeps the last good manual: registered without a language, erplora.com would drop it from its index."""
+    broken = module(tmp_path, label, kind=kind, workbook=workbook, en=en)
+    healthy = module(tmp_path, "stock")
 
-    with caplog.at_level("WARNING", logger="base.catalog"):
-        entries = {entry.id: entry for entry in build_registry([platform, module(tmp_path, "things")], icons=ICONS)}
+    with pytest.raises(RegistryError) as raised:
+        build_registry([broken, healthy], icons=ICONS)
 
-    assert set(entries) == {"base", "things"}
-    assert entries["base"].docs == docs
-    [record] = caplog.records
-    assert record.levelname == "WARNING" and "base: WORKBOOK" in record.getMessage()
-
-
-def test_a_module_with_the_same_stale_translation_still_stops_the_registry(tmp_path):
-    with pytest.raises(RegistryError):
-        build_registry([module(tmp_path, "things", en=translated(OLD_PART))], icons=ICONS)
+    assert [problem for problem in raised.value.problems if problem.startswith(f"{label}: WORKBOOK")]
 
 
 def test_the_order_is_by_label_whatever_the_order_of_the_apps(tmp_path):

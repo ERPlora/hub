@@ -208,7 +208,8 @@ def stale_translations(configs: Iterable | None = None, language: str = "en") ->
             try:
                 state = workbook_translation(config, language)
             except WorkbookError as error:
-                # A module's: build_registry reports the WORKBOOK itself. A platform app's (base) no registry reads.
+                # A module's is reported by build_registry, where the app stops the registry. The platform's is
+                # too, but translate_workbooks --check runs no registry: it is told here.
                 if config.kind != "app":
                     stale[config.label] = f"{WORKBOOK}: {error}"
                 continue
