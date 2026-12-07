@@ -15,6 +15,7 @@ from pytest_django.fixtures import validate_django_db
 
 from base.tenancy.context import current_alias, use_hub
 from base.tenancy.tests import hubs
+from control.models.hubs import Hub
 
 A = Scope("host", "tenant-a")
 B = Scope("host", "tenant-b")
@@ -23,6 +24,11 @@ HOST = f"{A.key}.localhost"
 #: Control's database and both businesses' own, each in the test's transaction.
 HUB_DB = pytest.mark.django_db(databases=hubs.HUB_DATABASES)
 HUB_DB_COMMITTED = pytest.mark.django_db(databases=hubs.HUB_DATABASES, transaction=True)
+
+
+def named(scope: Scope, name: str) -> None:
+    """The business ``scope`` goes by ``name``, as erplora.com registered it (Settings › Business)."""
+    assert Hub.objects.filter(slug=scope.key).update(name=name) == 1
 
 
 def on_hub_a(test):

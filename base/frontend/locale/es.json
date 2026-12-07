@@ -1653,6 +1653,12 @@
               "disconnect": "Desconectar el número"
             }
           },
+          "website": {
+            "site": {
+              "publish": "Publicar la página web",
+              "unpublish": "Despublicar la página web"
+            }
+          },
           "redsys": {
             "payment": {
               "mark_paid": "Dar por pagado",

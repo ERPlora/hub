@@ -30,6 +30,7 @@ const MENU: ComboOut = {
   tax_category_name: 'Restaurant — food',
   sort_order: 2,
   is_active: true,
+  is_published: false,
   group_count: 3,
   created_at: '2026-10-15T10:00:00Z',
   updated_at: '2026-10-15T10:00:00Z',
