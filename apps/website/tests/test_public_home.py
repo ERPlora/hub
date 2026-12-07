@@ -6,6 +6,8 @@ no nonce and a CSP of its own; the browser may keep it a minute. Without a live 
 login, and a session always gets the shell.
 """
 
+import base64
+import io
 import re
 from datetime import UTC, datetime
 
@@ -15,6 +17,7 @@ from django.db import connections
 from django.test import RequestFactory
 from django.test.utils import CaptureQueriesContext
 from live.operations import get
+from PIL import Image as PILImage
 
 from apps.website import public_home
 from apps.website.models import Site
@@ -200,6 +203,12 @@ def logos(response) -> tuple[list[str], list[str]]:
     return BAR_LOGO.findall(page), ICON.findall(page)
 
 
+def png() -> bytes:
+    buffer = io.BytesIO()
+    PILImage.new("RGB", (60, 20), (200, 30, 30)).save(buffer, "PNG")
+    return buffer.getvalue()
+
+
 def the_business_logo(name: str) -> str:
     """The business uploads ``name`` in Settings › Business; where it is served."""
     BusinessLogo.objects.update_or_create(defaults={"name": name})
@@ -218,15 +227,41 @@ def test_the_bar_carries_the_business_logo_and_a_page_kept_before_it_changed_is_
     assert logos(visit(client))[0] == []
 
 
+FORMER = {"id": "0192f7c2-6a1b-7c3d-9e4f-5a6b7c8d9e0f", "url": f"/p/media/{'c' * 32}/website/img/abc.png"}
+
+
+def upload_the_business_logo() -> str:
+    """The business uploads its logo in Settings › Business, as its operation does (its event goes to the outbox);
+    where the logo is served."""
+    raw = png()
+    data = {"filename": "logo.png", "content_type": "image/png", "data_base64": base64.b64encode(raw).decode()}
+    return run("base.business.logo_set", data, ctx_for("hub_owner")).url
+
+
 def test_while_the_business_has_no_logo_the_page_keeps_the_one_it_published_with(client):
     # The bar had a logo of its own before: the publication keeps it until the business uploads its own.
     publish()
-    former = {"id": "0192f7c2-6a1b-7c3d-9e4f-5a6b7c8d9e0f", "url": f"/p/media/{'c' * 32}/website/img/abc.png"}
     site = Site.objects.get()
-    Site.objects.update(published_content={**site.published_content, "former_logo": former})
-    assert logos(visit(client)) == ([former["url"]], [former["url"]])
+    Site.objects.update(published_content={**site.published_content, "former_logo": FORMER})
+    assert logos(visit(client)) == ([FORMER["url"]], [FORMER["url"]])
     uploaded = the_business_logo("2c3d4e5f60718293.png")
     assert logos(visit(client)) == ([uploaded], [uploaded])
+
+
+def test_once_the_business_uploads_its_logo_the_site_forgets_the_one_it_had(client, worker, hub_files):
+    # flow: WEBSITE-F10 — the logo a site had of its own stays only until the business uploads its own: it does not
+    # come back when the business removes its logo, and a page kept with it is not served again.
+    publish()
+    Site.objects.update(former_logo=FORMER)
+    run("website.site.publish")
+    assert logos(visit(client)) == ([FORMER["url"]], [FORMER["url"]])
+    assert upload_the_business_logo()
+    worker()
+    run("base.business.logo_remove", ctx=ctx_for("hub_owner"))
+    out = run("website.site.get", ctx=ctx_for("hub_manager"))
+    assert (out.logo_url, out.logo_from) == ("", "none")
+    assert logos(visit(client))[0] == []
+    assert '<img class="ws-logo' not in run("website.site.preview").html
 
 
 def test_a_visit_served_from_the_cache_opens_no_transaction_of_its_own(client):

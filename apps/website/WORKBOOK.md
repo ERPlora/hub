@@ -93,7 +93,8 @@ Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; en u
     logo de tu negocio.» y **Cambiar el logo**, que lleva a **Ajustes › Negocio**, donde se sube (BASE-F134); sin logo
     del negocio, «Tu negocio aún no tiene logo: súbelo y la página lo mostrará.» con **Subir el logo**. Una página que
     ya tenía un logo propio lo conserva mientras el negocio no suba el suyo: «Hasta que subas el logo de tu negocio, la
-    página conserva el que tenía.». **Entrar** siempre.
+    página conserva el que tenía.». Desde que el negocio sube su logo, la página se olvida para siempre del que
+    tenía. **Entrar** siempre.
   - **Cabecera** (siempre): título (hasta 80; vacío = el nombre del negocio), lema (hasta 160) y foto de portada.
   - **Sobre nosotros**: interruptor **Mostrar**, encabezado (vacío = «Sobre nosotros»), texto (hasta 4000, con
     **negrita**, listas y enlaces en Markdown; nada de HTML) y una foto.
@@ -383,7 +384,8 @@ página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el
 nombre de la barra, de la cabecera sin título, del pie y de la pestaña es el que escribió el propietario o, vacío, el
 del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se ve en la siguiente visita. El logo de
 la barra y de la pestaña es el del negocio (BASE-F134), sin volver a publicar: subirlo, cambiarlo o quitarlo se ve en la
-siguiente visita; una página que ya tenía un logo propio lo conserva mientras el negocio no suba el suyo. La
+siguiente visita; una página que ya tenía un logo propio lo conserva hasta que el negocio suba el suyo: desde
+entonces ya no vuelve, ni aunque el negocio quite el suyo. La
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
 también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
 botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
@@ -525,7 +527,9 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
 | Imagen subida | Subir una imagen | `id` | `website.image.uploaded` |
 
 ### A qué reacciona y lo que necesita de otras apps
-- No reacciona a avisos de otras apps y no requiere ninguna (`requires = []`).
+- Reacciona al aviso del logo del negocio (`base.business.logo_changed`, de la plataforma): cuando lo sube, la
+  página olvida para siempre el logo propio que tenía, en el borrador y en lo publicado (`website.site.forget_former_logo`).
+  No requiere ninguna app (`requires = []`).
 - **Inventario** y **Servicios**, solo si están activas en el negocio: el catálogo los lee por el nombre de sus
   consultas (`inventory.product.list_for_sale` con `show_on_website=true`, `inventory.category.list`,
   `inventory.product_category.list`,

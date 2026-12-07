@@ -21,12 +21,14 @@ from apps.invoice.tests.conftest import catalog_of
 from apps.sale.tests.conftest import make_user
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
+from base.tests.relay_pass import worker as worker
 
 #: The marks, scopes and fixtures of the businesses' own databases, and what Sales' and Invoicing's tests already make
 #: of them (users with a role on a host, the assistant's catalogue of a person of A), that these tests take from here.
 __all__ = [
     "A", "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "catalog_of", "hub_staff", "in_business_a", "make_user",
     "plan_with_room",
+    "worker",
 ]
 
 WEBSITE_ENTRY = "frontend/website.ts"

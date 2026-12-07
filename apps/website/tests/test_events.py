@@ -5,6 +5,7 @@ import re
 from live.operations import NAME_RE
 
 from apps.website import events
+from base.tenancy.tests.business import A
 
 PAST_FACT = re.compile(r"^website\.(site|image)\.[a-z_]+ed$")
 
@@ -32,5 +33,6 @@ def test_all_lists_every_event_once():
     assert events.ALL == list(declared().values())
 
 
-def test_the_website_reacts_to_no_other_app():
-    assert getattr(events, "REACTIONS", {}) == {}
+def test_the_website_reacts_to_the_business_uploading_its_logo():
+    assert events.REACTIONS == {"base.business.logo_changed": "website.site.forget_former_logo"}
+    assert events.react(A, "website.site.updated", {}) is None

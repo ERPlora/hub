@@ -6,6 +6,8 @@
 - ``website.site.publish`` copies the draft to what visitors see, with the catalog's snapshot (and the draft's logo of
   its own from before, ``apps.website.logo``), under a new version, and puts it online; after the COMMIT the previous
   version's cached page goes.
+- ``website.site.forget_former_logo`` is the app's reaction to the business uploading its logo (``events.REACTIONS``):
+  the logo the site had of its own is dropped from the draft and from what visitors see, for good.
 - ``website.site.unpublish`` takes it offline (``/`` jumps to the login again); publishing again goes on from the
   next version.
 - ``website.image.upload`` keeps an image as every public image of a business is kept (``base.public_images``: jpeg,
@@ -34,6 +36,7 @@ from live.outbox import record_event
 from apps.website import events, reviews
 from apps.website.choices import FIELD_LABELS, SECTION_LABELS
 from apps.website.models import ACTOR_MAX_LENGTH, Image, Site
+from apps.website.logo import FormerLogoOut, LogoChangedIn
 from apps.website.queries.catalog import read_catalog
 from apps.website.queries.editor import IMAGE_NOT_FOUND, as_sent, current_site, draft, image_refs, kept, site_out
 from apps.website.queries.public import forget_cached
@@ -245,6 +248,28 @@ def publish_site(ctx: OperationContext, data: NoIn) -> dict:
     on_commit(partial(forget_cached, ctx.scope.key, previous, business_currency(ctx.scope)), robust=True)
     on_commit(partial(refresh_reviews, ctx.scope, site.published_content["content"], again=True), robust=True)
     return _publication(site)
+
+
+@operation(
+    "website.site.forget_former_logo",
+    kind="command",
+    permission="website.manage",
+    input=LogoChangedIn,
+    output=FormerLogoOut,
+    ai=INTERNAL,
+)
+def forget_former_logo(ctx: OperationContext, data: LogoChangedIn) -> dict:
+    """The business uploaded a logo: the site's logo of its own is dropped for good. A removal changes nothing."""
+    if not data.logo:
+        return {"forgotten": False}
+    site = Site.objects.select_for_update().first()
+    if site is None or not (site.former_logo or site.published_content.get("former_logo")):
+        return {"forgotten": False}
+    site.former_logo = {}
+    site.published_content = {key: value for key, value in site.published_content.items() if key != "former_logo"}
+    site.save()
+    on_commit(partial(forget_cached, ctx.scope.key, site.published_version, business_currency(ctx.scope)), robust=True)
+    return {"forgotten": True}
 
 
 @operation(

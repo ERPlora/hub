@@ -353,6 +353,57 @@ def test_the_logo_the_site_had_of_its_own_stays_with_a_save_and_goes_with_a_publ
     assert "former_logo" not in Site.objects.get().published_content
 
 
+def forget(logo="0a1b2c3d4e5f6071.png", ctx=None):
+    return run("website.site.forget_former_logo", {"logo": logo}, ctx)
+
+
+def test_the_business_uploading_its_logo_drops_the_former_logo_of_the_draft_and_of_the_publication():
+    # flow: WEBSITE-F10 — the site's logo of its own is shown only until the business uploads its own.
+    save()
+    Site.objects.update(former_logo=FORMER)
+    run("website.site.publish")
+    publication = Site.objects.get().published_content
+    assert forget().forgotten is True
+    site = Site.objects.get()
+    assert site.former_logo == {}
+    assert site.published_content == {key: value for key, value in publication.items() if key != "former_logo"}
+
+
+def test_a_publication_with_the_former_logo_is_dropped_too_when_the_draft_has_none():
+    save()
+    run("website.site.publish")
+    Site.objects.update(published_content={**Site.objects.get().published_content, "former_logo": FORMER})
+    assert forget().forgotten is True
+    assert "former_logo" not in Site.objects.get().published_content
+
+
+def test_removing_the_business_logo_changes_no_site():
+    save()
+    Site.objects.update(former_logo=FORMER)
+    assert forget("").forgotten is False
+    assert Site.objects.get().former_logo == FORMER
+
+
+def test_with_nothing_to_forget_no_site_is_created_or_written():
+    assert forget().forgotten is False
+    assert not Site.objects.exists()
+    save()
+    updated_at = Site.objects.get().updated_at
+    assert forget().forgotten is False
+    assert (Site.objects.get().former_logo, Site.objects.get().updated_at) == ({}, updated_at)
+
+
+def test_forgetting_the_former_logo_in_one_hub_leaves_the_other_hub_s_site_as_it_was(hub_b):
+    save()
+    Site.objects.update(former_logo=FORMER)
+    with use_hub(hub_b):
+        save(ctx=ctx_for(scope=B))
+        Site.objects.update(former_logo=FORMER)
+        assert forget(ctx=ctx_for(scope=B)).forgotten is True
+        assert Site.objects.get().former_logo == {}
+    assert Site.objects.get().former_logo == FORMER
+
+
 def test_taking_offline_a_site_never_saved_keeps_it_unsaved():
     out = run("website.site.unpublish")
     assert (out.published_version, out.is_live) == (0, False)

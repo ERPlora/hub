@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The top bar's logo in the editor: the business's, uploaded once in Settings › Business and shown here, never uploaded
-// again for the website. A site that had a logo of its own keeps showing it while the business has none.
+// again for the website. A site that had a logo of its own keeps showing it until the business uploads its own.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonItem, IonLabel, IonThumbnail } from '@ionic/vue';
 import { RouterLink } from 'vue-router';

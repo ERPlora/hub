@@ -58,7 +58,7 @@ switches between the two. What you change is kept in a draft, and your customers
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a49cfecbe9f8 -->
+<!-- from WORKBOOK.md sha256:d7ec1c1b537b -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
@@ -91,7 +91,8 @@ switches between the two.
     your business's logo.» and **Change the logo**, which takes to **Settings › Business**, where it is uploaded
     (BASE-F134); without a business logo, «Your business has no logo yet: upload it and the page will show it.» with
     **Upload the logo**. A page that already had a logo of its own keeps it while the business does not upload its own:
-    «Until you upload your business's logo, the page keeps the one it had.». **Log in** always.
+    «Until you upload your business's logo, the page keeps the one it had.». From the moment the business uploads
+    its logo, the page forgets its own for good. **Log in** always.
   - **Header** (always): title (up to 80; empty = the business name), tagline (up to 160) and cover photo.
   - **About us**: **Show** switch, heading (empty = «About us»), text (up to 4000, with **bold**, lists and links in
     Markdown; no HTML) and a photo.
@@ -368,7 +369,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:fc5f701e81ae -->
+<!-- from WORKBOOK.md sha256:6cd2f7c32d50 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -387,7 +388,7 @@ kept a minute by the browser; the tab shows the logo or the name's initial. The 
 a title, in the footer and in the tab is the one the owner wrote or, if empty, the business's in **Settings ›
 Business**, and a change of that name on erplora.com shows on the next visit. The logo of the bar and of the tab is the
 business's (BASE-F134), with no new publication: uploading, changing or removing it shows on the next visit; a page
-that already had a logo of its own keeps it while the business does not upload its own. The page tells search engines which is its
+that already had a logo of its own keeps it until the business uploads its own: from then on it never comes back, not even if the business removes its own. The page tells search engines which is its
 main address: the business's own domain if it opens there (BASE-F110), also from this address, which does not redirect
 because it is still the team's way in; without an own domain, this one. The chat button shows or goes at most a
 minute after its switch is turned on or off, or the Chat is opened or closed (plus the minute the browser may keep the
@@ -537,8 +538,10 @@ header or the gallery. If the draft does not change, it says «No changes».
 | Image uploaded | Uploading an image | `id` | `website.image.uploaded` |
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:a8fd146d731a -->
-- It reacts to no notice of other apps and requires none (`requires = []`).
+<!-- from WORKBOOK.md sha256:c27c35e22c0e -->
+- It reacts to the business's logo notice (`base.business.logo_changed`, from the platform): when the business
+  uploads a logo, the page forgets for good the one of its own it had, in the draft and in what is published
+  (`website.site.forget_former_logo`). It requires no app (`requires = []`).
 - **Inventory** and **Services**, only if they are on in the business: the catalog reads them by the name of their
   queries (`inventory.product.list_for_sale` with `show_on_website=true`, `inventory.category.list`,
   `inventory.product_category.list`,

@@ -75,6 +75,7 @@ def test_the_operations_of_the_app():
         "website.site.publish",
         "website.site.unpublish",
         "website.image.upload",
+        *REACTION_ONLY,
     }
 
 
@@ -104,7 +105,10 @@ def test_the_public_operations_need_no_permission_and_the_rest_do():
 CARD_ONLY = {"website.image.get", "website.category.get"}
 #: What only an export of the business reads, to carry each image of the page inside the file. No tool, no route.
 EXPORT_ONLY = {"website.image.download"}
+#: What only the outbox relay runs, as the system, when the business uploads its logo. No tool, no route.
+REACTION_ONLY = {"website.site.forget_former_logo"}
 SCREEN_ONLY = {
+    *REACTION_ONLY,
     "website.site.preview",
     "website.image.upload",
     "website.qr.get",
