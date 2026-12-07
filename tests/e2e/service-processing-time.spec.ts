@@ -9,6 +9,7 @@ import { capture } from './captures';
 import { aMonday, appointmentSettings, cleanSalonAndCards, openForACut, putBackAppointmentSettings } from './appointment-helpers';
 import { pickCustomer } from './customer-helpers';
 import { pickDay } from './date-time-fields';
+import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { ownerPage, pick, post, VIEWPORTS } from './service-helpers';
@@ -50,6 +51,7 @@ test.beforeAll(async ({ browser }) => {
     });
     await post(context, '/service/assignments/assign', { service_id: colour.id, member_id: member.id }, 200);
     salon = { colour, cut, member, lucia: await customer(context, 'Lucía'), marta: await customer(context, 'Marta') };
+    await saveSessionForTheSweep(context);
   } finally {
     await context.close();
   }
@@ -124,6 +126,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
       await expect(freeTime(form, /^10:30\sAM$/)).toHaveCount(0);
       await expect(freeTime(form, /^11:00\sAM$/)).toBeVisible();
       await freeTime(form, /^10:15\sAM$/).click();
+      await freeTime(form, /^11:00\sAM$/).scrollIntoViewIfNeeded();
       await capture(page, `APPOINTMENT-F30-panel-${size}`);
       await form.locator('[data-testid=appointment-form-submit]').click();
       await expect(form).toBeHidden();

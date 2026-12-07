@@ -335,4 +335,15 @@ def test_one_that_fits_inside_a_processing_time_comes_back_and_so_does_one_whose
     assert restore(cut_gone.id).id == cut_gone.id
     colour_gone = deleted(salon, "14:00", services=colour)
     book(salon, "14:15")
+    with_processing(salon.colour, 0)
+    # Judged by the exposure it was booked with, though the service has none now.
     assert restore(colour_gone.id).id == colour_gone.id
+
+
+def test_one_is_not_brought_back_by_an_exposure_the_service_gained_since(salon):
+    make_settings(allow_overlapping=False)
+    colour_gone = deleted(salon, "14:00", services=[{"service_id": str(salon.colour.id)}])
+    book(salon, "14:15")
+    with_processing(salon.colour, 30, 15)
+
+    refused("appointment.slot_taken", colour_gone.id)

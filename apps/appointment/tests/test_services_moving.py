@@ -210,8 +210,23 @@ def test_a_move_takes_its_processing_time_along_and_new_services_bring_theirs(sa
     colour = book(salon, "12:00", services=[{"service_id": str(salon.colour.id)}])
     move = "appointment.appointment.reschedule"
     refused("appointment.slot_taken", lambda: run(move, {"id": str(colour.id), "start": wall(MONDAY, "10:15")}))
+    with_processing(salon.colour, 0)
+    # Judged by the exposure it was booked with, though the service has none now.
     assert run(move, {"id": str(colour.id), "start": wall(MONDAY, "10:00")}).start == at(MONDAY, "10:00")
     cut = book(salon, "16:00")
     make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "16:15"))
     colours = [{"service_id": str(salon.colour.id)}]
+    with_processing(salon.colour, 30, 15)
     assert [line.name for line in run(move, {"id": str(cut.id), "services": colours}).services] == ["Colour"]
+
+
+def test_a_move_is_not_freed_by_an_exposure_the_service_gained_since(salon):
+    make_settings(allow_overlapping=False)
+    book(salon, "10:15")
+    plain = book(salon, "12:00", services=[{"service_id": str(salon.colour.id)}])
+    with_processing(salon.colour, 30, 15)
+
+    refused(
+        "appointment.slot_taken",
+        lambda: run("appointment.appointment.reschedule", {"id": str(plain.id), "start": wall(MONDAY, "10:00")}),
+    )
