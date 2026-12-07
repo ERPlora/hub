@@ -426,7 +426,7 @@ motivo («La ley no permite cobrar en efectivo ventas de 1.000,00 € o más. C�
 Bizum.»). Cobrar la cuenta por partes no lo salta: cuenta la cuenta entera (lo ya cobrado de ella y todo
 lo que le queda), porque la ley suma los pagos en que se parte una venta: en una cuenta de 1.000 € o más
 ningún cobro parcial puede llevar efectivo.
-Implicados: ninguno
+Implicados: CASH_REGISTER-F13
 
 ### SALE-F04 Elegir tique o factura y los datos del cliente
 Estado: hecho
@@ -682,7 +682,7 @@ venta.
 Si falla: si las notas rápidas no cargan, «No se han podido cargar las notas rápidas: escribe la nota
 a mano.». Si no se guarda, «No se ha podido guardar ese cambio de la línea. La línea vuelve a estar
 como estaba.». Una línea ya enviada a cocina no tiene botón de nota.
-Implicados: ninguno
+Implicados: KITCHEN-F07, SALE-F41
 
 ### SALE-F14 Aplicar un descuento a una línea o a la cuenta
 Estado: hecho

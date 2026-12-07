@@ -423,7 +423,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:b7be83b4424f -->
+<!-- from WORKBOOK.md sha256:c0ac34247ad5 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -446,7 +446,7 @@ disabled with its reason ("The law does not allow cash for sales of €1,000.00 
 or Bizum."). Charging the check in parts does not get round it: it counts the whole check (what has
 already been charged of it and all that is left), because the law adds up the payments a sale is split
 into: on a check of €1,000 or more no partial payment can carry cash.
-Involved: none
+Involved: CASH_REGISTER-F13
 
 ### SALE-F04 Choose ticket or invoice and the customer's details
 <!-- from WORKBOOK.md sha256:da588f275c55 -->
@@ -700,7 +700,7 @@ product (1 ud).". If the menus cannot be read, above the grid "The menus could n
 Involved: COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, INVENTORY-F22, SALE-F42
 
 ### SALE-F13 Put a note on a line
-<!-- from WORKBOOK.md sha256:169ff0f5ddb3 -->
+<!-- from WORKBOOK.md sha256:eb98a111c4d8 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -716,7 +716,7 @@ the sale.
 If it fails: if the quick notes do not load, "The quick notes could not be loaded — type the note by
 hand.". If it is not saved, "That change to the line could not be saved. The line is back as it was.".
 A line already sent to the kitchen has no note button.
-Involved: none
+Involved: KITCHEN-F07, SALE-F41
 
 ### SALE-F14 Apply a discount to a line or to the check
 <!-- from WORKBOOK.md sha256:d71ed1a11dec -->

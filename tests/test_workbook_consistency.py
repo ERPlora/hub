@@ -30,7 +30,7 @@ SAYS = {
     "unlisted": "{} has a section and no row in the flows table",
     "unwritten": "{} is in the flows table and has no section",
     "unknown": "{} cites {}, which no WORKBOOK of this repository has",
-    "uncited": "{} says that nothing else is involved, but {} cite it",
+    "uncited": "{} says that nothing else is involved, but {} {} it",
 }
 #: A problem: the file, its kind, the flow it is about and the flow or flows it names.
 Problem = tuple[str, str, str, str]
@@ -261,6 +261,13 @@ def tree(tmp_path):
     return tmp_path
 
 
+def said(problem: Problem) -> str:
+    """A problem as it is told: one flow cites, several cite."""
+    file, kind, flow, other = problem
+    verb = "cites" if kind == "uncited" and ", " not in other else "cite"
+    return f"{file}: {SAYS[kind].format(flow, other, verb)}"
+
+
 def problem_kinds(root: Path, kind: str) -> list[tuple[str, str, str]]:
     """Each problem of ``kind`` under ``root``: its file, its flow and what it names."""
     return [(file, flow, other) for file, this, flow, other in problems(root) if this == kind]
@@ -321,6 +328,19 @@ def test_a_flow_that_says_nothing_else_is_involved_is_cited_by_none(tree):
     assert problem_kinds(tree, "uncited") == [(f"base/{WORKBOOK_EN}", "BASE-F02", "THING-F02")]
 
 
+def test_one_citing_flow_cites_and_several_cite(tree):
+    write(tree, "base", BASE.replace("Implicados: ninguno", "Implicados: ninguna otra app"), BASE_EN)
+    write(tree, THING, SPANISH.replace("Implicados: THING-F03, F04", "Implicados: THING-F03, F04, BASE-F02"), ENGLISH)
+    assert [said(problem) for problem in problems(tree)] == [
+        f"base/{WORKBOOK}: BASE-F02 says that nothing else is involved, but THING-F02 cites it"
+    ]
+
+    write(tree, THING, SPANISH.replace("Implicados: THING-F02, BASE-F01", "Implicados: ninguno"), ENGLISH)
+    assert [said(problem) for problem in problems(tree) if problem[2] == "THING-F03"] == [
+        f"{THING}/{WORKBOOK}: THING-F03 says that nothing else is involved, but THING-F02, BASE-F01 cite it"
+    ]
+
+
 def test_a_citation_that_is_not_returned_is_not_a_problem(tree):
     assert [problem for problem in problems(tree) if problem[2] == "THING-F04"] == []
 
@@ -334,5 +354,5 @@ def test_every_workbook_of_the_hub_agrees_with_itself():
     expected = {Path(config.path).resolve() / WORKBOOK for config in workbook_configs()}
     assert expected <= found, "the scan missed a WORKBOOK"
 
-    lines = [f"{file}: {SAYS[kind].format(flow, other)}" for file, kind, flow, other in problems(REPO)]
+    lines = [said(problem) for problem in problems(REPO)]
     assert lines == [], "\n".join(lines)
