@@ -47,7 +47,7 @@ export type Output =
   | { type: 'text'; text: string }
   | { type: 'figure'; label: string; value: number | null; format: 'currency' | 'number' | 'percent' }
   | { type: 'table'; columns: string[]; rows: unknown[][]; formats?: Record<string, 'currency' | 'number' | 'percent'> }
-  | { type: 'chart'; kind: ChartKind; title: string; labels: string[]; values: (number | null)[] }
+  | { type: 'chart'; kind: ChartKind; title: string; labels: string[]; values: (number | null)[]; format: 'currency' | 'number' | 'percent' }
   | { type: 'image'; media_type: string; data: string }
   | { type: 'file'; name: string; media_type: string; data: string };
 

@@ -163,6 +163,8 @@ class ChartOut(Schema):
     title: str = ""
     labels: list[str]
     values: list[float | None]
+    #: What its values are, with the formats of a figure.
+    format: Literal["currency", "number", "percent"] = "number"
 
 
 class ImageOut(Schema):

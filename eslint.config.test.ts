@@ -148,13 +148,15 @@ const LINTS: readonly Lint[] = [
     [code, E2E_HELPER],
   ]),
 ];
-/** What ESLint must ignore: the build and collectstatic output, the repo's own .venv (uv), which carries the admin's
- *  JavaScript, packages/ui and packages/live, linted in their own repos, and the shell scripts' tests. */
+/** What ESLint must ignore: the build and collectstatic output, every .venv (uv) of the repo, which carry the admin's
+ *  JavaScript and the report runner's plotting library, packages/ui and packages/live, linted in their own repos,
+ *  and the shell scripts' tests. */
 const IGNORED = [
   'frontend/dist/assets/main-abc.js',
   '.github/scripts/pytest-shard.test.sh',
   'staticfiles/admin/js/core.js',
   '.venv/lib/python3.14/site-packages/django/contrib/admin/static/admin/js/core.js',
+  'reports_runner/.venv/lib/python3.14/site-packages/matplotlib/backends/web_backend/js/mpl.js',
   'packages/ui/src/sdk/client.ts',
 ];
 
@@ -285,7 +287,7 @@ describe('eslint config', () => {
   it('sets the function limits for every file and the block caps for every Vue page once, loosens two only in tests and ignores nothing else', () => {
     const globalIgnores = found.blocks.filter(({ keys }) => keys.length === 1 && keys[0] === 'ignores');
     expect(globalIgnores.map(({ ignores }) => ignores)).toEqual([
-      ['frontend/dist/**', 'staticfiles/**', 'node_modules/**', 'coverage/**', '.venv/**', 'packages/**'],
+      ['frontend/dist/**', 'staticfiles/**', 'node_modules/**', 'coverage/**', '**/.venv/**', 'packages/**'],
     ]);
     expect(found.blocks.filter(({ rules }) => Object.keys(rules).length > 0)).toEqual([
       {
@@ -319,7 +321,7 @@ describe('eslint config', () => {
     expect(loaded).toEqual([]);
   });
 
-  it('ignores the build and collectstatic output, the virtualenv, the live and ui submodules and the shell scripts', () => {
+  it('ignores the build and collectstatic output, every virtualenv of the repo, the live and ui submodules and the shell scripts', () => {
     expect(IGNORED.filter((_path, index) => !found.ignored[index])).toEqual([]);
   });
 });

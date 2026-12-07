@@ -55,6 +55,13 @@ async function chooseChart(page: Page): Promise<void> {
   else await openBlockItem(page, 'chart-bar');
 }
 
+// On a narrow screen the data button folds into the block's menu, as the chart kinds do.
+async function toggleData(page: Page): Promise<void> {
+  const button = testid(page, 'block-e2e-block-data');
+  if (await button.isVisible()) await button.click();
+  else await openBlockItem(page, 'data');
+}
+
 async function exportReport(page: Page, kind: ReportExport): Promise<void> {
   await pressBarAction(page, 'notebook-menu');
   const waiting = page.waitForEvent('download');
@@ -136,6 +143,10 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     });
     await chooseChart(page);
     await expect(page.locator('.ep-chart[data-kind="bar"]')).toBeVisible();
+    await toggleData(page);
+    await expect(testid(page, 'block-e2e-block-data-panel')).toContainText('€400.00');
+    await toggleData(page);
+    await expect(testid(page, 'block-e2e-block-data-panel')).toBeHidden();
     const repeatBox = await testid(page, 'block-e2e-block-recalculate').boundingBox();
     const menuBox = await testid(page, 'block-e2e-block-menu').boundingBox();
     expect(repeatBox!.y).toBeCloseTo(menuBox!.y, 0);

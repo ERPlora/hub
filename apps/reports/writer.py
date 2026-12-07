@@ -26,8 +26,9 @@ on the business's clock and come as datetimes.
 - Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences; then \
 its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a percent as 21 for 21 %, \
 never 0.21; then one chart or one table:
-  - `show.chart(series, kind="line" | "bar" | "list", title="")`: a Series (or a mapping of label to value) whose \
-index is the labels; "line" over time, "bar" to compare a few, "list" for a ranking.
+  - `show.chart(series, kind="line" | "bar" | "list", title="", format="currency" | "number" | "percent")`: a Series \
+(or a mapping of label to value) whose index is the labels; "line" over time, "bar" to compare a few, "list" for a \
+ranking; `format` says what its values are, as a figure's: amounts, percentages (21 for 21 %) or plain numbers.
   - `show.table(dataframe, formats={"<column>": "currency" | "percent"})`: rows the person reads, its columns named \
 in words (never business_day or customer_name), its values in words (never a code such as completed), without ids or \
 row numbers; `formats` names its columns of amounts ("currency") and of percentages ("percent"), kept as numbers.

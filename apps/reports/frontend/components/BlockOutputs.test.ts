@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+import { CURRENCY_LIST_ITEMS } from '../__tests__/fixtures';
 import { mountReports } from '../__tests__/mount-reports';
 import type { Output } from '../operations';
 import BlockOutputs from './BlockOutputs.vue';
@@ -13,7 +14,7 @@ const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'report
 const OUTPUTS: Output[] = [
   { type: 'text', text: 'Sales are up.' },
   { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
-  { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5] },
+  { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5], format: 'number' },
 ];
 
 async function setup(outputs: Output[] = OUTPUTS, chartView = 'line') {
@@ -76,6 +77,14 @@ describe('BlockOutputs', () => {
     const cells = m.wrapper.findAll('td');
     expect(cells.map((cell) => cell.text())).toEqual(['Card', '€665.60', 'Cash', '€2.20']);
     expect(cells[1].classes()).toContain('is-number');
+  });
+
+  it('writes the values of a chart of amounts in the business currency, in its data table and its list', async () => {
+    const amounts: Output = { type: 'chart', kind: 'bar', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5], format: 'currency' };
+    const m = await setup([amounts], 'table');
+    expect(m.wrapper.findAll('td').map((cell) => cell.text())).toEqual(['Mon', '€500.00', 'Tue', '€700.50']);
+    await m.wrapper.setProps({ chartView: 'list' });
+    expect(m.wrapper.getComponent(BarList).props('items')).toEqual(CURRENCY_LIST_ITEMS);
   });
 
   it('keeps a wide table at its intrinsic width inside a keyboard-scrollable region, its caption in sight', async () => {
