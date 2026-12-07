@@ -100,20 +100,19 @@ Whoever can manage sees **"New group"** and, on each row, **Edit** and **Delete*
 the group's sheet, for everyone.
 
 #### Group sheet
-<!-- from WORKBOOK.md sha256:f07f1c93a2cf -->
-Title "Group — {name}" and its rule. Two sections:
+<!-- from WORKBOOK.md sha256:def95775b0e5 -->
+Title "Group — {name}" and its rule. Two tables in pages, like the screens' ones: what does not fit waits under the
+row, which opens with its arrow.
 
-- **Options**: each one with its name, its kitchen ticket name (if different), its supplement in the
-  business's currency ("+€1.00" or "-€0.50" in Spain, "+zł 1.00" in Poland; or "Free"), its own tax
-  category if it has one, the "By default" mark and, under its name, its allergens if it has any ("Allergens: Milk").
-  Whoever manages sees "Add option" and, on each one, Edit and Delete. Empty: "This group has no options yet.".
-  If it has fewer options than the minimum asks for (and they cannot repeat), a notice says so: the till
-  could not complete it.
-- **Applies to**: each product ("Product · Burger (HAM-01)") or category ("Category · Meats") it is
-  linked to; whoever manages sees "Add product or category" and, on each one, "Stop applying". Empty:
-  "This group does not apply to anything yet: it will not show in the till.".
-
-20 at a time, with "Load more".
+- **Options**, in the till's order and sortable by Option or Supplement: Option (its name and, under it, its allergens
+  if it has any, "Allergens: Milk"), Supplement in the business's currency ("+€1.00" or "-€0.50" in Spain, "+zł 1.00"
+  in Poland; or "Free"), Default (the "By default" mark), Kitchen name (if different) and Own tax (its tax category if
+  it has one). Whoever manages sees the "+" of "Add option" and, on each row, Edit and Delete. Empty: "This group has
+  no options yet.". If it has fewer options than the minimum asks for (and they cannot repeat), a notice says so: the
+  till could not complete it.
+- **Applies to**, by name: Product or category ("Burger (HAM-01)", "Meats") and Type (Product or Category); whoever
+  manages sees the "+" of "Add product or category" and, on each row, "Stop applying". Empty: "This group does not
+  apply to anything yet: it will not show in the till.".
 
 #### Forms
 <!-- from WORKBOOK.md sha256:15f71065496a -->

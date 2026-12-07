@@ -3,7 +3,6 @@
 import { expect, type Page } from '@playwright/test';
 
 import { testid } from './page-on-view';
-import { pressBarAction } from './topbar';
 
 export function answerBlock(reportId: string) {
   return {
@@ -30,10 +29,10 @@ export function answerBlock(reportId: string) {
 }
 
 export async function newNotebook(page: Page): Promise<string> {
-  // The list first: the empty one offers «New report» itself, and the bar's only comes with reports.
-  await expect(testid(page, 'reports-empty').or(testid(page, 'reports-list'))).toBeVisible();
+  // The list first: the empty one offers «New report» itself, and the table's «+» only comes with reports.
+  await expect(testid(page, 'reports-empty').or(testid(page, 'reports-list-row').first())).toBeVisible();
   if (await testid(page, 'reports-empty-new').isVisible()) await testid(page, 'reports-empty-new').click();
-  else await pressBarAction(page, 'reports-new');
+  else await testid(page, 'reports-list-add').click();
   await page.locator('[data-testid="report-source-select"]:visible').click();
   await page.getByRole('radio', { name: /^sales$/i }).click();
   // The notebook offers the assistant its tools once it has read them: a request asked before goes without them.

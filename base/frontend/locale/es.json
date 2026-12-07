@@ -508,19 +508,15 @@
       },
       "failed": {
         "heading": "Eventos caídos",
-        "hint": "Arregla la causa (un permiso, una app parada…) y reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.",
-        "attempts": "Intentos: {n}",
         "route": "De {source} para {target}",
         "notRetryable": "Este no se puede reenviar: {app} ya no está activa en este negocio. Actívala y vuelve a reenviarlo.",
         "retry": "Reenviar",
         "discard": "Descartar",
         "retryAll": "Reenviar todos",
-        "more": "Se ve el más reciente de {total}. | Se ven los {count} más recientes de {total}.",
         "empty": {
           "heading": "Todo en orden",
           "body": "No hay eventos caídos. La cola de eventos vive en la base de datos: un reinicio nunca la pierde."
         },
-        "loading": "Cargando los eventos caídos…",
         "errorBody": "No se pudo cargar la cola de eventos caídos. Comprueba la conexión y reintenta.",
         "retried": "Evento reenviado.",
         "retriedAll": "Eventos reenviados: {count}.",
@@ -545,6 +541,18 @@
           "appOff": "la app a la que iba ya no está activa en este negocio; actívala y vuelve a reenviarlo.",
           "denied": "solo el dueño o un administrador puede hacerlo.",
           "unknown": "no se ha podido leer el motivo."
+        },
+        "columns": {
+          "when": "Cuándo",
+          "event": "Evento",
+          "apps": "Apps",
+          "attempts": "Intentos",
+          "lastError": "Último error",
+          "name": "Nombre interno"
+        },
+        "entity": {
+          "one": "evento caído",
+          "many": "eventos caídos"
         }
       },
       "log": {

@@ -12,6 +12,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage, login } from './login';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { horizontalOverflow, shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
@@ -84,6 +85,20 @@ const tableReady = (page: Page) =>
 const groupRow = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=modifier-groups-row][data-id="${id}"]`);
 const dialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]`);
 const sheet = (page: Page): Locator => dialog(page, 'modifier-sheet');
+/** The rows of one of the sheet's two tables (`modifier-sheet-options`, `modifier-sheet-links`). */
+const sheetRows = (page: Page, table: string): Locator => sheet(page).locator(`[data-testid=${table}-row]`);
+
+/** The row of the sheet's `table` that holds `name` shows `text`, in the row or, opened with its arrow, under it. */
+async function sheetRowShows(page: Page, table: string, name: string, text: string | RegExp): Promise<void> {
+  const row = sheetRows(page, table).filter({ hasText: name }).first();
+  await expectInOpenedRow(page, row, (opened) => expect(opened.filter({ hasText: text }).first()).toBeVisible(ONE_LOOK));
+}
+
+/** Runs `action` on the row of the sheet's `table` that holds `name`: its button, or the entry inside «⋮». */
+async function onSheetRow(page: Page, table: string, name: string, action: string): Promise<void> {
+  const id = await sheetRows(page, table).filter({ hasText: name }).first().getAttribute('data-id');
+  await rowAction(page, table, id ?? '', action, sheet(page));
+}
 
 /** Types into an Ionic field of `scope`. */
 async function fill(scope: Locator, testid: string, value: string): Promise<void> {
@@ -279,7 +294,7 @@ test('MODIFIER-F04: the sheet adds, edits and deletes the options with their sup
   await expect(sheet(page).locator('[data-testid=modifier-sheet-title]')).toContainText(named('Toppings'));
   await expect(sheet(page).locator('[data-testid=modifier-sheet-options-empty]')).toBeVisible();
   const optionForm = dialog(page, 'modifier-option-form');
-  const optionRows = sheet(page).locator('[data-testid^=modifier-sheet-options-row-]');
+  const optionRows = sheetRows(page, 'modifier-sheet-options');
 
   // A supplement, chosen by default.
   await sheet(page).locator('[data-testid=modifier-sheet-options-add]').click();
@@ -307,12 +322,17 @@ test('MODIFIER-F04: the sheet adds, edits and deletes the options with their sup
   await optionForm.locator('[data-testid=modifier-option-form-submit]').click();
   await expect(optionForm).toBeHidden();
   await expect(optionRows).toHaveCount(3);
-  await expect(optionRows.filter({ hasText: 'Mayo' })).toContainText(/\+€?0[.,]30/);
-  await expect(optionRows.filter({ hasText: 'Mayo' })).toContainText('By default');
+  await sheetRowShows(page, 'modifier-sheet-options', 'Mayo', /\+€?0[.,]30/);
+  await sheetRowShows(page, 'modifier-sheet-options', 'Mayo', 'By default');
   // With its sign, as `lib/format.ts` paints a discount («-€0.50»).
-  await expect(optionRows.filter({ hasText: 'No sauce' })).toContainText(/-€?0[.,]50/);
-  await expect(optionRows.filter({ hasText: 'Soda' })).toContainText('Own tax');
-  const prices = await api<{ rows: { name: string; price_delta: number }[] }>(context, A, 'GET', `/modifier/options?group_id=${group.id}`);
+  await sheetRowShows(page, 'modifier-sheet-options', 'No sauce', /-€?0[.,]50/);
+  const prices = await api<{ rows: { name: string; price_delta: number; tax_category_name: string | null }[] }>(
+    context,
+    A,
+    'GET',
+    `/modifier/options?group_id=${group.id}`,
+  );
+  await sheetRowShows(page, 'modifier-sheet-options', 'Soda', prices.data.rows.find((row) => row.name === 'Soda')?.tax_category_name ?? 'no tax');
   expect(prices.data.rows.map((row) => [row.name, row.price_delta]).sort()).toEqual([
     ['Mayo', 30],
     ['No sauce', -50],
@@ -320,18 +340,18 @@ test('MODIFIER-F04: the sheet adds, edits and deletes the options with their sup
   ]);
 
   // Editing keeps what is not touched: only the supplement of the mayo changes.
-  await optionRows.filter({ hasText: 'Mayo' }).locator('[data-testid^=modifier-sheet-options-edit-]').click();
+  await onSheetRow(page, 'modifier-sheet-options', 'Mayo', 'edit');
   await expect(optionForm).toBeVisible();
   await expect(optionForm.locator('[data-testid=modifier-option-form-kitchen_name] input')).toHaveValue('+MAYO');
   await fill(optionForm, 'modifier-option-form-price_delta', '0.40');
   await optionForm.locator('[data-testid=modifier-option-form-submit]').click();
   await expect(optionForm).toBeHidden();
-  await expect(optionRows.filter({ hasText: 'Mayo' })).toContainText(/\+€?0[.,]40/);
-  await expect(optionRows.filter({ hasText: 'Mayo' })).toContainText('By default');
+  await sheetRowShows(page, 'modifier-sheet-options', 'Mayo', /\+€?0[.,]40/);
+  await sheetRowShows(page, 'modifier-sheet-options', 'Mayo', 'By default');
   await shoot(page, 'MODIFIER-F04', () => expect(optionRows).toHaveCount(3));
 
   // Deleting one, after its confirmation.
-  await optionRows.filter({ hasText: 'Soda' }).locator('[data-testid^=modifier-sheet-options-delete-]').click();
+  await onSheetRow(page, 'modifier-sheet-options', 'Soda', 'delete');
   await page.locator('[data-testid=modifier-sheet-option-delete-submit]').click();
   await expect(optionRows).toHaveCount(2);
   await expect(optionRows.filter({ hasText: 'Soda' })).toHaveCount(0);
@@ -343,8 +363,8 @@ test('MODIFIER-F11: an option is saved with the allergens it adds, and the sheet
   await openSheet(page, group);
   const optionForm = dialog(page, 'modifier-option-form');
   const allergens = optionForm.locator('[data-testid=modifier-option-form-allergens]');
-  const cheeseRow = sheet(page).locator('[data-testid^=modifier-sheet-options-row-]').filter({ hasText: 'Cheese' });
-  const onionRow = sheet(page).locator('[data-testid^=modifier-sheet-options-row-]').filter({ hasText: 'No onion' });
+  const cheeseRow = sheetRows(page, 'modifier-sheet-options').filter({ hasText: 'Cheese' });
+  const onionRow = sheetRows(page, 'modifier-sheet-options').filter({ hasText: 'No onion' });
 
   // «+Cheese» adds milk: none comes marked, one tap marks it.
   await sheet(page).locator('[data-testid=modifier-sheet-options-add]').click();
@@ -359,7 +379,7 @@ test('MODIFIER-F11: an option is saved with the allergens it adds, and the sheet
   await expect(onionRow.locator('[data-testid^=modifier-sheet-options-allergens-]')).toHaveCount(0);
 
   // Editing opens with milk marked; gluten joins it, said in the list's order.
-  await cheeseRow.locator('[data-testid^=modifier-sheet-options-edit-]').click();
+  await onSheetRow(page, 'modifier-sheet-options', 'Cheese', 'edit');
   await expect(optionForm).toBeVisible();
   await expect(allergens.locator('[data-testid=modifier-option-form-allergens-milk] ion-checkbox')).toHaveJSProperty('checked', true);
   await allergens.locator('[data-testid=modifier-option-form-allergens-gluten] ion-checkbox').click();
@@ -384,7 +404,7 @@ test('MODIFIER-F04: an option added with its supplement left empty is free, sent
   await fill(optionForm, 'modifier-option-form-name', 'No salt');
   await optionForm.locator('[data-testid=modifier-option-form-submit]').click();
   await expect(optionForm).toBeHidden();
-  await expect(sheet(page).locator('[data-testid^=modifier-sheet-options-row-]').filter({ hasText: 'No salt' })).toContainText('Free');
+  await sheetRowShows(page, 'modifier-sheet-options', 'No salt', 'Free');
   const made = await api<{ rows: { name: string; price_delta: number }[] }>(context, A, 'GET', `/modifier/options?group_id=${group.id}`);
   expect(made.data.rows.map((row) => [row.name, row.price_delta])).toEqual([['No salt', 0]]);
 });
@@ -428,7 +448,7 @@ test('MODIFIER-F05: the group is applied to a product by its SKU and to a catego
   await openSheet(page, group);
   await expect(sheet(page).locator('[data-testid=modifier-sheet-links-empty]')).toBeVisible();
   const linkForm = dialog(page, 'modifier-link-form');
-  const linkRows = sheet(page).locator('[data-testid^=modifier-sheet-links-row-]');
+  const linkRows = sheetRows(page, 'modifier-sheet-links');
 
   // A product, found by its SKU.
   await sheet(page).locator('[data-testid=modifier-sheet-links-add]').click();
@@ -444,8 +464,9 @@ test('MODIFIER-F05: the group is applied to a product by its SKU and to a catego
   await linkForm.locator('[data-testid=modifier-link-form-submit]').click();
   await expect(linkForm).toBeHidden();
   await expect(linkRows).toHaveCount(2);
-  await expect(linkRows.filter({ hasText: SKU })).toContainText(`Product · ${PRODUCT} (${SKU})`);
-  await expect(linkRows.filter({ hasText: `Category · ${CATEGORY}` })).toHaveCount(1);
+  await expect(linkRows.filter({ hasText: SKU })).toContainText(`${PRODUCT} (${SKU})`);
+  await expect(linkRows.filter({ hasText: SKU })).toContainText('Product');
+  await expect(linkRows.filter({ hasText: CATEGORY }).filter({ hasText: 'Category' })).toHaveCount(1);
   await shoot(page, 'MODIFIER-F05', () => expect(linkRows).toHaveCount(2));
 
   // The same product twice is refused inside the form.
@@ -459,10 +480,11 @@ test('MODIFIER-F05: the group is applied to a product by its SKU and to a catego
   await expect(linkForm).toBeHidden();
 
   // It stops applying to the product, after its confirmation: the category stays.
-  await linkRows.filter({ hasText: SKU }).locator('[data-testid^=modifier-sheet-links-detach-]').click();
+  await onSheetRow(page, 'modifier-sheet-links', SKU, 'detach');
   await page.locator('[data-testid=modifier-sheet-link-detach-submit]').click();
   await expect(linkRows).toHaveCount(1);
-  await expect(linkRows.first()).toContainText(`Category · ${CATEGORY}`);
+  await expect(linkRows.first()).toContainText(CATEGORY);
+  await expect(linkRows.first()).toContainText('Category');
   const asked = await api<{ groups: { name: string }[] }>(context, A, 'GET', `/modifier/groups/for_target?product=${SKU}`);
   expect(asked.data.groups.map((g) => g.name)).not.toContain(named('Sides'));
 });

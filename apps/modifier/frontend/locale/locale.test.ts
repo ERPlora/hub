@@ -29,7 +29,6 @@ describe('modifier catalogues (en source + es)', () => {
       ['modifier.rule.required', 'Required (min. {min})', 'Obligatorio (mín. {min})'],
       ['modifier.rule.optional', 'Optional', 'Opcional'],
       ['modifier.rule.max', 'max. {max}', 'máx. {max}'],
-      ['modifier.loading', 'Loading…', 'Cargando…'],
       ['modifier.noResults', 'No results', 'Sin resultados'],
       ['modifier.live.reconnecting', 'Reconnecting…', 'Reconectando…'],
       ['modifier.live.appInactive', 'This app is not active in this business', 'Esta app no está activa en este negocio'],

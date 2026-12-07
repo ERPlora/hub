@@ -117,10 +117,13 @@ export interface ReportRowOut {
   calculated_at: string | null;
 }
 
+export type ReportSort = 'updated_at' | '-updated_at' | 'title' | '-title';
+
 export interface ReportListIn {
   limit?: number;
   offset?: number;
   search?: string | null;
+  sort?: ReportSort;
 }
 
 export interface ReportPageOut {

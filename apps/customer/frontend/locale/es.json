@@ -243,21 +243,30 @@
       "heading": "Compras",
       "empty": "Sin compras.",
       "loadError": "No se pudieron cargar las compras",
-      "filter": "Filtrar por estado",
       "confirmed": "Cobrada",
       "voided": "Anulada",
       "date": "Fecha",
       "amount": "Importe",
       "status": "Estado",
-      "more": "Ver más",
-      "refunded": "Devolución"
+      "refunded": "Devolución",
+      "entity": {
+        "one": "compra",
+        "many": "compras"
+      }
     },
     "orders": {
       "heading": "Pedidos enlazados",
       "empty": "Sin pedidos enlazados.",
       "loadError": "No se pudieron cargar los pedidos",
       "order": "Pedido {id}",
-      "more": "Ver más"
+      "columns": {
+        "order": "Pedido",
+        "linked": "Enlazado"
+      },
+      "entity": {
+        "one": "pedido",
+        "many": "pedidos"
+      }
     },
     "merge": {
       "title": "Fusionar una ficha duplicada",
