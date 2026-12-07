@@ -317,7 +317,7 @@ describe('AgendaPage', () => {
     s.wrapper.findComponent(DayGrid).vm.$emit('resize', { row: row('a1'), minutes: 60 });
     await settle();
     expect(s.sent().at(-1)).toMatchObject({ path: '/api/appointment/appointments/reschedule' });
-    expect(s.sent().at(-1)?.body).toEqual({ id: 'a1', start: '2026-10-19T10:00', duration_minutes: 60, confirm_overlap: false });
+    expect(s.sent().at(-1)?.body).toStrictEqual({ id: 'a1', duration_minutes: 60, confirm_overlap: false });
   });
 
   it.each([

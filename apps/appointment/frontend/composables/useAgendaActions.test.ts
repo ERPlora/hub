@@ -97,10 +97,10 @@ describe('useAgendaActions', () => {
 
   it('a stretch sends the length alone, and an overlap asks first and resends it', async () => {
     const s = await setup();
-    await moveThroughOverlap(s, { start: '2026-10-19T10:00', durationMinutes: 60 });
-    expect(s.sent().map((call) => call.body)).toEqual([
-      { id: 'a1', start: '2026-10-19T10:00', duration_minutes: 60, confirm_overlap: false },
-      { id: 'a1', start: '2026-10-19T10:00', duration_minutes: 60, confirm_overlap: true },
+    await moveThroughOverlap(s, { durationMinutes: 60 });
+    expect(s.sent().map((call) => call.body)).toStrictEqual([
+      { id: 'a1', duration_minutes: 60, confirm_overlap: false },
+      { id: 'a1', duration_minutes: 60, confirm_overlap: true },
     ]);
     expect([s.actions().overlap.value, s.actions().notice.value?.text]).toEqual([null, 'Duration changed.']);
   });
@@ -108,7 +108,8 @@ describe('useAgendaActions', () => {
   it('a refusal of a stretch is told on the page', async () => {
     const s = await setup();
     s.answer(409, { error: { code: 'appointment.cannot_reschedule', message: 'It can no longer move.' } });
-    await s.actions().move(ROW, { start: '2026-10-19T10:00', durationMinutes: 60 });
+    await s.actions().move(ROW, { durationMinutes: 60 });
+    expect(s.sent().at(-1)?.body).toStrictEqual({ id: 'a1', duration_minutes: 60, confirm_overlap: false });
     expect(s.actions().notice.value).toEqual({ tone: 'danger', text: 'It can no longer move.' });
   });
 });

@@ -161,7 +161,8 @@ function onMove(move: { row: AppointmentRow; staffId: string | null; time?: stri
 }
 
 function onResize(resize: { row: AppointmentRow; minutes: number }): void {
-  void actions.move(resize.row, { start: resize.row.start.slice(0, 16), durationMinutes: resize.minutes });
+  // The length alone: the server keeps the start, so a row not yet repainted after a move cannot go back to its old time.
+  void actions.move(resize.row, { durationMinutes: resize.minutes });
 }
 
 function onOutcome(text: string): void {

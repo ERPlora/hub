@@ -177,8 +177,8 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
       .toBe('11:00');
     await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Appointment moved.');
 
-    // The grip on the block's bottom edge stretches it half an hour: the length changes, the start stays.
-    // The live list paints the block at its new time first: a stretch of the old row would send the old start.
+    // The grip on the block's bottom edge stretches it half an hour: only the length is sent, the start stays.
+    // The live list paints the block at its new time first, so the grip stretches the row as it now is.
     await expect(block).toHaveAttribute('title', /^11:00\s?AM/);
     const grip = block.locator('[data-testid=appointment-grid-resize]');
     const gripBox = (await grip.boundingBox())!;

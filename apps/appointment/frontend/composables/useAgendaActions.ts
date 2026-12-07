@@ -19,8 +19,8 @@ export interface Notice {
 }
 
 export interface Move {
-  /** The new start, business wall clock (`2026-10-19T11:00`). */
-  start: string;
+  /** The new start, business wall clock (`2026-10-19T11:00`); `undefined` keeps it, so a stretch sends the length alone. */
+  start?: string;
   /** The new professional; `undefined` keeps it, `null` is refused by the server (nobody). */
   staffId?: string | null;
   /** The new length in minutes; `undefined` keeps it. */
@@ -104,12 +104,12 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
     try {
       await reschedule.run({
         id: row.id,
-        start: move.start,
+        ...(move.start !== undefined ? { start: move.start } : {}),
         ...(move.staffId !== undefined ? { staff_id: move.staffId } : {}),
         ...(move.durationMinutes !== undefined ? { duration_minutes: move.durationMinutes } : {}),
         confirm_overlap: confirmOverlap,
       });
-      const resized = move.durationMinutes !== undefined && move.start === row.start.slice(0, 16);
+      const resized = move.durationMinutes !== undefined;
       notice.value = { tone: 'success', text: t(resized ? 'appointment.grid.resized' : 'appointment.grid.moved') };
     } catch (error) {
       if ((error as ApiError)?.code === 'appointment.overlap_needs_confirmation') {
