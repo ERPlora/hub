@@ -1,10 +1,13 @@
-// «Purchases» on the card (CUSTOMER-F23): each sale with its date, amount and status («Paid» or
-// «Voided»), newest first, 50 at a time, filterable by status; «No purchases.» when there are none. Each amount in
-// the currency its sale was paid in, with the decimals the server counts (customer-business-currency); one without
-// a currency of its own, in the business's.
-import { formatDateTime, StatusPill } from '@erplora/ui/components';
+// «Purchases» on the card (CUSTOMER-F23): a server-side table of the card's sales — Date, Amount and Status («Paid»,
+// «Voided» or «Refund») —, newest first, a page at a time, sortable by each column and filtered by status behind the
+// table's funnel; «No purchases.» when there are none. Each amount in the currency its sale was paid in, with the
+// decimals the server counts (customer-business-currency); one without a currency of its own, in the business's.
+import { DataTable, EmptyState, formatDateTime, StatusPill } from '@erplora/ui/components';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
+import type { Component } from 'vue';
 
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { pageOf } from '../__tests__/fixtures';
 import { business, errorFrame, flush, type MountOptions, mountCustomer, POLISH, subId } from '../__tests__/mount-customer';
 import type { PurchaseRow } from '../operations/purchases';
@@ -23,21 +26,18 @@ const purchase = (id: string, status: PurchaseRow['status'], amount: number): Pu
   void_reason: '',
 });
 const LIST = 'customer.purchase.list';
+const FIRST = { customer_id: 'c1', sort: 'recorded_at', descending: true, limit: 50, offset: 0 };
 
 async function setup(options: MountOptions = {}) {
   const m = await mountCustomer(PurchaseHistory, { props: { customerId: 'c1' }, ...options });
   const call = await m.live();
-  const filter = async (value: string) => {
-    m.wrapper.get('[data-testid="customer-purchases-filter"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
-    await flush();
-  };
-  return { ...m, call, filter };
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  const amounts = (...ids: string[]) => ids.map((id) => rowCells(m.wrapper, id)[1].replace(/\s/g, ' '));
+  return { ...m, call, table, prop, amounts };
 }
 
 describe('PurchaseHistory: the currency of each sale (customer-business-currency)', () => {
-  const amounts = (s: Awaited<ReturnType<typeof setup>>) =>
-    s.wrapper.findAll('.customer-purchases__amount').map((a) => a.text().replace(/\s/g, ' '));
-
   it('in Poland a sale is in złoty; one paid in euros before keeps its euros; the yen has no decimals', async () => {
     const s = await setup({ locale: 'es' });
     await s.result(s.call, 'base.business.get', business(POLISH));
@@ -50,76 +50,98 @@ describe('PurchaseHistory: the currency of each sale (customer-business-currency
         { ...purchase('p3', 'confirmed', 2550), currency: 'JPY', currency_decimals: 0 },
       ]),
     );
-    expect(amounts(s)).toEqual(['25,50 zł', '10,00 €', '2.550 ¥']);
+    expect(s.amounts('p1', 'p2', 'p3')).toEqual(['25,50 zł', '10,00 €', '2.550 ¥']);
   });
 
   it('a sale without a currency of its own is in the business\'s, and a dash until it answers', async () => {
     const s = await setup();
     await s.result(s.call, LIST, pageOf([{ ...purchase('p1', 'confirmed', 2550), currency: '', currency_decimals: null }]));
-    expect(amounts(s)).toEqual(['—']);
+    expect(s.amounts('p1')).toEqual(['—']);
     await s.result(s.call, 'base.business.get', business(POLISH));
-    expect(amounts(s)).toEqual(['zł 25.50']);
+    expect(s.amounts('p1')).toEqual(['zł 25.50']);
   });
 
   it('an amount of four figures groups its thousands, a refund too, in both languages (hub#512)', async () => {
     const rows = pageOf([purchase('p1', 'confirmed', 123456), purchase('p2', 'refunded', -123456)]);
     const es = await setup({ locale: 'es' });
     await es.result(es.call, LIST, rows);
-    expect(amounts(es)).toEqual(['1.234,56 €', '-1.234,56 €']);
+    expect(es.amounts('p1', 'p2')).toEqual(['1.234,56 €', '-1.234,56 €']);
+    es.wrapper.unmount();
 
     const en = await setup();
     await en.result(en.call, LIST, rows);
-    expect(amounts(en)).toEqual(['€1,234.56', '-€1,234.56']);
+    expect(en.amounts('p1', 'p2')).toEqual(['€1,234.56', '-€1,234.56']);
   });
 });
 
 describe('PurchaseHistory', () => {
-  it('follows the card\'s purchases, newest first, 50 at a time', async () => {
+  it('lists the card\'s purchases from the server, newest first, a page at a time, under «Purchases»', async () => {
     const s = await setup();
-    expect(s.params(LIST)).toEqual([{ customer_id: 'c1', limit: 50, offset: 0 }]);
+    expect(s.params(LIST)).toEqual([FIRST]);
+    expect([s.prop('title'), s.prop('serverSide'), s.prop('loading')]).toEqual(['Purchases', true, true]);
+    await s.result(s.call, LIST, { ...pageOf([purchase('p1', 'confirmed', 1)]), total: 120 });
+    expect([s.prop('total'), s.prop('sort'), s.prop('sortDir')]).toEqual([120, 'recorded_at', 'desc']);
+    s.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(s.params(LIST)).toEqual([{ ...FIRST, offset: 50 }]);
   });
 
-  it('paints date, amount and status of each sale', async () => {
+  it('paints the Date, Amount and Status of each sale', async () => {
     const s = await setup();
     await s.result(s.call, LIST, pageOf([purchase('p1', 'confirmed', 2550), purchase('p2', 'voided', 1000)]));
-    const rows = s.wrapper.findAll('[data-testid="customer-purchase"]');
-    expect(rows.map((r) => r.get('.customer-purchases__date').text())).toEqual([
-      formatDateTime('2026-10-01T10:00:00Z', 'en'),
-      formatDateTime('2026-10-01T10:00:00Z', 'en'),
-    ]);
-    expect(rows.map((r) => r.get('.customer-purchases__amount').text())).toEqual(['€25.50', '€10.00']);
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Date', 'Amount', 'Status']);
+    expect(rowCells(s.wrapper, 'p1')).toEqual([formatDateTime('2026-10-01T10:00:00Z', 'en'), '€25.50', 'Paid']);
     expect(s.wrapper.findAllComponents(StatusPill).map((p) => [p.props('label'), p.props('tone')])).toEqual([
       ['Paid', 'success'],
       ['Voided', 'neutral'],
     ]);
   });
 
+  it('on a phone the three columns stay in the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.result(s.call, LIST, pageOf([purchase('p1', 'confirmed', 2550)]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Amount', 'Status']);
+  });
+
   it('a refund is a line of its own, its amount negative, marked «Refund» (CUSTOMER-F22)', async () => {
     const s = await setup();
     await s.result(s.call, LIST, pageOf([purchase('p3', 'refunded', -1210)]));
-    expect(s.wrapper.get('.customer-purchases__amount').text()).toBe('-€12.10');
+    expect(s.amounts('p3')).toEqual(['-€12.10']);
     expect(s.wrapper.findAllComponents(StatusPill).map((p) => [p.props('label'), p.props('tone')])).toEqual([['Refund', 'warning']]);
-    expect(s.wrapper.findAll('[data-testid="customer-purchases-filter"] ion-select-option').map((o) => o.text())).toEqual([
-      'All',
-      'Paid',
-      'Voided',
-      'Refund',
-    ]);
+    const status = s.prop<Array<{ key: string; filter?: { options?: Array<{ label: string }> } }>>('columns').find((c) => c.key === 'status');
+    expect(status?.filter?.options?.map((o) => o.label)).toEqual(['Paid', 'Voided', 'Refund']);
   });
 
-  it('filters by status on the server; «All» drops it', async () => {
+  it('filters by status on the server, from the first page; clearing it drops it', async () => {
     const s = await setup();
-    await s.filter('voided');
-    expect(s.params(LIST)).toEqual([{ customer_id: 'c1', status: 'voided', limit: 50, offset: 0 }]);
-    await s.filter('all');
-    expect(s.params(LIST)).toEqual([{ customer_id: 'c1', limit: 50, offset: 0 }]);
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('filtersChange', { status: 'voided' });
+    await flush();
+    expect(s.params(LIST)).toEqual([{ ...FIRST, status: 'voided' }]);
+    s.table().vm.$emit('filtersChange', {});
+    await flush();
+    expect(s.params(LIST)).toEqual([FIRST]);
   });
 
-  it('«Show more» grows the window, never asking for more than 100 at once', async () => {
+  it('sorts on the server by the date, the amount or the status', async () => {
+    const s = await setup();
+    await s.result(s.call, LIST, pageOf([purchase('p1', 'confirmed', 1)]));
+    expect(s.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key)).toEqual([
+      'recorded_at',
+      'amount',
+      'status',
+    ]);
+    s.table().vm.$emit('sortChange', { sort: 'amount', dir: 'asc' });
+    await flush();
+    expect(s.params(LIST)).toEqual([{ ...FIRST, sort: 'amount', descending: false }]);
+  });
+
+  it('on a phone the rows grow at the end of the scroll, never asking for more than 100 at once', async () => {
     const s = await setup();
     await s.result(s.call, LIST, { ...pageOf([purchase('p1', 'confirmed', 1)]), total: 300 });
     for (let i = 0; i < 2; i++) {
-      await s.wrapper.get('[data-testid="customer-purchases-more"]').trigger('click');
+      s.table().vm.$emit('loadMore');
       await flush();
     }
     const windows = s.params(LIST) as { limit: number; offset: number }[];
@@ -129,19 +151,22 @@ describe('PurchaseHistory', () => {
     ]);
   });
 
-  it('says «No purchases.»; a failed load says so', async () => {
+  it('says «No purchases.»; a failed load says so, and why', async () => {
     const s = await setup();
     await s.result(s.call, LIST, pageOf([]));
-    expect(s.wrapper.get('[data-testid="customer-purchases-empty"]').text()).toBe('No purchases.');
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No purchases.');
     s.call.push(errorFrame(subId(s.client, LIST), 'boom'));
     await flush();
-    expect(s.wrapper.get('[data-testid="customer-purchases-error"]').text()).toContain('The purchases could not be loaded');
+    const box = s.wrapper.find('.data-table__error');
+    expect(box.text().startsWith('The purchases could not be loaded')).toBe(true);
+    expect(box.find('.data-table__error-reason').text()).toBe('msg boom');
   });
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.result(s.call, LIST, pageOf([purchase('p1', 'confirmed', 1)]));
-    expect(s.wrapper.get('h3').text()).toBe('Compras');
+    expect(s.prop('title')).toBe('Compras');
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Fecha', 'Importe', 'Estado']);
     expect(s.wrapper.findComponent(StatusPill).props('label')).toBe('Cobrada');
   });
 });

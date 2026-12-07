@@ -121,7 +121,8 @@ Bloques: los datos (Email, Teléfono, NIF/CIF, Empresa, Dirección,
 Etapa, Origen, Canal preferido, Compras, Gastado, Última compra, Activo, notas internas, cumpleaños,
 aniversario y campos personalizados); «Grupos» y «Etiquetas» con casillas; «Consentimiento de
 marketing» con una línea por canal y «Todo lo que se decidió»; «Añadir nota»; «Actividad»;
-«Compras» (cada venta con su importe y su estado); y al final los bloques de otras apps (hoy, el
+«Compras», una tabla con la fecha, el importe y el estado de cada venta; «Pedidos enlazados», una tabla con cada
+pedido y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
 «Historial de visitas» de Citas). Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono»
 y el consentimiento sin la dirección para la que se dio.
 
@@ -717,10 +718,9 @@ Actor: todos
 Pantalla: Ficha de cliente
 Pasos:
 1. Abre la ficha del cliente desde **Clientes**.
-2. En «Compras» sale cada venta con su fecha, su importe (en la moneda en que se cobró) y su estado
-   («Cobrada» o «Anulada»), y cada
-   devolución en su propia línea («Devolución», importe en negativo), la más reciente primero, 50 por
-   página; se puede filtrar por estado.
+2. En la tabla «Compras» sale cada venta con su Fecha, su Importe (en la moneda en que se cobró) y su Estado
+   («Cobrada» o «Anulada»), y cada devolución en su propia línea («Devolución», importe en negativo), la más
+   reciente primero, por páginas; se ordena por cualquiera de las tres columnas y se filtra por estado.
 Entra: el historial de compras de la ficha.
 Sale: nada; solo lectura.
 Si falla: «Sin compras.» si no hay ninguna.
