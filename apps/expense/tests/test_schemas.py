@@ -11,6 +11,7 @@ from apps.expense.schemas import (
     ExpenseUploadIn,
     FolderIn,
     Proposal,
+    SupplierListIn,
     TaxLineIn,
 )
 
@@ -29,6 +30,16 @@ def test_the_list_filters_by_the_closed_lists_only():
         ExpenseListIn(status="paid")
     with pytest.raises(ValidationError):
         ExpenseListIn(category="food")
+
+
+def test_the_lists_sort_by_their_closed_lists_of_columns_only():
+    assert (ExpenseListIn().sort, ExpenseListIn().dir) == ("created_at", "desc")
+    assert (SupplierListIn().sort, SupplierListIn().dir) == ("name", "asc")
+    for schema, column in ((ExpenseListIn, "file_key"), (SupplierListIn, "created_at")):
+        with pytest.raises(ValidationError):
+            schema(sort=column)
+        with pytest.raises(ValidationError):
+            schema(dir="up")
 
 
 @pytest.mark.parametrize("rate", ["-1", "100.01"])

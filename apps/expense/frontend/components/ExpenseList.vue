@@ -5,6 +5,7 @@ import {
   type DataTableColumn,
   type DataTableFilterField,
   type DataTableFilters,
+  type DataTableSort,
   EmptyState,
   InlineFeedback,
   StatusPill,
@@ -20,7 +21,7 @@ import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/mon
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
-import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseStatus } from '../operations/expense';
+import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseSort, ExpenseStatus } from '../operations/expense';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseStats from './ExpenseStats.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
@@ -39,6 +40,16 @@ const canManage = computed(() => session.can('expense.manage'));
 const page = ref(0);
 const pageSize = ref(50);
 const windowPages = ref(1);
+const sort = ref<ExpenseSort>('created_at');
+const dir = ref<'asc' | 'desc'>('desc');
+
+/** A new order starts again from the first page. */
+function setSort(next: DataTableSort): void {
+  sort.value = next.sort as ExpenseSort;
+  dir.value = next.dir;
+  page.value = 0;
+  windowPages.value = 1;
+}
 
 function query(name: string): string {
   const value = route.query[name];
@@ -59,6 +70,8 @@ const input = computed(() => ({
   supplier_id: query('supplier_id') || undefined,
   date_from: everyDate.value ? undefined : query('date_from') || period.value.date_from,
   date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
+  sort: sort.value,
+  dir: dir.value,
   limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
   offset: page.value * pageSize.value,
 }));
@@ -80,19 +93,19 @@ watch(() => route.query, () => {
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   {
     key: 'supplier_name', label: t('expense.list.supplier'), format: (_value, row) => row.supplier_name || row.file_name,
-    identity: { icon: () => 'ion:receipt-outline' },
+    identity: { icon: () => 'ion:receipt-outline' }, sortable: true,
   },
   { key: 'registry', label: t('expense.list.registry'), cell: 'registry', priority: 5, minWidth: '4.5rem' },
-  { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 6, minWidth: '7rem' },
-  { key: 'issue_date', label: t('expense.list.date'), cell: 'date', priority: 3, minWidth: '4.5rem' },
+  { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 6, minWidth: '7rem', sortable: true },
+  { key: 'issue_date', label: t('expense.list.date'), cell: 'date', priority: 3, minWidth: '4.5rem', sortable: true },
   { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 7, minWidth: '4.5rem' },
   { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 8, minWidth: '4.5rem' },
-  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', priority: 1, minWidth: '5.5rem' },
+  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', priority: 1, minWidth: '5.5rem', sortable: true },
   {
-    key: 'status', label: t('expense.list.status'), cell: 'status', priority: 2, minWidth: '6.5rem',
+    key: 'status', label: t('expense.list.status'), cell: 'status', priority: 2, minWidth: '6.5rem', sortable: true,
     filter: { type: 'select', options: ['reading', 'to_review', 'confirmed'].map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
   },
-  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, priority: 4, minWidth: '6rem' },
+  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, priority: 4, minWidth: '6rem', sortable: true },
 ]);
 
 const filterFields = computed<DataTableFilterField[]>(() => [
@@ -208,6 +221,8 @@ async function send(files: File[]): Promise<void> {
         :page="page"
         :page-size="pageSize"
         :max-window="PAGE_MAX"
+        :sort="sort"
+        :sort-dir="dir"
         :loading="!result && liveStatus === 'loading'"
         :error="liveStatus === 'error' ? error?.message : undefined"
         :columns="columns"
@@ -216,6 +231,7 @@ async function send(files: File[]): Promise<void> {
         :labels="{ loadError: $t('expense.list.loadError'), retry: $t('expense.live.retry') }"
         @page-change="page = $event; windowPages = 1"
         @load-more="windowPages += 1"
+        @sort-change="setSort"
         @page-size-change="pageSize = $event; page = 0"
         @row-click="open($event.id)"
         @action="onAction"

@@ -180,7 +180,7 @@ describe('SettingsPage: the number and the month', () => {
 describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
   it('lists every template by name with its state at Meta and its reason', async () => {
     const s = await setup();
-    expect(s.params(TEMPLATES)).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params(TEMPLATES)).toEqual([{ sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
     await s.result(TEMPLATES, PAGE);
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'whatsapp-inbox-templates', total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search template…');
@@ -254,12 +254,23 @@ describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
     }
   });
 
+  it('sorts the templates on the server by name, language, category or state', async () => {
+    const s = await setup();
+    const columns = s.prop<{ key: string; sortable?: boolean }[]>('columns');
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['name', 'language', 'category', 'status']);
+    s.table().vm.$emit('sortChange', { sort: 'status', dir: 'desc' });
+    await flush();
+    await s.reopen();
+    expect(s.params(TEMPLATES)).toEqual([{ sort: 'status', dir: 'desc', limit: 50, offset: 0 }]);
+    expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['status', 'desc']);
+  });
+
   it('a search goes to the server; empty says where templates are made', async () => {
     const s = await setup();
     s.table().vm.$emit('update:search', 'record');
     await flush();
     await s.reopen();
-    expect(s.params(TEMPLATES)).toEqual([{ search: 'record', limit: 50, offset: 0 }]);
+    expect(s.params(TEMPLATES)).toEqual([{ search: 'record', sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
     const empty = await setup();
     await empty.result(TEMPLATES, { rows: [], total: 0, limit: 50, offset: 0 });
     expect(empty.wrapper.findComponent(EmptyState).props()).toMatchObject({

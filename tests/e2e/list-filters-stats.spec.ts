@@ -84,7 +84,7 @@ test('status filter on the server and the «Updated» column painted by the shar
 
     // «Done»: the subscription is reopened with `status: done`; only the two done items come back.
     await filterBy(page, 'Done');
-    await expect.poll(() => listParams(opened)).toEqual({ search: prefix, status: 'done', limit: 50, offset: 0 });
+    await expect.poll(() => listParams(opened)).toEqual({ search: prefix, status: 'done', sort: 'updated_at', dir: 'desc', limit: 50, offset: 0 });
     await expect.poll(() => sortedNames(page)).toEqual([...seeded.done].sort());
     const doneNames = await rowNames(page);
     const doneBadges = await shown(page).locator('[data-testid=demo-item-status]').allInnerTexts();
@@ -96,7 +96,7 @@ test('status filter on the server and the «Updated» column painted by the shar
     await expect.poll(() => sortedNames(page)).toEqual([...seeded.open].sort());
     const openNames = await rowNames(page);
     await filterBy(page, 'All');
-    await expect.poll(() => listParams(opened)).toEqual({ search: prefix, limit: 50, offset: 0 });
+    await expect.poll(() => listParams(opened)).toEqual({ search: prefix, sort: 'updated_at', dir: 'desc', limit: 50, offset: 0 });
     await expect(rows(page)).toHaveCount(4);
 
     // «Updated»: the header, and every cell is the shared formatter's text for the server's value,

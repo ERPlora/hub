@@ -241,6 +241,38 @@ def test_a_failed_event_is_said_in_the_persons_language():
     assert (item["label"], item["name"]) == ("Se cierra una caja", "cash_register.session.closed")
 
 
+def test_the_reason_a_failed_event_gave_up_is_said_in_the_persons_language():
+    """The reason the relay kept for a business refusal is read in the viewer's language, not the worker's English."""
+    from apps.invoice.services.issuer import ISSUER_MISSING
+    from base import relay
+    from base.services import relay_runs
+    from live.errors import Conflict
+
+    now = timezone.now()
+    event(taken=False)
+    relay_runs.relay_take_events(now, listeners=lambda _: ["invoice"], limit=10, max_depth=relay.MAX_EVENT_DEPTH)
+
+    def refuse(app_label, outbox_event):
+        raise Conflict(str(ISSUER_MISSING), code="invoice.issuer_missing")
+
+    relay_runs.relay_deliver_next(
+        now,
+        deliver=refuse,
+        listeners=lambda _: [],
+        carried=relay.carried,
+        max_depth=relay.MAX_EVENT_DEPTH,
+        max_attempts=1,
+        backoff=relay.backoff,
+    )
+
+    [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
+
+    assert item["last_error"] == (
+        "Configura el emisor (la razón social, el NIF y el domicilio del negocio) en "
+        "Facturación → Emisor antes de emitir documentos."
+    )
+
+
 def test_one_failed_event_is_read_by_its_id_as_the_list_shows_it_and_only_this_hubs(hub_b):
     """``base.failed_event.detail``, what names a failed event on the assistant's card: this hub's and still failed;
     another hub's or one resent meanwhile is not there."""

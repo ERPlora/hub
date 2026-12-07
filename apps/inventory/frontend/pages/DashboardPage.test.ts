@@ -176,6 +176,17 @@ describe('DashboardPage', () => {
     expect(s.params('inventory.product.list_low_stock')).toEqual([{ sort: 'stock', limit: 5, offset: 5 }]);
   });
 
+  it('sorts the low stock list on the server by name, SKU, stock or threshold, the least stock first to begin with', async () => {
+    const s = await setup();
+    await s.lowStock(page(LOW.rows, 12, 5));
+    const columns = s.prop('columns') as { key: string; sortable?: boolean }[];
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['name', 'sku', 'stock', 'low_stock_threshold']);
+    expect([s.prop('sort'), s.prop('sortDir')]).toEqual(['stock', 'asc']);
+    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'desc' });
+    await flush();
+    expect(s.params('inventory.product.list_low_stock')).toEqual([{ sort: '-name', limit: 5, offset: 0 }]);
+  });
+
   it('without products in low stock says so', async () => {
     const s = await setup();
     await s.lowStock(page([], 0, 5));

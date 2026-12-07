@@ -52,7 +52,7 @@ Demo se abre desde **«Mis apps»**, arriba a la derecha, y tiene dos pantallas 
 La pestaña abre la lista «Elementos»: una tabla con Nombre, Estado («Abierto» / «Hecho»), Líneas (cuántas
 tiene) y Actualizado. Buscador «Buscar…» por nombre (sin distinguir mayúsculas); el embudo abre
 «Filtros», con el de estado («Todos», «Abierto», «Hecho»); 50 por página (se puede cambiar), del cambiado
-más recientemente al más antiguo. En el móvil es la misma tabla, con Nombre, Estado y Líneas (Actualizado se ve al
+más recientemente al más antiguo; las cuatro columnas ordenan la lista entera al tocar su cabecera. En el móvil es la misma tabla, con Nombre, Estado y Líneas (Actualizado se ve al
 abrir la fila con su flecha), y los siguientes llegan al llegar al final hasta 100 elementos y, con más, de página
 en página («Página anterior», «Página siguiente» y «1 / 3»). Botón
 **«Nuevo elemento»** solo para quien puede gestionar. Tocar una fila abre la ficha. Encima, las cifras
@@ -222,7 +222,7 @@ solo el elemento del id (hub#1272).
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Los elementos, con búsqueda por nombre, filtro de estado y páginas (hasta 100 por página) | ver | F01–F06 | `demo.item.list` |
+| Los elementos, con búsqueda por nombre, filtro de estado, orden y páginas (hasta 100 por página) | ver | F01–F06 | `demo.item.list` |
 | La ficha de un elemento con sus líneas | ver | F02–F06 | `demo.item.detail` |
 | Las cifras: total, abiertos, hechos y líneas | gestionar | F05 | `demo.item.stats` |
 | Cuántos elementos siguen abiertos (el contador de la campana) | ver | F05 | `demo.item.open_count` |

@@ -70,6 +70,7 @@ def combo_row(combo: Combo, group_count: int, urls: images.Urls) -> dict:
         "tax_category_name": tax.display_name if tax else None,
         "sort_order": combo.sort_order,
         "is_active": combo.is_active,
+        "is_published": combo.is_published,
         "group_count": group_count,
         "image": combo.image,
         "image_url": urls(combo.image),

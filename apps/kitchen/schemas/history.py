@@ -1,6 +1,7 @@
 """The History: what happened to each ticket, who did it and when."""
 
 import datetime as dt
+from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
@@ -19,6 +20,9 @@ class LogListIn(PageIn):
     )
     date_to: dt.date | None = Field(
         None, description="Up to this day (the business's), included."
+    )
+    sort: Literal["created_at", "-created_at", "action", "-action"] = Field(
+        "-created_at", description="Order; a leading '-' reverses it."
     )
 
 

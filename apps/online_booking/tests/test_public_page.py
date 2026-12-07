@@ -14,9 +14,9 @@ from apps.online_booking.models import Booking, Settings
 from apps.online_booking.schemas.public import PublicBookIn
 from base.models.business_logo import BusinessLogo
 from base.tenancy.context import use_hub
+from base.tenancy.tests.business import named
 from base.tests.test_public_door import B_HOST, TOKEN, book_here, door
 from config.api import api
-from control.models.hubs import Hub
 
 from .conftest import HUB_DB, A, B, booking_data, make_page, no_rule_of_hours, open_salon, public
 
@@ -56,10 +56,6 @@ LINK_OWNER_FIELDS = {"business_name", "logo_url"}
 SPAM = "https://cheap-pills.example"
 #: The business's logo, as Settings › Business keeps it (``base.models.business_logo``).
 LOGO = "0123456789abcdef.png"
-
-
-def named(scope, name: str) -> None:
-    assert Hub.objects.filter(slug=scope.key).update(name=name) == 1
 
 
 def test_the_page_names_its_business_and_links_the_privacy_policy(salon, settings):

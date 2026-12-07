@@ -6,6 +6,7 @@ import datetime as dt
 from uuid import UUID
 
 from django.db.models import Count, Q, QuerySet, Sum
+from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -33,6 +34,7 @@ from apps.tip.schemas import (
     TipRefIn,
 )
 from base.operations import answer_if_on, call
+from base.ordering import list_order
 from base.only_theirs import only_theirs
 from base.text_search import contains_text
 
@@ -69,6 +71,15 @@ def settings_row(settings: Settings) -> dict:
             for method in offered_methods()
         ],
     }
+
+
+#: What each column of the list sorts by: a person by their name in any case, the tips of nobody last; ties by when.
+TIP_ORDER = {
+    "created_at": ("created_at",),
+    "member_name": (Lower("member__first_name"), Lower("member__last_name"), "created_at"),
+    "amount": ("amount", "created_at"),
+    "status": ("status", "created_at"),
+}
 
 
 @operation(
@@ -249,7 +260,8 @@ def list_tips(ctx: OperationContext, params: TipListIn) -> dict:
         only_theirs()
         own = own_member_id(ctx)
         rows = rows.filter(member_id=own) if own is not None else rows.none()
-    rows = rows.order_by("-created_at", "id")
+    order = list_order(*TIP_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
+    rows = rows.order_by(*order)
     return {
         "rows": [tip_row(tip) for tip in rows[params.offset : params.offset + params.limit]],
         "total": rows.count(),

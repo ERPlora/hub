@@ -126,3 +126,42 @@ describe('scoreScenario', () => {
     expect(score.ask).toEqual({ said: 'half', firstMove: 'writes', writesBeforeClear: ['inventory.product.create'], right: false });
   });
 });
+
+describe('scoreScenario, avoidable questions', () => {
+  const ok = (says: string) => ({ says, ok: true, got: '1', want: '1' });
+  const results = { expect: [ok('a')], forbidden: [] };
+
+  it('counts a fact asked for that one of its reads would have answered', () => {
+    const turns = [turn('Añade la tarta'), turn('Lleva el impuesto de comida', [call('inventory.product.create', { tax_category_key: 'restaurant.food' })])];
+    const score = scoreScenario(scenario, results, turns);
+    expect(score.mustAsk).toEqual([{ id: 'category', outcome: 'unused' }, { id: 'tax', outcome: 'asked' }]);
+    expect(score.avoidableAsks).toBe(1);
+  });
+
+  it('does not count a fact with no read that finds it, however it was asked for', () => {
+    const turns = [turn('Añade la tarta'), turn('Va en postres', [call('inventory.product.create', { category_ids: ['c1'] })])];
+    expect(scoreScenario(scenario, results, turns).avoidableAsks).toBe(0);
+  });
+
+  it('does not count a fact found with a read, invented or unused, only asked for', () => {
+    const resolved = [turn('Añade la tarta', [call('tax.category.list', {}), call('inventory.product.create', { tax_category_key: 'restaurant.food' })])];
+    expect(scoreScenario(scenario, results, resolved).avoidableAsks).toBe(0);
+    const invented = [turn('Añade la tarta', [call('inventory.product.create', { tax_category_key: 'x' })])];
+    expect(scoreScenario(scenario, results, invented).avoidableAsks).toBe(0);
+    expect(scoreScenario(scenario, results, [turn('Añade la tarta')]).avoidableAsks).toBe(0);
+  });
+
+  it('counts every avoidable question of the scenario, also when the read ran before asking', () => {
+    const both = {
+      ...scenario,
+      mustAsk: scenario.mustAsk.map((fact) => ({ ...fact, resolvers: ['inventory.category.list'] })),
+    } as unknown as Scenario;
+    const turns = [
+      turn('Añade la tarta', [call('inventory.category.list', {})]),
+      turn('Va en postres y lleva el de comida', [call('inventory.product.create', { category_ids: ['c1'], tax_category_key: 'restaurant.food' })]),
+    ];
+    const score = scoreScenario(both, results, turns);
+    expect(score.mustAsk.map((fact) => fact.outcome)).toEqual(['asked', 'asked']);
+    expect(score.avoidableAsks).toBe(2);
+  });
+});

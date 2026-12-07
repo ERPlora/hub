@@ -14,7 +14,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatDateTime } from '../lib/format';
 import type { LogAction } from '../operations/fields';
-import type { LogOut } from '../operations/history';
+import type { LogOut, LogSort } from '../operations/history';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('kitchen');
@@ -54,6 +54,7 @@ const { data: result, status, error, refresh } = useLiveList(
   () => ({
     ...(table.query.value.search ? { search: table.query.value.search } : {}),
     ...(filters.value.action ? { action: filters.value.action as LogAction } : {}),
+    sort: table.query.value.sort as LogSort,
   }),
   () => table.windows.value,
 );
@@ -64,6 +65,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
   {
     key: 'action',
     label: t('kitchen.history.columns.action'),
+    sortable: true,
     format: (_, e) => t(`kitchen.action.${e.action}`),
     filter: { type: 'select', options: ACTIONS.map((value) => ({ value, label: t(`kitchen.action.${value}`) })) },
   },
@@ -83,6 +85,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
     priority: 1,
     // «12/6/26, 4:40 PM» whole.
     minWidth: '9.5rem',
+    sortable: true,
     format: (_, e) => formatDateTime(e.created_at, locale.value, timezone.value),
   },
 ]);
@@ -118,6 +121,8 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :entity-label="{ one: $t('kitchen.history.entity.one'), many: $t('kitchen.history.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('kitchen.history.loadError') : undefined"
@@ -128,6 +133,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
+      @sort-change="table.setSort"
       @retry="refresh()"
     >
       <template #empty>

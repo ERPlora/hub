@@ -158,7 +158,7 @@ test('phone: the same table keeps the name and what fits, and the end of the pag
     await page.screenshot({ path: shot('datatable--phone-load-more') });
     await scrollToEnd(page);
     // One live window from the first row: the subscription asks for 2 pages from offset 0.
-    await expect.poll(() => listParams(opened)).toEqual({ search: prefix, limit: 20, offset: 0 });
+    await expect.poll(() => listParams(opened)).toEqual({ search: prefix, sort: 'updated_at', dir: 'desc', limit: 20, offset: 0 });
     await page.waitForTimeout(1500);
     const afterLoadMore = await rowNames(page);
     const loadMoreLeft = await loadsMore(page);

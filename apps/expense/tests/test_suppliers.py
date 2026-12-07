@@ -26,6 +26,22 @@ def test_the_list_is_by_name_with_how_many_expenses_each_has():
     assert [row.id for row in run("expense.supplier.list", {"search": "a9575"}).rows] == [iberdrola.id]
 
 
+def test_the_list_sorts_by_name_tax_id_or_expenses_both_ways():
+    iberdrola = supplier()
+    kiosk = supplier("kiosk", "B1")
+    bar = supplier("Bar Pepe", "C2")
+    make_expense(supplier=bar)
+    make_expense(supplier=bar)
+    make_expense(supplier=kiosk)
+
+    def ids(**params) -> list:
+        return [row.id for row in run("expense.supplier.list", params).rows]
+
+    assert ids(sort="name", dir="desc") == [kiosk.id, iberdrola.id, bar.id]
+    assert ids(sort="tax_id", dir="asc") == [iberdrola.id, kiosk.id, bar.id]
+    assert ids(sort="expense_count", dir="desc") == [bar.id, kiosk.id, iberdrola.id]
+
+
 def test_one_supplier():
     iberdrola = supplier()
     got = run("expense.supplier.get", {"id": str(iberdrola.id)})

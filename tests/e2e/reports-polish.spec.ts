@@ -80,8 +80,10 @@ function createCalculatedReport(): string {
     'import json',
     'from django.utils import timezone',
     'from apps.reports.models import Report, Block',
-    'from base.models import HubUser',
-    'user = HubUser.objects.get(username="reports-e2e-owner")',
+    'from django.contrib.auth import get_user_model',
+    'from base.services.sessions import ensure_hub_user',
+    'user, _ = get_user_model().objects.get_or_create(username="reports-e2e-owner", defaults={"email": "reports@example.com", "first_name": "Reports"})',
+    'user = ensure_hub_user(user)',
     'report = Report.objects.create(title="Calculated today", saved_at=timezone.now(), saved_by=user, created_by=user, sources=[{"key":"sales","params":{}}], period="this_month")',
     'Block.objects.create(report=report, position=1, request="Sales today", sources=[{"key":"sales","params":{}}], status="done", outputs=[{"type":"figure","label":"Sales","value":10,"format":"number"}], calculated_at=timezone.now(), calculated_by=user)',
     'print(json.dumps(str(report.id)))',
@@ -163,9 +165,24 @@ async function askWithoutReloading(page: Page, size: Size, reportId: string): Pr
     says('The total is **€471.30**.'),
   );
   await page.evaluate(() => (document.documentElement.dataset.polish = 'not-reloaded'));
+  // The assistant's first round waits, as when the model takes its time to decide what to calculate.
+  let decided = () => {};
+  let deciding = true;
+  await page.route('**/api/assistant/turn', async (route) => {
+    if (!deciding) return route.fallback();
+    deciding = false;
+    await new Promise<void>((resolve) => (decided = resolve));
+    return route.fallback();
+  });
   await testid(page, 'notebook-question').locator('input').fill('Total sales');
   await testid(page, 'notebook-ask').click();
+  await expect(testid(page, 'notebook-writing'), 'the assistant waits before any block is calculated').toBeVisible();
+  await expect(testid(page, 'notebook-pending'), 'no block steps until its calculation starts').toHaveCount(0);
+  await testid(page, 'notebook-writing').scrollIntoViewIfNeeded();
+  await shot(page, '00-waiting', size.width);
+  decided();
   await expect(testid(page, 'notebook-pending')).toBeVisible();
+  await expect(testid(page, 'notebook-writing')).toHaveCount(0);
   await expect(page.locator('.notebook__bubble', { hasText: 'Total sales' }), 'the answer never repeats the question').toHaveCount(1);
   await expectComposerAtFoot(page, size, 'while the block is calculated');
   calculated();
