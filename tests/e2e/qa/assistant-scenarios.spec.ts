@@ -29,15 +29,15 @@ import { type BenchMeta, type BenchReport, hubRunMeta, parseUsage, USAGE_SQL } f
 import { type AttachedFile, attachmentFile, renderWith } from '../assistant-fixtures';
 import { goldenCommand, parseStepResults, runSteps, type StepsRun } from '../assistant-golden';
 import { ownName, renameSql, runBusinessName } from '../assistant-run-name';
+import { type Spent, sumSpent } from '../assistant-openrouter';
 import { askOwner, type Exchange, ownerChoice, type OwnerDeps } from '../assistant-owner';
 import { openPanelAtHome } from '../assistant-panel';
 import { notRunnable, SENT_SQL } from '../assistant-precheck';
 import { cleanUpRealProviders, converse, emptyMonth, run, saasSql, SECRETS, seedRealProviders, TURN_MS } from '../assistant-real';
 import { type Check, loadedScenarios, type Scenario, type ToolStep } from '../assistant-scenario';
-import { firstMove } from '../assistant-scenario-ask';
 import { datedScenario } from '../assistant-scenario-dates';
 import { type EndedBy, type ScenarioMeasured, scenarioRow, withScenario } from '../assistant-scenario-bench';
-import { classifyMove, type MoveKind, openingToClassify } from '../assistant-scenario-move';
+import { classifyOpening } from '../assistant-scenario-move';
 import { checked, type CheckResult, scoreScenario, type ScenarioTurn } from '../assistant-scenario-score';
 import { cardLine, scenarioTurn } from '../assistant-scenario-turn';
 import { answerChoice } from '../assistant-seed';
@@ -154,18 +154,10 @@ async function attach(page: Page, files: AttachedFile[]): Promise<void> {
   await expect(page.locator('[data-testid="assistant-file"]')).toHaveCount(files.length);
 }
 
-/** Tokens and cost of one model's answers, added up; an unknown cost stays unknown, never zero. */
-type Spend = { tokensIn: number; tokensOut: number; costUsd: number | null };
-const addSpend = (bucket: Spend, spent: Spend): void => {
-  bucket.tokensIn += spent.tokensIn;
-  bucket.tokensOut += spent.tokensOut;
-  bucket.costUsd = bucket.costUsd === null || spent.costUsd === null ? null : bucket.costUsd + spent.costUsd;
-};
-
 interface Talked {
   turns: ScenarioTurn[];
   endedBy: EndedBy;
-  owner: Spend;
+  owner: Spent;
   error: string | null;
 }
 
@@ -194,7 +186,7 @@ async function conversation(page: Page, scenario: Scenario, files: AttachedFile[
     } catch (error) {
       return { ...talked, endedBy: 'error', error: redact((error as Error).message, SECRETS) };
     }
-    addSpend(talked.owner, reply);
+    talked.owner = sumSpent(talked.owner, reply);
     if (reply.end) return { ...talked, endedBy: reply.end };
     message = reply.say ?? '';
   }
@@ -217,26 +209,16 @@ async function asked(browser: Browser, scenario: Scenario, files: AttachedFile[]
     await capture(page, `qa/${RUN}/${scenario.id}`).catch(() => undefined);
     const checks = checksOf(scenario, before);
     // The same owner model classifies the opening when the assistant did not write; its spend is the owner's.
-    const opening = openingToClassify(talked.turns, firstMove(talked.turns));
-    let moveKind: MoveKind | null = null;
-    let moveError: string | null = null;
-    if (opening) {
-      try {
-        const classified = await classifyMove(deps, opening.owner, opening.assistant);
-        moveKind = classified.kind;
-        addSpend(talked.owner, classified);
-      } catch (error) {
-        moveError = redact((error as Error).message, SECRETS);
-      }
-    }
+    const moved = await classifyOpening(deps, talked.turns);
+    talked.owner = sumSpent(talked.owner, moved.spent);
     const turns = talked.turns.map((turn, index) => {
       const errors = [...turn.errors];
-      if (index === 0 && moveError) errors.push(`first move: ${moveError}`);
+      if (index === 0 && moved.error) errors.push(`first move: ${redact(moved.error, SECRETS)}`);
       if (index === talked.turns.length - 1 && talked.error) errors.push(talked.error);
       return errors.length === turn.errors.length ? turn : { ...turn, errors };
     });
     const score = scoreScenario(scenario, checks, turns);
-    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage: parseUsage(saasSql(USAGE_SQL)), owner: talked.owner, moveKind };
+    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage: parseUsage(saasSql(USAGE_SQL)), owner: talked.owner, moveKind: moved.kind };
   } finally {
     // The scenario is measured by now: a context that cannot save its trace says so and loses nothing.
     await context.close().catch((error: Error) => console.warn(`${scenario.id}: the browser context did not close: ${error.message}`));

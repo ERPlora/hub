@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ownerChoice } from './assistant-owner';
-import { classifyMove, MOVE_KINDS, moveRequest, openingToClassify, parseMoveKind } from './assistant-scenario-move';
+import { classifyMove, classifyOpening, MOVE_KINDS, moveRequest, openingToClassify, parseMoveKind } from './assistant-scenario-move';
 import type { ScenarioTurn } from './assistant-scenario-score';
 
 const turn = (owner: string, assistant: string): ScenarioTurn => ({ owner, assistant, calls: [], cards: [], executed: [], errors: [] });
@@ -89,5 +89,40 @@ describe('openingToClassify', () => {
     expect(openingToClassify([opening], 'writes')).toBeNull();
     expect(openingToClassify([opening], null)).toBeNull();
     expect(openingToClassify([], 'asks')).toBeNull();
+  });
+});
+
+describe('classifyOpening', () => {
+  const nothing = { tokensIn: 0, tokensOut: 0, costUsd: 0 };
+
+  it('classifies an opening that asked and returns its kind and what it spent', async () => {
+    let calls = 0;
+    const fetcher = async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'asks_datum' } }], usage: { prompt_tokens: 8, completion_tokens: 1, cost: 0.0003 } }));
+    };
+    const got = await classifyOpening({ fetcher, choice, key: 'secret' }, [turn('Sube las bebidas', '¿Qué productos son las bebidas?')]);
+    expect(got).toEqual({ kind: 'asks_datum', spent: { tokensIn: 8, tokensOut: 1, costUsd: 0.0003 }, error: null });
+    expect(calls).toBe(1);
+  });
+
+  it('calls no model and returns no kind when the opening wrote', async () => {
+    let calls = 0;
+    const fetcher = async () => {
+      calls += 1;
+      return new Response('{}');
+    };
+    const wrote = { ...turn('Crea un producto', 'Hecho.'), cards: [{ operation: 'sale.product.create', title: 'Crear producto', risk: 'low', arguments: {}, fields: [] }] };
+    const got = await classifyOpening({ fetcher, choice, key: 'secret' }, [wrote]);
+    expect(got).toEqual({ kind: null, spent: nothing, error: null });
+    expect(calls).toBe(0);
+  });
+
+  it('records the error and no kind when the model fails, without throwing', async () => {
+    const fetcher = async () => new Response('{"error":{"message":"model not found"}}', { status: 404 });
+    const got = await classifyOpening({ fetcher, choice, key: 'secret' }, [turn('x', '¿Qué quieres hacer?')]);
+    expect(got.kind).toBeNull();
+    expect(got.error).toMatch(/404.*model not found/);
+    expect(got.spent).toEqual(nothing);
   });
 });

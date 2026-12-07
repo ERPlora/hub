@@ -4,7 +4,7 @@
 // nothing. The simulated owner and the first-move classifier both go through it.
 import { describe, expect, it } from 'vitest';
 
-import { added, askWithRetry, completion, type Completion } from './assistant-openrouter';
+import { added, askWithRetry, completion, type Completion, sumSpent } from './assistant-openrouter';
 import { neverAnswers } from './assistant-openrouter-helpers';
 
 const request = { url: 'https://openrouter.ai/api/v1/chat/completions', body: { model: 'm', messages: [] } };
@@ -26,7 +26,9 @@ describe('completion', () => {
 
   it('fails with the status and what the API said, never with the key', async () => {
     const fetcher = async () => new Response('{"error":{"message":"model not found"}}', { status: 404 });
-    await expect(completion({ fetcher, key: 'secret' }, request)).rejects.toThrow(/404.*model not found/);
+    const error = await completion({ fetcher, key: 'secret' }, request).then(() => null, (e: Error) => e);
+    expect(error?.message).toMatch(/404.*model not found/);
+    expect(error?.message).not.toContain('secret');
   });
 
   it('gives up on a model that does not answer, so a call never waits for ever', async () => {
@@ -46,6 +48,17 @@ describe('added', () => {
     expect(added({ tokensIn: 0, tokensOut: 0, costUsd: 0 }, answer('x', { prompt_tokens: 1 })).costUsd).toBeNull();
     expect(added({ tokensIn: 1, tokensOut: 1, costUsd: null }, answer('x', { cost: 0.5 })).costUsd).toBeNull();
     expect(added({ tokensIn: 1, tokensOut: 1, costUsd: 0.1 }, {})).toEqual({ tokensIn: 1, tokensOut: 1, costUsd: null });
+  });
+});
+
+describe('sumSpent', () => {
+  it('adds up the tokens and the cost of two spends', () => {
+    expect(sumSpent({ tokensIn: 5, tokensOut: 2, costUsd: 0.001 }, { tokensIn: 3, tokensOut: 1, costUsd: 0.002 })).toEqual({ tokensIn: 8, tokensOut: 3, costUsd: 0.003 });
+  });
+
+  it('keeps an unknown cost unknown, never zero, on either side', () => {
+    expect(sumSpent({ tokensIn: 1, tokensOut: 1, costUsd: null }, { tokensIn: 1, tokensOut: 1, costUsd: 0.5 }).costUsd).toBeNull();
+    expect(sumSpent({ tokensIn: 1, tokensOut: 1, costUsd: 0.5 }, { tokensIn: 1, tokensOut: 1, costUsd: null }).costUsd).toBeNull();
   });
 });
 
@@ -82,6 +95,20 @@ describe('askWithRetry', () => {
       return text;
     };
     await expect(askWithRetry(deps(fetcher), request, strict)).rejects.toThrow(/not a label/);
+    expect(calls).toBe(1);
+  });
+
+  it('does not ask again when a 200 answer carries an API error', async () => {
+    let calls = 0;
+    const fetcher = async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ error: { message: 'no credits' } }));
+    };
+    const strict = (got: Completion) => {
+      if (got.error) throw new Error(`the model failed: ${got.error.message}`);
+      return parse(got);
+    };
+    await expect(askWithRetry(deps(fetcher), request, strict)).rejects.toThrow(/no credits/);
     expect(calls).toBe(1);
   });
 });

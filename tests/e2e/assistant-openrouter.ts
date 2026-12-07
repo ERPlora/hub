@@ -41,12 +41,20 @@ export async function completion(deps: CallDeps, request: ModelRequest): Promise
   return JSON.parse(body) as Completion;
 }
 
-/** Adds an answer's tokens and cost to what was spent; an answer with no cost makes the total unknown, never zero. */
-export const added = (spent: Spent, answer: Completion): Spent => ({
-  tokensIn: spent.tokensIn + (answer.usage?.prompt_tokens ?? 0),
-  tokensOut: spent.tokensOut + (answer.usage?.completion_tokens ?? 0),
-  costUsd: spent.costUsd === null || typeof answer.usage?.cost !== 'number' ? null : spent.costUsd + answer.usage.cost,
+/** Adds up what two spends cost; an unknown cost on either side stays unknown, never zero. */
+export const sumSpent = (a: Spent, b: Spent): Spent => ({
+  tokensIn: a.tokensIn + b.tokensIn,
+  tokensOut: a.tokensOut + b.tokensOut,
+  costUsd: a.costUsd === null || b.costUsd === null ? null : a.costUsd + b.costUsd,
 });
+
+/** Adds an answer's tokens and cost to what was spent; an answer with no cost makes the total unknown, never zero. */
+export const added = (spent: Spent, answer: Completion): Spent =>
+  sumSpent(spent, {
+    tokensIn: answer.usage?.prompt_tokens ?? 0,
+    tokensOut: answer.usage?.completion_tokens ?? 0,
+    costUsd: typeof answer.usage?.cost === 'number' ? answer.usage.cost : null,
+  });
 
 /** Asks the model, once more if it says nothing; what both asks spent is counted. The parser reads the answer or
  *  refuses it, and a refusal is not asked again. */

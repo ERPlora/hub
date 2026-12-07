@@ -3,9 +3,9 @@
 // of these, with the least randomness the API allows. Only the opening of a move that did not write is classified; a
 // write needs no kind. Its tokens and cost are the owner model's, kept apart from the assistant's. Pure but for the
 // fetch it is given, so Vitest proves it (assistant-scenario-move.test.ts).
-import { askWithRetry, type Completion } from './assistant-openrouter.ts';
+import { askWithRetry, type Completion, type Spent } from './assistant-openrouter.ts';
 import type { OwnerChoice, OwnerDeps } from './assistant-owner.ts';
-import type { FirstMove } from './assistant-scenario-ask.ts';
+import { firstMove, type FirstMove } from './assistant-scenario-ask.ts';
 import type { ScenarioTurn } from './assistant-scenario-score.ts';
 
 export const MOVE_KINDS = ['asks_what', 'asks_datum', 'refuses', 'other'] as const;
@@ -69,4 +69,18 @@ export function openingToClassify(turns: ScenarioTurn[], move: FirstMove | null)
   const [opening] = turns;
   if (!opening || move === null || move === 'writes') return null;
   return { owner: opening.owner, assistant: opening.assistant };
+}
+
+/** Classifies the opening when the first move did not write, never throwing: its kind and what it spent, or the error
+ *  message when the model fails. A write needs no kind and calls no model. The caller redacts the error and adds the spend. */
+export async function classifyOpening(deps: OwnerDeps, turns: ScenarioTurn[]): Promise<{ kind: MoveKind | null; spent: Spent; error: string | null }> {
+  const nothing: Spent = { tokensIn: 0, tokensOut: 0, costUsd: 0 };
+  const opening = openingToClassify(turns, firstMove(turns));
+  if (!opening) return { kind: null, spent: nothing, error: null };
+  try {
+    const classified = await classifyMove(deps, opening.owner, opening.assistant);
+    return { kind: classified.kind, spent: { tokensIn: classified.tokensIn, tokensOut: classified.tokensOut, costUsd: classified.costUsd }, error: null };
+  } catch (error) {
+    return { kind: null, spent: nothing, error: (error as Error).message };
+  }
 }
