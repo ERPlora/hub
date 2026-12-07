@@ -416,7 +416,7 @@ Sale: la cita cancelada o movida, su línea «Lo pidió la clienta» y el aviso
 `appointment.appointment.cancelled` o `appointment.appointment.rescheduled`.
 Si falla: `appointment.customer_cancellation_disabled`, `appointment.cancellation_notice_required`,
 `appointment.too_soon`, `appointment.appointment_not_found` o `permission_denied`.
-Implicados: FLOW-F28, FLOW-F38
+Implicados: FLOW-F28, FLOW-F38, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F07 Empezar el servicio
 Estado: hecho

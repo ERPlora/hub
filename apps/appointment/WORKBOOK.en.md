@@ -421,7 +421,7 @@ charge it or void it there first.".
 Involved: none
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
-<!-- from WORKBOOK.md sha256:44bfc237a800 -->
+<!-- from WORKBOOK.md sha256:6575852814ab -->
 Status: done
 Actor: customer (through WhatsApp or online booking)
 Screen: none
@@ -444,7 +444,7 @@ Out: the cancelled or moved appointment, its "Requested by the customer" line an
 `appointment.appointment.cancelled` or `appointment.appointment.rescheduled` event.
 If it fails: `appointment.customer_cancellation_disabled`, `appointment.cancellation_notice_required`,
 `appointment.too_soon`, `appointment.appointment_not_found` or `permission_denied`.
-Involved: FLOW-F28, FLOW-F38
+Involved: FLOW-F28, FLOW-F38, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F07 Start the service
 <!-- from WORKBOOK.md sha256:4ef2c4db09df -->
