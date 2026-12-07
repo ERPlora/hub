@@ -1,8 +1,8 @@
-import { StatCard } from '@erplora/ui/components';
+import { InlineFeedback, StatCard } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { balance, expensePage } from '../__tests__/fixtures';
-import { mountExpense } from '../__tests__/mount-expense';
+import { errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
 import ExpenseStats from './ExpenseStats.vue';
 
 async function setup(locale: 'en' | 'es' = 'en') {
@@ -19,9 +19,19 @@ describe('ExpenseStats', () => {
     expect(mounted.wrapper.findAllComponents(StatCard).map((card) => card.props('loading'))).toEqual([true, true, true]);
   });
 
-  it('uses the compact three-column presentation on its own container', async () => {
+  it('is the main row of figures of its page: one row, each figure in its own colour', async () => {
     const mounted = await setup();
-    expect(mounted.wrapper.get('[data-testid="expense-stats"]').classes()).toContain('expense-stats--compact');
+    const cards = mounted.wrapper.findAllComponents(StatCard);
+    expect(mounted.wrapper.get('[data-testid="expense-stats"]').classes()).toContain('ep-stat-grid');
+    expect(cards.map((card) => [card.props('variant'), card.props('tone')])).toEqual([['live', 1], ['live', 2], ['live', 3]]);
+  });
+
+  it('says the app is not active instead of three failed figures', async () => {
+    const mounted = await setup();
+    mounted.net.lastStream().push(errorFrame(subId(mounted.client, 'expense.expense.list', { status: 'to_review', limit: 1, offset: 0 }), 'app_inactive'));
+    await flush();
+    expect(mounted.wrapper.findAllComponents(StatCard)).toHaveLength(0);
+    expect(mounted.wrapper.getComponent(InlineFeedback).props('heading')).toBe('This app is not active in this business');
   });
 
   it('shows three figures that link to their filtered list', async () => {
@@ -35,9 +45,9 @@ describe('ExpenseStats', () => {
       ['Expenses this month', '€1,000.00'],
     ]);
     expect(cards.map((card) => card.props('to'))).toEqual([
-      { path: '/expense', query: { status: 'to_review', period: 'all' } },
-      { path: '/expense', query: { status: 'confirmed', paid: 'false', period: 'all' } },
-      { path: '/expense', query: { status: 'confirmed', date_from: '2026-12-01', date_to: '2026-12-31' } },
+      { path: '/expense/expenses', query: { status: 'to_review', period: 'all' } },
+      { path: '/expense/expenses', query: { status: 'confirmed', paid: 'false', period: 'all' } },
+      { path: '/expense/expenses', query: { status: 'confirmed', date_from: '2026-12-01', date_to: '2026-12-31' } },
     ]);
   });
 

@@ -1,46 +1,30 @@
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { mountExpense } from '../__tests__/mount-expense';
-import BalanceReport from '../components/BalanceReport.vue';
+import { itPaintsTheTabsItsSessionOpens, mountExpense } from '../__tests__/mount-expense';
 import ExpenseList from '../components/ExpenseList.vue';
-import ExpenseTabs from '../components/ExpenseTabs.vue';
-import SupplierList from '../components/SupplierList.vue';
+import ExpenseStats from '../components/ExpenseStats.vue';
 import ExpensesPage from './ExpensesPage.vue';
 
-describe('ExpensesPage', () => {
-  it('frames the app with the three internal sections and no custom AppPage tab list', async () => {
-    const mounted = await mountExpense(ExpensesPage);
-    expect(mounted.wrapper.getComponent(AppPage).props('title')).toBe('Expenses');
-    expect(mounted.wrapper.getComponent(AppPage).props('tabs') ?? []).toEqual([]);
-    expect(mounted.wrapper.getComponent(ExpenseTabs).text()).toContain('Expenses');
-    expect(mounted.wrapper.getComponent(ExpenseTabs).text()).toContain('Suppliers');
-    expect(mounted.wrapper.getComponent(ExpenseTabs).text()).toContain('Balance');
-  });
+const open = (locale: 'en' | 'es' = 'en') => mountExpense(ExpensesPage, { path: '/expense/expenses', locale });
 
-  it('shows the expense list by default', async () => {
-    const mounted = await mountExpense(ExpensesPage);
+describe('ExpensesPage', () => {
+  itPaintsTheTabsItsSessionOpens(open, [
+    ['dashboard', 'Dashboard'],
+    ['expenses', 'Expenses'],
+    ['suppliers', 'Suppliers'],
+    ['balance', 'Balance'],
+  ]);
+
+  it('shows only the list of expenses, without the figures above it', async () => {
+    const mounted = await open();
     await mounted.live();
     expect(mounted.wrapper.findComponent(ExpenseList).exists()).toBe(true);
+    expect(mounted.wrapper.findComponent(ExpenseStats).exists()).toBe(false);
   });
 
-  it('opens suppliers from the address', async () => {
-    const mounted = await mountExpense(ExpensesPage, { path: '/expense?tab=suppliers' });
-    await mounted.live();
-    expect(mounted.wrapper.findComponent(SupplierList).exists()).toBe(true);
-    expect(mounted.wrapper.findComponent(ExpenseList).exists()).toBe(false);
-  });
-
-  it('opens the balance from the address', async () => {
-    const mounted = await mountExpense(ExpensesPage, { path: '/expense?tab=balance' });
-    await mounted.live();
-    expect(mounted.wrapper.findComponent(BalanceReport).exists()).toBe(true);
-    expect(mounted.wrapper.findComponent(ExpenseList).exists()).toBe(false);
-  });
-
-  it('speaks Spanish', async () => {
-    const mounted = await mountExpense(ExpensesPage, { locale: 'es' });
-    expect(mounted.wrapper.getComponent(AppPage).props('title')).toBe('Gastos');
-    expect(mounted.wrapper.getComponent(ExpenseTabs).text()).toContain('Proveedores');
+  it('frames the list with the app title, in English and in Spanish', async () => {
+    expect((await open()).wrapper.getComponent(AppPage).props('title')).toBe('Expenses');
+    expect((await open('es')).wrapper.getComponent(AppPage).props('title')).toBe('Gastos');
   });
 });

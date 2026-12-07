@@ -1,43 +1,34 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import type { RouteComponent, RouteRecordRaw } from 'vue-router';
+// The expense app's `routes.ts`: each tab of its menu → its page, and the review of one expense, all behind a session.
 import { describe, expect, it, vi } from 'vitest';
 
+import { menuPaths, namedPaths, routeChecks } from '../../../base/frontend/__tests__/app-routes';
 import routes from './routes';
 
+// The pages, stubbed: `routeChecks` checks which one each route loads (app-routes.ts says why).
+vi.mock('./pages/DashboardPage.vue', () => ({ default: { name: 'DashboardPage' } }));
 vi.mock('./pages/ExpensesPage.vue', () => ({ default: { name: 'ExpensesPage' } }));
+vi.mock('./pages/SuppliersPage.vue', () => ({ default: { name: 'SuppliersPage' } }));
+vi.mock('./pages/BalancePage.vue', () => ({ default: { name: 'BalancePage' } }));
 vi.mock('./pages/ExpenseDetailPage.vue', () => ({ default: { name: 'ExpenseDetailPage' } }));
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const TABS = ['/expense/dashboard', '/expense/expenses', '/expense/suppliers', '/expense/balance'];
 
-function route(path: string): RouteRecordRaw {
-  const found = routes.find((candidate) => candidate.path === path);
-  if (!found) throw new Error(`No route ${path}`);
-  return found;
-}
-
-async function load(path: string): Promise<RouteComponent> {
-  const loader = route(path).component as () => Promise<{ default: RouteComponent }>;
-  return (await loader()).default;
-}
-
-describe('expense routes', () => {
-  it('maps the single app entry and the expense detail behind a session', () => {
-    expect(routes.map((item) => [item.path, item.meta?.auth])).toEqual([
-      ['/expense', true],
+describe('expense routes.ts', () => {
+  it('maps the four tabs and the review of an expense, all behind a session', () => {
+    expect(routes.map((route) => [route.path, route.meta?.auth])).toEqual([
+      ...TABS.map((path) => [path, true]),
       ['/expense/expenses/:id', true],
     ]);
   });
 
-  it('loads each page on demand and passes the expense id as a prop', async () => {
-    expect(await load('/expense')).toEqual({ name: 'ExpensesPage' });
-    expect(await load('/expense/expenses/:id')).toEqual({ name: 'ExpenseDetailPage' });
-    expect(route('/expense/expenses/:id').props).toBe(true);
+  routeChecks(import.meta.url, routes, ['DashboardPage', 'ExpensesPage', 'SuppliersPage', 'BalancePage', 'ExpenseDetailPage']);
+
+  it('has a page for every entry of its menu, in its order, and every path apps.py names is one of them', () => {
+    expect(menuPaths('expense')).toEqual(TABS);
+    expect(namedPaths('expense')).toEqual(TABS);
   });
 
-  it('imports types only so the shell boot stays first', () => {
-    const source = readFileSync(join(HERE, 'routes.ts'), 'utf8');
-    expect([...source.matchAll(/^import\s+(?!type\b).*$/gm)]).toEqual([]);
+  it('passes the expense id to its review as a prop', () => {
+    expect(routes.find((route) => route.path === '/expense/expenses/:id')?.props).toBe(true);
   });
 });

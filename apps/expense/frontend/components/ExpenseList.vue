@@ -22,7 +22,6 @@ import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseStatus } from '../operations/expense';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
-import ExpenseStats from './ExpenseStats.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
 const PAGE_MAX = 100;
@@ -118,7 +117,7 @@ const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? 
 async function changeQuery(values: Record<string, string>, replaced = ['search', ...FILTER_KEYS]): Promise<void> {
   const queryNext = { ...route.query };
   for (const key of replaced) delete queryNext[key];
-  await router.replace({ path: '/expense', query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
+  await router.replace({ path: '/expense/expenses', query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
 }
 
 function selectPeriod(selection: ExpensePeriodSelection | null): void {
@@ -161,7 +160,6 @@ async function send(files: File[]): Promise<void> {
       {{ error?.message }}
     </InlineFeedback>
     <template v-else>
-      <ExpenseStats />
       <ExpensePeriodPicker
         class="expense-list__period"
         :period="everyDate ? ALL_DATES : period.period"

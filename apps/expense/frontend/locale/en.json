@@ -2,10 +2,7 @@
   "expense": {
     "title": "Expenses",
     "tabs": {
-      "label": "Expense sections",
-      "expenses": "Expenses",
-      "suppliers": "Suppliers",
-      "balance": "Balance"
+      "label": "Expense sections"
     },
     "detail": {
       "title": "Review expense"

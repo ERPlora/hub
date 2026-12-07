@@ -2,10 +2,7 @@
   "expense": {
     "title": "Gastos",
     "tabs": {
-      "label": "Secciones de Gastos",
-      "expenses": "Gastos",
-      "suppliers": "Proveedores",
-      "balance": "Balance"
+      "label": "Secciones de Gastos"
     },
     "detail": {
       "title": "Revisar gasto"
