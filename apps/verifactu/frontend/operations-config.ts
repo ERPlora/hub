@@ -1,6 +1,7 @@
 // What `verifactu.config.get` and the operations that change the configuration answer, from
-// apps/verifactu/schemas/config.py; written by hand as `operations.d.ts`.
-import type { CertificateKind, Environment, RepresentationOut, Route, WaitOut } from './operations';
+// apps/verifactu/schemas/config.py; written by hand as the modules of `./operations/`.
+import type { RepresentationOut } from './operations/authorisation';
+import type { CertificateKind, Environment, Route, WaitOut } from './operations/fields';
 
 export interface ConfigOut {
   environment: Environment;

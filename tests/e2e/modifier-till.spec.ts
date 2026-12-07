@@ -311,7 +311,7 @@ test('MODIFIER-F09: a product deleted in Inventory lets go of its groups once th
   await expect(row.locator(':scope > th, :scope > td').nth(4)).toHaveText('1');
   await row.locator(':scope > th').click();
   const sheet = page.locator('ion-modal[data-testid=modifier-sheet]');
-  const links = sheet.locator('[data-testid^=modifier-sheet-links-row-]');
+  const links = sheet.locator('[data-testid=modifier-sheet-links-row]');
   await expect(links).toHaveCount(1);
   await expect(links.first()).toContainText(burger.sku);
   await expect(sheet).not.toContainText(fries.sku);

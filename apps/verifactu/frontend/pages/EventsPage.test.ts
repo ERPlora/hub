@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { flush, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
-import type { EventOut } from '../operations';
+import type { EventOut } from '../operations/events';
 import EventsPage from './EventsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';

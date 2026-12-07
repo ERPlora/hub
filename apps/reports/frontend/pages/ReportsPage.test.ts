@@ -1,11 +1,16 @@
-import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+// Reports (REPORTS-F07): the saved reports in a server-side table — Report, Changed, Saved by, Blocks and Calculated —,
+// the most recently changed first, a page at a time, searched by title and sortable by title or change. A row opens
+// its notebook; Rename, Duplicate and Delete are its actions for whoever manages; «+» starts a new report.
+import { DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
+import type { Component } from 'vue';
 
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { errorFrame, flush, ionValue, mountReports, MANAGER, VIEWER } from '../__tests__/mount-reports';
-import { EMPTY_PAGE, PAGE, SOURCES } from '../__tests__/fixtures';
-import ReportCard from '../components/ReportCard.vue';
+import { EMPTY_PAGE, PAGE, reportRow, SOURCES } from '../__tests__/fixtures';
 import ReportsPage from './ReportsPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
@@ -14,91 +19,133 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
   useConfirm: () => ({ confirm: mocks.confirm }),
 }));
 
+const FIRST = { sort: '-updated_at', limit: 50, offset: 0 };
+
 async function setup(options: Parameters<typeof mountReports>[1] = {}) {
   const m = await mountReports(ReportsPage, options);
   const stream = await m.live();
-  return { ...m, stream };
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  return { ...m, stream, table, prop };
 }
 
-async function withCard(options: Parameters<typeof mountReports>[1] = {}) {
+async function withRow(options: Parameters<typeof mountReports>[1] = {}) {
   const m = await setup(options);
   await m.result(m.stream, 'reports.report.list', PAGE);
   return m;
 }
 
 describe('ReportsPage', () => {
-  it('follows the saved reports and shows their entity cards with author and calculation time', async () => {
+  it('lists the saved reports from the server, the most recently changed first, a page at a time', async () => {
     const m = await setup();
     expect(m.wrapper.getComponent(AppPage).props('title')).toBe('Reports');
-    expect(m.params('reports.report.list')).toEqual([{ limit: 50, offset: 0 }]);
-    expect(m.find('reports-loading').exists()).toBe(true);
-    await m.result(m.stream, 'reports.report.list', PAGE);
-    const card = m.wrapper.get('[data-report-id="r1"]');
-    expect(card.text()).toContain('November review');
-    expect(card.text()).toContain('2 blocks');
-    expect(card.text()).toContain('Ana');
-    expect(card.text()).toContain(formatMoment(PAGE.rows[0].calculated_at!, 'en')!.text);
-    expect(m.find('reports-loading').exists()).toBe(false);
+    expect(m.params('reports.report.list')).toEqual([FIRST]);
+    expect(m.prop('loading')).toBe(true);
+    await m.result(m.stream, 'reports.report.list', { ...PAGE, total: 120 });
+    expect([m.prop('serverSide'), m.prop('total'), m.prop('maxWindow'), m.prop('loading')]).toEqual([true, 120, 100, false]);
+    m.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(m.params('reports.report.list')).toEqual([{ ...FIRST, offset: 50 }]);
+  });
+
+  it('paints each report with when it changed, who saved it, its blocks and when its reader calculated it', async () => {
+    const m = await withRow();
+    expect(m.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Report', 'Changed', 'Saved by', 'Blocks', 'Calculated']);
+    const row = PAGE.rows[0];
+    expect(rowCells(m.wrapper, 'r1')).toEqual([
+      'November review',
+      formatMoment(row.updated_at, 'en')!.text,
+      'Ana',
+      '2',
+      formatMoment(row.calculated_at!, 'en')!.text,
+    ]);
+    await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...reportRow(), calculated_at: null }] }, 2);
+    expect(rowCells(m.wrapper, 'r1')[4]).toBe('Not calculated yet');
   });
 
   it('says only the time of a calculation made today, and the date of an earlier one', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-05T12:00:00Z') });
     try {
       const m = await setup();
-      const card = () => m.wrapper.get('[data-report-id="r1"]').text();
+      const calculated = () => rowCells(m.wrapper, 'r1')[4];
       await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...PAGE.rows[0], calculated_at: '2026-12-05T11:59:00Z' }] });
-      expect(card()).toMatch(/Calculated \d{1,2}:\d{2}\s?[AP]M/);
-      expect(card()).not.toContain('Dec');
-      await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...PAGE.rows[0], calculated_at: '2026-12-03T12:00:00Z' }] });
-      expect(card()).toContain('Calculated Dec 3');
-      expect(card()).not.toContain('2026');
+      expect(calculated()).toMatch(/^\d{1,2}:\d{2}\s?[AP]M$/);
+      await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...PAGE.rows[0], calculated_at: '2026-12-03T12:00:00Z' }] }, 2);
+      expect(calculated()).toContain('Dec 3');
+      expect(calculated()).not.toContain('2026');
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('opens a report from its card', async () => {
-    const m = await withCard();
-    await m.wrapper.get('[data-testid="report-open-r1"]').trigger('click');
+  it('on a phone, each report with when it changed; the rest waits under the row', async () => {
+    layOutPhone();
+    const m = await withRow();
+    expect(columnHeaders(m.wrapper)).toEqual(['Report', 'Changed']);
+    expect(await openRow(m.wrapper, 'r1')).toMatchObject({ 'Saved by': 'Ana', Blocks: '2' });
+  });
+
+  it('sorts on the server by the title or by when it changed, from the first page', async () => {
+    const m = await withRow();
+    expect(m.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key)).toEqual([
+      'title',
+      'updated_at',
+    ]);
+    expect([m.prop('sort'), m.prop('sortDir')]).toEqual(['updated_at', 'desc']);
+    m.table().vm.$emit('pageChange', 1);
+    m.table().vm.$emit('sortChange', { sort: 'title', dir: 'asc' });
+    await flush();
+    expect(m.params('reports.report.list')).toEqual([{ ...FIRST, sort: 'title' }]);
+  });
+
+  it('opens a report from its row', async () => {
+    const m = await withRow();
+    expect(m.prop('rowClickable')).toBe(true);
+    m.table().vm.$emit('rowClick', PAGE.rows[0]);
     await flush();
     expect(m.router.currentRoute.value.path).toBe('/reports/reports/r1');
   });
 
   it('searches by title on the server and distinguishes no results from no reports', async () => {
-    const m = await withCard();
-    await ionValue(m.find('reports-search').element, ' november ', 'ionInput');
+    const m = await withRow();
+    expect(m.prop('searchPlaceholder')).toBe('Search reports…');
+    m.table().vm.$emit('update:search', ' november ');
     await flush();
     expect(m.params('reports.report.list').at(-1)).toMatchObject({ search: 'november', offset: 0 });
-    await m.result(m.net.lastStream(), 'reports.report.list', EMPTY_PAGE, 1, { search: 'november', limit: 50, offset: 0 });
+    await m.result(m.net.lastStream(), 'reports.report.list', EMPTY_PAGE, 1, { ...FIRST, search: 'november' });
     expect(m.wrapper.getComponent(EmptyState).props('heading')).toBe('No results');
-    await ionValue(m.find('reports-search').element, '', 'ionInput');
-    await m.result(m.net.lastStream(), 'reports.report.list', EMPTY_PAGE, 1, { limit: 50, offset: 0 });
+    m.table().vm.$emit('update:search', '');
+    await flush();
+    await m.result(m.net.lastStream(), 'reports.report.list', EMPTY_PAGE, 1, FIRST);
     expect(m.wrapper.getComponent(EmptyState).props('heading')).toBe('No reports yet');
   });
 
-  it('offers New report only in the empty state when there are no reports', async () => {
+  it('offers New report as the table’s «+», and only in the empty state when there are no reports', async () => {
     const m = await setup();
     await m.result(m.stream, 'reports.report.list', EMPTY_PAGE);
-    expect(m.find('reports-new').exists()).toBe(false);
+    expect(m.prop('hideToolbarWhenEmpty')).toBe(true);
     expect(m.find('reports-empty-new').exists()).toBe(true);
-    await m.result(m.stream, 'reports.report.list', PAGE);
-    expect(m.find('reports-new').exists()).toBe(true);
+    await m.result(m.stream, 'reports.report.list', PAGE, 2);
+    expect([m.prop('addable'), m.prop<{ add: string }>('labels').add]).toEqual([true, 'New report']);
     expect(m.find('reports-empty-new').exists()).toBe(false);
   });
 
-  it('shows a load error with Retry and an inactive app without cards', async () => {
-    const m = await withCard();
+  it('shows a load error with Retry and an inactive app without the table', async () => {
+    const m = await withRow();
     const id = m.stream.subs.find((sub) => sub.op === 'reports.report.list')!.id;
     await m.setLocale('es');
     expect(m.wrapper.getComponent(AppPage).props('title')).toBe('Informes');
     m.net.lastStream().push(errorFrame(id, 'reports.down'));
     await flush();
-    expect(m.wrapper.getComponent(InlineFeedback).text()).toContain('msg reports.down');
-    await m.find('reports-retry').trigger('click');
+    const box = m.wrapper.find('.data-table__error');
+    expect(box.text().startsWith('No se han podido cargar los informes.')).toBe(true);
+    expect(box.find('.data-table__error-reason').text()).toBe('msg reports.down');
+    await m.find('reports-list-retry').trigger('click');
     m.net.lastStream().push(errorFrame(id, 'app_inactive'));
     await flush();
     expect(m.find('reports-inactive').exists()).toBe(true);
-    expect(m.wrapper.find('[data-report-id]').exists()).toBe(false);
+    expect(m.wrapper.getComponent(InlineFeedback).text()).toContain('msg app_inactive');
+    expect(m.table().exists()).toBe(false);
   });
 
   it('asks for the data of a new report and opens the unsaved notebook it creates', async () => {
@@ -115,9 +162,27 @@ describe('ReportsPage', () => {
     expect(m.router.currentRoute.value.path).toBe('/reports/reports/new-1');
   });
 
+  it('the table’s «+» starts a new report too', async () => {
+    const m = await withRow();
+    m.answerBy({ '/api/reports/sources': [200, { sources: SOURCES }] });
+    m.table().vm.$emit('add');
+    await flush();
+    expect(m.find('report-source-picker').exists()).toBe(true);
+  });
+
+  it('offers Rename, Duplicate and Delete as icons named for the report', async () => {
+    const m = await withRow();
+    expect(offeredRowActions(m.wrapper, 'r1')).toEqual(['rename', 'duplicate', 'delete']);
+    expect(m.prop<Array<{ id: string; label: string; icon?: string }>>('actions').map((a) => [a.id, a.label, Boolean(a.icon)])).toEqual([
+      ['rename', 'Rename', true],
+      ['duplicate', 'Duplicate', true],
+      ['delete', 'Delete', true],
+    ]);
+  });
+
   it('renames a report through its command', async () => {
-    const m = await withCard();
-    m.wrapper.getComponent(ReportCard).vm.$emit('rename', PAGE.rows[0]);
+    const m = await withRow();
+    await pressRowAction(m.wrapper, 'r1', 'rename');
     await flush();
     (m.wrapper.vm as unknown as { renameTitle: string }).renameTitle = 'Renamed';
     await flush();
@@ -128,26 +193,32 @@ describe('ReportsPage', () => {
   });
 
   it('duplicates a report through its command', async () => {
-    const m = await withCard();
+    const m = await withRow();
     m.answerBy({ '/api/reports/reports/duplicate': [201, { id: 'copy' }] });
-    m.wrapper.getComponent(ReportCard).vm.$emit('duplicate', PAGE.rows[0]);
+    await pressRowAction(m.wrapper, 'r1', 'duplicate');
     await flush();
     expect(m.sent().find((call) => call.path === '/api/reports/reports/duplicate')?.body).toEqual({ id: 'r1' });
   });
 
   it('asks before deleting a report and then deletes it', async () => {
-    const m = await withCard();
+    const m = await withRow();
     m.answerBy({ '/api/reports/reports/delete': [200, { id: 'r1' }] });
-    m.wrapper.getComponent(ReportCard).vm.$emit('delete', PAGE.rows[0]);
+    await pressRowAction(m.wrapper, 'r1', 'delete');
     await flush();
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ tone: 'danger' }));
     expect(m.sent().find((call) => call.path === '/api/reports/reports/delete')?.body).toEqual({ id: 'r1' });
   });
 
   it('offers management only with its permission', async () => {
-    const m = await withCard({ session: VIEWER });
-    expect(m.find('reports-new').exists()).toBe(false);
-    expect(m.wrapper.text()).not.toContain('Rename');
+    const m = await withRow({ session: VIEWER });
+    expect([m.prop('addable'), m.prop('actions')]).toEqual([false, []]);
+    expect(m.prop('rowClickable')).toBe(true);
     expect(MANAGER.permissions).toContain('reports.manage');
+  });
+
+  it('speaks Spanish', async () => {
+    const m = await withRow({ locale: 'es' });
+    expect(m.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Informe', 'Cambiado', 'Guardado por', 'Bloques', 'Calculado']);
+    expect(m.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Renombrar', 'Duplicar', 'Eliminar']);
   });
 });

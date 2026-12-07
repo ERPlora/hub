@@ -60,6 +60,7 @@ function tone(index: number): 1 | 2 | 3 | 4 | 5 | 6 {
       :chart="chart"
       :kind="drawn"
       :label="label"
+      :money="money"
     />
     <template v-for="(output, index) in (kind === 'table' ? chartTable : rest)">
       <div

@@ -144,7 +144,7 @@ def test_a_chart_of_a_series_takes_its_index_as_labels(show):
 
     assert show.outputs == [{
         "type": "chart", "kind": "line", "title": "Sales by day",
-        "labels": ["2026-11-01", "2026-11-02"], "values": [120.0, None],
+        "labels": ["2026-11-01", "2026-11-02"], "values": [120.0, None], "format": "number",
     }]
 
 
@@ -152,7 +152,7 @@ def test_a_chart_of_a_mapping_is_a_bar_chart_by_default(show):
     show.chart({"Coffee": np.int64(30), 2026: 4})
 
     assert show.outputs == [{"type": "chart", "kind": "bar", "title": "", "labels": ["Coffee", "2026"],
-                             "values": [30.0, 4.0]}]
+                             "values": [30.0, 4.0], "format": "number"}]
 
 
 def test_a_chart_of_another_kind_is_refused_naming_the_ones_there_are(show):
@@ -163,6 +163,23 @@ def test_a_chart_of_another_kind_is_refused_naming_the_ones_there_are(show):
 def test_a_chart_of_a_whole_table_asks_for_one_column(show):
     with pytest.raises(TypeError, match="Series"):
         show.chart(pd.DataFrame({"a": [1]}))
+
+
+def test_a_chart_carries_the_format_of_its_values(show):
+    show.chart({"Coffee": 19.8}, format="currency")
+    show.chart({"Tickets": 30})
+
+    assert show.outputs == [
+        {"type": "chart", "kind": "bar", "title": "", "labels": ["Coffee"], "values": [19.8], "format": "currency"},
+        {"type": "chart", "kind": "bar", "title": "", "labels": ["Tickets"], "values": [30.0], "format": "number"},
+    ]
+
+
+def test_a_chart_with_another_format_is_refused_naming_the_ones_there_are(show):
+    with pytest.raises(ValueError, match="currency, number, percent"):
+        show.chart({"a": 1}, format="money")
+
+    assert show.outputs == []
 
 
 def png_of(output: dict) -> bytes:

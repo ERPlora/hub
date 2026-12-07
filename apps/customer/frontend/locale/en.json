@@ -243,21 +243,30 @@
       "heading": "Purchases",
       "empty": "No purchases.",
       "loadError": "The purchases could not be loaded",
-      "filter": "Filter by status",
       "confirmed": "Paid",
       "voided": "Voided",
       "date": "Date",
       "amount": "Amount",
       "status": "Status",
-      "more": "Show more",
-      "refunded": "Refund"
+      "refunded": "Refund",
+      "entity": {
+        "one": "purchase",
+        "many": "purchases"
+      }
     },
     "orders": {
       "heading": "Linked orders",
       "empty": "No linked orders.",
       "loadError": "The orders could not be loaded",
       "order": "Order {id}",
-      "more": "Show more"
+      "columns": {
+        "order": "Order",
+        "linked": "Linked"
+      },
+      "entity": {
+        "one": "order",
+        "many": "orders"
+      }
     },
     "merge": {
       "title": "Merge a duplicate customer",

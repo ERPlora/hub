@@ -162,17 +162,18 @@ creado: elimina este paquete y crea uno nuevo.». Por fila: **Editar, Movimiento
 y ya no se pueden vender; los bonos ya vendidos se siguen pudiendo gastar y los encuentras filtrando
 Estado por Eliminado.»).
 
-Hojas que se abren encima, todas con **Cerrar**, «Cargando…» mientras llegan, su vacío, su error y
-**Cargar más** con «Se muestran {shown} de {total}» cuando hay más:
+Hojas que se abren encima, todas con **Cerrar** y una tabla por páginas, como las de las pantallas: lo que no cabe
+espera bajo la fila, que se abre con su flecha. «Cargando…» mientras llegan, su vacío y su error:
 
 - **Movimientos del bono**: cada sesión y cada ajuste de ese bono, de todas las clientas, el más
-  reciente primero, con su etiqueta (**Reservada**, **Entregada**, **Liberada**, **Caducada**,
-  **Devuelta**, **Cortesía**, **Corrección**), el servicio, la fecha, «Cliente: <nombre>», en una sesión
-  gastada diciendo quién la hizo «Profesional: <nombre>», quién y el motivo. Vacía: «Este bono aún no se ha
+  reciente primero, con Fecha, Movimiento (**Reservada**, **Entregada**, **Liberada**, **Caducada**,
+  **Devuelta**, **Cortesía**, **Corrección**), Detalle (el servicio de la sesión, o lo que movió el ajuste), Cliente,
+  Quién y por qué, Profesional (en una sesión gastada diciendo quién la hizo) y Venta. Vacía: «Este bono aún no se ha
   usado.».
-- **Bonos vendidos**: una fila por compra, con **Activo** o **Anulado**, la clienta, la fecha, el
-  importe, «2 usadas · quedan 3» («1 usada · queda 1»; o «· sin límite»), «Caduca el …» o «No caduca» y lo
-  regalado o corregido después; en una anulada, «Anulado por {who} el {when}» y el motivo. Botones
+- **Bonos vendidos**: una fila por compra, con Cliente, Estado (**Activo** o **Anulado**, y **Caducado** si lo
+  está), Sesiones («2 usadas · quedan 3»; «1 usada · queda 1»; o «· sin límite»), Vendido (la fecha), Importe,
+  Caducidad (la fecha o «No caduca»), Venta y Cambios (lo regalado o corregido después; en una anulada, «Anulado por
+  {who} el {when}» y el motivo). Se ordena por la fecha de venta o por el importe. Acciones de la fila
   **Gastar una sesión** (en un bono sin anular ni caducar y al que le queda alguna sesión, o sin límite),
   **Ajustar** y **Anular** cuando proceden y para quien puede.
   Vacía: «Nadie ha comprado este bono todavía.».
@@ -182,10 +183,9 @@ Hojas que se abren encima, todas con **Cerrar**, «Cargando…» mientras llegan
     el bono; con uno solo, ya elegido), **Profesional** (el equipo de Personal; «Quién la hizo: lo que vale la
     sesión cuenta en su producción en Ventas. Opcional.»), **Nota** y los botones **Cancelar** y **Gastar
     sesión**. Mientras comprueba el bono, «Comprobando el bono…».
-- **Bonos sin cliente**: los bonos vivos cuya ficha se eliminó o se anonimizó, con «Quedan {count}
-  sesiones» («Queda 1 sesión»), «Sin límite de sesiones» o «Agotado», el bono, el importe, «Cliente borrado el {when}»,
-  «Caducado» si lo está y «Referencia del cliente: <identificador>». Vacía: «Ningún bono se ha quedado
-  sin cliente.».
+- **Bonos sin cliente**: los bonos vivos cuya ficha se eliminó o se anonimizó, con Bono, Quedan («Quedan {count}
+  sesiones», «Queda 1 sesión», «Sin límite de sesiones» o «Agotado», y «Caducado» si lo está), Importe, Cliente
+  borrado (la fecha) y Referencia del cliente. Vacía: «Ningún bono se ha quedado sin cliente.».
 
 ### Ajustes
 Aquí decides lo que toma un servicio nuevo cuando no lo dices: su duración, su tiempo de margen y su categoría
@@ -573,10 +573,10 @@ Pantalla: Bonos y paquetes
 Pasos:
 1. En la fila del bono pulsa **Bonos vendidos** (de uno eliminado, con Estado en **Eliminado**).
 2. Sale una fila por compra, la más reciente primero.
-3. Una compra cobrada con su venta la dice por el número con que la nombra Ventas, «Venta:
-   20261124-0001». Quien no puede ver esa venta (Ventas apagada, o una venta que no es suya) ve la fila
+3. Una compra cobrada con su venta la dice en Venta por el número con que la nombra Ventas,
+   «20261124-0001». Quien no puede ver esa venta (Ventas apagada, o una venta que no es suya) ve la fila
    sin venta.
-4. **Cargar más** trae la siguiente página; **Cerrar** vuelve a la tabla.
+4. La tabla va por páginas; **Cerrar** vuelve a la lista de paquetes.
 Entra: las compras de ese bono y el nombre de cada clienta (Clientes); de una ficha eliminada, su
 identificador; el número de la venta de cada compra, de la lectura de la venta de Ventas.
 Sale: nada; solo lectura. **Gastar una sesión** (SERVICE-F21), **Ajustar** y **Anular** salen donde proceden
@@ -632,12 +632,12 @@ Actor: empleado, responsable, asistente
 Pantalla: Bonos y paquetes
 Pasos:
 1. En la fila del bono pulsa **Movimientos**.
-2. Sale cada sesión entregada y cada ajuste, el más reciente primero; **Cargar
-   más** trae los siguientes, cada movimiento una sola vez aunque varios lleven la misma hora.
-3. Una sesión gastada diciendo quién la hizo la nombra junto a la clienta, «Profesional: Ana
-   López»; si cambia su nombre en Personal, la fila lo dice al momento.
-4. Una sesión cobrada en el TPV dice su venta por el número con que la nombra Ventas, «Venta:
-   20261123-0003», también la devuelta, y la profesional de su línea (o la de la cuenta, si la línea no
+2. Sale cada sesión entregada y cada ajuste, el más reciente primero, por páginas, cada movimiento una sola vez
+   aunque varios lleven la misma hora.
+3. Una sesión gastada diciendo quién la hizo la nombra en Profesional, «Ana López»; si cambia su nombre en
+   Personal, la fila lo dice al momento.
+4. Una sesión cobrada en el TPV dice en Venta su venta por el número con que la nombra Ventas,
+   «20261123-0003», también la devuelta, y la profesional de su línea (o la de la cuenta, si la línea no
    dice ninguna), como cuenta Ventas lo que hizo cada una. Quien no puede ver esa venta (Ventas apagada,
    o una venta que no es suya) ve la fila sin venta.
 Entra: las sesiones y los ajustes de ese bono; el nombre de la profesional de cada sesión (Personal); el
@@ -1448,8 +1448,8 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
 - Listas en vivo con `useLiveList` (ventanas de 100 filas) y `useServerTable`; filtros por columna del
   `DataTable`; escrituras con `useCommand`; los selectores de listas largas (categoría, categoría
   fiscal, servicio, profesional) son `Combo` que buscan en el servidor.
-- Las hojas de un bono (Movimientos, Bonos vendidos, Bonos sin cliente) siguen su consulta en vivo y
-  crecen de 20 en 20 con **Cargar más**.
+- Las hojas de un bono (Movimientos, Bonos vendidos, Bonos sin cliente) son un `DataTable` en modo servidor dentro de
+  `SheetModal`, con `useServerTable` y `useLiveList` como las pantallas.
 
 ### Lo que la ventana de ayuda no enseña
 

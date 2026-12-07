@@ -58,7 +58,7 @@ const HINTS: Record<Language, [string, string]> = { en: ['From', 'To'], es: ['De
 const SIZES = [
   { label: '1440', width: 1440, height: 900 },
   { label: '834', width: 834, height: 1112 },
-  // A phone paints cards: every list folds its filters into the sheet behind the funnel.
+  // A phone: the filters open in the sheet behind the funnel, as at every size.
   { label: '390', width: 390, height: 844 },
 ] as const;
 

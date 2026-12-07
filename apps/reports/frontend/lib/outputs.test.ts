@@ -7,6 +7,7 @@ import {
   availableViews,
   CHART_ICONS,
   chartOf,
+  chartValueText,
   type ChartOutput,
   errorAction,
   figureText,
@@ -18,7 +19,7 @@ import {
   type TableOutput,
 } from './outputs';
 
-const CHART: ChartOutput = { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [10, null] };
+const CHART: ChartOutput = { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [10, null], format: 'number' };
 const FIGURE: Output = { type: 'figure', label: 'Sales', value: 10, format: 'number' };
 const TEXT: Output = { type: 'text', text: 'Sales are up.' };
 const TABLE: Output = { type: 'table', columns: ['Day'], rows: [['Mon']] };
@@ -51,6 +52,24 @@ describe('report outputs', () => {
     expect(availableViews({ ...block(), result: { ...block().result!, outputs: [CHART] } })).toEqual(['line', 'bar', 'list']);
     expect(chartOf({ ...block(), result: { ...block().result!, outputs: [CHART] } })).toEqual(CHART);
     expect(tableOfChart(CHART)).toEqual({ type: 'table', columns: ['Sales by day', 'Value'], rows: [['Mon', 10], ['Tue', null]] });
+  });
+
+  it('writes the values of a chart as a figure of its format is written', () => {
+    const money = { currency: 'EUR', decimals: 2 };
+    const write = chartValueText({ ...CHART, format: 'currency' }, 'es', money);
+    expect(write(19.8)).toBe('19,80\u00a0€');
+    expect(write(null)).toBe('—');
+    expect(chartValueText({ ...CHART, format: 'percent' }, 'en')(25)).toBe('25 %');
+    expect(chartValueText(CHART, 'en')(1234.5)).toBe('1,234.5');
+  });
+
+  it('keeps the format of a chart of amounts or percentages in the data table it is read as', () => {
+    const money = { currency: 'EUR', decimals: 2 };
+    const table = tableOfChart({ ...CHART, format: 'currency' });
+    expect(table.formats).toEqual({ Value: 'currency' });
+    expect(tableCells(table, 'es', money)[0][1]).toEqual({ text: '10,00\u00a0€', number: true });
+    expect(tableOfChart({ ...CHART, format: 'percent' }).formats).toEqual({ Value: 'percent' });
+    expect(tableOfChart(CHART).formats).toBeUndefined();
   });
 
   it('paints on the Home the first figure and the chart as the notebook draws it', () => {

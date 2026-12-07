@@ -4,7 +4,7 @@
 // place the app turns them into text (`Intl`). An amount typed in a filter is read by the platform, as every amount
 // filter of the Hub (`filterCents`, `amountFilterErrors`). No screen of the app writes a quantity: where
 // one is shown, it is the platform's `formatQuantity` of `@erplora/ui/components` (hub#974).
-import type { TransmitOut } from '../operations';
+import type { TransmitOut } from '../operations/records';
 
 export type { Money } from '../../../../base/frontend/lib/money';
 export { amountFilterErrors, filterCents, useBusinessMoney } from '../../../../base/frontend/lib/money';

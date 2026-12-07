@@ -40,7 +40,7 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
   y ponen bloques en Inicio, cada uno con los datos que su rol ve.
 - El **empleado** no ve Informes; el propietario se lo puede dar en su rol.
 - El **asistente** (por voz o por texto, con la sesión de quien habla) dice qué informes hay guardados: «¿qué informes
-  tengo?». Los gráficos se piden dentro del cuaderno, y los informes se renombran, duplican y eliminan desde su tarjeta.
+  tengo?». Los gráficos se piden dentro del cuaderno, y los informes se renombran, duplican y eliminan desde su fila.
 
 ## Referencia adoptada
 
@@ -64,13 +64,15 @@ los gráficos de barras y líneas y el resto como imagen. Los periodos relativos
 El menú **Informes** tiene una pantalla con los informes guardados; cada informe se abre en su cuaderno.
 
 ### Informes
-Aquí están los informes guardados del negocio, como tarjetas. Desde aquí empiezas uno nuevo o abres uno guardado.
+Aquí están los informes guardados del negocio, en una tabla. Desde aquí empiezas uno nuevo o abres uno guardado.
 
 #### Detalle
-Menú **Informes**. Cada tarjeta dice el nombre del informe, cuántos bloques tiene y quién lo guardó por última vez y
-cuándo (la hora si fue hoy, «Ayer», o la fecha, en el reloj del negocio), del cambiado más recientemente al más antiguo.
-Buscador «Buscar informe…» por nombre. Al tocar una tarjeta se abre su cuaderno. En cada tarjeta, el «⋮» con
-**Renombrar**, **Duplicar** y **Eliminar**. **Nuevo informe** es el botón con el «+».
+Menú **Informes**. Una tabla por páginas con Informe (su nombre), Cambiado (cuándo cambió por última vez), Guardado por
+(quién lo guardó por última vez), Bloques (cuántos tiene) y Calculado (cuándo lo calculó por última vez quien mira, o
+«Todavía no se ha calculado»); las fechas, la hora si fue hoy, «Ayer» o la fecha, en el reloj del negocio. Del cambiado
+más recientemente al más antiguo; se ordena también por nombre. Lo que no cabe espera bajo la fila, que se abre con su
+flecha. Buscador «Buscar informe…» por nombre. Al tocar una fila se abre su cuaderno. En cada fila, **Renombrar**,
+**Duplicar** y **Eliminar**. **Nuevo informe** es el botón con el «+».
 
 ### Cuaderno
 Aquí pides lo que quieres ver y lo vas dejando en bloques, uno debajo de otro. Arriba, el nombre del informe; abajo, la
@@ -101,7 +103,7 @@ cifra. Se calcula al abrir Inicio, con los permisos de quien mira, y al tocarlo 
 
 | Pantalla | Cargando | Vacío | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Informes | las tarjetas en carga | «Todavía no hay informes», con **Nuevo informe**; con búsqueda, «Sin resultados» | «No se han podido cargar los informes.» con **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de las tarjetas |
+| Informes | la tabla en carga | «Todavía no hay informes», con **Nuevo informe**; con búsqueda, «Sin resultados» | «No se han podido cargar los informes.» con **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la tabla |
 | Cuaderno | al abrir un informe, cada bloque con sus pasos; al pedir, el bloque nuevo con sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…»); mientras guarda, **Guardar** espera | las preguntas sugeridas sobre la caja | el de cada bloque, en el bloque (ver abajo); el de guardar o exportar, en un aviso efímero con su motivo | igual que Informes |
 | Bloque | sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…») | «No hay datos en este periodo.», con lo que se pidió | «No se ha podido calcular este bloque.» con **Reintentar**; «El cálculo ha tardado demasiado.» con **Pedir un cambio**; «Hay demasiados datos en las ventas para calcularlos de una vez: acorta el periodo o filtra más.» con **Pedir un cambio**; «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar** si el cálculo no está disponible; «Has usado los mensajes del asistente de tu plan este mes.» sin **Reintentar** | «No puedes ver las ventas: pide ese permiso a quien lleva el negocio.» o «Las ventas no están disponibles: su app está apagada.», sin cifras |
 | Panel de Inicio | el de cualquier panel | «Sin datos» | «No se pudo cargar» con **Reintentar** | no sale |
@@ -142,7 +144,8 @@ Pasos:
    mucho. Al pedir o cambiar un bloque, el cálculo lo prepara el asistente en el Hub, a partir de lo que se pidió, y se
    ajusta solo una vez si no sale a la primera.
 3. Recoge las piezas del resultado (la frase, las cifras, la tabla, el gráfico de líneas, de barras o la lista con
-   barras, la imagen o el fichero) y las guarda con el bloque, firmadas por quien lo calculó.
+   barras, la imagen o el fichero) y las guarda con el bloque, firmadas por quien lo calculó. La frase escribe sus
+   fechas y sus importes como el resto de la app, en el idioma del negocio («1 de diciembre de 2026», «1.234,50 €»).
 Entra: lo que se pidió del bloque, sus fuentes con sus filtros, el periodo del informe y la persona que pide o abre,
 con sus permisos.
 Sale: el último resultado del bloque, o por qué no se pudo calcular, dicho en llano; aviso `reports.block.calculated`.
@@ -170,8 +173,9 @@ Pasos:
 3. Aparece el bloque nuevo con sus pasos: «Consultando tus datos…», «Analizando los datos…» y «Preparando el
    resultado…». En la conversación, la respuesta del asistente sale cuando la tiene, sin repetir lo pedido.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
-   barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla,
-   los importes llevan la moneda del negocio y sus decimales y los porcentajes su signo, como las cifras.
+   barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla
+   y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
+   signo, como las cifras.
 5. Si el cálculo se ajustó solo, el bloque lo dice debajo: «Se ajustó el análisis para obtener este resultado.».
 6. Pide lo siguiente: cada petición añade un bloque debajo.
 Entra: lo que pide la persona y los datos que ella puede ver.
@@ -258,9 +262,9 @@ Vertical: todas
 Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla, para la lista
 Pantalla: Informes
 Pasos:
-1. Abre **Informes**: las tarjetas de los informes guardados, el cambiado más recientemente primero. Busca por nombre si
-   hay muchos.
-2. En el «⋮» de una tarjeta, **Renombrar** cambia el nombre.
+1. Abre **Informes**: la tabla de los informes guardados, el cambiado más recientemente primero, por páginas. Busca por
+   nombre si hay muchos.
+2. En la fila de un informe, **Renombrar** cambia el nombre.
 3. **Duplicar** crea «Copia de …» con los mismos bloques, ya guardada.
 4. **Eliminar** pide confirmación y lo borra con sus bloques.
 Entra: los informes del negocio.
@@ -276,7 +280,7 @@ Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Informes · Cuaderno
 Pasos:
-1. Toca la tarjeta del informe.
+1. Toca la fila del informe.
 2. Cada bloque se calcula de nuevo con los datos de ese momento, el periodo del informe y los permisos de quien abre,
    cada uno con sus pasos: un «este mes» es el mes de hoy.
 3. **Recalcular** (en la barra) los calcula todos otra vez cuando quiera.
@@ -322,9 +326,10 @@ Pasos:
 4. El Excel lleva una hoja de resumen con lo mismo que el PDF arriba (el nombre, el periodo, quién y cuándo) y, de cada
    bloque, lo que se pidió, sus frases y sus cifras; y una hoja por cada tabla, gráfico o imagen de un bloque, que se
    llama con el número del bloque y lo que se pidió.
-5. En el PDF, las cifras, los importes en la moneda del negocio (también los de las tablas) y las fechas van como se
-   escriben en el idioma de quien exporta; en el Excel van como números y fechas, que la hoja de cálculo enseña en su
-   idioma, y los importes y los porcentajes de una tabla con el formato de su moneda o de porcentaje, como las cifras.
+5. En el PDF, las cifras, los importes en la moneda del negocio (también los de las tablas y los valores de un
+   gráfico) y las fechas van como se escriben en el idioma de quien exporta; en el Excel van como números y fechas,
+   que la hoja de cálculo enseña en su idioma, y los importes y los porcentajes de una tabla o de los valores de un
+   gráfico con el formato de su moneda o de porcentaje, como las cifras.
 Entra: el informe y, de cada bloque, el último resultado que calculó quien exporta.
 Sale: el fichero descargado, con el nombre del informe («Informe sin nombre» si no se ha guardado). No gasta mensajes ni
 calcula nada.
@@ -488,7 +493,8 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.assistant.once`, la misma
   del paso «Pedírselo al asistente» de Automatizaciones): le da las instrucciones de cómo se escribe (`data`, `params`,
   `show.*`, sin red, un porcentaje es 21 para el 21 %, las columnas de importes y de porcentajes de una tabla
-  marcadas en `formats`, los textos, las cabeceras y los importes en el idioma del negocio), lo pedido, las fuentes
+  marcadas en `formats` y los valores de un gráfico en `format`, los textos, las cabeceras y los importes en el
+  idioma del negocio), lo pedido, las fuentes
   con sus columnas y sus filtros y, para un cambio, lo que el bloque calcula, su código y el cambio aparte, para que
   parta de ese código, conserve las fuentes, lo que calcula y el tipo de resultado, y aplique solo lo pedido. Un
   cambio lee siempre las fuentes del bloque, no las que mande el chat, y el bloque conserva su título salvo que la
@@ -530,7 +536,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   fichero. Lo que no es una de ellas no se pinta. Una cifra en porcentaje vale 21 para el 21 %, como los porcentajes
   del resto del Hub. Una tabla dice en `formats` qué columnas son importes o porcentajes, con los formatos de una
   cifra (`show.table(tabla, formats={"Importe": "currency"})`), y la pantalla, el PDF y el Excel las escriben como
-  esas cifras; el CSV deja el número tal cual. Una tabla deja fuera los números de fila que pandas deja al filtrar u
+  esas cifras; el CSV deja el número tal cual. Un gráfico dice en `format` qué son sus valores, con los formatos de
+  una cifra (`show.chart(serie, format="currency")`), y la pantalla, el PDF y el Excel los escriben como esas cifras.
+  Una tabla deja fuera los números de fila que pandas deja al filtrar u
   ordenar (un índice sin nombre
   de números enteros); otro índice, como el que deja una agrupación o las etiquetas de una serie, son sus primeras
   columnas.
@@ -573,7 +581,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   lo ofrece Automatizaciones, que ofrece todo lo que no pide una persona delante (`reports.block.record` guarda
   resultados y nunca debe correrlo una automatización). Renombrar, duplicar y eliminar no son herramientas: cuatro
   herramientas con «report» en el nombre sacaban de las diez primeras las de otras apps que también lo llevan (el
-  informe de una importación, el de comisiones o el de propinas), y desde la tarjeta del informe ya se hacen.
+  informe de una importación, el de comisiones o el de propinas), y desde la fila del informe ya se hacen.
 - Errores: 404 `not_found` («Este informe ya no existe.», «Este bloque ya no existe.», también para el cuaderno sin
   guardar de otra persona); 422 `invalid_payload` por campo (`title`, `period_to` con `invalid_period`, y
   `sources.<n>.params.<filtro>` con `invalid_filter` para un filtro que su lista no tiene, la paginación o el orden, o

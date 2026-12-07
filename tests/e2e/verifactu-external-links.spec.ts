@@ -90,7 +90,7 @@ const LINKS: ExternalLink[] = [
       await expect(row).toHaveCount(1);
       return row;
     },
-    // A row action: its button, or its entry inside «⋮» (a card's, on a phone).
+    // A row action: its button, or its entry inside the row's «⋮» when its buttons do not fit.
     tap: (page) => rowAction(page, 'verifactu-records', ticket.id, 'verify'),
     address: async () => ticket.qrUrl,
   },

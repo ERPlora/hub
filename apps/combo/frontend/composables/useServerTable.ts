@@ -1,6 +1,6 @@
 // The state of a server-side list (the tax app's, for the list of menus): search, sort, page and page
 // size are the server's. Anything that changes WHICH rows there are (a search, a filter, a sort, a page
-// size) starts again from the first page. On a phone «Load more» grows the rows from the first one; they
+// size) starts again from the first page. On a phone the end of the list grows the rows from the first one; they
 // are asked in WINDOWS of at most 100 (`MAX_LIMIT`: the server refuses a bigger `limit`), each its own
 // live subscription (`useLiveList`), so every row on screen stays live. A desk pages one page at a time.
 import { computed, type Ref, ref, watch } from 'vue';
@@ -46,7 +46,7 @@ export function useServerTable(options: ServerTableOptions) {
   /** 0-based, as the DataTable counts. */
   const page = ref(0);
   const pageSize = ref(options.pageSize ?? 50);
-  /** Pages the live window holds from `page` on: 1 on a desk; each «Load more» on a phone adds one. */
+  /** Pages the live window holds from `page` on: 1 on a desk; each end of the list reached on a phone adds one. */
   const windowPages = ref(1);
   const sort = ref(options.sort);
   const dir = ref<SortDir>(options.dir ?? 'asc');
