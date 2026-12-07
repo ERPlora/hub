@@ -1,4 +1,4 @@
-// Types of apps/cash_register/schemas/sessions.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/cash_register/schemas/sessions.py for the SDK; what they follow, in ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { EmptyIn, PageIn, SessionStatus, SortDir } from './fields';
 

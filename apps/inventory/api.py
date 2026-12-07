@@ -11,7 +11,13 @@ from ninja import Query, Router
 from ninja.decorators import decorate_view
 
 from apps.inventory import queries, services
-from apps.inventory.schemas.categories import CategoryFiltersIn, CategoryIn, CategoryListIn, CategoryPatchIn
+from apps.inventory.schemas.categories import (
+    CategoryFiltersIn,
+    CategoryIn,
+    CategoryListIn,
+    CategoryPatchIn,
+    CategoryReorderIn,
+)
 from apps.inventory.schemas.fields import CategoryRefIn, ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ProductImportIn
 from apps.inventory.schemas.movements import MovementListIn
@@ -143,6 +149,11 @@ async def category_update(request, data: CategoryPatchIn):
 @bind(router, "inventory.category.delete", "/inventory/categories/delete")
 async def category_delete(request, data: CategoryRefIn):
     return await run_operation(request, services.categories.delete_category, data)
+
+
+@bind(router, "inventory.category.reorder", "/inventory/categories/reorder")
+async def category_reorder(request, data: CategoryReorderIn):
+    return await run_operation(request, services.categories.reorder_categories, data)
 
 
 # Stock

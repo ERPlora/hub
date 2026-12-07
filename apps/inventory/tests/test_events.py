@@ -40,6 +40,7 @@ def test_the_events_of_the_workbook_and_the_ones_that_refresh_the_screens():
         "CATEGORY_CREATED": "inventory.category.created",
         "CATEGORY_UPDATED": "inventory.category.updated",
         "CATEGORY_DELETED": "inventory.category.deleted",
+        "CATEGORY_REORDERED": "inventory.category.reordered",
         "STOCK_CHANGED": "inventory.stock.changed",
         "STOCK_THRESHOLD_CROSSED": "inventory.stock.threshold_crossed",
         "CONFIG_UPDATED": "inventory.config.updated",
