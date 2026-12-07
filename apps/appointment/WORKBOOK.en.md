@@ -422,7 +422,7 @@ charge it or void it there first.".
 Involved: none
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
-<!-- from WORKBOOK.md sha256:a149ace107ae -->
+<!-- from WORKBOOK.md sha256:c7b9c2f8da29 -->
 Status: done
 Actor: customer (through WhatsApp or online booking)
 Screen: none
@@ -448,7 +448,7 @@ Out: the cancelled or moved appointment, its "Requested by the customer" line an
 `appointment.appointment.cancelled` or `appointment.appointment.rescheduled` event.
 If it fails: `appointment.customer_cancellation_disabled`, `appointment.cancellation_notice_required`,
 `appointment.too_soon`, `appointment.appointment_not_found` or `permission_denied`.
-Involved: FLOW-F28, FLOW-F38, APPOINTMENT-F30, WHATSAPP_INBOX-F39
+Involved: FLOW-F28, FLOW-F38, APPOINTMENT-F30, WHATSAPP_INBOX-F39, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F07 Start the service
 <!-- from WORKBOOK.md sha256:4ef2c4db09df -->
@@ -718,7 +718,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:d29d14d2d3ff -->
+<!-- from WORKBOOK.md sha256:46e46cd7f0b9 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -734,7 +734,7 @@ calendar has to end after it starts.". As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
 try.
-Involved: ONLINE_BOOKING-F13
+Involved: ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 See a customer's appointments on their card
 <!-- from WORKBOOK.md sha256:6d7d1097b46f -->

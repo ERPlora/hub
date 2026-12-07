@@ -116,7 +116,7 @@ Title "Booking page settings". Three blocks and a **Save** button:
 On saving: "Settings saved."; a refusal shows under its field ("Could not save").
 
 #### Booking page (the customer, no session)
-<!-- from WORKBOOK.md sha256:277c721e59aa -->
+<!-- from WORKBOOK.md sha256:8f346b6d16b2 -->
 Page `/p/<business>/book` at the business's address: anyone opens it, without signing in or seeing anything of the
 team's (no menu of theirs). At the top, the business's name, its logo (the business's, uploaded in Settings › Business, served
 from the business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
@@ -127,8 +127,10 @@ policy. With nothing to book online, only that notice shows, without the invitat
 appointment number, the confirmation message, **See my booking**, **Cancel the booking** and **Book another**. With
 another business's address, or this one's at another's, there is no page. The confirmation gives a clickable link to
 the full address of her booking, including the business's origin (`https://<business>.erplora.com/p/<business>/book/<link>`). Opening it shows the business's header—its name and its logo if it has one—and only her booking: number, services, day, time,
-professional and status, and she can cancel it with confirmation if the policy still allows it; one already cancelled
-or past its notice does not offer that action. An unknown link gives a clear notice, with no details or form.
+professional and status, and she can cancel it with confirmation if the policy still allows it, or change its time
+among the free times of her same services and professional, also with confirmation and under the same policy as
+cancelling; one already cancelled, completed, charged or past the cancellation notice does not offer those actions.
+An unknown link gives a clear notice, with no details or form.
 
 #### Booking preview (development only)
 <!-- from WORKBOOK.md sha256:4e5174848451 -->
@@ -140,13 +142,13 @@ both come back if the next try is refused too. A refusal that names no field sta
 cancellation policy of Appointments applies the same when the team tries a booking's link here.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:e76b7952ff4d -->
+<!-- from WORKBOOK.md sha256:637fbe9e4207 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" in the table; "Loading settings…" in Settings; "Loading the page…" on the booking page; "Loading your booking…" on the personal link. |
 | Empty | "No online bookings yet."; with filters, "No booking matches the search."; in Settings without services, "No services yet. Add them in Services."; on the booking page with nothing to book online, only "This business has nothing to book online right now.", without the form. |
-| Error | The table's notice with "Retry"; the refusal of a row action, in its confirmation or above the table; a refusal in Settings, under its field, without losing what was typed; on the booking page, "The page could not be loaded" with the reason ("This business does not take online bookings right now."), and a booking's refusal above **Book** and under its field. On the personal link, the loading reason with "Retry" when it can be repeated, and a cancellation refusal inside its confirmation. |
+| Error | The table's notice with "Retry"; the refusal of a row action, in its confirmation or above the table; a refusal in Settings, under its field, without losing what was typed; on the booking page, "The page could not be loaded" with the reason ("This business does not take online bookings right now."), and a booking's refusal above **Book** and under its field. On the personal link, the loading reason with "Retry" when it can be repeated, and a cancellation or time-change refusal inside its confirmation. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they get there another way, "You do not have permission". |
@@ -154,7 +156,7 @@ cancellation policy of Appointments applies the same when the team tries a booki
 Dates and times show on the business's clock and in the format of the language of whoever looks.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:7f6232bbe9cf -->
+<!-- from WORKBOOK.md sha256:51e8ad97901a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -171,6 +173,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F11 | The customer cancels her booking with her link | done |
 | ONLINE_BOOKING-F12 | Erase a customer's data (GDPR) | done |
 | ONLINE_BOOKING-F13 | Offer only times next to other appointments | not done — the setting and the customer's time filter are missing (hub#2868) |
+| ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
 <!-- from WORKBOOK.md sha256:a2fc9763cd4e -->
@@ -364,7 +367,7 @@ name, or at another business's address, opens no page.
 Involved: APPOINTMENT-F06
 
 ### ONLINE_BOOKING-F11 The customer cancels her booking with her link
-<!-- from WORKBOOK.md sha256:a47bd8223f11 -->
+<!-- from WORKBOOK.md sha256:023038c3814c -->
 Status: done
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
@@ -378,7 +381,7 @@ In: the link of a pending or confirmed booking, not charged.
 Out: `appointment.appointment.cancelled`.
 If it fails: "Online cancellation is not available. Please contact the business."; "This appointment can only
 be cancelled online 24 hours ahead…"; one already cancelled or completed, the reason from Appointments.
-Involved: APPOINTMENT-F06, APPOINTMENT-F19
+Involved: APPOINTMENT-F06, APPOINTMENT-F19, ONLINE_BOOKING-F14
 
 ### ONLINE_BOOKING-F12 Erase a customer's data (GDPR)
 <!-- from WORKBOOK.md sha256:e130a745b1b0 -->
@@ -425,6 +428,27 @@ Out: nothing of its own: the setting travels in the save of ONLINE_BOOKING-F07 a
 If it fails: if no time fits next to anything, the page shows the no-times state it already has; the front desk does
 not change. A refusal when saving the setting, under its field, as in ONLINE_BOOKING-F07 and APPOINTMENT-F19.
 Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
+
+### ONLINE_BOOKING-F14 The customer changes the time of her booking with her link
+<!-- from WORKBOOK.md sha256:8ff7b948c7f9 -->
+Status: not done — the link's public gate and the page's "Change the time" block are missing (hub#2867); the move with its rules already exists (APPOINTMENT-F06)
+Actor: customer (no session)
+Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
+itself; in development, the preview)
+Steps:
+1. From her link she presses **Change the time** and picks a day and a free time of her same services and
+   professional, as when booking; the page shows whether she can still change the time and until when, the same
+   notice as for cancelling.
+2. She confirms the change with the number and the new day and time. The same policy as for cancelling applies
+   (ONLINE_BOOKING-F11): "Let the customer cancel her booking" and "Minimum notice to cancel"; the new time also
+   follows the move rules of Appointments (APPOINTMENT-F06), the same as a booking made by the customer. The
+   appointment keeps its number, its services and its status, and its history records "requested by the customer".
+In: the link of a pending or confirmed booking, not charged, that can still be cancelled (ONLINE_BOOKING-F11).
+Out: `appointment.appointment.rescheduled`.
+If it fails: one already cancelled, completed, charged or past the cancellation notice does not offer the action;
+if the notice passes while the page is open, or Appointments refuses the new time, the refusal shows inside its
+confirmation; a link that does not exist, the notice of F10.
+Involved: ONLINE_BOOKING-F11, APPOINTMENT-F06, APPOINTMENT-F19
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f2e7d520451 -->
