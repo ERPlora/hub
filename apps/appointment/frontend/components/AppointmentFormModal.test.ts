@@ -338,14 +338,16 @@ describe('AppointmentFormModal: Edit appointment', () => {
     ]);
   });
 
+  /** Whether the panel is still open, and the screen the router stands on. */
+  const panelAndScreen = (s: Awaited<ReturnType<typeof setup>>) => [s.wrapper.props('open'), s.router.currentRoute.value.path];
+
   it("the booked customer's name closes the panel and opens her card", async () => {
     const s = await setup({ appointment: BOOKED });
     const link = s.inDoc('appointment-customer-card-link');
     expect(link?.getAttribute('href')).toBe('/customer/customers/c9');
     expect(link?.textContent).toContain('Lucía Pérez');
     await click(link);
-    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
-    expect(s.router.currentRoute.value.path).toBe('/customer/customers/c9');
+    expect(panelAndScreen(s)).toEqual([false, '/customer/customers/c9']);
   });
 
   it('with something changed, her name asks first: «Keep editing» stays, «Discard changes» opens her card', async () => {
@@ -354,12 +356,10 @@ describe('AppointmentFormModal: Edit appointment', () => {
     await s.pick('time', '11:00');
     await click(s.inDoc('appointment-customer-card-link'));
     await answerUnsavedQuestion('keep');
-    expect(s.wrapper.props('open')).toBe(true);
-    expect(s.router.currentRoute.value.path).toBe('/appointment/agenda');
+    expect(panelAndScreen(s)).toEqual([true, '/appointment/agenda']);
     await click(s.inDoc('appointment-customer-card-link'));
     await answerUnsavedQuestion('discard');
-    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
-    expect(s.router.currentRoute.value.path).toBe('/customer/customers/c9');
+    expect(panelAndScreen(s)).toEqual([false, '/customer/customers/c9']);
   });
 
   it('notes with text come open; «Use the sum» shows for a length booked off the sum and sends the sum', async () => {
