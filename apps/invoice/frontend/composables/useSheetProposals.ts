@@ -5,7 +5,7 @@
 // block already on the sheet, with the change waiting over it (INVOICE-F42). Nothing of it is the document until
 // accepted, so proposing never saves nor changes it.
 import type { AssistantPageTool } from '@erplora/ui/components';
-import { computed, type Ref, shallowRef, watch } from 'vue';
+import { computed, type Ref, type ShallowRef, shallowRef, watch } from 'vue';
 
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { DraftLine } from '../components/lines';
@@ -15,7 +15,8 @@ import { type SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
 import { blockName, type BlockEdit, changeWaiting, type RowEdit } from '../lib/sheetProposalChanges';
 import { type Added, proposalReport, SHEET_PROPOSE } from '../lib/sheetProposalTool';
-import { overBlocks, overRows, type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withBlockEdit, withEdit, withRows } from '../lib/sheetProposals';
+import { overBlocks, overRows } from '../lib/sheetProposalPlaces';
+import { type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withBlockEdit, withEdit, withRows } from '../lib/sheetProposals';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
 export type RowsProposal = Extract<Proposal, { kind: 'rows' }>;
@@ -77,10 +78,41 @@ function nameOf(proposal: Proposal): string {
   return blockName(proposal);
 }
 
+/** What waits on a sheet whose page gives way to the page of the document it saved (a new quote, whose first «Save»
+ *  opens the saved one at its own address), with the rows and the blocks it was over, for that page to take. */
+let handed: { to: string; waiting: Proposal[]; lines: DraftLine[]; blocks: SheetBlock[]; last: number } | null = null;
+
+/** Where what waits stands as the sheet changes, and as its page gives way to the saved document's: a change over a row
+ *  or a block waits while it is on the sheet, also once «Save» loads the sheet again; taken off by hand, it takes its
+ *  change with it for good, so the model never hears of a change the person cannot see. `ids` numbers the proposals. */
+function useSheetPlaces(waiting: ShallowRef<Proposal[]>, target: Target, ids: { last: number }) {
+  const { lines } = target.lines;
+  watch(lines, (now, before) => (waiting.value = overRows(waiting.value, { before, now })), { flush: 'sync' });
+  watch(target.blocks, (now, before) => (waiting.value = overBlocks(waiting.value, { before, now })), { flush: 'sync' });
+
+  /** Leaves what waits for the page of the document `to`, which takes it once its sheet is loaded. */
+  function handTo(to: string): void {
+    handed = { to, waiting: waiting.value, lines: lines.value, blocks: target.blocks.value, last: ids.last };
+  }
+
+  /** Takes what was left for the page of `to`, each change over the row or the block in its place on the sheet loaded. */
+  function takeFrom(to: string): void {
+    if (handed?.to !== to) return;
+    const left = handed;
+    handed = null;
+    const placed = overRows(left.waiting, { before: left.lines, now: lines.value });
+    waiting.value = overBlocks(placed, { before: left.blocks, now: target.blocks.value });
+    ids.last = left.last;
+  }
+
+  return { handTo, takeFrom };
+}
+
 export function useSheetProposals(target: Target, options: Options) {
   const { lines, money } = target.lines;
   const waiting = shallowRef<Proposal[]>([]);
-  let last = 0;
+  const ids = { last: 0 };
+  const { handTo, takeFrom } = useSheetPlaces(waiting, target, ids);
 
   const rows = computed<WaitingRows[]>(() =>
     waiting.value
@@ -93,17 +125,12 @@ export function useSheetProposals(target: Target, options: Options) {
   const blockEdits = computed<BlockEdit[]>(() => waiting.value.filter((proposal): proposal is BlockEdit => proposal.kind === 'block-edit'));
   const count = computed(() => waiting.value.length);
 
-  // A change over a row or a block waits while it is on the sheet, also once «Save» loads the sheet again; taken off by
-  // hand, it takes its change with it for good, so the model never hears of a change the person cannot see.
-  watch(lines, (now, before) => (waiting.value = overRows(waiting.value, { before, now })), { flush: 'sync' });
-  watch(target.blocks, (now, before) => (waiting.value = overBlocks(waiting.value, { before, now })), { flush: 'sync' });
-
   /** Makes the changes `args` asks on what waits and on the sheet, then leaves `read` waiting (a customer in place of the one that
    *  waited), and says it all to the model; a change it cannot make leaves everything as it was. */
   function wait(args: Record<string, unknown>, read: ReturnType<typeof readProposal>, party: ProposedParty | null) {
     const { waiting: changed, changed: made, edits } = changeWaiting(args, waiting.value, sheetNow(target, options));
-    const added = addedOf(read, party, () => ++last);
-    const numbered = [...changed, ...edits].map((proposal) => (proposal.id ? proposal : { ...proposal, id: ++last }));
+    const added = addedOf(read, party, () => ++ids.last);
+    const numbered = [...changed, ...edits].map((proposal) => (proposal.id ? proposal : { ...proposal, id: ++ids.last }));
     const kept = party ? numbered.filter((proposal) => proposal.kind !== 'customer') : numbered;
     waiting.value = [...kept, ...added];
     return proposalReport({ added, changed: made, pending: waiting.value, lines: lines.value, money: money.value, locale: options.locale() });
@@ -136,7 +163,7 @@ export function useSheetProposals(target: Target, options: Options) {
 
   const tool: AssistantPageTool = { ...SHEET_PROPOSE, run: propose };
 
-  return { rows, blocks, customer, edits, blockEdits, count, accept, undo: drop, nameOf, tool };
+  return { rows, blocks, customer, edits, blockEdits, count, accept, undo: drop, nameOf, tool, handTo, takeFrom };
 }
 
 export type SheetProposals = ReturnType<typeof useSheetProposals>;

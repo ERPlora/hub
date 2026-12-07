@@ -118,21 +118,33 @@ describe('QuoteSheetPage and the assistant', () => {
     expect((s.find('sheet-block-1-body').element as HTMLTextAreaElement).value).toBe('Half now');
   });
 
-  it('a change over a row typed by hand on a new quote keeps waiting once «Save» creates it', async () => {
+  it('what waits on a new quote, changes over its rows and blocks among it, waits on the page of the quote its first «Save» creates', async () => {
     const s = await setup();
     await s.find('sheet-row-1-description').setValue('Work');
     await s.find('sheet-row-1-price').setValue('40');
-    proposeOnPage({ change: [{ row: 'Work', price: 50 }], rows: [{ description: 'Paint', price: 45 }] });
+    proposeOnPage({ blocks: [{ title: 'Terms', body: 'Half now' }] });
+    await flush();
+    await click(s.find('sheet-proposal-1-accept').element);
+    proposeOnPage({ change: [{ row: 'Work', price: 50 }, { block: 'Terms', body: 'All now' }], rows: [{ description: 'Paint', price: 45 }] });
     await flush();
     await s.find('sheet-customer-name').setValue('Bodas Mar');
-    s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft', customer_id: null, lines: [{ ...QUOTE.lines[0], description: 'Work', quantity: '1.000', unit_price: '4000.00', base_amount: 4000, tax_amount: 840, total_amount: 4840 }] }] });
+    const line = { ...QUOTE.lines[0], description: 'Work', quantity: '1.000', unit_price: '4000.00', base_amount: 4000, tax_amount: 840, total_amount: 4840 };
+    const created = { ...QUOTE, id: 'q9', status: 'draft' as const, customer_id: null, lines: [line], blocks: [{ kind: 'lines' as const, title: '', body: '' }, { kind: 'text' as const, title: 'Terms', body: 'Half now' }] };
+    s.answerBy({ [CREATE]: [200, created] });
     await click(s.find('quote-sheet-save').element);
     await flush();
-    expect([s.find('sheet-proposal-1').exists(), s.find('sheet-proposal-2').exists()]).toEqual([true, true]);
-    expect(s.text('sheet-totals-total')).toMatch(/€48\.40$/);
-    await click(s.find('sheet-proposal-2-accept').element);
+    const other = await setup('q1');
+    expect(other.find('sheet-proposal-2').exists()).toBe(false);
+    const saved = await setup('q9', { quote: created });
+    expect([2, 3, 4].map((id) => saved.find(`sheet-proposal-${id}`).exists())).toEqual([true, true, true]);
+    expect([saved.text('sheet-proposal-4-now-text'), saved.text('sheet-totals-total')]).toEqual(['All now', expect.stringMatching(/€48\.40$/)]);
+    await click(saved.find('sheet-proposal-3-accept').element);
     await flush();
-    expect(s.text('sheet-totals-total')).toMatch(/€60\.50$/);
+    expect(saved.text('sheet-totals-total')).toMatch(/€60\.50$/);
+    proposeOnPage({ rows: [{ description: 'Gloss', price: 10 }] });
+    await flush();
+    expect([saved.find('sheet-proposal-2').exists(), saved.find('sheet-proposal-5').exists()]).toEqual([true, true]);
+    expect((await setup('q9', { quote: created })).find('sheet-proposal-2').exists()).toBe(false);
   });
 
   it('proposes who a document is for as the card of Customers that is them, and «Save» keeps it with who it is addressed to', async () => {

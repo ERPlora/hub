@@ -230,49 +230,6 @@ export function withBlockEdit(list: readonly SheetBlock[], { was, now }: SheetBl
   return list.flatMap((block) => (block !== was ? [block] : now ? [now] : []));
 }
 
-/** The rows or the blocks of the sheet before and after it changed. */
-interface Moved<T> {
-  before: readonly T[];
-  now: readonly T[];
-}
-
-/** Where `was` stands once its list went from `before` to `now`: itself while it is there; when the sheet was loaded again
- *  (as after «Save»: as many, each in its place), the one now in its place if `same` says it is it; else nowhere. */
-function standing<T, U extends T>(was: U, { before, now }: Moved<T>, same: (there: T) => there is U): U | null {
-  if (now.includes(was)) return was;
-  const there = now.length === before.length ? now[before.indexOf(was)] : undefined;
-  return there !== undefined && same(there) ? there : null;
-}
-
-/** What a change gives (`now`), laid over `there`, the one a load of the sheet put in the place of `old`: what it does
- *  not change, its uid among it, is `there`’s. */
-function onto<T extends object>(now: T, old: T, there: T): T {
-  const kept = (key: keyof T) => (now[key] === old[key] ? there[key] : now[key]);
-  return Object.fromEntries((Object.keys(now) as (keyof T)[]).map((key) => [key, kept(key)])) as T;
-}
-
-/** `waiting` once the rows of the sheet went from `before` to `now`: each change over a row stays over it, or over the
- *  row a load of the sheet put in its place; one whose row was taken off goes with it. */
-export function overRows(waiting: readonly Proposal[], rows: Moved<DraftLine>): Proposal[] {
-  return waiting.flatMap((proposal): Proposal[] => {
-    if (proposal.kind !== 'edit') return [proposal];
-    const { kind, description } = proposal.was;
-    const was = standing(proposal.was, rows, (there): there is DraftLine => there.kind === kind && there.description.trim() === description.trim());
-    return was ? [{ ...proposal, was, now: proposal.now && onto(proposal.now, proposal.was, was) }] : [];
-  });
-}
-
-/** `waiting` once the blocks of the sheet went from `before` to `now`, as `overRows` does with the rows. */
-export function overBlocks(waiting: readonly Proposal[], blocks: Moved<SheetBlock>): Proposal[] {
-  return waiting.flatMap((proposal): Proposal[] => {
-    if (proposal.kind !== 'block-edit') return [proposal];
-    const { kind, title, body } = proposal.was;
-    const same = (there: SheetBlock): there is FreeSheetBlock => there.kind === kind && there.title.trim() === title.trim() && there.body.trim() === body.trim();
-    const was = standing(proposal.was, blocks, same);
-    return was ? [{ ...proposal, uid: was.uid, was, now: proposal.now && onto(proposal.now, proposal.was, was) }] : [];
-  });
-}
-
 /** Where a block goes: right above the table, right under the totals, or at the end. */
 export function blockAt(list: readonly SheetBlock[], place: BlockPlace): number {
   const mark = list.findIndex((block) => block.kind === 'lines');

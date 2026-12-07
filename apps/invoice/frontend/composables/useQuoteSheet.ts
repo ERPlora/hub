@@ -32,7 +32,6 @@ export function useQuoteSheet(id: () => string | undefined) {
   const quote = computed<QuoteOut | null>(() => live?.data.value ?? null);
   const draft = useQuoteDraft();
   const { issuer, brand, logo, figures, rateLabel } = useSheetPaper(draft.lines);
-  const actions = useQuoteSheetActions(draft, quote);
   const payment = () => {
     const details = issuer.value;
     if (!details) return '';
@@ -42,6 +41,7 @@ export function useQuoteSheet(id: () => string | undefined) {
   const sheet = useSheetBlocks({ blocks: draft.blocks, noteShown: draft.noteShown, notes: draft.notes }, { t, payment });
   const customer = { find: useCustomerMatch().find, take: draft.takeCustomer };
   const proposals = useSheetProposals({ lines: draft.lines, blocks: draft.blocks, customer }, { t, locale: () => locale.value, payment });
+  const actions = useQuoteSheetActions(draft, quote, proposals.handTo);
 
   if (!id()) draft.load(null);
   const templates = useSheetTemplates(draft, { fresh: !id(), own: () => quote.value?.template?.id, logo });
@@ -66,6 +66,7 @@ export function useQuoteSheet(id: () => string | undefined) {
     (doc, before) => {
       if (!doc || (before && draft.dirty.value)) return;
       draft.load(doc);
+      proposals.takeFrom(doc.id);
       void readCard(doc);
     },
     { immediate: true },

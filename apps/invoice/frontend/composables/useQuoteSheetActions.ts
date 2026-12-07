@@ -15,8 +15,11 @@ import { usePdfDownload } from './usePdfDownload';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useT } from './useT';
 
+/** What the sheet is told when its first «Save» makes the quote, before its page gives way to the saved quote's. */
+export type Created = (id: string) => void;
+
 /** «Save» and what a refusal leaves on the sheet. */
-function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
+function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>, created: Created) {
   const t = useT();
   const router = useRouter();
   const create = useCommand('invoice.quote.create');
@@ -55,7 +58,10 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
       const saved = doc ? await update.run({ quote_id: doc.id, ...body }) : await create.run(body);
       draft.load(saved);
       toastSuccess(t(doc ? 'invoice.quotes.form.saved' : 'invoice.quotes.form.created', { number: saved.number }));
-      if (!doc) void router.replace(`/invoice/quotes/${saved.id}`);
+      if (!doc) {
+        created(saved.id);
+        void router.replace(`/invoice/quotes/${saved.id}`);
+      }
       return saved;
     } catch (error) {
       refused(error, t('invoice.sheet.saveFailed'));
@@ -91,13 +97,13 @@ function useSheetPdf(quote: Readonly<Ref<QuoteOut | null | undefined>>, sheet: {
   return { pdf, preparing: file.preparing };
 }
 
-export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
+export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>, created: Created) {
   const t = useT();
   const { confirm } = useConfirm();
   const markSentCommand = useCommand('invoice.quote.mark_sent');
   const accept = useCommand('invoice.quote.accept');
   const reject = useCommand('invoice.quote.reject');
-  const sheet = useSheetSave(draft, quote);
+  const sheet = useSheetSave(draft, quote, created);
   const { busy, saved, refused } = sheet;
   const { pdf, preparing } = useSheetPdf(quote, sheet);
 

@@ -9,7 +9,8 @@
 // again. Through the stack's SaaS and its e2e provider (README «El asistente»), the page's call goes through the real
 // gateway, the round after it spends no message, and a price it cannot read proposes nothing. A change over a row
 // already on the sheet (INVOICE-F42), accepted or typed by hand, waits over it, the old one struck, and the total
-// changes only once it is accepted; one undone leaves the row on the sheet.
+// changes only once it is accepted; one undone leaves the row on the sheet. What waits on a new quote keeps waiting once
+// its first «Save» creates it and the page moves to the saved quote's address.
 // flow: INVOICE-F40, INVOICE-F36, INVOICE-F42
 import { writeFileSync } from 'node:fs';
 
@@ -25,6 +26,7 @@ import { chats, panelSpec } from './provider-helpers';
 import { cutFigures } from './sheet-figures';
 import { openAssistant } from './topbar';
 import { saveSessionForTheSweep } from './login';
+import { shown } from './page-on-view';
 
 const PAINT = { rows: [{ description: 'Pintura', price: 45 }] };
 
@@ -184,6 +186,25 @@ test('a change over a row already on the sheet waits over it until it is accepte
   await proposal(page, 2).locator('[data-testid=sheet-proposal-2-undo]').click();
   await expect(proposal(page, 2)).toHaveCount(0);
   await expect(sheet(page).locator('.sheet-row--item')).toHaveCount(1);
+  await expect(total(page)).toContainText(/60[.,]50/);
+});
+
+test('what waits on a new quote keeps waiting once its first «Save» creates it, at the saved quote’s address', async ({ page }) => {
+  const turn = playedTurn(page);
+  await newQuote(page);
+  await openAssistant(page);
+  turn.script.push(asks(call('p1', TOOL, { ...PAINT, blocks: [{ title: 'Nota', body: 'Dos manos' }], change: [{ row: 'Lijado', price: 50 }] })), says('Hecho.'));
+  await ask(page, 'sube el lijado a 50 €, añade una partida de pintura de 45 € y una nota: dos manos');
+  await closePanel(page);
+  await expect(sheet(page).locator('.sheet-proposal')).toHaveCount(3);
+  await sheet(page).locator('[data-testid=sheet-customer-name]').fill('Reformas Mar');
+  await shown(page).locator('[data-testid=quote-sheet-save]').click();
+  await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}$/);
+  await untilStill(page, 'the saved quote');
+  await expect(sheet(page).locator('.sheet-proposal')).toHaveCount(3);
+  await expect(proposal(page, 3)).toContainText('Lijado');
+  await expect(total(page)).toContainText(/54[.,]45/);
+  await proposal(page, 3).locator('[data-testid=sheet-proposal-3-accept]').click();
   await expect(total(page)).toContainText(/60[.,]50/);
 });
 

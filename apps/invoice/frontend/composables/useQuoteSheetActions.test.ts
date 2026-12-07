@@ -25,15 +25,16 @@ async function setup(quote: QuoteOut | null) {
   let draft!: QuoteDraft;
   let actions!: ReturnType<typeof useQuoteSheetActions>;
   const shown = shallowRef<QuoteOut | null>(quote);
+  const created = vi.fn<(id: string) => void>();
   const m = await mountComposable(() => {
     draft = useQuoteDraft();
-    actions = useQuoteSheetActions(draft, shown);
+    actions = useQuoteSheetActions(draft, shown, created);
   });
   await m.live();
   await m.result('base.business.get', business());
   await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
   draft.load(quote);
-  return { ...m, draft, actions, shown };
+  return { ...m, draft, actions, shown, created };
 }
 
 const fill = (draft: QuoteDraft) => {
@@ -60,6 +61,8 @@ describe('useQuoteSheetActions: Save', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Quote PRE-2026-000007 created');
     expect(s.draft.dirty.value).toBe(false);
     expect(mocks.replace).toHaveBeenCalledWith('/invoice/quotes/q7');
+    expect(s.created).toHaveBeenCalledWith('q7');
+    expect(s.created.mock.invocationCallOrder[0]).toBeLessThan(mocks.replace.mock.invocationCallOrder[0]);
   });
 
   it('changes a saved quote by its id, with its card', async () => {
@@ -69,7 +72,7 @@ describe('useQuoteSheetActions: Save', () => {
     await s.actions.save();
     expect(s.sent()[0].body).toMatchObject({ quote_id: 'q1', customer_id: 'c1', customer_contact: 'Coral Verde' });
     expect(toastSuccess).toHaveBeenCalledWith('Quote PRE-2026-000001 saved');
-    expect(mocks.replace).not.toHaveBeenCalled();
+    expect([mocks.replace.mock.calls, s.created.mock.calls]).toEqual([[], []]);
   });
 
   it('keeps what was written when it cannot save, says why with Retry and puts each refused field under its row', async () => {

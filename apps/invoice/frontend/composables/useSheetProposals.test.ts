@@ -265,6 +265,29 @@ describe('useSheetProposals', () => {
     expect(s.blocks.value).toEqual([{ uid: 5, kind: 'lines' }, { uid: 6, kind: 'text', title: 'Terms', body: 'All now' }]);
   });
 
+  it('a change keeps waiting, with its id, over its row or block while others are moved or added by hand', () => {
+    const s = setup();
+    s.run({ change: [{ row: 'Walls', quantity: 3 }, { block: 'Terms', body: 'All now' }] });
+    const [row, block] = [s.proposals.edits.value[0].id, s.proposals.blockEdits.value[0].id];
+    const [painting, walls, upkeep] = s.lines.value;
+    const [mark, terms] = s.blocks.value;
+    s.lines.value = [upkeep, painting, walls];
+    s.lines.value = [...s.lines.value, { uid: 4, kind: 'note', description: 'More', quantity: '', price: '', taxRate: '' }];
+    s.blocks.value = [terms, mark];
+    s.blocks.value = [...s.blocks.value, { uid: 3, kind: 'annex', title: '', body: 'Plan' }];
+    expect(s.proposals.edits.value.map((edit) => [edit.id, edit.was === walls])).toEqual([[row, true]]);
+    expect(s.proposals.blockEdits.value.map((edit) => [edit.id, edit.was === terms])).toEqual([[block, true]]);
+  });
+
+  it('rows proposed at the end of a section stay at its end once the sheet is loaded again after its rows were moved', () => {
+    const s = setup();
+    s.lines.value = [s.lines.value[2], s.lines.value[0], s.lines.value[1]];
+    s.run({ rows: [{ description: 'Paint', price: 45 }], section: 'Painting' });
+    s.lines.value = s.lines.value.map((line, index) => ({ ...line, uid: index + 1 }));
+    s.proposals.accept(s.proposals.rows.value[0].id);
+    expect(s.lines.value.map((line) => line.description)).toEqual(['Upkeep', 'Painting', 'Walls', 'Paint']);
+  });
+
   it('a sheet loaded again with something else in the place of its row or block, or with more or fewer of them, takes the change away', () => {
     const s = setup();
     const ask = () => s.run({ change: [{ row: 'Walls', quantity: 3 }, { block: 'Terms', body: 'All now' }] });
