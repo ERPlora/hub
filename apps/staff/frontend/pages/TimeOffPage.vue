@@ -116,22 +116,26 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     key: 'member_name',
     label: t('staff.timeOff.columns.member'),
     sortable: sortable.value,
-    priority: 'high',
     ...byColumn({ type: 'lookup', key: 'member_id', load: findMembers }),
   },
   {
     key: 'leave_type',
     label: t('staff.timeOff.columns.type'),
     sortable: sortable.value,
+    priority: 4,
+    minWidth: '8.5rem',
     format: (_, row) => t(`staff.leaveType.${row.leave_type}`),
     ...byColumn({ type: 'select', options: LEAVE_TYPES.map((value) => ({ value, label: t(`staff.leaveType.${value}`) })) }),
   },
-  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, format: (_, row) => when(row.start_date, row.start_time, row) },
-  { key: 'end_date', label: t('staff.timeOff.columns.to'), sortable: sortable.value, format: (_, row) => when(row.end_date, row.end_time, row) },
+  // Room for a part day's hour («12/10/2026 9:00 AM»).
+  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', format: (_, row) => when(row.start_date, row.start_time, row) },
+  { key: 'end_date', label: t('staff.timeOff.columns.to'), sortable: sortable.value, priority: 3, minWidth: '10.25rem', format: (_, row) => when(row.end_date, row.end_time, row) },
   {
     key: 'status',
     label: t('staff.timeOff.columns.status'),
     sortable: sortable.value,
+    priority: 1,
+    minWidth: '5.75rem',
     cell: 'status',
     format: (_, row) => t(`staff.requestStatus.${row.status}`),
     ...byColumn({ type: 'select', options: REQUEST_STATUSES.map((value) => ({ value, label: t(`staff.requestStatus.${value}`) })) }),
@@ -141,7 +145,8 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
         {
           key: 'reason',
           label: t('staff.timeOff.columns.reason'),
-          priority: 'low' as const,
+          priority: 5,
+          minWidth: '12rem',
           format: (_: unknown, row: TimeOffOut) => (row as TimeOffDetailOut).reason?.trim() || '—',
         },
       ]
@@ -270,7 +275,6 @@ function add(): void {
       fill
       server-side
       :searchable="view === 'all'"
-      :filterable="filtering"
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -278,9 +282,6 @@ function add(): void {
       :page-size="table.pageSize.value"
       :sort="sortable ? table.sort.value : undefined"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: TimeOffOut) => row.member_name"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('staff.timeOff.entity.one'), many: $t('staff.timeOff.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? error?.message : undefined"

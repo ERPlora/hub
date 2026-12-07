@@ -96,7 +96,8 @@ caja: «Sesión actual» y «Descuadres recientes» (CASH_REGISTER-F12; las mism
 los paneles del **Inicio**). Después, la tabla de
 sesiones, de la más reciente a la más antigua, 50 por página: Sesión, Abierta el, Estado («Abierta»,
 «Cerrada»), Apertura, Esperado, Contado, Diferencia. Buscador «Buscar sesión…» (por número), filtros
-(estado, número y los cuatro importes) y vista de tabla o tarjetas. Los importes «desde / hasta» se escriben
+(estado, número y los cuatro importes); si no cabe, lo que sale espera al abrir la fila: primero los importes y la
+fecha, y lo último, la diferencia y el estado. Los importes «desde / hasta» se escriben
 como en cualquier campo de importe del Hub y como en las demás listas (hub#1196: «1.000,50», «1,000.50»,
 «2 500», «12,50 €»; solo la diferencia lleva signo, «-5»); uno que no se puede leer no filtra y lo dice bajo
 su caja con las palabras del campo de importe («Esto no es un importe…», «Este importe no puede ser
@@ -146,7 +147,7 @@ invitaciones van a su coste: quien no ve los costes las ve «—». Con la app
 Propinas encendida, además, «Propinas en efectivo», «Propinas con tarjeta» y «Pago de Propinas», justo antes
 del Esperado (CASH_REGISTER-F18).
 En una sesión abierta Contado y Diferencia salen «—». Debajo, dos tablas, de lo más reciente a lo más
-antiguo, 50 por página y en tarjetas en el móvil: **Movimientos** (Cuándo, Tipo, Importe con su signo,
+antiguo, 50 por página; si no caben, se quedan el cuándo y el importe, y lo demás espera al abrir la fila: **Movimientos** (Cuándo, Tipo, Importe con su signo,
 Método, Concepto; el Tipo de una línea que apunta otra app es el nombre de esa app, «Propinas») y **Arqueos** (Cuándo, Tipo de arqueo, Total contado, Notas). Vacías: «Sin
 movimientos en esta sesión.» y «Sin arqueos en esta sesión.». El botón «Imprimir» saca el informe en
 papel: «Informe parcial (X)» si la sesión está abierta, «Cierre de caja (Z)» si está cerrada

@@ -38,12 +38,33 @@ const retry = useCommand('verifactu.contingency.retry');
 const outcome = shallowRef<{ tone: 'success' | 'warning' | 'danger'; text: string } | null>(null);
 
 const columns = computed<DataTableColumn<QueueRowOut>[]>(() => [
-  { key: 'invoice_number', label: t('verifactu.contingency.columns.invoice'), sortable: true, priority: 'high', width: 'minmax(9rem, 11rem)' },
-  { key: 'environment', label: t('verifactu.contingency.columns.environment'), width: 'minmax(7rem, 9rem)', format: (_, row) => t(`verifactu.env.${row.environment}`) },
-  { key: 'attempts', label: t('verifactu.contingency.columns.attempts'), sortable: true, align: 'right', width: 'minmax(5rem, 6rem)' },
-  { key: 'status', label: t('verifactu.contingency.columns.status'), sortable: true, cell: 'status', width: 'minmax(7rem, 10rem)', format: (_, row) => t(`verifactu.status.${row.status}`) },
-  { key: 'next_attempt_at', label: t('verifactu.contingency.columns.nextAttempt'), sortable: true, width: 'minmax(9rem, 11rem)', format: (_, row) => formatDateTime(row.next_attempt_at, locale.value) },
-  { key: 'last_error', label: t('verifactu.contingency.columns.lastError'), priority: 'low', width: 'minmax(10rem, 1fr)', format: (_, row) => row.last_error || '—' },
+  { key: 'invoice_number', label: t('verifactu.contingency.columns.invoice'), sortable: true },
+  {
+    key: 'environment',
+    label: t('verifactu.contingency.columns.environment'),
+    priority: 5,
+    minWidth: '7rem',
+    format: (_, row) => t(`verifactu.env.${row.environment}`),
+  },
+  { key: 'attempts', label: t('verifactu.contingency.columns.attempts'), sortable: true, align: 'right', priority: 3, minWidth: '5rem' },
+  {
+    key: 'status',
+    label: t('verifactu.contingency.columns.status'),
+    sortable: true,
+    cell: 'status',
+    priority: 1,
+    minWidth: '7rem',
+    format: (_, row) => t(`verifactu.status.${row.status}`),
+  },
+  {
+    key: 'next_attempt_at',
+    label: t('verifactu.contingency.columns.nextAttempt'),
+    sortable: true,
+    priority: 2,
+    minWidth: '9rem',
+    format: (_, row) => formatDateTime(row.next_attempt_at, locale.value),
+  },
+  { key: 'last_error', label: t('verifactu.contingency.columns.lastError'), priority: 4, minWidth: '10rem', format: (_, row) => row.last_error || '—' },
 ]);
 
 const actions = computed<DataTableAction<QueueRowOut>[]>(() => [
@@ -129,9 +150,6 @@ async function onAction({ actionId, row }: { actionId: string; row: QueueRowOut 
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: QueueRowOut) => row.invoice_number"
-      :card-icon="() => 'warning-outline'"
       :entity-label="{ one: $t('verifactu.contingency.entity.one'), many: $t('verifactu.contingency.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

@@ -5,12 +5,13 @@
 // decides nothing.
 import type { DataTableAction } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { WaitingOrderOut } from '../operations';
 import { flush, itFollowsTheListLive, type MountOptions, mountListPage, ORDER_VIEWER, STAFF, waitingRow } from '../__tests__/mount-online-order';
 import OrdersPage from './OrdersPage.vue';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm')).componentsConfirmingWith(original, confirm));
@@ -85,6 +86,26 @@ describe('OrdersPage: the list', () => {
   });
 
   itFollowsTheListLive(setup, { op: OP, testid: 'online-order-orders', rows: [FOUR], firstCell: 'Table 4 · Terrace' });
+
+  describe('a narrower list', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    // «Where» keeps the room of «Delivery · 12:30 PM»: the list gives up «Sent» before it cuts the hour.
+    it('keeps what was ordered beside where; the customer leaves first, then the total, then when it was sent', async () => {
+      layOutTables(620);
+      const s = await setup();
+      await s.show([FOUR, TEN]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order']);
+      expect(Object.keys(await openRow(s.wrapper, FOUR.id))).toEqual(['Customer', 'Total', 'Sent']);
+    });
+
+    it('on a tablet only the customer waits under the row', async () => {
+      layOutTables(786);
+      const s = await setup();
+      await s.show([FOUR, TEN]);
+      expect(columnHeaders(s.wrapper)).toEqual(['Where', 'Order', 'Total', 'Sent']);
+    });
+  });
 });
 
 describe('OrdersPage: deciding', () => {

@@ -1,4 +1,5 @@
 import { applySurface } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -18,6 +19,7 @@ import {
 } from '../__tests__/mount-base';
 import type { Person, Seats } from '../operations/people';
 import PeopleList from './PeopleList.vue';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 const MEMBERS_URL = 'http://localhost:8001/businesses/0199a1b2-0000-7000-8000-000000000001/members';
 const PLAN_URL = 'http://localhost:8001/store/plans?business=0199a1b2-0000-7000-8000-000000000001';
@@ -54,6 +56,7 @@ async function open(options: Parameters<typeof mountBase>[1] = {}) {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   applySurface('web');
   leaveInstalledApp();
   document.head.innerHTML = '';
@@ -80,6 +83,14 @@ describe('PeopleList', () => {
     expect(rows[1].find('[data-testid="people-status"]').text()).toBe('Activo');
     expect(rows[2].find('[data-testid="people-status"]').text()).toBe('Aún no ha entrado');
     expect(rows[2].text()).toContain('Encargado');
+  });
+
+  it('on a phone keeps each person and whether they entered; role and access open under the row', async () => {
+    layOutPhone();
+    const m = await open();
+    await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
+    expect(columnHeaders(m.wrapper)).toEqual(['User', 'Status']);
+    expect(await openRow(m.wrapper, 'saas:3')).toEqual({ Role: 'Employee', Access: 'Account + PIN + Badge' });
   });
 
   it('the places taken against the plan’s limit', async () => {

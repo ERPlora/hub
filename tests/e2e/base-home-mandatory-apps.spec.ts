@@ -11,6 +11,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { registerBusinessIn, registrationOf, type Registration } from './business';
+import { expectAppState } from './apps-switch-helpers';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
@@ -99,8 +100,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await step.locator(`[data-testid="setup-configure-${STEP}"]`).click();
       await expect(page).toHaveURL(/\/apps#all$/);
       await testid(page, 'apps-search').locator('input').fill('VeriFactu');
-      const verifactu = shown(page).locator('[data-testid="apps-row"][data-id="verifactu"]');
-      await expect(verifactu.locator('[data-testid="apps-state"]')).toContainText('Off');
+      await expectAppState(page, 'verifactu', 'Off');
       await snap(page, 'apps', width);
 
       await page.goto(`${A}/`);

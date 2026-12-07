@@ -17,6 +17,7 @@ import { capture } from './captures';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { approve, signedIn } from './flow-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { relay, workerAsks } from './provider-helpers';
 import { madridDay, reservationStatus } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
@@ -67,7 +68,9 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/flow/automations');
       await expect(shown(page).locator(`[data-testid="flow-recipe-${ANSWER}"]`)).toContainText('New version');
       const list = shown(page).locator('[data-testid=flow-list-section]');
-      await expect(list.locator(`[data-testid="flow-list-toggle-${flowId}"]`)).toBeVisible();
+      // Its switch, in the row or, on a phone, under it.
+      const row = list.locator(`[data-testid=flow-list-row][data-id="${flowId}"]`);
+      await expectInOpenedRow(page, row, (opened) => expect(opened.locator(`[data-testid="flow-list-toggle-${flowId}"]`).first()).toBeVisible(ONE_LOOK));
       await expect(shown(page).locator('[data-testid=flow-repairs]')).toHaveCount(0);
       await expect(shown(page).locator(`[data-testid="flow-repair-${ANSWER}"]`)).toHaveCount(0);
       await expect(shown(page).getByText('starts in more cases than it should')).toHaveCount(0);

@@ -23,6 +23,7 @@ import { localDay, pickDay } from './date-time-fields';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, shots, stamp } from './sale-helpers';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { CELL_VIEWPORTS, clippingAncestor, correctionCell, expectCorrectionBeside, openRecord, recordOf, type RecordOut } from './verifactu-records-helpers';
 
 const RUN = stamp();
@@ -191,7 +192,8 @@ test('VERIFACTU-F24: a rejection is listed «Pending correction» and, corrected
   await expect(view.locator('[data-testid=verifactu-records-filters-count]')).toHaveText('1');
   await expect(rejected).toBeVisible();
   await shots(page, 'VERIFACTU-F24-records-pending', async (p) => {
-    await expect(shown(p).locator(`[data-testid=verifactu-records-row][data-id="${record.id}"] [data-testid=verifactu-records-correction-pending]`)).toBeVisible();
+    const row = shown(p).locator(`[data-testid=verifactu-records-row][data-id="${record.id}"]`);
+    await expectInOpenedRow(p, row, (opened) => expect(opened.locator('[data-testid=verifactu-records-correction-pending]').first()).toBeVisible(ONE_LOOK));
   });
 
   // «Correct» from its record seals the correction; the rejection's page then links to it instead of what to do.
@@ -234,15 +236,17 @@ test('VERIFACTU-F24: a rejection is listed «Pending correction» and, corrected
   const layouts: string[] = [];
   for (const viewport of CELL_VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await expect(link).toBeVisible();
-    await link.scrollIntoViewIfNeeded();
-    const cell = await correctionCell(rejected);
+    // In the row or, where the status waits under it, in the opened row.
+    const shownLink = (await openedRow(page, rejected)).locator('[data-testid=verifactu-records-correction-corrected]').first();
+    await expect(shownLink).toBeVisible();
+    await shownLink.scrollIntoViewIfNeeded();
+    const cell = await correctionCell(page, rejected);
     recordMetrics(`hub-865-records-corrected-${viewport.label}`, cell);
     layouts.push(expectCorrectionBeside(cell, viewport.label));
     await capture(page, `VERIFACTU-F24-records-corrected-${viewport.label}`);
   }
-  // Both ways are measured: a narrow table cell stacks them (1440), a card and the wide cell put them side by side.
-  expect(layouts).toEqual(['stacked', 'side by side', 'side by side', 'side by side']);
+  // The column measures both pills and gives them their room: side by side at every width, under the row on a phone.
+  expect(layouts).toEqual(['side by side', 'side by side', 'side by side', 'side by side']);
   await page.setViewportSize({ width: 1440, height: 900 });
   // From the keyboard: Tab from its row reaches «Corrected», and Space opens the record that corrects it, as the click
   // and Enter do, never the rejected one of its row (which opens on Enter and Space).

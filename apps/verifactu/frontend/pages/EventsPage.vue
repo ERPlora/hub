@@ -46,7 +46,7 @@ const columns = computed<DataTableColumn<EventOut>[]>(() => [
     key: 'created_at',
     label: t('verifactu.events.columns.when'),
     sortable: true,
-    width: 'minmax(9rem, 11rem)',
+    minWidth: '12rem',
     format: (_, row) => formatDateTime(row.created_at, locale.value),
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
@@ -55,7 +55,8 @@ const columns = computed<DataTableColumn<EventOut>[]>(() => [
     label: t('verifactu.events.columns.severity'),
     sortable: true,
     cell: 'severity',
-    width: 'minmax(6rem, 8rem)',
+    priority: 1,
+    minWidth: '6rem',
     format: (_, row) => t(`verifactu.severity.${row.severity}`),
     filter: { type: 'select', options: SEVERITIES.map((value) => ({ value, label: t(`verifactu.severity.${value}`) })) },
   },
@@ -63,11 +64,12 @@ const columns = computed<DataTableColumn<EventOut>[]>(() => [
     key: 'kind',
     label: t('verifactu.events.columns.type'),
     sortable: true,
-    width: 'minmax(8rem, 11rem)',
+    priority: 2,
+    minWidth: '8rem',
     format: (_, row) => t(`verifactu.kind.${row.kind}`),
     filter: { type: 'select', options: EVENT_KINDS.map((value) => ({ value, label: t(`verifactu.kind.${value}`) })) },
   },
-  { key: 'message', label: t('verifactu.events.columns.message'), priority: 'high', width: 'minmax(14rem, 1fr)' },
+  { key: 'message', label: t('verifactu.events.columns.message'), priority: 3, minWidth: '14rem' },
 ]);
 
 function open(row: EventOut): void {
@@ -95,7 +97,6 @@ function open(row: EventOut): void {
       fill
       server-side
       searchable
-      filterable
       :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -103,9 +104,6 @@ function open(row: EventOut): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: EventOut) => $t(`verifactu.kind.${row.kind}`)"
-      :card-icon="() => 'time-outline'"
       :entity-label="{ one: $t('verifactu.events.entity.one'), many: $t('verifactu.events.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

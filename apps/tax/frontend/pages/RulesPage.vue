@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Taxes → Rules (TAX-F03–F08, F11): the live `tax.rule.list` in a server-side DataTable — Category (a
-// component as «↳ label» right under its root), Country, Region, %, Type, Qualification, Valid from,
+// Taxes → Rules (TAX-F03–F08, F11): the live `tax.rule.list` in a server-side DataTable — Category by the
+// name a person reads (a component as «↳ category · label» right under its root), Country, Region, %, Type, Qualification, Valid from,
 // Valid to and Active —, search, Status (Active to begin with · Deactivated · All), the column filters
 // behind the table's funnel (Category, Country among the business's, Region, % from–to, Type,
 // Qualification, Regime) and sort by
@@ -32,7 +32,7 @@ import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatDate, formatPercent } from '../lib/format';
 import { categorySearch } from '../lib/pickers';
-import { OPERATION_CLASSES, ruleCardTitle, ruleCategoryText, TAX_TYPES } from '../lib/rules';
+import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
 import type { RuleListIn, RuleOut, RuleStatusFilter } from '../operations/rules';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -87,7 +87,7 @@ const countries = computed(() => {
 /** The filters with no column of their own, after the columns' (bounded as RuleListIn takes it). */
 const filterFields = computed<DataTableFilterField[]>(() => [{ type: 'text', key: 'regime_key', label: t('tax.rules.columns.regime'), maxlength: 10 }]);
 
-// ── Columns and cards ──────────────────────────────────────────────────────────────────────────
+// ── Columns ────────────────────────────────────────────────────────────────────────────────────
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 /** A rule's day in the reader's language, «—» for an open end. */
 const day = (value: unknown): string => (typeof value === 'string' && value ? formatDate(value, locale.value) : '—');
@@ -101,22 +101,23 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     key: 'tax_category_key',
     label: t('tax.rules.columns.category'),
     sortable: true,
-    priority: 'high',
-    format: (_, row) => ruleCategoryText(row),
+    format: (_, row) => ruleName(row),
     filter: { type: 'lookup', load: findCategories },
   },
   {
     key: 'country_code',
     label: t('tax.rules.columns.country'),
     sortable: true,
-    width: 'minmax(4.5rem,0.6fr)',
+    priority: 6,
+    minWidth: '4.5rem',
     filter: { type: 'select', options: countries.value },
   },
   {
     key: 'region_code',
     label: t('tax.rules.columns.region'),
     sortable: true,
-    width: 'minmax(4.5rem,0.6fr)',
+    priority: 7,
+    minWidth: '4.5rem',
     format: dash,
     filter: { type: 'text', maxlength: 6 },
   },
@@ -125,7 +126,8 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     label: t('tax.rules.columns.rate'),
     sortable: true,
     align: 'right',
-    width: 'minmax(4.5rem,0.6fr)',
+    priority: 1,
+    minWidth: '4.5rem',
     format: (_, row) => formatPercent(row.rate_pct, locale.value),
     filter: { type: 'range', keys: ['rate_min', 'rate_max'], min: 0, max: 100 },
   },
@@ -133,6 +135,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     key: 'tax_type',
     label: t('tax.rules.columns.type'),
     sortable: true,
+    priority: 3,
     format: (_, row) => t(`tax.types.${row.tax_type}`),
     filter: { type: 'select', options: TAX_TYPES.map((value) => ({ value, label: t(`tax.types.${value}`) })) },
   },
@@ -140,12 +143,13 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     key: 'operation_class',
     label: t('tax.rules.columns.qualification'),
     sortable: true,
+    priority: 2,
     format: (_, row) => qualification(row),
     filter: { type: 'select', options: OPERATION_CLASSES.map((value) => ({ value, label: t(`tax.classes.${value}`) })) },
   },
-  { key: 'valid_from', label: t('tax.rules.columns.validFrom'), sortable: true, format: day },
-  { key: 'valid_to', label: t('tax.rules.columns.validTo'), sortable: true, priority: 'low', format: day },
-  { key: 'is_active', label: t('tax.rules.columns.active'), sortable: true, priority: 'low', format: (value) => (value ? t('tax.yes') : t('tax.no')) },
+  { key: 'valid_from', label: t('tax.rules.columns.validFrom'), sortable: true, priority: 4, format: day },
+  { key: 'valid_to', label: t('tax.rules.columns.validTo'), sortable: true, priority: 5, format: day },
+  { key: 'is_active', label: t('tax.rules.columns.active'), sortable: true, priority: 8, format: (value) => (value ? t('tax.yes') : t('tax.no')) },
 ]);
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
@@ -253,7 +257,6 @@ function create(): void {
       fill
       server-side
       searchable
-      filterable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
@@ -262,10 +265,6 @@ function create(): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-breakpoint="834"
-      :card-title="ruleCardTitle"
-      card-title-column="tax_category_key"
       :entity-label="{ one: $t('tax.rules.entity.one'), many: $t('tax.rules.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

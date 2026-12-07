@@ -42,8 +42,7 @@
         "title": "Withdraw this menu?",
         "message": "“{name}” stops being on sale, together with its courses and choices. Tickets already issued keep reading it.",
         "confirm": "Withdraw"
-      },
-      "photo": "Photo"
+      }
     },
     "form": {
       "titleNew": "New menu",

@@ -86,7 +86,8 @@ resolver, el centro de avisos lo dice y te trae aquí.
 Menú **Redsys → Pagos online**. Lista: Cuándo (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio), Cuenta
 (el título de la cuenta de Ventas, «Mesa 4»), Importe (con «Devuelto 5,00 €» debajo si se ha devuelto una parte),
 Pedido (el número con el que el pago sale en el portal de Redsys), Estado y Tique («Impreso», «Por imprimir» o «—» sin
-venta), en vista tabla o tarjetas. Los estados:
+venta); si no cabe, lo que sale espera al abrir la fila: primero el pedido y el tique, y lo último, el importe y el estado.
+Los estados:
 
 - **Sin confirmar**: el cliente fue a la página de Redsys y aún no ha llegado la confirmación. Puede estar pagando,
   haberlo dejado a medias o haberse perdido el aviso.

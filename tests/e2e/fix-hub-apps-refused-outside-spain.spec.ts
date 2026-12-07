@@ -8,10 +8,11 @@
 // flow: VERIFACTU-F01 VERIFACTU-F32 BASE-F25
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { appNote, appRow, expectSwitch, flipApp } from './apps-switch-helpers';
+import { appNote, appRow, expectAppState, expectSwitch, flipApp } from './apps-switch-helpers';
 import { registerBusinessIn, type Registration, registrationOf } from './business';
 import { api } from './hub-api';
 import { hostPage, signedInSpanish } from './login';
+import { openedRow } from './opened-row';
 import { shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -36,7 +37,6 @@ let registration: Registration;
 let owner: BrowserContext | undefined;
 
 const verifactu = (page: Page) => appRow(page, 'verifactu');
-const stateOf = (page: Page) => verifactu(page).locator('[data-testid="apps-state"]');
 const reasonOf = (page: Page) => appNote(page, 'verifactu');
 
 /** `a`'s row of VeriFactu as `state:chosen`, or `none`. */
@@ -83,7 +83,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     try {
       // On, outside Spain: nothing binds it, so it can go off and nothing is refused.
       await findIt(page);
-      await expect(stateOf(page)).toHaveText('Activa');
+      await expectAppState(page, 'verifactu', 'Activa');
       await expect(reasonOf(page)).toHaveCount(0);
       await settledCapture(page, `${KEY}-pl-on-${width}`);
 
@@ -93,7 +93,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await askOff.getByRole('button', { name: 'Desactivar', exact: true }).click();
 
       // Off, outside Spain: its switch cannot move, with the reason.
-      await expect(stateOf(page)).toHaveText('No disponible');
+      await expectAppState(page, 'verifactu', 'No disponible');
       await expect(reasonOf(page)).toHaveText(ONLY_IN_SPAIN_ES);
       await expectSwitch(page, 'verifactu', { checked: false, disabled: true });
       await settledCapture(page, `${KEY}-pl-off-${width}`);
@@ -108,7 +108,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await registerBusinessIn(registration, 'ES');
       await page.reload();
       await findIt(page);
-      await expect(stateOf(page)).toHaveText('Desactivada');
+      await expectAppState(page, 'verifactu', 'Desactivada');
       await expect(reasonOf(page)).toHaveCount(0);
       await settledCapture(page, `${KEY}-es-off-${width}`);
 
@@ -121,7 +121,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
         await expect(askOn).toContainText('¿Activar VeriFactu?');
         await askOn.getByRole('button', { name: 'Activar', exact: true }).click();
       }
-      await expect(stateOf(page)).toHaveText('Activa');
+      await expectAppState(page, 'verifactu', 'Activa');
       await expect(reasonOf(page)).toHaveText(NEVER_OFF_ES);
       await expectSwitch(page, 'verifactu', { checked: true, disabled: true });
       await settledCapture(page, `${KEY}-es-on-${width}`);
@@ -138,7 +138,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) for (const tab of ['/
     await registerBusinessIn(registration, 'ES');
     const { context, page } = await signedInSpanish(browser, viewport, tab);
     try {
-      const reasons = shown(page).locator('.data-table__cell-note, .data-table__card-note');
+      await findIt(page);
+      await openedRow(page, verifactu(page));
+      const reasons = shown(page).locator('[data-testid="apps-why"]');
       await expect(reasons.first()).toBeVisible();
       await expect(reasons.first()).toContainText('la ley obliga');
       const cut = await reasons.evaluateAll((all) =>
@@ -165,7 +167,7 @@ test('VERIFACTU-F01 — in English, the reason and «Not available», at 1440', 
   const { context, page } = await hostPage(browser, A, { viewport: VIEWPORTS[1440], next: '/apps#all' });
   try {
     await findIt(page);
-    await expect(stateOf(page)).toHaveText('Not available');
+    await expectAppState(page, 'verifactu', 'Not available');
     await expect(reasonOf(page)).toHaveText(ONLY_IN_SPAIN_EN);
     await expectSwitch(page, 'verifactu', { checked: false, disabled: true });
     await settledCapture(page, `${KEY}-pl-off-en-1440`);

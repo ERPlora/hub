@@ -5,8 +5,8 @@
 // Number, Customer, Payment, Status («<amount> left to refund» under a sale partly refunded), Total —,
 // with search, the filters behind the table's funnel (date, payment, status, total on their columns; a
 // date range replaces the period; an amount it cannot read, or a «to» day before its «from», is said
-// under its field and does not filter), table or
-// cards and 50 a page. A row opens its document; «Document» and «Reprint» for everyone; «Void» and
+// under its field and does not filter) and
+// 50 a page. A row opens its document; «Document» and «Reprint» for everyone; «Void» and
 // «Refund» for everyone too, only where they apply: whoever does them with a manager's approval hears so as they begin
 // (the windows ask for it on this very device: BASE-F84), whoever their role says no to is told and no window opens; a sale whose fiscal documents wait says «Document
 // pending» under its status and offers «Issue now» (`sale.sale.issue_documents`) to whoever charges. Charges, voids and refunds come back through the
@@ -133,15 +133,15 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     // Business days, as the period counts them.
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
-  { key: 'number', label: t('sale.sales.columns.number'), sortable: true, priority: 'high' },
-  { key: 'customer_name', label: t('sale.sales.columns.customer'), sortable: true, format: dash },
+  { key: 'number', label: t('sale.sales.columns.number'), sortable: true, priority: 5, minWidth: '8rem' },
+  { key: 'customer_name', label: t('sale.sales.columns.customer'), sortable: true, priority: 3, minWidth: '8rem', format: dash },
   {
     key: 'payment_method_name',
     label: t('sale.sales.columns.payment'),
     sortable: true,
+    priority: 4,
     format: dash,
-    // A sale paid with several methods says them all: «Efectivo + Tarjeta» whole, the row folding its actions first
-    // (measured at 820, 834 and 1024; narrower, the number is cut instead).
+    // A sale paid with several methods says them all: «Efectivo + Tarjeta» whole.
     minWidth: '9.5rem',
     filter: { type: 'lookup', load: findPaymentMethods },
   },
@@ -149,6 +149,9 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     key: 'status',
     label: t('sale.sales.columns.status'),
     sortable: true,
+    priority: 2,
+    // «Por devolver 12,50 €» whole on its own line under the status.
+    minWidth: '8.5rem',
     cell: 'status',
     format: (_, row) => t(`sale.sales.status.${row.status}`),
     filter: { type: 'select', options: SALE_STATUSES.map((value) => ({ value, label: t(`sale.sales.status.${value}`) })) },
@@ -157,7 +160,9 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     key: 'total',
     label: t('sale.sales.columns.total'),
     sortable: true,
+    priority: 1,
     align: 'right',
+    minWidth: '6rem',
     format: (_, row) => money(row.total, moneyOf(row)),
     filter: { type: 'range', amount: true, keys: ['total_min', 'total_max'] },
   },
@@ -313,7 +318,6 @@ function beginRefund(row: SaleRow): void {
       fill
       server-side
       searchable
-      filterable
       :filter-errors="filterErrors"
       row-clickable
       :rows="result?.rows ?? []"
@@ -323,9 +327,6 @@ function beginRefund(row: SaleRow): void {
       :page-size-chooser="false"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: SaleRow) => row.number"
-      :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('sale.sales.entity.one'), many: $t('sale.sales.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
@@ -409,9 +410,12 @@ function beginRefund(row: SaleRow): void {
 .sales-page__notice {
   margin-bottom: 0.75rem;
 }
+/* As wide as its cell, never as its longest word: a word longer than the cell breaks inside the pill. A flex item keeps
+   its longest word's width unless its minimum is 0. */
 .sales-page__status {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.25;
 }
 .sales-page__pending {

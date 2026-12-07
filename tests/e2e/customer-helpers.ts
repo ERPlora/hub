@@ -49,7 +49,7 @@ export function idFromUrl(page: Page): string {
   return id;
 }
 
-/** Waits until the customer list painted its first result (rows, cards or the empty state). */
+/** Waits until the customer list painted its first result (rows or the empty state). */
 export async function customersReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=customer-list-empty], [data-testid=customer-list-row]').first().waitFor({ state: 'visible' });
 }
@@ -59,7 +59,7 @@ export async function searchList(page: Page, prefix: string, text: string): Prom
   await shown(page).locator(`[data-testid=${prefix}-search] input`).fill(text);
 }
 
-/** The row (or card) of the list named `name`. */
+/** The row of the list named `name`. */
 export const rowNamed = (page: Page, prefix: string, name: string): Locator =>
   shown(page).locator(`[data-testid=${prefix}-row]`, { hasText: name });
 

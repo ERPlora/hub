@@ -47,13 +47,15 @@ list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<TagRow>[]>(() => [
-  { key: 'name', label: t('customer.tags.columns.name'), sortable: true, priority: 'high' },
-  { key: 'color', label: t('customer.tags.columns.color'), sortable: true, cell: 'color' },
-  { key: 'customer_count', label: t('customer.tags.columns.customers'), sortable: true, align: 'right' },
+  { key: 'name', label: t('customer.tags.columns.name'), sortable: true },
+  { key: 'color', label: t('customer.tags.columns.color'), sortable: true, priority: 2, minWidth: '7rem', cell: 'color' },
+  { key: 'customer_count', label: t('customer.tags.columns.customers'), sortable: true, align: 'right', priority: 1, minWidth: '6.25rem' },
   {
     key: 'is_active',
     label: t('customer.tags.columns.active'),
     sortable: true,
+    priority: 3,
+    minWidth: '4.75rem',
     cell: 'active',
     filter: {
       type: 'select',
@@ -119,7 +121,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       fill
       server-side
       searchable
-      filterable
       :row-clickable="canConfigure"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -127,10 +128,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       :page-size="list.pageSize.value"
       :sort="list.sort.value"
       :sort-dir="list.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: TagRow) => row.name"
-      card-title-column="name"
-      :card-icon="() => 'ion:pricetags'"
       :entity-label="{ one: $t('customer.tags.entity.one'), many: $t('customer.tags.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"

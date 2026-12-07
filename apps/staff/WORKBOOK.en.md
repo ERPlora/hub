@@ -157,7 +157,7 @@ one row per person on the team; an employee sees only their own, with everything
 sale is charged, voided or refunded.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c7a5ec353712 -->
+<!-- from WORKBOOK.md sha256:e388b82f074c -->
 At the top, the period: "Today" (on entering), "Yesterday", "This week" (since Monday), "This month"
 (since the 1st) or "Custom", which opens "From" and "To" with the days that were on screen; next to it,
 the days it counts. On a phone, the period is chosen in the "Period" drop-down, with the same options.
@@ -166,7 +166,8 @@ amount of the list. Then the list with the search "Search
 professional…" and columns **Name, Role, Production, Commission %** and **Commission**: each person who can earn
 a commission (Active or On leave), also without sales and with commission 0, and whoever sold in the
 period even if they are no longer here ("No longer works here" or "Inactive" next to the name). It sorts by
-name, role, production or commission. On a phone, one card per person. It updates by itself when a sale is
+name, role, production or commission. On a phone it is the same table, with the name and the commission; the rest
+shows when the row opens with its arrow. It updates by itself when a sale is
 charged, voided or refunded and when a record changes.
 
 ### Settings

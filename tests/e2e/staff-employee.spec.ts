@@ -35,7 +35,7 @@ test('an employee reads Staff and Schedules without a write button, gets «No ac
     const ownerView = shown(owner.page);
     await ownerView.locator('[data-testid=staff-members-row]').first().waitFor({ state: 'visible' });
     await expect(ownerView.locator('[data-testid=staff-members-add]')).toBeVisible();
-    await expect(ownerView.locator(`[data-testid^=staff-members-row-${member.data.id}-]`).first()).toBeAttached();
+    await expect(ownerView.locator(`[data-testid^=staff-members-row-${member.data.id}-]:not([data-testid$=-expand])`).first()).toBeAttached();
     // Staff, Roles, Time Off, Schedules, Commissions and Settings (STAFF-F21: an employee's Commissions is her own row).
     await expect(ownerView.locator('ion-footer ion-segment-button')).toHaveCount(6);
 
@@ -43,9 +43,9 @@ test('an employee reads Staff and Schedules without a write button, gets «No ac
     const view = shown(employee.page);
     await view.locator('[data-testid=staff-members-row]').first().waitFor({ state: 'visible' });
     await expect(view.locator('[data-testid=staff-members-add]')).toHaveCount(0);
-    await expect(view.locator(`[data-testid^=staff-members-row-${member.data.id}-]`)).toHaveCount(0);
-    await expect(view.locator('[role=columnheader]', { hasText: 'Rate/h' })).toHaveCount(0);
-    await expect(ownerView.locator('[role=columnheader]', { hasText: 'Rate/h' })).toBeVisible();
+    await expect(view.locator(`[data-testid^=staff-members-row-${member.data.id}-]:not([data-testid$=-expand])`)).toHaveCount(0);
+    await expect(view.getByRole('columnheader', { name: 'Rate/h' })).toHaveCount(0);
+    await expect(ownerView.getByRole('columnheader', { name: 'Rate/h' })).toBeVisible();
     await expect(view.locator('ion-footer ion-segment-button')).toHaveText(['Staff', 'Time Off', 'Schedules', 'Commissions']);
     await employee.page.screenshot({ path: shot('staff-employee-members') });
 

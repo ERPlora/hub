@@ -6,6 +6,7 @@
 // is connected, for whoever configures), month spent, number erased; every state of the screen.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage, applySurface } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -28,8 +29,10 @@ import type { ConversationOut } from '../operations/conversations';
 import InboxPage from './InboxPage.vue';
 import source from './InboxPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const LIST = 'whatsapp_inbox.conversation.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const CHANNEL = 'whatsapp_inbox.channel.get';
 
 const row = (over: Partial<ConversationOut> = {}): ConversationOut => ({
@@ -81,6 +84,14 @@ async function setup(options: MountOptions = {}, channel: ChannelOut = CONNECTED
 }
 
 describe('InboxPage: the live list', () => {
+  it('on a phone keeps the contact and when the last message came; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Contact', 'Last message']);
+    expect(Object.keys(await openRow(s.wrapper, 'c2'))).toEqual(['Phone', 'Status', 'Assigned to', 'Unread']);
+  });
+
   it("says when each conversation last moved on the business's clock (hub#779)", async () => {
     const s = await setup({}, CONNECTED, 'Atlantic/Canary');
     await s.result(LIST, PAGE);
@@ -142,14 +153,14 @@ describe('InboxPage: the live list', () => {
     expect(s.wrapper.findAll('[data-testid="whatsapp-inbox-flagged"]').map((chip) => chip.text())).toEqual(['Needs attention']);
   });
 
-  it('a long name ends in «…» in a box of its own, with «Needs attention» beside it, never cut short', async () => {
+  it('a long name wraps between words in a box of its own, with «Needs attention» beside it, never cut short', async () => {
     const s = await setup();
     await s.result(LIST, { ...PAGE, rows: [row({ flagged: true, display_name: 'Lucía Fernández de la Peña' })], total: 1 });
     const name = s.find('whatsapp-inbox-name');
     expect(name.text()).toBe('Lucía Fernández de la Peña');
     expect(name.element.nextElementSibling?.getAttribute('data-testid')).toBe('whatsapp-inbox-flagged');
-    // The table's cell only gives «…» to its own span; inside the row with the mark, the name needs its own.
-    expect(source).toMatch(/\.wa-inbox__display \{[^}]*min-width: 0;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
+    // Beside the mark, the name shrinks in a box of its own and goes on to another line, never past its cell.
+    expect(source).toMatch(/\.wa-inbox__display \{[^}]*min-width: 0;[^}]*overflow-wrap: break-word;/);
   });
 
   it('a last message without text is named by its type, in the reader’s language', async () => {
@@ -381,10 +392,9 @@ describe('InboxPage: the list fills the page', () => {
     expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 
-  it('on a phone «No conversations.» stays in sight: the list hangs from AppPage’s stack itself, never from a nested one under the notices, and its filters sit behind «Filters» (the old hub’s funnel)', async () => {
+  it('on a phone «No conversations.» stays in sight: the list hangs from AppPage’s stack itself, never from a nested one under the notices', async () => {
     const s = await setup({}, { ...CONNECTED, status: 'not_connected', phone_number: '' });
     expect(s.find('whatsapp-inbox-not-connected').exists()).toBe(true);
-    expect(s.prop('filterable')).toBe(true);
     const stack = s.table().element.parentElement;
     expect(stack?.parentElement?.classList.contains('hub-detail-shell--fill')).toBe(true);
     expect(stack?.contains(s.find('whatsapp-inbox-not-connected').element)).toBe(true);

@@ -17,7 +17,7 @@
 // flow: BASE-F14 BASE-F16 BASE-F18 BASE-F19 BASE-F23 BASE-F24 BASE-F25 BASE-F26
 import { expect, type Page, test } from '@playwright/test';
 
-import { appRow, expectSwitch, flipApp } from './apps-switch-helpers';
+import { appRow, expectAppState, expectSwitch, flipApp } from './apps-switch-helpers';
 import {
   everyApp,
   GRATIS,
@@ -46,6 +46,7 @@ import { untilStill } from './still';
 import { openInside } from './router';
 import { menuApps } from './topbar';
 import { ensureIssuer, issuedIds } from './invoice-helpers';
+import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { toastSaying } from './toast-helpers';
 
 hubAAroundTheFile();
@@ -126,9 +127,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       // BASE-F24 — «Add apps»: Tasks is there, «Off», with its name; its switch turned on brings it back to the menu.
       await page.goto(`${A}/apps#all`);
       await search(page, 'Tasks');
-      await expect(appRow(page, 'task').locator('[data-testid="apps-state"]')).toHaveText('Off');
+      await expectAppState(page, 'task', 'Off');
       await flipApp(page, 'task');
-      await expect(appRow(page, 'task').locator('[data-testid="apps-state"]')).toHaveText('Active');
+      await expectAppState(page, 'task', 'Active');
       await expect(testid(page, 'apps-counter')).toHaveText(`${everyApp} apps turned on · 20 of 20 in your plan`);
       await expect.poll(() => menuApps(page), { message: 'the menu follows without a reload' }).toContain('Tasks');
       await snap(page, 'on-again', width);
@@ -161,7 +162,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       // Every app on but Website, 20 of them chosen: the plan's part is at its limit.
       await expect(testid(page, 'apps-counter')).toHaveText(`${ids.length} apps turned on · 20 of 20 in your plan`);
       await search(page, 'Website');
-      await expect(appRow(page, 'website').locator('[data-testid="apps-state"]')).toHaveText('Off');
+      await expectAppState(page, 'website', 'Off');
       await flipApp(page, 'website');
 
       const notice = testid(page, 'apps-limit');
@@ -169,7 +170,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       const upgrade = notice.locator('[data-testid="apps-limit-upgrade"]');
       await expect(upgrade).toHaveText('Upgrade plan');
       await expect(upgrade).toHaveAttribute('href', new RegExp(`/dashboard/store/plans\\?business=${hubId}$`));
-      await expect(appRow(page, 'website').locator('[data-testid="apps-state"]')).toHaveText('Off');
+      await expectAppState(page, 'website', 'Off');
       expect(psql("select state from base_appactivation where host = 'a' and app = 'website'")).toBe('off');
       await snap(page, 'limit', width);
     } finally {
@@ -194,13 +195,13 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       expect(await namesCutShort(page), `every name whole or ending in «…» at ${width}`).toEqual([]);
       expect(await menuApps(page)).not.toContain('Automatizaciones');
       await search(page, 'Automatizaciones');
-      await expect(appRow(page, 'flow').locator('[data-testid="apps-state"]')).toHaveText('Desactivada');
+      await expectAppState(page, 'flow', 'Desactivada');
 
       // It needs no other app: «Activar» turns it on at once, without a question.
       await flipApp(page, 'flow');
       await expect(toastSaying(page, 'Automatizaciones está activada.')).toBeVisible();
       await expect(page.locator('.ep-confirm-dialog:visible')).toHaveCount(0);
-      await expect(appRow(page, 'flow').locator('[data-testid="apps-state"]')).toHaveText('Activa');
+      await expectAppState(page, 'flow', 'Activa');
       await expect(testid(page, 'apps-counter')).toHaveText(`${everyApp} apps activadas · 20 de 20 de tu plan`);
       expect(stored('flow')).toBe('on:true');
       await expect.poll(() => menuApps(page), { message: 'the menu follows without a reload' }).toContain('Automatizaciones');
@@ -208,7 +209,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       // «Mis apps» lists it, with «Abrir».
       await page.goto(`${A}/apps`);
       await search(page, 'Automatizaciones');
-      await expect(appRow(page, 'flow').locator('[data-testid="apps-state"]')).toHaveText('Activa');
+      await expectAppState(page, 'flow', 'Activa');
       await snap(page, 'mine', width);
       await page.screenshot({ path: shot(`FIX-HUB-BASE-APP-ACTIVATION-BASE-F18-${width}`) });
     } finally {
@@ -248,7 +249,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       // BASE-F19 and BASE-F24 — «Activar» asks first, naming what turns on with it; the notice names it again.
       await page.goto(`${A}/apps#all`);
       await search(page, 'Reservas');
-      await expect(appRow(page, 'reservation').locator('[data-testid="apps-state"]')).toHaveText('Desactivada');
+      await expectAppState(page, 'reservation', 'Desactivada');
       await flipApp(page, 'reservation');
       const askOn = page.locator('.ep-confirm-dialog').last();
       await expect(askOn).toContainText('¿Activar Reservas?');
@@ -258,7 +259,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await page.screenshot({ path: shot(`FIX-HUB-BASE-APP-ACTIVATION-BASE-F19-${width}`) });
       await askOn.getByRole('button', { name: 'Activar' }).click();
       await expect(toastSaying(page, 'Reservas está activada. También se ha activado: Mesas.')).toBeVisible();
-      await expect(appRow(page, 'reservation').locator('[data-testid="apps-state"]')).toHaveText('Activa');
+      await expectAppState(page, 'reservation', 'Activa');
       await expect(testid(page, 'apps-counter')).toHaveText(`${everyApp - 1} apps activadas · 19 de 20 de tu plan`);
       // Reservations chosen; Tables came along with it, so it does not count.
       expect([stored('reservation'), stored('table')]).toEqual(['on:true', 'on:false']);
@@ -288,7 +289,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(page.locator('.ep-confirm-dialog:visible')).toHaveCount(0);
       await page.waitForTimeout(5_500); // longer than the 5 s of an error toast
       await expect(refused).toBeVisible();
-      await expect(appRow(page, 'table').locator('[data-testid="apps-state"]')).toHaveText('Activa');
+      await expectAppState(page, 'table', 'Activa');
       expect(stored('table'), 'nothing written').toBe(before);
       await snap(page, 'refused', width);
       await page.screenshot({ path: shot(`FIX-HUB-BASE-APP-ACTIVATION-BASE-F25-${width}`) });
@@ -340,7 +341,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       // VeriFactu's own reason, in Spanish, on its row, and nothing to press; nothing changed.
       const neverOff = 'VeriFactu no se puede desactivar una vez activada: la ley obliga a que tus facturas sigan llegando a la AEAT.';
       await expectSwitch(page, 'verifactu', { checked: true, disabled: true, note: neverOff });
-      await expect(appRow(page, 'verifactu').locator('[data-testid="apps-state"]')).toHaveText('Activa');
+      await expectAppState(page, 'verifactu', 'Activa');
       // The server says the same if asked anyway.
       const direct = await api<{ error: { code: string; message: string; app: string } }>(context, A, 'POST', '/apps/disable', { app: 'verifactu' });
       expect(direct.status).toBe(409);
@@ -375,8 +376,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     try {
       const mandatory = 'Impuestos es obligatoria para los negocios de España: no se puede desactivar.';
       await search(page, 'Impuestos');
-      await expect(appRow(page, 'tax').locator('[data-testid="apps-mandatory"]')).toHaveText('Obligatoria en España');
-      await expect(appRow(page, 'tax').locator('[data-testid="apps-state"]')).toHaveText('Activa');
+      await expectInOpenedRow(page, appRow(page, 'tax'), (opened) => expect(opened.locator('[data-testid="apps-mandatory"]').first()).toHaveText('Obligatoria en España', ONE_LOOK));
+      await expectAppState(page, 'tax', 'Activa');
       await expectSwitch(page, 'tax', { checked: true, disabled: true, note: mandatory });
       await snap(page, 'mandatory', width);
       await capture(page, `FIX-HUB-997-MANDATORY-MINE-${width}`);
@@ -388,7 +389,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
 
       // BASE-F23 — «Desactivar» Sales names Customers, which came along only with it, never Taxes, which stays on.
       await search(page, 'Ventas');
-      await expect(appRow(page, 'sale').locator('[data-testid="apps-mandatory"]')).toHaveCount(0);
+      await expect((await openedRow(page, appRow(page, 'sale'))).locator('[data-testid="apps-mandatory"]')).toHaveCount(0);
       await flipApp(page, 'sale');
       const askOff = page.locator('.ep-confirm-dialog').last();
       await expect(askOff).toContainText('Clientes se desactiva con ella: solo la necesitaba Ventas / TPV.');
@@ -397,13 +398,13 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(toastSaying(page, 'Ventas / TPV está desactivada. También se ha desactivado: Clientes.')).toBeVisible();
       expect([stored('sale'), stored('customer'), stored('tax')]).toEqual(['off:false', 'off:false', 'on:false']);
       await search(page, 'Impuestos');
-      await expect(appRow(page, 'tax').locator('[data-testid="apps-state"]')).toHaveText('Activa');
+      await expectAppState(page, 'tax', 'Activa');
 
       // BASE-F16 — in «Añadir apps», VeriFactu, off, is labelled too, and can be turned on.
       await page.goto(`${A}/apps#all`);
       await search(page, 'VeriFactu');
-      await expect(appRow(page, 'verifactu').locator('[data-testid="apps-mandatory"]')).toHaveText('Obligatoria en España');
-      await expect(appRow(page, 'verifactu').locator('[data-testid="apps-state"]')).toHaveText('Desactivada');
+      await expectInOpenedRow(page, appRow(page, 'verifactu'), (opened) => expect(opened.locator('[data-testid="apps-mandatory"]').first()).toHaveText('Obligatoria en España', ONE_LOOK));
+      await expectAppState(page, 'verifactu', 'Desactivada');
       await expectSwitch(page, 'verifactu', { checked: false, disabled: false });
       await snap(page, 'mandatory-off', width);
       await capture(page, `FIX-HUB-997-MANDATORY-ALL-${width}`);
@@ -431,7 +432,11 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     const { context, page } = await signedIn(browser, viewport, '/apps#all');
     try {
       await search(page, 'Printing');
-      const state = appRow(page, PRINTING).locator('[data-testid="apps-state"]');
+      // Its state, in the row or, on a phone, under it (the row is opened again after each reload).
+      const state = shown(page)
+        .locator(`[data-testid="apps-row"][data-id="${PRINTING}"] [data-testid="apps-state"], [id$="-${PRINTING}-detail"] [data-testid="apps-state"]`)
+        .first();
+      await openedRow(page, appRow(page, PRINTING));
       await expect(state).toHaveText('Off');
 
       // «Turn on»: 202 «creating», and the toast says it is being set up.
@@ -456,6 +461,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       );
       await page.reload();
       await search(page, 'Printing');
+      await openedRow(page, appRow(page, PRINTING));
       await expect(state).toHaveText('Turning on…');
       await expectSwitch(page, PRINTING, { checked: true, disabled: true });
       await expect(testid(page, `apps-row-${PRINTING}-menu`)).toBeVisible();
@@ -474,6 +480,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       );
       await page.reload();
       await search(page, 'Printing');
+      await openedRow(page, appRow(page, PRINTING));
       await expect(state).toHaveText('Could not turn on');
       await snap(page, 'S3-failed', width);
       const retried = page.waitForResponse((answer) => answer.url().endsWith('/api/apps/retry'));

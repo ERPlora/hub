@@ -1,5 +1,5 @@
 // Taxes → Rules (TAX-F03–F08, F11; the WORKBOOK's screens): the live `tax.rule.list` in a server-side
-// DataTable — Category (a component as «↳ label», right under its root), Country, Region, %, Type,
+// DataTable — Category by the name a person reads (a component as «↳ category · label», right under its root), Country, Region, %, Type,
 // Qualification (with the exemption reason), Valid from, Valid to and Active —; search «Search category
 // or country…»; Status Active (to begin with) · Deactivated · All; the filters Country (the ones the
 // business has rules for), Region, Category, Type, Qualification, Regime and % from–to; «+» with
@@ -7,7 +7,8 @@
 // one. An employee sees the rules without «+» nor row actions.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import type { CategoryRowOut } from '../operations/categories';
@@ -19,6 +20,7 @@ import SetupNotice from '../components/SetupNotice.vue';
 import RulesPage from './RulesPage.vue';
 import source from './RulesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'tax.rule.list';
 
@@ -83,7 +85,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="tax-rules-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (id: string) => rowCells(m.wrapper, id);
   /** The params of the table's subscription (the page's only one to the rules). */
   const params = () => m.params(OP);
   const listId = () => m.subId(OP);
@@ -122,7 +124,7 @@ describe('RulesPage: the live list', () => {
     expect(s.wrapper.text()).not.toMatch(/\b0 rules?\b/);
     await s.show(PAGE);
     expect(s.find('tax-rules-loading').exists()).toBe(false);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tax-rules', total: 3, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tax-rules', total: 3 });
     expect(s.prop('searchPlaceholder')).toBe('Search category or country…');
     expect(s.prop('entityLabel')).toEqual({ one: 'rule', many: 'rules' });
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Taxes');
@@ -148,9 +150,9 @@ describe('RulesPage: the live list', () => {
       ['is_active', 'Active'],
     ]);
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(['r1', 'r2', 'r3']);
-    expect(s.cells(0).slice(0, 9)).toEqual(['restaurant.food', 'ES', '—', '10.00%', 'VAT', 'Subject', 'Sep 1, 2012', '—', 'Yes']);
-    expect(s.cells(1).slice(0, 9)).toEqual(['↳ Recargo de equivalencia', 'ES', '—', '1.40%', 'Surcharge', 'Subject', '—', '—', 'Yes']);
-    expect(s.cells(2).slice(0, 9)).toEqual(['service.health', 'ES', 'ES-CN', '0.00%', 'VAT', 'Exempt · E1', 'Sep 1, 2012', 'Dec 31, 2026', 'Yes']);
+    expect(s.cells('r1')).toEqual(['Restauración — comida', 'ES', '—', '10.00%', 'VAT', 'Subject', 'Sep 1, 2012', '—', 'Yes']);
+    expect(s.cells('r2')).toEqual(['↳ Restauración — comida · Recargo de equivalencia', 'ES', '—', '1.40%', 'Surcharge', 'Subject', '—', '—', 'Yes']);
+    expect(s.cells('r3')).toEqual(['Servicio — sanitario', 'ES', 'ES-CN', '0.00%', 'VAT', 'Exempt · E1', 'Sep 1, 2012', 'Dec 31, 2026', 'Yes']);
   });
 
   it('sorts on the server by any column; a new sort starts from the first page', async () => {
@@ -173,55 +175,31 @@ describe('RulesPage: the live list', () => {
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No results');
   });
 
-  it('names a card after the category a person reads (a component, with its root and its label)', async () => {
+  it('its row actions name the rule by the category a person reads', async () => {
     const s = await setup();
     await s.show(PAGE);
-    const title = s.prop<(row: RuleOut) => string>('cardTitle');
-    expect(ROWS.map(title)).toEqual(['Restauración — comida', '↳ Restauración — comida · Recargo de equivalencia', 'Servicio — sanitario']);
+    expect(s.find('tax-rules-row-r2-end').attributes('aria-label')).toBe('Set end date: ↳ Restauración — comida · Recargo de equivalencia');
   });
 });
 
-// On a phone the list is cards (the DataTable's breakpoint): a card's body says every field once,
-// without the category its title already names (`cardTitleColumn`).
-describe('RulesPage on a phone: the rule cards', () => {
-  function phone(): void {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      media: query,
-      matches: true,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }));
-  }
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('shows every field but the category once, in the table’s own card body', async () => {
-    phone();
-    const s = await setup();
+describe('RulesPage on a phone', () => {
+  it('keeps the category, the % and the qualification; every other field waits under the row', async () => {
+    layOutPhone();
+    const s = await setup({ session: EMPLOYEE });
     await s.show(PAGE);
-    // The table's own card body, told which column the title names (`cardTitleColumn`).
-    expect(s.prop('cardTitleColumn')).toBe('tax_category_key');
-    const fields = () =>
-      s.rows()[2]
-        .findAll('.data-table__card-meta')
-        .map((f) => [f.find('.data-table__card-meta-label').text(), f.find('.data-table__card-meta-value').text()]);
-    expect(s.rows()[2].text()).toContain('Servicio — sanitario');
-    expect(fields()).toEqual([
-      ['Country', 'ES'],
-      ['Region', 'ES-CN'],
-      ['%', '0.00%'],
-      ['Type', 'VAT'],
-      ['Qualification', 'Exempt · E1'],
-      ['Valid from', 'Sep 1, 2012'],
-      ['Valid to', 'Dec 31, 2026'],
-      ['Active', 'Yes'],
-    ]);
-    // A column hidden in the chooser leaves the card too: the table's own body does it (its cards tests).
+    expect(columnHeaders(s.wrapper)).toEqual(['Category', '%', 'Qualification']);
+    expect(await openRow(s.wrapper, 'r3')).toEqual({
+      Country: 'ES',
+      Region: 'ES-CN',
+      Type: 'VAT',
+      'Valid from': 'Sep 1, 2012',
+      'Valid to': 'Dec 31, 2026',
+      Active: 'Yes',
+    });
+    layOutTables(420);
+    const wider = await setup({ session: EMPLOYEE });
+    await wider.show(PAGE);
+    expect(columnHeaders(wider.wrapper), 'a wider box gives the type next').toEqual(['Category', '%', 'Type', 'Qualification']);
   });
 });
 
@@ -252,7 +230,6 @@ describe('RulesPage: the filters (TAX-F03; the jurisdiction, TAX-F11)', () => {
     const s = await setup();
     await s.show(PAGE);
     await s.showCountries(['ES', 'PT']);
-    expect(s.prop('filterable')).toBe(true);
     type Filter = {
       type: string;
       keys?: string[];
@@ -460,10 +437,10 @@ describe('RulesPage: the rest', () => {
       'Vigente hasta',
       'Activa',
     ]);
-    expect(s.cells(2).slice(4, 6)).toEqual(['IVA', 'Exenta · E1']);
+    expect(s.cells('r3').slice(4, 6)).toEqual(['IVA', 'Exenta · E1']);
     // Rates and days as a Spanish reader writes them, not «0.00%» and «2012-09-01».
-    const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');
-    expect([plain(s.cells(2)[3]), s.cells(2)[6], s.cells(2)[7]]).toEqual(['0,00 %', '1 sept 2012', '31 dic 2026']);
+    const plain = (text: string) => text.replace(/\u202f/g, ' ');
+    expect([plain(s.cells('r3')[3]), s.cells('r3')[6], s.cells('r3')[7]]).toEqual(['0,00 %', '1 sept 2012', '31 dic 2026']);
     expect(s.find('tax-rules-status').findAll('ion-select-option').map((o) => o.text())).toEqual(['Activas', 'Desactivadas', 'Todas']);
     expect(s.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Poner fecha de fin', 'Desactivar', 'Reactivar']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar categoría o país…');

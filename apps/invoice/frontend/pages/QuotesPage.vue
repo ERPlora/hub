@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Invoicing → Quotes (INVOICE-F31, F28, F32): the live `invoice.quote.list` in a server-side DataTable — Number,
 // Customer, Total, Status (a pending quote past its validity says «Expired»), Date, Valid until —, the newest first,
-// 50 a page, search «Search quotes…» (number or customer) and the status and date filters on their columns; table or
-// cards. A row, or «View», opens its quote's sheet, where it is changed, accepted or rejected. «+», for whoever makes
+// 50 a page, search «Search quotes…» (number or customer) and the status and date filters on their columns.
+// A row, or «View», opens its quote's sheet, where it is changed, accepted or rejected. «+», for whoever makes
 // quotes, opens the sheet of a new one; the numbering button, for whoever keeps the numbering, opens «Quote numbering».
 // New and answered quotes come back through the stream by themselves.
 import {
@@ -49,22 +49,24 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
-  { key: 'number', label: t('invoice.quotes.list.columns.number'), sortable: true, priority: 'high', width: 'minmax(9rem, 11rem)' },
-  { key: 'customer_name', label: t('invoice.quotes.list.columns.customer'), sortable: true, width: 'minmax(10rem, 1fr)' },
+  { key: 'number', label: t('invoice.quotes.list.columns.number'), sortable: true },
+  { key: 'customer_name', label: t('invoice.quotes.list.columns.customer'), sortable: true, priority: 3, minWidth: '12rem' },
   {
     key: 'total_amount',
     label: t('invoice.quotes.list.columns.total'),
     sortable: true,
+    priority: 1,
     align: 'right',
-    width: 'minmax(7rem, 8rem)',
+    minWidth: '6.25rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value, moneyOf(row)),
   },
   {
     key: 'status',
     label: t('invoice.quotes.list.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
-    width: 'minmax(7rem, 9rem)',
+    minWidth: '7rem',
     format: (_, row) => t(`invoice.quotes.status.${quoteStatus(row)}`),
     filter: { type: 'select', options: QUOTE_STATUS_FILTERS.map((code) => ({ value: code, label: t(`invoice.quotes.status.${code}`) })) },
   },
@@ -72,7 +74,8 @@ const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
     key: 'date',
     label: t('invoice.quotes.list.columns.date'),
     sortable: true,
-    width: 'minmax(7rem, 9rem)',
+    priority: 4,
+    minWidth: '6rem',
     format: (_, row) => formatDate(row.date, locale.value),
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
@@ -80,8 +83,8 @@ const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
     key: 'valid_until',
     label: t('invoice.quotes.list.columns.validUntil'),
     sortable: true,
-    priority: 'low',
-    width: 'minmax(7rem, 9rem)',
+    priority: 5,
+    minWidth: '8rem',
     format: (_, row) => formatDate(row.valid_until, locale.value),
   },
 ]);
@@ -121,11 +124,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       testid="quote-list"
       fill
       searchable
-      filterable
       row-clickable
-      :views="['table', 'cards']"
-      :card-title="(row: QuoteRowOut) => row.number"
-      :card-icon="() => 'pricetag-outline'"
       :entity-label="{ one: $t('invoice.quotes.list.entity.one'), many: $t('invoice.quotes.list.entity.many') }"
       :error="tableError"
       :addable="canAdd"

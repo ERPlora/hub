@@ -3,7 +3,8 @@
 // column filters (zone, capacity, status), list or cards, 50 a page. «+» opens «New table» (Number,
 // Capacity, Zone); Edit and a row open «Edit table»; Delete (owner and admin) asks first.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountTable, page } from '../__tests__/mount-table';
@@ -11,6 +12,7 @@ import { occupied, tableRow, zoneRow } from '../__tests__/tables';
 import TableFormModal from '../components/TableFormModal.vue';
 import TablesPage from './TablesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'table.table.list';
 const ROWS = [tableRow({ id: 't2', number: '2', name: 'Window' }), occupied({ id: 't10', number: '10', zone_name: 'Terrace', zone_id: 'z2' })];
@@ -22,7 +24,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="table-tables-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id')!);
   const show = async (data: unknown) => {
     await m.result('table.zone.list', page(ZONES));
     await m.result(OP, data);
@@ -44,8 +46,8 @@ describe('TablesPage', () => {
       ['capacity', 'Capacity'],
       ['status', 'Status'],
     ]);
-    expect(s.cells(0).slice(0, 5)).toEqual(['2', 'Window', 'Dining room', '4', 'Available']);
-    expect(s.cells(1).slice(0, 5)).toEqual(['10', '—', 'Terrace', '4', 'Occupied']);
+    expect(s.cells(0)).toEqual(['Table 2', 'Window', 'Dining room', '4', 'Available']);
+    expect(s.cells(1)).toEqual(['Table 10', '—', 'Terrace', '4', 'Occupied']);
   });
 
   it('searches, filters by zone, capacity and status, and sorts on the server; none says «No tables.»', async () => {
@@ -53,7 +55,6 @@ describe('TablesPage', () => {
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No tables.');
     // The filters wait behind the table's funnel, as in the old list: open on a phone they took the screen.
-    expect(s.prop('filterable')).toBe(true);
     const zone = s.prop<Array<{ key: string; filter?: { options?: Array<{ value: string; label: string }> } }>>('columns').find((c) => c.key === 'zone_name');
     expect(zone?.filter?.options).toEqual([
       { value: 'z1', label: 'Dining room' },
@@ -112,6 +113,23 @@ describe('TablesPage', () => {
     await s.show(page(ROWS));
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar mesa…', 'Nueva mesa']);
     expect(s.cells(1)[4]).toBe('Ocupada');
+  });
+});
+
+describe('TablesPage on a phone', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the table, its status and its actions, and opens with the rest; a waiter, with no actions, sees capacity too', async () => {
+    layOutPhone();
+    const owner = await setup();
+    await owner.show(page(ROWS));
+    expect(columnHeaders(owner.wrapper)).toEqual(['Number', 'Status']);
+    expect(Object.keys(await openRow(owner.wrapper, ROWS[0].id))).toEqual(['Name', 'Zone', 'Capacity']);
+    const waiter = await setup({ session: EMPLOYEE });
+    await waiter.show(page(ROWS));
+    expect(columnHeaders(waiter.wrapper)).toEqual(['Number', 'Capacity', 'Status']);
   });
 });
 

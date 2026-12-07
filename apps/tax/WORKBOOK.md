@@ -110,8 +110,9 @@ fábrica; las «Propia» las creas tú con **+**. Busca por clave o por nombre, 
 tenga ningún tipo vigente, arriba sale el aviso «Tus impuestos» para quien puede gestionarlos.
 
 #### Detalle
-Tabla con Clave, Nombre, Descripción, Origen («Sistema» o «Propia»), Activa y el tipo vigente en el
-país del negocio («21,00 %», «Exenta»…). Buscador «Buscar clave o nombre…» (clave, nombre y descripción,
+Tabla con Nombre, Clave, Descripción, Origen («Sistema» o «Propia»), Activa y el tipo vigente en el
+país del negocio («21,00 %», «Exenta»…); si no cabe, lo último en salir son el tipo vigente y si está activa, y lo que
+sale espera al abrir la fila. Buscador «Buscar clave o nombre…» (clave, nombre y descripción,
 guardados o traducidos), filtros por columna (Clave, Nombre, Descripción y Origen) y orden por cualquier
 columna; 50 por página, ordenadas por clave de entrada. Las de fábrica salen con su nombre en el idioma
 de la persona; las propias, con el texto que se tecleó. Botón **+** que abre el panel de alta (Clave,
@@ -125,9 +126,10 @@ desde el día siguiente; «Desactivar» la deja de aplicar. De entrada salen las
 desactivadas.
 
 #### Detalle
-Tabla con Categoría, País, Región, %, Tipo, Calificación (con la causa de exención si la hay), Vigente
+Tabla con Categoría (su nombre), País, Región, %, Tipo, Calificación (con la causa de exención si la hay), Vigente
 desde, Vigente hasta y Activa. Un componente (el recargo) sale justo debajo de su regla raíz, como
-«↳ etiqueta». Buscador «Buscar categoría o país…» y filtros de País, Región, Categoría, Tipo,
+«↳ categoría · etiqueta». Si no cabe, lo último en salir son el % y la calificación, y lo que sale espera al abrir la
+fila. Buscador «Buscar categoría o país…» y filtros de País, Región, Categoría, Tipo,
 Calificación, Régimen, % (desde–hasta) y Estado («Activas», «Desactivadas», «Todas»; de entrada,
 «Activas»); orden por cualquier columna. Botón **+** con el
 panel de alta (País, Región, Categoría, %, Tipo, Calificación, Causa de exención —solo si es exenta—,
@@ -140,7 +142,8 @@ categoría fiscal. Los «De fábrica» vienen con la app; los «Aprendido» se g
 categoría es un texto, o los añades tú con **+**.
 
 #### Detalle
-Tabla con Alias, Categoría, Origen («De fábrica» o «Aprendido») y Activo. Buscador «Buscar alias o
+Tabla con Alias, Categoría, Origen («De fábrica» o «Aprendido») y Activo; si no cabe, el origen es lo primero que
+espera al abrir la fila. Buscador «Buscar alias o
 categoría…», filtros de Alias, Categoría y Origen y orden por cualquier columna. Botón **+** con el
 panel de alta (Alias, Categoría, Origen —«Aprendido» de entrada—, «Añadir»).
 

@@ -1,9 +1,11 @@
 import { DataTable } from '@erplora/ui/components';
 import type { SessionMe } from '@erplora/ui/shell';
-import { afterEach, describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { business, errorFrame, flush, mountBase, OWNER, POLISH, subId } from '../__tests__/mount-base';
 import HomeActivity from './HomeActivity.vue';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 const WITH_SALES: SessionMe = { ...OWNER, permissions: [...OWNER.permissions, 'sale.view'], apps: [{ label: 'sale', state: 'on' }] };
 
@@ -33,6 +35,7 @@ function sale(id: string, fields: Record<string, unknown> = {}) {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
@@ -78,15 +81,25 @@ describe('HomeActivity', () => {
     ]);
   });
 
+  it('on a phone keeps the date and the amount; the sale, the customer, the method and the status open under it', async () => {
+    layOutPhone();
+    const m = await mountBase(HomeActivity, { session: WITH_SALES });
+    const call = await m.live();
+    await m.result(call, 'sale.sale.list', { rows: [sale('1')], total: 1, limit: 100, offset: 0 });
+    expect(columnHeaders(m.wrapper)).toEqual(['Date', 'Amount']);
+    expect(Object.keys(await openRow(m.wrapper, '1'))).toEqual(['Sale', 'Customer', 'Method', 'Status']);
+  });
+
   it("writes each sale's amount in the business's currency: zł in a Polish business, a dash until it answers (hub#947)", async () => {
     const m = await mountBase(HomeActivity, { session: WITH_SALES, locale: 'es' });
     const call = await m.live();
     await m.result(call, 'sale.sale.list', { rows: [sale('1')], total: 1, limit: 100, offset: 0 });
-    const amount = () => m.wrapper.get('[data-testid="home-activity-row"]').findAll('[role="cell"]')[4].text();
+    const amount = () => rowCells(m.wrapper, '1')[4];
     expect(amount()).toBe('—');
     expect(m.wrapper.get('[data-testid="home-activity-row"]').text()).not.toContain('€');
     await m.result(call, 'base.business.get', business(POLISH));
-    expect(amount()).toBe('12,50\u00a0zł');
+    // The table's text reads a no-break space as any other.
+    expect(amount()).toBe('12,50 zł');
     expect(m.wrapper.get('[data-testid="home-activity-row"]').text()).not.toContain('€');
   });
 
@@ -101,7 +114,6 @@ describe('HomeActivity', () => {
     });
     // DataTable is generic: its props are read as a plain record.
     const props = m.wrapper.getComponent(DataTable).props() as Record<string, unknown>;
-    expect(props.filterable).toBe(true);
     type Filter = { type: string; options?: { value: string; label: string }[] };
     const columns = props.columns as { key: string; filter?: Filter }[];
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type, c.filter?.options])).toEqual([

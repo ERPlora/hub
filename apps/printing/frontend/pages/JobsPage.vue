@@ -2,7 +2,7 @@
 // Printing → Queue (WORKBOOK «Pantallas · Cola»; the old screen's queue list): «Print queue», the live
 // `printing.job.list` newest first in a server-side DataTable — Document («Receipt T-000123»), Role,
 // Printer, Status, Attempts, Asked on and Detail (the last error, no answer, who sent it again or cancelled
-// it and why) —, «Search document…», a filter per column (status, role, printer), 50 a page, list or cards.
+// it and why) —, «Search document…», a filter per column (status, role, printer), 50 a page.
 // Whoever manages the queue (PRINTING-F14) sees «Try again» on a failed, unknown or unanswered job and «Cancel» on a
 // queued, failed, unknown or unanswered one; nothing is ever deleted. While a job nobody knows came out is listed, a
 // notice above the list says what to do with it. Every change comes back through the stream.
@@ -70,17 +70,19 @@ const blocked = computed(() => (error.value?.code === 'app_inactive' || error.va
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? t('printing.jobs.loadError') : undefined));
 
 const columns = computed<DataTableColumn<JobOut>[]>(() => [
-  { key: 'document', label: t('printing.jobs.columns.document'), priority: 'high', format: (_, row) => jobTitle(row, t, locale.value) },
+  { key: 'document', label: t('printing.jobs.columns.document'), format: (_, row) => jobTitle(row, t, locale.value) },
   {
     key: 'usage',
     label: t('printing.jobs.columns.usage'),
     sortable: true,
+    priority: 5,
     format: (_, row) => t(`printing.usage.${row.usage}`),
     filter: { type: 'select', options: USAGES.map((value) => ({ value, label: t(`printing.usage.${value}`) })) },
   },
   {
     key: 'printer_id',
     label: t('printing.jobs.columns.printer'),
+    priority: 4,
     format: (_, row) => row.printer_name ?? t('printing.jobs.noPrinter'),
     filter: { type: 'select', options: (printers.data.value?.rows ?? []).map((p) => ({ value: p.id, label: p.name })) },
   },
@@ -88,13 +90,14 @@ const columns = computed<DataTableColumn<JobOut>[]>(() => [
     key: 'status',
     label: t('printing.jobs.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
     format: (_, row) => t(`printing.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`printing.status.${value}`) })) },
   },
-  { key: 'attempts', label: t('printing.jobs.columns.attempts'), sortable: true, align: 'right' },
-  { key: 'created_at', label: t('printing.jobs.columns.created'), sortable: true, format: (_, row) => formatDateTime(row.created_at, locale.value) },
-  { key: 'detail', label: t('printing.jobs.columns.detail'), priority: 'low', format: (_, row) => jobDetail(row, t, now.value) },
+  { key: 'attempts', label: t('printing.jobs.columns.attempts'), sortable: true, priority: 6, align: 'right' },
+  { key: 'created_at', label: t('printing.jobs.columns.created'), sortable: true, priority: 3, format: (_, row) => formatDateTime(row.created_at, locale.value) },
+  { key: 'detail', label: t('printing.jobs.columns.detail'), priority: 7, format: (_, row) => jobDetail(row, t, now.value) },
 ]);
 
 const retrying = shallowRef<string | null>(null);
@@ -190,10 +193,6 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
       :page-size-chooser="false"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: JobOut) => jobTitle(row, t, locale)"
-      card-title-column="document"
-      :card-icon="() => 'list-outline'"
       :entity-label="{ one: $t('printing.jobs.entity.one'), many: $t('printing.jobs.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

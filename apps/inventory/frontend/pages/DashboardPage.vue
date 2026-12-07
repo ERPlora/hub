@@ -66,10 +66,10 @@ const kpis = computed(() => {
 
 // Each cell has its own hook: the figures are read exactly, never out of the whole row.
 const columns = computed<DataTableColumn<LowRow>[]>(() => [
-  { key: 'name', label: t('inventory.common.name'), priority: 'high', cell: 'name' },
-  { key: 'sku', label: t('inventory.common.sku') },
-  { key: 'stock', label: t('inventory.common.stock'), align: 'right', cell: 'stock' },
-  { key: 'low_stock_threshold', label: t('inventory.common.threshold'), align: 'right', cell: 'threshold' },
+  { key: 'name', label: t('inventory.common.name'), cell: 'name' },
+  { key: 'sku', label: t('inventory.common.sku'), priority: 4 },
+  { key: 'stock', label: t('inventory.common.stock'), priority: 2, align: 'right', cell: 'stock' },
+  { key: 'low_stock_threshold', label: t('inventory.common.threshold'), priority: 3, align: 'right', cell: 'threshold' },
 ]);
 </script>
 
@@ -150,8 +150,6 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :total="lowStock?.total ?? 0"
           :page="table.page.value"
           :page-size="table.pageSize.value"
-          :views="['table', 'cards']"
-          :card-title="(row: LowRow) => row.name"
           :columns="columns"
           :loading="lowStatus === 'loading'"
           :error="lowStatus === 'error' ? lowError?.message : undefined"

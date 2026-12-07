@@ -35,6 +35,7 @@
         "many": "carritos"
       },
       "columns": {
+        "cart": "Carrito",
         "session": "Sesión",
         "email": "Email",
         "status": "Estado",

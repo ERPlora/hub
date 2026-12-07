@@ -1,8 +1,8 @@
 // What a person cannot read whole on the page as it is painted now (text-cut.spec.ts pins each case):
 // - Cut: part of a text lies inside a box whose overflow is hidden or clip and part past its edge (more than 2 px
 //   across, more than a third of a line down), with no «…» to say there is more. Wholly past the edge is hidden on
-//   purpose (a folded panel, a slide away); a box of 1 px or less is the screen reader's text. A box that scrolls on
-//   an axis frees the text on that axis: the person scrolls to it.
+//   purpose (a folded panel, a slide away); a box of 1 px or less, or one clipped away whole, is the screen reader's
+//   text. A box that scrolls on an axis frees the text on that axis: the person scrolls to it.
 // - Ellipsis: the box that cuts is the text's own block with `text-overflow: ellipsis`, or its line clamp cuts the
 //   lines, and nothing gives the text whole: no `title` around it that holds it, and it is not the value an
 //   `ion-select` shows (opening it shows the options whole). Inside what a screen must show whole (`whole`, such as
@@ -180,10 +180,19 @@ function scan(whole: string): CutText[] {
       }
     }
   };
+  /** A clip that leaves nothing of the box painted: the text is there for screen readers only. */
+  const clippedAway = (el: Element): boolean => {
+    const cs = style(el);
+    return cs.clipPath === 'inset(50%)' || /^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(cs.clip);
+  };
+  const forScreenReaders = (node: Text): boolean => {
+    for (let el = above(node); el; el = above(el)) if (clippedAway(el)) return true;
+    return false;
+  };
   const measure = (node: Text): void => {
     const holder = node.parentElement;
     if (!holder || ['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT'].includes(holder.tagName)) return;
-    if (!words(node.textContent ?? '')) return;
+    if (!words(node.textContent ?? '') || forScreenReaders(node)) return;
     let painted: Element | null = holder;
     while (painted && style(painted).display === 'contents') painted = above(painted);
     if (!painted?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;

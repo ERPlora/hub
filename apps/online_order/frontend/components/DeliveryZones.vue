@@ -37,15 +37,19 @@ const amount = (cents: number, none: string) => (cents ? formatMoney(cents, loca
 
 const columns = computed<DataTableColumn<DeliveryZoneOut>[]>(() => [
   { key: 'name', label: t('online_order.zones.columns.name') },
-  { key: 'postal_codes', label: t('online_order.zones.columns.postalCodes'), format: (_, row) => row.postal_codes.join(', ') },
+  { key: 'postal_codes', label: t('online_order.zones.columns.postalCodes'), priority: 3, minWidth: '12rem', format: (_, row) => row.postal_codes.join(', ') },
   {
     key: 'min_order',
     label: t('online_order.zones.columns.minOrder'),
+    priority: 2,
+    minWidth: '7.5rem',
     format: (_, row) => amount(row.min_order, 'online_order.zones.noMinimum'),
   },
   {
     key: 'delivery_fee',
     label: t('online_order.zones.columns.deliveryFee'),
+    priority: 1,
+    minWidth: '8.5rem',
     format: (_, row) => amount(row.delivery_fee, 'online_order.zones.free'),
   },
 ]);
@@ -109,9 +113,6 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
       row-key="id"
       :columns="columns"
       :actions="actions"
-      :views="['table', 'cards']"
-      :card-title="(row: DeliveryZoneOut) => row.name"
-      :card-icon="() => 'home-outline'"
       :entity-label="{ one: t('online_order.zones.entity.one'), many: t('online_order.zones.entity.many') }"
       addable
       :loading="list.status.value === 'loading'"
