@@ -100,8 +100,8 @@ Arriba, el nombre del negocio y «Hoy» con la fecha larga. Debajo, en este orde
 
 ### Inicio · Actividad
 La tabla de las últimas ventas: «Fecha», «Venta», «Cliente», «Método», «Importe» y «Estado», con
-«Buscar actividad…», el embudo de filtros (método y estado), el orden, la vista de tarjetas y «Columnas».
-Se abre también con el enlace del Inicio terminado en #actividad.
+«Buscar actividad…», el embudo de filtros (método y estado), el orden y «Columnas». En el teléfono quedan la fecha
+y el importe; lo demás se ve al abrir la fila con su flecha. Se abre también con el enlace del Inicio terminado en #actividad.
 
 ### La campana
 Arriba a la derecha, la última de la barra, después de «Mis apps», de los destellos del asistente y, en la aplicación
@@ -167,9 +167,10 @@ tiene que configurar un administrador.». Se va solo en cuanto el paso queda hec
 Desde «Apps» en el menú lateral. Tres pestañas abajo: «Mis apps» (las apps que el negocio tiene en marcha),
 «Añadir apps» (todas las apps de ERPlora) y «De pago» (las que se contratan aparte). Arriba, cuántas apps tiene
 activadas el negocio y cuántas de las que deja su plan ha elegido: «27 apps activadas · 17 de 20 de tu plan».
-Cada pestaña, una tabla (o tarjetas) con su buscador, el embudo de filtros, el orden y «Columnas»: «App» (icono y
-nombre), «Categoría» y «Estado»; en «Añadir apps» y «De pago», además «Descripción», «Precio» y «Viene con».
-«Abrir» en la fila de una app que la persona puede abrir y, para quien administra, «Activar» o «Desactivar».
+Cada pestaña, una tabla con su buscador, el embudo de filtros, el orden y «Columnas»: «App» (icono y
+nombre), «Categoría», «Estado» y, para quien administra, «Activar», con su interruptor; en «Añadir apps» y «De pago»,
+además «Descripción», «Precio» y «Viene con». En el teléfono quedan la app y su interruptor; lo demás, el estado
+incluido, se ve al abrir la fila. El «⋮» ofrece «Abrir» y, cuando toca, «Reintentar», «Mejorar plan» o «Desactivar».
 «De pago» y «Precio» solo salen si alguna app se contrata aparte; hoy ninguna: todas van en todos los planes.
 
 #### La cuenta de apps y los avisos
@@ -203,8 +204,8 @@ La pestaña «Datos y copias» de «Ajustes», la última, tras «General», «N
 con «Importar» (lo que se abre), «Exportar» y
 «Restablecer»; lo elegido queda en el enlace, así que se puede compartir y Atrás sale de Ajustes.
 
-- **Importar**: «Elige qué cargar», con «Subir desde archivo» y las plantillas en tarjetas o en lista, con
-  «Buscar plantillas»; cada una con su idioma, su país, su versión, lo que trae y «Usar plantilla». Después,
+- **Importar**: «Elige qué cargar», con «Subir desde archivo» y la tabla de las plantillas, con
+  «Buscar plantillas»; cada una con su descripción, su idioma, su país, su versión, lo que trae y «Usar plantilla». Después,
   «Revisa lo que trae» y el «Informe de la importación».
 - **Exportar**: el nombre y el idioma del archivo, «¿Para qué es este archivo?», las apps con sus casillas
   «App» y «Datos», y «Exportar».
@@ -228,7 +229,7 @@ versión nueva, sin cortar el servicio: no hay nada que instalar.
 Una tarjeta por aviso entre apps que agotó sus reintentos, con «Reenviar» y «Descartar»; arriba, «Reenviar todos».
 
 ### Sistema · Registros
-«Registro de eventos»: la tabla «Hora», «Nivel» y «Evento» (en el móvil, una tarjeta por suceso), con «Buscar
+«Registro de eventos»: la tabla «Hora», «Nivel» y «Evento» (en el móvil, la hora y el nivel; el evento, al abrir la fila), con «Buscar
 evento…» y el filtro de nivel.
 
 ### Acceso
@@ -281,7 +282,7 @@ Pulsar un archivo lo abre en el visor, con su nombre, «Descargar» y «Cerrar»
 ### Empleados · Personal
 Lo que se abre con «Empleados» en el menú lateral: la primera pestaña de abajo, «Personal», con las plazas del plan,
 «Invitar en erplora.com» para quien administra (en la app instalada, en el navegador del dispositivo; en la de Google Play no está), «Las personas se invitan, se les cambia el rol y se quitan en
-erplora.com, en «Miembros» del negocio.» y la tabla de personas (en el móvil, una tarjeta por persona). Las otras
+erplora.com, en «Miembros» del negocio.» y la tabla de personas (en el móvil, cada persona y su estado; lo demás, al abrir la fila). Las otras
 pestañas: «Roles» y, solo para quien administra, «API keys» y «Aprobaciones»; cada una en la dirección, así que
 «Atrás» sale de Empleados.
 
@@ -517,6 +518,7 @@ En la pantalla Archivos:
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
 | BASE-F135 | Hablar con soporte por el chat | hecho |
+| BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
@@ -884,13 +886,14 @@ Pantalla: Apps
 Pasos:
   1. Pulsa «Apps» en el menú lateral. Se abre en la pestaña «Mis apps»; «Añadir apps» y «De pago» tienen
      también su dirección, que se puede enlazar.
-  2. Mientras llega la lista: «Cargando tus apps…». Después, una fila (o una tarjeta, a elegir) por cada app que
+  2. Mientras llega la lista: «Cargando tus apps…». Después, una fila por cada app que
      el negocio tiene en marcha, con su icono y su nombre, su «Categoría» y su «Estado» («Activa»). Una app que el
      país del negocio exige lleva además, junto a su estado, «Obligatoria en España» (o el país del negocio): Impuestos
      en todos, VeriFactu en España. Un negocio recién dado de alta ya tiene Impuestos aquí, «Activa»: nace
      activada con los impuestos de su país y no cuenta para el tope de apps del plan: el contador de arriba dice
      «1 app activada · 0 de 20 de tu plan». Las demás apps nacen desactivadas, también VeriFactu, que activa el
-     dueño.
+     dueño. Junto al estado, cuando toca, «Mejorar plan», «Reintentar» y por qué la app no se puede
+     activar o desactivar.
   3. Busca en «Buscar en tus apps…» (nombre, descripción o categoría), filtra por categoría con el embudo,
      ordena o elige columnas.
   4. Cuando el negocio contrata una app en erplora.com o deja de tenerla, la lista se pone al día sola, sin
@@ -907,7 +910,7 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Apps
 Pasos:
-  1. En la fila de una app de «Mis apps», pulsa «Abrir».
+  1. En la fila de una app de «Mis apps», abre su «⋮» y pulsa «Abrir».
   2. Se abre la primera pantalla de esa app que el rol de la persona le deja abrir.
 Entra: el menú de la app y lo que la persona puede ver.
 Sale: nada guardado.
@@ -1006,8 +1009,8 @@ Pantalla: Apps
 Pasos:
   1. Una app de pago que el negocio no tiene contratada sale en «Añadir apps» y en «De pago» con «Necesita
      suscripción», y no está en «Mis apps» ni en el menú.
-  2. El propietario, en el navegador, ve a su lado «Mejorar plan», que abre la Tienda de erplora.com de este
-     negocio en una pestaña nueva: allí ve el precio y la contrata.
+  2. El propietario, en el navegador, ve a su lado «Mejorar plan» (también en el «⋮» de la fila), que abre la Tienda
+     de erplora.com de este negocio en una pestaña nueva: allí ve el precio y la contrata.
   3. En cuanto erplora.com se lo dice al hub, la app pasa a «Activa» y aparece en «Mis apps» y en el menú, sin
      recargar.
   4. Quien no es el propietario, y cualquiera en la app instalada, ve «Se contrata en erplora.com, desde tu
@@ -1201,12 +1204,11 @@ Pantalla: Ajustes · Datos y copias (Importar)
 Pasos:
   1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre, con «Elige qué cargar».
      Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
-  2. Mientras llegan, «Cargando plantillas…». Después, una tarjeta por plantilla: su nombre de título, su
-     descripción y cada dato en su línea con el icono que dice qué es: el idioma y el país por su nombre, la
-     versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas, mesas o
-     grupos y etiquetas de clientes).
-     Con la vista de lista, una fila por plantilla con esos datos en sus columnas «Idioma», «País», «Versión» y
-     «Trae». Primero las del país del negocio y, dentro, las del idioma de la persona.
+  2. Mientras llegan, «Cargando plantillas…». Después, una fila por plantilla: su nombre, su «Descripción», su
+     «Idioma» y su «País» por su nombre, la «Versión» en palabras («Versión 1») y lo que «Trae» (cuántas categorías,
+     productos, servicios, zonas, mesas o grupos y etiquetas de clientes). En el teléfono quedan el nombre y el idioma;
+     lo demás se ve al abrir la fila con su flecha. Primero las del país del negocio y, dentro, las del idioma de la
+     persona.
   3. «Buscar plantillas» busca por el nombre, la descripción o las apps que trae.
   4. Pulsa «Usar plantilla» en la que le sirva: el botón gira mientras se lee y se abre «Revisa lo que
      trae».
@@ -1613,10 +1615,10 @@ Pasos:
   1. Abre la pestaña «Registros»: el título es «Registro de eventos».
   2. Ve los 50 últimos sucesos entre las apps del negocio, el más reciente primero, con «Hora», «Nivel»
      («Información», «Aviso» o «Error», en una pastilla) y «Evento»: qué pasó, en su idioma («Se cobra una venta»), la
-     app que lo anotó, qué ha pasado con él (entregado, esperando, en «Eventos caídos»…) y, debajo y pequeño, su nombre
-     interno para quien tenga que buscarlo. Nunca lo que llevaba dentro.
+     app que lo anotó («ERPlora» cuando lo anotó el propio Hub), qué ha pasado con él (entregado, esperando, en «Eventos
+     caídos»…) y, debajo y pequeño, su nombre interno para quien tenga que buscarlo. Nunca lo que llevaba dentro.
   3. Busca con «Buscar evento…» (por lo que pasó o por su nombre interno), filtra por nivel y va de 20 en 20. En el
-     móvil, cada suceso es una tarjeta encabezada por su hora.
+     móvil, cada suceso deja a la vista su hora y su nivel, y lo que pasó se ve entero al abrir la fila.
   4. El registro se pone al día solo cuando un aviso cae, se reenvía o se descarta; lo demás, al volver a abrir la
      pestaña.
 Entra: los últimos sucesos de este negocio, nunca los de otro.
@@ -1635,9 +1637,10 @@ Pasos:
      reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
   3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
      debajo y pequeño, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de «Ventas / TPV» para
-     «Facturación»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar». El asistente lo nombra
-     igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar todos». Si la app a la
-     que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin «Reenviar».
+     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
+     El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar
+     todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin
+     «Reenviar».
   4. Salen los 100 más recientes; con más, la pantalla dice cuántos se ven de cuántos.
   5. La lista y la campana se ponen al día solas cuando un aviso cae, se reenvía o se descarta, y también cuando la
      app a la que iba hace por otro camino lo que pedía: si Facturación emite con «Emitir ahora» el documento de una
@@ -2297,7 +2300,7 @@ Pasos:
   6. La carpeta se pone al día sola cuando alguien del equipo sube, mueve, renombra o elimina algo, desde cualquier
      dispositivo.
 Entra: los archivos y las carpetas de este negocio, nunca los de otro. Las carpetas que usan las apps para lo suyo
-(las imágenes de la web) no salen aquí.
+(las imágenes de la web) no salen aquí, salvo la que una app enseña de solo lectura (BASE-F136).
 Sale: nada guardado.
 Si falla: «No se pudieron cargar los archivos» con el motivo («El almacén de archivos no ha respondido. Inténtalo de
 nuevo en un momento.» o «Comprueba la conexión y vuelve a intentarlo.») y «Reintentar»; un fallo nunca sale como «Sin
@@ -2408,6 +2411,23 @@ ha caducado. Vuelve a entrar e inténtalo otra vez.». Quien no administra el ne
 igual, lee «Solo un administrador puede modificar los archivos.».
 Implicados: ninguno
 
+### BASE-F136 Ver los documentos de una app en Archivos
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado (cada uno, las de las apps que puede ver)
+Pantalla: Archivos
+Pasos:
+  1. En **Archivos**, junto a las carpetas del negocio, salen las carpetas que enseñan las apps encendidas que la
+     persona puede ver (hoy, la de Gastos).
+  2. Al abrir una, se ven sus subcarpetas y sus documentos con su nombre, su tamaño y su fecha, como los demás.
+  3. Un documento se abre o se descarga desde Archivos, y su acceso lleva a la ficha de la que viene en su app.
+  4. No se puede subir, renombrar, mover ni borrar nada en ellas: eso se hace desde la app.
+Entra: las carpetas que declaran las apps encendidas, con lo que lista la consulta de cada app, solo a quien tiene el
+permiso de ver de esa app.
+Sale: nada guardado.
+Si falla: el mismo motivo que al abrir los archivos del negocio; la carpeta de una app apagada o que la persona no puede ver, «Esa carpeta ya no existe.
+Actualiza la lista.».
+Implicados: BASE-F72, BASE-F74, EXPENSE-F14
+
 ### BASE-F77 Llegar al tope de personas del plan
 Estado: hecho
 Actor: propietario, administrador
@@ -2498,7 +2518,7 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Personal
 Pasos:
-  1. En **Empleados › Personal**, una fila por persona (en el móvil, una tarjeta): **Usuario** (con «Tú» en la suya; en
+  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (con «Tú» en la suya; en
      una fila, un nombre que no cabe se corta y sale entero al pasar por encima), **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (la gestoría, la última), **Acceso** y
      **Estado**.
@@ -2518,7 +2538,7 @@ Pantalla: Empleados · Roles; Empleados · Roles · Qué permite
 Pasos:
   1. En **Empleados › Roles**, los roles de este negocio. Cada persona recibe uno al invitarla en erplora.com, y
      allí se cambia.
-  2. Una fila por rol (en el móvil, una tarjeta): «Propietario», «Administrador», «Encargado», «Empleado» y
+  2. Una fila por rol (en el móvil, el rol y cuántas personas lo tienen; lo demás, al abrir la fila): «Propietario», «Administrador», «Encargado», «Empleado» y
      «Gestoría», con «Básico», cuántas personas lo tienen y cuántos permisos da. Son los roles básicos de erplora.com:
      cada app aporta lo que da a cada rol básico en ella, y una app puede traer un rol básico propio cuando su
      funcionalidad lo pida. Debajo, por su nombre, los roles propios del negocio, con «Propio»: quien
@@ -2748,17 +2768,17 @@ Pasos:
   1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra), cada acción que puede necesitar la
      autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede
      editarlo ni borrarlo.
-  2. Una fila por acción, la última primero: «Cuándo», «Acción» (en palabras y en su idioma; con las cifras de lo que
-     se hizo, cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Autorizado por»,
+  2. Una fila por acción, la última primero: «Acción» (en palabras y en su idioma; con las cifras de lo que se hizo,
+     cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Cuándo», «Autorizado por»,
      «Quién» (quien la hizo, o la pidió), «Con» («PIN», «Placa» o «Su rol») y «Estado» («Hecha», o «Sin hacer» si la
-     aprobación no se usó).
+     aprobación no se usó). En el teléfono quedan la acción y cuándo; lo demás, al abrir la fila con su flecha.
   3. Las que hizo por su cuenta alguien a quien su rol se lo permite salen también: el encargado que anula una venta o da
      un descuento por encima del máximo, el propietario, quien lo tiene «Permitido» en su rol propio y lo
      mismo pedido al asistente, con quien dijo que sí. Dicen «Su rol» en «Con» y dejan vacío «Autorizado
      por». Una fila por acción: no sale la que se rechazó o falló, ni el reintento de una que ya se hizo, ni la que no
      cambió nada, ni lo que hace el sistema o una automatización.
   4. Busca con «Buscar persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
-     «Cuándo» (un día o unos días seguidos), «Acción» (las que hay en el registro, cada una una vez y sin cifras),
+     «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
   5. «Exportar CSV» descarga un archivo con las acciones que dejan la búsqueda y los filtros, también las más antiguas
      que la lista ya no enseña (las 500 últimas), con las mismas columnas en su idioma; mientras tanto dice
@@ -2990,8 +3010,9 @@ Pasos:
   3. La copia de un negocio no la lee el asistente: si la persona le pide cargarla, el asistente la carga con su
      tarjeta, como Importar (BASE-F31, BASE-F97). Cualquier adjunto, también una foto o un PDF, lo guarda en Archivos
      si se le pide: lo sube a la carpeta con su tarjeta, que lo dice por su nombre, y en la carpeta queda el mismo
-     archivo, como con «Subir archivo» (BASE-F73). Si la página se recargó antes de decir «sí», no carga ni guarda
-     nada y pide adjuntarlo otra vez.
+     archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
+     correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
+     antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
   4. Para dictar, pulsa «Dictar por voz» (solo sale si el dispositivo puede grabar). El navegador (en la app
      instalada, el dispositivo) pide permiso para el micrófono; mientras lo pide, otra pulsación no abre una segunda
      grabación. Mientras graba, el botón se pone rojo y se llama «Detener la grabación»; a los dos minutos para solo.
@@ -3001,20 +3022,21 @@ Pasos:
 Entra: los archivos (8 MB cada uno; la copia de un negocio, 20 MB como en Importar; y 20 MB entre todos los de una
 pregunta) o la grabación.
 Sale: el archivo viaja con la pregunta a erplora.com, que lo lee; la copia de un negocio se queda en el negocio:
-erplora.com solo recibe su nombre. Lo que se carga o se guarda en Archivos es el archivo que adjuntó la persona, tal
-cual. La grabación pasa por el negocio a la transcripción de erplora.com. El navegador
+erplora.com solo recibe su nombre. Lo que se carga, se guarda en Archivos o va adjunto a un correo es el archivo que
+adjuntó la persona, tal cual. La grabación pasa por el negocio a la transcripción de erplora.com. El navegador
 nunca habla directamente con erplora.com.
 Si falla: en una línea sobre el cuadro, y el archivo no se adjunta: «menu.pdf es demasiado grande: 8 MB como mucho
 por archivo.», «No se pudo leer el fichero: el fichero pasa de 20 MB.» (la copia de un negocio, como Importar), «Los
 archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjuntar: imágenes, PDF, Word, Excel, texto
-o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga ni se guarda: «No hay ningún
-archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el micrófono denegado, «El acceso al
-micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app instalada (Android o Windows), donde
-no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para dictar.»; una
+o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
+se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
+micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app
+instalada (Android o Windows), donde no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes
+del dispositivo para dictar.»; una
 grabación demasiado larga, «La grabación es demasiado larga: dicta un mensaje más corto.»; sin voz, «No se ha oído
 nada. Inténtalo de nuevo más cerca del micrófono.»; y si no se puede transcribir, «No se ha podido transcribir el
 audio. Inténtalo de nuevo.».
-Implicados: BASE-F73, BASE-F93, BASE-F97
+Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
 Estado: hecho
@@ -4912,7 +4934,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   va a la consola y de ahí a CloudWatch (`config/settings/observability.py` `LOGGING`). Tests: `base/tests/test_error_report.py`,
   `base/frontend/lib/error-report.test.ts`.
 - Pantalla: `SystemPage.vue` con `SystemUsage.vue`, `SystemRelease.vue`, `FailedEvents.vue` (descartar en
-  `ConfirmDialog` con motivo; reenviar todos con `confirm`) y `SystemLog.vue` (`DataTable` con tarjetas en el móvil).
+  `ConfirmDialog` con motivo; reenviar todos con `confirm`) y `SystemLog.vue` (`DataTable`; en el móvil, la hora y el nivel, y el evento al abrir la fila).
   e2e: `tests/e2e/base-system.spec.ts` (tres tamaños, dos hubs, campana → `#events`).
 
 - **Ajustes del negocio (BASE-F48…F51).** `base.business.get` (`GET /api/business`, `base.view_home`,
@@ -5897,7 +5919,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.device.remove` | F70 |
 | `base.device.detail` | F69, F70, F97 |
 | `base.device.prune` | F71 |
-| `base.file.list` | F72 |
+| `base.file.list` | F72, F136 |
 | `base.file.upload`, `base.file.create_folder` | F73 |
 | `base.file.read` | F74 |
 | `base.file.move`, `base.file.rename` | F75 |

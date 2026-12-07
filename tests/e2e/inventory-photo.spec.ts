@@ -7,7 +7,8 @@
 //   - F31: «Upload photo» with a PNG made here: shown at once, uploaded after «Save changes» and kept by the Hub as a
 //     512 × 512 WebP in the business's folder (`file:…`, served under `/p/media/<hub>/…`), which the list and the
 //     till load; a file past 2 MB is refused on the device, before anything is sent;
-//   - F32: an article without a photo keeps its initials over its colour in the till and in the list, never a gap;
+//   - F32: an article without a photo keeps its initials over its colour in the till and Inventory's icon in the list,
+//     never a gap;
 //   - screenshots of the library window and of the till at 390, 834 and 1440.
 // What this file creates is deleted after it (its photos through the API, which removes them from the folder); the
 // cash register goes back as it was.
@@ -27,6 +28,7 @@ import {
   type Product,
   productBySku,
   productRow,
+  productRowById,
   productsReady,
   searchProducts,
   stamp,
@@ -34,6 +36,9 @@ import {
 } from './inventory-helpers';
 import { drawerOff, restoreDrawer, tilePhotoLoaded } from './sale-helpers';
 import { rowAction } from './service-helpers';
+
+/** The cell that names the product in its row: the photo's thumbnail, or Inventory's icon, beside the name. */
+const nameCell = (page: Page, product: Product): Locator => productRowById(page, product.id).locator('th').first();
 
 // The till and the list show the photos the first tests give: a failure stops the rest, instead of a new worker's
 // articles without them.
@@ -113,8 +118,7 @@ test('INVENTORY-F30: a library image searched in Spanish is the article’s phot
 
   const saved = await productBySku(context, coffee.sku);
   expect(saved).toMatchObject({ image: 'catalog:hospitality/cafe_con_leche', image_url: LIBRARY_URL });
-  const thumb = shown(page).locator(`[data-testid=inventory-product-photo-${coffee.id}]`).first();
-  expect(await photoLoaded(thumb)).toBe(512);
+  expect(await photoLoaded(nameCell(page, coffee))).toBe(512);
 });
 
 test('INVENTORY-F31: a photo of its own goes up with «Save changes» and comes back as a 512 × 512 WebP', async ({ page, context }) => {
@@ -139,7 +143,7 @@ test('INVENTORY-F31: a photo of its own goes up with «Save changes» and comes 
   const { image, image_url: url } = saved as Product & { image: string; image_url: string };
   expect(image).toMatch(/^file:inventory\/products\/[0-9a-f]+\.webp$/);
   expect(url).toMatch(/^\/p\/media\/[^/]+\/inventory\/products\/[0-9a-f]+\.webp$/);
-  const thumb = shown(page).locator(`[data-testid=inventory-product-photo-${own.id}]`).first();
+  const thumb = nameCell(page, own);
   await expect(thumb.locator('img')).toHaveAttribute('src', url);
   expect(await photoLoaded(thumb)).toBe(512);
   const served = await page.request.get(`${A}${url}`);
@@ -166,17 +170,16 @@ test('INVENTORY-F32: the till shows each article’s photo, and the initials ove
   }
 });
 
-test('INVENTORY-F32: the products list shows the thumbnail before the name, and the initials without a photo', async ({ page }) => {
+test('INVENTORY-F32: the products list shows the thumbnail before the name, and Inventory’s icon without a photo', async ({ page }) => {
   await login(page, A, '/inventory/products');
   await productsReady(page);
   await searchProducts(page, `E2E-PH-`);
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    const coffeeThumb = shown(page).locator(`[data-testid=inventory-product-photo-${coffee.id}]`).first();
-    await expect(coffeeThumb.locator('img')).toHaveAttribute('src', LIBRARY_URL);
-    const toastThumb = shown(page).locator(`[data-testid=inventory-product-photo-${toast.id}]`).first();
-    await expect(toastThumb.locator('img')).toHaveCount(0);
-    await expect(toastThumb).toHaveText('ET');
+    await expect(nameCell(page, coffee).locator('img')).toHaveAttribute('src', LIBRARY_URL);
+    const toastName = nameCell(page, toast);
+    await expect(toastName.locator('img')).toHaveCount(0);
+    await expect(toastName).toHaveText(toast.name);
     await capture(page, `APP-INVENTORY-F32-list-${viewport.label}`);
   }
 });

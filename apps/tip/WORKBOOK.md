@@ -118,8 +118,8 @@ o la del bote sin tique; en cada fila la ajustas o la anulas, con su motivo, mie
 
 #### Detalle
 Título «Propinas», periodo («Hoy», «7 días», «30 días»), tabla (Fecha, Venta, Para, Forma de pago, Importe,
-Estado) con el buscador «Buscar venta o persona…», filtros (persona, forma de pago, estado), vista de tabla o
-tarjetas, 50 por página. **+** «Anotar propina» y, por fila, «Ajustar» y «Anular» (solo mientras su día no
+Estado) con el buscador «Buscar venta o persona…», filtros (persona, forma de pago, estado), 50 por página; en el
+teléfono se ven la fecha y el importe, y lo demás sale al abrir la fila. **+** «Anotar propina» y, por fila, «Ajustar» y «Anular» (solo mientras su día no
 está repartido). Vacía: «Todavía no hay propinas.»; cargando: «Cargando propinas…».
 
 ### Reparto
@@ -131,7 +131,7 @@ fijarlo, y si hay que corregir algo, lo reabres.
 #### Detalle
 Arriba, «Reglas» y «Vista previa».
 
-- **Reglas** (TIP-F08, TIP-F09): una tarjeta por regla (en tabla, una fila) con su nombre, cómo se reparte («Por horas
+- **Reglas** (TIP-F08, TIP-F09): una fila por regla con su nombre, cómo se reparte («Por horas
   fichadas» o «A partes iguales»), los puestos del bote con sus puntos («Camarero 1 · Cocina 0,5») y los repartos a otro
   puesto («Camarero → Cocina: 2 % de las ventas»). **+** «Nueva regla» y, por regla, «Editar» y «Borrar» (pregunta antes).
   La ventana de la regla lleva «Nombre», «Cómo se reparte», «Puestos del bote» (cada uno con su puesto y sus puntos, y
@@ -140,7 +140,8 @@ Arriba, «Reglas» y «Vista previa».
   reglas: «Sin reparto: cada propina es de quien atendió.»; cargando: «Cargando las reglas…».
 - **Vista previa** (TIP-F10): el día (de fábrica, hoy); arriba, las cifras del día, «Propinas», «Declarado» y «Sin
   asignar»; debajo, una línea por persona con su puesto, sus horas fichadas, sus propinas, lo declarado, lo que aporta, lo
-  que recibe y lo que le queda, en tabla o en tarjetas. Sin reglas, encima, «Sin reparto: cada propina es de quien
+  que recibe y lo que le queda (en el teléfono, la persona, sus propinas y lo que le queda; lo demás, al abrir la
+  fila). Sin reglas, encima, «Sin reparto: cada propina es de quien
   atendió.». Un día sin propinas no es un error: sale «Ese día no tiene propinas.» como estado vacío (la consulta lo
   contesta con el código `tip.day_without_tips`); cargando: «Cargando la vista previa…».
   Encima de la tabla, el estado del día (TIP-F11). Sin aprobar, «Sin aprobar: lo de cada persona aún cambia con las
@@ -160,8 +161,8 @@ En «Por pagar» ves lo que se le debe a cada persona y se lo pagas con «Pagar�
 #### Detalle
 El periodo («Hoy», «7 días», «30 días») y la vista, «Por persona», «Por turno» o «Por pagar» (TIP-F13). Arriba, las
 cifras del periodo: «Total», «Con tarjeta», «En efectivo» y «Otras formas», con cuántas propinas son. Debajo, una línea
-por persona (o por jornada fichada) con «Propinas», «Con tarjeta», «En efectivo», «Otras formas» y «Total», en tabla o
-en tarjetas, y «Exportar», que baja en CSV lo que se ve. «Por pagar» no va por periodo: arriba, «Pendiente de pagar», lo
+por persona (o por jornada fichada) con «Propinas», «Con tarjeta», «En efectivo», «Otras formas» y «Total» (en el
+teléfono, la persona, sus propinas y el total; lo demás, al abrir la fila), y «Exportar», que baja en CSV lo que se ve. «Por pagar» no va por periodo: arriba, «Pendiente de pagar», lo
 que se debe al equipo a día de hoy, y debajo una línea por persona con «Pagado» y «Pendiente» y, si le queda algo por
 pagar, «Pagar» (TIP-F12). Vacío: «No hay propinas en este periodo.» (en «Por pagar», «No hay propinas por pagar.»);
 cargando: «Cargando el informe…».

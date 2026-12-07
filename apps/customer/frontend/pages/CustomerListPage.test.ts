@@ -6,6 +6,7 @@
 // a row opens the card; «Delete» on a row (owner, admin) asks first. Every state of the screen.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPTY, LIST, PAGE, setup } from '../__tests__/customer-list';
@@ -15,15 +16,20 @@ import CustomerStats from '../components/CustomerStats.vue';
 import source from './CustomerListPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
 describe('CustomerListPage: the screen', () => {
-  it('on a phone the card names the row once: its title stands for the Name column', async () => {
+  it('on a phone, the name and what it spent; the rest waits under the row', async () => {
+    layOutPhone();
     const s = await setup();
-    expect(s.prop('cardTitleColumn')).toBe('name');
+    await s.result(s.call, 'base.business.get', business());
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Spent']);
+    expect(await openRow(s.wrapper, 'c1')).toEqual({ Email: 'c1@x.es', Phone: '+34 600 111 222', Stage: 'Active' });
   });
 
   it('is «Customers» with the four section tabs', async () => {
@@ -61,7 +67,6 @@ describe('CustomerListPage: the screen', () => {
       total: 2,
       sort: 'name',
       sortDir: 'asc',
-      views: ['table', 'cards'],
     });
   });
 
@@ -78,6 +83,9 @@ describe('CustomerListPage: the screen', () => {
       ['total_spent', 'Spent', true],
     ]);
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(['c1', 'c2']);
+    // The name is the table's own text: one line, cut with «…» when long, whole in its title.
+    const name = s.rows()[0].find('th .data-table__text');
+    expect([name.text(), name.attributes('title')]).toEqual(['Ana García', 'Ana García']);
     expect(s.wrapper.findAll('[data-testid="customer-list-stage"]').map((c) => c.text())).toEqual(['Active', 'VIP']);
     expect(s.wrapper.findAll('[data-testid="customer-list-phone"]').map((c) => c.text())).toEqual(['+34 600 111 222', '+34 600 111 222']);
     expect(s.wrapper.findAll('[data-testid="customer-list-spent"]').map((c) => c.text())).toEqual([
@@ -110,7 +118,7 @@ describe('CustomerListPage: the screen', () => {
   it('filters behind the table funnel: stage and spent (euros, as typed) on their columns, then source and active', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.testid('customer-list-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; amount?: boolean; label?: string; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.key ?? c.key, c.filter?.type, c.filter?.keys, c.filter?.amount])).toEqual([

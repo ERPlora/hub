@@ -114,9 +114,9 @@ completa; con **+** emites una factura a mano. Un empleado ve solo las suyas: la
 propietario y el administrador ven las de todos.
 
 #### Detalle
-Menú **Facturación → Facturas**. Tabla paginada de 50 en 50 (vista de tabla o de tarjetas; en el móvil,
-tarjetas con el número como título) con «Número», «Cliente», «Total», «Estado», «Fecha» y «Tipo»; cada
-columna se ordena. Una emitida que no se ha cobrado y cuyo vencimiento ya pasó dice «Vencida» en lugar de «Emitida».
+Menú **Facturación → Facturas**. Tabla paginada de 50 en 50 con «Número», «Cliente», «Total», «Estado», «Fecha» y
+«Tipo»; cada columna se ordena. En una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se van el tipo,
+la fecha y el cliente, y por último el estado y el total; en el teléfono queda el número). Una emitida que no se ha cobrado y cuyo vencimiento ya pasó dice «Vencida» en lugar de «Emitida».
 «Descargar en Excel», para quien ve las facturas de todos, guarda la lista tal como está filtrada (INVOICE-F24).
 Buscador «Buscar facturas…» (número, nombre o NIF del cliente) y filtros de «Estado»
 («Emitida», que son las no cobradas, vencidas o no; «Vencida», «Pagada» y «Cancelada»),
@@ -226,9 +226,9 @@ correo o apuntar lo que contestó el cliente; uno aceptado se convierte en factu
 uno nuevo en su hoja. No son facturas: no gastan número de ninguna serie de facturas ni llegan a VeriFactu.
 
 #### Detalle
-Menú **Facturación → Presupuestos** (con permiso de ver presupuestos). Tabla paginada de 50 en 50 (vista de tabla o de
-tarjetas; en el móvil, tarjetas con el número como título) con «Número», «Cliente», «Total», «Estado», «Fecha» y
-«Válido hasta»; cada columna se ordena. Sin ordenar, lo más reciente sale arriba. Buscador «Buscar presupuestos…»
+Menú **Facturación → Presupuestos** (con permiso de ver presupuestos). Tabla paginada de 50 en 50 con «Número»,
+«Cliente», «Total», «Estado», «Fecha» y «Válido hasta»; cada columna se ordena. En una pantalla estrecha, lo que no cabe
+se ve al abrir la fila (en el teléfono, el total se queda junto al número). Sin ordenar, lo más reciente sale arriba. Buscador «Buscar presupuestos…»
 (número o cliente) y filtros de «Estado» («Borrador», los que aún no se han dado al cliente; «Pendiente», que son todos
 los que esperan respuesta, caducados o no; «Caducado», «Aceptado», «Rechazado», «Facturado en parte» y «Facturado») y
 «Fecha» (entre dos días).
@@ -347,9 +347,9 @@ por el que va. Se crean solas con tu primera venta: crea o cambia una solo si qu
 seguir la numeración que traías de otro sistema. Solo la ve quien lleva las series.
 
 #### Detalle
-Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código», «Nombre», «Tipo», «Año», «Prefijo», «Formato» (vacío se lee `PREFIJO-AAAA-NNNNNN`), «Nº
-actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». Por debajo de 1280 px abre en
-tarjetas. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
+Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (vacío se lee
+`PREFIJO-AAAA-NNNNNN`), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
+prefijo y el formato se ven al abrir la fila; en el teléfono, también lo que va después del nombre. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
 {código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
 campana que en **Facturas**, una sola vez, y ninguno en la pantalla.
 Vacía: «Aún no hay series. Se crean solas con tu primera venta; crea una solo para cambiar el prefijo o seguir
@@ -752,7 +752,9 @@ su desglose en negativo y sus líneas en negativo (la cantidad lleva el signo; e
 retención, la misma en sentido contrario («Total a pagar» en negativo es lo que se cobró); la
 original pasa a «Cancelada» (avisa `invoice.invoice.issued` y `invoice.invoice.rectified`). No mueve
 dinero ni caja. Si la original ya tenía rectificativas por diferencias (devoluciones parciales), esta
-rectifica exactamente lo que queda, con una línea por clave fiscal a su propio tipo.
+rectifica exactamente lo que queda, con una línea por clave fiscal a su propio tipo. Si la original salió de un
+presupuesto (o es la F3 que sustituyó a un tique que salió de uno), lo que facturó de cada partida vuelve a quedar por
+facturar en él (INVOICE-F35).
 Si falla: dentro de la ventana, traducido. Una fecha que no es la de hoy (API o asistente): «Una
 factura rectificativa lleva la fecha del día en que se emite…» y no se emite nada. Sobre una
 rectificativa o una cancelada, la ventana solo dice por qué. Sobre un tique sustituido, «Este tique ya
@@ -763,7 +765,7 @@ por qué con esos mismos avisos y no sale la confirmación; si otra rectificativ
 previa y tu confirmación, la tuya no se emite: sale otra vez la confirmación con el número siguiente, y
 se emite con él cuando la confirmes; si otro dispositivo rectifica esa factura antes de que
 confirmes, no se emite otra: sale «La factura ya está cancelada.».
-Implicados: SALE-F31, INVOICE-F38
+Implicados: SALE-F31, INVOICE-F38, INVOICE-F35
 
 ### INVOICE-F09 La rectificativa al devolver una venta entera
 Estado: hecho — Ventas la pide dentro de la misma devolución
@@ -1325,8 +1327,8 @@ Pasos:
    dice cuándo se marcó, sin poder cambiarla ya.
 Entra: el presupuesto.
 Sale: el estado y cuándo y quién lo marcó; avisa `invoice.quote.accepted` o `invoice.quote.rejected`. Un presupuesto
-aceptado o rechazado ya no se cambia. Los estados «Facturado en parte» y «Facturado» los pone convertirlo en factura
-(INVOICE-F35).
+aceptado o rechazado ya no se cambia. Los estados «Facturado en parte» y «Facturado» los pone convertirlo en factura, y
+rectificar entera una de sus facturas lo devuelve a «Facturado en parte» o a «Aceptado» (INVOICE-F35).
 Si falla: solo se marca uno en borrador o pendiente, también caducado (el cliente puede contestar tarde, y uno que se le
 dio en mano, sin marcarlo como enviado). Uno que ya no lo está: «Este presupuesto ya no se puede contestar: solo se
 acepta o se rechaza uno en borrador o pendiente. No se ha cambiado nada.». Si lo escrito no se puede guardar, no se marca
@@ -1466,6 +1468,10 @@ Pasos:
    imprevisto: sube la cantidad de una partida por encima de lo que le falta o añade una fila que no está en el
    presupuesto. La partida cuenta como facturada su cantidad entera y la fila nueva no cuenta en ninguna; cuando ya no le
    falta nada a ninguna partida, el presupuesto pasa a «Facturado».
+8. Si después se rectifica entera una de sus facturas, o la factura completa que sustituyó a su tique, lo que esa
+   factura facturó de cada partida vuelve a faltar: el presupuesto pasa a «Facturado en parte» y «Convertir en factura»
+   vuelve a traerlo, o a «Aceptado» si ya no le queda ninguna factura sin cancelar. Sigue diciendo el número de cada una
+   de sus facturas, también de la cancelada.
 Entra: el presupuesto aceptado o facturado en parte y lo que la factura necesita y el presupuesto no lleva. Sin ficha de
 cliente, la de su presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin filas, lo que
 queda por facturar del presupuesto; sin «A la atención de», nota al pie o bloques, los del presupuesto. La hoja manda
@@ -1476,8 +1482,10 @@ importes calculados como en una factura a mano; y el presupuesto enlazado con el
 dice el número de cada factura que sale de él y cada factura, el del presupuesto del que sale. Cada partida de la
 factura con `quote_position` suma su cantidad a lo ya facturado de esa partida del presupuesto, también si pasa de lo
 que le faltaba; el presupuesto queda «Facturado en parte» si a alguna partida le falta algo, o «Facturado» si no. Avisa
-`invoice.quote.invoiced` en cada factura. Lo que pase después con la factura (cobrarla, rectificarla) no cambia lo ya
-facturado del presupuesto.
+`invoice.quote.invoiced` en cada factura. Cobrar la factura no cambia el presupuesto. Rectificarla entera (o la F3 que
+sustituyó a su tique) resta de cada partida lo que esa factura le sumó: el presupuesto queda «Facturado en parte», o
+«Aceptado» si ninguna de sus facturas sigue sin cancelar, y su lista y su hoja se refrescan con
+`invoice.invoice.rectified`.
 Si falla: solo se convierte uno «Aceptado» o «Facturado en parte»: uno en borrador, pendiente, rechazado o ya facturado,
 «Solo se convierte en factura un presupuesto aceptado o facturado en parte. No se ha emitido nada.». Una fila que dice
 salir de algo que no es una partida de ese presupuesto, «Esa fila no es una partida de este presupuesto.». Lo demás,
@@ -1485,7 +1493,7 @@ como al emitir una factura a mano: en una serie de facturas, sin el nombre, el N
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
 datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
 facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba.
-Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
+Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
 Estado: hecho
@@ -1785,13 +1793,14 @@ Pasos:
 2. Contesta con las cifras del periodo, las mismas del informe de ingresos: los ingresos sin IVA y cómo van frente al
    mismo tramo del periodo anterior, lo rectificado, el IVA y el total con IVA; y, si se le pide, el reparto por tipo de
    IVA o los mejores clientes.
-3. Para un mes o un año concretos («¿cuánto facturamos en octubre?», «¿y el año pasado?») contesta lo mismo de ese mes
-   o de ese año, en el calendario del negocio, comparado con el mes o el año anterior: octubre frente a septiembre, el
-   año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre, preguntado en diciembre, es el
-   de este año); el mes o el año en curso cuentan hasta hoy.
+3. Para un mes, un trimestre, un semestre o un año concretos («¿cuánto facturamos en octubre?», «¿y en el primer
+   trimestre?», «¿y el año pasado?») contesta lo mismo de ese periodo, en el calendario del negocio, comparado con el
+   anterior: octubre frente a septiembre, el primer trimestre frente al último del año anterior, el segundo semestre
+   frente al primero, el año pasado frente al anterior. Un mes sin año es el último que ya ha empezado (octubre,
+   preguntado en diciembre, es el de este año); el periodo en curso cuenta hasta hoy.
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál; si el mes o el año aún no ha empezado, lo dice. A quien no ve las
+Si falla: si no entiende el periodo, pregunta cuál; si el periodo aún no ha empezado, lo dice. A quien no ve las
 facturas de todos y los totales del negocio (un empleado) le dice que no tiene permiso para ver los ingresos del negocio.
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
@@ -2167,7 +2176,12 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   misma transacción, con el presupuesto bloqueado: la factura no sabe de presupuestos y el enlace lo guarda el presupuesto
   (`Quote.invoices`, de uno a muchos por la factura por partes, migración `0020`, que dejó fuera del modelo la columna
   `invoice_id` de la `0013`), porque una factura emitida no se cambia. Lo facturado de cada partida es
-  `QuoteLine.invoiced_quantity`, que suma cada partida de la factura con `quote_position`; lo que queda por facturar lo
+  `QuoteLine.invoiced_quantity`, que suma cada partida de la factura con `quote_position`, y lo que tomó cada factura de
+  cada partida, `QuoteLineInvoicing` (migración `0026`, que lo rellena solo en los presupuestos de una sola factura: uno
+  facturado en varias antes de ella no sabe qué tomó cada una y esas facturas no devuelven nada). Rectificar a mano una
+  factura entera (`services/rectifying.py::rectify`) llama a `quote_conversion.give_back`, que bloquea el presupuesto,
+  resta lo que tomó esa factura (o el tique al que sustituye una F3) y recalcula el estado con el mismo `_settle` de
+  convertir; la devolución o la anulación de una venta no llegan a una factura de presupuesto. Lo que queda por facturar lo
   dicen `quote_rows.py` en el servidor (lo que convierte sin filas) y `rowsToInvoice` de `lib/quoteInvoice.ts` en la hoja. En pantalla, la hoja del
   presupuesto (`pages/QuoteSheetPage.vue`) junta sus piezas `Sheet*`, `BlockInserter` y `DocumentBlock` con los
   composables `useQuoteSheet` (lo que se lee y si se puede escribir), `useQuoteDraft` (lo escrito, sus faltas y si hay
@@ -2840,8 +2854,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
       facturada y la siguiente factura propone lo que falta; una sección solo vuelve si alguna partida suya trae algo y
       las notas vuelven siempre (`_get_invoiceable_lines` de Odoo). Holded, QuickBooks y los presupuestos de Zoho
       facturan por porcentaje o importe, que es el anticipo y queda fuera. Se cuenta al emitir, no en un borrador, porque
-      el borrador no se guarda. Una rectificativa no devuelve lo facturado: en Odoo y Business Central sí, y aquí la
-      rectificación es por diferencias de importes por tipo, no por partida (hub#3070).
+      el borrador no se guarda. Una factura rectificada entera devuelve lo que facturó, como el abono hecho desde el pedido
+      en Odoo y cancelar la factura en Business Central; como la rectificativa es por diferencias de importes por tipo y
+      no dice partidas, cada factura guarda lo que tomó de cada una.
 
     | Producto | Cómo lo resuelve | Fuente |
     |---|---|---|
@@ -2968,8 +2983,6 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 Lo que no entra tiene su issue abierta:
 
 - Las piezas compartidas que la app pide a `@erplora/ui` y aún no han llegado: [`UI-REQUESTS.md`](UI-REQUESTS.md).
-- Que una factura de un presupuesto rectificada entera devuelva lo que facturó a lo que queda por facturar del
-  presupuesto, como Odoo y Business Central (INVOICE-F35): hub#3070.
 - Cambiar hablando lo que ya está en la hoja de un presupuesto o de una factura, aceptado o escrito a mano (INVOICE-F42):
   hub#3106.
 - Elegir de una lista el formato del número de una serie: hub#3007.

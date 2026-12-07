@@ -68,32 +68,34 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
     label: t('inventory.movements.columns.date'),
     sortable: true,
     // The short date keeps the time of day on a tablet.
-    width: 'minmax(8.5rem,1fr)',
+    minWidth: '8.5rem',
     format: (value) => formatShortDateTime(String(value), locale.value),
   },
-  { key: 'product_name', label: t('inventory.movements.columns.name'), priority: 'high', width: 'minmax(7.5rem,2fr)' },
-  { key: 'sku', label: t('inventory.movements.columns.sku'), width: 'minmax(4.5rem,0.8fr)' },
-  { key: 'movement_type', label: t('inventory.movements.columns.type'), sortable: true, cell: 'type', width: 'minmax(5.5rem,0.8fr)' },
+  { key: 'product_name', label: t('inventory.movements.columns.name'), priority: 2 },
+  { key: 'sku', label: t('inventory.movements.columns.sku'), priority: 8, minWidth: '4.5rem' },
+  { key: 'movement_type', label: t('inventory.movements.columns.type'), sortable: true, priority: 4, cell: 'type' },
   {
     key: 'qty',
     label: t('inventory.movements.columns.qty'),
     sortable: true,
+    priority: 3,
     align: 'right',
-    width: '5.25rem',
+    minWidth: '5rem',
     format: (value) => formatSignedQuantity(String(value), locale.value),
   },
   {
     key: 'stock_after',
     label: t('inventory.movements.columns.balance'),
     sortable: true,
+    priority: 5,
     align: 'right',
-    width: '4.75rem',
+    minWidth: '4.75rem',
     format: (value) => formatQuantity(String(value), locale.value),
   },
-  { key: 'reason', label: t('inventory.movements.columns.reason'), priority: 'low', width: 'minmax(3.25rem,1fr)' },
+  { key: 'reason', label: t('inventory.movements.columns.reason'), priority: 7, minWidth: '3.25rem' },
   // INVENTORY-F16: a sale reads as the number on its ticket or invoice (the server's label), never as its id.
-  // Wide enough for a whole ticket number (TICKET-2026-000001), and kept on a tablet: the reason folds first.
-  { key: 'reference_label', label: t('inventory.movements.columns.reference'), width: 'minmax(8.5rem,1.5fr)' },
+  // Wide enough for a whole ticket number (TICKET-2026-000001); the reason leaves the table first.
+  { key: 'reference_label', label: t('inventory.movements.columns.reference'), priority: 6, minWidth: '8.5rem' },
 ]);
 </script>
 
@@ -132,8 +134,6 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       :page-size="table.pageSize.value"
       :sort="table.sortKey.value"
       :sort-dir="table.sortDir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: Row) => row.product_name"
       :columns="columns"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"

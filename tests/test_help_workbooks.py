@@ -29,7 +29,7 @@ from django.conf import settings
 from django.utils import translation
 from live.meta import all_live_app_configs
 
-from base import platform_screens, workbook_help
+from base import system, workbook_help
 from base.catalog.workbooks import user_part
 from base.queries import app_help
 from base.tests.help_workbooks import EN, EN_TABS, EN_WORDS, ES, ES_TABS, ES_WORDS, PLATFORM_ES
@@ -202,7 +202,7 @@ def platform_problems(markdown: str, tabs, vocabulary: workbook_help.Words) -> l
     written, and what is no tab stays in the file."""
     read = workbook_help.parse(markdown, tabs, vocabulary)
     found = screen_problems(read, tabs, {tab.id for tab in tabs}) + published_problems(read, markdown, tabs)
-    return found + task_problems(read, markdown, tabs, vocabulary, platform_screens.NAME)
+    return found + task_problems(read, markdown, tabs, vocabulary, system.HUB_NAME)
 
 
 def problems(markdown: str, tabs, menu: set[str], vocabulary: workbook_help.Words, module: str) -> list[str]:

@@ -1011,7 +1011,15 @@
       "reports__block__calculated": "se calcula un bloque de un informe",
       "reports__block__created": "se duplica un bloque de un informe",
       "reports__block__updated": "se mueve un bloque de un informe o cambia su gráfico",
-      "reports__block__deleted": "se elimina un bloque de un informe"
+      "reports__block__deleted": "se elimina un bloque de un informe",
+      "expense__expense__confirmed": "se confirma un gasto",
+      "expense__expense__discarded": "se descarta un gasto",
+      "expense__expense__paid": "se paga un gasto",
+      "expense__expense__read": "se lee el documento de un gasto",
+      "expense__expense__updated": "cambia un gasto",
+      "expense__expense__uploaded": "se sube el documento de un gasto",
+      "expense__supplier__created": "se da de alta un proveedor",
+      "expense__supplier__updated": "cambia un proveedor"
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
@@ -1696,7 +1704,21 @@
       "redsys__refund__get": "Leer una devolución de un pago con tarjeta desde una mesa",
       "invoice__invoice__revenue": "Leer los ingresos de un periodo",
       "invoice__invoice__revenue_breakdown": "Leer el desglose de los ingresos de un periodo",
-      "reports__report__list": "Buscar informes guardados"
+      "reports__report__list": "Buscar informes guardados",
+      "expense__balance__breakdown": "Leer los gastos por categoría y los próximos vencimientos",
+      "expense__balance__summary": "Leer el balance de ingresos y gastos",
+      "expense__expense__confirm": "Confirmar un gasto",
+      "expense__expense__file": "Leer el documento de un gasto",
+      "expense__expense__get": "Leer un gasto",
+      "expense__expense__list": "Buscar gastos",
+      "expense__expense__mark_paid": "Marcar un gasto como pagado",
+      "expense__expense__update": "Cambiar un gasto",
+      "expense__expense__upload": "Subir el documento de un gasto",
+      "expense__folder__list": "Leer la carpeta de los gastos en Archivos",
+      "expense__reading__retry": "Volver a leer el documento de un gasto",
+      "expense__supplier__get": "Leer un proveedor",
+      "expense__supplier__list": "Buscar proveedores",
+      "expense__supplier__update": "Cambiar un proveedor"
     },
     "facts": {
       "created": "alta",
@@ -3219,7 +3241,34 @@
       "calculated_at": "Fecha de cálculo",
       "saved_at": "Fecha de guardado",
       "report_id": "Informe",
-      "saved_by": "Guardado por"
+      "saved_by": "Guardado por",
+      "duplicates": "Posibles duplicados",
+      "existing": "Ya subido",
+      "expense": "Gasto",
+      "expense_count": "Gastos",
+      "expenses": "Gastos",
+      "file_name": "Nombre del archivo",
+      "files": "Archivos",
+      "folders": "Carpetas",
+      "income": "Ingresos",
+      "inline": "Ver en la página",
+      "other_invoice": "Es otra factura",
+      "payable_count": "Gastos sin pagar",
+      "possible_duplicate": "Posible duplicado",
+      "preview": "Vista previa",
+      "reading_failure": "Por qué no se leyó",
+      "registry_number": "Número de registro",
+      "registry_year": "Año del registro",
+      "supplier": "Proveedor",
+      "supplier_id": "Proveedor",
+      "supplier_name": "Proveedor",
+      "supplier_tax_id": "NIF del proveedor",
+      "vat": "IVA",
+      "vat_breakdown": "Desglose del IVA",
+      "vat_due": "IVA a pagar",
+      "vat_input": "IVA soportado",
+      "vat_output": "IVA repercutido",
+      "vat_to_offset": "IVA a compensar"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3274,7 +3323,17 @@
       "category": {
         "AUTHENTICATION": "Autenticación",
         "MARKETING": "Marketing",
-        "UTILITY": "Utilidad"
+        "UTILITY": "Utilidad",
+        "bank_fees": "Comisiones bancarias",
+        "goods": "Género y materiales",
+        "insurance": "Seguros",
+        "marketing": "Publicidad",
+        "other": "Otros",
+        "rent": "Alquiler",
+        "repairs": "Reparaciones y mantenimiento",
+        "services": "Servicios profesionales",
+        "supplies": "Suministros",
+        "transport": "Transporte"
       },
       "channel": {
         "delivery": "A domicilio",
@@ -3419,7 +3478,9 @@
         "record_created": "Registro creado",
         "service": "Servicio",
         "system": "Impresora del sistema (A4)",
-        "usb": "USB"
+        "usb": "USB",
+        "invoice": "Factura",
+        "receipt": "Tique"
       },
       "leave_type": {
         "other": "Otros",
@@ -3896,6 +3957,11 @@
         "refunded": "Devuelto",
         "partly_refunded": "Devuelto en parte",
         "test": "Pago de prueba"
+      },
+      "expense__expense": {
+        "confirmed": "Confirmado",
+        "reading": "Leyendo",
+        "to_review": "Por revisar"
       }
     },
     "choiceOrder": {

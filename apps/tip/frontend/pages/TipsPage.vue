@@ -2,7 +2,7 @@
 // Tips → Tips (TIP-F03 to TIP-F06; WORKBOOK «Pantallas · Propinas»): the tips of the period — «Today» to begin with,
 // «7 days» or «30 days», counted back from the hub's business day — live and newest first (`tip.tip.list`) in a
 // server-side DataTable: Date, Sale («To the pool» for the jar's), For («Unassigned» for nobody's), Payment method,
-// Amount and Status; «Search sale or person…», filters by person, payment and status, table or cards, 50 a page.
+// Amount and Status; «Search sale or person…», filters by person, payment and status, 50 a page.
 // «Record tip» records one of a sale or to the pool; an active tip offers «Adjust» and «Void». What changes comes back
 // through the stream by itself.
 import {
@@ -77,24 +77,36 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
   {
     key: 'created_at',
     label: t('tip.list.columns.date'),
+    // The date with its time, whole.
+    minWidth: '8.5rem',
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
-  { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 'high', format: (_, row) => saleOf(row) },
+  { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 5, format: (_, row) => saleOf(row) },
   {
     key: 'member_name',
     label: t('tip.list.columns.for'),
+    priority: 3,
     format: (_, row) => row.member_name || t('tip.list.unassigned'),
     filter: { type: 'lookup', key: 'member_id', load: findTeam },
   },
   {
     key: 'method_name',
     label: t('tip.list.columns.method'),
+    priority: 6,
     filter: { type: 'select', key: 'method_type', options: METHOD_TYPES.map((value) => ({ value, label: t(`tip.list.methodTypes.${value}`) })) },
   },
-  { key: 'amount', label: t('tip.list.columns.amount'), align: 'right', format: (_, row) => formatMoney(row.amount, locale.value, money.value) },
+  {
+    key: 'amount',
+    label: t('tip.list.columns.amount'),
+    priority: 2,
+    align: 'right',
+    minWidth: '4.5rem',
+    format: (_, row) => formatMoney(row.amount, locale.value, money.value),
+  },
   {
     key: 'status',
     label: t('tip.list.columns.status'),
+    priority: 4,
     cell: 'status',
     format: (_, row) => t(`tip.list.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`tip.list.status.${value}`) })) },
@@ -148,9 +160,6 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
-      :views="['table', 'cards']"
-      :card-title="saleOf"
-      :card-icon="() => 'wallet-outline'"
       :entity-label="{ one: $t('tip.list.entity.one'), many: $t('tip.list.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

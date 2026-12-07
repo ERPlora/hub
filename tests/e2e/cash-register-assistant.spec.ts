@@ -36,6 +36,7 @@ import { askForACard, cancelAtComputerSize, cancelInSpanish, captureConfirmation
 import { emptyMonth } from './assistant-real';
 import { settings } from './cash-register-helpers';
 import { createProduct, type Product } from './inventory-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { seededProvider } from './provider-helpers';
 import { cleanDocumentsOf, stamp } from './sale-helpers';
 
@@ -274,10 +275,10 @@ test('CASH_REGISTER-F09 — «close the drawer with 250 € counted»: the summa
   await page.goto(`${A}/cash_register/sessions`);
   await expect(panel(page)).toHaveAttribute('data-open', 'true');
   const row = shown(page).locator(`[data-testid=cash-register-sessions-row][data-id="${shift.id}"]`);
-  await expect(row).toContainText('Closed');
-  await expect(row).toContainText(/112\.10/);
-  await expect(row).toContainText(/250\.00/);
-  await expect(row).toContainText(/137\.90/);
+  // In the row or, beside the docked panel, under it.
+  for (const text of ['Closed', /112\.10/, /250\.00/, /137\.90/]) {
+    await expectInOpenedRow(page, row, (opened) => expect(opened.filter({ hasText: text }).first()).toBeVisible(ONE_LOOK));
+  }
   await expect(shown(page).locator('[data-testid=cash-register-new-session]')).not.toHaveAttribute('aria-disabled', 'true');
   // The owner's session, with the assistant docked, for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`).
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });

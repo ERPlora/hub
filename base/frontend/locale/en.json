@@ -135,7 +135,8 @@
         "summary": "Description",
         "price": "Price",
         "comesWith": "Comes with",
-        "state": "Status"
+        "state": "Status",
+        "turnOn": "Turn on"
       },
       "search": {
         "mine": "Search your apps…",
@@ -159,6 +160,7 @@
       },
       "open": "Open",
       "buy": "Upgrade plan",
+      "buyApp": "Upgrade plan: {app}",
       "buyWhere": "Subscribed to on erplora.com, from your ERPlora account.",
       "mandatory": "Mandatory in {country}",
       "entity": {
@@ -181,7 +183,8 @@
         "labelOff": "{app}: off",
         "busy": "Changing…",
         "off": "Turn off",
-        "retry": "Retry"
+        "retry": "Retry",
+        "retryApp": "Retry: {app}"
       },
       "turnedOn": "{app} is on.",
       "turnedOff": "{app} is off.",
@@ -311,6 +314,7 @@
         "noMatch": "No template matches your search.",
         "loadError": "The templates could not be loaded right now. You can still import a file.",
         "use": "Use template",
+        "description": "Description",
         "language": "Language",
         "country": "Country",
         "version": "Version",

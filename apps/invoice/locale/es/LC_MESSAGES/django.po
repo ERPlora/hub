@@ -1478,6 +1478,12 @@ msgstr "línea de presupuesto"
 msgid "quote lines"
 msgstr "líneas de presupuesto"
 
+msgid "quantity invoiced of a quote line"
+msgstr "cantidad facturada de una línea de presupuesto"
+
+msgid "quantities invoiced of quote lines"
+msgstr "cantidades facturadas de líneas de presupuesto"
+
 msgid "Enter the customer's name or choose their card."
 msgstr "Escribe el nombre del cliente o elige su ficha."
 
@@ -1679,5 +1685,5 @@ msgid "This year"
 msgstr "Este año"
 
 #: revenue_periods.py
-msgid "That month or year has not started yet."
-msgstr "Ese mes o ese año aún no ha empezado."
+msgid "That period has not started yet."
+msgstr "Ese periodo aún no ha empezado."

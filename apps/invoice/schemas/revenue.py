@@ -11,12 +11,13 @@ from pydantic import StringConstraints
 from apps.invoice.revenue_periods import GIVEN, RevenuePeriod
 
 MONEY = {"money": True}
-#: One of the report's periods, or a given month or year.
+#: One of the report's periods, or a given month, quarter, half or year.
 Period = RevenuePeriod | Annotated[str, StringConstraints(pattern=GIVEN)]
 PERIOD = (
     "The period, on the business's calendar: this_month, last_month, this_quarter or this_year (this month by "
-    "default), or a given month as YYYY-MM (2026-10; one said without its year is the latest that has started) or "
-    "year as YYYY (2025), compared with the month or the year before. One under way counts up to today."
+    "default), or a given month as YYYY-MM (2026-10; one said without its year is the latest that has started), "
+    "quarter as YYYY-Q1 to YYYY-Q4 (2026-Q1), half-year as YYYY-H1 or YYYY-H2 (2026-H2, the second half) or year as "
+    "YYYY (2025), compared with the one before. One under way counts up to today."
 )
 DAILY = "The running total without tax at the end of each day, from the period's first day."
 #: A day's running total: an amount, so the mark goes on each one, never on the list.

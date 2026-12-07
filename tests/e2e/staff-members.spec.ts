@@ -2,7 +2,8 @@
 // user and another one linked to the employee's account (picked in «Hub user», searched on the
 // server), sees an invalid email refused under its field (422), edits a record, deactivates one
 // (confirmed) and terminates the other with a reason; the list follows every change without reloading.
-// The pay column «Rate/h» is the owner's. On a phone (390×844) the list is cards. The list filters behind
+// The pay column «Rate/h» is the owner's. On a phone (390×844) the list is the same table: the owner sees the name
+// beside the row's buttons, and the rest under the row, opened with its arrow. The list filters behind
 // the table's funnel, with its count, at every width. Everything this spec creates is named «E2E …» and
 // removed after it (and before, if a run died half-way).
 import { type Browser, expect, type Page, test } from '@playwright/test';
@@ -10,12 +11,13 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { capture, shot } from './captures';
 import { api } from './hub-api';
 import { hostPage, login } from './login';
-import { shown } from './page-on-view';
+import { horizontalOverflow, shown } from './page-on-view';
 import { hubUserIdOf, psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { pickAccount, staffCleanUp } from './staff-helpers';
 import { rowAction } from './service-helpers';
+import { openRowUnder } from './opened-row';
 
 const TAG = 'E2E';
 const PHONE = { width: 390, height: 844 };
@@ -92,7 +94,7 @@ test('the owner adds, links, edits, deactivates and terminates staff, live, with
     await expect(rowOf(page, aloneName)).toBeVisible();
     await expect(rowOf(page, aloneName)).toContainText('Active');
     // The pay column is the owner's.
-    await expect(view.locator('[role=columnheader]', { hasText: 'Rate/h' })).toBeVisible();
+    await expect(view.getByRole('columnheader', { name: 'Rate/h' })).toBeVisible();
 
     // STAFF-F03: linked to the employee's account, picked by searching the server.
     await fillNew(page, linked.first, linked.last);
@@ -154,15 +156,22 @@ test('the owner adds, links, edits, deactivates and terminates staff, live, with
   }
 });
 
-test('on a phone (390×844) Staff is cards, with the same actions', async ({ browser }) => {
+test('on a phone (390×844) Staff is the same table: the name beside the row buttons, the rest under the row', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/staff/members', PHONE);
   try {
-    const name = `${TAG} Cara Phone${Date.now().toString(36)}`;
-    const res = await api(context, A, 'POST', '/staff/members', { first_name: `${TAG} Cara`, last_name: name.split(' ').at(-1) });
+    const stamp = Date.now().toString(36);
+    const name = `${TAG} Cara Phone${stamp}`;
+    const email = `phone${stamp}@example.com`;
+    const res = await api<{ id: string }>(context, A, 'POST', '/staff/members', { first_name: `${TAG} Cara`, last_name: name.split(' ').at(-1), email });
     expect(res.status).toBe(201);
-    const card = rowOf(page, name);
-    await expect(card).toBeVisible();
-    await expect(card).toHaveClass(/data-table__card/);
+    const row = rowOf(page, name);
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText(email);
+    const detail = await openRowUnder(page, row);
+    await expect(detail).toContainText(email);
+    // The status stays in the row beside the name.
+    await expect(row).toContainText('Active');
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
     await expect(shown(page).locator('ion-footer ion-segment')).toBeVisible();
     await page.screenshot({ path: shot('staff-members-phone') });
   } finally {

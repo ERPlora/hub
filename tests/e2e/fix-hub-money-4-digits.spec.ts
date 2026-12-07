@@ -3,7 +3,7 @@
 // its record in VeriFactu say «1.234,56 €» with the thousands grouped, never «1234,56 €» (Spanish CLDR only
 // groups from five digits on; every other screen of the Hub groups from four), at 390, 834 and 1440.
 // What this file creates is deleted after it (`cleanSales()` takes the ticket and its record with the sale).
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { login } from './login';
@@ -12,6 +12,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { ensureIssuer, snapshotSeries } from './invoice-helpers';
+import { openedRow } from './opened-row';
 import { chargeByApi, cleanSales, stamp } from './sale-helpers';
 
 const KEY = 'FIX-HUB-MONEY-4-DIGITS-UNGROUPED-SALE-INVOICE-VERIFACTU';
@@ -26,7 +27,10 @@ const GROUPED = /1\.234,56\s€/;
 const UNGROUPED = /1234,56/;
 
 let saleNumber = '';
+let saleId = '';
 let ticketNumber = '';
+let ticketId = '';
+let recordId = '';
 
 test.beforeAll(async ({ browser }) => {
   // The till issues a ticket (F2) for a card charge when the hub has an issuer, and VeriFactu seals its record.
@@ -39,9 +43,11 @@ test.beforeAll(async ({ browser }) => {
   const sale = await chargeByApi(context, { lines: [{ product: SKU }], payments: [{ method: 'card' }] });
   expect(sale.total).toBe(123456);
   saleNumber = sale.number;
-  ticketNumber = psql(`select number from invoice_invoice where source_sale_id = '${sale.id}' and source_type = 'sale'`);
-  expect(ticketNumber, 'the till issued its ticket').not.toBe('');
-  expect(psql(`select count(*) from verifactu_record r join invoice_invoice i on i.id = r.invoice_id where i.number = '${ticketNumber}'`)).toBe('1');
+  saleId = sale.id;
+  [ticketId, ticketNumber] = psql(`select id || '|' || number from invoice_invoice where source_sale_id = '${sale.id}' and source_type = 'sale'`).split('|');
+  expect(ticketNumber, 'the till issued its ticket').toBeTruthy();
+  recordId = psql(`select r.id from verifactu_record r where r.invoice_id = '${ticketId}'`);
+  expect(recordId, 'VeriFactu sealed its record').not.toBe('');
   await context.close();
 });
 
@@ -66,10 +72,13 @@ async function spanishOwner(browser: Browser, viewport: { width: number; height:
   return { context, page };
 }
 
-async function groupedIn(row: Locator): Promise<void> {
+/** The row `id` of the list `table`, and under it where the total does not fit, paints the total grouped. */
+async function groupedIn(page: Page, table: string, id: string): Promise<void> {
+  const row = shown(page).locator(`[data-testid=${table}-row][data-id="${id}"]`);
   await expect(row).toBeVisible();
-  await expect(row).toContainText(GROUPED);
-  await expect(row).not.toContainText(UNGROUPED);
+  const opened = await openedRow(page, row);
+  await expect(opened.getByText(GROUPED).first()).toBeVisible();
+  await expect(opened.getByText(UNGROUPED)).toHaveCount(0);
 }
 
 for (const size of SIZES) {
@@ -78,19 +87,19 @@ for (const size of SIZES) {
     try {
       // Sales: the sale's row, found by its number.
       await shown(page).locator('[data-testid=sales-table-search] input').fill(saleNumber);
-      await groupedIn(shown(page).locator('[data-testid=sales-table-row]', { hasText: saleNumber }).first());
+      await groupedIn(page, 'sales-table', saleId);
       await page.screenshot({ path: shot(`${KEY}-${size.label}`) });
 
       // Invoices: the ticket the till issued for it.
       await page.goto(`${A}/invoice/invoices`);
       await shown(page).locator('[data-testid=invoice-list-search] input').fill(ticketNumber);
-      await groupedIn(shown(page).locator('[data-testid=invoice-list-row]', { hasText: ticketNumber }).first());
+      await groupedIn(page, 'invoice-list', ticketId);
       await page.screenshot({ path: shot(`${KEY}-invoice-${size.label}`) });
 
       // VeriFactu: the record sealed with that ticket.
       await page.goto(`${A}/verifactu/records`);
       await shown(page).locator('[data-testid=verifactu-records-search] input').fill(ticketNumber);
-      await groupedIn(shown(page).locator('[data-testid=verifactu-records-row]', { hasText: ticketNumber }).first());
+      await groupedIn(page, 'verifactu-records', recordId);
       await page.screenshot({ path: shot(`${KEY}-verifactu-${size.label}`) });
     } finally {
       await context.close();

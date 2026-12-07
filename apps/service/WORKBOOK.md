@@ -97,13 +97,14 @@ duración y si ya se puede cobrar; búscalos, fíltralos y ordénalos. Con **Nue
 fila para cambiarlo y decir qué profesionales lo hacen, y **Archivar** deja de ofrecerlo sin perder su historia.
 
 #### Detalle
-Tabla con buscador «Buscar servicio…», columnas **Foto** (la miniatura, o las iniciales sobre su color),
-**Nombre, Categoría, Tarifa** (Precio fijo, Por hora,
+Tabla con buscador «Buscar servicio…», columnas **Nombre** (con la miniatura de la foto delante o, sin foto, el icono
+de Servicios), **Categoría, Tarifa** (Precio fijo, Por hora,
 Desde, Variable, Gratis), **Precio** (en la moneda del negocio), **Duración (min)** y **Estado**: **Activo**, **Sin configurar** (con
 el motivo debajo, «Sin categoría fiscal: no se puede cobrar») o **Archivado**. Se ordena por
 cualquier columna y, con el botón **Filtros**, se filtra por Nombre, Categoría, Tarifa, Precio
 (desde–hasta, en la moneda del negocio), Duración y Estado (el filtro de Estado en **Archivado** cambia a la vista de
-archivados); vista de lista o de tarjetas; 50 por página.
+archivados); 50 por página. Es la misma tabla en el teléfono: se ven el nombre y el precio, y lo que no cabe sale
+al abrir la fila con su flecha.
 
 **Nuevo servicio** abre el formulario: **Nombre, Tarifa, Precio (<moneda>)** (en la moneda del negocio y
 con sus decimales: «Precio (EUR)» y «22,50» en España, «Precio (JPY)» y «1500» en Japón; solo «Precio»
@@ -1436,7 +1437,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `apps/sale/frontend/components/pos/ServiceTile.vue` con `ItemImage` de base, las iniciales de respaldo. Pantallas:
   el campo común `base/frontend/components/ImageField.vue` en `ServiceFormModal.vue` (pestañas `beauty_hair` y
   `beauty_body` primero; tras guardar, `set_image` o `upload_image`, y un fallo con «Reintentar» que solo manda la
-  foto) y la columna `photo` en `ServicesPage.vue`. Tests: `frontend/components/ServiceFormModal.test.ts`
+  foto) y la identidad de la columna del nombre del `DataTable` (`identity.image`) en `ServicesPage.vue`. Tests: `frontend/components/ServiceFormModal.test.ts`
   («ServiceFormModal: photo»), `frontend/pages/ServicesPage.test.ts`, `apps/sale/frontend/components/pos/ServiceTile.test.ts`
   y en Chrome `tests/e2e/service-photo.spec.ts`. Las semillas `base/seeds/hair_salon.<idioma>.json` (8 filas de `service.service`) llevan
   `image` en cada servicio; las fotos propias viajan en el blueprint como las de Inventario.

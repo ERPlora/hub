@@ -1,5 +1,5 @@
 // What the tax screens read off a rule or a category (TAX-F03–F06): the families and classes they
-// offer, which classes charge no tax, and how a rule's category and card title are painted. The
+// offer, which classes charge no tax, and the name a person reads of a rule. The
 // server decides and validates (the roots of a component too: `tax.rule.parent_candidates`).
 import { describe, expect, it } from 'vitest';
 
@@ -9,8 +9,7 @@ import {
   categoryOptionLabel,
   chargesNoTax,
   OPERATION_CLASSES,
-  ruleCardTitle,
-  ruleCategoryText,
+  ruleName,
   TAX_TYPES,
 } from './rules';
 
@@ -50,17 +49,11 @@ describe('the families and classes a rule may have (schemas.py)', () => {
   });
 });
 
-describe('how a rule is painted', () => {
-  it('a root rule shows its category key; a component, «↳» and its label, right under its root', () => {
-    expect(ruleCategoryText(rule())).toBe('restaurant.food');
-    expect(ruleCategoryText(rule({ parent_id: 'root', component_label: 'Recargo de equivalencia' }))).toBe('↳ Recargo de equivalencia');
-    expect(ruleCategoryText(rule({ parent_id: 'root', component_label: null }))).toBe('↳ restaurant.food');
-  });
-
-  it('a card is titled with the category a person reads; a component, with its root category and its label', () => {
-    expect(ruleCardTitle(rule())).toBe('Restauración — comida');
-    expect(ruleCardTitle(rule({ parent_id: 'root', component_label: 'Recargo' }))).toBe('↳ Restauración — comida · Recargo');
-    expect(ruleCardTitle(rule({ tax_category_name: '' }))).toBe('restaurant.food');
+describe('how a rule is named', () => {
+  it('by the category a person reads; a component, by its root category and its label, marked «↳»', () => {
+    expect(ruleName(rule())).toBe('Restauración — comida');
+    expect(ruleName(rule({ parent_id: 'root', component_label: 'Recargo' }))).toBe('↳ Restauración — comida · Recargo');
+    expect(ruleName(rule({ tax_category_name: '' }))).toBe('restaurant.food');
   });
 });
 

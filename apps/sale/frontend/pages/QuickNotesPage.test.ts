@@ -5,6 +5,7 @@
 // state of the screen: loading, empty, no results, error with Retry, reconnecting, app inactive.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -57,11 +58,11 @@ describe('QuickNotesPage: the live list', () => {
     expect(s.find('sale-quick-notes-loading').text()).toContain('Loading quick notes…');
     await s.show(PAGE);
     expect(s.find('sale-quick-notes-loading').exists()).toBe(false);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'sale-quick-notes', pageSize: 50, total: 3, page: 0, views: ['table', 'cards'] });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'sale-quick-notes', pageSize: 50, total: 3, page: 0 });
     expect([s.prop('searchPlaceholder'), s.prop('entityLabel')]).toEqual(['Search a note…', { one: 'quick note', many: 'quick notes' }]);
   });
 
-  it('paints Note and Position, one row per note; the card is titled by its text', async () => {
+  it('paints Note and Position, one row per note; the note names its row', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.prop<Array<{ key: string; label: string; sortable?: boolean; align?: string }>>('columns').map((c) => [c.key, c.label, !!c.sortable, c.align ?? 'left'])).toEqual([
@@ -69,9 +70,9 @@ describe('QuickNotesPage: the live list', () => {
       ['sort_order', 'Position', true, 'right'],
     ]);
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(['n1', 'n2', 'n3']);
-    // The third cell holds the row actions.
-    expect(s.rows()[1].findAll('[role="cell"]').map((c) => c.text().trim()).slice(0, 2)).toEqual(['medium rare', '1']);
-    expect(s.prop<(row: QuickNoteOut) => string>('cardTitle')(PAGE.rows[0])).toBe('no salt');
+    expect(columnHeaders(s.wrapper)).toEqual(['Note', 'Position']);
+    expect(rowCells(s.wrapper, 'n2')).toEqual(['medium rare', '1']);
+    expect(s.wrapper.find('[aria-label="Edit: no salt"]').exists()).toBe(true);
   });
 
   it('sorts and searches on the server, from the first page', async () => {

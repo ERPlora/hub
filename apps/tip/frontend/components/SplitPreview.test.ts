@@ -3,7 +3,8 @@
 // declared, contribute, receive and are left with. A day without tips is an empty state, not a failure; Time clock off
 // is said with the server's words. Every state: loading, empty, error, reconnecting, the app off, no permission.
 import { DataTable, EmptyState, StatCard } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
@@ -13,9 +14,11 @@ import type { PoolOut } from '../operations/pools';
 import type { PreviewLineOut, PreviewOut } from '../operations/split';
 import SplitDayBar from './SplitDayBar.vue';
 import SplitPreview from './SplitPreview.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'tip.policy.preview';
 const POOL_OP = 'tip.pool.get';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 
 const line = (name: string, fields: Partial<PreviewLineOut> = {}): PreviewLineOut => ({
   member_id: name.toLowerCase(),
@@ -47,7 +50,7 @@ async function setup(locale: 'en' | 'es' = 'en') {
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  const cells = (i: number) => m.wrapper.findAll('[data-testid="tip-split-preview-row"]')[i].findAll('[role="cell"]').map((cell) => words(cell.element));
+  const cells = (i: number) => rowCells(m.wrapper, m.wrapper.findAll('[data-testid="tip-split-preview-row"]')[i].attributes('data-id') ?? '');
   const figures = () =>
     m.wrapper.findAllComponents(StatCard as unknown as Component).map((card) => {
       const props = card.props() as Record<string, unknown>;
@@ -93,8 +96,20 @@ describe('SplitPreview: a day’s split', () => {
     ]);
     expect(s.cells(0)).toEqual(['Bea Gil', 'Waiter', '7.5 hr', '€30.00', '€5.00', '€10.00', '€0.00', '€25.00']);
     expect(s.cells(1).slice(0, 3)).toEqual(['Ciro Gil', '—', '—']);
-    expect(s.table().props()).toMatchObject({ views: ['table', 'cards'], testid: 'tip-split-preview' });
+    expect(s.table().props()).toMatchObject({ testid: 'tip-split-preview' });
     expect(s.find('tip-split-preview-no-rules').exists()).toBe(false);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the person, what they are left with and their tips; the rest waits under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(PREVIEW);
+      expect(columnHeaders(s.wrapper)).toEqual(['Person', 'Tips', 'Is left with']);
+      expect(await openRow(s.wrapper, 'bea')).toEqual({ Role: 'Waiter', Hours: '7.5 hr', Declared: '€5.00', Contributes: '€10.00', Receives: '€0.00' });
+    });
   });
 
   it('another day is followed once picked', async () => {

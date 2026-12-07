@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.redsys",
     "apps.tip",
     "apps.reports",
+    "apps.expense",
 ]
 
 MIDDLEWARE = [

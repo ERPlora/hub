@@ -55,6 +55,9 @@ async function keepHubA(): Promise<void> {
   });
   // The development reference stays on without taking a chosen place of Gratis; Reports is a customer app now.
   await writeApps("update base_appactivation set chosen = false where host = 'a' and app = 'demo'");
+  // Expenses stays off in `a`, as in a business that never turned it on: with it on, `a` would choose one app more than
+  // Gratis allows, and these tests count Gratis's 20.
+  await writeApps("update base_appactivation set state = 'off', chosen = false where host = 'a' and app = 'expense'");
   psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
   everyApp = Number(psql(`select count(*) from ${ROWS} where state = 'on'`));
   expect(everyApp, 'seed_local_hubs wrote every app of a, on').toBeGreaterThan(0);
@@ -93,7 +96,7 @@ export async function namesCutShort(page: Page): Promise<string[]> {
     .evaluateAll((names) =>
       names.flatMap((box) => {
         const text = box.lastElementChild as HTMLElement | null;
-        const cell = box.closest('[role="cell"]') as HTMLElement | null;
+        const cell = box.closest('td, th') as HTMLElement | null;
         if (!text || !cell || !text.textContent?.trim()) return [];
         const edge = cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight) + 1;
         const ellipsis = getComputedStyle(text).textOverflow === 'ellipsis' && text.scrollWidth > text.clientWidth;

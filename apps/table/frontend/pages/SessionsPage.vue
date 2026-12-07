@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Tables → Sessions (WORKBOOK «Pantallas · Sesiones»; TABLE-F21 to F24): the checks of the room, live
 // (`table.session.list`), «Open», «Closed» and «All» (Toast's segment), newest first, 50 a page. Columns:
-// Table («No table (parked)»), Charged and Closed (not in Open), Zone, Server, Guests, Opened, Time — an
+// Table («Table 4», «No table (parked)»), Charged and Closed (not in Open), Zone, Server, Guests, Opened, Time — an
 // open check's turns amber and red after the room settings' minutes and keeps counting — and Status. Charged goes in
 // the currency each check was charged in (flow table-business-currency).
 // «Search table…», filters by zone, server and status. Row actions: Details; Close session on an open one
@@ -95,10 +95,10 @@ const finishedColumns = (): DataTableColumn<SessionOut>[] => [
     label: t('table.sessions.columns.paid'),
     sortable: true,
     align: 'right',
+    priority: 1,
     format: (_, row) => formatMoney(row.paid_total, locale.value, recordMoney(row)),
-    cardIcon: 'ion:cash-outline',
   },
-  { key: 'closed_at', label: t('table.sessions.columns.closedAt'), sortable: true, width: 'minmax(8.5rem,1fr)', format: (_, row) => when(row.closed_at), cardIcon: 'ion:log-out-outline' },
+  { key: 'closed_at', label: t('table.sessions.columns.closedAt'), sortable: true, priority: 2, minWidth: '8.5rem', format: (_, row) => when(row.closed_at) },
 ];
 
 const columns = computed<DataTableColumn<SessionOut>[]>(() => {
@@ -108,39 +108,41 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       key: 'table_number',
       label: t('table.sessions.columns.table'),
       sortable: true,
-      priority: 'high',
-      format: (_, row) => row.table_number ?? t('table.sessions.noTable'),
+      format: (_, row) => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable')),
     },
     ...(finished ? finishedColumns() : []),
     {
       key: 'zone_name',
       label: t('table.sessions.columns.zone'),
       sortable: true,
+      priority: 5,
       format: (_, row) => row.zone_name ?? t('table.none'),
-      cardIcon: 'ion:layers-outline',
       filter: { type: 'select', key: 'zone_id', options: (zoneList.value?.rows ?? []).map((zone) => ({ value: zone.id, label: zone.name })) },
     },
     {
       key: 'waiter_name',
       label: t('table.sessions.columns.waiter'),
+      priority: 4,
       format: (_, row) => row.waiter_name || t('table.none'),
-      cardIcon: 'ion:person-outline',
       filter: { type: 'select', key: 'waiter_id', options: (waiterList.value?.rows ?? []).map((waiter) => ({ value: waiter.id, label: waiter.name })) },
     },
-    { key: 'guests_count', label: t('table.sessions.columns.guests'), sortable: true, align: 'right', format: (_, row) => t('table.pax', { count: row.guests_count }), cardIcon: 'ion:people-outline' },
-    { key: 'opened_at', label: t('table.sessions.columns.openedAt'), sortable: true, width: 'minmax(8.5rem,1fr)', format: (_, row) => when(row.opened_at), cardIcon: 'ion:log-in-outline' },
+    { key: 'guests_count', label: t('table.sessions.columns.guests'), sortable: true, align: 'right', priority: 3, format: (_, row) => t('table.pax', { count: row.guests_count }) },
+    { key: 'opened_at', label: t('table.sessions.columns.openedAt'), sortable: true, priority: 6, minWidth: '8.5rem', format: (_, row) => when(row.opened_at) },
     {
       key: 'duration',
       label: t('table.sessions.columns.duration'),
       align: 'right',
+      priority: 2,
+      // «70 min» is short: a phone keeps it next to the table.
+      minWidth: '4.5rem',
       cell: 'duration',
       format: (_, row) => t('table.minutes', { minutes: minutesOf(row) }),
-      cardIcon: 'ion:time-outline',
     },
     {
       key: 'status',
       label: t('table.sessions.columns.status'),
       sortable: true,
+      priority: 7,
       format: (_, row) => t(`table.sessionStatus.${row.status}`),
       ...(segment.value === 'all'
         ? { filter: { type: 'select' as const, options: STATUSES.map((value) => ({ value, label: t(`table.sessionStatus.${value}`) })) } }
@@ -249,7 +251,6 @@ async function confirmDelete(): Promise<void> {
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -257,10 +258,6 @@ async function confirmDelete(): Promise<void> {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: SessionOut) => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable'))"
-      card-title-column="table_number"
-      :card-icon="() => 'time-outline'"
       :entity-label="{ one: $t('table.sessions.entity.one'), many: $t('table.sessions.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.sessions.loadError') : undefined"
@@ -268,7 +265,6 @@ async function confirmDelete(): Promise<void> {
       :search-placeholder="$t('table.sessions.search')"
       :labels="{ loadError: $t('table.sessions.loadError'), retry: $t('table.live.retry') }"
       :columns="columns"
-      :card-breakpoint="900"
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

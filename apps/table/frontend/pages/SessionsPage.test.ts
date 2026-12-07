@@ -1,13 +1,13 @@
 // Tables → Sessions (WORKBOOK «Pantallas · Sesiones»; TABLE-F21 to F24): the checks of the room, «Open»,
-// «Closed» and «All». Table («No table (parked)»), Charged and Closed (not in Open), Zone, Server,
+// «Closed» and «All». Table («Table 4», «No table (parked)»), Charged and Closed (not in Open), Zone, Server,
 // Guests, Opened, Time (amber and red after the room settings, an open check only) and Status; «Search
 // table…», filters by zone, server and status; newest first. Details, Close session (asks first; Sales’
 // refusal shows), Seat again (a parked one) and Delete (a finished one, owner and admin).
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { cardIcons, switchToCards } from '../../../../base/frontend/__tests__/data-table-cards';
 import {
   EMPLOYEE,
   flush,
@@ -21,6 +21,7 @@ import RestoreModal from '../components/RestoreModal.vue';
 import SessionDetailModal from '../components/SessionDetailModal.vue';
 import SessionsPage from './SessionsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'table.session.list';
 const OPEN = sessionRow({ id: 's1', opened_at: '2026-10-14T18:30:00Z' }); // 70 min: amber
@@ -34,7 +35,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="table-sessions-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id')!);
   const columns = () => prop<Array<{ key: string; label: string }>>('columns').map((c) => c.key);
   const show = async (rows: unknown[]) => {
     await m.result('table.settings.get', SETTINGS);
@@ -60,14 +61,17 @@ describe('SessionsPage', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('starts on the open checks, newest first, with their time in amber and red', async () => {
     const s = await setup({ locale: 'es' });
     expect(s.list()).toEqual([{ status: 'open', sort: '-opened_at', limit: 50, offset: 0 }]);
     await s.show([OPEN, LATE]);
     expect(s.columns()).toEqual(['table_number', 'zone_name', 'waiter_name', 'guests_count', 'opened_at', 'duration', 'status']);
-    expect(s.cells(0).slice(0, 7)).toEqual(['4', 'Dining room', 'Luis', '3 pax', '20:30', '70 min', 'Abierta']);
+    expect(s.cells(0)).toEqual(['Mesa 4', 'Dining room', 'Luis', '3 pax', '20:30', '70 min', 'Abierta']);
     expect(s.rows()[0].find('[data-tone]').attributes('data-tone')).toBe('warning');
     expect(s.rows()[1].find('[data-tone]').attributes('data-tone')).toBe('critical');
   });
@@ -79,7 +83,7 @@ describe('SessionsPage', () => {
     expect(s.list()).toEqual([{ status: 'closed', sort: '-opened_at', limit: 50, offset: 0 }]);
     await s.result(OP, page([CLOSED]));
     expect(s.columns()).toEqual(['table_number', 'paid_total', 'closed_at', 'zone_name', 'waiter_name', 'guests_count', 'opened_at', 'duration', 'status']);
-    expect(s.cells(0).slice(0, 3)).toEqual(['4', '€42.50', '9:00 PM']);
+    expect(s.cells(0).slice(0, 3)).toEqual(['Table 4', '€42.50', '9:00 PM']);
     await s.segment('all');
     expect(s.list()).toEqual([{ sort: '-opened_at', limit: 50, offset: 0 }]);
     await s.result(OP, page([PARKED]));
@@ -102,8 +106,6 @@ describe('SessionsPage', () => {
   it('searches the table and filters by zone, server and status on the server', async () => {
     const s = await setup();
     await s.show([OPEN]);
-    // The filters wait behind the table's funnel, as in the old list: open on a phone they took the screen.
-    expect(s.prop('filterable')).toBe(true);
     s.table().vm.$emit('update:search', '4');
     s.table().vm.$emit('filtersChange', { zone_id: 'z1', waiter_id: '2' });
     await flush();
@@ -171,32 +173,34 @@ describe('SessionsPage', () => {
   );
 });
 
-// The tablet shows the list as cards: under the title, each datum is told by the icon of its column, so the
-// opening and the closing hours are never two bare times, and the table the title already names is not
-// said twice (TABLE-F22).
-describe('SessionsPage in cards: every datum says what it is', () => {
-  async function card() {
+// A phone keeps the check's table, how long it has been open and its actions; the rest waits under the row. A closed
+// check keeps what was charged first (TABLE-F22).
+describe('SessionsPage: what stays in the row as the screen narrows', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('a phone keeps the table, its guests and its time, and opens with the rest', async () => {
+    layOutPhone();
     const s = await setup();
     await s.show([OPEN]);
+    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Guests', 'Time']);
+    expect(await openRow(s.wrapper, 's1')).toEqual({ Zone: 'Dining room', Server: 'Luis', Opened: '8:30 PM', Status: 'Open' });
+  });
+
+  it('a wider box gives the guests, the server and the zone next; a closed check what was charged and when', async () => {
+    layOutTables(560);
+    const s = await setup();
+    await s.show([OPEN]);
+    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Zone', 'Server', 'Guests', 'Time']);
     await s.segment('closed');
     await s.result(OP, page([CLOSED]));
-    switchToCards(s.wrapper, 'table-sessions');
-    await flush();
-    return s.wrapper.get('[data-testid="table-sessions-row"]');
-  }
-
-  it('heads the card with its table and marks every other datum with its icon', async () => {
-    const check = await card();
-    expect(check.get('.data-table__card-title').text()).toBe('Table 4');
-    expect(cardIcons(check)).toEqual({
-      paid_total: 'cash-outline',
-      closed_at: 'log-out-outline',
-      zone_name: 'layers-outline',
-      waiter_name: 'person-outline',
-      guests_count: 'people-outline',
-      opened_at: 'log-in-outline',
-      duration: 'time-outline',
-    });
+    expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Charged', 'Closed', 'Time']);
   });
 });
 

@@ -101,7 +101,7 @@ test('status filter on the server and the «Updated» column painted by the shar
 
     // «Updated»: the header, and every cell is the shared formatter's text for the server's value,
     // in the page's language and the browser's time zone.
-    const headers = (await shown(page).locator('.data-table [role=columnheader]').allTextContents()).map((t) => t.trim());
+    const headers = (await shown(page).locator('.data-table thead th').allTextContents()).map((t) => t.trim());
     const lang = await page.evaluate(() => document.documentElement.lang);
     const listed = await api<{ rows: { id: string; updated_at: string }[] }>(
       context,

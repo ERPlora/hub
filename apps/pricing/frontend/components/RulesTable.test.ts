@@ -1,8 +1,9 @@
 // The «Discount rules» table of Price Lists (PRICING-F09 to F12 and F17): the live `pricing.rule.list` in a
-// server-side DataTable — Code, Name, Type, Value (with its unit), Applies to, Validity, Priority and
+// server-side DataTable — Name, Code, Type, Value (with its unit), Applies to, Validity, Priority and
 // Status —, «Search code or name…», column filters, 50 a page by name. Whoever manages gets «+», Edit,
 // Deactivate (asking first), Activate and Delete (asking first).
 import { ConfirmDialog, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -12,6 +13,7 @@ import { click, EMPLOYEE, flush, mountPricing, type MountOptions, page, settle }
 import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
 import RuleFormModal from './RuleFormModal.vue';
 import RulesTable from './RulesTable.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'pricing.rule.list';
 const TEN = rule();
@@ -38,17 +40,15 @@ describe('RulesTable', () => {
     expect(s.params(OP)).toEqual([{ status: 'active', sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
     await s.show(page([TEN, FIX]));
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'pricing-rules', total: 2 });
-    // The column filters wait behind the toolbar's funnel.
-    expect(s.prop('filterable')).toBe(true);
     expect(s.prop<{ add: string }>('labels').add).toBe('New discount rule');
   });
 
-  it('paints Code, Name, Type, Value with its unit, Applies to, Validity, Priority and Status', async () => {
+  it('paints Name, Code, Type, Value with its unit, Applies to, Validity, Priority and Status', async () => {
     const s = await setup();
     await s.show(page([TEN, FIX, OFF]));
     expect(s.prop<Array<{ key: string; label: string; sortable?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.sortable])).toEqual([
-      ['code', 'Code', true],
       ['name', 'Name', true],
+      ['code', 'Code', true],
       ['rule_type', 'Type', true],
       ['value', 'Value', false],
       ['applies_to', 'Applies to', false],
@@ -56,9 +56,17 @@ describe('RulesTable', () => {
       ['priority', 'Priority', true],
       ['status', 'Status', false],
     ]);
-    expect(s.cells(0).slice(0, 8)).toEqual(['TEN', 'Ten off', 'Percentage', '10%', 'Everything', 'Always', '100', 'Active']);
-    expect(s.cells(1).slice(2, 5)).toEqual(['Amount per unit', '€0.50 per unit', 'Shampoo']);
-    expect(s.cells(2).slice(2, 8)).toEqual(['Buy X, get Y', 'Buy 2, get 1', 'Everything · VIP', 'Until Jun 30, 2026', '100', 'Inactive']);
+    expect(s.cells(TEN.id)).toEqual(['Ten off', 'TEN', 'Percentage', '10%', 'Everything', 'Always', '100', 'Active']);
+    expect(s.cells(FIX.id).slice(2, 5)).toEqual(['Amount per unit', '€0.50 per unit', 'Shampoo']);
+    expect(s.cells(OFF.id).slice(2)).toEqual(['Buy X, get Y', 'Buy 2, get 1', 'Everything · VIP', 'Until Jun 30, 2026', '100', 'Inactive']);
+  });
+
+  it('on a phone keeps the name, the value and what it applies to; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page([TEN]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Value', 'Applies to']);
+    expect(await openRow(s.wrapper, TEN.id)).toEqual({ Code: 'TEN', Type: 'Percentage', Validity: 'Always', Priority: '100', Status: 'Active' });
   });
 
   it('filters by column and searches and sorts on the server', async () => {
@@ -147,7 +155,7 @@ describe('RulesTable', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page([FIX]));
-    expect(s.cells(0).slice(2, 4)).toEqual(['Importe por unidad', '0,50 € por unidad']);
+    expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '0,50 € por unidad']);
     s.table().vm.$emit('action', { actionId: 'delete', row: FIX });
     await settle();
     expect(s.inDoc('pricing-rules-delete')?.getAttribute('aria-label')).toBe(`¿Borrar ${FIX.name}?`);
@@ -159,7 +167,7 @@ describe('RulesTable', () => {
   it('an amount per unit is in the business’s currency: in Poland, zlotys and no euro', async () => {
     const s = await setup({ locale: 'es' }, business(POLISH));
     await s.show(page([FIX]));
-    expect(s.cells(0).slice(2, 4)).toEqual(['Importe por unidad', '0,50 zł por unidad']);
+    expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '0,50 zł por unidad']);
     expect(s.wrapper.text()).not.toContain('€');
   });
 });

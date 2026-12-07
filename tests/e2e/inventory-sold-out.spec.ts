@@ -9,7 +9,8 @@
 //   - the product sheet marks and unmarks it too, and says so beside its status;
 //   - a menu whose only dessert is sold out leaves the till (COMBO-F06), its editor says «Sold out in
 //     Inventory» on that choice, and the menu comes back with it;
-//   - screenshots of Products with the mark and of the menu's editor at 390, 834 and 1440.
+//   - screenshots of Products with the mark (at 390 under the row, opened with its arrow) and of the menu's editor at
+//     390, 834 and 1440.
 // What this file creates is deleted after it; the cash register goes back as it was.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -26,11 +27,13 @@ import {
   type Product,
   productBySku,
   productRow,
+  productRowById,
   productsReady,
   searchProducts,
   shootFlow,
   stamp,
 } from './inventory-helpers';
+import { openRowUnder } from './opened-row';
 import { drawerOff, expectTakes, linesOf, restoreDrawer, soldOutNotice } from './sale-helpers';
 import { rowAction } from './service-helpers';
 
@@ -45,10 +48,11 @@ let menu: { id: string; optionId: string };
 const MENU_TAG = 'e2e 86';
 
 /** The widths of this task's screenshots, as the SaaS panel's `VIEWPORTS`. */
+/** `under`: on a phone, Status waits under the row. */
 const SHOTS = [
-  { label: '390', width: 390, height: 844 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '1440', width: 1440, height: 900 },
+  { label: '390', width: 390, height: 844, under: true },
+  { label: '834', width: 834, height: 1112, under: false },
+  { label: '1440', width: 1440, height: 900, under: false },
 ] as const;
 
 test.beforeAll(async ({ browser }) => {
@@ -121,13 +125,13 @@ const soldOutMark = (page: Page, product: Product): Locator =>
   shown(page).locator(`[data-testid=inventory-products-sold-out-${product.id}]`);
 
 /** What hides part of the switch or the «Sold out» mark beside it in the row's status (none = both whole): a part is
- *  in sight when it lies inside the cell (or the card's value) and inside every box between them that clips, shadow
+ *  in sight when it lies inside the cell (or its field under the row) and inside every box between them that clips, shadow
  *  roots crossed — the switch's own track included. In a narrow column the mark goes under the switch, never over it
  *  (at 834 it could cut the switch to its first half). */
 async function statusProblems(page: Page, product: Product): Promise<string[]> {
   return soldOutMark(page, product).evaluate((mark) => {
     const px = (n: number) => Math.round(n * 10) / 10;
-    const box = mark.closest('[role=cell], .data-table__card-status');
+    const box = mark.closest('td, dd');
     if (!box) return ['no cell around the mark'];
     const parentOf = (node: Element): Element | null => node.parentElement ?? ((node.getRootNode() as ShadowRoot).host || null);
     const problemOf = (name: string, node: Element | null | undefined): string[] => {
@@ -199,6 +203,7 @@ test('INVENTORY-F29 / INVENTORY-F27: «Mark sold out» greys the article out in 
   for (const size of SHOTS) {
     await office.setViewportSize({ width: size.width, height: size.height });
     await office.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    if (size.under) await openRowUnder(office, productRowById(office, croquettes.id));
     await expect(soldOutMark(office, croquettes)).toBeVisible();
     await expectWholeStatus(office, croquettes, `status at ${size.label}`);
     await office.screenshot({ path: shot(`FIX-INVENTORY-SOLD-OUT-86-${size.label}`) });

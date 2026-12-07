@@ -16,7 +16,7 @@ from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Message
 from apps.email_inbox.schemas.accounts import AN_ACCOUNT
 from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION
-from base.schemas.assistant import IN_OWN_WORDS, names
+from base.schemas.assistant import AN_ATTACHED_FILE, IN_OWN_WORDS, names
 
 #: The most the files of one email may weigh together: what the large mail services take (Gmail, Outlook and Yahoo,
 #: 25 MB). An account's server that takes less says so when it refuses the email.
@@ -62,7 +62,10 @@ class AttachmentIn(Schema):
         description="The file's name, as the other side sees it (presupuesto.pdf)."
     )
     content_type: str = Field("application/octet-stream", max_length=255, description="Its type (application/pdf).")
-    data: Annotated[str, AfterValidator(_decodable)] = Field(description="The file, in base64.")
+    data: Annotated[str, AfterValidator(_decodable)] = Field(
+        description="The file, in base64; from the chat, the name of the one the person attached.",
+        json_schema_extra=AN_ATTACHED_FILE,
+    )
 
 
 def refused(model: str, field: str, message: str, value: object) -> ValidationError:

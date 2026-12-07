@@ -13,7 +13,7 @@ from live.errors import NotFound
 from live.meta import Help, LiveAppConfig, all_live_app_configs
 from live.operations import AI, operation
 
-from base import platform_screens, workbook_help
+from base import platform_screens, system, workbook_help
 from base.permissions import VIEW_HOME
 from base.schemas.app_help import AppHelpIn, AppHelpOut
 
@@ -114,7 +114,7 @@ def _read(config: LiveAppConfig, language: str) -> dict:
         served, read = help_of(config, language)
         platform = config.kind == "platform"
         with translation.override(served):
-            name = platform_screens.NAME if platform else str(config.verbose_name)
+            name = system.app_name(config.label)
             asked = {flow.id: platform_screens.permission_of(read.actors[flow.id]) for flow in read.flows if platform}
         _READ[key] = {
             "app": config.label,

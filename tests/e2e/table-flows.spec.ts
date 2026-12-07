@@ -167,9 +167,12 @@ test('TABLE-F02, F03, F04, F05: tables on the plan (add, drag, edit, delete, blo
 
     // The other door of TABLE-F02: the list of Tables.
     await page.goto(`${A}/table/tables`);
-    const rows = shown(page).locator('[data-testid=table-tables-row]', { hasText: ZONE });
+    // Tables 1 and 2, by their ids: on a phone their zone waits under the row.
+    const rows = shown(page).locator(`[data-testid=table-tables-row]:is([data-id="${one.id}"], [data-id="${two.id}"])`);
     await expect(rows).toHaveCount(2);
+    await expect(shown(page).locator('[data-testid=table-tables-row]', { hasText: ZONE })).toHaveCount(2);
     await flowShots(page, ['TABLE-F02-list'], async () => {
+      await expect(rows).toHaveCount(2);
       await expect(rows.first()).toBeVisible();
     });
   } finally {

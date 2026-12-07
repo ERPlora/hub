@@ -1,10 +1,8 @@
 <script setup lang="ts">
 // The lines of a session (CASH_REGISTER-F11; the old detail's «Movements» table) — or, over another query,
-// the lines that fell in no session (F17) — in a server-side DataTable, newest first, 50 a page, table or
-// cards (titled by their date and time): When, Type (the app, for a line another app recorded), Amount with
-// its sign, Method and Concept (the document a sale line is: none of the columns drops in a narrow box, which
-// turns the list to cards). The sale lines are Sales' own, read by the server; they re-run by themselves on a
-// sale, a movement or a close.
+// the lines that fell in no session (F17) — in a server-side DataTable, newest first, 50 a page: When, Type (the
+// app, for a line another app recorded), Amount with its sign, Method and Concept (the document a sale line is).
+// The sale lines are Sales' own, read by the server; they re-run by themselves on a sale, a movement or a close.
 import { type DataTableColumn, DataTable, EmptyState, formatDateTime } from '@erplora/ui/components';
 import { computed } from 'vue';
 
@@ -39,17 +37,18 @@ const tableError = computed(() => (status.value === 'error' ? (error.value?.mess
 const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value);
 
 const columns = computed<DataTableColumn<MovementRow>[]>(() => [
-  { key: 'created_at', label: t('cash_register.lines.columns.when'), sortable: true, width: 'minmax(9.5rem,1fr)', format: (_, row) => when(row) },
-  { key: 'type', label: t('cash_register.lines.columns.type'), sortable: true, format: (_, row) => typeOf(row, t) },
+  { key: 'created_at', label: t('cash_register.lines.columns.when'), sortable: true, minWidth: '12rem', format: (_, row) => when(row) },
+  { key: 'type', label: t('cash_register.lines.columns.type'), sortable: true, priority: 3, format: (_, row) => typeOf(row, t) },
   {
     key: 'amount',
     label: t('cash_register.lines.columns.amount'),
     sortable: true,
     align: 'right',
+    priority: 1,
     format: (_, row) => formatSignedMoney(row.signed_amount, locale.value, business.value),
   },
-  { key: 'method_type', label: t('cash_register.lines.columns.method'), sortable: true, format: (_, row) => methodOf(row, t) },
-  { key: 'description', label: t('cash_register.lines.columns.concept'), format: (_, row) => conceptOf(row, t) },
+  { key: 'method_type', label: t('cash_register.lines.columns.method'), sortable: true, priority: 4, format: (_, row) => methodOf(row, t) },
+  { key: 'description', label: t('cash_register.lines.columns.concept'), priority: 2, format: (_, row) => conceptOf(row, t) },
 ]);
 </script>
 
@@ -65,10 +64,6 @@ const columns = computed<DataTableColumn<MovementRow>[]>(() => [
     :page-size-chooser="false"
     :sort="table.sort.value"
     :sort-dir="table.dir.value"
-    :views="['table', 'cards']"
-    :card-title="when"
-    card-title-column="created_at"
-    :card-icon="() => 'swap-vertical-outline'"
     :entity-label="{ one: $t('cash_register.lines.entity.one'), many: $t('cash_register.lines.entity.many') }"
     :loading="status === 'loading'"
     :error="tableError"

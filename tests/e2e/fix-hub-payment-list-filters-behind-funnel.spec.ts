@@ -64,7 +64,7 @@ async function twoPayments(context: BrowserContext, stamp: string): Promise<{ au
 
 const rowOf = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=${TABLE}-row][data-id="${id}"]`).first();
 
-/** Exactly these payments are listed (rows, or cards on a phone). */
+/** Exactly these payments are listed. */
 async function listed(page: Page, seen: Payment[], hidden: Payment[]): Promise<void> {
   for (const payment of seen) await expect(rowOf(page, payment.id)).toBeVisible();
   for (const payment of hidden) await expect(shown(page).locator(`[data-testid=${TABLE}-row][data-id="${payment.id}"]`)).toHaveCount(0);

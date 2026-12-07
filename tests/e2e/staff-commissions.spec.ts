@@ -27,6 +27,7 @@ import { snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { cleanUp as cleanServices, named, post } from './service-helpers';
 import { signedIn } from './staff-helpers';
+import { expectRowShows } from './opened-row';
 
 const TAG = 'E2E';
 const SKU = `E2E-COM-${stamp()}`;
@@ -302,7 +303,8 @@ test('STAFF-F21 (paso 3: la comisión del día): a session spent outside the che
         await rowOf(page, ana.id).scrollIntoViewIfNeeded({ timeout: 2000 });
         await expect(rowOf(page, ana.id)).toBeInViewport({ timeout: 1000 });
       }, `Ana at ${viewport.label}`).toPass();
-      await expect(rowOf(page, ana.id)).toContainText('€66.67');
+      // On a phone what she sold waits under the row, beside her commission.
+      await expectRowShows(page, 'staff-commissions', ana.id, '€66.67');
       await capture(page, `HUB-770-COMMISSIONS-OFF-TILL-${viewport.label}`);
     }
   } finally {

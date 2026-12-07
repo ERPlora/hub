@@ -2,14 +2,17 @@
 // no., customer or service…», and per row Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History
 // and Delete — the one that does not apply greyed out, never hidden; Delete only for who may delete.
 import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow, resize, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import type { AppointmentRow } from '../operations/appointments';
 import { mountAppointment } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
+import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 const NOW = new Date('2026-10-19T12:00:00+02:00');
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => ({
   id,
   number: `APT-20261019-000${id}`,
@@ -40,7 +43,7 @@ async function setup(props: Record<string, unknown> = {}) {
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const actions = () => prop<Array<{ id: string; disabled?: (r: AppointmentRow) => boolean }>>('actions');
   const enabled = (item: AppointmentRow) => actions().filter((a) => !a.disabled?.(item)).map((a) => a.id);
-  const cells = (i: number) => m.wrapper.findAll('[data-testid="appointment-list-row"]')[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows[i].id);
   return { ...m, table, prop, actions, enabled, cells, rows };
 }
 
@@ -58,6 +61,22 @@ describe('AppointmentList', () => {
   it('the time says its weekday in a week, and its whole date in a list of any day', async () => {
     expect((await setup({ withDay: true })).cells(0)[0]).toBe('19 Mon · 10:00 AM');
     expect((await setup({ withDate: true })).cells(0)[0]).toBe('Oct 19, 2026 · 10:00 AM');
+  });
+
+  it('names an appointment by its time and its customer: «Charge: 10:00 AM · Lucía Pérez»', async () => {
+    const s = await setup();
+    const charge = s.wrapper.findAll('[data-testid="appointment-list-row"]')[0].find('ion-button');
+    expect(charge.attributes('aria-label')).toBe('Charge: 10:00 AM · Lucía Pérez');
+  });
+
+  it('on a phone keeps the time and the customer; the rest waits under the row, and a wider box adds the status', async () => {
+    layOutPhone();
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Time', 'Customer']);
+    expect(Object.keys(await openRow(s.wrapper, '1'))).toEqual(['No.', 'Service', 'Professional', 'Status']);
+    await resize(PHONE_BOX_PX + 200);
+    const roomier = await setup();
+    expect(columnHeaders(roomier.wrapper), 'one column more: the status').toEqual(['Time', 'Customer', 'Status']);
   });
 
   it('greys out what a row does not allow, and Delete only exists for who may delete', async () => {

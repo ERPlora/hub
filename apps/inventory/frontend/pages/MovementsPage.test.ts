@@ -5,13 +5,15 @@
 // from; a search that finds nothing says how a sale is found. A new movement (a reception, a count, a
 // sale) arrives through the stream.
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it, vi } from 'vitest';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountInventory, page, subId, tableOf } from '../__tests__/mount-inventory';
 import { formatShortDateTime } from '../lib/format';
 import MovementsPage from './MovementsPage.vue';
 import source from './MovementsPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const movement = (id: string, type: string, qty: string, after: string, overrides: Record<string, unknown> = {}) => ({
   id,
@@ -29,6 +31,8 @@ const movement = (id: string, type: string, qty: string, after: string, override
   created_at: '2026-10-13T10:00:00Z',
   ...overrides,
 });
+
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 
 const LEDGER = page([
   movement('m2', 'count', '-1.500', '8.500', { reason: 'Broken bottle' }),
@@ -79,6 +83,18 @@ describe('MovementsPage', () => {
     expect(cells(0)).toContain(formatShortDateTime('2026-10-13T10:00:00Z', 'en'));
     expect(cells(0)).toMatch(/Coffee.*CAF-1.*Count.*-1\.5.*8\.5.*Broken bottle/);
     expect(cells(1)).toMatch(/Reception.*\+10.*10.*ALB-2026-0001/);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the date, the product and the quantity; the rest waits under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(LEDGER);
+      expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Name', 'Quantity']);
+      expect(await openRow(s.wrapper, 'm2')).toEqual({ SKU: 'CAF-1', Type: 'Count', Balance: '8.5', Reason: 'Broken bottle', Reference: '' });
+    });
   });
 
   it('INVENTORY-F16: a sale reads as the number on its ticket, never as its id', async () => {

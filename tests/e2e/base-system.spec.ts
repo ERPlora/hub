@@ -12,6 +12,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { bellSays, bellTotal, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
 import { expectTextClearOfLabel } from './field-labels';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 
 /** What the run plants carries it in its payload, so it goes after. */
 const TAG = 'e2e-base-system';
@@ -63,15 +64,15 @@ function foundNoRoom(hubId: string, count: number): void {
   );
 }
 
-/** A failed event of `hub`, as the relay leaves it after its last attempt: `sale.sale.completed` that Invoicing could
- *  not take, with `error` as its last error. */
-function plantFailed(hub: string, error: string): void {
+/** A failed event of `hub`, as the relay leaves it after its last attempt: by default `sale.sale.completed` that
+ *  Invoicing could not take, with `error` as its last error. */
+function plantFailed(hub: string, error: string, { name = 'sale.sale.completed', app = 'invoice' } = {}): void {
   psql(
     [
       'with e as (insert into live_outboxevent (id, scope_kind, scope_key, name, payload, actor, created_at, delivered_at) ' +
-        `values (gen_random_uuid(), 'host', '${hub}', 'sale.sale.completed', '{\\"e2e\\": \\"${TAG}\\"}', 'e2e', now(), now()) returning id)`,
+        `values (gen_random_uuid(), 'host', '${hub}', '${name}', '{\\"e2e\\": \\"${TAG}\\"}', 'e2e', now(), now()) returning id)`,
       'insert into base_eventdelivery (id, event_id, app_label, depth, status, attempts, next_attempt_at, last_error, delivered_at) ' +
-        `select gen_random_uuid(), e.id, 'invoice', 0, 'dead', 8, now(), '${error}', null from e`,
+        `select gen_random_uuid(), e.id, '${app}', 0, 'dead', 8, now(), '${error}', null from e`,
     ].join(' '),
     hub,
   );
@@ -163,16 +164,29 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expect(testid(page, 'system-release-loading')).toHaveCount(0);
 
       // Logs: the hub's last events between apps, searchable.
+      plantFailed('a', 'Conflict: no such device.', { name: 'base.device.renamed', app: 'flow' });
       plantFailed('a', 'Conflict: Set up the issuer first.');
       await page.goto(`${A}/system#logs`);
       await expect(testid(page, 'tab-logs')).toHaveClass(/segment-button-checked/);
-      // What happened is on the screen at every size, never pushed past its right edge (a phone gets cards).
-      await expect(shown(page).getByText('Invoicing could not take it: it is in Failed events.').first()).toBeInViewport();
-      await expect(shown(page).locator('[data-testid="system-log-level"]', { hasText: 'Error' }).first()).toBeVisible();
-      // Each event by what happened, in words; its internal name only small, under it (hub#2918).
-      await expect(testid(page, 'system-log-label').first()).toHaveText('A sale is charged');
-      await expect(testid(page, 'system-log-name').first()).toHaveText('sale.sale.completed');
+      // What happened is on the screen at every size, never pushed past its right edge: on a phone, under its row.
+      const errorLevel = page.locator('[data-testid="system-log-level"]', { hasText: 'Error' });
+      await expect(shown(page).locator(errorLevel).first()).toBeVisible();
+      const failed = shown(page).locator('tr.data-table__row', { has: errorLevel }).first();
+      await expectInOpenedRow(page, failed, (opened) =>
+        expect(opened.getByText('Invoicing could not take it: it is in Failed events.').first()).toBeInViewport(ONE_LOOK),
+      );
+      // Each event by what happened, in words; its internal name only small, under it.
+      await expectInOpenedRow(page, shown(page).locator('tr.data-table__row').first(), async (opened) => {
+        await expect(opened.locator('[data-testid="system-log-label"]').first()).toHaveText('A sale is charged', ONE_LOOK);
+        await expect(opened.locator('[data-testid="system-log-name"]').first()).toHaveText('sale.sale.completed', ONE_LOOK);
+      });
       await snap(page, 'BASE-G90', width);
+
+      // An event is found by its internal name too; what the Hub itself recorded is said by ERPlora, never by «Base».
+      await shown(page).locator('.system-log .data-table__search input').fill('base.device.renamed');
+      await expectInOpenedRow(page, shown(page).locator('tr.data-table__row').first(), (opened) =>
+        expect(opened.locator('.system-log-event', { hasText: 'base.device.renamed' })).toContainText('· ERPlora', ONE_LOOK),
+      );
 
       // The old `#backups` is no tab any more: Settings › Data.
       await page.goto(`${A}/system#backups`);

@@ -110,6 +110,27 @@ def test_last_year_is_counted_whole_against_the_year_before(at):
     assert answer["change"] == 25
 
 
+def test_a_given_quarter_or_half_is_counted_whole_against_the_one_before(at):
+    issued_on(at, "2025-11-20", 8000)
+    issued_on(at, "2026-02-10", 10000)
+    issued_on(at, "2026-05-04", 6000)
+    issued_on(at, "2026-08-01", 70000)
+    at(DEC_18)
+    quarter = revenue("2026-Q1")
+    assert figures(quarter, "period", "date_from", "date_to", "up_to", "base") == {
+        "period": "2026-Q1",
+        "date_from": "2026-01-01",
+        "date_to": "2026-03-31",
+        "up_to": "2026-03-31",
+        "base": 10000,
+    }
+    assert figures(quarter["previous"], "date_from", "date_to", "base") == {"date_from": "2025-10-01", "date_to": "2025-12-31", "base": 8000}
+    half = revenue("2026-H1")
+    assert figures(half, "date_from", "date_to", "base") == {"date_from": "2026-01-01", "date_to": "2026-06-30", "base": 16000}
+    assert figures(half["previous"], "date_from", "date_to", "base") == {"date_from": "2025-07-01", "date_to": "2025-12-31", "base": 8000}
+    assert figures(revenue("2026-H2"), "date_from", "up_to", "base") == {"date_from": "2026-07-01", "up_to": "2026-12-18", "base": 70000}
+
+
 def test_a_month_without_documents_is_all_zero_with_nothing_to_compare(at):
     at(DEC_18)
     answer = revenue("2026-07")
@@ -142,7 +163,7 @@ def test_a_month_or_a_year_that_has_not_started_is_refused(at, period):
     assert set(refused.value.fields) == {"period"}
 
 
-@pytest.mark.parametrize("period", ["2026-13", "2026-1", "1999", "26-10", "october", "2026-10-01"])
+@pytest.mark.parametrize("period", ["2026-13", "2026-1", "1999", "26-10", "october", "2026-10-01", "2026-Q5", "2026-H3"])
 def test_a_period_neither_of_the_report_nor_a_month_nor_a_year_is_invalid(period):
     with pytest.raises(ValidationError):
         revenue(period)

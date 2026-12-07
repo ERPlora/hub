@@ -9,14 +9,18 @@ from django.utils import timezone
 #: How much of the commit's sha names the release: what ``git`` shows.
 VERSION_LENGTH = 7
 
+#: How the Hub itself is named where an app's name would go: base and control are no app the business turned on.
+HUB_NAME = "ERPlora"
+
 
 def app_name(label: str) -> str:
-    """An app's name as the business knows it, in the active language; the label of an app the deployment no longer
-    has (an event an app retired recorded), never an error."""
+    """An app's name as the business knows it, in the active language; the Hub's own name for its platform parts; the
+    label of an app the deployment no longer has (an event an app retired recorded), never an error."""
     try:
-        return str(apps.get_app_config(label).verbose_name)
+        config = apps.get_app_config(label)
     except LookupError:
         return label
+    return HUB_NAME if getattr(config, "kind", None) == "platform" else str(config.verbose_name)
 
 
 def version(app_version: str) -> str:
