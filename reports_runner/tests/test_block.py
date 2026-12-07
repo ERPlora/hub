@@ -35,8 +35,20 @@ def test_the_code_sees_data_params_and_show_and_its_outputs_come_back(request_fo
 
     assert result == {"ok": True, "outputs": [
         {"type": "figure", "label": "Sales", "value": 20.0, "format": "currency"},
-        {"type": "chart", "kind": "line", "title": "November", "labels": ["1", "2"], "values": [15.0, 5.0]},
+        {"type": "chart", "kind": "line", "title": "November", "labels": ["1", "2"], "values": [15.0, 5.0], "format": "number"},
     ]}
+
+
+def test_the_code_writes_the_dates_and_the_amounts_of_its_texts_with_the_language_and_the_currency_of_its_params(request_for):
+    result = execute(request_for(
+        """
+        first = data["sales"].iloc[0]
+        show.text(f"El {fmt.date(first['date'])} vendiste {fmt.amount(first['total'])}, el {fmt.percent(50)}")
+        """,
+        {"language": "es", "currency": "EUR"},
+    ))
+
+    assert result["outputs"] == [{"type": "text", "text": "El 1 de noviembre de 2026 vendiste 10,50\xa0€, el 50\xa0%"}]
 
 
 def test_the_code_runs_as_a_main_module(request_for):
