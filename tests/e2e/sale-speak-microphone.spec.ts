@@ -10,7 +10,8 @@ import { login } from './login';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
-import { inSpanish, insideTheInstalledApp, installSpeech, speechLog } from './speech';
+import { installSpeech, speechLog } from '@erplora/ui/testing/speech';
+import { inSpanish, insideTheInstalledApp } from './speech';
 
 const VIEWPORTS = [
   { label: '390', width: 390, height: 844 },

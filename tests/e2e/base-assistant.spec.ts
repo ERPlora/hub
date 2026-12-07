@@ -40,7 +40,7 @@ import { userMenu } from './access-door';
 import { CLAIM_ANSWER, DICTATION, DONE, GREETING, LINK_ANSWER } from './assistant-provider';
 import { saasSql } from './assistant-real';
 import { chats, panelSpec, spend } from './provider-helpers';
-import { endDictation, installSpeech, say } from './speech';
+import { endDictation, installSpeech, say } from '@erplora/ui/testing/speech';
 import { pressAssistant, topbarMore, topbarMoreMenu } from './topbar';
 
 const provider = panelSpec();

@@ -14,7 +14,8 @@ import { untilStill } from './still';
 import { A, STACK } from './stack';
 import { DICTATION, startProvider } from './assistant-provider';
 import { box, openPanelAtHome, openPanelAtTheDesk, panel } from './assistant-panel';
-import { endDictation, inSpanish, insideTheInstalledApp, installSpeech, say, speechLog } from './speech';
+import { endDictation, installSpeech, say, speechLog } from '@erplora/ui/testing/speech';
+import { inSpanish, insideTheInstalledApp } from './speech';
 
 const KEY = 'FIX-HUB-BASE-MIC-DENIED-SAYS-BROWSER-INSIDE-THE-APP';
 const DOUBLE_TAP_KEY = 'FIX-HUB-BASE-ASSISTANT-DICTATION-NOT-EXPORTED';

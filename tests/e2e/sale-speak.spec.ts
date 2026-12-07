@@ -18,7 +18,7 @@ import { untilStill } from './still';
 import { answers, box, cancel, card, panel, receipts, send } from './assistant-panel';
 import { DICTATION } from './assistant-provider';
 import { chats, panelSpec } from './provider-helpers';
-import { endDictation, installSpeech, say } from './speech';
+import { endDictation, installSpeech, say } from '@erplora/ui/testing/speech';
 import { toastSaying } from './toast-helpers';
 
 const provider = panelSpec();

@@ -114,7 +114,7 @@ def test_a_turn_that_never_reaches_erplora_says_how(settings, caplog):
     assert f"path={TURN_PATH}" in line and "hub=a" in line and "kind=ConnectError" in line
 
 
-
+# ── Half way: the provider's failure, or a turn cut short ────────────────────────────────────────────────────────
 
 
 def test_a_provider_failing_half_way_leaves_its_code(gateway, caplog):
