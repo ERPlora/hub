@@ -306,7 +306,8 @@
         "calendar_start_hour": "Calendar starts at (hour)",
         "calendar_end_hour": "Calendar ends at (hour)",
         "slot_interval": "Slot interval (minutes)",
-        "auto_confirm_online": "Confirm bookings made by the customer automatically"
+        "auto_confirm_online": "Confirm bookings made by the customer automatically",
+        "offer_rebooking": "Offer to book the next appointment when charging one"
       },
       "save": "Save",
       "saved": "Settings saved.",

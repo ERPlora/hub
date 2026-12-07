@@ -90,6 +90,9 @@ msgstr "intervalo entre huecos (min)"
 msgid "confirm the customer's bookings automatically"
 msgstr "confirmar automáticamente las citas que reserva la clienta"
 
+msgid "offer to book the next appointment when charging one"
+msgstr "ofrecer reservar la próxima cita al cobrar una"
+
 msgid "updated at"
 msgstr "actualizado el"
 

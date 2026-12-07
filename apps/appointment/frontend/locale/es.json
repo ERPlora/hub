@@ -306,7 +306,8 @@
         "calendar_start_hour": "El calendario empieza a las (hora)",
         "calendar_end_hour": "El calendario termina a las (hora)",
         "slot_interval": "Intervalo entre huecos (minutos)",
-        "auto_confirm_online": "Confirmar automáticamente las citas que reserva la clienta"
+        "auto_confirm_online": "Confirmar automáticamente las citas que reserva la clienta",
+        "offer_rebooking": "Ofrecer reservar la próxima cita al cobrar una"
       },
       "save": "Guardar",
       "saved": "Ajustes guardados.",

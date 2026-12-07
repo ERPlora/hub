@@ -21,6 +21,8 @@ def test_the_settings_are_the_factory_ones_until_saved_with_the_business_zone():
         True,
         "Europe/Madrid",
     )
-    make_settings(slot_interval=20)
-    assert run("appointment.settings.get").slot_interval == 20
+    assert run("appointment.settings.get").offer_rebooking is True
+    make_settings(slot_interval=20, offer_rebooking=False)
+    out = run("appointment.settings.get")
+    assert (out.slot_interval, out.offer_rebooking) == (20, False)
     assert Appointment.objects.count() == 0

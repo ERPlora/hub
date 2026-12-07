@@ -17,7 +17,7 @@ import { type Chosen, newBooking, noteChanges, refusedFields, seriesChange, slot
 import { dayOf, timeOf, wallInput } from '../lib/clock';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { describeUpdate } from '../lib/outcome';
-import { eligibleStaff, ownTerms, type ServiceFacts, type Terms } from '../lib/pickers';
+import { chosenTerms, eligibleStaff, type ServiceFacts, type Terms } from '../lib/pickers';
 import { STATUS_TONE } from '../lib/states';
 import type { AppointmentOut } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
@@ -29,12 +29,14 @@ import FreeSlots from './FreeSlots.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';
 
-/** What a tapped slot of the grid brings. */
+/** What a tapped slot of the grid brings, or the appointment just charged at the till (APPOINTMENT-F17). */
 export interface BookingPreset {
   day: string;
   time?: string;
   staffId?: string | null;
   staffName?: string;
+  customer?: CustomerSnapshot;
+  services?: ComboOption[];
 }
 
 const props = withDefaults(
@@ -141,9 +143,9 @@ function reset(): void {
     internalNotes.value = booked.internal_notes;
     return;
   }
-  const preset = props.preset;
-  customer.value = null;
-  services.value = [];
+  const preset = { customer: null, services: [], ...props.preset };
+  customer.value = preset.customer;
+  services.value = preset.services;
   staff.value = props.ownStaff
     ? { id: props.ownStaff.id, label: props.ownStaff.name }
     : preset?.staffId
@@ -157,16 +159,19 @@ function reset(): void {
   internalNotes.value = '';
 }
 
-/** The professional and services the panel opened with: as booked, nothing to ask Services. */
+/** The professional and services the panel opened with: as booked until one of them changes. */
 const termsKey = (): string => `${staff.value?.id ?? ''}|${serviceIds.value.join()}`;
 let baseline = '';
 /** Number of the last question for her terms: an older answer is dropped. */
 let asked = 0;
+/** A new booking that opened with its services (the appointment just charged): their terms are asked for too. */
+let withServices = false;
 
 watch(
   () => [open.value, props.appointment?.id] as const,
   ([isOpen]) => {
     if (isOpen) reset();
+    withServices = isOpen && !props.appointment && !!props.preset?.services?.length;
     asked += 1;
     baseline = termsKey();
   },
@@ -174,15 +179,15 @@ watch(
 );
 
 // The professional or the services changed by hand: her own minutes and prices (as booked until then).
-watch(termsKey, async (key) => {
+watch([termsKey, open], async ([key]) => {
   const mine = ++asked;
   const memberId = staff.value?.id;
-  if (key === baseline || !memberId || !serviceIds.value.length) {
+  if (!open.value || (!withServices && key === baseline) || !memberId || !serviceIds.value.length) {
     own.value = new Map();
     return;
   }
   try {
-    const terms = await ownTerms(client, memberId, serviceIds.value);
+    const terms = await chosenTerms(client, { staffId: memberId, services: services.value }, facts);
     if (mine !== asked) return;
     own.value = terms;
     if (!minutesTouched.value) minutes.value = sumMinutes();

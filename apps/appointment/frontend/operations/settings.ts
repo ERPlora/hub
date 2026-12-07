@@ -12,6 +12,8 @@ export interface SettingsOut {
   calendar_end_hour: number;
   slot_interval: number;
   auto_confirm_online: boolean;
+  /** Once an appointment is charged at the till, it offers to book the next one. */
+  offer_rebooking: boolean;
   timezone: string;
 }
 

@@ -47,6 +47,10 @@ class Settings(UUIDModel):
     auto_confirm_online = models.BooleanField(
         _("confirm the customer's bookings automatically"), default=True
     )
+    # The till offers to book the next appointment once an appointment is charged (Phorest, Timely, Shortcuts).
+    offer_rebooking = models.BooleanField(
+        _("offer to book the next appointment when charging one"), default=True
+    )
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
     updated_by = models.CharField(
         _("updated by"), max_length=ACTOR_MAX_LENGTH, blank=True
