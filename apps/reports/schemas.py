@@ -21,6 +21,7 @@ PeriodKey = Literal[
 ChartKind = Literal["line", "bar", "list"]
 #: How a block's chart is shown: one of the kinds the function draws, or as a table.
 ChartView = Literal["", "line", "bar", "list", "table"]
+ReportSort = Literal["updated_at", "-updated_at", "title", "-title"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Request = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 Shown = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -321,6 +322,8 @@ class ReportListIn(Schema):
     limit: int = Field(50, ge=1, le=100)
     offset: int = Field(0, ge=0)
     search: str | None = Field(None, max_length=120)
+    #: The most recently changed first by default; a leading «-» is descending.
+    sort: ReportSort = "-updated_at"
 
 
 class ReportRowOut(Schema):

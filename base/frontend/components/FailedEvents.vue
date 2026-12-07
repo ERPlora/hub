@@ -11,38 +11,19 @@ import { computed, ref } from 'vue';
 import { stepBackWhenEmptied } from '../lib/emptied-page';
 import { useBaseI18n } from '../lib/i18n';
 import { failureKey } from '../lib/system';
+import { PAGE_MAX, usePageWindow } from '../lib/page-window';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
-
-/** The most rows one page of `base.failed_event.list` holds: past it a phone pages too. */
-const PAGE_MAX = 100;
 
 const { t, locale } = useBaseI18n();
 const { confirm } = useConfirm();
 
-const page = ref(0);
-const pageSize = ref(50);
-/** Pages the live window holds from `page` on: 1 on a desk; each end of a phone's scroll adds one. */
-const windowPages = ref(1);
-
-function goToPage(n: number): void {
-  page.value = n;
-  windowPages.value = 1;
-}
-
-function setPageSize(size: number): void {
-  pageSize.value = size;
-  goToPage(0);
-}
-
-const { data, status, refresh } = useLive('base.failed_event.list', () => ({
-  limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
-  offset: page.value * pageSize.value,
-}));
+const list = usePageWindow();
+const { data, status, refresh } = useLive('base.failed_event.list', () => list.window.value);
 stepBackWhenEmptied(
-  computed(() => (data.value ? { rows: data.value.items, total: data.value.total, offset: page.value * pageSize.value } : undefined)),
-  pageSize,
-  goToPage,
+  computed(() => (data.value ? { rows: data.value.items, total: data.value.total, offset: list.window.value.offset } : undefined)),
+  list.pageSize,
+  list.goToPage,
 );
 const retry = useCommand('base.failed_event.retry');
 const retryAll = useCommand('base.failed_event.retry_all');
@@ -170,8 +151,8 @@ async function confirmDiscard(): Promise<void> {
       server-side
       :rows="items"
       :total="total"
-      :page="page"
-      :page-size="pageSize"
+      :page="list.page.value"
+      :page-size="list.pageSize.value"
       :max-window="PAGE_MAX"
       :entity-label="{ one: t('base.system.failed.entity.one'), many: t('base.system.failed.entity.many') }"
       :loading="loading"
@@ -179,9 +160,9 @@ async function confirmDiscard(): Promise<void> {
       :actions="actions"
       :labels="{ loadError: t('base.system.error.heading'), retry: t('base.system.retry') }"
       :columns="columns"
-      @page-change="goToPage"
-      @load-more="windowPages += 1"
-      @page-size-change="setPageSize"
+      @page-change="list.goToPage"
+      @load-more="list.loadMore"
+      @page-size-change="list.setPageSize"
       @action="onAction"
       @retry="refresh()"
     >
