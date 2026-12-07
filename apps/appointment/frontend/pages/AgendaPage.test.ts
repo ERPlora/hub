@@ -44,6 +44,7 @@ const SETTINGS: SettingsOut = {
   calendar_end_hour: 19,
   slot_interval: 15,
   auto_confirm_online: true,
+  offer_rebooking: true,
   timezone: 'Europe/Madrid',
 };
 const LANES: LanesOut = {
