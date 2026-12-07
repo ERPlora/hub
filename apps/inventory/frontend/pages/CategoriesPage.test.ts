@@ -1,8 +1,8 @@
-// Inventory → Categories (WORKBOOK «Categorías», INVENTORY-F06/F07/F10/F11): the live
+// Inventory → Categories (WORKBOOK «Categorías», INVENTORY-F06/F07/F10/F11/F37): the live
 // `inventory.category.list` — Name, Slug and Products (active ones) —, «Search category…», 25 a page,
-// sorted by name. «+», a row or «Edit» open the form; «Delete» confirms «Delete category» with what
-// will happen and «Delete and unlink»; import and export CSV. Whoever cannot change categories sees
-// the list only. A refused row action is said above the table.
+// in the till's order. «+», a row or «Edit» open the form; «Delete» confirms «Delete category» with what
+// will happen and «Delete and unlink»; import and export CSV; the sort button opens the sort-categories
+// window. Whoever cannot change categories sees the list only. A refused row action is said above the table.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders } from '@erplora/ui/testing/data-table';
@@ -11,6 +11,7 @@ import type { Component } from 'vue';
 
 import { category, EMPLOYEE, errorFrame, flush, type MountOptions, mountInventory, ok, page, refusal, subId } from '../__tests__/mount-inventory';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
+import CategoryReorderModal from '../components/CategoryReorderModal.vue';
 import CsvButtons from '../components/CsvButtons.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
 import CategoriesPage from './CategoriesPage.vue';
@@ -56,10 +57,10 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('CategoriesPage: the list', () => {
-  it('is the inventory page on its Categories tab, following the categories by name, 25 a page', async () => {
+  it('is the inventory page on its Categories tab, following the categories in the till’s order, 25 a page', async () => {
     const s = await setup();
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Inventory');
-    expect(s.params('inventory.category.list')).toEqual([{ sort: 'name', limit: 25, offset: 0 }]);
+    expect(s.params('inventory.category.list')).toEqual([{ sort: 'order', limit: 25, offset: 0 }]);
     await s.show(LIST);
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, pageSize: 25, total: 2, rowClickable: true, addable: true });
     expect(s.prop('searchPlaceholder')).toBe('Search category…');
@@ -200,6 +201,38 @@ describe('CategoriesPage: create, edit and delete', () => {
   });
 });
 
+describe('CategoriesPage: sorting the categories (INVENTORY-F37)', () => {
+  it('the sort button opens the sort-categories window', async () => {
+    const s = await setup();
+    await s.show(LIST);
+    const button = s.testid('inventory-categories-reorder');
+    expect(button.exists()).toBe(true);
+    expect(button.attributes('aria-label')).toBe('Sort categories');
+    expect(button.attributes('title')).toBe('Sort categories');
+    await button.trigger('click');
+    await flush();
+    expect(s.wrapper.findComponent(CategoryReorderModal).props('open')).toBe(true);
+  });
+
+  it('no sort button with fewer than two categories', async () => {
+    const s = await setup();
+    await s.show(page([category()], 1, 25));
+    expect(s.testid('inventory-categories-reorder').exists()).toBe(false);
+  });
+
+  it('whoever cannot change categories has no sort button', async () => {
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(LIST);
+    expect(s.testid('inventory-categories-reorder').exists()).toBe(false);
+  });
+
+  it('the sort button speaks Spanish', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(LIST);
+    expect(s.testid('inventory-categories-reorder').attributes('aria-label')).toBe('Ordenar categorías');
+  });
+});
+
 describe('CategoriesPage: import and export', () => {
   it('imports the file in calls of at most 100 rows and shows the result', async () => {
     const s = await setup();
@@ -246,7 +279,7 @@ describe('CategoriesPage: import and export', () => {
     s.wrapper.findComponent(CsvButtons).vm.$emit('export');
     await flush();
     const [call] = s.calls('/api/inventory/categories/export');
-    expect(s.query(call)).toEqual({ search: 'dri', sort: 'name' });
+    expect(s.query(call)).toEqual({ search: 'dri', sort: 'order' });
     expect(mocks.save).toHaveBeenCalledWith('inventario-categorias.csv', '﻿Nombre;Slug;Productos\n', 'text/csv', expect.any(Function));
   });
 
