@@ -61,7 +61,7 @@ describe('PurchaseHistory: the currency of each sale (customer-business-currency
     expect(s.amounts('p1')).toEqual(['zł 25.50']);
   });
 
-  it('an amount of four figures groups its thousands, a refund too, in both languages (hub#512)', async () => {
+  it('an amount of four figures groups its thousands, a refund too, in both languages', async () => {
     const rows = pageOf([purchase('p1', 'confirmed', 123456), purchase('p2', 'refunded', -123456)]);
     const es = await setup({ locale: 'es' });
     await es.result(es.call, LIST, rows);

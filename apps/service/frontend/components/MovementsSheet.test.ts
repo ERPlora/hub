@@ -103,7 +103,7 @@ describe('MovementsSheet', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Movement', 'Detail', 'Customer']);
   });
 
-  // hub#1147: a courtesy and a correction say one session or day in the singular and several in the plural.
+  // A courtesy and a correction say one session or day in the singular and several in the plural.
   it.each([
     { locale: 'en' as const, uses: 1, days: 1, given: '+1 session · +1 day', corrected: '−1 session · +1 day' },
     { locale: 'en' as const, uses: 2, days: 30, given: '+2 sessions · +30 days', corrected: '−2 sessions · +30 days' },

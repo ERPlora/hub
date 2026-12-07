@@ -113,7 +113,7 @@ describe('OrphansSheet', () => {
     expect(s.cells('o3')[1]).toContain('Agotado');
   });
 
-  // hub#1147: one session left is said in the singular and several in the plural, never «session(s)».
+  // One session left is said in the singular and several in the plural, never «session(s)».
   it.each([
     { locale: 'en' as const, remaining: 1, said: '1 session left' },
     { locale: 'en' as const, remaining: 2, said: '2 sessions left' },

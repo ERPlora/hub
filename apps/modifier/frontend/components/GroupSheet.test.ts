@@ -121,7 +121,7 @@ describe('GroupSheet', () => {
     expect(s.prop<Array<{ sortable?: boolean }>>('modifier-sheet-links', 'columns').some((c) => c.sortable)).toBe(false);
   });
 
-  it('a supplement of four figures groups its thousands, in both languages (hub#656)', async () => {
+  it('a supplement of four figures groups its thousands, in both languages', async () => {
     const dear = page([option('o2', { name: 'Cheese', price_delta: 123456 }), option('o3', { name: 'Soda', price_delta: -123456 })]);
     for (const [locale, plus, minus] of [['es', '+1.234,56 €', '-1.234,56 €'], ['en', '+€1,234.56', '-€1,234.56']] as const) {
       const s = await setup({ locale });
@@ -196,7 +196,7 @@ describe('GroupSheet', () => {
     expect(s.text('modifier-sheet-short')).toBe('It asks for at least 2 but has 1 option that cannot repeat: the till could not complete it.');
   });
 
-  // hub#1147: one option is said in the singular and several in the plural, never «option(s)».
+  // One option is said in the singular and several in the plural, never «option(s)».
   it.each([
     { locale: 'en' as const, options: 2, said: 'It asks for at least 3 but has 2 options that cannot repeat: the till could not complete it.' },
     { locale: 'es' as const, options: 1, said: 'Pide al menos 3 pero tiene 1 opción que no se repite: el TPV no podría completarlo.' },

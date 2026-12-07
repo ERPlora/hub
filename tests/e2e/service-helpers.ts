@@ -81,9 +81,9 @@ export async function pick(page: Page, testid: string, query: string, text: stri
  * measuring its box, a frame or more after a resize or new rows (`DataTable`), so what the row showed a moment ago
  * is not what the click finds: the click goes to whichever of the two the row shows when it lands, and the entry is
  * looked for in «⋮» only when that is where it landed. Deciding first and clicking after waited for an «Edit» the table
- * had folded meanwhile until the test's time ran out (hub#1279; service-helpers.spec.ts). It is the one every spec of the
+ * had folded meanwhile until the test's time ran out (service-helpers.spec.ts). It is the one every spec of the
  * e2e takes, with its table's hook prefix (`inventory-products`, `tax-rules`, `members`…): nineteen copies of the old
- * one hung the same way, and row-action.test.ts keeps a second one from coming back (hub#1302). A table inside a sheet
+ * one hung the same way, and row-action.test.ts keeps a second one from coming back. A table inside a sheet
  * passes the sheet as `within`: the page on screen does not hold its overlays.
  */
 export async function rowAction(page: Page, table: string, id: string, action: string, within: Locator = shown(page)): Promise<void> {
