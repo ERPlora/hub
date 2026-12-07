@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Duration (min)» and the Total are the professional's own for each service, the catalog's where she has none: what
 // the server books. An overlap (409 `appointment.overlap_needs_confirmation`) asks before «Book anyway» sends it again.
-import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, StatusPill, TimeField } from '@erplora/ui/components';
+import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -18,9 +18,9 @@ import { dayOf, timeOf, wallInput } from '../lib/clock';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { describeUpdate } from '../lib/outcome';
 import { eligibleStaff, ownTerms, type ServiceFacts, type Terms } from '../lib/pickers';
-import { STATUS_TONE } from '../lib/states';
 import type { AppointmentOut } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
+import BookedCustomer from './BookedCustomer.vue';
 import BookingNotes from './BookingNotes.vue';
 import BookingSummary from './BookingSummary.vue';
 import DurationPicker from './DurationPicker.vue';
@@ -313,24 +313,12 @@ function thisOnly(): void {
           class="appointment-form__who"
           data-testid="appointment-form-who"
         >
-          <div
+          <BookedCustomer
             v-if="appointment"
-            class="appointment-form__booked"
-            data-testid="appointment-form-booked"
-          >
-            <strong class="appointment-form__booked-name">{{ appointment.customer_name || $t('appointment.list.erasedCustomer') }}</strong>
-            <span class="appointment-form__booked-number">
-              {{ appointment.number }}
-              <StatusPill
-                size="sm"
-                :tone="STATUS_TONE[appointment.status]"
-                :label="$t(`appointment.status.${appointment.status}`)"
-              />
-            </span>
-            <p class="appointment-form__note">
-              {{ $t('appointment.form.hint') }}
-            </p>
-          </div>
+            :appointment="appointment"
+            :may-leave="canDismiss"
+            @leave="open = false"
+          />
           <InlineFeedback
             v-if="charged"
             tone="info"
@@ -598,22 +586,6 @@ function thisOnly(): void {
     padding-inline-start: 24px;
     border-inline-start: 1px solid var(--ep-border, #d9dde3);
   }
-}
-.appointment-form__booked {
-  display: grid;
-  gap: 4px;
-}
-.appointment-form__booked-name {
-  font-size: 1.05rem;
-}
-.appointment-form__booked-number {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--ep-text-muted, #646b78);
-  font-variant-numeric: tabular-nums;
 }
 .appointment-form__label {
   display: block;

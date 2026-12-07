@@ -936,7 +936,7 @@ row of its own.
 Involved: BASE-F119
 
 ### CUSTOMER-F32 Note allergies or the sensitivity test with their permission
-<!-- from WORKBOOK.md sha256:7e76caefffb6 -->
+<!-- from WORKBOOK.md sha256:329bd94433fc -->
 Status: done
 Actor: everyone who manages cards (seeing it: everyone)
 Screen: Customer card
@@ -970,7 +970,7 @@ the date of the test.", each under its field: it goes as soon as that field is c
 the next try is refused too; what is not of a field shows in the block and stays until the next try.
 "This customer is no longer available." if the card is no longer there. Whoever
 does not manage cards sees the block without buttons.
-Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41
+Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
 ### CUSTOMER-F33 Recover a deleted card
 <!-- from WORKBOOK.md sha256:d22a2a0e055b -->
