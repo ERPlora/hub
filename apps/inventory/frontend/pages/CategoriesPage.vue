@@ -1,16 +1,19 @@
 <script setup lang="ts">
-// Inventory → Categories (WORKBOOK «Categorías», INVENTORY-F06/F07/F10/F11), the old
+// Inventory → Categories (WORKBOOK «Categorías», INVENTORY-F06/F07/F10/F11/F37), the old
 // `erp-inventory-categories`: the live `inventory.category.list` in a server-side DataTable — Name,
-// Slug and Products (active ones) —, 25 a page by name. «+», a row or «Edit» open the form
-// (CategoryFormModal); «Delete» says what will happen and unlinks; import (calls of at most 100 rows,
-// then «Import result») and export (the server's file, filtered as the list). Writes come back
-// through the stream: nothing here refetches.
+// Slug and Products (active ones) —, 25 a page in the till's order. «+», a row or «Edit» open the form
+// (CategoryFormModal); «Delete» says what will happen and unlinks; the sort button opens the
+// sort-categories window (CategoryReorderModal); import (calls of at most 100 rows, then «Import
+// result») and export (the server's file, filtered as the list). Writes come back through the stream:
+// nothing here refetches.
 import { type DataTableAction, type DataTableActionEvent, type DataTableColumn, DataTable, EmptyState, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
+import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
+import CategoryReorderModal from '../components/CategoryReorderModal.vue';
 import CsvButtons from '../components/CsvButtons.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
 import { useLiveList } from '../composables/useLiveList';
@@ -35,7 +38,7 @@ const canChange = computed(() => session.can('inventory.change_category'));
 const canDelete = computed(() => session.can('inventory.delete_category'));
 const canExport = computed(() => session.can('inventory.export_product'));
 
-const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sort']>>({ sort: 'name', pageSize: 25 });
+const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sort']>>({ sort: 'order', pageSize: 25 });
 const { data: result, status, error, refresh } = useLiveList('inventory.category.list', () => table.params.value, table.windows);
 table.followResult(result);
 
@@ -45,6 +48,7 @@ const pageError = ref('');
 
 const editing = ref<Category | null>(null);
 const formOpen = ref(false);
+const reorderOpen = ref(false);
 
 function openForm(row: Category | null): void {
   editing.value = row;
@@ -192,6 +196,20 @@ async function exportFile(): Promise<void> {
       @retry="refresh()"
     >
       <template #toolbar>
+        <ion-button
+          v-if="canChange && (result?.total ?? 0) >= 2"
+          fill="clear"
+          size="small"
+          data-testid="inventory-categories-reorder"
+          :aria-label="$t('inventory.categories.reorder.title')"
+          :title="$t('inventory.categories.reorder.title')"
+          @click="reorderOpen = true"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:swap-vertical-outline"
+          />
+        </ion-button>
         <CsvButtons
           testid="inventory-categories"
           :importable="canAdd"
@@ -214,6 +232,10 @@ async function exportFile(): Promise<void> {
       v-if="canAdd || canChange"
       v-model:open="formOpen"
       :category="editing"
+    />
+    <CategoryReorderModal
+      v-if="canChange"
+      v-model:open="reorderOpen"
     />
     <ImportReportModal
       v-model:open="reportOpen"

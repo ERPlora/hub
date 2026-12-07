@@ -247,6 +247,9 @@
         "message": "{name} — {n} producto quedará sin esta categoría (se desvincula; el producto no se borra) | {name} — {n} productos quedarán sin esta categoría (se desvinculan; los productos no se borran)",
         "confirm": "Eliminar y desvincular",
         "error": "No se pudo eliminar la categoría"
+      },
+      "reorder": {
+        "title": "Ordenar categorías"
       }
     },
     "settings": {

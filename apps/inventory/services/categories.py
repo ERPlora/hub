@@ -1,8 +1,11 @@
-"""The product categories (INVENTORY-F06, F07): create, edit, delete and bring back from a separate copy."""
+"""The product categories (INVENTORY-F06, F07, F37): create, edit, delete, reorder the till's strip and bring back
+from a separate copy."""
 
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
+from live.errors import Conflict, NotFound
 from live.operations import operation
 from live.outbox import record_event
 
@@ -10,7 +13,14 @@ from apps.inventory import events
 from apps.inventory.models import Category, Product, ProductCategory
 from apps.inventory.queries.categories import load_category
 from apps.inventory.queries.reads import find_category, held
-from apps.inventory.schemas.categories import CategoryIn, CategoryOut, CategoryPatchIn, CategoryRecoverIn
+from apps.inventory.schemas.categories import (
+    CategoryIn,
+    CategoryOut,
+    CategoryPatchIn,
+    CategoryRecoverIn,
+    CategoryReorderIn,
+    CategoryReorderOut,
+)
 from apps.inventory.schemas.fields import CategoryRefIn, DeletedOut
 from apps.inventory.services.writes import SYSTEM, _actor, _next_category_order, _record_link, _tax_category
 
@@ -159,3 +169,64 @@ def delete_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
         _record_link(ctx, events.PRODUCT_UNCATEGORIZED, product_id, category.id)
     record_event(ctx, events.CATEGORY_DELETED, {"id": str(category.id), "name": category.name})
     return {"id": category.id}
+
+
+REORDER_MISMATCH = _("The categories changed while you were ordering them: review the order and save again.")
+
+
+def category_names(ctx: OperationContext, items: list[CategoryRefIn]) -> list[str] | None:
+    """Each category of the new order by its name, as the till's strip says it; None when one cannot be read, so the
+    card counts them instead."""
+    names = []
+    for item in items:
+        try:
+            names.append(find_category(item.id, item.category).name)
+        except (NotFound, Conflict):
+            return None
+    return names
+
+
+@operation(
+    "inventory.category.reorder",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="inventory.change_category",
+    input=CategoryReorderIn,
+    output=CategoryReorderOut,
+    expose_api=True,
+    ai={
+        "description": "Put the business's categories in a new order (the order the till shows them): give every "
+        "category, by id or name, in order.",
+        "risk": "normal",
+        "check": "inventory.category.bulk_check",
+        "items": {"categories": category_names},
+        "asks": {
+            "en": (
+                "reorder the categories: starters, mains, desserts, drinks",
+                "put the Drinks category first on the till",
+            ),
+            "es": (
+                "ordena las categorías: entrantes, principales, postres, bebidas",
+                "pon la categoría Bebidas la primera en el TPV",
+            ),
+        },
+    },
+)
+def reorder_categories(ctx: OperationContext, data: CategoryReorderIn) -> dict:
+    """INVENTORY-F37: every category to the place it holds in the new order, all in one step or none. A list that no
+    longer matches the business's categories (one created or deleted meanwhile) or repeats one is refused whole."""
+    by_id = {row.id: row for row in Category.objects.filter(is_deleted=False).select_for_update()}
+    wanted = [
+        item.id if item.id is not None else find_category(None, item.category).id
+        for item in data.categories
+    ]
+    if len(set(wanted)) != len(wanted) or set(wanted) != set(by_id):
+        raise Conflict(str(REORDER_MISMATCH), code="inventory.category_reorder_mismatch")
+    for position, category_id in enumerate(wanted):
+        row = by_id[category_id]
+        if row.order != position:
+            row.order = position
+            row.updated_by = _actor(ctx)
+            row.save(update_fields=["order", "updated_by", "updated_at"])
+    record_event(ctx, events.CATEGORY_REORDERED, {})
+    return {"categories": [load_category(cid) for cid in wanted]}

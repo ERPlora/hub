@@ -459,6 +459,10 @@
     "method": "post",
     "path": "/api/inventory/categories/delete"
   },
+  "inventory.category.reorder": {
+    "method": "post",
+    "path": "/api/inventory/categories/reorder"
+  },
   "inventory.movement.list": {
     "method": "get",
     "path": "/api/inventory/movements"

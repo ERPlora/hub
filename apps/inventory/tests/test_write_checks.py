@@ -38,6 +38,7 @@ ON_A_MISSING_PRODUCT = {
 ON_A_MISSING_CATEGORY = {
     "inventory.category.update": {"category": "Desserts", "name": "Sweets"},
     "inventory.category.delete": {"category": "Desserts"},
+    "inventory.category.reorder": {"categories": [{"category": "Desserts"}, {"category": "Starters"}]},
     "inventory.product_category.add": {"product": "croquettes", "category": "Desserts"},
     "inventory.product_category.remove": {"product": "croquettes", "category": "Desserts"},
 }
@@ -129,7 +130,7 @@ def test_every_write_the_assistant_offers_on_a_product_or_a_category_checks_it_b
     assert {name for name in naming if not assistant.cards.check_of(registry[name])} == set()
 
 
-@pytest.mark.parametrize("read", ["inventory.product.check", "inventory.product.bulk_check", "inventory.product_category.check"])
+@pytest.mark.parametrize("read", ["inventory.product.check", "inventory.product.bulk_check", "inventory.product_category.check", "inventory.category.bulk_check"])
 def test_the_checks_are_no_tool_of_the_assistant_nor_a_route(read):
     op = registry[read]
     assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)

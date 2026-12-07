@@ -314,7 +314,7 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F34 | Recuperar un producto eliminado | hecho |
 | INVENTORY-F35 | Declarar los alérgenos de un producto | hecho |
 | INVENTORY-F36 | Mostrar u ocultar un producto en la página web | hecho |
-| INVENTORY-F37 | Ordenar las categorías del TPV | no hecho — la pantalla de Categorías no enseña ni cambia la posición de las categorías: solo el asistente o la API la cambian (hub#2224) |
+| INVENTORY-F37 | Ordenar las categorías del TPV | hecho |
 | INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV | hecho |
@@ -1310,8 +1310,7 @@ la app). Quien no puede cambiar productos ve la línea de la ficha, pero no las 
 Implicados: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
 ### INVENTORY-F37 Ordenar las categorías del TPV
-Estado: no hecho — la pantalla de Categorías no enseña ni cambia la posición de las categorías: solo el asistente o la
-API la cambian (hub#2224)
+Estado: hecho
 Actor: administrador, responsable, asistente, API
 Pantalla: Categorías
 Pasos:
@@ -1445,6 +1444,7 @@ el asistente dice cuál no está (en una recepción, en qué línea) o pregunta 
 | Cambia una categoría | cambiar categorías | un clic | F06 | `inventory.category.update` |
 | Elimina una categoría y desvincula sus productos | eliminar categorías | escribir para confirmar | F07 | `inventory.category.delete` |
 | Devuelve una categoría eliminada, como una nueva, con los productos eliminados que tenía (solo el sistema, al recuperar desde una copia aparte) | sistema | no es del asistente: solo lo hace la plataforma | F07, F34 | `inventory.category.recover` |
+| Ordena las categorías del TPV, todas de una vez | cambiar categorías | un clic | F37 | `inventory.category.reorder` |
 | Exporta productos o categorías a CSV | exportar productos | un clic | F11, F35 | `inventory.product.export`, `inventory.category.export` |
 | Registra una recepción de mercancía (uno o varios productos, coste y albarán) | mover stock | un clic | F13 | `inventory.stock.receive` |
 | Aplica un recuento: el saldo pasa a ser lo contado, con motivo | mover stock | un clic | F14 | `inventory.stock.count` |
@@ -1465,6 +1465,7 @@ el asistente dice cuál no está (en una recepción, en qué línea) o pregunta 
 | Stock cambiado | Cualquier movimiento: inicial, recepción, recuento, baja, venta, anulación | Producto, cantidad, saldo y tipo de movimiento | Panel y paneles del Inicio | `inventory.stock.changed` |
 | Cruce del mínimo | Un artículo con control cruza su umbral, hacia abajo o «recuperado» | Producto (SKU y nombre), cantidad antes y después, umbral, tipo de movimiento, venta o albarán | Flujos (avisar para reponer) | `inventory.stock.threshold_crossed` |
 | Categoría nueva, cambiada o eliminada | Crear, cambiar o eliminar una categoría | Cuál (id y nombre) | Las pantallas abiertas | `inventory.category.created`, `.updated`, `.deleted` |
+| Categorías reordenadas | Guardar el orden nuevo de la tira del TPV | Nada | Las pantallas abiertas y el TPV | `inventory.category.reordered` |
 | Ajustes cambiados | Guardar los ajustes con algún cambio | Nada | El Panel y las listas abiertas | `inventory.config.updated` |
 
 Los avisos llevan solo lo que dice la columna «Qué lleva»: ni la identidad fiscal del negocio ni

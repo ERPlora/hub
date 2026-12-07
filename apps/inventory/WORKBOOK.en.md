@@ -308,7 +308,7 @@ When creating and editing a product, "Cancel" ("Cancel editing"), the panel's "�
 same, in the browser too (hub#1023).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:cd8d7916a422 -->
+<!-- from WORKBOOK.md sha256:82da71b4ccb4 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -325,7 +325,7 @@ same, in the browser too (hub#1023).
 | INVENTORY-F34 | Recover a deleted product | done |
 | INVENTORY-F35 | Declare a product's allergens | done |
 | INVENTORY-F36 | Show or hide a product on the website | done |
-| INVENTORY-F37 | Order the till's categories | not done — the Categories screen neither shows nor changes the position of the categories: only the assistant or the API change it (hub#2224) |
+| INVENTORY-F37 | Order the till's categories | done |
 | INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
 | | **Import and export** | |
 | INVENTORY-F09 | Import products from a CSV | done |
@@ -1352,9 +1352,8 @@ app gives). Whoever cannot change products sees the card's line, but not the act
 Involved: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
 ### INVENTORY-F37 Order the till's categories
-<!-- from WORKBOOK.md sha256:6b24af0c8d36 -->
-Status: not done — the Categories screen neither shows nor changes the position of the categories: only the assistant
-or the API change it (hub#2224)
+<!-- from WORKBOOK.md sha256:977de1fd723f -->
+Status: done
 Actor: administrator, manager, assistant, API
 Screen: Categories
 Steps:
@@ -1475,7 +1474,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Up to five library images for a product's photo, by its name and titled in the language of whoever asks; it sets none | view products | F30 | `inventory.product.suggest_image` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:cf3be781420c -->
+<!-- from WORKBOOK.md sha256:e15f22c8ba8c -->
 
 | What it does | Who can | Confirmation in the assistant | Flows | Service |
 |---|---|---|---|---|
@@ -1494,6 +1493,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Changes a category | change categories | one tap | F06 | `inventory.category.update` |
 | Deletes a category and unlinks its products | delete categories | type to confirm | F07 | `inventory.category.delete` |
 | Gives a deleted category back, as a new one, with the deleted products it had (the system only, when recovering from a separate copy) | system | not the assistant's: only the platform does it | F07, F34 | `inventory.category.recover` |
+| Orders the till's categories, all at once | change categories | one tap | F37 | `inventory.category.reorder` |
 | Exports products or categories to CSV | export products | one tap | F11, F35 | `inventory.product.export`, `inventory.category.export` |
 | Records a goods receipt (one or several products, cost and delivery note) | move stock | one tap | F13 | `inventory.stock.receive` |
 | Applies a count: the balance becomes what was counted, with a reason | move stock | one tap | F14 | `inventory.stock.count` |
@@ -1502,7 +1502,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Saves the settings | manage settings | one tap | F19 | `inventory.config.update` |
 
 ### What it announces (for the apps that want to react)
-<!-- from WORKBOOK.md sha256:2567a13b12b4 -->
+<!-- from WORKBOOK.md sha256:d5c84aaecea9 -->
 
 | Notice | When | What it carries | Who uses it | Service |
 |---|---|---|---|---|
@@ -1515,6 +1515,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Stock changed | Any movement: initial, goods receipt, count, write-off, sale, void | Product, quantity, balance and type of movement | Dashboard and Home's panels | `inventory.stock.changed` |
 | Minimum crossed | An item with control crosses its threshold, downwards or "recovered" | Product (SKU and name), quantity before and after, threshold, type of movement, sale or delivery note | Flows (warn to restock) | `inventory.stock.threshold_crossed` |
 | Category new, changed or deleted | Create, change or delete a category | Which one (id and name) | The open screens | `inventory.category.created`, `.updated`, `.deleted` |
+| Categories reordered | Saving the new order of the till's strip | Nothing | The open screens and the till | `inventory.category.reordered` |
 | Settings changed | Saving the settings with some change | Nothing | The Dashboard and the open lists | `inventory.config.updated` |
 
 The notices carry only what the "What it carries" column says: neither the business's tax identity nor
