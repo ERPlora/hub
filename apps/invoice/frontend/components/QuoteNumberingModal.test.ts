@@ -30,6 +30,18 @@ describe('QuoteNumberingModal', () => {
     expect(s.find('quote-numbering-next').text()).toBe('Next number: PRE-2026-000004');
   });
 
+  it('keeps its two fields and the next number one under another, a gap apart', async () => {
+    const s = await setup();
+    const block = s.inDoc('quote-numbering')?.querySelector('.ep-form-fields');
+    const inside = block?.querySelectorAll(':scope > [data-testid]');
+    expect(Array.from(inside ?? []).map((el) => el.getAttribute('data-testid'))).toEqual([
+      'quote-numbering-prefix',
+      'quote-numbering-format',
+      'quote-numbering-next',
+    ]);
+    expect(block?.children).toHaveLength(3);
+  });
+
   it('says it in Spanish', async () => {
     const s = await setup('es');
     expect(s.inDoc('quote-numbering')?.getAttribute('aria-label')).toBe('Numeración de presupuestos');
