@@ -30,6 +30,7 @@ from django.db import IntegrityError, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 
 from apps.website.models import Site
+from apps.website.logo import HeaderLogo, header_logo
 from apps.website.palettes import PALETTES
 from apps.website.schemas import Theme
 from apps.website.tests.conftest import HUB_DB
@@ -287,6 +288,8 @@ def test_a_site_is_never_written_with_the_theme_of_another_row(database, functio
 
 LOGO_BEFORE = [(APP, "0006_one_site_per_database")]
 LOGO_AFTER = [(APP, "0007_site_former_logo")]
+#: The state before, in a database that already knows the business's logo (the template is cloned fully migrated).
+LOGO_BEFORE_WITH_BUSINESS_LOGO = [*LOGO_BEFORE, ("base", "0037_business_logo")]
 
 
 def upload_ref(name: str) -> dict:
@@ -352,3 +355,53 @@ def test_the_code_of_before_still_inserts_its_sites_once_the_logo_is_kept_apart(
             [uuid.uuid4()],
         )
     assert migrate(database, LOGO_AFTER).get_model(APP, "Site").objects.using(alias).get().former_logo == {}
+
+
+def test_the_logo_of_before_is_not_kept_for_a_business_that_already_has_its_own(database):
+    # The business uploaded its logo before this migration: for the site it is as if the upload came now, so the logo
+    # it had of its own is dropped for good and never comes back once the business removes its own.
+    alias = database.alias
+    drafted, shown = upload_ref("drafted"), upload_ref("shown")
+    old = migrate(database, LOGO_BEFORE_WITH_BUSINESS_LOGO)
+    old.get_model("base", "BusinessLogo").objects.using(alias).create(name="0a1b2c3d4e5f6071.png")
+    row = (
+        old.get_model(APP, "Site")
+        .objects.using(alias)
+        .create(content=bar_with(drafted), published_content=published(bar_with(shown)), published_version=3, is_live=True)
+    )
+
+    new = migrate(database, LOGO_AFTER).get_model(APP, "Site").objects.using(alias).get(id=row.id)
+    without = {"topbar": {"name": "Pepe"}, "hero": {"title": "Hola", "tagline": "", "cover": None}}
+    assert (new.content, new.former_logo) == (without, {})
+    assert new.published_content == published(without)
+
+    back = migrate(database, LOGO_BEFORE).get_model(APP, "Site").objects.using(alias).get(id=row.id)
+    assert (back.content, back.published_content) == (bar_with(None), published(bar_with(None)))
+
+
+def test_the_logo_of_before_is_kept_while_the_business_has_none_even_with_its_row(database):
+    alias = database.alias
+    drafted = upload_ref("drafted")
+    old = migrate(database, LOGO_BEFORE_WITH_BUSINESS_LOGO)
+    old.get_model("base", "BusinessLogo").objects.using(alias).create(name="")
+    row = old.get_model(APP, "Site").objects.using(alias).create(content=bar_with(drafted))
+
+    new = migrate(database, LOGO_AFTER).get_model(APP, "Site").objects.using(alias).get(id=row.id)
+    assert new.former_logo == drafted
+
+
+def test_the_logo_of_before_does_not_come_back_once_the_business_removes_its_own(database):
+    alias = database.alias
+    drafted, shown = upload_ref("drafted"), upload_ref("shown")
+    old = migrate(database, LOGO_BEFORE_WITH_BUSINESS_LOGO)
+    logo = old.get_model("base", "BusinessLogo").objects.using(alias).create(name="0a1b2c3d4e5f6071.png")
+    old.get_model(APP, "Site").objects.using(alias).create(
+        content=bar_with(drafted), published_content=published(bar_with(shown)), published_version=3, is_live=True
+    )
+    state = migrate(database, LOGO_AFTER)
+
+    # What removing the business's logo leaves, as ``base.business.logo_remove`` writes it.
+    state.get_model("base", "BusinessLogo").objects.using(alias).filter(id=logo.id).update(name="")
+    site = state.get_model(APP, "Site").objects.using(alias).get()
+    assert header_logo("", site.former_logo) == HeaderLogo("", "none")
+    assert header_logo("", site.published_content.get("former_logo")) == HeaderLogo("", "none")
