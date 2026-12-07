@@ -103,12 +103,12 @@ notebook, with the report's name as its title and what was asked below it; witho
 figure. It is calculated when Home opens, with the permissions of whoever looks, and tapping it opens the report.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:17b3c2e07e22 -->
+<!-- from WORKBOOK.md sha256:9ee0873519ad -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
 | Reports | the cards loading | "There are no reports yet", with **New report**; with a search, "No results" | "The reports could not be loaded." with **Retry** | "You do not have permission" / "This app is not active in this business" instead of the cards |
-| Notebook | when opening a report, each block with its steps; when asking, the new block with its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…"); while saving, **Save** waits | the suggested questions above the box | that of each block, in the block (see below); that of saving or exporting, in a short-lived notice with its reason | the same as Reports |
+| Notebook | when opening a report, each block with its steps; when asking, the assistant's wait while it decides and, as soon as the calculation starts, the new block with its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…"); while saving, **Save** waits | the suggested questions above the box | that of each block, in the block (see below); that of saving or exporting, in a short-lived notice with its reason | the same as Reports |
 | Block | its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…") | "There is no data in this period.", with what was asked | "This block could not be calculated." with **Retry**; "The calculation took too long." with **Ask for a change**; "There is too much data in the sales to calculate at once: shorten the period or filter more." with **Ask for a change**; "The calculation could not be done right now: try again in a moment." with **Retry** if the calculation is not available; "You have used your plan's assistant messages this month." without **Retry** | "You cannot see the sales: ask whoever runs the business for that permission." or "The sales are not available: their app is off.", without figures |
 | Home panel | that of any panel | "No data" | "Could not be loaded" with **Retry** | it does not come out |
 
@@ -165,7 +165,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:8b9f12d36672 -->
+<!-- from WORKBOOK.md sha256:3ff3c93bbd5e -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -175,8 +175,10 @@ Steps:
    the data they can see: "How much did I sell this month?", "Which products sell the most and which the least?", "At
    what times do I sell the most?".
 2. Write in "What do you want to see?" what they want, in their own words or by voice, or tap a suggested one.
-3. The new block appears with its steps: "Looking up your data…", "Analyzing the data…" and "Preparing the
-   result…". In the conversation, the assistant's answer shows when it has one, without repeating what was asked.
+3. While the assistant decides what to calculate, its wait shows: three blinking dots where the block will come
+   out, with no steps. As soon as the calculation starts, the new block appears with its steps: "Looking up your
+   data…", "Analyzing the data…" and "Preparing the result…". In the conversation, the assistant's answer shows when
+   it has one, without repeating what was asked.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
    a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point. In the
    table, the amounts carry the business's currency and its decimals and the percentages their sign, as the figures.
