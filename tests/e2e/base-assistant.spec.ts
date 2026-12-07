@@ -1,5 +1,5 @@
 // The Hub's assistant end to end with its real dependencies: the Hub of this stack, its SaaS's
-// gateway (`/internal/assistant/*`, `/internal/speech/transcribe`) and, behind it, the e2e's provider
+// gateway (`/internal/assistant/*`) and, behind it, the e2e's provider
 // (assistant-provider.ts, an OpenAI-compatible server on 127.0.0.1 that this spec starts): no mock between the
 // browser and the provider, no real provider, no real key. The SaaS must be seeded with that provider (README of this
 // folder, «El asistente»): `assistant_seed.py gateway http://127.0.0.1:<E2E_AI_PROVIDER_PORT>/v1`.
@@ -40,15 +40,10 @@ import { userMenu } from './access-door';
 import { CLAIM_ANSWER, DICTATION, DONE, GREETING, LINK_ANSWER } from './assistant-provider';
 import { saasSql } from './assistant-real';
 import { chats, panelSpec, spend } from './provider-helpers';
+import { endDictation, installSpeech, say } from './speech';
 import { pressAssistant, topbarMore, topbarMoreMenu } from './topbar';
 
 const provider = panelSpec();
-
-// The browser's fake microphone, for the dictation test: a worker-wide launch option, so for the whole file.
-test.use({
-  launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
-  permissions: ['microphone'],
-});
 
 test('the sparkles open the panel on the right (on a phone, from «⋮»): docked from 768 px, over the screen on a phone; Escape, × and the veil close it; it stays open across screens and reloads', async ({ page }) => {
   await login(page, A, '/');
@@ -378,6 +373,7 @@ test('a business erplora.com does not serve now says who to contact, with no «T
 
 test.describe('dictation and files', () => {
   test('a file goes with the question; one it cannot read is refused; a dictation lands in the box and is not sent', async ({ page }) => {
+    await installSpeech(page);
     await login(page, A, '/');
     await page.setViewportSize({ width: 1440, height: 900 });
     await home(page);
@@ -396,13 +392,14 @@ test.describe('dictation and files', () => {
     const asked = JSON.stringify(provider().seen.filter((s) => s.path === '/v1/chat/completions').at(-1)?.body);
     expect(asked).toContain('Café 1,50 €');
 
-    // Dictation: the browser's fake microphone; erplora.com transcribes it with the e2e provider.
+    // Dictation: the browser's own speech recognition (the e2e's, speech.ts); nothing is asked until «Send».
     const mic = panel(page).locator('[data-testid="assistant-mic"]');
     await mic.click();
     await expect(mic).toHaveAttribute('aria-pressed', 'true');
-    await page.waitForTimeout(1200);
     const before = await answers(page).count();
+    await say(page, DICTATION);
     await mic.click();
+    await endDictation(page);
     await expect(box(page)).toHaveValue(DICTATION);
     expect(await answers(page).count()).toBe(before);
     await shots(page, 'BASE-G112');

@@ -1,13 +1,11 @@
 """The assistant's chat: a turn, a report, a transcription and speech (``base.assistant.*``).
 """
 
-import base64
 import contextlib
 import dataclasses
 import json
 from collections.abc import Iterator
 
-from django.conf import settings
 from django.utils import timezone, translation
 from django.utils.translation import gettext, pgettext
 from live import assistant as shared
@@ -22,10 +20,6 @@ from base.permissions import ADMINISTER_HUB, VIEW_HOME
 from base.schemas.assistant import (
     AssistantReportIn,
     AssistantReportOut,
-    AssistantSpeakIn,
-    AssistantSpeakOut,
-    AssistantTranscribeIn,
-    AssistantTranscribeOut,
     AssistantTurnIn,
     AssistantTurnOut,
 )
@@ -421,63 +415,3 @@ def assistant_report(ctx: OperationContext, data: AssistantReportIn) -> dict:
         raise _gateway_failure(
             "base.assistant_report_not_sent", gettext("The report could not be sent: try again in a moment.")
         ) from None
-
-
-@operation(
-    "base.assistant.transcribe",
-    kind="command",
-    permission=VIEW_HOME,
-    input=AssistantTranscribeIn,
-    output=AssistantTranscribeOut,
-    ai={"description": "Not an assistant tool (the person's dictation in the panel, turned into text it reviews)."},
-    # It waits on erplora.com: no transaction holds the hub's connection meanwhile.
-    database=False,
-)
-def assistant_transcribe(ctx: OperationContext, data: AssistantTranscribeIn) -> dict:
-    """The text of the person's dictation, by erplora.com: it goes to the box, never sent by itself."""
-    try:
-        return assistant.gateway.transcribe(ctx.scope, audio=data.audio, mime_type=data.mime_type, language=data.language or ctx.language)
-    except assistant.gateway.GatewayError as exc:
-        if exc.status == 413 or exc.code == "payload_too_large":
-            raise OperationError(
-                gettext("The recording is too long: dictate a shorter message."), code="base.assistant_audio_too_long", status=413
-            ) from None
-        raise _gateway_failure(
-            "base.assistant_transcribe_failed", gettext("The audio could not be transcribed: try again.")
-        ) from None
-
-
-#: erplora.com has no voice to read with (no key of the voices' provider): nothing to try again.
-SPEECH_NOT_CONFIGURED = frozenset({"assistant.speech_unavailable", "assistant.provider_not_configured"})
-
-
-def _speech_unavailable() -> OperationError:
-    return _gateway_failure(
-        "base.assistant_speech_unavailable", gettext("Reading aloud in the server's voice is not available.")
-    )
-
-
-@operation(
-    "base.assistant.speak",
-    kind="command",
-    permission=VIEW_HOME,
-    input=AssistantSpeakIn,
-    output=AssistantSpeakOut,
-    ai={"description": "Not an assistant tool (the panel reads an answer aloud in the server's voice the person chose)."},
-    # It waits on erplora.com: no transaction holds the hub's connection meanwhile.
-    database=False,
-)
-def assistant_speak(ctx: OperationContext, data: AssistantSpeakIn) -> dict:
-    """An answer read aloud in the server's voice, by erplora.com: the mp3. When it cannot, the panel reads with the
-    device's voice. With no server voice (``ASSISTANT_SERVER_VOICE`` off) erplora.com is never asked."""
-    if not settings.ASSISTANT_SERVER_VOICE:
-        raise _speech_unavailable()
-    try:
-        spoken = assistant.gateway.speak(ctx.scope, text=data.text, language=data.language or ctx.language, voice=data.voice)
-    except assistant.gateway.GatewayError as exc:
-        if exc.code in SPEECH_NOT_CONFIGURED:
-            raise _speech_unavailable() from None
-        raise _gateway_failure(
-            "base.assistant_speech_failed", gettext("The answer could not be read aloud: try again.")
-        ) from None
-    return {"content_type": spoken["content_type"], "content_base64": base64.b64encode(spoken["audio"]).decode()}

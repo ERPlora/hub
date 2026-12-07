@@ -119,7 +119,6 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
             # ERPlora's own business has no plan: the assistant's panel neither offers one nor asks for one there.
             "platform": hub.is_platform,
             # Without the server's voice, the assistant's panel reads with the device's voice.
-            "server_voice": settings.ASSISTANT_SERVER_VOICE,
             # The ERPlora app of each system erplora.com publishes, always its latest build. Public pages, so they go
             # to anyone, whatever the way in.
             "app_downloads": {platform: saas_url(f"/app/download/{platform}/") for platform in APP_PLATFORMS},

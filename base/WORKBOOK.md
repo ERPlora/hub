@@ -362,7 +362,7 @@ En el panel del asistente:
 
 | Estado | Qué ve la persona |
 |---|---|
-| Cargando | Tres puntos que se mueven en la burbuja del asistente hasta que llega el primer texto («El asistente está escribiendo» para el lector de pantalla), y «Transcribiendo…» mientras se pasa a texto lo dictado. |
+| Cargando | Tres puntos que se mueven en la burbuja del asistente hasta que llega el primer texto («El asistente está escribiendo» para el lector de pantalla). |
 | Vacío | Los destellos, «Pregúntame por tus ventas, tu inventario o cualquier cosa de tu negocio.» (abierto desde la puesta en marcha, «Revisa la configuración de tu negocio. Elige una opción o escribe tu duda.») y los atajos. Una respuesta que acaba sin decir nada: «(sin respuesta)». |
 | Error | En la burbuja, con su salida: «No se pudo contactar con el asistente. Comprueba la conexión y vuelve a intentarlo.», «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» o «La respuesta se cortó.», con «Reintentar»; «El asistente no está disponible para este negocio: contacta con el soporte de ERPlora.», sin «Reintentar»; «Esta conversación es demasiado larga: empieza una nueva.» con «Nueva conversación»; «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». Sin Internet, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.». |
 | Sin permiso | Lo que la persona no puede hacer con sus botones, el asistente tampoco: no se le ofrece y, si lo intenta, el recibo dice «No se hizo, sin permiso: …». Con los mensajes del mes agotados, quien no es el propietario ve «Pídele al propietario del negocio que mejore el plan.» en lugar de «Mejorar plan»; en el negocio de ERPlora, que no tiene plan, nadie ve ninguna de las dos: «Este es el negocio de ERPlora: no tiene plan.». |
@@ -2966,9 +2966,7 @@ Pasos:
   6. Si el asistente acaba sin decir nada, la burbuja dice «(sin respuesta)».
   7. «Detener» corta lo que faltaba: lo ya escrito se queda, con «Detenido.» debajo.
   8. Bajo cada respuesta terminada, «Leer en voz alta» la lee con la voz del dispositivo, si la tiene, y «Dejar de
-     leer» la para. Si ERPlora tiene activadas sus propias voces (hoy no), la cabecera del panel deja elegir entre las
-     dos del idioma de la pantalla (la primera, hasta que se elige otra; el dispositivo recuerda la elección) y la «Voz
-     del dispositivo».
+     leer» la para.
   9. Si le pide algo que se hace con los datos del negocio («sube un 5 % las bebidas», «da de alta la tónica a
      2,50 €»), el asistente lo hace con las mismas acciones que esa persona tiene en las pantallas de sus apps, y lo
      que cambia algo, con la confirmación de BASE-F97. Si entre las que tiene a mano para ese mensaje no está la que
@@ -2991,8 +2989,8 @@ Entra: lo que escribe la persona; la conversación entera viaja con cada pregunt
 Sale: la pregunta a erplora.com, que la responde y la cuenta en los mensajes del mes (BASE-F104).
 Si falla: sin conexión, con el servicio caído, sin plan o sin mensajes: BASE-F106 y BASE-F104. Si la documentación no
 se puede consultar en ese momento, el asistente lo dice y no contesta de memoria. «Detener» no deshace una acción que
-ya se había hecho. Si la voz de ERPlora no puede leer la respuesta en ese momento, la lee la del dispositivo; si
-tampoco hay, bajo la respuesta dice «No se ha podido leer la respuesta en voz alta. Inténtalo de nuevo.».
+ya se había hecho. Si la voz del dispositivo no puede leer la respuesta, bajo la respuesta dice «No se ha podido
+leer la respuesta en voz alta. Inténtalo de nuevo.».
 Implicados: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Adjuntar un archivo o dictar por voz
@@ -3012,18 +3010,19 @@ Pasos:
      archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
      correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
      antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
-  4. Para dictar, pulsa «Dictar por voz» (solo sale si el dispositivo puede grabar). El navegador (en la app
-     instalada, el dispositivo) pide permiso para el micrófono; mientras lo pide, otra pulsación no abre una segunda
-     grabación. Mientras graba, el botón se pone rojo y se llama «Detener la grabación»; a los dos minutos para solo.
-  5. Al parar sale «Transcribiendo…» y el texto cae en el cuadro, detrás de lo que hubiera escrito. **No se envía
-     solo**: la persona lo revisa y pulsa «Enviar», y lo que pida pasa por su tarjeta como cualquier otra petición
-     (BASE-F97).
+  4. Para dictar, pulsa «Dictar por voz» (solo sale donde el navegador reconoce la voz). El navegador (en la app
+     instalada, el dispositivo) pide permiso para el micrófono; mientras lo pide, otra pulsación no abre un segundo
+     dictado. Mientras escucha, el botón se pone rojo y se llama «Detener la grabación»; a los dos minutos para solo.
+  5. Cada frase oída cae en el cuadro, detrás de lo que hubiera escrito, en cuanto el navegador la entiende; lo que
+     todavía está entendiendo no se escribe. Sigue escuchando hasta que se pulsa otra vez o deja de oír nada. **No se
+     envía solo**: la persona lo revisa y pulsa «Enviar», y lo que pida pasa por su tarjeta como cualquier otra
+     petición (BASE-F97).
 Entra: los archivos (8 MB cada uno; la copia de un negocio, 20 MB como en Importar; y 20 MB entre todos los de una
-pregunta) o la grabación.
+pregunta) o lo que se dicta.
 Sale: el archivo viaja con la pregunta a erplora.com, que lo lee; la copia de un negocio se queda en el negocio:
 erplora.com solo recibe su nombre. Lo que se carga, se guarda en Archivos o va adjunto a un correo es el archivo que
-adjuntó la persona, tal cual. La grabación pasa por el negocio a la transcripción de erplora.com. El navegador
-nunca habla directamente con erplora.com.
+adjuntó la persona, tal cual. Lo que se dicta lo reconoce el propio navegador: no pasa por el negocio ni por
+erplora.com; solo el texto sale con la pregunta.
 Si falla: en una línea sobre el cuadro, y el archivo no se adjunta: «menu.pdf es demasiado grande: 8 MB como mucho
 por archivo.», «No se pudo leer el fichero: el fichero pasa de 20 MB.» (la copia de un negocio, como Importar), «Los
 archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjuntar: imágenes, PDF, Word, Excel, texto
@@ -3031,10 +3030,9 @@ o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la 
 se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
 micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app
 instalada (Android o Windows), donde no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes
-del dispositivo para dictar.»; una
-grabación demasiado larga, «La grabación es demasiado larga: dicta un mensaje más corto.»; sin voz, «No se ha oído
-nada. Inténtalo de nuevo más cerca del micrófono.»; y si no se puede transcribir, «No se ha podido transcribir el
-audio. Inténtalo de nuevo.».
+del dispositivo para dictar.»; sin voz,
+«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; y si el reconocimiento falla, «No se ha podido
+transcribir el audio. Inténtalo de nuevo.».
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
@@ -5320,7 +5318,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   comparación del servidor (`confirmed`, como `ConfirmDialog`: sin mayúsculas ni espacios de los extremos),
   `run_tool` (la operación como la persona; `PermissionDenied`, `AppInactive` y `Unauthorized` → `refused`) y las
   puertas firmadas del SaaS (`/internal/assistant/chat/stream`, `usage`, `report`, `docs/search`,
-  `/internal/speech/transcribe` y `/internal/speech/synthesize`, con el HMAC de `base.signing`).
+  con el HMAC de `base.signing`). El dictado y la lectura en voz alta no tienen operación ni ruta: los hace el
+  navegador con su reconocimiento de voz y su voz (`useDictation` y `useReadAloud` de `@erplora/ui`).
 - **La tarjeta es la confirmación** (hub#1140, hub#1175): ninguna descripción `ai=` de una herramienta manda preguntar,
   confirmar o esperar un sí en el chat antes de llamarla («Ask first.», «confirm it first», «tell the person…, then…»
   y, en la lectura previa de una escritura, «Read it before … and tell the person …»): con esa frase el modelo pregunta
@@ -5380,24 +5379,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`reference`: `base.assistant.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
   nombre solo, porque la línea o el cálculo dicen su propio tipo): lo comprueba `base/tests/test_assistant_record_names.py`
   (todo dato de una respuesta que guarda la clave de un registro que alguna herramienta toma por su `key` lleva la
-  marca o su `<dato>_name` al lado, como `tax_category_name`), `base.assistant.usage` (query), `base.assistant.report`,
-  `base.assistant.transcribe` y `base.assistant.speak` (command). Rutas en `base/api/assistant.py` (`/api/assistant/turn`,
-  `usage`, `report`, `transcribe`, `speak`): el turno responde en streaming (`text/event-stream`, `turn_response`) a
+  marca o su `<dato>_name` al lado, como `tax_category_name`), `base.assistant.usage` (query), `base.assistant.report`
+  (command). Rutas en `base/api/assistant.py` (`/api/assistant/turn`, `usage`, `report`): el turno responde en streaming (`text/event-stream`, `turn_response`) a
   **una** petición `fetch` + `ReadableStream` que se cierra al acabar (tramas `text`, `executed`, `confirm`, `usage`,
   `error` y `done`), no una segunda SSE permanente (PLAN §14). El navegador nunca habla con la pasarela ni con un
   proveedor.
-- **Leer en voz alta con la voz del servidor** (PLAN-HUB §73; dormida: `ASSISTANT_SERVER_VOICE`, apagado por defecto, la enciende; apagado, `hub-home.server_voice` es `false`, el panel no
-  recibe `speak` —ni selector de voz ni petición— y lee con la voz del dispositivo, y la operación responde 503
-  `base.assistant_speech_unavailable` sin llamar a erplora.com): `base.assistant.speak` (`database=False`)
-  pide a erplora.com el mp3 de una respuesta (`text` de 1 a 4096 caracteres, sin espacios de los extremos; `language`,
-  `es` o `en`, la de la pantalla si no viene y el inglés para cualquier otra; `voice`, una voz del motor de
-  erplora.com, o ninguna: la suya del idioma; `@erplora/ui` no nombra voces, saas#242). Espera hasta 65 s (`SPEECH_TIMEOUT`, más que los 60 s
-  que erplora.com espera al proveedor). La ruta devuelve el mp3 (`audio/mpeg`, `no-store`), o la salida JSON (el mp3 en
-  base64) a quien solo acepta JSON. Sin voz configurada en erplora.com (`assistant.speech_unavailable`,
-  `assistant.provider_not_configured`) responde 503 `base.assistant_speech_unavailable`; cualquier otro fallo (4xx,
-  5xx, tiempo agotado, una respuesta que no es audio), 503 `base.assistant_speech_failed`; los dos dejan su línea en el
-  log. El panel lo reproduce desde un `blob:` (CSP `media-src 'self' blob:` y el origen del SaaS) y, si falla, lee con
-  la voz del dispositivo (`hubAssistant(doc).speak` = `speakAloud`, `base/frontend/lib/assistant-hub.ts`).
 - **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `database=False`, `ai=AI(…)`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
   del cliente del WORKBOOK del módulo con `base/workbook_help.py`, sin tocar la base de datos. Con `offset` deja fuera los
@@ -5482,7 +5468,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `AssistantComposer`, `AssistantConfirm` sobre `ConfirmDialog`, `AssistantReport` sobre `FormModal`, `AssistantEmpty`
   y `AssistantButton`, montado por `createShell({ chrome: { topbar: TopbarChrome, background: BackgroundChrome } })`
   en `frontend/main.ts`. El Hub lo configura con `configureAssistant(HUB_ASSISTANT)` (`base/frontend/lib/assistant-hub.ts`:
-  ruta del turno, `base.assistant.usage`/`transcribe`/`report`, `base.view_home` para usarlo, `base.administer_hub` y
+  ruta del turno, `base.assistant.usage`/`report`, `base.view_home` para usarlo, `base.administer_hub` y
   el `plan_url` de `hub-home` para mejorar el plan, la aprobación de encargado y los verbos y pantallas del catálogo de
   `base`) al arrancar y en los helpers de test que montan sus piezas (`mountBase`, `mount-sale`), y le pone su
   conversación vacía con los atajos de la configuración (`AssistantSetupEmpty.vue`, en el slot `empty` del panel). Los textos propios del chat son
@@ -5946,8 +5932,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.api_doc.settings_update` | F91 |
 | `base.support_access.get`, `base.support_access.update` | F126 |
 | `base.assistant.turn` | F93, F97, F101 |
-| `base.assistant.find_tools`, `base.assistant.speak`, `base.docs.search` | F93 |
-| `base.assistant.transcribe` | F94 |
+| `base.assistant.find_tools`, `base.docs.search` | F93 |
 | `base.assistant.report` | F105 |
 | `base.support.report` | F108 |
 | `base.support.messages`, `base.support.send`, `base.support.read`, `base.support.unread`, `base.support.attachment` | F135 |

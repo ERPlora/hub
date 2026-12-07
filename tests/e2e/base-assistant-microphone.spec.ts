@@ -1,14 +1,10 @@
-// A refused microphone in the assistant's composer says where to allow it again (BASE-F94): in a browser, the
-// browser; inside the installed app (Android, Windows), which has no browser bar, the device's settings. Hub and SaaS
-// are the real ones. Tauri does not run in Playwright: the app's bridge is simulated at the edge (`window.__TAURI__`),
-// as `fix-ui-shell-appointment-notices.spec.ts` does. The microphone is refused by Chrome itself: its fake media prompt
-// answers «Block» (`--use-fake-ui-for-media-stream=deny`, a launch option, so a file of its own: the dictation of
-// `base-assistant.spec.ts` needs the prompt that accepts).
-// And one recording per tap: a second tap while the
-// browser still asks for the microphone opens no second one. There the browser's question takes a moment and its
-// microphone is a tone of the page's own (`getUserMedia` replaced at the edge: Chrome's fake prompt of this file
-// blocks), recorded by the browser's real `MediaRecorder`; erplora.com transcribes it with the e2e's provider
-// (assistant-provider.ts, started by that test; README «El asistente»).
+// The assistant's dictation with the browser's own speech recognition (BASE-F94). Headless Chromium has none, so the
+// specs put the e2e's in its place (speech.ts): one that refuses the microphone, and one that listens.
+// - A refused microphone says where to allow it again: in a browser, the browser; inside the installed app (Android,
+//   Windows), which has no browser bar, the device's settings. Tauri does not run in Playwright: the app's bridge is
+//   simulated at the edge (`window.__TAURI__`), as `fix-ui-shell-appointment-notices.spec.ts` does.
+// - One dictation per tap: a second tap while the browser still asks for the microphone opens no second one. Each
+//   sentence lands in the box while it listens and nothing reaches the Hub until the person sends.
 // flow: BASE-F94
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -19,6 +15,7 @@ import { untilStill } from './still';
 import { A, STACK } from './stack';
 import { DICTATION, startProvider } from './assistant-provider';
 import { box, openPanelAtHome, openPanelAtTheDesk, panel } from './assistant-panel';
+import { endDictation, installSpeech, say, speechLog } from './speech';
 
 const KEY = 'FIX-HUB-BASE-MIC-DENIED-SAYS-BROWSER-INSIDE-THE-APP';
 const DOUBLE_TAP_KEY = 'FIX-HUB-BASE-ASSISTANT-DICTATION-NOT-EXPORTED';
@@ -26,10 +23,6 @@ const DOUBLE_TAP_KEY = 'FIX-HUB-BASE-ASSISTANT-DICTATION-NOT-EXPORTED';
 const PROVIDER_PORT = Number(process.env.E2E_AI_PROVIDER_PORT ?? STACK.hubPort + 2);
 /** How long the browser takes to ask for the microphone: time enough for a second tap. */
 const ASKING_MS = 1500;
-
-test.use({
-  launchOptions: { args: ['--use-fake-ui-for-media-stream=deny', '--use-fake-device-for-media-stream'] },
-});
 
 const mic = (page: Page): Locator => panel(page).locator('[data-testid="assistant-mic"]');
 const problem = (page: Page): Locator => panel(page).locator('[data-testid="assistant-composer-problem"]');
@@ -39,11 +32,8 @@ async function refuse(page: Page): Promise<void> {
   await mic(page).click();
 }
 
-/** How many times the page asked for the microphone. */
-const asked = (page: Page): Promise<number> =>
-  page.evaluate(() => (window as unknown as { __microphoneAsked: number }).__microphoneAsked);
-
 test('BASE-F94 — a refused microphone points to the browser, and inside the installed app to the device settings', async ({ page, context }) => {
+  await installSpeech(page, { error: 'not-allowed' });
   await login(page, A, '/');
   await page.setViewportSize({ width: 1440, height: 900 });
   await refuse(page);
@@ -68,43 +58,32 @@ test('BASE-F94 — a refused microphone points to the browser, and inside the in
   }
 });
 
-test('BASE-F94 — two taps while the browser asks for the microphone open one recording, and the next tap transcribes it into the box', async ({ page }) => {
+test('BASE-F94 — two taps while the browser asks for the microphone open one dictation, and its words land in the box', async ({ page }) => {
   const provider = await startProvider(PROVIDER_PORT);
   try {
-    const transcriptions: string[] = [];
+    const speech: string[] = [];
     page.on('request', (request) => {
-      if (request.url().includes('/api/assistant/transcribe')) transcriptions.push(request.url());
+      if (/\/api\/assistant\/(transcribe|speak)/.test(request.url())) speech.push(request.url());
     });
-    await page.addInitScript((waits: number) => {
-      const counted = window as unknown as { __microphoneAsked: number };
-      counted.__microphoneAsked = 0;
-      navigator.mediaDevices.getUserMedia = async () => {
-        counted.__microphoneAsked += 1;
-        await new Promise((resolve) => setTimeout(resolve, waits));
-        const audio = new AudioContext();
-        const tone = audio.createOscillator();
-        const microphone = audio.createMediaStreamDestination();
-        tone.connect(microphone);
-        tone.start();
-        await audio.resume();
-        return microphone.stream;
-      };
-    }, ASKING_MS);
+    await installSpeech(page, { askMs: ASKING_MS });
     await login(page, A, '/');
     await openPanelAtTheDesk(page);
 
     await mic(page).click();
     await mic(page).click();
+    // One dictation was asked for, and it listens once the browser has asked for the microphone.
+    expect((await page.evaluate(speechLog)).starts).toBe(1);
     await expect(mic(page)).toHaveAttribute('aria-pressed', 'true');
-    expect(await asked(page)).toBe(1);
-    await page.waitForTimeout(1200);
-    await mic(page).click();
+    await say(page, DICTATION);
+    // The sentence is in the box while the browser still listens.
     await expect(box(page)).toHaveValue(DICTATION);
+    await expect(mic(page)).toHaveAttribute('aria-pressed', 'true');
+    await mic(page).click();
+    await endDictation(page);
     await expect(mic(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(problem(page)).toHaveCount(0);
-    expect([await asked(page), transcriptions.length]).toEqual([1, 1]);
-    // Nothing was asked: the words wait in the box for «Send».
-    expect(provider.seen.filter((seen) => seen.path === '/v1/chat/completions')).toEqual([]);
+    // Nothing was asked, and nothing about speech reached the Hub: the words wait in the box for «Send».
+    expect([provider.seen.map((seen) => seen.path), speech]).toEqual([[], []]);
 
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });

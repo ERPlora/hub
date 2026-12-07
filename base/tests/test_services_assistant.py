@@ -1,6 +1,6 @@
 """The assistant's operations: ``base.assistant.turn`` prepares a turn — it runs the reads the model
 asked for, shows a write's card and runs it only with the person's yes, as the person —, and ``base.assistant.usage``,
-``base.assistant.report`` and ``base.assistant.transcribe`` go to erplora.com's gateway (``fake_gateway``).
+``base.assistant.report`` goes to erplora.com's gateway (``fake_gateway``).
 """
 
 import dataclasses
@@ -693,18 +693,9 @@ def test_a_report_that_could_not_leave_says_so(gateway):
     assert (caught.value.status, caught.value.code) == (503, "base.assistant_report_not_sent")
 
 
-def test_a_dictation_becomes_text_and_nothing_runs(gateway):
-    gateway.reply("/internal/speech/transcribe", json={"text": "crea el elemento Mesa 4", "language": "es"})
-    text = run("base.assistant.transcribe", EMPLOYEE, audio="UklGRg==", mime_type="audio/webm", language="es")
-    assert text == {"text": "crea el elemento Mesa 4", "language": "es"}
-    assert "Mesa 4" not in items()
-
-
-def test_a_dictation_too_long_is_said(gateway):
-    gateway.reply("/internal/speech/transcribe", status=413, json={"error": {"code": "payload_too_large", "message": "x"}})
-    with pytest.raises(OperationError) as caught:
-        run("base.assistant.transcribe", EMPLOYEE, audio="UklGRg==", mime_type="audio/webm")
-    assert (caught.value.status, caught.value.code) == (413, "base.assistant_audio_too_long")
+def test_a_dictation_and_a_reading_aloud_are_no_operations():
+    """The browser itself hears a dictation and the device reads an answer aloud: neither passes through the Hub."""
+    assert not [name for name in ("base.assistant.transcribe", "base.assistant.speak") if name in registry]
 
 
 # ── A dangerous write that names no record never runs, whatever the browser answers ──────────────────────────────
@@ -751,12 +742,6 @@ GATEWAY_CALLS = [
         "/internal/assistant/report",
         {"sent": True, "duplicate": False},
         {"message_id": "m1", "reason": "incorrect", "answer": "a"},
-    ),
-    (
-        "base.assistant.transcribe",
-        "/internal/speech/transcribe",
-        {"text": "hola", "language": "es"},
-        {"audio": "UklGRg==", "mime_type": "audio/webm"},
     ),
 ]
 

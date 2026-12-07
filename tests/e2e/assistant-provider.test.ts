@@ -11,7 +11,6 @@ import {
   CANNOT_RECTIFY,
   CLAIM_ANSWER,
   closeCashSummary,
-  DICTATION,
   DONE,
   FORMAT_ANSWER,
   GREETING,
@@ -426,12 +425,16 @@ describe('answerTo — in the language of the request (hub#1025)', () => {
 });
 
 /** One request without keep-alive (`fetch` leaves its sockets' timers armed past the test): status, type, body. */
-function call(url: string, method = 'GET', body?: string): Promise<{ type: string; text: string }> {
+function call(url: string, method = 'GET', body?: string): Promise<{ status: number; type: string; text: string }> {
   return new Promise((resolve, reject) => {
     const outgoing = request(url, { method, agent: false }, (response) => {
       const parts: Buffer[] = [];
       response.on('data', (part: Buffer) => parts.push(part));
-      response.on('end', () => resolve({ type: String(response.headers['content-type']), text: Buffer.concat(parts).toString('utf8') }));
+      response.on('end', () => resolve({
+          status: response.statusCode ?? 0,
+          type: String(response.headers['content-type']),
+          text: Buffer.concat(parts).toString('utf8'),
+        }));
     });
     outgoing.on('error', reject);
     outgoing.end(body);
@@ -451,8 +454,11 @@ describe('startProvider', () => {
     const stream = await call(`${provider.url}/chat/completions`, 'POST', JSON.stringify({ messages: [user('hola')], stream: true }));
     expect(stream.type).toBe('text/event-stream');
     expect(stream.text.trim().endsWith('data: [DONE]')).toBe(true);
-    const dictated = JSON.parse((await call(`${provider.url}/audio/transcriptions`, 'POST', 'audio')).text) as { text: string };
-    expect(dictated.text).toBe(DICTATION);
-    expect(provider.seen.map((s) => s.path)).toEqual(['/v1/models', '/v1/chat/completions', '/v1/audio/transcriptions']);
+    expect(provider.seen.map((s) => s.path)).toEqual(['/v1/models', '/v1/chat/completions']);
+  });
+
+  it('has no door to turn a recording into words: the browser itself recognises what is dictated', async () => {
+    const dictated = await call(`${provider.url}/audio/transcriptions`, 'POST', 'audio');
+    expect(dictated.status).toBe(404);
   });
 });

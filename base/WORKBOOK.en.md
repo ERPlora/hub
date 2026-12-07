@@ -358,7 +358,7 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ecc64919f803 -->
+<!-- from WORKBOOK.md sha256:4eba2ecda80f -->
 
 | State | What the person sees |
 |---|---|
@@ -389,7 +389,7 @@ In the assistant's panel:
 
 | State | What the person sees |
 |---|---|
-| Loading | Three dots that move in the assistant's bubble until the first text arrives ("The assistant is writing" for the screen reader), and "Transcribing…" while what was dictated is turned into text. |
+| Loading | Three dots that move in the assistant's bubble until the first text arrives ("The assistant is writing" for the screen reader). |
 | Empty | The sparkles, "Ask me about your sales, your stock or anything about your business." (opened from the setup, "Review your business's setup. Choose an option or write your question.") and the shortcuts. An answer that ends without saying anything: "(no answer)". |
 | Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "The assistant is not available for this business: contact ERPlora's support.", without "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
 | No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan"; in ERPlora's own business, which has no plan, nobody sees either: "This is ERPlora's own business: it has no plan.". |
@@ -3067,7 +3067,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:ea21d971d17c -->
+<!-- from WORKBOOK.md sha256:228d07fff3dd -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3092,9 +3092,7 @@ Steps:
   6. If the assistant ends without saying anything, the bubble reads "(no answer)".
   7. "Stop" cuts what was left: what was already written stays, with "Stopped." below.
   8. Under each finished answer, "Read aloud" reads it with the device's voice, if it has one, and "Stop reading"
-     stops it. If ERPlora has its own voices turned on (not today), the panel's header lets the person choose between
-     the two for the screen's language (the first one, until another is chosen; the device remembers the choice) and
-     the "Device voice".
+     stops it.
   9. If they ask for something done with the business's data ("raise the drinks by 5 %", "add the tonic water at
      €2.50"), the assistant does it with the same actions that person has on the screens of their apps, and what
      changes something with the confirmation of BASE-F97. If the one it needs is not among those it has at hand for
@@ -3117,13 +3115,12 @@ In: what the person writes; the whole conversation travels with each question (B
 Out: the question to erplora.com, which answers it and counts it in the month's messages (BASE-F104).
 If it fails: without a connection, with the service down, without a plan or without messages: BASE-F106 and BASE-F104.
 If the documentation cannot be searched at that moment, the assistant says so and does not answer from memory. "Stop"
-does not undo an action that had already been done. If ERPlora's voice cannot read the answer at that moment, the
-device's voice reads it; if there is none either, below the answer it says "The answer could not be read aloud. Try
-again.".
+does not undo an action that had already been done. If the device's voice cannot read the answer, below the answer it
+says "The answer could not be read aloud. Try again.".
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:49366edb8381 -->
+<!-- from WORKBOOK.md sha256:a788afe2e77a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3140,28 +3137,28 @@ Steps:
      folder, as with "Upload file" (BASE-F73). It also attaches it to an email it writes from the Email inbox, with
      the email's card, which names it among the attachments (EMAIL_INBOX-F19). If the page was reloaded before saying
      "yes", it loads, keeps and attaches nothing and asks for it to be attached again.
-  4. To dictate, they tap "Dictate by voice" (it only shows if the device can record). The browser (in the installed
-     app, the device) asks for permission to use the microphone; while it asks, another tap does not open a second
-     recording. While it records, the button turns red and is called "Stop recording"; after two minutes it stops by
-     itself.
-  5. On stopping, "Transcribing…" shows and the text lands in the box, after whatever was written. **It is not sent by
-     itself**: the person reviews it and taps "Send", and what they ask goes through its card like any other request
-     (BASE-F97).
-In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question) or the
-recording.
+  4. To dictate, they tap "Dictate by voice" (it only shows where the browser recognises speech). The browser (in the
+     installed app, the device) asks for permission to use the microphone; while it asks, another tap does not open a
+     second dictation. While it listens, the button turns red and is called "Stop recording"; after two minutes it stops
+     by itself.
+  5. Each sentence heard lands in the box, after whatever was written, as soon as the browser understands it; what it
+     is still working out is not written. It goes on listening until it is tapped again or hears nothing more. **It is
+     not sent by itself**: the person reviews it and taps "Send", and what they ask goes through its card like any
+     other request (BASE-F97).
+In: the files (8 MB each; the copy of a business, 20 MB as in Import; and 20 MB among all those of a question) or
+what is dictated.
 Out: the file travels with the question to erplora.com, which reads it; the copy of a business stays in the
 business: erplora.com only gets its name. What is loaded, kept in Files or attached to an email is the file the person
-attached, as it is. The recording goes through the business to erplora.com's transcription.
-The browser never talks to erplora.com directly.
+attached, as it is. What is dictated is recognised by the browser itself: it goes through neither the business nor
+erplora.com; only the text leaves with the question.
 If it fails: in one line over the box, and the file is not attached: "menu.pdf is too large: 8 MB at most per file.",
 "The file could not be read: the file is larger than 20 MB." (the copy of a business, as in Import), "The files of
 one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PDF, Word, Excel, text or CSV." or
 "menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
 «copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
 your browser to dictate." and, in the installed app (Android or Windows), where there is no browser, "Microphone
-access is blocked. Allow it in your device settings to dictate."; a recording too long, "The recording is too long:
-dictate a shorter message."; no voice, "Nothing was heard. Try again closer to the microphone."; and if it cannot be
-transcribed, "The audio could not be transcribed. Try again.".
+access is blocked. Allow it in your device settings to dictate."; no voice, "Nothing was heard. Try again closer to the
+microphone."; and if the recognition fails, "The audio could not be transcribed. Try again.".
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links

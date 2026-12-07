@@ -2,9 +2,8 @@
 // «Hablando (Vender)»): in a browser, the browser; inside the
 // installed app (Android, Windows), which has no browser bar, the device's settings, as the assistant's composer
 // (base-assistant-microphone.spec.ts, BASE-F94). The Hub and its SaaS are the real ones. Tauri does not run in
-// Playwright: the app's bridge is simulated at the edge (`window.__TAURI__`). The microphone is refused by Chrome
-// itself: its fake media prompt answers «Block» (`--use-fake-ui-for-media-stream=deny`, a launch option, so a file of
-// its own: the dictation of `sale-speak.spec.ts` needs the prompt that accepts).
+// Playwright: the app's bridge is simulated at the edge (`window.__TAURI__`). The browser's speech recognition is the
+// e2e's (speech.ts), one that refuses the microphone; nothing reaches the Hub.
 // flow: SALE-F01
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -14,6 +13,7 @@ import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
 import { toastSaying } from './toast-helpers';
+import { installSpeech, speechLog } from './speech';
 
 const VIEWPORTS = [
   { label: '390', width: 390, height: 844 },
@@ -23,30 +23,26 @@ const VIEWPORTS = [
 
 const KEY = 'FIX-HUB-SALE-SPEAK-KEY-MIC-DENIED-SAYS-BROWSER-INSIDE-THE-APP';
 
-test.use({
-  launchOptions: { args: ['--use-fake-ui-for-media-stream=deny', '--use-fake-device-for-media-stream'] },
-});
-
 const key = (page: Page): Locator => page.locator('[data-testid="pos-speak"]');
 // The native button inside `ion-button`, the one a screen reader announces (Ionic moves the key's `aria-*` onto it).
 const announced = (page: Page): Locator => key(page).locator('button');
 
-/** The till, and a tap on «Speak»: a toast says how to allow the microphone, and nothing records. */
+/** The till, and a tap on «Speak»: a toast says how to allow the microphone, and nothing listens. */
 async function refuse(page: Page, label: string, notice: string): Promise<void> {
   await page.goto(`${A}/sale/pos`);
   await expect(announced(page)).toHaveAccessibleName(label);
+  const before = (await page.evaluate(speechLog)).starts;
   await key(page).click();
   await expect(toastSaying(page, notice)).toBeVisible();
   await expect(announced(page)).toHaveAttribute('aria-pressed', 'false');
   await expect(announced(page)).toHaveAccessibleName(label);
   await expect(page.locator('[data-testid="pos-speak-status"]')).toHaveCount(0);
+  // One dictation was asked for, and the browser refused it.
+  expect(await page.evaluate(speechLog)).toEqual({ starts: before + 1, stops: 0, aborts: 0, current: null });
 }
 
 test('SALE-F01 — a refused microphone on «Speak» points to the browser, and inside the installed app to the device settings', async ({ page, context }) => {
-  const transcriptions: string[] = [];
-  page.on('request', (request) => {
-    if (request.url().includes('/api/assistant/transcribe')) transcriptions.push(request.url());
-  });
+  await installSpeech(page, { error: 'not-allowed' });
   await login(page, A, '/sale/pos', EMPLOYEE);
   await page.setViewportSize({ width: 1440, height: 900 });
   await refuse(page, 'Speak', 'Microphone access is blocked. Allow it in your browser to speak.');
@@ -64,5 +60,4 @@ test('SALE-F01 — a refused microphone on «Speak» points to the browser, and 
     await untilStill(page);
     await page.screenshot({ path: shot(`${KEY}-${vp.label}`) });
   }
-  expect(transcriptions).toEqual([]);
 });

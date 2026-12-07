@@ -383,7 +383,7 @@ Prueban el asistente del Hub (BASE-F92…F106) en cuatro specs, por tema: el pan
 de una escritura (`base-assistant-card.spec.ts`), cómo dice cada dato (`base-assistant-card-values.spec.ts`) y cómo
 nombra los registros (`base-assistant-card-records.spec.ts`). Sus ganchos (`panelSpec`) están en `provider-helpers.ts`, y
 cómo se maneja el panel y su tarjeta, en `assistant-panel.ts`, del que lo importan todas las specs del asistente. Corren con sus dependencias de verdad: el Hub de la
-pila, la pasarela del SaaS de la pila (`/internal/assistant/*` y `/internal/speech/transcribe`) y, detrás, el proveedor
+pila, la pasarela del SaaS de la pila (`/internal/assistant/*`) y, detrás, el proveedor
 falso `tests/e2e/assistant-provider.ts`, un servidor HTTP en 127.0.0.1 que habla la API de OpenAI y que cada spec
 arranca en `E2E_AI_PROVIDER_PORT` (por defecto, el puerto del Hub + 2). Ningún test llega a un proveedor real ni
 escribe una clave real. Responde en el idioma que pide el mensaje de sistema del Hub («Answer in English» o «Answer in
@@ -397,7 +397,7 @@ al SaaS de la pila:
   (además de la siembra de la receta de arriba, como el resto de specs). Cada spec lo comprueba al arrancar y, si falta,
   cae con «not seeded with this provider».
 - **`ASSISTANT_SERVICE_PROVIDER=e2e-local`** en el `runserver` del SaaS (con el resto de variables de la receta de
-  arriba, también `E2E_RELAX_LOGIN_RATE_LIMIT=True`): sin ella el dictado responde 503.
+  arriba, también `E2E_RELAX_LOGIN_RATE_LIMIT=True`): sin ella el asistente no contesta.
 - **Una clave inventada en `OPENAI_API_KEY`** en ese mismo `runserver`
   (`OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1`): el SaaS no guarda claves en su BD y lee la de cada
   proveedor de su entorno, y «E2E Local» lee la de OpenAI. Sin ella, el SaaS no tiene con qué contestar y cada turno cae
@@ -420,9 +420,11 @@ CI=1 pnpm e2e tests/e2e/base-assistant.spec.ts tests/e2e/base-assistant-card.spe
 
 La cuenta del e2e está en inglés: la spec comprueba las cadenas `en`.
 
-`base-assistant-voice.spec.ts` («Leer en voz alta») depende de `ASSISTANT_SERVER_VOICE` del `runserver` del Hub: sin
-ella (lo normal, ronda 2026-11-04a) corre el caso de la voz del dispositivo y salta los de la voz del servidor; con
-`ASSISTANT_SERVER_VOICE=True`, al revés. Para cubrirlo todo, se corre una vez con cada valor.
+El dictado por voz («Dictar por voz» del asistente y «Hablar» del TPV: `base-assistant-microphone.spec.ts`,
+`sale-speak.spec.ts` y `sale-speak-microphone.spec.ts`) lo hace el reconocimiento de voz del propio navegador, y Chromium
+oculto no tiene ninguno: antes de que cargue la página, cada spec pone el suyo, `speech.ts` (`installSpeech(page)`), y
+dice las palabras con `say(page, texto)`. Nada del dictado sale del navegador: no hay grabación ni quien la pase a texto.
+«Leer en voz alta» (`base-assistant-voice.spec.ts`) la lee la voz del dispositivo, que la spec graba al vuelo.
 
 Las specs del asistente de cada app (`<app>-assistant.spec.ts`) encienden en su `beforeAll` las apps que necesitan y que
 están apagadas en `a` con `turnOnMissing(context, A, NEEDED, turnedOn)` (`app-commands.ts`), que apunta cada una en

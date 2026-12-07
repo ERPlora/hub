@@ -3479,14 +3479,6 @@
     "method": "post",
     "path": "/api/assistant/report"
   },
-  "base.assistant.transcribe": {
-    "method": "post",
-    "path": "/api/assistant/transcribe"
-  },
-  "base.assistant.speak": {
-    "method": "post",
-    "path": "/api/assistant/speak"
-  },
   "base.support.messages": {
     "method": "get",
     "path": "/api/support/messages"
