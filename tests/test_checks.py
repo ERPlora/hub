@@ -155,16 +155,16 @@ TREE_GUARDS = (
 )
 
 
-def without_the_other_guards(tree: Path) -> None:
-    """Removes every other guardrail test of the tree, and the functions they had frozen in the complexity snapshot.
-    This suite runs those tests itself, and inside each test of this file they took the CI a minute each."""
-    others = [path for path in (tree / "tests").glob("test_guardrails*.py") if path.name not in TREE_GUARDS]
-    for path in others:
-        path.unlink()
-    snapshot = tree / "complexipy-snapshot.json"
-    gone = {path.relative_to(tree).as_posix() for path in others}
-    kept = [entry for entry in json.loads(snapshot.read_text(encoding="utf-8")) if entry["path"] not in gone]
-    snapshot.write_text(json.dumps(kept, indent=2), encoding="utf-8")
+def without_the_other_guards(tree: Path) -> dict[str, str]:
+    """Removes every other guardrail test of the tree, and returns the complexity snapshot without the functions they
+    had frozen in it. This suite runs those tests itself, and inside each test of this file they took the CI a minute
+    each. The removal goes in the tree's commit: left as a change, it would be checked as one."""
+    others = [path.relative_to(tree).as_posix() for path in (tree / "tests").glob("test_guardrails*.py")]
+    others = [path for path in others if Path(path).name not in TREE_GUARDS]
+    subprocess.run(["git", "rm", "-q", *others], cwd=tree, check=True)
+    snapshot = json.loads((tree / "complexipy-snapshot.json").read_text(encoding="utf-8"))
+    kept = [entry for entry in snapshot if entry["path"] not in others]
+    return {"complexipy-snapshot.json": json.dumps(kept, indent=2)}
 
 
 @pytest.fixture
@@ -175,8 +175,7 @@ def head_tree():
     the command's reports need."""
     with head_checked_out() as tree:
         command = {path: (REPO / path).read_text(encoding="utf-8") for path in (COMMAND, *HELPERS) if (REPO / path).is_file()}
-        without_the_other_guards(tree)
-        commit(tree, command)
+        commit(tree, {**command, **without_the_other_guards(tree)})
         yield tree
 
 
