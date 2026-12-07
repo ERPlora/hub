@@ -277,7 +277,7 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. Sale en cuanto el dispositivo se queda sin red o se corta la conexión en vivo; en **Vender**, encima de la rejilla de artículos. |
 | Sin conexión (Vender) | Lo que se toca y no llega al servidor (un artículo, «Cobrar» con la comanda por enviar, un cambio de la cuenta) no hace nada y lo dice: «No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.». Al volver la conexión, la cuenta sigue como estaba. |
 | App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
-| Hablando (Vender) | La tecla del micrófono, roja, pasa al icono de parar y se llama «Parar»; debajo sale «Escuchando…». Un aviso dice lo que falla: sin voz, «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; con el micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para hablar.» (en la app instalada, que no tiene navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para hablar.»); si el reconocimiento falla, «No se ha podido transcribir el audio. Inténtalo de nuevo.»; sin conexión, «Sin conexión: para hablar con el asistente hace falta internet.». |
+| Hablando (Vender) | La tecla del micrófono, roja, pasa al icono de parar y se llama «Parar»; debajo sale «Escuchando…». Un aviso dice lo que falla: sin voz, «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; con el micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para hablar.»; si el reconocimiento falla, «No se ha podido transcribir el audio. Inténtalo de nuevo.»; sin conexión, «Sin conexión: para hablar con el asistente hace falta internet.». En la app instalada la tecla no sale. |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
 
 ## Cambios sin guardar en Android
@@ -2106,8 +2106,7 @@ es una línea.
   `useDictation` del chat compartido de `@erplora/ui/components` (PLAN-HUB §18): el reconocimiento de
   voz del navegador, un dictado por pulsación, dos minutos, el texto a `state.draft` del
   asistente y su panel abierto, y el dictado tirado al salir del TPV. La tecla solo dice cada motivo de `onProblem`
-  con su texto, `sale.pos.speak.<motivo>` (`denied`, `deniedInApp` en la app instalada —los ajustes del dispositivo,
-  como el compositor del asistente, BASE-F94—, `empty` y `failed`, este en rojo), y guarda su propia
+  con su texto, `sale.pos.speak.<motivo>` (`denied`, `empty` y `failed`, este en rojo), y guarda su propia
   guardia de sin conexión, que base no tiene: `aria-disabled` con su motivo y, si se para un dictado sin
   conexión, `cancel()` de base lo tira. Se ve con `base.view_home` (el permiso del
   botón del asistente) y un navegador que reconoce la voz (`available` de base); los iconos

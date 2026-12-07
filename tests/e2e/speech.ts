@@ -2,7 +2,9 @@
 // spec puts this one in its place: a dictation listens a moment after it is asked, and the test says the words
 // (`say`), ends the dictation (`endDictation`) or fails it (`failDictation`). Nothing leaves the browser: no
 // recording and no request to transcribe it.
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
+
+import { A } from './stack';
 
 interface Sentence {
   isFinal: boolean;
@@ -143,4 +145,17 @@ export function failDictation(page: Page, error: string): Promise<void> {
     log.current?.fail(why);
     log.current?.end();
   }, error);
+}
+
+/** The Hub in Spanish: its language cookie, as the sign-in sets it. */
+export async function inSpanish(context: BrowserContext): Promise<void> {
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+}
+
+/** Inside the installed app, for the next page it loads: Tauri does not run in Playwright, so its bridge is put at
+ *  the edge, as `fix-ui-shell-appointment-notices.spec.ts` does. */
+export async function insideTheInstalledApp(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    (window as unknown as { __TAURI__: unknown }).__TAURI__ = { core: { invoke: async () => null } };
+  });
 }

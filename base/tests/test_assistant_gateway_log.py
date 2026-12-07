@@ -114,6 +114,18 @@ def test_a_turn_that_never_reaches_erplora_says_how(settings, caplog):
     assert f"path={TURN_PATH}" in line and "hub=a" in line and "kind=ConnectError" in line
 
 
+
+
+
+def test_a_provider_failing_half_way_leaves_its_code(gateway, caplog):
+    gateway.turn(
+        {"type": "text_delta", "text": "Tienes"},
+        {"type": "error", "code": "assistant.provider_unavailable", "message": "x", "retriable": True},
+    )
+    frames_of(**TURN)
+    line = only_line(caplog)
+    assert line.startswith("base.assistant.gateway_failed ")
+    assert f"path={TURN_PATH}" in line and "code=assistant.provider_unavailable" in line and "retriable=True" in line
     assert "Tienes" not in caplog.text
 
 

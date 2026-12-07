@@ -1,21 +1,20 @@
 // The assistant's dictation with the browser's own speech recognition (BASE-F94). Headless Chromium has none, so the
 // specs put the e2e's in its place (speech.ts): one that refuses the microphone, and one that listens.
-// - A refused microphone says where to allow it again: in a browser, the browser; inside the installed app (Android,
-//   Windows), which has no browser bar, the device's settings. Tauri does not run in Playwright: the app's bridge is
-//   simulated at the edge (`window.__TAURI__`), as `fix-ui-shell-appointment-notices.spec.ts` does.
+// - A refused microphone says where to allow it again: in the browser. Inside the installed app (Android, Windows) no
+//   dictation is offered: its view may have the speech recognition and still hear nothing.
 // - One dictation per tap: a second tap while the browser still asks for the microphone opens no second one. Each
 //   sentence lands in the box while it listens and nothing reaches the Hub until the person sends.
 // flow: BASE-F94
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture, shot } from './captures';
 import { login } from './login';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { untilStill } from './still';
 import { A, STACK } from './stack';
 import { DICTATION, startProvider } from './assistant-provider';
 import { box, openPanelAtHome, openPanelAtTheDesk, panel } from './assistant-panel';
-import { endDictation, installSpeech, say, speechLog } from './speech';
+import { endDictation, inSpanish, insideTheInstalledApp, installSpeech, say, speechLog } from './speech';
 
 const KEY = 'FIX-HUB-BASE-MIC-DENIED-SAYS-BROWSER-INSIDE-THE-APP';
 const DOUBLE_TAP_KEY = 'FIX-HUB-BASE-ASSISTANT-DICTATION-NOT-EXPORTED';
@@ -32,29 +31,29 @@ async function refuse(page: Page): Promise<void> {
   await mic(page).click();
 }
 
-test('BASE-F94 — a refused microphone points to the browser, and inside the installed app to the device settings', async ({ page, context }) => {
+test('BASE-F94 — a refused microphone points to the browser; inside the installed app no dictation is offered', async ({ page, context }) => {
   await installSpeech(page, { error: 'not-allowed' });
   await login(page, A, '/');
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await refuse(page);
-  await expect(problem(page)).toHaveText('Microphone access is blocked. Allow it in your browser to dictate.');
-
-  await page.addInitScript(() => {
-    (window as unknown as { __TAURI__: unknown }).__TAURI__ = { core: { invoke: async () => null } };
-  });
-  await refuse(page);
-  await expect(problem(page)).toHaveText('Microphone access is blocked. Allow it in your device settings to dictate.');
-
-  // In Spanish (the Hub's language cookie, as the sign-in sets it).
-  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-  await refuse(page);
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(problem(page)).toHaveText(
-      'El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para dictar.',
-    );
-    await untilStill(page);
-    await page.screenshot({ path: shot(`${KEY}-${vp.label}`) });
+    await refuse(page);
+    await expect(problem(page)).toHaveText('Microphone access is blocked. Allow it in your browser to dictate.');
+    await capture(page, `${KEY}-${vp.label}`);
+  }
+
+  // In Spanish (the Hub's language cookie, as the sign-in sets it).
+  await inSpanish(context);
+  await refuse(page);
+  await expect(problem(page)).toHaveText('El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.');
+
+  // The panel opens and offers no microphone there.
+  await insideTheInstalledApp(page);
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await openPanelAtHome(page);
+    await expect(box(page)).toBeVisible();
+    await expect(mic(page)).toHaveCount(0);
+    await capture(page, `${KEY}-NOT-OFFERED-${vp.label}`);
   }
 });
 

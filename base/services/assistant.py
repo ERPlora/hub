@@ -1,4 +1,4 @@
-"""The assistant's chat: a turn, a report, a transcription and speech (``base.assistant.*``).
+"""The assistant's chat: a turn and a report (``base.assistant.*``).
 """
 
 import contextlib

@@ -33,7 +33,6 @@
         "listening": "Listening…",
         "offline": "No connection: talking to the assistant needs the internet.",
         "denied": "Microphone access is blocked. Allow it in your browser to speak.",
-        "deniedInApp": "Microphone access is blocked. Allow it in your device settings to speak.",
         "empty": "Nothing was heard. Try again closer to the microphone.",
         "failed": "The audio could not be transcribed. Try again."
       },

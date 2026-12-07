@@ -277,30 +277,16 @@ describe('SpeakKey: dictating into the assistant', () => {
     expect(k.find('pos-speak-status').exists()).toBe(false);
   });
 
-  // The installed app (Android, Windows) has no browser bar: there a refused microphone is allowed again in the
-  // device's settings (as the assistant's composer, BASE-F94). Tauri does not run here: its bridge is simulated.
-  it('a microphone refused inside the installed app is a toast that points to the device settings', async () => {
+  it('is not there inside the installed app: its view may have the speech recognition and hear nothing', async () => {
     const win = window as unknown as { __TAURI__?: unknown };
-    const refusal = async (locale: 'en' | 'es') => {
-      const k = await key({ locale });
-      await k.press();
-      asked().onerror?.({ error: 'service-not-allowed' });
-      asked().onend?.();
-      await settle();
-      expect(k.find('pos-speak-status').exists()).toBe(false);
-      k.wrapper.unmount();
-    };
     win.__TAURI__ = { core: { invoke: vi.fn(async () => null) } };
     try {
-      await refusal('es');
-      expect(toast).toHaveBeenLastCalledWith({ message: 'El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para hablar.', tone: 'warning' });
-      await refusal('en');
-      expect(toast).toHaveBeenLastCalledWith({ message: 'Microphone access is blocked. Allow it in your device settings to speak.', tone: 'warning' });
+      const k = await key();
+      expect(k.button().exists()).toBe(false);
+      expect(Recognition.last).toBeUndefined();
     } finally {
       delete win.__TAURI__;
     }
-    await refusal('en');
-    expect(toast).toHaveBeenLastCalledWith({ message: 'Microphone access is blocked. Allow it in your browser to speak.', tone: 'warning' });
   });
 
   it('leaving the till while it listens ends the dictation, and what it hears from then on is not written', async () => {
@@ -419,14 +405,13 @@ describe("SpeakKey: base's dictation", () => {
     await key();
     for (const [reason, text, tone] of [
       ['denied', 'El acceso al micrófono está denegado. Permítelo en tu navegador para hablar.', 'warning'],
-      ['deniedInApp', 'El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para hablar.', 'warning'],
       ['empty', 'No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.', 'warning'],
       ['failed', 'No se ha podido transcribir el audio. Inténtalo de nuevo.', 'error'],
     ] as const) {
       dictation.problem(reason);
       expect(toast).toHaveBeenLastCalledWith({ message: text, tone });
     }
-    expect(toast).toHaveBeenCalledTimes(4);
+    expect(toast).toHaveBeenCalledTimes(3);
   });
 
   it("offline, stopping a recording is base's cancel, never its toggle", async () => {

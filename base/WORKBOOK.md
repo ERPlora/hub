@@ -3010,8 +3010,8 @@ Pasos:
      archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
      correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
      antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
-  4. Para dictar, pulsa «Dictar por voz» (solo sale donde el navegador reconoce la voz). El navegador (en la app
-     instalada, el dispositivo) pide permiso para el micrófono; mientras lo pide, otra pulsación no abre un segundo
+  4. Para dictar, pulsa «Dictar por voz» (solo sale donde el navegador reconoce la voz; en la app instalada no
+     sale). El navegador pide permiso para el micrófono; mientras lo pide, otra pulsación no abre un segundo
      dictado. Mientras escucha, el botón se pone rojo y se llama «Detener la grabación»; a los dos minutos para solo.
   5. Cada frase oída cae en el cuadro, detrás de lo que hubiera escrito, en cuanto el navegador la entiende; lo que
      todavía está entendiendo no se escribe. Sigue escuchando hasta que se pulsa otra vez o deja de oír nada. **No se
@@ -3028,9 +3028,7 @@ por archivo.», «No se pudo leer el fichero: el fichero pasa de 20 MB.» (la co
 archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjuntar: imágenes, PDF, Word, Excel, texto
 o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
 se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
-micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app
-instalada (Android o Windows), donde no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes
-del dispositivo para dictar.»; sin voz,
+micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.»; sin voz,
 «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; y si el reconocimiento falla, «No se ha podido
 transcribir el audio. Inténtalo de nuevo.».
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19

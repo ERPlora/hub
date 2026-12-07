@@ -3120,7 +3120,7 @@ says "The answer could not be read aloud. Try again.".
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:a788afe2e77a -->
+<!-- from WORKBOOK.md sha256:cba7e856bf8e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3137,8 +3137,8 @@ Steps:
      folder, as with "Upload file" (BASE-F73). It also attaches it to an email it writes from the Email inbox, with
      the email's card, which names it among the attachments (EMAIL_INBOX-F19). If the page was reloaded before saying
      "yes", it loads, keeps and attaches nothing and asks for it to be attached again.
-  4. To dictate, they tap "Dictate by voice" (it only shows where the browser recognises speech). The browser (in the
-     installed app, the device) asks for permission to use the microphone; while it asks, another tap does not open a
+  4. To dictate, they tap "Dictate by voice" (it only shows where the browser recognises speech; in the installed app
+     it does not show). The browser asks for permission to use the microphone; while it asks, another tap does not open a
      second dictation. While it listens, the button turns red and is called "Stop recording"; after two minutes it stops
      by itself.
   5. Each sentence heard lands in the box, after whatever was written, as soon as the browser understands it; what it
@@ -3156,8 +3156,7 @@ If it fails: in one line over the box, and the file is not attached: "menu.pdf i
 one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PDF, Word, Excel, text or CSV." or
 "menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
 «copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
-your browser to dictate." and, in the installed app (Android or Windows), where there is no browser, "Microphone
-access is blocked. Allow it in your device settings to dictate."; no voice, "Nothing was heard. Try again closer to the
+your browser to dictate."; no voice, "Nothing was heard. Try again closer to the
 microphone."; and if the recognition fails, "The audio could not be transcribed. Try again.".
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
