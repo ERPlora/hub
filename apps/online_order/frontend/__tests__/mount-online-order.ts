@@ -4,6 +4,7 @@
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import type { OpName } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
+import { rowCells } from '@erplora/ui/testing/data-table';
 import { expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -113,8 +114,7 @@ export async function mountListPage<Row>(component: Component, { testid, op }: L
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  const cells = (i: number) =>
-    m.wrapper.findAll(`[data-testid="${testid}-row"]`)[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, m.wrapper.findAll(`[data-testid="${testid}-row"]`)[i].attributes('data-id') ?? '');
   const show = (rows: Row[]) => m.result(op, page(rows, rows.length, 100, 0));
   const emptySays = async () => {
     await show([]);

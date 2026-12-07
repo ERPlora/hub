@@ -1,6 +1,7 @@
-// What the Apps table offers on each row: the switch that turns an app on or off and the actions beside it. Pure: the
-// page hands over who reads it and the change on its way, and turns what is pressed into the server's operations.
-import type { DataTableAction, DataTableColumnToggle } from '@erplora/ui/components';
+// What the Apps table offers on each row: the switch that turns an app on or off, in a column of its own, the app's
+// state and the actions beside them. Pure: the page hands over who reads it and the change on its way, and turns what is
+// pressed into the server's operations.
+import type { DataTableAction, DataTableColumn, DataTableColumnToggle } from '@erplora/ui/components';
 
 import type { AppRow } from '../operations/apps';
 import { canOpen, canRetry, canTurnOff, canTurnOn } from './apps';
@@ -19,16 +20,38 @@ export interface AppsTableState {
 const wanted = (app: AppRow): boolean => app.state === 'on' || app.state === 'creating';
 const waitsForAnother = (state: AppsTableState, app: AppRow): boolean => state.pending !== null && state.pending !== app.id;
 
-/** Why a row's switch cannot move, or what went wrong: a refusal and a failure only for whoever runs the business,
- *  where a paid app is bought for anyone who cannot buy it here. */
-function whyOf(state: AppsTableState, app: AppRow): string | null {
-  if (state.mayManage && app.refusal) return app.refusal;
-  if (state.mayManage && app.state === 'failed') return state.t('base.appBlocked.failed.heading', { app: app.name });
-  if (app.state === 'blocked' && !state.mayBuy) return state.t('base.appsPage.buyWhere');
+/** What an app's state reads. */
+export function appStateLabel(t: AppsTableState['t'], app: AppRow): string {
+  if (app.state === 'off') return t(app.refusal ? 'base.appsPage.state.unavailable' : 'base.appsPage.state.off');
+  return t(`base.appsPage.state.${app.state}`);
+}
+
+export function appStateTone(app: AppRow): 'success' | 'info' | 'warning' | 'danger' | 'neutral' {
+  const tones = { on: 'success', creating: 'info', failed: 'danger', off: 'neutral', blocked: 'warning' } as const;
+  return tones[app.state];
+}
+
+/** «Upgrade plan»: a paid app without its right, for whoever may buy it here. */
+export const offersUpgrade = (state: AppsTableState, app: AppRow): boolean => state.mayBuy && app.state === 'blocked';
+/** «Retry»: an app that could not be set up, for whoever runs the business. */
+export const offersRetry = (state: AppsTableState, app: AppRow): boolean => state.mayManage && canRetry(app);
+
+export interface AppWhy {
+  text: string;
+  tone: 'muted' | 'danger';
+}
+
+/** Why an app's switch cannot move, or what went wrong, said with its state: a refusal and a failure only for whoever
+ *  runs the business, where a paid app is bought for anyone who cannot buy it here. */
+export function appWhy(state: AppsTableState, app: AppRow): AppWhy | null {
+  const tone = app.state === 'failed' && !app.refusal ? 'danger' : 'muted';
+  if (state.mayManage && app.refusal) return { text: app.refusal, tone };
+  if (state.mayManage && app.state === 'failed') return { text: state.t('base.appBlocked.failed.heading', { app: app.name }), tone };
+  if (app.state === 'blocked' && !state.mayBuy) return { text: state.t('base.appsPage.buyWhere'), tone };
   return null;
 }
 
-/** The switch of the state column, for whoever runs the business. */
+/** The switch, for whoever runs the business. */
 export function appSwitch(state: AppsTableState): DataTableColumnToggle<AppRow> {
   return {
     checked: wanted,
@@ -36,38 +59,46 @@ export function appSwitch(state: AppsTableState): DataTableColumnToggle<AppRow> 
     disabled: (row) => waitsForAnother(state, row) || !(canTurnOn(row) || canTurnOff(row) || canRetry(row)),
     busy: (row) => state.pending === row.id || row.state === 'creating',
     busyLabel: state.t('base.appsPage.toggle.busy'),
-    hidden: () => !state.mayManage,
-    note: (row) => whyOf(state, row),
-    noteTone: (row) => (row.state === 'failed' && !row.refusal ? 'danger' : 'muted'),
   };
 }
 
-/** «Open»; «Upgrade plan» and «Retry», which keep their text; and giving up an app still being set up, or one that
- *  could not be, which its switch cannot say. */
+/** The switch's own column: only the app's name outlasts it, so on a phone it stays in the row while the state waits
+ *  under it. */
+export function appSwitchColumn(state: AppsTableState): DataTableColumn<AppRow> {
+  return {
+    key: 'switch',
+    label: state.t('base.appsPage.columns.turnOn'),
+    toggle: appSwitch(state),
+    priority: 0,
+    minWidth: '4rem',
+    align: 'right',
+    sortable: false,
+  };
+}
+
+/** «Open»; «Upgrade plan» and «Retry», whose buttons stand beside the state; and giving up an app still being set up,
+ *  or one that could not be, which its switch cannot say. All in «⋮»: a button at the row's end would take the room
+ *  the switch keeps on a phone. */
 export function appActions(state: AppsTableState): DataTableAction<AppRow>[] {
   const waiting = {
     loading: (row: AppRow) => state.pending === row.id,
     disabled: (row: AppRow) => waitsForAnother(state, row),
   };
   return [
-    { id: 'open', label: state.t('base.appsPage.open'), icon: 'ion:open-outline', color: 'primary', pinned: true, hidden: (row) => !canOpen(row) },
+    { id: 'open', label: state.t('base.appsPage.open'), icon: 'ion:open-outline', menuOnly: true, hidden: (row) => !canOpen(row) },
     {
       id: 'plans',
       label: state.t('base.appsPage.buy'),
       icon: 'ion:storefront-outline',
-      color: 'primary',
-      pinned: true,
-      showLabel: true,
-      hidden: (row) => !state.mayBuy || row.state !== 'blocked',
+      menuOnly: true,
+      hidden: (row) => !offersUpgrade(state, row),
     },
     {
       id: 'retry',
       label: state.t('base.appsPage.toggle.retry'),
       icon: 'ion:refresh-outline',
-      color: 'primary',
-      pinned: true,
-      showLabel: true,
-      hidden: (row) => !state.mayManage || !canRetry(row),
+      menuOnly: true,
+      hidden: (row) => !offersRetry(state, row),
       ...waiting,
     },
     {

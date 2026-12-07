@@ -10,5 +10,5 @@ export const CUSTOMER_CONTACT = 'base.view_customer_contact';
  *  digits, never sorted (the order would tell whose number comes first). */
 export function phoneColumns<Row extends { guest_phone: string | null }>(sees: boolean, label: string): DataTableColumn<Row>[] {
   if (!sees) return [];
-  return [{ key: 'guest_phone', label, priority: 'low', format: (_, row) => formatPhone(row.guest_phone), filter: { type: 'text' } }];
+  return [{ key: 'guest_phone', label, priority: 20, format: (_, row) => formatPhone(row.guest_phone), filter: { type: 'text' } }];
 }

@@ -1,10 +1,11 @@
 import { toastSuccess } from '@erplora/ui/shell';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
-import { afterEach, describe, expect, it } from 'vitest';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, click, EMPLOYEE, errorFrame, flush, installedApp, ionValue, leaveInstalledApp, mountBase, OWNER, settle, subId, tap } from '../__tests__/mount-base';
 import type { HubRoleRow } from '../operations/people';
 import RolesList from './RolesList.vue';
+import { layOutPhone } from '../../../frontend/testing/table-box';
 
 /** Who manages the roles: the owner and whoever runs the business. */
 const MANAGES = { ...OWNER, permissions: [...OWNER.permissions, 'base.manage_roles'] };
@@ -43,6 +44,7 @@ async function managed(own = cashier()) {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   leaveInstalledApp();
   document.head.innerHTML = '';
   document.body.innerHTML = '';
@@ -52,6 +54,15 @@ describe('RolesList', () => {
   it('follows the roles live', async () => {
     const m = await open({ locale: 'es' });
     expect(m.client.stream.subscriptions('base.role.list').map((sub) => sub.params)).toEqual([{}]);
+  });
+
+  it('on a phone keeps each role, how many people have it and its actions; its type and permissions open under the row', async () => {
+    layOutPhone();
+    const m = await open({ session: MANAGES });
+    await m.result(m.call, 'base.role.list', { roles: [...ROLES, cashier()] });
+    expect(columnHeaders(m.wrapper)).toEqual(['Role', 'People']);
+    expect(offeredRowActions(m.wrapper, OWN)).toEqual(['duplicate', 'edit', 'delete']);
+    expect(Object.keys(await openRow(m.wrapper, OWN))).toEqual(['Type', 'Permissions']);
   });
 
   it('a row per role, in the business’s language, with its people and permissions', async () => {

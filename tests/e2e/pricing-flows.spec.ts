@@ -1,7 +1,7 @@
 // Price Lists, flow by flow, in Chrome against the real Inventory and Customers apps (apps/pricing/WORKBOOK.md),
 // each flow with its screenshots at 390, 834 and 1440:
 //   - PRICING-F01: the lists, searched; «Inactive» shows the deactivated one; both sections have their
-//     title and, on a phone, a card says the list's name once;
+//     title and, on a phone, a row says the list's name once and its long code waits whole under it;
 //   - PRICING-F02: «+» creates a list; on a phone, a repeated code is said under «Code», in sight, and nothing
 //     is created;
 //   - PRICING-F03: «Edit» opens «Editing price list — <name>» with what it has; the row shows the change;
@@ -44,6 +44,7 @@ import {
 } from './pricing-helpers';
 import { rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
+import { expectRowShows, openRowUnder } from './opened-row';
 
 test.use({ viewport: DESKTOP, locale: 'en-US' });
 test.beforeAll(cleanPricing);
@@ -64,7 +65,7 @@ test('PRICING-F01: the lists, searched and filtered by status, on every screen s
   // flow: PRICING-F01
   const s = stamp();
   await login(page, A, '/pricing/lists');
-  // A long code (up to 50 characters) stays inside its card on a phone.
+  // A long code (up to 50 characters) stays inside its opened row on a phone.
   const wholesale = await newList(page, s, 'WHOLESALEMEMBERSSUMMER2026');
   const summer = await newList(page, s, 'SUMMER', { valid_from: '2026-07-01', valid_until: '2026-08-31' });
   await post(page.context(), '/pricing/price_lists/deactivate', { id: summer.id }, 200);
@@ -74,28 +75,30 @@ test('PRICING-F01: the lists, searched and filtered by status, on every screen s
   await expect(shown(page).locator('h2', { hasText: /^Discount rules$/ })).toBeVisible();
 
   await search(page, LISTS, `${CODE}${s}`);
-  await expect(row(page, LISTS, wholesale.code)).toBeVisible();
-  await expect(row(page, LISTS, summer.code)).toHaveCount(0);
-  await expect(row(page, LISTS, wholesale.code)).toContainText('Active');
+  await expect(row(page, LISTS, wholesale.name)).toBeVisible();
+  await expect(row(page, LISTS, summer.name)).toHaveCount(0);
+  await expect(row(page, LISTS, wholesale.name)).toContainText('Active');
   await shootFlow(page, 'PRICING-F01');
 
   // «Inactive» shows the deactivated one, and only it; «All», both.
   await filterStatus(page, LISTS, 'Inactive');
-  await expect(row(page, LISTS, summer.code)).toBeVisible();
-  await expect(row(page, LISTS, summer.code)).toContainText('Inactive');
-  await expect(row(page, LISTS, summer.code)).toContainText('Jul');
-  await expect(row(page, LISTS, wholesale.code)).toHaveCount(0);
+  await expect(row(page, LISTS, summer.name)).toBeVisible();
+  await expect(row(page, LISTS, summer.name)).toContainText('Inactive');
+  await expect(row(page, LISTS, summer.name)).toContainText('Jul');
+  await expect(row(page, LISTS, wholesale.name)).toHaveCount(0);
   await filterStatus(page, LISTS, 'All');
-  await expect(row(page, LISTS, wholesale.code)).toBeVisible();
-  await expect(row(page, LISTS, summer.code)).toBeVisible();
+  await expect(row(page, LISTS, wholesale.name)).toBeVisible();
+  await expect(row(page, LISTS, summer.name)).toBeVisible();
 
-  // On a phone, the lists are cards that say their name once.
+  // On a phone, the same table: a row says the list's name once, and its code waits whole under it.
   await page.setViewportSize({ width: 390, height: 844 });
-  const card = row(page, LISTS, wholesale.code);
-  await expect(card).toBeVisible();
-  await expect(card.getByText(wholesale.name, { exact: true })).toHaveCount(1);
-  const overflow = await card.evaluate((box) => box.scrollWidth - box.clientWidth);
-  expect(overflow, `the card overflows by ${overflow}px`).toBeLessThanOrEqual(0);
+  const named = row(page, LISTS, wholesale.name);
+  await expect(named).toBeVisible();
+  await expect(named.getByText(wholesale.name, { exact: true })).toHaveCount(1);
+  const opened = await openRowUnder(page, named);
+  await expect(opened).toContainText(wholesale.code);
+  const overflow = await opened.evaluate((box) => box.scrollWidth - box.clientWidth);
+  expect(overflow, `the opened row overflows by ${overflow}px`).toBeLessThanOrEqual(0);
 });
 
 test('PRICING-F02: a new list, and a repeated code said under Code in sight on a phone', async ({ page }) => {
@@ -149,7 +152,7 @@ test('PRICING-F03: «Edit» opens the list with what it has and the row shows th
   await shootFlow(page, 'PRICING-F03');
   await page.locator('[data-testid=pricing-list-form-submit]').click();
   await expect(form).toBeHidden();
-  await expect(row(page, LISTS, list.code)).toContainText(`${TAG} Renamed ${s}`);
+  await expectRowShows(page, LISTS, list.id, `${TAG} Renamed ${s}`);
   expect(psql(`select name from pricing_pricelist where id = '${list.id}'`)).toBe(`${TAG} Renamed ${s}`);
 });
 
@@ -170,8 +173,9 @@ test('PRICING-F04: «Make general» asks first and the row says General', async 
     await ask();
     await page.locator('[data-testid=pricing-list-default-submit]').click();
     await expect(confirm).toBeHidden();
-    await expect(row(page, LISTS, list.code)).toContainText('General');
-    await expect(row(page, LISTS, list.code)).toContainText('Everybody');
+    // By its id: the code waits under the row where it does not fit.
+    await expectRowShows(page, LISTS, list.id, 'General');
+    await expectRowShows(page, LISTS, list.id, 'Everybody');
     expect(psql(`select count(*) from pricing_pricelist where is_default`)).toBe('1');
   } finally {
     // The hub's own general list, if it had one, is general again.
@@ -195,14 +199,14 @@ test('PRICING-F05: «Deactivate» asks first; the list waits under Inactive unti
   await ask();
   await page.locator('[data-testid=pricing-list-deactivate-submit]').click();
   await expect(confirm).toBeHidden();
-  await expect(row(page, LISTS, list.code)).toHaveCount(0);
+  await expect(shown(page).locator(`[data-testid=${LISTS}-row][data-id="${list.id}"]`)).toHaveCount(0);
 
   await filterStatus(page, LISTS, 'Inactive');
-  await expect(row(page, LISTS, list.code)).toContainText('Inactive');
+  await expectRowShows(page, LISTS, list.id, 'Inactive');
   await rowAction(page, LISTS, list.id, 'activate');
-  await expect(row(page, LISTS, list.code)).toHaveCount(0);
+  await expect(shown(page).locator(`[data-testid=${LISTS}-row][data-id="${list.id}"]`)).toHaveCount(0);
   await filterStatus(page, LISTS, 'Active');
-  await expect(row(page, LISTS, list.code)).toContainText('Active');
+  await expectRowShows(page, LISTS, list.id, 'Active');
   expect(psql(`select is_active from pricing_pricelist where id = '${list.id}'`)).toBe('t');
 });
 

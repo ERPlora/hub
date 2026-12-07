@@ -2,15 +2,18 @@
 // Groups, Tags and Fields move between them (the address follows, Back leaves the section); a row
 // opens the card and its Back returns; every page at 390×844 (phone), 834×1194 (tablet) and
 // 1440×900 (desktop) without horizontal scroll, with a screenshot of each for the comparison with the
-// product's screens. On the phone the list shows cards and the side menu is a closed drawer. The list
+// product's screens. On the phone the list is the same table, with the name and the phone and the rest under the row,
+// and the side menu is a closed drawer. The list
 // filters behind the table's funnel, with its count, at every width.
 import { expect, test } from '@playwright/test';
 
-import { record, shot } from './captures';
+import { capture, record, shot } from './captures';
 import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { expectNameWhole } from './name-cell';
+import { openRowUnder } from './opened-row';
 
 test.afterAll(() => cleanUp());
 
@@ -53,7 +56,7 @@ test('the footer tabs move between Customers, Groups, Tags and Fields; a row ope
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 });
 
-test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows cards', async ({ page, context }) => {
+test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows the same table, the rest under the row', async ({ page, context }) => {
   await login(page, A, '/customer/customers');
   const card = await createCard(context, {
     name: e2eName('Viewport customer with a fairly long name to test wrapping'),
@@ -87,13 +90,31 @@ test('every page at 390 / 834 / 1440 without horizontal scroll; the phone shows 
     if (vp.label === '390') {
       await page.goto('/customer/customers');
       await customersReady(page);
-      await expect(shown(page).locator('.data-table__cards')).toBeVisible();
+      await searchList(page, 'customer-list', card.name);
+      await expect(rowNamed(page, 'customer-list', card.name)).toBeVisible();
+      await expect(await openRowUnder(page, rowNamed(page, 'customer-list', card.name))).toContainText('viewport.e2e@example.com');
       // The phone has the whole width: the side menu is a closed drawer.
       await expect(page.locator('ion-split-pane')).not.toHaveClass(/split-pane-visible/);
       await expect(page.locator('ion-menu.dash-menu')).toBeHidden();
     }
   }
   record('customer-viewports', results);
+});
+
+// flow: none — the list's first column names the customer whole: never cut with «…», it wraps between words.
+test('a long name is never cut with «…» nor split inside a word: it wraps between words, at every width', async ({ page, context }) => {
+  await login(page, A, '/customer/customers');
+  const card = await createCard(context, { name: e2eName('María del Carmen Fernández-Villaverde de los Santos'), phone: spanishMobile() });
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto('/customer/customers');
+    await customersReady(page);
+    await searchList(page, 'customer-list', card.name);
+    const name = shown(page).locator(`[data-testid=customer-list-row][data-id="${card.id}"] th`);
+    await expect(name).toContainText(card.name);
+    await expectNameWhole(name, `the name at ${vp.label}`);
+    await capture(page, `customer-long-name-${vp.label}`);
+  }
 });
 
 // flow: none — the column filters sit behind the table's funnel, as in the old hub.

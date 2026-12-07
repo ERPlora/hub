@@ -5,20 +5,25 @@
 // ranges, status), 50 a page.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import type { DataTableColumn } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { IonToggle } from '@ionic/vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { business, errorFrame, flush, ok, page, POLISH, product, refusal, subId } from '../__tests__/mount-inventory';
+import { business, EMPLOYEE, errorFrame, flush, ok, page, POLISH, product, refusal, subId } from '../__tests__/mount-inventory';
 import { api, COFFEE, LIST, MASSAGE, OLD, setup } from '../__tests__/products-page';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
 import ProductFormModal from '../components/ProductFormModal.vue';
 import { formatMoney } from '../lib/format';
 import source from './ProductsPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
+
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 
 describe('ProductsPage: the list', () => {
   it('is the inventory page on its Products tab, following the products by name, 50 a page', async () => {
@@ -30,11 +35,10 @@ describe('ProductsPage: the list', () => {
     expect(s.prop('searchPlaceholder')).toBe('Search product…');
   });
 
-  it('paints Photo, Name, SKU, Price, Stock («—» without stock control) and Status, sortable but Photo and Status', async () => {
+  it('paints Name (with its photo), SKU, Price, Stock («—» without stock control) and Status, sortable but Status', async () => {
     const s = await setup();
     await s.show(LIST);
     expect(s.prop<Array<{ key: string; label: string; sortable?: boolean }>>('columns').map((c) => [c.key, c.label, !!c.sortable])).toEqual([
-      ['photo', 'Photo', false],
       ['name', 'Name', true],
       ['sku', 'SKU', true],
       ['price', 'Price', true],
@@ -46,15 +50,39 @@ describe('ProductsPage: the list', () => {
     expect(s.wrapper.findAll('[data-testid="inventory-product-stock"]').map((c) => c.text())).toEqual(['5', '—', '5']);
   });
 
-  // INVENTORY-F32: before the name, the photo's thumbnail, or the initials when it has none.
-  it('each row shows the photo’s thumbnail before the name, or its initials', async () => {
+  // INVENTORY-F32: before the name, in its own cell, the photo's thumbnail, or the products' icon when it has none.
+  it('each row shows the photo’s thumbnail before the name, in its cell, or the products’ icon', async () => {
     const s = await setup();
     const url = '/p/catalog/hospitality/americano.webp';
-    await s.show(page([product({ image: 'catalog:hospitality/americano', image_url: url }), MASSAGE], 2));
-    const img = s.testid('inventory-product-photo-p1').find('img');
-    expect([img.attributes('src'), img.attributes('alt'), img.attributes('loading')]).toEqual([url, 'Coffee', 'lazy']);
-    expect(s.testid('inventory-product-photo-p2').find('img').exists()).toBe(false);
-    expect(s.testid('inventory-product-photo-p2').text()).toBe('M');
+    const coffee = product({ image: 'catalog:hospitality/americano', image_url: url });
+    const massage = { ...MASSAGE, image_url: '' };
+    await s.show(page([coffee, massage], 2));
+    const name = s.prop<Array<DataTableColumn<typeof coffee>>>('columns')[0];
+    expect([name.identity?.image?.(coffee), name.identity?.image?.(massage), name.identity?.icon(massage)]).toEqual([url, '', 'ion:cube-outline']);
+    const [withPhoto, withoutPhoto] = s.rows();
+    expect(withPhoto.findAll('img').map((img) => img.attributes('src'))).toEqual([url]);
+    expect(withoutPhoto.find('img').exists()).toBe(false);
+    expect(rowCells(s.wrapper, 'p1')[0], 'the name’s cell, not a column of its own').toBe('Coffee');
+    expect(rowCells(s.wrapper, 'p2')[0]).toBe('Massage');
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the name and the stock, the row’s buttons folded into «⋮»; the SKU and the price wait under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(LIST);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stock']);
+      expect(await openRow(s.wrapper, 'p1')).toMatchObject({ SKU: 'CAF-1', Price: '€2.20' });
+    });
+
+    it('whoever only looks keeps the stock in the table too', async () => {
+      layOutPhone();
+      const s = await setup({ session: EMPLOYEE });
+      await s.show(LIST);
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stock']);
+    });
   });
 
   it('Status: a switch for whoever can change products; «Not configured» opens the edit form', async () => {
@@ -83,7 +111,7 @@ describe('ProductsPage: the list', () => {
     expect(floor(), 'a list of switches fits the common floor').toBeUndefined();
 
     await s.show(LIST, 2);
-    expect(floor()).toBe('10.5rem');
+    expect(floor(), 'its icon, «Not configured» whole and «…»').toBe('12rem');
     expect(columns().filter((c) => c.minWidth).map((c) => c.key), 'no other column asks for more').toEqual(['status']);
 
     // The table judges its box again when the columns change: a live refresh that keeps the chip must not make it.
@@ -136,7 +164,6 @@ describe('ProductsPage: the list', () => {
   it('filters behind the table funnel, on their columns: name, SKU, price and stock (as typed) and status', async () => {
     const s = await setup();
     await s.show(LIST);
-    expect(s.prop('filterable')).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; amount?: boolean; maxlength?: number; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.type, c.filter?.keys, c.filter?.amount, c.filter?.maxlength])).toEqual([
@@ -278,7 +305,7 @@ describe('ProductsPage', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(LIST);
-    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Foto', 'Nombre', 'SKU', 'Precio', 'Stock', 'Estado']);
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Nombre', 'SKU', 'Precio', 'Stock', 'Estado']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar producto…');
     expect(s.testid('inventory-products-unconfigured-p3').find('span').text()).toBe('Sin configurar · Falta la categoría fiscal');
     type Column = { key: string; filter?: { options?: Array<{ label: string }> } };

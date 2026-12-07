@@ -3,6 +3,7 @@ import { type BrowserContext, expect, type Locator, type Page } from '@playwrigh
 
 import { api } from './hub-api';
 import { shown } from './page-on-view';
+import { openRowUnder } from './opened-row';
 
 export interface Item {
   id: string;
@@ -47,8 +48,32 @@ export async function rowNames(page: Page): Promise<string[]> {
 export const row = (page: Page, name: string): Locator =>
   shown(page).locator('[data-testid=demo-items-row]', { has: page.getByText(name, { exact: true }) });
 
-/** The row (or card) of the item `id` on the list shown. */
+/** The row of the item `id` on the list shown. */
 export const rowOf = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=demo-items-row][data-id="${id}"]`);
+
+/** The headers of the list's columns, by their labels (the header paints them in capitals with CSS). */
+export async function columnHeaders(page: Page): Promise<string[]> {
+  const headers = shown(page).locator('.data-table thead th.data-table__cell--header:not(.data-table__cell--expand):not(.data-table__cell--actions)');
+  return (await headers.allTextContents()).map((text) => text.trim());
+}
+
+const chooser = (page: Page): Locator => page.locator('[data-testid=demo-items-columns-modal]');
+
+/** In «Columns», moves `column` between the table and the opened row (or back to «Automatic»), and closes it. */
+export async function chooseColumn(page: Page, column: string | 'automatic'): Promise<void> {
+  await shown(page).locator('[data-testid=demo-items-columns]').click();
+  const pick = column === 'automatic' ? 'columns-automatic' : `column-${column}`;
+  await chooser(page).locator(`[data-testid=demo-items-${pick}]`).click();
+  await chooser(page).locator('[data-testid=demo-items-columns-close]').click();
+  await expect(chooser(page)).toBeHidden();
+}
+
+/** Opens `row` under itself with its arrow and gives the labels of what waits there. */
+export async function openRow(page: Page, row: Locator): Promise<string[]> {
+  const detail = await openRowUnder(page, row);
+  await expect(detail).toBeVisible();
+  return (await detail.locator('.data-table__field dt').allTextContents()).map((text) => text.trim());
+}
 
 /** From the list: «New item» → `/demo/items/new`, types the name and arms a click-time probe on
  *  «Save» (not clicked yet): `__saveClickedAt` (`Date.now()`) and `__saveClickedPageMs` (`performance.now()`, the

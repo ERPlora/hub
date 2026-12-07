@@ -15,6 +15,7 @@ import { rowAction } from './service-helpers';
 import { recordOf } from './staff-helpers';
 import { choose, cleanUp, FLOW_VIEWPORTS, pick, post, rowOf, signedIn, snap, TAG } from './task-helpers';
 import { toastSaying } from './toast-helpers';
+import { openedRow } from './opened-row';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -72,9 +73,10 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await form.locator('[data-testid=task-form-submit]').click();
         await expect(form).toBeHidden();
         // The assignee's column gives way first on a narrow table: the sheet (TASK-F04) shows it.
-        const row = rowOf(page, 'task-tasks', title);
-        await expect(row).toContainText('To Do');
-        await expect(row).toContainText('High');
+        // Its status, priority and due date, in the row or under it where they do not fit (a phone).
+        const row = await openedRow(page, rowOf(page, 'task-tasks', title));
+        await expect(row.getByText('To Do').first()).toBeVisible();
+        await expect(row.getByText('High').first()).toBeVisible();
         await expect(row.locator('[data-testid=task-due]')).toHaveAttribute('aria-label', 'Overdue');
         const created = await find(title);
         expect(created.number).toMatch(/^TSK-\d{8}-\d{4}$/);
@@ -115,13 +117,14 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       await test.step('TASK-F05 start a task from its row', async () => {
         await rowAction(page, 'task-tasks', task.id, 'start');
         await expect(toastSaying(page, 'Task started')).toBeVisible();
-        await expect(rowOf(page, 'task-tasks', title)).toContainText('In Progress');
+        await expect((await openedRow(page, rowOf(page, 'task-tasks', title))).getByText('In Progress').first()).toBeVisible();
         await snap(page, 'TASK-F05', width);
       });
 
       const sheet = page.locator('ion-modal[data-testid=task-sheet]');
       await test.step('TASK-F04 open a task', async () => {
-        await rowOf(page, 'task-tasks', title).click();
+        // Its name opens it: on a phone the middle of the row is the arrow that opens the row below.
+        await rowOf(page, 'task-tasks', title).locator('th').click();
         await expect(sheet.locator('[data-testid=task-sheet-title]')).toHaveText(`${task.number} — ${title}`);
         await expect(sheet.locator('[data-testid=task-sheet-description]')).toHaveText('Shelves and floor.');
         await expect(sheet.locator('[data-testid=task-sheet-assignee]')).toContainText(`${TAG} Ana Lopez${stamp}`);
@@ -209,7 +212,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await snap(page, 'TASK-F06', width);
         await sheet.locator('[data-testid=task-sheet-close]').click();
         await expect(sheet).toBeHidden();
-        await expect(rowOf(page, 'task-tasks', renamed)).toContainText('Done');
+        await expect((await openedRow(page, rowOf(page, 'task-tasks', renamed))).getByText('Done', { exact: true }).first()).toBeVisible();
       });
 
       const dated = label('Restock shampoo');
@@ -227,7 +230,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       });
 
       await test.step('TASK-F11 delete a task with its subtasks and comments', async () => {
-        await rowOf(page, 'task-tasks', renamed).click();
+        await rowOf(page, 'task-tasks', renamed).locator('th').click();
         await expect(sheet.locator('[data-testid=task-sheet-title]')).toContainText(renamed);
         await sheet.locator('[data-testid=task-sheet-delete]').click();
         const confirm = page.locator('[data-testid=task-sheet-delete-confirm-submit]');
@@ -244,7 +247,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       await test.step('TASK-F13 open and change a project', async () => {
         await post(context, '/task/tasks', { title: label('In the project'), project: code });
         await page.goto(`${A}/task/projects`);
-        await rowOf(page, 'task-projects', projectName).click();
+        await rowOf(page, 'task-projects', projectName).locator('th').click();
         await expect(projectSheet.locator('[data-testid=task-project-sheet-code]')).toContainText(code);
         await expect(projectSheet.locator('[data-testid=task-project-sheet-tasks-heading]')).toHaveText('Tasks in this project (1)');
         const nameInput = projectSheet.locator('[data-testid=task-project-sheet-name] input');

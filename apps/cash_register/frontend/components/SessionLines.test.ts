@@ -1,9 +1,10 @@
 // The lines of a session (CASH_REGISTER-F11) — or those that fell in none (F17) — in a server-side
-// DataTable, newest first, 50 a page, table or cards: When, Type, Amount with its sign, Method, Concept (a
+// DataTable, newest first, 50 a page: When, Type, Amount with its sign, Method, Concept (a
 // sale named by its document, a void «Void of …», a refund «Refund of …», a line by hand its concept). A line
 // another app recorded (Tips, CASH_REGISTER-F18) says that app as its type.
 // They re-run by themselves on a sale, a movement or a close: nothing here refetches.
 import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -11,6 +12,7 @@ import { mountCash } from '../__tests__/mount-cash-register';
 import { plain } from '../lib/money';
 import type { MovementRow } from '../operations/movements';
 import SessionLines from './SessionLines.vue';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'cash_register.movement.list';
 
@@ -38,8 +40,7 @@ async function setup(query: Record<string, unknown> = { session_id: 's1' }, loca
   const m = await mountCash(SessionLines, { props: { query, testid: 'lines', emptyMessage: 'Nothing here.' }, locale });
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
-  const cells = (i: number) =>
-    m.wrapper.findAll('[data-testid="lines-row"]')[i].findAll('[role="cell"]').map((c) => plain(c.text()).replace(/\s+/g, ' ').trim());
+  const cells = (key: string) => rowCells(m.wrapper, key).map(plain);
   return { ...m, table, cells };
 }
 
@@ -63,10 +64,10 @@ describe('SessionLines', () => {
       limit: 50,
       offset: 0,
     });
-    expect(s.cells(0).slice(1)).toEqual(['Sale', '+€3.00', 'Cash', 'Ticket 20261014-0007']);
-    expect(s.cells(1).slice(1)).toEqual(['Void', '-€3.00', 'Card', 'Void of Ticket 20261014-0007']);
-    expect(s.cells(2).slice(1)).toEqual(['Refund', '-€1.50', 'Bizum', 'Refund of Invoice 20261014-0007']);
-    expect(s.cells(3).slice(1)).toEqual(['Cash out', '-€5.00', 'Cash', 'Bread supplier']);
+    expect(s.cells('sale-p1').slice(1)).toEqual(['Sale', '+€3.00', 'Cash', 'Ticket 20261014-0007']);
+    expect(s.cells('void-p1').slice(1)).toEqual(['Void', '-€3.00', 'Card', 'Void of Ticket 20261014-0007']);
+    expect(s.cells('refund-r1').slice(1)).toEqual(['Refund', '-€1.50', 'Bizum', 'Refund of Invoice 20261014-0007']);
+    expect(s.cells('m1').slice(1)).toEqual(['Cash out', '-€5.00', 'Cash', 'Bread supplier']);
   });
 
   it('a line another app recorded says that app as its type, in English and in Spanish', async () => {
@@ -74,16 +75,20 @@ describe('SessionLines', () => {
     for (const [locale, name, said] of [['en', 'Tips', ['Tips', '+€5.00', 'Cash', 'Tip · 20261014-0007']], ['es', 'Propinas', ['Propinas', '+5,00 €', 'Efectivo', 'Tip · 20261014-0007']]] as const) {
       const s = await setup({ session_id: 's1' }, locale);
       await s.result(OP, { rows: [line('m2', { ...tip, app: 'tip', app_name: name })], total: 1, limit: 50, offset: 0 });
-      expect(s.cells(0).slice(1)).toEqual(said);
+      expect(s.cells('m2').slice(1)).toEqual(said);
     }
   });
 
-  it('no column a narrow box gives up hides the document a line is: a narrow table turns to cards (F11, F17)', async () => {
+  it('on a phone keeps when and the signed amount; the document a line is comes back first as the box widens (F11, F17)', async () => {
+    layOutPhone();
     const s = await setup({ unassigned: true });
-    const props = s.table().props() as Record<string, unknown>;
-    const columns = props.columns as { key: string; priority?: string }[];
-    expect(columns.filter((column) => column.priority === 'low').map((column) => column.key)).toEqual([]);
-    expect(props.views).toEqual(['table', 'cards']);
+    await s.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
+    expect(columnHeaders(s.wrapper)).toEqual(['When', 'Amount']);
+    expect(await openRow(s.wrapper, 'sale-p1')).toEqual({ Type: 'Sale', Method: 'Cash', Concept: 'Ticket 20261014-0007' });
+    layOutTables(440);
+    const wider = await setup({ unassigned: true });
+    await wider.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
+    expect(columnHeaders(wider.wrapper)).toEqual(['When', 'Amount', 'Concept']);
   });
 
   it('the unassigned lines are the same table over another query', async () => {
@@ -96,6 +101,6 @@ describe('SessionLines', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ session_id: 's1' }, 'es');
     await s.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
-    expect(s.cells(0).slice(1)).toEqual(['Venta', '+3,00 €', 'Efectivo', 'Tique 20261014-0007']);
+    expect(s.cells('sale-p1').slice(1)).toEqual(['Venta', '+3,00 €', 'Efectivo', 'Tique 20261014-0007']);
   });
 });

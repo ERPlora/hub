@@ -1,8 +1,9 @@
 // Reservations → Availability (WORKBOOK «Pantallas · Disponibilidad»; RESERVATION-F01, F02, F05): three
 // sections. Occupancy — a date (today) with its opening hours and blocks, and per slot Slot, Reserved, Max,
-// Guests and Available («Full» dimmed, «Outside opening hours»); Time slots — Day, From, To, Max, Max
-// guests, «Add slot», «Remove»; Blocked dates — Date, Reason, Full day, «Add blocked date», «Remove».
+// Guests and Available («Full» dimmed, «Outside opening hours»); Time slots — Day («Thursday · 8:00 PM»), To,
+// Max, Max guests, «Add slot», «Remove»; Blocked dates — Date, Reason, Full day, «Add blocked date», «Remove».
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -12,6 +13,7 @@ import { blockedRow, dayOut, slotLoad, slotRow } from '../__tests__/rows';
 import BlockedDateFormModal from '../components/BlockedDateFormModal.vue';
 import SlotFormModal from '../components/SlotFormModal.vue';
 import AvailabilityPage from './AvailabilityPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const DAY = dayOut({
   hours_restricted: true,
@@ -30,7 +32,7 @@ async function setup(options: MountOptions = {}) {
   const table = (testid: string) => tables().find((tb) => (tb.props() as Record<string, unknown>).testid === testid)!;
   const tprop = (testid: string, name: string) => (table(testid).props() as Record<string, unknown>)[name];
   const rows = (testid: string) => m.wrapper.findAll(`[data-testid="${testid}-row"]`);
-  const cells = (testid: string, i: number) => rows(testid)[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (testid: string, i: number) => rowCells(m.wrapper, rows(testid)[i].attributes('data-id')!);
   const show = async () => {
     await m.result('reservation.availability.day', DAY);
     await m.result('reservation.time_slot.list', page([slotRow(), slotRow({ id: 'ts2', day_of_week: 5, start_time: '13:00:00', end_time: '16:00:00', max_covers: 30 })]));
@@ -45,7 +47,10 @@ describe('AvailabilityPage', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-15T10:00:00Z'));
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('follows today’s occupancy, the slots and the blocked dates', async () => {
     const s = await setup();
@@ -89,8 +94,9 @@ describe('AvailabilityPage', () => {
   it('lists the slots with their day, and adds and removes them', async () => {
     const s = await setup();
     await s.show();
-    expect(s.cells('reservation-availability-slots', 0).slice(0, 5)).toEqual(['Thursday', '8:00 PM', '11:30 PM', '10', '—']);
-    expect(s.cells('reservation-availability-slots', 1).slice(0, 5)).toEqual(['Saturday', '1:00 PM', '4:00 PM', '10', '30']);
+    expect(columnHeaders(s.table('reservation-availability-slots'))).toEqual(['Day', 'To', 'Max', 'Max guests']);
+    expect(s.cells('reservation-availability-slots', 0)).toEqual(['Thursday · 8:00 PM', '11:30 PM', '10', '—']);
+    expect(s.cells('reservation-availability-slots', 1)).toEqual(['Saturday · 1:00 PM', '4:00 PM', '10', '30']);
     s.table('reservation-availability-slots').vm.$emit('add');
     await flush();
     const form = s.wrapper.findComponent(SlotFormModal);
@@ -125,9 +131,15 @@ describe('AvailabilityPage', () => {
     expect(s.sent().at(-1)).toMatchObject({ path: '/api/reservation/blocked_dates/delete', body: { id: 'b1' } });
   });
 
-  it('keeps the filters of the slots and the blocked dates behind each table’s funnel, as the old table', async () => {
+  it('on a phone keeps what is still free of each slot of the day, and the end of each time slot', async () => {
+    layOutPhone();
     const s = await setup();
-    expect([s.tprop('reservation-availability-slots', 'filterable'), s.tprop('reservation-availability-blocked', 'filterable')]).toEqual([true, true]);
+    await s.show();
+    expect(columnHeaders(s.table('reservation-availability-occupancy'))).toEqual(['Slot', 'Reserved', 'Available']);
+    expect(await openRow(s.table('reservation-availability-occupancy'), 's-lunch')).toEqual({ Max: '10', Guests: '6' });
+    expect(columnHeaders(s.table('reservation-availability-slots'))).toEqual(['Day', 'To']);
+    expect(await openRow(s.table('reservation-availability-slots'), 'ts1')).toEqual({ Max: '10', 'Max guests': '—' });
+    expect(columnHeaders(s.table('reservation-availability-blocked'))).toEqual(['Date', 'Reason', 'Full day']);
   });
 
   it('names each «Add» for what it adds, so a screen reader tells them apart', async () => {
@@ -149,6 +161,6 @@ describe('AvailabilityPage', () => {
     await s.show();
     expect(s.find('reservation-availability-hours').text()).toBe('Horario: 13:00–16:00');
     expect(s.cells('reservation-availability-occupancy', 1)[4]).toBe('Lleno Fuera de horario');
-    expect(s.cells('reservation-availability-slots', 0)[0]).toBe('Jueves');
+    expect(s.cells('reservation-availability-slots', 0)[0]).toBe('Jueves · 20:00');
   });
 });

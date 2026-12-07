@@ -1,13 +1,14 @@
 // Cart & Checkout → Orders (WORKBOOK «Pantallas · Pedidos»; CART_CHECKOUT-F09 to F12): the live
 // `cart_checkout.order.list` with Order, Email, Status, Payment and Total, «Search order or email…», filters per column
-// (the total from / to in the unit the column shows), newest first, 50 a page, list or cards. Each row offers the step
+// (the total from / to in the unit the column shows), newest first, 50 a page. Each row offers the step
 // it can take — «Mark paid» (Initiated), «Complete» (Paid), «Fail» (Initiated or Paid, with its reason in a form) —,
 // only to whoever may; a failed order shows its reason. No «add»: orders are born from a cart (CART_CHECKOUT-F08). The
 // total paints in the order's own currency, in minor units, with the decimals the server counts; the Total filter is
 // typed in the business's currency, its country's (flow cart-checkout-business-currency), never in euros by default.
 import { DataTable, type DataTableAction, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import type { OrderOut, OrderStatus } from '../operations';
@@ -35,6 +36,7 @@ import {
 import FailOrderModal from '../components/FailOrderModal.vue';
 import OrdersPage from './OrdersPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'cart_checkout.order.list';
 const order = (id: string, status: OrderStatus, over: Partial<OrderOut> = {}): OrderOut => ({
@@ -68,7 +70,7 @@ const PAID = order('2', 'paid', { payment_method: '' });
 const FAILED = order('3', 'failed', { failure_reason: 'Card declined' });
 const COMPLETED = order('4', 'completed', { total_amount: 1999, currency: 'JPY', currency_decimals: 0 });
 const ROWS = [INITIATED, PAID, FAILED, COMPLETED];
-const NUMBER_WIDTH = 'minmax(10.5rem, 1fr)';
+const NUMBER_WIDTH = '10.5rem';
 
 async function setup(options: MountOptions = {}) {
   const m = await mountCartCheckout(OrdersPage, { path: '/cart_checkout/orders', ...options });
@@ -76,7 +78,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="cart-checkout-orders-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const action = (id: string) => prop<DataTableAction<OrderOut>[]>('actions').find((a) => a.id === id)!;
   const offered = (row: OrderOut) =>
     prop<DataTableAction<OrderOut>[]>('actions')
@@ -110,7 +112,7 @@ describe('OrdersPage', () => {
     ]);
     expect(s.cells(0).slice(0, 5)).toEqual(['OS-20261014-0001', 'ana@example.com', 'Initiated', 'Card', '€31.50']);
     // The number's column holds a whole «OS-AAAAMMDD-NNNN»: it tells one order from the next.
-    expect(s.prop<Array<{ key: string; width?: string }>>('columns')[0].width).toBe(NUMBER_WIDTH);
+    expect(s.prop<Array<{ key: string; minWidth?: string }>>('columns')[0].minWidth).toBe(NUMBER_WIDTH);
     // No payment method: a dash.
     expect(s.cells(1)[3]).toBe('—');
     // The total in the order's own currency, never the business's.
@@ -226,9 +228,10 @@ describe('OrdersPage', () => {
     expect(s.sent()).toEqual([]);
   });
 
-  it('cards show the order number', async () => {
+  it('an order is named by its number, also for its actions', async () => {
     const s = await setup();
-    expect(s.prop<(row: OrderOut) => string>('cardTitle')(INITIATED)).toBe('OS-20261014-0001');
+    await s.show(page(ROWS));
+    expect(s.wrapper.find('[aria-label="Mark paid: OS-20261014-0001"]').exists()).toBe(true);
   });
 
   it('whoever may not take orders through checkout, or an employee, only looks', async () => {
@@ -250,6 +253,27 @@ describe('OrdersPage', () => {
   });
 });
 
+describe('OrdersPage: a narrower list', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('gives up the payment first, then the email; the status and the total stay beside the number', async () => {
+    layOutTables(530);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Order', 'Status', 'Total']);
+    expect(await openRow(s.wrapper, '1')).toEqual({ Email: 'ana@example.com', Payment: 'Card' });
+  });
+
+  it('on a tablet every column fits, the email whole', async () => {
+    layOutTables(786);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Order', 'Email', 'Status', 'Payment', 'Total']);
+    // «ana.garcia@example.com», 186 px in the table's type, fits the email's own width.
+    expect(s.prop<Array<{ key: string; minWidth?: string }>>('columns').find((c) => c.key === 'customer_email')?.minWidth).toBe('13rem');
+  });
+});
+
 describe('OrdersPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
@@ -266,7 +290,6 @@ describe('OrdersPage: the column filters wait behind the funnel (CART_CHECKOUT-F
   it('opens with no row of filters; the funnel opens a panel with Order, Email, Status, Payment and Total', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
     expect(s.find(`${ID}-filters`).exists(), 'no open row of filters under the toolbar').toBe(false);
     expect(panel(s).exists()).toBe(false);
     await openFunnel(s);

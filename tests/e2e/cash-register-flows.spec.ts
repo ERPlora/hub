@@ -36,6 +36,7 @@ import { offersRowAction, rowAction } from './service-helpers';
 import { dialog, fill } from './inventory-helpers';
 import { oneHeaderOnScreen } from './screen';
 import { discardChanges, expectWaysOutAskOnDirtyForm, type RowActionOpener, type UnsavedFormCase } from './unsaved-back-helpers';
+import { openedRow } from './opened-row';
 
 cashRegisterAroundTheFile();
 
@@ -317,7 +318,7 @@ test('CASH_REGISTER-F11, F14, F15: the detail names a void and a refund, and the
   await flowShots(page, 'CASH_REGISTER-F11', detailReady);
   for (const flow of ['CASH_REGISTER-F14', 'CASH_REGISTER-F15']) {
     await flowShots(page, flow, async () => {
-      // A new size repaints the list (table or cards): scroll to it once it settled.
+      // A new size lays the list's columns out again: scroll to it once it settled.
       await expect(async () => {
         await lines.first().scrollIntoViewIfNeeded({ timeout: 2000 });
         await expect(lines.first()).toBeInViewport();
@@ -362,7 +363,7 @@ test('CASH_REGISTER-F12: the drawer’s figures above the sessions, short in red
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   // CASH_REGISTER-F11: on a desk the list says when each session opened in full, time included.
-  const cells = rowOf(page, open).locator('[role=cell] > span');
+  const cells = rowOf(page, open).locator('.data-table__text');
   await expect(cells.first()).toBeVisible();
   for (const cell of await cells.all()) {
     expect(await cell.evaluate((el) => [el.textContent, el.scrollWidth <= el.clientWidth])).toEqual([await cell.textContent(), true]);
@@ -431,13 +432,16 @@ test('CASH_REGISTER-F17: cash charged with the drawer closed is said, with its l
   await notice.locator('[data-testid=cash-register-unassigned-view]').click();
   const list = dialog(page, 'cash-register-unassigned');
   await expect(list).toBeVisible();
-  await expect(list).toContainText(sale.number);
+  // The line says the sale's document: in its row, or under it where the list is too narrow for it.
+  const saysTheSale = async () => {
+    await openedRow(page, list.locator('.data-table__row').first());
+    await expect(list).toContainText(sale.number);
+  };
+  await saysTheSale();
   // It only shows data: one «Close» in its footer, no «Cancel» that does the same (hub#711).
   await expect(list.locator('[data-testid=cash-register-unassigned-cancel]')).toHaveCount(0);
   await expect(list.locator('[data-testid=cash-register-unassigned-submit]')).toHaveCount(0);
-  await flowShots(page, 'CASH_REGISTER-F17', async () => {
-    await expect(list).toContainText(sale.number);
-  });
+  await flowShots(page, 'CASH_REGISTER-F17', saysTheSale);
   await list.locator('[data-testid=cash-register-unassigned-done]').click();
   await expect(list).toBeHidden();
 });

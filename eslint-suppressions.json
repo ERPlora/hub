@@ -583,11 +583,6 @@
       "count": 2
     }
   },
-  "base/frontend/pages/AppsPage.vue": {
-    "vue/max-lines-per-block": {
-      "count": 1
-    }
-  },
   "base/frontend/pages/FilesPage.vue": {
     "vue/max-lines-per-block": {
       "count": 3

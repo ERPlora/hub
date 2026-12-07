@@ -58,15 +58,16 @@ const thisNote = computed(() => {
 });
 
 const columns = computed<DataTableColumn<DeviceOut>[]>(() => [
-  { key: 'name', label: t('printing.devices.columns.name'), priority: 'high', cell: 'name' },
-  { key: 'printers', label: t('printing.devices.columns.printers'), format: (_, row) => printerNames(row) },
+  { key: 'name', label: t('printing.devices.columns.name'), cell: 'name' },
+  { key: 'printers', label: t('printing.devices.columns.printers'), priority: 2, format: (_, row) => printerNames(row) },
   {
     key: 'last_seen_at',
     label: t('printing.devices.columns.lastSeen'),
+    priority: 3,
     format: (_, row) =>
       row.last_seen_at ? t('printing.devices.lastSeen', { age: waited(row.last_seen_at, now.value, t) }) : t('printing.devices.never'),
   },
-  { key: 'registered_by', label: t('printing.devices.columns.registeredBy'), priority: 'low' },
+  { key: 'registered_by', label: t('printing.devices.columns.registeredBy'), priority: 4 },
 ]);
 
 const retiring = shallowRef<string | null>(null);
@@ -179,10 +180,6 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
           :page-size="100"
           :page-size-options="[]"
           :column-picker="false"
-          :views="['table', 'cards']"
-          :card-title="(row: DeviceOut) => row.name"
-          card-title-column="name"
-          :card-icon="() => 'lucide:smartphone'"
           :loading="list.status.value === 'loading'"
           :error="tableError"
           :addable="canManage && printsHere && !thisDevice"

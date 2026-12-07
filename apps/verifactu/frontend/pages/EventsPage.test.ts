@@ -2,6 +2,7 @@
 // — When, Severity, Type and Message (composed by the server in the reader's language) —, the newest first, search
 // «Search type or message…» and the filters of type, severity and day. It follows itself.
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -11,6 +12,7 @@ import { plain } from '../lib/format';
 import type { EventOut } from '../operations';
 import EventsPage from './EventsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'verifactu.event.list';
 const EVENT: EventOut = {
@@ -41,9 +43,16 @@ describe('EventsPage', () => {
     expect(s.params(OP)).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     await s.result(OP, { rows: [EVENT], total: 1, limit: 50, offset: 0 });
     expect(((s.table().props() as Record<string, unknown>).columns as Array<{ label: string }>).map((c) => c.label)).toEqual(['When', 'Severity', 'Type', 'Message']);
-    const cells = s.wrapper.findAll('[data-testid="verifactu-events-row"]')[0].findAll('[role="cell"]').map((c) => plain(c.text().trim()));
-    expect(cells.slice(1, 4)).toEqual(['Critical', 'Chain broken', EVENT.message]);
+    expect(rowCells(s.wrapper, EVENT.id).slice(1).map(plain)).toEqual(['Critical', 'Chain broken', EVENT.message]);
     expect((s.table().props() as Record<string, unknown>).searchPlaceholder).toBe('Search type or message…');
+  });
+
+  it('on a phone keeps the whole moment and the severity; the type and the message wait under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.result(OP, { rows: [EVENT], total: 1, limit: 50, offset: 0 });
+    expect(columnHeaders(s.wrapper)).toEqual(['When', 'Severity']);
+    expect(await openRow(s.wrapper, EVENT.id)).toEqual({ Type: 'Chain broken', Message: EVENT.message });
   });
 
   it('searches on the server', async () => {
@@ -68,7 +77,6 @@ describe('EventsPage: the filters behind the table funnel', () => {
   it('When (by day), Severity and Type filter on their columns', async () => {
     const s = await setup();
     await s.result(OP, PAGE);
-    expect(s.prop('filterable')).toBe(true);
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.key ?? c.key, c.filter?.type, c.filter?.keys])).toEqual([
       ['When', 'created_at', 'daterange', ['date_from', 'date_to']],

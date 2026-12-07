@@ -113,7 +113,7 @@ amarillo te pide que la compruebes y la confirmes con «Sí, este es mi horario�
 Tabla de **siete filas fijas**, una por día de la semana, con las columnas **Día**, **Horario** y
 **Estado**; no hay botón de añadir: un día se edita. **Horario** dice, por ejemplo, «10:00–14:00 ·
 17:00–20:00», «Abierto 24 horas», «Cerrado» o «Sin definir»; **Estado** dice «Abierto», «Cerrado» o «—»
-(sin definir); encima, **Columnas** y el cambio entre tabla y tarjetas. Las horas salen en el reloj del
+(sin definir); encima, **Columnas**. Las horas salen en el reloj del
 idioma (24 horas en español, AM/PM en inglés). La acción
 de fila **Editar** (o tocar la fila) abre «Editar horario — {día}» con: **Día**, **Cerrado**, **Abierto
 24 horas**, una línea por tramo (**Abre**, **Cierra** y **Quitar tramo**), **+ Añadir tramo**, la pista
@@ -122,7 +122,7 @@ de medianoche (22:00–02:00).» y **Guardar día**. Mientras nadie haya guardad
 encima de la tabla sale el aviso amarillo «Este es un horario por defecto que hemos puesto por ti.
 Comprueba que coincide con el de tu negocio: las citas fuera de él se rechazan.» con el botón **Sí,
 este es mi horario** (el botón, solo para quien puede cambiar el horario). En
-móvil la tabla se pinta como tarjetas.
+el móvil es la misma tabla, con el día y su estado; **Horario** se ve al abrir la fila con su flecha.
 
 ### Días especiales
 Aquí van las excepciones a tu semana. En «Días especiales» apuntas un día suelto, cerrado o con otro horario, como un
@@ -142,7 +142,8 @@ Dos tablas, una debajo de otra, cada una con su título.
   **Guardar**) y **Eliminar**.
 - **Cambios temporales**: columnas **Desde**, **Hasta**, **Motivo** y **Estado**; buscador «Buscar cambio
   temporal…», el embudo «Filtros de cambios temporales» con fechas, motivo y estado, y los mismos
-  controles. Cada tabla nombra su embudo y sus botones de vista, para no confundirlos con los de la otra.
+  controles. Cada tabla nombra su embudo, para no confundirlo con el de la otra. En el móvil, cada tabla enseña
+  la fecha y el nombre (o el motivo); lo demás se ve al abrir la fila con su flecha.
   **+** abre **Nuevo cambio temporal**: **Desde**, **Hasta**, **Motivo**, **Estado**, el editor de tramos y
   **Añadir cambio temporal**. Acciones de fila: **Editar** y **Eliminar**.
 - Eliminar pide confirmar: «Eliminar» · «Se eliminará «{nombre}». No se puede deshacer.» con

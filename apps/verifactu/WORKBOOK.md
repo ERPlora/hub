@@ -123,8 +123,8 @@ de huellas, el QR, la respuesta de la AEAT y, si aún no ha llegado, por qué es
 permiso, lo envías ya, lo subsanas o lo anulas.
 
 #### Detalle
-Menú **VeriFactu → Registros**. Título «Registros VeriFactu». Tabla de 50 en 50 (tabla o tarjetas; en el
-móvil, tarjetas con el número de factura como título) con «Seq», «Factura», «Fecha», «Tipo» (Alta /
+Menú **VeriFactu → Registros**. Título «Registros VeriFactu». Tabla de 50 en 50 (si no cabe, lo último en salir
+son el estado y el total, y lo que sale espera al abrir la fila) con «Factura», «Seq», «Fecha», «Tipo» (Alta /
 Anulación), «F.» (F1…R5), «Emisor», «Total», «Entorno» (Pruebas / Producción) y «Estado» (Pendiente,
 Enviado, Aceptado, Aceptado con errores, Rechazado, en una pastilla de color; junto a un alta rechazada o aceptada
 con errores, «Pendiente de subsanar» o «Subsanado», que abre el registro que la subsana: VERIFACTU-F24). Buscador

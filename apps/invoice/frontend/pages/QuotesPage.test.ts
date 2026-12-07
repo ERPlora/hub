@@ -5,7 +5,8 @@
 // Every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { liveTable } from '../__tests__/live-table';
@@ -15,6 +16,7 @@ import { plain } from '../lib/format';
 import type { QuoteRowOut } from '../operations/quotes';
 import QuotesPage from './QuotesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'invoice.quote.list';
 const QUOTE_PERMISSIONS = ['invoice.view_quote', 'invoice.add_quote'];
@@ -142,6 +144,25 @@ describe('QuotesPage', () => {
     expect(s.prop<Column[]>('columns').map((c) => c.label)).toEqual(['Número', 'Cliente', 'Total', 'Estado', 'Fecha', 'Válido hasta']);
     expect(s.wrapper.findAll('[data-testid="quote-list-status"]').map((pill) => pill.text())).toEqual(['Caducado', 'Aceptado']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar presupuestos…');
+  });
+});
+
+describe('QuotesPage: a narrower list', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('on a phone, keeps the total beside the number; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total']);
+    expect(Object.keys(await openRow(s.wrapper, 'PRE-2026-000002'))).toEqual(['Customer', 'Status', 'Date', 'Valid until']);
+  });
+
+  it('on a tablet, only «Valid until» waits under the row', async () => {
+    layOutTables(786);
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Customer', 'Total', 'Status', 'Date']);
   });
 });
 

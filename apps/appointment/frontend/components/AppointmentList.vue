@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The agenda's «List» (WORKBOOK «Agenda»; the old `ok-data-table`): Time, No., Customer, Service,
-// Professional and Status, «Search customer, service…», list or cards. Per row: Charge, Edit,
+// Professional and Status, «Search customer, service…». Per row: Charge, Edit,
 // Confirm, Start, Complete, No-show, Cancel, History and Delete — the one the row's state does not allow
 // is greyed out, never hidden (`lib/states.ts`, the server's rules); Delete exists only for who may
 // delete. The rows are the day's (or the week's) appointments, all of them: the page reads them live.
@@ -70,16 +70,18 @@ const when = (row: AppointmentRow): string => {
 const timeWidth = computed(() => (props.withDate ? '12rem' : props.withDay ? '9rem' : '6rem'));
 
 const columns = computed<DataTableColumn<AppointmentRow>[]>(() => [
-  { key: 'start', label: t('appointment.list.columns.time'), priority: 'high', width: timeWidth.value, format: (_, row) => when(row) },
-  { key: 'number', label: t('appointment.list.columns.number'), width: '11rem' },
-  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 'high', format: (_, row) => customerLabel(row, t) },
-  { key: 'service_names', label: t('appointment.list.columns.service') },
+  // The cell paints the time; this text names the appointment for its row actions.
+  { key: 'start', label: t('appointment.list.columns.time'), cell: 'when', minWidth: timeWidth.value, format: (_, row) => `${when(row)} · ${customerLabel(row, t)}` },
+  { key: 'number', label: t('appointment.list.columns.number'), priority: 6, minWidth: '11rem' },
+  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 2, format: (_, row) => customerLabel(row, t) },
+  { key: 'service_names', label: t('appointment.list.columns.service'), priority: 4 },
   {
     key: 'staff_name',
     label: t('appointment.list.columns.staff'),
+    priority: 5,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.list.unassigned')),
   },
-  { key: 'status', label: t('appointment.list.columns.status'), cell: 'status', width: '9rem' },
+  { key: 'status', label: t('appointment.list.columns.status'), priority: 3, cell: 'status', minWidth: '9rem' },
 ]);
 
 const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
@@ -105,9 +107,6 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     :page-size="100"
     :search-keys="['number', 'customer_name', 'service_names', 'staff_name']"
     :search-placeholder="$t('appointment.list.search')"
-    :views="['table', 'cards']"
-    :card-title="(row: AppointmentRow) => `${when(row)} · ${customerLabel(row, t)}`"
-    :card-icon="() => 'calendar-outline'"
     :entity-label="{ one: $t('appointment.list.entity.one'), many: $t('appointment.list.entity.many') }"
     :loading="loading"
     :error="error"
@@ -117,6 +116,9 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     @add="emit('add')"
     @retry="emit('retry')"
   >
+    <template #when="{ row }">
+      {{ when(row) }}
+    </template>
     <template #status="{ row }">
       <span class="appointment-status">
         <StatusPill

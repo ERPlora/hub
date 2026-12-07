@@ -19,6 +19,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { chargeByApi, cleanSales, stamp } from './sale-helpers';
 import { noHorizontalScroll, post, rowAction, settled } from './service-helpers';
 import { createRule, dropCountryRules } from './tax-helpers';
@@ -91,7 +92,7 @@ async function chargedCheck(context: BrowserContext, number: string, dishes: num
   return check.id;
 }
 
-/** The row (or card, on a phone) of check `id` in Tables → Sessions «Closed». */
+/** The row of check `id` in Tables → Sessions «Closed». */
 async function closedRow(page: Page, id: string): Promise<Locator> {
   await page.goto(`${A}/table/sessions`);
   await shown(page).locator('[data-testid=table-sessions-segment-closed]').click();
@@ -157,13 +158,18 @@ test(`table-business-currency a business in Poland reads Sessions, Details and S
 
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
+    // What was charged: in the row, or under it on a phone.
     const polish = await closedRow(page, run.polish);
-    await expect(polish, size.name).toContainText(CHARGED_IN_ZLOTY);
-    await expect(polish, size.name).not.toContainText('€');
+    await expectInOpenedRow(page, polish, async (opened) => {
+      await expect(opened.getByText(CHARGED_IN_ZLOTY), size.name).toBeVisible(ONE_LOOK);
+      await expect(opened.getByText('€'), size.name).toHaveCount(0, ONE_LOOK);
+    });
     // Charged in euros before the move: it stays in euros.
     const spanish = shown(page).locator(`[data-testid=table-sessions-row][data-id="${run.spanish}"]`);
-    await expect(spanish, size.name).toContainText(CHARGED_IN_EUROS);
-    await expect(spanish, size.name).not.toContainText('zł');
+    await expectInOpenedRow(page, spanish, async (opened) => {
+      await expect(opened.getByText(CHARGED_IN_EUROS), size.name).toBeVisible(ONE_LOOK);
+      await expect(opened.getByText('zł'), size.name).toHaveCount(0, ONE_LOOK);
+    });
     await settled(page);
     await noHorizontalScroll(page, size.name);
     await page.screenshot({ path: shot(`${KEY}-${size.name}`) });

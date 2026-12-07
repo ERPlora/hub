@@ -49,13 +49,13 @@ const seatsText = computed(() => {
 const access = (row: Person) => accessKeys(row.ways).map((key) => t(key)).join(' + ');
 
 const columns = computed<DataTableColumn<Person>[]>(() => [
-  { key: 'name', label: t('base.people.columns.person'), cell: 'person', width: 'minmax(12rem,2fr)' },
+  { key: 'name', label: t('base.people.columns.person'), cell: 'person' },
   ...(seesContact.value
-    ? [{ key: 'email', label: t('base.people.columns.email'), width: 'minmax(12rem,2fr)', format: (value: unknown) => (value as string) || '—' }]
+    ? [{ key: 'email', label: t('base.people.columns.email'), priority: 4, minWidth: '12rem', format: (value: unknown) => (value as string) || '—' }]
     : []),
-  { key: 'role', label: t('base.people.columns.role'), format: (_: unknown, row: Person) => t(roleKey(row.role)), width: '10rem' },
-  { key: 'access', label: t('base.people.columns.access'), cell: 'access', sortValue: access, width: '12rem' },
-  { key: 'entered', label: t('base.people.columns.status'), cell: 'status', width: '10rem' },
+  { key: 'role', label: t('base.people.columns.role'), priority: 2, format: (_: unknown, row: Person) => t(roleKey(row.role)), minWidth: '8rem' },
+  { key: 'access', label: t('base.people.columns.access'), priority: 3, cell: 'access', sortValue: access, minWidth: '12rem' },
+  { key: 'entered', label: t('base.people.columns.status'), priority: 1, cell: 'status', minWidth: '10rem' },
 ]);
 
 function open(row: Person): void {
@@ -116,9 +116,6 @@ function open(row: Person): void {
       :rows="rows"
       :page-size="20"
       :page-size-options="[]"
-      :views="['table', 'cards']"
-      :card-title="(row: Person) => row.name"
-      card-title-column="name"
       :search-keys="['name', 'email']"
       :search-placeholder="t('base.people.search')"
       :empty-message="t('base.people.empty')"
@@ -134,10 +131,7 @@ function open(row: Person): void {
             class="people-initials"
             aria-hidden="true"
           >{{ (row as Person).initials }}</span>
-          <span
-            class="people-name"
-            :title="(row as Person).name"
-          >{{ (row as Person).name }}</span>
+          <span class="people-name">{{ (row as Person).name }}</span>
           <StatusPill
             v-if="(row as Person).me"
             size="sm"
@@ -221,8 +215,6 @@ function open(row: Person): void {
 
 .people-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 </style>

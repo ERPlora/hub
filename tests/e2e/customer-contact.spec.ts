@@ -37,7 +37,7 @@ for (const viewport of FLOW_VIEWPORTS) {
       const row = rowNamed(page, 'customer-list', name);
       await expect(row).toBeVisible();
       if (viewport.width >= 1440) {
-        await expect(shown(page).locator('[role=columnheader]', { hasText: 'Email' })).toHaveCount(1);
+        await expect(shown(page).getByRole('columnheader', { name: 'Email' })).toHaveCount(1);
         await expect(row.getByText(email)).toBeVisible();
       }
       await capture(page, `customer-contact-list-${viewport.label}`);

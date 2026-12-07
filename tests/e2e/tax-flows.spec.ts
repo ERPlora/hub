@@ -96,11 +96,9 @@ test('TAX-F03: a component is read right under its root; Status reaches the deac
   await pickSelect(page, shown(page).locator('[data-testid=tax-rules-status]'), /^Deactivated$/);
   await expect(rows(page, 'rules')).toHaveCount(1);
   await expect(rows(page, 'rules').first()).toContainText('PT');
-  // On a phone, a card's actions are comfortable targets (44 px or more). Crossing to 390
-  // turns the table into cards: the table row's Restore is still on screen for a moment and is torn
-  // down while measured (its box comes back null), so the target is the card's own, once painted.
+  // On a phone, a row's actions are comfortable targets (44 px or more): the table gives up columns, never buttons.
   await page.setViewportSize({ width: 390, height: 844 });
-  const restore = shown(page).locator(`ion-card[data-testid=tax-rules-row] [data-testid=tax-rules-row-${old.id}-restore]`);
+  const restore = shown(page).locator(`[data-testid=tax-rules-row-${old.id}-restore]`);
   await expect(restore).toBeVisible();
   await expect
     .poll(async () => {
@@ -111,7 +109,7 @@ test('TAX-F03: a component is read right under its root; Status reaches the deac
 });
 
 // flow: TAX-F03
-test('TAX-F03: on a phone the end of the cards brings the rest and the footer counts every rule on screen', async ({ page, context }) => {
+test('TAX-F03: on a phone the end of the list brings the rest and the footer counts every rule on screen', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, A, '/tax/rules');
   const key = await freshCategory(context, 'f03_more');
@@ -299,7 +297,10 @@ test('TAX-F11: a Canary Islands rule is IGIC, and wins over the national one for
   await expect(dialog).toBeHidden();
   await searchFor(page, 'rules', key);
   await expect(rows(page, 'rules')).toHaveCount(2);
-  const canary = () => rows(page, 'rules').filter({ hasText: 'ES-CN' });
+  // By its id: on a phone its region waits under the row.
+  const canaryId = (await rulesOf(context, key)).find((rule) => rule.region_code === 'ES-CN')?.id;
+  const canary = () => shown(page).locator(`[data-testid=tax-rules-row][data-id="${canaryId}"]`);
+  await expect(canary()).toContainText('ES-CN');
   await expect(canary()).toContainText('IGIC');
   await threeShots(page, 'TAX-F11', canary);
   const there = await api<{ tax: number; tax_kind: string }>(

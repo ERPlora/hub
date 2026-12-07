@@ -66,11 +66,13 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<RoleOut>[]>(() => [
-  { key: 'name', label: t('staff.roles.columns.name'), sortable: true, priority: 'high', cell: 'name' },
+  { key: 'name', label: t('staff.roles.columns.name'), sortable: true, cell: 'name' },
   {
     key: 'description',
     label: t('staff.roles.columns.description'),
     sortable: true,
+    priority: 2,
+    minWidth: '14rem',
     format: (_, row) => row.description.trim() || '—',
   },
   {
@@ -78,6 +80,8 @@ const columns = computed<DataTableColumn<RoleOut>[]>(() => [
     label: t('staff.roles.columns.members'),
     sortable: true,
     align: 'right',
+    priority: 1,
+    minWidth: '6rem',
     format: (_, row) => String(row.member_count),
     filter: { type: 'range', keys: ['member_count_min', 'member_count_max'], min: 0, step: 1 },
   },
@@ -113,7 +117,6 @@ function openForm(role: RoleOut | null): void {
       fill
       server-side
       searchable
-      filterable
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -121,9 +124,6 @@ function openForm(role: RoleOut | null): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: RoleOut) => row.name"
-      :card-icon="() => 'shield-outline'"
       :entity-label="{ one: $t('staff.roles.entity.one'), many: $t('staff.roles.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? error?.message : undefined"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Menus (WORKBOOK «Pantallas · Menús»; COMBO-F01 to F04): the live `combo.combo.list` in a server-side
 // DataTable — Name, Closed price (in the business's currency), How it is sold, On sale, Order —, «Search a menu…», filters by name,
-// how it is sold and on sale, by order then name, 50 a page, table or cards. With the right to manage,
+// how it is sold and on sale, by order then name, 50 a page. With the right to manage,
 // «+» opens «New menu» and each row «Edit details» and «Withdraw» (after its confirmation); the new or
 // changed row arrives through the stream. Tapping a row opens the menu's builder.
 import {
@@ -17,7 +17,6 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import MenuFormModal from '../components/MenuFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLiveList } from '../composables/useLiveList';
@@ -59,14 +58,28 @@ const yesNo = computed(() => [
 ]);
 
 const columns = computed<DataTableColumn<ComboOut>[]>(() => [
-  // COMBO-F14: the menu's photo thumbnail before its name (its initials without one), in the list and on the cards.
-  { key: 'photo', label: t('combo.menus.photo'), sortable: false, cell: 'photo', width: '4rem' },
-  { key: 'name', label: t('combo.menus.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
-  { key: 'price', label: t('combo.menus.columns.price'), sortable: true, align: 'right', format: (_, row) => formatMoney(row.price, locale.value, money.value) },
+  {
+    key: 'name',
+    label: t('combo.menus.columns.name'),
+    sortable: true,
+    identity: { icon: () => 'ion:layers-outline', image: (row) => row.image_url },
+    filter: { type: 'text' },
+  },
+  {
+    key: 'price',
+    label: t('combo.menus.columns.price'),
+    sortable: true,
+    priority: 1,
+    align: 'right',
+    minWidth: '9rem',
+    format: (_, row) => formatMoney(row.price, locale.value, money.value),
+  },
   {
     key: 'supply_kind',
     label: t('combo.menus.columns.supply'),
     sortable: true,
+    priority: 3,
+    minWidth: '8.5rem',
     format: (_, row) => t(`combo.supply.${row.supply_kind}`),
     filter: {
       type: 'select',
@@ -80,10 +93,12 @@ const columns = computed<DataTableColumn<ComboOut>[]>(() => [
     key: 'is_active',
     label: t('combo.menus.columns.active'),
     sortable: true,
+    priority: 2,
+    minWidth: '6rem',
     format: (_, row) => (row.is_active ? t('combo.yes') : t('combo.no')),
     filter: { type: 'select', options: yesNo.value },
   },
-  { key: 'sort_order', label: t('combo.menus.columns.order'), sortable: true, align: 'right', priority: 'low', format: (_, row) => String(row.sort_order) },
+  { key: 'sort_order', label: t('combo.menus.columns.order'), sortable: true, align: 'right', priority: 4, format: (_, row) => String(row.sort_order) },
 ]);
 
 const actions = computed<DataTableAction<ComboOut>[]>(() =>
@@ -157,9 +172,6 @@ function onRowClick(row: ComboOut): void {
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: ComboOut) => row.name"
-      :card-icon="() => 'layers-outline'"
       :entity-label="{ one: $t('combo.menus.entity.one'), many: $t('combo.menus.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('combo.menus.loadError') : undefined"
@@ -178,14 +190,6 @@ function onRowClick(row: ComboOut): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #photo="{ row }">
-        <ItemImage
-          class="combo-menu-photo"
-          :data-testid="`combo-menu-photo-${row.id}`"
-          :src="row.image_url"
-          :name="row.name"
-        />
-      </template>
       <template #empty>
         <EmptyState
           data-testid="combo-menus-empty"
@@ -216,11 +220,3 @@ function onRowClick(row: ComboOut): void {
   </AppPage>
 </template>
 
-<style scoped>
-.combo-menu-photo {
-  width: 40px;
-  height: 40px;
-  font-size: 0.85rem;
-  border-radius: 8px;
-}
-</style>

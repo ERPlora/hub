@@ -25,6 +25,7 @@ import {
   signedIn,
   snap,
 } from './cart-checkout-helpers';
+import { expectRowShows, openedRow } from './opened-row';
 import { offersRowAction, rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
@@ -57,8 +58,8 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         firstId = psql(`select id from cart_checkout_cart where session_token = '${first}'`);
         const row = rowOf(page, 'cart-checkout-carts', firstId);
         await expect(row).toContainText('ana@example.com');
-        await expect(row).toContainText('Active');
-        await expect(row).toContainText('€0.00');
+        await expectRowShows(page, 'cart-checkout-carts', firstId, 'Active');
+        await expectRowShows(page, 'cart-checkout-carts', firstId, '€0.00');
         expect(psql(`select currency || ' ' || total_amount from cart_checkout_cart where id = '${firstId}'`)).toBe('EUR 0');
 
         // The same session again: refused under Session, with what was typed kept. «Cancel» then asks before losing it
@@ -82,9 +83,9 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await post(context, '/cart_checkout/items', { session_token: second, product_ref: 'p-2', product_name: 'Peine', quantity: '0.5', unit_price: 300 }, 201);
         const row = rowOf(page, 'cart-checkout-carts', secondId);
         await expect(row).toContainText('bea@example.com');
-        await expect(row).toContainText('2.5');
+        await expectRowShows(page, 'cart-checkout-carts', secondId, '2.5');
         // Four-digit totals are grouped.
-        await expect(row).toContainText('€1,236.06');
+        await expectRowShows(page, 'cart-checkout-carts', secondId, '€1,236.06');
 
         // A piece of the first one's code finds only it.
         const search = view.locator('[data-testid=cart-checkout-carts-search] input');
@@ -128,8 +129,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       const soon = code(`soon-${width}`);
       await test.step('CART_CHECKOUT-F07 a cart past its expiry reads Expired, and expiring stores it', async () => {
         const cart = await post<Cart>(context, '/cart_checkout/carts', { session_token: soon, expires_at: new Date(Date.now() + 4000).toISOString() }, 201);
-        const row = rowOf(page, 'cart-checkout-carts', cart.id);
-        await expect(row).toContainText('Active');
+        await expectRowShows(page, 'cart-checkout-carts', cart.id, 'Active');
         await expect.poll(() => psql(`select expires_at < now() from cart_checkout_cart where id = '${cart.id}'`), { timeout: 15_000 }).toBe('t');
         // Read again, it is Expired before anybody stores it.
         expect((await get<Cart>(context, `/cart_checkout/carts/detail?session_token=${soon}`)).status).toBe('expired');
@@ -137,15 +137,14 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         // The order the assistant, the API and the worker's task give: it is stored, and the open list hears it.
         expect((await post<{ expired: number }>(context, '/cart_checkout/carts/cleanup_expired', {})).expired).toBeGreaterThanOrEqual(1);
         expect(cartStatus(cart.id)).toBe('expired');
-        await expect(row).toContainText('Expired');
+        await expectRowShows(page, 'cart-checkout-carts', cart.id, 'Expired');
         await expect.poll(() => offersRowAction(page, 'cart-checkout-carts', cart.id, 'abandon')).toBe(false);
         await snap(page, 'CART_CHECKOUT-F07', width);
       });
 
       await test.step('CART_CHECKOUT-F05 abandon an active cart: it stays, Abandoned, with its lines', async () => {
         await rowAction(page, 'cart-checkout-carts', firstId, 'abandon');
-        const row = rowOf(page, 'cart-checkout-carts', firstId);
-        await expect(row).toContainText('Abandoned');
+        await expectRowShows(page, 'cart-checkout-carts', firstId, 'Abandoned');
         expect(cartStatus(firstId)).toBe('abandoned');
         await expect.poll(() => offersRowAction(page, 'cart-checkout-carts', firstId, 'abandon')).toBe(false);
         await snap(page, 'CART_CHECKOUT-F05', width);
@@ -184,10 +183,10 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await expect(paidRow).toContainText(paid.order_number);
         // The number tells one order from the next: it is never cut («OS-20261021-00…» twice).
         expect(await hidden(paidRow, paid.order_number), `${paid.order_number} at ${width}`).toBeLessThanOrEqual(0);
-        await expect(paidRow).toContainText('Initiated');
-        await expect(paidRow).toContainText('€25.00');
+        await expectRowShows(page, 'cart-checkout-orders', paid.id, 'Initiated');
+        await expectRowShows(page, 'cart-checkout-orders', paid.id, '€25.00');
         await rowAction(page, 'cart-checkout-orders', paid.id, 'pay');
-        await expect(paidRow).toContainText('Paid');
+        await expectRowShows(page, 'cart-checkout-orders', paid.id, 'Paid');
         expect(psql(`select status || ' ' || (paid_at is not null) from cart_checkout_order where id = '${paid.id}'`)).toBe('paid true');
         await expect.poll(() => offersRowAction(page, 'cart-checkout-orders', paid.id, 'pay')).toBe(false);
         await snap(page, 'CART_CHECKOUT-F09', width);
@@ -195,11 +194,11 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
 
       await test.step('CART_CHECKOUT-F11 complete a paid order: its cart becomes Converted', async () => {
         await rowAction(page, 'cart-checkout-orders', paid.id, 'complete');
-        await expect(paidRow).toContainText('Completed');
+        await expectRowShows(page, 'cart-checkout-orders', paid.id, 'Completed');
         expect(psql(`select o.status || ' ' || c.status from cart_checkout_order o join cart_checkout_cart c on c.id = o.cart_id where o.id = '${paid.id}'`)).toBe(
           'completed converted',
         );
-        await expect(page.locator(`[data-testid^=cart-checkout-orders-row-${paid.id}-]:not([data-testid$=-menu])`)).toHaveCount(0);
+        await expect(page.locator(`[data-testid^=cart-checkout-orders-row-${paid.id}-]:not([data-testid$=-menu], [data-testid$=-expand])`)).toHaveCount(0);
         await snap(page, 'CART_CHECKOUT-F11', width);
       });
 
@@ -212,9 +211,9 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await snap(page, 'CART_CHECKOUT-F10-form', width);
         await submit.click();
         const failedRow = rowOf(page, 'cart-checkout-orders', failed.id);
-        await expect(failedRow).toContainText('Failed');
-        await expect(failedRow).toContainText('Reason: Card declined');
-        expect(await hidden(failedRow, 'Reason: Card declined'), `the reason at ${width}`).toBeLessThanOrEqual(0);
+        await expectRowShows(page, 'cart-checkout-orders', failed.id, 'Failed');
+        await expectRowShows(page, 'cart-checkout-orders', failed.id, 'Reason: Card declined');
+        expect(await hidden(await openedRow(page, failedRow), 'Reason: Card declined'), `the reason at ${width}`).toBeLessThanOrEqual(0);
         await snap(page, 'CART_CHECKOUT-F10', width);
         expect(psql(`select status || ' ' || failure_reason from cart_checkout_order where id = '${failed.id}'`)).toBe('failed Card declined');
         // The order's cart stays as it was.

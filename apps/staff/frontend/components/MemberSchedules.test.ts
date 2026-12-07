@@ -4,7 +4,7 @@
 // («New»), a row or «Edit» («Edit · {name}»), «Activate / deactivate» at once, and «Delete» after
 // «Delete the schedule "{name}"? …». A refused action is said above the table.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -12,6 +12,7 @@ import type { ScheduleOut } from '../operations/schedules';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
 import MemberSchedules from './MemberSchedules.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'staff.schedule.list';
 const schedule = (id: string, over: Partial<ScheduleOut> = {}): ScheduleOut => ({
@@ -36,7 +37,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="staff-schedules-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   async function action(id: string, actionId: string) {
     await pressRowAction(m.wrapper, id, actionId);
     await settle();
@@ -50,7 +51,7 @@ describe('MemberSchedules', () => {
     expect(s.params(OP)).toEqual([{ member_id: 'm1', limit: 100 }]);
     expect(s.find('staff-schedules-loading').exists()).toBe(true);
     await s.show(page(ROWS, 2, 100));
-    expect(s.table().props()).toMatchObject({ testid: 'staff-schedules', views: ['table', 'cards'] });
+    expect(s.prop('testid')).toBe('staff-schedules');
   });
 
   it('paints Schedule, Default, From, To, Active and Hours', async () => {
@@ -66,6 +67,17 @@ describe('MemberSchedules', () => {
     ]);
     expect(s.cells(0).slice(0, 6)).toEqual(['Regular schedule', 'Yes', '—', '—', 'Yes', 'Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 10:00 AM–4:00 PM']);
     expect(s.cells(1).slice(0, 6)).toEqual(['Summer', '—', '06/01/2026', '09/15/2026', 'No', '—']);
+  });
+
+  it('on a phone, the schedule and whether it is active, with or without row buttons; the rest waits under the row', async () => {
+    layOutPhone();
+    const manager = await setup();
+    await manager.show(page(ROWS, 2, 100));
+    expect(columnHeaders(manager.wrapper)).toEqual(['Schedule', 'Active']);
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page(ROWS, 2, 100));
+    expect(columnHeaders(s.wrapper)).toEqual(['Schedule', 'Active']);
+    expect(await openRow(s.wrapper, 's2')).toEqual({ Default: '—', From: '06/01/2026', To: '09/15/2026', Hours: '—' });
   });
 
   it('paints each run of days of Hours in a box of its own, never cut with «…»: beside each other while they fit, one under the other when they do not', async () => {

@@ -3,7 +3,8 @@
 // «Search category…», by order and name. «New category» (whoever may add) and a row (whoever may edit)
 // open the form; Delete asks first, saying how many services will be left without a category.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import type { CategoryOut } from '../operations/categories';
@@ -11,8 +12,10 @@ import { EMPLOYEE, flush, MANAGER, type MountOptions, mountService, page } from 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoriesPage from './CategoriesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'service.category.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const category = (id: string, over: Partial<CategoryOut> = {}): CategoryOut => ({
   id,
   name: 'Hair',
@@ -35,7 +38,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="service-categories-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   return { ...m, table, prop, rows, cells, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -52,8 +55,20 @@ describe('CategoriesPage', () => {
       ['sort_order', 'Order'],
       ['service_count', 'Services'],
     ]);
-    expect(s.cells(0).slice(0, 4)).toEqual(['Hair', '—', '1', '3']);
-    expect(s.cells(1).slice(0, 4)).toEqual(['Colour', 'Hair', '2', '0']);
+    expect(s.cells(0)).toEqual(['Hair', '—', '1', '3']);
+    expect(s.cells(1)).toEqual(['Colour', 'Hair', '2', '0']);
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the name and how many services it has; the parent and the order wait under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Services']);
+      expect(await openRow(s.wrapper, 'c2')).toEqual({ 'Parent category': 'Hair', Order: '2' });
+    });
   });
 
   it('searches and sorts on the server; none at all says «No categories.»', async () => {

@@ -53,13 +53,16 @@ const columns = computed(() => [
     label: t('base.activity.columns.date'),
     format: (value: unknown) => formatDateTime(value as string, locale.value),
     // The widest date and time the format prints («May 30, 2028, 10:44 AM», 158 px) whole, with room to spare.
-    width: 'minmax(10.5rem, 1fr)',
+    minWidth: '10.5rem',
   },
-  { key: 'number', label: t('base.activity.columns.sale') },
-  { key: 'customer_name', label: t('base.activity.columns.customer') },
+  // A sale's number is «20261022-0001»: whole, as the date.
+  { key: 'number', label: t('base.activity.columns.sale'), priority: 3, minWidth: '8.5rem' },
+  { key: 'customer_name', label: t('base.activity.columns.customer'), priority: 4, minWidth: '8rem' },
   {
     key: 'payment_method_name',
     label: t('base.activity.columns.method'),
+    priority: 5,
+    minWidth: '7rem',
     // A sale paid with several methods is found by any of them.
     filter: { type: 'select' as const, key: 'payment_methods', options: methods.value.map((name) => ({ value: name, label: name })) },
   },
@@ -67,11 +70,14 @@ const columns = computed(() => [
     key: 'total',
     label: t('base.activity.columns.amount'),
     align: 'right' as const,
+    priority: 1,
     format: (value: unknown) => formatValue(value, 'currency', locale.value, money.value),
   },
   {
     key: 'status',
     label: t('base.activity.columns.status'),
+    priority: 2,
+    minWidth: '7rem',
     cell: 'status',
     filter: {
       type: 'select' as const,
@@ -106,13 +112,11 @@ const columns = computed(() => [
       testid="home-activity"
       fill
       searchable
-      filterable
       column-picker
       :search-keys="['number', 'customer_name', 'payment_method_name']"
       :search-placeholder="$t('base.activity.search')"
       :page-size="PAGE_SIZES[0]"
       :page-size-options="PAGE_SIZES"
-      :views="['table', 'cards']"
       :rows="rows"
       :columns="columns"
       :loading="loading"
