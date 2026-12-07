@@ -5,24 +5,26 @@
 // screen as CSV. Every state of the screen: loading, empty, error, reconnecting, Time clock off by shift, the app off and
 // a session without the permission.
 import { DataTable, EmptyState, StatCard } from '@erplora/ui/components';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { BYE, errorFrame, flush, itPaintsTheTabsItsSessionOpens, words } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { BYE, errorFrame, flush, itPaintsTheTabsItsSessionOpens } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { EMPLOYEE, MANAGER, MANAGER_TABS, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
 import PayoutModal from '../components/PayoutModal.vue';
 import TipFigures from '../components/TipFigures.vue';
 import type { ReportOut, ReportRowOut } from '../operations';
 import type { PendingOut } from '../operations/pools';
 import ReportPage from './ReportPage.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const download = vi.hoisted(() => ({ saveCsv: vi.fn(async () => true) }));
 vi.mock('../../../../base/frontend/lib/download', () => download);
 
 const OP = 'tip.report.get';
 const DUE_OP = 'tip.payout.due';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const TODAY = { date_from: '2026-11-25', date_to: '2026-11-25' };
 
 const line = (member: string | null, fields: Partial<ReportRowOut> = {}): ReportRowOut => ({
@@ -64,7 +66,7 @@ async function setup(locale: 'en' | 'es' = 'en', session = MANAGER) {
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  const cells = (i: number) => m.wrapper.findAll('[data-testid="tip-report-row"]')[i].findAll('[role="cell"]').map((cell) => words(cell.element));
+  const cells = (i: number) => rowCells(m.wrapper, m.wrapper.findAll('[data-testid="tip-report-row"]')[i].attributes('data-id') ?? '');
   const figures = () => m.wrapper.findComponent(TipFigures).props('figures');
   const due = () => m.wrapper.findComponent(StatCard as unknown as Component).props() as Record<string, unknown>;
   const show = (report: ReportOut) => m.result(OP, report);
@@ -105,7 +107,27 @@ describe('ReportPage: the report', () => {
     expect(s.prop<Array<{ label: string }>>('columns').map((column) => column.label)).toEqual(['Person', 'Tips', 'By card', 'In cash', 'Other ways', 'Total']);
     expect(s.cells(0)).toEqual(['Bea Gil', '3', '€10.00', '€2.50', '€0.00', '€12.50']);
     expect(s.cells(1).slice(0, 2)).toEqual(['Unassigned', '1']);
-    expect(s.table().props()).toMatchObject({ views: ['table', 'cards'], testid: 'tip-report' });
+    expect(s.table().props()).toMatchObject({ testid: 'tip-report' });
+  });
+
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the person, how many tips and the total; how they were paid waits under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(BY_PERSON);
+      expect(columnHeaders(s.wrapper)).toEqual(['Person', 'Tips', 'Total']);
+      expect(await openRow(s.wrapper, 'Bea')).toEqual({ 'By card': '€10.00', 'In cash': '€2.50', 'Other ways': '€0.00' });
+    });
+
+    it('by shift, the working day waits under the row too', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.choose('tip-report-by', 'shift');
+      await s.show(BY_SHIFT);
+      expect(columnHeaders(s.wrapper)).toEqual(['Person', 'Tips', 'Total']);
+    });
   });
 
   it('by shift, a line per working day with its clock-in and clock-out, those outside every day named so', async () => {
@@ -219,9 +241,8 @@ describe('ReportPage: To pay', () => {
     await s.result(DUE_OP, DUE);
     expect([s.due().label, s.due().value, s.due().loading]).toEqual(['Pending payout', '€2.60', false]);
     expect(s.prop<Array<{ label: string }>>('columns').map((column) => column.label)).toEqual(['Person', 'Paid', 'Pending']);
-    // The last cell holds the row's actions: «Pay», an icon with no words.
-    expect(s.cells(0)).toEqual(['Ana Gil', '€1.00', '€2.60', '']);
-    expect(s.cells(1)).toEqual(['Bea Gil', '€10.00', '-€3.00', '']);
+    expect(s.cells(0)).toEqual(['Ana Gil', '€1.00', '€2.60']);
+    expect(s.cells(1)).toEqual(['Bea Gil', '€10.00', '-€3.00']);
     expect(s.prop('loading')).toBe(false);
   });
 
@@ -277,7 +298,7 @@ describe('ReportPage: To pay', () => {
     await s.result(DUE_OP, DUE);
     expect(s.due().label).toBe('Pendiente de pagar');
     expect(s.prop<Array<{ label: string }>>('columns').map((column) => column.label)).toEqual(['Persona', 'Pagado', 'Pendiente']);
-    expect(s.cells(0)).toEqual(['Ana Gil', '1,00 €', '2,60 €', '']);
+    expect(s.cells(0)).toEqual(['Ana Gil', '1,00 €', '2,60 €']);
     expect(s.prop<Array<{ label: string }>>('actions').map((action) => action.label)).toEqual(['Pagar']);
   });
 });

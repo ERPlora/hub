@@ -12,7 +12,7 @@ describe('guestContact', () => {
   it('gives whoever sees the phone its column: painted as Customers does, filtered by the server, never sorted', () => {
     const columns = phoneColumns<typeof row>(true, 'Phone');
     expect(columns.map(({ key, label, sortable, priority, filter }) => ({ key, label, sortable, priority, filter }))).toEqual([
-      { key: 'guest_phone', label: 'Phone', sortable: undefined, priority: 'low', filter: { type: 'text' } },
+      { key: 'guest_phone', label: 'Phone', sortable: undefined, priority: 20, filter: { type: 'text' } },
     ]);
     expect(columns[0].format?.(row.guest_phone, row)).toBe('+34 600 111 222');
   });

@@ -26,6 +26,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanUp as cleanUpCards, inputOf } from './customer-helpers';
 import { noHorizontalScroll, settled } from './service-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import {
   BUSINESS_PHONE,
   cleanUp,
@@ -116,8 +117,10 @@ test('WHATSAPP_INBOX-F03, F08, F34, F38, F32 and F02: what Meta says reaches the
   await expect(rowOf(page, phone)).toContainText(name);
   await expect(rowOf(page, phone).locator('[data-testid=whatsapp-inbox-unread]')).toHaveText('1');
   await metaHandsOver(page.request, first);
+  // By its id at every width: on a phone the number waits under the row.
+  const conversation = shown(page).locator(`[data-testid=whatsapp-inbox-row][data-id="${await rowOf(page, phone).getAttribute('data-id')}"]`);
   await shots(page, 'F03', async (p) => {
-    await expect(rowOf(p, phone).locator('[data-testid=whatsapp-inbox-unread]')).toHaveText('1');
+    await expectInOpenedRow(p, conversation, (opened) => expect(opened.locator('[data-testid=whatsapp-inbox-unread]').first()).toHaveText('1', ONE_LOOK));
   });
   await rowOf(page, phone).click();
   await expect(bubbles(page, 'inbound')).toHaveCount(1);

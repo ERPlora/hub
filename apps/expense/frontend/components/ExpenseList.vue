@@ -77,21 +77,21 @@ watch(() => route.query, () => {
 });
 
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
-  { key: 'registry', label: t('expense.list.registry'), cell: 'registry', width: 'minmax(4.5rem, 1fr)' },
   {
     key: 'supplier_name', label: t('expense.list.supplier'), format: (_value, row) => row.supplier_name || row.file_name,
-    identity: { icon: () => 'ion:receipt-outline' }, priority: 'high', width: 'minmax(12rem, 1.4fr)',
+    identity: { icon: () => 'ion:receipt-outline' },
   },
-  { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 'low', width: 'minmax(7rem, 1fr)' },
-  { key: 'issue_date', label: t('expense.list.date'), cell: 'date', width: 'minmax(4.5rem, 1fr)' },
-  { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 'low', width: 'minmax(4.5rem, 1fr)' },
-  { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 'low', width: 'minmax(4.5rem, 1fr)' },
-  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', width: 'minmax(5.5rem, 1fr)' },
+  { key: 'registry', label: t('expense.list.registry'), cell: 'registry', priority: 5, minWidth: '4.5rem' },
+  { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 6, minWidth: '7rem' },
+  { key: 'issue_date', label: t('expense.list.date'), cell: 'date', priority: 3, minWidth: '4.5rem' },
+  { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 7, minWidth: '4.5rem' },
+  { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 8, minWidth: '4.5rem' },
+  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', priority: 1, minWidth: '5.5rem' },
   {
-    key: 'status', label: t('expense.list.status'), cell: 'status', width: 'minmax(6.5rem, 1fr)',
+    key: 'status', label: t('expense.list.status'), cell: 'status', priority: 2, minWidth: '6.5rem',
     filter: { type: 'select', options: ['reading', 'to_review', 'confirmed'].map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
   },
-  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, width: 'minmax(6rem, 1fr)' },
+  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, priority: 4, minWidth: '6rem' },
 ]);
 
 const filterFields = computed<DataTableFilterField[]>(() => [
@@ -198,7 +198,6 @@ async function send(files: File[]): Promise<void> {
         testid="expense-table"
         server-side
         searchable
-        filterable
         row-clickable
         :filters="filters"
         :filter-fields="filterFields"
@@ -207,7 +206,6 @@ async function send(files: File[]): Promise<void> {
         :page="page"
         :page-size="pageSize"
         :max-window="PAGE_MAX"
-        :views="['table', 'cards']"
         :loading="!result && liveStatus === 'loading'"
         :error="liveStatus === 'error' ? error?.message : undefined"
         :columns="columns"

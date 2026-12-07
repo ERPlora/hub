@@ -47,14 +47,16 @@ list.followResult(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<GroupRow>[]>(() => [
-  { key: 'name', label: t('customer.groups.columns.name'), sortable: true, priority: 'high' },
-  { key: 'description', label: t('customer.groups.columns.description'), sortable: true, priority: 'low' },
-  { key: 'customer_count', label: t('customer.groups.columns.customers'), sortable: true, align: 'right' },
-  { key: 'sort_order', label: t('customer.groups.columns.order'), sortable: true, align: 'right', priority: 'low' },
+  { key: 'name', label: t('customer.groups.columns.name'), sortable: true },
+  { key: 'description', label: t('customer.groups.columns.description'), sortable: true, priority: 3, minWidth: '14rem' },
+  { key: 'customer_count', label: t('customer.groups.columns.customers'), sortable: true, align: 'right', priority: 1, minWidth: '6.25rem' },
+  { key: 'sort_order', label: t('customer.groups.columns.order'), sortable: true, align: 'right', priority: 4, minWidth: '4.5rem' },
   {
     key: 'is_active',
     label: t('customer.groups.columns.active'),
     sortable: true,
+    priority: 2,
+    minWidth: '4.75rem',
     cell: 'active',
     filter: {
       type: 'select',
@@ -120,7 +122,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       fill
       server-side
       searchable
-      filterable
       :row-clickable="canConfigure"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -128,10 +129,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       :page-size="list.pageSize.value"
       :sort="list.sort.value"
       :sort-dir="list.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: GroupRow) => row.name"
-      card-title-column="name"
-      :card-icon="() => 'ion:people-outline'"
       :entity-label="{ one: $t('customer.groups.entity.one'), many: $t('customer.groups.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"

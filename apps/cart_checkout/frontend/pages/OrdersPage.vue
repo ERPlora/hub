@@ -3,7 +3,7 @@
 // `cart_checkout.order.list` in a server-side DataTable with the old table's Order, Email, Status, Payment
 // and Total (in the order's own currency), «Search order or email…», filters per column behind the toolbar's
 // funnel (as the old one; the total typed in the business's currency, its country's: flow
-// cart-checkout-business-currency), newest first, 50 a page, list or cards. Each row offers the step it can take —
+// cart-checkout-business-currency), newest first, 50 a page. Each row offers the step it can take —
 // «Mark paid», «Complete», «Fail» (asks for the reason) —, only to whoever may; a refusal shows above the
 // table. No «add»: an order is born from a cart (CART_CHECKOUT-F08). «Paid» is a mark: nothing here charges
 // or is fiscal.
@@ -91,16 +91,18 @@ const columns = computed<DataTableColumn<OrderOut>[]>(() => [
     key: 'order_number',
     label: t('cart_checkout.orders.columns.order'),
     sortable: true,
-    priority: 'high',
     // A whole «OS-AAAAMMDD-NNNN» at any width: cut, two orders of a day read the same.
-    width: 'minmax(10.5rem, 1fr)',
+    minWidth: '10.5rem',
     filter: { type: 'text' },
   },
-  { key: 'customer_email', label: t('cart_checkout.orders.columns.email'), sortable: true, filter: { type: 'text' } },
+  // «ana.garcia@example.com» whole: a longer address is cut with «…».
+  { key: 'customer_email', label: t('cart_checkout.orders.columns.email'), sortable: true, priority: 3, minWidth: '13rem', filter: { type: 'text' } },
   {
     key: 'status',
     label: t('cart_checkout.orders.columns.status'),
     sortable: true,
+    priority: 1,
+    minWidth: '7rem',
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`cart_checkout.orderStatus.${value}`) })) },
   },
@@ -108,6 +110,7 @@ const columns = computed<DataTableColumn<OrderOut>[]>(() => [
     key: 'payment_method',
     label: t('cart_checkout.orders.columns.payment'),
     sortable: true,
+    priority: 4,
     format: (_, row) => row.payment_method || '—',
     filter: { type: 'text' },
   },
@@ -115,7 +118,9 @@ const columns = computed<DataTableColumn<OrderOut>[]>(() => [
     key: 'total_amount',
     label: t('cart_checkout.orders.columns.total'),
     sortable: true,
+    priority: 2,
     align: 'right',
+    minWidth: '6rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value, recordMoney(row)),
     // Typed as an amount: a text box with the decimal keyboard, so «1.250,50» can be pasted.
     filter: { type: 'range', amount: true },
@@ -208,7 +213,6 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
@@ -217,9 +221,6 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: OrderOut) => row.order_number"
-      :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('cart_checkout.orders.entity.one'), many: $t('cart_checkout.orders.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('cart_checkout.orders.loadError') : undefined"

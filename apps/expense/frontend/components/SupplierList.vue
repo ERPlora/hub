@@ -77,7 +77,6 @@ async function submit(): Promise<void> {
       :page-size="50"
       :columns="columns"
       :actions="actions"
-      :views="['table', 'cards']"
       :row-clickable="canManage"
       :loading="!data && status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"

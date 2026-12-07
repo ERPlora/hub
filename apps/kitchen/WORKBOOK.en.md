@@ -150,14 +150,14 @@ recall it, serve it, reprint it or cancel it; tapping it shows its detail. "New 
 does not go through the till.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0850c369b629 -->
+<!-- from WORKBOOK.md sha256:1f731a1b9aa5 -->
 Menu **Kitchen → Tickets**. Table of all the tickets, newest first, 50 per page (another size is chosen
 at the bottom):
-Ticket (full number `YYYYMMDD-NNNN`), Destination (the label), Type, Priority, Status, Dishes (in words:
+Ticket (the short number and the destination: "#0013 Table 9"), Type, Priority, Status, Dishes (in words:
 "2 dishes"), Total (in the business's currency, its country's) and Sent; search box "Search ticket or destination…" (by number and label), filters by Type, Priority and Status
-(each one a list with its words: "Dine in", "Rush", "To prepare"…), and table or card view. The card's
-title is the short number and the destination ("#0013 Table 9"), the status goes in its tag and, below,
-every other datum has its column's icon in front, without repeating the destination. Actions per
+(each one a list with its words: "Dine in", "Rush", "To prepare"…). On a narrow screen it is the same table: the
+ticket and its actions stay, the other columns leave one at a time (the type first; the status and the time it was
+sent last) and show when the row is opened with its arrow. Actions per
 row, icon only: "Fire", "Ready", "Served", "Recall" and "Cancel" (in the "⋮" menu, with confirmation and an
 optional reason); only the ones the profile can do show up, and the ones the state does not allow are
 hidden. Tapping a row opens its detail: the dishes with the customer's allergy, their menu, their modifiers, their
@@ -174,15 +174,15 @@ products to it. Below, the routing says which products and categories go to each
 shows under "No station" and prints on the kitchen printer.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c11404725295 -->
+<!-- from WORKBOOK.md sha256:5d9f9ece0057 -->
 Menu **Kitchen → Stations**. Table: Station (with its colour), Destination ("Screen and paper", "Screen
 only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was chosen, the specific
 printer), In progress (dishes to cook at that station) and Active ("Yes"/"No"); search box "Search
 station…". "Add station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function,
 Printer "(optional)" and Active. Per row: "Edit" (also by tapping the row), "Route" (the routing panel
 with that station chosen) and "Delete", which asks "Delete «<name>»?". Below, the "Product/category
-routing → station" panel: the list of what goes to each station (Product or Category, its name, the
-station) with "Remove" per row, and "Route" opens the panel to choose the station and a product or a
+routing → station" panel: the list of what goes to each station (its name, whether it is a Product or a
+Category, and the station) with "Remove" per row, and "Route" opens the panel to choose the station and a product or a
 category of the catalogue ("Save routing"). Empty: "No stations." and "Nothing routed yet: everything goes
 to «No station».". Loading: the skeleton. Error: the table's, with retry; each rejection inside its form or
 its dialog. The actions only show to whoever can manage stations (manager, administrator, owner).

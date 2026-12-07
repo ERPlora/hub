@@ -115,7 +115,8 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
   respuesta** y **Recibidas desde** (un día), y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
   fila (o **Abrir**) abre la conversación.
 
-En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada.
+En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada. La lista es
+la misma tabla y deja a la vista el contacto y la hora del último correo; lo demás sale al abrir la fila con su flecha.
 
 Arriba, **Escribir un correo**, para quien puede contestar en alguna cuenta.
 

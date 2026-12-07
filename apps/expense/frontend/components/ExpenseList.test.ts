@@ -1,7 +1,9 @@
 import { DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { columnHeaders, openRow, resize } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import { expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
 import { ACCOUNTANT, errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
@@ -28,23 +30,18 @@ describe('ExpenseList', () => {
     expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('December 2026');
     expect(s.params('expense.balance.summary')).toEqual([]);
     expect(s.wrapper.find('[data-testid="expense-stats"]').exists()).toBe(false);
-    expect(s.props()).toMatchObject({ serverSide: true, searchable: true, rowClickable: true, pageSize: 50, views: ['table', 'cards'] });
+    expect(s.props()).toMatchObject({ serverSide: true, searchable: true, rowClickable: true, pageSize: 50 });
     expect(s.prop<{ key: string }[]>('filterFields').map((field) => field.key)).not.toContain('issue_date');
     expect(s.prop('loading')).toBe(true);
   });
 
-  it('paints register, supplier, number, date, base, VAT, total, status and payment', async () => {
+  it('paints supplier, register, number, date, base, VAT, total, status and payment, the supplier naming the row', async () => {
     const s = await setup();
     await showRows(s);
     expect(s.prop<{ key: string }[]>('columns').map((column) => column.key)).toEqual([
-      'registry', 'supplier_name', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid',
+      'supplier_name', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid',
     ]);
     expect(s.prop<{ key: string; align?: string }[]>('columns').filter((column) => ['base', 'vat', 'total'].includes(column.key)).map((column) => column.align)).toEqual(['right', 'right', 'right']);
-    expect(s.prop<{ key: string; priority?: string }[]>('columns').filter((column) => ['number', 'base', 'vat'].includes(column.key)).every((column) => column.priority === 'low')).toBe(true);
-    expect(Object.fromEntries(s.prop<{ key: string; width?: string }[]>('columns').map((column) => [column.key, column.width]))).toMatchObject({
-      supplier_name: 'minmax(12rem, 1.4fr)', number: 'minmax(7rem, 1fr)', status: 'minmax(6.5rem, 1fr)', paid: 'minmax(6rem, 1fr)',
-      registry: 'minmax(4.5rem, 1fr)', issue_date: 'minmax(4.5rem, 1fr)', base: 'minmax(4.5rem, 1fr)', vat: 'minmax(4.5rem, 1fr)', total: 'minmax(5.5rem, 1fr)',
-    });
     expect(s.wrapper.get('.data-table__identity-title').text()).toBe('Iberdrola');
     expect(s.wrapper.get('[data-testid="expense-number"]').classes()).toContain('expense-list__wrap');
     expect(s.prop('searchPlaceholder')).toBe('Search expenses');
@@ -54,6 +51,16 @@ describe('ExpenseList', () => {
     expect(s.wrapper.get('[data-testid="expense-total"]').text()).toBe('€121.00');
     expect(s.sent().filter((call) => call.path === '/api/expense/expenses/detail')).toEqual([]);
     expect(s.wrapper.getComponent(StatusPill).props('label')).toBe('To review');
+  });
+
+  it('on a phone keeps the supplier and the total; the rest waits under the row, and a wider box adds the status', async () => {
+    layOutPhone();
+    const s = await setup();
+    await showRows(s);
+    expect(columnHeaders(s.wrapper)).toEqual(['Supplier', 'Total']);
+    expect(Object.keys(await openRow(s.wrapper, expenseRow().id))).toEqual(['Register', 'Number', 'Date', 'Base', 'VAT', 'Status', 'Paid']);
+    await resize(PHONE_BOX_PX + 120);
+    expect(columnHeaders(s.wrapper), 'one column more: the status').toEqual(['Supplier', 'Total', 'Status']);
   });
 
   it('opens a row and marks an unpaid expense as paid', async () => {

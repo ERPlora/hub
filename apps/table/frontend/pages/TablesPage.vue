@@ -2,7 +2,7 @@
 // Tables → Tables (WORKBOOK «Pantallas · Mesas»; TABLE-F02, F04, F05): the live `table.table.list` in a
 // server-side DataTable in natural order (2 before 10: the server sorts, so pages are cut right) —
 // Number, Name, Zone, Capacity and Status (right now) —, «Search table…» (number and name), column filters
-// (zone, capacity, status), list or cards, 50 a page. «+» (whoever may add tables) opens «New table»;
+// (zone, capacity, status), 50 a page. «+» (whoever may add tables) opens «New table»;
 // Edit and a row (whoever may change them) open «Edit table»; Delete (owner and admin) asks first.
 import {
   ConfirmDialog,
@@ -70,20 +70,28 @@ const { data: zoneList } = useLive('table.zone.list', { limit: 100 });
 const zones = computed(() => zoneList.value?.rows ?? []);
 
 const columns = computed<DataTableColumn<TableOut>[]>(() => [
-  { key: 'number', label: t('table.tables.columns.number'), sortable: true, priority: 'high', filter: { type: 'text' } },
-  { key: 'name', label: t('table.tables.columns.name'), sortable: true, format: (_, row) => row.name || t('table.none'), filter: { type: 'text' } },
+  {
+    key: 'number',
+    label: t('table.tables.columns.number'),
+    sortable: true,
+    format: (_, row) => t('table.tableLabel', { number: row.number }),
+    filter: { type: 'text' },
+  },
+  { key: 'name', label: t('table.tables.columns.name'), sortable: true, priority: 4, format: (_, row) => row.name || t('table.none'), filter: { type: 'text' } },
   {
     key: 'zone_name',
     label: t('table.tables.columns.zone'),
     sortable: true,
+    priority: 3,
     format: (_, row) => row.zone_name ?? t('table.form.noZone'),
     filter: { type: 'select', key: 'zone_id', options: zones.value.map((zone) => ({ value: zone.id, label: zone.name })) },
   },
-  { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', format: (_, row) => String(row.capacity), filter: { type: 'range' } },
+  { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', priority: 2, format: (_, row) => String(row.capacity), filter: { type: 'range' } },
   {
     key: 'status',
     label: t('table.tables.columns.status'),
     sortable: true,
+    priority: 1,
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`table.status.${value}`) })) },
   },
@@ -144,7 +152,6 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       fill
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -152,9 +159,6 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: TableOut) => t('table.tableLabel', { number: row.number })"
-      :card-icon="() => 'grid-outline'"
       :entity-label="{ one: $t('table.tables.entity.one'), many: $t('table.tables.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.tables.loadError') : undefined"

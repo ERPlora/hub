@@ -4,6 +4,7 @@
 // on each row and «Export CSV» above. An employee sees only their own (no Person, no Correct); a manager
 // sees the team, filters by Person (with a search), Month and Status, and «Clocked in now» on top.
 import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -14,7 +15,8 @@ import PresenceCard from '../components/PresenceCard.vue';
 import type { RecordOut } from '../operations';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
+import { accessibleName, rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const download = vi.hoisted(() => ({ saveCsv: vi.fn() }));
 vi.mock('../lib/download', () => ({ saveCsv: download.saveCsv }));
@@ -74,7 +76,7 @@ async function setup(options: MountOptions = {}, timezone = 'Europe/Madrid') {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="attendance-records-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().replace(/\s+/g, ' ').trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   return { ...m, table, prop, rows, cells, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -141,7 +143,7 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
       ['location', 'Location'],
     ]);
     const closed = s.cells(1);
-    expect(closed.slice(0, 7)).toEqual(['Mon, Oct 5', 'Ana López', '9:02 AM', '5:05 PM', '30', '7:32', 'Closed']);
+    expect(closed.slice(0, 7), 'the day and the person, each once').toEqual(['Mon, Oct 5', 'Ana López', '9:02 AM', '5:05 PM', '30', '7:32', 'Closed']);
     expect(s.rows()[1].find('[data-testid="attendance-records-location-in"]').attributes('aria-label')).toBe(
       'Clock-in inside the workplace radius',
     );
@@ -153,6 +155,32 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     expect(open[5]).toContain('1:30');
     expect(open[5]).toContain('In progress');
     expect(open[6]).toBe('Open');
+  });
+
+  it('a manager sorts the days by person on the server', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const person = s.wrapper.findAll('thead th').find((th) => th.text() === 'Person');
+    await person!.find('button.data-table__sort').trigger('click');
+    await flush();
+    expect(s.list().at(-1)).toMatchObject({ sort: 'member_name' });
+  });
+
+  it('each row button names the day and the person it is for', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(rowButtonNames(s.wrapper.element, 'attendance-records-row-r1')).toEqual({
+      correct: 'Correct: Mon, Oct 5 · Ana López',
+      history: 'History: Mon, Oct 5 · Ana López',
+    });
+  });
+
+  it('on a phone, the day and the person; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Person']);
+    expect(await openRow(s.wrapper, 'r1')).toMatchObject({ 'Clock-in': '9:02 AM', 'Clock-out': '5:05 PM', Worked: '7:32', Status: 'Closed' });
   });
 
   /** The open day's worked time a minute after the list shows. */
@@ -263,6 +291,14 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
     expect(s.wrapper.findComponent(PresenceCard).exists()).toBe(false);
     expect(s.find('attendance-records-person').exists()).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['history']);
+  });
+
+  it('on a phone, the day and its status; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page([ROWS[1]]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Status']);
+    expect(s.cells(0)).toEqual(['Mon, Oct 5', 'Closed']);
   });
 
   it('speaks Spanish', async () => {

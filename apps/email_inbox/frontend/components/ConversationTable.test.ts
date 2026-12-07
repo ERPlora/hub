@@ -3,11 +3,15 @@
 // account (only in «All»), who it is assigned to, its status and when the last email came, with its attachments and
 // its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order; every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { conversation, EMPLOYEE, ionValue, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
 import ConversationTable from './ConversationTable.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
+
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 
 const ROWS = [
   conversation(),
@@ -44,10 +48,11 @@ describe('ConversationTable', () => {
     expect(row(0).find('[data-testid="email-inbox-chat-mark"]').exists()).toBe(false);
   });
 
-  it('gives the contact a share of the row its name and the «Chat» mark fit in at a desk', async () => {
-    const { table } = await mountTable();
-    const contactColumn = prop<{ key: string; width?: string }[]>(table(), 'columns').find((c) => c.key === 'display_name');
-    expect(contactColumn?.width).toBe('minmax(13rem,1.4fr)');
+  it('on a phone keeps the contact and when the last email came; the subject and the rest wait under the row', async () => {
+    layOutPhone();
+    const { wrapper } = await mountTable();
+    expect(columnHeaders(wrapper)).toEqual(['Contact', 'Last email']);
+    expect(Object.keys(await openRow(wrapper, 'c2'))).toEqual(['Subject', 'Account', 'Assigned to', 'Status']);
   });
 
   it('says the subject with the start of the text, who it is assigned to and its status', async () => {
@@ -120,7 +125,7 @@ describe('ConversationTable', () => {
   it('paints the filters it is given and hands up the ones applied', async () => {
     const fields = [{ key: 'unread', type: 'boolean', label: 'Unread' }];
     const { table, wrapper } = await mountTable({ filters: { unread: 'true' }, filterFields: fields });
-    expect(table().props()).toMatchObject({ filterable: true, filters: { unread: 'true' }, filterFields: fields });
+    expect(table().props()).toMatchObject({ filters: { unread: 'true' }, filterFields: fields });
     table().vm.$emit('filtersChange', { status: 'open' });
     expect(wrapper.emitted('filtersChange')).toEqual([[{ status: 'open' }]]);
   });

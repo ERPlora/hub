@@ -35,7 +35,8 @@ const TASK_SHEET: UnsavedFormCase = {
   app: 'task',
   flow: 'TASK-F09',
   route: '/task/tasks',
-  add: (page) => rowOf(page, 'task-tasks', TASK).first(),
+  // By its name's cell: the middle of a phone's row is its arrow, which opens the row and not the task.
+  add: (page) => rowOf(page, 'task-tasks', TASK).first().locator('th'),
   form: 'task-sheet',
   field: 'task-sheet-new-subtask',
 };

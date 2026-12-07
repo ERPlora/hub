@@ -64,15 +64,27 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
   {
     key: 'action',
     label: t('kitchen.history.columns.action'),
-    priority: 'high',
     format: (_, e) => t(`kitchen.action.${e.action}`),
     filter: { type: 'select', options: ACTIONS.map((value) => ({ value, label: t(`kitchen.action.${value}`) })) },
   },
-  { key: 'ticket_number', label: t('kitchen.history.columns.ticket') },
-  { key: 'item_name', label: t('kitchen.history.columns.dish'), format: (_, e) => [e.item_name, e.station_name && `(${e.station_name})`].filter(Boolean).join(' ') || '—' },
-  { key: 'actor', label: t('kitchen.history.columns.who'), format: (_, e) => (e.by_platform ? t('kitchen.history.system') : e.actor) },
-  { key: 'notes', label: t('kitchen.history.columns.notes'), format: (_, e) => e.notes || '—' },
-  { key: 'created_at', label: t('kitchen.history.columns.when'), width: 'minmax(8.5rem,1fr)', format: (_, e) => formatDateTime(e.created_at, locale.value, timezone.value) },
+  // The ticket's whole number («20261206-0038»).
+  { key: 'ticket_number', label: t('kitchen.history.columns.ticket'), priority: 2, minWidth: '8.5rem' },
+  {
+    key: 'item_name',
+    label: t('kitchen.history.columns.dish'),
+    priority: 3,
+    format: (_, e) => [e.item_name, e.station_name && `(${e.station_name})`].filter(Boolean).join(' ') || '—',
+  },
+  { key: 'actor', label: t('kitchen.history.columns.who'), priority: 4, format: (_, e) => (e.by_platform ? t('kitchen.history.system') : e.actor) },
+  { key: 'notes', label: t('kitchen.history.columns.notes'), priority: 5, format: (_, e) => e.notes || '—' },
+  {
+    key: 'created_at',
+    label: t('kitchen.history.columns.when'),
+    priority: 1,
+    // «12/6/26, 4:40 PM» whole.
+    minWidth: '9.5rem',
+    format: (_, e) => formatDateTime(e.created_at, locale.value, timezone.value),
+  },
 ]);
 </script>
 

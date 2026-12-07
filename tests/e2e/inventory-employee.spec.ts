@@ -3,8 +3,8 @@
 //     no «+», no CSV, «Yes»/«No» instead of the switch, only «Details»; no Settings tab, and its
 //     address says «No access» (BASE-F118); the API refuses every write with 403;
 //   - what a product costs is not theirs (base.view_costs): no «Inventory value» on the dashboard, the cost empty;
-//   - on a phone (390×844) the products list is cards that load more at their end, a product's sheet opens, and
-//     the form fits as a sheet.
+//   - on a phone (390×844) the products list is the same table: the name in sight and the SKU under the row, opened
+//     with its arrow; tapping the row opens the product's sheet, and the form fits as a sheet.
 import { expect, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
@@ -13,7 +13,17 @@ import { hostPage } from './login';
 import { shown, testid } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { cleanInventory, createProduct, dialog, productRow, productsReady, searchProducts, stamp } from './inventory-helpers';
+import {
+  cleanInventory,
+  createProduct,
+  dialog,
+  productRow,
+  productRowById,
+  productsReady,
+  searchProducts,
+  stamp,
+} from './inventory-helpers';
+import { openRowUnder } from './opened-row';
 import { offersRowAction } from './service-helpers';
 
 test.afterAll(() => {
@@ -106,19 +116,20 @@ test('what a product costs is the owner\'s: the employee\'s dashboard has no sto
   }
 });
 
-test('on a phone the products are cards, a sheet opens and the form is a sheet', async ({ browser }) => {
+test('on a phone the products are one table, the SKU waits under the row, a sheet opens and the form is a sheet', async ({ browser }) => {
   const owner = await hostPage(browser, A, { next: '/inventory/products', viewport: { width: 390, height: 844 } });
   const { page } = owner;
   const sku = `E2E-PHONE-${stamp()}`;
-  await createProduct(owner.context, { name: 'E2E Phone soap', sku });
+  const product = await createProduct(owner.context, { name: 'E2E Phone soap', sku });
   try {
     await productsReady(page);
     await searchProducts(page, sku);
-    const card = productRow(page, sku);
-    await expect(card).toBeVisible();
-    await expect(shown(page).locator('.data-table__cards')).toBeVisible();
-    await page.screenshot({ path: shot('inventory-products-phone-cards') });
-    await card.click();
+    const row = productRowById(page, product.id);
+    await expect(row).toContainText('E2E Phone soap');
+    await expect(row).not.toContainText(sku);
+    await expect(await openRowUnder(page, row)).toContainText(sku);
+    await page.screenshot({ path: shot('inventory-products-phone-table') });
+    await row.locator('th').click();
     await expect(dialog(page, 'inventory-product-detail')).toBeVisible();
     await page.screenshot({ path: shot('inventory-product-detail-phone') });
     await dialog(page, 'inventory-product-detail').locator('[data-testid=inventory-product-detail-close-button]').click();

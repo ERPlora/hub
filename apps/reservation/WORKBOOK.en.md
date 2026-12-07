@@ -117,18 +117,20 @@ whole book by name, phone or email; by the phone and the email, only for whoever
 details.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6f35289986b7 -->
+<!-- from WORKBOOK.md sha256:335d95dfea8c -->
 Menu **Reservations → Reservations**. At the top, the **day bar**: "Previous day", the date, "Next day"
 and "Today" when on another day; the day in words; and three figures: **covers** (people coming, without
 the cancelled ones nor the no-shows), **bookings** and **next slot** (the first one that has not ended,
 with how many reservations are "left" or "Full"; or "No more service today", "No service this day",
 "Closed this day"). "Today" is the one of the business's clock, not the device's.
 
-Below, the day's table by time: Date, Time, Guest, Phone (as in Customers: the country prefix and the
+Below, the day's table by time: Guest, Date, Time, Phone (as in Customers: the country prefix and the
 digits in groups), Party, Table, Status (a cancelled one says why next to it: "Reason: …" with what was
 typed, or "Released: never confirmed"; a long one, shortened with "…"); search box "Search guest or phone…" that searches the
 **whole** book, also by the digits of the phone without the prefix (results by day and time); filters by
-time, guests, table and status; table or cards view. Main action **"New reservation"** and, per row,
+time, guests, table and status. On a narrow screen it is the same table: the guest and their actions stay, the other
+columns leave one at a time (the phone and the date first; the time and the status last) and show when the row is
+opened with its arrow. Main action **"New reservation"** and, per row,
 according to its status: "Confirm", "Seat", "Complete", "Cancel", "No-show", "Edit" and "Delete" (the
 administrator only). Tapping a row opens it to edit it. Whoever does not see the customers' contact details has
 the table without "Phone" and the search box "Search guest…", which only looks at the name. Nobody
@@ -155,11 +157,11 @@ prefer and their guests. When you call them, you mark them "Contacted"; if there
 reservation with their details, and "Remove" takes them off the list.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:27ccdc352e21 -->
+<!-- from WORKBOOK.md sha256:ed4c92ca3dcd -->
 Menu **Reservations → Waitlist**. Table, in the order in which they were added (by day and preferred
-time): Date, Pref. time, Guest, Phone (as in Customers, only for whoever sees the customers' contact details),
-Party, Contacted, Status (Waiting, Converted); search box and filters (date, contacted, converted), as in
-Reservations. Main action **"Add guest"** (Customer, Guest, Phone,
+time): Guest, Date, Pref. time, Phone (as in Customers, only for whoever sees the customers' contact details),
+Party, Contacted, Status (Waiting, Converted); search box and filters (date, contacted, converted), and on a narrow
+screen what does not fit when the row opens, as in Reservations. Main action **"Add guest"** (Customer, Guest, Phone,
 Date, Time, Party, Notes → "Add to waitlist"); per row "Contacted", "Convert" and "Remove". Empty:
 "Waitlist is empty.". Loading: "Loading…". Error: the table's message with "Retry".
 
@@ -171,7 +173,7 @@ reservations and, if you want, of guests: without slots, that day cannot be book
 whole day or some hours, for example a bank holiday or a private event.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:5830154d68d0 -->
+<!-- from WORKBOOK.md sha256:f2b19f2c81ac -->
 Menu **Reservations → Availability**. Three stacked sections:
 - **Occupancy**: a date (today by default) and, for each slot of that day, Slot, Reserved, Max, Guests
   and Available; the slot without room is seen dimmed with the "Full" mark, and the one that falls
@@ -179,7 +181,7 @@ Menu **Reservations → Availability**. Three stacked sections:
   hours for that day (a shift that runs past midnight belongs to the day it opens) and, if the day is
   blocked, its reason. It refreshes by itself when a reservation comes in, changes or is cancelled.
   Empty: "No service that day (no time slots).".
-- **Time slots**: Day, From, To, Max (of reservations), Max guests; "Add slot" (Day, From, To, Max,
+- **Time slots**: Day (the day and the start time: "Thursday · 8:00 PM"), To, Max (of reservations), Max guests; "Add slot" (Day, From, To, Max,
   Max guests —with "Optional" below— → "Create slot") and "Remove" per row. Empty: "No time slots.".
 - **Blocked dates**: Date, Reason, Hours (Whole day, or from–to); "Add blocked date" (Date, Reason,
   Whole day, From, Until → "Block date") and "Remove". Empty: "No blocked dates.".
@@ -428,14 +430,14 @@ longer change: only its notes.".
 Involved: TABLE-F26, RESERVATION-F06, RESERVATION-F18, BASE-F119
 
 ### RESERVATION-F09 Cancel a reservation
-<!-- from WORKBOOK.md sha256:8b75e88cddab -->
+<!-- from WORKBOOK.md sha256:bd0fb66aebe8 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Cancel")
 Steps:
 1. "Cancel" on a Pending or Confirmed reservation; type the reason if you want and confirm.
 2. It becomes Cancelled, frees its place and Tables releases its table.
-3. Next to "Cancelled", the row, the phone's card and the reservation form say "Reason: …" with what was
+3. Next to "Cancelled", the row (also opened on the phone) and the reservation form say "Reason: …" with what was
    typed, as typed (a long one, shortened with "…" in the row and whole in the form); without a reason,
    only "Cancelled".
 In: the reservation and the reason.
@@ -498,7 +500,7 @@ is seated.".
 Involved: RESERVATION-F11
 
 ### RESERVATION-F13 Release the pending reservations nobody confirmed
-<!-- from WORKBOOK.md sha256:59b7892421b9 -->
+<!-- from WORKBOOK.md sha256:e1f2968e6572 -->
 Status: done
 Actor: system
 Screen: Reservations (the day's list, open: it sees it without reloading)
@@ -512,8 +514,8 @@ Steps:
 3. The Reservations screen that business has open turns them Cancelled at once, without reloading; another
    business's screen hears nothing.
 In: the time.
-Out: the released reservations, which say "Released: never confirmed" next to "Cancelled" in the row, the
-phone's card and the form (announces: `reservation.reservation.unconfirmed_released`, only if it released
+Out: the released reservations, which say "Released: never confirmed" next to "Cancelled" in the row (also opened
+on the phone) and the form (announces: `reservation.reservation.unconfirmed_released`, only if it released
 any).
 If it fails: a pass that fails changes nothing and the next one tries again.
 Involved: RESERVATION-F03

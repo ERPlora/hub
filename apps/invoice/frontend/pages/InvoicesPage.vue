@@ -4,8 +4,7 @@
 // last issued first (the old list sat on the internal id), 50 a page, search «Search invoices…» (number,
 // customer's name or tax ID) and the filters behind the table's funnel (total, status, date and type on
 // their columns, then series and source; an amount it cannot read, or a «to» day before its «from», is
-// said under its field and does not filter; so is what the server refused); table or
-// cards (on a phone, cards titled by the number). A row, or «View», opens its invoice. «Mark as paid» only
+// said under its field and does not filter; so is what the server refused). A row, or «View», opens its invoice. «Mark as paid» only
 // on an issued invoice and for whoever may issue; «Rectify» only where it applies and for whoever may
 // rectify; «+» opens the sheet of a new invoice. A refused row action is said above the table. Issued, rectified
 // and paid invoices come back through the stream by themselves: nothing here refetches. «Download in Excel», for whoever
@@ -82,14 +81,15 @@ const filterErrors = computed<Record<string, string>>(() => ({
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 
 const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
-  { key: 'number', label: t('invoice.list.columns.number'), sortable: true, priority: 'high', width: 'minmax(9rem, 11rem)' },
-  { key: 'customer_name', label: t('invoice.list.columns.customer'), sortable: true, format: dash, width: 'minmax(10rem, 1fr)' },
+  { key: 'number', label: t('invoice.list.columns.number'), sortable: true },
+  { key: 'customer_name', label: t('invoice.list.columns.customer'), sortable: true, priority: 3, format: dash, minWidth: '12rem' },
   {
     key: 'total_amount',
     label: t('invoice.list.columns.total'),
     sortable: true,
+    priority: 1,
     align: 'right',
-    width: 'minmax(7rem, 8rem)',
+    minWidth: '6.5rem',
     format: (_, row) => formatMoney(row.total_amount, locale.value, moneyOf(row)),
     filter: { type: 'range', amount: true, keys: ['total_amount_from', 'total_amount_to'] },
   },
@@ -97,8 +97,9 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
     key: 'status',
     label: t('invoice.list.columns.status'),
     sortable: true,
+    priority: 2,
     cell: 'status',
-    width: 'minmax(7rem, 9rem)',
+    minWidth: '7rem',
     format: (_, row) => t(`invoice.status.${shownStatus(row)}`),
     filter: { type: 'select', options: STATUS_FILTERS.map((code) => ({ value: code, label: t(`invoice.status.${code}`) })) },
   },
@@ -106,7 +107,8 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
     key: 'issue_date',
     label: t('invoice.list.columns.date'),
     sortable: true,
-    width: 'minmax(7rem, 9rem)',
+    priority: 4,
+    minWidth: '6rem',
     format: (_, row) => formatDate(row.issue_date, locale.value),
     filter: { type: 'daterange', keys: ['issue_date_from', 'issue_date_to'] },
   },
@@ -114,8 +116,8 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
     key: 'invoice_type',
     label: t('invoice.list.columns.type'),
     sortable: true,
-    priority: 'low',
-    width: 'minmax(6rem, 8rem)',
+    priority: 5,
+    minWidth: '7rem',
     format: (_, row) => t(`invoice.types.${row.invoice_type}`),
     filter: { type: 'select', options: TYPE_CODES.map((code) => ({ value: code, label: t(`invoice.typeNames.${code}`) })) },
   },
@@ -201,13 +203,9 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       testid="invoice-list"
       fill
       searchable
-      filterable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"
       row-clickable
-      :views="['table', 'cards']"
-      :card-title="(row: InvoiceRowOut) => row.number"
-      :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('invoice.list.entity.one'), many: $t('invoice.list.entity.many') }"
       :error="tableError"
       :addable="canAdd"

@@ -19,6 +19,7 @@ import { shown } from './page-on-view';
 import { REPO_DIR } from './paths';
 import { psql } from './psql';
 import { parkedEvent, signedIn } from './flow-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { chats, relay } from './provider-helpers';
 import { guestRowInTheBook, madridDay } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
@@ -26,7 +27,7 @@ import { STACK } from './stack';
 import { toastSaying } from './toast-helpers';
 import { answerSpec, bookingCleanUp, customerWrites, tablesAnswered } from './whatsapp-answer-helpers';
 import { NUMBER_ID, TOKEN } from './whatsapp-graph-answers';
-import { e2ePhone, metaGraph, restorePhoto, seedErplora } from './whatsapp-helpers';
+import { e2ePhone, forErplora, metaGraph, restorePhoto, seedErplora } from './whatsapp-helpers';
 
 const TASK = 'CLOSE-WHATSAPP_INBOX';
 const ANSWER = 'whatsapp_inbox/reservation_from_whatsapp';
@@ -50,7 +51,7 @@ for number in PhoneNumber.objects.filter(phone_number_id='${NUMBER_ID}'):
     number.access_token = '${TOKEN}'
     number.needs_reconnect = False
     number.save()`;
-  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '-c', code], { cwd: SAAS_DIR, env: { ...process.env, DB_NAME: SAAS_DB } });
+  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '-c', code], { cwd: SAAS_DIR, env: forErplora({ ...process.env, DB_NAME: SAAS_DB }) });
 }
 
 /** The guest writes `text` from `phone` and the answer asks the assistant once: what the user turn of that request
@@ -123,7 +124,7 @@ for (const viewport of VIEWPORTS) {
       const row = await bookRow(page);
       await expect(row).toHaveCount(1);
       await expect(row).toContainText('9:30 PM');
-      await expect(row).toContainText('Pending');
+      await expectInOpenedRow(page, row, (opened) => expect(opened.filter({ hasText: 'Pending' }).first()).toBeVisible(ONE_LOOK));
       expect(psql(`select time::text || ' ' || guest_phone from reservation_reservation where guest_phone = '${phone}'`)).toBe(`21:30:00 ${phone}`);
 
       // The inbox shows the list and her «el 2» in her conversation.

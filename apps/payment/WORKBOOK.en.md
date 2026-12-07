@@ -82,14 +82,16 @@ funnel filters by date, amount and status. Each row offers the step that is due:
 one.
 
 #### Payments table
-<!-- from WORKBOOK.md sha256:e137c452c308 -->
+<!-- from WORKBOOK.md sha256:09094d0f2ba0 -->
 
 A table with the columns **Reference**, **Date**, **Beneficiary**,
-**Amount** and **Status** (and **Method**, which can be shown with the column picker). Search box
+**Amount** and **Status** (and **Method**, which waits under the opened row until the column picker puts it in the
+table). Search box
 "Search reference…" (it also searches the supplier invoice reference), column filters
 behind the toolbar's funnel — reference and beneficiary by a piece of the text, the date "from / to", the
 amount "from / to" in the business's currency, the status from a list; they apply with "Apply" and the funnel counts the ones
-in use —, sorting by column, list or card view and 50 rows per page. It is sorted by the
+in use —, sorting by column and 50 rows per page. It is the same table on the phone: when it does not fit, the
+date and the beneficiary leave first and the status and the amount last; what leaves waits under the opened row. It is sorted by the
 **payment date**, the most recent on top (not by the date it was entered).
 
 Each row offers the action that is due, named after what it does: **Approve** (Draft), **Mark as sent**

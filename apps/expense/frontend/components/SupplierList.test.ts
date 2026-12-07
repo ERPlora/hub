@@ -1,7 +1,9 @@
 import { DataTable, FormModal } from '@erplora/ui/components';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { ACCOUNTANT, flush, mountExpense } from '../__tests__/mount-expense';
 import SupplierList from './SupplierList.vue';
 
@@ -23,9 +25,18 @@ describe('SupplierList', () => {
     expect(s.prop('loading')).toBe(true);
     await s.result('expense.supplier.list', PAGE);
     expect(s.prop<{ key: string }[]>('columns').map((column) => column.key)).toEqual(['name', 'tax_id', 'expense_count']);
-    expect(s.prop('views')).toEqual(['table', 'cards']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Tax ID', 'Expenses']);
     expect(s.wrapper.text()).toContain('Iberdrola');
     expect(s.wrapper.text()).toContain('3');
+  });
+
+  it('on a phone keeps the name; what does not fit waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.result('expense.supplier.list', PAGE);
+    expect(columnHeaders(s.wrapper)[0]).toBe('Name');
+    const under = await openRow(s.wrapper, SUPPLIER.id);
+    expect([...columnHeaders(s.wrapper).slice(1), ...Object.keys(under)].sort()).toEqual(['Expenses', 'Tax ID']);
   });
 
   it('searches on the server', async () => {

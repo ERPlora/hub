@@ -14,6 +14,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { confirmDialog, deleteRecipeFlow, OLDER_RECIPE as OLDER, RECIPE as REF, signedIn } from './flow-helpers';
+import { expectRowShows } from './opened-row';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 
 const FACTORY = 'Fill the gap when a customer cancels';
@@ -82,7 +83,7 @@ for (const viewport of VIEWPORTS) {
       psql(`update flow_flow set name = 'My gap', trigger_filter = '{}', recipe_digest = '${OLDER}' where recipe = '${REF}'`);
       await page.goto(`${A}/flow/automations`);
       // The list has loaded before looking for a notice: the automation is there, paused.
-      await expect(shown(page).locator(`[data-testid="flow-list-toggle-${built('id')}"]`)).toBeVisible();
+      await expectRowShows(page, 'flow-list', built('id'), 'My gap');
       await expect(shown(page).locator('[data-testid=flow-repairs]')).toHaveCount(0);
       await expect(shown(page).getByText('starts in more cases than it should')).toHaveCount(0);
       await noHorizontalScroll(page, viewport.label);

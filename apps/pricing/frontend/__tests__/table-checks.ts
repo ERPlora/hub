@@ -2,6 +2,7 @@
 // a load that fails says so with «Retry», and «Delete» waits in a row's «⋮». Each table's test passes its own setup.
 import { DataTable } from '@erplora/ui/components';
 import type { OpName } from '@erplora/ui/sdk';
+import { rowCells } from '@erplora/ui/testing/data-table';
 import { expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -23,7 +24,8 @@ export function tableOf(m: Mounted, testid: string, op: OpName) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll(`[data-testid="${testid}-row"]`);
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  /** A row's cells in the table, by its id. */
+  const cells = (id: string) => rowCells(m.wrapper, id);
   const shownFor = (row: unknown) => prop<RowAction[]>('actions').filter((a) => !a.hidden?.(row)).map((a) => a.id);
   return { ...m, table, prop, rows, cells, shownFor, show: (data: unknown) => m.result(op, data) };
 }

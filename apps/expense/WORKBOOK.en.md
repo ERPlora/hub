@@ -61,10 +61,12 @@ The app's figures: "To review", "Pending payment" and "Expenses this month". Eac
 those expenses; the first two, on "All dates".
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:72ee66a5f14b -->
-The list of what was received, newest first: Register, Supplier, Number, Date, Base, VAT, Total, Status
+<!-- from WORKBOOK.md sha256:1688851e4045 -->
+The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); while a
-document is being read, its base and VAT show "—". Above it, the period: Month, Quarter, Half-year, Year
+document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and
+the rest shows when the row is opened; with more width the status, the date and the payment come in first.
+Above it, the period: Month, Quarter, Half-year, Year
 or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
 by supplier, tax ID or number, and filters by status, kind (invoice or
 receipt), category, payment and supplier. Icon buttons to **upload** (drag or pick one or several PDFs or

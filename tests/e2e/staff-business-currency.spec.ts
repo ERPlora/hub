@@ -15,6 +15,7 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { settled } from './service-helpers';
+import { expectRowShows } from './opened-row';
 
 const KEY = 'FIX-HUB-STAFF-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
 const SIZES = [
@@ -100,7 +101,8 @@ test(`staff-business-currency a business in Poland reads the rate and the commis
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await openMembers(page);
-    await expect(memberRow(page), size.name).toContainText(ZLOTY);
+    // On a phone the rate waits under the row, beside the three row buttons.
+    await expectRowShows(page, 'staff-members', ana.id, ZLOTY);
     await expect(memberRow(page), size.name).not.toContainText('€');
     await settled(page);
     await noHorizontalScroll(page, size.name);

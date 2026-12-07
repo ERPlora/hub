@@ -28,7 +28,7 @@ describe('what an app refuses is said beforehand (hub#618, hub#694)', () => {
     expect(noteOf(m, 'verifactu').text()).toBe(NEVER_OFF);
     expect(state(m, 'verifactu').text()).toBe('Active');
     // «Open» is still there: only turning it off is refused.
-    expect(await appActionLabel(m, 'verifactu', 'open')).toBe('Open: VeriFactu');
+    expect(await appActionLabel(m, 'verifactu', 'open')).toBe('Open');
     // The app next to it goes on as ever.
     expect(switchState(m, 'tax').disabled).toBe(false);
     expect(noteOf(m, 'tax').exists()).toBe(false);
@@ -51,7 +51,7 @@ describe('what an app refuses is said beforehand (hub#618, hub#694)', () => {
   it('who does not run the business can do nothing about it: not the reason, only that it is not available', async () => {
     const m = await open('/apps#all', { session: EMPLOYEE });
     await m.result(m.call, 'base.app.list', { ...LIST, apps: [OFF_HERE, app('invoice', { name: 'Invoicing', refusal: NEVER_OFF })] });
-    expect(m.wrapper.find('.data-table__cell-note, .data-table__card-note').exists()).toBe(false);
+    expect(m.wrapper.find('[data-testid="apps-why"]').exists()).toBe(false);
     expect(state(m, 'verifactu').text()).toBe('Not available');
   });
 });
@@ -75,6 +75,14 @@ describe('what the business’s country requires on (hub#997)', () => {
     // Another app goes on as ever, with no label.
     expect(label(m, 'sale').exists()).toBe(false);
     expect(switchState(m, 'sale').disabled).toBe(false);
+  });
+
+  // The small pill of the Hub's other lists: on a phone, or beside the assistant, the narrow «Status» column holds
+  // «Desactivada» or «Obligatoria» on one line instead of breaking the word.
+  it('the state and the country’s label are small pills, as in the other lists', async () => {
+    const m = await open('/apps#all');
+    await m.result(m.call, 'base.app.list', MINE);
+    expect([state(m, 'verifactu').attributes('data-size'), label(m, 'verifactu').attributes('data-size')]).toEqual(['sm', 'sm']);
   });
 
   it('one off is labelled too in «Add apps», still «Off» and offered to turn on', async () => {

@@ -210,7 +210,9 @@ cobró y las que se le atribuyeron; el responsable, el propietario y el administ
 #### Detalle
 Título «Ventas», periodo («Hoy», «7 días», «30 días», «Todo»), seis cifras («Tiques», «Ingresos»,
 «Tique medio», «IVA», «Descuentos», «Anuladas») y la tabla (Fecha, Número, Cliente, Pago, Estado,
-Total) con el buscador «Buscar número o cliente…», filtros, vista tabla o tarjetas, 50 por página.
+Total) con el buscador «Buscar número o cliente…», filtros y 50 por página; en una pantalla estrecha, lo que no cabe se
+ve al abrir la fila con su flecha (se van primero el número, el pago y el cliente, y después el estado y el total; en el
+teléfono queda la fecha).
 Por fila: «Documento», «Reimprimir», «Anular» y «Devolver», cada una donde aplica; quien no tiene el
 permiso de anular o de devolver también las ve, y un responsable se lo aprueba con su PIN. Vacía: «Aún
 no hay ventas.»; cargando: «Cargando…»; error: el aviso con «Reintentar».

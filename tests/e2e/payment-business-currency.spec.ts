@@ -16,6 +16,7 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 
 const KEY = 'FIX-HUB-PAYMENT-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
 const TAG = 'E2E PayCur';
@@ -151,10 +152,12 @@ test(`PAYMENT-F02 a business in Poland records, shows and filters its payments i
       await page.setViewportSize({ width: size.width, height: size.height });
       await page.goto('/payment/payments');
       await search(page, STAMP);
-      const recorded = rowOf(page, id);
-      await expect(recorded, size.name).toContainText(ZLOTY);
-      await expect(recorded, size.name).not.toContainText('€');
-      await expect(rowOf(page, older.id), size.name).toContainText(EUROS);
+      // Each amount in its row, or under it where it does not fit (a phone), looked at again until the table has fit.
+      await expectInOpenedRow(page, rowOf(page, id), async (recorded) => {
+        await expect(recorded.getByText(ZLOTY).first(), size.name).toBeVisible(ONE_LOOK);
+        await expect(recorded.getByText('€'), size.name).toHaveCount(0, ONE_LOOK);
+      });
+      await expectInOpenedRow(page, rowOf(page, older.id), (opened) => expect(opened.getByText(EUROS).first(), size.name).toBeVisible(ONE_LOOK));
 
       // The amount filter reads in złoty, with its two decimals: from 12.50 keeps the payment (1250 grosze), from 12.51
       // drops it (the funnel's field takes a number: no symbol is typed there).

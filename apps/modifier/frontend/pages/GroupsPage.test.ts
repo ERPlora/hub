@@ -4,7 +4,8 @@
 // then name, 50 a page. «New group» and Edit (whoever may manage) open the form; Delete asks first, saying
 // what goes with it; a row opens the group's sheet, to everyone. Empty: «No modifier groups yet.».
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, defineComponent } from 'vue';
 
 import { askToDelete, confirmDeletion } from '../../../../base/frontend/__tests__/table-delete';
@@ -14,6 +15,7 @@ import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';
 import GroupsPage from './GroupsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'modifier.group.list';
 const group = (id: string, over: Partial<GroupOut> = {}): GroupOut => ({
@@ -43,7 +45,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="modifier-groups-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   return { ...m, table, prop, rows, cells, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
 
@@ -65,6 +67,7 @@ describe('GroupsPage', () => {
     expect(s.cells(0).slice(0, 6)).toEqual(['Doneness', 'POINT', 'Required (min. 1) · max. 1', '3', '2', '1']);
     // An empty kitchen name is the name (Toast's rule).
     expect(s.cells(1).slice(0, 3)).toEqual(['Sauces', 'Sauces', 'Optional · max. 3 · repeats']);
+    expect(s.wrapper.find('[aria-label="Edit: Doneness"]').exists()).toBe(true);
   });
 
   it('searches, sorts and filters on the server; none at all says «No modifier groups yet.»', async () => {
@@ -205,6 +208,18 @@ describe('GroupsPage', () => {
     await s.show(page(ROWS));
     expect([s.prop('searchPlaceholder'), s.prop<{ add: string }>('labels').add]).toEqual(['Buscar…', 'Nuevo grupo']);
     expect(s.cells(0)[2]).toBe('Obligatorio (mín. 1) · máx. 1');
+  });
+});
+
+describe('GroupsPage: a narrower list', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the choice and the options beside the name; the order leaves first, then the kitchen name', async () => {
+    layOutTables(720);
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Choice', 'Options', 'Applies to']);
+    expect(await openRow(s.wrapper, 'g1')).toEqual({ 'On the kitchen ticket': 'POINT', Order: '1' });
   });
 });
 

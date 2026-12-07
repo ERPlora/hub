@@ -1,21 +1,24 @@
-// Tip pooling → «Rules» (TIP-F08, TIP-F09): the live rules of the split (`tip.policy.get`), a row (a card on a phone)
+// Tip pooling → «Rules» (TIP-F08, TIP-F09): the live rules of the split (`tip.policy.get`), a row
 // per rule with how it is shared, its pool and its tip-outs; «+» and «Edit» open the rule's window, «Delete» asks first.
 // Every state: loading, empty, error, reconnecting, the app off and a session without the permission.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { BYE, errorFrame, flush, words } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { BYE, errorFrame, flush } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { confirm } from '../__tests__/confirm-spy';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { PolicyOut, RuleOut } from '../operations/split';
 import RuleFormModal from './RuleFormModal.vue';
 import SplitRules from './SplitRules.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm-spy')).componentsConfirming(original));
 beforeEach(() => confirm.mockReset());
 
 const OP = 'tip.policy.get';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 
 const FLOOR: RuleOut = {
   id: 'r1',
@@ -37,13 +40,7 @@ async function setup(locale: 'en' | 'es' = 'en') {
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  // The four columns of a row; the row's actions come after them.
-  const cells = (i: number) =>
-    m.wrapper
-      .findAll('[data-testid="tip-split-rules-row"]')
-      [i].findAll('[role="cell"]')
-      .map((cell) => words(cell.element))
-      .slice(0, 4);
+  const cells = (i: number) => rowCells(m.wrapper, m.wrapper.findAll('[data-testid="tip-split-rules-row"]')[i].attributes('data-id') ?? '');
   const form = () => m.wrapper.findComponent(RuleFormModal);
   const show = (policy: PolicyOut) => m.result(OP, policy);
   async function emit(event: string, ...args: unknown[]) {
@@ -78,12 +75,22 @@ describe('SplitRules: the rules', () => {
     ]);
     expect(s.cells(0)).toEqual(['Floor pool', 'By clocked hours', 'Kitchen 0.5 · Waiter 1', 'Waiter → Bar: 2% of sales']);
     expect(s.cells(1)).toEqual(['Bar', 'In equal parts', '—', '—']);
-    expect(s.table().props()).toMatchObject({ views: ['table', 'cards'], addable: true, testid: 'tip-split-rules' });
+    expect(s.table().props()).toMatchObject({ addable: true, testid: 'tip-split-rules' });
   });
 
-  it('on a tablet upright the rules are cards, which keep the pool and the tip-outs whole', async () => {
-    const s = await setup();
-    expect(s.prop('cardBreakpoint')).toBe(900);
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the rule’s name and how it is shared; the pool and the tip-outs wait whole under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(POLICY);
+      expect(columnHeaders(s.wrapper)).toEqual(['Rule', 'How it is shared']);
+      expect(await openRow(s.wrapper, 'r1')).toEqual({
+        'Roles of the pool': 'Kitchen 0.5 · Waiter 1',
+        'Tip-outs to another role': 'Waiter → Bar: 2% of sales',
+      });
+    });
   });
 
   it('without rules says each tip is whoever served’s', async () => {

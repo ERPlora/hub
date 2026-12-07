@@ -8,7 +8,7 @@
 // flow: VERIFACTU-F32 BASE-F25
 import { expect, type Page, test } from '@playwright/test';
 
-import { appNote, appRow, expectSwitch } from './apps-switch-helpers';
+import { appNote, expectAppState, expectSwitch } from './apps-switch-helpers';
 import { api } from './hub-api';
 import { hostPage, signedInSpanish } from './login';
 import { testid } from './page-on-view';
@@ -39,7 +39,7 @@ const stillToSend = () => Number(psql("select count(*) from verifactu_record whe
 /** The list searched for `name` (the rows are paged): `id`'s row says `reason` and its switch stays on, still. */
 async function saysWhyItStaysOn(page: Page, name: string, id: string, reason: string, active: string): Promise<void> {
   await testid(page, 'apps-search').locator('input').fill(name);
-  await expect(appRow(page, id).locator('[data-testid="apps-state"]')).toHaveText(active);
+  await expectAppState(page, id, active);
   await expect(appNote(page, id)).toHaveText(reason);
   await expectSwitch(page, id, { checked: true, disabled: true });
 }
