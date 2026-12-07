@@ -1704,7 +1704,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: none
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:7f65e5733cdd -->
+<!-- from WORKBOOK.md sha256:89c6991fb49c -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1712,8 +1712,10 @@ Steps:
   1. They come from the bell's notice of the failed events or tap the "Failed events" tab.
   2. While it loads, the table says so. Each notice is a row, the most recent first, in pages: When it happened,
      Event (what happened, in their language: "A sale is charged"), Apps (from which app to which it was going, for
-     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (as it is) and
-     Internal name; what does not fit waits under the row, which opens with its arrow.
+     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error and Internal
+     name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
+     business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
+     with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
      discarding it ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the event says
      it cannot be resent until it is turned on, with no "Resend".
@@ -3067,7 +3069,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:ea21d971d17c -->
+<!-- from WORKBOOK.md sha256:8f899050b611 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3085,10 +3087,10 @@ Steps:
      appearing; the conversation scrolls down by itself. They can already write the next question, but it is not
      sent until this one ends.
   5. If they ask how something is done in ERPlora, what an option means or what a plan includes ("How do I open the
-     cash register?"), the assistant searches ERPlora's documentation (the help, each app's and the plans) and answers
-     only with what it says, and ends the answer with a "Source: …" line naming the section it comes from (its
-     headings or, when it has none, its path), so the person can check it and read more; if the documentation does not
-     cover it, it says so instead of making it up.
+     cash register?"), the assistant searches ERPlora's documentation (the help, each app's, the manual of the Hub's
+     own screens, such as the Home or the bell, and the plans) and answers only with what it says, and ends the answer
+     with a "Source: …" line naming the section it comes from (its headings or, when it has none, its path), so the
+     person can check it and read more; if the documentation does not cover it, it says so instead of making it up.
   6. If the assistant ends without saying anything, the bubble reads "(no answer)".
   7. "Stop" cuts what was left: what was already written stays, with "Stopped." below.
   8. Under each finished answer, "Read aloud" reads it with the device's voice, if it has one, and "Stop reading"

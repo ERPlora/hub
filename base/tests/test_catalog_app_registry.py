@@ -219,10 +219,57 @@ def test_allowed_images_hidden_files_and_files_outside_docs_img_pass(tmp_path):
     assert build_registry([module(tmp_path, images=images + others)], icons=ICONS)
 
 
-def test_only_modules_are_registered(tmp_path):
-    platform = module(tmp_path, "base", kind="platform")
-    entries = build_registry([platform, module(tmp_path, "things")], icons=ICONS)
-    assert [entry.id for entry in entries] == ["things"]
+def test_the_platform_is_registered_with_its_documents_and_never_for_sale(tmp_path):
+    """``base`` documents the Hub's own screens (the Home, Apps, the bell): the assistants find that manual like any app's."""
+    platform = module(tmp_path, "base", kind="platform", en=translated(USER_PART))
+
+    [entry] = build_registry([platform], icons=ICONS)
+
+    assert entry == AppEntry(
+        id="base",
+        name_en="ERPlora",
+        name_es="ERPlora",
+        summary_en="",
+        summary_es="",
+        description_en="",
+        description_es="",
+        icon="",
+        icon_svg="",
+        category="",
+        premium=False,
+        requires=[],
+        verticals=[],
+        listed=False,
+        docs={"es": USER_PART, "en": ENGLISH},
+    )
+
+
+def test_a_platform_app_that_does_not_document_itself_is_not_registered(tmp_path):
+    platform = module(tmp_path, "control", kind="platform", workbook=None)
+
+    assert build_registry([platform], icons=ICONS) == []
+
+
+@pytest.mark.parametrize(("label", "kind"), [("things", "app"), ("base", "platform")])
+@pytest.mark.parametrize(
+    ("workbook", "en"),
+    [
+        (WORKBOOK, translated(OLD_PART)),
+        (WORKBOOK.replace("(#cómo-se-usa)", "(#no-existe)"), None),
+    ],
+    ids=["stale-translation", "unreadable-workbook"],
+)
+def test_a_manual_with_a_problem_stops_the_whole_registry_whatever_app_it_belongs_to(
+    tmp_path, label, kind, workbook, en
+):
+    """Stopping keeps the last good manual: registered without a language, erplora.com would drop it from its index."""
+    broken = module(tmp_path, label, kind=kind, workbook=workbook, en=en)
+    healthy = module(tmp_path, "stock")
+
+    with pytest.raises(RegistryError) as raised:
+        build_registry([broken, healthy], icons=ICONS)
+
+    assert [problem for problem in raised.value.problems if problem.startswith(f"{label}: WORKBOOK")]
 
 
 def test_the_order_is_by_label_whatever_the_order_of_the_apps(tmp_path):
@@ -287,3 +334,12 @@ def test_the_real_modules_build_their_registry():
     assert hashlib.sha256(demo.docs["es"].encode()).hexdigest() == source_hash(
         demo.docs["es"]
     )
+
+
+def test_the_real_platform_is_registered_with_its_manual_in_both_languages():
+    platform = {entry.id: entry for entry in build_registry()}["base"]
+
+    assert platform.listed is False
+    assert set(platform.docs) == {"es", "en"}
+    assert "BASE-F07" in platform.docs["es"]
+    assert "BASE-F07" in platform.docs["en"]
