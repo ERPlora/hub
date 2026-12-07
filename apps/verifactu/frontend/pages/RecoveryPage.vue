@@ -73,26 +73,35 @@ const aeatFilterErrors = computed<Record<string, string>>(() => ({
 /** The AEAT's state in the reader's words; a state it does not know yet, as the AEAT wrote it. */
 const aeatState = (state: string) => ((AEAT_STATES as readonly string[]).includes(state) ? t(`verifactu.recovery.aeatState.${state}`) : state || '—');
 const aeatColumns = computed<DataTableColumn<AeatRecordOut>[]>(() => [
-  { key: 'invoice_number', label: t('verifactu.recovery.aeatColumns.invoice'), sortable: true, priority: 'high', width: 'minmax(9rem, 11rem)' },
+  { key: 'invoice_number', label: t('verifactu.recovery.aeatColumns.invoice'), sortable: true, minWidth: '11.5rem' },
   {
     key: 'issue_date',
     label: t('verifactu.recovery.aeatColumns.date'),
     sortable: true,
-    width: 'minmax(7rem, 8rem)',
+    priority: 2,
+    minWidth: '7rem',
     format: (_, row) => formatDate(row.issue_date, locale.value),
     filter: { type: 'daterange', keys: ['issue_date_from', 'issue_date_to'] },
   },
-  { key: 'fingerprint', label: t('verifactu.recovery.aeatColumns.fingerprint'), sortable: true, priority: 'low', width: 'minmax(12rem, 1fr)', format: (_, row) => short(row.fingerprint) },
+  { key: 'fingerprint', label: t('verifactu.recovery.aeatColumns.fingerprint'), sortable: true, priority: 5, minWidth: '12rem', format: (_, row) => short(row.fingerprint) },
   {
     key: 'state',
     label: t('verifactu.recovery.aeatColumns.state'),
     sortable: true,
-    width: 'minmax(7rem, 10rem)',
+    priority: 1,
+    minWidth: '7rem',
     format: (_, row) => aeatState(row.state),
     filter: { type: 'select', options: AEAT_STATES.map((value) => ({ value, label: aeatState(value) })) },
   },
-  { key: 'csv', label: t('verifactu.recovery.aeatColumns.csv'), sortable: true, width: 'minmax(6rem, 9rem)', format: (_, row) => row.csv || '—' },
-  { key: 'queried_at', label: t('verifactu.recovery.aeatColumns.queried'), sortable: true, priority: 'low', width: 'minmax(9rem, 11rem)', format: (_, row) => formatDateTime(row.queried_at, locale.value) },
+  { key: 'csv', label: t('verifactu.recovery.aeatColumns.csv'), sortable: true, priority: 3, minWidth: '6rem', format: (_, row) => row.csv || '—' },
+  {
+    key: 'queried_at',
+    label: t('verifactu.recovery.aeatColumns.queried'),
+    sortable: true,
+    priority: 4,
+    minWidth: '9rem',
+    format: (_, row) => formatDateTime(row.queried_at, locale.value),
+  },
 ]);
 
 const head = computed(() => chainStatus.value?.chains.find((chain) => chain.environment === chainStatus.value?.environment) ?? null);
@@ -245,7 +254,6 @@ async function continueManually(): Promise<void> {
         testid="verifactu-recovery-aeat"
         server-side
         searchable
-        filterable
         :filter-errors="aeatFilterErrors"
         :rows="aeat?.rows ?? []"
         :total="aeat?.total ?? 0"
@@ -253,9 +261,6 @@ async function continueManually(): Promise<void> {
         :page-size="aeatTable.pageSize.value"
         :sort="aeatTable.sort.value"
         :sort-dir="aeatTable.dir.value"
-        :views="['table', 'cards']"
-        :card-title="(row: AeatRecordOut) => row.invoice_number"
-        :card-icon="() => 'ion:shield-checkmark-outline'"
         :entity-label="{ one: $t('verifactu.recovery.aeatEntity.one'), many: $t('verifactu.recovery.aeatEntity.many') }"
         :loading="aeatStatus === 'loading'"
         :error="aeatTableError"

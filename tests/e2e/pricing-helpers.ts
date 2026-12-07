@@ -112,7 +112,7 @@ export async function fill(page: Page, testid: string, value: string): Promise<v
   await input.blur();
 }
 
-/** The row (or card) of `table` that shows `text`. */
+/** The row of `table` that shows `text` in its table cells (not what waits under it). */
 export const row = (page: Page, table: string, text: string): Locator =>
   shown(page).locator(`[data-testid=${table}-row]`, { hasText: text });
 

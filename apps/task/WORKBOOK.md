@@ -89,8 +89,9 @@ subtareas y sus comentarios, donde también la asignas, la editas o la borras. S
 Arriba, el selector **Todas / Mis tareas** («Mis tareas» solo sale a quien tiene ficha vinculada).
 
 **Todas**: tabla con buscador «Buscar nº o título…» (nº, título, descripción, responsable o
-proyecto), columnas **Nº, Título, Estado, Prioridad, Vence** y **Responsable**; **Proyecto** existe
-pero sale oculta. Se ordena por cualquier columna (por defecto, las más nuevas primero) y se filtra
+proyecto), columnas **Título, Nº, Estado, Prioridad, Vence** y **Responsable**; **Proyecto** existe
+pero sale al abrir la fila. Es la misma tabla en el teléfono: se ve el título y, si caben, el estado y el
+vencimiento; lo demás sale al abrir la fila con su flecha. Se ordena por cualquier columna (por defecto, las más nuevas primero) y se filtra
 por Nº, Título, Estado, Prioridad (las dos eligiendo de su lista), Vence (un día), Responsable y
 Proyecto: los filtros esperan tras el embudo de la barra, que se pone en color con el número de
 filtros puestos; 50 por página. El empleado solo ve las suyas.
@@ -108,7 +109,7 @@ filtros puestos; 50 por página. El empleado solo ve las suyas.
 
 **Mis tareas**: las tareas **abiertas** asignadas a mí, primero las que tienen fecha (la más próxima
 arriba) y después las que no, las más nuevas primero. Iniciar, asignar o comentar no mueve la
-tarjeta. La que completo desde su tarjeta se queda en su sitio, como hecha y sin acciones, hasta que
+fila. La que completo desde su fila se queda en su sitio, como hecha y sin acciones, hasta que
 cambio de pestaña.
 
 #### Tarea (hoja)
@@ -132,7 +133,7 @@ desactivas o lo borras (sus tareas siguen, sin proyecto). Crearlos, cambiarlos y
 empleado ve la lista.
 
 #### Detalle
-Tabla con buscador «Buscar código o nombre…», columnas **Código, Nombre, Color** y **Activo** (Sí /
+Tabla con buscador «Buscar código o nombre…», columnas **Nombre, Código, Color** y **Activo** (Sí /
 No, filtro de lista; Código, Nombre y Color se filtran por «contiene»; los filtros, tras el embudo de la
 barra); orden por cualquier columna, 50 por página. Los contadores de tareas de un proyecto cuentan solo las que quien mira puede ver. **+** abre **Nuevo proyecto**:
 **Código** (obligatorio, único: «q3-audit»), **Nombre** (obligatorio) y **Color** (opcional,
@@ -229,7 +230,7 @@ Pasos:
 1. Pulsa **Mis tareas**.
 2. Salen mis tareas **abiertas** (por hacer, en curso y bloqueadas): con fecha primero, la más
    próxima arriba; luego sin fecha, las más nuevas primero.
-3. La que completo desde su tarjeta se queda en su sitio como hecha hasta que cambio de pestaña.
+3. La que completo desde su fila se queda en su sitio como hecha hasta que cambio de pestaña.
 Entra: opcionalmente, «las que vencen en los próximos N días» (solo las que tienen fecha).
 Sale: las tareas, como en TASK-F02. Sin ficha vinculada, la lista está vacía.
 Si falla: nada propio.

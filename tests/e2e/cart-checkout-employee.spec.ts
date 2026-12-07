@@ -24,13 +24,13 @@ test('CART_CHECKOUT-F12 an employee looks at the carts and the orders and change
       await listShown(page, 'cart-checkout-carts');
       await expect(rowOf(page, 'cart-checkout-carts', cartId)).toBeVisible();
       await expect(shown(page).locator('[data-testid=cart-checkout-carts-add]')).toHaveCount(0);
-      await expect(page.locator(`[data-testid^=cart-checkout-carts-row-${cartId}-]`)).toHaveCount(0);
+      await expect(page.locator(`[data-testid^=cart-checkout-carts-row-${cartId}-]:not([data-testid$=-expand])`)).toHaveCount(0);
       await snap(page, 'CART_CHECKOUT-F12-employee', width);
 
       await shown(page).locator('[data-testid=tab-orders]').click();
       await listShown(page, 'cart-checkout-orders');
       await expect(rowOf(page, 'cart-checkout-orders', order.id)).toContainText(order.order_number);
-      await expect(page.locator(`[data-testid^=cart-checkout-orders-row-${order.id}-]`)).toHaveCount(0);
+      await expect(page.locator(`[data-testid^=cart-checkout-orders-row-${order.id}-]:not([data-testid$=-expand])`)).toHaveCount(0);
     } finally {
       await context.close();
     }

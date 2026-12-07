@@ -42,8 +42,7 @@
         "title": "¿Retirar este menú?",
         "message": "«{name}» deja de estar a la venta, junto con sus platos y sus elecciones. Los tiques ya emitidos se siguen leyendo.",
         "confirm": "Retirar"
-      },
-      "photo": "Foto"
+      }
     },
     "form": {
       "titleNew": "Menú nuevo",

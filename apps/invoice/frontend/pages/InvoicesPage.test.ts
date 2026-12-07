@@ -5,7 +5,8 @@
 // whoever may rectify; «+» opens «New manual invoice». Every state of the screen and the tabbar.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   answerIssuer,
@@ -27,6 +28,7 @@ import source from './InvoicesPage.vue?raw';
 import { row } from '../__tests__/invoice-row';
 import { EMPTY, OP, PAGE, setup } from '../__tests__/invoices-page';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -41,7 +43,7 @@ describe('InvoicesPage: the live list', () => {
     expect(s.params()).toEqual([{ sort: 'issued_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.prop('loading')).toBe(true);
     await s.show(PAGE);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'invoice-list', pageSize: 50, total: 3, views: ['table', 'cards'], rowClickable: true });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'invoice-list', pageSize: 50, total: 3, rowClickable: true });
     expect(s.prop('searchPlaceholder')).toBe('Search invoices…');
     expect(s.prop('entityLabel')).toEqual({ one: 'invoice', many: 'invoices' });
   });
@@ -64,7 +66,7 @@ describe('InvoicesPage: the live list', () => {
       ['issue_date', 'Date', true],
       ['invoice_type', 'Type', true],
     ]);
-    const text = (i: number) => s.rows()[i].findAll('[role="cell"]').map((c) => plain(c.text().trim()));
+    const text = (i: number) => rowCells(s.wrapper, s.rows()[i].attributes('data-id') ?? '').map(plain);
     expect(text(0).slice(0, 6)).toEqual(['FACT-2026-000002', 'Talleres Pérez SL', '€12.10', 'Issued', '10/14/2026', 'Invoice']);
     expect(text(1).slice(0, 6)).toEqual(['TICKET-2026-000001', '—', '€12.10', 'Paid', '10/14/2026', 'Ticket']);
     expect(text(2).slice(2, 3)).toEqual(['-€12.10']);
@@ -114,7 +116,6 @@ describe('InvoicesPage: the live list', () => {
   it('filters behind the table funnel: total, status, date and type on their columns, then series and source', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.prop('filterable')).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; amount?: boolean; maxlength?: number; label?: string; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.label, c.filter?.type, c.filter?.keys, c.filter?.amount])).toEqual([
@@ -355,11 +356,39 @@ describe('InvoicesPage: the states of the screen', () => {
   });
 });
 
-describe('InvoicesPage: the rest', () => {
-  it('names its cards by number and formats nothing by hand', async () => {
+describe('InvoicesPage: a narrower list', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the total and the status beside the number; the customer, the date and the type wait under the row', async () => {
+    layOutTables(600);
     const s = await setup();
     await s.show(PAGE);
-    expect(PAGE.rows.map(s.prop<(row: InvoiceRowOut) => string>('cardTitle'))).toEqual(PAGE.rows.map((r) => r.number));
+    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total', 'Status']);
+    expect(Object.keys(await openRow(s.wrapper, PAGE.rows[0].id))).toEqual(['Customer', 'Date', 'Type']);
+  });
+
+  it('on a phone keeps the number and the total; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total']);
+    expect(Object.keys(await openRow(s.wrapper, PAGE.rows[0].id))).toEqual(['Customer', 'Status', 'Date', 'Type']);
+  });
+
+  it('on a tablet, only the type waits under the row', async () => {
+    layOutTables(786);
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Customer', 'Total', 'Status', 'Date']);
+  });
+});
+
+describe('InvoicesPage: the rest', () => {
+  it('names each invoice by its number, also for its actions, and formats nothing by hand', async () => {
+    const s = await setup();
+    await s.show(PAGE);
+    expect(columnHeaders(s.wrapper)[0]).toBe('Number');
+    expect(s.wrapper.find(`[aria-label="View: ${PAGE.rows[0].number}"]`).exists()).toBe(true);
     expect(source).not.toMatch(/<ok[-]/);
     expect(source).not.toMatch(/Intl\.|toLocale|new Date\(/);
   });
@@ -369,7 +398,7 @@ describe('InvoicesPage: the rest', () => {
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Facturación');
     await s.show(PAGE);
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Número', 'Cliente', 'Total', 'Estado', 'Fecha', 'Tipo']);
-    expect(s.rows()[0].findAll('[role="cell"]').slice(2, 5).map((c) => plain(c.text().trim()))).toEqual(['12,10 €', 'Emitida', '14/10/2026']);
+    expect(rowCells(s.wrapper, PAGE.rows[0].id).slice(2, 5).map(plain)).toEqual(['12,10 €', 'Emitida', '14/10/2026']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar facturas…');
     expect(s.prop<Array<{ label: string }>>('filterFields').map((f) => f.label)).toEqual(['Serie', 'Origen']);
     await s.result('base.business.get', business());

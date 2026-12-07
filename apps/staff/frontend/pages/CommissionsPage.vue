@@ -82,23 +82,26 @@ const columns = computed<DataTableColumn<CommissionReportRow>[]>(() => [
     key: 'full_name',
     label: t('staff.commissions.columns.name'),
     sortable: true,
-    priority: 'high',
-    width: 'minmax(10rem, 2fr)',
+    // Room for the mark of someone who left beside a short name.
+    minWidth: '10rem',
     cell: 'name',
   },
-  { key: 'role_name', label: t('staff.commissions.columns.role'), sortable: true, format: (_, row) => row.role_name || '—' },
-  { key: 'sold', label: t('staff.commissions.columns.sold'), sortable: true, align: 'right', format: (_, row) => money(row.sold) },
+  { key: 'role_name', label: t('staff.commissions.columns.role'), sortable: true, priority: 4, minWidth: '9rem', format: (_, row) => row.role_name || '—' },
+  { key: 'sold', label: t('staff.commissions.columns.sold'), sortable: true, align: 'right', priority: 2, minWidth: '7rem', format: (_, row) => money(row.sold) },
   {
     key: 'commission_rate',
     label: t('staff.commissions.columns.rate'),
     align: 'right',
+    priority: 3,
+    minWidth: '7.5rem',
     format: (_, row) => formatPercent(row.commission_rate, locale.value),
   },
   {
     key: 'commission',
     label: t('staff.commissions.columns.commission'),
     sortable: true,
-    priority: 'high',
+    priority: 1,
+    minWidth: '7rem',
     align: 'right',
     format: (_, row) => money(row.commission),
   },
@@ -110,9 +113,6 @@ function mark(row: CommissionReportRow): string {
   if (row.status === 'inactive') return t('staff.commissions.inactive');
   return '';
 }
-
-/** A card's title (on a phone): the name, with the mark the table paints as a pill beside it. */
-const cardTitle = (row: CommissionReportRow): string => (mark(row) ? `${row.full_name} · ${mark(row)}` : row.full_name);
 
 const totals = computed(() => {
   const shown = data.value;
@@ -249,10 +249,6 @@ const blocked = computed(() => blockingError(error.value));
           :search-placeholder="$t('staff.commissions.search')"
           :page-size="100"
           :page-size-chooser="false"
-          :views="['table', 'cards']"
-          :card-title="cardTitle"
-          card-title-column="full_name"
-          :card-icon="() => 'wallet-outline'"
           :entity-label="{ one: $t('staff.commissions.entity.one'), many: $t('staff.commissions.entity.many') }"
           :loading="status === 'loading'"
           :error="listError"
@@ -303,7 +299,7 @@ const blocked = computed(() => blockingError(error.value));
   max-width: 100%;
 }
 
-/* The select stands in for the strip on a phone only (same breakpoint as the cards below). */
+/* The select stands in for the strip on a phone only. */
 .staff-commissions__select {
   display: none;
 }
@@ -368,9 +364,7 @@ const blocked = computed(() => blockingError(error.value));
 /* A name too long for its column ends in «…» (the whole of it in the title); the pill keeps its size. */
 .staff-commissions__full-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .staff-commissions__name > :not(.staff-commissions__full-name) {

@@ -113,7 +113,6 @@ describe('FlowList', () => {
   it('«Showing» and «Starts with» are filters of the table, behind its filters button (FLOW-F02)', async () => {
     const s = await setup();
     const props = s.table().props() as Record<string, unknown>;
-    expect(props.filterable).toBe(true);
     expect(props.filterFields).toEqual([
       {
         key: 'state',

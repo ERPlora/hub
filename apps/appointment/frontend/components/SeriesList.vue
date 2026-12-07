@@ -62,6 +62,8 @@ function pattern(row: RecurringOut): string {
   return parts.join(' · ');
 }
 
+const customerOf = (row: RecurringOut): string => row.customer_name || t('appointment.list.erasedCustomer');
+
 function ends(row: RecurringOut): string {
   if (row.max_occurrences) return t('appointment.series.endsAfter', { n: row.max_occurrences });
   if (row.end_date) return formatShortDate(row.end_date, locale.value);
@@ -69,13 +71,14 @@ function ends(row: RecurringOut): string {
 }
 
 const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
-  { key: 'customer_name', label: t('appointment.series.columns.customer'), priority: 'high', format: (_, row) => row.customer_name || t('appointment.list.erasedCustomer') },
-  { key: 'service_names', label: t('appointment.series.columns.service') },
-  { key: 'staff_name', label: t('appointment.series.columns.staff'), format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')) },
-  { key: 'frequency', label: t('appointment.series.columns.pattern'), format: (_, row) => pattern(row) },
-  { key: 'start_date', label: t('appointment.series.columns.starts'), format: (_, row) => formatShortDate(row.start_date, locale.value), priority: 'low' },
-  { key: 'end_date', label: t('appointment.series.columns.ends'), format: (_, row) => ends(row), priority: 'low' },
-  { key: 'is_active', label: t('appointment.series.columns.active'), cell: 'active', width: '6rem' },
+  // The cell paints the customer; this text names the series for its row actions.
+  { key: 'customer_name', label: t('appointment.series.columns.customer'), cell: 'customer', format: (_, row) => `${customerOf(row)} · ${pattern(row)}` },
+  { key: 'service_names', label: t('appointment.series.columns.service'), priority: 4 },
+  { key: 'staff_name', label: t('appointment.series.columns.staff'), priority: 5, format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')) },
+  { key: 'frequency', label: t('appointment.series.columns.pattern'), priority: 2, format: (_, row) => pattern(row) },
+  { key: 'start_date', label: t('appointment.series.columns.starts'), format: (_, row) => formatShortDate(row.start_date, locale.value), priority: 7 },
+  { key: 'end_date', label: t('appointment.series.columns.ends'), format: (_, row) => ends(row), priority: 6 },
+  { key: 'is_active', label: t('appointment.series.columns.active'), priority: 3, cell: 'active', minWidth: '6rem' },
 ]);
 
 const actions = computed<DataTableAction<RecurringOut>[]>(() =>
@@ -199,9 +202,6 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       :page-size="100"
       :search-keys="['customer_name', 'service_names', 'staff_name']"
       :search-placeholder="$t('appointment.series.search')"
-      :views="['table', 'cards']"
-      :card-title="(row: RecurringOut) => `${row.customer_name || $t('appointment.list.erasedCustomer')} · ${pattern(row)}`"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('appointment.series.entity.one'), many: $t('appointment.series.entity.many') }"
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? $t('appointment.series.loadError') : undefined"
@@ -211,6 +211,9 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       @add="openNew"
       @retry="list.refresh()"
     >
+      <template #customer="{ row }">
+        {{ customerOf(row as RecurringOut) }}
+      </template>
       <template #active="{ row }">
         <ion-toggle
           :checked="(row as RecurringOut).is_active"

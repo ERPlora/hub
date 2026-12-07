@@ -2,11 +2,12 @@
 // What a run creates is named «E2E Rsv <stamp>…» (a zone, its table, guests, slots, a blocked date and a temporary
 // change of Schedules open all day); each file's `afterAll` removes all of it, with the holds, the table's checks and
 // their orders.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { scrolledTo, shown } from './page-on-view';
 import { psql } from './psql';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { ownerPage, post, rowAction } from './service-helpers';
 import { bookingDays, startAfter, type WallTime, wallTime } from './table-clock';
 
@@ -114,15 +115,21 @@ async function openTheBook(context: BrowserContext): Promise<void> {
   tableId = table.id;
 }
 
-/** A cancelled reservation says why next to «Cancelled» (hub#862), at every size: in its row — its card on a phone —
- *  (`<flow>-<width>`) and on top of its panel, opened from the book (`<flow>-form-<width>`). The book paints its card
- *  as a row (and back) a frame or more after the resize, so the reason is scrolled to as the new size paints it
- *  (`scrolledTo`, hub#1303). */
+/** Expects `check` of the reservation `id` at the size just set: of its row and, where a column does not fit, of what
+ *  waits under it (`expectInOpenedRow`). */
+export async function expectInReservation(page: Page, id: string, check: (opened: Locator) => Promise<void>): Promise<void> {
+  await expectInOpenedRow(page, shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"]`), check);
+}
+
+/** A cancelled reservation says why next to «Cancelled», at every size: in its row, or under it where its Status does
+ *  not fit (`<flow>-<width>`), and on top of its panel, opened from the book (`<flow>-form-<width>`). */
 export async function saysWhy(page: Page, id: string, flow: string, why: string): Promise<void> {
-  const reason = shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"] [data-testid=reservation-list-reason]`);
   await shots(page, flow, async () => {
-    await expect(reason).toHaveText(why);
-    await scrolledTo(reason);
+    await expectInReservation(page, id, async (opened) => {
+      const reason = opened.locator('[data-testid=reservation-list-reason]');
+      await expect(reason).toHaveText(why, ONE_LOOK);
+      await scrolledTo(reason);
+    });
   });
   const form = page.locator('[data-testid=reservation-form]');
   await rowAction(page, 'reservation-list', id, 'edit');

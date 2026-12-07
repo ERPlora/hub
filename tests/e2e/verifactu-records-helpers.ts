@@ -6,6 +6,7 @@ import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { openRowUnder } from './opened-row';
 
 export interface RecordOut {
   id: string;
@@ -45,53 +46,63 @@ interface Box {
   height: number;
 }
 
-/** Where a row's (or card's) status pill and its «Corrected» sit: the pill inside the link and the link's own box. */
-export async function correctionCell(row: Locator): Promise<{ status: Box; pill: Box; link: Box; underline: boolean; card: boolean }> {
-  return row.evaluate((element) => {
+/** Where a record's status pill and its «Corrected» sit, in its row or, where the status waits under the row, in the
+ *  opened row: the pill inside the link and the link's own box. */
+export async function correctionCell(page: Page, row: Locator): Promise<{ status: Box; pill: Box; link: Box; underline: boolean; gap: number }> {
+  const inRow = (await row.locator('[data-testid=verifactu-records-status]').count()) > 0;
+  return (inRow ? row : await openRowUnder(page, row)).evaluate((element) => {
     const box = (found: Element | null | undefined) => {
       if (!found) throw new Error('the status and «Corrected» are painted');
       const { x, y, width, height } = found.getBoundingClientRect();
       return { x, y, width, height };
     };
     const link = element.querySelector('[data-testid=verifactu-records-correction-corrected]');
+    const status = element.querySelector('[data-testid=verifactu-records-status]');
     return {
-      status: box(element.querySelector('[data-testid=verifactu-records-status]')),
+      // The cell's own gap between what it holds, across and down.
+      gap: parseFloat(getComputedStyle(status?.parentElement ?? element).columnGap) || 0,
+      status: box(status),
       pill: box(link?.querySelector('.status-pill')),
       link: box(link),
       underline: link ? getComputedStyle(link).textDecorationLine !== 'none' : false,
-      card: !!element.querySelector('.data-table__card-status [data-testid=verifactu-records-status]'),
     };
   });
 }
 
-/** The first box between `element` and its row that hides what overflows it (a focus ring past its edge would be cut),
- *  as `tag.class`; `null` when none does. */
+/** The first box between `element` and its row that cuts its focus ring (its outline, past its edge, falls outside a box
+ *  that hides what overflows it), as `tag.class`; `null` when none does. */
 export function clippingAncestor(element: Element): string | null {
+  const style = getComputedStyle(element);
+  const ring = (parseFloat(style.outlineWidth) || 0) + Math.max(0, parseFloat(style.outlineOffset) || 0);
+  const own = element.getBoundingClientRect();
   for (let box = element.parentElement; box && !box.matches('[data-testid=verifactu-records-row]'); box = box.parentElement) {
     const { overflowX, overflowY } = getComputedStyle(box);
-    if ([overflowX, overflowY].some((overflow) => overflow !== 'visible')) return `${box.tagName.toLowerCase()}.${box.className}`;
+    if ([overflowX, overflowY].every((overflow) => overflow === 'visible')) continue;
+    const edge = box.getBoundingClientRect();
+    if (own.left - ring < edge.left || own.right + ring > edge.right || own.top - ring < edge.top || own.bottom + ring > edge.bottom) {
+      return `${box.tagName.toLowerCase()}.${box.className}`;
+    }
   }
   return null;
 }
 
-/** hub#865 - The status and «Corrected» as far apart as their box spaces its things (a table cell 4px, a card's statuses
- *  6px), side by side and centred on one line (a card, a wide cell) or one under the other from the same left edge (a
- *  narrow cell); the link as tall as its pill, never a line of text around it that drops the pill below the status. */
+/** The status and «Corrected» apart by the cell's own gap, side by side and centred on one line (a wide cell) or one
+ *  under the other from the same left edge (a narrow cell); the link as tall as its pill, never a line of text around
+ *  it that drops the pill below the status. */
 export function expectCorrectionBeside(
-  { status, pill, link, underline, card }: { status: Box; pill: Box; link: Box; underline: boolean; card: boolean },
+  { status, pill, link, underline, gap: apart }: { status: Box; pill: Box; link: Box; underline: boolean; gap: number },
   at: string,
 ): 'side by side' | 'stacked' {
-  const boxes = `${at}: ${JSON.stringify({ status, pill, link, card })}`;
+  const boxes = `${at}: ${JSON.stringify({ status, pill, link })}`;
   expect(underline, `«Corrected» is a pill, not underlined text (${at})`).toBe(false);
   const sideBySide = status.y < pill.y + pill.height && pill.y < status.y + status.height;
   if (sideBySide) {
     const gap = pill.x - (status.x + status.width);
-    const apart = card ? 6 : 4;
     expect(Math.abs(gap - apart), `side by side, ${apart}px apart (${boxes})`).toBeLessThanOrEqual(1);
     expect(Math.abs(status.y + status.height / 2 - (pill.y + pill.height / 2)), `centred on one line (${boxes})`).toBeLessThanOrEqual(1);
   } else {
     const gap = pill.y - (status.y + status.height);
-    expect(Math.abs(gap - 4), `one under the other, 4px apart (${boxes})`).toBeLessThanOrEqual(1);
+    expect(Math.abs(gap - apart), `one under the other, ${apart}px apart (${boxes})`).toBeLessThanOrEqual(1);
     expect(Math.abs(pill.x - status.x), `from the same left edge (${boxes})`).toBeLessThanOrEqual(0.5);
   }
   expect(Math.abs(link.height - pill.height), `the link is as tall as its pill (${boxes})`).toBeLessThanOrEqual(0.5);

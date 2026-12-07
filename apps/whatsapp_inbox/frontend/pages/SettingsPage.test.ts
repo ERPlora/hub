@@ -5,6 +5,7 @@
 // one, «No templates.» with where they are made. Whoever may not configure reads «You do not have permission».
 import { DataTable, EmptyState, UsageMeter } from '@erplora/ui/components';
 import { AppPage, applySurface } from '@erplora/ui/shell';
+import { columnHeaders } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -12,6 +13,7 @@ import { ADMIN, errorFrame, flush, followUpgrade, MANAGER, type MountOptions, mo
 import type { ChannelOut } from '../operations/channel';
 import type { TemplateOut } from '../operations/templates';
 import SettingsPage from './SettingsPage.vue';
+import { layOutTables } from '../../../../frontend/testing/table-box';
 
 const CHANNEL = 'whatsapp_inbox.channel.get';
 const TEMPLATES = 'whatsapp_inbox.template.list';
@@ -189,6 +191,13 @@ describe('SettingsPage: Meta templates (WHATSAPP_INBOX-F27, F28)', () => {
     const status = columns.find((c) => c.key === 'status')!;
     expect(status.format!('REJECTED', PAGE.rows[1])).toBe("Rejected · Meta's reason: INVALID_FORMAT");
     expect(status.format!('APPROVED', PAGE.rows[0])).toBe('Approved');
+  });
+
+  it('with room for two columns beside the name, a template keeps its category and its status in Meta in the table', async () => {
+    layOutTables(420);
+    const s = await setup();
+    await s.result(TEMPLATES, PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Category', 'Status in Meta']);
   });
 
   it('says of one made in WhatsApp Manager the Hub cannot fill that it is not sent nor edited here, whatever Meta says of it', async () => {

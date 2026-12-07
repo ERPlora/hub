@@ -42,7 +42,7 @@ export { horizontalOverflow };
 export async function threeShots(page: Page, key: string, target: () => Locator): Promise<void> {
   for (const vp of FLOW_VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    // A list turns its rows into cards on a phone: what was there is painted again, so it retries.
+    // A list lays its columns out again at each size: what was there is painted again, so it retries.
     await expect(async () => {
       const seen = target();
       await seen.scrollIntoViewIfNeeded({ timeout: 2000 });
@@ -53,16 +53,18 @@ export async function threeShots(page: Page, key: string, target: () => Locator)
   }
 }
 
-/** A fresh category of this run, created through the API (setup, not the check). */
+/** A fresh category of this run, created through the API (setup, not the check). Its name carries its key: a rule's row
+ *  names the rule by its category's name, and a search by the key waits for it. */
 export async function freshCategory(context: BrowserContext, prefix: string): Promise<string> {
   const key = `e2e.${prefix}_${Date.now().toString(36)}`;
-  const res = await api(context, A, 'POST', '/tax/categories', { key, name: `E2E ${prefix} ${key.slice(-6)}` });
+  const res = await api(context, A, 'POST', '/tax/categories', { key, name: `E2E ${key}` });
   expect(res.status, `create category ${key}`).toBe(201);
   return key;
 }
 
 export interface Rule {
   id: string;
+  region_code: string | null;
   parent_id: string | null;
   valid_from: string | null;
   valid_to: string | null;

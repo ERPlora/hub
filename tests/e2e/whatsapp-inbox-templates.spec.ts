@@ -21,6 +21,7 @@ import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { noHorizontalScroll, offersRowAction, rowAction, settled } from './service-helpers';
+import { expectRowShows } from './opened-row';
 import {
   cleanUp,
   e2ePhone,
@@ -86,7 +87,8 @@ test('WHATSAPP_INBOX-F27, F28: the templates erplora.com brings from Meta show w
   await expect(rowOf(page, rejected)).toContainText("Meta's reason: INVALID_FORMAT");
   await expect(rowOf(page, approved)).toContainText('Hola {{1}}, te esperamos el {{2}}.');
   await shots(page, 'F27', async (p) => {
-    await expect(rowOf(p, rejected)).toContainText("Meta's reason: INVALID_FORMAT");
+    // In the row or, on a phone, under it.
+    await expectRowShows(p, TABLE, idOf(rejected), "Meta's reason: INVALID_FORMAT");
   });
 
   // F28: the one made in WhatsApp Manager (a photo header, a named variable) is there with its text and Meta's verdict,

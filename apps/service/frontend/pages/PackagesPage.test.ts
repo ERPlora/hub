@@ -4,7 +4,8 @@
 // no customer» for whoever may see them. A row offers Edit, Movements, Sold vouchers and Delete (with
 // its confirmation); in the deleted view only Movements and Sold vouchers, and the row opens the sales.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { askToDelete, confirmDeletion } from '../../../../base/frontend/__tests__/table-delete';
@@ -16,8 +17,10 @@ import OrphansSheet from '../components/OrphansSheet.vue';
 import PackageFormModal from '../components/PackageFormModal.vue';
 import PackagesPage from './PackagesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'service.package.list';
+/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const ROWS = [
   pkg(),
   pkg({ id: 'p2', name: 'Bono color', discount_type: 'fixed', discount_percent_bp: 0, discount_amount: 500, fixed_price: null, status: 'archived', is_active: false }),
@@ -29,7 +32,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="service-packages-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   const actions = () => prop<Array<{ id: string }>>('actions').map((a) => a.id);
   return { ...m, table, prop, rows, cells, actions, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
 }
@@ -67,15 +70,27 @@ describe('PackagesPage', () => {
     expect([s.cells(0)[1], s.cells(1)[1]]).toEqual(['—', '—']);
   });
 
-  it('keeps the column filters behind «Filters», as the old screen\'s funnel', async () => {
-    const s = await setup();
-    expect(s.prop('filterable')).toBe(true);
+  describe('on a phone', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps the name and the closed price, the row’s buttons folded into «⋮»; the rest waits under the row', async () => {
+      layOutPhone();
+      const s = await setup();
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price']);
+      expect(await openRow(s.wrapper, 'p2')).toEqual({ Discount: '€5.00', Lines: '1', Status: 'Archived' });
+    });
+
+    it('without row buttons the closed price stays in the table too', async () => {
+      layOutPhone();
+      const s = await setup({ session: EMPLOYEE });
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Closed price']);
+    });
   });
 
-  it('wears the gift on its cards and its empty list', async () => {
+  it('wears the gift on its empty list', async () => {
     const s = await setup();
-    await s.show(page(ROWS));
-    expect(s.prop<() => string>('cardIcon')()).toBe('gift-outline');
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('icon')).toBe('gift-outline');
   });

@@ -91,7 +91,8 @@ roles. Tabla con **Contacto** (el nombre de la ficha, o el de WhatsApp, o el nú
 de hoy, «Ayer», o la fecha, en el reloj del negocio); buscador «Filtrar contacto o teléfono…»; filtros
 **Estado**, **Asignada a** (A mí, Sin asignar), **Sin leer** y **Esperan respuesta** detrás de **Filtros**,
 junto al buscador (en el móvil se abren en una hoja sobre la lista) y con **Aplicar**; 50 por página; primero la
-actividad más reciente. Acción de fila **Abrir** (o tocar la fila): la conversación se abre en un panel encima
+actividad más reciente. En el móvil la tabla deja a la vista el contacto y la hora del último mensaje; lo demás sale al
+abrir la fila con su flecha. Acción de fila **Abrir** (o tocar la fila): la conversación se abre en un panel encima
 de la lista, que se queda debajo. Quien no ve el contacto de los clientes atiende la bandeja igual (lee, contesta,
 asigna y cambia el estado), pero sin el número: la tabla no tiene «Teléfono», el buscador dice «Filtrar contacto…» y
 solo mira los nombres, el panel no enseña el número y a quien escribió sin nombre lo ve por su número enmascarado, con

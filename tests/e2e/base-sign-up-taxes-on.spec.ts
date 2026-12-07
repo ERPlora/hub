@@ -17,6 +17,7 @@ import { VIEWPORTS } from './assistant-card-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown, testid } from './page-on-view';
+import { openedRow } from './opened-row';
 import { settledCapture } from './screen';
 import { businessOnSaas, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { STACK } from './stack';
@@ -92,8 +93,8 @@ test('BASE-F63 BASE-F14 BASE-F01 TAX-F16 — a business of Spain is born with Ta
     await page.goto(`${origin}/apps`);
     await expect(testid(page, 'tab-mine')).toHaveClass(/segment-button-checked/);
     const taxes = appRow(page, 'tax');
-    await expect(taxes.locator('[data-testid="apps-state"]')).toContainText('Active');
-    await expect(taxes.locator('[data-testid="apps-mandatory"]')).toContainText('Mandatory in Spain');
+    await expect((await openedRow(page, taxes)).locator('[data-testid="apps-state"]')).toContainText('Active');
+    await expect((await openedRow(page, taxes)).locator('[data-testid="apps-mandatory"]')).toContainText('Mandatory in Spain');
     await expect(shown(page).locator('[data-testid="apps-row"]')).toHaveCount(1);
     // hub#1286: the counter counts Taxes as turned on, and none of the plan's (it was born on, not chosen).
     await expect(testid(page, 'apps-counter')).toHaveText('1 app turned on · 0 of 20 in your plan');
@@ -103,8 +104,8 @@ test('BASE-F63 BASE-F14 BASE-F01 TAX-F16 — a business of Spain is born with Ta
     await page.goto(`${origin}/apps#all`);
     await testid(page, 'apps-search').locator('input').fill('VeriFactu');
     const verifactu = appRow(page, 'verifactu');
-    await expect(verifactu.locator('[data-testid="apps-state"]')).toContainText('Off');
-    await expect(verifactu.locator('[data-testid="apps-mandatory"]')).toContainText('Mandatory in Spain');
+    await expect((await openedRow(page, verifactu)).locator('[data-testid="apps-state"]')).toContainText('Off');
+    await expect((await openedRow(page, verifactu)).locator('[data-testid="apps-mandatory"]')).toContainText('Mandatory in Spain');
     await expectSwitch(page, 'verifactu', { checked: false, disabled: false });
     await snap(page, 'ES-all', size.label);
 
@@ -135,8 +136,8 @@ test('BASE-F14 TAX-F17 — a business of Portugal is born with Taxes on, without
   const { page } = portugal;
   await page.goto(`${origin}/apps`);
   const taxes = appRow(page, 'tax');
-  await expect(taxes.locator('[data-testid="apps-state"]')).toContainText('Active');
-  await expect(taxes.locator('[data-testid="apps-mandatory"]')).toContainText('Mandatory in Portugal');
+  await expect((await openedRow(page, taxes)).locator('[data-testid="apps-state"]')).toContainText('Active');
+  await expect((await openedRow(page, taxes)).locator('[data-testid="apps-mandatory"]')).toContainText('Mandatory in Portugal');
   await snap(page, 'PT-mine', '1440x900');
 
   await page.goto(`${origin}/`);

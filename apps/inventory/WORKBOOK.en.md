@@ -154,17 +154,18 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's buttons import and export the catalog as a CSV file.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:155744333e4a -->
+<!-- from WORKBOOK.md sha256:b6eba5147462 -->
 Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
-Missing tax category", whole while the row has room (also at 1280 px with the side menu open and the
-"Photo" column) and, if not, ending in "…" with the whole text on mouse hover; next to it, the red
+Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
+whole text on mouse hover; next to it, the red
 "Sold out" badge if the item is sold out. Search box "Search product…" by name or SKU, ignoring case and accents ("cafe" finds "Café con leche"); sorting by
 column; filters by name, SKU, price from/to, stock from/to and status ("Yes", "No", "Not configured",
 "Sold out"): an end that cannot be read says so below its field, in the same words as the product's price ("This
 is not an amount…", "This amount cannot be negative.", the two readings of "1.250" or "This is not a
-quantity…"), and does not filter; 50 per page; table or card view. On a card, each value carries its name
-before it ("SKU QA-AGUA-01", "Price €1.50", "Stock 46").
+quantity…"), and does not filter; 50 per page. It is the same table on a phone: the name always shows and
+the columns that do not fit leave the table (the SKU first; the stock, last) and show when the row opens with its
+arrow, each value with its name before it ("SKU QA-AGUA-01", "Price €1.50").
 
 The table's buttons: **+** (create), import CSV and export CSV, each one only for whoever has that
 permission. Per row, in sight: "Receive stock" and "Count stock" (with stock permission and only on
@@ -172,7 +173,7 @@ physical products) and "Edit". In the "⋮" menu: "Details" (the same card that 
 opens), "Write off stock" (also, only on items with stock control), "Mark sold out" or, if it already
 is, "Put back on sale", "Hide from website" or, if it already is, "Show on website" (these two pairs, for whoever
 can change products) and "Delete". Tapping the row opens the
-product's card. If the row has no room, the ones in sight go to the "⋮" too.
+product's card. If the row has no room, columns leave the table, never its buttons.
 
 The **+** and "Edit" open the form's side panel: Name, SKU (when creating, with the note "Leave it empty to
 number it automatically (10000, 10001…)."; locked when editing: "The SKU is the product's identity: it is not
@@ -183,9 +184,8 @@ creating), the "Track stock for this item" box with its note, "Unit of measure",
 creating), and "Save" / "Save changes" ("Saving…"). While the name or the tax category is missing, the button
 is off and what is missing shows above the buttons, one thing at a time.
 
-The item's photo (INVENTORY-F30 to F32): the table has the "Photo" column, before the name, with the
-photo's thumbnail or the initials over its colour, and the cards their "Photo" line; the product's card
-shows it at the top, larger. For whoever can change products, the form ends with "Photo": the photo (or
+The item's photo (INVENTORY-F30 to F32): the table carries before the name, in its same cell, the photo's
+thumbnail or, without a photo, Inventory's icon; the product's card shows it at the top, larger. For whoever can change products, the form ends with "Photo": the photo (or
 the initials and "No photo: its initials are shown"), "Choose from the library" and "Upload photo" if it
 has none, or "Change" and "Remove photo" if it has one, and the note "JPG, PNG or WebP of up to 2 MB".
 The "Image library" window shows "Loading images…" while it searches, "No image matches your search. Try
@@ -487,7 +487,7 @@ Involved: SALE-F01, BASE-F114, INVENTORY-F34 (from a separate copy, the ERPlora 
 back: the same one, with its stock and its movements)
 
 ### INVENTORY-F05 Review the products that cannot be sold for lack of VAT
-<!-- from WORKBOOK.md sha256:717aa6bf770f -->
+<!-- from WORKBOOK.md sha256:d9c02e6ac36a -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -497,8 +497,8 @@ Steps:
    configured". It can also be reached by filtering Status by "Not configured".
 2. Each row carries the mark "Not configured · Missing tax category": tapping it opens the edit
    form. It reads at least as far as "Not configured" on a tablet too, beside a long name: while any
-   row carries the mark, its column does not go below its floor and the row's actions fold into the
-   "⋮" sooner. Whatever does not fit after that ends in "…".
+   row carries the mark, its column widens to read it. Whatever does not fit after that ends in "…". On a
+   phone, the mark is there when the row opens with its arrow.
 3. Choose the "Tax category" and tap "Save changes". The product goes to "Yes".
 In: the products whose tax category is no longer in Taxes. None is made up for them.
 Out: the product with its tax category; Inventory tells of the change and the till stops marking it
@@ -1203,7 +1203,7 @@ could not be saved. Try again.".
 Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F04, INVENTORY-F32, BASE-F40
 
 ### INVENTORY-F32 The photo on the till's tile
-<!-- from WORKBOOK.md sha256:9f83fbbe9f20 -->
+<!-- from WORKBOOK.md sha256:35557eff5edf -->
 Status: done
 Actor: employee, cashier
 Screen: Sales: Sell; Products; Product card
@@ -1214,9 +1214,8 @@ Steps:
    never a gap or a broken image.
 3. The menus' tiles (Menus) follow the same rule: their photo if they have one and, if not, their
    initials.
-4. In Inventory's **Products** tab, each row carries before the name, in the "Photo" column, the photo's
-   thumbnail (or the initials), and each card its "Photo" line; the product's card shows it at the top,
-   larger.
+4. In Inventory's **Products** tab, each row carries before the name, in its same cell, the photo's
+   thumbnail (without a photo, or if it does not load, Inventory's icon); the product's card shows it at the top, larger.
 In: each item's photo, from the library or its own.
 Out: nothing: it is only shown. The library's images are kept on the device and are not asked for again.
 The own ones, like the library's, can be opened by anyone who has their address, because the business's

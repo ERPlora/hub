@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Price Lists → «Discount rules» (WORKBOOK «Pantallas · Tarifas»; PRICING-F09 to F12): the live
-// `pricing.rule.list` in a server-side DataTable — Code, Name, Type, Value (one column with its unit,
+// `pricing.rule.list` in a server-side DataTable — Name, Code, Type, Value (one column with its unit,
 // neither sorted nor filtered, its units differ), Applies to (with the customer
 // group), Validity, Priority and Status —, «Search code or name…», column filters behind the funnel (Status
-// opens on the active ones), list or cards, 50 a page by name. Whoever manages gets «+» (New discount rule), Edit,
+// opens on the active ones), 50 a page by name. Whoever manages gets «+» (New discount rule), Edit,
 // Deactivate (asking first), Activate and Delete (asking first). An amount per unit is in the business's currency
 // (its country's).
 import {
@@ -72,34 +72,36 @@ table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<RuleOut>[]>(() => [
-  { key: 'code', label: t('pricing.rules.columns.code'), sortable: true, filter: { type: 'text' } },
-  { key: 'name', label: t('pricing.rules.columns.name'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  { key: 'name', label: t('pricing.rules.columns.name'), sortable: true, filter: { type: 'text' } },
+  { key: 'code', label: t('pricing.rules.columns.code'), sortable: true, priority: 7, filter: { type: 'text' } },
   {
     key: 'rule_type',
     label: t('pricing.rules.columns.type'),
     sortable: true,
+    priority: 4,
     format: (_, row) => t(`pricing.rules.type.${row.rule_type}`),
     filter: { type: 'select', options: TYPES.map((value) => ({ value, label: t(`pricing.rules.type.${value}`) })) },
   },
-  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', format: (_, row) => ruleValueLabel(row, t, locale.value, money.value) },
+  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', priority: 1, format: (_, row) => ruleValueLabel(row, t, locale.value, money.value) },
   {
     key: 'applies_to',
     label: t('pricing.rules.columns.appliesTo'),
+    priority: 2,
     format: (_, row) => appliesToLabel(row, t),
     filter: { type: 'select', options: SCOPES.map((value) => ({ value, label: t(`pricing.rules.scope.${value}`) })) },
   },
   {
     key: 'validity',
     label: t('pricing.rules.columns.validity'),
-    priority: 'low',
+    priority: 5,
     format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
   },
-  { key: 'priority', label: t('pricing.rules.columns.priority'), sortable: true, align: 'right', priority: 'low', format: (_, row) => String(row.priority) },
+  { key: 'priority', label: t('pricing.rules.columns.priority'), sortable: true, align: 'right', priority: 6, format: (_, row) => String(row.priority) },
   {
     key: 'status',
     label: t('pricing.rules.columns.status'),
     cell: 'status',
-    priority: 'low',
+    priority: 3,
     format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
   },
@@ -201,7 +203,6 @@ async function onAction({ actionId, row }: { actionId: string; row: RuleOut }): 
       testid="pricing-rules"
       server-side
       searchable
-      filterable
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
@@ -209,9 +210,6 @@ async function onAction({ actionId, row }: { actionId: string; row: RuleOut }): 
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: RuleOut) => row.name"
-      :card-icon="() => 'pricetag-outline'"
       :entity-label="{ one: $t('pricing.rules.entity.one'), many: $t('pricing.rules.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('pricing.rules.loadError') : undefined"

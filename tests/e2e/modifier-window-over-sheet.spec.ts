@@ -115,7 +115,7 @@ for (const size of SIZES) {
     await page.reload();
     await shown(page).locator('[data-testid=modifier-groups-row], [data-testid=modifier-groups-empty]').first().waitFor({ state: 'visible' });
     await shown(page).locator('[data-testid=modifier-groups-search] input').fill(name);
-    await shown(page).locator(`[data-testid=modifier-groups-row][data-id="${group.data.id}"] [role=cell]`).first().click();
+    await shown(page).locator(`[data-testid=modifier-groups-row][data-id="${group.data.id}"] > th`).click();
     const sheet = page.locator('ion-modal[data-testid=modifier-sheet]');
     await expect(sheet.locator('[data-testid^=modifier-sheet-options-row-]')).toHaveCount(1);
 

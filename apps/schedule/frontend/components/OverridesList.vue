@@ -62,6 +62,7 @@ const columns = computed<DataTableColumn<OverrideOut>[]>(() => [
     key: 'start_date',
     label: t('schedule.overrides.columns.from'),
     sortable: true,
+    minWidth: '6.5rem',
     format: (_, row) => formatDate(row.start_date, locale.value),
     filter: { type: 'daterange', keys: ['start_from', 'start_to'] },
   },
@@ -69,15 +70,19 @@ const columns = computed<DataTableColumn<OverrideOut>[]>(() => [
     key: 'end_date',
     label: t('schedule.overrides.columns.to'),
     sortable: true,
+    priority: 3,
+    minWidth: '6.5rem',
     format: (_, row) => formatDate(row.end_date, locale.value),
     filter: { type: 'daterange', keys: ['end_from', 'end_to'] },
   },
-  { key: 'reason', label: t('schedule.overrides.columns.reason'), sortable: true, priority: 'high', filter: { type: 'text' } },
+  // Room for a usual reason («Summer hours») beside the date on a phone.
+  { key: 'reason', label: t('schedule.overrides.columns.reason'), sortable: true, priority: 1, minWidth: '6.75rem', filter: { type: 'text' } },
   {
     key: 'is_closed',
     label: t('schedule.overrides.columns.status'),
     sortable: true,
-    width: 'minmax(10rem,2fr)',
+    priority: 2,
+    minWidth: '9.5rem',
     format: (_, row) => hoursSummary(row, t, locale.value),
     filter: {
       type: 'select',
@@ -89,9 +94,8 @@ const columns = computed<DataTableColumn<OverrideOut>[]>(() => [
   },
 ]);
 
-/** The screen has two lists: its funnel and view buttons say they are the overrides'.
- *  DataTable picks the label for one active filter or for several, each
- *  that form of the message, and fills its `{n}`. */
+/** The screen has two lists: its funnel says it is the overrides'. DataTable picks the label for one active filter or
+ *  for several, each that form of the message, and fills its `{n}`. */
 const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   add: t('schedule.overrides.add'),
   loadError: t('schedule.overrides.loadError'),
@@ -99,8 +103,6 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   filters: t('schedule.overrides.table.filters'),
   filtersActiveOne: t('schedule.overrides.table.filtersActive', { count: 1, n: '{n}' }),
   filtersActiveMany: t('schedule.overrides.table.filtersActive', { count: 2, n: '{n}' }),
-  viewList: t('schedule.overrides.table.viewList'),
-  viewCards: t('schedule.overrides.table.viewCards'),
 }));
 
 const actions = computed<DataTableAction<OverrideOut>[]>(() => [
@@ -173,16 +175,12 @@ async function remove(): Promise<void> {
       testid="schedule-overrides"
       server-side
       searchable
-      filterable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
-      :views="['table', 'cards']"
-      :card-title="(row: OverrideOut) => row.reason"
-      :card-icon="() => 'calendar-outline'"
       :entity-label="{ one: $t('schedule.overrides.entity.one'), many: $t('schedule.overrides.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"

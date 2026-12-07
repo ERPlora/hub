@@ -108,9 +108,10 @@ the factory; the "Custom" ones you create with **+**. Search by key or by name, 
 country has no rate in force, the "Your taxes" notice shows at the top for whoever can manage them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:9e84d17dd3a4 -->
-Table with Key, Name, Description, Origin ("System" or "Custom"), Active and the rate in force in the
-business's country ("21.00%", "Exempt"…). Search "Search key or name…" (key, name and description, stored
+<!-- from WORKBOOK.md sha256:a8cfaa850eb6 -->
+Table with Name, Key, Description, Origin ("System" or "Custom"), Active and the rate in force in the
+business's country ("21.00%", "Exempt"…); when it does not fit, the rate in force and whether it is active are the last
+to leave, and what leaves waits under the opened row. Search "Search key or name…" (key, name and description, stored
 or translated), column filters (Key, Name, Description and Origin) and sorting by any column; 50 per page,
 sorted by key at first. The factory ones show with their name in the person's language; the custom ones,
 with the text that was typed. A **+** button that opens the creation panel (Key, Name, Description, "Add").
@@ -125,10 +126,11 @@ next day; "Deactivate" stops applying it. At first the active ones show, and the
 ones.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7ac142896abe -->
-Table with Category, Country, Region, %, Type, Qualification (with the exemption reason if there is one),
+<!-- from WORKBOOK.md sha256:222331651da4 -->
+Table with Category (its name), Country, Region, %, Type, Qualification (with the exemption reason if there is one),
 Valid from, Valid to and Active. A component (the surcharge) shows right under its root rule, as
-"↳ label". Search "Search category or country…" and filters for Country, Region, Category, Type,
+"↳ category · label". When it does not fit, the % and the qualification are the last to leave, and what leaves waits
+under the opened row. Search "Search category or country…" and filters for Country, Region, Category, Type,
 Qualification, Regime, % (from–to) and Status ("Active", "Deactivated", "All"; at first, "Active"); sorting
 by any column. A **+** button with the creation panel (Country, Region, Category, %, Type, Qualification,
 Exemption reason —only if it is exempt—, Regime, Valid from, Valid to, "Root rule (component of)",
@@ -142,8 +144,9 @@ category. The "Shipped" ones come with the app; the "Learned" ones are saved whe
 category a text is, or you add them with **+**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ecf51469a760 -->
-Table with Alias, Category, Source ("Shipped" or "Learned") and Active. Search "Search alias or category…",
+<!-- from WORKBOOK.md sha256:af92c95ed1cf -->
+Table with Alias, Category, Source ("Shipped" or "Learned") and Active; when it does not fit, the source is the first
+to wait under the opened row. Search "Search alias or category…",
 filters for Alias, Category and Source and sorting by any column. A **+** button with the creation panel
 (Alias, Category, Source —"Learned" at first—, "Add").
 

@@ -92,8 +92,7 @@
         "create": "Crear servicio",
         "save": "Guardar cambios",
         "photoNotSaved": "El servicio se ha guardado, pero la foto no: {reason}"
-      },
-      "photo": "Foto"
+      }
     },
     "professionals": {
       "title": "Profesionales que lo hacen",

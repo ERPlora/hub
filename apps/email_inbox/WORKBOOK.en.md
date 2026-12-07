@@ -94,7 +94,7 @@ who is waiting for a reply or from which day they were received. When you open o
 change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ab203a4bc301 -->
+<!-- from WORKBOOK.md sha256:51dea5024ec2 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -110,7 +110,9 @@ to. On desktop and tablet, two columns:
   **Waiting for a reply** and **Received since** (a day), and **Apply**; the order, **Newest first** or **Oldest
   first**; 50 per page. Tapping the row (or **Open**) opens the conversation.
 
-On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with.
+On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with. The list is
+the same table and keeps the contact and the time of the last email in sight; the rest shows when the row opens with
+its arrow.
 
 At the top, **Write an email**, for whoever can answer in some account.
 

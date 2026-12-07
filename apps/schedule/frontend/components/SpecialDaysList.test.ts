@@ -6,6 +6,7 @@
 // {name}» for whoever can change; «Delete» asks ««{name}» will be deleted…» first. An employee only
 // reads.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -15,6 +16,7 @@ import { errorFrame, flush, type MountOptions, mountSchedule, page, settle } fro
 import { itNamesTheListThatDoesNotLoad, itOnlyReadsForAnEmployee } from '../__tests__/list-checks';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';
 import SpecialDaysList from './SpecialDaysList.vue';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'schedule.special_day.list';
 const day = (id: string, over: Partial<SpecialDayOut> = {}): SpecialDayOut => ({
@@ -41,7 +43,7 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const rows = () => m.wrapper.findAll('[data-testid="schedule-special-days-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id') ?? '');
   async function action(id: string, actionId: string) {
     await m.find(`schedule-special-days-row-${id}-${actionId}`).trigger('click');
     await settle();
@@ -79,7 +81,7 @@ describe('SpecialDaysList', () => {
   it('filters behind the table funnel: date (from–to), name, status and yearly on their columns', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop('filterable')).toBe(true);
+    expect(s.find('schedule-special-days-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; key?: string; keys?: string[]; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; label: string; filter?: Filter }>>('columns');
     expect(columns.map((c) => [c.label, c.filter?.key ?? c.key, c.filter?.type, c.filter?.keys])).toEqual([
@@ -113,15 +115,19 @@ describe('SpecialDaysList', () => {
     expect(s.find('schedule-special-days-filters-count').text()).toBe('3');
   });
 
-  it('its funnel and view buttons say they are the special days’ (the screen has two lists)', async () => {
+  it('on a phone, the date and its name; the rest waits under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(page(ROWS));
+    expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Name']);
+    expect(await openRow(s.wrapper, 'sd1')).toEqual({ Status: '10:00 AM–1:00 PM · 5:00 PM–7:00 PM', Yearly: 'No' });
+  });
+
+  it('its funnel says it is the special days’ (the screen has two lists)', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     const name = (hook: string) => s.find(`schedule-special-days-${hook}`).attributes('aria-label');
-    expect([name('filters-toggle'), name('view-table'), name('view-cards')]).toEqual([
-      'Special day filters',
-      'View special days as list',
-      'View special days as cards',
-    ]);
+    expect(name('filters-toggle')).toBe('Special day filters');
     await s.filter({ name: 'eve' });
     expect(name('filters-toggle')).toBe('Special day filters (1 active)');
   });
@@ -204,11 +210,7 @@ describe('SpecialDaysList', () => {
     expect(s.cells(1)[2]).toBe('Cerrado');
     expect(s.prop('searchPlaceholder')).toBe('Buscar día especial…');
     const name = (hook: string) => s.find(`schedule-special-days-${hook}`).attributes('aria-label');
-    expect([name('filters-toggle'), name('view-table'), name('view-cards')]).toEqual([
-      'Filtros de días especiales',
-      'Ver días especiales como lista',
-      'Ver días especiales como tarjetas',
-    ]);
+    expect(name('filters-toggle')).toBe('Filtros de días especiales');
     await s.filter({ name: 'eve' });
     expect(name('filters-toggle')).toBe('Filtros de días especiales (1 activo)');
     await s.filter({ name: 'eve', is_closed: 'true' });
