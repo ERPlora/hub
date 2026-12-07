@@ -5,7 +5,7 @@
 // block already on the sheet, with the change waiting over it (INVOICE-F42). Nothing of it is the document until
 // accepted, so proposing never saves nor changes it.
 import type { AssistantPageTool } from '@erplora/ui/components';
-import { computed, type Ref, shallowRef } from 'vue';
+import { computed, type Ref, shallowRef, watch } from 'vue';
 
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { DraftLine } from '../components/lines';
@@ -89,16 +89,17 @@ export function useSheetProposals(target: Target, options: Options) {
   );
   const blocks = computed(() => waiting.value.filter((proposal): proposal is BlockProposal => proposal.kind === 'block'));
   const customer = computed(() => waiting.value.find((proposal): proposal is CustomerProposal => proposal.kind === 'customer') ?? null);
-  /** An edit waits while the row or the block it changes is still on the sheet. */
-  const live = computed(() =>
-    waiting.value.filter((proposal) => {
-      if (proposal.kind === 'edit') return lines.value.includes(proposal.was);
-      return proposal.kind !== 'block-edit' || target.blocks.value.includes(proposal.was);
-    }),
-  );
-  const edits = computed<RowEdit[]>(() => live.value.filter((proposal): proposal is RowEdit => proposal.kind === 'edit'));
-  const blockEdits = computed<BlockEdit[]>(() => live.value.filter((proposal): proposal is BlockEdit => proposal.kind === 'block-edit'));
-  const count = computed(() => live.value.length);
+  const edits = computed<RowEdit[]>(() => waiting.value.filter((proposal): proposal is RowEdit => proposal.kind === 'edit'));
+  const blockEdits = computed<BlockEdit[]>(() => waiting.value.filter((proposal): proposal is BlockEdit => proposal.kind === 'block-edit'));
+  const count = computed(() => waiting.value.length);
+
+  /** A change over a row or a block waits while that row or block is on the sheet: taken off by hand, it takes its change
+   *  with it for good, so the model never hears of a change the person cannot see. */
+  const onSheet = (proposal: Proposal) => {
+    if (proposal.kind === 'edit') return lines.value.includes(proposal.was);
+    return proposal.kind !== 'block-edit' || target.blocks.value.includes(proposal.was);
+  };
+  watch([lines, target.blocks], () => (waiting.value = waiting.value.filter(onSheet)), { flush: 'sync' });
 
   /** Makes the changes `args` asks on what waits and on the sheet, then leaves `read` waiting (a customer in place of the one that
    *  waited), and says it all to the model; a change it cannot make leaves everything as it was. */

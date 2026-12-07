@@ -22,8 +22,9 @@ const UNTITLED: Proposal = { id: 3, kind: 'block', place: 'before', block: { uid
 const CUSTOMER: Proposal = { id: 4, kind: 'customer', customer: { name: 'Bodas Mar SL', taxId: '', address: '', attention: '' }, card: null };
 const WAITING: Proposal[] = [IMPORTED, CLOSING, UNTITLED, CUSTOMER];
 const TERMS: FreeSheetBlock = { uid: 2, kind: 'text', title: 'Terms', body: 'Half now' };
-/** A sheet with a free block, «Terms», under its table. */
-const ON_SHEET: ProposalSheet = { ...SHEET, blocks: [{ uid: 1, kind: 'lines' }, TERMS] };
+const NOTES: FreeSheetBlock = { uid: 3, kind: 'text', title: 'Notes', body: 'Bring the keys' };
+/** A sheet with two free blocks, «Terms» and «Notes», under its table. */
+const ON_SHEET: ProposalSheet = { ...SHEET, blocks: [{ uid: 1, kind: 'lines' }, TERMS, NOTES] };
 
 const change = (...changes: unknown[]) => changeWaiting({ change: changes }, WAITING, SHEET);
 const linesOf = (waiting: Proposal[]) => waiting.flatMap((proposal) => (proposal.kind === 'rows' ? proposal.lines.map((line) => [line.uid, line.description, line.quantity, line.price, line.taxRate]) : []));
@@ -127,6 +128,35 @@ describe('changeWaiting: what is already on the sheet', () => {
     );
   });
 
+  it('a row whose change waits is named by its text on the sheet too, and the change goes on from what that one proposes', () => {
+    const renamed = over({ row: 'Walls', description: 'Ceiling walls' }).edits.map((edit) => ({ ...edit, id: 7 }));
+    expect(changeWaiting({ change: [{ row: 'Walls', quantity: 3 }] }, renamed, ON_SHEET).edits).toEqual([{ id: 7, kind: 'edit', was: WALLS, now: { ...WALLS, description: 'Ceiling walls', quantity: '3' } }]);
+    expect(over({ row: 'Walls', remove: true }, { row: 'Walls', quantity: 3 }).edits).toEqual([{ id: 0, kind: 'edit', was: WALLS, now: { ...WALLS, quantity: '3' } }]);
+  });
+
+  it('a block whose change waits is named by its title on the sheet too, and the change goes on from what that one proposes', () => {
+    const retitled = over({ block: 'Terms', title: 'Payment' }).edits.map((edit) => ({ ...edit, id: 7 }));
+    expect(changeWaiting({ change: [{ block: 'Terms', body: 'All now' }] }, retitled, ON_SHEET).edits).toEqual([{ id: 7, kind: 'block-edit', uid: 2, was: TERMS, now: { ...TERMS, title: 'Payment', body: 'All now' } }]);
+    expect(over({ block: 'Terms', remove: true }, { block: 'Terms', body: 'All now' }).edits).toEqual([{ id: 0, kind: 'block-edit', uid: 2, was: TERMS, now: { ...TERMS, body: 'All now' } }]);
+  });
+
+  it('goes on from the change waiting over the row or the block it names, not from another one', () => {
+    const first = over({ row: 'Painting', description: 'Paint job' }, { row: 'Walls', price: 120 }, { block: 'Notes', body: 'Ask first' }, { block: 'Terms', body: 'All now' });
+    const { edits } = changeWaiting({ change: [{ row: 'Walls', quantity: 3 }, { block: 'Terms', title: 'Payment' }] }, first.edits, ON_SHEET);
+    expect(edits.map((edit) => edit.now)).toEqual([
+      { ...PAINTING[0], description: 'Paint job' },
+      { ...WALLS, price: '120', quantity: '3' },
+      { ...NOTES, body: 'Ask first' },
+      { ...TERMS, title: 'Payment', body: 'All now' },
+    ]);
+  });
+
+  it.each([
+    ['rows', { row: 'Painting', description: 'Walls' }, { row: 'Walls', quantity: 3 }, '«Walls»'],
+    ['blocks', { block: 'Notes', title: 'Terms' }, { block: 'Terms', body: 'All now' }, '«Terms»'],
+  ])('asks which one when two %s have that text, one on the sheet and the other as a change waiting leaves it', (what, rename, asked, name) => {
+    expect(() => over(rename, asked)).toThrowError(`Change 2: 2 ${what} on the sheet are ${name} and a change cannot say which one`);
+  });
 });
 
 describe('changeWaiting: the blocks waiting', () => {
@@ -154,7 +184,7 @@ describe('changeWaiting: what it cannot do', () => {
       'Change 1: no row waiting or on the sheet is «Ceiling»; the rows waiting: «Development», «Hour of work», «Billed by the hour», «Hosting»; the rows on the sheet: «Painting», «Walls». Ask the person which row they mean.',
     );
     expect(() => changeWaiting({ change: [{ block: 'Closing note', remove: true }] }, [], ON_SHEET)).toThrowError(
-      'Change 1: no block waiting or on the sheet is «Closing note»; the blocks waiting: none; the blocks on the sheet: «Terms». Ask the person which block they mean.',
+      'Change 1: no block waiting or on the sheet is «Closing note»; the blocks waiting: none; the blocks on the sheet: «Terms», «Notes». Ask the person which block they mean.',
     );
   });
 

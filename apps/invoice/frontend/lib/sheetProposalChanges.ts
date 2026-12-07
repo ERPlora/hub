@@ -5,7 +5,7 @@
 // read throws an Error in English, which the model hears and asks the person about.
 import type { DraftLine } from '../components/lines';
 import { type FreeSheetBlock, isFreeBlock } from './sheetBlocks';
-import { type Args, listOf, objectAt, priceOf, type ProposedBlock, type Proposal, type ProposalSheet, quantityOf, rateOf, words } from './sheetProposals';
+import { type Args, listOf, objectAt, priceOf, type Proposal, type ProposalSheet, quantityOf, rateOf, words } from './sheetProposals';
 type RowsProposal = Extract<Proposal, { kind: 'rows' }>;
 type BlockProposal = Extract<Proposal, { kind: 'block' }>;
 export type RowEdit = Extract<Proposal, { kind: 'edit' }>;
@@ -112,13 +112,27 @@ function waitingRow(done: Done, step: Step, { proposal, line }: { proposal: Rows
   return { ...done, all: next, changed: [...done.changed, changed] };
 }
 
-/** The change over the sheet’s own row, or over the one an earlier change (`earlier`) already renamed. */
-function editRow(done: Done, step: Step, { own, earlier }: { own: DraftLine; earlier: RowEdit | null }): Done {
+/** A row or a block of the sheet a change names, with the change already waiting over it, if any. */
+interface OnSheet<T, E> {
+  own: T;
+  earlier: E | null;
+}
+
+/** The row or the block of the sheet named by its text there or by the one a change waiting over it gives it, each one
+ *  once: a later change goes on from the change waiting over it, so one change waits over each. */
+function onSheet<T, E extends { was: T; now: T | null }>(things: readonly T[], edits: readonly E[], matches: (thing: T) => boolean, named: Named): OnSheet<T, E> | null {
+  const found = new Set([...things.filter(matches), ...edits.flatMap((edit) => (edit.now && matches(edit.now) ? [edit.was] : []))]);
+  const own = one([...found], named, 'on the sheet');
+  return own === null ? null : { own, earlier: edits.find((edit) => edit.was === own) ?? null };
+}
+
+/** The change over a row of the sheet, going on from the one already waiting over it (`earlier`). */
+function editRow(done: Done, step: Step, { own, earlier }: OnSheet<DraftLine, RowEdit>): Done {
   const { entry, n } = step;
   const line = earlier?.now ?? own;
   const was = line.description.trim();
   const now = entry.remove === true ? null : changedLine(line, step, `Change ${n} («${was}»)`);
-  const edit: RowEdit = { id: earlier?.id ?? 0, kind: 'edit', was: earlier?.was ?? line, now };
+  const edit: RowEdit = { id: earlier?.id ?? 0, kind: 'edit', was: own, now };
   const changed: Changed = { target: 'row', was, over: true, ...(now ? {} : { removed: true }) };
   return { ...done, all: placed(done.all, earlier, edit), changed: [...done.changed, changed] };
 }
@@ -130,10 +144,8 @@ function changeRow(done: Done, step: Step): Done {
   const waiting = rowsWaiting(done.all);
   const found = one(waiting.filter(({ line }) => matches(line)), named, 'waiting');
   if (found) return waitingRow(done, step, found);
-  const own = one(sheet.lines.filter(matches), named, 'on the sheet');
-  const renamed = done.all.filter((edit): edit is RowEdit => edit.kind === 'edit' && !!edit.now && matches(edit.now));
-  const earlier = one(renamed.filter((edit) => !own || edit.was === own), named, 'already proposed to change');
-  if (earlier || own) return editRow(done, step, { own: own!, earlier });
+  const over = onSheet(sheet.lines, done.all.filter((edit): edit is RowEdit => edit.kind === 'edit'), matches, named);
+  if (over) return editRow(done, step, over);
   return nowhere(named, waiting.map(({ line }) => line.description.trim()), sheet.lines.map((line) => line.description.trim()));
 }
 
@@ -144,13 +156,13 @@ function waitingBlock(done: Done, { entry, n }: Step, proposal: BlockProposal): 
   return { ...done, all: done.all.map((kept) => (kept === proposal ? block : kept)), changed: [...done.changed, { target: 'block', was, block }] };
 }
 
-/** The change over the sheet’s own block, or over the one an earlier change (`earlier`) already renamed. */
-function editBlock(done: Done, step: Step, { own, earlier }: { own: FreeSheetBlock; earlier: BlockEdit | null }): Done {
+/** The change over a block of the sheet, going on from the one already waiting over it (`earlier`). */
+function editBlock(done: Done, step: Step, { own, earlier }: OnSheet<FreeSheetBlock, BlockEdit>): Done {
   const { entry, n } = step;
   const block = earlier?.now ?? own;
   const was = blockName({ block });
   const now = entry.remove === true ? null : changedBlock(block, entry, `Change ${n} («${was}»)`);
-  const edit: BlockEdit = { id: earlier?.id ?? 0, kind: 'block-edit', uid: block.uid, was: earlier?.was ?? block, now };
+  const edit: BlockEdit = { id: earlier?.id ?? 0, kind: 'block-edit', uid: own.uid, was: own, now };
   const changed: Changed = { target: 'block', was, over: true, ...(now ? {} : { removed: true }) };
   return { ...done, all: placed(done.all, earlier, edit), changed: [...done.changed, changed] };
 }
@@ -159,13 +171,11 @@ function changeBlock(done: Done, step: Step): Done {
   const { entry, n, sheet } = step;
   const named = { what: 'block', name: words(entry.block), at: `Change ${n}` } as const;
   const waiting = blocksWaiting(done.all);
-  const matches = (proposal: Pick<ProposedBlock, 'block'>) => same(named.name)(blockName(proposal));
-  const found = one(waiting.filter(({ block }) => matches({ block })), named, 'waiting');
+  const matches = (block: FreeSheetBlock) => same(named.name)(blockName({ block }));
+  const found = one(waiting.filter(({ block }) => matches(block)), named, 'waiting');
   if (found) return waitingBlock(done, step, found);
-  const own = one(sheet.blocks.filter(isFreeBlock).filter((block) => matches({ block })), named, 'on the sheet');
-  const renamed = done.all.filter((edit): edit is BlockEdit => edit.kind === 'block-edit' && !!edit.now && matches({ block: edit.now }));
-  const earlier = one(renamed, named, 'already proposed to change');
-  if (earlier || own) return editBlock(done, step, { own: own!, earlier });
+  const over = onSheet(sheet.blocks.filter(isFreeBlock), done.all.filter((edit): edit is BlockEdit => edit.kind === 'block-edit'), matches, named);
+  if (over) return editBlock(done, step, over);
   return nowhere(named, waiting.map(blockName), sheet.blocks.filter(isFreeBlock).map((block) => blockName({ block })));
 }
 

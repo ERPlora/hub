@@ -223,6 +223,42 @@ describe('useSheetProposals', () => {
     expect(s.lines.value.map((line) => line.description)).toEqual(['Painting', 'Upkeep']);
   });
 
+  it('a change over a row taken off by hand is neither kept nor counted: the row put back comes without it, and the model hears what is seen', () => {
+    const s = setup();
+    s.run({ change: [{ row: 'Walls', price: 50 }] });
+    const walls = s.lines.value[1];
+    s.lines.value = s.lines.value.filter((line) => line !== walls);
+    expect(() => s.run({ change: [{ row: 'Walls', price: 60 }] })).toThrowError('Change 1: no row waiting or on the sheet is «Walls»');
+    expect(s.run(PAINT)).toMatchObject({ proposals_waiting: 1 });
+    s.lines.value = [...s.lines.value.slice(0, 1), walls, ...s.lines.value.slice(1)];
+    expect([s.proposals.edits.value, s.proposals.count.value]).toEqual([[], 1]);
+  });
+
+  it('a change over a block taken off by hand is neither kept nor counted, and the model hears what is seen', () => {
+    const s = setup();
+    s.run({ change: [{ block: 'Terms', body: 'All now' }] });
+    const terms = s.blocks.value[1];
+    s.blocks.value = s.blocks.value.filter((block) => block !== terms);
+    expect([s.proposals.blockEdits.value, s.proposals.count.value]).toEqual([[], 0]);
+    expect(() => s.run({ change: [{ block: 'Terms', body: 'Later' }] })).toThrowError('Change 1: no block waiting or on the sheet is «Terms»');
+    expect(s.run({ blocks: [{ body: 'Thanks' }] })).toMatchObject({ proposals_waiting: 1 });
+    s.blocks.value = [...s.blocks.value, terms];
+    expect([s.proposals.blockEdits.value, s.proposals.count.value]).toEqual([[], 1]);
+  });
+
+  it('one change waits over a row or a block, with the id of the first: renamed and named again by its old name, or taken off and changed', () => {
+    const s = setup();
+    s.run({ change: [{ row: 'Walls', description: 'Ceiling walls' }, { block: 'Terms', title: 'Payment' }] });
+    const [row, block] = [s.proposals.edits.value[0].id, s.proposals.blockEdits.value[0].id];
+    s.run({ change: [{ row: 'Walls', quantity: 3 }, { block: 'Terms', body: 'All now' }] });
+    s.run({ change: [{ row: 'Upkeep', remove: true }] });
+    s.run({ change: [{ row: 'Upkeep', description: 'Care' }] });
+    expect(s.proposals.edits.value.map((edit) => [edit.was.description, edit.now?.description, edit.now?.quantity])).toEqual([['Walls', 'Ceiling walls', '3'], ['Upkeep', 'Care', '']]);
+    expect([s.proposals.edits.value[0].id, s.proposals.blockEdits.value.map((edit) => [edit.id, edit.now?.title, edit.now?.body]), s.proposals.count.value]).toEqual([row, [[block, 'Payment', 'All now']], 3]);
+    s.proposals.accept(row);
+    expect([s.lines.value[1].description, s.lines.value[1].quantity, s.proposals.count.value]).toEqual(['Ceiling walls', '3', 2]);
+  });
+
   it('a change it cannot make is heard at once, before Customers is searched for the customer that comes with it', () => {
     const customer = quoteCustomer();
     const s = setup({ customer });
