@@ -390,10 +390,12 @@ Pasos:
    profesional; y las que terminan justo antes de una cita (dejando el margen de la nueva) o un bloqueo, o al final
    de un tramo. Las horas sueltas entre dos citas, que dejan un hueco que no se puede vender, no se ofrecen. El
    filtro solo conserva las horas candidatas del «Intervalo entre huecos»; no añade horas fuera de esa cuadrícula:
-   si una cita termina a una hora que no es candidata (con 15 minutos, una cita de 45 con 5 de margen deja libre a
-   las 10:50, que no sale), detrás de ella no se ofrece ninguna hora pegada. Con «Sin preferencia», la hora se
-   ofrece si está pegada para algún profesional que la tiene libre, y la reserva va al primero de esos en el orden
-   del equipo; igual por WhatsApp.
+   si una cita termina a una hora que no es candidata (con 15 minutos, una cita de 10:00 a 10:45 con 5 minutos de
+   margen deja libre a las 10:50, que no sale), detrás de ella no se ofrece ninguna hora pegada. Con «Sin
+   preferencia», la hora se ofrece si se le ofrecería a algún profesional eligiéndolo a él (con las reglas de este
+   paso y del paso 3), y la reserva va al primero de esos por orden de nombre; no al primero que la tiene libre,
+   como hace ONLINE_BOOKING-F01 con el interruptor apagado, porque caería en quien la tiene suelta y dejaría el
+   hueco que el ajuste quiere evitar. Igual por WhatsApp.
 3. En un día sin citas ni bloqueos del profesional se ofrecen todas las horas libres, como con el interruptor apagado.
 4. Vale para la página de reservas y para la automatización de WhatsApp (APPOINTMENT-F18); la agenda del mostrador
    sigue viendo todas las horas (APPOINTMENT-F02).

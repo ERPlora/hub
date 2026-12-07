@@ -395,7 +395,7 @@ If it fails: the relay retries the reaction on its own; it is never left halfway
 Involved: APPOINTMENT-F24, CUSTOMER-F16
 
 ### ONLINE_BOOKING-F13 Offer only times next to other appointments
-<!-- from WORKBOOK.md sha256:2aa14aa52ed3 -->
+<!-- from WORKBOOK.md sha256:2234fb29777b -->
 Status: not done — the booking-rules setting and the customer's time filter are missing (hub#2868)
 Actor: owner, administrator, assistant (they turn it on); customer (she notices it on the page and by WhatsApp)
 Screen: Settings, Booking page
@@ -411,10 +411,12 @@ Steps:
    span the professional works; and those that end exactly before an appointment (leaving the new one's buffer) or
    a block, or at the end of a span. The loose times between two appointments, which leave a gap that cannot be
    sold, are not offered. The filter only keeps the candidate times of the "Slot interval"; it does not add times
-   off that grid: if an appointment ends at a time that is not a candidate (with 15 minutes, a 45-minute appointment
-   with a 5-minute buffer leaves 10:50 free, which does not show), no time next to it is offered after it. With "No
-   preference", the time is offered if it is next to something for any professional who has it free, and the booking
-   goes to the first of those in team order; the same by WhatsApp.
+   off that grid: if an appointment ends at a time that is not a candidate (with 15 minutes, an appointment from
+   10:00 to 10:45 with a 5-minute buffer leaves 10:50 free, which does not show), no time next to it is offered after
+   it. With "No preference", the time is offered if it would be offered to some professional when choosing them (by
+   the rules of this step and step 3), and the booking goes to the first of those in name order; not to the first who
+   has it free, as ONLINE_BOOKING-F01 does with the switch off, because it would land on whoever has it as a loose
+   time and leave the gap the setting is meant to avoid. The same by WhatsApp.
 3. On a day with no appointments or blocks of the professional, all the free times are offered, as with the switch off.
 4. It applies to the booking page and to the WhatsApp automation (APPOINTMENT-F18); the front desk's agenda keeps
    seeing all the times (APPOINTMENT-F02).
