@@ -377,13 +377,16 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:a78120ad1b7c -->
+<!-- from WORKBOOK.md sha256:137b42f54ce7 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
 Steps:
 1. Tap **Edit** (or tap the appointment in "By professional"): "Edit appointment" opens, with the professional's
-   free times that day (the appointment's own time counts as free).
+   free times that day (the appointment's own time counts as free). At the top, the customer's name closes the
+   panel and opens her card in Customers (whoever may view customers); with unsaved changes it first asks
+   "Discard changes?". If she has allergies noted, the panel warns them in view so the team reads them before
+   starting.
 2. Change Day, Time, "Duration (min)", Services or Professional and tap **Save changes**. If the appointment belongs
    to a series, choose **This appointment only** or **This and all following appointments**.
    From the front desk it can be taken to a time already past (to note down what
@@ -402,8 +405,9 @@ its history and the `appointment.appointment.rescheduled` event.
 If it fails: the reason in the panel and in a notice; a dragged block goes back to its place and a stretched
 one to its size. An appointment in progress, completed, cancelled or no-show does not move (**Edit** is greyed
 out). An employee only moves their own; an automation allowed to move them, those of any professional, by the
-customer's rules.
-Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11
+customer's rules. If her allergies cannot be read, the panel says "The customer's allergies could not be loaded."
+and the appointment can still be edited.
+Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancel an appointment from the agenda
 <!-- from WORKBOOK.md sha256:7946011d011d -->

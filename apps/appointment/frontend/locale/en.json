@@ -121,6 +121,8 @@
       "save": "Save changes",
       "pastNotice": "This appointment starts in the past. It will be saved at that time.",
       "hint": "Change the slot, the services or the professional. The customer stays as it is.",
+      "allergies": "Allergies: {text}",
+      "allergiesError": "The customer's allergies could not be loaded.",
       "staffNotForService": "The professional you had chosen does not perform these services: pick one of those who do.",
       "servicesLoading": "Loading services…",
       "servicesError": "The services could not be loaded.",
