@@ -247,6 +247,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | APPOINTMENT-F27 | Ver la agenda de la semana | hecho |
 | APPOINTMENT-F28 | Recibir el aviso del sistema de una cita nueva o cancelada | hecho |
 | APPOINTMENT-F29 | Cambiar el tamaño de la agenda por profesional | hecho |
+| APPOINTMENT-F30 | La clienta recibe un recordatorio antes de su cita | no hecho |
 
 Quien pide algo en nombre de la clienta sin ser una persona del equipo (un paso de una automatización, la
 conversación de WhatsApp, la reserva online) se juzga y se contesta **como la clienta**: no tiene las
@@ -850,6 +851,41 @@ Si falla: un navegador que no guarda nada (el modo privado) cambia el tamaño ig
 el tamaño de siempre.
 Implicados: ninguno
 
+### APPOINTMENT-F30 La clienta recibe un recordatorio antes de su cita
+Estado: no hecho — falta la tarea programada que avisa cuando la cita entra en la ventana y la confirmación de la
+clienta desde el mensaje (hub#2859)
+Actor: la plataforma, clienta
+Pantalla: ninguna (se ve en la Agenda y en el historial de la cita)
+Pasos:
+1. Una tarea programada de Citas revisa cada minuto las citas que entran en la ventana del recordatorio: las que
+   empiezan dentro de 24 horas, siguen pendientes o confirmadas y no han recibido ya el recordatorio. Por cada una
+   anota que ya lo tiene y lanza el aviso `appointment.appointment.reminder_due`, una sola vez por cita.
+2. No recibe recordatorio una cita reservada con menos de 24 horas de antelación, ni una anulada, completada o
+   marcada como no presentada. Si el sistema estuvo parado, las citas que siguen pendientes o confirmadas y entraron
+   en la ventana mientras tanto lo reciben al volver, una sola vez.
+3. El aviso arranca la automatización de fábrica «Avisar por WhatsApp a la clienta antes de su cita» de la Bandeja de
+   WhatsApp (WHATSAPP_INBOX-F39), que el negocio enciende en Automatizaciones. Citas no manda el mensaje: solo dice
+   qué cita entra en la ventana. El recordatorio sale por WhatsApp; por correo llegará cuando Automatizaciones pueda
+   mandar correos a clientes.
+4. La clienta recibe el WhatsApp con el día, la hora, el servicio y el profesional, y dos botones: **Confirmar** y
+   **Anular**.
+5. **Confirmar** pasa su cita a **Confirmada** (APPOINTMENT-F03) sin que nadie del equipo tenga que aprobarlo: es la
+   clienta quien confirma la suya. Si ya estaba confirmada, se le dice que ya lo está y el botón no cambia nada.
+6. **Anular** anula su cita con la política de la clienta (APPOINTMENT-F06): «Permitir que la clienta cancele su
+   cita» y «Antelación mínima para cancelar (horas)». Fuera de plazo, o con la cancelación apagada, se le explica y
+   la cita sigue. En el historial queda que lo pidió la clienta, como en F06.
+7. El botón actúa sobre la cita que nombraba el recordatorio, nunca sobre otra de la clienta aunque haya reservado
+   otra después (WHATSAPP_INBOX-F38). Mover la cita no repite un recordatorio ya enviado; si se mueve antes de
+   enviarlo, la ventana cuenta desde la hora nueva.
+Entra: las citas del negocio con su hora, su estado y la ficha de la clienta; los ajustes de cancelación de la
+clienta.
+Sale: el aviso `appointment.appointment.reminder_due` por cada cita que entra en la ventana, una vez; la cita
+confirmada (`appointment.appointment.confirmed`) o anulada (`appointment.appointment.cancelled`) con su línea en el
+historial cuando la clienta toca el botón.
+Si falla: una cita sin ficha o sin teléfono no recibe nada; el motivo de lo que no sale queda en el historial de la
+automatización (WHATSAPP_INBOX-F39), nunca en la Agenda.
+Implicados: APPOINTMENT-F03, APPOINTMENT-F06, WHATSAPP_INBOX-F39, FLOW-F33
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
@@ -1182,9 +1218,9 @@ Lo que queda abierto:
 Lo que no entra, a propósito o hasta otra fase:
 
 - **Volver a activar los avisos negados** desde Sistema: hoy, negados en Android, se activan en los ajustes del sistema.
-- **Recordatorios** («Enviar recordatorios»): no hay ajuste, porque un ajuste visible que no hace nada es lo
-  que la regla «nada a medias ni simulado» prohíbe. Los mensajes son de la app de WhatsApp y de las
-  automatizaciones.
+- **Recordatorios**: el aviso previo a la cita con Confirmar y Anular es APPOINTMENT-F30 (no hecho, hub#2859);
+  Citas lanza el aviso y la Bandeja de WhatsApp lo manda (WHATSAPP_INBOX-F39). No hay un ajuste «Enviar
+  recordatorios» en Citas: se enciende como automatización de fábrica en Automatizaciones.
 - **Pantalla de bloqueos**: se crean por el asistente o la API y la rejilla los pinta.
 - **Depósitos o cargo por no presentarse** (hub#2866), **lista de espera** (hub#2865), **salas o equipos**
   (hub#2864), **reservas de grupo** y **calendario externo**: fuera del MVP.
@@ -1195,7 +1231,8 @@ Lo que no entra, a propósito o hasta otra fase:
   cada reserva entra en la agenda como una cita de la clienta (APPOINTMENT-F18).
 - No guarda el horario del negocio (Horarios) ni el turno del profesional (Personal).
 - No cobra ni arma ventas: abre la cuenta en Venta y anota que se cobró.
-- No envía mensajes ni recordatorios.
+- No envía mensajes por sí misma: el recordatorio previo (APPOINTMENT-F30) lo manda la Bandeja de WhatsApp
+  (WHATSAPP_INBOX-F39); Citas solo dice qué cita entra en la ventana.
 - No cambia todas las citas de una serie: solo **Solo esta cita** o **Esta y todas las siguientes**.
 - No retiene un hueco mientras alguien decide.
 
@@ -1216,3 +1253,16 @@ leída, (S) solo el extracto del buscador).
 | Solape con otra cita del profesional | En el mostrador **avisa y deja «Reservar igual»** (ajuste encendido de fábrica; apagado, bloqueo); la reserva de la clienta **nunca** solapa | Fresha (S) fresha.com/for-business/features/scheduling · Vagaro (S) support.vagaro.com/hc/en-us/articles/204347690 · Mangomint (S) mangomint.com/learn/faq-calendar-and-appointments · Timely (S) help.gettimely.com/hc/en-gb/articles/360060705974 · Mindbody (S) Repeating-Appointments |
 | Margen para limpiar o preparar entre citas | **Del servicio y después de la cita**, una sola vez: el mayor de sus servicios; la clienta no puede reservar en ese rato y no se pinta como cita | Treatwell (F) help.treatwell.co.uk/connect/1000343-how-do-i-add-or-amend-my-services · Square (F) community.squareup.com/t5/Questions-How-To/How-do-I-create-a-30-minute-gap-between-appointments-to-prepare/m-p/123304 · Fresha (F) fresha.com/help-center/knowledge-base/catalog/101630-add-extra-time-to-services-and-appointments-1 |
 | ¿Se cancela, se marca no presentada o se borra una cita con su cuenta abierta (sin cobrar) en el TPV? ¿Y volver a pulsar Cobrar? | **Se rechaza** hasta cobrar o anular la cuenta en el TPV (8 de 11: cancelar no toca la caja a escondidas); volver a cobrar **va a la misma cuenta** | Timely (F) help.gettimely.com/hc/en-gb/articles/1500002197102 · Jane (F) jane.app/guide/cancel-or-delete-an-appointment-from-the-schedule · Mangomint (F) mangomint.com/learn/discard-an-existing-checkout/ y mangomint.com/learn/save-a-checkout-for-later/ · Fresha (F) fresha.com/help-center/knowledge-base/calendar/600-update-appointment-statuses · Vagaro (F) support.vagaro.com/hc/en-us/articles/360013133794 · Zenoti (F) help.zenoti.com/en/appointments/daily-tasks/faq-and-troubleshooting.html · ezyVet (S) docs.ezyvet.com (appointments troubleshooting) · Toast (F) doc.toasttab.com/doc/platformguide/adminVoidingOrders.html · Square (F, no deja una cita en dos tickets) community.squareup.com/t5/Appointments-Bookings/Can-t-save-appointments-to-open-ticket-now/m-p/752438 · en contra: Odoo y Rendezvous anulan solos un borrador que solo lleva esa cita |
+
+## Decisiones de mercado (2026-12-07)
+
+El recordatorio previo a la cita con Confirmar y Anular (APPOINTMENT-F30, WHATSAPP_INBOX-F39), resuelto con la
+skill `market-decision` (10 referencias, todas con página leída).
+
+| Duda | Gana | Referencias |
+|---|---|---|
+| ¿Cuándo sale el recordatorio y cuántas veces? | **24 horas antes, una sola vez por cita**; no sale si se reservó con menos de 24 horas; una cita movida no repite el ya enviado (la ventana cuenta desde la hora nueva si se mueve antes de enviarlo) | Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS 24 h, se omite si se reservó con <24 h; email se omite con <8 h) · Vagaro (F) support.vagaro.com/hc/en-us/articles/115000439594-Send-Notifications-and-Reminders-to-Your-Customers («one time») · Square (F) squareup.com/help/us/en/article/6729-customer-confirmations-with-square-appointments (reenvía la petición de confirmación con el recordatorio, no un segundo aviso) · Booksy (F) biz.booksy.com/en-us/blog/appointment-confirmations-reminders (24–72 h, antes de la ventana de cancelación) · patio11 (F) kalzumeus.com/2011/04/15/appointment-reminder-update/ (cola no idempotente → 40 llamadas duplicadas; duplicar es peor que retrasar) |
+| ¿Confirmar y Anular desde el mensaje esperan aprobación del equipo? | **No**: el toque de la clienta sobre su propia cita se aplica al momento (Confirmar → Confirmada; Anular → política de cancelación de la clienta, fuera de plazo se explica y la cita sigue). Lo que escribe libre sigue esperando «Aprobar» (WHATSAPP_INBOX-F22) | Square (F) squareup.com/help/us/en/article/6729-customer-confirmations-with-square-appointments (checkmark de confirmada, se marca confirmada) · Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html («Allow Cancelling» corta la anulación tardía de la clienta) · Ask HN (F) news.ycombinator.com/item?id=46512745 («the real problem is managing cancellations and reschedules, not the initial notification») |
+| ¿Dónde vive la cuenta atrás «el día antes de la cita»? | **En Citas**: una tarea programada lanza el aviso cuando la cita entra en la ventana; Automatizaciones lo manda con su receta de fábrica (FLOW-F33). No se añade un disparador nuevo «contar desde una fecha» a Automatizaciones; FLOW-F22 no se toca | Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html (el recordatorio es del tipo de cita) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings (confirmación 2 h–1 semana, recordatorio 1 h–3 días) |
+| ¿El recordatorio abre conversación si la clienta nunca escribió? | **Sí, con plantilla aprobada**: WhatsApp deja empezar una conversación con una plantilla y los botones de respuesta rápida solo existen en plantillas; sin esto, la clienta que reservó por teléfono o web no recibiría nada. Número internacional exacto de la ficha, nunca otra conversación | Meta (F) developers.facebook.com/docs/whatsapp/business-management-api/message-templates (fuera de la ventana de servicio, solo plantilla APPROVED) · Meta (F) developers.facebook.com/docs/whatsapp/business-management-api/message-templates/components (el botón de respuesta rápida manda su texto al negocio al tocarlo; ≤10 botones) |
+| ¿Correo además de WhatsApp? | **Más adelante**: el Hub todavía no manda correos a clientes desde Automatizaciones; el recordatorio sale por WhatsApp y el correo llega cuando exista ese envío | flow WORKBOOK «Qué queda fuera» (el Hub no manda correos a clientes) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS y email) · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings (recordatorio por SMS y email) |

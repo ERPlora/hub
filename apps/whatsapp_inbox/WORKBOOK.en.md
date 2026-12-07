@@ -178,7 +178,7 @@ something typed or chosen has not been saved: "Keep editing" keeps it and "Disca
 without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:441111ec234b -->
+<!-- from WORKBOOK.md sha256:3fd117f53f68 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -220,6 +220,7 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F36 | Leave an internal note | done | common |
 | WHATSAPP_INBOX-F37 | Link the conversation to a card or create the card | done | common |
 | WHATSAPP_INBOX-F38 | Know which question what the customer taps answers | done | common |
+| WHATSAPP_INBOX-F39 | The appointment reminder goes out by WhatsApp with Confirm and Cancel | not done | hair salon |
 
 ### WHATSAPP_INBOX-F01 Connect the business's WhatsApp number
 <!-- from WORKBOOK.md sha256:2a23a3f3e128 -->
@@ -1086,7 +1087,7 @@ If it fails: Customers' reasons (for example, a number that is not valid).
 Involved: Customers, BASE-F119
 
 ### WHATSAPP_INBOX-F38 Know which question what the customer taps answers
-<!-- from WORKBOOK.md sha256:cd0912ede8ff -->
+<!-- from WORKBOOK.md sha256:694461cf8329 -->
 Status: done
 Actor: customer, system
 Screen: Inbox
@@ -1100,7 +1101,43 @@ reads from what Meta sent.
 Out: the option saved with the message; notice `whatsapp_inbox.message.received` with the Hub's message it answers and
 the option, empty (never missing) when it does not answer anything this Hub sent.
 If it fails: if it answers a message this Hub did not send (or quotes one of its own), the notice points to none.
-Involved: erplora.com; Appointments and Reservations, when they notify by WhatsApp
+Involved: erplora.com; Appointments and Reservations (APPOINTMENT-F30), the reminder with Confirm and Cancel (WHATSAPP_INBOX-F39)
+
+### WHATSAPP_INBOX-F39 The appointment reminder goes out by WhatsApp with Confirm and Cancel
+<!-- from WORKBOOK.md sha256:191ef085d7d6 -->
+Status: not done — the factory recipe, the template with buttons that opens a conversation and the reply to the buttons
+are missing (hub#2859)
+Actor: owner, manager, customer
+Screen: Automations; WhatsApp: the customer's chat
+Steps:
+1. In Automations, below the gallery, under **Comes with "WhatsApp inbox"**, turn on "Tell the customer by WhatsApp
+   before their appointment" (FLOW-F33). Appointments asks for the notice when the appointment enters the 24-hour
+   window (APPOINTMENT-F30). For it to go out, create in **Settings** the Utility template `appointment_reminder` with
+   four values (the day, the time, the service and the professional) and two quick-reply buttons, "Confirm" and
+   "Cancel", and wait for Meta to approve it (F29).
+2. The reminder always goes out with the approved template, also within the 24 hours of the customer's last message:
+   buttons only exist in templates. It goes to the exact international number on the customer's card and opens the
+   conversation if that number has none with the business: WhatsApp lets a conversation start with an approved
+   template. It never goes out to someone else's conversation.
+3. The customer taps **Confirm**: their appointment moves to Confirmed (APPOINTMENT-F30) and they get the reply with
+   what happened. They tap **Cancel**: it is cancelled with the customer's policy (APPOINTMENT-F06); out of time, or
+   with cancellation off, it is explained and the appointment stands. It is the customer's tap on their own
+   appointment: it does not go through the assistant or wait in **Waiting for your answer**, unlike what they write
+   freely (F22).
+4. The button acts on the appointment the reminder named (F38), never on another of the customer's. If the appointment
+   was already confirmed, cancelled or completed, they are told and the button changes nothing.
+5. The reply goes out in the business's language, with the day and the time on its clock, like the other notices (F23).
+In: the notice `appointment.appointment.reminder_due` from Appointments, the appointment, the customer's card
+(Customers) and the approved template with its buttons.
+Out: a WhatsApp to the customer, which shows in their conversation in the inbox (`whatsapp_inbox.message.sent`); the
+same reminder never goes out twice; the appointment confirmed or cancelled by the customer (APPOINTMENT-F30) and the
+reply in their conversation.
+If it fails: the reason stays in the automation's history and nothing shows in the Agenda. With no phone on the card,
+without the approved template, with the number not connected or with the month's messages spent (F13), it stops with
+the reason. What Meta refuses later shows in the conversation ("Not delivered").
+Involved: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLOW-F31, FLOW-F33,
+WHATSAPP_INBOX-F13, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
+WHATSAPP_INBOX-F38
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:c13fabced482 -->

@@ -223,6 +223,7 @@ cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás
 | WHATSAPP_INBOX-F36 | Dejar una nota interna | hecho | comun |
 | WHATSAPP_INBOX-F37 | Unir la conversación a una ficha o crear la ficha | hecho | comun |
 | WHATSAPP_INBOX-F38 | Saber a qué pregunta contesta lo que toca la clienta | hecho | comun |
+| WHATSAPP_INBOX-F39 | El recordatorio de la cita sale por WhatsApp con Confirmar y Anular | no hecho | peluqueria |
 
 ### WHATSAPP_INBOX-F01 Conectar el número de WhatsApp del negocio
 Estado: hecho
@@ -1074,7 +1075,41 @@ Sale: la opción guardada con el mensaje; aviso `whatsapp_inbox.message.received
 al que contesta y la opción, vacíos (nunca ausentes) cuando no contesta a nada que enviara este Hub.
 Si falla: si contesta a un mensaje que no envió este Hub (o cita uno suyo propio), el aviso no apunta a
 ninguno.
-Implicados: erplora.com; Citas y Reservas, cuando avisen por WhatsApp
+Implicados: erplora.com; Citas y Reservas (APPOINTMENT-F30), el recordatorio con Confirmar y Anular (WHATSAPP_INBOX-F39)
+
+### WHATSAPP_INBOX-F39 El recordatorio de la cita sale por WhatsApp con Confirmar y Anular
+Estado: no hecho — falta la receta de fábrica, la plantilla con botones que abre conversación y la respuesta a los
+botones (hub#2859)
+Actor: propietario, responsable, cliente
+Pantalla: Automatizaciones; WhatsApp: chat del cliente
+Pasos:
+1. En Automatizaciones, debajo de la galería, en **Viene con «Bandeja de WhatsApp»**, enciende «Avisar por WhatsApp a
+   la clienta antes de su cita» (FLOW-F33). El aviso lo pide Citas cuando la cita entra en la ventana de 24 horas
+   (APPOINTMENT-F30). Para que salga, crea en **Ajustes** la plantilla de Utilidad `appointment_reminder` con cuatro
+   datos (el día, la hora, el servicio y el profesional) y dos botones de respuesta rápida, «Confirmar» y «Anular», y
+   espera a que Meta la apruebe (F29).
+2. El recordatorio sale siempre con la plantilla aprobada, también dentro de las 24 horas del último mensaje de la
+   clienta: los botones solo existen en las plantillas. Sale al número internacional exacto de la ficha de la
+   clienta y abre la conversación si ese número no tiene ninguna con el negocio: WhatsApp deja empezar una
+   conversación con una plantilla aprobada. Nunca sale a la conversación de otra persona.
+3. La clienta toca **Confirmar**: su cita pasa a Confirmada (APPOINTMENT-F30) y recibe la respuesta con lo que ha
+   pasado. Toca **Anular**: se anula con la política de la clienta (APPOINTMENT-F06); fuera de plazo, o con la
+   cancelación apagada, se le explica y la cita sigue. Lo hace el toque de la clienta sobre su propia cita: no pasa
+   por el asistente ni espera en **Esperan tu respuesta**, a diferencia de lo que escribe libre (F22).
+4. El botón actúa sobre la cita que nombraba el recordatorio (F38), nunca sobre otra de la clienta. Si la cita ya
+   estaba confirmada, anulada o completada, se le dice y el botón no cambia nada.
+5. La respuesta sale en el idioma del negocio, con el día y la hora en su reloj, como los demás avisos (F23).
+Entra: el aviso `appointment.appointment.reminder_due` de Citas, la cita, la ficha de la clienta (Clientes) y la
+plantilla aprobada con sus botones.
+Sale: un WhatsApp a la clienta, que se ve en su conversación de la bandeja (`whatsapp_inbox.message.sent`); el mismo
+recordatorio nunca sale dos veces; la cita confirmada o anulada por la clienta (APPOINTMENT-F30) y la respuesta en
+su conversación.
+Si falla: el motivo queda en el historial de la automatización y nada se ve en la Agenda. Sin teléfono en la ficha,
+sin la plantilla aprobada, con el número sin conectar o con los mensajes del mes gastados (F13), se para con el
+motivo. Lo que Meta rechace después se ve en la conversación («No entregado»).
+Implicados: APPOINTMENT-F03, APPOINTMENT-F06, APPOINTMENT-F30, CUSTOMER-F11, FLOW-F31, FLOW-F33,
+WHATSAPP_INBOX-F13, WHATSAPP_INBOX-F22, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33,
+WHATSAPP_INBOX-F38
 
 ## Servicios: lo que entra y lo que sale
 
@@ -1806,6 +1841,7 @@ el **Aprobar** se comprueba la cita de verdad) y en la e2e `tests/e2e/appointmen
   aquí eligiendo el archivo, pero se cambian allí.
 - **No reserva, cambia ni anula nada sin tu «Aprobar»** (F21, F22, F24, F25): la respuesta automática contesta
   sola, pero cada cambio que quiere el asistente espera en **Esperan tu respuesta**; una anulación, el de alguien que
-  pueda anular reservas o cualquier cita.
+  pueda anular reservas o cualquier cita. La excepción es el recordatorio de la cita (F39): Confirmar y Anular los
+  toca la propia clienta sobre su cita y se aplican al momento, sin pasar por el asistente ni esperar aprobación.
 - **No hace campañas** ni envíos masivos.
 - No sincroniza grupos ni listas de difusión (límite de la coexistencia de Meta).
