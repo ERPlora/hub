@@ -44,9 +44,9 @@ export function statusTone(status: string): StatusPillTone {
 const UNCONFIRMED = 'unconfirmed';
 
 /**
- * Why a cancelled reservation was cancelled (RESERVATION-F09, F13), as the row, the card and the booking
- * panel say it: what the staff typed, as typed («Reason: Plans changed»), or the release of a pending one
- * nobody confirmed («Released: never confirmed»). Empty for any other status or without a reason.
+ * Why a cancelled reservation was cancelled (RESERVATION-F09, F13), as the row and the booking panel say it:
+ * what the staff typed, as typed («Reason: Plans changed»), or the release of a pending one nobody confirmed
+ * («Released: never confirmed»). Empty for any other status or without a reason.
  */
 export function cancellationNote(row: Pick<ReservationOut, 'status' | 'cancellation_reason'>, t: Translate): string {
   const reason = row.cancellation_reason.trim();
@@ -54,7 +54,7 @@ export function cancellationNote(row: Pick<ReservationOut, 'status' | 'cancellat
   return reason === UNCONFIRMED ? t('reservation.list.unconfirmed') : t('reservation.list.cancelReason', { reason });
 }
 
-/** The room a reason has in the row and the card: about three lines of the Status cell. */
+/** The room a reason has in the row: about three lines of the Status cell. */
 const NOTE_ROOM = 60;
 
 /** `note` shortened to the room of a row, at a word, ending in «…» (the panel and the row's title keep it whole). */

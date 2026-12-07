@@ -31,7 +31,7 @@ export const day = (offset: number): string => new Date(Date.now() + offset * 86
 export const employeeUser = (): string =>
   hubUserIdOf(EMPLOYEE.email);
 
-/** A row (or, on a phone, a card) of a staff list by its id. */
+/** A row of a staff list by its id. */
 export const rowOf = (page: Page, table: string, id: string): Locator => shown(page).locator(`[data-testid=${table}-row][data-id="${id}"]`);
 
 export async function search(page: Page, table: string, text: string): Promise<void> {

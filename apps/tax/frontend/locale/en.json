@@ -16,10 +16,6 @@
     "add": "Add",
     "noResults": "No results",
     "noResultsMessage": "Nothing matches your search or filters.",
-    "searchSelect": {
-      "search": "Search…",
-      "close": "Close"
-    },
     "types": {
       "vat": "VAT",
       "igic": "IGIC (Canary Islands)",

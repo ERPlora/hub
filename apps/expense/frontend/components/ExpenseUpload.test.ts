@@ -1,4 +1,4 @@
-import { IonIcon } from '@ionic/vue';
+import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { mountExpense } from '../__tests__/mount-expense';
@@ -12,7 +12,7 @@ describe('ExpenseUpload', () => {
       const camera = s.wrapper.get('[data-testid="expense-camera"]');
       expect([upload.text(), upload.attributes('aria-label'), upload.attributes('title')]).toEqual(['', 'Upload documents', 'Upload documents']);
       expect([camera.text(), camera.attributes('aria-label'), camera.attributes('title')]).toEqual(['', 'Take a photo', 'Take a photo']);
-      expect(camera.getComponent(IonIcon).props('name')).toBe('camera-outline');
+      expect(camera.getComponent(HubIcon).props('name')).toBe('lucide:camera');
       expect(s.wrapper.get('[data-testid="expense-file-input"]').attributes('multiple')).toBe('');
       expect(s.wrapper.get('[data-testid="expense-camera-input"]').attributes('capture')).toBe('environment');
     });

@@ -1,7 +1,7 @@
 // The state of an inventory list on the server (products, movements, categories, low stock): search,
 // sort, page and page size are the server's; the sort travels as the API takes it («name», «-name»).
 // Anything that changes WHICH rows there are (a search, a filter, a sort, a page size) starts again
-// from the first page. On a phone «Load more» grows ONE live window from the first row, so every row
+// from the first page. On a phone the end of the list grows ONE live window from the first row, so every row
 // on screen stays live; a desk pages one page at a time. The API serves at most 100 rows per query
 // (`PageIn.limit` ≤ 100), so the window is cut into `windows` of at most 100 rows, each its own live
 // query (useLiveList joins them).
@@ -41,7 +41,7 @@ export function useServerTable<S extends string>(options: ServerTableOptions<S>)
   /** 0-based, as the DataTable counts. */
   const page = ref(0);
   const pageSize = ref(options.pageSize ?? 50);
-  /** Pages the live window holds from `page` on: 1 on a desk; each «Load more» on a phone adds one. */
+  /** Pages the live window holds from `page` on: 1 on a desk; each end of the list reached on a phone adds one. */
   const windowPages = ref(1);
   const sort = ref<S>(options.sort) as Ref<S>;
   /** The page's own filters narrow the rows (set by `restart`). */

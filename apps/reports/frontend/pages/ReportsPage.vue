@@ -1,17 +1,27 @@
 <script setup lang="ts">
-import { EmptyState, FormModal, InlineFeedback, syncSearchbarInputName, useConfirm } from '@erplora/ui/components';
+// Reports (REPORTS-F07): the saved reports in a server-side table, the most recently changed first, searched by title.
+// A row opens its notebook; Rename, Duplicate and Delete are its actions for whoever manages; «+» starts a new one.
+import {
+  DataTable,
+  type DataTableAction,
+  type DataTableColumn,
+  EmptyState,
+  FormModal,
+  InlineFeedback,
+  useConfirm,
+} from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonSearchbar, IonSkeletonText } from '@ionic/vue';
-import { computed, shallowRef, useTemplateRef, watch } from 'vue';
+import { IonButton, IonInput } from '@ionic/vue';
+import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
+import { PAGE_MAX, usePageWindow } from '../../../../base/frontend/lib/page-window';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import type { ReportRowOut, SourceInfoOut, SourceIn } from '../operations';
-import ReportCard from '../components/ReportCard.vue';
+import type { ReportRowOut, ReportSort, SourceInfoOut, SourceIn } from '../operations';
 import SourcePicker from '../components/SourcePicker.vue';
-import '../components/reports-list.css';
 
 const t = useT();
 const locale = useLocale();
@@ -19,24 +29,37 @@ const router = useRouter();
 const session = useSession();
 const client = useLiveClient();
 const { confirm } = useConfirm();
-const search = shallowRef('');
-const searchbar = useTemplateRef<{ $el: ParentNode }>('searchbar');
-watch([searchbar, locale], ([root]) => syncSearchbarInputName(root?.$el, () => t('reports.search')), { flush: 'post' });
 const canManage = computed(() => session.can('reports.manage'));
+const list = usePageWindow();
+const text = ref('');
+/** `v-model:search` of the table: a new search starts from the first page. */
+const search = computed({
+  get: () => text.value,
+  set: (value: string) => {
+    text.value = value;
+    list.goToPage(0);
+  },
+});
+const sort = ref('updated_at');
+const dir = ref<'asc' | 'desc'>('desc');
+function setSort(next: { sort: string; dir: 'asc' | 'desc' }): void {
+  sort.value = next.sort;
+  dir.value = next.dir;
+  list.goToPage(0);
+}
 const { data, status, error, refresh } = useLive('reports.report.list', () => ({
-  search: search.value.trim() || undefined,
-  limit: 50,
-  offset: 0,
+  ...(text.value.trim() ? { search: text.value.trim() } : {}),
+  sort: (dir.value === 'desc' ? `-${sort.value}` : sort.value) as ReportSort,
+  ...list.window.value,
 }));
+stepBackWhenEmptied(data, list.pageSize, list.goToPage);
 const sources = shallowRef<SourceInfoOut[]>([]);
 const pickerOpen = shallowRef(false);
 const renaming = shallowRef<ReportRowOut | null>(null);
 const renameOpen = shallowRef(false);
 const renameTitle = shallowRef('');
 const pending = shallowRef(false);
-const rows = computed(() => data.value?.rows ?? []);
-const filtered = computed(() => search.value.trim() !== '');
-const showNew = computed(() => canManage.value && (rows.value.length > 0 || filtered.value));
+const filtered = computed(() => text.value.trim() !== '');
 const inactive = computed(() => error.value?.code === 'app_inactive');
 const forbidden = computed(() => error.value?.code === 'permission_denied');
 
@@ -112,108 +135,105 @@ async function remove(report: ReportRowOut): Promise<void> {
 }
 
 const open = (report: ReportRowOut) => router.push(`/reports/reports/${report.id}`);
-const calculated = (report: ReportRowOut) => (report.calculated_at ? formatMoment(report.calculated_at, locale.value)?.text ?? '' : '');
+const moment = (value: string) => formatMoment(value, locale.value)?.text ?? '';
+
+const columns = computed<DataTableColumn<ReportRowOut>[]>(() => [
+  { key: 'title', label: t('reports.list.columns.title'), sortable: true },
+  { key: 'updated_at', label: t('reports.list.columns.changed'), sortable: true, priority: 1, format: (_, row) => moment(row.updated_at) },
+  { key: 'saved_by', label: t('reports.list.columns.savedBy'), priority: 2 },
+  { key: 'blocks', label: t('reports.list.columns.blocks'), priority: 3, align: 'right' },
+  {
+    key: 'calculated_at',
+    label: t('reports.list.columns.calculated'),
+    priority: 4,
+    format: (_, row) => (row.calculated_at ? moment(row.calculated_at) : t('reports.list.neverCalculated')),
+  },
+]);
+
+const actions = computed<DataTableAction<ReportRowOut>[]>(() =>
+  canManage.value
+    ? [
+        { id: 'rename', label: t('reports.list.rename'), icon: 'create-outline' },
+        { id: 'duplicate', label: t('reports.list.duplicate'), icon: 'copy-outline' },
+        { id: 'delete', label: t('reports.list.delete'), icon: 'trash-outline', color: 'danger' },
+      ]
+    : [],
+);
+
+function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): void {
+  if (actionId === 'rename') beginRename(row);
+  if (actionId === 'duplicate') void duplicate(row);
+  if (actionId === 'delete') void remove(row);
+}
 </script>
 
 <template>
   <AppPage
     :title="$t('reports.title')"
-    content-layout="fluid"
+    content-layout="fill"
   >
-    <template #actions>
-      <ion-button
-        v-if="showNew"
-        data-testid="reports-new"
-        :disabled="pending"
-        @click="newReport"
-      >
-        {{ $t('reports.new') }}
-      </ion-button>
-    </template>
-    <ion-searchbar
-      ref="searchbar"
-      class="reports-search"
-      data-testid="reports-search"
-      :placeholder="$t('reports.search')"
-      :aria-label="$t('reports.search')"
-      :value="search"
-      @ion-input="search = $event.detail.value ?? ''"
-    />
-    <div
-      v-if="status === 'loading'"
-      class="reports-grid"
-      role="status"
-      :aria-label="$t('reports.loading')"
-      data-testid="reports-loading"
-    >
-      <ion-skeleton-text
-        v-for="n in 3"
-        :key="n"
-        class="reports-skeleton"
-        animated
-      />
-    </div>
     <InlineFeedback
-      v-else-if="inactive || forbidden"
+      v-if="inactive || forbidden"
       tone="warning"
       :heading="inactive ? $t('reports.appInactive') : $t('reports.noPermission')"
       data-testid="reports-inactive"
     >
       {{ error?.message }}
     </InlineFeedback>
-    <InlineFeedback
-      v-else-if="status === 'error'"
-      tone="danger"
-      :heading="$t('reports.loadError')"
-      data-testid="reports-error"
-    >
-      {{ error?.message }}
-      <template #actions>
-        <ion-button
-          fill="outline"
-          data-testid="reports-retry"
-          @click="refresh()"
-        >
-          {{ $t('reports.retry') }}
-        </ion-button>
-      </template>
-    </InlineFeedback>
-    <EmptyState
-      v-else-if="!rows.length"
-      icon="ion:trending-up-outline"
-      :heading="filtered ? $t('reports.noResults') : $t('reports.empty')"
-      :message="filtered ? $t('reports.noResultsMessage') : $t('reports.emptyAction')"
-      data-testid="reports-empty"
-    >
-      <template
-        v-if="canManage && !filtered"
-        #action
-      >
-        <ion-button
-          data-testid="reports-empty-new"
-          @click="newReport"
-        >
-          {{ $t('reports.new') }}
-        </ion-button>
-      </template>
-    </EmptyState>
-    <div
+    <DataTable
       v-else
-      class="reports-grid"
-      data-testid="reports-list"
+      v-model:search="search"
+      testid="reports-list"
+      fill
+      server-side
+      searchable
+      hide-toolbar-when-empty
+      row-clickable
+      :rows="data?.rows ?? []"
+      :total="data?.total ?? 0"
+      :page="list.page.value"
+      :page-size="list.pageSize.value"
+      :max-window="PAGE_MAX"
+      :sort="sort"
+      :sort-dir="dir"
+      :search-placeholder="$t('reports.search')"
+      :entity-label="{ one: $t('reports.list.entity.one'), many: $t('reports.list.entity.many') }"
+      :loading="status === 'loading'"
+      :error="status === 'error' ? error?.message || $t('reports.loadError') : undefined"
+      :addable="canManage"
+      :actions="actions"
+      :labels="{ add: $t('reports.new'), loadError: $t('reports.loadError'), retry: $t('reports.retry') }"
+      :columns="columns"
+      @page-change="list.goToPage"
+      @load-more="list.loadMore"
+      @page-size-change="list.setPageSize"
+      @sort-change="setSort"
+      @row-click="open"
+      @add="newReport"
+      @action="onAction"
+      @retry="refresh()"
     >
-      <ReportCard
-        v-for="report in rows"
-        :key="report.id"
-        :report="report"
-        :can-manage="canManage"
-        :calculated="calculated(report)"
-        @open="open"
-        @rename="beginRename"
-        @duplicate="duplicate"
-        @delete="remove"
-      />
-    </div>
+      <template #empty>
+        <EmptyState
+          icon="ion:trending-up-outline"
+          :heading="filtered ? $t('reports.noResults') : $t('reports.empty')"
+          :message="filtered ? $t('reports.noResultsMessage') : $t('reports.emptyAction')"
+          data-testid="reports-empty"
+        >
+          <template
+            v-if="canManage && !filtered"
+            #action
+          >
+            <ion-button
+              data-testid="reports-empty-new"
+              @click="newReport"
+            >
+              {{ $t('reports.new') }}
+            </ion-button>
+          </template>
+        </EmptyState>
+      </template>
+    </DataTable>
     <SourcePicker
       v-model:open="pickerOpen"
       :sources="sources"

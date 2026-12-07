@@ -1,10 +1,10 @@
 // @vitest-environment node
 // flow: ninguno — e2e harness (hub#1303)
 // `scrolledTo()` (page-on-view.ts) when the list paints itself again while the spec scrolls to what it found. After
-// `page.setViewportSize`, the DataTable switches between its cards and its rows across its phone breakpoint a frame or
-// more later (its `matchMedia` «change», #274): a spec checks the text in what the size before painted, and Playwright's
-// `locator.scrollIntoViewIfNeeded` takes that element once and keeps it, so it throws «Element is not attached to the
-// DOM» once the list paints it again (reservation-book.spec.ts, `saysWhy`, at 834). `scrolledTo` looks for it again
+// `page.setViewportSize`, the DataTable fits its columns to its new width a frame or more later (its box's
+// `ResizeObserver`), moving a value from its cell in the row to its field under the opened row or back: a spec checks
+// the text in what the size before painted, and Playwright's `locator.scrollIntoViewIfNeeded` takes that element once
+// and keeps it, so it throws «Element is not attached to the DOM» once the list paints it again. `scrolledTo` looks for it again
 // and scrolls to what the list paints now; any other error fails as before, and a list that never stops painting
 // itself again fails saying so. Nine specs and helpers had each written their own way past the same repaint before it (a
 // retry of the scroll on a clock of 2 s, in `toPass`); the last block keeps a new copy of that retry from appearing
@@ -18,9 +18,10 @@ import { describe, expect, it } from 'vitest';
 import { scrolledTo } from './page-on-view';
 import { E2E_DIR, helpersAndSpecs } from './e2e-sources';
 
-/** One element the fake list paints: a card (a phone) or a row (a tablet or a desk). */
+/** One element the fake list paints: the value in its cell of the row (its column fits) or in its field under the
+ *  opened row (its column waits there). */
 interface Painted {
-  kind: 'card' | 'row';
+  kind: 'cell' | 'field';
   connected: boolean;
 }
 
@@ -33,7 +34,7 @@ const NOT_ATTACHED =
  * A reservation's reason in a list that paints `first`, and a locator for it that scrolls the way Playwright's does:
  * it takes the element painted when it is called, waits a turn of the event loop for it to stand still (a round trip
  * to the browser), and throws `NOT_ATTACHED` if the list painted it again meanwhile. `repaintsWhileScrolling` is how
- * many of the scrolls, from the first, the list paints itself again during (cards ↔ rows): what a resize that lands
+ * many of the scrolls, from the first, the list paints itself again during (cell ↔ field): what a resize that lands
  * between the spec's check and its scroll does. `fails` makes every scroll throw that error instead. Never a timer
  * (vitest.setup.ts): `setImmediate` runs in the next turn, so a scroll that looks again forever still lets Vitest's
  * clock cut the test instead of hanging the run.
@@ -45,7 +46,7 @@ function reasonIn(first: Painted['kind'], { repaintsWhileScrolling = 0, fails }:
   let calls = 0;
   const repaint = (): void => {
     painted.connected = false;
-    painted = { kind: painted.kind === 'card' ? 'row' : 'card', connected: true };
+    painted = { kind: painted.kind === 'field' ? 'cell' : 'field', connected: true };
   };
   const reason = {
     async scrollIntoViewIfNeeded() {
@@ -70,44 +71,44 @@ function reasonIn(first: Painted['kind'], { repaintsWhileScrolling = 0, fails }:
 }
 
 describe('scrolledTo() when the list paints itself again for the new size (hub#1303)', () => {
-  it('scrolls to the row the list paints for the new size when it repaints the card while scrolling', async () => {
-    // The spec found the reason in the card the size before painted; the list paints it again as a row meanwhile.
-    const list = reasonIn('card', { repaintsWhileScrolling: 1 });
+  it('scrolls to the cell the list paints for the new size when it repaints the field while scrolling', async () => {
+    // The spec found the reason in the field the size before painted; the list paints it again in its cell meanwhile.
+    const list = reasonIn('field', { repaintsWhileScrolling: 1 });
 
     await scrolledTo(list.reason);
 
-    expect(list.scrolled).toEqual(['row']);
+    expect(list.scrolled).toEqual(['cell']);
     expect(list.calls()).toBe(2);
   });
 
   it('looks for it again as many times as the list paints itself again, and scrolls to the last one', async () => {
-    const list = reasonIn('card', { repaintsWhileScrolling: 3 });
+    const list = reasonIn('field', { repaintsWhileScrolling: 3 });
 
     await scrolledTo(list.reason);
 
-    expect(list.scrolled).toEqual(['row']);
+    expect(list.scrolled).toEqual(['cell']);
     expect(list.calls()).toBe(4);
   });
 
   it('scrolls once when nothing paints itself again', async () => {
-    const list = reasonIn('row');
+    const list = reasonIn('cell');
 
     await scrolledTo(list.reason);
 
-    expect(list.scrolled).toEqual(['row']);
+    expect(list.scrolled).toEqual(['cell']);
     expect(list.calls()).toBe(1);
   });
 
   it('fails as before on any other error of the scroll, without looking again', async () => {
     const timeout = new Error('locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.');
-    const list = reasonIn('row', { fails: timeout });
+    const list = reasonIn('cell', { fails: timeout });
 
     await expect(scrolledTo(list.reason)).rejects.toBe(timeout);
     expect(list.calls()).toBe(1);
   });
 
   it('fails naming the locator when the list never stops painting itself again', async () => {
-    const list = reasonIn('card', { repaintsWhileScrolling: Number.POSITIVE_INFINITY });
+    const list = reasonIn('field', { repaintsWhileScrolling: Number.POSITIVE_INFINITY });
 
     await expect(scrolledTo(list.reason)).rejects.toThrow(
       /scrolledTo: locator\('\[data-testid=reservation-list-reason\]'\) was painted again \d+ times while scrolling to it/,

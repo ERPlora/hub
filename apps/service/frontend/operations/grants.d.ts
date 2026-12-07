@@ -5,12 +5,15 @@ import type { ByIdIn, PageIn } from './fields';
 
 export type GrantStatus = 'active' | 'voided';
 
+export type GrantSort = 'granted_at' | '-granted_at' | 'amount' | '-amount';
+
 export interface GrantListIn extends PageIn {
   package_id?: string;
   package?: string;
   customer_id?: string;
   customer?: string;
   status?: GrantStatus;
+  sort?: GrantSort;
 }
 
 export interface GrantIn {

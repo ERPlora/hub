@@ -226,7 +226,8 @@ dispositivo negados, la tarjeta «Los avisos están desactivados» los vuelve a 
 versión nueva, sin cortar el servicio: no hay nada que instalar.
 
 ### Sistema · Eventos caídos
-Una tarjeta por aviso entre apps que agotó sus reintentos, con «Reenviar» y «Descartar»; arriba, «Reenviar todos».
+Una tabla con una fila por aviso entre apps que agotó sus reintentos, la más reciente primero y por páginas, con
+«Reenviar» y «Descartar» en la fila; arriba, «Reenviar todos».
 
 ### Sistema · Registros
 «Registro de eventos»: la tabla «Hora», «Nivel» y «Evento» (en el móvil, la hora y el nivel; el evento, al abrir la fila), con «Buscar
@@ -1633,15 +1634,14 @@ Actor: propietario, administrador
 Pantalla: Sistema · Eventos caídos
 Pasos:
   1. Llega desde el aviso de los eventos caídos de la campana o pulsando la pestaña «Eventos caídos».
-  2. Mientras carga: «Cargando los eventos caídos…». Con eventos: «Arregla la causa (un permiso, una app parada…) y
-     reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
-  3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
-     debajo y pequeño, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de «Ventas / TPV» para
-     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
-     El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar
-     todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin
-     «Reenviar».
-  4. Salen los 100 más recientes; con más, la pantalla dice cuántos se ven de cuántos.
+  2. Mientras carga, la tabla lo dice. Cada aviso es una fila, la más reciente primero, por páginas: Cuándo pasó,
+     Evento (lo que pasó, en su idioma: «Se cobra una venta»), Apps (de qué app a cuál iba, por ejemplo, de «Ventas /
+     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error (tal cual) y Nombre interno; lo que
+     no cabe espera bajo la fila, que se abre con su flecha.
+  3. En la fila, «Reenviar» y «Descartar». El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se
+     cobra una venta»). Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, el evento dice que no se
+     puede reenviar hasta activarla, sin «Reenviar».
+  4. Con más de una página, la tabla pasa de página; en el teléfono, las filas siguientes llegan al bajar.
   5. La lista y la campana se ponen al día solas cuando un aviso cae, se reenvía o se descarta, y también cuando la
      app a la que iba hace por otro camino lo que pedía: si Facturación emite con «Emitir ahora» el documento de una
      venta, el aviso de esa venta se va solo.
@@ -1658,9 +1658,9 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Sistema · Eventos caídos
 Pasos:
-  1. Quien arregló la causa (encendió la app, completó los datos del negocio…) pulsa «Reenviar» en su tarjeta; el
+  1. Quien arregló la causa (encendió la app, completó los datos del negocio…) pulsa «Reenviar» en su fila; el
      botón se desactiva mientras se hace.
-  2. Sale «Evento reenviado.», la tarjeta desaparece y la campana baja en el momento.
+  2. Sale «Evento reenviado.», la fila desaparece y la campana baja en el momento.
   3. El aviso vuelve a la cola con los intentos a cero y solo lo recibe la app que había fallado; si la causa
      sigue, vuelve a caer aquí.
 Entra: el aviso elegido.
@@ -1694,12 +1694,12 @@ Actor: propietario, administrador
 Pantalla: Sistema · Eventos caídos
 Pasos:
   1. Decide que un aviso no debe entregarse nunca (está repetido, ya se hizo a mano) y pulsa «Descartar» en su
-     tarjeta.
+     fila.
   2. Se abre la ventana «¿Descartar este evento para siempre?», que dice qué aviso, por lo que pasó («Se cobra una
      venta»), no llegará nunca a qué app y que se guarda quién lo descartó, cuándo y por qué, avisa «Si era una venta
      para Facturación, esa venta se queda sin factura.» y pide «Por qué (opcional)».
   3. Pulsa «Descartar para siempre» (o «Cancelar»: no pasa nada).
-  4. Sale «Evento descartado (se guarda para auditoría).», la tarjeta desaparece y la campana baja.
+  4. Sale «Evento descartado (se guarda para auditoría).», la fila desaparece y la campana baja.
 Entra: el aviso elegido y, si quiere, por qué.
 Sale: el aviso cerrado para siempre, con quién, cuándo y por qué; no se borra ni se vuelve a intentar.
 `base.failed_event.discarded`.

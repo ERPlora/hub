@@ -6,6 +6,7 @@ import { expect, type Browser, type Locator, type Page, test } from '@playwright
 
 import { capture } from './captures';
 import { api } from './hub-api';
+import { expectRowShows } from './opened-row';
 import { horizontalOverflow, testid } from './page-on-view';
 import { A } from './stack';
 import { asks, call, playedTurn, says } from './played-turn';
@@ -104,12 +105,11 @@ async function expectInside(inner: Locator, outer: Locator, what: string): Promi
   expect(box!.x + box!.width, `${what}: right edge`).toBeLessThanOrEqual(frame!.x + frame!.width + 0.5);
 }
 
-async function cardSaysTheTimeOnly(page: Page, size: Size, reportId: string): Promise<void> {
+async function rowSaysTheTimeOnly(page: Page, size: Size, reportId: string): Promise<void> {
   await page.goto(`${A}/reports/reports`);
-  const card = page.locator(`[data-report-id="${reportId}"]`);
-  await expect(card).toContainText(/Calculated \d{1,2}:\d{2}\s?[AP]M/);
-  await expect(card).not.toContainText('2026');
-  await shot(page, '05-card', size.width);
+  await expectRowShows(page, 'reports-list', reportId, /\d{1,2}:\d{2}\s?[AP]M/);
+  await expect(testid(page, 'reports-list-row').and(page.locator(`[data-id="${reportId}"]`))).not.toContainText('2026');
+  await shot(page, '05-row', size.width);
 }
 
 async function titleWrapsBeforeClipping(page: Page, size: Size): Promise<void> {
@@ -195,7 +195,7 @@ async function polishFlow(browser: Browser, size: Size): Promise<void> {
   const { context, page } = await localOwner(browser, size, { hasTouch: size.width <= PHONE });
   const reportId = createCalculatedReport();
   try {
-    await cardSaysTheTimeOnly(page, size, reportId);
+    await rowSaysTheTimeOnly(page, size, reportId);
     await page.route(/\/api\/reports\/reports\/detail(?:\?.*)?$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(detail(reportId)) }));
     await page.route('**/api/reports/blocks/recalculate', (route) =>

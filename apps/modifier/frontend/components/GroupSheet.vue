@@ -1,22 +1,31 @@
 <script setup lang="ts">
-// The group's sheet (WORKBOOK «Hoja del grupo»; MODIFIER-F04, F05): «Group — {name}» with its rule, the
-// group followed live (`modifier.group.get`; gone, the sheet closes), and two sections, 20 rows at a time
-// with «Load more»: «Options», each with its supplement, «By default», «Allergens: …» under its name (MODIFIER-F11),
-// its kitchen name and its own tax category; «Applies to», each product or category. Whoever may manage adds, edits and deletes options
-// (the option form, a confirmation) and applies or stops applying the group (the link form, a
-// confirmation); an employee only reads. A group that asks for more options than it has, and cannot
-// repeat them, says the till could not complete it. It says `closed` once Ionic dismissed it: unmounting a
-// presented modal leaves its overlay on screen.
-import { AllergenRow, ConfirmDialog, InlineFeedback, StatusPill } from '@erplora/ui/components';
+// The group's sheet (WORKBOOK «Hoja del grupo»; MODIFIER-F04, F05): «Group — {name}» with its rule, the group followed
+// live (`modifier.group.get`; gone, the sheet closes), and two server-side tables: «Options», each with its allergens
+// under its name (MODIFIER-F11), its supplement, «By default», its kitchen name and its own tax category; «Applies to»,
+// each product or category. Whoever may manage adds, edits and deletes options (the option form, a confirmation) and
+// applies or stops applying the group (the link form, a confirmation); an employee only reads. A group that asks for
+// more options than it has, and cannot repeat them, says the till could not complete it. It says `closed` once Ionic
+// dismissed it: unmounting a presented modal leaves its overlay on screen.
+import {
+  AllergenRow,
+  ConfirmDialog,
+  DataTable,
+  type DataTableAction,
+  type DataTableColumn,
+  EmptyState,
+  InlineFeedback,
+  StatusPill,
+} from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 
-import { useSheetList } from '../composables/useSheetList';
+import { useLiveList } from '../composables/useLiveList';
+import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { choiceRule, formatDelta, useBusinessMoney } from '../lib/format';
-import type { GroupOut, LinkOut, OptionOut } from '../operations';
+import type { GroupOut, LinkOut, OptionOut, OptionSort } from '../operations';
 import LinkFormModal from './LinkFormModal.vue';
 import OptionFormModal from './OptionFormModal.vue';
 
@@ -42,22 +51,48 @@ const canManage = computed(() => session.can('modifier.manage'));
 const detail = useLive('modifier.group.get', () => ({ id: props.group.id }));
 const group = computed<GroupOut>(() => detail.data.value ?? props.group);
 
-const options = useSheetList('modifier.option.list', () => ({ group_id: props.group.id }));
-const links = useSheetList('modifier.link.list', () => ({ group_id: props.group.id }));
+const optionTable = useServerTable({ sort: 'sort_order' });
+const options = useLiveList(
+  'modifier.option.list',
+  () => ({ group_id: props.group.id, sort: optionTable.query.value.sort as OptionSort }),
+  () => optionTable.windows.value,
+);
+optionTable.followResult(options.data);
+const linkTable = useServerTable({ sort: 'target_name' });
+const links = useLiveList('modifier.link.list', () => ({ group_id: props.group.id }), () => linkTable.windows.value);
+linkTable.followResult(links.data);
+const optionTotal = computed(() => options.data.value?.total ?? 0);
 
 const rule = computed(() => choiceRule(group.value, t));
-const short = computed(
-  () => !group.value.allow_repeat && options.total.value > 0 && options.total.value < group.value.min_choices,
-);
+const short = computed(() => !group.value.allow_repeat && optionTotal.value > 0 && optionTotal.value < group.value.min_choices);
 /** The business's currency (its country's), a dash until it answers: never a euro by default. */
 const money = useBusinessMoney();
 const delta = (cents: number) => formatDelta(cents, locale.value, t('modifier.free'), money.value);
 const target = (link: LinkOut) =>
   link.target_kind === 'product' ? `${link.product_name ?? ''} (${link.product_sku ?? ''})` : (link.category_name ?? '');
-const targetLabel = (link: LinkOut) =>
-  link.target_kind === 'product'
-    ? t('modifier.sheet.product', { name: link.product_name ?? '', sku: link.product_sku ?? '' })
-    : t('modifier.sheet.category', { name: link.category_name ?? '' });
+
+const optionColumns = computed<DataTableColumn<OptionOut>[]>(() => [
+  { key: 'name', label: t('modifier.sheet.columns.option'), sortable: true, cell: 'option' },
+  { key: 'price_delta', label: t('modifier.sheet.columns.supplement'), sortable: true, priority: 1, align: 'right', format: (_, row) => delta(row.price_delta) },
+  { key: 'is_default', label: t('modifier.sheet.columns.default'), priority: 2, cell: 'byDefault' },
+  { key: 'kitchen_name', label: t('modifier.sheet.columns.kitchen'), priority: 3 },
+  { key: 'tax_category_name', label: t('modifier.sheet.columns.tax'), priority: 4, cell: 'tax' },
+]);
+const linkColumns = computed<DataTableColumn<LinkOut>[]>(() => [
+  { key: 'target', label: t('modifier.sheet.columns.target'), format: (_, row) => target(row) },
+  { key: 'target_kind', label: t('modifier.sheet.columns.kind'), priority: 1, format: (_, row) => t(`modifier.sheet.kind.${row.target_kind}`) },
+]);
+const optionActions = computed<DataTableAction<OptionOut>[]>(() =>
+  canManage.value
+    ? [
+        { id: 'edit', label: t('modifier.sheet.edit'), icon: 'create-outline' },
+        { id: 'delete', label: t('modifier.sheet.delete'), icon: 'trash-outline', color: 'danger' },
+      ]
+    : [],
+);
+const linkActions = computed<DataTableAction<LinkOut>[]>(() =>
+  canManage.value ? [{ id: 'detach', label: t('modifier.sheet.detach'), icon: 'close-circle-outline', color: 'danger' }] : [],
+);
 
 // Options: the form and the deletion.
 const editing = ref<OptionOut | null>(null);
@@ -69,6 +104,10 @@ function openOption(option: OptionOut | null): void {
 const removeOption = useCommand('modifier.option.delete');
 const deleting = ref<OptionOut | null>(null);
 const deleteOpen = ref(false);
+function onOptionAction({ actionId, row }: { actionId: string; row: OptionOut }): void {
+  if (actionId === 'edit') openOption(row);
+  if (actionId === 'delete') askDelete(row);
+}
 function askDelete(option: OptionOut): void {
   removeOption.error.value = null;
   deleting.value = option;
@@ -93,6 +132,9 @@ function askDetach(link: LinkOut): void {
   detach.error.value = null;
   detaching.value = link;
   detachOpen.value = true;
+}
+function onLinkAction({ row }: { actionId: string; row: LinkOut }): void {
+  askDetach(row);
 }
 async function confirmDetach(): Promise<void> {
   if (!detaching.value) return;
@@ -154,176 +196,95 @@ watch(
         tone="warning"
         data-testid="modifier-sheet-short"
       >
-        {{ t('modifier.sheet.short', { min: group.min_choices, count: options.total.value }) }}
+        {{ t('modifier.sheet.short', { min: group.min_choices, count: optionTotal }) }}
       </InlineFeedback>
 
-      <section class="modifier-sheet__section">
-        <header class="modifier-sheet__head">
-          <h2>{{ t('modifier.sheet.options') }}</h2>
-          <ion-button
-            v-if="canManage"
-            size="small"
-            data-testid="modifier-sheet-options-add"
-            @click="openOption(null)"
-          >
-            {{ t('modifier.sheet.addOption') }}
-          </ion-button>
-        </header>
-        <InlineFeedback
-          v-if="options.status.value === 'error'"
-          tone="danger"
-          data-testid="modifier-sheet-options-error"
-          :heading="t('modifier.sheet.optionsError')"
-        >
-          {{ options.error.value?.message }}
-        </InlineFeedback>
-        <p
-          v-else-if="options.data.value === undefined"
-          data-testid="modifier-sheet-options-loading"
-        >
-          {{ t('modifier.loading') }}
-        </p>
-        <p
-          v-else-if="options.rows.value.length === 0"
-          class="modifier-sheet__empty"
-          data-testid="modifier-sheet-options-empty"
-        >
-          {{ t('modifier.sheet.noOptions') }}
-        </p>
-        <ul class="modifier-sheet__list">
-          <li
-            v-for="option in options.rows.value"
-            :key="option.id"
-            class="modifier-sheet__row"
-            :data-testid="`modifier-sheet-options-row-${option.id}`"
-          >
-            <div class="modifier-sheet__main">
-              <strong>{{ option.name }}</strong>
-              <span class="modifier-sheet__delta">{{ delta(option.price_delta) }}</span>
-              <StatusPill
-                v-if="option.is_default"
-                size="sm"
-                tone="success"
-                :label="t('modifier.sheet.default')"
-              />
-            </div>
+      <DataTable
+        testid="modifier-sheet-options"
+        class="modifier-sheet__table"
+        server-side
+        :title="t('modifier.sheet.options')"
+        :rows="options.data.value?.rows ?? []"
+        :total="optionTotal"
+        :page="optionTable.page.value"
+        :page-size="optionTable.pageSize.value"
+        :sort="optionTable.sort.value"
+        :sort-dir="optionTable.dir.value"
+        :entity-label="{ one: t('modifier.sheet.entity.option.one'), many: t('modifier.sheet.entity.option.many') }"
+        :loading="options.status.value === 'loading'"
+        :error="options.status.value === 'error' ? options.error.value?.message || t('modifier.sheet.optionsError') : undefined"
+        :addable="canManage"
+        :actions="optionActions"
+        :labels="{ add: t('modifier.sheet.addOption'), loadError: t('modifier.sheet.optionsError'), retry: t('modifier.live.retry') }"
+        :columns="optionColumns"
+        @page-change="optionTable.goToPage"
+        @load-more="optionTable.loadMore"
+        @page-size-change="optionTable.setPageSize"
+        @sort-change="optionTable.setSort"
+        @add="openOption(null)"
+        @action="onOptionAction"
+        @retry="options.refresh()"
+      >
+        <template #option="{ row }">
+          <span class="modifier-sheet__option">
+            <span :data-testid="`modifier-sheet-options-row-${row.id}-name`">{{ row.name }}</span>
             <AllergenRow
-              :codes="option.allergens"
-              :testid="`modifier-sheet-options-allergens-${option.id}`"
+              :codes="row.allergens"
+              :testid="`modifier-sheet-options-allergens-${row.id}`"
             />
-            <div
-              v-if="option.kitchen_name || option.tax_category_name"
-              class="modifier-sheet__line"
-            >
-              <span v-if="option.kitchen_name">{{ t('modifier.sheet.kitchen', { name: option.kitchen_name }) }}</span>
-              <span v-if="option.tax_category_name">{{ t('modifier.sheet.ownTax', { name: option.tax_category_name }) }}</span>
-            </div>
-            <div
-              v-if="canManage"
-              class="modifier-sheet__actions"
-            >
-              <ion-button
-                size="small"
-                fill="clear"
-                :data-testid="`modifier-sheet-options-edit-${option.id}`"
-                @click="openOption(option)"
-              >
-                {{ t('modifier.sheet.edit') }}
-              </ion-button>
-              <ion-button
-                size="small"
-                fill="clear"
-                color="danger"
-                :data-testid="`modifier-sheet-options-delete-${option.id}`"
-                @click="askDelete(option)"
-              >
-                {{ t('modifier.sheet.delete') }}
-              </ion-button>
-            </div>
-          </li>
-        </ul>
-        <div
-          v-if="options.hasMore.value"
-          class="modifier-sheet__more"
-        >
-          <span data-testid="modifier-sheet-options-count">{{ t('modifier.showing', { shown: options.rows.value.length, total: options.total.value }) }}</span>
-          <ion-button
-            fill="clear"
-            data-testid="modifier-sheet-options-more"
-            @click="options.loadMore()"
-          >
-            {{ t('modifier.loadMore') }}
-          </ion-button>
-        </div>
-      </section>
+          </span>
+        </template>
+        <template #byDefault="{ row }">
+          <StatusPill
+            v-if="row.is_default"
+            size="sm"
+            tone="success"
+            :label="t('modifier.sheet.default')"
+          />
+        </template>
+        <template #tax="{ row }">
+          <span>{{ row.tax_category_name ?? '' }}</span>
+        </template>
+        <template #empty>
+          <EmptyState
+            data-testid="modifier-sheet-options-empty"
+            icon="options-outline"
+            :heading="t('modifier.sheet.noOptions')"
+          />
+        </template>
+      </DataTable>
 
-      <section class="modifier-sheet__section">
-        <header class="modifier-sheet__head">
-          <h2>{{ t('modifier.sheet.appliesTo') }}</h2>
-          <ion-button
-            v-if="canManage"
-            size="small"
-            data-testid="modifier-sheet-links-add"
-            @click="linkFormOpen = true"
-          >
-            {{ t('modifier.sheet.addLink') }}
-          </ion-button>
-        </header>
-        <InlineFeedback
-          v-if="links.status.value === 'error'"
-          tone="danger"
-          data-testid="modifier-sheet-links-error"
-          :heading="t('modifier.sheet.linksError')"
-        >
-          {{ links.error.value?.message }}
-        </InlineFeedback>
-        <p
-          v-else-if="links.data.value === undefined"
-          data-testid="modifier-sheet-links-loading"
-        >
-          {{ t('modifier.loading') }}
-        </p>
-        <p
-          v-else-if="links.rows.value.length === 0"
-          class="modifier-sheet__empty"
-          data-testid="modifier-sheet-links-empty"
-        >
-          {{ t('modifier.sheet.noLinks') }}
-        </p>
-        <ul class="modifier-sheet__list">
-          <li
-            v-for="link in links.rows.value"
-            :key="link.id"
-            class="modifier-sheet__row modifier-sheet__row--inline"
-            :data-testid="`modifier-sheet-links-row-${link.id}`"
-          >
-            <span>{{ targetLabel(link) }}</span>
-            <ion-button
-              v-if="canManage"
-              size="small"
-              fill="clear"
-              color="danger"
-              :data-testid="`modifier-sheet-links-detach-${link.id}`"
-              @click="askDetach(link)"
-            >
-              {{ t('modifier.sheet.detach') }}
-            </ion-button>
-          </li>
-        </ul>
-        <div
-          v-if="links.hasMore.value"
-          class="modifier-sheet__more"
-        >
-          <span data-testid="modifier-sheet-links-count">{{ t('modifier.showing', { shown: links.rows.value.length, total: links.total.value }) }}</span>
-          <ion-button
-            fill="clear"
-            data-testid="modifier-sheet-links-more"
-            @click="links.loadMore()"
-          >
-            {{ t('modifier.loadMore') }}
-          </ion-button>
-        </div>
-      </section>
+      <DataTable
+        testid="modifier-sheet-links"
+        class="modifier-sheet__table"
+        server-side
+        :title="t('modifier.sheet.appliesTo')"
+        :rows="links.data.value?.rows ?? []"
+        :total="links.data.value?.total ?? 0"
+        :page="linkTable.page.value"
+        :page-size="linkTable.pageSize.value"
+        :entity-label="{ one: t('modifier.sheet.entity.link.one'), many: t('modifier.sheet.entity.link.many') }"
+        :loading="links.status.value === 'loading'"
+        :error="links.status.value === 'error' ? links.error.value?.message || t('modifier.sheet.linksError') : undefined"
+        :addable="canManage"
+        :actions="linkActions"
+        :labels="{ add: t('modifier.sheet.addLink'), loadError: t('modifier.sheet.linksError'), retry: t('modifier.live.retry') }"
+        :columns="linkColumns"
+        @page-change="linkTable.goToPage"
+        @load-more="linkTable.loadMore"
+        @page-size-change="linkTable.setPageSize"
+        @add="linkFormOpen = true"
+        @action="onLinkAction"
+        @retry="links.refresh()"
+      >
+        <template #empty>
+          <EmptyState
+            data-testid="modifier-sheet-links-empty"
+            icon="pricetags-outline"
+            :heading="t('modifier.sheet.noLinks')"
+          />
+        </template>
+      </DataTable>
     </ion-content>
   </ion-modal>
   <OptionFormModal
@@ -368,69 +329,11 @@ watch(
   margin: 0 0 12px;
   color: var(--ion-color-medium-shade, #5f5f5f);
 }
-.modifier-sheet__section {
+.modifier-sheet__table {
   margin-top: 18px;
 }
-.modifier-sheet__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.modifier-sheet__head h2 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.modifier-sheet__empty {
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-.modifier-sheet__list {
+.modifier-sheet__option {
   display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.modifier-sheet__row {
-  display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--ion-border-color, #e5e3dd);
-  border-radius: 10px;
-}
-.modifier-sheet__row--inline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.modifier-sheet__main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.modifier-sheet__delta {
-  font-variant-numeric: tabular-nums;
-}
-.modifier-sheet__line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 0.88rem;
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-.modifier-sheet__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-}
-.modifier-sheet__more {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  font-size: 0.85rem;
-  color: var(--ion-color-medium-shade, #5f5f5f);
+  gap: 2px;
 }
 </style>
