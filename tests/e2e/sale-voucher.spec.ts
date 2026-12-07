@@ -12,6 +12,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -180,9 +181,11 @@ test('SALE-F38, F27: a haircut from «Services» paid with Lucía’s voucher is
   // SERVICE-F19: in Services, the voucher's «Movements» says that sale as Sales names it.
   await page.goto(`${A}/service/packages`);
   await rowAction(page, 'service-packages', lucias.package_id, 'movements');
-  const session = page.locator('ion-modal[data-testid=service-movements] [data-testid^=service-movements-row-]').first();
-  await expect(session).toContainText(new RegExp(`(Sale|Venta): ${sale.data.number}`));
-  await expect(session).not.toContainText(AN_ID);
+  const session = page.locator('ion-modal[data-testid=service-movements] [data-testid=service-movements-row]').first();
+  await expectInOpenedRow(page, session, async (opened) => {
+    await expect(opened.filter({ hasText: sale.data.number }).first()).toBeVisible(ONE_LOOK);
+    await expect(opened.filter({ hasText: AN_ID })).toHaveCount(0, ONE_LOOK);
+  });
   await capturedAtSizes(page, 'service-movements-sale-number', FLEET_SIZES, async () => {
     await expect(session).toBeInViewport();
   });

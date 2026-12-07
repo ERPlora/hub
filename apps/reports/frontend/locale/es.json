@@ -3,7 +3,6 @@
     "title": "Informes",
     "new": "Nuevo informe",
     "search": "Buscar informe…",
-    "loading": "Cargando informes",
     "empty": "Todavía no hay informes",
     "emptyAction": "Crea el primero con Nuevo informe.",
     "noResults": "Sin resultados",
@@ -18,17 +17,6 @@
       "placeholder": "Elige una lista",
       "submit": "Nuevo informe",
       "failed": "No se ha podido crear el informe."
-    },
-    "card": {
-      "blocks": "Sin bloques | 1 bloque | {count} bloques",
-      "savedBy": "Guardado por {name}",
-      "calculated": "Calculado {at}",
-      "neverCalculated": "Todavía no se ha calculado",
-      "open": "Abrir {title}",
-      "actions": "Acciones del informe",
-      "rename": "Renombrar",
-      "duplicate": "Duplicar",
-      "delete": "Eliminar"
     },
     "rename": {
       "title": "Renombrar informe",
@@ -46,6 +34,26 @@
       "done": "Informe duplicado"
     },
     "actionFailed": "No se ha podido completar la acción: {reason}",
+    "card": {
+      "actions": "Acciones del informe"
+    },
+    "list": {
+      "columns": {
+        "title": "Informe",
+        "changed": "Cambiado",
+        "savedBy": "Guardado por",
+        "blocks": "Bloques",
+        "calculated": "Calculado"
+      },
+      "entity": {
+        "one": "informe",
+        "many": "informes"
+      },
+      "rename": "Renombrar",
+      "duplicate": "Duplicar",
+      "delete": "Eliminar",
+      "neverCalculated": "Todavía no se ha calculado"
+    },
     "notebook": {
       "untitled": "Informe sin nombre",
       "title": "Título del informe",

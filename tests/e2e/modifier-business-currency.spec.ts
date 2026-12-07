@@ -48,7 +48,7 @@ function cleanUp(): void {
 
 const dialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]`);
 const sheet = (page: Page): Locator => dialog(page, 'modifier-sheet');
-const cheese = (page: Page): Locator => sheet(page).locator('[data-testid^=modifier-sheet-options-row-]').filter({ hasText: 'Cheese' });
+const cheese = (page: Page): Locator => sheet(page).locator('[data-testid=modifier-sheet-options-row]').filter({ hasText: 'Cheese' });
 
 /** The run's group sheet, opened from Modifiers → its row (found by the run's stamp). */
 async function openSheet(page: Page): Promise<void> {
@@ -89,7 +89,7 @@ test(`MODIFIER-F04 a business in Poland reads and types the supplements of a gro
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await expect(cheese(page), size.name).toContainText(ZLOTY);
-    await expect(sheet(page).locator('[data-testid^=modifier-sheet-options-row-]').first(), size.name).not.toContainText('€');
+    await expect(sheet(page).locator('[data-testid=modifier-sheet-options-row]').first(), size.name).not.toContainText('€');
     await settled(page);
     await expect
       .poll(() => horizontalOverflow(page), { message: `no horizontal scroll at ${size.name}` })
@@ -119,7 +119,7 @@ test(`MODIFIER-F04 a business in Poland reads and types the supplements of a gro
     ['Bacon', 250],
     ['Cheese', 150],
   ]);
-  await expect(sheet(page).locator('[data-testid^=modifier-sheet-options-row-]').filter({ hasText: 'Bacon' })).toContainText(
+  await expect(sheet(page).locator('[data-testid=modifier-sheet-options-row]').filter({ hasText: 'Bacon' })).toContainText(
     /\+\s?zł\s?2[.,]50|\+2[.,]50\s?zł/,
   );
 });

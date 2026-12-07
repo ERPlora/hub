@@ -1,46 +1,39 @@
-// The sheet a voucher's lists open over the packages table (Sold vouchers, Movements, Vouchers with no
-// customer): its title and what it shows, its rows, «Close», and «Load more» with «Showing {shown} of
-// {total}» while there are more.
+// The sheet a voucher's lists open over the packages table (Sold vouchers, Movements, Vouchers with no customer): its
+// title, its list and «Close». The list pages itself.
 import { describe, expect, it } from 'vitest';
+import { defineComponent, h, ref } from 'vue';
 
 import { click, mountService, settle } from '../__tests__/mount-service';
 import SheetModal from './SheetModal.vue';
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountService(SheetModal, {
-    props: { open: true, title: 'Sold vouchers — Bono', hint: 'Every customer', testid: 'sheet', shown: 2, total: 2, ...props },
-    locale,
-  });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
+/** The sheet as a list opens it: open, with its rows inside. */
+const Opened = defineComponent(() => {
+  const open = ref(true);
+  return () =>
+    h(
+      SheetModal,
+      { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), title: 'Sold vouchers — Bono', testid: 'sheet' },
+      { default: () => h('p', { 'data-testid': 'sheet-list' }, 'rows') },
+    );
+});
+
+async function setup(locale: 'en' | 'es' = 'en') {
+  const m = await mountService(Opened, { locale });
   await settle();
   return m;
 }
 
 describe('SheetModal', () => {
-  it('shows its title, its hint and its content, and closes', async () => {
-    const m = await mountService(SheetModal, {
-      props: { open: true, title: 'Sold vouchers — Bono', hint: 'Every customer', testid: 'sheet', shown: 0, total: 0 },
-    });
-    await settle();
+  it('shows its title and its list, and closes', async () => {
+    const m = await setup();
     expect(m.inDoc('sheet-title')?.textContent).toContain('Sold vouchers — Bono');
-    expect(m.inDoc('sheet-hint')?.textContent).toContain('Every customer');
+    expect(m.inDoc('sheet-list')?.textContent).toBe('rows');
     await click(m.inDoc('sheet-close'));
-    expect(m.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
-  });
-
-  it('offers «Load more» with the count while there are more', async () => {
-    const m = await setup({ shown: 20, total: 45 });
-    expect(m.inDoc('sheet-count')?.textContent).toContain('Showing 20 of 45');
-    await click(m.inDoc('sheet-more'));
-    expect(m.wrapper.emitted('more')).toHaveLength(1);
-    const all = await setup({ shown: 2, total: 2 });
-    expect(all.inDoc('sheet-more')).toBeNull();
+    expect(m.wrapper.findComponent(SheetModal).props('open')).toBe(false);
   });
 
   it('speaks Spanish', async () => {
-    const m = await setup({ shown: 20, total: 45 }, 'es');
-    expect(m.inDoc('sheet-count')?.textContent).toContain('Se muestran 20 de 45');
-    expect(m.inDoc('sheet-more')?.textContent).toContain('Cargar más');
+    const m = await setup('es');
     expect(m.inDoc('sheet-close')?.textContent).toContain('Cerrar');
   });
 });
