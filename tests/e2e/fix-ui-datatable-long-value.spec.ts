@@ -14,7 +14,7 @@ import { settled, VIEWPORTS } from './schedule-helpers';
 import { openRowUnder } from './opened-row';
 
 const TAG = 'E2ELong';
-const EMAIL = 'fix.ui.datatable.card.long.value.clips.e2e@example.com';
+const EMAIL = 'fix.ui.datatable.cell.long.value.clips.e2e@example.com';
 
 function cleanup(): void {
   const members = `select id from staff_member where first_name like '${TAG}%'`;
