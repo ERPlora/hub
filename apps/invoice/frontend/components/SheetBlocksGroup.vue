@@ -2,14 +2,16 @@
 // The free blocks above the sheet's table or under its totals (INVOICE-F36), each followed by the «+» that inserts a
 // block after it, and a «+» before the first; under the totals, the footnote stands above the first annex, with what the
 // server refused of it. A drag by a block's handle reorders the group; «⋮» and the keyboard also move a block across the
-// table.
+// table. A change over a block already on the sheet waits in its place (INVOICE-F42).
 import { IonReorderGroup } from '@ionic/vue';
 import { computed } from 'vue';
 
 import type { BlockGroup, useSheetBlocks } from '../composables/useSheetBlocks';
+import type { SheetProposals } from '../composables/useSheetProposals';
 import type { FreeSheetBlock } from '../lib/sheetBlocks';
 import BlockInserter from './BlockInserter.vue';
 import DocumentBlock from './DocumentBlock.vue';
+import SheetProposal from './SheetProposal.vue';
 import SheetTextBlock from './SheetTextBlock.vue';
 
 const props = withDefaults(
@@ -18,8 +20,10 @@ const props = withDefaults(
     group: BlockGroup;
     errors: Readonly<Record<string, string>>;
     readonly?: boolean;
+    /** What the assistant proposes on the sheet, waiting for the person. */
+    proposals?: SheetProposals | null;
   }>(),
-  { readonly: false },
+  { readonly: false, proposals: null },
 );
 
 const notes = defineModel<string>('notes', { required: true });
@@ -34,6 +38,8 @@ function onDrop(event: CustomEvent<{ from: number; to: number; complete: (data?:
 }
 
 const update = (block: FreeSheetBlock) => props.sheet.update(block);
+/** Each block with the change waiting over it, if any. */
+const painted = computed(() => children.value.map((child) => ({ child, edit: child.kind === 'block' ? props.proposals?.blockEdits.value.find((edit) => edit.was === child.block) : undefined })));
 </script>
 
 <template>
@@ -50,7 +56,7 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
     @ion-item-reorder="onDrop"
   >
     <div
-      v-for="child in children"
+      v-for="{ child, edit } in painted"
       :key="child.key"
       class="sheet-blocks__slot"
     >
@@ -86,6 +92,26 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
           {{ errors.notes }}
         </p>
       </DocumentBlock>
+      <SheetProposal
+        v-else-if="edit"
+        :name="proposals?.nameOf(edit) ?? ''"
+        :testid="`sheet-proposal-${edit.id}`"
+        @accept="proposals?.accept(edit.id)"
+        @undo="proposals?.undo(edit.id)"
+      >
+        <SheetTextBlock
+          :block="edit.was"
+          readonly
+          struck
+          :testid="`sheet-proposal-${edit.id}-was`"
+        />
+        <SheetTextBlock
+          v-if="edit.now"
+          :block="edit.now"
+          readonly
+          :testid="`sheet-proposal-${edit.id}-now`"
+        />
+      </SheetProposal>
       <DocumentBlock
         v-else
         :name="sheet.nameOf(child.block)"

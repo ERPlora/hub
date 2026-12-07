@@ -25,6 +25,8 @@ const props = defineProps<{
   place: number;
   /** Its hooks, `sheet-row-<uid>` unless said. */
   testid?: string;
+  /** Struck: what a change over the sheet takes off. */
+  struck?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -51,7 +53,7 @@ function set(field: 'description' | 'quantity' | 'price' | 'taxRate', event: Eve
 <template>
   <div
     class="sheet-row"
-    :class="[`sheet-row--${line.kind}`, { 'sheet-row--edit': !readonly, 'sheet-row--lifted': lifted }]"
+    :class="[`sheet-row--${line.kind}`, { 'sheet-row--edit': !readonly, 'sheet-row--lifted': lifted, 'sheet-row--struck': struck }]"
     :data-testid="hook"
   >
     <SheetTools

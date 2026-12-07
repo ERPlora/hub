@@ -46,6 +46,7 @@ const notes = defineModel<string>('notes', { required: true });
     group="before"
     :errors="errors"
     :readonly="readonly"
+    :proposals="proposals"
   />
   <SheetProposedBlocks
     v-if="proposals"
@@ -80,6 +81,7 @@ const notes = defineModel<string>('notes', { required: true });
     group="after"
     :errors="errors"
     :readonly="readonly"
+    :proposals="proposals"
   />
   <SheetProposedBlocks
     v-if="proposals"

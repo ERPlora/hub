@@ -1,8 +1,9 @@
 // What the assistant proposes on an open sheet (INVOICE-F40) while it waits for the person: the sheet's tool, whose run
 // reads what the model asks and leaves it waiting, highlighted at its place and out of the figures, and «Accept» and
 // «Undo» for each proposal. A quote's customer waits too, with the card of Customers they are, looked up before the
-// model hears what was proposed (INVOICE-F41). What waits is changed or taken off by talking too. Nothing of it is the
-// document until accepted, so proposing never saves nor changes it.
+// model hears what was proposed (INVOICE-F41). What waits is changed or taken off by talking too, and so is a row or a
+// block already on the sheet, with the change waiting over it (INVOICE-F42). Nothing of it is the document until
+// accepted, so proposing never saves nor changes it.
 import type { AssistantPageTool } from '@erplora/ui/components';
 import { computed, type Ref, shallowRef } from 'vue';
 
@@ -12,9 +13,9 @@ import type { WantedCustomer } from '../lib/customerMatch';
 import type { Money } from '../lib/format';
 import { type SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
-import { changeWaiting } from '../lib/sheetProposalChanges';
-import { proposalReport, SHEET_PROPOSE } from '../lib/sheetProposalTool';
-import { type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withRows } from '../lib/sheetProposals';
+import { blockName, type BlockEdit, changeWaiting, type RowEdit } from '../lib/sheetProposalChanges';
+import { type Added, proposalReport, SHEET_PROPOSE } from '../lib/sheetProposalTool';
+import { type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withBlockEdit, withEdit, withRows } from '../lib/sheetProposals';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
 export type RowsProposal = Extract<Proposal, { kind: 'rows' }>;
@@ -49,6 +50,7 @@ function sheetNow(target: Target, options: Options): ProposalSheet {
   const { lines, money, defaultRate } = target.lines;
   const sheet = {
     lines: lines.value,
+    blocks: target.blocks.value,
     money: money.value,
     locale: options.locale(),
     defaultRate: defaultRate.value,
@@ -57,11 +59,22 @@ function sheetNow(target: Target, options: Options): ProposalSheet {
   return payment ? { ...sheet, payment } : sheet;
 }
 
+/** What a call leaves waiting as new: its rows, its blocks and, in place of the customer that waited, the customer it names. */
+function addedOf(read: ReturnType<typeof readProposal>, party: ProposedParty | null, id: () => number): Added[] {
+  return [
+    ...(read.rows ? [{ id: id(), kind: 'rows' as const, ...read.rows }] : []),
+    ...read.blocks.map((block) => ({ id: id(), kind: 'block' as const, ...block })),
+    ...(party ? [{ id: id(), kind: 'customer' as const, ...party }] : []),
+  ];
+}
+
 /** What its «Accept» and «Undo» are named after: its first row, its block’s title or first line, or its customer. */
 function nameOf(proposal: Proposal): string {
   if (proposal.kind === 'rows') return proposal.lines[0]?.description ?? '';
+  if (proposal.kind === 'edit') return proposal.was.description;
   if (proposal.kind === 'customer') return proposal.card?.customer_name ?? proposal.customer.name;
-  return proposal.block.title || proposal.block.body.split('\n')[0];
+  if (proposal.kind === 'block-edit') return blockName({ block: proposal.was });
+  return blockName(proposal);
 }
 
 export function useSheetProposals(target: Target, options: Options) {
@@ -76,18 +89,24 @@ export function useSheetProposals(target: Target, options: Options) {
   );
   const blocks = computed(() => waiting.value.filter((proposal): proposal is BlockProposal => proposal.kind === 'block'));
   const customer = computed(() => waiting.value.find((proposal): proposal is CustomerProposal => proposal.kind === 'customer') ?? null);
-  const count = computed(() => waiting.value.length);
+  /** An edit waits while the row or the block it changes is still on the sheet. */
+  const live = computed(() =>
+    waiting.value.filter((proposal) => {
+      if (proposal.kind === 'edit') return lines.value.includes(proposal.was);
+      return proposal.kind !== 'block-edit' || target.blocks.value.includes(proposal.was);
+    }),
+  );
+  const edits = computed<RowEdit[]>(() => live.value.filter((proposal): proposal is RowEdit => proposal.kind === 'edit'));
+  const blockEdits = computed<BlockEdit[]>(() => live.value.filter((proposal): proposal is BlockEdit => proposal.kind === 'block-edit'));
+  const count = computed(() => live.value.length);
 
-  /** Makes the changes `args` asks on what waits, then leaves `read` waiting (a customer in place of the one that
+  /** Makes the changes `args` asks on what waits and on the sheet, then leaves `read` waiting (a customer in place of the one that
    *  waited), and says it all to the model; a change it cannot make leaves everything as it was. */
   function wait(args: Record<string, unknown>, read: ReturnType<typeof readProposal>, party: ProposedParty | null) {
-    const { waiting: changed, changed: made } = changeWaiting(args, waiting.value, sheetNow(target, options));
-    const added: Proposal[] = [
-      ...(read.rows ? [{ id: ++last, kind: 'rows' as const, ...read.rows }] : []),
-      ...read.blocks.map((block) => ({ id: ++last, kind: 'block' as const, ...block })),
-      ...(party ? [{ id: ++last, kind: 'customer' as const, ...party }] : []),
-    ];
-    const kept = party ? changed.filter((proposal) => proposal.kind !== 'customer') : changed;
+    const { waiting: changed, changed: made, edits } = changeWaiting(args, waiting.value, sheetNow(target, options));
+    const added = addedOf(read, party, () => ++last);
+    const numbered = [...changed, ...edits].map((proposal) => (proposal.id ? proposal : { ...proposal, id: ++last }));
+    const kept = party ? numbered.filter((proposal) => proposal.kind !== 'customer') : numbered;
     waiting.value = [...kept, ...added];
     return proposalReport({ added, changed: made, pending: waiting.value, lines: lines.value, money: money.value, locale: options.locale() });
   }
@@ -110,6 +129,8 @@ export function useSheetProposals(target: Target, options: Options) {
     const proposal = waiting.value.find((kept) => kept.id === id);
     if (!proposal) return;
     if (proposal.kind === 'rows') lines.value = withRows(lines.value, proposal);
+    else if (proposal.kind === 'edit') lines.value = withEdit(lines.value, proposal);
+    else if (proposal.kind === 'block-edit') target.blocks.value = withBlockEdit(target.blocks.value, proposal);
     else if (proposal.kind === 'block') target.blocks.value = withBlock(target.blocks.value, proposal);
     else target.customer?.take({ card: proposal.card, name: proposal.customer.name, attention: proposal.customer.attention });
     drop(id);
@@ -117,7 +138,7 @@ export function useSheetProposals(target: Target, options: Options) {
 
   const tool: AssistantPageTool = { ...SHEET_PROPOSE, run: propose };
 
-  return { rows, blocks, customer, count, accept, undo: drop, nameOf, tool };
+  return { rows, blocks, customer, edits, blockEdits, count, accept, undo: drop, nameOf, tool };
 }
 
 export type SheetProposals = ReturnType<typeof useSheetProposals>;

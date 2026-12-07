@@ -4,14 +4,15 @@ import { ref } from 'vue';
 
 import { say as t } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
+import type { RowEdit } from '../lib/sheetProposalChanges';
 import type { WaitingRows } from './useSheetProposals';
 import { useSheetRows } from './useSheetRows';
 
 const row = (uid: number, kind: DraftLine['kind'] = 'item', description = `Row ${uid}`): DraftLine => ({ uid, kind, description, quantity: kind === 'item' ? '1' : '', price: kind === 'item' ? '10' : '', taxRate: kind === 'item' ? '21' : '' });
 
-function setup(start: DraftLine[] = [row(1, 'section', 'Migration'), row(2), row(3, 'note', 'Ask for access')], waiting: WaitingRows[] = []) {
+function setup(start: DraftLine[] = [row(1, 'section', 'Migration'), row(2), row(3, 'note', 'Ask for access')], waiting: WaitingRows[] = [], edits: RowEdit[] = []) {
   const lines = ref<DraftLine[]>(start);
-  const rows = useSheetRows(lines, { t, defaultRate: () => '21', waiting: () => waiting });
+  const rows = useSheetRows(lines, { t, defaultRate: () => '21', waiting: () => waiting, edits: () => edits });
   const uids = () => lines.value.map((line) => line.uid);
   return { lines, rows, uids };
 }
@@ -77,6 +78,37 @@ describe('useSheetRows', () => {
     expect(s.rows.children.value.map((child) => child.key)).toEqual(['row-1', 'row-2', 'proposal-1', 'subtotal-1', 'row-5', 'row-6', 'subtotal-5', 'proposal-2', 'proposal-3']);
     s.rows.drop(5, 1);
     expect(s.uids()).toEqual([1, 6, 2, 5]);
+  });
+
+  /** A sheet whose changes over its rows are made from the rows as its ref gives them. */
+  function edited(start: DraftLine[], make: (rows: readonly DraftLine[]) => RowEdit[]) {
+    const edits: RowEdit[] = [];
+    const s = setup(start, [], edits);
+    edits.push(...make(s.lines.value));
+    return s;
+  }
+
+  it('paints a change over a row of the sheet in its place, and a drop keeps the row it changes', () => {
+    const start = [row(1, 'section', 'Migration'), row(2), row(3, 'note', 'Ask for access')];
+    const wallsNow = { ...start[1], quantity: '3' };
+    const s = edited(start, ([, walls, access]) => [
+      { id: 4, kind: 'edit', was: walls, now: wallsNow },
+      { id: 5, kind: 'edit', was: access, now: null },
+    ]);
+    expect(s.rows.children.value.map((child) => [child.key, child.kind])).toEqual([
+      ['row-1', 'row'],
+      ['edit-4', 'edit'],
+      ['edit-5', 'edit'],
+      ['subtotal-1', 'subtotal'],
+    ]);
+    expect(s.rows.children.value[1]).toMatchObject({ edit: { now: wallsNow } });
+    s.rows.drop(2, 0);
+    expect(s.uids()).toEqual([3, 1, 2]);
+  });
+
+  it('a change over a section’s title keeps the section open, as the sheet still has it', () => {
+    const s = edited([row(1, 'section', 'Migration'), row(2), row(3, 'section', 'Upkeep')], ([, , upkeep]) => [{ id: 4, kind: 'edit', was: upkeep, now: null }]);
+    expect(s.rows.children.value.map((child) => child.key)).toEqual(['row-1', 'row-2', 'subtotal-1', 'edit-4', 'subtotal-3']);
   });
 
   it('moves a row with the keyboard and names it after what it says', () => {

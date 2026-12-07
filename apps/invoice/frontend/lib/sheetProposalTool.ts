@@ -1,12 +1,12 @@
 // The tool an open sheet offers the assistant (INVOICE-F40): what it is for the model, its arguments, and what the model
 // hears once it has proposed: what was proposed and where, with the amounts as the sheet paints them, the sheet's sections
 // and totals without what waits, and the total once everything waiting is accepted. A quote's customer and a whole
-// document the person attaches (INVOICE-F41) are proposed with it too, and what still waits is changed or taken off with
-// it by talking.
+// document the person attaches (INVOICE-F41) are proposed with it too. What still waits, and what is already on the sheet
+// (INVOICE-F42), is changed or taken off with it by talking: over the sheet, the change waits as a proposal too.
 import type { DraftLine } from '../components/lines';
 import { centsFromAmount, formatMoney, type Money } from './format';
 import type { Changed } from './sheetProposalChanges';
-import { type BlockPlace, type Proposal, type ProposedParty, type ProposedRows, sectionOf, withRows } from './sheetProposals';
+import { type BlockPlace, type Proposal, type ProposedParty, type ProposedRows, sectionOf, withEdit, withRows } from './sheetProposals';
 import { sheetFigures } from './sheetFigures';
 
 /** What people say to have the document they attach put on the open sheet, quoted to the model in the description. */
@@ -33,7 +33,8 @@ const DESCRIPTION = [
   'The attached file is read for you: never keep the file in Files nor hand it to another tool for this.',
   'To change what still waits («remove the closing note», «raise the hourly price to 45 €»), use change instead of proposing it again:',
   'name each waiting row by its text or each waiting block by its title, and give only its new values, or remove.',
-  'What the person already accepted is the document: they change it by hand on the sheet.',
+  'The same change names a row or a block already on the sheet, accepted or typed by hand: it waits over it as a proposal,',
+  'the old struck and the new highlighted, until the person accepts or undoes it. Taking a section off leaves its rows.',
 ].join(' ');
 
 export const SHEET_PROPOSE = {
@@ -89,13 +90,13 @@ export const SHEET_PROPOSE = {
       },
       change: {
         type: 'array',
-        description: 'Changes to what was proposed and still waits on the sheet, made in their order.',
+        description: 'Changes, in their order, to what was proposed and still waits or to what is already on the sheet.',
         items: {
           type: 'object',
           properties: {
-            row: { type: 'string', description: 'The text of the waiting row (item, section or note) to change.' },
-            block: { type: 'string', description: 'The title of the waiting block to change, or its first line if it has none.' },
-            remove: { type: 'boolean', description: 'true to take it off the sheet.' },
+            row: { type: 'string', description: 'The text of the row (item, section or note) to change, waiting or on the sheet.' },
+            block: { type: 'string', description: 'The title of the block to change, waiting or on the sheet, or its first line if it has none.' },
+            remove: { type: 'boolean', description: 'true to take it off: at once when it waits, as a proposal when it is on the sheet.' },
             description: { type: 'string', description: 'A row’s new text.' },
             quantity: { type: 'number', description: 'An item’s new quantity.' },
             price: { type: 'number', description: 'An item’s new unit price without tax, in the business’s currency.' },
@@ -143,8 +144,10 @@ export interface ProposedSaid {
   customer?: CustomerSaid;
 }
 
+/** `over`: made over what is already on the sheet, where it waits as a proposal until the person accepts it. */
 export interface ChangedSaid {
   changed: string;
+  over?: true;
   removed?: true;
   row?: RowSaid;
   block?: { kind: string; title: string; body: string };
@@ -185,7 +188,7 @@ function customerSaid({ customer, card }: ProposedParty): CustomerSaid {
   return { name: customer.name, from_customers: false, attention, note: `No single card of Customers is this customer${which}: only its name goes on the quote, without a tax ID or an address.` };
 }
 
-function proposedSaid(proposal: Proposal, lines: readonly DraftLine[], said: Said): ProposedSaid {
+function proposedSaid(proposal: Added, lines: readonly DraftLine[], said: Said): ProposedSaid {
   if (proposal.kind === 'rows') return { where: rowsWhere(proposal, lines), rows: rowsSaid(proposal, said) };
   if (proposal.kind === 'customer') return { where: CUSTOMER_PLACE, customer: customerSaid(proposal) };
   const { kind, title, body } = proposal.block;
@@ -194,14 +197,17 @@ function proposedSaid(proposal: Proposal, lines: readonly DraftLine[], said: Sai
 
 function changedSaid(change: Changed, said: Said): ChangedSaid {
   const named = `${change.target} «${change.was}»`;
+  if ('over' in change) return { changed: named, over: true, ...('removed' in change ? { removed: true } : {}) };
   if ('removed' in change) return { changed: named, removed: true };
-  if (change.target === 'block') return { changed: named, block: proposedSaid(change.block, [], said).block };
-  const row = rowsSaid(change.rows, said)[change.rows.lines.findIndex((line) => line.uid === change.uid)];
-  return { changed: named, row };
+  if ('rows' in change) return { changed: named, row: rowsSaid(change.rows, said)[change.rows.lines.findIndex((line) => line.uid === change.uid)] };
+  return { changed: named, block: proposedSaid(change.block, [], said).block };
 }
 
+/** What a call leaves waiting as new: never a change over what is already on the sheet. */
+export type Added = Extract<Proposal, { kind: 'rows' | 'block' | 'customer' }>;
+
 interface ReportInput extends Said {
-  added: readonly Proposal[];
+  added: readonly Added[];
   changed?: readonly Changed[];
   pending: readonly Proposal[];
   lines: readonly DraftLine[];
@@ -212,7 +218,7 @@ export function proposalReport(input: ReportInput): ProposalReport {
   const { lines } = input;
   const money = (cents: number) => formatMoney(cents, input.locale, input.money);
   const now = sheetFigures(lines, input.money);
-  const accepted = input.pending.reduce<DraftLine[]>((rows, proposal) => (proposal.kind === 'rows' ? withRows(rows, proposal) : rows), [...lines]);
+  const accepted = input.pending.reduce<DraftLine[]>((rows, proposal) => (proposal.kind === 'rows' ? withRows(rows, proposal) : proposal.kind === 'edit' ? withEdit(rows, proposal) : rows), [...lines]);
   const sections = lines.filter((line) => line.kind === 'section').map((line) => ({ title: line.description.trim(), subtotal: money(now.subtotals.get(line.uid) ?? 0) }));
   const changed = input.changed?.length ? { changed: input.changed.map((change) => changedSaid(change, input)) } : {};
   return {

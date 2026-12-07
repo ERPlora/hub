@@ -9,6 +9,7 @@ import { say as t } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
 import type { Money } from '../lib/format';
 import type { SheetBlock } from '../lib/sheetBlocks';
+import type { ProposalReport } from '../lib/sheetProposalTool';
 import { sheetFigures } from '../lib/sheetFigures';
 import { useSheetProposals } from './useSheetProposals';
 
@@ -172,27 +173,60 @@ describe('useSheetProposals', () => {
     const s = setup();
     s.run(PAINT);
     const before = s.proposals.rows.value;
-    expect(() => s.run({ change: [{ row: 'Paint', price: 9 }, { row: 'Walls', remove: true }] })).toThrowError('Change 2: no row waiting is «Walls»');
+    expect(() => s.run({ change: [{ row: 'Paint', price: 9 }, { row: 'Ceiling', remove: true }] })).toThrowError('Change 2: no row waiting or on the sheet is «Ceiling»');
     expect(() => s.run({ change: [{ row: 'Paint', price: 9 }], rows: [{ description: 'Gloss', price: 'cheap' }] })).toThrowError('the price «cheap»');
     expect(s.proposals.rows.value).toEqual(before);
   });
 
-  it('what was accepted or written by hand is the document: a change does not find it, and the model hears it changes by hand', () => {
+  it('what was accepted is changed by talking as a proposal over it: nothing changes until «Accept», and «Undo» leaves the sheet', () => {
     const s = setup();
     s.run(PAINT);
     s.proposals.accept(s.proposals.rows.value[0].id);
-    const accepted = s.lines.value;
-    for (const row of ['Paint', accepted[0].description]) {
-      expect(() => s.run({ change: [{ row, remove: true }] })).toThrowError(`Change 1: no row waiting is «${row}»; none waits. What the person already accepted is changed by hand on the sheet.`);
-    }
-    expect(s.lines.value).toEqual(accepted);
-    expect(accepted.map((line) => line.description)).toContain('Paint');
+    const said = s.run({ change: [{ row: 'Paint', price: 50 }] }) as ProposalReport;
+    expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Paint»', over: true }], proposals_waiting: 1 });
+    expect(said.sheet.total_once_accepted).not.toBe(said.sheet.total);
+    expect([s.lines.value.map((line) => [line.description, line.price]), s.total()]).toEqual([[['Painting', ''], ['Walls', '100'], ['Paint', '45'], ['Upkeep', '']], 29645]);
+    const [edit] = s.proposals.edits.value;
+    expect([edit.id, edit.now?.price, s.proposals.nameOf(edit)]).toEqual([edit.id, '50', 'Paint']);
+    s.proposals.accept(edit.id);
+    expect([s.lines.value[2].price, s.total(), s.proposals.count.value]).toEqual(['50', 30250, 0]);
+    s.run({ change: [{ row: 'Paint', remove: true }] });
+    s.proposals.undo(s.proposals.edits.value[0].id);
+    expect(s.proposals.edits.value).toEqual([]);
+    expect(s.lines.value.map((line) => line.description)).toEqual(['Painting', 'Walls', 'Paint', 'Upkeep']);
+  });
+
+  it('a row or a section typed by hand is changed or taken off the same way, its rows kept', () => {
+    const s = setup();
+    s.run({ change: [{ row: 'Walls', quantity: 3 }, { row: 'Upkeep', remove: true }] });
+    expect([s.lines.value, s.total(), s.proposals.count.value]).toEqual([ROWS, 24200, 2]);
+    s.proposals.accept(s.proposals.edits.value[0].id);
+    expect([s.lines.value[1].quantity, s.lines.value.map((line) => line.description)]).toEqual(['3', ['Painting', 'Walls', 'Upkeep']]);
+    s.proposals.accept(s.proposals.edits.value[0].id);
+    expect(s.lines.value.map((line) => line.description)).toEqual(['Painting', 'Walls']);
+  });
+
+  it('a block of the sheet is changed in its place or taken off once accepted', () => {
+    const s = setup();
+    s.run({ change: [{ block: 'Terms', body: 'All now' }, { block: 'Terms', remove: true }] });
+    expect([s.blocks.value, s.proposals.count.value]).toEqual([BLOCKS, 1]);
+    s.proposals.accept(s.proposals.blockEdits.value[0].id);
+    expect(s.blocks.value).toEqual([{ uid: 1, kind: 'lines' }]);
+  });
+
+  it('a change over a row that left the sheet meanwhile waits no more', () => {
+    const s = setup();
+    s.run({ change: [{ row: 'Walls', remove: true }] });
+    s.lines.value = s.lines.value.filter((line) => line.uid !== 2);
+    expect([s.proposals.edits.value, s.proposals.count.value]).toEqual([[], 0]);
+    s.proposals.accept(1);
+    expect(s.lines.value.map((line) => line.description)).toEqual(['Painting', 'Upkeep']);
   });
 
   it('a change it cannot make is heard at once, before Customers is searched for the customer that comes with it', () => {
     const customer = quoteCustomer();
     const s = setup({ customer });
-    expect(() => s.run({ customer: WEDDINGS, change: [{ row: 'Walls', price: 9 }] })).toThrowError('Change 1: no row waiting is «Walls»');
+    expect(() => s.run({ customer: WEDDINGS, change: [{ row: 'Ceiling', price: 9 }] })).toThrowError('Change 1: no row waiting or on the sheet is «Ceiling»');
     expect(customer.find).not.toHaveBeenCalled();
   });
 });

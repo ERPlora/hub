@@ -2,7 +2,8 @@
 // for the table (items, sections and notes, at the end of a section or of the table), free blocks (above the table,
 // under the totals, or an annex at the end) and, on a quote, who it is for (INVOICE-F41). What it cannot read throws an
 // Error in English, which the model hears and asks the person about. Accepted, a proposal takes its place on the sheet
-// with uids of its own.
+// with uids of its own. A change the person asks over a row or a block already on the sheet waits the same way over it
+// (INVOICE-F42).
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { DraftLine } from '../components/lines';
 import { centsFromAmount, type Money, typedRate } from './format';
@@ -34,15 +35,31 @@ export interface ProposedParty {
   card: CustomerSnapshot | null;
 }
 
-/** A proposal waiting on the sheet for the person to accept or undo it. */
+/** A change over a row of the sheet: what stands in its place, or nothing when it is taken off. */
+export interface SheetEdit {
+  was: DraftLine;
+  now: DraftLine | null;
+}
+
+/** A change over a free block of the sheet, by its uid. */
+export interface SheetBlockEdit {
+  uid: number;
+  was: FreeSheetBlock;
+  now: FreeSheetBlock | null;
+}
+
+/** A proposal waiting on the sheet for the person to accept or undo it. One that edits has no id until it waits. */
 export type Proposal =
   | ({ id: number; kind: 'rows' } & ProposedRows)
   | ({ id: number; kind: 'block' } & ProposedBlock)
-  | ({ id: number; kind: 'customer' } & ProposedParty);
+  | ({ id: number; kind: 'customer' } & ProposedParty)
+  | ({ id: number; kind: 'edit' } & SheetEdit)
+  | ({ id: number; kind: 'block-edit' } & SheetBlockEdit);
 
 /** What the sheet is now, to read a proposal against. */
 export interface ProposalSheet {
   lines: readonly DraftLine[];
+  blocks: readonly SheetBlock[];
   money?: Money;
   locale: string;
   /** The rate a new item starts at, as typed; blank while the business’s general rate is not known. */
@@ -199,6 +216,20 @@ export function withRows(lines: readonly DraftLine[], proposed: ProposedRows): D
   const added = proposed.lines.map((line, index) => ({ ...line, uid: first + index }));
   const at = rowsAt(lines, proposed.section);
   return [...lines.slice(0, at), ...added, ...lines.slice(at)];
+}
+
+/** `lines` with the row an edit takes off gone and, when it gives a row in its place, that row where it stood. */
+export function withEdit(lines: readonly DraftLine[], { was, now }: SheetEdit): DraftLine[] {
+  if (!lines.includes(was)) return [...lines];
+  const kept = lines.filter((line) => line !== was);
+  if (now) kept.splice(lines.indexOf(was), 0, now);
+  return kept;
+}
+
+/** The blocks with an edit made: its block changed in its place, or gone. */
+export function withBlockEdit(list: readonly SheetBlock[], { was, now }: SheetBlockEdit): SheetBlock[] {
+  if (!list.includes(was)) return [...list];
+  return list.flatMap((block) => (block !== was ? [block] : now ? [now] : []));
 }
 
 /** Where a block goes: right above the table, right under the totals, or at the end. */

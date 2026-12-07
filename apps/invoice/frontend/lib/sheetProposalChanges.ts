@@ -1,23 +1,27 @@
-// What the person asks to change or take off of what the assistant proposed and still waits on the sheet («remove the
-// closing note», «raise the hourly price to 45 €»), read from the tool's `change` and made on the waiting proposals in
-// their order. A row is named by its text and a block by its title, or its first line; what is already accepted is the
-// document and changes by hand, so only what waits is found. What it cannot read throws an Error in English, which the
-// model hears and asks the person about.
+// What the person asks to change or take off («remove the closing note», «raise the hourly price to 45 €»), read from
+// the tool's `change` and made in their order. A row is named by its text and a block by its title, or its first line.
+// What still waits is changed as it waits; a row or a block already on the sheet, accepted or typed by hand, is not
+// touched: the change waits over it as a proposal until the person accepts or undoes it (INVOICE-F42). What it cannot
+// read throws an Error in English, which the model hears and asks the person about.
 import type { DraftLine } from '../components/lines';
-import type { FreeSheetBlock } from './sheetBlocks';
-import { type Args, listOf, objectAt, priceOf, type Proposal, type ProposalSheet, quantityOf, rateOf, words } from './sheetProposals';
-
+import { type FreeSheetBlock, isFreeBlock } from './sheetBlocks';
+import { type Args, listOf, objectAt, priceOf, type ProposedBlock, type Proposal, type ProposalSheet, quantityOf, rateOf, words } from './sheetProposals';
 type RowsProposal = Extract<Proposal, { kind: 'rows' }>;
 type BlockProposal = Extract<Proposal, { kind: 'block' }>;
+export type RowEdit = Extract<Proposal, { kind: 'edit' }>;
+export type BlockEdit = Extract<Proposal, { kind: 'block-edit' }>;
 
-/** One change made: a row or a block taken off, or how it is now (a row with its proposal, for its amount). */
+/** One change made: a row or a block taken off, or how it is now (a row with its proposal, for its amount). One made
+ *  over what is already on the sheet (`over`) waits there until the person accepts it. */
 export type Changed =
   | { target: 'row' | 'block'; was: string; removed: true }
   | { target: 'row'; was: string; rows: RowsProposal; uid: number }
-  | { target: 'block'; was: string; block: BlockProposal };
+  | { target: 'block'; was: string; block: BlockProposal }
+  | { target: 'row' | 'block'; was: string; over: true; removed?: true };
 
 const same = (name: string) => (text: string) => text.trim().toLowerCase() === name.toLowerCase();
-const blockName = ({ block }: BlockProposal) => block.title || block.body.split('\n')[0].trim();
+/** What a block is named by: its title, or its first line when it has none. */
+export const blockName = ({ block }: { block: FreeSheetBlock }) => block.title || block.body.split('\n')[0].trim();
 const quoted = (names: string[]) => names.map((name) => `«${name}»`).join(', ');
 /** A model may send null for what it does not say: that is a value not given, as one left out. */
 const given = (value: unknown) => value !== undefined && value !== null;
@@ -47,20 +51,34 @@ interface Step {
   sheet: ProposalSheet;
 }
 
-/** What a change looks for: `name`, among the `all` waiting of `what` (row or block). */
-interface Wanted {
-  name: string;
-  all: string[];
+/** What a change names: a row or a block, by its text, and which change of the list it is. */
+interface Named {
   what: 'row' | 'block';
+  name: string;
   at: string;
 }
 
-/** The only one of `found` that is the one wanted, or an Error that says what waits. */
-function onlyOne<T>(found: T[], { name, all, what, at }: Wanted): T {
-  if (found.length === 1) return found[0];
-  if (found.length > 1) throw new Error(`${at}: ${found.length} ${what}s waiting are «${name}» and a change cannot say which one: the person changes it by hand on the sheet.`);
-  const waits = all.length ? `the ${what}s waiting: ${quoted(all)}` : 'none waits';
-  throw new Error(`${at}: no ${what} waiting is «${name}»; ${waits}. What the person already accepted is changed by hand on the sheet.`);
+/** The one found, none, or an Error when there are several and a change cannot say which one. */
+function one<T>(found: T[], { what, name, at }: Named, said: string): T | null {
+  if (found.length > 1) throw new Error(`${at}: ${found.length} ${what}s ${said} are «${name}» and a change cannot say which one: the person changes it by hand on the sheet.`);
+  return found[0] ?? null;
+}
+
+/** Says that nothing is named, neither waiting nor on the sheet, so the model asks the person which one they mean. */
+function nowhere({ what, name, at }: Named, waiting: string[], sheet: string[]): never {
+  const named = (names: string[]) => (names.length ? quoted(names) : 'none');
+  throw new Error(
+    `${at}: no ${what} waiting or on the sheet is «${name}»; the ${what}s waiting: ${named(waiting)}; the ${what}s on the sheet: ${named(sheet)}. Ask the person which ${what} they mean.`,
+  );
+}
+
+/** Whether a proposal is a change waiting over a row or a block of the sheet. */
+const isEdit = (proposal: Proposal) => proposal.kind === 'edit' || proposal.kind === 'block-edit';
+
+/** What the changes made so far leave: what waits, edits over the sheet among them. */
+interface Done {
+  all: Proposal[];
+  changed: Changed[];
 }
 
 function changedLine(line: DraftLine, { entry, sheet }: Step, at: string): DraftLine {
@@ -84,27 +102,76 @@ function changedBlock(block: FreeSheetBlock, entry: Args, at: string): FreeSheet
   return { ...block, title: given(entry.title) ? words(entry.title) : block.title, body };
 }
 
-function changeRow(waiting: Proposal[], step: Step): { waiting: Proposal[]; changed: Changed } {
+function waitingRow(done: Done, step: Step, { proposal, line }: { proposal: RowsProposal; line: DraftLine }): Done {
   const { entry, n } = step;
-  const name = words(entry.row);
-  const all = rowsWaiting(waiting);
-  const found = all.filter(({ line }) => same(name)(line.description));
-  const { proposal, line } = onlyOne(found, { name, all: all.map(({ line }) => line.description.trim()), what: 'row', at: `Change ${n}` });
   const was = line.description.trim();
   const lines = entry.remove === true ? proposal.lines.filter((kept) => kept !== line) : proposal.lines.map((kept) => (kept === line ? changedLine(line, step, `Change ${n} («${was}»)`) : kept));
   const rows = { ...proposal, lines };
-  const next = waiting.flatMap((kept) => (kept !== proposal ? [kept] : lines.length ? [rows] : []));
-  return { waiting: next, changed: entry.remove === true ? { target: 'row', was, removed: true } : { target: 'row', was, rows, uid: line.uid } };
+  const next = done.all.flatMap((kept) => (kept !== proposal ? [kept] : lines.length ? [rows] : []));
+  const changed: Changed = entry.remove === true ? { target: 'row', was, removed: true } : { target: 'row', was, rows, uid: line.uid };
+  return { ...done, all: next, changed: [...done.changed, changed] };
 }
 
-function changeBlock(waiting: Proposal[], { entry, n }: Step): { waiting: Proposal[]; changed: Changed } {
-  const name = words(entry.block);
-  const all = blocksWaiting(waiting);
-  const proposal = onlyOne(all.filter((kept) => same(name)(blockName(kept))), { name, all: all.map(blockName), what: 'block', at: `Change ${n}` });
+/** The change over the sheet’s own row, or over the one an earlier change (`earlier`) already renamed. */
+function editRow(done: Done, step: Step, { own, earlier }: { own: DraftLine; earlier: RowEdit | null }): Done {
+  const { entry, n } = step;
+  const line = earlier?.now ?? own;
+  const was = line.description.trim();
+  const now = entry.remove === true ? null : changedLine(line, step, `Change ${n} («${was}»)`);
+  const edit: RowEdit = { id: earlier?.id ?? 0, kind: 'edit', was: earlier?.was ?? line, now };
+  const changed: Changed = { target: 'row', was, over: true, ...(now ? {} : { removed: true }) };
+  return { ...done, all: placed(done.all, earlier, edit), changed: [...done.changed, changed] };
+}
+
+function changeRow(done: Done, step: Step): Done {
+  const { entry, n, sheet } = step;
+  const named = { what: 'row', name: words(entry.row), at: `Change ${n}` } as const;
+  const matches = ({ description }: DraftLine) => same(named.name)(description);
+  const waiting = rowsWaiting(done.all);
+  const found = one(waiting.filter(({ line }) => matches(line)), named, 'waiting');
+  if (found) return waitingRow(done, step, found);
+  const own = one(sheet.lines.filter(matches), named, 'on the sheet');
+  const renamed = done.all.filter((edit): edit is RowEdit => edit.kind === 'edit' && !!edit.now && matches(edit.now));
+  const earlier = one(renamed.filter((edit) => !own || edit.was === own), named, 'already proposed to change');
+  if (earlier || own) return editRow(done, step, { own: own!, earlier });
+  return nowhere(named, waiting.map(({ line }) => line.description.trim()), sheet.lines.map((line) => line.description.trim()));
+}
+
+function waitingBlock(done: Done, { entry, n }: Step, proposal: BlockProposal): Done {
   const was = blockName(proposal);
-  if (entry.remove === true) return { waiting: waiting.filter((kept) => kept !== proposal), changed: { target: 'block', was, removed: true } };
+  if (entry.remove === true) return { ...done, all: done.all.filter((kept) => kept !== proposal), changed: [...done.changed, { target: 'block', was, removed: true }] };
   const block = { ...proposal, block: changedBlock(proposal.block, entry, `Change ${n} («${was}»)`) };
-  return { waiting: waiting.map((kept) => (kept === proposal ? block : kept)), changed: { target: 'block', was, block } };
+  return { ...done, all: done.all.map((kept) => (kept === proposal ? block : kept)), changed: [...done.changed, { target: 'block', was, block }] };
+}
+
+/** The change over the sheet’s own block, or over the one an earlier change (`earlier`) already renamed. */
+function editBlock(done: Done, step: Step, { own, earlier }: { own: FreeSheetBlock; earlier: BlockEdit | null }): Done {
+  const { entry, n } = step;
+  const block = earlier?.now ?? own;
+  const was = blockName({ block });
+  const now = entry.remove === true ? null : changedBlock(block, entry, `Change ${n} («${was}»)`);
+  const edit: BlockEdit = { id: earlier?.id ?? 0, kind: 'block-edit', uid: block.uid, was: earlier?.was ?? block, now };
+  const changed: Changed = { target: 'block', was, over: true, ...(now ? {} : { removed: true }) };
+  return { ...done, all: placed(done.all, earlier, edit), changed: [...done.changed, changed] };
+}
+
+function changeBlock(done: Done, step: Step): Done {
+  const { entry, n, sheet } = step;
+  const named = { what: 'block', name: words(entry.block), at: `Change ${n}` } as const;
+  const waiting = blocksWaiting(done.all);
+  const matches = (proposal: Pick<ProposedBlock, 'block'>) => same(named.name)(blockName(proposal));
+  const found = one(waiting.filter(({ block }) => matches({ block })), named, 'waiting');
+  if (found) return waitingBlock(done, step, found);
+  const own = one(sheet.blocks.filter(isFreeBlock).filter((block) => matches({ block })), named, 'on the sheet');
+  const renamed = done.all.filter((edit): edit is BlockEdit => edit.kind === 'block-edit' && !!edit.now && matches({ block: edit.now }));
+  const earlier = one(renamed, named, 'already proposed to change');
+  if (earlier || own) return editBlock(done, step, { own: own!, earlier });
+  return nowhere(named, waiting.map(blockName), sheet.blocks.filter(isFreeBlock).map((block) => blockName({ block })));
+}
+
+/** What waits with `edit` in `earlier`’s place, or added. */
+function placed(all: Proposal[], earlier: Proposal | null, edit: Proposal): Proposal[] {
+  return earlier ? all.map((kept) => (kept === earlier ? edit : kept)) : [...all, edit];
 }
 
 /** Checks that `entry` names one row or one block. */
@@ -116,16 +183,16 @@ function checked(entry: Args, n: number): Args {
   return entry;
 }
 
-/** `waiting` with the changes `args` asks made in their order, and what each one did; throws an Error that says what it
- *  could not do, leaving `waiting` as it was. */
-export function changeWaiting(args: Args, waiting: readonly Proposal[], sheet: ProposalSheet): { waiting: Proposal[]; changed: Changed[] } {
+/** `waiting` (the edits over the sheet among it) with the changes `args` asks made in their order: what still waits,
+ *  the edits apart and what each change did. An edit with no id yet is new, and one changed again keeps its id. Throws an Error that says what it could not do, leaving everything as it was. */
+export function changeWaiting(args: Args, waiting: readonly Proposal[], sheet: ProposalSheet): { waiting: Proposal[]; changed: Changed[]; edits: Proposal[] } {
   const list = listOf(args, 'change');
-  return list.reduce<{ waiting: Proposal[]; changed: Changed[] }>(
-    (done, _, index) => {
+  const done = list.reduce<Done>(
+    (before, _, index) => {
       const step = { entry: checked(objectAt(list, index, 'Change'), index + 1), n: index + 1, sheet };
-      const made = words(step.entry.row) ? changeRow(done.waiting, step) : changeBlock(done.waiting, step);
-      return { waiting: made.waiting, changed: [...done.changed, made.changed] };
+      return words(step.entry.row) ? changeRow(before, step) : changeBlock(before, step);
     },
-    { waiting: [...waiting], changed: [] },
+    { all: [...waiting], changed: [] },
   );
+  return { waiting: done.all.filter((proposal) => !isEdit(proposal)), edits: done.all.filter(isEdit), changed: done.changed };
 }

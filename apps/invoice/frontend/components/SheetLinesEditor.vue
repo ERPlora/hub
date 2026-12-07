@@ -3,7 +3,7 @@
 // «Subtotal», as the paper prints them; «+ Item», «+ Section», «+ Note» and an item from the catalog (INVOICE-F47) add one
 // at the end, and each row moves by its handle (a drag, or Space, the arrows and Space) or by its «⋮». The figures are the
 // sheet's, computed while typing. The rows the assistant proposes wait at their place, as the paper prints them and out of
-// the figures (INVOICE-F40).
+// the figures (INVOICE-F40), as does a change over a row already on the sheet, in the place of the row (INVOICE-F42).
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonReorderGroup } from '@ionic/vue';
 import { computed } from 'vue';
@@ -12,7 +12,7 @@ import type { SheetProposals } from '../composables/useSheetProposals';
 import { useSheetRows } from '../composables/useSheetRows';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money } from '../lib/format';
-import type { SheetFigures } from '../lib/sheetFigures';
+import { sheetFigures, type SheetFigures } from '../lib/sheetFigures';
 import CatalogPicker from './CatalogPicker.vue';
 import type { DraftLine } from './lines';
 import SheetLineRow from './SheetLineRow.vue';
@@ -38,10 +38,12 @@ const props = withDefaults(
 const lines = defineModel<DraftLine[]>('lines', { required: true });
 const t = useT();
 const locale = useLocale();
-const rows = useSheetRows(lines, { t, defaultRate: () => props.defaultRate, waiting: () => props.proposals?.rows.value ?? [] });
+const rows = useSheetRows(lines, { t, defaultRate: () => props.defaultRate, waiting: () => props.proposals?.rows.value ?? [], edits: () => props.proposals?.edits.value ?? [] });
 const { children, keyboard } = rows;
 const last = computed(() => lines.value.length - 1);
 const amount = (cents: number) => formatMoney(cents, locale.value, props.money);
+/** What a row would amount to once its change is accepted, which the sheet does not count yet. */
+const wouldBe = (line: DraftLine): number | undefined => sheetFigures([line], props.money).bases.get(line.uid);
 
 function replace(line: DraftLine): void {
   lines.value = lines.value.map((kept) => (kept.uid === line.uid ? line : kept));
@@ -111,6 +113,40 @@ const ADDS = [
             :lifted="false"
             :place="index"
             :testid="`sheet-proposal-${child.proposal.id}-row-${line.uid}`"
+          />
+        </SheetProposal>
+        <SheetProposal
+          v-else-if="child.kind === 'edit'"
+          :name="proposals?.nameOf(child.edit) ?? ''"
+          :testid="`sheet-proposal-${child.edit.id}`"
+          @accept="proposals?.accept(child.edit.id)"
+          @undo="proposals?.undo(child.edit.id)"
+        >
+          <SheetLineRow
+            :line="child.edit.was"
+            :base="figures.bases.get(child.edit.was.uid)"
+            :money="money"
+            readonly
+            struck
+            :name="child.edit.was.description"
+            :first="!child.edit.now"
+            :last="!child.edit.now"
+            :lifted="false"
+            :place="0"
+            :testid="`sheet-proposal-${child.edit.id}-was`"
+          />
+          <SheetLineRow
+            v-if="child.edit.now"
+            :line="child.edit.now"
+            :base="wouldBe(child.edit.now)"
+            :money="money"
+            readonly
+            :name="child.edit.now.description"
+            :first="false"
+            :last="true"
+            :lifted="false"
+            :place="0"
+            :testid="`sheet-proposal-${child.edit.id}-now`"
           />
         </SheetProposal>
         <SheetLineRow

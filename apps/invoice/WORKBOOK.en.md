@@ -435,7 +435,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:8af75a119af9 -->
+<!-- from WORKBOOK.md sha256:3a28264df076 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -479,7 +479,7 @@ quote.
 | INVOICE-F39 | Save and choose the template of quotes and invoices | done |
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
-| INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
+| INVOICE-F42 | Change by talking what is already on the sheet | done |
 | INVOICE-F43 | Download the PDF the customer received in each email | done |
 | INVOICE-F44 | See the month's income on the Home | done |
 | INVOICE-F45 | See the income report | done |
@@ -1712,7 +1712,7 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:78d3e28bff1c -->
+<!-- from WORKBOOK.md sha256:392a60bbbf81 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1726,7 +1726,8 @@ Steps:
    it added and where. Rows go at the end of the table or of the section you name; a block, above the table, under the
    totals or, if it is an annex, at the end. What is proposed does not count in the total until it is accepted.
 4. What is still proposed is changed or removed by talking too ("better at €50", "remove that note"): it changes in its
-   place and keeps waiting, and the assistant says how it was left.
+   place and keeps waiting, and the assistant says how it was left. What is already on the sheet is changed the same
+   way, as a proposal over it.
 5. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice"),
    and what is still proposed then is not saved.
 In: what the person asks, with the sheet open.
@@ -1734,13 +1735,11 @@ Out: the rows and the blocks proposed on the sheet, with their amounts worked ou
 and asks for no confirmation in its panel: what is proposed is accepted on the sheet.
 If it fails: without the sheet open, the assistant makes or changes a saved quote as always, with its card. On an
 accepted, rejected or invoiced quote, for whoever only looks and on an issued invoice, the sheet takes no proposals. If
-it does not understand a price, a rate or the section where it goes, it asks before proposing. If what it is asked to
-change is not proposed, because it was already accepted or typed by hand, it says so: that is changed by hand on the
-sheet.
+it does not understand a price, a rate or the section where it goes, it asks before proposing.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41, INVOICE-F42
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
-<!-- from WORKBOOK.md sha256:b3ad4ceb2c7e -->
+<!-- from WORKBOOK.md sha256:13a78e0d7795 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant
@@ -1754,8 +1753,8 @@ Steps:
    ID and address and "Accept" picks it; if not, only the document's name comes, which is what a quote without a card
    keeps.
 3. The amounts, the subtotals and the total are worked out by the app from the document's quantities, prices and rates.
-   Adjust by talking what is still proposed ("remove the note at the end", "raise the hourly rate to €45") and by hand
-   what you already accepted.
+   Adjust by talking what is still proposed ("remove the note at the end", "raise the hourly rate to €45") and what is
+   already on the sheet.
 4. "Accept" leaves it on the sheet, and "Save" stores it as a draft quote.
 In: the file, in PDF, Word or Excel, and what the person asks.
 Out: the sheet filled in with what is proposed, which is not saved until "Save".
@@ -1763,24 +1762,27 @@ If it fails: a file that cannot be opened (protected or damaged), the assistant 
 not understand (a line without a price, a rate that is not of the business's tax territory) it asks before proposing it.
 With two cards that match, without permission to see customers or when Customers cannot be read, only the name comes,
 and the card is picked with "Assign customer". The sheet of a manual invoice does not take the customer from the
-assistant: its recipient goes in its head. What is already accepted is not changed by talking: the assistant says so
-and it is changed by hand.
+assistant: its recipient goes in its head.
 Involved: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Change by talking what is already on the sheet
-<!-- from WORKBOOK.md sha256:84b53d3888f3 -->
-Status: not done — the assistant only changes what is still proposed; what is accepted or typed by hand is changed by hand (hub#3106)
+<!-- from WORKBOOK.md sha256:e930af4756cb -->
+Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
 Steps:
 1. With the sheet of a quote or a manual invoice open, ask the assistant to change or remove something already on the
-   sheet, accepted or typed by hand: "raise the hour to €45", "remove the materials section".
-2. The change appears on the sheet as a proposal over what changes, with "Accept" and "Undo": what goes, struck through,
-   and what is new, highlighted. Until it is accepted, the total is the sheet's without the change.
-3. "Accept" changes it on the sheet; "Undo" leaves it as it was. Nothing is saved until "Save".
+   sheet, accepted or typed by hand, named by its text or its title: "raise the hourly rate to €45", "remove the
+   materials section", "change the note at the end: payment within 30 days".
+2. The change appears on the sheet as a proposal over what it changes, in its place and with "Accept" and "Undo": what
+   it removes, struck through; what it changes, the old one struck through and the new one highlighted. Until it is
+   accepted, the total is the sheet's without the change.
+3. "Accept" changes it on the sheet; "Undo" leaves it as it was. Nothing is saved until "Save" (or "Issue invoice").
 In: what the person asks, with the sheet open.
 Out: the change proposed on the sheet, which is not saved until "Save".
-If it fails: if it does not know which row or which block it is, it asks before proposing.
+If it fails: if two rows or two blocks have the same text, or what it is asked for is neither on the sheet nor proposed,
+   the assistant says so and asks before proposing. The title of a section alone is changed or removed, with its rows.
+   If while it waits the row or the block leaves the sheet, the proposal goes with it.
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email
@@ -1979,11 +1981,11 @@ whole series'.
 All of them but the Excel, the PDFs, the screen's A4s and the catalog search can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:abb5f582dc9d -->
+<!-- from WORKBOOK.md sha256:3cd923d11114 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39, F40 | `invoice.invoice.create` |
+| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39, F40, F42 | `invoice.invoice.create` |
 | Issues the invoice of a charged sale (also the reaction to its charge) | issue | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Replaces a ticket by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
 | Issues, with the ticket's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |
@@ -1995,8 +1997,8 @@ All of them but the Excel, the PDFs, the screen's A4s and the catalog search can
 | Changes a series | keep the series | F13 | `invoice.series.update` |
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
 | Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
-| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39, F40, F41 | `invoice.quote.create` |
-| Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39, F40 | `invoice.quote.update` |
+| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39, F40, F41, F42 | `invoice.quote.create` |
+| Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39, F40, F42 | `invoice.quote.update` |
 | Marks a draft or pending quote as accepted | make quotes | F30 | `invoice.quote.accept` |
 | Marks a draft or pending quote as rejected | make quotes | F30 | `invoice.quote.reject` |
 | Marks a draft quote as sent, which makes it pending | make quotes | F37 | `invoice.quote.mark_sent` |

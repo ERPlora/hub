@@ -36,7 +36,7 @@ async function setup(extra: Record<string, unknown> = {}, proposed?: Record<stri
   );
   const m = await mountInvoice(Host);
   const text = (testid: string) => plain(m.find(testid).text());
-  return { ...m, lines, text };
+  return { ...m, lines, text, propose };
 }
 
 describe('SheetLinesEditor', () => {
@@ -127,6 +127,38 @@ describe('SheetLinesEditor', () => {
     expect(s.text('sheet-subtotal-1')).toMatch(/€540\.00$/);
   });
 
+
+  it('paints a change over a row of the sheet in its place, the old one struck and the new one as proposed, until accepted', async () => {
+    const s = await setup();
+    s.propose({ change: [{ row: 'Analysis', price: 50 }] });
+    await flush();
+    const painted = s.wrapper.findAll('[data-testid]').map((node) => node.attributes('data-testid')).filter((id) => /^sheet-(row-\d+|subtotal-\d+|proposal-\d+)$/.test(id ?? ''));
+    expect(painted).toEqual(['sheet-row-1', 'sheet-proposal-1', 'sheet-row-3', 'sheet-row-4', 'sheet-subtotal-1']);
+    expect(s.find('sheet-proposal-1-was').classes()).toContain('sheet-row--struck');
+    expect(s.text('sheet-proposal-1-was')).toBe('Analysis4€45.0021 %€180.00');
+    expect(s.text('sheet-proposal-1-now')).toBe('Analysis4€50.0021 %€200.00');
+    expect(s.find('sheet-proposal-1-now').classes()).not.toContain('sheet-row--struck');
+    expect(s.text('sheet-subtotal-1')).toMatch(/€450\.00$/);
+    expect(s.lines.value[1].price).toBe('45');
+    await click(s.find('sheet-proposal-1-accept').element);
+    await flush();
+    expect(s.lines.value[1].price).toBe('50');
+    expect(s.find('sheet-proposal-1').exists()).toBe(false);
+    expect(s.text('sheet-subtotal-1')).toMatch(/€470\.00$/);
+  });
+
+  it('a row the assistant takes off waits struck alone, and «Undo» leaves it on the sheet', async () => {
+    const s = await setup();
+    s.propose({ change: [{ row: 'Ask for root access', remove: true }] });
+    await flush();
+    expect(s.text('sheet-proposal-1-was')).toBe('Ask for root access');
+    expect(s.find('sheet-proposal-1-now').exists()).toBe(false);
+    expect(s.find('sheet-row-3').exists()).toBe(false);
+    await click(s.find('sheet-proposal-1-undo').element);
+    await flush();
+    expect(s.lines.value).toEqual(ROWS);
+    expect(s.find('sheet-row-3').exists()).toBe(true);
+  });
   it('«Undo» takes the proposed rows away and leaves the table as it was', async () => {
     const s = await setup({}, { rows: [{ kind: 'section', description: 'Upkeep' }, { description: 'Visit', price: 30 }] });
     expect(s.text('sheet-proposal-1-row-1')).toBe('Upkeep');

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EUR, PAINTING } from '../__tests__/proposals';
 import type { DraftLine } from '../components/lines';
-import { blockAt, readProposal, rowsAt, sectionOf, withBlock, withRows, type ProposalSheet } from './sheetProposals';
+import { blockAt, readProposal, rowsAt, sectionOf, withBlock, withBlockEdit, withEdit, withRows, type ProposalSheet } from './sheetProposals';
 import type { SheetBlock } from './sheetBlocks';
 
 const YEN = { currency: 'JPY', decimals: 0 };
@@ -11,7 +11,7 @@ const ROWS: DraftLine[] = [
   { uid: 5, kind: 'section', description: 'Upkeep', quantity: '', price: '', taxRate: '' },
   { uid: 6, kind: 'item', description: 'Visit', quantity: '1', price: '30', taxRate: '21' },
 ];
-const SHEET: ProposalSheet = { lines: ROWS, money: EUR, locale: 'es', defaultRate: '21' };
+const SHEET: ProposalSheet = { lines: ROWS, blocks: [], money: EUR, locale: 'es', defaultRate: '21' };
 
 const rowsOf = (args: Record<string, unknown>, sheet: Partial<ProposalSheet> = {}) => readProposal(args, { ...SHEET, ...sheet }).rows;
 
@@ -130,6 +130,25 @@ describe('readProposal: the customer', () => {
     [{ name: 'Bodas Mar' }, SHEET, 'only a quote’s customer can be proposed'],
   ])('refuses %j, saying why', (customer, sheet, why) => {
     expect(() => customerOf(customer, sheet)).toThrowError(why);
+  });
+});
+
+describe('a change over what is already on the sheet, accepted', () => {
+  it('puts the new row where the old one stood, and nothing when it is taken off', () => {
+    expect(withEdit(ROWS, { was: ROWS[1], now: { ...ROWS[1], price: '120' } }).map((line) => [line.uid, line.price])).toEqual([[1, ''], [2, '120'], [5, ''], [6, '30']]);
+    expect(withEdit(ROWS, { was: ROWS[1], now: null }).map((line) => line.uid)).toEqual([1, 5, 6]);
+  });
+
+  it('leaves the rows as they are when the row it changes is no longer on the sheet', () => {
+    const gone = ROWS.filter((line) => line.uid !== 2);
+    expect(withEdit(gone, { was: ROWS[1], now: null })).toEqual(gone);
+  });
+
+  it('changes or takes off its block in its place', () => {
+    const object: SheetBlock = { uid: 1, kind: 'text', title: 'Object', body: 'Paint' };
+    const terms: SheetBlock = { uid: 2, kind: 'text', title: 'Terms', body: 'Half' };
+    expect(withBlockEdit([object, terms], { uid: 2, was: terms, now: { ...terms, body: 'All now' } })[1]).toEqual({ ...terms, body: 'All now' });
+    expect(withBlockEdit([object, terms], { uid: 2, was: terms, now: null })).toEqual([object]);
   });
 });
 

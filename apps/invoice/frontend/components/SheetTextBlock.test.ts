@@ -47,3 +47,10 @@ describe('SheetTextBlock', () => {
     expect(s.find('block-2-text').text()).toBe('Hosting\nDesign changes');
   });
 });
+
+describe('SheetTextBlock struck', () => {
+  it('a block taken off by a change is struck', async () => {
+    const s = await setup(TEXT, { readonly: true, struck: true });
+    expect(s.wrapper.find('.sheet-text').classes()).toContain('sheet-text--struck');
+  });
+});

@@ -33,6 +33,15 @@ async function setup(id?: string, options: MountOptions & { quote?: QuoteOut; te
   return { ...m, text };
 }
 
+/** What «Save» sends once the quote has its customer, as the page saves a draft. */
+async function saved(s: Awaited<ReturnType<typeof setup>>) {
+  await s.find('sheet-customer-name').setValue('Bodas Mar');
+  s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft' }] });
+  await click(s.find('quote-sheet-save').element);
+  await flush();
+  return s.sent().find((sent) => sent.path === CREATE)?.body;
+}
+
 describe('QuoteSheetPage and the assistant', () => {
   it('offers its tool, and what it proposes waits on the sheet out of the total until accepted, sending nothing', async () => {
     const s = await setup();
@@ -50,19 +59,38 @@ describe('QuoteSheetPage and the assistant', () => {
 
   it('«Save» keeps what was accepted and not what still waits', async () => {
     const s = await setup();
-    await s.find('sheet-customer-name').setValue('Bodas Mar');
     await s.find('sheet-row-1-description').setValue('Work');
     await s.find('sheet-row-1-price').setValue('40');
     proposeOnPage({ rows: [{ description: 'Paint', price: 45 }] });
     proposeOnPage({ rows: [{ description: 'Gloss', price: 10 }], blocks: [{ title: 'Terms', body: 'Half now' }] });
     await flush();
     await click(s.find('sheet-proposal-1-accept').element);
-    s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft' }] });
-    await click(s.find('quote-sheet-save').element);
-    await flush();
-    const body = s.sent().find((sent) => sent.path === CREATE)?.body as { lines: { description: string }[]; blocks: unknown[] };
+    const body = (await saved(s)) as { lines: { description: string }[]; blocks: unknown[] };
     expect(body.lines.map((line) => line.description)).toEqual(['Work', 'Paint']);
     expect(body.blocks).toEqual([]);
+  });
+
+  it('a change over a row already on the sheet, accepted or typed by hand, waits over it until accepted or undone', async () => {
+    const s = await setup();
+    proposeOnPage({ rows: [{ description: 'Paint', price: 45 }] });
+    await flush();
+    await click(s.find('sheet-proposal-1-accept').element);
+    await s.find('sheet-row-1-description').setValue('Work');
+    await s.find('sheet-row-1-price').setValue('40');
+    expect(s.text('sheet-totals-total')).toMatch(/€102\.85$/);
+    const said = await proposeOnPage({ change: [{ row: 'Paint', price: 50 }, { row: 'Work', remove: true }] });
+    expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Paint»', over: true }, { changed: 'row «Work»', over: true, removed: true }] });
+    await flush();
+    expect(s.find('sheet-row-1').exists()).toBe(false);
+    expect([s.text('sheet-proposal-2-was'), s.text('sheet-proposal-2-now')]).toEqual(['Paint1€45.0021 %€45.00', 'Paint1€50.0021 %€50.00']);
+    expect([s.text('sheet-proposal-3-was'), s.find('sheet-proposal-3-now').exists()]).toEqual(['Work1€40.0021 %€40.00', false]);
+    expect(s.text('sheet-totals-total')).toMatch(/€102\.85$/);
+    await click(s.find('sheet-proposal-2-accept').element);
+    await click(s.find('sheet-proposal-3-undo').element);
+    await flush();
+    expect(s.text('sheet-totals-total')).toMatch(/€108\.90$/);
+    const body = (await saved(s)) as { lines: { description: string; price: unknown }[] };
+    expect(body.lines).toMatchObject([{ description: 'Work' }, { description: 'Paint', unit_price: 5000 }]);
   });
 
   it('proposes who a document is for as the card of Customers that is them, and «Save» keeps it with who it is addressed to', async () => {

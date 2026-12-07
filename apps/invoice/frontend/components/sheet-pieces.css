@@ -219,6 +219,10 @@ ion-popover.sheet-menu--names {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.sheet-text--struck .sheet-text__title,
+.sheet-text--struck .sheet-text__body {
+  text-decoration: line-through;
+}
 .sheet-text__field {
   width: 100%;
   min-height: 32px;

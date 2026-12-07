@@ -7,8 +7,10 @@
 // the paper keeps its narrow margins whatever its desk measures. «Stop» while the round after the
 // page's call, with a read of the Hub asked at once, is on its way leaves what the page did and lets the person ask
 // again. Through the stack's SaaS and its e2e provider (README «El asistente»), the page's call goes through the real
-// gateway, the round after it spends no message, and a price it cannot read proposes nothing.
-// flow: INVOICE-F40, INVOICE-F36
+// gateway, the round after it spends no message, and a price it cannot read proposes nothing. A change over a row
+// already on the sheet (INVOICE-F42), accepted or typed by hand, waits over it, the old one struck, and the total
+// changes only once it is accepted; one undone leaves the row on the sheet.
+// flow: INVOICE-F40, INVOICE-F36, INVOICE-F42
 import { writeFileSync } from 'node:fs';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
@@ -22,6 +24,7 @@ import { asks, call, playedTurn, says } from './played-turn';
 import { chats, panelSpec } from './provider-helpers';
 import { cutFigures } from './sheet-figures';
 import { openAssistant } from './topbar';
+import { saveSessionForTheSweep } from './login';
 
 const PAINT = { rows: [{ description: 'Pintura', price: 45 }] };
 
@@ -29,8 +32,8 @@ const total = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-t
 const proposal = (page: Page, id: number): Locator => sheet(page).locator(`[data-testid=sheet-proposal-${id}]`);
 
 /** A capture of the page as it is, kept with the test's results too. */
-async function keep(page: Page, name: string): Promise<void> {
-  writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, `INVOICE-F40-${name}`));
+async function keep(page: Page, flow: 'INVOICE-F40' | 'INVOICE-F42', name: string): Promise<void> {
+  writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, `${flow}-${name}`));
 }
 
 /** The left and right edges of the price and the amount of the item in `row`. */
@@ -69,7 +72,7 @@ for (const size of SIZES) {
     if (size.width > 400) {
       await untilStill(page, 'the sheet beside the panel');
       expect(await cutFigures(sheet(page))).toEqual([]);
-      await keep(page, `panel-${size.width}x${size.height}`);
+      await keep(page, 'INVOICE-F40', `panel-${size.width}x${size.height}`);
     }
 
     await closePanel(page);
@@ -86,7 +89,7 @@ for (const size of SIZES) {
       expect(new Set(tops).size, 'on a wide paper, the proposed item’s price and amount on one line').toBe(1);
     }
     await proposal(page, 1).scrollIntoViewIfNeeded();
-    await keep(page, `proposed-${size.width}x${size.height}`);
+    await keep(page, 'INVOICE-F40', `proposed-${size.width}x${size.height}`);
 
     await proposal(page, 1).locator('[data-testid=sheet-proposal-1-accept]').click();
     await expect(proposal(page, 1)).toHaveCount(0);
@@ -149,6 +152,39 @@ test('what still waits changes by talking before it is accepted, and the model h
   await expect(total(page)).toContainText(/54[.,]45/);
   await proposal(page, 1).locator('[data-testid=sheet-proposal-1-accept]').click();
   await expect(total(page)).toContainText(/114[.,]95/);
+});
+
+test('a change over a row already on the sheet waits over it until it is accepted, and one undone leaves the row', async ({ page }) => {
+  const turn = playedTurn(page);
+  await newQuote(page);
+  await saveSessionForTheSweep(page.context());
+  await openAssistant(page);
+  turn.script.push(asks(call('p1', TOOL, { change: [{ row: 'Lijado', price: 50 }] })), says('He propuesto subir el lijado a 50 €.'));
+  await ask(page, 'sube el lijado a 50 €');
+  await closePanel(page);
+  await expect(proposal(page, 1)).toContainText('Lijado');
+  await expect(total(page)).toContainText(/54[.,]45/);
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await untilStill(page, 'the sheet with the change waiting');
+    expect(await cutFigures(sheet(page))).toEqual([]);
+    await proposal(page, 1).scrollIntoViewIfNeeded();
+    await keep(page, 'INVOICE-F42', `edit-${size.width}x${size.height}`);
+  }
+  await proposal(page, 1).locator('[data-testid=sheet-proposal-1-accept]').click();
+  await expect(proposal(page, 1)).toHaveCount(0);
+  await expect(total(page)).toContainText(/60[.,]50/);
+
+  await openAssistant(page);
+  turn.script.push(asks(call('p2', TOOL, { change: [{ row: 'Lijado', remove: true }] })), says('Hecho.'));
+  await ask(page, 'quita el lijado');
+  await closePanel(page);
+  await expect(proposal(page, 2)).toContainText('Lijado');
+  await expect(total(page)).toContainText(/60[.,]50/);
+  await proposal(page, 2).locator('[data-testid=sheet-proposal-2-undo]').click();
+  await expect(proposal(page, 2)).toHaveCount(0);
+  await expect(sheet(page).locator('.sheet-row--item')).toHaveCount(1);
+  await expect(total(page)).toContainText(/60[.,]50/);
 });
 
 test.describe('through the real gateway', () => {

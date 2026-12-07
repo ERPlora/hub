@@ -15,6 +15,8 @@ const props = withDefaults(
     readonly?: boolean;
     /** What is missing, said under it. */
     error?: string;
+    /** Struck: what a change over the sheet takes off. */
+    struck?: boolean;
   }>(),
   { readonly: false, error: '' },
 );
@@ -44,7 +46,7 @@ watch(
 <template>
   <section
     class="sheet-text"
-    :class="{ 'sheet-text--annex': block.kind === 'annex' }"
+    :class="{ 'sheet-text--annex': block.kind === 'annex', 'sheet-text--struck': struck }"
   >
     <p
       v-if="block.kind === 'annex'"

@@ -29,6 +29,21 @@ describe('InvoiceSheetPage and the assistant', () => {
     expect(offered()).toEqual([]);
   });
 
+  it('a change over a row already on the invoice’s sheet waits over it, and «Issue invoice» takes it once accepted', async () => {
+    const s = await readySheet();
+    const said = await proposeOnPage({ change: [{ row: 'Course', price: 120 }] });
+    expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Course»', over: true }] });
+    await flush();
+    expect(s.find('sheet-row-1').exists()).toBe(false);
+    expect(s.text('sheet-proposal-1-now')).toMatch(/€120\.00/);
+    const issued = () => (s.issuedBodies().at(-1)!.lines as { description: string; unit_price: number }[])[0];
+    expect(s.text('sheet-totals-total')).toMatch(/€121\.00$/);
+    await click(s.find('sheet-proposal-1-accept').element);
+    expect(s.text('sheet-totals-total')).toMatch(/€145\.20$/);
+    await s.issue();
+    expect(issued()).toMatchObject({ description: 'Course', unit_price: 12000 });
+  });
+
   it('has no payment terms block nor customer to propose: an invoice says its payment and its recipient in its head', async () => {
     const s = await setupSheet();
     expect(() => proposeOnPage({ blocks: [{ kind: 'payment' }] })).toThrowError('An invoice says how it is paid in its head');

@@ -52,4 +52,10 @@ describe('SheetLineRow', () => {
     expect(s.find('sheet-row-7-price').exists()).toBe(false);
     expect(plain(s.find('sheet-row-7').text())).toBe('Analysis4€45.0021 %€180.00');
   });
+
+  it('a row taken off by a change is struck', async () => {
+    const s = await setup(ITEM, { readonly: true, struck: true });
+    expect(s.find('sheet-row-7').classes()).toContain('sheet-row--struck');
+    expect((await setup(ITEM, { readonly: true })).find('sheet-row-7').classes()).not.toContain('sheet-row--struck');
+  });
 });

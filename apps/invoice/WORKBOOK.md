@@ -459,7 +459,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | hecho |
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | hecho |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
-| INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
+| INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | hecho |
 | INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | hecho |
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
@@ -1662,7 +1662,7 @@ Pasos:
    dónde. Las filas van al final de la tabla o de la sección que digas; un bloque, encima de la tabla, bajo los totales o,
    si es un anexo, al final. Lo propuesto no cuenta en el total hasta aceptarlo.
 4. Lo que sigue propuesto se cambia o se quita también hablando («mejor a 50 €», «quita esa nota»): cambia en su sitio y
-   sigue esperando, y el asistente dice cómo ha quedado.
+   sigue esperando, y el asistente dice cómo ha quedado. Lo que ya está en la hoja se cambia igual, como una propuesta sobre ello.
 5. «Aceptar» lo deja en la hoja como lo demás; «Deshacer» lo quita. Nada se guarda hasta «Guardar» (o «Emitir factura»), y
    lo que sigue propuesto entonces no se guarda.
 Entra: lo que pide la persona, con la hoja abierta.
@@ -1670,8 +1670,7 @@ Sale: las filas y los bloques propuestos en la hoja, con sus importes calculados
 ni pide confirmación en su panel: lo propuesto se acepta en la hoja.
 Si falla: sin la hoja abierta, el asistente hace o cambia un presupuesto guardado como siempre, con su tarjeta. En un
 presupuesto aceptado, rechazado o facturado, para quien solo mira y en una factura emitida, la hoja no admite
-propuestas. Si no entiende un precio, un tipo o la sección donde va, pregunta antes de proponer. Si lo que pide cambiar
-no está propuesto, porque ya se aceptó o se escribió a mano, lo dice: eso se cambia a mano en la hoja.
+propuestas. Si no entiende un precio, un tipo o la sección donde va, pregunta antes de proponer.
 Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41, INVOICE-F42
 
 ### INVOICE-F41 Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente
@@ -1687,8 +1686,8 @@ Pasos:
    Clientes por su NIF y, si ninguna ficha lo tiene, por su nombre: si una sola ficha encaja, sale con su NIF y su
    domicilio y «Aceptar» la elige; si no, sale solo el nombre del documento, que es lo que guarda un presupuesto sin ficha.
 3. Los importes, los subtotales y el total los calcula la app con las cantidades, los precios y los tipos del documento.
-   Ajusta hablando lo que sigue propuesto («quita la nota del final», «sube el precio por hora a 45 €») y a mano lo que
-   ya aceptaste.
+   Ajusta hablando lo que sigue propuesto («quita la nota del final», «sube el precio por hora a 45 €») y lo que ya
+   está en la hoja.
 4. «Aceptar» lo deja en la hoja, y «Guardar» lo guarda como un presupuesto en borrador.
 Entra: el fichero, en PDF, Word o Excel, y lo que pide la persona.
 Sale: la hoja rellena con lo propuesto, que no se guarda hasta «Guardar».
@@ -1696,22 +1695,25 @@ Si falla: un fichero que no se puede abrir (protegido o dañado), el asistente l
 (una línea sin precio, un tipo que no es del territorio fiscal del negocio) lo pregunta antes de proponerlo. Con dos fichas
 que encajan, sin permiso para ver los clientes o sin poder leer Clientes, sale solo el nombre, y la ficha se elige con
 «Asignar cliente». La hoja de una factura a mano no recibe el cliente del asistente: su destinatario va en su cabecera.
-Lo ya aceptado no se cambia hablando: el asistente lo dice y se cambia a mano.
 Implicados: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Cambiar hablando lo que ya está en la hoja
-Estado: no hecho — el asistente solo cambia lo que sigue propuesto; lo aceptado o escrito a mano se cambia a mano (hub#3106)
+Estado: hecho
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Presupuestos, Facturas, asistente
 Pasos:
 1. Con la hoja de un presupuesto o de una factura a mano abierta, pide al asistente que cambie o quite algo que ya está en
-   la hoja, aceptado o escrito a mano: «sube la hora a 45 €», «quita la sección del material».
-2. El cambio sale en la hoja como una propuesta sobre lo que cambia, con «Aceptar» y «Deshacer»: lo que se quita, tachado,
-   y lo nuevo, resaltado. Hasta aceptarlo, el total es el de la hoja sin el cambio.
-3. «Aceptar» lo cambia en la hoja; «Deshacer» la deja como estaba. Nada se guarda hasta «Guardar».
+   la hoja, aceptado o escrito a mano, nombrado por su texto o su título: «sube el precio de la hora a 45 €», «quita la
+   sección del material», «cambia la nota del final: pago a 30 días».
+2. El cambio sale en la hoja como una propuesta sobre lo que cambia, en su sitio y con «Aceptar» y «Deshacer»: lo que
+   quita, tachado; lo que cambia, lo viejo tachado y lo nuevo resaltado. Hasta aceptarlo, el total es el de la hoja sin el
+   cambio.
+3. «Aceptar» lo cambia en la hoja; «Deshacer» la deja como estaba. Nada se guarda hasta «Guardar» (o «Emitir factura»).
 Entra: lo que pide la persona, con la hoja abierta.
 Sale: el cambio propuesto en la hoja, que no se guarda hasta «Guardar».
-Si falla: si no sabe qué fila o qué bloque es, pregunta antes de proponer.
+Si falla: si dos filas o dos bloques tienen el mismo texto, o lo que pide no está en la hoja ni propuesto, el asistente lo
+dice y pregunta antes de proponer. El título de una sección se cambia o se quita solo, con sus partidas. Si mientras
+espera la fila o el bloque se va de la hoja, la propuesta se va con ella.
 Implicados: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
@@ -1905,7 +1907,7 @@ Todas menos el Excel, los PDF, los A4 de la pantalla y la búsqueda en el catál
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento, sus datos de cobro y su retención de IRPF; nace de su modelo | emitir | F03, F38, F39, F40 | `invoice.invoice.create` |
+| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento, sus datos de cobro y su retención de IRPF; nace de su modelo | emitir | F03, F38, F39, F40, F42 | `invoice.invoice.create` |
 | Emite la factura de una venta cobrada (también la reacción a su cobro) | emitir | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Sustituye un tique por una factura completa | emitir | F04, F05 | `invoice.invoice.substitute` |
 | Emite, con el código del tique y los datos del cliente, la factura completa que lo sustituye, y la devuelve con su QR de VeriFactu | la página pública | F04 | `invoice.public.substitute` |
@@ -1917,8 +1919,8 @@ Todas menos el Excel, los PDF, los A4 de la pantalla y la búsqueda en el catál
 | Cambia una serie | llevar las series | F13 | `invoice.series.update` |
 | Guarda el emisor | configurar el emisor | F21 | `invoice.issuer.update` |
 | Guarda los datos de cobro (solo lo que se envía) | configurar el emisor | F27 | `invoice.payment_details.update` |
-| Hace un presupuesto en borrador, numerado en la numeración de presupuestos, con sus filas y sus bloques; nace de su modelo | hacer presupuestos | F28, F36, F39, F40, F41 | `invoice.quote.create` |
-| Cambia un presupuesto en borrador o pendiente (solo lo que se envía; una ficha vacía lo desenlaza, y otro modelo solo cambia su logo y su color) | hacer presupuestos | F29, F36, F39, F40 | `invoice.quote.update` |
+| Hace un presupuesto en borrador, numerado en la numeración de presupuestos, con sus filas y sus bloques; nace de su modelo | hacer presupuestos | F28, F36, F39, F40, F41, F42 | `invoice.quote.create` |
+| Cambia un presupuesto en borrador o pendiente (solo lo que se envía; una ficha vacía lo desenlaza, y otro modelo solo cambia su logo y su color) | hacer presupuestos | F29, F36, F39, F40, F42 | `invoice.quote.update` |
 | Marca un presupuesto en borrador o pendiente como aceptado | hacer presupuestos | F30 | `invoice.quote.accept` |
 | Marca un presupuesto en borrador o pendiente como rechazado | hacer presupuestos | F30 | `invoice.quote.reject` |
 | Marca como enviado un presupuesto en borrador, que pasa a pendiente | hacer presupuestos | F37 | `invoice.quote.mark_sent` |
@@ -2912,8 +2914,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
       herramientas de cliente del AI SDK de Vercel; lo propuesto lo calcula la propia hoja, sin guardar nada.
     - **Lo propuesto se ajusta hablando antes de quedárselo**, como el borrador de Copilot en Word, que se pide cambiar
       con otra frase antes de «Conservarlo», y los cambios pendientes de Copilot Edits: el asistente cambia o quita lo que
-      sigue esperando, nombrado por su texto o su título. Lo ya aceptado es el documento y se cambia a mano; proponer
-      cambios sobre él, tachado lo viejo y resaltado lo nuevo, queda para INVOICE-F42.
+      sigue esperando, nombrado por su texto o su título. Lo que ya está en la hoja se cambia hablando igual, como una
+      propuesta sobre ello con lo viejo tachado y lo nuevo resaltado (INVOICE-F42), como los cambios pendientes de
+      Copilot Edits sobre el texto ya escrito.
 
     | Producto | Cómo lo resuelve | Fuente |
     |---|---|---|
@@ -2985,6 +2988,4 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 Lo que no entra tiene su issue abierta:
 
 - Las piezas compartidas que la app pide a `@erplora/ui` y aún no han llegado: [`UI-REQUESTS.md`](UI-REQUESTS.md).
-- Cambiar hablando lo que ya está en la hoja de un presupuesto o de una factura, aceptado o escrito a mano (INVOICE-F42):
-  hub#3106.
 - Elegir de una lista el formato del número de una serie: hub#3007.

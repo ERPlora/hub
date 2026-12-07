@@ -4,6 +4,7 @@ import { EUR, PAINTING as ROWS } from '../__tests__/proposals';
 import { plain } from './format';
 import { IMPORT_ASKS, proposalReport, SHEET_PROPOSE } from './sheetProposalTool';
 import type { Changed } from './sheetProposalChanges';
+import type { Added } from './sheetProposalTool';
 import type { Proposal } from './sheetProposals';
 const PAINT: Proposal = {
   id: 1,
@@ -24,7 +25,7 @@ const TERMS: Proposal = { id: 3, kind: 'block', place: 'after', block: { uid: 0,
 const WEDDINGS = { name: 'Bodas Mar, S.L.', taxId: 'B-12345678', address: 'Calle Mayor 1', attention: 'Marta Ríos' };
 const CARD = { customer_id: 'c1', customer_name: 'Bodas Mar SL', customer_tax_id: 'B12345678', customer_address: 'Calle Mayor 1, 36201 Vigo, Spain', customer_country: 'ES' };
 
-const report = (added: Proposal[], pending = added, lines = ROWS, changed: Changed[] = []) => proposalReport({ added, changed, pending, lines, money: EUR, locale: 'es' });
+const report = (added: Added[], pending: Proposal[] = added, lines = ROWS, changed: Changed[] = []) => proposalReport({ added, changed, pending, lines, money: EUR, locale: 'es' });
 const plainText = (value: unknown) => plain(JSON.stringify(value));
 
 describe('SHEET_PROPOSE', () => {
@@ -76,7 +77,9 @@ describe('SHEET_PROPOSE', () => {
       },
     });
     expect(SHEET_PROPOSE.description).toMatch(/change what still waits[^.]*instead of proposing it again/i);
-    expect(SHEET_PROPOSE.description).toMatch(/already accepted[^.]*by hand/i);
+    expect(SHEET_PROPOSE.description).toMatch(/change[^.]*already on the sheet[^.]*proposal/i);
+    expect(SHEET_PROPOSE.description).not.toMatch(/by hand on the sheet/);
+    expect(SHEET_PROPOSE.description.length).toBeLessThan(4000);
   });
 });
 
@@ -147,5 +150,15 @@ describe('proposalReport', () => {
     );
     expect(plainText(said.sheet.total_once_accepted)).toBe(plainText('847,00 €'));
     expect(report([PAINT]).changed).toBeUndefined();
+  });
+
+  it('says that a change made over what is already on the sheet waits there, and counts it in the total once accepted', () => {
+    const raised: Proposal = { id: 8, kind: 'edit', was: ROWS[1], now: { ...ROWS[1], price: '120' } };
+    const said = report([], [raised], ROWS, [{ target: 'row', was: 'Walls', over: true }]);
+    expect(plainText(said.changed)).toBe(plainText([{ changed: 'row «Walls»', over: true }]));
+    expect(said.proposals_waiting).toBe(1);
+    expect([plainText(said.sheet.total), plainText(said.sheet.total_once_accepted)]).toEqual([plainText('242,00 €'), plainText('290,40 €')]);
+    const off: Proposal = { id: 9, kind: 'edit', was: ROWS[1], now: null };
+    expect(plainText(report([], [off], ROWS, [{ target: 'row', was: 'Walls', over: true, removed: true }]).sheet.total_once_accepted)).toBe(plainText('0,00 €'));
   });
 });
