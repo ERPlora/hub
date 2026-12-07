@@ -1,19 +1,17 @@
 <script setup lang="ts">
-// Sales & POS → Sell (WORKBOOK «Vender»; SALE-F01, F05, F09, F13–F22, F27, F38). The till: the catalogue
-// and the check side by side (23–24.5rem on a desktop); on a phone (narrower than 821px or 500px tall or
-// less), and wherever the till itself is narrower than both need (beside the docked assistant on a tablet), the
-// check is a drawer from the right that the cart button opens (Escape, a tap outside or Android's Back closes it). The
-// page wires the pieces: the till settings, the check and its writes (`useTill`), the live check and its preview
-// (mounted only while there is one), the customer (the Customers app's search; linked to the check by
-// `customer.order.link`, read back on resuming), who serves it (kept on the check), the sheets, the pre-bill, the
-// checkout sheet and the sale's document after a whole charge. With Services on (SALE-F38) the catalogue sells its
-// services: a fixed price goes straight to the check, any other asks its amount (ServicePriceSheet).
-// With Tables on (SALE-F19) the check's bar has «Choose table» and the heading the check's table, both
-// through Tables' operations only (Sales does not require Tables).
-// `/sale/pos?order=<id>` (Appointments' «Charge», APPOINTMENT-F17) puts that check on the till as resuming it from
-// «Open checks» does; until it is there with its customer the till only says it is opening it, and one that cannot be
-// opened is said in its place (`useLinkedCheck`).
-// Nothing about money is decided here.
+// Sales & POS → Sell (WORKBOOK «Vender»; SALE-F01, F05, F09, F13–F22, F27, F38). The till: the catalogue and the check
+// side by side (23–24.5rem on a desktop); on a phone (narrower than 821px or 500px tall or less), and wherever the till
+// itself is narrower than both need (beside the docked assistant on a tablet), the check is a drawer from the right that
+// the cart button opens (Escape, a tap outside or Android's Back closes it). The page wires the pieces: the till settings,
+// the check and its writes (`useTill`), the live check and its preview (mounted only while there is one), the customer
+// (the Customers app's search; linked to the check by `customer.order.link`, read back on resuming), who serves it (kept
+// on the check), the sheets, the pre-bill, the checkout sheet and the sale's document after a whole charge, which offers
+// the next appointment (Appointments' operations only). With Services on (SALE-F38) the catalogue sells its services: a
+// fixed price goes straight to the check, any other asks its amount (ServicePriceSheet). With Tables on (SALE-F19) the
+// check's bar has «Choose table» and the heading the check's table, both through Tables' operations only (Sales does not
+// require Tables). `/sale/pos?order=<id>` (Appointments' «Charge», APPOINTMENT-F17) puts that check on the till as «Open
+// checks» does; until it is there with its customer the till only says it is opening it, and one that cannot be opened is
+// said in its place (`useLinkedCheck`). Nothing about money is decided here.
 import type { AllergenCode } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession } from '@erplora/ui/shell';
@@ -436,6 +434,7 @@ const {
 // ── Charging ─────────────────────────────────────────────────────────────────────────────────────
 const documentOpen = shallowRef(false);
 const documentSaleId = shallowRef<string | null>(null);
+const documentAppointmentId = shallowRef<string | null>(null);
 /** The charge already queued its original for the printer (PRINTING-F07): the paper on screen is a copy. */
 const documentDuplicate = shallowRef(false);
 
@@ -505,6 +504,7 @@ function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
   if (sale.printed?.queued) toastSuccess(t('sale.document.queued', { printer: sale.printed.printer ?? '' }));
   documentDuplicate.value = !!sale.printed?.queued;
   documentSaleId.value = sale.id;
+  documentAppointmentId.value = whole ? sale.appointment_id : null;
   documentOpen.value = true;
 }
 
@@ -791,6 +791,7 @@ onMounted(() => {
         v-model:open="documentOpen"
         :sale-id="documentSaleId"
         :duplicate="documentDuplicate"
+        :appointment-id="documentAppointmentId"
       />
     </div>
   </AppPage>
