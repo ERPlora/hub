@@ -9,13 +9,14 @@ Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar
 ## Punto de partida
 
 - Gastos y su dependencia Facturación están activas.
-- La persona tiene acceso al negocio y documentos de proveedores distintos, alguno pendiente de pago.
+- La persona tiene acceso al negocio y documentos de proveedores distintos, alguno pendiente de pago y alguno que no
+  es una factura (una escritura de notaría, un recibo de un registro).
 
 ## Recorrido
 
 1. EXPENSE-F01, EXPENSE-F02 — una tanda con documentos de varios proveedores.
 2. EXPENSE-F03, EXPENSE-F16 — las lecturas terminan con datos propuestos o con un motivo recuperable.
-3. EXPENSE-F10 — la persona distingue la cola y los gastos del mes.
+3. EXPENSE-F10 — la persona distingue la cola, los documentos sin datos de factura y los gastos del mes.
 4. EXPENSE-F04, EXPENSE-F06 — la tanda queda revisada, incluido un documento completado a mano.
 5. EXPENSE-F05 — uno de los documentos coincide con otro ya recibido.
 6. EXPENSE-F07 — se retira el documento que no debe entrar en el registro.

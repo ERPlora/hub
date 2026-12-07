@@ -61,8 +61,8 @@ demás apps: Panel, Gastos, Proveedores y Balance; la revisión de un gasto se a
 pestaña sale solo a quien puede abrirla: el Balance, a quien ve las cifras del negocio.
 
 ### Panel
-Las cifras de la app: «Por revisar», «Pendientes de pago» y «Gastos del mes». Cada una abre la lista con
-esos gastos; las dos primeras, en «Todas las fechas».
+Las cifras de la app: «Por revisar», «Sin datos de factura», «Pendientes de pago» y «Gastos del mes». Cada
+una abre la lista con esos gastos; las tres primeras, en «Todas las fechas».
 
 ### Gastos
 La lista de lo recibido, del más reciente al más antiguo: Proveedor, Registro, Número, Fecha, Base, IVA,
@@ -72,10 +72,11 @@ el proveedor y el total, y lo demás sale al abrir la fila; con más ancho entra
 pago. Encima, el periodo: Mes,
 Trimestre, Semestre, Año o «Todas las fechas», con flechas al periodo anterior y al siguiente; se abre en el
 mes en curso. Buscador por proveedor, NIF o número y filtros de
-estado, tipo (factura o tique), categoría, pago y proveedor. Botones de icono para **subir** (arrastrar o
+estado, tipo (factura o tique), categoría, pago, proveedor y «Sin datos de factura». Botones de icono para **subir** (arrastrar o
 elegir uno o varios PDF o imágenes) y para **hacer una foto**. Soltar ficheros sobre la lista también los
 sube. Un gasto que puede ser un duplicado lleva la marca «Posible
-duplicado». Tocar una fila abre la revisión.
+duplicado», y uno cuya lectura no encontró ningún dato de una factura, «Sin datos de factura». Tocar una
+fila abre la revisión.
 
 ### Revisión del gasto
 El documento a un lado y el formulario al otro (en el móvil, el documento plegado arriba). Campos: Tipo
@@ -115,7 +116,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». El balance de un periodo sin nada sale a cero. |
 | Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, la cifra que no se pudo cargar lo dice con «Reintentar», sin tapar las demás. |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
-| Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar». |
+| Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar» y en la lista lleva la marca «Sin datos de factura». |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». En el Panel, quien no ve las cifras del negocio tiene «Pendientes de pago» y «Gastos del mes» con «—» y «No tienes permiso para ver las cifras del negocio». |
 
@@ -193,7 +194,8 @@ Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.
 que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
 una categoría que no es de la lista), queda vacío para rellenarlo. Si no leyó ningún dato (el documento no
 es una factura ni un tique), la revisión dice «No hemos encontrado datos de una factura en este
-documento.» y «Puedes rellenarlo a mano.» (EXPENSE-F06).
+documento.» y «Puedes rellenarlo a mano.» (EXPENSE-F06), y en la lista lleva la marca «Sin datos de
+factura», con la que se filtra (EXPENSE-F10).
 Si falla: si el asistente está ocupado un momento, el gasto sigue «Leyendo» y se vuelve a mandar
 pasados unos minutos (EXPENSE-F16), hasta tres veces; si sigue sin contestar, queda «Por revisar» con
 «El asistente no contestó». Lo que no se arregla esperando deja el gasto «Por revisar» sin propuesta y
@@ -301,8 +303,9 @@ Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Panel, Gastos
 Pasos:
-1. Abre **Gastos**: el Panel da «Por revisar», «Pendientes de pago» y «Gastos del mes». Pulsa «Por
-   revisar» o «Pendientes de pago» para ver solo esos en la lista, en todas las fechas.
+1. Abre **Gastos**: el Panel da «Por revisar», «Sin datos de factura», «Pendientes de pago» y «Gastos del
+   mes». Pulsa «Por revisar», «Sin datos de factura» o «Pendientes de pago» para ver solo esos en la lista,
+   en todas las fechas.
 2. O abre la pestaña **Gastos**: la lista del mes en curso, del más reciente al más antiguo, 50 por
    página (hasta 100), con la base, el IVA y el total de cada gasto.
 3. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de

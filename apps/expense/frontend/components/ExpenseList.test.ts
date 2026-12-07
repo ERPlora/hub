@@ -150,6 +150,25 @@ describe('ExpenseList', () => {
     expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/upload' }));
   });
 
+  it('marks a read document with no invoice data and lists those alone, from the address', async () => {
+    const s = await setup({ path: '/expense/expenses?no_data=true&period=all' });
+    expect(s.params('expense.expense.list')).toEqual([{ no_data: true, limit: 50, offset: 0 }]);
+    expect(s.prop('filters')).toEqual({ no_data: 'true' });
+    expect(s.prop<{ key: string; type: string }[]>('filterFields').find((field) => field.key === 'no_data')).toMatchObject({ type: 'boolean', label: 'No invoice data' });
+    await s.result('expense.expense.list', expensePage({ rows: [expenseRow({ no_data: true }), expenseRow({ id: 'e2' })] }), { no_data: true, limit: 50, offset: 0 });
+    await flush();
+    const pills = s.wrapper.findAllComponents(StatusPill).map((pill) => [pill.props('label'), pill.props('tone'), pill.props('icon')]);
+    expect(pills.filter(([label]) => label === 'No invoice data')).toEqual([['No invoice data', 'warning', 'ion:warning-outline']]);
+  });
+
+  it('puts the no invoice data filter in the address with the others', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { no_data: 'true' });
+    await flush();
+    expect(s.router.currentRoute.value.query).toMatchObject({ no_data: 'true' });
+    expect(s.params('expense.expense.list')).toContainEqual({ no_data: true, date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+  });
+
   it('shows a load failure with its reason and retries the live query', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(subId(s.client, 'expense.expense.list', { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 }), 'expense.boom'));

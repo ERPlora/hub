@@ -25,6 +25,7 @@
     },
     "stats": {
       "review": "Por revisar",
+      "noData": "Sin datos de factura",
       "pending": "Pendientes de pago",
       "month": "Gastos del mes",
       "unavailable": "No tienes permiso para ver las cifras del negocio"
@@ -58,6 +59,7 @@
       "confirmed": "Confirmado",
       "pending": "Pendiente",
       "duplicate": "Posible duplicado",
+      "noData": "Sin datos de factura",
       "invoice": "Factura",
       "receipt": "Tique",
       "all": "Todos",

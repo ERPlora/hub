@@ -56,12 +56,12 @@ other apps: Dashboard, Expenses, Suppliers and Balance; the review of an expense
 tab shows only to whoever can open it: the Balance, to whoever sees the business's figures.
 
 ### Dashboard
-<!-- from WORKBOOK.md sha256:9323f28a0214 -->
-The app's figures: "To review", "Pending payment" and "Expenses this month". Each one opens the list with
-those expenses; the first two, on "All dates".
+<!-- from WORKBOOK.md sha256:c56da4072bb6 -->
+The app's figures: "To review", "No invoice data", "Pending payment" and "Expenses this month". Each one
+opens the list with those expenses; the first three, on "All dates".
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:1688851e4045 -->
+<!-- from WORKBOOK.md sha256:b4a7df16e625 -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); while a
 document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and
@@ -69,9 +69,9 @@ the rest shows when the row is opened; with more width the status, the date and 
 Above it, the period: Month, Quarter, Half-year, Year
 or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
 by supplier, tax ID or number, and filters by status, kind (invoice or
-receipt), category, payment and supplier. Icon buttons to **upload** (drag or pick one or several PDFs or
+receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (drag or pick one or several PDFs or
 images) and to **take a photo**. Dropping files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
-duplicate". Tapping a row opens the review.
+duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review.
 
 ### Expense review
 <!-- from WORKBOOK.md sha256:41209b5c4621 -->
@@ -107,7 +107,7 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:88d059e68f5b -->
+<!-- from WORKBOOK.md sha256:d40dd4e98b11 -->
 
 | State | What the person sees |
 |---|---|
@@ -116,7 +116,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". The balance of a period with nothing shows zeros. |
 | Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, the figure that could not be loaded says so with "Retry", without covering the others. |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
-| No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review". |
+| No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
 | App inactive | "This app is not active in this business". |
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "Pending payment" and "Expenses this month" with "—" and "You do not have permission to see business figures". |
 
@@ -180,7 +180,7 @@ already taken can be picked.
 Involved: EXPENSE-F01, EXPENSE-F03
 
 ### EXPENSE-F03 Read the document and propose its data
-<!-- from WORKBOOK.md sha256:5cb043a1dc8c -->
+<!-- from WORKBOOK.md sha256:ec9169303f82 -->
 Status: done
 Actor: the system
 Screen: none (the result is seen in Expenses and in the review)
@@ -197,7 +197,8 @@ Out: the expense "To review" with the data proposed; Expenses announces it (`exp
 datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside
 0 to 100, a category not on the list), stays empty to be filled in. If it read no datum at all (the
 document is neither an invoice nor a receipt), the review says "We could not find invoice data in this
-document." and "You can fill it in by hand." (EXPENSE-F06).
+document." and "You can fill it in by hand." (EXPENSE-F06), and in the list it carries the mark "No invoice
+data", by which it is filtered (EXPENSE-F10).
 If it fails: if the assistant is busy for a moment, the expense stays "Reading" and is sent again a few
 minutes later (EXPENSE-F16), up to three times; if it still does not answer, it stays "To review" with
 "The assistant did not answer". What waiting does not mend leaves the expense "To review" with no
@@ -308,13 +309,14 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:88342a7d722b -->
+<!-- from WORKBOOK.md sha256:97f22a088754 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard, Expenses
 Steps:
-1. Open **Expenses**: the Dashboard gives "To review", "Pending payment" and "Expenses this month". Tap
-   "To review" or "Pending payment" to see only those in the list, across all dates.
+1. Open **Expenses**: the Dashboard gives "To review", "No invoice data", "Pending payment" and "Expenses
+   this month". Tap "To review", "No invoice data" or "Pending payment" to see only those in the list,
+   across all dates.
 2. Or open the **Expenses** tab: the list of the current month, newest first, 50 per page (up to 100),
    with the base, the VAT and the total of each expense.
 3. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,

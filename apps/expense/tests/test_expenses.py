@@ -141,3 +141,40 @@ def test_the_list_fits_in_a_live_result():
     for index in range(100):
         make_expense(supplier_name=f"Supplier with a long name {index}", number=f"F-{index}")
     assert len(json.dumps(listed(limit=100).model_dump(mode="json"))) < 256 * 1024
+
+
+def test_a_document_read_with_no_invoice_datum_is_marked_and_listed_alone():
+    from apps.expense.models import Expense
+
+    nothing = make_expense()
+    failed = make_expense(reading_failure=Expense.Failure.UNREADABLE)
+    reading = make_expense(status=Expense.Status.READING)
+    named = make_expense(supplier_name="Notaría Pérez")
+    with_line = make_expense(lines=[(10000, "21.00", 2100)])
+    assert {row.id: row.no_data for row in listed().rows} == {
+        nothing.id: True,
+        failed.id: False,
+        reading.id: False,
+        named.id: False,
+        with_line.id: False,
+    }
+    assert [row.id for row in listed(no_data=True).rows] == [nothing.id]
+    assert {row.id for row in listed(no_data=False).rows} == {failed.id, reading.id, named.id, with_line.id}
+    assert run("expense.expense.get", {"id": str(nothing.id)}).no_data is True
+    assert run("expense.expense.get", {"id": str(named.id)}).no_data is False
+
+
+@pytest.mark.parametrize(
+    "datum",
+    [
+        {"supplier_tax_id": "A95758389"},
+        {"number": "F-1"},
+        {"issue_date": dt.date(2026, 3, 14)},
+        {"total": 12100},
+        {"category": "supplies"},
+    ],
+)
+def test_any_datum_the_reading_brings_takes_the_mark_away(datum):
+    expense = make_expense(**datum)
+    assert run("expense.expense.get", {"id": str(expense.id)}).no_data is False
+    assert listed(no_data=True).rows == []

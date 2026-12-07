@@ -25,6 +25,7 @@
     },
     "stats": {
       "review": "To review",
+      "noData": "No invoice data",
       "pending": "Pending payment",
       "month": "Expenses this month",
       "unavailable": "You do not have permission to see business figures"
@@ -58,6 +59,7 @@
       "confirmed": "Confirmed",
       "pending": "Pending",
       "duplicate": "Possible duplicate",
+      "noData": "No invoice data",
       "invoice": "Invoice",
       "receipt": "Receipt",
       "all": "All",

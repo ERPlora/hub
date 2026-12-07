@@ -25,7 +25,7 @@ import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
 const PAGE_MAX = 100;
-const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id'];
+const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
 const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const { t, locale } = useBaseI18n();
@@ -55,6 +55,7 @@ const input = computed(() => ({
   kind: kind.value,
   category: category.value,
   paid: query('paid') ? query('paid') === 'true' : undefined,
+  no_data: query('no_data') ? query('no_data') === 'true' : undefined,
   supplier_id: query('supplier_id') || undefined,
   date_from: everyDate.value ? undefined : query('date_from') || period.value.date_from,
   date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
@@ -95,6 +96,7 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
 ]);
 
 const filterFields = computed<DataTableFilterField[]>(() => [
+  { key: 'no_data', label: t('expense.list.noData'), type: 'boolean' },
   { key: 'kind', label: t('expense.list.kind'), type: 'select', options: ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })) },
   { key: 'category', label: t('expense.list.category'), type: 'select', options: CATEGORIES.map((value) => ({ value, label: t(`expense.categories.${value}`) })) },
   {
@@ -259,6 +261,12 @@ async function send(files: File[]): Promise<void> {
             :tone="row.status === 'confirmed' ? 'success' : 'warning'"
             :busy="row.status === 'reading'"
             :icon="row.status === 'reading' ? 'ion:sparkles-outline' : row.status === 'confirmed' ? 'ion:checkmark-circle-outline' : 'ion:alert-circle-outline'"
+          />
+          <StatusPill
+            v-if="row.no_data"
+            :label="$t('expense.list.noData')"
+            tone="warning"
+            icon="ion:warning-outline"
           />
           <StatusPill
             v-if="row.possible_duplicate"

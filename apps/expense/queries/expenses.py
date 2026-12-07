@@ -7,7 +7,7 @@ none) and, with a number, the same number and year; a receipt without number, th
 
 from uuid import UUID
 
-from django.db.models import Q, QuerySet, Sum
+from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q, QuerySet, Sum
 from django.db.models.functions import Coalesce, Trim, Upper
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -15,7 +15,7 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.expense.documents import shown_name
-from apps.expense.models import Expense
+from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.schemas import ExpenseFileIn, ExpenseFileOut, ExpenseListIn, ExpenseOut, ExpensePage, ExpenseRefIn
 from base.files.names import served
 from base.text_search import contains_text
@@ -46,7 +46,7 @@ EXPENSE_GONE = _("This expense no longer exists.")
     },
 )
 def expense_list(ctx: OperationContext, params: ExpenseListIn) -> dict:
-    rows = _filtered(Expense.objects.all(), params).order_by("-created_at", "-id")
+    rows = _filtered(_with_no_data(Expense.objects.all()), params).order_by("-created_at", "-id")
     amounts = rows.annotate(base=Coalesce(Sum("tax_lines__base"), 0), vat=Coalesce(Sum("tax_lines__tax"), 0))
     page = list(amounts[params.offset : params.offset + params.limit])
     flagged = _flagged(page)
@@ -66,6 +66,7 @@ def _filtered(rows: QuerySet[Expense], params: ExpenseListIn) -> QuerySet[Expens
         "supplier_id": params.supplier_id,
         "issue_date__gte": params.date_from,
         "issue_date__lte": params.date_to,
+        "no_data": params.no_data,
     }
     return rows.filter(**{field: value for field, value in exact.items() if value is not None})
 
@@ -126,6 +127,18 @@ def document_name(expense: Expense) -> str:
     )
 
 
+def _no_data() -> Q:
+    """A reading that ended without a failure and left every datum it brings empty: the document holds no invoice."""
+    empty = Q(supplier_name="", supplier_tax_id="", number="", issue_date__isnull=True, total=0, category="")
+    lines = ExpenseTaxLine.objects.filter(expense=OuterRef("pk"))
+    return Q(status=Expense.Status.TO_REVIEW, reading_failure="") & empty & ~Exists(lines)
+
+
+def _with_no_data(rows: QuerySet[Expense]) -> QuerySet[Expense]:
+    """``rows``, each with ``no_data``."""
+    return rows.annotate(no_data=ExpressionWrapper(_no_data(), output_field=BooleanField()))
+
+
 def document_of(expense: Expense) -> dict:
     _content_type, preview = served(expense.file_key)
     return {"name": expense.file_name, "content_type": expense.file_type, "size": expense.file_size, "preview": preview}
@@ -143,6 +156,7 @@ def detail(expense: Expense) -> dict:
         "vat_breakdown": lines,
         "duplicates": duplicates,
         "possible_duplicate": bool(duplicates),
+        "no_data": _with_no_data(Expense.objects.filter(pk=expense.pk)).values_list("no_data", flat=True).get(),
         "document": document_of(expense),
     }
 

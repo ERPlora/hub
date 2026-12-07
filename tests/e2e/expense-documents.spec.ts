@@ -364,7 +364,7 @@ test('EXPENSE-F02: four documents upload one at a time without a rate-limit fail
   }
 });
 
-test('EXPENSE-F04: a document with no invoice data says so and can be filled in by hand', async ({ browser }) => {
+test('EXPENSE-F04/F10: a document with no invoice data says so, is marked in the list and is found with one tap', async ({ browser }) => {
   test.setTimeout(180_000);
   const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense/expenses');
   context.setDefaultTimeout(30_000);
@@ -378,6 +378,18 @@ test('EXPENSE-F04: a document with no invoice data says so and can be filled in 
     await expect(shown(page).getByTestId('expense-form')).toBeVisible();
     await documentReady(page);
     await snapAtSizes(page, 'expense-nothing-found');
+
+    await page.goto('/expense/dashboard');
+    const figure = shown(page).getByTestId('expense-stat-no-data');
+    await expect(figure).toHaveAttribute('data-state', 'ready');
+    await expect(figure).toContainText('1');
+    await figure.click();
+    await expect(page).toHaveURL(/\/expense\/expenses\?no_data=true&period=all$/);
+    const row = shown(page).locator('.data-table').getByText('weekly-cleaning-plan.pdf', { exact: true });
+    await expect(row).toBeVisible();
+    await expect(shown(page).locator('.data-table')).toContainText('Sin datos de factura');
+    await expect(shown(page).locator('.data-table').getByText('Iberdrola Clientes', { exact: true })).toHaveCount(0);
+    await snapLoadedAtSizes(page, 'expense-tabs-no-data-list', row);
   } finally {
     await context.close();
   }
