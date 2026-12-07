@@ -21,7 +21,7 @@ async function setup(session?: typeof ACCOUNTANT) {
 describe('SupplierList', () => {
   it('lists suppliers with search, pagination and expense counts', async () => {
     const s = await setup();
-    expect(s.params('expense.supplier.list')).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params('expense.supplier.list')).toEqual([{ sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
     expect(s.prop('loading')).toBe(true);
     await s.result('expense.supplier.list', PAGE);
     expect(s.prop<{ key: string }[]>('columns').map((column) => column.key)).toEqual(['name', 'tax_id', 'expense_count']);
@@ -43,7 +43,23 @@ describe('SupplierList', () => {
     const s = await setup();
     s.table().vm.$emit('update:search', '  Iber  ');
     await flush();
-    expect(s.params('expense.supplier.list')).toEqual([{ search: 'Iber', limit: 50, offset: 0 }]);
+    expect(s.params('expense.supplier.list')).toEqual([{ search: 'Iber', sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
+  });
+
+  it('sorts on the server by name, tax ID or expenses, from the first page; a search starts from it too', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as Record<string, unknown>).columns as { key: string; sortable?: boolean }[];
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['name', 'tax_id', 'expense_count']);
+    s.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(s.params('expense.supplier.list')).toEqual([{ sort: 'name', dir: 'asc', limit: 50, offset: 50 }]);
+    s.table().vm.$emit('sortChange', { sort: 'expense_count', dir: 'desc' });
+    await flush();
+    expect(s.params('expense.supplier.list')).toEqual([{ sort: 'expense_count', dir: 'desc', limit: 50, offset: 0 }]);
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('update:search', 'Iber');
+    await flush();
+    expect(s.params('expense.supplier.list')).toEqual([{ search: 'Iber', sort: 'expense_count', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
   it('edits name and tax ID in the shared form modal', async () => {

@@ -19,6 +19,8 @@ export interface TemplateListIn extends PageIn {
   sendable?: boolean;
   /** true: what the inbox and an automation's «Send a message» step send (a file header asks for one if it has none). */
   fillable?: boolean;
+  sort?: 'name' | 'language' | 'category' | 'status';
+  dir?: 'asc' | 'desc';
 }
 
 /** A button as Meta lists it (made here: QUICK_REPLY, URL, PHONE_NUMBER; others only in WhatsApp Manager). */

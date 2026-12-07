@@ -5,28 +5,31 @@ import { toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import type { Supplier } from '../operations/expense';
+import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import type { Supplier, SupplierSort } from '../operations/expense';
 
 const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
-const search = ref('');
-const page = ref(0);
+const table = useServerPage<SupplierSort>({ sort: 'name' });
 const { data, status, error, refresh } = useLive('expense.supplier.list', () => ({
-  search: search.value.trim() || undefined,
-  limit: 50,
-  offset: page.value * 50,
+  ...(table.words.value ? { search: table.words.value } : {}),
+  sort: table.sort.value,
+  dir: table.dir.value,
+  ...table.window.value,
 }));
+stepBackWhenEmptied(data, table.pageSize, table.goToPage);
 const save = useCommand('expense.supplier.update');
 const open = ref(false);
 const editing = ref<Supplier>();
 const name = ref('');
 const taxId = ref('');
 const columns = computed(() => [
-  { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' } },
-  { key: 'tax_id', label: t('expense.suppliers.taxId') },
-  { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right' as const },
+  { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
+  { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
+  { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right' as const, sortable: true },
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
 const modalError = computed(() => {
@@ -67,14 +70,17 @@ async function submit(): Promise<void> {
     </InlineFeedback>
     <DataTable
       v-else
-      v-model:search="search"
+      v-model:search="table.search.value"
       testid="expense-suppliers-table"
       server-side
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="page"
-      :page-size="50"
+      :page="table.page.value"
+      :page-size="table.pageSize.value"
+      :max-window="table.max"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :columns="columns"
       :actions="actions"
       :row-clickable="canManage"
@@ -82,7 +88,10 @@ async function submit(): Promise<void> {
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
-      @page-change="page = $event"
+      @page-change="table.goToPage"
+      @page-size-change="table.setPageSize"
+      @load-more="table.loadMore"
+      @sort-change="table.setSort"
       @row-click="edit"
       @action="edit($event.row)"
       @retry="refresh()"
@@ -90,8 +99,8 @@ async function submit(): Promise<void> {
       <template #empty>
         <EmptyState
           icon="ion:people-outline"
-          :heading="search ? $t('expense.list.noResultsHeading') : $t('expense.suppliers.empty')"
-          :message="search ? $t('expense.suppliers.noResults') : undefined"
+          :heading="table.filtered.value ? $t('expense.list.noResultsHeading') : $t('expense.suppliers.empty')"
+          :message="table.filtered.value ? $t('expense.suppliers.noResults') : undefined"
         />
       </template>
     </DataTable>

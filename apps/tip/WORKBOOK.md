@@ -113,8 +113,8 @@ y también **Mis propinas**; quien no puede gestionar ve solo **Mis propinas**.
 
 ### Propinas
 La lista de las propinas anotadas, de la más reciente a la más antigua, con su venta, a quién van, la forma de pago, el
-importe y su estado. Elige el periodo, busca por venta o persona y filtra. Con **+** anotas la que no se puso al cobrar
-o la del bote sin tique; en cada fila la ajustas o la anulas, con su motivo, mientras su día no esté repartido.
+importe y su estado. Elige el periodo, busca por venta o persona, filtra y ordena por fecha, persona, importe o
+estado. Con **+** anotas la que no se puso al cobrar o la del bote sin tique; en cada fila la ajustas o la anulas, con su motivo, mientras su día no esté repartido.
 
 #### Detalle
 Título «Propinas», periodo («Hoy», «7 días», «30 días»), tabla (Fecha, Venta, Para, Forma de pago, Importe,

@@ -1167,6 +1167,7 @@
     "approvals": {
       "search": "Buscar persona o acción…",
       "empty": "Todavía no hay ninguna acción de este tipo en este negocio.",
+      "noMatches": "Ninguna acción coincide con la búsqueda o los filtros.",
       "error": "No se pudo cargar el registro de aprobaciones.",
       "used": "Hecha",
       "unused": "Sin hacer",

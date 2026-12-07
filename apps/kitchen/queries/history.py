@@ -9,6 +9,7 @@ from apps.kitchen.models.history import LogEntry
 from apps.kitchen.queries.reads import start_of
 from apps.kitchen.schemas.history import LogListIn, LogPage
 from apps.sale.queries.people import person_names
+from base.ordering import list_order_for
 from base.relay import by_platform
 from base.text_search import contains_text
 
@@ -47,7 +48,7 @@ def log_row(entry: LogEntry, names: dict[str, str] | None = None) -> dict:
                 "enséñame el historial de platos de ayer",
             ),
         },
-        "description": "The kitchen's history, newest first: what happened (received, dish ready, served, "
+        "description": "The kitchen's history, newest first unless sorted by when or by action: what happened (received, dish ready, served, "
         "cancelled…), on which ticket and dish, who did it and when; searching the ticket's number or the notes, "
         "by action and by days."
     },
@@ -66,7 +67,7 @@ def list_log(ctx: OperationContext, params: LogListIn) -> dict:
         entries = entries.filter(
             created_at__lt=start_of(params.date_to + dt.timedelta(days=1))
         )
-    entries = entries.order_by("-created_at", "-id")
+    entries = entries.order_by(*list_order_for(params.sort, "created_at"))
     page = list(entries[params.offset : params.offset + params.limit])
     names = person_names(entry.actor for entry in page)
     return {

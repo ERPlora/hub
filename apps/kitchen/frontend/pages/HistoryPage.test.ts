@@ -70,9 +70,21 @@ describe('HistoryPage', () => {
     s.table().vm.$emit('filtersChange', { action: 'cancelled' });
     await flush();
     await s.reopen();
-    expect(s.params(OP)).toEqual([{ search: '0012', action: 'cancelled', limit: 50, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ search: '0012', action: 'cancelled', sort: '-created_at', limit: 50, offset: 0 }]);
     // The box promises what the search finds (the ticket or the notes); the action is the filter.
     expect(prop(s.table(), 'searchPlaceholder')).toBe('Search ticket or notes…');
+  });
+
+  it('sorts on the server by action or by when, the newest first to begin with', async () => {
+    const s = await setup();
+    await s.show([]);
+    const columns = prop(s.table(), 'columns') as Array<{ key: string; sortable?: boolean }>;
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['action', 'created_at']);
+    expect([prop(s.table(), 'sort'), prop(s.table(), 'sortDir')]).toEqual(['created_at', 'desc']);
+    s.table().vm.$emit('sortChange', { sort: 'action', dir: 'asc' });
+    await flush();
+    await s.reopen();
+    expect(s.params(OP)).toEqual([{ sort: 'action', limit: 50, offset: 0 }]);
   });
 
   it('says when there is nothing yet', async () => {

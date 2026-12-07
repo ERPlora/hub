@@ -22,6 +22,10 @@ class PaymentListIn(In):
     status: PaymentStatus | None = Field(None, description="Only the payments in this status.")
     limit: int = Field(50, ge=1, le=100, description="How many payments to return (1 to 100).")
     offset: int = Field(0, ge=0, description="How many payments to skip, to read the next pages.")
+    sort: Literal["created_at", "title", "amount", "order_number", "status"] = Field(
+        "created_at", description="Column to sort by."
+    )
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
 
 
 class PaymentRefIn(In):

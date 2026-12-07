@@ -27,6 +27,9 @@ class RoutingListIn(PageIn):
         max_length=120,
         description="Part of the product's or the category's name.",
     )
+    sort: Literal[
+        "kind", "-kind", "target_name", "-target_name", "station_name", "-station_name"
+    ] = Field("kind", description="Order; a leading '-' reverses it.")
 
 
 class RouteOut(Schema):

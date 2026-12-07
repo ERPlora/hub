@@ -751,8 +751,8 @@ Pasos:
      «Cliente», «Método», «Importe» (con euros: 1,50 € sale «1,50 €») y «Estado», con las palabras del
      historial de Ventas: «Completada» en verde, «Anulada» en rojo, «Devuelta» en ámbar y «Otro» en gris
      para un estado que esta pantalla aún no conoce.
-  3. Busca con «Buscar actividad…» (venta, cliente o método), filtra por método o estado, ordena, cambia a
-     tarjetas o elige columnas; 15 por página. Una venta cobrada con varios medios dice todos en «Método»
+  3. Busca con «Buscar actividad…» (venta, cliente o método), filtra por método o estado, ordena o elige
+     columnas; 15 por página. Una venta cobrada con varios medios dice todos en «Método»
      («Efectivo + Tarjeta»); el filtro de método ofrece cada medio una vez y la encuentra por cualquiera.
   4. Una venta cobrada en otro dispositivo aparece sola, sin recargar.
 Entra: las ventas de la app Ventas, si está encendida, con los permisos de quien mira. Solo ventas: los
@@ -2767,10 +2767,11 @@ Pasos:
   1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra), cada acción que puede necesitar la
      autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede
      editarlo ni borrarlo.
-  2. Una fila por acción, la última primero: «Acción» (en palabras y en su idioma; con las cifras de lo que se hizo,
+  2. Una fila por acción, la última primero y 20 por página: «Acción» (en palabras y en su idioma; con las cifras de lo que se hizo,
      cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Cuándo», «Autorizado por»,
      «Quién» (quien la hizo, o la pidió), «Con» («PIN», «Placa» o «Su rol») y «Estado» («Hecha», o «Sin hacer» si la
-     aprobación no se usó). En el teléfono quedan la acción y cuándo; lo demás, al abrir la fila con su flecha.
+     aprobación no se usó). Se ordena por «Cuándo», «Autorizado por», «Quién», «Con» o «Estado», sobre todo el
+     registro. En el teléfono quedan la acción y cuándo; lo demás, al abrir la fila con su flecha.
   3. Las que hizo por su cuenta alguien a quien su rol se lo permite salen también: el encargado que anula una venta o da
      un descuento por encima del máximo, el propietario, quien lo tiene «Permitido» en su rol propio y lo
      mismo pedido al asistente, con quien dijo que sí. Dicen «Su rol» en «Con» y dejan vacío «Autorizado
@@ -2779,9 +2780,8 @@ Pasos:
   4. Busca con «Buscar persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
      «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
-  5. «Exportar CSV» descarga un archivo con las acciones que dejan la búsqueda y los filtros, también las más antiguas
-     que la lista ya no enseña (las 500 últimas), con las mismas columnas en su idioma; mientras tanto dice
-     «Exportando…».
+  5. «Exportar CSV» descarga un archivo con todas las acciones que dejan la búsqueda y los filtros, de todas las
+     páginas, con las mismas columnas en su idioma; mientras tanto dice «Exportando…».
 Entra: el registro de aprobaciones.
 Sale: nada; es solo lectura (el archivo exportado no cambia nada). Se pone al día sola con cada aprobación y con cada
 acción.

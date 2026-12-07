@@ -6,7 +6,7 @@ from dataclasses import replace
 from uuid import UUID
 
 from django.db.models import Q, Sum
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, Lower
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 from live.operations import AI, INTERNAL, operation
@@ -17,6 +17,7 @@ from apps.redsys.queries.payments import PAYMENT_NOT_FOUND
 from apps.redsys.schemas.listing import PaymentListIn, PaymentOut, PaymentPage, PaymentRefIn, ToPrintOut
 from apps.redsys.schemas.settings import NoIn
 from base.operations import call
+from base.ordering import list_order
 from base.text_search import contains_text
 
 #: What reading a payment's sale adds to the caller: the sale is nobody's, or the waiter's who served the table, and
@@ -51,6 +52,16 @@ def _list_row(payment: Payment) -> dict:
     return _row(payment) | {"sale_id": payment.sale_id}
 
 
+#: What each column of the list sorts by: a title in any case; ties by when the payment started.
+PAYMENT_ORDER = {
+    "created_at": ("created_at",),
+    "title": (Lower("title"), "created_at"),
+    "amount": ("amount", "created_at"),
+    "order_number": ("order_number",),
+    "status": ("status", "created_at"),
+}
+
+
 @operation(
     "redsys.payment.list",
     kind="query",
@@ -81,7 +92,8 @@ def list_payments(ctx: OperationContext, params: PaymentListIn) -> dict:
         payments = payments.filter(contains_text(params.search.strip(), "title", "order_number"))
     if params.status is not None:
         payments = payments.filter(status=params.status)
-    page = _with_refunded(payments).order_by("-created_at", "-id")[params.offset : params.offset + params.limit]
+    order = list_order(*PAYMENT_ORDER[params.sort], descending=params.dir == "desc")
+    page = _with_refunded(payments).order_by(*order)[params.offset : params.offset + params.limit]
     return {"rows": [_list_row(payment) for payment in page], "total": payments.count()} | {
         "limit": params.limit,
         "offset": params.offset,
