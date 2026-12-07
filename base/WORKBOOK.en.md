@@ -3069,7 +3069,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:ea21d971d17c -->
+<!-- from WORKBOOK.md sha256:8f899050b611 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3087,10 +3087,10 @@ Steps:
      appearing; the conversation scrolls down by itself. They can already write the next question, but it is not
      sent until this one ends.
   5. If they ask how something is done in ERPlora, what an option means or what a plan includes ("How do I open the
-     cash register?"), the assistant searches ERPlora's documentation (the help, each app's and the plans) and answers
-     only with what it says, and ends the answer with a "Source: …" line naming the section it comes from (its
-     headings or, when it has none, its path), so the person can check it and read more; if the documentation does not
-     cover it, it says so instead of making it up.
+     cash register?"), the assistant searches ERPlora's documentation (the help, each app's, the manual of the Hub's
+     own screens, such as the Home or the bell, and the plans) and answers only with what it says, and ends the answer
+     with a "Source: …" line naming the section it comes from (its headings or, when it has none, its path), so the
+     person can check it and read more; if the documentation does not cover it, it says so instead of making it up.
   6. If the assistant ends without saying anything, the bubble reads "(no answer)".
   7. "Stop" cuts what was left: what was already written stays, with "Stopped." below.
   8. Under each finished answer, "Read aloud" reads it with the device's voice, if it has one, and "Stop reading"
