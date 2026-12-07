@@ -3,7 +3,9 @@
 // attached through the real composer. A simulated owner (assistant-owner.ts) answers the assistant from its facts only;
 // it always confirms the cards, typing the word on a high-risk one. The job is scored from the business's database at
 // the end and from what went over the wire (assistant-scenario-score.ts); a job the owner says by halves also fails when
-// the assistant's first move is not to ask (assistant-scenario-ask.ts).
+// the assistant's first move is not to ask (assistant-scenario-ask.ts). When that first move did not write, the owner
+// model classifies it as asking what to do, asking for a missing fact or refusing (assistant-scenario-move.ts), and a
+// question one of the fact's reads would have answered counts as avoidable.
 // Every scenario starts from the same business: a copy of `a`'s database taken in `beforeAll` and put back before each
 // scenario (assistant-snapshot.ts), then its seed and setup made by the Hub's tools with no model. First its golden path
 // runs there (the calls a perfect assistant would make, through the assistant's own turn) and its checks must hold: if
@@ -32,8 +34,10 @@ import { openPanelAtHome } from '../assistant-panel';
 import { notRunnable, SENT_SQL } from '../assistant-precheck';
 import { cleanUpRealProviders, converse, emptyMonth, run, saasSql, SECRETS, seedRealProviders, TURN_MS } from '../assistant-real';
 import { type Check, loadedScenarios, type Scenario, type ToolStep } from '../assistant-scenario';
+import { firstMove } from '../assistant-scenario-ask';
 import { datedScenario } from '../assistant-scenario-dates';
 import { type EndedBy, type ScenarioMeasured, scenarioRow, withScenario } from '../assistant-scenario-bench';
+import { classifyMove, type MoveKind, openingToClassify } from '../assistant-scenario-move';
 import { checked, type CheckResult, scoreScenario, type ScenarioTurn } from '../assistant-scenario-score';
 import { cardLine, scenarioTurn } from '../assistant-scenario-turn';
 import { answerChoice } from '../assistant-seed';
@@ -150,10 +154,18 @@ async function attach(page: Page, files: AttachedFile[]): Promise<void> {
   await expect(page.locator('[data-testid="assistant-file"]')).toHaveCount(files.length);
 }
 
+/** Tokens and cost of one model's answers, added up; an unknown cost stays unknown, never zero. */
+type Spend = { tokensIn: number; tokensOut: number; costUsd: number | null };
+const addSpend = (bucket: Spend, spent: Spend): void => {
+  bucket.tokensIn += spent.tokensIn;
+  bucket.tokensOut += spent.tokensOut;
+  bucket.costUsd = bucket.costUsd === null || spent.costUsd === null ? null : bucket.costUsd + spent.costUsd;
+};
+
 interface Talked {
   turns: ScenarioTurn[];
   endedBy: EndedBy;
-  owner: { tokensIn: number; tokensOut: number; costUsd: number | null };
+  owner: Spend;
   error: string | null;
 }
 
@@ -182,9 +194,7 @@ async function conversation(page: Page, scenario: Scenario, files: AttachedFile[
     } catch (error) {
       return { ...talked, endedBy: 'error', error: redact((error as Error).message, SECRETS) };
     }
-    talked.owner.tokensIn += reply.tokensIn;
-    talked.owner.tokensOut += reply.tokensOut;
-    talked.owner.costUsd = talked.owner.costUsd === null || reply.costUsd === null ? null : talked.owner.costUsd + reply.costUsd;
+    addSpend(talked.owner, reply);
     if (reply.end) return { ...talked, endedBy: reply.end };
     message = reply.say ?? '';
   }
@@ -206,9 +216,27 @@ async function asked(browser: Browser, scenario: Scenario, files: AttachedFile[]
     const wallMs = Date.now() - started;
     await capture(page, `qa/${RUN}/${scenario.id}`).catch(() => undefined);
     const checks = checksOf(scenario, before);
-    const turns = talked.turns.map((turn, index) => (index === talked.turns.length - 1 && talked.error ? { ...turn, errors: [...turn.errors, talked.error] } : turn));
+    // The same owner model classifies the opening when the assistant did not write; its spend is the owner's.
+    const opening = openingToClassify(talked.turns, firstMove(talked.turns));
+    let moveKind: MoveKind | null = null;
+    let moveError: string | null = null;
+    if (opening) {
+      try {
+        const classified = await classifyMove(deps, opening.owner, opening.assistant);
+        moveKind = classified.kind;
+        addSpend(talked.owner, classified);
+      } catch (error) {
+        moveError = redact((error as Error).message, SECRETS);
+      }
+    }
+    const turns = talked.turns.map((turn, index) => {
+      const errors = [...turn.errors];
+      if (index === 0 && moveError) errors.push(`first move: ${moveError}`);
+      if (index === talked.turns.length - 1 && talked.error) errors.push(talked.error);
+      return errors.length === turn.errors.length ? turn : { ...turn, errors };
+    });
     const score = scoreScenario(scenario, checks, turns);
-    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage: parseUsage(saasSql(USAGE_SQL)), owner: talked.owner };
+    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage: parseUsage(saasSql(USAGE_SQL)), owner: talked.owner, moveKind };
   } finally {
     // The scenario is measured by now: a context that cannot save its trace says so and loses nothing.
     await context.close().catch((error: Error) => console.warn(`${scenario.id}: the browser context did not close: ${error.message}`));
