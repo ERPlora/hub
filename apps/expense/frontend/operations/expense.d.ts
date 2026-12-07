@@ -30,6 +30,8 @@ export interface ExpenseRow {
   registry_number: number | null;
   reading_failure: ReadingFailure;
   possible_duplicate: boolean;
+  /** Read without a failure and no invoice datum found in the document: the server decides. */
+  no_data: boolean;
   file_name: string;
   created_at: string;
   updated_at: string;
@@ -63,6 +65,7 @@ export interface ExpenseListInput {
   supplier_id?: string;
   date_from?: string;
   date_to?: string;
+  no_data?: boolean;
   sort?: ExpenseSort;
   dir?: 'asc' | 'desc';
 }

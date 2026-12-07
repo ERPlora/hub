@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
-import { balance, expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
+import { expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
 import { ACCOUNTANT, errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
 async function setup(options: { path?: string; session?: typeof ACCOUNTANT } = {}) {
-  const mounted = await mountExpense(ExpenseList, { path: options.path ?? '/expense', session: options.session });
+  const mounted = await mountExpense(ExpenseList, { path: options.path ?? '/expense/expenses', session: options.session });
   await mounted.live();
   const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
   const props = () => table().props() as Record<string, unknown>;
@@ -20,18 +20,16 @@ async function setup(options: { path?: string; session?: typeof ACCOUNTANT } = {
 
 async function showRows(mounted: Awaited<ReturnType<typeof setup>>, rows = [expenseRow()]): Promise<void> {
   await mounted.result('expense.expense.list', expensePage({ rows }), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
-  await mounted.result('expense.expense.list', expensePage({ rows: [], total: 1 }), { status: 'to_review' });
-  await mounted.result('expense.balance.summary', balance());
   await flush();
 }
 
 describe('ExpenseList', () => {
-  it('follows a server-side paginated table and shows the review and balance summaries', async () => {
+  it('follows a server-side paginated table, with no figures above it', async () => {
     const s = await setup();
-    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toEqual([{ date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('December 2026');
-    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', limit: 1, offset: 0 });
-    expect(s.params('expense.balance.summary')).toEqual([{ period: 'this_month' }]);
+    expect(s.params('expense.balance.summary')).toEqual([]);
+    expect(s.wrapper.find('[data-testid="expense-stats"]').exists()).toBe(false);
     expect(s.props()).toMatchObject({ serverSide: true, searchable: true, rowClickable: true, pageSize: 50 });
     expect(s.prop<{ key: string }[]>('filterFields').map((field) => field.key)).not.toContain('issue_date');
     expect(s.prop('loading')).toBe(true);
@@ -77,16 +75,17 @@ describe('ExpenseList', () => {
   });
 
   it('filters on the server from the address and resets the page', async () => {
-    const s = await setup({ path: '/expense?status=to_review' });
+    const s = await setup({ path: '/expense/expenses?status=to_review' });
     expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     s.table().vm.$emit('filtersChange', { status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
     await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses');
     expect(s.router.currentRoute.value.query).toMatchObject({ status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
     expect(s.params('expense.expense.list')).toContainEqual({ status: 'confirmed', paid: false, kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
 
   it('moves the selected period and filters the list by issue date', async () => {
-    const s = await setup({ path: '/expense?period=2026-Q2&date_from=2026-04-01&date_to=2026-06-30' });
+    const s = await setup({ path: '/expense/expenses?period=2026-Q2&date_from=2026-04-01&date_to=2026-06-30' });
     expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('Q2 2026');
     expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-04-01', date_to: '2026-06-30', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     await s.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
@@ -131,18 +130,18 @@ describe('ExpenseList', () => {
     const s = await setup();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
     expect(s.wrapper.getComponent(EmptyState).props()).toMatchObject({ heading: 'No expenses in this period', message: 'Upload a PDF or image, or take a photo.' });
-    await s.router.replace('/expense?period=all');
+    await s.router.replace('/expense/expenses?period=all');
     await s.reopen();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { limit: 50, offset: 0 });
     expect(s.wrapper.getComponent(EmptyState).props('heading')).toBe('No expenses yet');
-    await s.router.replace('/expense?status=to_review&period=all');
+    await s.router.replace('/expense/expenses?status=to_review&period=all');
     await s.reopen();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review', limit: 50, offset: 0 });
     expect(s.wrapper.getComponent(EmptyState).props('heading')).toBe('No results');
   });
 
   it('lists every date when all dates are chosen and goes back to a period from the picker', async () => {
-    const s = await setup({ path: '/expense?status=to_review&period=all' });
+    const s = await setup({ path: '/expense/expenses?status=to_review&period=all' });
     expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     expect(s.wrapper.find('[data-testid="expense-period-current"]').exists()).toBe(false);
     await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'month' } });
@@ -154,13 +153,32 @@ describe('ExpenseList', () => {
   });
 
   it('shows every date before uploading so the new documents stay in sight', async () => {
-    const s = await setup({ path: '/expense?status=confirmed' });
+    const s = await setup({ path: '/expense/expenses?status=confirmed' });
     s.answer(200, { expense: expenseDetail({ status: 'reading', issue_date: null }), existing: false });
     s.wrapper.getComponent(ExpenseUpload).vm.$emit('files', [new File(['%PDF-1.4'], 'old.pdf')]);
     await flush();
     expect(s.router.currentRoute.value.query).toEqual({ period: 'all' });
     expect(s.params('expense.expense.list')).toContainEqual({ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/upload' }));
+  });
+
+  it('marks a read document with no invoice data and lists those alone, from the address', async () => {
+    const s = await setup({ path: '/expense/expenses?no_data=true&period=all' });
+    expect(s.params('expense.expense.list')).toEqual([{ no_data: true, sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+    expect(s.prop('filters')).toEqual({ no_data: 'true' });
+    expect(s.prop<{ key: string; type: string }[]>('filterFields').find((field) => field.key === 'no_data')).toMatchObject({ type: 'boolean', label: 'No invoice data' });
+    await s.result('expense.expense.list', expensePage({ rows: [expenseRow({ no_data: true }), expenseRow({ id: 'e2' })] }), { no_data: true, sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+    await flush();
+    const pills = s.wrapper.findAllComponents(StatusPill).map((pill) => [pill.props('label'), pill.props('tone'), pill.props('icon')]);
+    expect(pills.filter(([label]) => label === 'No invoice data')).toEqual([['No invoice data', 'warning', 'ion:warning-outline']]);
+  });
+
+  it('puts the no invoice data filter in the address with the others', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { no_data: 'true' });
+    await flush();
+    expect(s.router.currentRoute.value.query).toMatchObject({ no_data: 'true' });
+    expect(s.params('expense.expense.list')).toContainEqual({ no_data: true, date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
 
   it('shows a load failure with its reason and retries the live query', async () => {
