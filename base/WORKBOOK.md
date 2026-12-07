@@ -1614,8 +1614,8 @@ Pasos:
   1. Abre la pestaña «Registros»: el título es «Registro de eventos».
   2. Ve los 50 últimos sucesos entre las apps del negocio, el más reciente primero, con «Hora», «Nivel»
      («Información», «Aviso» o «Error», en una pastilla) y «Evento»: qué pasó, en su idioma («Se cobra una venta»), la
-     app que lo anotó, qué ha pasado con él (entregado, esperando, en «Eventos caídos»…) y, debajo y pequeño, su nombre
-     interno para quien tenga que buscarlo. Nunca lo que llevaba dentro.
+     app que lo anotó («ERPlora» cuando lo anotó el propio Hub), qué ha pasado con él (entregado, esperando, en «Eventos
+     caídos»…) y, debajo y pequeño, su nombre interno para quien tenga que buscarlo. Nunca lo que llevaba dentro.
   3. Busca con «Buscar evento…» (por lo que pasó o por su nombre interno), filtra por nivel y va de 20 en 20. En el
      móvil, cada suceso es una tarjeta encabezada por su hora.
   4. El registro se pone al día solo cuando un aviso cae, se reenvía o se descarta; lo demás, al volver a abrir la
@@ -1636,9 +1636,10 @@ Pasos:
      reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
   3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
      debajo y pequeño, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de «Ventas / TPV» para
-     «Facturación»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar». El asistente lo nombra
-     igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar todos». Si la app a la
-     que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin «Reenviar».
+     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
+     El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar
+     todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin
+     «Reenviar».
   4. Salen los 100 más recientes; con más, la pantalla dice cuántos se ven de cuántos.
   5. La lista y la campana se ponen al día solas cuando un aviso cae, se reenvía o se descarta, y también cuando la
      app a la que iba hace por otro camino lo que pedía: si Facturación emite con «Emitir ahora» el documento de una
@@ -3007,8 +3008,9 @@ Pasos:
   3. La copia de un negocio no la lee el asistente: si la persona le pide cargarla, el asistente la carga con su
      tarjeta, como Importar (BASE-F31, BASE-F97). Cualquier adjunto, también una foto o un PDF, lo guarda en Archivos
      si se le pide: lo sube a la carpeta con su tarjeta, que lo dice por su nombre, y en la carpeta queda el mismo
-     archivo, como con «Subir archivo» (BASE-F73). Si la página se recargó antes de decir «sí», no carga ni guarda
-     nada y pide adjuntarlo otra vez.
+     archivo, como con «Subir archivo» (BASE-F73). También lo adjunta a un correo que escribe desde la Bandeja de
+     correo, con la tarjeta del correo, que lo nombra entre los adjuntos (EMAIL_INBOX-F19). Si la página se recargó
+     antes de decir «sí», no carga, ni guarda, ni adjunta nada y pide adjuntarlo otra vez.
   4. Para dictar, pulsa «Dictar por voz» (solo sale si el dispositivo puede grabar). El navegador (en la app
      instalada, el dispositivo) pide permiso para el micrófono; mientras lo pide, otra pulsación no abre una segunda
      grabación. Mientras graba, el botón se pone rojo y se llama «Detener la grabación»; a los dos minutos para solo.
@@ -3018,20 +3020,21 @@ Pasos:
 Entra: los archivos (8 MB cada uno; la copia de un negocio, 20 MB como en Importar; y 20 MB entre todos los de una
 pregunta) o la grabación.
 Sale: el archivo viaja con la pregunta a erplora.com, que lo lee; la copia de un negocio se queda en el negocio:
-erplora.com solo recibe su nombre. Lo que se carga o se guarda en Archivos es el archivo que adjuntó la persona, tal
-cual. La grabación pasa por el negocio a la transcripción de erplora.com. El navegador
+erplora.com solo recibe su nombre. Lo que se carga, se guarda en Archivos o va adjunto a un correo es el archivo que
+adjuntó la persona, tal cual. La grabación pasa por el negocio a la transcripción de erplora.com. El navegador
 nunca habla directamente con erplora.com.
 Si falla: en una línea sobre el cuadro, y el archivo no se adjunta: «menu.pdf es demasiado grande: 8 MB como mucho
 por archivo.», «No se pudo leer el fichero: el fichero pasa de 20 MB.» (la copia de un negocio, como Importar), «Los
 archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjuntar: imágenes, PDF, Word, Excel, texto
-o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga ni se guarda: «No hay ningún
-archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el micrófono denegado, «El acceso al
-micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app instalada (Android o Windows), donde
-no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para dictar.»; una
+o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
+se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
+micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.» y, en la app
+instalada (Android o Windows), donde no hay navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes
+del dispositivo para dictar.»; una
 grabación demasiado larga, «La grabación es demasiado larga: dicta un mensaje más corto.»; sin voz, «No se ha oído
 nada. Inténtalo de nuevo más cerca del micrófono.»; y si no se puede transcribir, «No se ha podido transcribir el
 audio. Inténtalo de nuevo.».
-Implicados: BASE-F73, BASE-F93, BASE-F97
+Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
 Estado: hecho

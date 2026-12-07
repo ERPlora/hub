@@ -70,12 +70,14 @@ export async function openManualInvoice(page: Page): Promise<Locator> {
 }
 
 /** Deletes the quotes `made` selects (`select id from invoice_quote where …`) with what points at them: their emails, their
- *  links with their invoices and their rows. Before `cleanInvoices()`, which deletes the invoices. */
+ *  links with their invoices, what each invoice took of their rows and their rows. Before `cleanInvoices()`, which deletes
+ *  the invoices. */
 export function deleteQuotes(made: string): void {
   psql(
     [
       `delete from invoice_invoiceemail where quote_id in (${made})`,
       `delete from invoice_quote_invoices where quote_id in (${made})`,
+      `delete from invoice_quotelineinvoicing where line_id in (select id from invoice_quoteline where quote_id in (${made}))`,
       `delete from invoice_quoteline where quote_id in (${made})`,
       `delete from invoice_quote where id in (${made})`,
     ].join('; '),

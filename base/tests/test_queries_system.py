@@ -184,6 +184,21 @@ def test_an_event_of_an_app_that_is_gone_keeps_its_label():
     )
 
 
+def test_what_the_hub_itself_records_is_said_by_erplora_in_the_log_and_in_failed_events():
+    """Base is the part of the Hub that is no app: whoever runs the business never turned on an app called «Base»."""
+    delivery(event(name="base.device.renamed"), app="flow")
+
+    [entry] = run("base.event.list", ADMIN, language="es")["entries"]
+    [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
+
+    assert (entry["app"], entry["app_name"]) == ("base", "ERPlora")
+    assert (item["source_app"], item["source_app_name"], item["target_app_name"]) == (
+        "base",
+        "ERPlora",
+        "Automatizaciones",
+    )
+
+
 # ── base.failed_event.list: what the relay gave up on ──────────────────────────────────────────────────────
 
 

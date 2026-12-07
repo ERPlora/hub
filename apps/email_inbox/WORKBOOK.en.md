@@ -588,7 +588,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:4dbc6330cc51 -->
+<!-- from WORKBOOK.md sha256:8ced970aba23 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -600,13 +600,17 @@ Steps:
 2. It searches, filters, sorts and summarises over the accounts you have access to, with what your role lets you see.
 3. To answer or write, it drafts the email and shows it whole in its confirmation card: from which account, to whom,
    the subject, the text and the attachments. You send it when you confirm; if you ask for changes, it shows it again.
+   A file you hand it in the conversation (a photo, a PDF) goes attached if you ask ("send this quote to
+   pedidos@proveedor.es"), and the card names it among the attachments.
 4. It also assigns, changes the status, leaves notes and moves conversations, always with its card before doing
    anything.
-In: what the person asks, with their accounts and permissions.
-Out: the same as on the screen: the same operations and the same notices.
+In: what the person asks, with their accounts and permissions, and the files they hand it in the conversation.
+Out: the same as on the screen: the same operations and the same notices. What goes attached is the file the person
+handed it, as it is.
 If it fails: what the person cannot see does not come out, and what they cannot do is told to them. The assistant never
-sends an email without the person's confirmation.
-Involved: BASE-F97
+sends an email without the person's confirmation. A file no longer in the conversation (the page was reloaded) is not
+attached: the assistant asks for it to be attached again.
+Involved: BASE-F94, BASE-F97
 
 ### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
 <!-- from WORKBOOK.md sha256:26f7108b201a -->
