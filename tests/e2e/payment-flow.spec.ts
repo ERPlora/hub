@@ -65,7 +65,7 @@ async function threeShots(page: Page, key: string, target: () => Locator): Promi
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
-/** A row (or, on a phone, a card) of a payment list by its id. */
+/** A row of a payment list by its id. */
 const rowOf = (page: Page, table: string, id: string): Locator =>
   shown(page).locator(`[data-testid=${table}-row][data-id="${id}"]`).first();
 
