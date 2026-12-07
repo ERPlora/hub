@@ -356,7 +356,9 @@ Actor: empleado (las suyas), responsable, asistente
 Pantalla: Agenda
 Pasos:
 1. Pulsa **Editar** (o toca la cita en «Por profesional»): se abre «Editar la cita», con las horas libres del
-   profesional ese día (la de la propia cita cuenta como libre).
+   profesional ese día (la de la propia cita cuenta como libre). Arriba, el nombre de la clienta abre su ficha
+   en Clientes (quien puede ver clientes); si tiene alergias apuntadas, el panel las avisa a la vista para que
+   el equipo las lea antes de empezar.
 2. Cambia Día, Hora, «Duración (min)», Servicios o Profesional y pulsa **Guardar cambios**. Si la cita es de una
    serie, elige **Solo esta cita** o **Esta y todas las siguientes**. Desde el
    mostrador se puede llevar a una hora ya pasada (para apuntar lo que ya ocurrió). Una cita reservada con otra
@@ -374,7 +376,7 @@ Si falla: el motivo en el panel y en un aviso; un bloque arrastrado vuelve a su 
 curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Un empleado solo mueve
 las suyas; una automatización a la que se permite moverlas, las de cualquier profesional, con las reglas de
 la clienta.
-Implicados: SERVICE-F33, STAFF-F16, SCHEDULE-F11
+Implicados: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancelar una cita desde la agenda
 Estado: hecho

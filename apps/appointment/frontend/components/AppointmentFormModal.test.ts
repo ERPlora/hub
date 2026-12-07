@@ -338,6 +338,13 @@ describe('AppointmentFormModal: Edit appointment', () => {
     ]);
   });
 
+  it("the booked customer's name opens her card", async () => {
+    const s = await setup({ appointment: BOOKED });
+    const link = s.inDoc('appointment-customer-card-link');
+    expect(link?.getAttribute('href')).toBe('/customer/customers/c9');
+    expect(link?.textContent).toContain('Lucía Pérez');
+  });
+
   it('notes with text come open; «Use the sum» shows for a length booked off the sum and sends the sum', async () => {
     const s = await setup({ appointment: { ...BOOKED, internal_notes: 'Warm water', duration_minutes: 50 } });
     expect(s.field('internal_notes').value).toBe('Warm water');

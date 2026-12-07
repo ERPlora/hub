@@ -926,7 +926,7 @@ fecha de la prueba.», cada uno debajo de su campo: se quita en cuanto se corrig
 siguiente intento también se rechaza; lo que no es de un campo sale en el bloque y se queda hasta el siguiente
 intento. «Este cliente ya no está disponible.» si la ficha ya no está. Quien no gestiona
 fichas ve el bloque sin botones.
-Implicados: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41
+Implicados: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
 ### CUSTOMER-F33 Recuperar una ficha eliminada
 Estado: hecho

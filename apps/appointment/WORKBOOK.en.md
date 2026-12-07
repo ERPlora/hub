@@ -375,13 +375,15 @@ written.
 Involved: none
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:a708ba94619a -->
+<!-- from WORKBOOK.md sha256:8969bc420ed7 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
 Steps:
 1. Tap **Edit** (or tap the appointment in "By professional"): "Edit appointment" opens, with the professional's
-   free times that day (the appointment's own time counts as free).
+   free times that day (the appointment's own time counts as free). At the top, the customer's name opens her
+   card in Customers (whoever may view customers); if she has allergies noted, the panel warns them in view so
+   the team reads them before starting.
 2. Change Day, Time, "Duration (min)", Services or Professional and tap **Save changes**. If the appointment belongs
    to a series, choose **This appointment only** or **This and all following appointments**.
    From the front desk it can be taken to a time already past (to note down what
@@ -400,7 +402,7 @@ If it fails: the reason in the panel and in a notice; a dragged block goes back 
 appointment in progress, completed, cancelled or no-show does not move (**Edit** is greyed out). An employee
 only moves their own; an automation allowed to move them, those of any professional, by the customer's
 rules.
-Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11
+Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancel an appointment from the agenda
 <!-- from WORKBOOK.md sha256:7946011d011d -->
