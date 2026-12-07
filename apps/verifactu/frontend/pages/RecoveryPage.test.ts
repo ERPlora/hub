@@ -12,7 +12,7 @@ import type { Component } from 'vue';
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { click, EMPLOYEE, flush, ionValue, MANAGER, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
-import type { ChainStatusOut } from '../operations';
+import type { ChainStatusOut } from '../operations/chains';
 import type { ConfigOut } from '../operations-config';
 import RecoveryPage from './RecoveryPage.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';

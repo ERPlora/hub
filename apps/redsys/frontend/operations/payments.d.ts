@@ -22,6 +22,8 @@ export interface PaymentListIn {
   /** 1 to 100; 50 when not sent. */
   limit?: number;
   offset?: number;
+  sort?: 'created_at' | 'title' | 'amount' | 'order_number' | 'status';
+  dir?: 'asc' | 'desc';
 }
 
 export interface PaymentRefIn {

@@ -8,7 +8,8 @@ it, the first that fits deciding; several → 409 ``demo.item_ambiguous`` with t
 
 from uuid import UUID
 
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, F, Q, QuerySet
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
@@ -17,6 +18,9 @@ from live.operations import operation
 from apps.demo.models import Item, ItemLine
 from apps.demo.schemas import ItemCountOut, ItemDetailOut, ItemListIn, ItemPage, ItemRefIn, ItemStatsIn, ItemStatsOut
 from base.text_search import contains_text
+
+#: What each sortable column of the list orders by: a name in any case, as people read it.
+ITEM_ORDER = {"name": Lower("name"), "status": F("status"), "line_count": F("line_count"), "updated_at": F("updated_at")}
 
 ITEM_NOT_FOUND = _("This item no longer exists.")
 NO_ITEM_CALLED = _("No item is called “%(said)s”.")
@@ -48,13 +52,15 @@ MAX_CANDIDATES = 5
     },
 )
 def list_items(ctx: OperationContext, params: ItemListIn) -> dict:
-    """Most recently changed first, ``id`` as the tie-break so that pages never overlap."""
+    """Most recently changed first unless another column is asked, ``id`` as the tie-break so that pages never
+    overlap."""
     items = Item.objects.all()
     if params.search:
         items = items.filter(contains_text(params.search, "name"))
     if params.status:
         items = items.filter(status=params.status)
-    rows = items.annotate(line_count=Count("lines")).order_by("-updated_at", "id")
+    column = ITEM_ORDER[params.sort]
+    rows = items.annotate(line_count=Count("lines")).order_by(column.desc() if params.dir == "desc" else column.asc(), "id")
     return {
         "rows": list(rows[params.offset : params.offset + params.limit]),
         "total": items.count(),

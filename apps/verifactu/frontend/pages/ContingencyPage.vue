@@ -17,7 +17,7 @@ import { useLocale, useT } from '../composables/useT';
 import { answerCounts } from '../lib/format';
 import { statusTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
-import type { QueueRowOut } from '../operations';
+import type { QueueRowOut } from '../operations/contingency';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('verifactu');

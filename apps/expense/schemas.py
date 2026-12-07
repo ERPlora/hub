@@ -72,6 +72,10 @@ class ExpenseListIn(PageIn):
     supplier_id: UUID | None = Field(None, title=T_SUPPLIER, json_schema_extra=A_SUPPLIER)
     date_from: dt.date | None = Field(None, description="Issued on or after this day.")
     date_to: dt.date | None = Field(None, description="Issued on or before this day.")
+    sort: Literal["created_at", "supplier_name", "number", "issue_date", "total", "status", "paid"] = Field(
+        "created_at", description="Column to sort by; created_at is when it arrived."
+    )
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
 
 
 class TaxLineIn(Schema):
@@ -211,6 +215,8 @@ class SupplierRefIn(Schema):
 
 class SupplierListIn(PageIn):
     search: str | None = Field(None, max_length=120, description="A piece of the name or the tax ID.")
+    sort: Literal["name", "tax_id", "expense_count"] = Field("name", description="Column to sort by.")
+    dir: Literal["asc", "desc"] = Field("asc", description="Sort direction.")
 
 
 class SupplierPatchIn(SupplierRefIn):

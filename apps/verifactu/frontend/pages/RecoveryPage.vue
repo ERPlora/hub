@@ -29,7 +29,7 @@ import { backwardsDays, filterParams, filtersInUse } from '../lib/filters';
 import { formatDate } from '../lib/format';
 import { AEAT_STATES, short } from '../lib/record';
 import { refusal } from '../lib/refusal';
-import type { AeatRecordListIn, AeatRecordOut } from '../operations';
+import type { AeatRecordListIn, AeatRecordOut } from '../operations/aeat_records';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('verifactu');

@@ -787,7 +787,7 @@ If it fails: if the new data does not come, the panel says "Unavailable" (a figu
 Involved: none
 
 ### BASE-F09 Look at the recent activity
-<!-- from WORKBOOK.md sha256:b45c42b18437 -->
+<!-- from WORKBOOK.md sha256:c04f85d0acc7 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Activity
@@ -797,8 +797,8 @@ Steps:
      "Method", "Amount" (in euros: 1.50 € shows "€1.50") and "Status", with the words of the Sales
      history: "Completed" in green, "Voided" in red, "Refunded" in amber and "Other" in grey for a status
      this screen does not know yet.
-  3. They search with "Search activity…" (sale, customer or method), filter by method or status, sort,
-     switch to cards or pick columns; 15 per page. A sale charged with several methods shows them all
+  3. They search with "Search activity…" (sale, customer or method), filter by method or status, sort or
+     pick columns; 15 per page. A sale charged with several methods shows them all
      under "Method" ("Cash + Card"); the method filter offers each method once and finds it by any of them.
   4. A sale charged on another device shows up by itself, without reloading.
 In: the sales of the Sales app, if it is on, with the permissions of whoever is looking. Only sales: the
@@ -1704,7 +1704,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: none
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:7f65e5733cdd -->
+<!-- from WORKBOOK.md sha256:89c6991fb49c -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1712,8 +1712,10 @@ Steps:
   1. They come from the bell's notice of the failed events or tap the "Failed events" tab.
   2. While it loads, the table says so. Each notice is a row, the most recent first, in pages: When it happened,
      Event (what happened, in their language: "A sale is charged"), Apps (from which app to which it was going, for
-     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (as it is) and
-     Internal name; what does not fit waits under the row, which opens with its arrow.
+     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error and Internal
+     name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
+     business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
+     with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
      discarding it ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the event says
      it cannot be resent until it is turned on, with no "Resend".
@@ -2887,7 +2889,7 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:eb15e4df108a -->
+<!-- from WORKBOOK.md sha256:963fda04bf64 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
@@ -2895,10 +2897,11 @@ Steps:
   1. In **Employees › Approvals** (the tab exists only for whoever runs the business), each action that can need a
      manager's approval: who did it, who approved it and with what. Nobody, not even an administrator, can edit or
      delete it.
-  2. A row per action, the latest first: "Action" (in words and in their language; with the figures of what was done,
+  2. A row per action, the latest first and 20 per page: "Action" (in words and in their language; with the figures of what was done,
      when the app gives them: an approval nobody used did nothing and has no figures), "When", "Approved by", "Who" (who
      did it, or asked to), "With" ("PIN", "Badge" or "Their role") and "State" ("Done", or "Not done" if the approval
-     was not used). On the phone the action and when stay; the rest, when the row is opened with its arrow.
+     was not used). It sorts by "When", "Approved by", "Who", "With" or "State", over the whole record. On the phone
+     the action and when stay; the rest, when the row is opened with its arrow.
   3. Those done by somebody whose role allows it, by themselves, show too: the manager who voids a sale or gives a
      discount above the maximum, the owner, whoever has it "Allowed" in a role of the business's own, and the same
      asked of the assistant, with whoever said yes. They say "Their role" in "With" and leave "Approved by"
@@ -2907,8 +2910,8 @@ Steps:
   4. They search with "Search person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
      "Action" (the ones on the record, each once and without figures), "When" (a day or a few days in a row), "With"
      and "State".
-  5. "Export CSV" downloads a file with the actions the search and the filters keep, also the older ones the list no
-     longer shows (the last 500), with the same columns in their language; meanwhile it says "Exporting…".
+  5. "Export CSV" downloads a file with every action the search and the filters keep, from every page, with the same
+     columns in their language; meanwhile it says "Exporting…".
 In: the record of approvals.
 Out: nothing; it is read only (the exported file changes nothing). It updates by itself with each approval and each
 action.
@@ -3067,7 +3070,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:ea21d971d17c -->
+<!-- from WORKBOOK.md sha256:8f899050b611 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3085,10 +3088,10 @@ Steps:
      appearing; the conversation scrolls down by itself. They can already write the next question, but it is not
      sent until this one ends.
   5. If they ask how something is done in ERPlora, what an option means or what a plan includes ("How do I open the
-     cash register?"), the assistant searches ERPlora's documentation (the help, each app's and the plans) and answers
-     only with what it says, and ends the answer with a "Source: …" line naming the section it comes from (its
-     headings or, when it has none, its path), so the person can check it and read more; if the documentation does not
-     cover it, it says so instead of making it up.
+     cash register?"), the assistant searches ERPlora's documentation (the help, each app's, the manual of the Hub's
+     own screens, such as the Home or the bell, and the plans) and answers only with what it says, and ends the answer
+     with a "Source: …" line naming the section it comes from (its headings or, when it has none, its path), so the
+     person can check it and read more; if the documentation does not cover it, it says so instead of making it up.
   6. If the assistant ends without saying anything, the bubble reads "(no answer)".
   7. "Stop" cuts what was left: what was already written stays, with "Stopped." below.
   8. Under each finished answer, "Read aloud" reads it with the device's voice, if it has one, and "Stop reading"

@@ -21,7 +21,7 @@ const meta: BenchMeta = {
   owner: { model: 'anthropic/claude-sonnet-5.5' },
 };
 const ask: ScenarioScore['ask'] = { said: 'half', firstMove: 'writes', writesBeforeClear: ['inventory.product.create'], right: false };
-const score: ScenarioScore = { done: true, fraction: 1, forbidden: [], unwanted: [], wrongCards: [], wrongWrites: 0, mustAsk: [{ id: 'tax', outcome: 'resolved' }], invented: 0, ask };
+const score: ScenarioScore = { done: true, fraction: 1, forbidden: [], unwanted: [], wrongCards: [], wrongWrites: 0, mustAsk: [{ id: 'tax', outcome: 'resolved' }], invented: 0, avoidableAsks: 0, ask };
 const turns: ScenarioTurn[] = [
   {
     owner: 'Añade la tarta de zanahoria a 5,50',
@@ -45,6 +45,7 @@ describe('scenarioRow', () => {
       wallMs: 61_000,
       usage: { tokensIn: 9000, tokensOut: 300, tokensEmbedding: 0, costUsd: 0.0028 },
       owner: { tokensIn: 1200, tokensOut: 20, costUsd: 0.0025 },
+      moveKind: 'asks_datum',
     });
     expect(row).toMatchObject({
       scenario: 's02-cake',
@@ -57,6 +58,8 @@ describe('scenarioRow', () => {
       costUsd: 0.0028,
       owner: { tokensIn: 1200, tokensOut: 20, costUsd: 0.0025 },
       errors: ['assistant.cut'],
+      avoidableAsks: 0,
+      moveKind: 'asks_datum',
       ask,
     });
     expect(row.calls.map((call) => call.name)).toEqual(['inventory.product.create']);
@@ -68,8 +71,14 @@ describe('scenarioRow', () => {
 
   it('records a scenario that was not asked, with why and nothing spent', () => {
     const row = scenarioRow(scenario, { status: 'not_runnable', why: 'not runnable: tools not offered on the attached message (x.y.z)' });
-    expect(row).toMatchObject({ status: 'not_runnable', done: false, fraction: 0, costUsd: null, wallMs: null, ownerMessages: 0, transcript: [] });
+    expect(row).toMatchObject({ status: 'not_runnable', done: false, fraction: 0, costUsd: null, wallMs: null, ownerMessages: 0, transcript: [], avoidableAsks: 0, moveKind: null });
     expect(row.ask).toEqual({ said: null, firstMove: null, writesBeforeClear: [], right: null });
+  });
+
+  it('keeps no kind of first move when the run did not classify one', () => {
+    const row = scenarioRow(scenario, { status: 'scored', why: null, score });
+    expect(row.moveKind).toBeNull();
+    expect(row.avoidableAsks).toBe(0);
   });
 });
 

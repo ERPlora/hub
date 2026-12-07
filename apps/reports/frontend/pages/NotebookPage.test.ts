@@ -1,17 +1,21 @@
-import { AssistantMarkdown, EmptyState } from '@erplora/ui/components';
+import { type AssistantPageTool, AssistantMarkdown, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { reactive } from 'vue';
+import { reactive, toValue } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { business } from '../../../../base/frontend/__tests__/business';
 import { widget } from '../../../../base/frontend/__tests__/home-fixtures';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
-import { flush, ionValue, mountReports } from '../__tests__/mount-reports';
+import { type Answers, flush, ionValue, mountReports } from '../__tests__/mount-reports';
 import { block, report } from '../__tests__/fixtures';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
 import NotebookPage from './NotebookPage.vue';
+
+const PLAIN_CALL = { call_id: 'c1', continuation: null };
+const RUN_TOOLS = { tools: [{ name: 'run_block', description: 'Run', parameters: { type: 'object' } }] };
+const offered = () => toValue(caught.source as never) as readonly AssistantPageTool[];
 
 interface FakeAssistantState {
   busy: boolean;
@@ -32,7 +36,11 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
   ...((await importOriginal()) as object),
   useAssistant: () => ({ state: mocks.state, ask: mocks.ask, retry: mocks.retry }),
   useConfirm: () => ({ confirm: mocks.confirm }),
+  useAssistantPageTools: (tools: unknown) => {
+    caught.source = tools;
+  },
 }));
+const caught = vi.hoisted(() => ({ source: [] as unknown }));
 vi.mock('../lib/exports', async (importOriginal) => ({
   ...((await importOriginal()) as object),
   saveReportExport: mocks.saveExport,
@@ -50,7 +58,23 @@ afterEach(() => vi.unstubAllGlobals());
 
 const board = () => JSON.parse(localStorage.getItem('dashboard-hub') ?? 'null') as string[] | null;
 
-async function setup(saved = report()) {
+/** The assistant's turn and the calculation of `answer` each wait until their gate is called. */
+function holdTurn(m: Awaited<ReturnType<typeof mountReports>>, answer: ReturnType<typeof block>) {
+  const gates = { decide: () => {}, calculate: () => {} };
+  mocks.ask.mockImplementationOnce(async () => {
+    mocks.state.busy = true;
+    await new Promise<void>((resolve) => (gates.decide = resolve));
+  });
+  m.answerBy({
+    '/api/reports/blocks/run': async () => {
+      await new Promise<void>((resolve) => (gates.calculate = resolve));
+      return Response.json(answer);
+    },
+  });
+  return gates;
+}
+
+async function setup(saved = report(), answers: Answers = {}) {
   const m = await mountReports(NotebookPage, {
     props: { id: 'r1' },
     stubs: {
@@ -61,6 +85,7 @@ async function setup(saved = report()) {
       '/api/reports/reports/detail': [200, saved],
       '/api/reports/blocks/recalculate': [200, block()],
       '/api/reports/tools': [200, { tools: [] }],
+      ...answers,
     },
   });
   const stream = await m.live();
@@ -165,19 +190,50 @@ describe('NotebookPage', () => {
     expect(said()).toEqual([asked]);
   });
 
-  it('shows a calculating block while its assistant turn is running', async () => {
-    const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
-    let finish: () => void = () => {};
-    mocks.ask.mockImplementationOnce(() => {
-      mocks.state.busy = true;
-      return new Promise<void>((resolve) => (finish = resolve));
-    });
+  it('shows the steps of a block only once its calculation has started; until then, the wait of the assistant', async () => {
+    const m = await setup({ ...report(), saved: false, title: '', blocks: [] }, { '/api/reports/tools': [200, RUN_TOOLS] });
+    const gates = holdTurn(m, block('b2'));
+    const seen = () => [m.find('notebook-pending').exists(), m.find('notebook-writing').exists(), m.find('notebook-empty').exists()];
+
     await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
+    expect(seen(), 'while the assistant decides').toEqual([false, true, false]);
+    expect(m.find('notebook-writing').attributes('role')).toBe('status');
+
+    const calculation = offered()[0].run({ request: 'How much did I sell this month?', sources: [] }, new AbortController().signal, PLAIN_CALL);
+    await flush();
     expect(m.find('notebook-pending').text()).toContain('Looking up your data…');
-    finish();
+    expect(seen(), 'while the block is calculated').toEqual([true, false, false]);
+
+    gates.calculate();
+    await calculation;
+    expect(m.find('notebook-pending').exists()).toBe(false);
+    expect(m.find('notebook-writing').exists(), 'the wait does not come back while the assistant finishes answering').toBe(false);
+    gates.decide();
     mocks.state.busy = false;
     await flush();
-    expect(m.find('notebook-pending').exists()).toBe(false);
+    expect(m.wrapper.find('[data-block-id="b2"]').exists()).toBe(true);
+    expect(seen()).toEqual([false, false, false]);
+  });
+
+  it('a change keeps its block as it was, with the wait of the assistant, until its calculation starts', async () => {
+    const m = await setup(report(), { '/api/reports/tools': [200, RUN_TOOLS] });
+    const gates = holdTurn(m, { ...block('b1'), request: 'Sales this month by week' });
+    const changed = () => m.wrapper.find('[data-block-id="b1"]');
+    m.wrapper.findAllComponents(ReportBlock)[0].vm.$emit('change', { block: block('b1'), request: 'By week' });
+    await flush();
+    expect([changed().find('[data-testid="block-calculating"]').exists(), m.find('notebook-writing').exists()]).toEqual([false, true]);
+
+    const calculation = offered()[0].run({ request: 'By week', sources: [] }, new AbortController().signal, PLAIN_CALL);
+    await flush();
+    expect([changed().find('[data-testid="block-calculating"]').exists(), m.find('notebook-writing').exists()]).toEqual([true, false]);
+
+    gates.calculate();
+    await calculation;
+    expect(changed().find('[data-testid="block-calculating"]').exists()).toBe(false);
+    expect(changed().text()).toContain('Sales this month by week');
+    gates.decide();
+    mocks.state.busy = false;
+    await flush();
   });
 
   it('says plainly a request got no block, with the suggested questions, and «Retry» asks it again', async () => {

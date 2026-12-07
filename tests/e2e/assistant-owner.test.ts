@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { askOwner, type Exchange, OWNER_DEFAULT, ownerChoice, ownerRequest, ownerSystem, parseOwnerReply } from './assistant-owner';
+import { neverAnswers } from './assistant-openrouter-helpers';
 import type { Scenario } from './assistant-scenario';
 
 const scenario = {
@@ -106,15 +107,10 @@ describe('askOwner', () => {
   });
 
   it('gives up on an owner model that does not answer, so a conversation never waits for ever', async () => {
-    let signal: AbortSignal | undefined;
-    const fetcher = (_url: string, init: RequestInit) =>
-      new Promise<Response>((_resolve, reject) => {
-        signal = init.signal ?? undefined;
-        signal?.addEventListener('abort', () => reject(signal?.reason as Error));
-      });
+    const { fetcher, aborted } = neverAnswers();
     const asked = askOwner({ fetcher, choice: ownerChoice({ QA_OPENROUTER_API_KEY: 'k' }), key: 'secret', timeoutMs: 20 }, scenario, transcript);
     await expect(asked).rejects.toThrow(/timed out|aborted/i);
-    expect(signal?.aborted).toBe(true);
+    expect(aborted()).toBe(true);
   });
 
   it('asks once more when the owner model says nothing, and fails when it says nothing again', async () => {

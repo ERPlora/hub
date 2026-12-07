@@ -327,7 +327,7 @@ def test_a_reaction_that_touches_it_fails_as_a_refusal_of_the_business_and_is_tr
 
     assert outcome[1] is False
     assert delivery.status == EventDelivery.Status.PENDING
-    assert delivery.last_error.startswith("AppNotCreated:")
+    assert delivery.last_error == "Printing is turned off in this business."
     logged = [record for record in caplog.records if "app_inactive" in record.getMessage()]
     assert [record.levelno for record in logged] == [logging.WARNING]
 

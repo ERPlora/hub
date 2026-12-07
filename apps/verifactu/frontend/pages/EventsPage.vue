@@ -14,7 +14,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { backwardsDays, filterParams, filtersInUse } from '../lib/filters';
 import { EVENT_KINDS, SEVERITIES, severityTone } from '../lib/record';
-import type { EventListIn, EventOut } from '../operations';
+import type { EventListIn, EventOut } from '../operations/events';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('verifactu');

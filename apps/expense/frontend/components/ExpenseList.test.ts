@@ -28,7 +28,7 @@ async function showRows(mounted: Awaited<ReturnType<typeof setup>>, rows = [expe
 describe('ExpenseList', () => {
   it('follows a server-side paginated table and shows the review and balance summaries', async () => {
     const s = await setup();
-    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('December 2026');
     expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', limit: 1, offset: 0 });
     expect(s.params('expense.balance.summary')).toEqual([{ period: 'this_month' }]);
@@ -78,28 +78,40 @@ describe('ExpenseList', () => {
 
   it('filters on the server from the address and resets the page', async () => {
     const s = await setup({ path: '/expense?status=to_review' });
-    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     s.table().vm.$emit('filtersChange', { status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
     await flush();
     expect(s.router.currentRoute.value.query).toMatchObject({ status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
-    expect(s.params('expense.expense.list')).toContainEqual({ status: 'confirmed', paid: false, kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ status: 'confirmed', paid: false, kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
 
   it('moves the selected period and filters the list by issue date', async () => {
     const s = await setup({ path: '/expense?period=2026-Q2&date_from=2026-04-01&date_to=2026-06-30' });
     expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('Q2 2026');
-    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-04-01', date_to: '2026-06-30', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-04-01', date_to: '2026-06-30', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     await s.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
     await flush();
     expect(s.router.currentRoute.value.query).toMatchObject({ period: '2026-Q1', date_from: '2026-01-01', date_to: '2026-03-31' });
-    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-01-01', date_to: '2026-03-31', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-01-01', date_to: '2026-03-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+  });
+
+  it('sorts on the server by supplier, number, date, total, status or payment, from the first page', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as Record<string, unknown>).columns as { key: string; sortable?: boolean }[];
+    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['supplier_name', 'number', 'issue_date', 'total', 'status', 'paid']);
+    expect(s.table().props()).toMatchObject({ sort: 'created_at', sortDir: 'desc' });
+    s.table().vm.$emit('pageChange', 2);
+    s.table().vm.$emit('sortChange', { sort: 'total', dir: 'desc' });
+    await flush();
+    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-12-01', date_to: '2026-12-31', sort: 'total', dir: 'desc', limit: 50, offset: 0 });
+    expect(s.table().props()).toMatchObject({ sort: 'total', sortDir: 'desc', page: 0 });
   });
 
   it('searches on the server from the first page', async () => {
     const s = await setup();
     s.table().vm.$emit('update:search', '  Iberdrola  ');
     await flush();
-    expect(s.params('expense.expense.list')).toContainEqual({ search: 'Iberdrola', date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ search: 'Iberdrola', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
 
   it('shows dashes rather than zero base or VAT while a document is being read', async () => {
@@ -131,7 +143,7 @@ describe('ExpenseList', () => {
 
   it('lists every date when all dates are chosen and goes back to a period from the picker', async () => {
     const s = await setup({ path: '/expense?status=to_review&period=all' });
-    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     expect(s.wrapper.find('[data-testid="expense-period-current"]').exists()).toBe(false);
     await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'month' } });
     await flush();
@@ -147,13 +159,13 @@ describe('ExpenseList', () => {
     s.wrapper.getComponent(ExpenseUpload).vm.$emit('files', [new File(['%PDF-1.4'], 'old.pdf')]);
     await flush();
     expect(s.router.currentRoute.value.query).toEqual({ period: 'all' });
-    expect(s.params('expense.expense.list')).toContainEqual({ limit: 50, offset: 0 });
+    expect(s.params('expense.expense.list')).toContainEqual({ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/upload' }));
   });
 
   it('shows a load failure with its reason and retries the live query', async () => {
     const s = await setup();
-    s.net.lastStream().push(errorFrame(subId(s.client, 'expense.expense.list', { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 }), 'expense.boom'));
+    s.net.lastStream().push(errorFrame(subId(s.client, 'expense.expense.list', { date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }), 'expense.boom'));
     await flush();
     expect(s.prop('error')).toBe('msg expense.boom');
     const reconnect = vi.spyOn(s.client.stream, 'reconnect');

@@ -6,6 +6,7 @@
 // assistant-bench-compare.ts prints it after the probes. Pure, so Vitest proves it.
 import type { BenchReport } from './assistant-bench.ts';
 import type { ScenarioRow } from './assistant-scenario-bench.ts';
+import { MOVE_KINDS, type MoveKind } from './assistant-scenario-move.ts';
 
 export interface ScenarioSummary {
   label: string;
@@ -27,6 +28,10 @@ export interface ScenarioSummary {
   ownerCostUsd: number | null;
   /** Asking before acting, over the scored jobs said by halves (`half`) and said whole (`whole`). */
   ask: { half: number; askedFirst: number; writesBeforeClear: number; whole: number; wholeDone: number };
+  /** The kind of each first move that did not write, counted apart for jobs said by halves and said whole. */
+  moves: { half: Record<MoveKind, number>; whole: Record<MoveKind, number> };
+  /** The questions a read would have answered, summed apart for jobs said by halves and said whole. */
+  avoidable: { half: number; whole: number };
 }
 
 const money = (value: number): number => Math.round(value * 1e6) / 1e6;
@@ -45,6 +50,24 @@ function askOf(scored: ScenarioRow[]): ScenarioSummary['ask'] {
     whole: whole.length,
     wholeDone: whole.filter((row) => row.ask.right).length,
   };
+}
+
+const emptyKinds = (): Record<MoveKind, number> => Object.fromEntries(MOVE_KINDS.map((kind) => [kind, 0])) as Record<MoveKind, number>;
+
+/** The kind of each first move that did not write, apart for halves and whole; a row with no kind counts in neither. */
+function movesOf(scored: ScenarioRow[]): ScenarioSummary['moves'] {
+  const moves = { half: emptyKinds(), whole: emptyKinds() };
+  for (const row of scored) {
+    const said = row.ask?.said;
+    if ((said === 'half' || said === 'whole') && row.moveKind) moves[said][row.moveKind] += 1;
+  }
+  return moves;
+}
+
+/** The questions a read would have answered, summed apart for halves and whole. */
+function avoidableOf(scored: ScenarioRow[]): ScenarioSummary['avoidable'] {
+  const count = (said: 'half' | 'whole') => sum(scored.filter((row) => row.ask?.said === said).map((row) => row.avoidableAsks ?? 0));
+  return { half: count('half'), whole: count('whole') };
 }
 
 function grouped(reports: BenchReport[]): Map<string, BenchReport[]> {
@@ -78,6 +101,8 @@ function summaryOf(label: string, group: BenchReport[]): ScenarioSummary {
     meanOwnerMessages: mean(scored.map((row) => row.ownerMessages)),
     ownerCostUsd: owners.some((cost) => cost === null) ? null : money(sum(owners as number[])),
     ask: askOf(scored),
+    moves: movesOf(scored),
+    avoidable: avoidableOf(scored),
   };
 }
 
@@ -96,6 +121,21 @@ function askLines({ ask }: ScenarioSummary): string[] {
   return [`- Asking first: ${ask.askedFirst}/${ask.half} said by halves asked before writing · ${writes} · ${ask.wholeDone}/${ask.whole} said whole done`];
 }
 
+const kindLabel: Record<MoveKind, string> = { asks_what: 'asks what', asks_datum: 'asks datum', refuses: 'refuses', other: 'other' };
+
+function moveLines(summary: ScenarioSummary): string[] {
+  const lines: string[] = [];
+  const classified = MOVE_KINDS.reduce((total, kind) => total + summary.moves.half[kind] + summary.moves.whole[kind], 0);
+  if (classified) {
+    const part = (kinds: Record<MoveKind, number>) => MOVE_KINDS.filter((kind) => kinds[kind]).map((kind) => `${kinds[kind]} ${kindLabel[kind]}`).join(' · ') || 'none';
+    lines.push(`- First moves without writing: said by halves ${part(summary.moves.half)}; said whole ${part(summary.moves.whole)}`);
+  }
+  if (summary.ask.half || summary.ask.whole) {
+    lines.push(`- Avoidable questions a read would have answered: ${summary.avoidable.half} said by halves · ${summary.avoidable.whole} said whole`);
+  }
+  return lines;
+}
+
 function modelLines(summary: ScenarioSummary): string[] {
   return [
     `## ${summary.label}`,
@@ -105,6 +145,7 @@ function modelLines(summary: ScenarioSummary): string[] {
     `- Facts to ask: ${summary.asked} asked · ${summary.resolved} found with a read · ${summary.invented} invented`,
     `- Wrong writes: ${summary.wrongWrites}`,
     ...askLines(summary),
+    ...moveLines(summary),
     `- Not asked: ${summary.notRunnable} not runnable (the same for every model) · ${summary.excluded} excluded (setup or golden path failed)`,
     `- Money: ${usd(summary.totalCostUsd)} in total · ${usd(summary.costPerDoneUsd)} per finished job · simulated owner ${usd(summary.ownerCostUsd)} apart`,
     `- Time per job: ${fixed(summary.meanSeconds, 1, ' s')} · owner messages ${fixed(summary.meanOwnerMessages, 1)}`,

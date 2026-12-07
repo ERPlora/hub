@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from django.db.models import Count, QuerySet
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
@@ -11,9 +12,18 @@ from live.operations import operation
 from apps.expense.models import Supplier
 from apps.expense.queries.expenses import VIEW
 from apps.expense.schemas import SupplierListIn, SupplierOut, SupplierPage, SupplierRefIn
+from base.ordering import list_order
 from base.text_search import contains_text
 
 SUPPLIER_GONE = _("This supplier no longer exists.")
+
+
+#: What each column of the list sorts by: a name in any case; ties by name.
+SUPPLIER_ORDER = {
+    "name": (Lower("name"),),
+    "tax_id": ("tax_id", Lower("name")),
+    "expense_count": ("expense_count", Lower("name")),
+}
 
 
 @operation(
@@ -36,7 +46,7 @@ def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
     rows = counted()
     if params.search:
         rows = rows.filter(contains_text(params.search, "name", "tax_id"))
-    rows = rows.order_by("name", "id")
+    rows = rows.order_by(*list_order(*SUPPLIER_ORDER[params.sort], descending=params.dir == "desc"))
     return {
         "rows": list(rows[params.offset : params.offset + params.limit]),
         "total": rows.count(),
