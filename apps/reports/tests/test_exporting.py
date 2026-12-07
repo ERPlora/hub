@@ -176,6 +176,14 @@ def test_a_chart_is_a_table_of_its_categories_and_values():
         assert exporting.as_table(chart) == (["Categoría", "Valor"], [["Mon", 10.5], ["Tue", None]])
 
 
+def test_a_chart_marks_its_value_column_with_the_format_of_its_values():
+    chart = {"type": "chart", "kind": "bar", "title": "Sales", "labels": ["Mon"], "values": [10.5]}
+    assert exporting.column_formats({**chart, "format": "currency"}) == {1: "currency"}
+    assert exporting.column_formats({**chart, "format": "percent"}) == {1: "percent"}
+    assert exporting.column_formats({**chart, "format": "number"}) == {}
+    assert exporting.column_formats(chart) == {}
+
+
 def test_a_block_s_data_is_its_tables_and_charts_in_their_order():
     text = {"type": "text", "text": "Hi"}
     table = {"type": "table", "columns": ["A"], "rows": []}
