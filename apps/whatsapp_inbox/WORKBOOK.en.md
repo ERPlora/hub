@@ -986,7 +986,7 @@ through the business's number, whoever retries it.
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F33 Send a template
-<!-- from WORKBOOK.md sha256:64403805bfc4 -->
+<!-- from WORKBOOK.md sha256:f56a514d3eae -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1004,6 +1004,8 @@ Steps:
 Also through the assistant or the API to a number that has not written yet ("send the reminder template to this
 number"): its conversation is created. An automation does not use this send but a narrower one, which never
 creates a conversation: it only writes to the one that already exists with the exact international number.
+The exception is the appointment reminder: it goes out by this template send, with its approved
+template and only to the exact international number on the card, and opens the conversation if that number has none.
 A number written by hand belongs to the business's country unless it carries its prefix.
 In: the template (name and language), its variables, its header's file (if it carries a photo, a video or a document:
 its own or the chosen one), a message key and the conversation or the number. An automation sends the same ones the
@@ -1020,7 +1022,7 @@ If, when it is handed over, the file is no longer in the business's files, the m
 longer in the business's files: send the template again choosing its file."; if Meta does not take the file or does
 not answer, "Meta did not answer. Try again in a few minutes." and it is handed over again with the same key (it
 never blames ERPlora); the rest, as when answering from the inbox.
-Involved: Customers (the marketing consent), erplora.com, Meta
+Involved: Customers (the marketing consent), erplora.com, Meta, FLOW-F32, WHATSAPP_INBOX-F39
 
 ### WHATSAPP_INBOX-F34 Know whether a message got there and was read
 <!-- from WORKBOOK.md sha256:7b1b4aac82d3 -->
@@ -1104,7 +1106,7 @@ If it fails: if it answers a message this Hub did not send (or quotes one of its
 Involved: erplora.com; the appointment the reminder names (APPOINTMENT-F30), the reminder with Confirm and Cancel (WHATSAPP_INBOX-F39)
 
 ### WHATSAPP_INBOX-F39 The appointment reminder goes out by WhatsApp with Confirm and Cancel
-<!-- from WORKBOOK.md sha256:191ef085d7d6 -->
+<!-- from WORKBOOK.md sha256:27cf79db2e3f -->
 Status: not done — the factory recipe, the template with buttons that opens a conversation and the reply to the buttons
 are missing (hub#2859)
 Actor: owner, manager, customer
@@ -1116,22 +1118,28 @@ Steps:
    four values (the day, the time, the service and the professional) and two quick-reply buttons, "Confirm" and
    "Cancel", and wait for Meta to approve it (F29).
 2. The reminder always goes out with the approved template, also within the 24 hours of the customer's last message:
-   buttons only exist in templates. It goes to the exact international number on the customer's card and opens the
-   conversation if that number has none with the business: WhatsApp lets a conversation start with an approved
-   template. It never goes out to someone else's conversation.
-3. The customer taps **Confirm**: their appointment moves to Confirmed (APPOINTMENT-F30) and they get the reply with
-   what happened. They tap **Cancel**: it is cancelled with the customer's policy (APPOINTMENT-F06); out of time, or
-   with cancellation off, it is explained and the appointment stands. It is the customer's tap on their own
-   appointment: it does not go through the assistant or wait in **Waiting for your answer**, unlike what they write
-   freely (F22).
-4. The button acts on the appointment the reminder named (F38), never on another of the customer's. If the appointment
-   was already confirmed, cancelled or completed, they are told and the button changes nothing.
+   it goes out about 24 hours before the appointment, almost always outside that window, and outside it —and to open a
+   conversation— WhatsApp only lets an approved template through; a single send works inside and outside. It goes out
+   by the inbox's template send (WHATSAPP_INBOX-F33), the one that opens the conversation if the number has none, not
+   by the automations' narrow send (`whatsapp_inbox.message.notify`, FLOW-F31), which only writes to the live
+   conversation. It goes to the exact international number on the customer's card and never to someone else's
+   conversation.
+3. The customer taps **Confirm**: the **«Confirmed by the customer»** mark is left on their appointment
+   (APPOINTMENT-F30), with its own notice `appointment.appointment.customer_confirmed`; the state does not change (a
+   Pending one is confirmed by the team, APPOINTMENT-F03) and they get the reply with what happened. They tap
+   **Cancel**: it is cancelled with the customer's policy (APPOINTMENT-F06); out of time, or with cancellation off, it
+   is explained and the appointment stands. It is the customer's tap on their own appointment: it does not go through
+   the assistant or wait in **Waiting for your answer**, unlike what they write freely (F22).
+4. The button acts on the appointment the reminder named (F38), never on another of the customer's. If the
+   confirmed-by-the-customer mark was already there, or the appointment was already cancelled or completed, they are
+   told and the button changes nothing.
 5. The reply goes out in the business's language, with the day and the time on its clock, like the other notices (F23).
 In: the notice `appointment.appointment.reminder_due` from Appointments, the appointment, the customer's card
 (Customers) and the approved template with its buttons.
 Out: a WhatsApp to the customer, which shows in their conversation in the inbox (`whatsapp_inbox.message.sent`); the
-same reminder never goes out twice; the appointment confirmed or cancelled by the customer (APPOINTMENT-F30) and the
-reply in their conversation.
+same reminder never goes out twice; the «Confirmed by the customer» mark (`appointment.appointment.customer_confirmed`)
+or the customer's cancellation (`appointment.appointment.cancelled`) (APPOINTMENT-F30) and the reply in their
+conversation.
 If it fails: the reason stays in the automation's history and nothing shows in the Agenda. With no phone on the card,
 without the approved template, with the number not connected or with the month's messages spent (F13), it stops with
 the reason. What Meta refuses later shows in the conversation ("Not delivered").
@@ -1173,13 +1181,13 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.agent.list` | The business's people a conversation can be assigned to | F07 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:85ab6a2bff11 -->
+<!-- from WORKBOOK.md sha256:f47003ba6149 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
 | `whatsapp_inbox.message.send` | Saves and hands over a text (within 24 h) or an approved template, to a conversation or to a number; asks for a key per message | F32, F33 |
 | `whatsapp_inbox.message.retry` | Hands over again a message that did not go out, with the same key | F32, F33 |
-| `whatsapp_inbox.message.notify` | The send an automation can have (FLOW-F31): only to the live conversation of the exact international number, never a new one; text within 24 h and the approved template outside them; same way out as `message.send` | F19–F26 |
+| `whatsapp_inbox.message.notify` | The send an automation can have (FLOW-F31): only to the live conversation of the exact international number, never a new one; text within 24 h and the approved template outside them; same way out as `message.send`. The exception is the appointment reminder (F39), which goes out by the inbox's template send (F33) and opens the conversation if the number has none | F19–F26, F39 |
 | `whatsapp_inbox.conversation.mark_read` | Leaves **Unread** at zero | F05 |
 | `whatsapp_inbox.conversation.assign` | Assigns or unassigns; "Assign to me" does not override someone else | F07 |
 | `whatsapp_inbox.conversation.set_status` | Open, pending or closed | F35 |

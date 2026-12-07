@@ -977,6 +977,8 @@ Pasos:
 También por el asistente o la API a un número que aún no ha escrito («envía la plantilla de
 recordatorio a este número»): se crea su conversación. Una automatización no usa este envío sino uno más
 estrecho, que nunca crea una conversación: solo escribe a la que ya existe con el número internacional exacto.
+La excepción es el recordatorio de la cita: sale por este envío de plantilla, con su plantilla
+aprobada y solo al número internacional exacto de la ficha, y abre la conversación si ese número no tiene ninguna.
 Un número escrito a mano es del país del negocio
 salvo que lleve su prefijo.
 Entra: la plantilla (nombre e idioma), sus variables, el archivo de su cabecera (si lleva foto, vídeo o
@@ -996,7 +998,7 @@ negocio, el mensaje dice «El archivo de la cabecera ya no está en los archivos
 la plantilla eligiendo su archivo.»; si Meta no toma el archivo o no contesta, «Meta no ha contestado.
 Inténtalo de nuevo en unos minutos.» y se vuelve a entregar con la misma clave (nunca culpa a ERPlora); el
 resto, como al contestar desde la bandeja.
-Implicados: Clientes (el consentimiento de marketing), erplora.com, Meta
+Implicados: Clientes (el consentimiento de marketing), erplora.com, Meta, FLOW-F32, WHATSAPP_INBOX-F39
 
 ### WHATSAPP_INBOX-F34 Saber si un mensaje llegó y se leyó
 Estado: hecho
@@ -1089,21 +1091,26 @@ Pasos:
    datos (el día, la hora, el servicio y el profesional) y dos botones de respuesta rápida, «Confirmar» y «Anular», y
    espera a que Meta la apruebe (F29).
 2. El recordatorio sale siempre con la plantilla aprobada, también dentro de las 24 horas del último mensaje de la
-   clienta: los botones solo existen en las plantillas. Sale al número internacional exacto de la ficha de la
-   clienta y abre la conversación si ese número no tiene ninguna con el negocio: WhatsApp deja empezar una
-   conversación con una plantilla aprobada. Nunca sale a la conversación de otra persona.
-3. La clienta toca **Confirmar**: su cita pasa a Confirmada (APPOINTMENT-F30) y recibe la respuesta con lo que ha
-   pasado. Toca **Anular**: se anula con la política de la clienta (APPOINTMENT-F06); fuera de plazo, o con la
-   cancelación apagada, se le explica y la cita sigue. Lo hace el toque de la clienta sobre su propia cita: no pasa
-   por el asistente ni espera en **Esperan tu respuesta**, a diferencia de lo que escribe libre (F22).
-4. El botón actúa sobre la cita que nombraba el recordatorio (F38), nunca sobre otra de la clienta. Si la cita ya
-   estaba confirmada, anulada o completada, se le dice y el botón no cambia nada.
+   clienta: sale unas 24 horas antes de la cita, casi siempre fuera de esa ventana, y fuera de ella —y para abrir una
+   conversación— WhatsApp solo deja pasar una plantilla aprobada; un solo envío vale dentro y fuera. Sale por el
+   envío de plantilla de la bandeja (WHATSAPP_INBOX-F33), el que abre la conversación si el número no tiene ninguna,
+   no por el envío estrecho de las automatizaciones (`whatsapp_inbox.message.notify`, FLOW-F31), que solo escribe a
+   la conversación viva. Sale al número internacional exacto de la ficha de la clienta y nunca a la conversación de
+   otra persona.
+3. La clienta toca **Confirmar**: queda la marca **«Confirmada por la clienta»** en su cita (APPOINTMENT-F30), con
+   su propio aviso `appointment.appointment.customer_confirmed`; el estado no cambia (una Pendiente la confirma el
+   equipo, APPOINTMENT-F03) y recibe la respuesta con lo que ha pasado. Toca **Anular**: se anula con la política de
+   la clienta (APPOINTMENT-F06); fuera de plazo, o con la cancelación apagada, se le explica y la cita sigue. Lo hace
+   el toque de la clienta sobre su propia cita: no pasa por el asistente ni espera en **Esperan tu respuesta**, a
+   diferencia de lo que escribe libre (F22).
+4. El botón actúa sobre la cita que nombraba el recordatorio (F38), nunca sobre otra de la clienta. Si la marca de
+   confirmada por la clienta ya estaba, o la cita ya estaba anulada o completada, se le dice y el botón no cambia nada.
 5. La respuesta sale en el idioma del negocio, con el día y la hora en su reloj, como los demás avisos (F23).
 Entra: el aviso `appointment.appointment.reminder_due` de Citas, la cita, la ficha de la clienta (Clientes) y la
 plantilla aprobada con sus botones.
 Sale: un WhatsApp a la clienta, que se ve en su conversación de la bandeja (`whatsapp_inbox.message.sent`); el mismo
-recordatorio nunca sale dos veces; la cita confirmada o anulada por la clienta (APPOINTMENT-F30) y la respuesta en
-su conversación.
+recordatorio nunca sale dos veces; la marca «Confirmada por la clienta» (`appointment.appointment.customer_confirmed`)
+o la anulación de la clienta (`appointment.appointment.cancelled`) (APPOINTMENT-F30) y la respuesta en su conversación.
 Si falla: el motivo queda en el historial de la automatización y nada se ve en la Agenda. Sin teléfono en la ficha,
 sin la plantilla aprobada, con el número sin conectar o con los mensajes del mes gastados (F13), se para con el
 motivo. Lo que Meta rechace después se ve en la conversación («No entregado»).
@@ -1148,7 +1155,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 |---|---|---|
 | `whatsapp_inbox.message.send` | Guarda y entrega un texto (dentro de 24 h) o una plantilla aprobada, a una conversación o a un número; pide una clave por mensaje | F32, F33 |
 | `whatsapp_inbox.message.retry` | Vuelve a entregar un mensaje que no salió, con la misma clave | F32, F33 |
-| `whatsapp_inbox.message.notify` | El envío que puede tener una automatización (FLOW-F31): solo a la conversación viva del número internacional exacto, nunca una nueva; texto dentro de 24 h y la plantilla aprobada fuera; mismo camino de salida que `message.send` | F19–F26 |
+| `whatsapp_inbox.message.notify` | El envío que puede tener una automatización (FLOW-F31): solo a la conversación viva del número internacional exacto, nunca una nueva; texto dentro de 24 h y la plantilla aprobada fuera; mismo camino de salida que `message.send`. La excepción es el recordatorio de la cita (F39), que sale por el envío de plantilla de la bandeja (F33) y abre la conversación si el número no tiene ninguna | F19–F26, F39 |
 | `whatsapp_inbox.conversation.mark_read` | Deja **Sin leer** a cero | F05 |
 | `whatsapp_inbox.conversation.assign` | Asigna o desasigna; «Asignármela» no pisa a otro | F07 |
 | `whatsapp_inbox.conversation.set_status` | Abierta, pendiente o cerrada | F35 |
@@ -1841,7 +1848,8 @@ el **Aprobar** se comprueba la cita de verdad) y en la e2e `tests/e2e/appointmen
   aquí eligiendo el archivo, pero se cambian allí.
 - **No reserva, cambia ni anula nada sin tu «Aprobar»** (F21, F22, F24, F25): la respuesta automática contesta
   sola, pero cada cambio que quiere el asistente espera en **Esperan tu respuesta**; una anulación, el de alguien que
-  pueda anular reservas o cualquier cita. La excepción es el recordatorio de la cita (F39): Confirmar y Anular los
-  toca la propia clienta sobre su cita y se aplican al momento, sin pasar por el asistente ni esperar aprobación.
+  pueda anular reservas o cualquier cita. La excepción es el recordatorio de la cita (F39): Confirmar deja la marca
+  «Confirmada por la clienta» (no cambia el estado) y Anular anula con la política de la clienta; los toca la propia
+  clienta sobre su cita y se aplican al momento, sin pasar por el asistente ni esperar aprobación.
 - **No hace campañas** ni envíos masivos.
 - No sincroniza grupos ni listas de difusión (límite de la coexistencia de Meta).
