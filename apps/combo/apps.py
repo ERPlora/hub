@@ -41,7 +41,11 @@ class ComboConfig(LiveAppConfig):
     permissions = {
         "combo.view": _("View menus and price a menu line"),
         "combo.manage": _("Create, change, sort and retire menus, their courses and choices"),
+        "combo.public": _("Open the menus' public page"),
     }
+    # The page base's public door serves without a session at /p/<slug>/menu (COMBO-F17): whoever opens it holds
+    # ``combo.public`` and nothing else.
+    public_pages = {"menu": "combo.public"}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).
     role_permissions = {
         "hub_owner": ["combo.*"],

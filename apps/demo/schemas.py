@@ -50,6 +50,8 @@ class Page(Schema, Generic[T]):
 class ItemListIn(PageIn):
     search: str | None = Field(None, max_length=120)
     status: Status | None = None
+    sort: Literal["name", "status", "line_count", "updated_at"] = Field("updated_at", description="Column to sort by.")
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
 
 
 class ItemRefIn(Schema):

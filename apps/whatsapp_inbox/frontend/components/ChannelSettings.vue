@@ -46,20 +46,32 @@ const canBook = computed(() =>
   (session.me.value?.apps ?? []).some((app) => ['appointment', 'reservation'].includes(app.label) && app.state === 'on'),
 );
 
-// The templates list takes a search and a page (sorted by name on the server).
+// The templates list takes a search, a sort (by name at first) and a page, all the server's.
 const table = useServerTable({ sort: 'name' });
 const { data: templates, status, refresh } = useLiveList(
   'whatsapp_inbox.template.list',
-  () => (table.query.value.search ? { search: table.query.value.search } : {}) as TemplateListIn,
+  () => table.query.value as TemplateListIn,
   () => table.windows.value,
 );
 table.followResult(templates);
 
 const columns = computed<DataTableColumn<TemplateOut>[]>(() => [
-  { key: 'name', label: t('whatsapp_inbox.templates.columns.name') },
-  { key: 'language', label: t('whatsapp_inbox.templates.columns.language'), priority: 4 },
-  { key: 'category', label: t('whatsapp_inbox.templates.columns.category'), priority: 3, format: (value) => t(`whatsapp_inbox.templates.categories.${String(value)}`) },
-  { key: 'status', label: t('whatsapp_inbox.templates.columns.status'), priority: 2, format: (value, row) => statusText(String(value), row) },
+  { key: 'name', label: t('whatsapp_inbox.templates.columns.name'), sortable: true },
+  { key: 'language', label: t('whatsapp_inbox.templates.columns.language'), priority: 4, sortable: true },
+  {
+    key: 'category',
+    label: t('whatsapp_inbox.templates.columns.category'),
+    priority: 3,
+    sortable: true,
+    format: (value) => t(`whatsapp_inbox.templates.categories.${String(value)}`),
+  },
+  {
+    key: 'status',
+    label: t('whatsapp_inbox.templates.columns.status'),
+    priority: 2,
+    sortable: true,
+    format: (value, row) => statusText(String(value), row),
+  },
   { key: 'body', label: t('whatsapp_inbox.templates.columns.body'), priority: 5, format: (value, row) => bodyText(String(value), row) },
 ]);
 
@@ -227,6 +239,8 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         :total="templates?.total ?? 0"
         :page="table.page.value"
         :page-size="table.pageSize.value"
+        :sort="table.sort.value"
+        :sort-dir="table.dir.value"
         :entity-label="{ one: $t('whatsapp_inbox.templates.entity.one'), many: $t('whatsapp_inbox.templates.entity.many') }"
         :loading="status === 'loading'"
         :error="status === 'error' ? $t('whatsapp_inbox.templates.loadError') : undefined"
@@ -239,6 +253,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         @page-change="table.goToPage"
         @load-more="table.loadMore"
         @page-size-change="table.setPageSize"
+        @sort-change="table.setSort"
         @retry="refresh()"
         @add="openForm(null)"
         @row-click="(row: TemplateOut) => row.editable && !row.deleting && openForm(row)"

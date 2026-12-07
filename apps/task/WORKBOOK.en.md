@@ -141,12 +141,12 @@ bar); sort by any column, 50 per page. A project's task counters count only the 
 manager; the employee sees the list.
 
 #### Project (sheet)
-<!-- from WORKBOOK.md sha256:9a588bed413b -->
+<!-- from WORKBOOK.md sha256:a0b0662332d3 -->
 **Name** with its colour, **Active / Inactive** and the **Code**; **Name** and **Color** editable with
 **Save** (the code does not change: it is the project's key); **Deactivate / Activate** (does not send what was
-typed without saving); **Delete** with confirmation; **Tasks in this project ({n})**, the 50 most
-recent with "Showing {x} of {n}. Find the rest in Tasks."; "New task…" and **Add task**, which
-creates it inside the project.
+typed without saving); **Delete** with confirmation; **Tasks in this project** with how many there are, a table in
+pages with Title, Status and No., the most recent first and sortable by any of the three; "New task…" and
+**Add task**, which creates it inside the project.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:4f73f13499f1 -->

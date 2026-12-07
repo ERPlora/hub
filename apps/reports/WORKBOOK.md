@@ -40,7 +40,7 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
   y ponen bloques en Inicio, cada uno con los datos que su rol ve.
 - El **empleado** no ve Informes; el propietario se lo puede dar en su rol.
 - El **asistente** (por voz o por texto, con la sesión de quien habla) dice qué informes hay guardados: «¿qué informes
-  tengo?». Los gráficos se piden dentro del cuaderno, y los informes se renombran, duplican y eliminan desde su tarjeta.
+  tengo?». Los gráficos se piden dentro del cuaderno, y los informes se renombran, duplican y eliminan desde su fila.
 
 ## Referencia adoptada
 
@@ -64,13 +64,15 @@ los gráficos de barras y líneas y el resto como imagen. Los periodos relativos
 El menú **Informes** tiene una pantalla con los informes guardados; cada informe se abre en su cuaderno.
 
 ### Informes
-Aquí están los informes guardados del negocio, como tarjetas. Desde aquí empiezas uno nuevo o abres uno guardado.
+Aquí están los informes guardados del negocio, en una tabla. Desde aquí empiezas uno nuevo o abres uno guardado.
 
 #### Detalle
-Menú **Informes**. Cada tarjeta dice el nombre del informe, cuántos bloques tiene y quién lo guardó por última vez y
-cuándo (la hora si fue hoy, «Ayer», o la fecha, en el reloj del negocio), del cambiado más recientemente al más antiguo.
-Buscador «Buscar informe…» por nombre. Al tocar una tarjeta se abre su cuaderno. En cada tarjeta, el «⋮» con
-**Renombrar**, **Duplicar** y **Eliminar**. **Nuevo informe** es el botón con el «+».
+Menú **Informes**. Una tabla por páginas con Informe (su nombre), Cambiado (cuándo cambió por última vez), Guardado por
+(quién lo guardó por última vez), Bloques (cuántos tiene) y Calculado (cuándo lo calculó por última vez quien mira, o
+«Todavía no se ha calculado»); las fechas, la hora si fue hoy, «Ayer» o la fecha, en el reloj del negocio. Del cambiado
+más recientemente al más antiguo; se ordena también por nombre. Lo que no cabe espera bajo la fila, que se abre con su
+flecha. Buscador «Buscar informe…» por nombre. Al tocar una fila se abre su cuaderno. En cada fila, **Renombrar**,
+**Duplicar** y **Eliminar**. **Nuevo informe** es el botón con el «+».
 
 ### Cuaderno
 Aquí pides lo que quieres ver y lo vas dejando en bloques, uno debajo de otro. Arriba, el nombre del informe; abajo, la
@@ -101,8 +103,8 @@ cifra. Se calcula al abrir Inicio, con los permisos de quien mira, y al tocarlo 
 
 | Pantalla | Cargando | Vacío | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Informes | las tarjetas en carga | «Todavía no hay informes», con **Nuevo informe**; con búsqueda, «Sin resultados» | «No se han podido cargar los informes.» con **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de las tarjetas |
-| Cuaderno | al abrir un informe, cada bloque con sus pasos; al pedir, el bloque nuevo con sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…»); mientras guarda, **Guardar** espera | las preguntas sugeridas sobre la caja | el de cada bloque, en el bloque (ver abajo); el de guardar o exportar, en un aviso efímero con su motivo | igual que Informes |
+| Informes | la tabla en carga | «Todavía no hay informes», con **Nuevo informe**; con búsqueda, «Sin resultados» | «No se han podido cargar los informes.» con **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la tabla |
+| Cuaderno | al abrir un informe, cada bloque con sus pasos; al pedir, la espera del asistente mientras decide y, en cuanto empieza el cálculo, el bloque nuevo con sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…»); mientras guarda, **Guardar** espera | las preguntas sugeridas sobre la caja | el de cada bloque, en el bloque (ver abajo); el de guardar o exportar, en un aviso efímero con su motivo | igual que Informes |
 | Bloque | sus pasos («Consultando tus datos…», «Analizando los datos…», «Preparando el resultado…») | «No hay datos en este periodo.», con lo que se pidió | «No se ha podido calcular este bloque.» con **Reintentar**; «El cálculo ha tardado demasiado.» con **Pedir un cambio**; «Hay demasiados datos en las ventas para calcularlos de una vez: acorta el periodo o filtra más.» con **Pedir un cambio**; «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar** si el cálculo no está disponible; «Has usado los mensajes del asistente de tu plan este mes.» sin **Reintentar** | «No puedes ver las ventas: pide ese permiso a quien lleva el negocio.» o «Las ventas no están disponibles: su app está apagada.», sin cifras |
 | Panel de Inicio | el de cualquier panel | «Sin datos» | «No se pudo cargar» con **Reintentar** | no sale |
 
@@ -168,8 +170,10 @@ Pasos:
    datos que puede ver: «¿Cuánto vendí este mes?», «¿Qué productos se venden más y cuáles menos?», «¿A qué horas vendo
    más?».
 2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida.
-3. Aparece el bloque nuevo con sus pasos: «Consultando tus datos…», «Analizando los datos…» y «Preparando el
-   resultado…». En la conversación, la respuesta del asistente sale cuando la tiene, sin repetir lo pedido.
+3. Mientras el asistente decide qué calcular, se ve su espera: tres puntos que parpadean donde va a salir el
+   bloque, sin pasos. En cuanto empieza el cálculo, aparece el bloque nuevo con sus pasos: «Consultando tus
+   datos…», «Analizando los datos…» y «Preparando el resultado…». En la conversación, la respuesta del asistente sale
+   cuando la tiene, sin repetir lo pedido.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
    barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla
    y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
@@ -196,9 +200,11 @@ Pantalla: Cuaderno
 Pasos:
 1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
-3. El bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando lo que no se pide cambiar
-   (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda cambiado con su título. El
-   título solo cambia si se pide («llámalo Ventas por producto»).
+3. Mientras el asistente decide cómo cambiar el bloque, el bloque se queda como estaba, con su último resultado, y
+   la espera del asistente (tres puntos que parpadean) sale al final del cuaderno, debajo del último bloque. En
+   cuanto empieza el cálculo, el bloque se calcula de nuevo en su sitio, con sus pasos, con el cambio y conservando
+   lo que no se pide cambiar (lo que calcula, sus datos, la agrupación, las cifras, el gráfico o la tabla), y queda
+   cambiado con su título. El título solo cambia si se pide («llámalo Ventas por producto»).
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como REPORTS-F02. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
@@ -260,9 +266,9 @@ Vertical: todas
 Actor: propietario, administrador, responsable; el asistente, con la sesión de quien habla, para la lista
 Pantalla: Informes
 Pasos:
-1. Abre **Informes**: las tarjetas de los informes guardados, el cambiado más recientemente primero. Busca por nombre si
-   hay muchos.
-2. En el «⋮» de una tarjeta, **Renombrar** cambia el nombre.
+1. Abre **Informes**: la tabla de los informes guardados, el cambiado más recientemente primero, por páginas. Busca por
+   nombre si hay muchos.
+2. En la fila de un informe, **Renombrar** cambia el nombre.
 3. **Duplicar** crea «Copia de …» con los mismos bloques, ya guardada.
 4. **Eliminar** pide confirmación y lo borra con sus bloques.
 Entra: los informes del negocio.
@@ -278,7 +284,7 @@ Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Informes · Cuaderno
 Pasos:
-1. Toca la tarjeta del informe.
+1. Toca la fila del informe.
 2. Cada bloque se calcula de nuevo con los datos de ese momento, el periodo del informe y los permisos de quien abre,
    cada uno con sus pasos: un «este mes» es el mes de hoy.
 3. **Recalcular** (en la barra) los calcula todos otra vez cuando quiera.
@@ -579,7 +585,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   lo ofrece Automatizaciones, que ofrece todo lo que no pide una persona delante (`reports.block.record` guarda
   resultados y nunca debe correrlo una automatización). Renombrar, duplicar y eliminar no son herramientas: cuatro
   herramientas con «report» en el nombre sacaban de las diez primeras las de otras apps que también lo llevan (el
-  informe de una importación, el de comisiones o el de propinas), y desde la tarjeta del informe ya se hacen.
+  informe de una importación, el de comisiones o el de propinas), y desde la fila del informe ya se hacen.
 - Errores: 404 `not_found` («Este informe ya no existe.», «Este bloque ya no existe.», también para el cuaderno sin
   guardar de otra persona); 422 `invalid_payload` por campo (`title`, `period_to` con `invalid_period`, y
   `sources.<n>.params.<filtro>` con `invalid_filter` para un filtro que su lista no tiene, la paginación o el orden, o

@@ -65,6 +65,30 @@ def test_the_status_filter_keeps_those_in_that_status(three):
     assert listed(status="not_paid") == ["261200000002"]
 
 
+def test_the_list_sorts_by_the_column_asked_both_ways(three):
+    assert listed(sort="created_at", dir="asc") == ["261200000001", "261200000002", "261200000003"]
+    assert listed(sort="title", dir="asc") == ["261200000003", "261200000001", "261200000002"]
+    assert listed(sort="order_number", dir="desc") == ["261200000003", "261200000002", "261200000001"]
+    assert listed(sort="status", dir="asc")[0] == "261200000002"
+
+
+def test_the_list_sorts_by_amount():
+    make_payment("261200000011", amount=900)
+    make_payment("261200000012", amount=300)
+    assert listed(sort="amount", dir="asc") == ["261200000012", "261200000011"]
+
+
+def test_a_column_it_cannot_sort_by_is_refused():
+    from pydantic import ValidationError
+
+    from apps.redsys.schemas.listing import PaymentListIn
+
+    with pytest.raises(ValidationError):
+        PaymentListIn(sort="receipt_pending")
+    with pytest.raises(ValidationError):
+        PaymentListIn(dir="up")
+
+
 def test_a_page_says_how_many_there_are_on_every_page(three):
     page = run("redsys.payment.list", {"limit": 1, "offset": 1})
     assert ([row.order_number for row in page.rows], page.total, page.limit, page.offset) == (["261200000002"], 3, 1, 1)

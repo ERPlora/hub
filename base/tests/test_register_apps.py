@@ -291,6 +291,15 @@ class TestWrite:
         assert set(AppDoc.objects.filter(app_id="demo").values_list("lang", flat=True)) == {"es", "en"}
         assert "demo" in capsys.readouterr().out
 
+    def test_the_command_registers_the_platform_unlisted_with_its_manual_in_both_languages(self):
+        call_command("register_apps")
+
+        platform = App.objects.get(id="base")
+        docs = {doc.lang: doc.markdown for doc in AppDoc.objects.filter(app_id="base")}
+        assert platform.listed is False
+        assert set(docs) == {"es", "en"}
+        assert "BASE-F07" in docs["es"] and "BASE-F07" in docs["en"]
+
 
 # ── Before any connection: no database mark ────────────────────────────────────────────────────
 

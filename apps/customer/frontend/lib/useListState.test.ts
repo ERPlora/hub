@@ -24,6 +24,12 @@ describe('useListState', () => {
     expect(list.filtered.value).toBe(false);
   });
 
+  it('a list that starts newest first asks for its sort descending, and the table hears it so', () => {
+    const list = useListState({ sort: 'recorded_at', descending: true });
+    expect(list.params.value).toEqual({ sort: 'recorded_at', descending: true, limit: 50, offset: 0 });
+    expect(list.dir.value).toBe('desc');
+  });
+
   it('a search is trimmed, starts from the first page and counts as narrowing', () => {
     const list = useListState({ sort: 'name' });
     list.goToPage(2);

@@ -62,7 +62,7 @@ el balance.
 ### Gastos
 La lista de lo recibido, del más reciente al más antiguo: Proveedor, Registro, Número, Fecha, Base, IVA,
 Total, Estado («Leyendo», «Por revisar» o «Confirmado») y Pago («Pagada» o «Pendiente», con su
-vencimiento); mientras un documento se lee, su base y su IVA salen con «—». En el teléfono quedan a la vista
+vencimiento); Proveedor, Número, Fecha, Total, Estado y Pago la ordenan entera al tocar su cabecera; mientras un documento se lee, su base y su IVA salen con «—». En el teléfono quedan a la vista
 el proveedor y el total, y lo demás sale al abrir la fila; con más ancho entran antes el estado, la fecha y el
 pago. Encima, el periodo: Mes,
 Trimestre, Semestre, Año o «Todas las fechas», con flechas al periodo anterior y al siguiente; se abre en el
@@ -84,7 +84,7 @@ puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide
 se acabaron los mensajes) y abrir el documento.
 
 ### Proveedores
-La lista de los proveedores (nombre, NIF y cuántos gastos tienen) y su ficha, donde se cambian el nombre
+La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
 ### Balance

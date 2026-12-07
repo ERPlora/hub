@@ -59,10 +59,6 @@ class ApproversOut(Schema):
     pin_length: Literal[4, 6] = Field(description="Digits of the business's PIN, for the pad.")
 
 
-class ApprovalListIn(Schema):
-    """No input."""
-
-
 #: How an action of the record was let through: a manager's PIN or badge, or the role of whoever did it.
 Way = Literal["pin", "badge", "role"]
 
@@ -80,8 +76,15 @@ class ApprovalOut(Schema):
     used_at: dt.datetime | None
 
 
+class ApprovalActionOut(Schema):
+    operation: str
+    label: str = Field(description="What the action is called, without figures.")
+
+
 class ApprovalListOut(Schema):
     approvals: list[ApprovalOut]
+    total: int = Field(description="Actions the search and the filters keep, in every page.")
+    actions: list[ApprovalActionOut] = Field(description="Each action of the whole record once: the «Action» filter.")
 
 
 class ApprovalExportIn(Schema):
@@ -93,6 +96,19 @@ class ApprovalExportIn(Schema):
     operation: str = Field("", max_length=120, description="Only this action.")
     way: Way | None = Field(None, description="Only those let through with a PIN, with a badge or by the role of who did it.")
     used: bool | None = Field(None, description="Only the actions done (true) or the approvals never used (false).")
+
+
+#: The columns the record sorts by; the action, said in words, is not one of them.
+ApprovalSort = Literal["at", "approved_by", "requested_by", "way", "used"]
+
+
+class ApprovalListIn(ApprovalExportIn):
+    """A page of the record, with the search and the filters of the export."""
+
+    sort: ApprovalSort = Field("at", description="Column to sort by.")
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
+    limit: int = Field(20, ge=1, le=100, description="How many actions to return (1 to 100).")
+    offset: int = Field(0, ge=0, description="How many actions to skip, to read the next pages.")
 
 
 class ApprovalExportOut(Schema):

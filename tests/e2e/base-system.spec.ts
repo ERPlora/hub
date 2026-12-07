@@ -8,6 +8,7 @@ import { shot } from './captures';
 import { hostPage } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
+import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
 import { bellSays, bellTotal, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
@@ -105,7 +106,9 @@ async function homeActionCenter(page: Page): Promise<Locator> {
   await expect(panel.locator('[data-testid=action-panel-loading]')).toHaveCount(0);
   return panel;
 }
-const rows = (page: Page) => shown(page).locator('[data-testid="failed-event-row"]');
+const rows = (page: Page) => shown(page).locator('[data-testid="failed-events-row"]');
+/** The id of the failed event of `a` planted with `error`: its row's key. */
+const failedId = (error: string): string => psql(`select id from base_eventdelivery where last_error = '${error}'`, 'a');
 
 async function signedIn(browser: Browser, viewport: { width: number; height: number }, next: string) {
   return hostPage(browser, A, { viewport, next });
@@ -369,8 +372,10 @@ for (const { label, ...viewport } of THREE_SIZES) {
   });
 
   test(`Failed events at ${width}`, async ({ browser }) => {
-    plantFailed('a', 'E2E one: Set up the issuer first.');
-    plantFailed('a', 'E2E two: no such sale.');
+    const one = 'E2E one: Set up the issuer first.';
+    const two = 'E2E two: no such sale.';
+    plantFailed('a', one);
+    plantFailed('a', two);
     plantFailed('b', 'E2E of b: never seen in a.');
     const { context, page } = await signedIn(browser, viewport, '/');
     try {
@@ -381,21 +386,22 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expect(page).toHaveURL(`${A}/system#events`);
       await expect(rows(page)).toHaveCount(2);
       await expect(shown(page).getByText('E2E of b')).toHaveCount(0);
-      await expect(rows(page).first()).toContainText('From Sales & POS to Invoicing');
-      await expect(rows(page).first()).toContainText('Attempts: 8');
-      await expect(rows(page).first().getByTestId('failed-event-label')).toHaveText('A sale is charged');
-      await expect(rows(page).first().getByTestId('failed-event-name')).toHaveText('sale.sale.completed');
+      await expectInOpenedRow(page, rows(page).first(), async (opened) => {
+        await expect(opened.filter({ hasText: 'From Sales & POS to Invoicing' }).first()).toBeVisible(ONE_LOOK);
+        await expect(opened.getByTestId('failed-event-label').first()).toHaveText('A sale is charged', ONE_LOOK);
+        await expect(opened.getByTestId('failed-event-name').first()).toHaveText('sale.sale.completed', ONE_LOOK);
+      });
       await expect(testid(page, 'failed-events-retry-all')).toBeEnabled();
       await snap(page, 'BASE-G91', width);
 
       // Resend one: it leaves the list at once, back in the queue.
-      await rows(page).filter({ hasText: 'E2E one' }).getByTestId('failed-event-retry').click();
+      await rowAction(page, 'failed-events', failedId(one), 'retry');
       await expect(rows(page)).toHaveCount(1);
-      await expect(rows(page).first()).toContainText('E2E two');
+      await expect(rows(page).first()).toHaveAttribute('data-id', failedId(two));
       await snap(page, 'BASE-G92', width);
 
       // Discard the other in the product's dialog, with a reason: kept, closed for good.
-      await rows(page).first().getByTestId('failed-event-discard').click();
+      await rowAction(page, 'failed-events', failedId(two), 'discard');
       const dialog = page.locator('[data-testid="failed-event-discard-dialog"]');
       await expect(dialog).toBeVisible();
       await expect(dialog).toContainText('“A sale is charged” will never reach Invoicing again');

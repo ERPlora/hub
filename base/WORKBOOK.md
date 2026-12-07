@@ -226,7 +226,8 @@ dispositivo negados, la tarjeta «Los avisos están desactivados» los vuelve a 
 versión nueva, sin cortar el servicio: no hay nada que instalar.
 
 ### Sistema · Eventos caídos
-Una tarjeta por aviso entre apps que agotó sus reintentos, con «Reenviar» y «Descartar»; arriba, «Reenviar todos».
+Una tabla con una fila por aviso entre apps que agotó sus reintentos, la más reciente primero y por páginas, con
+«Reenviar» y «Descartar» en la fila; arriba, «Reenviar todos».
 
 ### Sistema · Registros
 «Registro de eventos»: la tabla «Hora», «Nivel» y «Evento» (en el móvil, la hora y el nivel; el evento, al abrir la fila), con «Buscar
@@ -751,8 +752,8 @@ Pasos:
      «Cliente», «Método», «Importe» (con euros: 1,50 € sale «1,50 €») y «Estado», con las palabras del
      historial de Ventas: «Completada» en verde, «Anulada» en rojo, «Devuelta» en ámbar y «Otro» en gris
      para un estado que esta pantalla aún no conoce.
-  3. Busca con «Buscar actividad…» (venta, cliente o método), filtra por método o estado, ordena, cambia a
-     tarjetas o elige columnas; 15 por página. Una venta cobrada con varios medios dice todos en «Método»
+  3. Busca con «Buscar actividad…» (venta, cliente o método), filtra por método o estado, ordena o elige
+     columnas; 15 por página. Una venta cobrada con varios medios dice todos en «Método»
      («Efectivo + Tarjeta»); el filtro de método ofrece cada medio una vez y la encuentra por cualquiera.
   4. Una venta cobrada en otro dispositivo aparece sola, sin recargar.
 Entra: las ventas de la app Ventas, si está encendida, con los permisos de quien mira. Solo ventas: los
@@ -1633,15 +1634,15 @@ Actor: propietario, administrador
 Pantalla: Sistema · Eventos caídos
 Pasos:
   1. Llega desde el aviso de los eventos caídos de la campana o pulsando la pestaña «Eventos caídos».
-  2. Mientras carga: «Cargando los eventos caídos…». Con eventos: «Arregla la causa (un permiso, una app parada…) y
-     reenvía. El evento no se edita: si la causa sigue, vuelve a caer aquí.».
-  3. Cada aviso es una tarjeta encabezada por lo que pasó, en su idioma («Se cobra una venta»), con su nombre interno
-     debajo y pequeño, cuántas veces se intentó, de qué app a cuál iba (por ejemplo, de «Ventas / TPV» para
-     «Facturación»; el propio Hub, «ERPlora»), cuándo pasó y su último error tal cual, con «Reenviar» y «Descartar».
-     El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se cobra una venta»). Arriba, «Reenviar
-     todos». Si la app a la que iba ya no está activa, la tarjeta dice que no se puede reenviar hasta activarla, sin
-     «Reenviar».
-  4. Salen los 100 más recientes; con más, la pantalla dice cuántos se ven de cuántos.
+  2. Mientras carga, la tabla lo dice. Cada aviso es una fila, la más reciente primero, por páginas: Cuándo pasó,
+     Evento (lo que pasó, en su idioma: «Se cobra una venta»), Apps (de qué app a cuál iba, por ejemplo, de «Ventas /
+     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error y Nombre interno; lo que no cabe
+     espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
+     emisor…») se lee en su idioma; un fallo inesperado sale tal cual, con el nombre del error.
+  3. En la fila, «Reenviar» y «Descartar». El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se
+     cobra una venta»). Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, el evento dice que no se
+     puede reenviar hasta activarla, sin «Reenviar».
+  4. Con más de una página, la tabla pasa de página; en el teléfono, las filas siguientes llegan al bajar.
   5. La lista y la campana se ponen al día solas cuando un aviso cae, se reenvía o se descarta, y también cuando la
      app a la que iba hace por otro camino lo que pedía: si Facturación emite con «Emitir ahora» el documento de una
      venta, el aviso de esa venta se va solo.
@@ -1658,9 +1659,9 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Sistema · Eventos caídos
 Pasos:
-  1. Quien arregló la causa (encendió la app, completó los datos del negocio…) pulsa «Reenviar» en su tarjeta; el
+  1. Quien arregló la causa (encendió la app, completó los datos del negocio…) pulsa «Reenviar» en su fila; el
      botón se desactiva mientras se hace.
-  2. Sale «Evento reenviado.», la tarjeta desaparece y la campana baja en el momento.
+  2. Sale «Evento reenviado.», la fila desaparece y la campana baja en el momento.
   3. El aviso vuelve a la cola con los intentos a cero y solo lo recibe la app que había fallado; si la causa
      sigue, vuelve a caer aquí.
 Entra: el aviso elegido.
@@ -1694,12 +1695,12 @@ Actor: propietario, administrador
 Pantalla: Sistema · Eventos caídos
 Pasos:
   1. Decide que un aviso no debe entregarse nunca (está repetido, ya se hizo a mano) y pulsa «Descartar» en su
-     tarjeta.
+     fila.
   2. Se abre la ventana «¿Descartar este evento para siempre?», que dice qué aviso, por lo que pasó («Se cobra una
      venta»), no llegará nunca a qué app y que se guarda quién lo descartó, cuándo y por qué, avisa «Si era una venta
      para Facturación, esa venta se queda sin factura.» y pide «Por qué (opcional)».
   3. Pulsa «Descartar para siempre» (o «Cancelar»: no pasa nada).
-  4. Sale «Evento descartado (se guarda para auditoría).», la tarjeta desaparece y la campana baja.
+  4. Sale «Evento descartado (se guarda para auditoría).», la fila desaparece y la campana baja.
 Entra: el aviso elegido y, si quiere, por qué.
 Sale: el aviso cerrado para siempre, con quién, cuándo y por qué; no se borra ni se vuelve a intentar.
 `base.failed_event.discarded`.
@@ -2767,10 +2768,11 @@ Pasos:
   1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra), cada acción que puede necesitar la
      autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede
      editarlo ni borrarlo.
-  2. Una fila por acción, la última primero: «Acción» (en palabras y en su idioma; con las cifras de lo que se hizo,
+  2. Una fila por acción, la última primero y 20 por página: «Acción» (en palabras y en su idioma; con las cifras de lo que se hizo,
      cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Cuándo», «Autorizado por»,
      «Quién» (quien la hizo, o la pidió), «Con» («PIN», «Placa» o «Su rol») y «Estado» («Hecha», o «Sin hacer» si la
-     aprobación no se usó). En el teléfono quedan la acción y cuándo; lo demás, al abrir la fila con su flecha.
+     aprobación no se usó). Se ordena por «Cuándo», «Autorizado por», «Quién», «Con» o «Estado», sobre todo el
+     registro. En el teléfono quedan la acción y cuándo; lo demás, al abrir la fila con su flecha.
   3. Las que hizo por su cuenta alguien a quien su rol se lo permite salen también: el encargado que anula una venta o da
      un descuento por encima del máximo, el propietario, quien lo tiene «Permitido» en su rol propio y lo
      mismo pedido al asistente, con quien dijo que sí. Dicen «Su rol» en «Con» y dejan vacío «Autorizado
@@ -2779,9 +2781,8 @@ Pasos:
   4. Busca con «Buscar persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
      «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
-  5. «Exportar CSV» descarga un archivo con las acciones que dejan la búsqueda y los filtros, también las más antiguas
-     que la lista ya no enseña (las 500 últimas), con las mismas columnas en su idioma; mientras tanto dice
-     «Exportando…».
+  5. «Exportar CSV» descarga un archivo con todas las acciones que dejan la búsqueda y los filtros, de todas las
+     páginas, con las mismas columnas en su idioma; mientras tanto dice «Exportando…».
 Entra: el registro de aprobaciones.
 Sale: nada; es solo lectura (el archivo exportado no cambia nada). Se pone al día sola con cada aprobación y con cada
 acción.
@@ -2959,10 +2960,10 @@ Pasos:
      respuesta va apareciendo; la conversación baja sola hasta el final. Se puede ir escribiendo la siguiente
      pregunta, pero no se envía hasta que acaba esta.
   5. Si pregunta cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿Cómo abro la caja?»),
-     el asistente busca en la documentación de ERPlora (la ayuda, la de cada app y los planes) y contesta solo con lo
-     que dice, y termina la respuesta con una línea «Fuente: …» que nombra la sección de la que sale (sus títulos o, si
-     no los tiene, su ruta), para que la persona pueda comprobarla y leer más; si la documentación no lo cubre, lo dice
-     en lugar de inventarlo.
+     el asistente busca en la documentación de ERPlora (la ayuda, la de cada app, el manual de las pantallas propias
+     del Hub, como el Inicio o los avisos, y los planes) y contesta solo con lo que dice, y termina la respuesta con
+     una línea «Fuente: …» que nombra la sección de la que sale (sus títulos o, si no los tiene, su ruta), para que la
+     persona pueda comprobarla y leer más; si la documentación no lo cubre, lo dice en lugar de inventarlo.
   6. Si el asistente acaba sin decir nada, la burbuja dice «(sin respuesta)».
   7. «Detener» corta lo que faltaba: lo ya escrito se queda, con «Detenido.» debajo.
   8. Bajo cada respuesta terminada, «Leer en voz alta» la lee con la voz del dispositivo, si la tiene, y «Dejar de

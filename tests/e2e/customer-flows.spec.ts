@@ -383,9 +383,9 @@ test('CUSTOMER-F23: «Purchases» lists each sale, void and refund of the card',
       `(gen_random_uuid(), '${card.id}', '${crypto.randomUUID()}', null, 1200, 'EUR', 'voided', now(), 'Wrong item')`,
   );
   await openCard(page, card.id);
-  const purchases = shown(page).locator('[data-testid=customer-purchases]');
-  await expect(purchases.locator('[data-testid=customer-purchase]')).toHaveCount(3);
-  await threeShots(page, 'CUSTOMER-F23', () => shown(page).locator('[data-testid=customer-purchases]'));
+  const purchases = shown(page).locator('[data-testid=customer-purchases-row]');
+  await expect(purchases).toHaveCount(3);
+  await threeShots(page, 'CUSTOMER-F23', () => purchases.first());
 });
 
 // flow: CUSTOMER-F24

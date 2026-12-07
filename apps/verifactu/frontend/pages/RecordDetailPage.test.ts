@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { outOfTheApp } from '../../../../base/frontend/__tests__/app-download';
 import { expectTapOpensInTheSystemBrowser, insideTheInstalledApp } from '../__tests__/system-browser';
 import { ACCOUNTANT, click, EMPLOYEE, errorFrame, flush, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
-import type { RecordOut } from '../operations';
+import type { RecordOut } from '../operations/records';
 import RecordDetailPage from './RecordDetailPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));

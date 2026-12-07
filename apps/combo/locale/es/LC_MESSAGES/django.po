@@ -424,3 +424,12 @@ msgstr "Ver los menús y calcular una línea de menú"
 
 msgid "Create, change, sort and retire menus, their courses and choices"
 msgstr "Crear, cambiar, ordenar y retirar menús, sus platos y sus elecciones"
+
+msgid "Open the menus' public page"
+msgstr "Abrir la página pública de los menús"
+
+msgid "published online"
+msgstr "publicado en internet"
+
+msgid "This page does not exist."
+msgstr "Esta página no existe."

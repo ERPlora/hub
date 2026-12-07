@@ -1911,6 +1911,14 @@
     "method": "post",
     "path": "/api/combo/combos/set_active"
   },
+  "combo.combo.publish": {
+    "method": "post",
+    "path": "/api/combo/combos/publish"
+  },
+  "combo.combo.unpublish": {
+    "method": "post",
+    "path": "/api/combo/combos/unpublish"
+  },
   "combo.group.create": {
     "method": "post",
     "path": "/api/combo/groups"

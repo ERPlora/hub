@@ -6,7 +6,7 @@ from ninja import Query, Router
 
 from base import queries, services
 from base.schemas.api_keys import ApiDocSettingsUpdateIn, ApiKeyCreateIn, ApiKeyIdIn
-from base.schemas.approvals import ApprovalExportIn, ApprovalIn, ApproversIn
+from base.schemas.approvals import ApprovalExportIn, ApprovalIn, ApprovalListIn, ApproversIn
 from base.schemas.people import BadgeSetIn, PersonIn
 from base.schemas.roles import RoleAssignIn, RoleCreateIn, RoleDetailIn, RoleIn, RoleUpdateIn
 
@@ -103,8 +103,8 @@ async def api_key_revoke(request, data: ApiKeyIdIn):
 
 
 @bind(router, "base.approval.list", "/approvals")
-async def approval_list(request):
-    return await run_operation(request, queries.approvals.approval_list)
+async def approval_list(request, data: Query[ApprovalListIn]):
+    return await run_operation(request, queries.approvals.approval_list, data)
 
 
 @bind(router, "base.approval.export", "/approvals/export")

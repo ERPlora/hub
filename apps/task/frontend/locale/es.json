@@ -1,18 +1,49 @@
 {
   "task": {
     "title": "Tareas",
-    "tabs": { "label": "Secciones de Tareas" },
-    "views": { "label": "Qué tareas", "all": "Todas", "mine": "Mis tareas" },
-    "status": { "todo": "Por hacer", "in_progress": "En curso", "blocked": "Bloqueada", "done": "Hecha", "cancelled": "Cancelada" },
-    "priority": { "low": "Baja", "medium": "Media", "high": "Alta", "urgent": "Urgente" },
-    "due": { "overdue": "Vencida", "today": "Vence hoy" },
-    "columns": { "number": "Nº", "title": "Título", "status": "Estado", "priority": "Prioridad", "due": "Vence", "assignee": "Responsable", "project": "Proyecto" },
+    "tabs": {
+      "label": "Secciones de Tareas"
+    },
+    "views": {
+      "label": "Qué tareas",
+      "all": "Todas",
+      "mine": "Mis tareas"
+    },
+    "status": {
+      "todo": "Por hacer",
+      "in_progress": "En curso",
+      "blocked": "Bloqueada",
+      "done": "Hecha",
+      "cancelled": "Cancelada"
+    },
+    "priority": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta",
+      "urgent": "Urgente"
+    },
+    "due": {
+      "overdue": "Vencida",
+      "today": "Vence hoy"
+    },
+    "columns": {
+      "number": "Nº",
+      "title": "Título",
+      "status": "Estado",
+      "priority": "Prioridad",
+      "due": "Vence",
+      "assignee": "Responsable",
+      "project": "Proyecto"
+    },
     "tasks": {
       "search": "Buscar nº o título…",
       "empty": "Sin tareas.",
       "emptyMine": "Sin tareas abiertas asignadas a ti.",
       "new": "Nueva tarea",
-      "entity": { "one": "tarea", "many": "tareas" },
+      "entity": {
+        "one": "tarea",
+        "many": "tareas"
+      },
       "loadError": "No se han podido cargar las tareas.",
       "rowError": "No se pudo ejecutar la acción",
       "started": "Tarea iniciada",
@@ -80,11 +111,19 @@
       "confirm": "Borrar"
     },
     "projects": {
-      "columns": { "code": "Código", "name": "Nombre", "color": "Color", "active": "Activo" },
+      "columns": {
+        "code": "Código",
+        "name": "Nombre",
+        "color": "Color",
+        "active": "Activo"
+      },
       "search": "Buscar código o nombre…",
       "empty": "Sin proyectos.",
       "new": "Nuevo proyecto",
-      "entity": { "one": "proyecto", "many": "proyectos" },
+      "entity": {
+        "one": "proyecto",
+        "many": "proyectos"
+      },
       "loadError": "No se han podido cargar los proyectos.",
       "form": {
         "titleNew": "Nuevo proyecto",
@@ -100,8 +139,7 @@
         "active": "Activo",
         "inactive": "Inactivo",
         "code": "Código: {code}",
-        "tasks": "Tareas de este proyecto ({count})",
-        "more": "Se muestran {shown} de {total}. El resto, en Tareas.",
+        "tasksTitle": "Tareas de este proyecto",
         "empty": "Este proyecto aún no tiene tareas.",
         "tasksError": "No se han podido cargar las tareas de este proyecto",
         "newTask": "Nueva tarea…",
@@ -121,6 +159,10 @@
     "noResults": "Sin resultados",
     "noResultsMessage": "Prueba otra búsqueda o quita los filtros.",
     "noPermission": "No tienes permiso",
-    "live": { "reconnecting": "Reconectando…", "appInactive": "Esta app no está activa en este negocio", "retry": "Reintentar" }
+    "live": {
+      "reconnecting": "Reconectando…",
+      "appInactive": "Esta app no está activa en este negocio",
+      "retry": "Reintentar"
+    }
   }
 }

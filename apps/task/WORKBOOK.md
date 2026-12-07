@@ -143,9 +143,9 @@ responsable; el empleado ve la lista.
 #### Proyecto (hoja)
 **Nombre** con su color, **Activo / Inactivo** y el **Código**; **Nombre** y **Color** editables con
 **Guardar** (el código no cambia: es la clave del proyecto); **Desactivar / Activar** (no envía lo
-tecleado sin guardar); **Borrar** con confirmación; **Tareas de este proyecto ({n})**, las 50 más
-recientes con «Se muestran {x} de {n}. El resto, en Tareas.»; «Nueva tarea…» y **Añadir tarea**, que
-la crea dentro del proyecto.
+tecleado sin guardar); **Borrar** con confirmación; **Tareas de este proyecto** con cuántas hay, una tabla por páginas
+con Título, Estado y Nº, la más reciente primero y ordenable por cualquiera de las tres; «Nueva tarea…» y
+**Añadir tarea**, que la crea dentro del proyecto.
 
 ## Estados de cada pantalla
 
