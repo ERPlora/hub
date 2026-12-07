@@ -1766,23 +1766,29 @@ assistant: its recipient goes in its head.
 Involved: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F42
 
 ### INVOICE-F42 Change by talking what is already on the sheet
-<!-- from WORKBOOK.md sha256:e930af4756cb -->
+<!-- from WORKBOOK.md sha256:f95adf226496 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
 Steps:
-1. With the sheet of a quote or a manual invoice open, ask the assistant to change or remove something already on the
-   sheet, accepted or typed by hand, named by its text or its title: "raise the hourly rate to €45", "remove the
-   materials section", "change the note at the end: payment within 30 days".
+1. With the sheet of a quote or a manual invoice open, ask the assistant to change or remove an item, a section, a note
+   or a text block already on the sheet, accepted or typed by hand, named by its text or its title: "raise the hourly
+   rate to €45", "remove the travel item", "change the terms: payment within 30 days".
 2. The change appears on the sheet as a proposal over what it changes, in its place and with "Accept" and "Undo": what
    it removes, struck through; what it changes, the old one struck through and the new one highlighted. Until it is
    accepted, the total is the sheet's without the change.
-3. "Accept" changes it on the sheet; "Undo" leaves it as it was. Nothing is saved until "Save" (or "Issue invoice").
+3. Another change to the same thing before it is accepted joins that proposal, which stays a single one, whether it is
+   named by its text on the sheet or by the new one: after "remove the sanding", "make the sanding 3 hours" leaves the
+   item at 3 hours instead of removing it.
+4. "Accept" changes it on the sheet; "Undo" leaves it as it was. Nothing is saved until "Save" (or "Issue invoice").
 In: what the person asks, with the sheet open.
 Out: the change proposed on the sheet, which is not saved until "Save".
-If it fails: if two rows or two blocks have the same text, or what it is asked for is neither on the sheet nor proposed,
-   the assistant says so and asks before proposing. The title of a section alone is changed or removed, with its rows.
-   If while it waits the row or the block leaves the sheet, the proposal goes with it.
+If it fails: if two rows or two blocks have the same text, also when a change that waits gives one the text of another,
+   or what it is asked for is neither on the sheet nor proposed, the assistant says so and asks before proposing.
+   Removing a section removes only its title: its items stay on the sheet, in the section above if there is one;
+   changing it changes only its title. The footnote is not changed by talking: it is changed by hand. If while it waits
+   the row or the block is removed by hand, the proposal goes with it and does not come back even if the removal is
+   undone.
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email

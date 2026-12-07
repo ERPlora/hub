@@ -1702,18 +1702,24 @@ Estado: hecho
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Presupuestos, Facturas, asistente
 Pasos:
-1. Con la hoja de un presupuesto o de una factura a mano abierta, pide al asistente que cambie o quite algo que ya está en
-   la hoja, aceptado o escrito a mano, nombrado por su texto o su título: «sube el precio de la hora a 45 €», «quita la
-   sección del material», «cambia la nota del final: pago a 30 días».
+1. Con la hoja de un presupuesto o de una factura a mano abierta, pide al asistente que cambie o quite una partida, una
+   sección, una nota o un bloque de texto que ya está en la hoja, aceptado o escrito a mano, nombrado por su texto o su
+   título: «sube el precio de la hora a 45 €», «quita la partida del desplazamiento», «cambia las condiciones: pago a 30
+   días».
 2. El cambio sale en la hoja como una propuesta sobre lo que cambia, en su sitio y con «Aceptar» y «Deshacer»: lo que
    quita, tachado; lo que cambia, lo viejo tachado y lo nuevo resaltado. Hasta aceptarlo, el total es el de la hoja sin el
    cambio.
-3. «Aceptar» lo cambia en la hoja; «Deshacer» la deja como estaba. Nada se guarda hasta «Guardar» (o «Emitir factura»).
+3. Otro cambio sobre lo mismo antes de aceptarlo se suma a esa propuesta, que sigue siendo una sola, se nombre por su
+   texto en la hoja o por el nuevo: tras «quita el lijado», «pon el lijado a 3 horas» deja la partida a 3 horas en vez de
+   quitarla.
+4. «Aceptar» lo cambia en la hoja; «Deshacer» la deja como estaba. Nada se guarda hasta «Guardar» (o «Emitir factura»).
 Entra: lo que pide la persona, con la hoja abierta.
 Sale: el cambio propuesto en la hoja, que no se guarda hasta «Guardar».
-Si falla: si dos filas o dos bloques tienen el mismo texto, o lo que pide no está en la hoja ni propuesto, el asistente lo
-dice y pregunta antes de proponer. El título de una sección se cambia o se quita solo, con sus partidas. Si mientras
-espera la fila o el bloque se va de la hoja, la propuesta se va con ella.
+Si falla: si dos filas o dos bloques tienen el mismo texto, también cuando un cambio que espera le da a uno el texto de
+otro, o lo que pide no está en la hoja ni propuesto, el asistente lo dice y pregunta antes de proponer. Quitar una sección
+quita solo su título: sus partidas se quedan en la hoja, en la sección de encima si la hay; cambiarla cambia solo su
+título. La nota al pie no se cambia hablando: se cambia a mano. Si mientras espera se quita a mano la fila o el bloque, la
+propuesta se va con él y no vuelve aunque se deshaga el quitado.
 Implicados: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
