@@ -16,8 +16,6 @@
     "cancel": "Cancelar",
     "close": "Cerrar",
     "add": "Añadir",
-    "loadMore": "Cargar más",
-    "showing": "Se muestran {shown} de {total}",
     "none": "—",
     "minutes": "{n} min",
     "pricing": {
@@ -211,20 +209,16 @@
     },
     "grants": {
       "title": "Bonos vendidos",
-      "hint": "Todos los clientes que han comprado este bono, con las sesiones usadas y las que quedan. En un bono vivo puedes gastar una sesión hecha fuera del cobro, regalar sesiones o alargar la caducidad, o quitar sesiones para corregir su saldo; una venta de la que no se ha usado nada se puede anular.",
       "empty": "Nadie ha comprado este bono todavía.",
       "error": "No se han podido cargar los bonos vendidos",
       "status": {
         "active": "Activo",
         "voided": "Anulado"
       },
-      "customer": "Cliente: {name}",
       "customerRef": "Referencia del cliente: {id}",
-      "sale": "Venta: {number}",
       "used": "{count} usada | {count} usadas",
       "left": "queda {count} | quedan {count}",
       "noLimit": "sin límite",
-      "expires": "Caduca el {when}",
       "noExpiry": "No caduca",
       "expired": "Caducado",
       "given": "Regalado después: +{sessions}, +{days}",
@@ -232,7 +226,21 @@
       "voidedBy": "Anulado por {who} el {when}",
       "redeem": "Gastar una sesión",
       "adjust": "Ajustar",
-      "void": "Anular"
+      "void": "Anular",
+      "columns": {
+        "customer": "Cliente",
+        "status": "Estado",
+        "sessions": "Sesiones",
+        "sold": "Vendido",
+        "amount": "Importe",
+        "expiry": "Caducidad",
+        "sale": "Venta",
+        "changes": "Cambios"
+      },
+      "entity": {
+        "one": "bono vendido",
+        "many": "bonos vendidos"
+      }
     },
     "void": {
       "title": "¿Anular este bono?",
@@ -282,7 +290,6 @@
     },
     "movements": {
       "title": "Movimientos del bono",
-      "hint": "Cada sesión de este bono que se ha gastado, y las cortesías regaladas y las correcciones hechas después.",
       "empty": "Este bono aún no se ha usado.",
       "error": "No se han podido cargar los movimientos",
       "kind": {
@@ -294,29 +301,46 @@
         "adjusted": "Cortesía",
         "corrected": "Corrección"
       },
-      "customer": "Cliente: {name}",
-      "professional": "Profesional: {name}",
-      "sale": "Venta: {number}",
       "noService": "Sin servicio en la línea",
       "given": "+{sessions} · +{days}",
       "correctedDelta": "−{sessions} · +{days}",
       "givenBy": "Regalado por {who}",
       "correctedBy": "Corregido por {who}",
       "releasedBy": "Liberada por {who}",
-      "returnedBy": "Devuelta por {who}"
+      "returnedBy": "Devuelta por {who}",
+      "columns": {
+        "date": "Fecha",
+        "movement": "Movimiento",
+        "detail": "Detalle",
+        "customer": "Cliente",
+        "who": "Quién y por qué",
+        "professional": "Profesional",
+        "sale": "Venta"
+      },
+      "entity": {
+        "one": "movimiento",
+        "many": "movimientos"
+      }
     },
     "orphans": {
       "title": "Bonos sin cliente",
-      "hint": "Se borró o se anonimizó su ficha de cliente. El bono conserva todo lo que se vendió: para devolver el dinero, busca la venta en Ventas; para anularlo si no se usó, ábrelo desde Bonos vendidos.",
       "empty": "Ningún bono se ha quedado sin cliente.",
       "error": "No se han podido cargar los bonos sin cliente.",
       "remaining": "Queda {count} sesión | Quedan {count} sesiones",
       "unlimited": "Sin límite de sesiones",
       "noValue": "Agotado",
-      "deletedAt": "Cliente borrado el {when}",
       "expired": "Caducado",
-      "customerRef": "Referencia del cliente: {id}",
-      "count": "{shown} de {total}"
+      "columns": {
+        "voucher": "Bono",
+        "left": "Quedan",
+        "amount": "Importe",
+        "deleted": "Cliente borrado",
+        "reference": "Referencia del cliente"
+      },
+      "entity": {
+        "one": "bono",
+        "many": "bonos"
+      }
     },
     "settings": {
       "title": "Servicios",

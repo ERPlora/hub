@@ -102,19 +102,18 @@ Quien puede gestionar ve **«Nuevo grupo»** y, en cada fila, **Editar** y **Bor
 la hoja del grupo, a todos.
 
 #### Hoja del grupo
-Título «Grupo — {nombre}» y su regla. Dos apartados:
+Título «Grupo — {nombre}» y su regla. Dos tablas por páginas, como las de las pantallas: lo que no cabe espera bajo
+la fila, que se abre con su flecha.
 
-- **Opciones**: cada una con su nombre, su nombre de comanda (si es otro), su suplemento en la moneda
-  del negocio («+1,00 €» o «−0,50 €» en España, «+1,00 zł» en Polonia; o «Gratis»), su categoría fiscal
-  propia si la tiene, la marca «Por defecto» y, debajo de su nombre, sus alérgenos si tiene («Alérgenos: Leche»).
-  Quien gestiona ve «Añadir opción» y, en cada una, Editar y Borrar. Vacío: «Este grupo todavía no tiene opciones.».
-  Si tiene menos opciones de las que pide el mínimo (y no se repiten), un aviso lo dice: el TPV no
-  podría completarlo.
-- **Se aplica a**: cada producto («Producto · Hamburguesa (HAM-01)») o categoría («Categoría ·
-  Carnes») al que está enganchado; quien gestiona ve «Añadir producto o categoría» y, en cada uno,
-  «Dejar de aplicar». Vacío: «Este grupo todavía no se aplica a nada: no saldrá en el TPV.».
-
-De 20 en 20, con «Cargar más».
+- **Opciones**, en el orden del TPV y ordenable por Opción o Suplemento: Opción (su nombre y, debajo, sus alérgenos si
+  tiene, «Alérgenos: Leche»), Suplemento en la moneda del negocio («+1,00 €» o «−0,50 €» en España, «+1,00 zł» en
+  Polonia; o «Gratis»), Por defecto (la marca «Por defecto»), Nombre en cocina (si es otro) e Impuesto propio (su
+  categoría fiscal si la tiene). Quien gestiona ve el «+» de «Añadir opción» y, en cada fila, Editar y Borrar. Vacía:
+  «Este grupo todavía no tiene opciones.». Si tiene menos opciones de las que pide el mínimo (y no se repiten), un
+  aviso lo dice: el TPV no podría completarlo.
+- **Se aplica a**, por nombre: Producto o categoría («Hamburguesa (HAM-01)», «Carnes») y Tipo (Producto o Categoría);
+  quien gestiona ve el «+» de «Añadir producto o categoría» y, en cada fila, «Dejar de aplicar». Vacía: «Este grupo
+  todavía no se aplica a nada: no saldrá en el TPV.».
 
 #### Formularios
 - **Grupo** («Nuevo grupo» / «Editando grupo — {nombre}»): Nombre, «Nombre en la comanda», «Mínimo (1 o
@@ -732,7 +731,8 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   enganches vacíos, dobles o repetidos.
 
 - **Páginas** (`frontend/`): `pages/GroupsPage.vue` (la tabla, `useLiveList` en ventanas de hasta 100),
-  `components/GroupSheet.vue` (la hoja: `modifier.group.get` vivo y dos `useSheetList` de 20 en 20),
+  `components/GroupSheet.vue` (la hoja: `modifier.group.get` vivo y dos `DataTable` en modo servidor con
+  `useServerTable` y `useLiveList`),
   `GroupFormModal`, `OptionFormModal` (con el `MoneyInput` de `@erplora/ui` con signo, `signed`, y el `Combo` de Impuestos),
   `LinkFormModal` (Producto o Categoría, `Combo` sobre las listas de Inventario), `PageNotices`; las
   búsquedas de los `Combo` llaman a las operaciones de Inventario e Impuestos (`lib/pickers.ts`), nunca

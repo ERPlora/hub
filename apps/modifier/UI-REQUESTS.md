@@ -20,10 +20,9 @@ sustituto en la misma PR del puntero.
 
 ## Hoja con secciones
 
-- **Qué**: una hoja (`ion-modal`) con título, «Cerrar» y varias secciones, cada una con su lista, sus
-  estados (cargando, vacío, error) y su «Cargar más». Servicios tiene la suya (`SheetModal`, una sola
-  lista) y Suplementos la suya (`GroupSheet`, opciones y «Se aplica a»). **Hoy**: cada app la monta con
-  `ion-modal` y los componentes de `@erplora/ui` (`InlineFeedback`, `StatusPill`, `ConfirmDialog`).
+- **Qué**: una hoja (`ion-modal`) con título, «Cerrar» y una o varias tablas. Servicios tiene la suya (`SheetModal`,
+  una sola tabla) y Suplementos la suya (`GroupSheet`, opciones y «Se aplica a»). **Hoy**: cada app la monta con
+  `ion-modal` y un `DataTable` de `@erplora/ui` por tabla.
 
 ## Componentes compartidos
 
@@ -32,5 +31,4 @@ sustituto en la misma PR del puntero.
   la copia de la app (`lib/money.ts` + `components/MoneyInput.vue`) se borró. Servicios, Inventario y Menús lo
   adoptan en la parte 2.
 - **`useLiveList` / `useServerTable` / `useT`** (`frontend/composables/`): copias de las de Impuestos, como en el
-  resto de apps; mismo destino (`@erplora/ui/sdk`). `useSheetList` (las listas de la hoja, de 20 en 20) va con la
-  hoja con secciones de arriba.
+  resto de apps; mismo destino (`@erplora/ui/sdk`).

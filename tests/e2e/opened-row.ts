@@ -39,8 +39,9 @@ export async function expectInOpenedRow(page: Page, row: Locator, check: (opened
 /** The short timeout of an expectation inside `expectInOpenedRow`, which retries the whole look. */
 export const ONE_LOOK = { timeout: 1_000 };
 
-/** `table`'s row `id` shows `text`, in the row or, opened with its arrow, under it. */
-export async function expectRowShows(page: Page, table: string, id: string, text: string | RegExp): Promise<void> {
-  const row = shown(page).locator(`[data-testid=${table}-row][data-id="${id}"]`);
+/** `table`'s row `id` shows `text`, in the row or, opened with its arrow, under it. A table inside a sheet passes the
+ *  sheet as `within`: the page on screen does not hold its overlays. */
+export async function expectRowShows(page: Page, table: string, id: string, text: string | RegExp, within: Locator = shown(page)): Promise<void> {
+  const row = within.locator(`[data-testid=${table}-row][data-id="${id}"]`);
   await expectInOpenedRow(page, row, (opened) => expect(opened.filter({ hasText: text }).first(), `${table} ${id}: ${String(text)}`).toBeVisible(ONE_LOOK));
 }

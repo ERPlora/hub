@@ -150,7 +150,7 @@ its movements, and from there you spend a session outside the checkout, give ses
 mistake. At the top, **Vouchers with no customer** gathers the vouchers whose customer was deleted.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:aa3393436310 -->
+<!-- from WORKBOOK.md sha256:729c34fb7c1d -->
 At the top, **Vouchers with no customer** (manager, owner and administrator only). Table with the search
 box "Search package…", columns **Name, Discount, Closed price, Lines** and **Status** (Active, Archived or
 Deleted). In **Filters**, the Status filter on **Deleted** switches to the view of the vouchers deleted
@@ -166,18 +166,19 @@ this package and create a new one.". Per row: **Edit, Movements, Sold vouchers**
 "Delete package": "<name> — the package and its {count} lines (or "its line") leave the catalogue and can no longer be
 sold; vouchers already sold can still be spent, and you find them filtering Status by Deleted.").
 
-Sheets that open on top, all with **Close**, "Loading…" while they arrive, their empty state, their error
-and **Load more** with "Showing {shown} of {total}" when there are more:
+Sheets that open on top, all with **Close** and a table in pages, like the screens' ones: what does not fit waits
+under the row, which opens with its arrow. "Loading…" while they arrive, their empty state and their error:
 
 - **Voucher movements**: each session and each adjustment of that voucher, of every customer, the most
-  recent first, with its label (**Held**, **Delivered**, **Released**, **Expired**, **Given back**,
-  **Courtesy**, **Correction**), the service, the date, "Customer: <name>", on a session spent saying who
-  did it "Professional: <name>", who and the reason. Empty: "This voucher has not been used yet.".
-- **Sold vouchers**: one row per purchase, with **Active** or **Voided**, the customer, the date, the
-  amount, "2 used · 3 left" ("1 used · 1 left"; or "· no limit"), "Expires …" or "Never expires" and what
-  was given or corrected afterwards; on a voided one, "Voided by {who} on {when}" and the reason.
+  recent first, with Date, Movement (**Held**, **Delivered**, **Released**, **Expired**, **Given back**,
+  **Courtesy**, **Correction**), Detail (the session's service, or what the adjustment moved), Customer, Who and
+  why, Professional (on a session spent saying who did it) and Sale. Empty: "This voucher has not been used yet.".
+- **Sold vouchers**: one row per purchase, with Customer, Status (**Active** or **Voided**, and **Expired** if it
+  is), Sessions ("2 used · 3 left"; "1 used · 1 left"; or "· no limit"), Sold (the date), Amount, Expiry (the date
+  or "Never expires"), Sale and Changes (what was given or corrected afterwards; on a voided one, "Voided by {who}
+  on {when}" and the reason). It sorts by the day sold or by the amount. Row actions
   **Spend a session** (on a voucher neither voided nor expired and with a session left, or with no limit),
-  **Adjust** and **Void** buttons where they apply and for whoever may.
+  **Adjust** and **Void** where they apply and for whoever may.
   Empty: "Nobody has bought this voucher yet.".
   - **Spend a session** opens its dialog: "Mark one session of <customer>'s "<voucher>" voucher as delivered,
     outside the till.", the balance "{n} sessions left · {after} after this one" ("1 session left · 0 after this
@@ -185,10 +186,9 @@ and **Load more** with "Showing {shown} of {total}" when there are more:
     covers; with a single one, already chosen), **Professional** (Staff's team; "Who did it: what the session is
     worth counts in their production in Sales. Optional."), **Note** and the **Cancel** and **Spend session**
     buttons. While it checks the voucher, "Checking the voucher…".
-- **Vouchers with no customer**: the live vouchers whose card was deleted or anonymised, with
-  "{count} sessions left" ("1 session left"), "No session limit" or "Fully used", the voucher, the amount, "Customer
-  deleted on {when}", "Expired" if it is and "Customer reference: <identifier>". Empty: "No voucher has
-  lost its customer.".
+- **Vouchers with no customer**: the live vouchers whose card was deleted or anonymised, with Voucher, Left
+  ("{count} sessions left", "1 session left", "No session limit" or "Fully used", and "Expired" if it is), Amount,
+  Customer deleted (the date) and Customer reference. Empty: "No voucher has lost its customer.".
 
 ### Settings
 <!-- from WORKBOOK.md sha256:6c3da2a66cf2 -->
@@ -598,16 +598,16 @@ not find her, it says so.
 Involved: SERVICE-F14, SERVICE-F28, CUSTOMER-F01
 
 ### SERVICE-F16 See who has bought a voucher
-<!-- from WORKBOOK.md sha256:9701d705fac5 -->
+<!-- from WORKBOOK.md sha256:57f91ce9947a -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Packages
 Steps:
 1. In the voucher's row tap **Sold vouchers** (for a deleted one, with Status on **Deleted**).
 2. One row per purchase shows, the most recent first.
-3. A purchase charged with its sale names it by the number Sales names it by, "Sale: 20261124-0001".
+3. A purchase charged with its sale names it in Sale by the number Sales names it by, "20261124-0001".
    Whoever cannot see that sale (Sales off, or a sale that is not theirs) sees the row without a sale.
-4. **Load more** brings the next page; **Close** goes back to the table.
+4. The table goes in pages; **Close** goes back to the list of packages.
 In: the purchases of that voucher and the name of each customer (Customers); for a deleted card, its
 identifier; the number of the sale of each purchase, from Sales' read of the sale.
 Out: nothing; read only. **Spend a session** (SERVICE-F21), **Adjust** and **Void** show where they apply and
@@ -660,18 +660,18 @@ session limit…", "That voucher never expires…" or "That voucher was already 
 Involved: SERVICE-F16, SERVICE-F20
 
 ### SERVICE-F19 See a voucher's movements
-<!-- from WORKBOOK.md sha256:136e89fddd7d -->
+<!-- from WORKBOOK.md sha256:33c74393c8bb -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Packages
 Steps:
 1. In the voucher's row tap **Movements**.
-2. Each delivered session and each adjustment shows, the most recent first; **Load
-   more** brings the next ones, each movement only once even if several carry the same time.
-3. A session spent saying who did it names her beside the customer, "Professional: Ana
-   López"; if her name changes in Staff, the row says it at once.
-4. A session charged at the till says its sale by the number Sales names it by, "Sale:
-   20261123-0003", also one given back, and the professional of its line (or the check's, when the line
+2. Each delivered session and each adjustment shows, the most recent first, in pages, each movement only once
+   even if several carry the same time.
+3. A session spent saying who did it names her in Professional, "Ana López"; if her name changes in Staff, the
+   row says it at once.
+4. A session charged at the till says in Sale its sale by the number Sales names it by,
+   "20261123-0003", also one given back, and the professional of its line (or the check's, when the line
    says nobody), as Sales counts what each one did. Whoever cannot see that sale (Sales off, or a sale
    that is not theirs) sees the row without a sale.
 In: the sessions and the adjustments of that voucher; the name of each session's professional (Staff); the
