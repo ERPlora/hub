@@ -116,7 +116,7 @@ test('SCHEDULE-F05, F06: an override added, another over the same dates refused,
   await expect(row).toHaveCount(0);
 });
 
-test('Special days in the three viewports: no horizontal scroll; cards on a phone', async ({ page }) => {
+test('Special days in the three viewports: no horizontal scroll', async ({ page }) => {
   await login(page, A, '/schedule/special-days');
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });

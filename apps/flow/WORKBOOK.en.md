@@ -231,16 +231,15 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:a5a77530ac5d -->
+<!-- from WORKBOOK.md sha256:a3c71ebb0e14 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
 Steps:
 1. In **Your automations** each row says the name, when it starts in words, when it last ran and how it
-   ended, and whether it is "Active" or "Paused". A long name is read in full, never split mid-word: on a
-   tablet and on a desk it takes the lines it needs in its row, broken between words, and it also shows when
-   resting the pointer on it; on the phone's card the title ends in an ellipsis past two lines and the name
-   is read in full below, under "Name", and when opening it.
+   ended, and whether it is "Active" or "Paused". A long name is read in full, never split mid-word: at
+   the three sizes it takes the lines it needs in its row, broken between words, and it also shows when
+   resting the pointer on it.
 2. Type in the search box (name, the notice that starts it or the actions it does) or, with the filters
    button, filter by **Showing** and **Starts with**; sort by **Last touched** or **Name**. On a desk the
    search box, the order and the filters button fit on one line; on a phone the search box takes its own

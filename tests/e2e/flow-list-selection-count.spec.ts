@@ -2,7 +2,7 @@
 // The selection bar of a list counts the rows marked with its singular and its plural, in Spanish:
 // one marked automation reads «1 seleccionado» and two «2 seleccionados» — before, one read «1 seleccionados». The
 // count is the shared table's (`@erplora/ui` DataTable); Automations is the Hub's list with boxes to mark (FLOW-F03,
-// «marca sus casillas»), seen in the three sizes the fleet checks (the list at 1440 and 820, the cards at 375).
+// «marca sus casillas»), seen in the three sizes the fleet checks (1440, 820 and 375).
 // The two automations it makes are named «E2E FlowSelected …» and go before and after.
 import { expect, test } from '@playwright/test';
 

@@ -1,6 +1,6 @@
 // `useLiveList(op, query, windows)`: a server-side list that may show more rows than the server gives at
 // once (100, `PageIn`): one live subscription per window of `useServerTable` — the first one made in
-// setup (so it pauses with the page, as any `useLive`), the extra ones of a phone's «Load more» in
+// setup (so it pauses with the page, as any `useLive`), the extra ones a phone opens at the end of the list in
 // effect scopes of their own, dropped when the windows shrink. The result joins the windows' rows in
 // order, as long as each one has arrived, with the count of the first.
 import type { ApiError, InputOf, LiveStatus, OutputOf } from '@erplora/ui/sdk';
