@@ -92,9 +92,9 @@ async function statesFlow(browser: Browser, size: (typeof REPORT_SIZES)[number])
     const saved = await api(context, A, 'POST', '/reports/reports/save', { id, title: 'Sales review' });
     expect(saved.status).toBe(200);
     await page.goto(`${A}/reports/reports`);
-    await expect(testid(page, `report-open-${id}`)).toBeVisible();
-    await captureReports(page, `reports-cards-${size.width}`, 'light');
-    await captureReports(page, `reports-cards-${size.width}`, 'dark');
+    await expect(testid(page, 'reports-list-row').and(page.locator(`[data-id="${id}"]`))).toBeVisible();
+    await captureReports(page, `reports-table-${size.width}`, 'light');
+    await captureReports(page, `reports-table-${size.width}`, 'dark');
     await page.route(/\/api\/reports\/reports\/detail(?:\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(detail(id)) }));
     await page.route(/\/api\/reports\/blocks\/recalculate$/, async (route) => {
       const asked = route.request().postDataJSON() as { id: string };

@@ -125,11 +125,11 @@ test(`a business in Poland reads and types «Spent» in złoty in 390, 834 and 1
     const facts = await openCard(page);
     await expect(facts, size.name).toContainText(ZLOTY);
     await expect(facts, size.name).not.toContainText('€');
-    const purchases = shown(page).locator('[data-testid=customer-purchase]');
+    const purchases = shown(page).locator('[data-testid=customer-purchases-row]');
     await expect(purchases).toHaveCount(2);
-    await expect(purchases.nth(0).locator('.customer-purchases__amount'), size.name).toHaveText(PAID_IN_ZLOTY);
-    await expect(purchases.nth(1).locator('.customer-purchases__amount'), size.name).toHaveText(PAID_IN_EUROS);
-    await shown(page).locator('[data-testid=customer-purchases]').scrollIntoViewIfNeeded();
+    await expect(purchases.nth(0), size.name).toContainText(PAID_IN_ZLOTY);
+    await expect(purchases.nth(1), size.name).toContainText(PAID_IN_EUROS);
+    await purchases.first().scrollIntoViewIfNeeded();
     await settled(page);
     await noHorizontalScroll(page, size.name);
     await page.screenshot({ path: shot(`${KEY}-card-${size.name}`) });
@@ -149,5 +149,5 @@ test(`back in Spain «Spent» is in euros`, async ({ page }) => {
   const facts = await openCard(page);
   await expect(facts).toContainText(EUROS);
   // The purchase paid in złoty keeps its złoty: a record is never rewritten.
-  await expect(shown(page).locator('[data-testid=customer-purchase]').nth(0).locator('.customer-purchases__amount')).toHaveText(PAID_IN_ZLOTY);
+  await expect(shown(page).locator('[data-testid=customer-purchases-row]').nth(0)).toContainText(PAID_IN_ZLOTY);
 });

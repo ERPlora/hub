@@ -1,12 +1,16 @@
 // TASK-F13 and F14 in the project's sheet: its name with its colour, Active or Inactive and
 // its code; Name and Color editable with Save (only what changed); Deactivate / Activate, which keeps
-// the saved name and colour; Delete, asked first; the 50 most recent tasks of the project with «Showing
-// {shown} of {total}. Find the rest in Tasks.», and «Add task», which creates it inside the project.
-// A refusal stays inside the sheet. An employee only reads it.
-import { ConfirmDialog } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+// the saved name and colour; Delete, asked first; the project's tasks in a server-side table, the most recent first,
+// a page at a time, and «Add task», which creates it inside the project. A refusal stays inside the sheet. An employee
+// only reads it.
+import { ConfirmDialog, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { clearLayout, columnHeaders, layOutBox, rowCells } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import type { Component } from 'vue';
 
-import { click, EMPLOYEE, errorFrame, expectSheetDiscardsOnClose, ionValue, mountTask, OWNER, page, settle } from '../__tests__/mount-task';
+import { layOutPhone } from '../../../../frontend/testing/table-box';
+
+import { click, EMPLOYEE, errorFrame, expectSheetDiscardsOnClose, flush, ionValue, mountTask, OWNER, page, settle } from '../__tests__/mount-task';
 import { project } from '../__tests__/project';
 import { task } from '../__tests__/task';
 import ProjectSheet from './ProjectSheet.vue';
@@ -31,36 +35,72 @@ async function setup(options: { session?: typeof OWNER; locale?: 'en' | 'es'; de
   if (options.tasks !== null) await m.result(TASKS, options.tasks ?? TWO);
   const text = (id: string) => m.inDoc(id)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const el = (id: string) => m.inDoc(id) as Control;
-  return { ...m, text, el };
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  return { ...m, text, el, table, prop };
 }
 
+/** The box the sheet gives its table on a tablet or a desk: Ionic's 600 px sheet, its padding and the table's border. */
+const SHEET_BOX_PX = 566;
+const FIRST = { project_id: 'p1', sort: '-created_at', limit: 50, offset: 0 };
+
 describe('ProjectSheet', () => {
-  it('follows the project and its 50 most recent tasks', async () => {
+  it('follows the project, and lists its tasks from the server, the most recent first, under «Tasks in this project»', async () => {
     const s = await setup();
     expect(s.params(DETAIL)).toEqual([{ id: 'p1' }]);
-    expect(s.params(TASKS)).toEqual([{ project_id: 'p1', sort: '-created_at', limit: 50 }]);
+    expect(s.params(TASKS)).toEqual([FIRST]);
     expect(s.text('task-project-sheet-title')).toBe('Opening');
     expect(s.text('task-project-sheet-state')).toBe('Active');
     expect(s.text('task-project-sheet-code')).toBe('Code: opening');
-    expect(s.text('task-project-sheet-tasks-heading')).toBe('Tasks in this project (2)');
-    expect(s.text('task-project-sheet-task-t2')).toContain('TSK-20261015-0002 — Sign');
-    expect(s.text('task-project-sheet-task-t2')).toContain('Done');
+    expect([s.prop('title'), s.prop('serverSide'), s.prop('total')]).toEqual(['Tasks in this project', true, 2]);
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Title', 'Status', 'No.']);
+    expect(rowCells(s.wrapper, 't2')).toEqual(['Sign', 'Done', 'TSK-20261015-0002']);
+    expect(s.wrapper.findAllComponents(StatusPill).map((pill) => pill.props('label'))).toContain('Done');
   });
 
-  it('says how many more tasks there are, and when there are none', async () => {
+  it('reaches every task of the project a page at a time, and sorts them on the server', async () => {
     const s = await setup({ tasks: page([task()], 70, 50) });
-    expect(s.text('task-project-sheet-more')).toBe('Showing 1 of 70. Find the rest in Tasks.');
-    const empty = await setup({ tasks: page([]) });
-    expect(empty.text('task-project-sheet-tasks-empty')).toBe('No tasks in this project yet.');
+    expect(s.prop('total')).toBe(70);
+    s.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(s.params(TASKS)).toEqual([{ ...FIRST, offset: 50 }]);
+    expect(s.prop<Array<{ key: string; sortable?: boolean }>>('columns').filter((c) => c.sortable).map((c) => c.key)).toEqual([
+      'title',
+      'status',
+      'number',
+    ]);
+    s.table().vm.$emit('sortChange', { sort: 'status', dir: 'asc' });
+    await flush();
+    expect(s.params(TASKS)).toEqual([{ ...FIRST, sort: 'status' }]);
   });
 
-  it('says it is loading, and when the tasks cannot be loaded says so instead of «no tasks»', async () => {
+  it('on a phone, each task by its title with its status first', async () => {
+    layOutPhone();
+    const s = await setup();
+    expect(columnHeaders(s.wrapper).slice(0, 2)).toEqual(['Title', 'Status']);
+  });
+
+  it('in the sheet of a tablet or a desk, its number too', async () => {
+    layOutBox(SHEET_BOX_PX, 1280);
+    onTestFinished(clearLayout);
+    const s = await setup();
+    expect(columnHeaders(s.wrapper)).toEqual(['Title', 'Status', 'No.']);
+  });
+
+  it('says when the project has no tasks', async () => {
+    const empty = await setup({ tasks: page([]) });
+    expect(empty.wrapper.findComponent(EmptyState).props('heading')).toBe('No tasks in this project yet.');
+  });
+
+  it('says it is loading, and when the tasks cannot be loaded says so, and why, instead of «no tasks»', async () => {
     const s = await setup({ tasks: null });
-    expect(s.text('task-project-sheet-tasks-loading')).toBe('Loading…');
+    expect(s.prop('loading')).toBe(true);
     s.net.lastStream().push(errorFrame(s.subId(TASKS), 'boom'));
     await settle();
-    expect(s.text('task-project-sheet-tasks-error')).toContain("Could not load this project's tasks");
-    expect(s.inDoc('task-project-sheet-tasks-empty')).toBeNull();
+    const box = s.wrapper.find('.data-table__error');
+    expect(box.text().startsWith("Could not load this project's tasks")).toBe(true);
+    expect(box.find('.data-table__error-reason').text()).toBe('msg boom');
+    expect(s.wrapper.findComponent(EmptyState).exists()).toBe(false);
   });
 
   it('Save sends only the name and colour that changed, trimmed', async () => {
@@ -159,7 +199,8 @@ describe('ProjectSheet', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
-    expect(s.text('task-project-sheet-tasks-heading')).toBe('Tareas de este proyecto (2)');
+    expect(s.prop('title')).toBe('Tareas de este proyecto');
+    expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Título', 'Estado', 'Nº']);
     expect(s.text('task-project-sheet-toggle')).toBe('Desactivar');
   });
 });
