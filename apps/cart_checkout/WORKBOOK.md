@@ -576,7 +576,7 @@ sin vínculo con Inventario, y el cliente es un email y un nombre sin vínculo c
   `formatMoney(…, recordMoney(row))`. El filtro de Total se lee con `useBusinessMoney()` de
   `base/frontend/lib/money` («—» mientras no contesta); un `watch` de su moneda
   y sus decimales vuelve a leer un Total ya tecleado desde la primera página.
-- La columna del número de pedido tiene ancho mínimo (`minmax(10.5rem, 1fr)`) y el motivo de un pedido
+- La columna del número de pedido tiene ancho mínimo (`minWidth: '10.5rem'`) y el motivo de un pedido
   fallido parte en líneas dentro de su celda: cortados, dos pedidos del día se leían iguales.
 - Lo que falta de `@erplora/ui` está en `UI-REQUESTS.md` (iconos y piezas copiadas).
 - e2e: `tests/e2e/cart-checkout-flows.spec.ts` (las pantallas, en 390, 834 y 1440), `-api.spec.ts` (los

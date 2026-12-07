@@ -79,6 +79,8 @@ def png() -> str:
 
 
 CHART = {"type": "chart", "kind": "bar", "title": "By weekday", "labels": ["Monday", "Tuesday"], "values": [300.25, 950]}
+#: A chart whose code marked its values as amounts.
+CHART_AMOUNTS = {**CHART, "format": "currency"}
 TABLE = {
     "type": "table",
     "columns": ["Product", "Day", "At", "Paid", "Note"],

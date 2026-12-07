@@ -1,19 +1,16 @@
 <script setup lang="ts">
-// SERVICE-F16 «Ver quién ha comprado un bono»: «Sold vouchers — {package}» follows `service.grant.list`
-// live, the most recent first, 20 at a time: Active or Voided, the customer (their reference when the
-// card is gone), the date, the amount (in the business's currency), sessions used and left (or «no limit»), the sale by its number, the expiry,
-// what was given or corrected afterwards and, on a voided one, who, when and why. Spend a session (SERVICE-F21, on a
-// voucher not voided, not expired and with a session left), Adjust (SERVICE-F18) and Void (SERVICE-F17) show where they apply and for whoever may, and open their
-// dialogs.
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+// SERVICE-F16 «Ver quién ha comprado un bono»: «Sold vouchers — {package}» lists `service.grant.list` live in a
+// server-side table, the most recent first. Spend a session (SERVICE-F21), Adjust (SERVICE-F18) and Void (SERVICE-F17)
+// are the row's actions where they apply and for whoever may; each opens its dialog.
+import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, StatusPill } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-import { useSheetList } from '../composables/useSheetList';
+import { useLiveList } from '../composables/useLiveList';
+import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, sessionsAndDays, useBusinessMoney } from '../lib/format';
-import type { GrantOut } from '../operations/grants';
+import type { GrantOut, GrantSort, ListedGrantOut } from '../operations/grants';
 import type { PackageOut } from '../operations/packages';
 import GrantAdjustModal from './GrantAdjustModal.vue';
 import GrantRedeemModal from './GrantRedeemModal.vue';
@@ -27,7 +24,72 @@ const t = useT();
 const locale = useLocale();
 const money = useBusinessMoney();
 const session = useSession();
-const list = useSheetList('service.grant.list', () => ({ package_id: props.pkg.id }));
+
+const table = useServerTable({ sort: '-granted_at' });
+const { data: result, status, error, refresh } = useLiveList(
+  'service.grant.list',
+  () => ({ package_id: props.pkg.id, sort: table.query.value.sort as GrantSort }),
+  () => table.windows.value,
+);
+table.followResult(result);
+
+const day = (value: string | null) => formatDate(value, locale.value);
+
+function sessions(grant: ListedGrantOut): string {
+  const left = grant.remaining === null ? t('service.grants.noLimit') : t('service.grants.left', { count: grant.remaining });
+  return `${t('service.grants.used', { count: grant.used })} · ${left}`;
+}
+
+function changes(grant: ListedGrantOut): string {
+  const lines: string[] = [];
+  if (grant.uses_added || grant.days_added) lines.push(t('service.grants.given', sessionsAndDays(t, grant.uses_added, grant.days_added)));
+  if (grant.uses_removed) lines.push(t('service.grants.corrected', sessionsAndDays(t, grant.uses_removed, 0)));
+  if (grant.status === 'voided') lines.push(`${t('service.grants.voidedBy', { who: grant.voided_by, when: day(grant.voided_at) })} — ${grant.void_reason}`);
+  return lines.join('\n');
+}
+
+const columns = computed<DataTableColumn<ListedGrantOut>[]>(() => [
+  {
+    key: 'customer',
+    label: t('service.grants.columns.customer'),
+    format: (_, row) => row.customer_name ?? t('service.grants.customerRef', { id: row.customer_id }),
+  },
+  { key: 'status', label: t('service.grants.columns.status'), priority: 1, cell: 'status' },
+  { key: 'sessions', label: t('service.grants.columns.sessions'), priority: 2, format: (_, row) => sessions(row) },
+  { key: 'granted_at', label: t('service.grants.columns.sold'), sortable: true, priority: 3, format: (_, row) => day(row.granted_at) },
+  {
+    key: 'amount',
+    label: t('service.grants.columns.amount'),
+    sortable: true,
+    priority: 4,
+    align: 'right',
+    format: (_, row) => formatMoney(row.amount, locale.value, money.value),
+  },
+  {
+    key: 'expires_at',
+    label: t('service.grants.columns.expiry'),
+    priority: 5,
+    format: (_, row) => (row.expires_at ? day(row.expires_at) : t('service.grants.noExpiry')),
+  },
+  { key: 'sale_number', label: t('service.grants.columns.sale'), priority: 6, format: (_, row) => row.sale_number ?? '' },
+  { key: 'changes', label: t('service.grants.columns.changes'), priority: 7, cell: 'changes' },
+]);
+
+/** Where «Spend a session» applies: a voucher not voided, not expired and with a session left (or no limit). The
+ *  server still has the last word (`service.grant.redeem_check`, in the dialog). */
+const spendable = (grant: GrantOut): boolean => grant.status === 'active' && !grant.is_expired && grant.remaining !== 0;
+
+const actions = computed<DataTableAction<ListedGrantOut>[]>(() => [
+  ...(session.can('service.redeem_package')
+    ? [{ id: 'redeem', label: t('service.grants.redeem'), icon: 'checkmark-circle-outline', hidden: (row: ListedGrantOut) => !spendable(row) }]
+    : []),
+  ...(session.can('service.adjust_grant')
+    ? [{ id: 'adjust', label: t('service.grants.adjust'), icon: 'options-outline', hidden: (row: ListedGrantOut) => !row.can_adjust }]
+    : []),
+  ...(session.can('service.void_grant')
+    ? [{ id: 'void', label: t('service.grants.void'), icon: 'ban-outline', color: 'danger', hidden: (row: ListedGrantOut) => !row.can_void }]
+    : []),
+]);
 
 const voiding = ref<GrantOut | null>(null);
 const voidOpen = ref(false);
@@ -36,24 +98,18 @@ const adjustOpen = ref(false);
 const redeeming = ref<GrantOut | null>(null);
 const redeemOpen = ref(false);
 
-function askVoid(grant: GrantOut): void {
-  voiding.value = grant;
-  voidOpen.value = true;
+function onAction({ actionId, row }: { actionId: string; row: ListedGrantOut }): void {
+  if (actionId === 'redeem') {
+    redeeming.value = row;
+    redeemOpen.value = true;
+  } else if (actionId === 'adjust') {
+    adjusting.value = row;
+    adjustOpen.value = true;
+  } else if (actionId === 'void') {
+    voiding.value = row;
+    voidOpen.value = true;
+  }
 }
-function askAdjust(grant: GrantOut): void {
-  adjusting.value = grant;
-  adjustOpen.value = true;
-}
-function askRedeem(grant: GrantOut): void {
-  redeeming.value = grant;
-  redeemOpen.value = true;
-}
-
-/** Where «Spend a session» applies: a voucher not voided, not expired and with a session left (or no limit). The
- *  server still has the last word (`service.grant.redeem_check`, in the dialog). */
-const spendable = (grant: GrantOut): boolean => grant.status === 'active' && !grant.is_expired && grant.remaining !== 0;
-
-const day = (value: string | null) => formatDate(value, locale.value);
 </script>
 
 <template>
@@ -61,116 +117,53 @@ const day = (value: string | null) => formatDate(value, locale.value);
     v-model:open="open"
     testid="service-grants"
     :title="`${t('service.grants.title')} — ${pkg.name}`"
-    :hint="t('service.grants.hint')"
-    :shown="list.rows.value.length"
-    :total="list.total.value"
-    @more="list.loadMore"
   >
-    <InlineFeedback
-      v-if="list.status.value === 'error'"
-      tone="danger"
-      data-testid="service-grants-error"
-      :heading="t('service.grants.error')"
+    <DataTable
+      testid="service-grants"
+      server-side
+      :rows="result?.rows ?? []"
+      :total="result?.total ?? 0"
+      :page="table.page.value"
+      :page-size="table.pageSize.value"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
+      :entity-label="{ one: t('service.grants.entity.one'), many: t('service.grants.entity.many') }"
+      :loading="status === 'loading'"
+      :error="status === 'error' ? error?.message || t('service.grants.error') : undefined"
+      :actions="actions"
+      :labels="{ loadError: t('service.grants.error'), retry: t('service.live.retry') }"
+      :columns="columns"
+      @page-change="table.goToPage"
+      @load-more="table.loadMore"
+      @page-size-change="table.setPageSize"
+      @sort-change="table.setSort"
+      @action="onAction"
+      @retry="refresh()"
     >
-      {{ list.error.value?.message }}
-    </InlineFeedback>
-    <p
-      v-if="list.data.value === undefined && list.status.value !== 'error'"
-      data-testid="service-grants-loading"
-    >
-      {{ t('service.loading') }}
-    </p>
-    <p
-      v-else-if="list.data.value && list.rows.value.length === 0"
-      data-testid="service-grants-empty"
-    >
-      {{ t('service.grants.empty') }}
-    </p>
-    <ul class="service-sheet-list">
-      <li
-        v-for="grant in list.rows.value"
-        :key="grant.id"
-        class="service-sheet-list__row"
-        :data-testid="`service-grants-row-${grant.id}`"
-      >
-        <div class="service-sheet-list__head">
-          <StatusPill
-            size="sm"
-            :tone="grant.status === 'voided' ? 'neutral' : 'success'"
-            :label="t(`service.grants.status.${grant.status}`)"
-          />
-          <strong>{{
-            grant.customer_name ? t('service.grants.customer', { name: grant.customer_name }) : t('service.grants.customerRef', { id: grant.customer_id })
-          }}</strong>
-          <span>{{ day(grant.granted_at) }} · {{ formatMoney(grant.amount, locale, money) }}</span>
-        </div>
-        <div class="service-sheet-list__line">
-          {{ t('service.grants.used', { count: grant.used }) }} ·
-          {{ grant.remaining === null ? t('service.grants.noLimit') : t('service.grants.left', { count: grant.remaining }) }}
-          · {{ grant.expires_at ? t('service.grants.expires', { when: day(grant.expires_at) }) : t('service.grants.noExpiry') }}
-          <StatusPill
-            v-if="grant.is_expired"
-            size="sm"
-            tone="warning"
-            :label="t('service.grants.expired')"
-          />
-        </div>
-        <div
-          v-if="grant.sale_number"
-          class="service-sheet-list__line"
-        >
-          {{ t('service.grants.sale', { number: grant.sale_number }) }}
-        </div>
-        <div
-          v-if="grant.uses_added || grant.days_added"
-          class="service-sheet-list__line"
-        >
-          {{ t('service.grants.given', sessionsAndDays(t, grant.uses_added, grant.days_added)) }}
-        </div>
-        <div
-          v-if="grant.uses_removed"
-          class="service-sheet-list__line"
-        >
-          {{ t('service.grants.corrected', sessionsAndDays(t, grant.uses_removed, 0)) }}
-        </div>
-        <div
-          v-if="grant.status === 'voided'"
-          class="service-sheet-list__line"
-        >
-          {{ t('service.grants.voidedBy', { who: grant.voided_by, when: day(grant.voided_at) }) }} — {{ grant.void_reason }}
-        </div>
-        <div class="service-sheet-list__actions">
-          <ion-button
-            v-if="spendable(grant) && session.can('service.redeem_package')"
-            size="small"
-            fill="clear"
-            :data-testid="`service-grants-redeem-${grant.id}`"
-            @click="askRedeem(grant)"
-          >
-            {{ t('service.grants.redeem') }}
-          </ion-button>
-          <ion-button
-            v-if="grant.can_adjust && session.can('service.adjust_grant')"
-            size="small"
-            fill="clear"
-            :data-testid="`service-grants-adjust-${grant.id}`"
-            @click="askAdjust(grant)"
-          >
-            {{ t('service.grants.adjust') }}
-          </ion-button>
-          <ion-button
-            v-if="grant.can_void && session.can('service.void_grant')"
-            size="small"
-            fill="clear"
-            color="danger"
-            :data-testid="`service-grants-void-${grant.id}`"
-            @click="askVoid(grant)"
-          >
-            {{ t('service.grants.void') }}
-          </ion-button>
-        </div>
-      </li>
-    </ul>
+      <template #status="{ row }">
+        <StatusPill
+          size="sm"
+          :tone="row.status === 'voided' ? 'neutral' : 'success'"
+          :label="t(`service.grants.status.${row.status}`)"
+        />
+        <StatusPill
+          v-if="row.is_expired"
+          size="sm"
+          tone="warning"
+          :label="t('service.grants.expired')"
+        />
+      </template>
+      <template #changes="{ row }">
+        <span class="service-grants__changes">{{ changes(row) }}</span>
+      </template>
+      <template #empty>
+        <EmptyState
+          data-testid="service-grants-empty"
+          icon="people-outline"
+          :heading="t('service.grants.empty')"
+        />
+      </template>
+    </DataTable>
   </SheetModal>
   <GrantVoidModal
     v-model:open="voidOpen"
@@ -188,33 +181,7 @@ const day = (value: string | null) => formatDate(value, locale.value);
 </template>
 
 <style scoped>
-.service-sheet-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.service-sheet-list__row {
-  display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--ion-border-color, #e5e3dd);
-  border-radius: 10px;
-}
-.service-sheet-list__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.service-sheet-list__line {
-  font-size: 0.88rem;
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-.service-sheet-list__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
+.service-grants__changes {
+  white-space: pre-line;
 }
 </style>

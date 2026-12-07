@@ -1,14 +1,11 @@
 {
   "modifier": {
     "title": "Modifiers",
-    "loading": "Loading…",
     "noResults": "No results",
     "noResultsMessage": "Nothing matches the search or the filters.",
     "noPermission": "You do not have permission",
     "cancel": "Cancel",
     "close": "Close",
-    "loadMore": "Load more",
-    "showing": "Showing {shown} of {total}",
     "free": "Free",
     "tax": {
       "exempt": "exempt"
@@ -81,15 +78,34 @@
       "noLinks": "This group does not apply to anything yet: it will not show in the till.",
       "short": "It asks for at least {min} but has {count} option that cannot repeat: the till could not complete it. | It asks for at least {min} but has {count} options that cannot repeat: the till could not complete it.",
       "default": "By default",
-      "ownTax": "Own tax: {name}",
-      "product": "Product · {name} ({sku})",
-      "category": "Category · {name}",
-      "kitchen": "Kitchen: {name}",
       "edit": "Edit",
       "delete": "Delete",
       "detach": "Stop applying",
       "optionsError": "The options could not be loaded.",
-      "linksError": "What it applies to could not be loaded."
+      "linksError": "What it applies to could not be loaded.",
+      "columns": {
+        "option": "Option",
+        "supplement": "Supplement",
+        "default": "Default",
+        "kitchen": "Kitchen name",
+        "tax": "Own tax",
+        "target": "Product or category",
+        "kind": "Type"
+      },
+      "kind": {
+        "product": "Product",
+        "category": "Category"
+      },
+      "entity": {
+        "option": {
+          "one": "option",
+          "many": "options"
+        },
+        "link": {
+          "one": "product or category",
+          "many": "products and categories"
+        }
+      }
     },
     "options": {
       "form": {

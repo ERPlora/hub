@@ -39,6 +39,10 @@ data["sales"].to_excel(book, index=False, engine="xlsxwriter")
 show.file("sales.xlsx", book.getvalue())
 show.text(openpyxl.load_workbook(io.BytesIO(book.getvalue())).active["C2"].value)
 """
+TEXT = """
+first = data["sales"].iloc[0]
+show.text(f"El {fmt.date(first['date'])} vendiste {fmt.amount(first['total'])}, el {fmt.percent(50)}")
+"""
 ENVIRONMENT = "import json, os\nshow.text(json.dumps(sorted(k for k in os.environ if k.startswith('AWS_'))))"
 LEAVE = "open('/tmp/left.txt', 'w').write('first')\nopen('left.txt', 'w').write('first')"
 LOOK = "import glob, json\nshow.text(json.dumps(glob.glob('/tmp/**/left.txt', recursive=True)))"
@@ -67,6 +71,9 @@ CHECKS = (
      lambda a: a["stdout"] == "rows: 4\n"),
     ("scipy, XlsxWriter and openpyxl are there", event(LIBRARIES),
      lambda a: kinds(a) == ["figure", "file", "text"] and a["outputs"][2]["text"] == "Ana"),
+    ("the dates and the amounts of a text are written in the business's language and currency",
+     {**event(TEXT), "params": {"language": "es", "currency": "EUR"}},
+     lambda a: a["outputs"] == [{"type": "text", "text": "El 1 de noviembre de 2026 vendiste 10,50\xa0€, el 50\xa0%"}]),
     ("the block sees none of the function's environment", event(ENVIRONMENT),
      lambda a: a["outputs"][0]["text"] == "[]"),
     ("a block that leaves files in /tmp answers", event(LEAVE), lambda a: a["ok"] is True),

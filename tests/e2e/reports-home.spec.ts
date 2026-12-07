@@ -21,7 +21,7 @@ const TITLE = 'Home panel review';
 const OUTPUTS = [
   { type: 'text', text: 'Sales reached €1,200.50 this month.' },
   { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
-  { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue', 'Wed'], values: [400, 500, 300.5] },
+  { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue', 'Wed'], values: [400, 500, 300.5], format: 'number' },
 ];
 
 interface Seeded {

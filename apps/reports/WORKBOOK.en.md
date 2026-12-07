@@ -29,14 +29,14 @@ and for whoever runs the business.
 - **A block can go to Home** as one more panel.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:c5d9df748450 -->
+<!-- from WORKBOOK.md sha256:63248d7b7492 -->
 
 - The **owner**, the **administrator** and the **manager** ask for blocks, save reports, open them, export them and put
   blocks on Home, each with the data their role sees.
 - The **employee** does not see Reports; the owner can give it to them in their role.
 - The **assistant** (by voice or by text, with the session of whoever speaks) tells which reports are saved: "what
   reports do I have?". Charts are asked for inside the notebook, and reports are renamed, duplicated and deleted from
-  their card.
+  their row.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:35efc547c9ca -->
@@ -63,15 +63,17 @@ and links in "Market decisions".
 The **Reports** menu has one screen with the saved reports; each report opens in its notebook.
 
 ### Reports
-<!-- from WORKBOOK.md sha256:31e1052abe41 -->
-Here are the business's saved reports, as cards. From here you start a new one or open a saved one.
+<!-- from WORKBOOK.md sha256:75855bbfa412 -->
+Here are the business's saved reports, in a table. From here you start a new one or open a saved one.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0da38149a4b8 -->
-**Reports** menu. Each card tells the report's name, how many blocks it has and who saved it last and when (the time
-if it was today, "Yesterday", or the date, on the business's clock), from the most recently changed to the oldest.
-Search box "Search report…" by name. Tapping a card opens its notebook. On each card, the "⋮" with **Rename**,
-**Duplicate** and **Delete**. **New report** is the button with the "+".
+<!-- from WORKBOOK.md sha256:7ab22ddeb7a7 -->
+**Reports** menu. A table in pages with Report (its name), Changed (when it last changed), Saved by (who saved it last),
+Blocks (how many it has) and Calculated (when whoever looks last calculated it, or "Not calculated yet"); the dates,
+the time if it was today, "Yesterday" or the date, on the business's clock. From the most recently changed to the
+oldest; it also sorts by name. What does not fit waits under the row, which opens with its arrow. Search box "Search
+report…" by name. Tapping a row opens its notebook. On each row, **Rename**, **Duplicate** and **Delete**. **New
+report** is the button with the "+".
 
 ### Notebook
 <!-- from WORKBOOK.md sha256:3badec9bc832 -->
@@ -103,11 +105,11 @@ notebook, with the report's name as its title and what was asked below it; witho
 figure. It is calculated when Home opens, with the permissions of whoever looks, and tapping it opens the report.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:17b3c2e07e22 -->
+<!-- from WORKBOOK.md sha256:aa851e8b274f -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Reports | the cards loading | "There are no reports yet", with **New report**; with a search, "No results" | "The reports could not be loaded." with **Retry** | "You do not have permission" / "This app is not active in this business" instead of the cards |
+| Reports | the table loading | "There are no reports yet", with **New report**; with a search, "No results" | "The reports could not be loaded." with **Retry** | "You do not have permission" / "This app is not active in this business" instead of the table |
 | Notebook | when opening a report, each block with its steps; when asking, the new block with its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…"); while saving, **Save** waits | the suggested questions above the box | that of each block, in the block (see below); that of saving or exporting, in a short-lived notice with its reason | the same as Reports |
 | Block | its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…") | "There is no data in this period.", with what was asked | "This block could not be calculated." with **Retry**; "The calculation took too long." with **Ask for a change**; "There is too much data in the sales to calculate at once: shorten the period or filter more." with **Ask for a change**; "The calculation could not be done right now: try again in a moment." with **Retry** if the calculation is not available; "You have used your plan's assistant messages this month." without **Retry** | "You cannot see the sales: ask whoever runs the business for that permission." or "The sales are not available: their app is off.", without figures |
 | Home panel | that of any panel | "No data" | "Could not be loaded" with **Retry** | it does not come out |
@@ -137,7 +139,7 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block
-<!-- from WORKBOOK.md sha256:9dcb455c72af -->
+<!-- from WORKBOOK.md sha256:8f78b2e5ac2a -->
 Status: done
 Vertical: all
 Actor: system
@@ -150,7 +152,8 @@ Steps:
    most. When a block is asked for or changed, the assistant prepares the calculation in the Hub from what was asked,
    and it adjusts itself once if it does not come out the first time.
 3. It collects the pieces of the result (the sentence, the figures, the table, the line chart, the bar chart or the bar
-   list, the image or the file) and keeps them with the block, signed by whoever calculated it.
+   list, the image or the file) and keeps them with the block, signed by whoever calculated it. The sentence writes
+   its dates and its amounts as the rest of the app does, in the business's language ("December 1, 2026", "€1,234.50").
 In: what was asked of the block, its sources with their filters, the report's period and the person who asks or
 opens, with their permissions.
 Out: the block's last result, or why it could not be calculated, in plain words; notice `reports.block.calculated`.
@@ -165,7 +168,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:8b9f12d36672 -->
+<!-- from WORKBOOK.md sha256:9ae27e0ee6a0 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -179,7 +182,8 @@ Steps:
    result…". In the conversation, the assistant's answer shows when it has one, without repeating what was asked.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
    a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point. In the
-   table, the amounts carry the business's currency and its decimals and the percentages their sign, as the figures.
+   table and in the values of a chart, the amounts carry the business's currency and its decimals and the percentages
+   their sign, as the figures.
 5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
 6. Ask for the next one: each request adds a block underneath.
 In: what the person asks for and the data they can see.
@@ -267,14 +271,15 @@ longer exists, "This report no longer exists.".
 Involved: REPORTS-F07, REPORTS-F08
 
 ### REPORTS-F07 See, rename, duplicate and delete the reports
-<!-- from WORKBOOK.md sha256:585293009da0 -->
+<!-- from WORKBOOK.md sha256:0b751ae634d3 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager; the assistant, with the session of whoever speaks, for the list
 Screen: Reports
 Steps:
-1. Open **Reports**: the cards of the saved reports, the most recently changed first. Search by name if there are many.
-2. In the "⋮" of a card, **Rename** changes the name.
+1. Open **Reports**: the table of the saved reports, the most recently changed first, in pages. Search by name if there
+   are many.
+2. On a report's row, **Rename** changes the name.
 3. **Duplicate** creates "Copy of …" with the same blocks, already saved.
 4. **Delete** asks for confirmation and deletes it with its blocks.
 In: the business's reports.
@@ -285,13 +290,13 @@ reason ("This report no longer exists.").
 Involved: REPORTS-F06, REPORTS-F08, REPORTS-F13
 
 ### REPORTS-F08 Open a saved report, calculated with the data of now
-<!-- from WORKBOOK.md sha256:c2761b3825f4 -->
+<!-- from WORKBOOK.md sha256:14f2b8a9664a -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Reports · Notebook
 Steps:
-1. Tap the report's card.
+1. Tap the report's row.
 2. Each block is calculated again with the data of that moment, the report's period and the permissions of whoever
    opens, each with its steps: a "this month" is the month of today.
 3. **Recalculate** (in the bar) calculates them all again whenever they want.
@@ -326,7 +331,7 @@ If it fails: without **Reports** turned on or without permission to ask for repo
 Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:0c3a7d9b69f0 -->
+<!-- from WORKBOOK.md sha256:786b2f5fb5a0 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -341,10 +346,10 @@ Steps:
 4. The Excel carries a summary sheet with the same as the top of the PDF (the name, the period, who and when) and, for
    each block, what was asked, its sentences and its figures; and one sheet for each table, chart or image of a block,
    named with the block's number and what was asked.
-5. In the PDF, the figures, the amounts in the business's currency (those of the tables too) and the dates are written
-   as the language of whoever exports writes them; in the Excel they go as numbers and dates, which the spreadsheet
-   shows in its own language, and a table's amounts and percentages with the format of its currency or of a
-   percentage, as the figures.
+5. In the PDF, the figures, the amounts in the business's currency (those of the tables and the values of a chart
+   too) and the dates are written as the language of whoever exports writes them; in the Excel they go as numbers and
+   dates, which the spreadsheet shows in its own language, and the amounts and percentages of a table or of the values
+   of a chart with the format of its currency or of a percentage, as the figures.
 In: the report and, for each block, the last result whoever exports calculated.
 Out: the downloaded file, with the report's name ("Untitled report" if it has not been saved). It spends no messages
 and calculates nothing.
