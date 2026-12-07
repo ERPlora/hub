@@ -24,9 +24,8 @@ def _with_logo(content: dict, logo: dict | None) -> None:
 
 
 def keep_the_logo_apart(apps, schema_editor):
-    alias = schema_editor.connection.alias
-    keeps = not apps.get_model("base", "BusinessLogo").objects.using(alias).exclude(name="").exists()
-    for site in apps.get_model("website", "Site").objects.using(alias):
+    keeps = not apps.get_model("base", "BusinessLogo").objects.using(schema_editor.connection.alias).exclude(name="").exists()
+    for site in apps.get_model("website", "Site").objects.using(schema_editor.connection.alias):
         drafted = _without_logo(site.content) or {}
         site.former_logo = drafted if keeps else {}
         publication = site.published_content
