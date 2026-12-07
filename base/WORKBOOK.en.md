@@ -1704,7 +1704,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: none
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:7f65e5733cdd -->
+<!-- from WORKBOOK.md sha256:89c6991fb49c -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1712,8 +1712,10 @@ Steps:
   1. They come from the bell's notice of the failed events or tap the "Failed events" tab.
   2. While it loads, the table says so. Each notice is a row, the most recent first, in pages: When it happened,
      Event (what happened, in their language: "A sale is charged"), Apps (from which app to which it was going, for
-     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (as it is) and
-     Internal name; what does not fit waits under the row, which opens with its arrow.
+     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error and Internal
+     name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
+     business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
+     with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
      discarding it ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the event says
      it cannot be resent until it is turned on, with no "Resend".
