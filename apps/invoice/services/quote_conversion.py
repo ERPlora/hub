@@ -3,7 +3,10 @@ by its name and in the same transaction, with the quote locked: a refused invoic
 no number, and two conversions of one quote wait for each other. What the conversion does not say is the quote's; without
 rows, what is left to invoice of it (``quote_rows``). Each item that names one of the quote's counts its quantity on it,
 and the quote is left partially invoiced while one of its items lacks something, invoiced once none does. The link is
-kept by the quote, as an issued invoice never changes."""
+kept by the quote, as an issued invoice never changes, with what the invoice took of each item: rectified whole, the
+invoice gives it back, as Odoo and Business Central do with the credit note of an order's invoice."""
+
+from decimal import Decimal
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -13,7 +16,8 @@ from live.outbox import record_event
 
 from apps.invoice import events
 from apps.invoice.line_kinds import LineKind
-from apps.invoice.models_quote import Quote, QuoteLine
+from apps.invoice.models import Invoice
+from apps.invoice.models_quote import Quote, QuoteLine, QuoteLineInvoicing
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.quote_rows import rows_left
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
@@ -79,13 +83,49 @@ def _checked(rows: list[dict], items: dict) -> None:
             raise Conflict(message, code="invoice.quote_row_unknown", fields={f"lines.{index}.quote_position": message})
 
 
-def _count(rows: list[dict], items: dict) -> bool:
-    """Adds to each item of the quote what ``rows`` invoice of it; says whether any item still lacks something."""
+def _count(rows: list[dict], items: dict, invoice_id) -> None:
+    """Adds to each item of the quote what ``rows`` invoice of it, and keeps what this invoice took of each."""
+    took: dict[int, Decimal] = {}
     for row in rows:
         if row.get("quote_position") is not None:
-            items[row["quote_position"]].invoiced_quantity += row["quantity"]
+            took[row["quote_position"]] = took.get(row["quote_position"], 0) + row["quantity"]
+    for position, quantity in took.items():
+        items[position].invoiced_quantity += quantity
     QuoteLine.objects.bulk_update(items.values(), ["invoiced_quantity"])
-    return any(line.invoiced_quantity < line.quantity for line in items.values())
+    QuoteLineInvoicing.objects.bulk_create(
+        QuoteLineInvoicing(line=items[position], invoice_id=invoice_id, quantity=quantity)
+        for position, quantity in took.items()
+    )
+
+
+def _settle(ctx: OperationContext, quote: Quote, items) -> None:
+    """Partially invoiced while one of its items lacks something, invoiced once none does, and accepted again once none
+    of its invoices is in force: each cancelled, or a ticket whose full invoice is."""
+    in_force = quote.invoices.exclude(status=Invoice.Status.CANCELLED).exclude(
+        substitutions__status=Invoice.Status.CANCELLED
+    )
+    if not in_force.exists():
+        quote.status = Quote.Status.ACCEPTED
+    elif any(line.invoiced_quantity < line.quantity for line in items):
+        quote.status = Quote.Status.PARTIALLY_INVOICED
+    else:
+        quote.status = Quote.Status.INVOICED
+    quote.updated_by = actor(ctx)
+    quote.save(update_fields=["status", "updated_by", "updated_at"])
+
+
+def give_back(ctx: OperationContext, rectified: Invoice) -> None:
+    """``rectified`` is cancelled: what it took of each item of its quote, or the ticket it replaced as a full invoice
+    took, is left to invoice again. The quote is locked first, as a conversion locks it, so the two count one after the
+    other."""
+    taken_by = rectified.substitutes_id or rectified.id
+    taken = dict(QuoteLineInvoicing.objects.filter(invoice_id=taken_by).values_list("line_id", "quantity"))
+    for quote in Quote.objects.select_for_update().filter(invoices=taken_by):
+        items = list(quote.lines.filter(kind=LineKind.ITEM))
+        for line in items:
+            line.invoiced_quantity -= taken.get(line.id, 0)
+        QuoteLine.objects.bulk_update(items, ["invoiced_quantity"])
+        _settle(ctx, quote, items)
 
 
 @operation(
@@ -128,11 +168,9 @@ def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     rows = _rows(data, lines, items)
     _checked(rows, items)
     invoice = get(ISSUE_BY_HAND)(ctx, _manual_invoice(quote, data, rows))
-    left = _count(rows, items)
-    quote.status = Quote.Status.PARTIALLY_INVOICED if left else Quote.Status.INVOICED
-    quote.updated_by = actor(ctx)
-    quote.save(update_fields=["status", "updated_by", "updated_at"])
+    _count(rows, items, invoice.id)
     quote.invoices.add(invoice.id)
+    _settle(ctx, quote, items.values())
     record_event(
         ctx,
         events.QUOTE_INVOICED,

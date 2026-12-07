@@ -22,6 +22,7 @@ class InvoiceConfig(LiveAppConfig):
         "QuoteSeries": "settings",
         "Quote": "history",
         "QuoteLine": "history",
+        "QuoteLineInvoicing": "history",
         "DocumentTemplate": "settings",
     }
     kind = "app"
