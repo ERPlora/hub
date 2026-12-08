@@ -4,6 +4,8 @@
 // the Home once inside, with no CSP complaint. Chrome never installs from a private window, which is what a Playwright
 // context is, so the spec runs in a profile of its own, as a phone's Chrome does. The Home in three sizes.
 // flow: BASE-F132
+import { rm } from 'node:fs/promises';
+
 import { expect, test, type Page } from '@playwright/test';
 
 import { capture } from './captures';
@@ -43,7 +45,9 @@ async function expectInstallable(page: Page, where: string): Promise<void> {
 
 test('Chrome can install the Hub as a full-screen app, before entering and inside', async ({ playwright }, testInfo) => {
   const [phone] = THREE_SIZES;
-  const context = await playwright.chromium.launchPersistentContext(testInfo.outputPath('chrome-profile'), {
+  // The profile is some 30 MB and a run's folder is kept, so it goes once Chrome has closed.
+  const profile = testInfo.outputPath('chrome-profile');
+  const context = await playwright.chromium.launchPersistentContext(profile, {
     channel: 'chrome',
     headless: testInfo.project.use.headless,
     viewport: { width: phone.width, height: phone.height },
@@ -67,5 +71,6 @@ test('Chrome can install the Hub as a full-screen app, before entering and insid
     expect((await problems()).csp, 'no CSP complaint on the Home').toEqual([]);
   } finally {
     await context.close();
+    await rm(profile, { recursive: true, force: true });
   }
 });

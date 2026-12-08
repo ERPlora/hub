@@ -369,6 +369,22 @@ def test_the_shell_declares_the_old_hub_s_icons_from_its_static_files(client, ma
     assert "'self'" in directives.get("manifest-src", directives["default-src"]).split()
 
 
+def _drawing_reach(image):
+    """How far from its centre an icon's drawing gets, as a fraction of its width: the farthest corner of the box
+    around everything that is not its background. A launcher may crop a maskable icon down to the centred circle of
+    radius 0.4, its safe zone."""
+    from PIL import Image, ImageChops
+
+    rgb = image.convert("RGB")
+    background = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
+    drawn = ImageChops.difference(rgb, background).convert("L").point(lambda level: 255 if level > 16 else 0)
+    left, top, right, bottom = drawn.getbbox()
+    centre_x, centre_y = image.width / 2, image.height / 2
+    reach_x = max(centre_x - left, right - centre_x)
+    reach_y = max(centre_y - top, bottom - centre_y)
+    return (reach_x**2 + reach_y**2) ** 0.5 / image.width
+
+
 # flow: BASE-F132 — from the manifest, Chrome on Android offers «Install app» and opens the Hub from its icon full screen,
 # without the browser's bar, and Safari adds it to the iPhone's home screen the same way. No service worker: Chrome no
 # longer needs one to install.
@@ -398,6 +414,8 @@ def test_the_web_manifest_installs_the_hub_as_a_full_screen_app(settings):
         assert found, f"{url} is no static file of the Hub"
         with Image.open(found) as image:
             assert (image.format, f"{image.width}x{image.height}", icon["type"]) == ("PNG", icon["sizes"], "image/png")
+            if icon.get("purpose") == "maskable":
+                assert _drawing_reach(image) <= 0.4, f"{url}: a round launcher would crop the drawing"
         declared.add((icon["sizes"], icon.get("purpose", "any")))
     # Chrome installs with a 192 and a 512 px icon; Android's round launcher crops the maskable one.
     assert {("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")} <= declared
