@@ -136,6 +136,8 @@ def test_the_spas_route_map_names_every_base_route():
         ("GET", "/api/assistant/usage", "base.assistant.usage"),
         ("POST", "/api/assistant/report", "base.assistant.report"),
         ("POST", "/api/saas-pass", "base.saas_pass.create"),
+        # «Download» of every list (BASE-F138).
+        ("GET", "/api/lists/export", "base.list.export"),
     } | {
         (method, f"/api{path}", op)
         for method, path, op in (

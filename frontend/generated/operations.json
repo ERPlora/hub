@@ -459,6 +459,10 @@
     "method": "post",
     "path": "/api/inventory/categories/delete"
   },
+  "inventory.category.reorder": {
+    "method": "post",
+    "path": "/api/inventory/categories/reorder"
+  },
   "inventory.movement.list": {
     "method": "get",
     "path": "/api/inventory/movements"
@@ -3510,6 +3514,10 @@
   "base.support.report": {
     "method": "post",
     "path": "/api/support/report"
+  },
+  "base.list.export": {
+    "method": "get",
+    "path": "/api/lists/export"
   },
   "base.saas_pass.create": {
     "method": "post",

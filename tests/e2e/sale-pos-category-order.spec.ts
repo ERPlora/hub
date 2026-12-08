@@ -9,7 +9,7 @@ import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { cleanInventory, dialog, fill, savedCategoryRow, stamp } from './inventory-helpers';
+import { cleanInventory, createCategory, dialog, fill, savedCategoryRow, stamp } from './inventory-helpers';
 import { drawerOff, restoreDrawer } from './sale-helpers';
 
 const RUN = stamp();
@@ -17,10 +17,9 @@ const RUN = stamp();
 const made = new Map<string, string>();
 
 async function category(context: BrowserContext, name: string, order: number): Promise<string> {
-  const res = await api<{ id: string }>(context, A, 'POST', '/inventory/categories', { name: `E2E ${name} ${RUN}`, order });
-  expect(res.status, name).toBe(201);
-  made.set(res.data.id, name);
-  return res.data.id;
+  const id = await createCategory(context, `E2E ${name} ${RUN}`, order);
+  made.set(id, name);
+  return id;
 }
 
 /** This run's categories in the order the till's strip shows them. */

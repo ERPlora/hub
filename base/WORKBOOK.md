@@ -521,6 +521,7 @@ En la pantalla Archivos:
 | BASE-F135 | Hablar con soporte por el chat | hecho |
 | BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
+| BASE-F138 | Descargar una lista en Excel, PDF o CSV | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3728,6 +3729,38 @@ ERPlora (Datos y copias › Copias) bajan por un enlace firmado y no pasan por a
 Implicados: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VERIFACTU-F05, ATTENDANCE-F10,
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
+### BASE-F138 Descargar una lista en Excel, PDF o CSV
+Estado: hecho
+Actor: cualquier persona del negocio que puede ver esa lista
+Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Categorías, Caja…), en la barra de su tabla
+Pasos:
+  1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga; en el
+     teléfono, dentro del menú «⋮» de la barra, «Acciones de la lista»).
+  2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
+  3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
+     las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
+     («Pagada», no «paid»). Una columna que su permiso le esconde (el coste de un producto) no sale.
+  4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
+     el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
+  5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de
+     la tabla se repite en cada página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las
+     fechas van como se escriben en su idioma.
+  6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
+     decimal (12.50) y las fechas como `2026-12-08 10:30`, en el reloj del negocio.
+  7. En una lista con su propia exportación, ese formato es el suyo, para quien puede exportarla: el Excel de Facturas es
+     el de la gestoría (INVOICE-F24) y el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
+     (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer.
+  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx») y se guarda como cualquier descarga
+     (BASE-F112).
+Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
+Sale: el archivo descargado. No cambia nada del negocio. Un texto que una hoja de cálculo ejecutaría como una fórmula
+(«=…», «+…») sale como texto.
+Si falla: una lista de más de 50.000 filas en Excel o CSV no baja: «Esta lista tiene más de 50.000 filas, el máximo de
+una descarga: filtra más.»; en PDF, el tope es de 2.000: «Esta lista tiene más de 2.000 filas, el máximo de un PDF:
+filtra más o descárgala en Excel.». Nunca baja a medias. Sin permiso para ver esa lista, lo dice como su pantalla. Si no
+se puede preparar por otra razón, un aviso «No se pudo descargar la lista.» y el botón vuelve a estar listo.
+Implicados: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
+
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho
 Actor: sistema
@@ -5842,6 +5875,32 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `control/tests/test_services_recover.py::TestRecover`, `control/tests/test_admin_restore.py::TestRecoverIntoTheBusiness`
   y `tests/e2e/base-recover-from-copy.spec.ts`.
 
+### La descarga de una lista (BASE-F138)
+
+- `base.list.export` (lectura, `GET /api/lists/export`) recibe la operación de lista, sus parámetros sin páginas (en
+  JSON), el formato, el título, las columnas de la tabla (`key`, `label`, `options`, en JSON) y los filtros como los
+  dice la pantalla (`shown`, para la cabecera del PDF). Una lista es toda lectura registrada que contesta `rows` y
+  `total` y toma `limit` y `offset` (`base/list_reading.py`, la misma lectura que usan las fuentes de Informes); otra
+  cosa se rechaza como una lista que la persona no puede descargar (`base.list_unknown`, 403), sin decir qué lecturas
+  existen. Lee todas las páginas con el contexto de quien descarga, dentro de su única transacción y en el orden de la
+  propia lista, cada fila una vez, y deja fuera las columnas que no son campos de las filas o que la persona no ve.
+  Topes: 50.000 filas en Excel y CSV y 2.000 en PDF (`base.list_too_long`).
+- Los escritores son `base/list_files.py`: el CSV con lo de `base/exports.py`, el Excel con XlsxWriter y el PDF con
+  `base/pdf.py` y su plantilla `base/list_file.html` con su hoja `base/list_file.css`. Son del Hub: el panel de
+  erplora.com escribe los suyos con lo que tiene.
+- Un formato que la app escribe ella misma se declara en su `LiveAppConfig`, `list_exports = {"<lista>": {"<formato>":
+  "<su exportación>"}}`, y sale de esa exportación para quien puede ejecutarla, con los filtros de la lista que toma;
+  quien puede leer la lista pero no exportarla recibe el común.
+
+- Las piezas que una app pone en la barra de toda tabla con su consulta de lista se declaran en su `LiveAppConfig`
+  como sus paneles de Inicio: `table_tools = [TableTool(component="<Componente>", permission="<permiso>")]`
+  (`base/table_tools.py`), con el componente en `apps/<app>/frontend/components/`. `base/spa.py` las da todas en
+  `hub-home.table_tools`, y la carcasa (`frontend/main.ts`, `base/frontend/lib/table-tools.ts`) monta en cada tabla las de
+  las apps encendidas para quien tiene su permiso, con las props `listQuery`, `title`, `filterColumns` y `filters`. La
+  primera es «Analizar» de Informes (REPORTS-F09). «Descargar» de toda tabla es `base/frontend/lib/export-list.ts`.
+- Importar (Productos, Categorías y Clientes) lee el fichero elegido, CSV o Excel, con `base/frontend/lib/table-file.ts`:
+  la primera hoja de un Excel sale con las mismas filas que su CSV.
+
 ### Operaciones y sus flujos
 
 Cada operación de la plataforma, y la de otra app que pide un flujo de la plataforma, con los flujos que la usan; las que no
@@ -5921,6 +5980,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.role.assign` | F130 |
 | `base.approval.approvers`, `base.approval.approve`, `base.approval.spend` | F84 |
 | `base.approval.list`, `base.approval.export` | F85 |
+| `base.list.export` | F138 |
 | `base.api_key.create` | F86 |
 | `base.api_key.rotate` | F87 |
 | `base.api_key.revoke` | F88 |

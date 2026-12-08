@@ -236,3 +236,48 @@ def test_the_period_sets_the_business_days_of_the_lines_of_the_sales_too():
         "sort": "created_at",
         "dir": "asc",
     }
+
+
+# Any other list
+
+
+def test_any_other_list_is_a_source_with_the_name_and_the_days_its_list_gave():
+    opened = [{"key": "expense.expense.list", "params": {}, "name": "Expenses", "dates": ["date_from", "date_to"]}]
+    source = sources.source_of("expense.expense.list", opened)
+    assert (source.key, source.operation, source.name, source.date_filters) == (
+        "expense.expense.list",
+        "expense.expense.list",
+        "Expenses",
+        ("date_from", "date_to"),
+    )
+    period = (dt.date(2026, 11, 1), dt.date(2026, 11, 30))
+    assert sources.filters(source, {"paid": True}, period) == {"paid": True, "date_from": "2026-11-01", "date_to": "2026-11-30"}
+
+
+def test_a_list_without_the_data_it_was_opened_with_goes_by_its_apps_name_and_has_no_days():
+    source = sources.source_of("inventory.category.list")
+    assert (str(source.name), source.date_filters) == ("Inventory", None)
+
+
+def test_any_other_list_is_read_whole_with_its_filters_and_the_columns_the_person_sees():
+    for name in ("Drinks", "Food", "Desserts"):
+        run("inventory.category.create", {"name": name}, system_context(A))
+    data = read("inventory.category.list", search="ss")
+    assert data.key == "inventory.category.list"
+    assert [row["name"] for row in table(data)] == ["Desserts"]
+
+
+def test_a_list_of_an_app_the_person_may_not_read_is_refused_by_the_name_it_was_opened_with():
+    asked = SourceIn(key="inventory.category.list")
+    opened = [{"key": "inventory.category.list", "name": "Categories"}]
+    with pytest.raises(sources.SourceRefused) as refused:
+        sources.read(ctx_with("customer.view"), asked, WHOLE_TIME, opened)
+    assert refused.value.code == "source_forbidden"
+    assert "Categories" in refused.value.message
+
+
+def test_the_lists_a_notebook_was_opened_with_are_offered_beside_reports_own_when_the_person_may_read_them():
+    opened = [{"key": "inventory.category.list", "name": "Categories"}, {"key": "sales"}]
+    keys = [source.key for source in sources.offered(ctx_for("hub_admin"), opened)]
+    assert keys == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions", "inventory.category.list"]
+    assert "inventory.category.list" not in [source.key for source in sources.offered(ctx_with("sale.view_sale"), opened)]

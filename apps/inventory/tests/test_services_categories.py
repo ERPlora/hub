@@ -3,12 +3,18 @@
 import uuid
 
 from live.context import system_context
-from live.errors import InvalidPayload, NotFound, PermissionDenied
+from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.operations import get
 
 from apps.inventory import events
 from apps.inventory.models import Category, Product, ProductCategory
-from apps.inventory.schemas.categories import CategoryIn, CategoryOut, CategoryPatchIn, CategoryRecoverIn
+from apps.inventory.schemas.categories import (
+    CategoryIn,
+    CategoryOut,
+    CategoryPatchIn,
+    CategoryRecoverIn,
+    CategoryReorderIn,
+)
 from apps.inventory.schemas.fields import CategoryRefIn, DeletedOut, ProductRefIn
 from apps.inventory.tests.test_services import (
     TAX,
@@ -247,3 +253,97 @@ def test_recover_is_the_platforms_without_a_route():
     # Not a permission of any role: the owner holds every permission inventory declares, not this one.
     refused(PermissionDenied, lambda: recover_category(ctx_for("hub_owner"), name="Desserts"))
     assert not Category.objects.exists()
+
+
+# inventory.category.reorder (INVENTORY-F37)
+
+
+def category(name: str, **fields) -> CategoryOut:
+    return run("inventory.category.create", CategoryIn(name=name, **fields))
+
+
+def reorder(*refs: CategoryRefIn, role: str = "hub_admin"):
+    return run("inventory.category.reorder", CategoryReorderIn(categories=list(refs)), role)
+
+
+def test_reordering_categories_saves_the_whole_order_at_once():
+    starters, mains, desserts = (category(name) for name in ("Starters", "Mains", "Desserts"))
+    clear_outbox()
+
+    saved = reorder(CategoryRefIn(id=desserts.id), CategoryRefIn(id=starters.id), CategoryRefIn(id=mains.id))
+
+    assert [each.name for each in saved.categories] == ["Desserts", "Starters", "Mains"]
+    assert [each.order for each in saved.categories] == [0, 1, 2]
+    assert outbox() == [(events.CATEGORY_REORDERED, {})]
+
+
+def test_reordering_names_each_category_by_its_name_or_its_id():
+    starters = category("Starters")
+    category("Mains")
+
+    saved = reorder(CategoryRefIn(category="Mains"), CategoryRefIn(id=starters.id))
+
+    assert [each.name for each in saved.categories] == ["Mains", "Starters"]
+    assert [each.order for each in saved.categories] == [0, 1]
+
+
+def test_reordering_needs_every_category_once_and_nothing_else():
+    a, b = category("A"), category("B")
+    stranger = uuid.uuid7()
+    for refs in (
+        [CategoryRefIn(id=a.id)],
+        [CategoryRefIn(id=a.id), CategoryRefIn(id=b.id), CategoryRefIn(id=stranger)],
+        [CategoryRefIn(id=a.id), CategoryRefIn(id=a.id), CategoryRefIn(id=b.id)],
+    ):
+        clear_outbox()
+        error = refused(Conflict, lambda refs=refs: reorder(*refs))
+        assert error.code == "inventory.category_reorder_mismatch"
+        assert outbox() == []
+    assert (Category.objects.get(pk=a.id).order, Category.objects.get(pk=b.id).order) == (0, 1)
+
+
+def assert_stale_refused(stale: list[CategoryRefIn], *kept: CategoryOut) -> None:
+    """The whole strip is refused and the categories that stay keep the positions they had."""
+    error = refused(Conflict, lambda: reorder(*stale))
+    assert error.code == "inventory.category_reorder_mismatch"
+    assert [Category.objects.get(pk=each.id).order for each in kept] == list(range(len(kept)))
+
+
+def test_reordering_refuses_when_a_category_was_created_meanwhile():
+    a, b = category("A"), category("B")
+    stale = [CategoryRefIn(id=a.id), CategoryRefIn(id=b.id)]
+    category("C")
+
+    assert_stale_refused(stale, a, b)
+
+
+def test_reordering_refuses_when_a_category_was_deleted_meanwhile():
+    a, b, c = category("A"), category("B"), category("C")
+    stale = [CategoryRefIn(id=a.id), CategoryRefIn(id=b.id), CategoryRefIn(id=c.id)]
+    run("inventory.category.delete", CategoryRefIn(id=c.id))
+
+    assert_stale_refused(stale, a, b)
+
+
+def test_reordering_a_single_category_keeps_it_first():
+    only = category("Only")
+
+    saved = reorder(CategoryRefIn(id=only.id))
+
+    assert (saved.categories[0].name, saved.categories[0].order) == ("Only", 0)
+
+
+def test_a_new_category_still_goes_last_after_reordering():
+    a, b = category("A"), category("B")
+    reorder(CategoryRefIn(id=b.id), CategoryRefIn(id=a.id))
+
+    assert category("C").order == 2
+
+
+def test_an_employee_cannot_reorder_categories():
+    a, b = category("A"), category("B")
+
+    refused(
+        PermissionDenied,
+        lambda: reorder(CategoryRefIn(id=b.id), CategoryRefIn(id=a.id), role="hub_employee"),
+    )

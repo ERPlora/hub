@@ -19,6 +19,7 @@ export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
     registry_number: null,
     reading_failure: '',
     possible_duplicate: false,
+    no_data: false,
     file_name: 'december.pdf',
     created_at: '2026-12-03T10:00:00Z',
     updated_at: '2026-12-03T10:00:00Z',

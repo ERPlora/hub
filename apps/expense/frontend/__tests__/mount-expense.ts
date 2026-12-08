@@ -2,23 +2,30 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 import type { Router } from 'vue-router';
 
+import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { type Answers, memoryRouter, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import type { Business } from '../../../../base/frontend/operations/business';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
-export const OWNER: SessionMe = {
+export const OWNER: SessionMe = withMenu('expense', {
   user: { id: 'u1', label: 'Ana' },
   permissions: ['expense.view', 'expense.manage', 'expense.view_balance'],
   menu: [],
   apps: [],
   language: 'en',
-};
+});
 
-export const ACCOUNTANT: SessionMe = {
+export const ACCOUNTANT: SessionMe = withMenu('expense', {
   ...OWNER,
   permissions: ['expense.view', 'expense.view_balance'],
-};
+});
+
+/** Whoever sees the expenses but not the balance. */
+export const VIEWER: SessionMe = withMenu('expense', {
+  ...OWNER,
+  permissions: ['expense.view'],
+});
 
 export function business(fields: Partial<Business> = {}): Business {
   return {
@@ -51,7 +58,7 @@ export interface MountOptions {
 
 export async function mountExpense(component: Component, options: MountOptions = {}) {
   return mountInShell(component, options, {
-    path: '/expense',
+    path: '/expense/dashboard',
     session: OWNER,
     messages: overBase(en, es),
     router: options.router ?? memoryRouter(),

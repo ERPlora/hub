@@ -15,9 +15,9 @@ Para qué: sacar la carta a una hoja de cálculo, traer la nueva y retirar lo qu
 
 1. INVENTORY-F06, INVENTORY-F01 — lo que se sirvió en verano y ahora se retira: la categoría «Verano», con un «Gazpacho».
 2. COMBO-F02, COMBO-F05, COMBO-F06 — el «Menú de verano», con el gazpacho de primero.
-3. INVENTORY-F11 — la carta, exportada a CSV desde Productos y otra vez pidiéndosela al asistente.
-4. INVENTORY-F10 — las categorías de la carta de invierno, desde un CSV.
-5. INVENTORY-F09 — sus productos, desde otro CSV.
+3. INVENTORY-F11 — la carta, descargada en CSV desde Productos y otra vez pidiéndosela al asistente.
+4. INVENTORY-F10, INVENTORY-F37 — las categorías de la carta de invierno, desde un CSV, y ordenadas en la tira del TPV.
+5. INVENTORY-F09 — sus productos, desde un Excel.
 6. INVENTORY-F04 — se elimina el gazpacho, que estaba en el menú de verano.
 7. COMBO-F13 — el menú de verano, sin el gazpacho.
 8. INVENTORY-F07 — se elimina la categoría «Verano», ya vacía.

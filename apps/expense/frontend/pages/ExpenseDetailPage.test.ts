@@ -12,6 +12,6 @@ describe('ExpenseDetailPage', () => {
     });
     await flush();
     expect(mounted.params('expense.expense.get')).toEqual([{ id: 'e1' }]);
-    expect(mounted.wrapper.getComponent(AppPage).props('backHref')).toBe('/expense');
+    expect(mounted.wrapper.getComponent(AppPage).props('backHref')).toBe('/expense/expenses');
   });
 });

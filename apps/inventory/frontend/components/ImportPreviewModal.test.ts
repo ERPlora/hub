@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { flush, mountInventory } from '../__tests__/mount-inventory';
-import { parseCsv } from '../lib/csv';
+import { parseDelimited } from '../../../../base/frontend/lib/table-file';
 import { emptyReport } from '../lib/import-report';
 import ImportPreviewModal from './ImportPreviewModal.vue';
 
@@ -17,7 +17,7 @@ afterEach(() => {
 
 type Control = HTMLElement & { value?: unknown; disabled?: boolean; label?: string };
 
-const TABLE = parseCsv(['Nombre;Código;Notas', ...Array.from({ length: 7 }, (_, i) => `P${i};S${i};n${i}`)].join('\n'));
+const TABLE = parseDelimited(['Nombre;Código;Notas', ...Array.from({ length: 7 }, (_, i) => `P${i};S${i};n${i}`)].join('\n'));
 const READY = {
   status: 'ready' as const,
   error: '',
@@ -128,7 +128,7 @@ describe('ImportPreviewModal', () => {
 // plural, in both languages: the rows shown, the rows ready, the rows skipped and the import button.
 describe('ImportPreviewModal: singular and plural (hub#1124, INVENTORY-F09)', () => {
   const sized = (n: number) => ({
-    table: parseCsv(['Nombre;Código;Notas', ...Array.from({ length: n }, (_, i) => `P${i};S${i};n${i}`)].join('\n')),
+    table: parseDelimited(['Nombre;Código;Notas', ...Array.from({ length: n }, (_, i) => `P${i};S${i};n${i}`)].join('\n')),
     rehearsal: { ...READY, report: { ...READY.report, total: n + 1, ready: n, skipped: n, failed: [] } },
   });
 

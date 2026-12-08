@@ -19,7 +19,6 @@ import {
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -33,20 +32,14 @@ import { amountFilterErrors, formatDate, formatMoney, moneyOf, useBusinessMoney 
 import { shownStatus, SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } from '../lib/invoice';
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
-import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
-import { filterTexts } from '../../../../base/frontend/lib/analyze';
-import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { base64ToBlob } from '../../../../base/frontend/lib/data';
 
 const tabs = useAppTabs('invoice');
 
 const session = useSession();
 const canAdd = computed(() => session.can('invoice.add_invoice'));
 const canRectify = computed(() => session.can('invoice.rectify_invoice'));
-const canExport = computed(() => session.can('invoice.view_all_invoices'));
 const router = useRouter();
-const client = useLiveClient();
 const t = useT();
 const locale = useLocale();
 
@@ -64,7 +57,7 @@ const table = useServerTable('invoice.invoice.list', {
   // Only the filters that really apply narrow the list (an amount it cannot read does not).
   narrowed: () => filtersInUse(filters.value, money.value) > 0,
 });
-const { data: result, status, error } = table;
+const { status, error } = table;
 
 const blocked = computed(() => blockingError(error.value));
 /** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
@@ -124,18 +117,10 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
 ]);
 
 /** The filters with no column of their own, after the columns' (Total, Status, Date, Type). */
-/** «Analyze»: the days of the list are the report's period. */
-const INVOICE_DAYS = ['issue_date_from', 'issue_date_to'] as const;
 const filterFields = computed<DataTableFilterField[]>(() => [
   { type: 'text', key: 'series_code', label: t('invoice.filters.series'), maxlength: SERIES_MAX },
   { type: 'select', key: 'source_type', label: t('invoice.filters.source'), options: SOURCE_CODES.map((code) => ({ value: code, label: t(`invoice.sources.${code}`) })) },
 ]);
-
-/** The Excel of what the list keeps, as the server writes it. */
-async function exportFile(): Promise<{ filename: string; blob: Blob }> {
-  const file = await client.api.call('invoice.invoice.export', table.filterParams.value);
-  return { filename: file.filename, blob: base64ToBlob(file.content_base64, file.content_type) };
-}
 
 const paid = useMarkPaid();
 
@@ -202,6 +187,7 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       v-model:filters="filters"
       testid="invoice-list"
       fill
+      :list-query="{ operation: 'invoice.invoice.list', params: table.query.value }"
       searchable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"
@@ -223,24 +209,6 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
           :tone="statusTone(shownStatus(row))"
           :label="$t(`invoice.status.${shownStatus(row)}`)"
           data-testid="invoice-list-status"
-        />
-      </template>
-      <template #toolbar>
-        <ExportButton
-          v-if="canExport"
-          testid="invoice-export"
-          :label="$t('invoice.list.export.button')"
-          :pending-label="$t('invoice.list.export.pending')"
-          :failed="(reason: string) => $t('invoice.list.export.failed', { reason })"
-          :load="exportFile"
-          :disabled="!result?.total"
-        />
-        <AnalyzeButton
-          source="invoices"
-          :params="table.filterParams.value"
-          :dates="INVOICE_DAYS"
-          :shown="filterTexts([...columns, ...filterFields], filters, { locale, t })"
-          testid="invoice-analyze"
         />
       </template>
       <template #empty>

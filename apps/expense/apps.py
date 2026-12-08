@@ -73,6 +73,10 @@ class ExpenseConfig(LiveAppConfig):
     ]
     # The folder Files shows read-only: each confirmed expense's document, by year and kind.
     files_folder = {"name": _("Expenses"), "list": "expense.folder.list", "permission": "expense.view"}
-    # One entry: the suppliers and the balance are tabs of the app. A menu's words are how the assistant names the app,
-    # and «Suppliers» or «Balance» there would lift every tool of Expenses in a Payments or a Services request.
-    navigation = [Nav("expense", _("Expenses"), "ion:file-tray-outline", "/expense", permission="expense.view")]
+    # The first entry carries the app's icon: «My apps» shows it and opens the app there.
+    navigation = [
+        Nav("dashboard", _("Dashboard"), "ion:file-tray-outline", "/expense/dashboard", permission="expense.view"),
+        Nav("expenses", _("Expenses"), "ion:receipt-outline", "/expense/expenses", permission="expense.view"),
+        Nav("suppliers", _("Suppliers"), "ion:people-outline", "/expense/suppliers", permission="expense.view"),
+        Nav("balance", _("Balance"), "ion:bar-chart-outline", "/expense/balance", permission="expense.view_balance"),
+    ]

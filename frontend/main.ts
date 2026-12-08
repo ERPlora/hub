@@ -7,6 +7,7 @@ import {
   applyUserThemePreferences,
   createShell,
   type CreateShellOptions,
+  createShellSession,
   logout,
   resetUserThemePreferences,
   type SessionMe,
@@ -25,13 +26,16 @@ import { onSessionChanged, readAccess, startWayIn } from '../base/frontend/lib/a
 import { useHubActionNotices } from '../base/frontend/lib/action-notices';
 import { APP_BLOCKED_ROUTE, appOfRouteFile, createAppGate } from '../base/frontend/lib/app-gate';
 import { installErrorReport } from '../base/frontend/lib/error-report';
+import { exportList } from '../base/frontend/lib/export-list';
 import { approvalPass } from '../base/frontend/lib/approval';
 import { hubAssistant } from '../base/frontend/lib/assistant-hub';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
 import { openReportProblem } from '../base/frontend/lib/report-problem';
+import { screenTitle } from '../base/frontend/lib/screen-title';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
 import { beforeSignOut } from '../base/frontend/lib/sign-out';
+import { tableTools } from '../base/frontend/lib/table-tools';
 import { OPERATION_ROUTES } from './generated/operation-routes';
 
 /**
@@ -199,6 +203,10 @@ export async function boot(
   const client = createLiveClient(config, { routes: OPERATION_ROUTES, getElevationToken: approvalPass, reload: reloadThePage });
   const { reload, ...session } = loadSession(client, doc);
   const chrome = chromeLoaded();
+  const shellSession = createShellSession(session.session, session.status);
+  // The words of «Download»'s notices, in the shell's language, and the screen a list is on, once the shell is up.
+  let translate: Translate = (key) => key;
+  let screen = (): string => '';
   const { app, router } = await createShell({
     ...session,
     routes: appRoutes(routeFiles),
@@ -212,10 +220,17 @@ export async function boot(
     // «My apps» in the topbar.
     sidebar: shellSidebar(SIDEBAR),
     userMenu: userMenu(doc),
-    chrome: CHROME,
+    // Every list's «Download» (BASE-F138) and the pieces the apps put on its toolbar («Analyze»).
+    chrome: {
+      ...CHROME,
+      exportList: (request) => exportList(client, request, { t: translate, locale: () => shellSession.me.value?.language ?? config.lang, screen }),
+      tableTools: tableTools(shellSession, readJsonBlock<HubHome>('hub-home', doc)?.table_tools ?? []),
+    },
     actionNotices: useHubActionNotices,
   });
   provideLiveClient(client, app);
+  translate = (key, values) => (app.config.globalProperties as unknown as { $t: Translate }).$t(key, values);
+  screen = () => screenTitle(shellSession.menu.value, router.currentRoute.value.path);
   // base's report of the screen's own errors: what nobody caught goes to the Hub's log by itself.
   installErrorReport(app);
   // base's app gate: a screen of an app that is not on mounts «why it does not open» in

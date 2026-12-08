@@ -8,6 +8,7 @@ import pytest
 from django.utils.csp import CSP
 from live.csp import base_policy, debug_policy
 
+from base import table_tools
 from base.queries import app_help
 from base.tenancy.tests.business import HOST, HUB_DB, A, B
 from base.tests.test_middleware import through_the_jump
@@ -161,6 +162,8 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
         },
         # The apps whose help is ready, those that declare it (the test below).
         "help_apps": app_help.ready_apps(),
+        # The pieces the apps put on every list's toolbar, which the shell mounts for the apps on (base/table_tools.py).
+        "table_tools": table_tools.declared(),
     }
 
 

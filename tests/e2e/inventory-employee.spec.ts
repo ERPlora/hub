@@ -48,7 +48,7 @@ test('an employee sees the inventory but writes nothing, by the screens or by th
     await expect(row).toBeVisible();
     await expect(row.locator(`[data-testid=inventory-products-active-text-${product.id}]`)).toHaveText(/Yes|Sí/);
     await expect(row.locator('ion-toggle')).toHaveCount(0);
-    for (const hook of ['inventory-products-add', 'inventory-products-csv-import', 'inventory-products-csv-export', 'tab-settings']) {
+    for (const hook of ['inventory-products-add', 'inventory-products-import', 'tab-settings']) {
       await expect(shown(page).locator(`[data-testid=${hook}]`), hook).toHaveCount(0);
     }
     expect(await offersRowAction(page, 'inventory-products', product.id, 'edit')).toBe(false);
