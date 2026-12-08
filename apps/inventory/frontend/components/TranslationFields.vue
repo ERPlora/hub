@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The name and, when the form has one, the description of a product or a category in the other language of the
 // public pages, under a heading that names that language (INVENTORY-F38).
-import { IonInput, IonTextarea } from '@ionic/vue';
+import { IonInput, IonNote, IonTextarea } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -27,16 +27,10 @@ const text = (value: unknown): string => (value === null || value === undefined 
 </script>
 
 <template>
-  <div
-    :data-testid="testid"
-    class="translation-fields"
-  >
-    <p
-      class="translation-fields__heading"
-      :data-testid="`${testid}-heading`"
-    >
+  <div :data-testid="testid">
+    <h3 :data-testid="`${testid}-heading`">
       {{ heading }}
-    </p>
+    </h3>
     <ion-input
       :data-testid="`${testid}-name`"
       :model-value="name"
@@ -60,25 +54,11 @@ const text = (value: unknown): string => (value === null || value === undefined 
       :error-text="descriptionError"
       @update:model-value="emit('update:description', text($event))"
     />
-    <p
+    <ion-note
       v-if="hint"
-      class="translation-fields__hint"
       :data-testid="`${testid}-hint`"
     >
       {{ hint }}
-    </p>
+    </ion-note>
   </div>
 </template>
-
-<style scoped>
-.translation-fields__heading {
-  margin: var(--ep-space-3, 12px) 0 0;
-  font-weight: 600;
-}
-
-.translation-fields__hint {
-  margin: 0;
-  font-size: 0.85rem;
-  opacity: 0.75;
-}
-</style>
