@@ -1443,6 +1443,10 @@ msgctxt "quote status"
 msgid "Invoiced"
 msgstr "Facturado"
 
+msgctxt "quote status"
+msgid "Expired"
+msgstr "Caducado"
+
 msgid "quantity invoiced"
 msgstr "cantidad facturada"
 
