@@ -16,9 +16,7 @@ export interface Point {
 }
 
 export interface FileDrag {
-  moveTo: (point: Point) => Promise<void>;
   drop: () => Promise<void>;
-  cancel: () => Promise<void>;
 }
 
 /** What a drag from the desktop offers: a copy. */
@@ -40,25 +38,19 @@ export async function middleOf(target: Locator): Promise<Point> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** A drag of `files` that came into the page and is over `point`, until the spec drops it or lets it go. */
+/**
+ * A drag of `files` that came into the page and is over `point`, until the spec drops it there. It cannot be let go:
+ * the protocol's `dragCancel` fires no `dragleave` in headless Chromium, as Chrome does when a person presses Escape.
+ */
 export async function dragFiles(page: Page, files: DraggedFile[], point: Point): Promise<FileDrag> {
   const session = await page.context().newCDPSession(page);
   const data = { items: [], files: onDisk(files), dragOperationsMask: COPY };
-  let at = point;
-  const send = (type: 'dragEnter' | 'dragOver' | 'drop' | 'dragCancel') => session.send('Input.dispatchDragEvent', { type, x: at.x, y: at.y, data });
+  const send = (type: 'dragEnter' | 'dragOver' | 'drop') => session.send('Input.dispatchDragEvent', { type, x: point.x, y: point.y, data });
   await send('dragEnter');
   await send('dragOver');
   return {
-    moveTo: async (next) => {
-      at = next;
-      await send('dragOver');
-    },
     drop: async () => {
       await send('drop');
-      await session.detach();
-    },
-    cancel: async () => {
-      await send('dragCancel');
       await session.detach();
     },
   };

@@ -102,6 +102,14 @@ test('EXPENSE-F01: a document dropped on the empty list is uploaded and read', a
     await dropAt(page, await pdfs(context, ['expense-drop-empty.pdf']), await middleOf(empty), 'expense-drop-empty-dragging-1280-light');
     await expect(row(page, 'expense-drop-empty.pdf')).toContainText('Leyendo');
     await expectRead(page);
+
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto(EMPTY_LIST);
+    await expect(empty).toContainText('Suelta aquí un PDF o una imagen');
+    await snap(page, 'expense-drop-empty-820-light');
+    await dropAt(page, await pdfs(context, ['expense-drop-empty-820.pdf']), await middleOf(empty), 'expense-drop-empty-dragging-820-light');
+    await expect(table(page)).toContainText('expense-drop-empty-820.pdf');
+    await expectRead(page);
   } finally {
     await context.close();
   }
@@ -115,15 +123,10 @@ test('EXPENSE-F01: the list with rows takes a drop on a row and below the table,
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(row(page, 'Iberdrola Clientes')).toBeVisible();
     const onRow = await middleOf(row(page, 'Iberdrola Clientes'));
-    const darkDrag = await dragFiles(page, await pdfs(context, ['unused.pdf']), onRow);
-    await expect(zone(page)).toBeVisible();
-    await snap(page, 'expense-drop-rows-dragging-1280-dark');
-    await darkDrag.cancel();
-    await expect(zone(page)).toHaveCount(0);
-    await page.emulateMedia({ colorScheme: 'light' });
-    await dropAt(page, await pdfs(context, ['expense-drop-row.pdf']), onRow, 'expense-drop-rows-dragging-1280-light');
+    await dropAt(page, await pdfs(context, ['expense-drop-row.pdf']), onRow, 'expense-drop-rows-dragging-1280-dark');
     await expect(row(page, 'expense-drop-row.pdf')).toContainText('Leyendo');
     await expectRead(page);
+    await page.emulateMedia({ colorScheme: 'light' });
 
     await page.setViewportSize({ width: 820, height: 1180 });
     await expect(row(page, 'Iberdrola Clientes')).toBeVisible();
