@@ -44,6 +44,64 @@
     "rebooking": {
       "notFound": "Esa cita ya no se pudo leer. Añade la próxima con «Añadir cita»."
     },
+    "block": {
+      "add": "Bloquear tiempo",
+      "open": "Bloqueado: {title}",
+      "slotMenu": {
+        "label": "{time} con {staff}",
+        "book": "Nueva cita",
+        "block": "Bloquear este hueco"
+      },
+      "form": {
+        "titleNew": "Bloquear tiempo",
+        "titleEdit": "Tiempo bloqueado",
+        "title": "Título",
+        "type": "Tipo",
+        "who": "Para",
+        "wholeBusiness": "Todo el negocio",
+        "allDay": "Todo el día",
+        "day": "Día",
+        "lastDay": "Último día",
+        "start": "Empieza",
+        "end": "Termina",
+        "repeats": "Repetición",
+        "once": "No se repite",
+        "until": "Hasta",
+        "cancel": "Cancelar",
+        "create": "Bloquear",
+        "save": "Guardar cambios",
+        "remove": "Quitar bloqueo",
+        "hintHours": "Elige a qué hora empieza y termina.",
+        "hintUntil": "Elige el último día que se repite."
+      },
+      "types": {
+        "break": "Descanso",
+        "lunch": "Comida",
+        "meeting": "Reunión",
+        "maintenance": "Mantenimiento",
+        "other": "Otro",
+        "holiday": "Festivo",
+        "vacation": "Vacaciones"
+      },
+      "scope": {
+        "changeTitle": "Cambiar bloqueo repetido",
+        "removeTitle": "Quitar bloqueo repetido",
+        "message": "Este bloqueo se repite.",
+        "thisOnly": "Solo este",
+        "following": "Este y los siguientes"
+      },
+      "removeDialog": {
+        "title": "Quitar bloqueo",
+        "message": "¿Quitar «{title}»? Su hora vuelve a quedar libre.",
+        "confirm": "Quitar",
+        "keep": "Dejarlo"
+      },
+      "outcome": {
+        "created": "Tiempo bloqueado.",
+        "changed": "Bloqueo cambiado.",
+        "removed": "Bloqueo quitado."
+      }
+    },
     "list": {
       "search": "Buscar cliente, servicio…",
       "empty": "Sin citas para este día.",
