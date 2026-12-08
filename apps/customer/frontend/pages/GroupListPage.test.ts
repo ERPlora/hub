@@ -4,8 +4,8 @@
 // configures, «Delete» to the owner and the admin.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { afterEach, describe, expect, it } from 'vitest';
+import { columnHeaders, downloadList, listQueryOf, openRow, provideListTools } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { pageOf } from '../__tests__/fixtures';
@@ -170,6 +170,25 @@ describe('GroupListPage', () => {
 
   it('has no OutfitKit tag', () => {
     expect(source).not.toMatch(/<ok[-]/);
+  });
+});
+
+describe('GroupListPage: «Download»', () => {
+  it('downloads the groups with the filter, the search and the order the list has set', async () => {
+    const exportList = vi.fn(async () => undefined);
+    const s = await setup({ provide: provideListTools({ exportList }) });
+    await s.show(PAGE);
+    s.table().vm.$emit('update:filters', { is_active: 'false' });
+    s.table().vm.$emit('update:search', ' old ');
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: 'customer.group.list',
+      params: { is_active: false, search: 'old', sort: 'name', descending: false },
+    });
+    const request = await downloadList(s.wrapper, 'csv');
+    expect(exportList).toHaveBeenCalledWith(request);
+    expect(request.columns.map((c) => c.key)).toEqual(['name', 'description', 'customer_count', 'sort_order', 'is_active']);
+    expect(request.columns.find((c) => c.key === 'is_active')?.options).toEqual({ true: 'Active', false: 'Not active' });
   });
 });
 

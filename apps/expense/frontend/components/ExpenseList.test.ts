@@ -53,6 +53,12 @@ describe('ExpenseList', () => {
     expect(s.wrapper.getComponent(StatusPill).props('label')).toBe('To review');
   });
 
+  it('paints the register entry as the server writes it', async () => {
+    const s = await setup();
+    await showRows(s, [expenseRow({ status: 'confirmed', registry_year: 2026, registry_number: 3, registry: '2026-3' })]);
+    expect(s.wrapper.get('[data-testid="expense-registry"]').text()).toBe('2026-3');
+  });
+
   it('on a phone keeps the supplier and the total; the rest waits under the row, and a wider box adds the status', async () => {
     layOutPhone();
     const s = await setup();

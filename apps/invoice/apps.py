@@ -202,6 +202,12 @@ class InvoiceConfig(LiveAppConfig):
 
     fiscal_archive_models = ("Issuer", "InvoiceSeries", "Invoice", "InvoiceLine")
 
+    def ready(self) -> None:
+        # A quote's status as its list shows it, expired included, which no model field holds.
+        from apps.invoice.models_quote import SHOWN_STATUSES  # the models are not loaded yet when this module is
+
+        self.choices = {**self.choices, "shown_status": SHOWN_STATUSES}
+
     def fiscal_documents_kept(self) -> bool:
         """The platform asks (``base.tenancy.offboarding``) before it drops the database of a business that left: its
         invoices here are documents to keep, so the database stays; they go to the fiscal archive first

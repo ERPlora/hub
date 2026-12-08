@@ -96,6 +96,7 @@ function open(row: EventOut): void {
       testid="verifactu-events"
       fill
       server-side
+      :list-query="{ operation: 'verifactu.event.list', params: table.query.value }"
       searchable
       :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
