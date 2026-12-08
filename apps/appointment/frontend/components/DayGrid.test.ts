@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LaneOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
+import { appointmentRow } from '../__tests__/rows';
 import type { BlockedTimeOut } from '../operations/blocked_times';
 import type { DayHours } from './DayGrid.vue';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
@@ -20,28 +21,17 @@ const LANES: LaneOut[] = [
   { staff_id: 's2', name: 'Bea Ruiz', color: '', takes_bookings: true },
   { staff_id: 's3', name: 'Carla Sanz', color: '', takes_bookings: false },
 ];
-const row = (id: string, staff: string | null, start: string, minutes = 30, over: Partial<AppointmentRow> = {}): AppointmentRow => ({
-  id,
-  number: `APT-${id}`,
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  staff_id: staff,
-  staff_name: staff ? 'x' : 'Ana López',
-  start: `2026-10-19T${start}:00+02:00`,
-  end: `2026-10-19T${start}:00+02:00`,
-  duration_minutes: minutes,
-  status: 'confirmed',
-  source: 'counter',
-  services: [],
-  service_names: 'Haircut',
-  total: 2000,
-  booked_by_customer: false,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
-  ...over,
-});
+const row = (id: string, staff: string | null, start: string, minutes = 30, over: Partial<AppointmentRow> = {}): AppointmentRow =>
+  appointmentRow({
+    id,
+    number: `APT-${id}`,
+    staff_id: staff,
+    staff_name: staff ? 'x' : 'Ana López',
+    start: `2026-10-19T${start}:00+02:00`,
+    end: `2026-10-19T${start}:00+02:00`,
+    duration_minutes: minutes,
+    ...over,
+  });
 const BLOCK: BlockedTimeOut = {
   id: 'b1',
   title: 'Training',

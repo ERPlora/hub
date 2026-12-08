@@ -171,7 +171,7 @@ professional**, also **Day · Week**.
   and **Remove repeating block** (**This one only** / **This and the following ones**).
 
 #### Repeating
-<!-- from WORKBOOK.md sha256:780caefbee0d -->
+<!-- from WORKBOOK.md sha256:e4d5266a0260 -->
 Third segment of the Agenda. Table: Customer, Service, Professional, Repeats (for example "Every
 week · Monday · 11:00"), Starts, Ends ("No end", "After {n} appointments" or the date) and **Active**
 (switch). On each row: **Edit series**, **Book appointments** and **Delete** (asks for confirmation), which name the
@@ -180,7 +180,8 @@ fit on the phone shows when the row opens, how it repeats first. The
 add button opens **New repeating appointment** (Customer, Services, Professional, Repeats, Day of the
 week, Starts on, Time, "Duration (min)", "Ends on (optional)", "Number of appointments (optional)") with **Create
 repeating appointment**; editing opens **Edit repeating appointment** with "From" and **Save from this
-occurrence on**; the search is "Search customer or service…". After booking, only what happened shows: "{n}
+occurrence on**; the search is "Search customer or service…" and the filters, "Repeats" and "Active" ("Yes" or
+"No"). After booking, only what happened shows: "{n}
 appointments booked" and, if any did not fit, "{n} could not be booked" with each date and its reason (if
 they were all there already, "Nothing new to book: its {n} appointments were already booked"), and if dates
 are left, "The dates from {date} on are not booked yet: tap «Book appointments» on the series to book

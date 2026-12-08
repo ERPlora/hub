@@ -295,6 +295,8 @@
       "noEnd": "Sin fin",
       "endsAfter": "Tras {n} cita | Tras {n} citas",
       "noStaff": "Nadie: edítala",
+      "yes": "Sí",
+      "no": "No",
       "actions": {
         "edit": "Editar serie",
         "materialize": "Reservar citas",

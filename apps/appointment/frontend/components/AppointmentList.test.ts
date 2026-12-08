@@ -7,34 +7,14 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import type { AppointmentRow } from '../operations/appointments';
+import { appointmentRow } from '../__tests__/rows';
 import { mountAppointment } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
 import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
 const NOW = new Date('2026-10-19T12:00:00+02:00');
-/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => ({
-  id,
-  number: `APT-20261019-000${id}`,
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  start: '2026-10-19T10:00:00+02:00',
-  end: '2026-10-19T10:30:00+02:00',
-  duration_minutes: 30,
-  status: 'confirmed',
-  source: 'counter',
-  services: [],
-  service_names: 'Haircut, Colour',
-  total: 6500,
-  booked_by_customer: false,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
-  ...over,
-});
+const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow =>
+  appointmentRow({ id, number: `APT-20261019-000${id}`, service_names: 'Haircut, Colour', total: 6500, ...over });
 
 async function setup(props: Record<string, unknown> = {}) {
   const rows = [row('1'), row('2', { status: 'cancelled', customer_name: '', staff_id: null, staff_name: 'Ana López' }), row('3', { status: 'completed', sale_id: 's9' })];

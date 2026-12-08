@@ -4,7 +4,7 @@
 // one, and gives value + label (a table filter's option); `asCombo` turns one into a Combo's search.
 import { describe, expect, it, vi } from 'vitest';
 
-import { accountSearch, asCombo, memberSearch, roleSearch } from './pickers';
+import { accountSearch, asCombo, memberSearch, remembering, roleSearch } from './pickers';
 
 function client(rows: unknown[]) {
   const call = vi.fn(async () => ({ rows, total: rows.length, limit: 100, offset: 0 }));
@@ -52,5 +52,12 @@ describe('pickers', () => {
       { id: 'r1', label: 'Stylist' },
     ]);
     expect(await roles('sty')).toEqual([{ id: 'r1', label: 'Stylist' }]);
+  });
+
+  it('remembering: names a value it has offered, so a filter by id says whose it is', async () => {
+    const picker = remembering(memberSearch(client([{ id: 'm1', full_name: 'Ana López' }])));
+    expect(picker.selected('m1')).toBeUndefined();
+    expect(await picker.load('an')).toEqual([{ value: 'm1', label: 'Ana López' }]);
+    expect([picker.selected('m1'), picker.selected('m2'), picker.selected(undefined)]).toEqual([{ value: 'm1', label: 'Ana López' }, undefined, undefined]);
   });
 });
