@@ -2315,8 +2315,9 @@ Actor: propietario, administrador
 Pantalla: Archivos
 Pasos:
   1. En la carpeta abierta pulsa «Subir archivo» (la nube) y elige uno o varios, o los arrastra al gestor («Suelta los
-     archivos para subirlos aquí»). Mientras suben: «Subiendo 2 de 5…».
-  2. Sale «Archivos subidos.» y aparecen en la carpeta. Si ya había uno con el mismo nombre, no se pisa: el nuevo se
+     archivos para subirlos aquí»). Mientras suben: «Subiendo 2 de 5…». Lo que elige o suelta mientras tanto no se
+     pierde: se sube detrás, en la carpeta que tenía abierta, y el contador crece («Subiendo 2 de 7…»).
+  2. Al acabar todo sale «Archivos subidos.» y aparecen en la carpeta. Si ya había uno con el mismo nombre, no se pisa: el nuevo se
      guarda como «carta (1).pdf» y sale «Se ha subido como «carta (1).pdf»: ya había uno con ese nombre.».
   3. Para una carpeta nueva pulsa «Nueva carpeta», escribe el «Nombre de la carpeta» (hasta 100 caracteres) y pulsa
      «Crear carpeta». Sale «Carpeta creada.» y la carpeta aparece en el árbol y en la carpeta abierta.
