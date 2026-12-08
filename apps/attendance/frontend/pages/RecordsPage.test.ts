@@ -1,7 +1,7 @@
 // Time clock → Records (WORKBOOK «Pantallas · Registros»; ATTENDANCE-F06, F07, F08, F09, F10, F11), the old
 // `erp-attendance-records`: the working days of the chosen month in a server-side DataTable — Date,
 // Person, Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, with «Correct» and «History»
-// on each row and «Export CSV» above. An employee sees only their own (no Person, no Correct); a manager
+// on each row and the table's «Download». An employee sees only their own (no Person, no Correct); a manager
 // sees the team, filters by Person (with a search), Month and Status, and «Clocked in now» on top.
 import { DataTable } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';

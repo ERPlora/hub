@@ -1,5 +1,5 @@
 // flow: ATTENDANCE-F10
-// The month's CSV reads in the language of whoever exports it: with the Hub in Spanish, Records › «Exportar CSV»
+// The month's CSV reads in the language of whoever exports it: with the Hub in Spanish, Records › «Descargar» › CSV
 // downloads a file whose header, status and radius are in Spanish, as the invoices' and the products' exports are.
 import { readFileSync } from 'node:fs';
 
