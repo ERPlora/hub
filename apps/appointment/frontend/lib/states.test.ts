@@ -3,33 +3,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AppointmentRow } from '../operations/appointments';
+import { appointmentRow } from '../__tests__/rows';
 import type { AppointmentStatus } from '../operations/fields';
 import { ACTIONS, allows, customerLabel, hasOpenCheck, STATUS_TONE } from './states';
 
 const NOW = new Date('2026-10-19T12:00:00+02:00');
-const row = (status: AppointmentStatus, over: Partial<AppointmentRow> = {}): AppointmentRow => ({
-  id: 'a1',
-  number: 'APT-20261019-0001',
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  start: '2026-10-19T10:00:00+02:00',
-  end: '2026-10-19T10:30:00+02:00',
-  duration_minutes: 30,
-  status,
-  status_label: status,
-  source: 'counter',
-  services: [],
-  service_names: 'Haircut',
-  total: 2000,
-  booked_by_customer: false,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
-  ...over,
-});
+const row = (status: AppointmentStatus, over: Partial<AppointmentRow> = {}): AppointmentRow => appointmentRow({ status, status_label: status, ...over });
 const allowed = (item: AppointmentRow) => ACTIONS.filter((action) => allows(action, item, NOW));
 
 describe('what an appointment allows', () => {

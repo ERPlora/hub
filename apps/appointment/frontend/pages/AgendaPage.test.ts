@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LanesOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
+import { appointmentRow } from '../__tests__/rows';
 import type { SettingsOut } from '../operations/settings';
 
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
@@ -54,29 +55,7 @@ const LANES: LanesOut = {
   sees_everyone: true,
   timezone: 'Europe/Madrid',
 };
-const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => ({
-  id,
-  number: `APT-${id}`,
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  start: '2026-10-19T10:00:00+02:00',
-  end: '2026-10-19T10:30:00+02:00',
-  duration_minutes: 30,
-  status: 'confirmed',
-  status_label: 'Confirmed',
-  source: 'counter',
-  services: [],
-  service_names: 'Haircut',
-  total: 2000,
-  booked_by_customer: false,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
-  ...over,
-});
+const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => appointmentRow({ id, number: `APT-${id}`, ...over });
 
 async function setup(session = OWNER) {
   const m = await mountAppointment(AgendaPage, { session, path: '/appointment/agenda' });
