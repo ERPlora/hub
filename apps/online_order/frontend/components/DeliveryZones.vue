@@ -109,6 +109,7 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
     </InlineFeedback>
     <DataTable
       testid="online-order-zones"
+      :list-query="{ operation: 'online_order.delivery_zone.list', params: {} }"
       :rows="list.rows.value"
       row-key="id"
       :columns="columns"

@@ -1,5 +1,6 @@
 """Reading a list whole. A list is any registered read of an app that answers a page of rows (``rows`` and ``total``)
-and takes ``limit`` and ``offset``; it is called by its name with the context of whoever asks (``base.operations``),
+and takes ``limit`` and ``offset``, or one that answers all its rows at once (``rows``, and neither ``limit`` nor
+``offset``: a report of a period); it is called by its name with the context of whoever asks (``base.operations``),
 so its permission, its app being on and the columns that person may see apply as on its screen. Its pages are read
 one after the other with the filters, the search and the order it is asked with, each row once: a row that a new one
 pushes to the next page is not read twice. A list longer than the caller allows is refused by its first page, before
@@ -32,13 +33,16 @@ class TooManyRows(Exception):
 def list_operation(name: str) -> Operation | None:
     """The registered read ``name`` when it is a list; ``None`` for any other name."""
     op = registry.get(name)
-    if op is None or op.kind != "query" or not PAGING <= set(op.input.model_fields):
+    if op is None or op.kind != "query" or "rows" not in op.output.model_fields:
         return None
-    fields = op.output.model_fields
-    if "total" not in fields or "rows" not in fields:
+    if not (_paged(op) or not PAGING & set(op.input.model_fields)):
         return None
-    row = typing.get_args(fields["rows"].annotation)
+    row = typing.get_args(op.output.model_fields["rows"].annotation)
     return op if row and isinstance(row[0], type) and issubclass(row[0], BaseModel) else None
+
+
+def _paged(op: Operation) -> bool:
+    return PAGING <= set(op.input.model_fields) and "total" in op.output.model_fields
 
 
 def row_schema(op: Operation) -> type[BaseModel]:
@@ -61,6 +65,9 @@ def pages(ctx: OperationContext, name: str, params: dict, *, most: int) -> Itera
     """Each page of the list ``name`` asked with ``params`` for ``ctx``'s person, without the rows already read;
     ``TooManyRows`` when it holds more than ``most``. The refusals of the list reach the caller as they are."""
     asked = {key: value for key, value in params.items() if key not in PAGING}
+    if not _paged(registry[name]):
+        yield _whole(platform.call(ctx, name, asked).rows, most)
+        return
     seen: set = set()
     offset = 0
     while True:
@@ -71,6 +78,12 @@ def pages(ctx: OperationContext, name: str, params: dict, *, most: int) -> Itera
         offset += PAGE
         if len(page.rows) < PAGE or offset >= page.total:
             return
+
+
+def _whole(rows: list, most: int) -> list:
+    if len(rows) > most:
+        raise TooManyRows(len(rows))
+    return rows
 
 
 def _first_time(row, seen: set) -> bool:

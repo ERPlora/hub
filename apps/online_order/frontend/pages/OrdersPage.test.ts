@@ -80,6 +80,14 @@ describe('OrdersPage: the list', () => {
     expect(s.cells(2)[0]).toBe('Deleted table');
   });
 
+  it('hands its table the whole list of orders to accept; «Customer» downloads its name', async () => {
+    const s = await setup();
+    await s.show([FOUR, PICKUP]);
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: {} });
+    const customer = s.prop<{ key: string; exportKey?: string }[]>('columns').find((c) => c.key === 'customer');
+    expect(customer?.exportKey).toBe('customer_name');
+  });
+
   it('without orders says so', async () => {
     const s = await setup();
     expect(await s.emptySays()).toEqual(['No orders to accept', 'The orders of tables without an open check and those ordered ahead will show up here.']);

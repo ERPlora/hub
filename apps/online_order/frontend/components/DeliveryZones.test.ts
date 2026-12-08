@@ -74,6 +74,12 @@ describe('DeliveryZones: the list', () => {
     });
   });
 
+  it('hands its table the whole list of zones', async () => {
+    const s = await setup();
+    await s.show([CENTRE, NORTH]);
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: {} });
+  });
+
   it('without zones says so', async () => {
     const s = await setup();
     expect(await s.emptySays()).toEqual(['No delivery zones yet', 'Add one for each area you deliver to, with its postal codes.']);

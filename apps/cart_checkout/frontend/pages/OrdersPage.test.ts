@@ -169,6 +169,20 @@ describe('OrdersPage', () => {
 
   itReadsThePastedTotal(setup, page(ROWS));
 
+  it('hands its table the orders with the filters, the search and the order of the list, never its page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, 120));
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('filtersChange', { customer_email: 'ana', status: 'paid' });
+    s.table().vm.$emit('sortChange', { sort: 'total_amount', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' ORD ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'cart_checkout.order.list',
+      params: { customer_email: 'ana', status: 'paid', search: 'ORD', sort: '-total_amount' },
+    });
+  });
+
   it('none at all says «No orders.» and how they are born; a search without rows «No results»', async () => {
     const s = await setup();
     await s.show(page([]));

@@ -180,6 +180,20 @@ describe('CartsPage', () => {
     ]);
   });
 
+  it('hands its table the carts with the filters, the search and the order of the list, never its page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, 120));
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('filtersChange', { customer_email: 'ana', status: 'abandoned', total_amount_from: '12' });
+    s.table().vm.$emit('sortChange', { sort: 'total_amount', dir: 'asc' });
+    s.table().vm.$emit('update:search', ' sess_ ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'cart_checkout.cart.list',
+      params: { customer_email: 'ana', status: 'abandoned', total_amount_min: 1200, search: 'sess_', sort: 'total_amount' },
+    });
+  });
+
   itReadsThePastedTotal(setup, page(ROWS));
 
   it('a bound that is not a number is left out, never «from 0»', async () => {

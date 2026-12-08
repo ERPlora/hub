@@ -88,6 +88,12 @@ describe('QrCodesPage: the list', () => {
     });
   });
 
+  it('hands its table the whole list of tables with their QR', async () => {
+    const s = await setup();
+    await s.show([FOUR, TEN, BARE]);
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: {} });
+  });
+
   it('without tables says so and sends to Tables', async () => {
     const s = await setup();
     expect(await s.emptySays()).toEqual(['No tables yet', 'Add the tables of your room in Tables: each one gets its own QR.']);

@@ -125,6 +125,19 @@ describe('TipsPage: the list', () => {
     expect(s.params(OP)).toEqual([{ ...TODAY, search: 'bea', member_id: 'm-bea', method_type: 'cash', status: 'voided', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
+  it('hands its table the tips of the period with the search, the filters and the order of the list, never its page', async () => {
+    const s = await setup();
+    await s.period('week');
+    await s.emit('pageChange', 1);
+    await s.emit('update:search', ' bea ');
+    await s.emit('update:filters', { member_id: 'm-bea', status: 'active' });
+    await s.emit('sortChange', { sort: 'amount', dir: 'asc' });
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { date_from: '2026-11-19', date_to: '2026-11-25', member_id: 'm-bea', status: 'active', search: 'bea', sort: 'amount', dir: 'asc' },
+    });
+  });
+
   it('sorts on the server by date, person, amount and status, from the first page; the newest first to begin with', async () => {
     const s = await setup();
     const columns = s.prop<{ key: string; sortable?: boolean }[]>('columns');

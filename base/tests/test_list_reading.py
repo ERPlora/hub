@@ -36,6 +36,11 @@ def test_a_list_is_a_registered_read_that_answers_a_page_of_rows():
     assert list_reading.list_operation("inventory.product.list").name == "inventory.product.list"
 
 
+@pytest.mark.parametrize("name", ["tip.report.get", "tip.payout.due", "customer.customer.by_phone"])
+def test_a_read_that_answers_all_its_rows_at_once_is_a_list_too(name):
+    assert list_reading.list_operation(name).name == name
+
+
 @pytest.mark.parametrize(
     "name",
     [
@@ -43,6 +48,7 @@ def test_a_list_is_a_registered_read_that_answers_a_page_of_rows():
         "customer.customer.create",  # a write
         "customer.customer.missing",  # nothing registered under it
         "base.session.me",  # a read with no rows
+        "kitchen.ticket.notices",  # its last rows only: it takes a limit but no offset
         "",
     ],
 )
@@ -92,6 +98,22 @@ def test_a_list_longer_than_the_most_asked_is_refused_by_its_first_page():
         names(admin(), "customer.customer.list", {}, most=2)
     assert refused.value.total == 3
     assert names(admin(), "customer.customer.list", {}, most=3) == ["Ana", "Bea", "Carla"]
+
+
+@HUB_DB
+def test_a_list_answered_at_once_is_read_in_one_call_with_its_filters_and_refused_when_too_long(monkeypatch):
+    for name in ("Ana", "Bea", "Carla"):
+        Customer.objects.create(name=name, phone="+34600111222")
+    Customer.objects.create(name="Dora", phone="+34600999888")
+    real = list_reading.platform.call
+    calls = []
+    monkeypatch.setattr(list_reading.platform, "call", lambda *args: calls.append(args[2]) or real(*args))
+    asked = {"phone": "+34 600 111 222", "limit": 1, "offset": 5}
+    assert names(admin(), "customer.customer.by_phone", asked) == ["Ana", "Bea", "Carla"]
+    assert calls == [{"phone": "+34 600 111 222"}]
+    with pytest.raises(list_reading.TooManyRows) as refused:
+        names(admin(), "customer.customer.by_phone", asked, most=2)
+    assert refused.value.total == 3
 
 
 @HUB_DB

@@ -84,6 +84,15 @@ describe('QuickNotesPage: the live list', () => {
     expect(s.params(OP)).toEqual([{ search: 'sal', sort: 'text', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
+  it('hands its table the notes with the search and the order of the list, never its page', async () => {
+    const s = await setup();
+    await s.show({ rows: [], total: 120, limit: 50, offset: 0 });
+    await s.emit('pageChange', 1);
+    await s.emit('sortChange', { sort: 'text', dir: 'asc' });
+    await s.emit('update:search', ' sin ');
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { search: 'sin', sort: 'text', dir: 'asc' } });
+  });
+
   it('«Load more» on a phone never asks more than 100 at once: a second window of its own', async () => {
     const s = await setup();
     await s.show({ ...PAGE, total: 230 });

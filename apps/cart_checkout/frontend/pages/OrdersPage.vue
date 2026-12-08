@@ -78,11 +78,9 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
   if (TOTAL_BOUNDS.some((name) => filters.value[name])) onFilters(filters.value);
 });
 
-const { data: result, status, error, refresh } = useLiveList(
-  'cart_checkout.order.list',
-  () => ({ ...query.value, ...table.query.value }),
-  () => table.windows.value,
-);
+/** The page's filters, search and sort, without its page: what the list is read with, and its table's list query. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+const { data: result, status, error, refresh } = useLiveList('cart_checkout.order.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -210,6 +208,7 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="cart-checkout-orders"
+      :list-query="{ operation: 'cart_checkout.order.list', params: listParams }"
       fill
       server-side
       searchable

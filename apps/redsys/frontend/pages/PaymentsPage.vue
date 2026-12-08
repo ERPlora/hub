@@ -226,6 +226,7 @@ function decideSelected(action: Decision): void {
       testid="redsys-payments"
       fill
       server-side
+      :list-query="{ operation: 'redsys.payment.list', params: table.query.value }"
       searchable
       row-key="id"
       row-clickable

@@ -173,6 +173,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     </InlineFeedback>
     <DataTable
       testid="online-order-qr"
+      :list-query="{ operation: 'online_order.qr_code.list', params: {} }"
       fill
       :rows="rows"
       row-key="table_id"

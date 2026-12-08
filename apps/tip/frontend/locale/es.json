@@ -168,7 +168,6 @@
         "one": "línea",
         "many": "líneas"
       },
-      "export": "Exportar",
       "due": {
         "pending": "Pendiente de pagar",
         "columns": {

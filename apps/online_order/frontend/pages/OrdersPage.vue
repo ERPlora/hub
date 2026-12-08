@@ -77,6 +77,7 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
     priority: 4,
     minWidth: '10rem',
     format: (_, row) => customerOf(row),
+    exportKey: 'customer_name',
   },
   {
     key: 'summary',
@@ -179,6 +180,7 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
     </InlineFeedback>
     <DataTable
       testid="online-order-orders"
+      :list-query="{ operation: 'online_order.order.list', params: {} }"
       fill
       :rows="list.rows.value"
       row-key="id"

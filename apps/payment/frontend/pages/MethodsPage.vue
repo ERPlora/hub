@@ -50,11 +50,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'payment.method.list',
-  () => ({ ...query.value, ...table.query.value }),
-  () => table.windows.value,
-);
+/** The page's filters, search and sort, without its page: what the list is read with, and its table's list query. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+const { data: result, status, error, refresh } = useLiveList('payment.method.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -175,6 +173,7 @@ function onRowClick(row: MethodOut): void {
       testid="payment-methods"
       fill
       server-side
+      :list-query="{ operation: 'payment.method.list', params: listParams }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

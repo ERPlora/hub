@@ -1,13 +1,13 @@
 // Tips → Report (TIP-F13; WORKBOOK «Pantallas · Informe»): the team's tips of the period — Today to begin with, 7 or
 // 30 days — live, by person or by shift (`tip.report.get`): the period's figures above, and a line per person (the
 // unassigned last) or per clocked working day (those outside every day last), with how many and how much by card, in
-// cash and other ways; «To pay», what is owed to the team as of today (`tip.payout.due`); «Export» saves what is on
-// screen as CSV. Every state of the screen: loading, empty, error, reconnecting, Time clock off by shift, the app off and
+// cash and other ways; «To pay», what is owed to the team as of today (`tip.payout.due`). The table's «Download» and
+// «Analyze» read the view on screen whole (BASE-F138, REPORTS-F09). Every state of the screen: loading, empty, error, reconnecting, Time clock off by shift, the app off and
 // a session without the permission.
 import { DataTable, EmptyState, StatCard } from '@erplora/ui/components';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { BYE, errorFrame, flush, itPaintsTheTabsItsSessionOpens } from '../../../../base/frontend/__tests__/mount-in-shell';
@@ -18,9 +18,6 @@ import type { ReportOut, ReportRowOut } from '../operations';
 import type { PendingOut } from '../operations/pools';
 import ReportPage from './ReportPage.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
-
-const download = vi.hoisted(() => ({ saveCsv: vi.fn(async () => true) }));
-vi.mock('../../../../base/frontend/lib/download', () => download);
 
 const OP = 'tip.report.get';
 const DUE_OP = 'tip.payout.due';
@@ -59,7 +56,6 @@ const BY_SHIFT: ReportOut = {
 };
 
 onTheTwentyFifth();
-beforeEach(() => download.saveCsv.mockClear());
 
 async function setup(locale: 'en' | 'es' = 'en', session = MANAGER) {
   const m = await mountTip(ReportPage, { path: '/tip/report', locale, session });
@@ -181,32 +177,32 @@ describe('ReportPage: the report', () => {
     await s.fail('app_inactive');
     expect(s.find('tip-report-inactive').exists()).toBe(true);
     expect(s.table().exists()).toBe(false);
-    expect(s.find('tip-report-export').exists()).toBe(false);
   });
 
-  it('a session without the permission is told so, with no lines, figures nor export', async () => {
+  it('a session without the permission is told so, with no lines nor figures', async () => {
     const s = await setup('en', EMPLOYEE);
     await s.fail('permission_denied');
     expect(s.find('tip-report-forbidden').exists()).toBe(true);
     expect(s.table().exists()).toBe(false);
     expect(s.wrapper.findComponent(TipFigures).exists()).toBe(false);
-    expect(s.find('tip-report-export').exists()).toBe(false);
   });
 });
 
-describe('ReportPage: Export', () => {
-  it('saves the lines on screen as CSV, named after the view and the days', async () => {
+describe('ReportPage: the query of the list', () => {
+  it('is the report of the view and the period on screen, for the table’s «Download» and «Analyze», with no button of its own', async () => {
     const s = await setup();
-    const exportButton = () => s.find('tip-report-export').element as HTMLIonButtonElement;
-    expect(exportButton().disabled).toBe(true);
     await s.show(BY_PERSON);
-    expect(exportButton().disabled).toBe(false);
-    await s.find('tip-report-export').trigger('click');
-    await flush();
-    expect(download.saveCsv).toHaveBeenCalledOnce();
-    const [filename, csv] = download.saveCsv.mock.calls[0] as unknown as [string, string];
-    expect(filename).toBe('tips-by-person-2026-11-25.csv');
-    expect(csv.split('\r\n').slice(0, 3)).toEqual(['Person,Tips,By card,In cash,Other ways,Total', 'Bea Gil,3,10.00,2.50,0.00,12.50', 'Unassigned,1,0.00,12.00,0.00,12.00']);
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { by: 'person', ...TODAY } });
+    await s.choose('tip-report-by', 'shift');
+    await s.choose('tip-report-period', 'week');
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { by: 'shift', date_from: '2026-11-19', date_to: '2026-11-25' } });
+    expect(s.find('tip-report-export').exists()).toBe(false);
+  });
+
+  it('with «To pay», what is owed to the team today', async () => {
+    const s = await setup();
+    await s.choose('tip-report-by', 'due');
+    expect(s.prop('listQuery')).toEqual({ operation: DUE_OP, params: {} });
   });
 });
 
@@ -280,18 +276,6 @@ describe('ReportPage: To pay', () => {
     expect(s.net.streams.length).toBeGreaterThan(streams);
   });
 
-  it('exports a line per person with what was paid and what is pending, named after today', async () => {
-    const s = await setup();
-    await s.choose('tip-report-by', 'due');
-    const exportButton = () => s.find('tip-report-export').element as HTMLIonButtonElement;
-    expect(exportButton().disabled).toBe(true);
-    await s.result(DUE_OP, DUE);
-    await s.find('tip-report-export').trigger('click');
-    await flush();
-    const [filename, csv] = download.saveCsv.mock.calls[0] as unknown as [string, string];
-    expect([filename, csv]).toEqual(['tips-due-2026-11-25.csv', 'Person,Paid,Pending\r\nAna Gil,1.00,2.60\r\nBea Gil,10.00,-3.00\r\n']);
-  });
-
   it('speaks Spanish', async () => {
     const s = await setup('es');
     await s.choose('tip-report-by', 'due');
@@ -309,8 +293,5 @@ describe('ReportPage: in Spanish', () => {
     await s.show(BY_PERSON);
     expect(s.prop<Array<{ label: string }>>('columns').map((column) => column.label)).toEqual(['Persona', 'Propinas', 'Con tarjeta', 'En efectivo', 'Otras formas', 'Total']);
     expect(s.cells(1)[0]).toBe('Sin asignar');
-    const exportButton = s.find('tip-report-export');
-    expect(exportButton.text()).toBe('');
-    expect([exportButton.attributes('aria-label'), exportButton.attributes('title')]).toEqual(['Exportar', 'Exportar']);
   });
 });

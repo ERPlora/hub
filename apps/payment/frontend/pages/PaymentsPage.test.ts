@@ -159,6 +159,19 @@ describe('PaymentsPage', () => {
     ]);
   });
 
+  it('hands its table the payments with the filters, the search and the order of the list, never its page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, 120));
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('filtersChange', { beneficiary_name: 'norte', amount_from: '12,5', status: 'sent' });
+    s.table().vm.$emit('update:search', ' 0003 ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { beneficiary_name: 'norte', amount_min: 1250, status: 'sent', search: '0003', sort: '-payment_date' },
+    });
+  });
+
   it('a date range with one end only bounds that end only (PAYMENT-F06)', async () => {
     const s = await setup();
     s.table().vm.$emit('filtersChange', { payment_date_from: '2026-08-01' });

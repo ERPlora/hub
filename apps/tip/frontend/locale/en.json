@@ -168,7 +168,6 @@
         "one": "line",
         "many": "lines"
       },
-      "export": "Export",
       "due": {
         "pending": "Pending payout",
         "columns": {

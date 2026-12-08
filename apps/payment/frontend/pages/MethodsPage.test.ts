@@ -83,6 +83,20 @@ describe('MethodsPage', () => {
     expect(s.list()).toEqual([{ method_type: 'cash', is_active: false, search: 'caja', sort: 'name', limit: 50, offset: 0 }]);
   });
 
+  it('hands its table the methods with the filters, the search and the order of the list, never its page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, 120));
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('filtersChange', { method_type: 'card', is_active: 'true' });
+    s.table().vm.$emit('sortChange', { sort: 'method_type', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' bbva ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { method_type: 'card', is_active: true, search: 'bbva', sort: '-method_type' },
+    });
+  });
+
   it('a row offers Edit and Deactivate, or Activate when deactivated, and runs them', async () => {
     const s = await setup();
     await s.show(page(ROWS));

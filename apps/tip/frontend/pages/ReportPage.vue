@@ -2,26 +2,25 @@
 // Tips → Report (TIP-F13): the team's tips of the period — «Today» to begin with, «7 days» or «30 days» — live
 // (`tip.report.get`), by person or by working day clocked in Time clock: the period's figures above, and a line per
 // person or per working day with how many and how much by card, in cash and other ways. «To pay» is what is owed to the
-// team as of today (`tip.payout.due`), with no period, and «Pay» on each person owed something (TIP-F12). «Export» saves
-// the lines on screen as CSV.
-import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, StatCard } from '@erplora/ui/components';
+// team as of today (`tip.payout.due`), with no period, and «Pay» on each person owed something (TIP-F12). The table's
+// «Download» and «Analyze» read the view on screen whole.
+import { DataTable, type DataTableAction, type DataTableColumn, type DataTableListQuery, EmptyState, StatCard } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
+import { AppPage } from '@erplora/ui/shell';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { saveCsv } from '../../../../base/frontend/lib/download';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import PayoutModal from '../components/PayoutModal.vue';
 import PeriodSelect from '../components/PeriodSelect.vue';
 import TipFigures from '../components/TipFigures.vue';
 import { usePeriod } from '../composables/usePeriod';
-import { dueCsv, dueFilename, lineName, REPORT_VIEWS, type ReportView, reportCsv, reportFilename, shiftText } from '../lib/report';
+import { lineName, REPORT_VIEWS, type ReportView, shiftText } from '../lib/report';
 import type { ReportBy, ReportIn, ReportRowOut } from '../operations';
 import type { PendingRowOut } from '../operations/pools';
 
@@ -36,7 +35,7 @@ const locale = useLocale();
 const money = useBusinessMoney();
 const zone = useBusinessZone();
 
-const { period, bounds, today, pick } = usePeriod();
+const { period, bounds, pick } = usePeriod();
 const view = shallowRef<ReportView>('person');
 /** The report's own view: «To pay» keeps the last one, which it comes back to. */
 const by = shallowRef<ReportBy>('person');
@@ -53,6 +52,10 @@ const due = useLive('tip.payout.due', {});
 const blocked = computed(() => blockingError(error.value));
 const onScreen = computed(() => (owing.value ? due : { data, status, error, refresh }));
 const tableError = computed(() => (onScreen.value.status.value === 'error' ? onScreen.value.error.value?.message : undefined));
+/** The view on screen as its table's list query: «Download» and «Analyze» read it whole. */
+const listQuery = computed<DataTableListQuery>(() =>
+  owing.value ? { operation: 'tip.payout.due', params: {} } : { operation: 'tip.report.get', params: { ...params.value } },
+);
 
 /** The view of the report on screen, which may lag behind the one just picked until the server answers. */
 const shown = computed<ReportBy>(() => data.value?.by ?? by.value);
@@ -103,29 +106,6 @@ function act({ row }: { actionId: string; row: Row }): void {
   paying.value = row;
   payOpen.value = true;
 }
-
-const exporting = shallowRef(false);
-const canExport = computed(() => Boolean(onScreen.value.data.value && money.value) && !exporting.value);
-
-/** The file of the view on screen, or none while it has not loaded. */
-function fileOnScreen(): [string, string] | null {
-  const inMoney = money.value;
-  if (!inMoney) return null;
-  const say = { t, locale: locale.value, zone: zone.value, money: inMoney };
-  if (owing.value) return due.data.value ? [dueFilename(today.value), dueCsv(due.data.value.rows, say)] : null;
-  return data.value ? [reportFilename(data.value), reportCsv(data.value, say)] : null;
-}
-
-async function exportCsv(): Promise<void> {
-  const file = fileOnScreen();
-  if (!file || exporting.value) return;
-  exporting.value = true;
-  try {
-    await saveCsv(file[0], file[1], t);
-  } finally {
-    exporting.value = false;
-  }
-}
 </script>
 
 <template>
@@ -163,6 +143,7 @@ async function exportCsv(): Promise<void> {
       <DataTable
         testid="tip-report"
         fill
+        :list-query="listQuery"
         :rows="rows"
         row-key="key"
         :page-size="100"
@@ -198,20 +179,6 @@ async function exportCsv(): Promise<void> {
               {{ $t(`tip.report.by.${option}`) }}
             </ion-select-option>
           </ion-select>
-          <ion-button
-            size="small"
-            fill="outline"
-            data-testid="tip-report-export"
-            :aria-label="$t('tip.report.export')"
-            :title="$t('tip.report.export')"
-            :disabled="!canExport"
-            @click="exportCsv"
-          >
-            <HubIcon
-              slot="icon-only"
-              name="ion:download-outline"
-            />
-          </ion-button>
         </template>
         <template #empty>
           <EmptyState

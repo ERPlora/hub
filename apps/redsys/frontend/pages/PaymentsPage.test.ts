@@ -94,6 +94,20 @@ describe('PaymentsPage: the live list', () => {
     expect(s.params(OP)).toContainEqual({ search: 'table 4', status: 'paid', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
 
+  it('hands its table the payments with the search, the status and the order of the list, never its page', async () => {
+    const s = await setup();
+    await s.show();
+    s.table().vm.$emit('pageChange', 1);
+    s.table().vm.$emit('update:search', ' table 4 ');
+    s.table().vm.$emit('update:filters', { status: 'unconfirmed' });
+    s.table().vm.$emit('sortChange', { sort: 'amount', dir: 'asc' });
+    await s.reopen();
+    expect((s.table().props() as Record<string, unknown>).listQuery).toEqual({
+      operation: OP,
+      params: { status: 'unconfirmed', search: 'table 4', sort: 'amount', dir: 'asc' },
+    });
+  });
+
   it('sorts on the server by when, check, amount, order and status, from the first page', async () => {
     const s = await setup();
     await s.show();

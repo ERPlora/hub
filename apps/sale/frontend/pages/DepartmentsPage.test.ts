@@ -112,6 +112,17 @@ describe('DepartmentsPage: the live list', () => {
     expect(s.params(OP)).toEqual([{ search: 'x'.repeat(60), sort: 'name', dir: 'asc', limit: 50, offset: 0 }]);
   });
 
+  it('hands its table the sections with the search and the order of the list, never its page; «VAT charged» downloads its name', async () => {
+    const s = await setup();
+    await s.show({ ...PAGE, total: 120 });
+    await s.emit('pageChange', 1);
+    await s.emit('sortChange', { sort: 'name', dir: 'desc' });
+    await s.emit('update:search', ' fru ');
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { search: 'fru', sort: 'name', dir: 'desc' } });
+    const tax = s.prop<Array<{ key: string; exportKey?: string }>>('columns').find((c) => c.key === 'tax_category_key');
+    expect(tax?.exportKey).toBe('tax_category_name');
+  });
+
   it('«Load more» on a phone never asks more than 100 at once', async () => {
     const s = await setup();
     await s.show({ ...PAGE, total: 400 });
