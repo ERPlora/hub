@@ -180,7 +180,7 @@ async function remove(): Promise<void> {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="schedule-special-days"
-      :list-query="{ operation: 'schedule.special_day.list', params: query }"
+      :list-query="{ operation: 'schedule.special_day.list', params: { ...query } }"
       server-side
       searchable
       :rows="result?.rows ?? []"

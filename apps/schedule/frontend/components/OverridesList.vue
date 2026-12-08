@@ -176,7 +176,7 @@ async function remove(): Promise<void> {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="schedule-overrides"
-      :list-query="{ operation: 'schedule.override.list', params: query }"
+      :list-query="{ operation: 'schedule.override.list', params: { ...query } }"
       server-side
       searchable
       :rows="result?.rows ?? []"
