@@ -122,6 +122,8 @@ export interface BalanceBreakdown {
   date_to: string;
   categories: { category: ExpenseCategory | ''; amount: number | null; count: number }[];
   upcoming: { id: string; supplier_name: string; number: string; due_date: string; total: number | null; overdue: boolean }[];
+  months: { month: string; amount: number | null }[];
+  suppliers: { id: string; name: string; amount: number | null; count: number }[];
 }
 
 declare module '@erplora/ui/sdk' {
