@@ -14,10 +14,24 @@ export function appComponent(app: string, name: string): ComponentLoader | undef
   return COMPONENTS[`../../../apps/${app}/frontend/components/${name}.vue`];
 }
 
-/** What `loader` brings, as a component that loads once it renders; none without a loader (its app has no such
- *  component). When the code does not arrive, `failed` hears why and it renders nothing. */
+/** What each loader brought once `preloaded` waited for it. */
+const arrived = new WeakMap<ComponentLoader, Component>();
+
+/** Loads what `loader` brings and keeps it, so `loadedComponent` hands the component itself, painted in the same render
+ *  as the screen around it: another `import()` of a module already here resolves in a later task, which on a busy page
+ *  came after the screen's live stream had opened. */
+export function preloaded(loader: ComponentLoader): Promise<void> {
+  return loader().then((module) => {
+    arrived.set(loader, module.default);
+  });
+}
+
+/** What `loader` brings: the component itself once `preloaded` has it, else one that loads once it renders; none without
+ *  a loader (its app has no such component). When the code does not arrive, `failed` hears why and it renders nothing. */
 export function loadedComponent(loader: ComponentLoader | undefined, failed: (error: unknown) => void): Component | null {
   if (!loader) return null;
+  const ready = arrived.get(loader);
+  if (ready) return ready;
   return defineAsyncComponent({
     loader: () => loader().then((module) => module.default),
     onError(error, _retry, fail) {
