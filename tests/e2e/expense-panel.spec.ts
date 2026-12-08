@@ -147,8 +147,9 @@ test('EXPENSE-F10/F12: the Panel of a year of expenses, from the figures to the 
     ]);
     await expect(shown(page).locator('[data-testid^="expense-supplier-"]').first()).toContainText('Makro Cash & Carry');
     await expect(shown(page).locator('[data-testid^="expense-supplier-"]')).toHaveCount(5);
-    await expect(shown(page).getByTestId('expense-report-review')).toContainText('Frutas Hermanos García');
-    await expect(shown(page).getByTestId('expense-report-review')).toContainText('Sin datos de factura');
+    // The five newest documents to review, whichever spec left them: the stack is shared.
+    await expect(shown(page).getByTestId('expense-report-review').locator('ion-item')).toHaveCount(5);
+    await expect(shown(page).getByTestId('expense-report-review')).toContainText('Subido:');
     await expect(shown(page).getByTestId('expense-report-upcoming')).toContainText('Vencido');
     await snapAtSizes(page, 'expense-panel-data');
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -215,7 +216,7 @@ test('EXPENSE-F10: whoever cannot see the business figures is told so, never sho
     await expect(shown(page).getByText('No tienes permiso para ver las cifras del negocio')).toBeVisible();
     await expect(shown(page).getByTestId('expense-stat-review')).toHaveAttribute('data-state', 'ready');
     await expect(shown(page).getByTestId('expense-balance-income')).toHaveCount(0);
-    await expect(shown(page).getByTestId('expense-report-review')).toContainText('Leroy Merlin');
+    await expect(shown(page).getByTestId('expense-report-review').locator('ion-item').first()).toContainText('Subido:');
     await snapAtSizes(page, 'expense-panel-restricted');
   });
 });

@@ -444,6 +444,8 @@ test('EXPENSE-F10: Expenses opens on its dashboard and its screens are the tab b
     }
 
     await shown(page).getByTestId('tab-dashboard').click();
+    // A figure opens its list only once it has loaded: while loading, the card is not a link.
+    await expect(shown(page).getByTestId('expense-stat-review')).toHaveAttribute('data-state', 'ready');
     await shown(page).getByTestId('expense-stat-review').click();
     await expect(page).toHaveURL(/\/expense\/expenses\?status=to_review&period=all$/);
     await expect(shown(page).getByTestId('tab-expenses')).toHaveClass(/segment-button-checked/);
