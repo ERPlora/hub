@@ -24,3 +24,12 @@ describe('InboxPage: the query of the list', () => {
     });
   });
 });
+
+describe('InboxPage: what «Download» writes', () => {
+  it('the contact as the list names them', async () => {
+    const m = await mountInbox(InboxPage);
+    await m.live();
+    const columns = m.wrapper.findComponent(DataTable as unknown as Component).props('columns' as never) as { key: string; exportKey?: string }[];
+    expect(columns.find((column) => column.key === 'contact')?.exportKey).toBe('display_name');
+  });
+});

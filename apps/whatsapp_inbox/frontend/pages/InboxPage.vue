@@ -131,7 +131,7 @@ const actions = computed<DataTableAction<ConversationOut>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
-  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, cell: 'contact', format: (_, row) => row.display_name },
+  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, cell: 'contact', format: (_, row) => row.display_name, exportKey: 'display_name' },
   // The number only for whoever sees the customers' contact details, and never sorted: the order would tell it.
   ...(seesContact.value ? [{ key: 'phone', label: t('whatsapp_inbox.inbox.columns.phone'), priority: 6 }] : []),
   {

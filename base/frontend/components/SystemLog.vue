@@ -35,7 +35,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
     sortValue: (row) => LEVELS.indexOf(row.level),
     filter: { type: 'select', options: LEVELS.map((value) => ({ value, label: t(`base.system.log.levels.${value}`) })) },
   },
-  { key: 'event', label: t('base.system.log.columns.event'), cell: 'event', minWidth: '14rem', sortable: false },
+  { key: 'event', label: t('base.system.log.columns.event'), cell: 'event', minWidth: '14rem', sortable: false, exportKey: 'label' },
 ]);
 </script>
 

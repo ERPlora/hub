@@ -152,3 +152,16 @@ describe('ConversationTable', () => {
     expect(prop(table(), 'labels')).toMatchObject({ retry: 'Retry' });
   });
 });
+
+describe('ConversationTable: what «Download» writes', () => {
+  it('each status in words, and the subject for the column of the subject with the start of the text', async () => {
+    const { table } = await mountTable();
+    const columns = table().props('columns' as never) as { key: string; exportKey?: string; exportOptions?: unknown }[];
+    expect(columns.find((column) => column.key === 'status')?.exportOptions).toEqual([
+      { value: 'open', label: 'Open' },
+      { value: 'pending', label: 'Pending' },
+      { value: 'closed', label: 'Closed' },
+    ]);
+    expect(columns.find((column) => column.key === 'summary')?.exportKey).toBe('subject');
+  });
+});

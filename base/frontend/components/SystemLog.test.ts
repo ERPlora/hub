@@ -114,3 +114,10 @@ describe('SystemLog: the query of the list', () => {
     expect(listQueryOf(m.wrapper)).toEqual({ operation: OP, params: { level: 'error', search: 'kitchen' } });
   });
 });
+
+describe('SystemLog: what «Download» writes', () => {
+  it('the event in words', async () => {
+    const m = await open();
+    expect(prop<{ key: string; exportKey?: string }[]>(m, 'columns').find((column) => column.key === 'event')?.exportKey).toBe('label');
+  });
+});

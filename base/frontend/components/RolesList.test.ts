@@ -238,3 +238,15 @@ describe('RolesList: the query of the list', () => {
     expect(listQueryOf(m.wrapper, 'roles')).toEqual({ operation: 'base.role.list', params: { search: 'caj' } });
   });
 });
+
+describe('RolesList: what «Download» writes', () => {
+  it('each role by its name and where it comes from in words', async () => {
+    const m = await open();
+    const columns = m.wrapper.findComponent({ name: 'DataTable' }).props('columns') as { key: string; exportKey?: string; exportOptions?: unknown }[];
+    expect(columns.find((column) => column.key === 'key')?.exportKey).toBe('label');
+    expect(columns.find((column) => column.key === 'origin')?.exportOptions).toEqual([
+      { value: 'basic', label: 'Basic' },
+      { value: 'own', label: 'Custom' },
+    ]);
+  });
+});

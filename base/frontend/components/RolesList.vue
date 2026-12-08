@@ -35,8 +35,16 @@ const number = (n: number) => new Intl.NumberFormat(locale.value).format(n);
 const openRole = (key: string) => void router.push(`/employees/roles/${key}`);
 
 const columns = computed<DataTableColumn<HubRoleRow>[]>(() => [
-  { key: 'key', label: t('base.roles.columns.role'), format: (_, row) => roleName(row, t) },
-  { key: 'origin', label: t('base.roles.columns.origin'), cell: 'origin', priority: 2, minWidth: '12rem', sortable: false },
+  { key: 'key', label: t('base.roles.columns.role'), format: (_, row) => roleName(row, t), exportKey: 'label' },
+  {
+    key: 'origin',
+    label: t('base.roles.columns.origin'),
+    cell: 'origin',
+    priority: 2,
+    minWidth: '12rem',
+    sortable: false,
+    exportOptions: (['basic', 'own'] as const).map((value) => ({ value, label: t(`base.roles.${value}`) })),
+  },
   // A count: narrow enough to stay beside the role on a phone.
   { key: 'members', label: t('base.roles.columns.members'), cell: 'members', align: 'right', priority: 1, minWidth: '4.5rem' },
   { key: 'permissions', label: t('base.roles.columns.permissions'), cell: 'permissions', align: 'right', priority: 3, minWidth: '7rem' },

@@ -76,6 +76,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     key: 'summary',
     label: t('email_inbox.inbox.columns.subject'),
     priority: 4,
+    exportKey: 'subject',
     cell: 'summary',
     minWidth: '12rem',
     format: (_, row) => [row.subject, row.last_message_preview].filter(Boolean).join(' — '),
@@ -84,7 +85,14 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 6, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
     : []),
   { key: 'assigned_to_name', label: t('email_inbox.inbox.columns.assigned'), priority: 5, cell: 'assignee', format: (v) => String(v || t('email_inbox.inbox.unassigned')) },
-  { key: 'status', label: t('email_inbox.inbox.columns.status'), priority: 3, cell: 'status', format: (v) => t(`email_inbox.status.${String(v)}`) },
+  {
+    key: 'status',
+    label: t('email_inbox.inbox.columns.status'),
+    priority: 3,
+    cell: 'status',
+    format: (v) => t(`email_inbox.status.${String(v)}`),
+    exportOptions: Object.keys(STATUS_TONES).map((value) => ({ value, label: t(`email_inbox.status.${value}`) })),
+  },
   {
     key: 'last_message_at',
     label: t('email_inbox.inbox.columns.lastMessage'),
