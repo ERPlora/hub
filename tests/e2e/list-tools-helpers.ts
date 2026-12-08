@@ -35,11 +35,14 @@ export async function importInto(page: Page, table: string, path: string): Promi
  *  its row in «List actions» where the tools fold. */
 export async function pressPiece(page: Page, table: string, name: string): Promise<void> {
   const own = page.getByRole('button', { name, exact: true });
+  const folded = page.locator(`[data-testid="${table}-list-actions"]:visible`);
+  // A piece loads on demand, after the table's own tools: wait for it, or for the menu it folds into.
+  await expect(own.or(folded).first()).toBeVisible();
   if (await own.isVisible()) {
     await own.click();
     return;
   }
-  await page.locator(`[data-testid="${table}-list-actions"]:visible`).click();
+  await folded.click();
   await page.locator('ion-popover ion-item', { hasText: name }).click();
 }
 
