@@ -66,7 +66,7 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   erase personal data are different permissions.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:b7bc1f9601b3 -->
+<!-- from WORKBOOK.md sha256:577c16759574 -->
 
 1. Turn on **Customers** on the business's apps page. It needs no other app. With **Sales & POS** the
    search appears at the till and purchases are recorded by themselves; with **Appointments**, the
@@ -77,7 +77,7 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
 3. If segmenting is needed, create the groups, the tags (CUSTOMER-F27, F28) and the business's own
    fields (CUSTOMER-F29). Mark as required only the essential ones: they are demanded every time the
    full card is saved (not when it is added).
-4. Bring in the customers you already have with **Import CSV** (CUSTOMER-F08) or add them
+4. Bring in the customers you already have with **Import**, from a CSV or an Excel (CUSTOMER-F08), or add them
    (CUSTOMER-F01).
 5. Check at the till that the card shows in the search and that the sale is charged with it
    (CUSTOMER-F17).
@@ -94,22 +94,23 @@ tab. The till's customer search is not a tab of Customers: it lives in
 **Sales & POS → Sell**, behind the "Assign customer" button.
 
 ### Customers
-<!-- from WORKBOOK.md sha256:6843579836bd -->
+<!-- from WORKBOOK.md sha256:7dad522a5944 -->
 Here is the file of your customers. At the top you see four figures: how many there are, how many are active, how
 many are VIP and how much they have spent. Below, the list: look them up by name, phone, email, tax ID or company,
-filter them and sort them. With **Add** you create a card, with **Import CSV** you bring in the customers you
-already had and with **Export CSV** you take them to a spreadsheet. Tap a row to open their card: their details,
+filter them and sort them. With **Add** you create a card, with **Import** you bring in the customers you already
+had from a CSV or an Excel and with **Download** you take them away in Excel, PDF or CSV. Tap a row to open their card: their details,
 your notes, their advertising permission, their allergies and their purchases.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f44fcbe486df -->
+<!-- from WORKBOOK.md sha256:5d44fc85421a -->
 At the top, four figures: "Customers", "Active", "VIP" and "Revenue" (what the live cards have spent, only to whoever sees the business totals).
 Below, the table: "Name", "Email", "Phone", "Stage" and "Spent"; search "Search name or phone…"
 (it also searches email, tax ID and company); filters by stage, source, active and spent ("From / To", in the
 business's currency); sort by any column but "Email" and "Phone"; 50 per page. Whoever does not see the
 customers' contact details gets the table without "Email" or "Phone" and the search "Search name or tax ID…"
-(it also searches the company), which does not look into the email or the phone. In the bar, **Add** and **Import CSV** for whoever
-may manage cards, and **Export CSV** for whoever may export. Tapping a row opens the card.
+(it also searches the company), which does not look into the email or the phone. In the bar, **Add** and **Import** (a
+CSV or an Excel) for whoever may manage cards, and **Download** (Excel, PDF or CSV) for whoever sees the list. Tapping a
+row opens the card.
 
 #### Customer card
 <!-- from WORKBOOK.md sha256:0f1c6f95ca84 -->
@@ -175,7 +176,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:19d08928d285 -->
+<!-- from WORKBOOK.md sha256:65f86a48a4e8 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -186,8 +187,8 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | CUSTOMER-F05 | Add a note to the card | done | common |
 | CUSTOMER-F06 | Put groups and tags on a card | done | common |
 | CUSTOMER-F07 | Delete a card | done | common |
-| CUSTOMER-F08 | Import cards from a CSV | done | common |
-| CUSTOMER-F09 | Export the cards to CSV | done | common |
+| CUSTOMER-F08 | Import cards from a CSV or an Excel | done | common |
+| CUSTOMER-F09 | Download the cards in CSV to import them back | done | common |
 | CUSTOMER-F10 | Recognise a person by their phone number | done | common |
 | CUSTOMER-F11 | Store the phone in the international format (E.164) | done | common |
 | CUSTOMER-F12 | Avoid duplicate cards of the same person | done | common |
@@ -387,13 +388,14 @@ card already deleted, merged into another or with its data erased it does NOT fa
 notifies again.
 Involved: SERVICE-F29, CUSTOMER-F33 (the deleted card can come back as it was)
 
-### CUSTOMER-F08 Import cards from a CSV
-<!-- from WORKBOOK.md sha256:181dd2c3fc36 -->
+### CUSTOMER-F08 Import cards from a CSV or an Excel
+<!-- from WORKBOOK.md sha256:3b994487d53d -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customers
 Steps:
-1. Tap **Import CSV** and choose the file.
+1. Tap **Import** on the table's toolbar (the upload icon; on a phone, in its "⋮" menu) and choose the file: a CSV or
+   an Excel (its first sheet is read).
 2. The first row of the file names the columns, with the export's names (name, email, phone, tax_id,
    company_name, address, city, postal_code, country, lifecycle_stage and notes) or with their Spanish names,
    such as "Nombre" or "Teléfono". A file exported from Customers can be imported again as it is.
@@ -414,24 +416,26 @@ Out: the cards created, with source "Import", the phone in the international for
 their conversations as with adding by hand. A row without stage comes in as "Active" (it is a customer
 already had); the stage `customer` is also read as "Active". A row
 without source comes in as "Import".
-If it fails: a bad row is skipped with its reason and the others are created. A row with the same name,
+If it fails: a file that cannot be read (a damaged Excel) says it could not be read and imports nothing. A bad row is
+skipped with its reason and the others are created. A row with the same name,
 phone and email as a card already there (because it was already imported or because the file repeats it)
 is skipped with "There is already a card with this name, phone and email: it is not created again."; so,
 importing the same file again after a cut halfway only creates what was missing. It is enough for one of
 the three to change for it to be created (a mother and her daughter may share a phone).
 Involved: WHATSAPP_INBOX-F04
 
-### CUSTOMER-F09 Export the cards to CSV
-<!-- from WORKBOOK.md sha256:a314e2d9d504 -->
+### CUSTOMER-F09 Download the cards in CSV to import them back
+<!-- from WORKBOOK.md sha256:3d8cbfb41c99 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Customers
 Steps:
-1. With the search and the filters wanted, tap **Export CSV**.
+1. With the search and the filters wanted, tap **Download** on the table's toolbar and choose **CSV** (Excel and PDF
+   are those of every list).
 2. The browser downloads the file "customers.csv" with ALL the cards that match the search, not only the page
    that is seen.
 3. Asked of the assistant ("Give me all the customers in a CSV"), "Download customers.csv" comes under its answer,
-   the same file the button gives; the assistant does not paste the cards into the chat.
+   the same file **Download** gives; the assistant does not paste the cards into the chat.
 In: the table's search and filters.
 Out: a file with the columns `name`, `email`, `phone`, `tax_id`, `company_name`, `address`, `city`,
 `postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `is_active`, `total_purchases`,
@@ -440,8 +444,9 @@ Out: a file with the columns `name`, `email`, `phone`, `tax_id`, `company_name`,
 phone, for example) comes out with an apostrophe in front so the spreadsheet does not read it as a
 formula; the import removes it. For whoever does not see the customers' contact details (BASE-F119) it comes out
 without the `email` and `phone` columns.
-If it fails: without permission to export, the server refuses it even if called through the API. With no
-cards, a file with only the headers comes out.
+If it fails: without permission to export, the server refuses it even if called through the API, and the CSV of
+**Download** is that of every list, with the table's columns. With no cards, a file with only the headers
+comes out.
 Involved: BASE-F112 (inside the app and from the assistant)
 
 ### CUSTOMER-F10 Recognise a person by their phone number

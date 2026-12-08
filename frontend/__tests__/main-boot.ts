@@ -5,9 +5,12 @@ import { vi } from 'vitest';
 
 export const ME = { user: { id: 'u1', label: 'Ana' }, permissions: [], menu: [], apps: [], language: 'es' };
 
-/** `@erplora/ui/shell`, whose `createShell` each file sets to hand back its fakes. */
-export function shellModule() {
+/** `@erplora/ui/shell`, whose `createShell` each file sets to hand back its fakes; the session's view of the tools
+ *  of every list (`createShellSession`) is the real one. */
+export async function shellModule(importOriginal: () => Promise<unknown>) {
+  const real = (await importOriginal()) as { createShellSession: unknown };
   return {
+    createShellSession: real.createShellSession,
     createShell: vi.fn(),
     logout: vi.fn(),
     toastSuccess: vi.fn(),

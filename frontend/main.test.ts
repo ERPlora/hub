@@ -15,7 +15,8 @@ const sdk = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@erplora/ui/shell', () => ({
+vi.mock('@erplora/ui/shell', async (importOriginal) => ({
+  createShellSession: ((await importOriginal()) as { createShellSession: unknown }).createShellSession,
   createShell: vi.fn(),
   logout: vi.fn(),
   stopNoticeListening: vi.fn(async () => {}),

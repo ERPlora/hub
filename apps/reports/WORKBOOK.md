@@ -29,8 +29,8 @@ se calcula otra vez con los datos de ese momento, sin volver a preguntar. Es par
   ratón. Cualquier otro gráfico (una tarta, un mapa de calor) llega como imagen.
 - **El periodo** del informe («Este mes», «Mes pasado», «Últimos 30 días»…) se mueve con el tiempo: un informe de
   «Este mes» abierto el mes que viene enseña el mes nuevo.
-- **Desde una lista**: en Ventas, Productos, Clientes, Facturas y Caja, **Analizar** abre un informe nuevo con esa lista
-  y sus filtros ya puestos.
+- **Desde una lista**: en la barra de toda lista que se puede descargar, **Analizar** abre un informe nuevo con esa
+  lista y sus filtros ya puestos.
 - **Se exporta**: el informe a PDF y a Excel, cada tabla a CSV y cada gráfico como imagen.
 - **Un bloque puede ir a Inicio** como un panel más.
 
@@ -81,8 +81,8 @@ caja para pedir.
 #### Detalle
 Se abre con **Nuevo informe**, con **Analizar** desde una lista o al abrir un informe guardado. Arriba, el nombre del
 informe («Informe sin nombre» hasta guardarlo), los datos con los que empieza si vino de una lista, con sus filtros como
-los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; si vino de una lista, el de la lista: «Hoy» o
-sus fechas, «1–5 dic 2026»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
+los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; si vino de una lista, sus fechas,
+«1–5 dic 2026», o «Todo»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
 de nuevo todos los bloques, **Exportar como PDF** y **Exportar como Excel**.
 
 Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen las
@@ -300,20 +300,22 @@ Implicados: REPORTS-F01, REPORTS-F06, REPORTS-F07
 Estado: hecho
 Vertical: todas
 Actor: propietario, administrador, responsable, con permiso para ver esa lista
-Pantalla: Ventas, Productos, Clientes, Facturas y Caja (su lista) · Cuaderno
+Pantalla: toda lista que se puede descargar (BASE-F138), en la barra de su tabla · Cuaderno
 Pasos:
-1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, junto a **Exportar** si la
-   lista lo tiene).
-2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice como los enseña la
-   lista («Ventas · Pago: Tarjeta»), con el periodo de la lista («Hoy», «Últimos 7 días», sus fechas o «Todo»; una
-   lista sin fechas deja «Este mes») y las preguntas sugeridas para esos datos.
+1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, en la barra de la tabla,
+   junto a **Descargar**; en el teléfono, en el menú «⋮» de la barra, con su icono y su nombre).
+2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice con el nombre de la
+   lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), con las fechas de la lista como periodo
+   (sus días, «1–5 dic 2026», o «Todo» si no tiene fechas puestas; una lista sin fechas deja «Este mes») y las preguntas
+   sugeridas para esos datos.
 3. Pide lo que quiere ver, como en REPORTS-F02.
-Entra: la lista, sus filtros y su periodo.
+Entra: la lista, sus filtros y sus fechas.
 Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas
 ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
 abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. No gasta mensajes hasta que se pide algo.
-Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale.
-Implicados: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
+Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale. Si no se puede abrir el
+informe: «No se ha podido abrir el informe: <motivo>» y la lista sigue como estaba.
+Implicados: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Exportar el informe a PDF y a Excel
 Estado: hecho
@@ -465,8 +467,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 ### Modelo
 
 - `Report` (en la BD de cada negocio): `title`, `saved_at` y `saved_by` (vacío = cuaderno sin guardar, solo de quien lo
-  abrió, `created_by`), `sources` (los datos de partida que trajo **Analizar**: `[{key, params, shown}]`, con `shown` los filtros como los
-  enseñaba la lista), `period` con
+  abrió, `created_by`), `sources` (los datos de partida que trajo **Analizar**: `[{key, params, shown, name, dates}]`, con
+  `shown` los filtros como los enseñaba la lista y `name` y `dates` el nombre y los dos filtros de días que le dio su
+  tabla), `period` con
   `period_from` y `period_to` para «Personalizado» (vacío = «Todo»), `created_at` y `updated_at`. Al abrir un cuaderno
   nuevo se borran los que esa persona tenía sin guardar: nunca hay más de uno por persona.
 - `Block`: el informe, `position`, `request` (lo que se pidió, con el cambio), `code` (el cálculo en Python), `sources`
@@ -477,6 +480,11 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `apps/reports/sources.py`, que dice la operación de lista de su app, o el nombre de la operación de cualquier otra
   lista (`expense.expense.list`). Los datos de partida de un cuaderno (`Report.sources`) guardan además, de una lista
   que no es de las seis, el nombre (`name`) y los dos filtros de sus días (`dates`) que le dio su tabla.
+
+- «Analizar» es `frontend/components/AnalyzeButton.vue`, la pieza que Informes pone en la barra de toda tabla con su
+  consulta de lista (`table_tools` de `apps.py`, `base/table_tools.py`): la carcasa la monta donde Informes está
+  encendida y para quien tiene `reports.manage`, con la consulta, el título y los filtros de la tabla; manda la lectura
+  de la lista como `key` y los días de su filtro de fechas como periodo (`frontend/lib/report-period.ts`).
 
 ### Reglas que no se rompen
 

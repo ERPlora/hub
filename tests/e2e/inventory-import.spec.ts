@@ -17,6 +17,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanInventory, createProduct, dialog, fill, pickCombo, productBySku, productsReady, savedCategoryRow, shootFlow, stamp } from './inventory-helpers';
 import { rowAction } from './service-helpers';
+import { importInto } from './list-tools-helpers';
 
 test.afterAll(() => {
   cleanInventory();
@@ -43,7 +44,7 @@ test('INVENTORY-F09: a CSV is checked first, its unknown tax text is asked for, 
     `E2E Again;${existing.sku};1;1;product.generic`,
   ]);
 
-  await shown(page).locator('[data-testid=inventory-products-csv-import]').setInputFiles(file);
+  await importInto(page, 'inventory-products', file);
 
   const preview = dialog(page, 'inventory-import-preview');
   await expect(preview).toBeVisible();
@@ -117,7 +118,7 @@ test('INVENTORY-F06/F07/F10: a category is created, edited and deleted; a CSV of
   await expect(renamed).toHaveCount(0);
 
   const file = csvFile('inventory-categories', ['name;slug', `${name} one;`, `${name} two;e2e-two-${stamp().toLowerCase()}`, ';']);
-  await shown(page).locator('[data-testid=inventory-categories-csv-import]').setInputFiles(file);
+  await importInto(page, 'inventory-categories', file);
   const report = dialog(page, 'inventory-import-report');
   await expect(report).toBeVisible();
   await expect(report.locator('[data-testid=inventory-import-report-count-created] ion-note')).toHaveText('2');

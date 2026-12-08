@@ -70,8 +70,8 @@ for (const viewport of VIEWPORTS) {
     expect(await horizontalOverflow(page), `settings at ${viewport.width}px`).toBeLessThanOrEqual(1);
 
     await page.goto(`${A}/inventory/products`);
-    await expect44(shown(page).locator('[data-testid="inventory-products-csv-import-button"]:visible'), 'CSV import');
-    await expect44(shown(page).locator('[data-testid="inventory-products-csv-export"]:visible'), 'CSV export');
+    await expect44(shown(page).locator('[data-testid="inventory-products-import"]:visible, [data-testid="inventory-products-list-actions"]:visible'), 'Import');
+    await expect44(shown(page).locator('[data-testid="inventory-products-download"]:visible, [data-testid="inventory-products-list-actions"]:visible'), 'Download');
     expect(await horizontalOverflow(page), `products at ${viewport.width}px`).toBeLessThanOrEqual(1);
 
     await page.goto(`${A}/sale/pos`);

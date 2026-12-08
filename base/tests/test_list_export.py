@@ -287,3 +287,9 @@ def test_the_params_and_the_columns_that_are_no_json_are_refused_by_field():
 def test_a_table_without_a_title_downloads_as_a_list():
     answer = export(title="", format="xlsx")
     assert answer.filename.startswith("Lista-")
+
+
+@HUB_DB
+def test_a_column_without_a_header_keeps_its_place_with_an_empty_one():
+    Customer.objects.create(name="Ana")
+    assert csv_rows(export(columns=[{"key": "name", "label": ""}])) == [[""], ["Ana"]]

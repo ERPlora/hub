@@ -521,7 +521,7 @@ En la pantalla Archivos:
 | BASE-F135 | Hablar con soporte por el chat | hecho |
 | BASE-F136 | Ver los documentos de una app en Archivos | hecho |
 | BASE-F137 | Retirar la placa de una persona | hecho |
-| BASE-F138 | Descargar una lista en Excel, PDF o CSV | no hecho — falta el botón de la barra de la tabla |
+| BASE-F138 | Descargar una lista en Excel, PDF o CSV | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3734,11 +3734,12 @@ Implicados: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, 
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Descargar una lista en Excel, PDF o CSV
-Estado: no hecho — falta el botón de la barra de la tabla
+Estado: hecho
 Actor: cualquier persona del negocio que puede ver esa lista
-Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Caja…), en la barra de su tabla
+Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Categorías, Caja…), en la barra de su tabla
 Pasos:
-  1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga).
+  1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga; en el
+     teléfono, dentro del menú «⋮» de la barra, «Acciones de la lista»).
   2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
@@ -3761,7 +3762,7 @@ Sale: el archivo descargado. No cambia nada del negocio. Un texto que una hoja d
 Si falla: una lista de más de 50.000 filas en Excel o CSV no baja: «Esta lista tiene más de 50.000 filas, el máximo de
 una descarga: filtra más.»; en PDF, el tope es de 2.000: «Esta lista tiene más de 2.000 filas, el máximo de un PDF:
 filtra más o descárgala en Excel.». Nunca baja a medias. Sin permiso para ver esa lista, lo dice como su pantalla. Si no
-se puede preparar, un aviso «No se ha podido descargar la lista: <motivo>.» y el botón vuelve a estar listo.
+se puede preparar por otra razón, un aviso «No se pudo descargar la lista.» y el botón vuelve a estar listo.
 Implicados: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
@@ -5906,6 +5907,15 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Un formato que la app escribe ella misma se declara en su `LiveAppConfig`, `list_exports = {"<lista>": {"<formato>":
   "<su exportación>"}}`, y sale de esa exportación para quien puede ejecutarla, con los filtros de la lista que toma;
   quien puede leer la lista pero no exportarla recibe el común.
+
+- Las piezas que una app pone en la barra de toda tabla con su consulta de lista se declaran en su `LiveAppConfig`
+  como sus paneles de Inicio: `table_tools = [TableTool(component="<Componente>", permission="<permiso>")]`
+  (`base/table_tools.py`), con el componente en `apps/<app>/frontend/components/`. `base/spa.py` las da todas en
+  `hub-home.table_tools`, y la carcasa (`frontend/main.ts`, `base/frontend/lib/table-tools.ts`) monta en cada tabla las de
+  las apps encendidas para quien tiene su permiso, con las props `listQuery`, `title`, `filterColumns` y `filters`. La
+  primera es «Analizar» de Informes (REPORTS-F09). «Descargar» de toda tabla es `base/frontend/lib/export-list.ts`.
+- Importar (Productos, Categorías y Clientes) lee el fichero elegido, CSV o Excel, con `base/frontend/lib/table-file.ts`:
+  la primera hoja de un Excel sale con las mismas filas que su CSV.
 
 ### Operaciones y sus flujos
 

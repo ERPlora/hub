@@ -423,7 +423,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:fee7c28ea247 -->
+<!-- from WORKBOOK.md sha256:e96bdcdc2585 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -558,7 +558,7 @@ On the Employees screens and the API documentation:
 | BASE-F135 | Talk to support in the chat | done |
 | BASE-F136 | See an app's documents in Files | done |
 | BASE-F137 | Take a person's badge away | done |
-| BASE-F138 | Download a list in Excel, PDF or CSV | not done — the button on the table's toolbar is missing |
+| BASE-F138 | Download a list in Excel, PDF or CSV | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -3874,12 +3874,14 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:052cb37fea9a -->
-Status: not done — the button on the table's toolbar is missing
+<!-- from WORKBOOK.md sha256:e22731925d43 -->
+Status: done
 Actor: anyone of the business who can see that list
-Screen: the lists of the apps (Sales, Invoices, Customers, Products, Cash register…), on their table's toolbar
+Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register…), on their table's
+toolbar
 Steps:
-  1. In the list, with the search, the filters and the order they want, tap **Download** (the download icon).
+  1. In the list, with the search, the filters and the order they want, tap **Download** (the download icon; on a phone,
+     inside the toolbar's "⋮" menu, "List actions").
   2. Choose **Excel**, **PDF** or **CSV**. While it is being prepared, the button spins and cannot be tapped again.
   3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on
      screen, with the table's columns and their headers in their language; a status or a type comes out in the
@@ -3902,8 +3904,8 @@ comes out as text.
 If it fails: a list of more than 50,000 rows in Excel or CSV does not come down: "This list has more than 50,000 rows,
 the most a download takes: filter it more."; in PDF, the limit is 2,000: "This list has more than 2,000 rows, the most a
 PDF takes: filter it more or download it in Excel.". It never comes down halfway. Without permission to see that list,
-it says so as its screen does. If it cannot be prepared, a notice "The list could not be downloaded: <reason>." and the
-button is ready again.
+it says so as its screen does. If it cannot be prepared for another reason, a notice "The list could not be downloaded."
+and the button is ready again.
 Involved: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
 
 ### BASE-F113 Keep warning with the screen off (Android app)
