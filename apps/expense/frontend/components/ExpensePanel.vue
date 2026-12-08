@@ -33,7 +33,7 @@ const trend = computed(() => {
       :value="amount(summary.data.value?.result)"
       :note="summary.data.value ? $t('expense.panel.monthSummary', { income: amount(summary.data.value.income), expenses: amount(summary.data.value.expenses) }) : undefined"
       :trend="trend"
-      to="/expense/balance"
+      to="/expense/dashboard"
       :loading="loading"
       :error="failed"
       :empty-label="$t('expense.balance.noPermission')"

@@ -1,11 +1,13 @@
 """The balance (EXPENSE-F12): Invoicing's income and output VAT for the period, the confirmed expenses by their date (an
 invoice's bases, a receipt's total), the VAT to pay or to offset and what is owed to suppliers; and the expenses by
-category with the next due dates."""
+category, by month and by supplier, with the next due dates."""
 
+import dataclasses
 import datetime as dt
 
 import pytest
 from live.errors import PermissionDenied
+from live.sensitive import hidden
 from pydantic import ValidationError
 
 from apps.expense.tests.conftest import HUB_DB, ctx_for, make_expense, ready_to_confirm, run
@@ -135,3 +137,62 @@ def test_the_accountant_sees_the_balance_and_the_employee_does_not(at):
     assert summary(ctx=ctx_for("hub_accountant")).income == 0
     with pytest.raises(PermissionDenied):
         summary(ctx=ctx_for("hub_employee"))
+
+
+def test_the_expenses_of_the_twelve_months_up_to_the_period(at):
+    at(DEC_18)
+    confirmed(number="F-1", issue_date=dt.date(2026, 1, 5))
+    confirmed(number="F-2", issue_date=dt.date(2026, 12, 2))
+    make_expense(status="confirmed", kind="receipt", supplier_name="Kiosk", issue_date=dt.date(2026, 12, 6), total=350)
+    confirmed(number="F-3", issue_date=dt.date(2025, 12, 31))
+    ready_to_confirm(number="F-4", issue_date=dt.date(2026, 12, 7))
+    months = breakdown("this_month").months
+    assert [row.month for row in months] == [dt.date(2026, month, 1) for month in range(1, 13)]
+    assert [row.amount for row in months] == [10000, *[0] * 10, 10350]
+    first_quarter = breakdown("2026-Q1").months
+    assert (first_quarter[0].month, first_quarter[-1].month) == (dt.date(2025, 4, 1), dt.date(2026, 3, 1))
+    assert [row.amount for row in first_quarter[-4:]] == [10000, 10000, 0, 0]
+
+
+def test_the_suppliers_the_period_spent_most_on(at):
+    from apps.expense.models import Supplier
+
+    at(DEC_18)
+    power = Supplier.objects.create(name="Iberdrola", tax_id="A95758389")
+    market = Supplier.objects.create(name="Makro", tax_id="A28647451")
+    kiosk = Supplier.objects.create(name="Kiosk")
+    confirmed(supplier=power, number="F-1", issue_date=dt.date(2026, 12, 2))
+    confirmed(supplier=power, number="F-2", issue_date=dt.date(2026, 12, 3))
+    confirmed(supplier=market, number="M-1", issue_date=dt.date(2026, 12, 4), lines=[(30000, "10.00", 3000)], total=33000)
+    confirmed(supplier=market, number="M-0", issue_date=dt.date(2026, 11, 30))
+    make_expense(status="confirmed", kind="receipt", supplier=kiosk, supplier_name="Kiosk",
+                 issue_date=dt.date(2026, 12, 6), total=350)  # fmt: skip
+    ready_to_confirm(supplier=kiosk, number="K-2", issue_date=dt.date(2026, 12, 7))
+    assert [(row.id, row.name, row.amount, row.count) for row in breakdown("this_month").suppliers] == [
+        (market.id, "Makro", 30000, 1),
+        (power.id, "Iberdrola", 20000, 2),
+        (kiosk.id, "Kiosk", 350, 1),
+    ]
+
+
+def test_only_the_five_suppliers_with_the_most(at):
+    from apps.expense.models import Supplier
+
+    at(DEC_18)
+    for cents in (100, 600, 300, 500, 200, 400):
+        supplier = Supplier.objects.create(name=f"S{cents}")
+        make_expense(status="confirmed", kind="receipt", supplier=supplier, supplier_name=supplier.name,
+                     issue_date=dt.date(2026, 12, 6), total=cents)  # fmt: skip
+    assert [row.name for row in breakdown("this_month").suppliers] == ["S600", "S500", "S400", "S300", "S200"]
+
+
+def test_whoever_cannot_see_the_business_totals_gets_no_amount_by_month_or_supplier(at):
+    from apps.expense.models import Supplier
+
+    at(DEC_18)
+    confirmed(supplier=Supplier.objects.create(name="Iberdrola"), number="F-1", issue_date=dt.date(2026, 12, 2))
+    answer = breakdown("this_month")
+    viewer = dataclasses.replace(ctx_for(), permissions=frozenset({"expense.view", "expense.view_balance"}))
+    shown = hidden(viewer, answer)
+    assert {row.amount for row in shown.months} == {None}
+    assert [(row.name, row.amount, row.count) for row in shown.suppliers] == [("Iberdrola", None, 1)]
