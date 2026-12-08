@@ -61,7 +61,6 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
 const listParams = computed(() => ({ ...query.value, ...table.query.value }));
 const { data: result, status, error, refresh } = useLiveList('service.package.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);

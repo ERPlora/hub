@@ -84,7 +84,6 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
   if (filters.value.price_from || filters.value.price_to) table.restart({ narrowed: true });
 });
 
-/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
 const listParams = computed(() => ({ ...query.value, ...table.query.value }));
 const { data: result, status, error, refresh } = useLiveList('service.service.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);

@@ -24,7 +24,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney, validityLabel } from '../lib/format';
-import { activeInWords, appliesToLabel, ruleValueLabel } from '../lib/rules';
+import { appliesToLabel, ruleValueLabel, statusColumn } from '../lib/rules';
 import type { RuleType, Status } from '../operations/fields';
 import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
@@ -32,9 +32,6 @@ import RuleFormModal from './RuleFormModal.vue';
 
 const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
 const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];
-// The active ones until the person picks another status; the table's own blank option («All») asks for
-// every one, so there is no second «All» beside it that meant something else.
-const STATUSES: readonly Status[] = ['active', 'inactive'];
 const DEFAULT_STATUS = 'active';
 
 const session = useSession();
@@ -63,7 +60,6 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
 const listParams = computed(() => ({ ...query.value, ...table.query.value }));
 const { data: result, status, error, refresh } = useLiveList('pricing.rule.list', () => listParams.value as RuleListIn, () => table.windows.value);
 table.followResult(result);
@@ -95,15 +91,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
   },
   { key: 'priority', label: t('pricing.rules.columns.priority'), sortable: true, align: 'right', priority: 6, format: (_, row) => String(row.priority) },
-  {
-    key: 'status',
-    label: t('pricing.rules.columns.status'),
-    cell: 'status',
-    priority: 3,
-    format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
-    filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
-    ...activeInWords(t),
-  },
+  statusColumn(t('pricing.rules.columns.status'), t),
 ]);
 
 const actions = computed<DataTableAction<RuleOut>[]>(() =>

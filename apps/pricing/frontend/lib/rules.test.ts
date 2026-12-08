@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { rule } from '../__tests__/fixtures';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import { appliesToLabel, ruleValueLabel, taxBasisLabel } from './rules';
+import { appliesToLabel, ruleValueLabel, statusColumn, taxBasisLabel } from './rules';
 
 const EUR = { currency: 'EUR', decimals: 2 };
 
@@ -65,5 +65,24 @@ describe('taxBasisLabel', () => {
       'Impuesto incluido',
       'Impuesto no incluido',
     ]);
+  });
+});
+
+describe('statusColumn', () => {
+  it('paints active or inactive, filters by status and downloads the words of the screen, in Spanish too', () => {
+    const t = translator('es');
+    const column = statusColumn<{ is_active: boolean }>('Estado', t);
+    expect([true, false].map((is_active) => column.format?.(undefined, { is_active }))).toEqual(['Activa', 'Inactiva']);
+    expect(column).toMatchObject({
+      key: 'status',
+      label: 'Estado',
+      cell: 'status',
+      filter: { type: 'select', options: [{ value: 'active', label: 'Activas' }, { value: 'inactive', label: 'Inactivas' }] },
+      exportKey: 'is_active',
+      exportOptions: [
+        { value: 'true', label: 'Activa' },
+        { value: 'false', label: 'Inactiva' },
+      ],
+    });
   });
 });

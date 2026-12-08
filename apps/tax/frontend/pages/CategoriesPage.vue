@@ -36,7 +36,6 @@ function filterParams(values: DataTableFilters): Partial<CategoryListIn> {
   return { ...text, ...(origin ? { is_system: origin === 'true' } : {}) };
 }
 
-/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
 const listParams = computed(() => ({ ...filterParams(filters.value), ...table.query.value }));
 const {
   data: result,

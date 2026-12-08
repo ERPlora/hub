@@ -4,15 +4,13 @@
 // and the name of its screen, or of its own title where a screen holds two lists; a type or a status is written in the
 // words of the screen, never its code; and «Analyze» on Services opens a report on that list. Captures at the three
 // sizes in CATALOG_TOOLS_SHOTS (`/tmp/catalog-list-tools-shots` by default).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import { capture } from './captures';
 import { createProduct, stamp } from './inventory-helpers';
-import { downloadFrom, type ListFormat, pressPiece } from './list-tools-helpers';
+import { downloadFrom, type ListFormat, listToolsSpec, pressPiece } from './list-tools-helpers';
 import { testid } from './page-on-view';
 import { cleanPricing, newList, newRule, search } from './pricing-helpers';
 import { localOwner } from './reports-local-auth';
@@ -24,8 +22,7 @@ const SIZES = [
   { width: 820, height: 1180 },
   { width: 1280, height: 900 },
 ] as const;
-const NEEDED = ['inventory', 'modifier', 'pricing', 'service', 'tax', 'reports'];
-const turnedOn: string[] = [];
+const captured = listToolsSpec(['inventory', 'modifier', 'pricing', 'service', 'tax', 'reports'], SHOTS, 'catalog-list-tools');
 
 /** A list of the catalog apps: its screen, its table, its read, the name its file takes and its first header. */
 interface CatalogList {
@@ -48,24 +45,6 @@ const LISTS: readonly CatalogList[] = [
   { path: '/tax/rules', table: 'tax-rules', operation: 'tax.rule.list', name: 'Reglas', header: 'Categoría' },
   { path: '/tax/aliases', table: 'tax-aliases', operation: 'tax.alias.list', name: 'Alias', header: 'Alias' },
 ];
-
-test.beforeAll(async ({ browser }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOnMissing(context, A, NEEDED, turnedOn);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
-});
-
-/** The capture `name` of `page` once still (`capture`), kept in SHOTS too. */
-async function captured(page: Page, name: string): Promise<void> {
-  writeFileSync(join(SHOTS, `${name}.png`), await capture(page, `catalog-list-tools-${name}`));
-}
 
 /** The owner's page in Spanish at `size`. */
 async function spanish(browser: Browser, size: (typeof SIZES)[number]): Promise<Page> {

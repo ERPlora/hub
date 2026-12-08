@@ -32,7 +32,6 @@ const table = useServerTable({ sort: 'alias' });
 const filters = ref<DataTableFilters>({});
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
 const listParams = computed(() => ({ ...filters.value, ...table.query.value }));
 const {
   data: result,

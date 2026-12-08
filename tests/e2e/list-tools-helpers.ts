@@ -1,6 +1,15 @@
 // The tools of a list's toolbar as a person uses them: «Download» in a format and «Import» of a file. On a phone (or a
-// toolbar with no room) the tools fold into «List actions», whose menu lists them.
-import { type Download, expect, type Page } from '@playwright/test';
+// toolbar with no room) the tools fold into «List actions», whose menu lists them. And what a spec of those tools sets
+// up around its tests: the apps it needs on, and a folder its captures are kept in.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { type Download, expect, type Page, test } from '@playwright/test';
+
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
+import { localOwner } from './reports-local-auth';
+import { A } from './stack';
 
 export type ListFormat = 'xlsx' | 'pdf' | 'csv';
 
@@ -32,4 +41,26 @@ export async function pressPiece(page: Page, table: string, name: string): Promi
   }
   await page.locator(`[data-testid="${table}-list-actions"]:visible`).click();
   await page.locator('ion-popover ion-item', { hasText: name }).click();
+}
+
+/** Around the tests of a spec of the lists' tools: `needed` turned on in business `a` before them, and after them turned
+ *  off again only what this file turned on. It gives `captured(page, name)`, the capture of `page` once still, kept in
+ *  `shots` too as `<name>.png`. */
+export function listToolsSpec(needed: readonly string[], shots: string, prefix: string): (page: Page, name: string) => Promise<void> {
+  const turnedOn: string[] = [];
+  const desk = { width: 1280, height: 900 };
+  test.beforeAll(async ({ browser }) => {
+    mkdirSync(shots, { recursive: true });
+    const { context } = await localOwner(browser, desk);
+    await turnOnMissing(context, A, needed, turnedOn);
+    await context.close();
+  });
+  test.afterAll(async ({ browser }) => {
+    const { context } = await localOwner(browser, desk);
+    await turnOffTurnedOn(context, A, turnedOn);
+    await context.close();
+  });
+  return async (page, name) => {
+    writeFileSync(join(shots, `${name}.png`), await capture(page, `${prefix}-${name}`));
+  };
 }

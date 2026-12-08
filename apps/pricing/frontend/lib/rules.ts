@@ -2,6 +2,9 @@
 // of a rule with its unit in ONE column («10 %», «0,50 € por unidad», «Compra 2, llévate 1», «3+: 10 % ·
 // 6+: 15 %»), never a bare number whose unit has to be guessed; what it applies to, with its customer
 // group after it (or «Deleted group» when Customers deleted it); and the tax basis of a list, where an empty one follows the business and says so.
+import type { DataTableColumn } from '@erplora/ui/components';
+
+import type { Status } from '../operations/fields';
 import type { RuleOut } from '../operations/rules';
 import { formatMoney, formatPercent, formatQuantity, type Money } from './format';
 
@@ -55,9 +58,17 @@ export function taxBasisLabel(value: boolean | null, t: Translate): string {
   return t(value ? 'pricing.taxBasis.included' : 'pricing.taxBasis.excluded');
 }
 
-/** What a download writes in a Status column: the rows carry `is_active`, written in the column's words. */
-export function activeInWords(t: Translate): { exportKey: string; exportOptions: Array<{ value: string; label: string }> } {
+/** The Status column of the price lists and of the discount rules: active or inactive in words, filtered by status (the
+ *  active ones until the person picks another), and downloaded in those same words from the rows' `is_active`. */
+export function statusColumn<T extends { is_active: boolean }>(label: string, t: Translate): DataTableColumn<T> {
+  const statuses: readonly Status[] = ['active', 'inactive'];
   return {
+    key: 'status',
+    label,
+    cell: 'status',
+    priority: 3,
+    format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
+    filter: { type: 'select', options: statuses.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
     exportKey: 'is_active',
     exportOptions: [
       { value: 'true', label: t('pricing.state.active') },

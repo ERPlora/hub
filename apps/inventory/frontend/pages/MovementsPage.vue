@@ -29,7 +29,6 @@ const typeFilter = ref<MovementType | 'all'>('all');
 const referenceFilter = ref('');
 watch([typeFilter, referenceFilter], ([type, reference]) => table.restart({ narrowed: type !== 'all' || reference.trim() !== '' }));
 
-/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
 const listParams = () => ({
   ...(typeFilter.value !== 'all' ? { movement_type: typeFilter.value } : {}),
   ...(referenceFilter.value.trim() ? { reference: referenceFilter.value.trim() } : {}),

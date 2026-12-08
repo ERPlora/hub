@@ -58,7 +58,6 @@ function setStatus(event: CustomEvent<{ value?: unknown }>): void {
   ruleStatus.value = STATUSES.includes(value as RuleStatusFilter) ? (value as RuleStatusFilter) : 'active';
 }
 
-/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
 const listParams = computed(() => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }));
 const {
   data: result,
