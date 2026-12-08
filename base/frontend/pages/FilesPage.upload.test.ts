@@ -107,8 +107,8 @@ describe('FilesPage · upload and new folder', () => {
     expect(posted(m)).toEqual([['/api/files/upload', { folder: '', name: 'a.txt', content_base64: 'YWJj' }]]);
   });
 
-  it('says over the manager that it takes the files dragged onto it, and keeps the browser from opening one dropped beside it', async () => {
-    const m = await open();
+  it('darkens the whole screen behind a card while files are dragged, and takes them anywhere on the page', async () => {
+    const m = await open({ onApi: () => reply(200, { path: 'a.txt', name: 'a.txt', size: 3 }) });
     const drag = (target: Element | null | undefined, type: string): Event => {
       const event = new Event(type, { bubbles: true, cancelable: true });
       Object.defineProperty(event, 'dataTransfer', { value: { types: ['Files'], files: [new File(['abc'], 'a.txt')], dropEffect: 'none' } });
@@ -116,15 +116,16 @@ describe('FilesPage · upload and new folder', () => {
       return event;
     };
     const manager = m.wrapper.find('[data-testid="files-manager"]').element;
-    expect(drag(manager.querySelector('[data-item]'), 'dragenter').defaultPrevented).toBe(true);
-    await flush();
-    expect(byTestid('files-drop')?.closest('[data-testid="files-manager"]')).toBe(manager);
-    expect(byTestid('files-drop')?.textContent).toContain('Drop the files to upload them here');
     const header = manager.closest('.ion-page')?.querySelector('ion-header');
     expect(header).toBeTruthy();
+    expect(drag(header, 'dragenter').defaultPrevented).toBe(true);
+    await flush();
+    expect(byTestid('files-drop')?.parentElement).toBe(document.body);
+    expect(byTestid('files-drop')?.textContent).toContain('Drop the files to upload them here');
     expect(drag(header, 'drop').defaultPrevented).toBe(true);
     await flush();
-    expect(posted(m)).toEqual([]);
+    await flush();
+    expect(posted(m)).toEqual([['/api/files/upload', { folder: '', name: 'a.txt', content_base64: 'YWJj' }]]);
   });
 
   it('makes a new folder in the open one', async () => {
