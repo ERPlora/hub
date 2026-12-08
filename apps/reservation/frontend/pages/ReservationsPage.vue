@@ -132,7 +132,7 @@ const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
     format: (_, row) => String(row.party_size),
     filter: { type: 'range' },
   },
-  { key: 'table', label: t('reservation.list.columns.table'), sortable: true, priority: 4, format: (_, row) => row.table_label || '—' },
+  { key: 'table', label: t('reservation.list.columns.table'), sortable: true, priority: 4, exportKey: 'table_label', format: (_, row) => row.table_label || '—' },
   {
     key: 'status',
     label: t('reservation.list.columns.status'),
@@ -141,7 +141,13 @@ const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`reservation.status.${value}`) })) },
   },
-  { key: 'source', label: t('reservation.list.columns.source'), hidden: true, format: (_, row) => t(`reservation.source.${row.source}`) },
+  {
+    key: 'source',
+    label: t('reservation.list.columns.source'),
+    hidden: true,
+    exportKey: 'source_label',
+    format: (_, row) => t(`reservation.source.${row.source}`),
+  },
 ]);
 
 const ACTIONS: ReadonlyArray<{ id: RowAction; key: string; icon: string; color?: string }> = [
@@ -254,6 +260,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       v-model:search="table.search.value"
       testid="reservation-list"
       server-side
+      :list-query="{ operation: 'reservation.reservation.list', params: { ...query, ...table.query.value } }"
       searchable
       fill
       :filters="filters"

@@ -277,6 +277,7 @@ class ReservationOut(Schema):
         description="pending, confirmed, seated, completed, cancelled or no_show."
     )
     source: Source = Field(description="How it was booked.")
+    source_label: str = Field(description="How it was booked, in the caller's language (e.g. Teléfono).")
     notes: str = Field(description="The guest's notes.")
     internal_notes: str = Field(description="The restaurant's internal notes.")
     cancellation_reason: str = Field(

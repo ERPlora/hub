@@ -10,6 +10,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilters,
   EmptyState,
   InlineFeedback,
 } from '@erplora/ui/components';
@@ -20,7 +21,7 @@ import { computed, ref } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
 import { describeOutcome, describeUpdate, type OutcomeText, type SeriesChange } from '../lib/outcome';
-import type { MaterializeOut, RecurringOut, RecurringUpdatedOut } from '../operations/series';
+import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useServerPage } from '../../../../base/frontend/lib/server-page';
@@ -43,11 +44,20 @@ const locale = useLocale();
 /** The columns the server sorts the series by; `-` in front, the other way. */
 type SeriesSort = 'customer_name' | 'staff_name' | 'start_date';
 const table = useServerPage<SeriesSort>({ sort: 'customer_name' });
-const list = useLive('appointment.recurring.list', () => ({
+const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'biweekly', 'monthly'];
+
+/** The table's filters as the list takes them: «Active» is a yes or no. */
+function filterParams({ frequency, is_active: active }: DataTableFilters): Partial<RecurringListIn> {
+  return { ...(frequency ? { frequency: frequency as Frequency } : {}), ...(active ? { is_active: active === 'true' } : {}) };
+}
+
+/** What the list reads, but its page: the search, the filters and the order (the table's «Download» reads it too). */
+const query = computed(() => ({
+  ...filterParams(table.filters.value),
   ...(table.words.value ? { search: table.words.value } : {}),
   sort: `${table.dir.value === 'desc' ? '-' : ''}${table.sort.value}`,
-  ...table.window.value,
 }));
+const list = useLive('appointment.recurring.list', () => ({ ...query.value, ...table.window.value }));
 stepBackWhenEmptied(list.data, table.pageSize, table.goToPage);
 
 const activate = useCommand('appointment.recurring.activate');
@@ -96,7 +106,13 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     sortable: true,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')),
   },
-  { key: 'frequency', label: t('appointment.series.columns.pattern'), priority: 2, format: (_, row) => pattern(row) },
+  {
+    key: 'frequency',
+    label: t('appointment.series.columns.pattern'),
+    priority: 2,
+    format: (_, row) => pattern(row),
+    filter: { type: 'select', options: FREQUENCIES.map((value) => ({ value, label: t(`appointment.series.frequency.${value}`) })) },
+  },
   {
     key: 'start_date',
     label: t('appointment.series.columns.starts'),
@@ -105,7 +121,20 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     format: (_, row) => formatShortDate(row.start_date, locale.value),
   },
   { key: 'end_date', label: t('appointment.series.columns.ends'), format: (_, row) => ends(row), priority: 6 },
-  { key: 'is_active', label: t('appointment.series.columns.active'), priority: 3, cell: 'active', minWidth: '6rem' },
+  {
+    key: 'is_active',
+    label: t('appointment.series.columns.active'),
+    priority: 3,
+    cell: 'active',
+    minWidth: '6rem',
+    filter: {
+      type: 'select',
+      options: [
+        { value: 'true', label: t('appointment.series.yes') },
+        { value: 'false', label: t('appointment.series.no') },
+      ],
+    },
+  },
 ]);
 
 const actions = computed<DataTableAction<RecurringOut>[]>(() =>
@@ -225,6 +254,8 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       fill
       searchable
       server-side
+      :list-query="{ operation: 'appointment.recurring.list', params: query }"
+      :filters="table.filters.value"
       :rows="list.data.value?.rows ?? []"
       :total="list.data.value?.total ?? 0"
       :page="table.page.value"
@@ -246,6 +277,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       @page-size-change="table.setPageSize"
       @load-more="table.loadMore"
       @sort-change="table.setSort"
+      @filters-change="table.setFilters"
       @retry="list.refresh()"
     >
       <template #customer="{ row }">
