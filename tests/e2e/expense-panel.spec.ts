@@ -2,7 +2,7 @@
 // The Panel of Expenses, the app's report with the balance in it: a year of expenses across categories and suppliers at
 // the three sizes and in both themes, a period with nothing in it, and whoever cannot see the business figures; next to
 // them, Invoicing's revenue report, whose layout it follows. The year it fills is its own and is wiped after it.
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { uniqueName } from './business';
@@ -115,7 +115,7 @@ async function fitToContent(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: Math.ceil(tall) });
 }
 
-async function snapAtSizes(page: Page, name: string, scheme: 'light' | 'dark' = 'light', sizes = SIZES): Promise<void> {
+async function snapAtSizes(page: Page, name: string, scheme: 'light' | 'dark' = 'light', sizes: readonly ViewportSize[] = SIZES): Promise<void> {
   for (const size of sizes) {
     await page.setViewportSize(size);
     await settled(page);
