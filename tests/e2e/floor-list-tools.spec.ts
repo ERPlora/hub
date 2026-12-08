@@ -128,6 +128,8 @@ test('REPORTS-F09 — «Analyze» on the list of tasks opens a report on that li
   try {
     await page.goto(`${A}/task/tasks`);
     await expect(page.locator('[data-testid="task-tasks-row"]:visible').first()).toBeVisible();
+    // «Analyze» comes in once the session says Reports is on, a moment after «Download».
+    await expect(page.getByRole('button', { name: 'Analizar', exact: true })).toBeVisible();
     const created = page.waitForRequest((request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/reports/reports');
     await pressPiece(page, 'task-tasks', 'Analizar');
     const body = (await created).postDataJSON() as { sources: { key: string; name: string }[] };
