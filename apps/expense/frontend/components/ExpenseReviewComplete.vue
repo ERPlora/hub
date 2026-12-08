@@ -34,7 +34,7 @@ const amount = (value: number) => formatMoney(value, locale.value, money.value);
     </div>
     <ion-button
       data-testid="expense-review-balance"
-      @click="router.push('/expense?tab=balance')"
+      @click="router.push('/expense/balance')"
     >
       {{ $t('expense.review.viewBalance') }}
     </ion-button>

@@ -1,7 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
@@ -15,7 +12,6 @@ import { psql } from './psql';
 import { A } from './stack';
 import { settled } from './still';
 
-const SHOTS = '/tmp/expense-kimi/screenshots/round3';
 const SIZES = [390, 820, 1280] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const turnedOn: string[] = [];
@@ -25,7 +21,7 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
   provider = await seededProvider();
-  const { context } = await hostPage(browser, A, { next: '/expense' });
+  const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
   await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
   await context.close();
 });
@@ -43,8 +39,7 @@ test.afterAll(async ({ browser }) => {
 async function snap(page: Page, name: string): Promise<void> {
   await settled(page);
   expect(await horizontalOverflow(page), name).toBe(0);
-  const png = await capture(page, name);
-  writeFileSync(join(SHOTS, `${name}.png`), png);
+  await capture(page, name);
 }
 
 async function snapAtSizes(page: Page, name: string): Promise<void> {
@@ -64,7 +59,7 @@ async function documentReady(page: Page): Promise<void> {
 const READ_MONTH = '2026-12';
 
 async function balance(page: Page, width: number, scheme: string): Promise<void> {
-  await page.goto(`/expense?tab=balance&period=${READ_MONTH}`);
+  await page.goto(`/expense/balance?period=${READ_MONTH}`);
   await expect(shown(page).getByTestId('expense-balance-expenses')).toBeVisible();
   await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toContainText('100,00');
   await expect(shown(page).getByTestId('expense-balance-vat')).toContainText('IVA a compensar');
@@ -103,7 +98,7 @@ async function uploadDocument(page: Page, context: BrowserContext, name: string)
 }
 
 async function captureLinkedPages(page: Page): Promise<void> {
-  await page.goto('/expense?tab=suppliers');
+  await page.goto('/expense/suppliers');
   await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
   await snapAtSizes(page, 'expense-suppliers');
   await page.goto('/files?shown_by=expense');
@@ -131,7 +126,7 @@ async function captureLinkedPages(page: Page): Promise<void> {
 async function captureConfirmed(page: Page, size: { width: number; scheme: string }, corrected: boolean): Promise<boolean> {
   await snap(page, `expense-list-${size.width}-${size.scheme}`);
   await balance(page, size.width, size.scheme);
-  await page.goto(`/expense?period=${READ_MONTH}`);
+  await page.goto(`/expense/expenses?period=${READ_MONTH}`);
   await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
   await expect(shown(page).getByTestId('expense-readonly')).toBeVisible();
   await expect(shown(page).getByTestId('expense-confirm')).toHaveCount(0);
@@ -161,13 +156,12 @@ async function captureConfirmed(page: Page, size: { width: number; scheme: strin
 
 test('EXPENSE-F01/F04/F08/F12: the complete expense flow at three sizes in both themes', async ({ browser }) => {
   test.setTimeout(600_000);
-  mkdirSync(SHOTS, { recursive: true });
   let reviewed = false;
   let corrected = false;
   let linkedCaptured = false;
   for (const width of SIZES) {
     for (const scheme of SCHEMES) {
-      const { context, page } = await signedInSpanish(browser, { width, height: width === 390 ? 844 : 1000 }, '/expense');
+      const { context, page } = await signedInSpanish(browser, { width, height: width === 390 ? 844 : 1000 }, '/expense/expenses');
       try {
         context.setDefaultTimeout(30_000);
         await page.emulateMedia({ colorScheme: scheme });
@@ -200,7 +194,7 @@ test('EXPENSE-F01/F04/F08/F12: the complete expense flow at three sizes in both 
           await captureLinkedPages(page);
           linkedCaptured = true;
         }
-        await page.goto(`/expense?period=${READ_MONTH}`);
+        await page.goto(`/expense/expenses?period=${READ_MONTH}`);
         await expect(shown(page).locator('.data-table')).toContainText('Iberdrola Clientes');
         await snap(page, `expense-list-${width}-${scheme}`);
       } finally {
@@ -212,7 +206,7 @@ test('EXPENSE-F01/F04/F08/F12: the complete expense flow at three sizes in both 
 
 test('EXPENSE-F03: three confirmations keep the whole review batch summary', async ({ browser }) => {
   test.setTimeout(300_000);
-  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense');
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense/expenses');
   context.setDefaultTimeout(30_000);
   try {
     const names = ['expense-batch-1.pdf', 'expense-batch-2.pdf', 'expense-batch-3.pdf'];
@@ -220,7 +214,7 @@ test('EXPENSE-F03: three confirmations keep the whole review batch summary', asy
     await shown(page).getByTestId('expense-file-input').setInputFiles(files);
     await expect(shown(page).locator('.data-table')).toContainText('Leyendo');
     await relayPassAndWait('a');
-    await page.goto('/expense?status=to_review&period=all');
+    await page.goto('/expense/expenses?status=to_review&period=all');
     await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
     for (const index of names.keys()) {
       await expect(shown(page).getByTestId('expense-form')).toBeVisible();
@@ -249,7 +243,7 @@ async function chooseKind(page: Page, kind: string): Promise<void> {
 
 test('EXPENSE-F12: the period selector moves the balance and follows a category into the list', async ({ browser }) => {
   test.setTimeout(240_000);
-  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, `/expense?tab=balance&period=${READ_MONTH}`);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, `/expense/balance?period=${READ_MONTH}`);
   context.setDefaultTimeout(30_000);
   try {
     const current = shown(page).getByTestId('expense-period-current');
@@ -286,6 +280,7 @@ test('EXPENSE-F12: the period selector moves the balance and follows a category 
     await expect(current).toHaveText('2026');
     await expect(shown(page).getByTestId('expense-category-supplies')).toBeVisible();
     await shown(page).getByTestId('expense-category-supplies').click();
+    await expect(page).toHaveURL(/\/expense\/expenses\?/);
     await expect(page).toHaveURL(/period=2026(&|$)/);
     await expect(page).toHaveURL(/date_from=2026-01-01/);
     await expect(page).toHaveURL(/date_to=2026-12-31/);
@@ -304,7 +299,7 @@ test('EXPENSE-F12: the period selector moves the balance and follows a category 
 
 test('EXPENSE-F05/F06/F17: duplicate, pending and recoverable reading states', async ({ browser }) => {
   test.setTimeout(300_000);
-  const { context, page } = await signedInSpanish(browser, { width: 390, height: 844 }, '/expense');
+  const { context, page } = await signedInSpanish(browser, { width: 390, height: 844 }, '/expense/expenses');
   context.setDefaultTimeout(30_000);
   try {
     await page.emulateMedia({ colorScheme: 'light' });
@@ -315,7 +310,7 @@ test('EXPENSE-F05/F06/F17: duplicate, pending and recoverable reading states', a
     await documentReady(page);
     await snapAtSizes(page, 'expense-duplicate');
 
-    await page.goto('/expense');
+    await page.goto('/expense/expenses');
     await uploadDocument(page, context, 'expense-slow.pdf');
     await expectStatus(page, 'expense-slow.pdf', 'Leyendo');
     await expectStatus(page, 'Iberdrola Clientes', 'Por revisar');
@@ -342,7 +337,7 @@ test('EXPENSE-F05/F06/F17: duplicate, pending and recoverable reading states', a
 
 test('EXPENSE-F02: four documents upload one at a time without a rate-limit failure', async ({ browser }) => {
   test.setTimeout(300_000);
-  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense');
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense/expenses');
   context.setDefaultTimeout(30_000);
   let active = 0;
   let maximum = 0;
@@ -376,9 +371,9 @@ test('EXPENSE-F02: four documents upload one at a time without a rate-limit fail
   }
 });
 
-test('EXPENSE-F04: a document with no invoice data says so and can be filled in by hand', async ({ browser }) => {
+test('EXPENSE-F04/F10: a document with no invoice data says so, is marked in the list and is found with one tap', async ({ browser }) => {
   test.setTimeout(180_000);
-  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense');
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense/expenses');
   context.setDefaultTimeout(30_000);
   try {
     await uploadDocument(page, context, 'weekly-cleaning-plan.pdf');
@@ -390,6 +385,73 @@ test('EXPENSE-F04: a document with no invoice data says so and can be filled in 
     await expect(shown(page).getByTestId('expense-form')).toBeVisible();
     await documentReady(page);
     await snapAtSizes(page, 'expense-nothing-found');
+
+    await page.goto('/expense/dashboard');
+    const figure = shown(page).getByTestId('expense-stat-no-data');
+    await expect(figure).toHaveAttribute('data-state', 'ready');
+    await expect(figure).toContainText('1');
+    await figure.click();
+    await expect(page).toHaveURL(/\/expense\/expenses\?no_data=true&period=all$/);
+    const row = shown(page).locator('.data-table').getByText('weekly-cleaning-plan.pdf', { exact: true });
+    await expect(row).toBeVisible();
+    await expect(shown(page).locator('.data-table')).toContainText('Sin datos de factura');
+    await expect(shown(page).locator('.data-table').getByText('Iberdrola Clientes', { exact: true })).toHaveCount(0);
+    await snapLoadedAtSizes(page, 'expense-tabs-no-data-list', row);
+  } finally {
+    await context.close();
+  }
+});
+
+/** The screen at the three sizes in `scheme`, each capture once its content is in and nothing on it is still loading. */
+async function snapLoadedAtSizes(page: Page, name: string, ready: Locator, scheme: 'light' | 'dark' = 'light'): Promise<void> {
+  const original = page.viewportSize();
+  for (const width of SIZES) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    await expect(ready).toBeVisible();
+    await expect(shown(page).getByText('Cargando…')).toHaveCount(0);
+    await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
+    await snap(page, `${name}-${width}-${scheme}`);
+  }
+  if (original) await page.setViewportSize(original);
+}
+
+test('EXPENSE-F10: Expenses opens on its dashboard and its screens are the tab bar every app has', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/');
+  context.setDefaultTimeout(30_000);
+  try {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await shown(page).getByTestId('home-my-app').filter({ hasText: 'Gastos' }).click();
+    await expect(page).toHaveURL(/\/expense\/dashboard$/);
+    const tabs = shown(page).locator('.section-tabbar ion-segment-button');
+    await expect(tabs).toHaveText(['Panel', 'Gastos', 'Proveedores', 'Balance']);
+    await expect(shown(page).getByTestId('tab-dashboard')).toHaveClass(/segment-button-checked/);
+    const month = shown(page).getByTestId('expense-stat-month').and(shown(page).locator('[data-state="ready"]'));
+    await snapLoadedAtSizes(page, 'expense-tabs-dashboard', month);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await snapLoadedAtSizes(page, 'expense-tabs-dashboard', month, 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+
+    const screens = [
+      ['expenses', shown(page).locator('.data-table').getByText('Iberdrola Clientes').first()],
+      ['suppliers', shown(page).getByTestId('expense-suppliers').getByText('Iberdrola Clientes').first()],
+      ['balance', shown(page).getByTestId('expense-balance-expenses').and(shown(page).locator('[data-state="ready"]'))],
+    ] as const;
+    for (const [tab, ready] of screens) {
+      await shown(page).getByTestId(`tab-${tab}`).click();
+      await expect(page).toHaveURL(new RegExp(`/expense/${tab}$`));
+      await expect(shown(page).getByTestId(`tab-${tab}`)).toHaveClass(/segment-button-checked/);
+      await snapLoadedAtSizes(page, `expense-tabs-${tab}`, ready);
+    }
+
+    await shown(page).getByTestId('tab-dashboard').click();
+    await shown(page).getByTestId('expense-stat-review').click();
+    await expect(page).toHaveURL(/\/expense\/expenses\?status=to_review&period=all$/);
+    await expect(shown(page).getByTestId('tab-expenses')).toHaveClass(/segment-button-checked/);
+    await expect(shown(page).locator('.data-table')).toContainText('Por revisar');
+
+    await page.goto('/invoice/invoices');
+    await snapLoadedAtSizes(page, 'expense-tabs-compare-invoice', shown(page).locator('.section-tabbar'));
   } finally {
     await context.close();
   }

@@ -12,7 +12,7 @@ const BREAKDOWN = {
 };
 
 async function setup(locale: 'en' | 'es' = 'en') {
-  const mounted = await mountExpense(BalanceReport, { locale, path: '/expense?tab=balance' });
+  const mounted = await mountExpense(BalanceReport, { locale, path: '/expense/balance' });
   await mounted.live();
   return mounted;
 }
@@ -33,6 +33,7 @@ describe('BalanceReport', () => {
     await flush();
     expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026-11' });
     expect(s.params('expense.balance.breakdown')).toContainEqual({ period: '2026-11' });
+    expect(s.router.currentRoute.value.fullPath).toBe('/expense/balance?period=2026-11');
     await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'year' } });
     await flush();
     expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026' });
@@ -89,6 +90,7 @@ describe('BalanceReport', () => {
     await show(s);
     await s.wrapper.get('[data-testid="expense-category-supplies"]').trigger('click');
     await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses');
     expect(s.router.currentRoute.value.query).toEqual({
       category: 'supplies', period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31',
     });

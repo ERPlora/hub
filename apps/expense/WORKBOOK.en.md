@@ -49,25 +49,30 @@ services, Repairs and maintenance, Insurance, Advertising, Transport, Bank fees 
 - Documents count in the **plan's space**, like those of Files, with a limit of 25 MB per file.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:4ccba70ee5c9 -->
+<!-- from WORKBOOK.md sha256:e7a8a88d5a96 -->
 
-Expenses opens from **"My apps"** and has four screens: the list, the review, the suppliers and the
-balance.
+Expenses opens from **"My apps"** on its **Dashboard**. Its screens are the tabs at the bottom, as in the
+other apps: Dashboard, Expenses, Suppliers and Balance; the review of an expense opens from the list. Each
+tab shows only to whoever can open it: the Balance, to whoever sees the business's figures.
+
+### Dashboard
+<!-- from WORKBOOK.md sha256:c56da4072bb6 -->
+The app's figures: "To review", "No invoice data", "Pending payment" and "Expenses this month". Each one
+opens the list with those expenses; the first three, on "All dates".
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:3334f170b86d -->
+<!-- from WORKBOOK.md sha256:c69b53c5c66f -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
 document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and
 the rest shows when the row is opened; with more width the status, the date and the payment come in first.
 Above it, the period: Month, Quarter, Half-year, Year
-or "All dates", with arrows to the previous and the next period; it opens on the current month. On top,
-the figures "To review", "Pending payment" and "Expenses this month", which filter the list; the first
-two open it on "All dates". Search by supplier, tax ID or number, and filters by status, kind (invoice or
-receipt), category, payment and supplier. Icon buttons to **upload** (drag or pick one or several PDFs or
+or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
+by supplier, tax ID or number, and filters by status, kind (invoice or
+receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (drag or pick one or several PDFs or
 images) and to **take a photo**. Dropping files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
-duplicate". Tapping a row opens the review.
+duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review.
 
 ### Expense review
 <!-- from WORKBOOK.md sha256:41209b5c4621 -->
@@ -103,18 +108,18 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2990fb349ab9 -->
+<!-- from WORKBOOK.md sha256:d40dd4e98b11 -->
 
 | State | What the person sees |
 |---|---|
-| Loading | "Loading…" in the list, the balance and the suppliers; in the review, the document and the form are painted as they arrive. |
+| Loading | "Loading…" in the list, the balance and the suppliers; on the Dashboard, each figure is painted in grey until it arrives; in the review, the document and the form are painted as they arrive. |
 | Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. |
 | Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". The balance of a period with nothing shows zeros. |
-| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. |
+| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, the figure that could not be loaded says so with "Retry", without covering the others. |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
-| No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review". |
+| No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
 | App inactive | "This app is not active in this business". |
-| No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". |
+| No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "Pending payment" and "Expenses this month" with "—" and "You do not have permission to see business figures". |
 
 ## Flows
 <!-- from WORKBOOK.md sha256:690d43621d6a -->
@@ -176,7 +181,7 @@ already taken can be picked.
 Involved: EXPENSE-F01, EXPENSE-F03
 
 ### EXPENSE-F03 Read the document and propose its data
-<!-- from WORKBOOK.md sha256:5cb043a1dc8c -->
+<!-- from WORKBOOK.md sha256:ec9169303f82 -->
 Status: done
 Actor: the system
 Screen: none (the result is seen in Expenses and in the review)
@@ -193,7 +198,8 @@ Out: the expense "To review" with the data proposed; Expenses announces it (`exp
 datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside
 0 to 100, a category not on the list), stays empty to be filled in. If it read no datum at all (the
 document is neither an invoice nor a receipt), the review says "We could not find invoice data in this
-document." and "You can fill it in by hand." (EXPENSE-F06).
+document." and "You can fill it in by hand." (EXPENSE-F06), and in the list it carries the mark "No invoice
+data", by which it is filtered (EXPENSE-F10).
 If it fails: if the assistant is busy for a moment, the expense stays "Reading" and is sent again a few
 minutes later (EXPENSE-F16), up to three times; if it still does not answer, it stays "To review" with
 "The assistant did not answer". What waiting does not mend leaves the expense "To review" with no
@@ -304,18 +310,20 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:d79fa5a88dcd -->
+<!-- from WORKBOOK.md sha256:97f22a088754 -->
 Status: done
 Actor: owner, administrator, manager, accountant
-Screen: Expenses
+Screen: Dashboard, Expenses
 Steps:
-1. Open **Expenses**: the list of the current month, newest first, 50 per page (up to 100), with the
-   base, the VAT and the total of each expense.
-2. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
+1. Open **Expenses**: the Dashboard gives "To review", "No invoice data", "Pending payment" and "Expenses
+   this month". Tap "To review", "No invoice data" or "Pending payment" to see only those in the list,
+   across all dates.
+2. Or open the **Expenses** tab: the list of the current month, newest first, 50 per page (up to 100),
+   with the base, the VAT and the total of each expense.
+3. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
    also of past years, or "All dates". The dates are the document's issue dates, never when it was
    uploaded or confirmed; a document still being read has no date and only shows in "All dates".
-3. Tap "To review" or "Pending payment" to see only those, across all dates, or search and filter.
-4. Tap an expense to open it.
+4. Search or filter, and tap an expense to open it.
 In: the business's expenses.
 Out: nothing saved. A period without expenses says "No expenses in this period".
 If it fails: "The expenses could not be loaded" with the reason and "Retry".

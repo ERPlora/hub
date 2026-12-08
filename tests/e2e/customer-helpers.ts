@@ -79,7 +79,7 @@ const quoted = (ids: Iterable<string>): string => [...ids].map((id) => `'${id.re
 
 /** The statements that delete the cards `cards` (a `select id …`) with the rows that hang from them. */
 export const cardDeletes = (cards: string): string[] => [
-  ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_orderlink', 'customer_purchase'].map(
+  ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase'].map(
     (table) => `delete from ${table} where customer_id in (${cards})`,
   ),
   `delete from customer_customer where id in (${cards})`,

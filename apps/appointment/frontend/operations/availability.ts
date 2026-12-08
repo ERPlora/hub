@@ -1,5 +1,5 @@
 // Types of apps/appointment/schemas/availability.py for the SDK, the free times of a day among them; what they
-// follow, in ./fields.d.ts.
+// follow, in ./fields.ts.
 
 export interface SlotsIn {
   date: string;

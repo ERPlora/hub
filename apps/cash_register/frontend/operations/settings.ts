@@ -1,4 +1,4 @@
-// Types of apps/cash_register/schemas/settings.py for the SDK; what they follow, in ./fields.d.ts.
+// Types of apps/cash_register/schemas/settings.py for the SDK; what they follow, in ./fields.ts.
 import type { EmptyIn } from './fields';
 
 export interface SettingsFields {

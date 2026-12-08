@@ -66,13 +66,13 @@ function retry(): void {
 
 function selectPeriod(selection: ExpensePeriodSelection | null): void {
   if (!selection) return;
-  void router.replace({ path: '/expense', query: { ...route.query, tab: 'balance', period: selection.period } });
+  void router.replace({ path: '/expense/balance', query: { ...route.query, period: selection.period } });
 }
 
 function openCategory(category: ExpenseCategory | ''): void {
   if (!category) return;
   void router.push({
-    path: '/expense',
+    path: '/expense/expenses',
     query: { category, period: period.value.period, date_from: period.value.date_from, date_to: period.value.date_to },
   });
 }

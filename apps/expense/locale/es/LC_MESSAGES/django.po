@@ -15,9 +15,21 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
 "1 : 2;\n"
 
-#: apps.py:14 apps.py:61 apps.py:64
+#: apps.py:14 apps.py:61 apps.py:79
 msgid "Expenses"
 msgstr "Gastos"
+
+#: apps.py:78
+msgid "Dashboard"
+msgstr "Panel"
+
+#: apps.py:80
+msgid "Suppliers"
+msgstr "Proveedores"
+
+#: apps.py:81
+msgid "Balance"
+msgstr "Balance"
 
 #: apps.py:64
 msgid "Expenses this month"

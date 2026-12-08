@@ -367,6 +367,9 @@ msgstr "Esa categoría fiscal no existe en Impuestos."
 msgid "This category does not exist."
 msgstr "Esa categoría no existe."
 
+msgid "The categories changed while you were ordering them: review the order and save again."
+msgstr "Las categorías han cambiado mientras las ordenabas: revisa el orden y vuelve a guardar."
+
 #, python-format
 msgid ""
 "The quantity does not respect the step allowed for this unit: use multiples "
@@ -462,6 +465,9 @@ msgstr "Producto"
 
 msgid "Category"
 msgstr "Categoría"
+
+msgid "Display order"
+msgstr "Orden"
 
 msgid "Sold out"
 msgstr "Agotado"
