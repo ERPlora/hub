@@ -44,6 +44,7 @@ const columns = computed<DataTableColumn<DepartmentOut>[]>(() => [
     label: t('sale.departments.columns.taxCategory', { tax: taxName.value }),
     // «Restauración — comida · 10 %» whole.
     minWidth: '16rem',
+    exportKey: 'tax_category_name',
     format: (_, row) => taxLabel(row.tax_category_name, row.tax_rate_pct, locale.value, row.tax_category_key),
   },
   { key: 'sort_order', label: t('sale.departments.columns.sortOrder'), sortable: true, align: 'right', minWidth: '6rem' },
@@ -121,6 +122,7 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
       testid="sale-departments"
       fill
       server-side
+      :list-query="{ operation: 'sale.department.list', params: table.query.value }"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"

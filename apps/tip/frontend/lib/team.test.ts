@@ -37,4 +37,11 @@ describe('teamFilter', () => {
       { value: 'm-carla', label: 'Carla Ruiz' },
     ]);
   });
+
+  it('keeps the name of each person it offered, for the heading of a download to say it', async () => {
+    const { client: api } = client();
+    const seen: Record<string, string> = {};
+    await teamFilter(api, seen)('');
+    expect(seen).toEqual({ 'm-bea': 'Bea Gil', 'm-carla': 'Carla Ruiz' });
+  });
 });
