@@ -13,6 +13,12 @@ import { typedRate, useBusinessMoney } from '../lib/format';
 import type { ManualLineIn } from '../operations/invoices';
 import { useLocale, useT } from './useT';
 
+/** `rows` in place of `lines`: each with the uid of the line at its place, and one past them with a uid above all of theirs. */
+function inPlaceOf(rows: readonly DraftLine[], lines: readonly DraftLine[]): DraftLine[] {
+  const top = Math.max(0, ...lines.map((line) => line.uid));
+  return rows.map((row, index) => ({ ...row, uid: lines[index]?.uid ?? top + index + 1 - lines.length }));
+}
+
 export function useDocumentLines() {
   const t = useT();
   const locale = useLocale();
@@ -36,9 +42,11 @@ export function useDocumentLines() {
   /** Without the territory's general rate a line starts blank: the person types it. */
   const territoryUnknown = computed(() => (defaults.error.value ? t('invoice.create.defaultsFailed') : null));
 
-  /** The lines the form starts again with: `from`, or one blank line. */
+  /** The lines the form starts again with: `from`, or one blank line. Each row of `from` keeps the uid of the row at its
+   *  place, so what points at a row by its uid, such as the section rows proposed by the assistant wait in, still finds
+   *  it once a save reloads the sheet; the rows a save gives back come in the order they were sent. */
   function reset(from?: DraftLine[]): void {
-    lines.value = from ?? blank();
+    lines.value = from ? inPlaceOf(from, lines.value) : blank();
     refused.value = null;
   }
 
