@@ -2413,14 +2413,15 @@ moment." or "Check the connection and try again.") and "Retry"; a failure never 
 Involved: BASE-F40
 
 ### BASE-F73 Upload files and make folders
-<!-- from WORKBOOK.md sha256:a56840ce257f -->
+<!-- from WORKBOOK.md sha256:ff5d13a8c747 -->
 Status: done
 Actor: owner, administrator
 Screen: Files
 Steps:
   1. In the open folder, tap "Upload file" (the cloud) and choose one or several, or drag them onto the manager ("Drop the files
-     to upload them here"). While they upload: "Uploading 2 of 5…".
-  2. "Files uploaded." shows and they appear in the folder. If there was already one with the same name, it is not
+     to upload them here"). While they upload: "Uploading 2 of 5…". What they choose or drop meanwhile is not lost:
+     it goes up behind them, into the folder that was open, and the count grows ("Uploading 2 of 7…").
+  2. When everything is done, "Files uploaded." shows and they appear in the folder. If there was already one with the same name, it is not
      overwritten: the new one is kept as "menu (1).pdf" and "Uploaded as “menu (1).pdf”: there was already one with that
      name." shows.
   3. For a new folder, tap "New folder", type the "Folder name" (up to 100 characters) and tap "Create folder".
