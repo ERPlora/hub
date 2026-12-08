@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itPaintsTheTabsItsSessionOpens, mountExpense } from '../__tests__/mount-expense';
 import ExpenseList from '../components/ExpenseList.vue';
-import ExpenseStats from '../components/ExpenseStats.vue';
+import ReportFigures from '../components/ReportFigures.vue';
 import ExpensesPage from './ExpensesPage.vue';
 
 const open = (locale: 'en' | 'es' = 'en') => mountExpense(ExpensesPage, { path: '/expense/expenses', locale });
@@ -19,7 +19,7 @@ describe('ExpensesPage', () => {
     const mounted = await open();
     await mounted.live();
     expect(mounted.wrapper.findComponent(ExpenseList).exists()).toBe(true);
-    expect(mounted.wrapper.findComponent(ExpenseStats).exists()).toBe(false);
+    expect(mounted.wrapper.findComponent(ReportFigures).exists()).toBe(false);
   });
 
   it('frames the list with the app title, in English and in Spanish', async () => {
