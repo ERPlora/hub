@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import type { ApprovalRow } from '../operations/approvals';
-import ApprovalsExportButton from './ApprovalsExportButton.vue';
 import ApprovalsList from './ApprovalsList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
@@ -180,17 +179,20 @@ describe('ApprovalsList', () => {
     ]);
   });
 
-  it('carries «Export CSV» in its bar, with the search and the filters on screen', async () => {
+  it('hands its table the record with the search, the filters and the order on screen, for «Download» (its CSV, the record’s own) and «Analyze»', async () => {
     const m = await open();
     await m.result(m.call, 'base.approval.list', page([approval()]));
     const table = m.wrapper.getComponent(DataTable);
-    const exported = () => m.wrapper.getComponent(ApprovalsExportButton).props('query');
-    expect(table.find('[data-testid="approvals-export"]').exists()).toBe(true);
-    expect(exported()).toEqual({});
+    const listQuery = () => (table.props() as Record<string, unknown>).listQuery;
+    expect(table.find('[data-testid="approvals-export"]').exists(), 'no button of its own: it is the table’s «Download»').toBe(false);
+    expect(listQuery()).toEqual({ operation: 'base.approval.list', params: { sort: 'at', dir: 'desc' } });
     table.vm.$emit('update:search', ' eva ');
     table.vm.$emit('update:filters', { at_from: '2026-10-01', way: 'pin', used: 'false' });
     await flush();
-    expect(exported()).toEqual({ search: 'eva', at_from: '2026-10-01', way: 'pin', used: 'false' });
+    expect(listQuery()).toEqual({
+      operation: 'base.approval.list',
+      params: { search: 'eva', at_from: '2026-10-01', way: 'pin', used: 'false', sort: 'at', dir: 'desc' },
+    });
     // DataTable is generic: its props are read as a plain record.
     const props = table.props() as Record<string, unknown>;
     expect([props.search, props.filters]).toEqual([' eva ', { at_from: '2026-10-01', way: 'pin', used: 'false' }]);

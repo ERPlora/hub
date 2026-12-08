@@ -19,7 +19,7 @@ import TagFormModal from '../components/TagFormModal.vue';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
-import { isThemeColor } from '../lib/colors';
+import { isThemeColor, THEME_COLORS } from '../lib/colors';
 import type { TagListIn, TagRow } from '../operations/tags';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -38,6 +38,7 @@ watch(filters, (now) => list.restart({ narrowed: Object.keys(now).length > 0 }))
 const query = computed(
   () =>
     ({
+      ...(filters.value.color ? { color: filters.value.color } : {}),
       ...(filters.value.is_active ? { is_active: filters.value.is_active === 'true' } : {}),
       ...list.base.value,
     }) as TagListIn,
@@ -48,7 +49,15 @@ const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<TagRow>[]>(() => [
   { key: 'name', label: t('customer.tags.columns.name'), sortable: true },
-  { key: 'color', label: t('customer.tags.columns.color'), sortable: true, priority: 2, minWidth: '7rem', cell: 'color' },
+  {
+    key: 'color',
+    label: t('customer.tags.columns.color'),
+    sortable: true,
+    priority: 2,
+    minWidth: '7rem',
+    cell: 'color',
+    filter: { type: 'select', options: THEME_COLORS.map((value) => ({ value, label: t(`customer.colors.${value}`) })) },
+  },
   { key: 'customer_count', label: t('customer.tags.columns.customers'), sortable: true, align: 'right', priority: 1, minWidth: '6.25rem' },
   {
     key: 'is_active',
@@ -120,6 +129,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       testid="customer-tags"
       fill
       server-side
+      :list-query="{ operation: 'customer.tag.list', params: { ...query } }"
       searchable
       :row-clickable="canConfigure"
       :rows="result?.rows ?? []"

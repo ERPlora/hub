@@ -66,6 +66,7 @@ const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
     sortable: true,
     priority: 2,
     cell: 'status',
+    exportKey: 'shown_status',
     minWidth: '7rem',
     format: (_, row) => t(`invoice.quotes.status.${quoteStatus(row)}`),
     filter: { type: 'select', options: QUOTE_STATUS_FILTERS.map((code) => ({ value: code, label: t(`invoice.quotes.status.${code}`) })) },
@@ -123,6 +124,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       v-model:filters="filters"
       testid="quote-list"
       fill
+      :list-query="{ operation: 'invoice.quote.list', params: table.query.value }"
       searchable
       row-clickable
       :entity-label="{ one: $t('invoice.quotes.list.entity.one'), many: $t('invoice.quotes.list.entity.many') }"

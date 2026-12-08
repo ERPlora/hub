@@ -1,7 +1,6 @@
 // Types of base/schemas/people.py and roles.py for the SDK (`useLive`, `useCommand`, `client.api.call`), written by
 // hand: keep them in step with it and with `frontend/generated/operations.json`.
 
-type NoInput = Record<string, never>;
 
 /** `base.PersonWaysOut`: the account always; at the shared tills, a PIN and a badge. */
 export interface PersonWays {
@@ -112,12 +111,12 @@ export interface RoleGiven {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    'base.person.list': { input: NoInput; output: { people: Person[]; seats: Seats } };
+    'base.person.list': { input: { search?: string }; output: { people: Person[]; seats: Seats } };
     'base.person.detail': { input: { person: string }; output: PersonDetail };
     'base.person.pin_remove': { input: { person: string }; output: PersonDetail };
     'base.person.badge_set': { input: { person: string; badge: string }; output: PersonDetail };
     'base.person.badge_remove': { input: { person: string }; output: PersonDetail };
-    'base.role.list': { input: NoInput; output: { roles: HubRoleRow[] } };
+    'base.role.list': { input: { search?: string }; output: { roles: HubRoleRow[] } };
     'base.role.detail': { input: { role: string }; output: RoleDetail };
     'base.role.create': { input: { based_on: string; name: string; description?: string }; output: HubRoleRow };
     'base.role.update': { input: RoleChange; output: HubRoleRow };

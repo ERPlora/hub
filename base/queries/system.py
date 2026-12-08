@@ -11,6 +11,7 @@ from live.models import OutboxEvent
 from live.operations import AI, operation
 
 from base import event_words, system
+from base.list_search import matching
 from base.apps_on import active_apps
 from base.models.relay import EventDelivery
 from base.permissions import ADMINISTER_HUB
@@ -80,7 +81,9 @@ def event_list(ctx: OperationContext, data: EventListIn) -> dict:
             "app_label"
         ):
             deliveries.setdefault(delivery.event_id, []).append(delivery)
-        return {"entries": [_log_entry(event, deliveries.get(event.pk, []), ctx.language) for event in recent]}
+        entries = [_log_entry(event, deliveries.get(event.pk, []), ctx.language) for event in recent]
+        kept = [entry for entry in entries if data.level in (None, entry["level"])]
+        return {"entries": matching(kept, data.search, ("label", "name", "app_name", "detail"))}
 
 
 def _log_entry(event: OutboxEvent, deliveries: list[EventDelivery], language: str) -> dict:

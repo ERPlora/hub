@@ -17,6 +17,7 @@ export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
     due_date: '2026-12-20',
     registry_year: null,
     registry_number: null,
+    registry: '',
     reading_failure: '',
     possible_duplicate: false,
     no_data: false,

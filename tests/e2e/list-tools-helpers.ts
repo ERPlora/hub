@@ -4,6 +4,11 @@ import { type Download, expect, type Page } from '@playwright/test';
 
 export type ListFormat = 'xlsx' | 'pdf' | 'csv';
 
+/** Where a spec keeps the files it downloads and its captures, to be looked at. */
+export const LIST_FILES = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
+export const DESK = { width: 1280, height: 900 };
+export const LIST_SIZES = [{ width: 390, height: 844 }, { width: 820, height: 1180 }, DESK] as const;
+
 /** «Download» of the list whose table is `table` in `format`, and the file the browser receives. */
 export async function downloadFrom(page: Page, table: string, format: ListFormat): Promise<Download> {
   const own = page.locator(`[data-testid="${table}-download"]:visible`);

@@ -9,6 +9,7 @@ import { openExternalLink, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { browserListQuery } from '../lib/browser-list-query';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
@@ -25,6 +26,8 @@ const membersUrl = readJsonBlock<HubHome>('hub-home')?.members_url ?? '';
 const offered = managementOffered();
 
 const { data, status, refresh } = useLive('base.role.list', {});
+/** What the table's «Download» and «Analyze» read: the roles with the search on screen. */
+const list = browserListQuery('base.role.list');
 
 const rows = computed<HubRoleRow[]>(() => data.value?.roles ?? []);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
@@ -32,8 +35,16 @@ const number = (n: number) => new Intl.NumberFormat(locale.value).format(n);
 const openRole = (key: string) => void router.push(`/employees/roles/${key}`);
 
 const columns = computed<DataTableColumn<HubRoleRow>[]>(() => [
-  { key: 'key', label: t('base.roles.columns.role'), format: (_, row) => roleName(row, t) },
-  { key: 'origin', label: t('base.roles.columns.origin'), cell: 'origin', priority: 2, minWidth: '12rem', sortable: false },
+  { key: 'key', label: t('base.roles.columns.role'), format: (_, row) => roleName(row, t), exportKey: 'label' },
+  {
+    key: 'origin',
+    label: t('base.roles.columns.origin'),
+    cell: 'origin',
+    priority: 2,
+    minWidth: '12rem',
+    sortable: false,
+    exportOptions: (['basic', 'own'] as const).map((value) => ({ value, label: t(`base.roles.${value}`) })),
+  },
   // A count: narrow enough to stay beside the role on a phone.
   { key: 'members', label: t('base.roles.columns.members'), cell: 'members', align: 'right', priority: 1, minWidth: '4.5rem' },
   { key: 'permissions', label: t('base.roles.columns.permissions'), cell: 'permissions', align: 'right', priority: 3, minWidth: '7rem' },
@@ -107,6 +118,7 @@ async function confirmDelete(): Promise<void> {
     <DataTable
       testid="roles"
       row-key="key"
+      :list-query="list.listQuery.value"
       :columns="columns"
       :rows="rows"
       :page-size="10"
@@ -120,6 +132,7 @@ async function confirmDelete(): Promise<void> {
       :labels="{ add: t('base.roles.new') }"
       :actions="actions"
       row-clickable
+      @update:search="list.searched"
       @row-click="(row: HubRoleRow) => openRole(row.key)"
       @add="startFrom('hub_employee')"
       @action="onAction"

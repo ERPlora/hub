@@ -144,6 +144,7 @@ async function confirmDiscard(): Promise<void> {
     <DataTable
       testid="failed-events"
       server-side
+      :list-query="{ operation: 'base.failed_event.list', params: {} }"
       :rows="items"
       :total="total"
       :page="list.page.value"
