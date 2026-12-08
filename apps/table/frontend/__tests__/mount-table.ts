@@ -62,11 +62,13 @@ export const EMPLOYEE: SessionMe = withMenu('table', {
   ],
 });
 
-export async function mountTable(component: Component, options: MountOptions = {}) {
+/** `provide`: more of what the shell gives app-wide, such as its list tools (`provideListTools`). */
+export async function mountTable(component: Component, options: MountOptions & { provide?: Record<symbol, unknown> } = {}) {
   return mountInShell(component, options, {
     path: '/table/floor-plan',
     session: OWNER,
     messages: { en: { ...customerEn, ...en }, es: { ...customerEs, ...es } },
+    provide: options.provide,
   });
 }
 

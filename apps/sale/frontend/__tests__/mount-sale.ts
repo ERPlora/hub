@@ -7,7 +7,7 @@ import type { Component, Ref } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import type { StreamCall } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
-import { mountInShell, overBase, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type Answers, mountInShell, overBase, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business, IN_YEN as JAPANESE } from '../../../../base/frontend/__tests__/business';
 import { expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { HUB_ASSISTANT } from '../../../../base/frontend/lib/assistant-hub';
@@ -80,6 +80,8 @@ export interface MountOptions {
   attachTo?: HTMLElement;
   /** More to provide for this test (`provideListTools` of the shell's list tools). */
   provide?: Record<string | symbol, unknown>;
+  /** API answers by path, in place before the component mounts (what it reads when it opens). */
+  answers?: Answers;
 }
 
 export async function mountSale(component: Component, options: MountOptions = {}) {

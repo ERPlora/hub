@@ -7,7 +7,7 @@
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { click, flush, mountSale, resultFrame, settle } from '../__tests__/mount-sale';
+import { click, flush, MANAGER, mountSale, resultFrame, settle } from '../__tests__/mount-sale';
 import CartLines from '../components/pos/CartLines.vue';
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import { line, memoryStorage, order, preview, product, settings } from '../components/pos/__tests__/fixtures';
@@ -39,9 +39,13 @@ afterEach(() => {
 const TWO = order({ id: 'o1', version: 2, lines: [line({ id: 'l1' }), line({ id: 'l2', product_id: 'p2', name: 'Tea' })] });
 const CARD: PaymentMethodOut = { id: 'm-card', name: 'Card', display_name: 'Card', type: 'card', sort_order: 1, requires_change: false, allowed: true };
 const SALE = { id: 'sale-9', number: '20261014-0009', total: 150, already: false } as SaleOut;
+const OF_AN_APPOINTMENT = { ...SALE, appointment_id: 'a1' } as SaleOut;
+const APPOINTMENT_SETTINGS = '/api/appointment/settings';
 
-async function setup() {
-  const m = await mountSale(PosPage);
+/** The till for someone who may also book appointments; `appointment`: what Appointments answers of its settings. */
+async function setup(appointment: unknown = { offer_rebooking: false }) {
+  const session = { ...MANAGER, permissions: [...MANAGER.permissions, 'appointment.add_appointment'] };
+  const m = await mountSale(PosPage, { session });
   await m.live();
   await m.result('sale.pos_settings.get', settings());
   /** Pushes `data` to every subscription of `op` whose params satisfy `match`. */
@@ -53,7 +57,10 @@ async function setup() {
   }
   /** Each POST answers by path, in order. */
   const answers: Record<string, Response[]> = {};
-  m.net.onApi(({ url }) => answers[new URL(url, 'http://a.localhost').pathname]?.shift() ?? Response.json({}));
+  m.net.onApi(({ url }) => {
+    const path = new URL(url, 'http://a.localhost').pathname;
+    return answers[path]?.shift() ?? Response.json(path === APPOINTMENT_SETTINGS ? appointment : {});
+  });
   const charges = () => m.sent().filter((c) => c.path === '/api/sale/sales');
   async function openCheck() {
     answers['/api/sale/orders'] = [Response.json(TWO)];
@@ -61,13 +68,14 @@ async function setup() {
     await settle();
     await m.reopen();
   }
-  async function chargeMarked(lineId: string) {
-    m.wrapper.findComponent(CartLines).vm.$emit('mark', TWO.lines.find((l) => l.id === lineId));
+  /** Opens the checkout sheet with `lineId` marked, or with the whole check when it is `null`. */
+  async function chargeMarked(lineId: string | null) {
+    if (lineId) m.wrapper.findComponent(CartLines).vm.$emit('mark', TWO.lines.find((l) => l.id === lineId));
     await settle();
     await click(m.find('pos-charge').element);
     await settle();
     await m.reopen();
-    await push('sale.checkout.preview', preview({ order_version: 2, total: 150, lines_count: 1 }), (p) => 'line_ids' in p);
+    if (lineId) await push('sale.checkout.preview', preview({ order_version: 2, total: 150, lines_count: 1 }), (p) => 'line_ids' in p);
     await push('sale.checkout.preview', preview({ order_version: 2, total: 300, lines_count: 2 }), (p) => !('line_ids' in p));
     // A single method (card): the sheet starts on it, with nothing to pick.
     await push('sale.payment_method.list', { rows: [CARD], total: 1, limit: 100, offset: 0 });
@@ -141,5 +149,37 @@ describe('PosPage + the real checkout sheet', () => {
     await settle();
     expect(toastSuccess).not.toHaveBeenCalledWith(expect.stringMatching(/^Sent to/));
     expect(s.wrapper.findComponent(DocumentModal).props('duplicate')).toBe(false);
+  });
+
+  // APPOINTMENT-F17: once an appointment's check is charged whole, its document offers to book the next appointment.
+  async function chargeAppointment(marked: string | null, settings: unknown = { offer_rebooking: true }): Promise<Awaited<ReturnType<typeof setup>>> {
+    const s = await setup(settings);
+    await s.openCheck();
+    await s.chargeMarked(marked);
+    s.answers['/api/sale/sales'] = [Response.json(OF_AN_APPOINTMENT)];
+    await click(s.find('sale-checkout-confirm').element);
+    await settle();
+    await s.reopen();
+    return s;
+  }
+
+  it('a whole charge of an appointment offers to book the next appointment; a partial charge does not', async () => {
+    const s = await chargeAppointment(null);
+    expect(s.charges().at(-1)?.body).toMatchObject({ order_version: 2 });
+    expect(Object.keys(s.charges().at(-1)?.body ?? {})).not.toContain('line_ids');
+    expect(s.wrapper.findComponent(DocumentModal).props('appointmentId')).toBe('a1');
+    expect(s.find('sale-document-book-next').text()).toBe('Book next appointment');
+  });
+
+  it('a partial charge of an appointment offers nothing, whatever the settings say', async () => {
+    const s = await chargeAppointment('l1');
+    expect(s.wrapper.findComponent(DocumentModal).props('appointmentId')).toBeNull();
+    expect(s.find('sale-document-book-next').exists()).toBe(false);
+  });
+
+  it('a whole charge offers nothing while Appointments’ settings turn the offer off', async () => {
+    const s = await chargeAppointment(null, { offer_rebooking: false });
+    expect(s.wrapper.findComponent(DocumentModal).props('appointmentId')).toBe('a1');
+    expect(s.find('sale-document-book-next').exists()).toBe(false);
   });
 });
