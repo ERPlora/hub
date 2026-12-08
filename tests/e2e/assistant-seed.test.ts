@@ -85,7 +85,8 @@ describe('seedCommand', () => {
     expect(command.file).toBe('uv');
     expect(command.args.slice(0, 5)).toEqual(['run', 'python', 'manage.py', 'shell', '-c']);
     expect(command.args.join(' ')).not.toMatch(/sk-ant-secret|sk-openai-secret/);
-    expect(command.env).toMatchObject({ DB_NAME: 'saas_e2e_8895', ASSISTANT_SERVICE_PROVIDER: 'openai', ...KEYS });
+    expect(command.env).toMatchObject({ DB_NAME: 'saas_e2e_8895', ...KEYS });
+    expect(command.env).not.toHaveProperty('ASSISTANT_SERVICE_PROVIDER');
   });
 
   it('seeds production\'s Claude Haiku 5.5 with its prices and the OpenAI fallback by default, without Qwen\'s key', () => {
@@ -118,6 +119,11 @@ describe('seedCommand', () => {
       QA_SEED_VISION: '0',
     });
     expect(command.args.join(' ')).not.toContain('sk-ant-secret');
+  });
+
+  it('seeds a model under test of another provider without OpenAI\'s key, which only the fallback reads', () => {
+    const gemini = { ...COMPARED, QA_ANSWER_KIND: 'gemini', QA_ANSWER_KEY_ENV: 'GEMINI_API_KEY', GEMINI_API_KEY: 'sk-gemini-secret' };
+    expect(seedCommand(gemini, 'saas_e2e_8895').env).toMatchObject({ QA_SEED_KIND: 'gemini', QA_SEED_FALLBACK_MODEL: '' });
   });
 
   it('seeds a model under test at its own address when QA_ANSWER_BASE_URL gives one', () => {
@@ -175,8 +181,9 @@ describe('SEED_PY', () => {
     expect(SEED_PY).toContain('os.environ["QA_SEED_KEY_ENV"]');
   });
 
-  it('adds OpenAI as the admin\'s form does, reading OPENAI_API_KEY: the documentation search and the fallback', () => {
-    expect(SEED_PY).toMatch(/provider\("openai", "OpenAI", "openai", "", "OPENAI_API_KEY"\)/);
+  it('adds OpenAI as the admin\'s form does, reading OPENAI_API_KEY, only when a fallback is asked', () => {
+    expect(SEED_PY).toMatch(/if os\.environ\["QA_SEED_FALLBACK_MODEL"\]:\n {4}openai = provider\("openai", "OpenAI", "openai", "", "OPENAI_API_KEY"\)/);
+    expect(SEED_PY.match(/provider\("openai"/g)).toHaveLength(1);
   });
 
   it('reads the answering model from the seed variables and validates each provider as the admin\'s form does', () => {

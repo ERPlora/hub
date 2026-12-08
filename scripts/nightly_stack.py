@@ -195,8 +195,7 @@ class Night:
                         "CATALOG_DIR": f"{settings.erplora_root}/blueprints/img"}
         self.saas_env = {"DB_NAME": self.saas_db, "VITE_DEV_PORT": str(port + 6),
                          "HUB_INTERNAL_URL": f"http://localhost:{port}", "EMAIL_FILE_PATH": mail,
-                         "ASSISTANT_SERVICE_PROVIDER": "e2e-local", "E2E_RELAX_LOGIN_RATE_LIMIT": "True",
-                         "DEMO_SPAWN_RATELIMIT": "100/h",
+                         "E2E_RELAX_LOGIN_RATE_LIMIT": "True", "DEMO_SPAWN_RATELIMIT": "100/h",
                          "HUB_CALLBACK_TEMPLATE": f"http://{{slug}}.localhost:{port}/auth/callback",
                          "HUB_ADMIN_CALLBACK_URL": f"http://hubs.localhost:{port}/auth/callback",
                          "OPENAI_API_KEY": "sk-e2e-0000000000000000000000000000e2e1"}

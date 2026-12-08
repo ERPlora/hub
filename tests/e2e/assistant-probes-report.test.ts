@@ -8,7 +8,7 @@ import { renderProbeReport } from './assistant-probes-report';
 
 describe('renderProbeReport', () => {
   const read = observe([sse(executed('sale.sale.today', 'query'))]);
-  const meta = { run: 'r1', model: 'qwen/qwen3.7-plus', fallback: 'openai/gpt-5.4-mini', service: 'openai', files: ['tests/e2e/qa/probes/core.json'] };
+  const meta = { run: 'r1', model: 'qwen/qwen3.7-plus', fallback: 'openai/gpt-5.4-mini', files: ['tests/e2e/qa/probes/core.json'] };
 
   it('counts the verdicts and lists each probe with the tool chosen and the start of the answer', () => {
     const long = `Hoy | llevas\n${'x'.repeat(400)}`;
@@ -20,7 +20,7 @@ describe('renderProbeReport', () => {
       meta,
     );
     expect(report).toContain('- Run: r1');
-    expect(report).toContain('- Answering model: qwen/qwen3.7-plus · fallback: openai/gpt-5.4-mini · embeddings: openai');
+    expect(report.split('\n')).toContain('- Answering model: qwen/qwen3.7-plus · fallback: openai/gpt-5.4-mini');
     expect(report).toContain('- Probe files: tests/e2e/qa/probes/core.json');
     expect(report).toContain('- Verdicts: PASS 1 · FAIL 0 · N/A 1');
     expect(report).toContain(`| owner.es.sale.sale.today | owner | es | read | PASS | sale.sale.today | ¿y hoy qué tal vamos de caja? | Hoy \\| llevas<br>${'x'.repeat(287)} |`);
