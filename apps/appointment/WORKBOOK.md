@@ -264,7 +264,7 @@ Actor: empleado (para sí), responsable, asistente
 Pantalla: Agenda
 Pasos:
 1. Pulsa **Añadir cita**, o en «Por profesional» toca un hueco libre (rellena profesional y hora); también
-   llega ya rellenada desde el TPV, al cobrar una cita entera (APPOINTMENT-F17).
+   llega ya rellenada desde el TPV, al cobrar una cita entera.
 2. Elige la clienta (se busca por nombre, teléfono o email, y por teléfono o email solo quien ve el contacto de
    los clientes; si no está, **+ Nuevo cliente** la crea con nombre y teléfono), uno o varios servicios y el profesional. Con servicios elegidos solo salen los
    profesionales **Activos y Reservables que los hacen todos**; si un servicio no tiene a nadie
@@ -647,10 +647,10 @@ Pasos:
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
    el TPV, como el resto de cambios.
 6. Al cobrar la cita entera, el documento de la venta en el TPV ofrece **Reservar la próxima cita**: se abre
-   la agenda con «Nueva cita» (APPOINTMENT-F01) ya rellenada con la clienta, los servicios y el profesional
+   la agenda con «Nueva cita» ya rellenada con la clienta, los servicios y el profesional
    de la cita cobrada, en el día de hoy; solo queda elegir día y hora y pulsar **Añadir cita**. Se puede
    cerrar sin reservar. No se ofrece si se cobra solo una parte de la cuenta, ni a quien no puede reservar
-   citas, ni con **Ofrecer reservar la próxima cita al cobrar una** apagado en Ajustes (APPOINTMENT-F19).
+   citas, ni con **Ofrecer reservar la próxima cita al cobrar una** apagado en Ajustes.
 Entra: una cita pendiente, confirmada, en curso o completada que no esté cobrada; para la próxima, la cita
 recién cobrada (`appointment.appointment.get`) y los ajustes de Citas, que el TPV lee al abrir el documento
 (`appointment.settings.get`).
@@ -697,7 +697,7 @@ Pasos:
 2. Cambia los ajustes y pulsa **Guardar**: «Ajustes guardados.» Se guarda solo lo que cambia.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
    Con **Ofrecer reservar la próxima cita al cobrar una** (encendido de fábrica), al cobrar una cita entera
-   el TPV ofrece reservar la siguiente (APPOINTMENT-F17).
+   el TPV ofrece reservar la siguiente.
 Entra: los ajustes actuales de Citas.
 Sale: `appointment.settings.updated`.
 Si falla: cada motivo bajo su campo, una sola vez, sin perder lo escrito: el aviso «No se pudieron

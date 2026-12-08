@@ -274,13 +274,13 @@ for those of any professional, just as the customer books with whoever she likes
 they do not do (APPOINTMENT-F01 and F04).
 
 ### APPOINTMENT-F01 Book an appointment from the agenda
-<!-- from WORKBOOK.md sha256:dfa560cd82df -->
+<!-- from WORKBOOK.md sha256:94a388b3f7f5 -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Agenda
 Steps:
 1. Tap **Add appointment**, or in "By professional" tap a free slot (it fills in professional and time). It
-   also arrives already filled in from the till, when an appointment is charged whole (APPOINTMENT-F17).
+   also arrives already filled in from the till, when an appointment is charged whole.
 2. Pick the customer (searched by name, phone or email, and by phone or email only by whoever sees the customers'
    contact details; if they are not there, **+ New customer** creates them with name and phone), one or more services and the professional. With services picked, only the
    professionals who are **Active and Bookable and perform all of them** show; if a service has nobody
@@ -665,7 +665,7 @@ does not exist in this business.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
-<!-- from WORKBOOK.md sha256:812a1424e158 -->
+<!-- from WORKBOOK.md sha256:be06e7dde1b1 -->
 Status: done
 Actor: manager, employee (their own appointments), with the right to sell in Sales
 Screen: Agenda
@@ -690,11 +690,11 @@ Steps:
    again. In its history, «Charged», the «Completed» the charge brings and «Sale voided» say who charged
    or voided the sale at the till, like every other change.
 6. When the appointment is charged whole, the sale's document in the till offers **Book next appointment**:
-   the agenda opens with **New appointment** (APPOINTMENT-F01) already filled in with the charged
+   the agenda opens with **New appointment** already filled in with the charged
    appointment's customer, services and professional, on today's day; only the day and the time are left
    to pick, then **Add appointment**. It can be closed without booking. It is not offered when only part
    of the check is charged, nor to someone who cannot book appointments, nor with **Offer to book the
-   next appointment when charging one** turned off in Settings (APPOINTMENT-F19).
+   next appointment when charging one** turned off in Settings.
 In: a pending, confirmed, in progress or completed appointment that is not charged; for the next one,
 the appointment just charged (`appointment.appointment.get`) and the Appointments settings, which the
 till reads when it opens the document (`appointment.settings.get`).
@@ -737,7 +737,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:ffdcd44729ef -->
+<!-- from WORKBOOK.md sha256:e77996966ba9 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -746,7 +746,7 @@ Steps:
 2. Change the settings and tap **Save**: "Settings saved." Only what changes is saved.
    What is changed while it is saving is not lost: it stays on screen, still to save.
    With **Offer to book the next appointment when charging one** (on by default), charging an
-   appointment whole makes the till offer to book the next one (APPOINTMENT-F17).
+   appointment whole makes the till offer to book the next one.
 In: the current Appointments settings.
 Out: `appointment.settings.updated`.
 If it fails: each reason under its field, once, without losing what was written: the notice "The
