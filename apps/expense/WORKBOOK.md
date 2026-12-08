@@ -465,7 +465,7 @@ Entra: uno o varios correos y la periodicidad.
 Sale: los ajustes guardados; Gastos avisa (`expense.settings.updated`). Cada periodo sale una sola vez a
 cada correo, y el primero que sale es el que termina después de activar el envío o de cambiar la
 periodicidad. Al desactivarlo no sale ninguno más.
-Si falla: un correo que no vale: «Introduce una dirección de correo electrónico válida.» bajo el campo;
+Si falla: un correo que no vale: «Introduzca una dirección de correo electrónico válida.» bajo el campo;
 activarlo sin ningún correo: «Escribe al menos un correo.». Un envío que no sale se queda en Ajustes con
 su motivo (el correo no admite mensajes, el servidor de correo no contestó, el negocio no tiene un correo
 de propietario para las respuestas) y no se vuelve a mandar solo.
@@ -589,7 +589,8 @@ cifras del negocio (Facturación).
   `refused`, `unavailable`, `no_reply`, `not_built` y `unconfirmed`.
 - El aviso de los gastos por pagar es un contador de la campana (`BellCounter` `payments_due`) sobre
   `expense.expense.count_due`: los confirmados sin pagar con vencimiento hasta hoy más los días del ajuste,
-  y la fecha del más antiguo (`earliest`). Con el aviso apagado cuenta cero.
+  y la fecha del más antiguo (`earliest`). Con el aviso apagado cuenta cero. Como un día nuevo mete gastos en el
+  plazo sin ningún aviso de la app, la campana lo vuelve a leer cada hora (`bell_refresh_every`).
 - El número de registro sale del contador del año con `UPDATE … RETURNING` (un `F() + 1` que Django lee
   de vuelta), nunca con secuencias ni optimista; dos confirmaciones a la vez nunca comparten número. El
   año es el de la confirmación, en la zona del negocio.

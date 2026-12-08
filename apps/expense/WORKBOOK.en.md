@@ -470,7 +470,7 @@ fill in the expense by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Send the expenses to the accountant every month or every quarter
-<!-- from WORKBOOK.md sha256:ccf6973755a6 -->
+<!-- from WORKBOOK.md sha256:e80c71deaa76 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings

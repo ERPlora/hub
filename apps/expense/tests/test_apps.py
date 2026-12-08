@@ -105,6 +105,8 @@ def test_the_bell_counts_the_unpaid_expenses_falling_due_for_whoever_manages_the
     assert counter.route == "/expense/expenses?status=confirmed&paid=false&period=all"
     assert list(counter.refresh_on) == [*EXPENSE_EVENTS, SETTINGS_UPDATED]
     assert (counter.severity, str(counter.label)) == ("warning", "Expenses to pay")
+    # A day that starts brings expenses into the reminder's days with no event: the bell reads it again every hour.
+    assert expense().bell_refresh_every == {"payments_due": 3600}
 
 
 def test_files_shows_the_expenses_folder_to_whoever_sees_the_expenses():

@@ -97,6 +97,8 @@ class ExpenseConfig(LiveAppConfig):
             due="earliest",
         )
     ]
+    # A day that starts brings expenses into the reminder's days with no event of the app.
+    bell_refresh_every = {"payments_due": 3600}
     widgets = [
         Widget(
             key="month",
