@@ -2803,6 +2803,7 @@
       "stations": "Stations",
       "status": "Status",
       "status_at": "Status at",
+      "status_label": "Status, as text",
       "stock": "Stock",
       "stock_after": "Stock after",
       "stock_max": "Stock max",
