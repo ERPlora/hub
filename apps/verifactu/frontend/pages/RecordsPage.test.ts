@@ -4,7 +4,7 @@
 // the AEAT» opens the QR's link. Every state of the screen and the tabbar.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -150,6 +150,17 @@ describe('RecordsPage', () => {
     await s.emit('sort-change', { sort: 'sequence', dir: 'asc' });
     await s.reopen();
     expect(s.params(OP)).toEqual([{ search: 'B12345674', sort: 'sequence', dir: 'asc', limit: 50, offset: 0 }]);
+  });
+
+  it('hands its table the records with the search, the filters and the order in use, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show(PAGE);
+    await s.emit('update:filters', { status: 'rejected', issue_date_from: '2026-10-01' });
+    await s.emit('update:search', ' B12345674 ');
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: OP,
+      params: { status: 'rejected', issue_date_from: '2026-10-01', search: 'B12345674', sort: 'created_at', dir: 'desc' },
+    });
   });
 
   it('a row opens its record; «Verify at the AEAT» opens the QR link in a new tab', async () => {

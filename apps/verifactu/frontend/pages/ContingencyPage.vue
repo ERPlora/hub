@@ -15,7 +15,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { answerCounts } from '../lib/format';
-import { statusTone } from '../lib/record';
+import { ENVIRONMENTS, STATUSES, statusTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
 import type { QueueRowOut } from '../operations/contingency';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -45,6 +45,7 @@ const columns = computed<DataTableColumn<QueueRowOut>[]>(() => [
     priority: 5,
     minWidth: '7rem',
     format: (_, row) => t(`verifactu.env.${row.environment}`),
+    exportOptions: ENVIRONMENTS.map((value) => ({ value, label: t(`verifactu.env.${value}`) })),
   },
   { key: 'attempts', label: t('verifactu.contingency.columns.attempts'), sortable: true, align: 'right', priority: 3, minWidth: '5rem' },
   {
@@ -55,6 +56,7 @@ const columns = computed<DataTableColumn<QueueRowOut>[]>(() => [
     priority: 1,
     minWidth: '7rem',
     format: (_, row) => t(`verifactu.status.${row.status}`),
+    exportOptions: STATUSES.map((value) => ({ value, label: t(`verifactu.status.${value}`) })),
   },
   {
     key: 'next_attempt_at',
@@ -142,6 +144,7 @@ async function onAction({ actionId, row }: { actionId: string; row: QueueRowOut 
       testid="verifactu-queue"
       fill
       server-side
+      :list-query="{ operation: 'verifactu.contingency.list', params: table.query.value }"
       searchable
       row-clickable
       :rows="result?.rows ?? []"

@@ -3,7 +3,7 @@
 // Next attempt, Last error — with «Retry» and «View» per row. The result of a pass is said under the button.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -39,6 +39,28 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('ContingencyPage', () => {
+  it('hands its table the queue with the search and the order in use, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.emit('update:search', ' F-12 ');
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { search: 'F-12', sort: 'next_attempt_at', dir: 'asc' } });
+  });
+
+  it('downloads the environment and the status in the words of the screen, not their codes', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as Record<string, unknown>).columns as Array<{ key: string; exportOptions?: { value: string; label: string }[] }>;
+    expect(columns.find((c) => c.key === 'environment')?.exportOptions).toEqual([
+      { value: 'testing', label: 'Testing (AEAT test)' },
+      { value: 'production', label: 'Production' },
+    ]);
+    expect(columns.find((c) => c.key === 'status')?.exportOptions?.map((option) => [option.value, option.label])).toEqual([
+      ['pending', 'Pending'],
+      ['sent', 'Sent, no answer'],
+      ['accepted', 'Accepted'],
+      ['accepted_with_errors', 'Accepted with errors'],
+      ['rejected', 'Rejected'],
+    ]);
+  });
+
   it('follows the queue in the order it goes out', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: 'next_attempt_at', dir: 'asc', limit: 50, offset: 0 }]);

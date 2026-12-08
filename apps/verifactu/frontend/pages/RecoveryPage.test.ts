@@ -5,7 +5,7 @@
 // is a server-side DataTable, as the old one: search «Search invoice or CSV…», sort on every column and
 // the funnel's State and Date filters.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -155,6 +155,13 @@ describe('RecoveryPage', () => {
       { value: 'AceptadoConErrores', label: 'Accepted with errors' },
       { value: 'Anulado', label: 'Cancelled' },
     ]);
+  });
+
+  it('hands the table of the AEAT records its search, its filters and its order, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.emit('update:filters', { state: 'Correcto' });
+    await s.emit('update:search', 'A-1');
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: AEAT_OP, params: { state: 'Correcto', search: 'A-1', sort: 'generated_on', dir: 'desc' } });
   });
 
   it('says there is no AEAT data yet, or no results with a search', async () => {

@@ -253,6 +253,7 @@ async function continueManually(): Promise<void> {
         v-model:filters="aeatFilters"
         testid="verifactu-recovery-aeat"
         server-side
+        :list-query="{ operation: 'verifactu.aeat_record.list', params: aeatTable.query.value }"
         searchable
         :filter-errors="aeatFilterErrors"
         :rows="aeat?.rows ?? []"

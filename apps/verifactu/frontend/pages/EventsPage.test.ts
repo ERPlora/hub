@@ -2,7 +2,7 @@
 // — When, Severity, Type and Message (composed by the server in the reader's language) —, the newest first, search
 // «Search type or message…» and the filters of type, severity and day. It follows itself.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -61,6 +61,13 @@ describe('EventsPage', () => {
     await s.emit('update:search', 'rota');
     await s.reopen();
     expect(s.params(OP)).toEqual([{ search: 'rota', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+  });
+
+  it('hands its table the events with the search, the filters and the order in use, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.emit('update:filters', { severity: 'error' });
+    await s.emit('update:search', 'rota');
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { severity: 'error', search: 'rota', sort: 'created_at', dir: 'desc' } });
   });
 
   it('says «No events.»', async () => {

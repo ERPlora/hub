@@ -130,6 +130,8 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     sort,
     dir,
     filtered,
+    /** The page's filters, search and sort, without its page: the table's list query. */
+    query,
     windows,
     goToPage,
     setPageSize,
