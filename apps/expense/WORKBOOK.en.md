@@ -74,7 +74,7 @@ or a due date, its expense. The expenses by month, the latest to review and the 
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:6e100cc1a70e -->
+<!-- from WORKBOOK.md sha256:a12c8b08b932 -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
@@ -84,9 +84,9 @@ Above it, the period: Month, Quarter, Half-year, Year
 or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
 by supplier, tax ID or number, and filters by status, kind (invoice or
 receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (pick one or several PDFs or
-images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the table (its bar, the
-header, the rows or the empty list): while they are dragged, the whole table is highlighted with a border, an icon and
-"Drop your invoices and receipts here". With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
+images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the screen: while they are
+dragged, the whole screen darkens as behind a window and a card in the middle shows an icon, "Drop your invoices and
+receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
 duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review;
 after uploading a single document, its review opens by itself.
 
@@ -156,14 +156,14 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F17 | Read a document again | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:3b95d342787f -->
+<!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
-1. In **Expenses**, drop one or several PDFs or images anywhere on the table (on the rows, the header or the
-   empty list), or tap the upload button and pick them. Dropping them outside the table uploads nothing and
-   does not let the browser open them.
+1. In **Expenses**, drop one or several PDFs or images anywhere on the screen (on the rows, the empty list, the
+   space below it, the top bar or the menu), or tap the upload button and pick them. If the drag leaves the
+   window or Escape is pressed, nothing is uploaded.
 2. The list moves to "All dates", with no search or filters, because a document not read yet has no
    date, and each file shows at once on top as an expense "Reading".
 3. With a single file, as soon as it is uploaded its review opens (EXPENSE-F04): the document in view and
