@@ -1,5 +1,5 @@
 // Types of the operations on the emails of an invoice and of a quote, from apps/invoice/schemas/emails.py, written by hand as
-// `./fields.d.ts`.
+// `./fields.ts`.
 import type { InvoiceRefIn } from './fields';
 import type { DocumentPdfOut } from './pdf';
 import type { QuoteRefIn } from './quotes';
