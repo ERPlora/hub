@@ -162,7 +162,9 @@ de la lista. Después, la lista con
 buscador «Buscar profesional…» y columnas **Nombre, Rol, Producción, Comisión %** y **Comisión**: cada
 persona que puede cobrar comisión (Activa o De baja), también sin ventas y con comisión 0, y quien vendió
 en el periodo aunque ya no esté («Ya no trabaja aquí» o «Inactivo» junto al nombre). Se ordena por
-nombre, rol, producción o comisión. En el móvil es la misma tabla, con el nombre y la comisión; lo demás se ve al
+nombre, rol, producción o comisión. En la barra de la tabla, **Descargar** (Excel, PDF o CSV) se lleva las filas del
+periodo con la búsqueda y el orden puestos y, con Informes activa, **Analizar** las abre en un informe. En
+el móvil es la misma tabla, con el nombre y la comisión; lo demás se ve al
 abrir la fila con su flecha. Se pone al día sola al cobrar, anular
 o devolver una venta y al cambiar una ficha.
 
@@ -669,6 +671,7 @@ López · Vacaciones · 2 nov 2026 – 5 nov 2026»). Lo que quien pregunta no p
 | Tarifa, comisión y notas de RRHH, con los filtros, el orden y las páginas del directorio (la columna Tarifa/h lee las mismas filas) | ver la compensación | F21 | `staff.member.compensation` |
 | La hoja de comisiones: quien puede cobrar comisión, con su ficha, su cuenta y su comisión | ver la compensación | F21 | `staff.commission.summary` |
 | Lo que ha ganado cada profesional en un periodo (hoy, ayer, esta semana, este mes o dos días): vendido con lo devuelto restado, comisión y totales; dice si el negocio no tiene Ventas | ver: la fila propia; con ver la compensación y los totales del negocio, las de todo el equipo | F21 | `staff.commission.report` |
+| Las filas de ese mismo periodo como lista, con búsqueda por nombre o rol, orden por cualquier columna y páginas (hasta 100): lo que leen «Descargar» y «Analizar» de Comisiones | ver: la fila propia; con ver la compensación y los totales del negocio, las de todo el equipo | F21 | `staff.commission.list` |
 | Las cifras: fichas, activos, de baja, inactivos, ausentes hoy y solicitudes pendientes | ver | F23 | `staff.member.stats` |
 | Los roles con sus miembros activos, con filtros y orden | ver | F04, F23 | `staff.role.list` |
 | Un rol por su id, también retirado: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97) | ver | F01, F02, F04, F07 | `staff.role.detail` |

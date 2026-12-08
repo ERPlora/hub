@@ -157,7 +157,7 @@ one row per person on the team; an employee sees only their own, with everything
 sale is charged, voided or refunded.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:e388b82f074c -->
+<!-- from WORKBOOK.md sha256:80d7d98079d1 -->
 At the top, the period: "Today" (on entering), "Yesterday", "This week" (since Monday), "This month"
 (since the 1st) or "Custom", which opens "From" and "To" with the days that were on screen; next to it,
 the days it counts. On a phone, the period is chosen in the "Period" drop-down, with the same options.
@@ -166,7 +166,9 @@ amount of the list. Then the list with the search "Search
 professional…" and columns **Name, Role, Production, Commission %** and **Commission**: each person who can earn
 a commission (Active or On leave), also without sales and with commission 0, and whoever sold in the
 period even if they are no longer here ("No longer works here" or "Inactive" next to the name). It sorts by
-name, role, production or commission. On a phone it is the same table, with the name and the commission; the rest
+name, role, production or commission. On the table's bar, **Download** (Excel, PDF or CSV) takes the rows of the
+period with the search and the order set and, with Reports on, **Analyze** opens them in a report. On a
+phone it is the same table, with the name and the commission; the rest
 shows when the row opens with its arrow. It updates by itself when a sale is
 charged, voided or refunded and when a record changes.
 
@@ -684,7 +686,7 @@ whose it is and what it is called ("Ana López · Regular schedule") and a time-
 its days ("Ana López · Vacation · Nov 2, 2026 – Nov 5, 2026"). What the person asking cannot see is left out.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:6b4bba69cb5b -->
+<!-- from WORKBOOK.md sha256:b69decf20325 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -695,6 +697,7 @@ its days ("Ana López · Vacation · Nov 2, 2026 – Nov 5, 2026"). What the per
 | Rate, commission and HR notes, with the directory's filters, sorting and pages (the Rate/h column reads the same rows) | see the pay | F21 | `staff.member.compensation` |
 | The commission sheet: who can earn a commission, with their record, their account and their commission | see the pay | F21 | `staff.commission.summary` |
 | What each professional earned in a period (today, yesterday, this week, this month or two days): sold with refunds taken off, commission and totals; it says if the business has no Sales | see: one's own row; with seeing the pay and the business's totals, the whole team's | F21 | `staff.commission.report` |
+| The rows of that same period as a list, with a search by name or role, any column's order and pages (up to 100): what Commissions' "Download" and "Analyze" read | see: one's own row; with seeing the pay and the business's totals, the whole team's | F21 | `staff.commission.list` |
 | The figures: records, active, on leave, inactive, away today and pending requests | see | F23 | `staff.member.stats` |
 | The roles with their active members, with filters and sorting | see | F04, F23 | `staff.role.list` |
 | A role by its id, also a retired one: what the assistant's card reads to name it (BASE-F97) | see | F01, F02, F04, F07 | `staff.role.detail` |

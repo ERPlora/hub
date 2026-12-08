@@ -81,7 +81,7 @@ tiempo que lleva desde la entrada, que corre solo, y el botón grande del moment
 Aquí están las jornadas del mes, con su entrada, su salida, sus pausas, lo trabajado y su estado: «Abierta», «Cerrada»
 o «Por revisar» si nadie fichó la salida. Cada persona ve las suyas; el responsable ve las de todo el equipo y quién
 está fichado ahora, y corrige una jornada mal fichada con su motivo. «Historial» enseña quién cambió una jornada y por
-qué, y «Exportar CSV» descarga el mes.
+qué, y **Descargar** se lleva las jornadas en Excel, PDF o CSV, el CSV el de la gestoría.
 
 #### Detalle
 Se llega desde el menú de la app, «Registros». Una tabla de las jornadas del mes elegido: Fecha, Persona,
@@ -89,8 +89,8 @@ Entrada, Salida, Pausas (min), Trabajado, Estado y Ubicación, con las acciones 
 cada fila, que nombran el día y la persona («Corregir: lun, 5 oct · Ana López»). Un empleado ve solo las suyas
 (sin la columna Persona, con «Historial»); el responsable ve las de todo el equipo, ordenables por fecha o por
 persona, con los filtros «Persona» (con buscador), «Mes» y «Estado», y encima de la tabla «Fichados ahora»:
-cuántas personas tienen la jornada abierta y quiénes, desde qué hora y si están en pausa. Arriba, «Exportar
-CSV». En una pantalla estrecha las columnas salen de la tabla una a una, primero «Pausas (min)» y «Ubicación»,
+cuántas personas tienen la jornada abierta y quiénes, desde qué hora y si están en pausa. En la barra de la tabla,
+**Descargar** (Excel, PDF o CSV) y, con Informes activa, **Analizar**. En una pantalla estrecha las columnas salen de la tabla una a una, primero «Pausas (min)» y «Ubicación»,
 y esperan bajo la fila, que se abre con su flecha; la fecha no sale nunca y la persona es la última en salir.
 En el móvil, el responsable ve el día y la persona y abre la fila para lo demás; el empleado ve el día y su
 estado.
@@ -143,7 +143,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | ATTENDANCE-F07 | Ver las jornadas de todo el equipo | común | hecho |
 | ATTENDANCE-F08 | Corregir una jornada mal fichada, con su motivo | común | hecho |
 | ATTENDANCE-F09 | Ver quién cambió una jornada, cuándo y por qué | común | hecho |
-| ATTENDANCE-F10 | Sacar el mes en CSV para la gestoría o la Inspección | común | hecho |
+| ATTENDANCE-F10 | Descargar el mes en CSV para la gestoría o la Inspección | común | hecho |
 | ATTENDANCE-F11 | Ver quién está fichado ahora | común | hecho (servidor, pantalla y panel del Inicio) |
 | ATTENDANCE-F12 | Fichar la entrada o la salida de otra persona | común | hecho (asistente y API) |
 | ATTENDANCE-F13 | Cerrar la jornada abierta de quien se da de baja | común | hecho (reacción por el relay del outbox) |
@@ -356,26 +356,26 @@ Sale: nada; el historial no se puede editar ni borrar.
 Si falla: «No se ha podido cargar el historial.».
 Implicados: ATTENDANCE-F08, ATTENDANCE-F13
 
-### ATTENDANCE-F10 Sacar el mes en CSV para la gestoría o la Inspección
+### ATTENDANCE-F10 Descargar el mes en CSV para la gestoría o la Inspección
 Estado: hecho (servidor y pantalla)
 Actor: todos (el empleado, solo sus jornadas)
 Pantalla: Registros
 Pasos:
-1. En «Registros», elige el mes (y, si es responsable, la persona y el estado).
-2. Pulsa «Exportar CSV» (el icono de descarga de la barra); mientras tanto da vueltas y se llama «Exportando…».
+1. En «Registros», elige el mes (y, si es responsable, la persona, el estado y la búsqueda).
+2. Pulsa **Descargar** en la barra de la tabla (el icono de descarga; en el teléfono, en su menú «⋮») y elige **CSV**;
+   mientras se prepara, el botón da vueltas. Excel y PDF son los de toda lista.
 3. Se descarga «attendance-2026-10.csv» con una línea por jornada del filtro, todas, no solo las que
    caben en la pantalla, en el idioma de quien lo exporta: fecha, persona, entrada, salida, minutos de
    pausa, minutos trabajados, estado («Abierta», «Cerrada» o «Por revisar») y si la entrada y la salida
    fueron dentro del radio («Sí» o «No»; en blanco si no se registró la ubicación).
 4. El fichero se abre con los acentos bien en una hoja de cálculo.
 5. Pedido al asistente («Sácame en un fichero los fichajes de todo el equipo de este mes»), bajo su respuesta sale
-   «Descargar attendance-2026-11.csv», el mismo fichero que da el botón; el asistente no pega las jornadas en el chat.
+   «Descargar attendance-2026-11.csv», el mismo fichero que da **Descargar**; el asistente no pega las jornadas en el chat.
 Entra: las jornadas del filtro (ATTENDANCE-F06, ATTENDANCE-F07).
 Sale: el fichero descargado en el dispositivo; nada se guarda en el Hub.
-Si falla: un mes sin jornadas descarga solo la cabecera y avisa «No hay jornadas con este filtro: el
-fichero solo lleva la cabecera.»; si la descarga falla, «No se ha podido exportar el CSV. Inténtalo de
-nuevo.».
-Implicados: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (dentro de la app y desde el asistente)
+Si falla: un mes sin jornadas descarga solo la cabecera. Si la descarga falla, el aviso «No se pudo descargar la
+lista.» y el botón vuelve a estar listo.
+Implicados: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (dentro de la app y desde el asistente), BASE-F138
 
 ### ATTENDANCE-F11 Ver quién está fichado ahora
 Estado: hecho (servidor, pantalla y panel del Inicio)

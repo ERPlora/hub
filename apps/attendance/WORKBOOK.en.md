@@ -77,21 +77,22 @@ themselves) and "Recent days" (the last ten, with their status: "Open", "Closed"
 Records). Anyone on the team can open it.
 
 ### Records
-<!-- from WORKBOOK.md sha256:2f0f3071136a -->
+<!-- from WORKBOOK.md sha256:d103d558b2ac -->
 Here are the month's working days, with their clock-in, their clock-out, their breaks, the time worked and their
 status: "Open", "Closed" or "Needs review" if nobody clocked out. Each person sees their own; the manager sees the
 whole team's and who is clocked in now, and corrects a wrongly clocked day with its reason. "History" shows who
-changed a working day and why, and "Export CSV" downloads the month.
+changed a working day and why, and **Download** takes the working days away in Excel, PDF or CSV, the CSV being the
+accountant's.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7f58f50c376d -->
+<!-- from WORKBOOK.md sha256:7cdb361a5e70 -->
 Reached from the app's menu, "Records". A table of the working days of the chosen month: Date, Person,
 Clock-in, Clock-out, Breaks (min), Worked, Status and Location, with the actions "Correct" and "History" on
 each row, which name the day and the person ("Correct: Mon, Oct 5 · Ana López"). An employee sees only their
 own (without the Person column, with "History"); the manager sees those of the whole team, sortable by date
 or by person, with the filters "Person" (with a search box), "Month" and "Status", and above the table
 "Clocked in now": how many people have their working day open and who, since what time and whether they are
-on a break. At the top, "Export CSV". On a narrow screen the columns leave the table one at a time, "Breaks
+on a break. On the table's bar, **Download** (Excel, PDF or CSV) and, with Reports on, **Analyze**. On a narrow screen the columns leave the table one at a time, "Breaks
 (min)" and "Location" first, and wait under the row, which opens with its arrow; the date never leaves and
 the person is the last to leave. On a phone, the manager sees the day and the person and opens the row for
 the rest; the employee sees the day and its status.
@@ -138,7 +139,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05); a time rewritten by itself in the business's time zone is no change.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:de11284d01f5 -->
+<!-- from WORKBOOK.md sha256:3b3e2a6221de -->
 
 | Flow | What | Vertical | Status |
 |---|---|---|---|
@@ -151,7 +152,7 @@ With the window as it opened, Back closes it without asking (BASE-F05); a time r
 | ATTENDANCE-F07 | See the working days of the whole team | common | done |
 | ATTENDANCE-F08 | Correct a wrongly clocked working day, with its reason | common | done |
 | ATTENDANCE-F09 | See who changed a working day, when and why | common | done |
-| ATTENDANCE-F10 | Export the month in CSV for the accountant or the Inspectorate | common | done |
+| ATTENDANCE-F10 | Download the month in CSV for the accountant or the Inspectorate | common | done |
 | ATTENDANCE-F11 | See who is clocked in now | common | done (server, screen and Home panel) |
 | ATTENDANCE-F12 | Clock someone else in or out | common | done (assistant and API) |
 | ATTENDANCE-F13 | Close the open working day of whoever is terminated | common | done (reaction through the outbox relay) |
@@ -369,28 +370,28 @@ Out: nothing; the history cannot be edited or deleted.
 If it fails: "The history could not be loaded.".
 Involved: ATTENDANCE-F08, ATTENDANCE-F13
 
-### ATTENDANCE-F10 Export the month in CSV for the accountant or the Inspectorate
-<!-- from WORKBOOK.md sha256:158b0a391a1c -->
+### ATTENDANCE-F10 Download the month in CSV for the accountant or the Inspectorate
+<!-- from WORKBOOK.md sha256:bb665d2ebba0 -->
 Status: done (server and screen)
 Actor: everyone (the employee, only their working days)
 Screen: Records
 Steps:
-1. In "Records", choose the month (and, as a manager, the person and the status).
-2. Tap "Export CSV" (the bar's download icon); meanwhile it spins and is called "Exporting…".
+1. In "Records", choose the month (and, as a manager, the person, the status and the search).
+2. Tap **Download** on the table's bar (the download icon; on a phone, in its "⋮" menu) and choose **CSV**; while it
+   is being prepared, the button spins. Excel and PDF are those of every list.
 3. "attendance-2026-10.csv" downloads with one line per working day of the filter, all of them, not only
    those that fit on the screen, in the language of whoever exports it: date, person, clock-in, clock-out,
    break minutes, minutes worked, status ("Open", "Closed" or "Needs review") and whether the clock-in and
    the clock-out were inside the radius ("Yes" or "No"; blank if no location was recorded).
 4. The file opens with the accents right in a spreadsheet.
 5. Asked of the assistant ("Get me this month's clock-ins for the whole team in a file"), "Download
-   attendance-2026-11.csv" appears under its answer, the same file the button gives; the assistant does not paste the
+   attendance-2026-11.csv" appears under its answer, the same file **Download** gives; the assistant does not paste the
    working days into the chat.
 In: the working days of the filter (ATTENDANCE-F06, ATTENDANCE-F07).
 Out: the file downloaded on the device; nothing is saved in the Hub.
-If it fails: a month without working days downloads only the header and warns "There are no working days
-for this filter: the file only has the header."; if the download fails, "The CSV could not be exported.
-Try again.".
-Involved: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (inside the app and from the assistant)
+If it fails: a month without working days downloads only the header. If the download fails, the notice "The list
+could not be downloaded." and the button is ready again.
+Involved: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (inside the app and from the assistant), BASE-F138
 
 ### ATTENDANCE-F11 See who is clocked in now
 <!-- from WORKBOOK.md sha256:66508430d424 -->

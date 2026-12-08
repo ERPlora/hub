@@ -110,6 +110,9 @@ profesional**, además, **Día · Semana**.
   sale en gris si la cita ya está cobrada y se llama **Ir a la cuenta** mientras su cuenta sigue abierta
   en el TPV (entonces No-show, Cancelar y Borrar salen en gris). Las acciones nombran la cita por su hora y su
   cliente («Cobrar: 10:00 · Lucía Pérez»); lo que no cabe en el teléfono sale al abrir la fila, primero el cliente.
+  Se ordena por cualquier columna menos Servicio. En la barra de la tabla, **Descargar** (Excel, PDF o CSV) se lleva
+  las citas del día o de la semana con el estado, la búsqueda y el orden puestos, también en **Por
+  confirmar**, y con Informes activa, **Analizar** las abre en un informe.
 - **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
   reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
   una al lado de la otra); las horas del calendario van hacia abajo, a la escala de las agendas habituales, que la lupa
