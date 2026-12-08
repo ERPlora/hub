@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOKED } from '../__tests__/appointment-form';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { EMPLOYEE, mountAppointment, OWNER, page } from '../__tests__/mount-appointment';
+import type { LanesOut } from '../operations/agenda';
 import type { SettingsOut } from '../operations/settings';
 import AgendaPage from './AgendaPage.vue';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
@@ -23,7 +24,7 @@ const SETTINGS: SettingsOut = {
   auto_confirm_online: true,
   timezone: 'Europe/Madrid',
 };
-const LANES = { rows: page([]).rows, unassigned: 0, own_staff_id: null, sees_everyone: true, timezone: 'Europe/Madrid' };
+const LANES: LanesOut = { rows: page([]).rows, unassigned: 0, own_staff_id: null, sees_everyone: true, timezone: 'Europe/Madrid' };
 const DETAIL = '/api/appointment/appointments/detail';
 /** Today in the business's zone, as the agenda's day picker writes it. */
 const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
