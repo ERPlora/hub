@@ -163,7 +163,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | CART_CHECKOUT-F14 | Erase a customer's personal data | done |
 
 ### CART_CHECKOUT-F01 Create a cart
-<!-- from WORKBOOK.md sha256:6e7effde12c8 -->
+<!-- from WORKBOOK.md sha256:bf8c5cc3bc7a -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Carts
@@ -181,7 +181,7 @@ If it fails: inside the form, under its field: an empty session; a session anoth
 already uses ("There is already a cart with that session."); an email that is not an email; through the
 assistant or the API, a currency that does not exist or an expiry that has already passed. What was typed
 is kept. Without permission, it is refused.
-Involved: none
+Involved: BASE-F05
 
 ### CART_CHECKOUT-F02 Add a line to a cart
 <!-- from WORKBOOK.md sha256:75012e644f70 -->

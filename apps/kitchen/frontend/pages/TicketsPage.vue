@@ -69,7 +69,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('kitchen.ticket.list', () => ({ ...table.query.value, ...query.value }), () => table.windows.value);
+/** What the list is asked with now: its search, its order and its filters, never its page. */
+const listParams = computed(() => ({ ...table.query.value, ...query.value }));
+const { data: result, status, error, refresh } = useLiveList('kitchen.ticket.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -243,6 +245,7 @@ async function confirmCancel(): Promise<void> {
       testid="kitchen-tickets"
       fill
       server-side
+      :list-query="{ operation: 'kitchen.ticket.list', params: listParams }"
       searchable
       row-clickable
       :filters="filters"

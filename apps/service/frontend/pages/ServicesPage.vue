@@ -84,7 +84,8 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
   if (filters.value.price_from || filters.value.price_to) table.restart({ narrowed: true });
 });
 
-const { data: result, status, error, refresh } = useLiveList('service.service.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
+const listParams = () => ({ ...query.value, ...table.query.value });
+const { data: result, status, error, refresh } = useLiveList('service.service.list', listParams, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -242,6 +243,7 @@ function onRowClick(row: ServiceOut): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="service-services"
+      :list-query="{ operation: 'service.service.list', params: listParams() }"
       fill
       server-side
       searchable

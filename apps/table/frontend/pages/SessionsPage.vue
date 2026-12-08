@@ -82,7 +82,9 @@ function onSegment(event: CustomEvent<{ value?: string | number }>): void {
   table.restart({ narrowed: Object.keys(filters.value).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('table.session.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
+/** What the list is asked with now: its tab, its filters, its search and its order, never its page. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+const { data: result, status, error, refresh } = useLiveList('table.session.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -143,6 +145,7 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       label: t('table.sessions.columns.status'),
       sortable: true,
       priority: 7,
+      exportKey: 'status_label',
       format: (_, row) => t(`table.sessionStatus.${row.status}`),
       ...(segment.value === 'all'
         ? { filter: { type: 'select' as const, options: STATUSES.map((value) => ({ value, label: t(`table.sessionStatus.${value}`) })) } }
@@ -250,6 +253,7 @@ async function confirmDelete(): Promise<void> {
       testid="table-sessions"
       fill
       server-side
+      :list-query="{ operation: 'table.session.list', params: listParams }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

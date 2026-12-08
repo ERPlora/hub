@@ -29,12 +29,14 @@ export const MANAGER: SessionMe = withMenu('printing', {
 /** The employee: sees printers, settings and queue, and prints (a test, a receipt). */
 export const EMPLOYEE: SessionMe = withMenu('printing', { ...ADMIN, permissions: ['printing.view_settings', 'printing.print'] });
 
-export async function mountPrinting(component: Component, options: MountOptions = {}) {
+/** `provide`: more of what the shell gives app-wide, such as its list tools (`provideListTools`). */
+export async function mountPrinting(component: Component, options: MountOptions & { provide?: Record<symbol, unknown> } = {}) {
   return mountInShell(component, options, {
     path: '/printing/printers',
     session: ADMIN,
     messages: { en, es },
     inDocFrom: 'component',
+    provide: options.provide,
   });
 }
 

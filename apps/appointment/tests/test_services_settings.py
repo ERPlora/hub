@@ -20,6 +20,10 @@ def test_the_settings_save_only_what_is_sent_and_tell_only_a_change():
     )
     run("appointment.settings.update", {"slot_interval": 30})
     assert len(events("appointment.settings.updated")) == 1
+    out = run("appointment.settings.update", {"offer_rebooking": False})
+    assert out.offer_rebooking is False
+    assert len(events("appointment.settings.updated")) == 2
+    assert run("appointment.settings.get").offer_rebooking is False
     run("appointment.settings.update", {"calendar_start_hour": 9})
     error = refused(
         "invalid_payload",

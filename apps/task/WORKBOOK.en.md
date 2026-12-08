@@ -321,7 +321,7 @@ If it fails: the same refusals as when creating.
 Involved: none
 
 ### TASK-F09 Add a subtask
-<!-- from WORKBOOK.md sha256:c495d0d395c7 -->
+<!-- from WORKBOOK.md sha256:389657c7da87 -->
 Status: done (server and screen)
 Actor: whoever can create tasks and sees the parent
 Screen: Task
@@ -332,10 +332,10 @@ Steps:
 In: the title and the parent.
 Out: the subtask (`task.task.created`).
 If it fails: the reason inside the sheet; the typed title stays.
-Involved: none
+Involved: BASE-F05
 
 ### TASK-F10 Comment on a task
-<!-- from WORKBOOK.md sha256:ca0da9ff89dd -->
+<!-- from WORKBOOK.md sha256:f781ed1aa492 -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Task
@@ -347,7 +347,7 @@ In: the task and the text (required, up to 5000). The author always comes from t
 names them as it names the task's creator (TASK-F02).
 Out: the comment (`task.comment.added`). The thread is a record: it is neither edited nor deleted.
 If it fails: empty text; "That task does not exist in this business.".
-Involved: none
+Involved: BASE-F05
 
 ### TASK-F11 Delete a task
 <!-- from WORKBOOK.md sha256:2ade8dde4a2a -->
@@ -380,7 +380,7 @@ If it fails: "There is already a project with that code." under the field; a col
 Involved: Staff (the owner)
 
 ### TASK-F13 Open and change a project
-<!-- from WORKBOOK.md sha256:24ef9a535d58 -->
+<!-- from WORKBOOK.md sha256:02a5bdd9b4f9 -->
 Status: done (server and screen)
 Actor: everyone opens it; the owner, the administrator and the manager change it
 Screen: Project (sheet)
@@ -393,7 +393,7 @@ In: the project, by id or, from the assistant, by its code or its name.
 Out: the project (`task.project.updated`). Saving without changes announces nothing.
 If it fails: "That project does not exist in this business." inside the sheet, which stays open; an empty
 name is not sent.
-Involved: none
+Involved: BASE-F05
 
 ### TASK-F14 Delete a project
 <!-- from WORKBOOK.md sha256:2e2478a3a0f6 -->

@@ -33,6 +33,8 @@ export interface SessionOut {
   order_id: string | null;
   guests_count: number;
   status: SessionStatus;
+  /** Its status as the screens name it, in the reader's language. */
+  status_label: string;
   waiter_id: string;
   waiter_name: string;
   opened_at: string;

@@ -4,7 +4,7 @@
 // category key.
 import { describe, expect, it, vi } from 'vitest';
 
-import { categoryCombo, categorySearch } from './pickers';
+import { categoryCombo, categoryFilter, categorySearch } from './pickers';
 
 function client(rows: unknown[]) {
   const call = vi.fn(async () => ({ rows, total: rows.length, limit: 50, offset: 0 }));
@@ -36,5 +36,16 @@ describe('categoryCombo', () => {
     const c = client([]);
     expect(await categoryCombo(c)('')).toEqual([]);
     expect(c.api.call).toHaveBeenLastCalledWith('tax.category.list', { sort: 'display_name', dir: 'asc', limit: 50 });
+  });
+});
+
+describe('categoryFilter', () => {
+  it('is the lookup of the Category filter, naming the category it holds as it offered it', async () => {
+    const filter = categoryFilter(client([{ key: 'restaurant.food', name: 'Food', display_name: 'Comida' }]));
+    expect(filter(undefined)).toMatchObject({ type: 'lookup' });
+    expect(filter('restaurant.food').selected).toBeUndefined();
+    await filter('restaurant.food').load('com');
+    expect(filter('restaurant.food').selected).toEqual({ value: 'restaurant.food', label: 'Comida (restaurant.food)' });
+    expect(filter('retail.books').selected).toBeUndefined();
   });
 });
