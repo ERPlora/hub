@@ -59,7 +59,7 @@ async function documentReady(page: Page): Promise<void> {
 const READ_MONTH = '2026-12';
 
 async function balance(page: Page, width: number, scheme: string): Promise<void> {
-  await page.goto(`/expense/balance?period=${READ_MONTH}`);
+  await page.goto(`/expense/dashboard?period=${READ_MONTH}`);
   await expect(shown(page).getByTestId('expense-balance-expenses')).toBeVisible();
   await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toContainText('100,00');
   await expect(shown(page).getByTestId('expense-balance-vat')).toContainText('IVA a compensar');
@@ -241,13 +241,13 @@ async function chooseKind(page: Page, kind: string): Promise<void> {
   await expect(page.locator('ion-select-popover')).toHaveCount(0);
 }
 
-test('EXPENSE-F12: the period selector moves the balance and follows a category into the list', async ({ browser }) => {
+test('EXPENSE-F12: the period selector moves the Panel and follows a category into the list', async ({ browser }) => {
   test.setTimeout(240_000);
-  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, `/expense/balance?period=${READ_MONTH}`);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, `/expense/dashboard?period=${READ_MONTH}`);
   context.setDefaultTimeout(30_000);
   try {
     const current = shown(page).getByTestId('expense-period-current');
-    const range = shown(page).locator('.expense-balance__range');
+    const range = shown(page).locator('.expense-report__range');
     await expect(current).toHaveText('diciembre de 2026');
     await expect(range).toHaveText('1/12/2026 – 31/12/2026');
     await expect(shown(page).getByTestId('expense-category-supplies')).toBeVisible();
@@ -424,9 +424,9 @@ test('EXPENSE-F10: Expenses opens on its dashboard and its screens are the tab b
     await shown(page).getByTestId('home-my-app').filter({ hasText: 'Gastos' }).click();
     await expect(page).toHaveURL(/\/expense\/dashboard$/);
     const tabs = shown(page).locator('.section-tabbar ion-segment-button');
-    await expect(tabs).toHaveText(['Panel', 'Gastos', 'Proveedores', 'Balance']);
+    await expect(tabs).toHaveText(['Panel', 'Gastos', 'Proveedores']);
     await expect(shown(page).getByTestId('tab-dashboard')).toHaveClass(/segment-button-checked/);
-    const month = shown(page).getByTestId('expense-stat-month').and(shown(page).locator('[data-state="ready"]'));
+    const month = shown(page).getByTestId('expense-balance-expenses').and(shown(page).locator('[data-state="ready"]'));
     await snapLoadedAtSizes(page, 'expense-tabs-dashboard', month);
     await page.emulateMedia({ colorScheme: 'dark' });
     await snapLoadedAtSizes(page, 'expense-tabs-dashboard', month, 'dark');
@@ -435,7 +435,6 @@ test('EXPENSE-F10: Expenses opens on its dashboard and its screens are the tab b
     const screens = [
       ['expenses', shown(page).locator('.data-table').getByText('Iberdrola Clientes').first()],
       ['suppliers', shown(page).getByTestId('expense-suppliers').getByText('Iberdrola Clientes').first()],
-      ['balance', shown(page).getByTestId('expense-balance-expenses').and(shown(page).locator('[data-state="ready"]'))],
     ] as const;
     for (const [tab, ready] of screens) {
       await shown(page).getByTestId(`tab-${tab}`).click();

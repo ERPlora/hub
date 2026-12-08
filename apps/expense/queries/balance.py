@@ -44,14 +44,14 @@ _ASKS_BREAKDOWN = {
         "which supplier bills fall due next?",
         "what did my expenses go on in the second quarter of 2025?",
         "which suppliers did I spend the most on this year?",
-        "how have my expenses gone month by month?",
+        "how have my expenses evolved over the last year?",
     ),
     "es": (
         "¿en qué categoría he gastado más este año?",
         "¿qué facturas de proveedores vencen pronto?",
         "¿en qué se me fueron los gastos en el segundo trimestre de 2025?",
         "¿con qué proveedores he gastado más este año?",
-        "¿cómo han ido mis gastos mes a mes?",
+        "¿cómo han evolucionado mis gastos en el último año?",
     ),
 }
 #: The periods both operations take, as their descriptions say them.
