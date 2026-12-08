@@ -3,6 +3,7 @@
 import datetime as dt
 
 import pytest
+from django.utils import translation
 from live.errors import NotFound
 
 from apps.appointment.models.appointments import Appointment
@@ -91,3 +92,11 @@ def test_the_words_of_an_appointment_leave_out_what_it_no_longer_has(salon):
     late = make_appointment(salon.lucia, salon.ana, [salon.cut], at(dt.date(2030, 3, 5), "10:30"))
     Appointment.objects.filter(pk=late.id).update(customer_name="", staff_name="", staff=None)
     assert run("appointment.appointment.get", {"id": str(late.id)}).label == "Tuesday, March 5, 2030 · 10:30"
+
+
+def test_a_listed_appointment_names_its_status_in_the_language_of_the_request(salon):
+    # A downloaded agenda writes the status as the screen says it, never its internal value.
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"), status="confirmed")
+    with translation.override("es"):
+        listed = run("appointment.appointment.list", {"date_from": str(MONDAY), "date_to": str(MONDAY)})
+    assert [(item.status, item.status_label) for item in listed.rows] == [("confirmed", "Confirmada")]
