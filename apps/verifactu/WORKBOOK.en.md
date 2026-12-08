@@ -122,7 +122,7 @@ invoice, the fingerprint chain, the QR, the AEAT's answer and, if it has not arr
 depending on its status and your permission, you send it now, correct it or cancel it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:58a39a9ea321 -->
+<!-- from WORKBOOK.md sha256:9bf2c80a2dc2 -->
 Menu **VeriFactu → Records**. Title "VeriFactu records". Table of 50 by 50 (when it does not fit, the status and the
 total are the last to leave, and what leaves waits under the opened row) with "Invoice", "Seq", "Date", "Type" (Registration / Cancellation), "F."
 (F1…R5), "Issuer", "Total", "Environment" (Testing / Production) and "Status" (Pending, Sent, Accepted, Accepted
@@ -133,7 +133,7 @@ number, issuer's name or tax ID). Filters of status, type, invoice type, correct
 behind the table's funnel with its counter; a total that is not an amount, or a "to" date before the "from" one, is
 said under its field and does not filter. The last sealed comes on top. Per row: "View" (also by tapping the row)
 and "Verify at the AEAT" (opens the QR's verification page). The list updates by itself when a record is born,
-leaves or changes on any device.
+leaves or changes on any device. **Download**, on the table's toolbar, saves the list as it is searched and filtered in Excel, PDF or CSV (BASE-F138).
 Empty: "No records yet. Every invoice you issue is sealed and listed here."; with a search or filter, "No
 results". Loading: "Loading…". Error: the message with "Retry".
 
@@ -165,11 +165,11 @@ longer before the next attempt. "Process queue" does the pass at that moment and
 with the next one. Empty, everything is at the AEAT.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7f441fbbb58a -->
+<!-- from WORKBOOK.md sha256:c949eb900bb3 -->
 Menu **VeriFactu → Contingency**. Title "Contingency queue" and button "Process queue" ("Processing…" while it
 works). Table of the records not yet at the AEAT: "Invoice", "Environment", "Attempts", "Status", "Next attempt"
 and "Last error", in the order they go out (every column sorts); search box "Search invoice or error…". Per row:
-"Retry" (sets it to go out with the next pass) and "View". Under the table, the result of the last manual pass.
+"Retry" (sets it to go out with the next pass) and "View". Under the table, the result of the last manual pass. **Download**, on the table's toolbar, saves the list as it is searched and filtered in Excel, PDF or CSV (BASE-F138).
 Empty: "Queue empty: everything is in the AEAT.". Loading: "Loading…". Error: the message above the table.
 
 ### Events
@@ -179,14 +179,14 @@ every submission accepted, deferred or failed, every pass of the queue, the chai
 the configuration changes. Search them by type or by message and filter them by type, severity or date.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:167202573735 -->
+<!-- from WORKBOOK.md sha256:b99af87d3836 -->
 Menu **VeriFactu → Events**. Title "Audit events". Table, most recent first: "When", "Severity" (Debug, Info,
 Warning, Error, Critical), "Type" (Record created, Submission postponed, Submission accepted, Accepted with errors,
 Submission failed, Queue processed, Record rescheduled, Chain verified, Chain broken, AEAT query, Chain recovered,
 Connection test, Configuration changed) and "Message", composed in the language of whoever looks. Search box
 "Search type or message…" that finds by the words that show, in Spanish or in English; filters of type, severity and
 date, behind the table's funnel with its counter (a "to" date before the "from" one is said under its field and does
-not filter). It updates by itself.
+not filter). It updates by itself. **Download**, on the table's toolbar, saves the list as it is searched and filtered in Excel, PDF or CSV (BASE-F138).
 Empty: "No events.". Loading: "Loading…". Error: the message with "Retry".
 
 ### Recovery
@@ -197,14 +197,14 @@ from the last fingerprint of the application you used before, when migrating. Bo
 confirmation.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bbf0271c7062 -->
+<!-- from WORKBOOK.md sha256:d2924849652a -->
 Menu **VeriFactu → Recovery**. Title "Chain recovery". Field "Issuer tax ID" (filled with Invoicing's issuer's)
 and the current environment. Block "Chain integrity" with the last verdict ("Fingerprint chain intact ✓",
 "Fingerprint chain BROKEN ✗" with the sequence, or "Not validated yet") and the note "This recomputes the SHA-256
 fingerprints and verifies the chaining. It does not re-audit the amounts: the base, the tax and the total are
 taken as the invoice declared them.". Buttons "Validate chain", "Query AEAT"
 and "Recover chain from AEAT". Table "Latest records at the AEAT": "Invoice", "Date", "Fingerprint", "Status",
-"CSV" and "Queried on"; empty: "No AEAT data. Press «Query AEAT».". Block "Continue chain manually (migration)" with
+"CSV" and "Queried on"; empty: "No AEAT data. Press «Query AEAT».". **Download**, on that table's toolbar, saves those records as they are searched and filtered in Excel, PDF or CSV (BASE-F138). Block "Continue chain manually (migration)" with
 "Last fingerprint (64 hex)", "Invoice number" and "Date" and "Continue from this fingerprint". Both recoveries ask
 for confirmation ("Confirm recovery" / "Cancel"). When done: "Operation completed.".
 

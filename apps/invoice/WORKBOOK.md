@@ -237,7 +237,7 @@ Uno pendiente cuya validez ya pasó dice «Caducado» en lugar de «Pendiente»;
 fila, «Ver» (también al pulsar la fila), que abre su hoja (`/invoice/quotes/<id>`). El botón **+**, para quien hace
 presupuestos, abre la hoja de uno nuevo (`/invoice/quotes/new`, INVOICE-F36); el botón de solo icono «Numeración de
 presupuestos» de la barra, para quien lleva las series, abre la ventana del mismo nombre (INVOICE-F32). La lista se pone
-al día sola cuando se hace, se cambia, se envía o se contesta un presupuesto en cualquier dispositivo.
+al día sola cuando se hace, se cambia, se envía o se contesta un presupuesto en cualquier dispositivo. **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138).
 Vacía: «Aún no hay presupuestos.» con «Haz el primero con +.». Cargando: «Cargando…». Error: «No se pudieron cargar los
 presupuestos» con «Reintentar».
 
@@ -351,7 +351,7 @@ seguir la numeración que traías de otro sistema. Solo la ve quien lleva las se
 Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (vacío se lee
 `PREFIJO-AAAA-NNNNNN`), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
 prefijo y el formato se ven al abrir la fila; en el teléfono, también lo que va después del nombre. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
-{código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
+{código}» (INVOICE-F12, INVOICE-F13). **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
 campana que en **Facturas**, una sola vez, y ninguno en la pantalla.
 Vacía: «Aún no hay series. Se crean solas con tu primera venta; crea una solo para cambiar el prefijo o seguir
 la numeración de otro sistema.». Cargando: «Cargando series…».

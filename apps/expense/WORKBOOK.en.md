@@ -61,7 +61,7 @@ The app's figures: "To review", "No invoice data", "Pending payment" and "Expens
 opens the list with those expenses; the first three, on "All dates".
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:c69b53c5c66f -->
+<!-- from WORKBOOK.md sha256:5df0f33075aa -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
@@ -71,7 +71,7 @@ Above it, the period: Month, Quarter, Half-year, Year
 or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
 by supplier, tax ID or number, and filters by status, kind (invoice or
 receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (drag or pick one or several PDFs or
-images) and to **take a photo**. Dropping files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
+images) and to **take a photo**. Dropping files on the list uploads them too. **Download**, on the table's toolbar, saves the period's list as it is searched and filtered in Excel, PDF or CSV (BASE-F138). An expense that may be a duplicate carries the mark "Possible
 duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review.
 
 ### Expense review
@@ -86,9 +86,9 @@ Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (
 answer or the messages ran out) and opening the document.
 
 ### Suppliers
-<!-- from WORKBOOK.md sha256:76fb1fa5457f -->
+<!-- from WORKBOOK.md sha256:abe8cf2d68f5 -->
 The list of suppliers (name, tax ID and how many expenses they have, each column sorting it) and their card, where the name and
-the tax ID are changed. A supplier is born when its first expense is confirmed.
+the tax ID are changed. A supplier is born when its first expense is confirmed. **Download**, on the table's toolbar, saves the list as it is searched and filtered in Excel, PDF or CSV (BASE-F138).
 
 ### Balance
 <!-- from WORKBOOK.md sha256:c9cb7296cc06 -->

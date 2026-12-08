@@ -133,7 +133,7 @@ color, los desactivas y los eliminas; después, en la ficha de cada cliente, mar
 #### Detalle
 Tabla «Nombre», «Descripción», «Clientes» (cuántas fichas vivas tiene), «Orden» y «Activo»; buscador
 «Buscar grupo…» y filtro de activos; **Añadir** y **Editar** a quien puede configurar y al empleado (con
-el PIN de un responsable), **Eliminar** al propietario y al administrador.
+el PIN de un responsable), **Eliminar** al propietario y al administrador. **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138).
 
 ### Etiquetas
 Las etiquetas son marcas de color que pones a una ficha para reconocer al cliente de un vistazo, por ejemplo
@@ -142,7 +142,7 @@ que lleva.
 
 #### Detalle
 Tabla «Nombre», «Color», «Clientes» y «Activa»; buscador «Buscar etiqueta…»; mismas acciones que
-Grupos.
+Grupos. También se descargan.
 
 ### Campos
 Los campos propios son los datos que tu negocio quiere guardar de cada cliente y que la ficha no trae, como la talla
@@ -152,7 +152,7 @@ largo) y decides si son obligatorios; salen en la ficha de todos tus clientes.
 #### Detalle
 Tabla «Nombre», «Tipo», «Obligatorio» (Sí/No), «Orden» y «Activo»; buscador «Buscar campo…»; filtros
 por tipo, obligatorio y activo; **Añadir**, **Editar** y **Eliminar** a quien puede configurar y al
-empleado (con el PIN de un responsable).
+empleado (con el PIN de un responsable). **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138).
 
 ## Estados de cada pantalla
 

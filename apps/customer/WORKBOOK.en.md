@@ -129,10 +129,10 @@ Groups sort your customers, for example "Members" or "Companies". Here you creat
 color, deactivate them and delete them; then, on each customer's card, you tick which groups they belong to.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b126d64bd602 -->
+<!-- from WORKBOOK.md sha256:a95b729b43e2 -->
 Table "Name", "Description", "Customers" (how many live cards it has), "Order" and "Active"; search
 "Search group…" and an active filter; **Add** and **Edit** for whoever may configure and for the
-employee (with a manager's PIN), **Delete** for the owner and the administrator.
+employee (with a manager's PIN), **Delete** for the owner and the administrator. **Download**, on the table's toolbar, saves the list as it is searched and filtered in Excel, PDF or CSV (BASE-F138).
 
 ### Tags
 <!-- from WORKBOOK.md sha256:41648cb6ffd1 -->
@@ -140,8 +140,8 @@ Tags are colored marks you put on a card to recognise the customer at a glance, 
 mornings". Here you create, change and delete them; on each customer's card you tick the ones they carry.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:9f5c74e35ffe -->
-Table "Name", "Color", "Customers" and "Active"; search "Search tag…"; same actions as Groups.
+<!-- from WORKBOOK.md sha256:e7dde09b3ddf -->
+Table "Name", "Color", "Customers" and "Active"; search "Search tag…"; same actions as Groups. They download too.
 
 ### Fields
 <!-- from WORKBOOK.md sha256:796220c857b0 -->
@@ -150,10 +150,10 @@ as their size or their hair type. Here you create them with their type (text, nu
 options or a long text) and decide whether they are required; they show on the card of all your customers.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:91809b0453c2 -->
+<!-- from WORKBOOK.md sha256:c878f70489a7 -->
 Table "Name", "Type", "Required" (Yes/No), "Order" and "Active"; search "Search field…"; filters by
 type, required and active; **Add**, **Edit** and **Delete** for whoever may configure and for the
-employee (with a manager's PIN).
+employee (with a manager's PIN). **Download**, on the table's toolbar, saves the list as it is searched and filtered in Excel, PDF or CSV (BASE-F138).
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:15512b6ed01c -->

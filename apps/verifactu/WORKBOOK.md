@@ -134,7 +134,7 @@ tras el embudo de la tabla con su contador; un total que no
 es un importe, o una fecha «hasta» anterior a la «desde», se dice bajo su campo y no filtra. Lo último sellado
 sale arriba. Por fila: «Ver» (también
 al pulsar la fila) y «Cotejar en la AEAT» (abre la página de cotejo del QR). La lista se pone al día sola
-cuando nace, sale o cambia un registro en cualquier dispositivo.
+cuando nace, sale o cambia un registro en cualquier dispositivo. **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138).
 Vacía: «Todavía no hay registros. Cada factura que emitas se sella y aparece aquí.»; con búsqueda o filtro,
 «Sin resultados». Cargando: «Cargando…». Error: el mensaje con «Reintentar».
 
@@ -168,7 +168,7 @@ Menú **VeriFactu → Contingencia**. Título «Cola de contingencia» y botón 
 mientras trabaja). Tabla de los registros que aún no están en la AEAT: «Factura», «Entorno», «Intentos»,
 «Estado», «Próximo intento» y «Último error», en el orden en que salen (cada columna se ordena); buscador «Buscar
 factura o error…». Por fila: «Reintentar» (lo
-pone a salir en la siguiente pasada) y «Ver». Debajo de la tabla, el resultado de la última pasada a mano.
+pone a salir en la siguiente pasada) y «Ver». Debajo de la tabla, el resultado de la última pasada a mano. **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138).
 Vacía: «Cola vacía: todo está en la AEAT.». Cargando: «Cargando…». Error: el mensaje encima de la tabla.
 
 ### Eventos
@@ -183,7 +183,7 @@ aceptado, Aceptado con errores, Envío fallido, Cola procesada, Registro reprogr
 rota, Consulta a la AEAT, Cadena recuperada, Prueba de conexión, Configuración cambiada) y «Mensaje», compuesto en el idioma de
 quien mira. Buscador «Buscar tipo o mensaje…» que encuentra por las palabras que se ven, en español o en
 inglés; filtros de tipo, severidad y fecha, tras el embudo de la tabla con su contador (una fecha «hasta»
-anterior a la «desde» se dice bajo su campo y no filtra). Se pone al día sola.
+anterior a la «desde» se dice bajo su campo y no filtra). Se pone al día sola. **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138).
 Vacía: «Sin eventos.». Cargando: «Cargando…». Error: el mensaje con «Reintentar».
 
 ### Recuperación
@@ -200,7 +200,7 @@ nota «Recalcula las huellas SHA-256 y verifica el encadenado. No vuelve a audit
 el total se toman como los declaró la factura.». Botones
 «Validar cadena», «Consultar AEAT» y «Recuperar cadena desde la AEAT». Tabla «Últimos registros en la AEAT»:
 «Factura», «Fecha», «Huella», «Estado», «CSV» y «Consultado el»; vacía: «Sin datos de la AEAT. Pulsa
-«Consultar AEAT».». Bloque «Continuar cadena manualmente (migración)» con «Última huella (64 hex)», «Nº de
+«Consultar AEAT».». **Descargar**, en la barra de esa tabla, guarda esos registros tal como están buscados y filtrados en Excel, PDF o CSV (BASE-F138). Bloque «Continuar cadena manualmente (migración)» con «Última huella (64 hex)», «Nº de
 factura» y «Fecha» y «Continuar desde esta huella». Las dos recuperaciones piden confirmación («Confirmar
 recuperación» / «Cancelar»). Al terminar: «Operación completada.».
 

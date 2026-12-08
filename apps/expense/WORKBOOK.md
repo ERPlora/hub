@@ -74,7 +74,7 @@ Trimestre, Semestre, Año o «Todas las fechas», con flechas al periodo anterio
 mes en curso. Buscador por proveedor, NIF o número y filtros de
 estado, tipo (factura o tique), categoría, pago, proveedor y «Sin datos de factura». Botones de icono para **subir** (arrastrar o
 elegir uno o varios PDF o imágenes) y para **hacer una foto**. Soltar ficheros sobre la lista también los
-sube. Un gasto que puede ser un duplicado lleva la marca «Posible
+sube. **Descargar**, en la barra de la tabla, guarda la lista del periodo tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138). Un gasto que puede ser un duplicado lleva la marca «Posible
 duplicado», y uno cuya lectura no encontró ningún dato de una factura, «Sin datos de factura». Tocar una
 fila abre la revisión.
 
@@ -90,7 +90,7 @@ se acabaron los mensajes) y abrir el documento.
 
 ### Proveedores
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
-y el NIF. Un proveedor nace al confirmar su primer gasto.
+y el NIF. Un proveedor nace al confirmar su primer gasto. **Descargar**, en la barra de la tabla, guarda la lista tal como está buscada y filtrada en Excel, PDF o CSV (BASE-F138).
 
 ### Balance
 Periodo: Mes, Trimestre, Semestre o Año, con flechas al periodo anterior y al siguiente, también de años
