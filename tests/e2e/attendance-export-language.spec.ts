@@ -38,7 +38,7 @@ test('ATTENDANCE-F10: with the Hub in Spanish, the month’s CSV says its header
     }
     await page.reload();
 
-    await expect(shown(page).locator('[data-testid=attendance-records]')).toBeVisible();
+    await expect(shown(page).locator('[data-testid=attendance-records-row]', { hasText: TAG }).first()).toBeVisible();
     const download = await downloadFrom(page, 'attendance-records', 'csv');
     const text = readFileSync((await download.path()) as string, 'utf8');
     expect(text.startsWith('﻿'), 'a BOM, so a spreadsheet reads the accents').toBe(true);

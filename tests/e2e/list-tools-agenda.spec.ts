@@ -27,7 +27,8 @@ const SALON = `E2E DLA ${RUN}`;
 const CLOCK = `E2E DLT ${RUN}`;
 const BOOK = `E2E DLR ${RUN}`;
 const TEAM = `E2E DLS ${RUN}`;
-const SENTINEL = 7000 + Math.floor(Math.random() * 999);
+/** The most reservations of the spec's slot: no other spec's slot takes this many, so its clean-up finds it. */
+const SENTINEL = 73;
 const DESK = { width: 1280, height: 900 };
 const NEEDED = ['customer', 'service', 'schedule', 'staff', 'appointment', 'online_booking', 'attendance', 'reservation'];
 const turnedOn: string[] = [];
