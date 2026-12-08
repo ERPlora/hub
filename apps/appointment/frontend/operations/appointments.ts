@@ -42,6 +42,8 @@ export interface AppointmentRow {
   end: string;
   duration_minutes: number;
   status: AppointmentStatus;
+  /** Its status as the screens name it, in the language of the request (what a download writes). */
+  status_label: string;
   source: AppointmentSource;
   services: LineOut[];
   service_names: string;
