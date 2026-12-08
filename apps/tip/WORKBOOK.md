@@ -496,7 +496,7 @@ Pasos:
    persona con lo que se le ha pagado y lo que queda por pagarle, y «Pagar» si le queda algo. Lo pendiente sale
    negativo si declaró más de lo que le tocaba, y «Pendiente de pagar» no lo resta.
 6. **Descargar**, en la barra de la tabla, baja en Excel, PDF o CSV las líneas de la vista que se ve, con los importes
-   como cifras (BASE-F138); con Informes activa, **Analizar** las abre en un informe nuevo (REPORTS-F09).
+   como cifras; con Informes activa, **Analizar** las abre en un informe nuevo.
 Entra: las propinas, las jornadas fichadas y lo pendiente de pagar (TIP-F12).
 Sale: nada; enseña. Una propina anotada, ajustada o anulada, una jornada fichada o corregida, un día aprobado o reabierto,
 una regla del reparto o un pago cambian el informe solos.

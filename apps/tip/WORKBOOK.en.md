@@ -506,7 +506,7 @@ window, which stays open. With nothing pending, the line does not offer "Pay".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
-<!-- from WORKBOOK.md sha256:cd4b62501610 -->
+<!-- from WORKBOOK.md sha256:f52b819ac3f2 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -525,7 +525,7 @@ Steps:
    person with what was paid to them and what is left to pay them, and "Pay" if something is left. The
    pending amount is negative if they declared more than was theirs, and "Pending payout" does not subtract it.
 6. **Download**, on the table's toolbar, takes the lines of the view shown in Excel, PDF or CSV, with the amounts as
-   figures (BASE-F138); with Reports on, **Analyze** opens them in a new report (REPORTS-F09).
+   figures; with Reports on, **Analyze** opens them in a new report.
 In: the tips, the clocked working days and what is pending payout (TIP-F12).
 Out: nothing; it shows. A tip recorded, adjusted or voided, a working day clocked or corrected, a day approved or
 reopened, a distribution rule or a payout change the report by themselves.
