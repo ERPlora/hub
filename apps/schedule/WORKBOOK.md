@@ -392,7 +392,7 @@ cerrado). La madrugada de un tramo que pasó de medianoche la víspera cuenta co
 (`overnight_open`), venga de la regla que venga. Un día sin regla contesta `no_hours`: no está abierto.
 Si falla: un momento que no es una fecha y hora reales: «Esa fecha y hora no son válidas.»; uno fuera de
 1900–2200: «Elige una fecha entre 1900 y 2200.» (los dos, 422 bajo `when`).
-Implicados: ninguno
+Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F14
 
 ### SCHEDULE-F11 Dar el horario de unos días a Citas
 Estado: hecho (lo leen Citas y Reservas)

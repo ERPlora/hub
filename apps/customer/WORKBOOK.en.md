@@ -346,7 +346,7 @@ longer exists.
 Involved: CUSTOMER-F32
 
 ### CUSTOMER-F06 Put groups and tags on a card
-<!-- from WORKBOOK.md sha256:f4b91ca5e5a8 -->
+<!-- from WORKBOOK.md sha256:b7aa7000448c -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
@@ -365,7 +365,7 @@ If it fails: a group or a tag another person has just deleted: "That group no lo
 tag no longer exists.", and nothing is saved; what was deleted leaves your selection (the rest you ticked
 stays, even if the search hides it) and the next **Save groups** or **Save tags** works. With no groups
 or tags: "No groups." / "No tags.".
-Involved: none
+Involved: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Delete a card
 <!-- from WORKBOOK.md sha256:d2caae585e8c -->

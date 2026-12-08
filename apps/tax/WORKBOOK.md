@@ -480,7 +480,7 @@ son hostelería, al 10 % (art. 91.Uno.2.2º de la Ley 37/1992): `restaurant.alco
 para llevar o a domicilio, al 21 %: `retail.alcohol` (alias `takeaway_beer` y `takeaway_wine`). No hay
 reglas de IGIC, IPSI, recargo ni de ningún otro país: un tipo inventado se declararía.
 Si falla: nunca pisa una fila que ya existe ni duplica nada.
-Implicados: ninguno
+Implicados: ONLINE_ORDER-F15
 
 ### TAX-F17 Avisar de que faltan tipos para el país del negocio
 Estado: hecho
