@@ -214,6 +214,7 @@ async function confirmDelete(): Promise<void> {
       testid="ob-bookings"
       fill
       server-side
+      :list-query="{ operation: 'online_booking.booking.list', params: { ...query, ...table.query.value } }"
       searchable
       row-key="id"
       :filters="filters"
