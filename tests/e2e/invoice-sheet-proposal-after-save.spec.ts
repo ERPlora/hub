@@ -9,7 +9,7 @@ import { ask } from './assistant-panel';
 import { api } from './hub-api';
 import { deleteQuotes, pickInMenu } from './invoice-helpers';
 import { closePanel, quoteSheet as sheet, TOOL } from './invoice-sheet-proposals';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { asks, call, playedTurn, says } from './played-turn';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
@@ -71,6 +71,7 @@ test('rows proposed for a section still wait in it after «Save», though a sect
     if (request.url().endsWith(UPDATE)) sent.push((request.postDataJSON() as { lines: { description: string }[] }).lines.map((line) => line.description));
   });
   await login(page, A, `/invoice/quotes/${quote.id}`);
+  await saveSessionForTheSweep(page.context());
   await expect(topbar(page).locator('ion-title')).toContainText(quote.number);
   await expect(sheet(page)).toBeVisible();
   await expect.poll(() => painted(page)).toEqual(['Painting', 'Walls', 'Upkeep']);
