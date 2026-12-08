@@ -3,6 +3,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
+import { documentPdf } from './expense-helpers';
 import { hostPage, signedInSpanish } from './login';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { relayPassAndWait } from './outbox-relay';
@@ -74,14 +75,6 @@ async function expectFooterClear(page: Page): Promise<void> {
   expect(field).not.toBeNull();
   expect(footer).not.toBeNull();
   expect(field!.y + field!.height).toBeLessThanOrEqual(footer!.y);
-}
-
-async function documentPdf(context: BrowserContext, name: string): Promise<Buffer> {
-  const document = await context.newPage();
-  await document.setContent(`<h1>Iberdrola Clientes</h1><p>${name} · E2E-2026-01 · 121,00 €</p>`);
-  const pdf = await document.pdf();
-  await document.close();
-  return pdf;
 }
 
 /** The row of `name` says `status`: in the row, or under it on a page too narrow for the column. */
