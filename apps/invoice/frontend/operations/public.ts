@@ -1,4 +1,4 @@
-// Types of the ticket's public page operations, from apps/invoice/schemas/public.py, written by hand as `./fields.d.ts`.
+// Types of the ticket's public page operations, from apps/invoice/schemas/public.py, written by hand as `./fields.ts`.
 import type { RecipientIn } from './fields';
 import type { InvoiceOut } from './invoices';
 

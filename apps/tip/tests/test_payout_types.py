@@ -1,5 +1,5 @@
 """My tips and the Report send and read the declaration and what is pending to pay as their hand-written TypeScript types
-say (``frontend/operations/*.d.ts``, which vue-tsc checks the pages against): each type has the fields of its schema."""
+say (``frontend/operations/*.ts``, which vue-tsc checks the pages against): each type has the fields of its schema."""
 
 from pathlib import Path
 
@@ -15,17 +15,17 @@ TYPES = Path(__file__).resolve().parents[1] / "frontend"
 @pytest.mark.parametrize(
     ("schema", "where"),
     [
-        (schemas.MineOut, "operations.d.ts"),
-        (split.DeclarationIn, "operations/split.d.ts"),
-        (split.DeclarationOut, "operations/split.d.ts"),
-        (pools.PendingIn, "operations/pools.d.ts"),
-        (pools.PendingRowOut, "operations/pools.d.ts"),
-        (pools.PendingOut, "operations/pools.d.ts"),
-        (pools.PoolDayIn, "operations/pools.d.ts"),
-        (pools.PoolShareOut, "operations/pools.d.ts"),
-        (pools.PoolOut, "operations/pools.d.ts"),
-        (pools.PayoutIn, "operations/pools.d.ts"),
-        (pools.PayoutOut, "operations/pools.d.ts"),
+        (schemas.MineOut, "operations.ts"),
+        (split.DeclarationIn, "operations/split.ts"),
+        (split.DeclarationOut, "operations/split.ts"),
+        (pools.PendingIn, "operations/pools.ts"),
+        (pools.PendingRowOut, "operations/pools.ts"),
+        (pools.PendingOut, "operations/pools.ts"),
+        (pools.PoolDayIn, "operations/pools.ts"),
+        (pools.PoolShareOut, "operations/pools.ts"),
+        (pools.PoolOut, "operations/pools.ts"),
+        (pools.PayoutIn, "operations/pools.ts"),
+        (pools.PayoutOut, "operations/pools.ts"),
     ],
     ids=lambda value: getattr(value, "__name__", value),
 )
