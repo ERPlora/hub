@@ -4,7 +4,7 @@
 // category key.
 import { describe, expect, it, vi } from 'vitest';
 
-import { categoryCombo, categorySearch, selectedCategory } from './pickers';
+import { categoryCombo, categoryFilter, categorySearch } from './pickers';
 
 function client(rows: unknown[]) {
   const call = vi.fn(async () => ({ rows, total: rows.length, limit: 50, offset: 0 }));
@@ -16,12 +16,6 @@ describe('categorySearch', () => {
     const c = client([{ key: 'restaurant.food', name: 'Food', display_name: 'Comida' }]);
     expect(await categorySearch(c)('com')).toEqual([{ value: 'restaurant.food', label: 'Comida (restaurant.food)' }]);
     expect(c.api.call).toHaveBeenCalledWith('tax.category.list', { search: 'com', sort: 'display_name', dir: 'asc', limit: 50 });
-  });
-
-  it('keeps the label of each category it offered, by its key', async () => {
-    const seen: Record<string, string> = {};
-    await categorySearch(client([{ key: 'restaurant.food', name: 'Food', display_name: 'Comida' }]), seen)('com');
-    expect(seen).toEqual({ 'restaurant.food': 'Comida (restaurant.food)' });
   });
 
   it('sends no search when nothing is typed', async () => {
@@ -45,11 +39,13 @@ describe('categoryCombo', () => {
   });
 });
 
-describe('selectedCategory', () => {
-  it('names the category the filter holds as it was offered; none while unnamed or without one', () => {
-    const seen = { 'restaurant.food': 'Comida (restaurant.food)' };
-    expect(selectedCategory('restaurant.food', seen)).toEqual({ selected: { value: 'restaurant.food', label: 'Comida (restaurant.food)' } });
-    expect(selectedCategory('retail.books', seen)).toEqual({});
-    expect(selectedCategory(undefined, seen)).toEqual({});
+describe('categoryFilter', () => {
+  it('is the lookup of the Category filter, naming the category it holds as it offered it', async () => {
+    const filter = categoryFilter(client([{ key: 'restaurant.food', name: 'Food', display_name: 'Comida' }]));
+    expect(filter(undefined)).toMatchObject({ type: 'lookup' });
+    expect(filter('restaurant.food').selected).toBeUndefined();
+    await filter('restaurant.food').load('com');
+    expect(filter('restaurant.food').selected).toEqual({ value: 'restaurant.food', label: 'Comida (restaurant.food)' });
+    expect(filter('retail.books').selected).toBeUndefined();
   });
 });

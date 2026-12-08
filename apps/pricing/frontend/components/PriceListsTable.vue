@@ -24,6 +24,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney, validityLabel } from '../lib/format';
+import { DEFAULT_STATUS, statusColumn } from '../lib/status';
 import { groupName, taxBasisLabel } from '../lib/rules';
 import type { Status } from '../operations/fields';
 import type { PriceListListIn, PriceListOut, TaxBasis } from '../operations/price_lists';
@@ -32,10 +33,6 @@ import PageNotices, { blockingError } from './PageNotices.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
 
 const BASES: readonly TaxBasis[] = ['business', 'included', 'excluded'];
-// The active ones until the person picks another status; the table's own blank option («All») asks for
-// every one, so there is no second «All» beside it that meant something else.
-const STATUSES: readonly Status[] = ['active', 'inactive'];
-const DEFAULT_STATUS = 'active';
 
 const session = useSession();
 const router = useRouter();
@@ -109,15 +106,7 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
     format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
   },
   { key: 'item_count', label: t('pricing.lists.columns.prices'), align: 'right', priority: 4, format: (_, row) => String(row.item_count) },
-  {
-    key: 'status',
-    label: t('pricing.lists.columns.status'),
-    cell: 'status',
-    exportKey: 'is_active',
-    priority: 3,
-    format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
-    filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
-  },
+  statusColumn<PriceListOut>(t('pricing.lists.columns.status'), t),
 ]);
 
 const actions = computed<DataTableAction<PriceListOut>[]>(() => [

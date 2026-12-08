@@ -17,15 +17,11 @@ import { downloadFrom, type ListFormat } from './list-tools-helpers';
 import { testid } from './page-on-view';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
-import { filterBy } from './service-helpers';
+import { filterBy, VIEWPORTS } from './service-helpers';
 import { A } from './stack';
 
 const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-catalog-shots';
-const SIZES = [
-  { width: 390, height: 844 },
-  { width: 820, height: 1180 },
-  { width: 1280, height: 900 },
-] as const;
+const SIZES = [VIEWPORTS.phone, VIEWPORTS.tablet, VIEWPORTS.desktop];
 const NEEDED = ['inventory', 'service', 'combo', 'modifier', 'pricing', 'tax'];
 const turnedOn: string[] = [];
 

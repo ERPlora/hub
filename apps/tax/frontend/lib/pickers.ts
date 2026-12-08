@@ -2,8 +2,9 @@
 // funnel's `lookup`) and the Category field of the rule and alias dialogs (a `Combo`). A business may
 // have more categories than a list holds, so a picker never loads «all» — it asks for the first matches
 // of what the person types, by name.
-import type { ComboSearch, DataTableFilterOption } from '@erplora/ui/components';
+import type { ComboSearch, DataTableFilterOption, DataTableLookupFilter } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
+import { reactive } from 'vue';
 
 import { categoryDisplayName, categoryOptionLabel } from './rules';
 
@@ -22,7 +23,7 @@ function listCategories(client: Client, search: string) {
 }
 
 /** Categories by name for a table filter; the value is the category key. Each label offered is kept in `seen` by its
- *  key, so the list can name the category it is filtered by. */
+ *  key. */
 export function categorySearch(client: Client, seen: Record<string, string> = {}): (search: string) => Promise<DataTableFilterOption[]> {
   return async (search) => {
     const answer = await listCategories(client, search);
@@ -32,9 +33,12 @@ export function categorySearch(client: Client, seen: Record<string, string> = {}
   };
 }
 
-/** The `selected` of a category filter holding `key`, named as `seen` offered it; nothing while it is unnamed. */
-export function selectedCategory(key: string | undefined, seen: Record<string, string>): { selected?: DataTableFilterOption } {
-  return key && seen[key] ? { selected: { value: key, label: seen[key] } } : {};
+/** The Category filter of a tax list holding `key`: it searches the server and names the category it holds as it
+ *  offered it, which is what a download's heading and a report say. */
+export function categoryFilter(client: Client): (key: string | undefined) => DataTableLookupFilter {
+  const seen = reactive<Record<string, string>>({});
+  const load = categorySearch(client, seen);
+  return (key) => ({ type: 'lookup', load, ...(key && seen[key] ? { selected: { value: key, label: seen[key] } } : {}) });
 }
 
 /** Categories by name for a `Combo`: the option is the key, read by its name with the key as a hint. */

@@ -6,15 +6,16 @@
 import { type DataTableColumn, type DataTableFilters, DataTable, EmptyState } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import AliasCreateModal from '../components/AliasCreateModal.vue';
-import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
+import { useListErrors } from '../composables/useListErrors';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import { categorySearch, selectedCategory } from '../lib/pickers';
+import { categoryFilter } from '../lib/pickers';
 import type { AliasListIn, AliasOut, AliasSource } from '../operations/aliases';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -37,13 +38,9 @@ const { data: result, status, error, refresh } = useLiveList('tax.alias.list', l
 table.followResult(result);
 
 /** The Category filter searches the server: all the business's categories, not a first page. */
-const categoryNames = reactive<Record<string, string>>({});
-const findCategories = categorySearch(client, categoryNames);
+const filterByCategory = categoryFilter(client);
 
-const blocked = computed(() => blockingError(error.value));
-/** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
-const filterErrors = computed(() => error.value?.fields ?? {});
-const tableError = computed(() => (status.value === 'error' && !Object.keys(filterErrors.value).length ? error.value?.message : undefined));
+const { blocked, filterErrors, tableError } = useListErrors(error, status);
 const creating = ref(false);
 
 const columns = computed<DataTableColumn<AliasOut>[]>(() => [
@@ -54,7 +51,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
     label: t('tax.aliases.columns.category'),
     sortable: true,
     priority: 1,
-    filter: { type: 'lookup', load: findCategories, ...selectedCategory(filters.value.tax_category_key, categoryNames) },
+    filter: filterByCategory(filters.value.tax_category_key),
   },
   {
     key: 'source',

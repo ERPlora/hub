@@ -20,18 +20,19 @@ import {
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
 import RuleCreateModal from '../components/RuleCreateModal.vue';
 import RuleEndModal from '../components/RuleEndModal.vue';
+import { useListErrors } from '../composables/useListErrors';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatDate, formatPercent } from '../lib/format';
-import { categorySearch, selectedCategory } from '../lib/pickers';
+import { categoryFilter } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
 import type { RuleListIn, RuleOut, RuleStatusFilter } from '../operations/rules';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -65,13 +66,9 @@ table.followResult(result);
 /** The countries the business has rules for (a filter only narrows what is there): the server's. */
 const { data: countriesInUse } = useLive('tax.rule.countries', {});
 /** The Category filter searches the server: all the business's categories, not a first page. */
-const categoryNames = reactive<Record<string, string>>({});
-const findCategories = categorySearch(client, categoryNames);
+const filterByCategory = categoryFilter(client);
 
-const blocked = computed(() => blockingError(error.value));
-/** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
-const filterErrors = computed(() => error.value?.fields ?? {});
-const tableError = computed(() => (status.value === 'error' && !Object.keys(filterErrors.value).length ? error.value?.message : undefined));
+const { blocked, filterErrors, tableError } = useListErrors(error, status);
 
 // ── Filters ────────────────────────────────────────────────────────────────────────────────────
 /** The countries of the business's rules, named for the reader (the chosen one kept while it is). */
@@ -100,7 +97,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     sortable: true,
     format: (_, row) => ruleName(row),
     exportKey: 'tax_category_name',
-    filter: { type: 'lookup', load: findCategories, ...selectedCategory(filters.value.tax_category_key, categoryNames) },
+    filter: filterByCategory(filters.value.tax_category_key),
   },
   {
     key: 'country_code',

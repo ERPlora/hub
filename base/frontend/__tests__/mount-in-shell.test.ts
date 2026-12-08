@@ -53,6 +53,19 @@ const Probe = defineComponent({
   },
 });
 
+/** A screen that keeps the shell's config and the `extra` it was provided, in `seen`. */
+function readsWhatIsProvided() {
+  const seen: { config?: ShellConfig; extra?: unknown } = {};
+  const Reads = defineComponent({
+    setup() {
+      seen.config = useShellConfig();
+      seen.extra = inject('extra');
+      return () => h('div');
+    },
+  });
+  return { seen, Reads };
+}
+
 /** Follows the demo items matching `search` and shows their total. */
 const ItemTotal = defineComponent({
   name: 'ItemTotal',
@@ -150,14 +163,7 @@ describe('mountInShell: the app as the shell mounts it', () => {
       history: createMemoryHistory(),
       routes: [{ path: '/:path(.*)*', name: 'anywhere', component: Blank }],
     });
-    const seen: { config?: ShellConfig; extra?: unknown } = {};
-    const Reads = defineComponent({
-      setup() {
-        seen.config = useShellConfig();
-        seen.extra = inject('extra');
-        return () => h('div');
-      },
-    });
+    const { seen, Reads } = readsWhatIsProvided();
 
     const m = await mountInShell(
       Reads,
@@ -173,14 +179,7 @@ describe('mountInShell: the app as the shell mounts it', () => {
   });
 
   it('provides what the test gives over what the app provides, the shell’s config too', async () => {
-    const seen: { config?: ShellConfig; extra?: unknown } = {};
-    const Reads = defineComponent({
-      setup() {
-        seen.config = useShellConfig();
-        seen.extra = inject('extra');
-        return () => h('div');
-      },
-    });
+    const { seen, Reads } = readsWhatIsProvided();
     const exportList = async (): Promise<void> => {};
 
     await mountInShell(

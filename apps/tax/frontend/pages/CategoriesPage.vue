@@ -8,8 +8,9 @@ import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import CategoryCreateModal from '../components/CategoryCreateModal.vue';
-import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
+import { useListErrors } from '../composables/useListErrors';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
@@ -40,10 +41,7 @@ const listParams = () => ({ ...filterParams(filters.value), ...table.query.value
 const { data: result, status, error, refresh } = useLiveList('tax.category.list', listParams, () => table.windows.value);
 table.followResult(result);
 
-const blocked = computed(() => blockingError(error.value));
-/** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
-const filterErrors = computed(() => error.value?.fields ?? {});
-const tableError = computed(() => (status.value === 'error' && !Object.keys(filterErrors.value).length ? error.value?.message : undefined));
+const { blocked, filterErrors, tableError } = useListErrors(error, status);
 const creating = ref(false);
 
 /** «21.00%» («21,00 %») in force today; a class without tax says its class; no rule, «—». */
