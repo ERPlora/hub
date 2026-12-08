@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
             model_name="settings",
             name="offer_rebooking",
             field=models.BooleanField(
-                default=True, verbose_name="offer to book the next appointment when charging one"
+                db_default=True, default=True, verbose_name="offer to book the next appointment when charging one"
             ),
         ),
     ]

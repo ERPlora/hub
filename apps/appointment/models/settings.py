@@ -49,7 +49,7 @@ class Settings(UUIDModel):
     )
     # The till offers to book the next appointment once an appointment is charged (Phorest, Timely, Shortcuts).
     offer_rebooking = models.BooleanField(
-        _("offer to book the next appointment when charging one"), default=True
+        _("offer to book the next appointment when charging one"), default=True, db_default=True
     )
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
     updated_by = models.CharField(
