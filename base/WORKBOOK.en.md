@@ -2889,7 +2889,7 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:54301b93236d -->
+<!-- from WORKBOOK.md sha256:0fe12cf1392e -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
@@ -2911,13 +2911,13 @@ Steps:
      "Action" (the ones on the record, each once and without figures), "When" (a day or a few days in a row), "With"
      and "State".
   5. **Download**, on the table's toolbar, brings down in Excel, PDF or CSV every action the search and the filters
-     keep, from every page (BASE-F138); the CSV is the record's own, with the same columns in their language.
+     keep, from every page, like any list; the CSV is the record's own, with the same columns in their language.
 In: the record of approvals.
 Out: nothing; it is read only (the exported file changes nothing). It updates by itself with each approval and each
 action.
 If it fails: "Could not load the record of approvals." with "Retry"; with none, "There is no action of this kind in this
-business yet." (and the downloaded file brings its header alone). If it cannot be downloaded, it says so as BASE-F138
-does and nothing is downloaded.
+business yet." (and the downloaded file brings its header alone). If it cannot be downloaded, "The list could not be
+downloaded." and nothing is downloaded.
 Involved: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (inside the app)
 
 ### BASE-F86 Create an API key and copy its token
