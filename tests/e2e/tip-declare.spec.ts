@@ -2,7 +2,8 @@
 // pays her part of it another way. In Tips → My tips she sees what was paid to her and what is still owed to her, and
 // before clocking out she declares the cash she received in hand, then declares again to correct it from a phone, where
 // «Declare shift tips» is a row of the bar's «⋮» with its «+» and its words (it was a «+» alone there): the last one
-// counts. In Tips → Report → «To pay» the owner sees her line with what was paid and what is pending, and exports it.
+// counts. In Tips → Report → «To pay» the owner sees her line with what was paid and what is pending, and downloads it
+// with the table's «Download».
 // Each screen seen at a phone, an Android tablet and a desk. What this file makes is deleted after it, and the drawer
 // and the apps it changed go back as they were.
 import { readFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { downloadFrom } from './list-tools-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -83,7 +85,7 @@ test('TIP-F14, TIP-F07: the employee sees what is paid and owed to her, and decl
   });
 });
 
-test('TIP-F13: in the report «To pay» the owner sees what was paid to each one and what is pending, and exports it', async ({ page }) => {
+test('TIP-F13: in the report «To pay» the owner sees what was paid to each one and what is pending, and downloads it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/tip/report');
   await saveSessionForTheSweep(page.context());
@@ -96,9 +98,7 @@ test('TIP-F13: in the report «To pay» the owner sees what was paid to each one
   await expect(report.locator('[data-testid=tip-report-due-pending]')).toBeVisible();
   await capturedAtEachSize(page, 'tip-report-due', 'tip-report-row');
 
-  const download = page.waitForEvent('download');
-  await report.locator('[data-testid=tip-report-export]').click();
-  const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^tips-due-\d{4}-\d{2}-\d{2}\.csv$/);
+  const file = await downloadFrom(page, 'tip-report', 'csv');
+  expect(file.suggestedFilename()).toMatch(/^(Report|Informe)-\d{4}-\d{2}-\d{2}\.csv$/);
   expect(readFileSync(await file.path(), 'utf8')).toContain(`${served.bea.full_name},1.00,2.00`);
 });

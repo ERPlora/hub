@@ -24,7 +24,7 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 8. CASH_REGISTER-F06 — el cajón, por billetes y monedas.
 9. CASH_REGISTER-F07 — el empleado cuenta a ciegas.
 10. CASH_REGISTER-F18 — las propinas del día, aparte, en la sesión y en la ventana del cierre.
-11. TIP-F13 — el responsable ve las propinas del día por persona y por turno, y en «Por pagar» lo pagado y lo pendiente de cada uno, y las exporta en CSV.
+11. TIP-F13 — el responsable ve las propinas del día por persona y por turno, y en «Por pagar» lo pagado y lo pendiente de cada uno, y las descarga en Excel con «Descargar» de la tabla.
 12. TIP-F08, TIP-F09 — el responsable crea el «Bote de sala» (camarero 1 punto, cocina 0,5, por horas fichadas) con un reparto del 2 % de las ventas del camarero a cocina; cambia sus puntos y borra una regla de prueba.
 13. TIP-F10, TIP-F11 — la vista previa del reparto de hoy: lo que aporta, recibe y le queda a cada uno; con jornadas aún abiertas no ofrece «Aprobar» y dice por qué; ayer, sin propinas, lo dice.
 14. CASH_REGISTER-F09 — se cierra con 5,00 € de menos.

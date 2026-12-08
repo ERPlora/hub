@@ -156,13 +156,14 @@ Arriba, «Reglas» y «Vista previa».
 ### Informe
 Las propinas de un periodo, por persona o por turno fichado, con lo cobrado con tarjeta, en efectivo y de otras formas.
 En «Por pagar» ves lo que se le debe a cada persona y se lo pagas con «Pagar», en efectivo de la caja o por otra vía.
-«Exportar» baja en CSV lo que se ve.
+«Descargar» baja lo que se ve en Excel, PDF o CSV y, con Informes activa, «Analizar» lo abre en un informe.
 
 #### Detalle
 El periodo («Hoy», «7 días», «30 días») y la vista, «Por persona», «Por turno» o «Por pagar» (TIP-F13). Arriba, las
 cifras del periodo: «Total», «Con tarjeta», «En efectivo» y «Otras formas», con cuántas propinas son. Debajo, una línea
 por persona (o por jornada fichada) con «Propinas», «Con tarjeta», «En efectivo», «Otras formas» y «Total» (en el
-teléfono, la persona, sus propinas y el total; lo demás, al abrir la fila), y «Exportar», que baja en CSV lo que se ve. «Por pagar» no va por periodo: arriba, «Pendiente de pagar», lo
+teléfono, la persona, sus propinas y el total; lo demás, al abrir la fila), y en la barra de la tabla «Descargar» (Excel, PDF
+o CSV) y, con Informes activa, «Analizar», los dos con lo que se ve. «Por pagar» no va por periodo: arriba, «Pendiente de pagar», lo
 que se debe al equipo a día de hoy, y debajo una línea por persona con «Pagado» y «Pendiente» y, si le queda algo por
 pagar, «Pagar» (TIP-F12). Vacío: «No hay propinas en este periodo.» (en «Por pagar», «No hay propinas por pagar.»);
 cargando: «Cargando el informe…».
@@ -494,14 +495,15 @@ Pasos:
 5. «Por pagar», lo que se debe al equipo a día de hoy, sin periodo: arriba, «Pendiente de pagar», y una línea por
    persona con lo que se le ha pagado y lo que queda por pagarle, y «Pagar» si le queda algo. Lo pendiente sale
    negativo si declaró más de lo que le tocaba, y «Pendiente de pagar» no lo resta.
-6. «Exportar» baja en CSV las líneas que se ven, con los importes como números.
+6. **Descargar**, en la barra de la tabla, baja en Excel, PDF o CSV las líneas de la vista que se ve, con los importes
+   como cifras (BASE-F138); con Informes activa, **Analizar** las abre en un informe nuevo (REPORTS-F09).
 Entra: las propinas, las jornadas fichadas y lo pendiente de pagar (TIP-F12).
 Sale: nada; enseña. Una propina anotada, ajustada o anulada, una jornada fichada o corregida, un día aprobado o reabierto,
 una regla del reparto o un pago cambian el informe solos.
 Si falla: el error de carga con «Reintentar». «Por turno» con Control horario apagado dice «Control horario no está
 activo» en lugar de las líneas, con las cifras del periodo arriba. Sin permiso para gestionar las propinas, «No tienes
 permiso».
-Implicados: ATTENDANCE-F01, TIP-F12
+Implicados: ATTENDANCE-F01, TIP-F12, BASE-F138, REPORTS-F09
 
 ### TIP-F14 Ver mis propinas
 Estado: hecho

@@ -1,6 +1,7 @@
 // flow: TIP-F13, TIP-F14 — the employee clocks in and serves a check that leaves a tip by card and one in cash, and
 // the bar's jar goes to the pool. On Tips → Report the owner sees the day by person (the employee's line and the
-// unassigned pool's) and by shift (her working day, and the pool outside every day), and exports it as CSV. The
+// unassigned pool's) and by shift (her working day, and the pool outside every day), and downloads it as CSV with the
+// table's «Download». The
 // employee opens Tips → My tips and sees only hers, today's and this week's, with nothing of managing the tips. Both
 // screens seen at a phone, an Android tablet and a desk. What this file makes is deleted after it, and the drawer and
 // the apps it changed go back as they were.
@@ -9,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { downloadFrom } from './list-tools-helpers';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -49,7 +51,7 @@ test.afterAll(async ({ browser }) => {
   await servedCheckGone(browser, served);
 });
 
-test('TIP-F13: the owner sees the day’s tips by person and by shift, and exports them', async ({ page }) => {
+test('TIP-F13: the owner sees the day’s tips by person and by shift, and downloads them', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/tip/report');
   const report = shown(page);
@@ -70,10 +72,8 @@ test('TIP-F13: the owner sees the day’s tips by person and by shift, and expor
   await expect(report.locator('[data-testid=tip-report-row]', { hasText: /Outside a clocked working day|Fuera de una jornada fichada/ }).first()).toBeVisible();
   await capturedAtEachSize(page, 'tip-report-shift', 'tip-report-row');
 
-  const download = page.waitForEvent('download');
-  await report.locator('[data-testid=tip-report-export]').click();
-  const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^tips-by-shift-\d{4}-\d{2}-\d{2}\.csv$/);
+  const file = await downloadFrom(page, 'tip-report', 'csv');
+  expect(file.suggestedFilename()).toMatch(/^(Report|Informe)-\d{4}-\d{2}-\d{2}\.csv$/);
   const csv = readFileSync(await file.path(), 'utf8');
   expect(csv).toContain(bea.full_name);
   expect(csv).toMatch(/3\.00,1\.50,0\.00,4\.50/);
@@ -84,7 +84,7 @@ test('TIP-F14: the employee sees only her own tips of today and of the week, wit
     const mine = shown(page);
     await expect(mine.locator('[data-testid=tip-mine-day-total]')).toContainText(/4[.,]50/);
     await expect(mine.locator('[data-testid=tip-mine-week-total]')).toContainText(/4[.,]50/);
-    for (const managing of ['tip-list-add', 'tip-report-export', 'tab-tips', 'tab-report', 'tab-settings']) {
+    for (const managing of ['tip-list-add', 'tip-report-download', 'tab-tips', 'tab-report', 'tab-settings']) {
       await expect(page.locator(`[data-testid=${managing}]`), managing).toHaveCount(0);
     }
     expect((await api(page.context(), A, 'GET', '/tip/report')).status).toBe(403);

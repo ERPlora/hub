@@ -154,17 +154,18 @@ At the top, "Rules" and "Preview".
   say so. What the server refuses on pressing shows in the same strip.
 
 ### Report
-<!-- from WORKBOOK.md sha256:df64dd0d89da -->
+<!-- from WORKBOOK.md sha256:29f3355a00c1 -->
 The tips of a period, by person or by clocked shift, with what was taken by card, in cash and in other ways. In "To
 pay" you see what is owed to each person and pay it with "Pay", in cash from the cash register or another way.
-"Export" downloads what is shown as CSV.
+"Download" takes what is shown in Excel, PDF or CSV and, with Reports on, "Analyze" opens it in a report.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1f84b75628df -->
+<!-- from WORKBOOK.md sha256:971fcf05759c -->
 The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13). At the top,
 the period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
 person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total" (on a phone, the
-person, their tips and the total; the rest, when the row opens), and "Export", which downloads what is shown as CSV. "To pay" does not go by period: at the top, "Pending
+person, their tips and the total; the rest, when the row opens), and on the table's toolbar "Download" (Excel, PDF or
+CSV) and, with Reports on, "Analyze", both with what is shown. "To pay" does not go by period: at the top, "Pending
 payout", what is owed to the team as of today, and below one line per person with "Paid" and "Pending" and, if
 something is left to pay them, "Pay" (TIP-F12). Empty: "No tips in this period." (in "To pay", "No tips to pay.");
 loading: "Loading the report…".
@@ -505,7 +506,7 @@ window, which stays open. With nothing pending, the line does not offer "Pay".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
-<!-- from WORKBOOK.md sha256:ed994b919206 -->
+<!-- from WORKBOOK.md sha256:cd4b62501610 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -523,14 +524,15 @@ Steps:
 5. "To pay", what is owed to the team as of today, with no period: at the top, "Pending payout", and one line per
    person with what was paid to them and what is left to pay them, and "Pay" if something is left. The
    pending amount is negative if they declared more than was theirs, and "Pending payout" does not subtract it.
-6. "Export" downloads the lines shown as CSV, with the amounts as numbers.
+6. **Download**, on the table's toolbar, takes the lines of the view shown in Excel, PDF or CSV, with the amounts as
+   figures (BASE-F138); with Reports on, **Analyze** opens them in a new report (REPORTS-F09).
 In: the tips, the clocked working days and what is pending payout (TIP-F12).
 Out: nothing; it shows. A tip recorded, adjusted or voided, a working day clocked or corrected, a day approved or
 reopened, a distribution rule or a payout change the report by themselves.
 If it fails: the loading error with "Retry". "By shift" with Time clock off says "Time clock is not active" instead
 of the lines, with the period's figures at the top. Without permission to manage tips, "You do not have
 permission".
-Involved: ATTENDANCE-F01, TIP-F12
+Involved: ATTENDANCE-F01, TIP-F12, BASE-F138, REPORTS-F09
 
 ### TIP-F14 See my tips
 <!-- from WORKBOOK.md sha256:7ec3d4b49fe1 -->
