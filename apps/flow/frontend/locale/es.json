@@ -2987,6 +2987,8 @@
       "start_date_label": "Fecha de inicio, en texto",
       "start_time_label": "Hora de inicio, en texto",
       "date_label": "Fecha, en texto",
+      "status_label": "Estado, en texto",
+      "source_label": "Origen, en texto",
       "time_label": "Hora, en texto",
       "previous_staff_id": "Profesional anterior",
       "on_behalf_of": "En nombre del cliente",
