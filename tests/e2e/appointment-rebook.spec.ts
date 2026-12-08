@@ -10,7 +10,7 @@ import { api } from './hub-api';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { aMonday, bookFor, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { spanishMobile } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { chargeByCard } from './sale-charge-helpers';
@@ -51,12 +51,7 @@ test.afterAll(() => {
 
 /** One of the customer's appointments for the cut, at `time`, charged from its row on the agenda by card. */
 async function chargedAppointment(context: BrowserContext, page: Page, time: string): Promise<void> {
-  const booked = await post<{ id: string }>(context, '/appointment/appointments', {
-    customer_id: who.customer.id,
-    services: [{ service_id: who.service.id }],
-    staff_id: who.member.id,
-    start: `${DAY}T${time}`,
-  });
+  const booked = await bookFor(context, who, `${DAY}T${time}`);
   await pickDay(page, shown(page).locator('[data-testid=appointment-toolbar-calendar]'), DAY);
   await rowAction(page, 'appointment-list', booked.id, 'charge');
   await page.waitForURL(/\/sale\/pos/);
