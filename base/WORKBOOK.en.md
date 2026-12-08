@@ -2304,7 +2304,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:5963f19589ff -->
+<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2314,7 +2314,9 @@ Steps:
   2. A row per device, the last used first: the name the business gave it (or "Unnamed device" and what it is, for
      example Chrome · Android), "The one you are using" on the current one, the mode ("Asks for a PIN" or "Stays open"),
      "In use right now" or "Last used Nov 24, 2026, 10:30 AM", "Its session stays open until Nov 24, 2026, 10:00 PM" and
-     "Last entered: Ana". Never its identifier.
+     "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
+     record, else their account's and, without any, what goes before the @ of their email; also when they named
+     themselves after entering. Never its identifier.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.
