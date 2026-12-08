@@ -4,18 +4,13 @@
 // flow: APPOINTMENT-F29
 import { expect, type Page, test } from '@playwright/test';
 
-import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { aMonday, bookACut, cleanSalonAndCards, openForACut, REVIEW_SIZES } from './appointment-helpers';
 import { capture } from './captures';
 import { shown } from './page-on-view';
 import { ownerPage, VIEWPORTS } from './service-helpers';
 
 const TAG = 'E2E Zoom';
 const DAY = aMonday(3);
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-];
 
 let booked!: { id: string };
 
@@ -83,7 +78,7 @@ test('APPOINTMENT-F29 — zooming keeps the hour at the top, stops at each end a
   }
 });
 
-for (const size of SIZES) {
+for (const size of REVIEW_SIZES) {
   test(`APPOINTMENT-F29 — the zoomed agenda and its buttons fit at ${size.label}`, async ({ browser }) => {
     const { context, page } = await ownerPage(browser, '/appointment/agenda', { width: size.width, height: size.height });
     try {

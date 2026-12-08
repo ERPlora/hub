@@ -6,6 +6,13 @@ import { psql } from './psql';
 import { cardDeletes } from './customer-helpers';
 import { post } from './service-helpers';
 
+/** The three sizes a screen of the agenda is looked at in: a desktop, a tablet and a low phone. */
+export const REVIEW_SIZES = [
+  { label: '1440x900', width: 1440, height: 900 },
+  { label: '820x1180', width: 820, height: 1180 },
+  { label: '375x667', width: 375, height: 667 },
+] as const;
+
 /** A Monday five weeks ahead, and `weeks` more (inside the 90 days of advance and past any notice), as `YYYY-MM-DD`. */
 export function aMonday(weeks = 0): string {
   const day = new Date();

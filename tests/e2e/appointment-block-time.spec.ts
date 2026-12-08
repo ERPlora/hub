@@ -1,13 +1,14 @@
 // Blocking time from the agenda (APPOINTMENT-F16), in Chrome against hub `a`: the owner taps a free slot of a
 // professional, chooses «Block this slot», makes it a lunch every day for a week and sees it painted on each of those
-// days; opens one of them and changes it alone; removes it from that day on and sees the days before keep theirs.
+// days; opens one of them and changes it alone; removes it from that day on and sees the days before keep theirs. A
+// whole day closed three days running, renamed from its second day on, keeps exactly its days.
 // flow: APPOINTMENT-F16
 import { expect, type Page, test } from '@playwright/test';
 
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { aMonday, cleanSalonAndCards, openForACut, REVIEW_SIZES } from './appointment-helpers';
 import { capture } from './captures';
 import { pickDay } from './date-time-fields';
-import { shown, THREE_SIZES } from './page-on-view';
+import { shown } from './page-on-view';
 import { saveSessionForTheSweep } from './login';
 import { ownerPage, VIEWPORTS } from './service-helpers';
 
@@ -102,8 +103,44 @@ test('APPOINTMENT-F16 — a lunch blocked from a free slot, every day for a week
   }
 });
 
-for (const size of THREE_SIZES) {
-  const at = `${size.width}x${size.height}`;
+test('APPOINTMENT-F16 — a whole day closed three days running, renamed from its second day on, keeps its days', async ({
+  browser,
+}) => {
+  const { context, page } = await ownerPage(browser, '/appointment/agenda', VIEWPORTS.tablet);
+  const first = plusDays(DAY, 7);
+  try {
+    await openTheGrid(page, first);
+    await shown(page).locator('[data-testid=appointment-agenda-block]').click();
+    await expect(dialog(page)).toBeVisible();
+    await page.locator('[data-testid=appointment-block-title] input').fill(`${TAG} Closed`);
+    await page.locator('[data-testid=appointment-block-all-day]').click();
+    await choose(page, 'appointment-block-repeats', 'Every day');
+    await pickDay(page, page.locator('[data-testid=appointment-block-until]'), plusDays(first, 2));
+    await page.locator('[data-testid=appointment-block-submit]').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(paintedIn(page)).toHaveText(`${TAG} Closed`);
+
+    await openTheGrid(page, plusDays(first, 1));
+    await paintedIn(page).click();
+    await expect(dialog(page)).toBeVisible();
+    await page.locator('[data-testid=appointment-block-title] input').fill(`${TAG} Shut`);
+    await page.locator('[data-testid=appointment-block-submit]').click();
+    await page.locator('[data-testid=appointment-block-scope-following]').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(paintedIn(page)).toHaveText(`${TAG} Shut`);
+    await openTheGrid(page, plusDays(first, 2));
+    await expect(paintedIn(page)).toHaveText(`${TAG} Shut`);
+    await openTheGrid(page, first);
+    await expect(paintedIn(page)).toHaveText(`${TAG} Closed`);
+    await openTheGrid(page, plusDays(first, 3));
+    await expect(paintedIn(page)).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+for (const size of REVIEW_SIZES) {
+  const at = size.label;
   test(`APPOINTMENT-F16 — the slot's choice and the dialog fit at ${at}`, async ({ browser }) => {
     const { context, page } = await ownerPage(browser, '/appointment/agenda', { width: size.width, height: size.height });
     try {
