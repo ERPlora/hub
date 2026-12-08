@@ -10,8 +10,8 @@ import { describe, expect, it } from 'vitest';
 
 import { E2E_DIR, ownAnimationWaits, read } from './e2e-sources';
 
-/** The fixed sleeps a Sales file keeps on purpose, by file: the dictation's recording time before «Stop» waits for no animation. */
-const SLEEPS: Record<string, number> = { 'sale-speak.spec.ts': 1 };
+/** The fixed sleeps a Sales file keeps on purpose, by file: none today. */
+const SLEEPS: Record<string, number> = {};
 
 /** The Sales specs and their helpers (`sale-*.ts`), not Vitest's own tests. */
 const saleFiles = (): string[] => readdirSync(E2E_DIR).filter((name) => /^sale-.*\.ts$/.test(name) && !name.endsWith('.test.ts'));

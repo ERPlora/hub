@@ -9,8 +9,9 @@ import { business, click, flush, type MountOptions, mountInvoice, OWNER, page } 
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES } from '../__tests__/template';
 import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
+import SheetLineRow from '../components/SheetLineRow.vue';
 import { plain } from '../lib/format';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteLineOut, QuoteOut } from '../operations/quotes';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/page-tools')).componentsCatchingPageTools(importOriginal));
@@ -18,6 +19,14 @@ vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
 const CREATE = '/api/invoice/quotes';
+const UPDATE = '/api/invoice/quotes/update';
+
+const row = (position: number, kind: QuoteLineOut['kind'], description: string): QuoteLineOut =>
+  kind === 'item'
+    ? { ...QUOTE.lines[0], position, description, quantity: '2.000', unit_price: '10000.00', base_amount: 20000, tax_amount: 4200, total_amount: 24200 }
+    : { ...QUOTE.lines[0], position, kind, description, quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0 };
+/** A saved draft with the section «Painting» and its walls, then the section «Upkeep», empty. */
+const SECTIONS: QuoteOut = { ...QUOTE, status: 'draft', customer_id: null, lines: [row(1, 'section', 'Painting'), row(2, 'item', 'Walls'), row(3, 'section', 'Upkeep')] };
 
 beforeEach(forgetPageTools);
 
@@ -89,6 +98,29 @@ describe('QuoteSheetPage and the assistant', () => {
     await flush();
     expect(s.sent().find((sent) => sent.path === CREATE)?.body).toMatchObject({ customer_id: 'c1', customer_name: 'Bodas Mar SL', customer_contact: 'Marta Ríos' });
     expect(s.sent().filter((sent) => sent.method !== 'GET').map((sent) => sent.path)).toEqual([CREATE]);
+  });
+
+  it('rows proposed for a section still wait in it after «Save», though rows were moved before saving', async () => {
+    const s = await setup('q1', { quote: SECTIONS });
+    const raiseUpkeep = async () => {
+      s.wrapper.findAllComponents(SheetLineRow).find((painted) => painted.props('line').description === 'Upkeep')?.vm.$emit('act', 'up');
+      await flush();
+    };
+    await raiseUpkeep();
+    await raiseUpkeep();
+    proposeOnPage({ rows: [{ description: 'Paint', price: 45 }], section: 'Painting' });
+    const saved = { ...SECTIONS, lines: [row(1, 'section', 'Upkeep'), row(2, 'section', 'Painting'), row(3, 'item', 'Walls')] };
+    s.answerBy({ [UPDATE]: [200, saved] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    await s.result('invoice.quote.get', saved, {}, 2);
+    await flush();
+    await click(s.find('sheet-proposal-1-accept').element);
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    const sent = s.sent().filter((call) => call.path === UPDATE);
+    const lines = (sent.at(-1)?.body as { lines: { description: string }[] }).lines;
+    expect([sent.length, ...lines.map((line) => line.description)]).toEqual([2, 'Upkeep', 'Painting', 'Walls', 'Paint']);
   });
 
   it('its payment terms are the business’s, as «+» fills them', async () => {

@@ -139,12 +139,13 @@ test('a manager sees who is in, corrects a day with its reason, reads its histor
     await expect(view.locator('[data-testid=attendance-presence-row]', { hasText: `${TAG}Boss Clock` })).toBeVisible();
     const days = await api<Page<Day>>(owner.context, A, 'GET', `/attendance/records?member_id=${bea}&limit=5`);
     const day = days.data.rows[0];
-    const row = view.locator(`[data-testid=attendance-records-row-${day.id}-correct]`);
-    await expect(row).toBeVisible();
+    await expect(view.locator(`[data-testid=attendance-records-row][data-id="${day.id}"]`)).toBeVisible();
+    // A manager may correct it: its button, or an entry of the row's «⋮» where the table folds the row's actions.
+    expect(await offersRowAction(page, 'attendance-records', day.id, 'correct')).toBe(true);
     await page.screenshot({ path: shot('attendance-records-manager') });
 
     // Correct: ten minutes earlier on the business clock, with its reason.
-    await row.click();
+    await rowAction(page, 'attendance-records', day.id, 'correct');
     const dialog = page.locator('ion-modal[data-testid=attendance-correct]');
     await expect(dialog).toBeVisible();
     const earlier = new Intl.DateTimeFormat('sv-SE', {

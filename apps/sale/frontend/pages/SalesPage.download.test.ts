@@ -1,0 +1,48 @@
+// The sales' list hands its table the query it reads with (BASE-F138, REPORTS-F09): the table's «Download» and the
+// pieces of its toolbar («Analyze») read the whole list of the period with the search, the filters and the order it
+// has set, never the page on screen.
+import type { DataTableColumn, DataTableLookupFilter } from '@erplora/ui/components';
+import { describe, expect, it } from 'vitest';
+
+import { MANAGER } from '../__tests__/mount-sale';
+import { filterFromSecondPage, fixedClockEachTest, setup, TODAY } from '../__tests__/sales-page';
+import { flush } from '../../../../base/frontend/__tests__/mount-base';
+
+fixedClockEachTest();
+
+describe('SalesPage: the query of the list', () => {
+  it('is the sales of the period with the search, the filters and the order the list has set, never its page', async () => {
+    const s = await setup({ session: MANAGER });
+    await filterFromSecondPage(s);
+    s.table().vm.$emit('update:search', ' 0007 ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'sale.sale.list',
+      params: {
+        status: 'voided',
+        payment_method_name: 'Cash',
+        total_min: 1000,
+        total_max: 1250,
+        ...TODAY,
+        search: '0007',
+        sort: 'created_at',
+        dir: 'desc',
+      },
+    });
+  });
+
+  it('a range of dates of the filters replaces the period', async () => {
+    const s = await setup({ session: MANAGER });
+    await s.filter({ date_from: '2026-10-01', date_to: '2026-10-07' });
+    expect(s.prop<{ params: Record<string, unknown> }>('listQuery').params).toMatchObject({ date_from: '2026-10-01', date_to: '2026-10-07' });
+  });
+
+  it('names the payment it is filtered by with the method’s name, for the heading of a download and of a report', async () => {
+    const s = await setup({ session: MANAGER });
+    s.net.onApi(() => Response.json({ rows: [{ name: 'Cash', display_name: 'Efectivo' }], total: 1, limit: 20, offset: 0 }));
+    const payment = () => s.prop<DataTableColumn[]>('columns').find((column) => column.key === 'payment_method_name');
+    await (payment()?.filter as DataTableLookupFilter).load('efe');
+    await s.filter({ payment_method_name: 'Cash' });
+    expect((payment()?.filter as DataTableLookupFilter).selected).toEqual({ value: 'Cash', label: 'Efectivo' });
+  });
+});

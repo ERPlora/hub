@@ -10,8 +10,8 @@ import pytest
 from ninja import Schema
 
 from apps.inventory import schemas
-from apps.inventory.schemas.categories import CategoryIn, CategoryListIn, CategoryPatchIn
-from apps.inventory.schemas.fields import CategoryRefIn, Page, PageIn, ProductRefIn
+from apps.inventory.schemas.categories import CategoryIn, CategoryListIn, CategoryPatchIn, CategoryReorderIn
+from apps.inventory.schemas.fields import MAX_CATEGORIES, CategoryRefIn, Page, PageIn, ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ProductImportIn
 from apps.inventory.schemas.movements import MovementListIn
 from apps.inventory.schemas.product_categories import ProductCategoryIn, ProductCategoryListIn
@@ -365,6 +365,14 @@ def test_a_product_is_named_by_its_id_or_by_its_sku_or_name():
 def test_a_category_is_named_by_its_id_or_by_its_name_or_slug():
     assert CategoryRefIn(category="Drinks").category == "Drinks"
     assert invalid_fields(CategoryRefIn) == {""}
+
+
+def test_a_reorder_lists_the_whole_strip_bounded():
+    """One category at least, MAX_CATEGORIES at most (INVENTORY-F37): an empty strip or one past the bound is refused."""
+    assert CategoryReorderIn(categories=[{"id": str(ID)}]).categories[0].id == ID
+    assert invalid_fields(CategoryReorderIn, categories=[]) == {"categories"}
+    too_many = [{"id": str(uuid.uuid7())} for _ in range(MAX_CATEGORIES + 1)]
+    assert invalid_fields(CategoryReorderIn, categories=too_many) == {"categories"}
 
 
 def test_every_door_that_takes_a_product_also_takes_its_sku_or_name():

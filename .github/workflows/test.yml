@@ -48,7 +48,7 @@ jobs:
         id: affected
         env:
           AFFECTED_BASE: ${{ inputs.affected-base }}
-        run: python3 scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 3 >> "$GITHUB_OUTPUT"
+        run: python3 scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 4 >> "$GITHUB_OUTPUT"
 
   # pytest in shards (hub#1185): the suite grows every day and GitHub's runners take from 18 to 29 min over the same
   # commit, so a single job of 30 minutes was cut without a failing test, PRs and main's deploy with it. Each job of

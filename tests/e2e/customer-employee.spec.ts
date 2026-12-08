@@ -15,13 +15,13 @@ import { cleanUp, customersReady, e2eName, idFromUrl, inputOf, rowNamed, searchL
 
 test.afterAll(() => cleanUp());
 
-test('the employee sees and creates customers but neither exports nor deletes', async ({ browser }) => {
+test('the employee sees, creates, imports and downloads customers but does not delete', async ({ browser }) => {
   const { context, page } = await hostPage(browser, A, { next: '/customer/customers', credentials: EMPLOYEE });
   try {
     await customersReady(page);
     await expect(shown(page).locator('[data-testid=customer-list-add]')).toBeVisible();
-    await expect(shown(page).locator('[data-testid=customer-import]')).toBeVisible();
-    await expect(shown(page).locator('[data-testid=customer-export]')).toHaveCount(0);
+    await expect(shown(page).locator('[data-testid=customer-list-import]:visible, [data-testid=customer-list-list-actions]:visible').first()).toBeVisible();
+    await expect(shown(page).locator('[data-testid=customer-list-download]:visible, [data-testid=customer-list-list-actions]:visible').first()).toBeVisible();
 
     // Creates one.
     const name = e2eName('By employee');

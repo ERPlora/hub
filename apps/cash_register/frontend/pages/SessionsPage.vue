@@ -37,8 +37,6 @@ import { amountFilterErrors, formatMoney, formatSignedMoney, useBusinessMoney } 
 import { AMOUNT_FILTERS, AMOUNT_RANGES, filterParams, filtersInUse, SESSION_STATUSES, SIGNED } from '../lib/sessionFilters';
 import type { CountType } from '../operations/fields';
 import type { SessionRow } from '../operations/sessions';
-import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
-import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('cash_register');
@@ -95,8 +93,6 @@ const money = (cents: number | null): string => formatMoney(cents, locale.value,
 /** An amount column's filter: from–to, typed in the business's money (`AMOUNT_RANGES`). */
 const amountFilter = (range: keyof typeof AMOUNT_RANGES) => ({ type: 'range' as const, amount: true, keys: AMOUNT_RANGES[range] });
 
-/** «Analyze»: the list shows every session, so the report's period is the whole time. */
-const SESSION_DAYS = ['opened_from', 'opened_to'] as const;
 const columns = computed<DataTableColumn<SessionRow>[]>(() => [
   { key: 'number', label: t('cash_register.sessions.columns.number'), sortable: true, filter: { type: 'text', maxlength: 24 } },
   { key: 'opened_at', label: t('cash_register.sessions.columns.openedAt'), sortable: true, priority: 3, minWidth: '11rem', format: (_, row) => formatDateTime(row.opened_at, locale.value) },
@@ -264,6 +260,7 @@ function onCounted(count: { type: CountType; total: number }): void {
       testid="cash-register-sessions"
       fill
       server-side
+      :list-query="{ operation: 'cash_register.session.list', params: table.query.value }"
       searchable
       :filter-errors="filterErrors"
       row-clickable
@@ -289,15 +286,6 @@ function onCounted(count: { type: CountType; total: number }): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #toolbar>
-        <AnalyzeButton
-          source="cash_sessions"
-          :params="table.query.value"
-          :dates="SESSION_DAYS"
-          :shown="filterTexts(columns, filters, { locale, t })"
-          testid="cash-register-sessions-analyze"
-        />
-      </template>
       <template #empty>
         <EmptyState
           data-testid="cash-register-sessions-empty"

@@ -106,6 +106,27 @@ def test_the_categories_of_a_product_are_said_by_their_names_in_their_order(writ
 
 
 @HUB_DB
+@pytest.mark.parametrize(("language", "label"), [("en", "Display order"), ("es", "Orden")])
+def test_the_reorder_says_the_whole_strip_by_name_in_the_new_order(language, label):
+    """«Orden: Vinos, Bebidas» (INVENTORY-F37): every category by its name, in the order sent, said in words
+    (``named``) — never a list of ids nor «1 item». The English title is «Display order»: «Order» alone is another
+    app's «Pedido»."""
+    drinks, wines = make_category(), make_category("Vinos", "wine-cellar")
+    arguments = {"categories": [{"id": str(wines.id)}, {"id": str(drinks.id)}]}
+    field = fields_of("inventory.category.reorder", arguments, language)["categories"]
+    assert (field["label"], field["value"], field.get("named")) == (label, ["Vinos", "Bebidas"], True)
+
+
+@HUB_DB
+def test_the_reorder_says_a_category_named_by_its_name_too():
+    """The assistant may name each category by its name instead of its id; the card still says them by name."""
+    make_category(), make_category("Vinos", "wine-cellar")
+    arguments = {"categories": [{"category": "Vinos"}, {"category": "Bebidas"}]}
+    field = fields_of("inventory.category.reorder", arguments)["categories"]
+    assert (field["value"], field.get("named")) == (["Vinos", "Bebidas"], True)
+
+
+@HUB_DB
 def test_a_receipt_says_each_product_it_receives_beside_its_quantity():
     wine, water = make_product(), make_product("Agua mineral", "AG-50", "8410000000024")
     items = [{"product_id": str(wine.id), "qty": "6"}, {"product_id": str(water.id), "qty": "2"}]

@@ -1,4 +1,5 @@
 // What Django embeds in the page (`base/spa.py`): its JSON blocks, and the shape of `hub-home`.
+import type { DeclaredTableTool } from './table-tools';
 /** A `<script type="application/json">` block Django embedded (`base/spa.py`); none when missing or broken. */
 export function readJsonBlock<T>(id: string, doc: Document = document): T | undefined {
   const text = doc.getElementById(id)?.textContent;
@@ -24,8 +25,8 @@ export interface HubHome {
   manage_url?: string;
   /** ERPlora's own business, which has no plan to offer nor to ask for. */
   platform?: boolean;
-  /** Whether erplora.com reads the assistant's answers aloud in its voices (`ASSISTANT_SERVER_VOICE`). */
-  server_voice?: boolean;
   /** erplora.com's door to the ERPlora app of each system it publishes (hub#683; `lib/app-downloads.ts`). */
   app_downloads?: Record<string, string>;
+  /** The pieces the apps put on the toolbar of every list (`base/table_tools.py`; `lib/table-tools.ts`). */
+  table_tools?: DeclaredTableTool[];
 }

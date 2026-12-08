@@ -1,5 +1,5 @@
 // The product import (WORKBOOK INVENTORY-F09), with the server as the authority on every row:
-//   1. `start`: the file is read, each column gets its field guessed (`setMapping` corrects it) and
+//   1. `start`: the file (a CSV or an Excel, `readTableFile`) is read, each column gets its field guessed (`setMapping` corrects it) and
 //      the whole file is rehearsed on the server (`dry_run`) before anything is created. The tax
 //      category is decided in step 2, so the rehearsal checks the rest of each row with a category
 //      Taxes has;
@@ -15,11 +15,11 @@
 import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref, shallowRef } from 'vue';
 
-import { type CsvTable, parseCsv } from '../lib/csv';
 import { guessMapping, mapRow, PRODUCT_IMPORT_ALIASES, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
 import { addReport, chunk, emptyReport, type FailedRow, failRows, type ImportReport } from '../lib/import-report';
 import type { ProductImportRowIn } from '../operations/imports';
 import { useT } from './useT';
+import { type FileTable, readTableFile } from '../../../../base/frontend/lib/table-file';
 
 export type ImportPhase = 'idle' | 'preview' | 'tax' | 'running' | 'done';
 
@@ -51,7 +51,7 @@ export function useProductImport() {
   const { t } = useT();
 
   const phase = ref<ImportPhase>('idle');
-  const table = shallowRef<CsvTable | null>(null);
+  const table = shallowRef<FileTable | null>(null);
   const mapping = ref<(ProductImportField | '')[]>([]);
   const rehearsal = ref<Rehearsal>({ status: 'idle', report: null, error: '' });
   const unresolved = ref<UnresolvedText[]>([]);
@@ -164,11 +164,17 @@ export function useProductImport() {
     keys = new Map();
   }
 
-  async function start(text: string): Promise<void> {
+  async function start(file: File): Promise<void> {
     reset();
     error.value = '';
     report.value = null;
-    const parsed = parseCsv(text);
+    let parsed: FileTable;
+    try {
+      parsed = await readTableFile(file);
+    } catch {
+      error.value = t('inventory.import.readError');
+      return;
+    }
     if (parsed.rows.length === 0) {
       error.value = t('inventory.import.emptyFile');
       return;

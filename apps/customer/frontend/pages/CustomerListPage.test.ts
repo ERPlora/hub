@@ -11,7 +11,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPTY, LIST, PAGE, setup } from '../__tests__/customer-list';
 import { business, BYE, errorFrame, flush, subId } from '../__tests__/mount-customer';
-import CustomerExportButton from '../components/CustomerExportButton.vue';
 import CustomerStats from '../components/CustomerStats.vue';
 import source from './CustomerListPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
@@ -179,17 +178,14 @@ describe('CustomerListPage: the screen', () => {
     ]);
   });
 
-  it('«Export CSV» exports with the search and the filters in use', async () => {
+  it('hands its table the customers with the search, the filters and the order in use, for «Download» and «Analyze»', async () => {
     const s = await setup();
     await s.show(PAGE);
     await s.search('ana');
     await s.filter({ is_active: 'true', spent_to: '20' });
-    expect(s.wrapper.findComponent(CustomerExportButton).props('filters')).toEqual({
-      search: 'ana',
-      is_active: true,
-      spent_max: 2000,
-      sort: 'name',
-      descending: false,
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'customer.customer.list',
+      params: { search: 'ana', is_active: true, spent_max: 2000, sort: 'name', descending: false },
     });
   });
 

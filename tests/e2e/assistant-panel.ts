@@ -57,7 +57,7 @@ export async function confirmedWithTheWord(page: Page): Promise<void> {
 
 export async function home(page: Page): Promise<void> {
   await page.goto(`${A}/`);
-  await expect(await assistantDoor(page)).toBeVisible();
+  await expect(assistantDoor(page), 'the assistant’s way in on the bar').toBeVisible();
 }
 
 /** On a phone the panel opens once «⋮» has gone: while Ionic dismisses it, its focus trap keeps the keyboard (hub#742). */

@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from live.meta import Category, LiveAppConfig, Nav, Widget
 
 from apps.reports import events
+from base.table_tools import TableTool
 
 
 class ReportsConfig(LiveAppConfig):
@@ -53,5 +54,7 @@ class ReportsConfig(LiveAppConfig):
         )
     ]
     widget_rows = {"block": "reports.block.pinned"}
+    # «Analyze» on the toolbar of every list that downloads: a new report with that list and its filters (REPORTS-F09).
+    table_tools = [TableTool(component="AnalyzeButton", permission="reports.manage")]
     # What is asked in the notebook is a block or the notice that no data answers it, never words from another tool.
     assistant_page_tools_alone = ("run_block", "cannot_answer")

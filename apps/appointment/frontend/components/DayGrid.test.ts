@@ -3,7 +3,8 @@
 // «Unassigned» when an appointment has nobody; the calendar window's hours down the side. Each appointment says whole
 // who and what as far as its length lets it. Tapping a free slot books there (with that professional and time; in a
 // column that takes no bookings, only the time); tapping an appointment opens it; dragging one moves it to another
-// time or column (the mouse at once, a finger after holding it), never into the past; the blocked periods are painted.
+// time or column (the mouse at once, a finger after holding it), never into the past; its bottom grip stretches it
+// in slot steps, never below one slot nor past the window; the blocked periods are painted.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LaneOut } from '../operations/agenda';
@@ -94,7 +95,15 @@ async function setup(appointments: AppointmentRow[] = [], props: Record<string, 
     await pointer(el, 'pointermove', x, y, pointerType);
     await pointer(el, 'pointerup', x, y, pointerType);
   };
-  return { ...m, lanes, block, pointer, drag };
+  const grip = (id: string) => block(id).find('[data-testid="appointment-grid-resize"]');
+  /** Presses the grip of `id` at (100, 300), moves `dy` px down (up when negative) and lets go. */
+  const stretch = async (id: string, dy: number, pointerType = 'mouse') => {
+    const el = grip(id).element;
+    await pointer(el, 'pointerdown', 100, 300, pointerType);
+    await pointer(el, 'pointermove', 100, 300 + dy, pointerType);
+    await pointer(el, 'pointerup', 100, 300 + dy, pointerType);
+  };
+  return { ...m, lanes, block, grip, pointer, drag, stretch };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -371,5 +380,61 @@ describe('DayGrid', () => {
     await s.drag('a1', [100, 420]);
     expect(s.wrapper.emitted('move')).toBeUndefined();
     expect(s.wrapper.findAll('[data-testid="appointment-grid-slot"]')).toHaveLength(0);
+  });
+
+  it('only an appointment that may move carries the grip, with its hint as title', async () => {
+    const s = await setup([row('a1', 's1', '10:00'), row('a2', 's1', '11:00', 30, { status: 'completed' })]);
+    expect(s.grip('a1').exists()).toBe(true);
+    expect(s.grip('a1').attributes('title')).toBe('Drag to change the duration');
+    expect(s.grip('a1').attributes('aria-hidden')).toBe('true');
+    expect(s.grip('a2').exists()).toBe(false);
+    const fixed = await setup([row('a1', 's1', '10:00')], { canMove: false });
+    expect(fixed.grip('a1').exists()).toBe(false);
+  });
+
+  it('dragging the grip stretches the appointment, previews the new length and says it, not a move', async () => {
+    const item = row('a1', 's1', '10:00');
+    const s = await setup([item]);
+    const el = s.grip('a1').element;
+    await s.pointer(el, 'pointerdown', 100, 300);
+    await s.pointer(el, 'pointermove', 100, 360); // 60 px down: half an hour more at 2 px a minute
+    const style = s.block('a1').attributes('style') ?? '';
+    expect(style).toContain('height: 120px');
+    expect(style).not.toContain('transform');
+    await s.pointer(el, 'pointerup', 100, 360);
+    expect(s.wrapper.emitted('resize')).toEqual([[{ row: item, minutes: 60 }]]);
+    expect(s.wrapper.emitted('move')).toBeUndefined();
+    await click(s.block('a1').element);
+    expect(s.wrapper.emitted('open')).toBeUndefined();
+  });
+
+  it('a stretch snaps to the slot step: 20 minutes of pointer become half an hour, 10 become nothing', async () => {
+    const item = row('a1', 's1', '10:00');
+    const s = await setup([item]);
+    await s.stretch('a1', 40);
+    expect(s.wrapper.emitted('resize')).toEqual([[{ row: item, minutes: 60 }]]);
+    await s.stretch('a1', 20);
+    expect(s.wrapper.emitted('resize')).toHaveLength(1);
+  });
+
+  it('a stretch never goes below one slot, nor past the end of the window', async () => {
+    const short = row('a1', 's1', '10:00', 60);
+    const s = await setup([short]);
+    await s.stretch('a1', -120);
+    expect(s.wrapper.emitted('resize')).toEqual([[{ row: short, minutes: 30 }]]);
+    const late = row('a2', 's1', '19:00');
+    const t = await setup([late]);
+    await t.stretch('a2', 240);
+    expect(t.wrapper.emitted('resize')).toEqual([[{ row: late, minutes: 60 }]]);
+    const full = row('a3', 's1', '19:00', 60);
+    const u = await setup([full]);
+    await u.stretch('a3', 60);
+    expect(u.wrapper.emitted('resize')).toBeUndefined();
+  });
+
+  it('a finger must hold the grip before it stretches', async () => {
+    const s = await setup([row('a1', 's1', '10:00')]);
+    await s.stretch('a1', 60, 'touch');
+    expect(s.wrapper.emitted('resize')).toBeUndefined();
   });
 });
