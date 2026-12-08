@@ -19,6 +19,11 @@ export interface AppointmentListIn extends PageIn {
   sort?: string;
 }
 
+export interface ToConfirmListIn extends PageIn {
+  search?: string;
+  sort?: string;
+}
+
 export interface LaneOut {
   staff_id: string;
   name: string;
@@ -44,7 +49,7 @@ declare module '@erplora/ui/sdk' {
     'appointment.appointment.list': { input: AppointmentListIn; output: AppointmentPage };
     // The agenda's list of the bookings to confirm: every booking still pending and not started, of any day, soonest
     // first.
-    'appointment.appointment.list_to_confirm': { input: { limit?: number; offset?: number }; output: AppointmentPage };
+    'appointment.appointment.list_to_confirm': { input: ToConfirmListIn; output: AppointmentPage };
     'appointment.agenda.lanes': { input: LanesIn; output: LanesOut };
   }
 }

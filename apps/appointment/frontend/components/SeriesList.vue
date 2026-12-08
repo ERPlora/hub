@@ -43,11 +43,12 @@ const locale = useLocale();
 /** The columns the server sorts the series by; `-` in front, the other way. */
 type SeriesSort = 'customer_name' | 'staff_name' | 'start_date';
 const table = useServerPage<SeriesSort>({ sort: 'customer_name' });
-const list = useLive('appointment.recurring.list', () => ({
+/** What the list is read with, and what «Download» and «Analyze» read: the search and the order. */
+const query = computed(() => ({
   ...(table.words.value ? { search: table.words.value } : {}),
   sort: `${table.dir.value === 'desc' ? '-' : ''}${table.sort.value}`,
-  ...table.window.value,
 }));
+const list = useLive('appointment.recurring.list', () => ({ ...query.value, ...table.window.value }));
 stepBackWhenEmptied(list.data, table.pageSize, table.goToPage);
 
 const activate = useCommand('appointment.recurring.activate');
@@ -222,6 +223,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
     <DataTable
       v-model:search="table.search.value"
       testid="appointment-series"
+      :list-query="{ operation: 'appointment.recurring.list', params: query }"
       fill
       searchable
       server-side

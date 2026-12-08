@@ -46,6 +46,8 @@ describe('ToConfirmList', () => {
     expect(s.list().props('loading')).toBe(true);
     await s.result(OP, { ...page([booking], 1, 100), timezone: 'Europe/Madrid' });
     expect(s.list().props()).toMatchObject({ rows: [booking], withDate: true, canAdd: false, canDelete: true, loading: false });
+    // «Download» and «Analyze» of the list read every booking to confirm (BASE-F138).
+    expect(s.list().props('listQuery')).toEqual({ operation: OP, params: {} });
 
     s.list().vm.$emit('action', { actionId: 'confirm', row: booking });
     await s.find('appointment-to-confirm-back').trigger('click');

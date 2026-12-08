@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import type { AppointmentRow } from '../operations/appointments';
-import { mountAppointment } from '../__tests__/mount-appointment';
+import { mountAppointment, settle } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
 import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
@@ -109,5 +109,30 @@ describe('AppointmentList', () => {
     expect(s.wrapper.emitted('action')).toEqual([[{ actionId: 'confirm', row: s.rows[0] }]]);
     expect(s.wrapper.emitted('add')).toHaveLength(1);
     expect(s.prop('addable')).toBe(true);
+  });
+});
+
+// The list hands its table the read its page follows (BASE-F138, REPORTS-F09), with the table's own search and order,
+// which the server takes too: «Download» and «Analyze» read the appointments it shows.
+describe('AppointmentList: the query of the list', () => {
+  const READ = { operation: 'appointment.appointment.list', params: { date_from: '2026-10-19', date_to: '2026-10-19', sort: 'start' } };
+
+  it('is its page’s read with the search and the order the table has set', async () => {
+    const s = await setup({ listQuery: READ });
+    expect(s.prop('listQuery')).toEqual(READ);
+    s.table().vm.$emit('update:search', ' lucía ');
+    s.table().vm.$emit('sortChange', { sort: 'staff_name', dir: 'desc' });
+    await settle();
+    expect(s.prop('listQuery')).toEqual({ ...READ, params: { ...READ.params, search: 'lucía', sort: '-staff_name' } });
+  });
+
+  it('never sorts by the services, an order the server cannot give', async () => {
+    const s = await setup({ listQuery: READ });
+    expect(s.prop<Array<{ key: string; sortable?: boolean }>>('columns').find((column) => column.key === 'service_names')?.sortable).toBe(false);
+  });
+
+  it('without its page’s read there is nothing to download', async () => {
+    const s = await setup();
+    expect(s.prop('listQuery')).toBeUndefined();
   });
 });

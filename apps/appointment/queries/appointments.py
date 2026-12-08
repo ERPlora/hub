@@ -5,7 +5,7 @@ from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
 from apps.appointment.models.appointments import Appointment, AppointmentService, History
-from apps.appointment.schemas.agenda import AppointmentListIn, AppointmentPage
+from apps.appointment.schemas.agenda import AppointmentListIn, AppointmentPage, ToConfirmListIn
 from apps.appointment.schemas.appointments import (
     AppointmentOut,
     AppointmentRefIn,
@@ -16,7 +16,7 @@ from apps.appointment.schemas.appointments import (
     HistoryPage,
     VisitPage,
 )
-from apps.appointment.schemas.fields import NoIn, PageIn
+from apps.appointment.schemas.fields import NoIn
 from apps.customer.queries.reads import find_customer
 from apps.service.queries import catalog
 from apps.staff.queries.reads import resolve_member
@@ -72,12 +72,8 @@ def list_appointments(ctx: OperationContext, params: AppointmentListIn) -> dict:
         rows = rows.filter(customer_id=params.customer_id)
     if params.status:
         rows = rows.filter(status=params.status)
-    if params.search:
-        text = params.search
-        named = AppointmentService.objects.filter(contains_text(text, "name"), appointment=OuterRef("pk"))
-        rows = rows.filter(contains_text(text, "number", "customer_name", "staff_name") | Exists(named))
     page = _page(
-        rows.order_by(*list_order_for(params.sort, columns=APPOINTMENT_ORDER)),
+        _searched(rows, params.search).order_by(*list_order_for(params.sort, columns=APPOINTMENT_ORDER)),
         params.limit,
         params.offset,
         row,
@@ -261,13 +257,23 @@ def count_to_confirm(ctx: OperationContext, data: NoIn) -> dict:
     "appointment.appointment.list_to_confirm",
     kind="query",
     permission=VIEW_OWN,
-    input=PageIn,
+    input=ToConfirmListIn,
     output=AppointmentPage,
     ai=INTERNAL,
 )
-def list_to_confirm(ctx: OperationContext, params: PageIn) -> dict:
-    page = _page(_to_confirm(ctx), params.limit, params.offset, row)
+def list_to_confirm(ctx: OperationContext, params: ToConfirmListIn) -> dict:
+    rows = _searched(_to_confirm(ctx), params.search).order_by(*list_order_for(params.sort, columns=APPOINTMENT_ORDER))
+    page = _page(rows, params.limit, params.offset, row)
     return {**page, "timezone": zone_name()}
+
+
+def _searched(rows, text: str):
+    """The appointments with ``text`` in their number, their customer's name, a service or their professional's name;
+    all of them without it."""
+    if not text:
+        return rows
+    named = AppointmentService.objects.filter(contains_text(text, "name"), appointment=OuterRef("pk"))
+    return rows.filter(contains_text(text, "number", "customer_name", "staff_name") | Exists(named))
 
 
 def _to_confirm(ctx: OperationContext):

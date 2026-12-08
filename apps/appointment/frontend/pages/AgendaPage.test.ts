@@ -218,6 +218,11 @@ describe('AgendaPage', () => {
     s.toolbar().vm.$emit('update:day', '2026-12-01');
     await s.reopen();
     expect(s.params(LIST)).toEqual([{ date_from: '2026-12-01', date_to: '2026-12-01', sort: 'start', status: 'pending', limit: 100, offset: 0 }]);
+    // «Download» and «Analyze» of the list read the same appointments (BASE-F138).
+    expect(s.wrapper.findComponent(AppointmentList).props('listQuery')).toEqual({
+      operation: LIST,
+      params: { date_from: '2026-12-01', date_to: '2026-12-01', sort: 'start', status: 'pending' },
+    });
   });
 
   it('«By professional» paints the day grid with the calendar window, and a week the week board', async () => {

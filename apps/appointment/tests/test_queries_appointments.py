@@ -275,6 +275,20 @@ def test_every_booking_to_confirm_is_listed_whatever_its_day_as_many_as_counted(
     assert listed.total == run("appointment.appointment.count_to_confirm").count == 3
 
 
+def test_the_bookings_to_confirm_are_searched_and_sorted_as_the_agendas_list(salon):
+    """Its table searches and sorts its rows as the agenda's list does: the downloaded file holds what it shows."""
+    pepa = make_customer("Pepa Gil")
+    first = make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"), status="pending")
+    second = make_appointment(pepa, salon.bea, [salon.colour], at(TUESDAY, "09:00"), status="pending")
+
+    def listed(params):
+        return [row.id for row in run("appointment.appointment.list_to_confirm", params).rows]
+
+    assert listed({"search": "bea ruiz"}) == listed({"search": "colour"}) == [second.id]
+    assert listed({"sort": "-start"}) == [second.id, first.id]
+    assert listed({"sort": "customer_name"}) == [first.id, second.id]
+
+
 def test_an_employee_lists_and_counts_only_her_own_bookings_to_confirm(salon, make_user):
     own = make_appointment(salon.lucia, salon.bea, [salon.cut], at(TUESDAY, "09:00"), status="pending")
     make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"), status="pending")

@@ -197,3 +197,16 @@ describe('SeriesList', () => {
     expect(s.inDoc('appointment-series-delete-cancel')?.textContent?.trim()).toBe(keep);
   });
 });
+
+// The series hand their table the query they are read with (BASE-F138, REPORTS-F09): «Download» and «Analyze» read
+// every series with the search and the order the list has set, never the page on screen.
+describe('SeriesList: the query of the list', () => {
+  it('is the series with the search and the order the list has set', async () => {
+    const s = await setup();
+    expect((s.table().props() as Record<string, unknown>).listQuery).toEqual({ operation: OP, params: { sort: 'customer_name' } });
+    s.table().vm.$emit('sortChange', { sort: 'start_date', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' lucía ');
+    await settle();
+    expect((s.table().props() as Record<string, unknown>).listQuery).toEqual({ operation: OP, params: { search: 'lucía', sort: '-start_date' } });
+  });
+});

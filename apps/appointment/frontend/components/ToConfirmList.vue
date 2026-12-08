@@ -46,6 +46,7 @@ const error = computed(() => (list.status.value === 'error' ? t('appointment.lis
     :loading="list.status.value === 'loading'"
     :error="error"
     with-date
+    :list-query="{ operation: 'appointment.appointment.list_to_confirm', params: {} }"
     :empty-message="$t('appointment.toConfirm.empty')"
     @action="emit('action', $event)"
     @retry="list.refresh()"

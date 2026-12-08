@@ -9,7 +9,7 @@ from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator
 
 from apps.appointment.schemas.appointments import AppointmentRow
-from apps.appointment.schemas.fields import END_BEFORE_START, In, Page, Said, Status, _text
+from apps.appointment.schemas.fields import END_BEFORE_START, In, Page, PageIn, Said, Status, _text
 
 #: The longest range the agenda reads at once (two months: a week view and its neighbours).
 MAX_RANGE_DAYS = 62
@@ -75,6 +75,16 @@ class AppointmentListIn(DateRange):
     sort: AppointmentSort = Field(
         "start",
         description="Order: start (default), number, customer, professional, status.",
+    )
+
+
+class ToConfirmListIn(PageIn):
+    search: _text(100) = Field(
+        "", description="Text in the number, the customer's name, a service or the professional's name."
+    )
+    sort: AppointmentSort = Field(
+        "start",
+        description="Order: start (default, soonest first), number, customer, professional, status.",
     )
 
 
