@@ -1,4 +1,4 @@
-// «Import CSV» (CUSTOMER-F08): the file is read here and sent in blocks of 50 to
+// «Import» of the customers (CUSTOMER-F08): the file, a CSV or an Excel, is read here and sent in blocks of 50 to
 // `customer.customer.import`; while it works the screen says «Importing…»; at the end, a summary with
 // every skipped row and its reason, the rows to review and any block the server refused (the next
 // blocks still go: a cut halfway leaves the blocks already sent created).
@@ -117,6 +117,13 @@ describe('useCustomerImport', () => {
     s.net.onApi(() => json({ created: 1, skipped: 0, rows: [{ index: 0, id: 'a', errors: {}, warnings: {} }] }));
     await s.api().importFile(new File(['﻿Nombre;Teléfono\nGarcía;600111222\n'], 'utf8.csv'));
     expect(sent(s.net.api[0]).body).toEqual({ rows: [{ name: 'García', phone: '600111222' }] });
+  });
+
+  it('a file named as an Excel that is none cannot be read, and nothing is sent', async () => {
+    const s = await setup();
+    await s.api().importFile(new File([new Uint8Array([1, 2, 3])], 'clientes.xlsx'));
+    expect(s.net.api).toHaveLength(0);
+    expect(s.api().problem.value).toBe('unreadable');
   });
 
   it('a file with no customers sends nothing and says so', async () => {

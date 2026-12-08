@@ -36,7 +36,7 @@ from live.errors import OperationError
 from live.ninja import run_operation_sync
 from live.spa import render_spa, spa_path_pattern
 
-from base import public_home, queries, saas_store
+from base import public_home, queries, saas_store, table_tools
 from base.access import CREDENTIAL_SESSION_KEY
 from base.auth import SAAS_PANEL_PATH, saas_url
 from base.models.sessions import SessionOwner
@@ -125,6 +125,8 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
             "app_downloads": {platform: saas_url(f"/app/download/{platform}/") for platform in APP_PLATFORMS},
             # The apps whose help is ready (base.help.get).
             "help_apps": queries.app_help.ready_apps(),
+            # The pieces the apps put on every list's toolbar; the shell mounts those of the apps on.
+            "table_tools": table_tools.declared(),
         }
         widgets = _widgets(request)
         if widgets is not None:

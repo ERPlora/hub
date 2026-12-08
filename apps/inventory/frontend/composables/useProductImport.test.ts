@@ -1,5 +1,5 @@
 // The product import (WORKBOOK INVENTORY-F09), step by step as the old module did it, with the server
-// as the authority: (1) the file is read and each column gets its field guessed; the whole file is
+// as the authority: (1) the file (a CSV or an Excel) is read and each column gets its field guessed; the whole file is
 // rehearsed on the server (`dry_run`, calls of at most 100 rows) before anything is created, the tax
 // category being decided later; (2) on «Import», each fiscal text of the file is read by Taxes
 // (`tax.alias.resolve`); texts it does not know, and rows without one, are asked for (pick / create /
@@ -52,12 +52,15 @@ async function setup(answers: Record<string, (call: ApiCall) => Response | Promi
   return { ...m, api: () => api!, bodies };
 }
 
+/** The CSV `text` as the person picks it in «Import». */
+const csv = (text: string): File => new File([text], 'productos.csv', { type: 'text/csv' });
+
 const FILE = ['Nombre;Código;Precio;IVA', 'Coffee;CAF-1;2,20;IVA 21', 'Tea;TEA-1;x;IVA 21', 'Old;OLD;1;IVA 21', 'Wine;WIN-1;9;Vino', 'Water;WAT-1;1;'].join('\n');
 
 describe('useProductImport: the preview', () => {
   it('reads the file, guesses the columns and rehearses the whole file on the server, nothing created', async () => {
     const s = await setup();
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     await flush();
     const i = s.api();
     expect(i.phase.value).toBe('preview');
@@ -74,7 +77,7 @@ describe('useProductImport: the preview', () => {
 
   it('a column changed by hand rehearses again; without Name and SKU it cannot import', async () => {
     const s = await setup();
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     await flush();
     s.api().setMapping(1, '');
     await flush();
@@ -88,18 +91,25 @@ describe('useProductImport: the preview', () => {
     const s = await setup();
     const rows = Array.from({ length: 120 }, (_, n) => `P ${n};SKU-${n};1;IVA 21`);
     rows.push('Again;SKU-3;1;IVA 21');
-    await s.api().start(['Nombre;SKU;Precio;IVA', ...rows].join('\n'));
+    await s.api().start(csv(['Nombre;SKU;Precio;IVA', ...rows].join('\n')));
     await flush();
     const calls = s.bodies('/api/inventory/products/bulk_create');
     expect(calls.map((body) => body.rows.length)).toEqual([100, 20]);
     expect(s.api().rehearsal.value.report?.failed).toEqual([{ line: 122, key: 'SKU-3', reason: 'SKU repeated in the file' }]);
   });
 
+  it('a file it cannot read says so and opens nothing', async () => {
+    const s = await setup();
+    await s.api().start(new File([new Uint8Array([1, 2, 3])], 'productos.xlsx'));
+    expect([s.api().phase.value, s.api().error.value]).toEqual(['idle', 'The file could not be read']);
+    expect(s.bodies('/api/inventory/products/bulk_create')).toEqual([]);
+  });
+
   it('a file without rows says so; Cancel leaves no trace', async () => {
     const s = await setup();
-    await s.api().start('Nombre;SKU\n');
+    await s.api().start(csv('Nombre;SKU\n'));
     expect([s.api().phase.value, s.api().error.value]).toEqual(['idle', 'The file has no rows to import.']);
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     s.api().cancel();
     expect([s.api().phase.value, s.api().table.value]).toEqual(['idle', null]);
   });
@@ -108,7 +118,7 @@ describe('useProductImport: the preview', () => {
 describe('useProductImport: the tax categories of the file', () => {
   it('asks for the texts Taxes does not know and for rows without one; skip leaves those rows without', async () => {
     const s = await setup();
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     await flush();
     await s.api().confirm();
     await flush();
@@ -136,7 +146,7 @@ describe('useProductImport: the tax categories of the file', () => {
 
   it('«Create» makes the category in Taxes and learns the text', async () => {
     const s = await setup();
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     await flush();
     await s.api().confirm();
     await flush();
@@ -150,7 +160,7 @@ describe('useProductImport: the tax categories of the file', () => {
 
   it('what Taxes cannot save is said in the report, and its rows fail with that reason', async () => {
     const s = await setup({ '/api/tax/aliases': () => refusal(422, 'invalid_field', 'This text is already learned.') });
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     await flush();
     await s.api().confirm();
     await flush();
@@ -165,7 +175,7 @@ describe('useProductImport: the tax categories of the file', () => {
 
   it('when every text is known it imports at once', async () => {
     const s = await setup();
-    await s.api().start(['Nombre;SKU;IVA', 'Coffee;CAF-1;IVA 21'].join('\n'));
+    await s.api().start(csv(['Nombre;SKU;IVA', 'Coffee;CAF-1;IVA 21'].join('\n')));
     await flush();
     await s.api().confirm();
     await flush();
@@ -177,7 +187,7 @@ describe('useProductImport: the tax categories of the file', () => {
 describe('useProductImport: one run at a time', () => {
   it('a second «Confirm & import» while the first runs is ignored: the file is imported once', async () => {
     const s = await setup();
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     await flush();
     await s.api().confirm();
     await flush();
@@ -195,7 +205,7 @@ describe('useProductImport: one run at a time', () => {
 
   it('a second «Import» while the first resolves the texts is ignored', async () => {
     const s = await setup();
-    await s.api().start(FILE);
+    await s.api().start(csv(FILE));
     await flush();
     await Promise.all([s.api().confirm(), s.api().confirm()]);
     await flush();
@@ -211,7 +221,7 @@ describe('useProductImport: one run at a time', () => {
         }),
     });
     const rows = Array.from({ length: 250 }, (_, n) => `P ${n};SKU-${n};1;product.generic`);
-    const started = s.api().start(['Nombre;SKU;Precio;IVA', ...rows].join('\n'));
+    const started = s.api().start(csv(['Nombre;SKU;Precio;IVA', ...rows].join('\n')));
     await flush();
     expect(s.bodies('/api/inventory/products/bulk_create')).toHaveLength(1);
     s.api().setMapping(2, '');
@@ -245,7 +255,7 @@ describe('useProductImport: running', () => {
       },
     });
     const rows = Array.from({ length: 250 }, (_, n) => `P ${n};SKU-${n};IVA 21`);
-    await s.api().start(['Nombre;SKU;IVA', ...rows].join('\n'));
+    await s.api().start(csv(['Nombre;SKU;IVA', ...rows].join('\n')));
     await flush();
     const running = s.api().confirm();
     await flush();

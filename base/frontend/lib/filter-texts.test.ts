@@ -1,34 +1,10 @@
+// Each filter a list has set, as the list shows it («Payment: Card»): what the heading of a downloaded PDF and of a
+// report opened from the list say.
 import type { DataTableColumn, DataTableFilterField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import { filterTexts, reportPeriod } from './analyze';
-
-const DATES = ['date_from', 'date_to'] as const;
-
-describe('reportPeriod', () => {
-  it('makes a range of the list with both days the report’s period, leaving the days out of its filters', () => {
-    const params = { date_from: '2026-12-01', date_to: '2026-12-05', status: 'completed' };
-    expect(reportPeriod(params, DATES)).toEqual({
-      params: { status: 'completed' },
-      period: { period: 'custom', period_from: '2026-12-01', period_to: '2026-12-05' },
-    });
-  });
-
-  it('takes the list’s named period while it rules, so «Today» stays today when the report is opened again', () => {
-    const params = { date_from: '2026-12-05', date_to: '2026-12-05', payment_method_name: 'Card' };
-    expect(reportPeriod(params, DATES, 'today')).toEqual({ params: { payment_method_name: 'Card' }, period: { period: 'today' } });
-    expect(reportPeriod({ status: 'paid' }, DATES, '')).toEqual({ params: { status: 'paid' }, period: { period: '' } });
-  });
-
-  it('is the whole time for a dated list without days, and a range open at one end stays a filter', () => {
-    expect(reportPeriod({ status: 'open' }, ['opened_from', 'opened_to'])).toEqual({ params: { status: 'open' }, period: { period: '' } });
-    expect(reportPeriod({ date_to: '2026-12-05' }, DATES)).toEqual({ params: { date_to: '2026-12-05' }, period: { period: '' } });
-  });
-
-  it('sends no period for a list without dates: the report keeps its own', () => {
-    expect(reportPeriod({ search: 'café' })).toEqual({ params: { search: 'café' }, period: {} });
-  });
-});
+import { dayRange } from './day-range';
+import { filterTexts } from './filter-texts';
 
 const t = (key: string) => ({ 'base.analyze.yes': 'Yes', 'base.analyze.no': 'No' })[key] ?? key;
 
@@ -57,6 +33,14 @@ describe('filterTexts', () => {
     ]);
   });
 
+  it('names the value of a lookup by the option its filter says is selected, when no labels are given', () => {
+    const columns: DataTableColumn[] = [
+      { key: 'payment_method_name', label: 'Payment', filter: { type: 'lookup', load: async () => [], selected: { value: 'Card', label: 'Tarjeta' } } },
+    ];
+    expect(filterTexts(columns, { payment_method_name: 'Card' }, { locale: 'es', t })).toEqual(['Payment: Tarjeta']);
+    expect(filterTexts(columns, { payment_method_name: 'Cash' }, { locale: 'es', t })).toEqual(['Payment: Cash']);
+  });
+
   it('says an open end of a range, the days in the person’s language, and a yes or a no', () => {
     const filters = { total_max: '50', date_from: '2026-12-01', is_active: 'false', birthday: '2026-12-05' };
     expect(filterTexts([...COLUMNS, ...FIELDS], filters, { locale: 'es', t })).toEqual([
@@ -70,5 +54,10 @@ describe('filterTexts', () => {
   it('leaves out a range of days with both ends, which is the report’s period, and what it cannot name shows as it came', () => {
     const filters = { date_from: '2026-12-01', date_to: '2026-12-05', payment_method_name: 'Bizum' };
     expect(filterTexts(COLUMNS, filters, { locale: 'en', t })).toEqual(['Payment: Bizum']);
+  });
+
+  it('says a range of days with both ends too where nothing else says it: the heading of a downloaded file', () => {
+    const filters = { date_from: '2026-12-01', date_to: '2026-12-05', payment_method_name: 'Bizum' };
+    expect(filterTexts(COLUMNS, filters, { locale: 'en', t, days: true })).toEqual([`Date: ${dayRange('2026-12-01', '2026-12-05', 'en')}`, 'Payment: Bizum']);
   });
 });

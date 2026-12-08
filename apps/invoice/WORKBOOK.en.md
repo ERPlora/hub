@@ -115,11 +115,12 @@ sales (the ones they charged and the ones attributed to them) and what rectifies
 the owner and the administrator see everyone's.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ca0adec36688 -->
+<!-- from WORKBOOK.md sha256:af94fd4a8449 -->
 Menu **Invoicing → Invoices**. Table paginated 50 at a time with "Number", "Customer", "Total", "Status", "Date" and
 "Type"; every column sorts. On a narrow screen, what does not fit shows when the row is opened (the type, the date and
 the customer go first, and last the status and the total; on a phone the number stays). An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
-"Download in Excel", for whoever sees everyone's invoices, saves the list as it is filtered (INVOICE-F24).
+**Download**, on the table's toolbar, saves the list as it is filtered in Excel, PDF or CSV; for whoever sees everyone's
+invoices, the Excel is the accountant's (INVOICE-F24).
 Search box "Search invoices…" (number, name or tax ID of the customer) and filters for "Status" ("Issued", which are
 the ones not paid, overdue or not; "Overdue", "Paid" and "Cancelled"),
 "Type", "Series", "Source", "Date" (between two days) and "Total" (between two amounts, in the business's
@@ -1188,14 +1189,14 @@ Involved: VERIFACTU-F13, INVOICE-F03, INVOICE-F05, INVOICE-F08, INVOICE-F12, INV
 INVOICE-F17, INVOICE-F19, HUBS-F39 (erplora.com), BASE-F11, BASE-F40
 
 ### INVOICE-F24 Download the issued invoices in Excel
-<!-- from WORKBOOK.md sha256:f9e0702fd5e9 -->
+<!-- from WORKBOOK.md sha256:009ee643a170 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Invoices
 Steps:
 1. In **Invoicing → Invoices**, filter the list by what you want: usually the date, between the first and the last day
    of the month or the quarter; also by status, type, series, source, total or a search.
-2. Tap "Download in Excel".
+2. Tap **Download** on the table's toolbar and choose **Excel** (PDF and CSV are those of every list).
 3. An Excel file is downloaded, for example "invoices-2026-10.xlsx", with the invoices the list keeps (all of them, not
    only those of the page), from the oldest to the newest. One row per invoice and tax rate: "Number", "Date",
    "Customer", "Tax ID", "Taxable base", "Rate %", "Tax" and "Total". An invoice with three rates has three rows, each
@@ -1209,11 +1210,12 @@ Steps:
 5. The same can be asked of the assistant ("download the invoices of October in Excel for my accountant"): the file
    stays under its answer, with "Download" and its name.
 In: the invoices the person sees and the list filters.
-Out: the file; nothing changes. With no invoice, the button is off.
-If it fails: an employee does not have the button and the API answers that they have no permission; if the business is
-busy or another failure prevents it, a notice says that the invoices could not be downloaded and why, and it can be
+Out: the file; nothing changes. With no invoice, the file comes out with only the headers.
+If it fails: for whoever does not see everyone's invoices, the Excel of **Download** is that of every list, with the
+table's columns, and the API of this file answers that they have no permission; if the business is busy or
+another failure prevents it, a notice says so and it can be
 tapped again.
-Involved: INVOICE-F16, INVOICE-F45, BASE-F112
+Involved: INVOICE-F16, INVOICE-F45, BASE-F112, BASE-F138
 
 ### INVOICE-F25 Download an invoice in PDF
 <!-- from WORKBOOK.md sha256:03052aa46e28 -->

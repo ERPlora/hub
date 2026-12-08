@@ -8,7 +8,7 @@ every time you open it, it is calculated again with the data of that moment, wit
 and for whoever runs the business.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:340f32d92234 -->
+<!-- from WORKBOOK.md sha256:2d3565f2c419 -->
 
 - **Nobody makes up the figures.** The assistant does not calculate: each block is calculated with the business's
   data, and every number you see comes from that calculation, also those of the sentence. How it is calculated inside
@@ -23,8 +23,8 @@ and for whoever runs the business.
   mouse over them. Any other chart (a pie, a heat map) comes as an image.
 - **The report's period** ("This month", "Last month", "Last 30 days"…) moves with time: a "This month" report opened
   next month shows the new month.
-- **From a list**: in Sales, Products, Customers, Invoices and Cash register, **Analyze** opens a new report with that
-  list and its filters already set.
+- **From a list**: on the toolbar of every list that can be downloaded, **Analyze** opens a new report with that list and
+  its filters already set.
 - **It exports**: the report to PDF and to Excel, each table to CSV and each chart as an image.
 - **A block can go to Home** as one more panel.
 
@@ -81,11 +81,11 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:d1397a5c90e8 -->
+<!-- from WORKBOOK.md sha256:a3d95b320bef -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
-list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, the list's: "Today" or
-its dates, "Dec 1 – 5, 2026"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
+list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
+"Dec 1 – 5, 2026", or "All"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
 calculates all the blocks again, **Export as PDF** and **Export as Excel**.
 
 At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, the
@@ -314,25 +314,27 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:127527347ec4 -->
+<!-- from WORKBOOK.md sha256:e51f6c2094f4 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
-Screen: Sales, Products, Customers, Invoices and Cash register (their list) · Notebook
+Screen: every list that can be downloaded (BASE-F138), on its table's toolbar · Notebook
 Steps:
-1. On the list, with the filters they want set, press **Analyze** (the chart icon, next to **Export** if the list has
-   it).
-2. A new notebook opens with that list and its filters as starting data, which the header says as the list shows them
-   ("Sales · Payment: Card"), with the list's period ("Today", "Last 7 days", its dates or "All"; a list without dates
-   leaves "This month") and the suggested questions for that data.
+1. On the list, with the filters they want set, press **Analyze** (the chart icon, on the table's toolbar, next to
+   **Download**; on a phone, in the toolbar's "⋮" menu, with its icon and its name).
+2. A new notebook opens with that list and its filters as starting data, which the header says with the list's name and
+   its filters as the list shows them ("Sales · Status: Voided"), with the list's dates as the period (its days,
+   "Dec 1 – 5, 2026", or "All" if it has no dates set; a list without dates leaves "This month") and the suggested
+   questions for that data.
 3. Ask for what they want to see, as in REPORTS-F02.
-In: the list, its filters and its period.
+In: the list, its filters and its dates.
 Out: the new notebook, unsaved (`reports.report.created`). Every block that reads that data, or the lines of those
 sales, is calculated only with the rows the list showed, also when it is calculated again, when the report is
 duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. It spends no
 messages until something is asked.
-If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out.
-Involved: REPORTS-F02, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
+If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out. If
+the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was.
+Involved: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
 <!-- from WORKBOOK.md sha256:786b2f5fb5a0 -->

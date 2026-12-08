@@ -18,6 +18,7 @@ import {
   stamp,
 } from './inventory-helpers';
 import { rowAction } from './service-helpers';
+import { importInto } from './list-tools-helpers';
 
 test.afterAll(() => {
   cleanInventory();
@@ -85,7 +86,7 @@ test('INVENTORY-F35: the product import reads the Allergens column and sends its
   const file = test.info().outputPath('allergens.csv');
   writeFileSync(file, `Nombre;Código;Precio;Alérgenos;IVA\r\nE2E CSV dessert;${sku};3,50;Leche, Gluten;${GENERIC}\r\n`);
 
-  await shown(page).locator('[data-testid=inventory-products-csv-import]').setInputFiles(file);
+  await importInto(page, 'inventory-products', file);
   const preview = dialog(page, 'inventory-import-preview');
   await expect(preview.locator('[data-testid=inventory-import-column]').nth(3)).toHaveJSProperty('value', 'allergens');
   await expect(preview.locator('[data-testid=inventory-import-summary]')).toContainText(/1 (row ready|fila lista)/);

@@ -24,8 +24,6 @@
       "saveChanges": "Save changes",
       "saving": "Saving…",
       "loading": "Loading…",
-      "importCsv": "Import CSV",
-      "exportCsv": "Export CSV",
       "noQuantity": "This is not a quantity. Type a figure with up to three decimals, for example 2.5.",
       "stepHint": "In {unit}, in steps of {step}"
     },
@@ -65,7 +63,6 @@
       "deleteError": "The product could not be deleted",
       "soldOut": "Sold out",
       "soldOutError": "Could not change whether the product is sold out",
-      "exportError": "The catalog could not be exported",
       "filters": {
         "unconfigured": "Not configured"
       },

@@ -1,5 +1,5 @@
-// What «Analyze» of a list opens a report with: the list's days as the report's period, and each filter as the list
-// shows it, for the notebook's header («Payment: Card», by the method's name in the person's language, never its key).
+// Each filter a list has set, as the list shows it («Payment: Card», by the method's name in the person's language,
+// never its key): what the heading of a downloaded PDF says, and the header of a report opened from the list.
 import type {
   DataTableColumnFilter,
   DataTableDateRangeFilter,
@@ -7,32 +7,16 @@ import type {
   DataTableFilters,
   DataTableRangeFilter,
 } from '@erplora/ui/components';
-import type { InputOf } from '@erplora/ui/sdk';
 
 import { dayRange } from './day-range';
-
-type ReportCreate = InputOf<'reports.report.create'>;
-export type PeriodKey = NonNullable<ReportCreate['period']>;
-export type ReportPeriod = Pick<ReportCreate, 'period' | 'period_from' | 'period_to'>;
-type Params = Record<string, unknown>;
-
-/** `params` of a list, and the report's period: the list's days (`dates`, the names of its two ends) are the period,
- *  or its named period (`rolling`) while that rules, so «Today» is today when the report is opened again. A range open
- *  at one end stays a filter, which no period says. A list without dates sends no period. */
-export function reportPeriod(params: Params, dates?: readonly [string, string], rolling?: PeriodKey): { params: Params; period: ReportPeriod } {
-  if (!dates) return { params, period: {} };
-  const [from, to] = dates.map((name) => params[name]);
-  const rest = Object.fromEntries(Object.entries(params).filter(([name]) => !dates.includes(name)));
-  if (rolling !== undefined) return { params: rest, period: { period: rolling } };
-  if (from && to) return { params: rest, period: { period: 'custom', period_from: String(from), period_to: String(to) } };
-  return { params, period: { period: '' } };
-}
 
 export interface FilterTextOptions {
   locale: string;
   t: (key: string) => string;
   /** The names the person saw of the values a lookup offered, by value. */
   labels?: Readonly<Record<string, string>>;
+  /** Say a range of days with both ends too: a report takes it as its period, a downloaded file has none. */
+  days?: boolean;
 }
 
 /** A column with its filter, or a filter of its own (`filterFields`). */
@@ -69,7 +53,7 @@ function valueText(filter: DataTableColumnFilter, value: string, options: Filter
     case 'select':
       return filter.options?.find((option) => option.value === value)?.label ?? value;
     case 'lookup':
-      return options.labels?.[value] ?? value;
+      return options.labels?.[value] ?? (filter.selected?.value === value ? filter.selected.label : value);
     case 'boolean':
       return options.t(value === 'true' ? 'base.analyze.yes' : 'base.analyze.no');
     case 'date':
@@ -79,13 +63,14 @@ function valueText(filter: DataTableColumnFilter, value: string, options: Filter
   }
 }
 
-/** A range by its ends; one of days with both is the report's period, so it is not said here. */
+/** A range by its ends; one of days with both only with `days`, since a report takes it as its period instead. */
 function rangeText(field: Filtered<DataTableRangeFilter | DataTableDateRangeFilter>, filters: DataTableFilters, options: FilterTextOptions): string | undefined {
   const key = field.filter.key ?? field.key;
   const [from, to] = (field.filter.keys ?? [`${key}_from`, `${key}_to`]).map((name) => filters[name]?.trim());
   const days = field.filter.type === 'daterange';
   const shown = (value: string) => (days ? dayRange(value, value, options.locale) : value);
-  if (from && to) return days ? undefined : `${field.label}: ${from} – ${to}`;
+  if (from && to && days) return options.days ? `${field.label}: ${dayRange(from, to, options.locale)}` : undefined;
+  if (from && to) return `${field.label}: ${from} – ${to}`;
   if (from) return `${field.label} ≥ ${shown(from)}`;
   return to ? `${field.label} ≤ ${shown(to)}` : undefined;
 }

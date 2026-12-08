@@ -16,7 +16,7 @@ class ListColumnIn(Schema):
         max_length=100,
         description="The field of a row the column shows; a dotted path reaches a field inside it («customer.name»).",
     )
-    label: str = Field(min_length=1, max_length=120, description="Its header, as the table shows it.")
+    label: str = Field(max_length=120, description="Its header, as the table shows it.")
     options: dict[str, str] = Field(
         default_factory=dict,
         description="The words the table shows for each value the column holds, by value («paid» → «Paid»).",

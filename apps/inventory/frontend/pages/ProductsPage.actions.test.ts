@@ -1,5 +1,5 @@
 // Inventory → Products, what the list lets you do (WORKBOOK «Productos»):
-// «+», import and export CSV, each for whoever may; per row «Details», «Receive stock», «Count stock»,
+// «+» and import (a CSV or an Excel), each for whoever may; per row «Details», «Receive stock», «Count stock»,
 // «Write off stock» (physical products, with the permission to move stock), «Edit», «Mark sold out» or
 // «Put back on sale» (INVENTORY-F29, the «Sold out» mark beside the switch) and «Delete». A row opens its
 // sheet. A refused row action is said above the table.
@@ -8,22 +8,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPLOYEE, flush, ok, page, product, refusal } from '../__tests__/mount-inventory';
 import { api, COFFEE, LIST, MASSAGE, OLD, setup } from '../__tests__/products-page';
-import CsvButtons from '../components/CsvButtons.vue';
 import ImportPreviewModal from '../components/ImportPreviewModal.vue';
 import ProductDetailModal from '../components/ProductDetailModal.vue';
 import ProductFormModal from '../components/ProductFormModal.vue';
 import StockModal from '../components/StockModal.vue';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn(), save: vi.fn() }));
+const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/components')>()),
   useConfirm: () => ({ confirm: mocks.confirm }),
 }));
-vi.mock('../lib/download', () => ({ saveTextFile: mocks.save }));
 
 afterEach(() => {
   mocks.confirm.mockReset();
-  mocks.save.mockReset();
   document.body.innerHTML = '';
 });
 
@@ -156,27 +153,26 @@ describe('ProductsPage: actions', () => {
     expect(s.testid('inventory-products-page-error').text()).toContain('Not found');
   });
 
-  it('whoever only views: no «+», no CSV, only «Details», «Yes»/«No» instead of the switch', async () => {
+  it('whoever only views: no «+», no import, only «Details», «Yes»/«No» instead of the switch', async () => {
     const s = await setup({ session: EMPLOYEE });
     await s.show(LIST);
     expect(s.prop('addable')).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['detail']);
-    expect(s.wrapper.findComponent(CsvButtons).props()).toMatchObject({ importable: false, exportable: false });
+    expect(s.prop('importable')).toBe(false);
     expect(s.wrapper.findAllComponents(IonToggle)).toHaveLength(0);
     expect(s.testid('inventory-products-active-text-p1').text()).toBe('Yes');
     expect(s.calls('/api/inventory/config')).toHaveLength(0);
   });
 });
 
-describe('ProductsPage: import and export', () => {
-  it('exports everything the search and filters find, with the file the server wrote', async () => {
-    const s = await setup({}, () => ok({ filename: 'inventario-productos.csv', content_type: 'text/csv', content: '﻿Nombre;SKU\n' }));
+describe('ProductsPage: import', () => {
+  /** A CSV as the person picks it in the table's «Import». */
+  const csv = (text: string): File => new File([text], 'productos.csv', { type: 'text/csv' });
+
+  it('the table offers «Import» to whoever may import, busy while it runs', async () => {
+    const s = await setup();
     await s.show(LIST);
-    await s.filter({ sku: 'CAF', price_min: '2' });
-    s.wrapper.findComponent(CsvButtons).vm.$emit('export');
-    await flush();
-    expect(s.query(s.calls('/api/inventory/products/export')[0])).toEqual({ sku: 'CAF', price_min: '200', sort: 'name' });
-    expect(mocks.save).toHaveBeenCalledWith('inventario-productos.csv', '﻿Nombre;SKU\n', 'text/csv', expect.any(Function));
+    expect([s.prop('importable'), s.prop('importing')]).toEqual([true, false]);
   });
 
   it('importing a file opens «Check the import» with its columns', async () => {
@@ -186,7 +182,7 @@ describe('ProductsPage: import and export', () => {
         : ok({ dry_run: true, total: 1, ready: 1, created: 0, skipped: 0, failed: 0, rows: [{ line: 2, key: 'CAF-1', status: 'ready', id: null, reason: '' }] }),
     );
     await s.show(LIST);
-    s.wrapper.findComponent(CsvButtons).vm.$emit('import', 'Nombre;SKU\nCoffee;CAF-1\n');
+    s.table().vm.$emit('import', csv('Nombre;SKU\nCoffee;CAF-1\n'));
     await flush();
     const preview = s.wrapper.findComponent(ImportPreviewModal);
     expect([preview.props('open'), preview.props('mapping'), preview.props('requiredMapped')]).toEqual([true, ['name', 'sku'], true]);
@@ -198,7 +194,7 @@ describe('ProductsPage: import and export', () => {
   it('a file without rows says so above the table', async () => {
     const s = await setup();
     await s.show(LIST);
-    s.wrapper.findComponent(CsvButtons).vm.$emit('import', 'Nombre;SKU\n');
+    s.table().vm.$emit('import', csv('Nombre;SKU\n'));
     await flush();
     expect(s.testid('inventory-products-page-error').text()).toContain('The file has no rows to import.');
   });
