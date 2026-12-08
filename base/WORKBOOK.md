@@ -3740,7 +3740,8 @@ Pasos:
   2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
-     («Pagada», no «paid»). Una columna que su permiso le esconde (el coste de un producto) no sale.
+     («Pagada», no «paid»); una columna que junta varios registros (las impresoras de un dispositivo) sale con sus
+     nombres. Una columna que su permiso le esconde (el coste de un producto) no sale.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de

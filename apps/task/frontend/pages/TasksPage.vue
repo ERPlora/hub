@@ -73,17 +73,13 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const ALL = 'task.task.list';
-/** Each list's read without its page: its table's «Download» and «Analyze» read it whole. */
-const allQuery = computed(() => ({ operation: ALL, params: { ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) } }));
-const all = useLiveList(ALL, () => allQuery.value.params, () => table.windows.value);
+const all = useLiveList('task.task.list', () => ({ ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) }), () => table.windows.value);
 table.followResult(all.data);
 
 // «My tasks»: its own pages and search; the order is the server's (dated first).
 const mineTable = useServerTable({ sort: 'due_date' });
-const MINE = 'task.task.mine';
-const mineQuery = computed(() => ({ operation: MINE, params: mineTable.query.value.search ? { search: mineTable.query.value.search } : {} }));
-const mine = useLiveList(MINE, () => mineQuery.value.params, () => mineTable.windows.value);
+const mineParams = computed(() => (mineTable.query.value.search ? { search: mineTable.query.value.search } : {}));
+const mine = useLiveList('task.task.mine', () => mineParams.value, () => mineTable.windows.value);
 mineTable.followResult(mine.data);
 /** The tasks completed from «My tasks» during this visit to the tab. */
 let keptDone = new Map<string, TaskOut>();
@@ -272,7 +268,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       testid="task-tasks"
       fill
       server-side
-      :list-query="allQuery"
+      :list-query="{ operation: 'task.task.list', params: { ...query, ...table.query.value } }"
       searchable
       :filters="filters"
       :rows="all.data.value?.rows ?? []"
@@ -338,7 +334,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       testid="task-mine"
       fill
       server-side
-      :list-query="mineQuery"
+      :list-query="{ operation: 'task.task.mine', params: mineParams }"
       searchable
       :rows="mineRows"
       :total="Math.max(mine.data.value?.total ?? 0, mineRows.length)"

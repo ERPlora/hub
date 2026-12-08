@@ -82,10 +82,7 @@ function onSegment(event: CustomEvent<{ value?: string | number }>): void {
   table.restart({ narrowed: Object.keys(filters.value).length > 0 });
 }
 
-const LIST = 'table.session.list';
-/** The list's read without its page: the table's «Download» and «Analyze» read it whole. */
-const listQuery = computed(() => ({ operation: LIST, params: { ...query.value, ...table.query.value } }));
-const { data: result, status, error, refresh } = useLiveList(LIST, () => listQuery.value.params, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('table.session.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -254,7 +251,7 @@ async function confirmDelete(): Promise<void> {
       testid="table-sessions"
       fill
       server-side
-      :list-query="listQuery"
+      :list-query="{ operation: 'table.session.list', params: { ...query, ...table.query.value } }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

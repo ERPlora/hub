@@ -75,10 +75,7 @@ const query = computed<Omit<FlowListIn, 'limit' | 'offset'>>(() => ({
   ...(filters.value.state ? { enabled: filters.value.state === 'active' } : {}),
   ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
 }));
-const LIST = 'flow.flow.list';
-/** The list's read without its page: the table's «Download» and «Analyze» read it whole. */
-const listQuery = computed(() => ({ operation: LIST, params: query.value }));
-const { data: result, status, error: listError, refresh } = useLiveList(LIST, () => query.value, () => table.windows.value);
+const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => query.value, () => table.windows.value);
 table.followResult(result);
 // Its first page (or failure) is painted: the page opens a linked card of the gallery below only then.
 useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
@@ -196,7 +193,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       v-model:selected="selected"
       testid="flow-list"
       server-side
-      :list-query="listQuery"
+      :list-query="{ operation: 'flow.flow.list', params: query }"
       searchable
       selectable
       row-clickable

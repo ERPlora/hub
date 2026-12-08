@@ -47,10 +47,11 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const LIST = 'task.project.list';
-/** The list's read without its page: the table's «Download» and «Analyze» read it whole. */
-const listQuery = computed(() => ({ operation: LIST, params: { ...query.value, ...(table.query.value as { search?: string; sort: ProjectSort }) } }));
-const { data: result, status, error, refresh } = useLiveList(LIST, () => listQuery.value.params, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList(
+  'task.project.list',
+  () => ({ ...query.value, ...(table.query.value as { search?: string; sort: ProjectSort }) }),
+  () => table.windows.value,
+);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -116,7 +117,7 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       testid="task-projects"
       fill
       server-side
-      :list-query="listQuery"
+      :list-query="{ operation: 'task.project.list', params: { ...query, ...table.query.value } }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

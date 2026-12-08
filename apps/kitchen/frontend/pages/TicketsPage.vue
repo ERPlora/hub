@@ -69,10 +69,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const LIST = 'kitchen.ticket.list';
-/** The list's read without its page: the table's «Download» and «Analyze» read it whole. */
-const listQuery = computed(() => ({ operation: LIST, params: { ...table.query.value, ...query.value } }));
-const { data: result, status, error, refresh } = useLiveList(LIST, () => listQuery.value.params, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('kitchen.ticket.list', () => ({ ...table.query.value, ...query.value }), () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -246,7 +243,7 @@ async function confirmCancel(): Promise<void> {
       testid="kitchen-tickets"
       fill
       server-side
-      :list-query="listQuery"
+      :list-query="{ operation: 'kitchen.ticket.list', params: { ...table.query.value, ...query } }"
       searchable
       row-clickable
       :filters="filters"

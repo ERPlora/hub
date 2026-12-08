@@ -33,10 +33,7 @@ const { confirm } = useConfirm();
 /** «3 min ago» turns by itself, without another result. */
 const now = useNow();
 
-const LIST = 'printing.device.list';
-const list = useLive(LIST, { limit: 100 });
-/** The whole list in the server's order, as the table shows it at first: its «Download» and «Analyze» read it. */
-const listQuery = { operation: LIST, params: {} };
+const list = useLive('printing.device.list', { limit: 100 });
 // The printers a device may print for: the business's active ones (the same subscription as Printers').
 const printerList = useLive('printing.printer.list', { limit: 100 });
 const retire = useCommand('printing.device.retire');
@@ -179,7 +176,7 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
         <DataTable
           testid="printing-devices"
           fill
-          :list-query="listQuery"
+          :list-query="{ operation: 'printing.device.list', params: {} }"
           :rows="rows"
           :page-size="100"
           :page-size-options="[]"

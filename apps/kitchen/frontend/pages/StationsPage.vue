@@ -43,15 +43,12 @@ const words = (values: readonly string[], prefix: string) => values.map((value) 
 
 // ── Stations ─────────────────────────────────────────────────────────────────────────────────────
 
-const STATIONS = 'kitchen.station.list';
 const table = useServerTable({ sort: 'sort_order' });
-/** Each list's read without its page: its table's «Download» and «Analyze» read it whole. */
-const stationsQuery = computed(() => ({ operation: STATIONS, params: { ...table.query.value } }));
-const { data: result, status, error, refresh } = useLiveList(STATIONS, () => stationsQuery.value.params, () => table.windows.value);
+const { data: result, status, error, refresh } = useLiveList('kitchen.station.list', () => table.query.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 /** Every active station, for the routing dialog (a kitchen has a handful). */
-const { data: activeList } = useLive(STATIONS, { is_active: true, limit: 100 });
+const { data: activeList } = useLive('kitchen.station.list', { is_active: true, limit: 100 });
 
 const columns = computed<DataTableColumn<StationOut>[]>(() => [
   { key: 'name', label: t('kitchen.stations.columns.name'), sortable: true, cell: 'name' },
@@ -123,10 +120,9 @@ async function confirmDelete(): Promise<void> {
 
 // ── Routing ──────────────────────────────────────────────────────────────────────────────────────
 
-const ROUTING = 'kitchen.routing.list';
 const routes = useServerTable({ sort: 'kind' });
-const routingQuery = computed(() => ({ operation: ROUTING, params: { search: routes.query.value.search, sort: routes.query.value.sort as RouteSort } }));
-const { data: routing, status: routingStatus, refresh: refreshRouting } = useLiveList(ROUTING, () => routingQuery.value.params, () => routes.windows.value);
+const routingParams = computed(() => ({ search: routes.query.value.search, sort: routes.query.value.sort as RouteSort }));
+const { data: routing, status: routingStatus, refresh: refreshRouting } = useLiveList('kitchen.routing.list', () => routingParams.value, () => routes.windows.value);
 routes.followResult(routing);
 
 const routeColumns = computed<DataTableColumn<RouteOut>[]>(() => [
@@ -178,7 +174,7 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
       testid="kitchen-stations"
       fill
       server-side
-      :list-query="stationsQuery"
+      :list-query="{ operation: 'kitchen.station.list', params: { ...table.query.value } }"
       searchable
       :row-clickable="canManage"
       :title="$t('kitchen.stations.title')"
@@ -245,7 +241,7 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
         v-model:search="routes.search.value"
         testid="kitchen-routing"
         server-side
-        :list-query="routingQuery"
+        :list-query="{ operation: 'kitchen.routing.list', params: routingParams }"
         searchable
         :rows="routing?.rows ?? []"
         :row-key="(r: RouteOut) => `${r.kind}-${r.target_id}`"
