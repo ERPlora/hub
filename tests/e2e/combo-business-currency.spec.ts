@@ -1,8 +1,8 @@
 // flow: combo-business-currency (apps/combo/WORKBOOK.md «Antes de empezar»)
 // Menus paints and reads the closed price and the supplements in the business's currency: its country's, as
 // erplora.com registered it (`PUT /internal/hubs/{id}`, signed the way the SaaS sends it), never a fixed euro. Hub `a`
-// moves to Poland: Menus lists the run's menu in złoty and its builder shows the closed price and the hake's supplement
-// in złoty, with no «€», in 390, 834 and 1440;
+// moves to Poland: Menus lists the run's menu in złoty (on a phone, under its row) and its builder shows the closed price
+// and the hake's supplement in złoty, with no «€», in 390, 834 and 1440;
 // editing the hake names the field «Supplement (PLN)» and «2,50 zł» is saved as 250 grosze, and «Edit details» names the
 // field «Closed price (PLN)» and «14,50» is saved as 1450 (both read back through the API). Back in Spain the same menu
 // reads in euros and the field says EUR. What the run creates is deleted after it and `a`'s registration
@@ -11,11 +11,12 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { registerBusinessIn, registrationOf, type Registration } from './business';
 import { shot } from './captures';
-import { hostPage, login } from './login';
+import { hostPage, login, saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { call } from './combo-menus-helpers';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { rowAction, settled } from './service-helpers';
 
 const KEY = 'FIX-HUB-COMBO-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
@@ -121,12 +122,14 @@ test(`a business in Poland reads and types the closed price and the supplements 
 }) => {
   await registerBusinessIn(original, 'PL');
   const row = await menuRow(page);
-  // The owner's session for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`), when asked.
-  if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
+  await saveSessionForTheSweep(context);
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await expect(row, `Menus at ${size.name}`).toContainText(zloty('13[.,]50'));
-    await expect(row, `Menus at ${size.name}`).not.toContainText('€');
+    // On a phone the closed price waits under the row, opened with its arrow: the name is all the row keeps.
+    await expectInOpenedRow(page, row, async (opened) => {
+      await expect(opened.filter({ hasText: zloty('13[.,]50') }).first(), `Menus at ${size.name}`).toBeVisible(ONE_LOOK);
+      await expect(opened.filter({ hasText: '€' }), `Menus at ${size.name}`).toHaveCount(0, ONE_LOOK);
+    });
     await settled(page);
     await noHorizontalScroll(page, `Menus ${size.name}`);
     await page.screenshot({ path: shot(`${KEY}-list-${size.name}`) });
