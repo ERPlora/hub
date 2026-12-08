@@ -1138,6 +1138,7 @@
       "combo__option__reorder": "Reorder the choices of a set menu",
       "combo__option__update": "Change a choice of a set menu",
       "combo__public__menu": "Read the public menus page",
+      "combo__qr__get": "Read the QR code of the menus page",
       "customer__activity__add": "Record something on a customer",
       "customer__activity__list": "Read a customer's activity",
       "customer__consent__grant": "Record a customer's consent",

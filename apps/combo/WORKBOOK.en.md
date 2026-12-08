@@ -111,7 +111,7 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:e7f41035438e -->
+<!-- from WORKBOOK.md sha256:07205c2d9b8e -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
@@ -119,8 +119,9 @@ billed as goods: its price will be split across the components you add, one line
 the menu is not on the till yet, another notice, "Not on the till yet", says why, one reason per line.
 
 Under the notices, the "Publish online" switch (COMBO-F16), saved when it is tapped: on, it says below the address of
-the menus page, which opens in another tab, and, if the menu is not on the till, "Not shown on the page while the till
-does not offer it.". Without the right to manage it is seen, but cannot be moved.
+the menus page, which opens in another tab, with the QR code button beside it, "Share and QR" (COMBO-F18), and, if the
+menu is not on the till, "Not shown on the page while the till does not offer it.". Without the right to manage it is
+seen, but cannot be moved; "Share and QR" is there for everyone who sees the menus.
 
 Then, the "Courses" section, the steps of the menu (starter, main, dessert, drink) in the order they are
 asked for, with a card per course, in order: name, its rule ("Compulsory ·
@@ -168,7 +169,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05); a price rewritten by itself in the business's currency is no change.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:2633ba6ded67 -->
+<!-- from WORKBOOK.md sha256:f5fec7797133 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -189,6 +190,7 @@ With the window as it opened, Back closes it without asking (BASE-F05); a price 
 | COMBO-F15 | Recover the menus, their courses and their choices from a separate copy | done |
 | COMBO-F16 | Publish a menu online | done |
 | COMBO-F17 | See the published menus from a phone, without a session | done |
+| COMBO-F18 | Share the menus page: its link and its QR code | done |
 
 ### COMBO-F01 Look up and search the menus
 <!-- from WORKBOOK.md sha256:539f57014097 -->
@@ -618,7 +620,7 @@ it since, like everything it no longer has.
 Involved: BASE-F114, INVENTORY-F01, INVENTORY-F34, COMBO-F02, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F12, COMBO-F13, COMBO-F14, COMBO-F16
 
 ### COMBO-F16 Publish a menu online
-<!-- from WORKBOOK.md sha256:0b71d6bedc60 -->
+<!-- from WORKBOOK.md sha256:6dde149adb6d -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -639,7 +641,7 @@ business." if someone else withdrew it). A published menu the till does not offe
 the till yet" notice says what it lacks) does not show on the page either, and under the switch it reads "Not shown on
 the page while the till does not offer it.". Without the right to manage, the switch is seen but cannot be moved, and
 the assistant does not offer it. Through the assistant, a name that fits several menus or none draws no card.
-Involved: COMBO-F03, COMBO-F04, COMBO-F17
+Involved: COMBO-F03, COMBO-F04, COMBO-F17, COMBO-F18
 
 ### COMBO-F17 See the published menus from a phone, without a session
 <!-- from WORKBOOK.md sha256:13187848cf94 -->
@@ -665,6 +667,28 @@ menus cannot be read: "The menus could not be loaded.", with the reason and "Ret
 shows: the kitchen name, the VAT category, how it is billed, the choices sold out or no longer sold, and the menus not
 published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
+
+### COMBO-F18 Share the menus page: its link and its QR code
+<!-- from WORKBOOK.md sha256:9dff2c5ead4d -->
+Status: done
+Actor: owner, administrator, manager, employee
+Screen: Menu builder
+Steps:
+1. Open a published menu: under the "Publish online" switch is the address of the menus page and, beside
+   it, the QR code button, "Share and QR".
+2. Tap it: "Share and QR" opens with "The address of your menus' page", the button to copy it and the QR code of that
+   address.
+3. Tap the copy button to take the link ("Link copied"), or "Download PNG" (to print it and put it on the door or the
+   tables) or "Download SVG" (so it keeps its quality at any size).
+4. Close the window with the X or by tapping outside it.
+In: nothing; the address is the same for every menu of the business.
+Out: the link copied or the QR's file, "menu-qr-<business>.png" or ".svg", in the browser's downloads or, in the
+installed app, in its Downloads, which says where it saved it.
+If it fails: if the browser does not allow copying, under the link it says how to copy it by hand; if the QR does not
+come, "The file could not be downloaded.". A menu not published has no "Share and QR". The QR opens the menus page,
+which shows only what is published and on sale. The assistant does not give the QR's file, as it does not
+give the Website's: it says the page's address when it publishes a menu and the QR is downloaded from the screen.
+Involved: COMBO-F16, COMBO-F17
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f76a259809f -->
@@ -703,7 +727,7 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:44336d97f159 -->
+<!-- from WORKBOOK.md sha256:2ab39b050dee -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -717,6 +741,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | The line of a menu with what was chosen: amount, components and tax split | view | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Up to five images of the library for a menu's photo, by its name; it sets none | view | F14 | `combo.combo.suggest_image` |
 | The menus page: the business's name and logo and the published menus the till offers, with their courses and their available choices; with no menu published, 404 as a page that does not exist. It is no tool of the assistant and has no route in the API: the page asks for it, through the public door | anyone, without a session | F17 | `combo.public.menu` |
+| The QR code of the menus page, in PNG or SVG (`format`), as the file that is downloaded; it is no tool of the assistant | view | F18 | `combo.qr.get` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:c9a5af588987 -->
