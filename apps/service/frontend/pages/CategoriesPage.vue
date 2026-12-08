@@ -100,6 +100,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="service-categories"
+      :list-query="{ operation: 'service.category.list', params: { ...table.query.value } }"
       fill
       server-side
       searchable

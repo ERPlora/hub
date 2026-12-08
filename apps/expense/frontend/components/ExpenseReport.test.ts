@@ -1,0 +1,150 @@
+import { BarChart, InlineFeedback, StatCard } from '@erplora/ui/components';
+import { describe, expect, it, vi } from 'vitest';
+
+import { balance, expensePage } from '../__tests__/fixtures';
+import { errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
+import type { BalanceBreakdown } from '../operations/expense';
+import ExpenseBars from './ExpenseBars.vue';
+import ExpenseReport from './ExpenseReport.vue';
+import ReportRestricted from './ReportRestricted.vue';
+import ReportSection from './ReportSection.vue';
+import ReviewList from './ReviewList.vue';
+import UpcomingList from './UpcomingList.vue';
+
+const BREAKDOWN: BalanceBreakdown = {
+  period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31',
+  categories: [{ category: 'supplies', amount: 100000, count: 2 }, { category: '', amount: 350, count: 1 }],
+  upcoming: [{ id: 'e1', supplier_name: 'Iberdrola', number: 'F-1', due_date: '2026-12-20', total: 12100, overdue: true }],
+  months: [{ month: '2026-11-01', amount: 50000 }, { month: '2026-12-01', amount: 100350 }],
+  suppliers: [{ id: 's1', name: 'Makro', amount: 60000, count: 1 }],
+};
+
+async function setup(locale: 'en' | 'es' = 'en', path = '/expense/dashboard?period=2026-12') {
+  const mounted = await mountExpense(ExpenseReport, { locale, path });
+  await mounted.live();
+  return mounted;
+}
+
+async function show(mounted: Awaited<ReturnType<typeof setup>>, data = balance({ period: '2026-12' }), breakdown = BREAKDOWN) {
+  await mounted.result('expense.balance.summary', data);
+  await mounted.result('expense.balance.breakdown', breakdown);
+  await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review' });
+}
+
+const sections = (mounted: Awaited<ReturnType<typeof setup>>) => mounted.wrapper.findAllComponents(ReportSection);
+
+describe('ExpenseReport', () => {
+  it('reads both live balance queries and moves their shared selected period', async () => {
+    const s = await setup();
+    expect(s.params('expense.balance.summary')).toEqual([{ period: '2026-12' }]);
+    expect(s.params('expense.balance.breakdown')).toEqual([{ period: '2026-12' }]);
+    expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('December 2026');
+    await s.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
+    await flush();
+    expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026-11' });
+    expect(s.params('expense.balance.breakdown')).toContainEqual({ period: '2026-11' });
+    expect(s.router.currentRoute.value.fullPath).toBe('/expense/dashboard?period=2026-11');
+    await s.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: 'year' } });
+    await flush();
+    expect(s.params('expense.balance.summary')).toContainEqual({ period: '2026' });
+  });
+
+  it('opens on the month in course', async () => {
+    const s = await setup('en', '/expense/dashboard');
+    const [{ period }] = s.params('expense.balance.summary') as { period: string }[];
+    expect(period).toMatch(/^\d{4}-\d{2}$/);
+  });
+
+  it('lays out the figures, the months, the categories and suppliers, and the queue and due dates, in that order', async () => {
+    const s = await setup();
+    await show(s);
+    expect(s.wrapper.get('.expense-report__range').text()).toBe('12/1/2026 – 12/31/2026');
+    expect(sections(s).map((section) => section.props('title'))).toEqual([
+      'Expenses by month', 'Expenses by category', 'Suppliers you spent most on', 'Latest to review', 'Upcoming due dates',
+    ]);
+    const chart = s.wrapper.getComponent(BarChart);
+    expect(chart.props()).toMatchObject({ labels: ['Nov', 'Dec'], highlight: 1, loading: false, error: false });
+    expect(chart.props('series')).toEqual([{ label: 'Expenses by month', tone: 2, values: [50000, 100350] }]);
+    expect(s.wrapper.findComponent(ReviewList).exists()).toBe(true);
+    expect(s.wrapper.getComponent(UpcomingList).props('rows')).toEqual(BREAKDOWN.upcoming);
+  });
+
+  it('opens the list filtered by a category or a supplier, in the period, and the uncategorised ones nowhere', async () => {
+    const s = await setup();
+    await show(s);
+    const [categories, suppliers] = s.wrapper.findAllComponents(ExpenseBars);
+    const period = { period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31' };
+    expect(categories.props('items')).toEqual([
+      { key: 'supplies', label: 'Utilities', value: 100000, text: '€1,000.00', to: { path: '/expense/expenses', query: { category: 'supplies', ...period } } },
+      { key: 'none', label: 'Uncategorised', value: 350, text: '€3.50', to: undefined },
+    ]);
+    expect(suppliers.props('items')).toEqual([
+      { key: 's1', label: 'Makro', value: 60000, text: '€600.00', to: { path: '/expense/expenses', query: { supplier_id: 's1', ...period } } },
+    ]);
+    await s.wrapper.get('[data-testid="expense-category-supplies"]').trigger('click');
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ category: 'supplies', ...period });
+  });
+
+  it('opens from each panel the list it summarises', async () => {
+    const s = await setup();
+    await show(s);
+    expect(sections(s).map((section) => [section.props('to'), section.props('linkLabel')])).toEqual([
+      [{ path: '/expense/expenses', query: { status: 'confirmed', period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31' } }, 'Open the expenses of the period'],
+      [undefined, undefined],
+      [undefined, undefined],
+      [{ path: '/expense/expenses', query: { status: 'to_review', period: 'all' } }, 'Open the expenses to review'],
+      [{ path: '/expense/expenses', query: { status: 'confirmed', paid: 'false', period: 'all' } }, 'Open the expenses pending payment'],
+    ]);
+  });
+
+  it('never shows the figures of the previous period while the chosen one loads', async () => {
+    const s = await setup();
+    await show(s);
+    await s.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
+    await flush();
+    await s.reopen();
+    expect(s.wrapper.get('.expense-report__range').text()).toBe('');
+    const balanceCards = s.wrapper.findAllComponents(StatCard).filter((card) => card.props('testid')?.startsWith('expense-balance'));
+    expect(balanceCards.map((card) => card.props('loading'))).toEqual(Array(7).fill(true));
+    expect(s.wrapper.getComponent(BarChart).props('loading')).toBe(true);
+    expect(s.wrapper.find('[data-testid="expense-category-supplies"]').exists()).toBe(false);
+  });
+
+  it('shows the no-permission view instead of zeroes when the figures are null', async () => {
+    const s = await setup();
+    await show(s, balance({ period: '2026-12', income: null, expenses: null, result: null, vat_output: null, vat_input: null, vat_due: null, vat_to_offset: null, payable: null }));
+    expect(s.wrapper.findComponent(ReportRestricted).exists()).toBe(true);
+    expect(s.wrapper.findComponent(BarChart).exists()).toBe(false);
+    expect(s.wrapper.findAllComponents(StatCard).map((card) => card.props('testid'))).toEqual(['expense-stat-review', 'expense-stat-no-data']);
+  });
+
+  it('says why the balance failed and retries', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(subId(s.client, 'expense.balance.summary', { period: '2026-12' }), 'expense.boom'));
+    await flush();
+    expect(s.wrapper.getComponent(InlineFeedback).props('heading')).toBe('The balance could not be loaded');
+    const reconnect = vi.spyOn(s.client.stream, 'reconnect');
+    await s.wrapper.get('[data-testid="expense-balance-retry"]').trigger('click');
+    expect(reconnect).toHaveBeenCalledOnce();
+  });
+
+  it('says the app is not active instead of a page of failed figures', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(subId(s.client, 'expense.balance.summary', { period: '2026-12' }), 'app_inactive'));
+    await flush();
+    expect(s.wrapper.findAllComponents(StatCard)).toHaveLength(0);
+    expect(s.wrapper.getComponent(InlineFeedback).props('heading')).toBe('This app is not active in this business');
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup('es');
+    await show(s, balance({ period: '2026-12', vat_due: 0, vat_to_offset: 1000 }));
+    expect(s.wrapper.text()).toContain('IVA a compensar');
+    expect(s.wrapper.text()).toContain('Suministros');
+    expect(sections(s).map((section) => section.props('title'))).toEqual([
+      'Gastos por mes', 'Gastos por categoría', 'Proveedores con más gasto', 'Últimos por revisar', 'Próximos vencimientos',
+    ]);
+    expect(s.wrapper.getComponent(BarChart).props('labels')).toEqual(['nov', 'dic']);
+  });
+});

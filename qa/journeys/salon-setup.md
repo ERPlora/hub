@@ -4,7 +4,7 @@ vertical: hair_salon
 roles: propietario, administrador, responsable
 ---
 
-Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios hace, quién hace cada uno y cómo se reserva.
+Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios hace, quién hace cada uno, cómo se reserva y con qué datos factura.
 
 ## Punto de partida
 
@@ -25,7 +25,7 @@ Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios ha
 9. SCHEDULE-F13 — el horario de verano, corregido.
 10. SCHEDULE-F06 — un día especial que sobra, borrado.
 11. SCHEDULE-F07, SCHEDULE-F14 — al asistente: los festivos del año y, en una frase, la semana con las horas que ya tiene (lunes a viernes de 9:00 a 18:00, sábado de 9:00 a 14:00, domingo cerrado), en una sola tarjeta.
-12. SERVICE-F07 — las categorías «Corte» y «Color».
+12. SERVICE-F07 — la categoría «Manicura», que la plantilla no trae.
 13. SERVICE-F01 — «Corte y peinado», 30 minutos, 25,00 €.
 14. SERVICE-F02 — pasa a 45 minutos.
 15. SERVICE-F03 — «Mechas», a precio abierto.
@@ -34,7 +34,8 @@ Para qué: dejar el salón listo para dar citas: cuándo abre, qué servicios ha
 18. SERVICE-F34 — una imagen de la librería para «Corte y peinado».
 19. SERVICE-F35 — una foto propia para «Mechas».
 20. SERVICE-F11 — los ajustes de Servicios.
-21. SERVICE-F04 — «Permanente», archivado.
-22. SERVICE-F05 — «Permanente», restaurado.
-23. SERVICE-F08 — una categoría vacía, eliminada.
+21. SERVICE-F04 — «Recogido», de la plantilla, archivado.
+22. SERVICE-F05 — «Recogido», restaurado.
+23. SERVICE-F08 — «Manicura», todavía vacía, eliminada.
 24. APPOINTMENT-F19 — las reglas de reserva de citas.
+25. INVOICE-F21 — la razón social y el NIF del salón, que pide `verifactu-setup.md` antes del primer cobro.

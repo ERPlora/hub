@@ -33,8 +33,9 @@ export const EMPLOYEE: SessionMe = withMenu('task', {
   permissions: ['task.view', 'task.add', 'task.change', 'staff.view'],
 });
 
-export async function mountTask(component: Component, options: MountOptions = {}) {
-  return mountInShell(component, options, { path: '/task/tasks', session: OWNER, messages: { en, es } });
+/** `provide`: more of what the shell gives app-wide, such as its list tools (`provideListTools`). */
+export async function mountTask(component: Component, options: MountOptions & { provide?: Record<symbol, unknown> } = {}) {
+  return mountInShell(component, options, { path: '/task/tasks', session: OWNER, messages: { en, es }, provide: options.provide });
 }
 
 /** A sheet of this app (`TaskSheet`, `ProjectSheet`), mounted with `open` as the test's prop. */

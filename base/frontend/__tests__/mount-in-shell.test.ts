@@ -1,6 +1,7 @@
 /* eslint-disable vue/one-component-per-file -- small screens built for these tests */
 import { AppPage, type SessionMe, type ShellConfig, useSession, useShellConfig } from '@erplora/ui/shell';
 import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { provideListTools } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { defineComponent, h, inject, ref } from 'vue';
 import { createMemoryHistory, createRouter, useRoute } from 'vue-router';
@@ -51,6 +52,19 @@ const Probe = defineComponent({
       ]);
   },
 });
+
+/** A screen that keeps the shell's config and the `extra` it was provided, in `seen`. */
+function readsWhatIsProvided() {
+  const seen: { config?: ShellConfig; extra?: unknown } = {};
+  const Reads = defineComponent({
+    setup() {
+      seen.config = useShellConfig();
+      seen.extra = inject('extra');
+      return () => h('div');
+    },
+  });
+  return { seen, Reads };
+}
 
 /** Follows the demo items matching `search` and shows their total. */
 const ItemTotal = defineComponent({
@@ -149,14 +163,7 @@ describe('mountInShell: the app as the shell mounts it', () => {
       history: createMemoryHistory(),
       routes: [{ path: '/:path(.*)*', name: 'anywhere', component: Blank }],
     });
-    const seen: { config?: ShellConfig; extra?: unknown } = {};
-    const Reads = defineComponent({
-      setup() {
-        seen.config = useShellConfig();
-        seen.extra = inject('extra');
-        return () => h('div');
-      },
-    });
+    const { seen, Reads } = readsWhatIsProvided();
 
     const m = await mountInShell(
       Reads,
@@ -169,6 +176,20 @@ describe('mountInShell: the app as the shell mounts it', () => {
     expect(seen.config).toEqual({ homePath: '/start', home: true });
     expect(Object.isFrozen(seen.config)).toBe(true);
     expect(seen.extra).toBe('yes');
+  });
+
+  it('provides what the test gives over what the app provides, the shell’s config too', async () => {
+    const { seen, Reads } = readsWhatIsProvided();
+    const exportList = async (): Promise<void> => {};
+
+    await mountInShell(
+      Reads,
+      { provide: { extra: 'test', ...provideListTools({ exportList }) } },
+      { ...APP, shell: { homePath: '/start' }, provide: { extra: 'app' } },
+    );
+
+    expect(seen.extra).toBe('test');
+    expect(seen.config?.chrome?.exportList).toBe(exportList);
   });
 
   it('opens every path on a blank page with the meta the test gives (`memoryRouter`)', async () => {

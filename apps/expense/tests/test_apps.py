@@ -51,14 +51,13 @@ def test_roles():
     assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
 
 
-def test_the_menu_is_the_dashboard_the_expenses_the_suppliers_and_the_balance_each_behind_its_permission():
+def test_the_menu_is_the_dashboard_the_expenses_and_the_suppliers():
     entries = expense().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     assert [(entry.id, str(entry.label), entry.icon, entry.path, entry.permission) for entry in entries] == [
         ("dashboard", "Dashboard", "ion:file-tray-outline", "/expense/dashboard", "expense.view"),
         ("expenses", "Expenses", "ion:receipt-outline", "/expense/expenses", "expense.view"),
         ("suppliers", "Suppliers", "ion:people-outline", "/expense/suppliers", "expense.view"),
-        ("balance", "Balance", "ion:bar-chart-outline", "/expense/balance", "expense.view_balance"),
     ]
 
 

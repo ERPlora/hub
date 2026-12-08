@@ -16,8 +16,9 @@ from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
 from live.context import Scope, system_context
+from live import pdf
 
-from base import pdf, registry
+from base import registry
 from base.internal import _operation_call, _payload_invalid, _unavailable, internal_view, refuse
 from base.tenancy.context import HubWithoutDatabase, use_hub
 from base.tenancy.identity import HubIdentityMismatch
