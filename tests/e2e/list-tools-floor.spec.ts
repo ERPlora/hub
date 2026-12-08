@@ -2,13 +2,14 @@
 // «Download» of a list of Tables, Kitchen, Tasks and Printing against the stack: each searched for this run's own record
 // and downloaded in Excel, read back with its headers and its values in the person's language, as the screen says them
 // (a check's status, a ticket's, a task's status and priority, a print job's role and status).
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
 import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { downloadFrom } from './list-tools-helpers';
@@ -20,6 +21,7 @@ import { A } from './stack';
 
 const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
 const DESK = { width: 1280, height: 900 };
+const SIZES = [{ width: 390, height: 844 }, { width: 820, height: 1180 }, DESK] as const;
 const RUN = stamp();
 const MARK = `e2e flr ${RUN}`;
 const NEEDED = ['inventory', 'sale', 'table', 'kitchen', 'task', 'printing'];
@@ -91,6 +93,10 @@ test('BASE-F138 — Tables: the open checks searched download in Excel with thei
     made.table = (await post<{ id: string }>(context, '/table/tables', { zone_id: made.zone, number, capacity: 4 })).id;
     made.session = (await post<{ id: string }>(context, '/table/sessions/open', { table_id: made.table, guests_count: 2 })).id;
     const sheet = await downloadedSheet(page, '/table/sessions', 'table-sessions', number);
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      writeFileSync(join(SHOTS, `table-sessions-${size.width}.png`), await capture(page, `list-tools-floor-sessions-${size.width}`));
+    }
     expect(sheet[0]).toEqual(expect.arrayContaining(['Mesa', 'Zona', 'Comensales', 'Apertura', 'Estado']));
     expect(cellsOf(sheet, ['Mesa', 'Zona', 'Comensales', 'Estado'])).toEqual([number, `E2E FLR ${RUN}`, 2, 'Abierta']);
   } finally {
