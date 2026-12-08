@@ -70,23 +70,22 @@ function filterParams(values: DataTableFilters): Partial<MemberListIn> {
   } as Partial<MemberListIn>;
 }
 
+/** What the list is read with, and what «Download» and «Analyze» read: the filters, the search and the order. */
+const query = computed(() => ({ ...filterParams(filters.value), ...table.query.value }));
+
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLiveList(
-  'staff.member.list',
-  () => ({ ...filterParams(filters.value), ...table.query.value }),
-  () => table.windows.value,
-);
+} = useLiveList('staff.member.list', () => query.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 /** The pay of exactly the rows on screen (the Rate/h column): the same query, sort and windows as the
  *  directory, so it follows the list page by page; only for whoever may see it. */
 const pay = canPay
-  ? useLiveList('staff.member.compensation', () => ({ ...filterParams(filters.value), ...table.query.value }), () => table.windows.value).data
+  ? useLiveList('staff.member.compensation', () => query.value, () => table.windows.value).data
   : shallowRef(undefined);
 const rates = computed(() => new Map((pay.value?.rows ?? []).map((row) => [row.id, row.hourly_rate])));
 /** One's own record, for «My record» (STAFF-F08). */
@@ -109,7 +108,7 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 
 const columns = computed<DataTableColumn<MemberOut>[]>(() => [
-  { key: 'name', label: t('staff.members.columns.name'), sortable: true, format: (_, row) => row.full_name },
+  { key: 'name', label: t('staff.members.columns.name'), sortable: true, exportKey: 'full_name', format: (_, row) => row.full_name },
   { key: 'role_name', label: t('staff.members.columns.role'), sortable: true, priority: 2, minWidth: '9rem', format: dash, filter: { type: 'lookup', load: findRoles } },
   ...(canContact.value
     ? [
@@ -231,6 +230,7 @@ async function deactivate(): Promise<void> {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="staff-members"
+      :list-query="{ operation: 'staff.member.list', params: query }"
       fill
       server-side
       searchable

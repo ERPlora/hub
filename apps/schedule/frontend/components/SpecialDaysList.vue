@@ -50,12 +50,15 @@ function filterParams(values: DataTableFilters): Partial<SpecialDayListIn> {
   };
 }
 
+/** What the list is read with, and what «Download» and «Analyze» read: the filters, the search and the order. */
+const query = computed(() => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn);
+
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLiveList('schedule.special_day.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn, () => table.windows.value);
+} = useLiveList('schedule.special_day.list', () => query.value, () => table.windows.value);
 table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
@@ -177,6 +180,7 @@ async function remove(): Promise<void> {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="schedule-special-days"
+      :list-query="{ operation: 'schedule.special_day.list', params: query }"
       server-side
       searchable
       :rows="result?.rows ?? []"

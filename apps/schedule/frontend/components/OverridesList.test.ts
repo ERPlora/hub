@@ -173,3 +173,18 @@ describe('OverridesList', () => {
     expect(name('filters-toggle')).toBe('Filtros de cambios temporales (2 activos)');
   });
 });
+
+// The overrides hand their table the query they are read with (BASE-F138, REPORTS-F09): «Download» and «Analyze» read
+// every override with the search, the filters and the order the list has set, never the page on screen.
+describe('OverridesList: the query of the list', () => {
+  it('is the overrides with the search, the filters and the order the list has set', async () => {
+    const s = await setup();
+    await s.filter({ reason: 'sum', is_closed: 'false' });
+    s.table().vm.$emit('update:search', ' summer ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { reason: 'sum', is_closed: false, search: 'summer', sort: 'start_date', dir: 'asc' },
+    });
+  });
+});

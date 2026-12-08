@@ -271,3 +271,23 @@ describe('CommissionsPage: the list fills the page', () => {
     expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 });
+
+// The commissions hand their table the list of the report (BASE-F138, REPORTS-F09): «Download» and «Analyze» read the
+// lines of the period with the search and the order the table has set.
+describe('CommissionsPage: the query of the list', () => {
+  it('is the lines of the period with the search and the order the table has set', async () => {
+    const s = await setup();
+    await s.show(REPORT);
+    expect(s.prop('listQuery')).toEqual({ operation: 'staff.commission.list', params: { period: 'today' } });
+    s.table().vm.$emit('update:search', ' ana ');
+    s.table().vm.$emit('sortChange', { sort: 'sold', dir: 'desc' });
+    await s.pick('this_week');
+    expect(s.prop('listQuery')).toEqual({ operation: 'staff.commission.list', params: { period: 'this_week', search: 'ana', sort: '-sold' } });
+    s.table().vm.$emit('sortChange', { sort: 'full_name', dir: 'asc' });
+    await s.pick('custom');
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'staff.commission.list',
+      params: { date_from: REPORT.date_from, date_to: REPORT.date_to, search: 'ana', sort: 'full_name' },
+    });
+  });
+});

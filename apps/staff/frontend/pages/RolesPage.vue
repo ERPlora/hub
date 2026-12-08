@@ -38,16 +38,15 @@ function filterParams(values: DataTableFilters): Partial<RoleListIn> {
   };
 }
 
+/** What the list is read with, and what «Download» and «Analyze» read: the filters, the search and the order. */
+const query = computed(() => ({ ...filterParams(filters.value), ...table.query.value }));
+
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLiveList(
-  'staff.role.list',
-  () => ({ ...filterParams(filters.value), ...table.query.value }),
-  () => table.windows.value,
-);
+} = useLiveList('staff.role.list', () => query.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -114,6 +113,7 @@ function openForm(role: RoleOut | null): void {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="staff-roles"
+      :list-query="{ operation: 'staff.role.list', params: query }"
       fill
       server-side
       searchable

@@ -334,3 +334,30 @@ describe('ReservationsPage: its tab bar', () => {
     [['reservations', 'Reservations'], ['waitlist', 'Waitlist']],
   );
 });
+
+// The book hands its table the query it reads with (BASE-F138, REPORTS-F09): «Download» and «Analyze» read every
+// reservation with the search, the filters and the order it has set, never the page on screen.
+describe('ReservationsPage: the query of the list', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('is the reservations of the day, or of the whole book while searching, with the filters and the order', async () => {
+    const s = await setup();
+    await s.show([PENDING]);
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { date_from: '2026-10-15', date_to: '2026-10-15', sort: 'starts_at' } });
+    s.table().vm.$emit('update:search', ' ana ');
+    s.table().vm.$emit('filtersChange', { status: 'pending', party_size_from: '2' });
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { search: 'ana', status: 'pending', party_size_from: 2, sort: 'starts_at' } });
+  });
+
+  it('downloads the table its rows say, not a field the rows do not have', async () => {
+    const s = await setup();
+    await s.show([PENDING]);
+    const table = s.prop<Array<{ key: string; exportKey?: string }>>('columns').find((column) => column.key === 'table');
+    expect(table?.exportKey).toBe('table_label');
+  });
+});

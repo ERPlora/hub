@@ -8,7 +8,7 @@
 // period and no longer works here (or was deactivated) is marked. Whoever reads the team follows it, and the
 // server answers someone without the team's pay only their own line; without Sales in the business there is
 // nothing to work a commission out from, and the page says so.
-import { type DataTableColumn, DataTable, DateField, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { type DataTableColumn, type DataTableSort, DataTable, DateField, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { type LiveStatus, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -123,6 +123,18 @@ const totals = computed(() => {
 });
 
 const withoutSales = computed(() => data.value?.sales_available === false);
+
+/** The table's own search and order, which the report's list takes: what «Download» and «Analyze» read. */
+const search = ref('');
+const sort = ref<DataTableSort | null>(null);
+const listQuery = computed(() => ({
+  operation: 'staff.commission.list',
+  params: {
+    ...params.value,
+    ...(search.value.trim() ? { search: search.value.trim() } : {}),
+    ...(sort.value?.sort ? { sort: sort.value.dir === 'desc' ? `-${sort.value.sort}` : sort.value.sort } : {}),
+  },
+}));
 const blocked = computed(() => blockingError(error.value));
 </script>
 
@@ -241,7 +253,9 @@ const blocked = computed(() => blockingError(error.value));
           </div>
         </div>
         <DataTable
+          v-model:search="search"
           testid="staff-commissions"
+          :list-query="listQuery"
           fill
           :rows="data?.rows ?? []"
           row-key="member_id"
@@ -254,6 +268,7 @@ const blocked = computed(() => blockingError(error.value));
           :error="listError"
           :labels="{ loadError: $t('staff.commissions.loadError'), retry: $t('staff.live.retry') }"
           :columns="columns"
+          @sort-change="sort = $event"
           @retry="refresh()"
         >
           <template #name="{ row }">

@@ -275,3 +275,19 @@ describe('TimeOffPage: the list fills the page', () => {
     expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 });
+
+// The time off hands its table the query it is read with (BASE-F138, REPORTS-F09): «Download» and «Analyze» read every
+// request of the view with the search, the filters and the order it has set, never the page on screen.
+describe('TimeOffPage: the query of the list', () => {
+  it('is every request with the search, the filters and the order, and one’s own in «My time off»', async () => {
+    const s = await setup();
+    await s.result('staff.member.mine', MINE);
+    s.table().vm.$emit('update:filters', { status: 'pending', is_full_day: 'true' });
+    s.table().vm.$emit('update:search', ' bea ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { status: 'pending', is_full_day: true, search: 'bea', sort: '-start_date' } });
+    s.find('staff-time-off-whose').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'mine' } }));
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: 'staff.time_off.mine', params: {} });
+  });
+});

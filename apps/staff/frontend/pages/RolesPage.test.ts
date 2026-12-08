@@ -145,3 +145,19 @@ describe('RolesPage: the list fills the page', () => {
     expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 });
+
+// The roles hand their table the query they are read with (BASE-F138, REPORTS-F09): «Download» and «Analyze» read
+// every role with the search, the filters and the order the list has set, never the page on screen.
+describe('RolesPage: the query of the list', () => {
+  it('is the roles with the search, the filters and the order the list has set', async () => {
+    const s = await setup();
+    s.table().vm.$emit('update:filters', { is_active: 'false', member_count_min: '1' });
+    s.table().vm.$emit('sortChange', { sort: 'member_count', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' sty ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { is_active: false, member_count_min: 1, search: 'sty', sort: '-member_count' },
+    });
+  });
+});

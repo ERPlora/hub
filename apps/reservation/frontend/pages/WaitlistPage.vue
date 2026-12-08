@@ -240,6 +240,7 @@ async function confirmRemove(): Promise<void> {
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="reservation-waitlist"
+      :list-query="{ operation: 'reservation.waitlist.list', params: { ...query, ...table.query.value } }"
       server-side
       searchable
       fill

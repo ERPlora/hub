@@ -61,17 +61,19 @@ function filterParams(values: DataTableFilters): Partial<TimeOffListIn> {
   return { ...rest, ...(fullDay ? { is_full_day: fullDay === 'true' } : {}) } as Partial<TimeOffListIn>;
 }
 
-const all = useLiveList(
-  'staff.time_off.list',
-  () => ({ ...filterParams(filters.value), ...table.query.value }),
-  () => table.windows.value,
-);
+/** What «All» is read with: the filters, the search and the order. */
+const query = computed(() => ({ ...filterParams(filters.value), ...table.query.value }));
+const all = useLiveList('staff.time_off.list', () => query.value, () => table.windows.value);
 /** One's own requests, with their reason (STAFF-F08). */
 const mineList = useLiveList('staff.time_off.mine', () => ({}), () => table.windows.value);
 /** One's own record: who «mine» is, and whether there is a «My time off» at all. */
 const { data: mine } = useLive('staff.member.mine', {});
 
 const current = computed(() => (view.value === 'mine' ? mineList : all));
+/** What «Download» and «Analyze» read: the requests of the view on screen. */
+const listQuery = computed(() =>
+  view.value === 'mine' ? { operation: 'staff.time_off.mine', params: {} } : { operation: 'staff.time_off.list', params: query.value },
+);
 const result = computed(() => current.value.data.value as { rows: TimeOffOut[]; total: number; offset: number } | undefined);
 const status = computed(() => current.value.status.value);
 const error = computed(() => current.value.error.value);
@@ -272,6 +274,7 @@ function add(): void {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="staff-time-off"
+      :list-query="listQuery"
       fill
       server-side
       :searchable="view === 'all'"

@@ -46,12 +46,15 @@ function filterParams(values: DataTableFilters): Partial<OverrideListIn> {
   return { ...rest, ...(closed ? { is_closed: closed === 'true' } : {}) };
 }
 
+/** What the list is read with, and what «Download» and «Analyze» read: the filters, the search and the order. */
+const query = computed(() => ({ ...filterParams(filters.value), ...table.query.value }) as OverrideListIn);
+
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLiveList('schedule.override.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as OverrideListIn, () => table.windows.value);
+} = useLiveList('schedule.override.list', () => query.value, () => table.windows.value);
 table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
@@ -173,6 +176,7 @@ async function remove(): Promise<void> {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="schedule-overrides"
+      :list-query="{ operation: 'schedule.override.list', params: query }"
       server-side
       searchable
       :rows="result?.rows ?? []"

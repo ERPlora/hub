@@ -217,3 +217,18 @@ describe('SpecialDaysList', () => {
     expect(name('filters-toggle')).toBe('Filtros de días especiales (2 activos)');
   });
 });
+
+// The special days hand their table the query they are read with (BASE-F138, REPORTS-F09): «Download» and «Analyze»
+// read every special day with the search, the filters and the order the list has set, never the page on screen.
+describe('SpecialDaysList: the query of the list', () => {
+  it('is the special days with the search, the filters and the order the list has set', async () => {
+    const s = await setup();
+    await s.filter({ name: 'eve', recurring_yearly: 'true' });
+    s.table().vm.$emit('update:search', ' navidad ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { name: 'eve', recurring_yearly: true, search: 'navidad', sort: 'date', dir: 'asc' },
+    });
+  });
+});

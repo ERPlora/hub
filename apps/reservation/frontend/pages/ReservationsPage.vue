@@ -132,7 +132,7 @@ const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
     format: (_, row) => String(row.party_size),
     filter: { type: 'range' },
   },
-  { key: 'table', label: t('reservation.list.columns.table'), sortable: true, priority: 4, format: (_, row) => row.table_label || '—' },
+  { key: 'table', label: t('reservation.list.columns.table'), sortable: true, priority: 4, exportKey: 'table_label', format: (_, row) => row.table_label || '—' },
   {
     key: 'status',
     label: t('reservation.list.columns.status'),
@@ -253,6 +253,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="reservation-list"
+      :list-query="{ operation: 'reservation.reservation.list', params: { ...query, ...table.query.value } }"
       server-side
       searchable
       fill

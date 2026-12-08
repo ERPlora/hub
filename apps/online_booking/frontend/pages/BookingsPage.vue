@@ -212,6 +212,7 @@ async function confirmDelete(): Promise<void> {
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="ob-bookings"
+      :list-query="{ operation: 'online_booking.booking.list', params: { ...query, ...table.query.value } }"
       fill
       server-side
       searchable

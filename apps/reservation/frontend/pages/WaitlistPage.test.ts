@@ -208,3 +208,19 @@ describe('WaitlistPage', () => {
 describe('WaitlistPage: the list fills the page', () => {
   itFillsThePage(setup);
 });
+
+// The waitlist hands its table the query it reads with (BASE-F138, REPORTS-F09): «Download» and «Analyze» read every
+// entry with the search, the filters and the order it has set, never the page on screen.
+describe('WaitlistPage: the query of the list', () => {
+  it('is the waitlist with the search, the filters and the order the list has set', async () => {
+    const s = await setup();
+    await s.result(OP, page([WAITING]));
+    s.table().vm.$emit('update:search', ' luis ');
+    s.table().vm.$emit('filtersChange', { is_contacted: 'false', date: '2026-10-15' });
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { search: 'luis', is_contacted: false, date_from: '2026-10-15', date_to: '2026-10-15', sort: 'position' },
+    });
+  });
+});

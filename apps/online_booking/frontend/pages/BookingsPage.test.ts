@@ -276,3 +276,19 @@ describe('BookingsPage: the list fills the page', () => {
 describe('BookingsPage: its tab bar', () => {
   itPaintsTheTabsItsSessionOpens(() => setup({ session: withFirstEntries(OWNER, 1) }), [['bookings', 'Bookings']]);
 });
+
+// The online bookings hand their table the query they are read with (BASE-F138, REPORTS-F09): «Download» and «Analyze»
+// read every booking with the search, the filters and the order the list has set, never the page on screen.
+describe('BookingsPage: the query of the list', () => {
+  it('is the bookings with the search, the filters and the order the list has set', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { customer_name: 'luc', date: '2030-03-05', status: 'pending' });
+    s.table().vm.$emit('sortChange', { sort: 'start', dir: 'asc' });
+    s.table().vm.$emit('update:search', ' lucia ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { customer_name: 'luc', date_from: '2030-03-05', date_to: '2030-03-05', status: 'pending', search: 'lucia', sort: 'start', dir: 'asc' },
+    });
+  });
+});
