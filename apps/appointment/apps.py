@@ -25,6 +25,15 @@ class AppointmentConfig(LiveAppConfig):
         "Appointment": "history",
         "AppointmentService": "history",
         "History": "history",
+        # The rule of a block that repeats: each of its dates travels as a block of its own.
+        "BlockedTimeSeries": "internal",
+    }
+    # The dates a change or a removal of a block that repeats reaches, as its dialog says them.
+    choices = {
+        "scope": (
+            ("one", _("This one only")),
+            ("following", _("This and the following ones")),
+        )
     }
     kind = "app"
     verbose_name = _("Appointments")

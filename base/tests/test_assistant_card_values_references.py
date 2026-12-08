@@ -544,6 +544,7 @@ TITLED_IN_SPANISH = {
     )},
     "appointment.appointment.bulk_delete:ids": "Citas",
     "appointment.blocked_time.delete:id": "Bloqueo",
+    "appointment.blocked_time.update:id": "Bloqueo",
     **{f"appointment.recurring.{action}:id": "Cita periódica" for action in (
         "activate", "deactivate", "delete", "materialize", "update",
     )},

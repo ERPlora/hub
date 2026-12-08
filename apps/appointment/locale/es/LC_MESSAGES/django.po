@@ -739,3 +739,9 @@ msgstr "bloqueo que se repite"
 
 msgid "repeating blocks"
 msgstr "bloqueos que se repiten"
+
+msgid "This one only"
+msgstr "Solo este"
+
+msgid "This and the following ones"
+msgstr "Este y los siguientes"
