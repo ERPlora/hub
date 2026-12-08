@@ -38,6 +38,7 @@ QUERIES = {
     "staff.member.stats",
     "staff.commission.summary",
     "staff.commission.report",
+    "staff.commission.list",
     "staff.role.list",
     "staff.role.resolve",
     "staff.role.detail",
@@ -215,9 +216,11 @@ def test_the_operations_of_the_app():
 
 
 #: The reads that are no assistant tool: the checks of a record's role and account before its card, what names a role
-#: and a time-off request on the card of a write, and the till's own record (the assistant has staff.member.mine).
+#: and a time-off request on the card of a write, the till's own record (the assistant has staff.member.mine) and the
+#: commissions as a list for «Download» and «Analyze» (the assistant has staff.commission.report).
 INTERNAL_READS = {
     "staff.role.resolve", "staff.account.check", "staff.role.detail", "staff.time_off.get", "staff.member.current",
+    "staff.commission.list",
 }
 
 
