@@ -36,18 +36,20 @@ const statusFilter = computed(() => {
 const tableFilters = computed((): Record<string, string> => (statusFilter.value ? { status: statusFilter.value } : {}));
 const filtered = computed(() => table.words.value !== '' || statusFilter.value !== undefined);
 
+/** What the list is asked for, without its page: also the query the table's «Download» and «Analyze» read. */
+const query = computed(() => ({
+  ...(table.words.value ? { search: table.words.value } : {}),
+  ...(statusFilter.value ? { status: statusFilter.value } : {}),
+  sort: table.sort.value,
+  dir: table.dir.value,
+}));
+
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLive('demo.item.list', () => ({
-  ...(table.words.value ? { search: table.words.value } : {}),
-  ...(statusFilter.value ? { status: statusFilter.value } : {}),
-  sort: table.sort.value,
-  dir: table.dir.value,
-  ...table.window.value,
-}));
+} = useLive('demo.item.list', () => ({ ...query.value, ...table.window.value }));
 stepBackWhenEmptied(result, table.pageSize, table.goToPage);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -82,6 +84,7 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         v-model:search="table.search.value"
         testid="demo-items"
         server-side
+        :list-query="{ operation: 'demo.item.list', params: query }"
         searchable
         fill
         :filters="tableFilters"

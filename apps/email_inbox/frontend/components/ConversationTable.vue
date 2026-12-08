@@ -19,7 +19,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { listTime } from '../lib/time';
-import type { ConversationOut, ListOrder } from '../operations/conversations';
+import type { ConversationListIn, ConversationOut, ListOrder } from '../operations/conversations';
 
 const props = defineProps<{
   rows: readonly ConversationOut[];
@@ -34,6 +34,8 @@ const props = defineProps<{
   filtered: boolean;
   search: string;
   order: ListOrder;
+  /** What the inbox asks its list for, without the page: what the table's «Download» and «Analyze» read. */
+  query: ConversationListIn;
   filters: DataTableFilters;
   filterFields: DataTableFilterField[];
   /** The business's time zone. */
@@ -105,6 +107,7 @@ function chooseOrder(value: unknown): void {
     testid="email-inbox"
     fill
     server-side
+    :list-query="{ operation: 'email_inbox.conversation.list', params: query }"
     searchable
     :column-picker="false"
     :page-size-chooser="false"

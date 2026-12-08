@@ -28,10 +28,13 @@ const ROWS = [
   }),
 ];
 
+/** What the inbox asks its list for, without the page. */
+const QUERY = { view: 'important', search: 'cita', order: 'newest', status: 'open' };
+
 async function mountTable(props: Record<string, unknown> = {}, session?: typeof EMPLOYEE) {
   const m = await mountInbox(ConversationTable, {
     session,
-    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', zone: 'Europe/Madrid', filters: {}, filterFields: [], ...props },
+    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', query: QUERY, zone: 'Europe/Madrid', filters: {}, filterFields: [], ...props },
   });
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const row = (index: number) => m.wrapper.findAll('[data-testid="email-inbox-contact"]')[index];
@@ -39,6 +42,11 @@ async function mountTable(props: Record<string, unknown> = {}, session?: typeof 
 }
 
 describe('ConversationTable', () => {
+  it('hands its table the query of the inbox for «Download» and «Analyze» (BASE-F138, REPORTS-F09)', async () => {
+    const { table } = await mountTable();
+    expect(table().props('listQuery')).toEqual({ operation: 'email_inbox.conversation.list', params: QUERY });
+  });
+
   it('marks the contact of a conversation with unread emails, and the one the chat started', async () => {
     const { row } = await mountTable();
     expect(row(0).classes()).toContain('ei-contact--unread');
