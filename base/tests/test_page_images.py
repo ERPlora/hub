@@ -1,4 +1,4 @@
-"""An image of the hub file store inside a page that loads nothing else (the A4 of an invoice, ``base.pdf``): a ``data:``
+"""An image of the hub file store inside a page that loads nothing else (the A4 of an invoice, ``live.pdf``): a ``data:``
 image made smaller to what paper shows, and nothing, with a word in the log, when the file is missing or broken."""
 
 import base64

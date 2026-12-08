@@ -1,5 +1,5 @@
 """An image of the active hub's files (``base.storage``) inside a page that loads nothing else: the A4 of an invoice,
-printed offline (``base.pdf``) or framed by its screen. It goes as a ``data:`` image of :data:`SIDE` pixels a side at
+printed offline (``live.pdf``) or framed by its screen. It goes as a ``data:`` image of :data:`SIDE` pixels a side at
 most, what its paper shows at 300 dpi, whatever the size it was uploaded with. No ORM here.
 """
 

@@ -565,8 +565,8 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   ningún bloque. Las piezas que escriben cada fichero no tocan el ORM
   (`queries` les da el informe): `exporting.py` dice el nombre, el periodo, el motivo de un bloque sin resultado y las
   cifras y las fechas en el idioma de quien exporta; `pdf.py` imprime una página HTML (`reports/report.html`) con
-  su hoja (`reports/report.css`) por `base.pdf` (WeasyPrint); `excel.py` escribe con XlsxWriter; `csv_file.py`, con `csv` (un texto que empieza como una
-  fórmula lleva un apóstrofo delante, `base.exports.text_cell`). Las tres devuelven `{filename, content_type,
+  su hoja (`reports/report.css`) por `live.pdf` (WeasyPrint); `excel.py` escribe con XlsxWriter; `csv_file.py`, con `csv` (un texto que empieza como una
+  fórmula lleva un apóstrofo delante, `live.list_files.text_cell`). Las tres devuelven `{filename, content_type,
   content_base64}`. Un gráfico sale como su tabla de datos: el servidor no
   pinta gráficos, y la imagen de un gráfico la hace la pantalla.
 - **Por qué falla un bloque** (`error.reason`): los de la función (`code_error`, `timeout`, `output_too_large`,
