@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { downloadFrom, pressPiece } from './list-tools-helpers';
+import { appsOnForTheFile } from './local-owner-apps';
 import { localOwner } from './reports-local-auth';
 import { A } from './stack';
 
@@ -51,21 +51,9 @@ const LISTS = [
   { path: '/online_order/settings', table: 'online-order-zones', operation: 'online_order.delivery_zone.list' },
 ] as const;
 type List = (typeof LISTS)[number];
-const turnedOn: string[] = [];
 
 test.describe.configure({ mode: 'serial' });
-
-test.beforeAll(async ({ browser }) => {
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOnMissing(context, A, NEEDED, turnedOn);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
-});
+appsOnForTheFile(NEEDED);
 
 /** `list` on screen with its tools: its own «Download», or «List actions» where its toolbar folds them. */
 async function opened(page: Page, list: List): Promise<void> {

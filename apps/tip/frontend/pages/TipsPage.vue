@@ -160,7 +160,6 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       testid="tip-list"
       fill
       server-side
-      :list-query="{ operation: 'tip.tip.list', params: table.query.value }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"
@@ -177,6 +176,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       :search-placeholder="$t('tip.list.search')"
       :labels="{ add: $t('tip.list.add'), loading: $t('tip.list.loading'), loadError: $t('tip.list.loadError'), retry: $t('sale.live.retry') }"
       :columns="columns"
+      :list-query="{ operation: 'tip.tip.list', params: table.query.value }"
       @update:filters="filters = $event"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
