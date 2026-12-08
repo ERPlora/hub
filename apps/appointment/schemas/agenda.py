@@ -70,7 +70,7 @@ class AppointmentListIn(DateRange):
     )
     status: Status | None = Field(None, description="Only this status.")
     search: _text(100) = Field(
-        "", description="Text in the number, the customer's name or a service."
+        "", description="Text in the number, the customer's name, a service or the professional's name."
     )
     sort: AppointmentSort = Field(
         "start",

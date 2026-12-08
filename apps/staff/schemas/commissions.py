@@ -101,3 +101,18 @@ class CommissionReportOut(Schema):
     )
     total_sold: int = Field(description="What the rows sold, in cents.", json_schema_extra={"money": True})
     total_commission: int = Field(description="The rows' commissions added up, in cents.", json_schema_extra={"money": True})
+
+
+#: The columns the commissions' table sorts by; a leading «-» is descending.
+CommissionSort = Literal[
+    "full_name", "-full_name", "role_name", "-role_name", "sold", "-sold",
+    "commission_rate", "-commission_rate", "commission", "-commission",
+]
+
+
+class CommissionListIn(CommissionReportIn, PageIn):
+    search: Search | None = Field(None, description="Text to look for in the name or the role.")
+    sort: CommissionSort = Field("full_name", description="Column to sort by; a leading '-' sorts descending.")
+
+
+CommissionListPage = Page[CommissionReportRow]

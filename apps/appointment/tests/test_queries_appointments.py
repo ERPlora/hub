@@ -93,7 +93,8 @@ def test_the_agenda_filters_by_professional_status_customer_and_search(salon):
             "appointment.appointment.list", {**query, "customer_id": str(pepa.id)}
         ).rows
     ] == [two.id]
-    for text, found in (("x-0001", one), ("pepa", two), ("colour", two)):
+    # The professional too, as the agenda's list searches its rows: its downloaded file holds what it shows.
+    for text, found in (("x-0001", one), ("pepa", two), ("colour", two), ("bea ruiz", two)):
         assert [
             r.id
             for r in run("appointment.appointment.list", {**query, "search": text}).rows

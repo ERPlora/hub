@@ -28,7 +28,7 @@ def joined(names: Iterable[str], language: str) -> str:
     return said
 
 
-def _sort_key(name: str) -> tuple[str, str]:
+def sort_key(name: str) -> tuple[str, str]:
     """Letters before their accents, case aside, as the browser's ``localeCompare`` sorts them first."""
     plain = "".join(char for char in unicodedata.normalize("NFD", name) if not unicodedata.combining(char))
     return plain.casefold(), name
@@ -36,4 +36,4 @@ def _sort_key(name: str) -> tuple[str, str]:
 
 def ordered(names: Iterable[str]) -> list[str]:
     """``names`` in the order the browser's ``localeCompare`` gives them: «Catálogo» before «Catering»."""
-    return sorted(names, key=_sort_key)
+    return sorted(names, key=sort_key)

@@ -75,7 +75,7 @@ def list_appointments(ctx: OperationContext, params: AppointmentListIn) -> dict:
     if params.search:
         text = params.search
         named = AppointmentService.objects.filter(contains_text(text, "name"), appointment=OuterRef("pk"))
-        rows = rows.filter(contains_text(text, "number", "customer_name") | Exists(named))
+        rows = rows.filter(contains_text(text, "number", "customer_name", "staff_name") | Exists(named))
     page = _page(
         rows.order_by(*list_order_for(params.sort, columns=APPOINTMENT_ORDER)),
         params.limit,

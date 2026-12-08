@@ -9,14 +9,24 @@ import datetime as dt
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
-from django.db.models import F, Q, Value
+from operator import itemgetter
+
+from django.db.models import F, Q, QuerySet, Value
 from django.db.models.functions import Concat
 from live.context import OperationContext, system_context
 from live.errors import AppInactive
-from live.operations import UnknownOperation, get, operation
+from live.operations import INTERNAL, UnknownOperation, get, operation
 
 from apps.staff.models import Member
-from apps.staff.schemas.commissions import CommissionPage, CommissionReportIn, CommissionReportOut, CommissionSummaryIn
+from apps.staff.schemas.commissions import (
+    CommissionListIn,
+    CommissionListPage,
+    CommissionPage,
+    CommissionReportIn,
+    CommissionReportOut,
+    CommissionSummaryIn,
+)
+from base.listing import sort_key
 from base.queries.ownership import Owned
 from base.text_search import contains_text
 
@@ -106,12 +116,56 @@ def commission_report(ctx: OperationContext, params: CommissionReportIn) -> dict
     if sold is None:
         nothing = {"rows": [], "total_sold": 0, "total_commission": 0}
         return {"date_from": first, "date_to": last, "sales_available": False, **nothing}
-    members = (
-        COMMISSION_LINES.counted(ctx).filter(Q(status__in=EARNING) | Q(pk__in=list(sold)))
-        .annotate(role_name=F("role__name"))
-        .order_by("first_name", "last_name", "id")
-    )
-    rows = [
+    rows = _lines(COMMISSION_LINES.counted(ctx), sold)
+    return {
+        "date_from": first,
+        "date_to": last,
+        "sales_available": True,
+        "rows": rows,
+        "total_sold": sum(row["sold"] for row in rows),
+        "total_commission": sum(row["commission"] for row in rows),
+    }
+
+
+#: What each column of the commissions' table sorts by: a name as the browser sorts it, a figure as a number.
+LIST_SORTS = {
+    "full_name": lambda line: sort_key(line["full_name"]),
+    "role_name": lambda line: sort_key(line["role_name"] or ""),
+    "sold": itemgetter("sold"),
+    "commission_rate": itemgetter("commission_rate"),
+    "commission": itemgetter("commission"),
+}
+
+
+@operation(
+    "staff.commission.list",
+    kind="query",
+    permission="staff.view",
+    input=CommissionListIn,
+    output=CommissionListPage,
+    ai=INTERNAL,
+)
+def commission_list(ctx: OperationContext, params: CommissionListIn) -> dict:
+    """The report's lines as its table lists them, searched, sorted and paged: what «Download» and «Analyze» read.
+    A descending sort is the ascending one read backwards, ties included."""
+    first, last = report_period(params, business_today())
+    sold = _sold_by_staff(ctx, first, last)
+    lines = [] if sold is None else _lines(COMMISSION_LINES.counted(ctx), sold, params.search)
+    by = LIST_SORTS[params.sort.removeprefix("-")]
+    lines.sort(key=lambda line: (by(line), sort_key(line["full_name"])), reverse=params.sort.startswith("-"))
+    shown = lines[params.offset : params.offset + params.limit]
+    return {"rows": shown, "total": len(lines), "limit": params.limit, "offset": params.offset}
+
+
+def _lines(counted: QuerySet[Member], sold: dict[UUID, int], search: str | None = None) -> list[dict]:
+    """The lines of the records the caller ``counted``, by name: whoever can earn a commission and whoever sold in the
+    period, with the name or the role holding ``search``."""
+    members = counted.filter(Q(status__in=EARNING) | Q(pk__in=list(sold))).annotate(role_name=F("role__name"))
+    if search:
+        members = members.annotate(search_name=Concat("first_name", Value(" "), "last_name")).filter(
+            contains_text(search, "search_name", "role_name")
+        )
+    return [
         {
             "member_id": member.id,
             "full_name": member.full_name,
@@ -121,16 +175,8 @@ def commission_report(ctx: OperationContext, params: CommissionReportIn) -> dict
             "sold": sold.get(member.id, 0),
             "commission": commission_cents(sold.get(member.id, 0), member.commission_rate),
         }
-        for member in members
+        for member in members.order_by("first_name", "last_name", "id")
     ]
-    return {
-        "date_from": first,
-        "date_to": last,
-        "sales_available": True,
-        "rows": rows,
-        "total_sold": sum(row["sold"] for row in rows),
-        "total_commission": sum(row["commission"] for row in rows),
-    }
 
 
 def report_period(params: CommissionReportIn, today: dt.date) -> tuple[dt.date, dt.date]:
