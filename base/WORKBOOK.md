@@ -2783,13 +2783,14 @@ Pasos:
      «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
   5. **Descargar**, en la barra de la tabla, baja el registro en Excel, PDF o CSV con todas las acciones que dejan la
-     búsqueda y los filtros, de todas las páginas (BASE-F138); el CSV es el de siempre del registro, con las mismas
-     columnas en su idioma.
+     búsqueda y los filtros, de todas las páginas; el CSV es el de siempre del registro, con las mismas columnas en su
+     idioma.
 Entra: el registro de aprobaciones.
 Sale: nada; es solo lectura (el archivo descargado no cambia nada). Se pone al día sola con cada aprobación y con cada
 acción.
 Si falla: «No se pudo cargar el registro de aprobaciones.» con «Reintentar»; sin ninguna, «Todavía no hay ninguna acción
-de este tipo en este negocio.» (y el CSV trae solo la cabecera). Si no se puede descargar, lo dice como en BASE-F138.
+de este tipo en este negocio.» (y el CSV trae solo la cabecera). Si no se puede descargar, un aviso lo dice y no se
+descarga nada.
 Implicados: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (dentro de la app)
 
 ### BASE-F86 Crear una llave de API y copiar su token

@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 import { allDelivered, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
 import { listInEveryFormat, searchedList } from './list-files';
 import { stamp } from './sale-helpers';
-import { cleanUp, e2ePhone, receive, restorePhoto, seedErplora } from './whatsapp-helpers';
+import { cleanUp, e2ePhone, keepPhoto, pushChannel, receive, restorePhoto } from './whatsapp-helpers';
 
 const ACCOUNT = 'citas@salon.example';
 const RUN = stamp();
@@ -15,8 +15,9 @@ const RUN = stamp();
 eachSpecOwnsTheInbox({ connect: ACCOUNT, read: true });
 
 test.beforeAll(() => {
-  // erplora.com gives `a` its number (its test seed): without one the WhatsApp inbox shows no list.
-  expect(seedErplora()).toEqual({ delivered: true, hub_error: '' });
+  keepPhoto();
+  // `a` with its number connected, as erplora.com tells it: without one the WhatsApp inbox shows no list.
+  pushChannel({ status: 'connected' });
 });
 
 test.afterAll(() => {
