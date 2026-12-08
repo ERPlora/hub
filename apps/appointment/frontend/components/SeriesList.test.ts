@@ -209,4 +209,15 @@ describe('SeriesList: the query of the list', () => {
     await settle();
     expect((s.table().props() as Record<string, unknown>).listQuery).toEqual({ operation: OP, params: { search: 'lucía', sort: '-start_date' } });
   });
+
+  it('downloads how often a series repeats in the words the list paints it with', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as Record<string, unknown>).columns as Array<{ key: string; exportOptions?: unknown }>;
+    expect(columns.find((c) => c.key === 'frequency')?.exportOptions).toEqual([
+      { value: 'daily', label: 'Every day' },
+      { value: 'weekly', label: 'Every week' },
+      { value: 'biweekly', label: 'Every two weeks' },
+      { value: 'monthly', label: 'Every month' },
+    ]);
+  });
 });

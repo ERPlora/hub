@@ -33,7 +33,7 @@ import { useWallNow } from '../../../../base/frontend/lib/zone';
 import { formatShortDate, formatTime, todayIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
-import type { ReservationOut, ReservationStatus } from '../operations/reservations';
+import type { ReservationOut, ReservationSource, ReservationStatus } from '../operations/reservations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('reservation');
@@ -41,6 +41,8 @@ const tabs = useAppTabs('reservation');
 /** The zone until the settings say the business's. */
 const FALLBACK_ZONE = 'Europe/Madrid';
 const STATUSES: readonly ReservationStatus[] = ['pending', 'confirmed', 'seated', 'completed', 'cancelled', 'no_show'];
+/** Where a reservation was booked, in the order the list names them. */
+const SOURCES: readonly ReservationSource[] = ['phone', 'in_person', 'waitlist', 'whatsapp', 'online'];
 
 const session = useSession();
 const t = useT();
@@ -141,7 +143,13 @@ const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
     cell: 'status',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`reservation.status.${value}`) })) },
   },
-  { key: 'source', label: t('reservation.list.columns.source'), hidden: true, format: (_, row) => t(`reservation.source.${row.source}`) },
+  {
+    key: 'source',
+    label: t('reservation.list.columns.source'),
+    hidden: true,
+    format: (_, row) => t(`reservation.source.${row.source}`),
+    exportOptions: SOURCES.map((value) => ({ value, label: t(`reservation.source.${value}`) })),
+  },
 ]);
 
 const ACTIONS: ReadonlyArray<{ id: RowAction; key: string; icon: string; color?: string }> = [

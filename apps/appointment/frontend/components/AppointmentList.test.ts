@@ -131,6 +131,13 @@ describe('AppointmentList: the query of the list', () => {
     expect(s.prop<Array<{ key: string; sortable?: boolean }>>('columns').find((column) => column.key === 'service_names')?.sortable).toBe(false);
   });
 
+  it('downloads each status in the words the list paints it with', async () => {
+    const s = await setup({ listQuery: READ });
+    const status = s.prop<Array<{ key: string; exportOptions?: Array<{ value: string; label: string }> }>>('columns').find((c) => c.key === 'status');
+    expect(status?.exportOptions).toContainEqual({ value: 'confirmed', label: 'Confirmed' });
+    expect(status?.exportOptions).toContainEqual({ value: 'no_show', label: 'No-show' });
+  });
+
   it('without its page’s read there is nothing to download', async () => {
     const s = await setup();
     expect(s.prop('listQuery')).toBeUndefined();

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { downloadFrom } from './list-tools-helpers';
 import { signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -37,9 +38,9 @@ test('ATTENDANCE-F10: with the Hub in Spanish, the month’s CSV says its header
     }
     await page.reload();
 
-    const download = page.waitForEvent('download');
-    await shown(page).locator('[data-testid=attendance-export-csv]').click();
-    const text = readFileSync((await (await download).path()) as string, 'utf8');
+    await expect(shown(page).locator('[data-testid="attendance-records-row"]').first()).toBeVisible();
+    const download = await downloadFrom(page, 'attendance-records', 'csv');
+    const text = readFileSync((await download.path()) as string, 'utf8');
     expect(text.startsWith('﻿'), 'a BOM, so a spreadsheet reads the accents').toBe(true);
     const [header, ...lines] = text.slice(1).trim().split('\r\n');
     expect(header).toBe(

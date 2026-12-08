@@ -17,11 +17,11 @@ import CustomerSearch, { type CustomerSnapshot } from '../../../customer/fronten
 import { useT } from '../composables/useT';
 import { ownTerms, type ServiceFacts } from '../lib/pickers';
 import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations/series';
+import { FREQUENCIES } from '../lib/series';
 import SeriesScopeHint from './SeriesScopeHint.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';
 
-const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'biweekly', 'monthly'];
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
 const props = withDefaults(

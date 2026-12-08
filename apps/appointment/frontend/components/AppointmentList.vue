@@ -97,7 +97,14 @@ const columns = computed<DataTableColumn<AppointmentRow>[]>(() => [
     priority: 5,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.list.unassigned')),
   },
-  { key: 'status', label: t('appointment.list.columns.status'), priority: 3, cell: 'status', minWidth: '9rem' },
+  {
+    key: 'status',
+    label: t('appointment.list.columns.status'),
+    priority: 3,
+    cell: 'status',
+    minWidth: '9rem',
+    exportOptions: (Object.keys(STATUS_TONE) as AppointmentRow['status'][]).map((value) => ({ value, label: t(`appointment.status.${value}`) })),
+  },
 ]);
 
 const actions = computed<DataTableAction<AppointmentRow>[]>(() =>

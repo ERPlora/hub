@@ -20,6 +20,7 @@ import { computed, ref } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
 import { describeOutcome, describeUpdate, type OutcomeText, type SeriesChange } from '../lib/outcome';
+import { FREQUENCIES } from '../lib/series';
 import type { MaterializeOut, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
@@ -97,7 +98,13 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     sortable: true,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')),
   },
-  { key: 'frequency', label: t('appointment.series.columns.pattern'), priority: 2, format: (_, row) => pattern(row) },
+  {
+    key: 'frequency',
+    label: t('appointment.series.columns.pattern'),
+    priority: 2,
+    format: (_, row) => pattern(row),
+    exportOptions: FREQUENCIES.map((value) => ({ value, label: t(`appointment.series.frequency.${value}`) })),
+  },
   {
     key: 'start_date',
     label: t('appointment.series.columns.starts'),

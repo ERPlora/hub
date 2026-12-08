@@ -13,6 +13,7 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 
 import { shot } from './captures';
 import { api } from './hub-api';
+import { downloadFrom } from './list-tools-helpers';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -278,10 +279,8 @@ for (const vp of VIEWPORTS) {
       await search.fill('');
       await expect(recordRow(page, beaDay.id)).toBeVisible();
 
-      // F10: the month in CSV, every day of the filter, written by the server.
-      const download = page.waitForEvent('download');
-      await view.locator('[data-testid=attendance-export-csv]').click();
-      const file = await download;
+      // F10: «Download» in CSV, the month for the accountant, every day of the filter, written by the server.
+      const file = await downloadFrom(page, 'attendance-records', 'csv');
       expect(file.suggestedFilename()).toMatch(/^attendance-\d{4}-\d{2}\.csv$/);
       const text = readFileSync((await file.path()) as string, 'utf8');
       expect(text.startsWith('﻿'), 'a BOM, so a spreadsheet reads the accents').toBe(true);
@@ -294,10 +293,8 @@ for (const vp of VIEWPORTS) {
       await page.locator('ion-popover.select-popover ion-radio').nth(13).click();
       await expect(page.locator('ion-popover.select-popover')).toBeHidden();
       await expect(view.locator('[data-testid=attendance-records-empty]')).toBeVisible();
-      const empty = page.waitForEvent('download');
-      await view.locator('[data-testid=attendance-export-csv]').click();
-      expect(readFileSync((await (await empty).path()) as string, 'utf8').slice(1).trim().split('\r\n')).toHaveLength(1);
-      await expect(view.locator('[data-testid=attendance-records-export-notice]')).toContainText('the file only has the header');
+      const empty = await downloadFrom(page, 'attendance-records', 'csv');
+      expect(readFileSync((await empty.path()) as string, 'utf8').slice(1).trim().split('\r\n')).toHaveLength(1);
       await snap(page, 'F10', vp.label);
 
       // F11 again: the manager clocks out and leaves «Clocked in now» at once.

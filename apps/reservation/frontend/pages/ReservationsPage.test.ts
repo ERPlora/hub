@@ -360,4 +360,17 @@ describe('ReservationsPage: the query of the list', () => {
     const table = s.prop<Array<{ key: string; exportKey?: string }>>('columns').find((column) => column.key === 'table');
     expect(table?.exportKey).toBe('table_label');
   });
+
+  it('downloads where a reservation was booked in the words the list paints it with', async () => {
+    const s = await setup();
+    await s.show([PENDING]);
+    const source = s.prop<Array<{ key: string; exportOptions?: unknown }>>('columns').find((column) => column.key === 'source');
+    expect(source?.exportOptions).toEqual([
+      { value: 'phone', label: 'Phone' },
+      { value: 'in_person', label: 'In person' },
+      { value: 'waitlist', label: 'Waitlist' },
+      { value: 'whatsapp', label: 'WhatsApp' },
+      { value: 'online', label: 'Online' },
+    ]);
+  });
 });

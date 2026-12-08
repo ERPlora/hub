@@ -289,5 +289,9 @@ describe('TimeOffPage: the query of the list', () => {
     s.find('staff-time-off-whose').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'mine' } }));
     await flush();
     expect(s.prop('listQuery')).toEqual({ operation: 'staff.time_off.mine', params: {} });
+    // «My time off» has no filters: the type and the status still download in the list's words.
+    const columns = s.prop<Array<{ key: string; exportOptions?: Array<{ value: string; label: string }> }>>('columns');
+    expect(columns.find((c) => c.key === 'leave_type')?.exportOptions).toContainEqual({ value: 'vacation', label: 'Vacation' });
+    expect(columns.find((c) => c.key === 'status')?.exportOptions).toContainEqual({ value: 'approved', label: 'Approved' });
   });
 });

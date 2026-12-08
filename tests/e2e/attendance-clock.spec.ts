@@ -10,6 +10,7 @@ import { type Browser, type BrowserContext, expect, test } from '@playwright/tes
 
 import { shot } from './captures';
 import { api } from './hub-api';
+import { downloadFrom } from './list-tools-helpers';
 import { login } from './login';
 import { shown, testid } from './page-on-view';
 import { psql } from './psql';
@@ -172,10 +173,8 @@ test('a manager sees who is in, corrects a day with its reason, reads its histor
     await page.screenshot({ path: shot('attendance-history') });
     await history.locator('[data-testid=attendance-history-close-button]').click();
 
-    // CSV of the month: every row of the filter, by the server.
-    const download = page.waitForEvent('download');
-    await view.locator('[data-testid=attendance-export-csv]').click();
-    const file = await download;
+    // «Download» in CSV: the month for the accountant, every row of the filter, by the server.
+    const file = await downloadFrom(page, 'attendance-records', 'csv');
     expect(file.suggestedFilename()).toMatch(/^attendance-\d{4}-\d{2}\.csv$/);
     const text = readFileSync((await file.path()) as string, 'utf8').replace(/^﻿/, '');
     const [header, ...lines] = text.trim().split('\r\n');

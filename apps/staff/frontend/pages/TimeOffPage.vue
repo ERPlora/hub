@@ -113,6 +113,10 @@ function when(date: string, time: string | null, row: TimeOffOut): string {
   return row.is_full_day || !time ? day : `${day} ${formatTime(time, locale.value)}`;
 }
 
+/** The words of each type and each status, for the filters and for «Download» (which has them without filters too). */
+const leaveTypes = computed(() => LEAVE_TYPES.map((value) => ({ value, label: t(`staff.leaveType.${value}`) })));
+const requestStatuses = computed(() => REQUEST_STATUSES.map((value) => ({ value, label: t(`staff.requestStatus.${value}`) })));
+
 const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
   {
     key: 'member_name',
@@ -127,7 +131,8 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     priority: 4,
     minWidth: '8.5rem',
     format: (_, row) => t(`staff.leaveType.${row.leave_type}`),
-    ...byColumn({ type: 'select', options: LEAVE_TYPES.map((value) => ({ value, label: t(`staff.leaveType.${value}`) })) }),
+    exportOptions: leaveTypes.value,
+    ...byColumn({ type: 'select', options: leaveTypes.value }),
   },
   // Room for a part day's hour («12/10/2026 9:00 AM»).
   { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', format: (_, row) => when(row.start_date, row.start_time, row) },
@@ -140,7 +145,8 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     minWidth: '5.75rem',
     cell: 'status',
     format: (_, row) => t(`staff.requestStatus.${row.status}`),
-    ...byColumn({ type: 'select', options: REQUEST_STATUSES.map((value) => ({ value, label: t(`staff.requestStatus.${value}`) })) }),
+    exportOptions: requestStatuses.value,
+    ...byColumn({ type: 'select', options: requestStatuses.value }),
   },
   ...(view.value === 'mine'
     ? [
