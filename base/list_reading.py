@@ -1,9 +1,12 @@
-"""Reading a list whole. A list is any registered read of an app that answers a page of rows (``rows`` and ``total``)
-and takes ``limit`` and ``offset``; it is called by its name with the context of whoever asks (``base.operations``),
-so its permission, its app being on and the columns that person may see apply as on its screen. Its pages are read
-one after the other with the filters, the search and the order it is asked with, each row once: a row that a new one
-pushes to the next page is not read twice. A list longer than the caller allows is refused by its first page, before
-the rest is read. What reads a list whole (Reports' data, the download of a list) reads it here."""
+"""Reading a list whole. A list is any registered read of an app that answers its rows: ``rows`` in the apps' lists,
+and in the platform's own (approvals, failed events, people, roles, the event log) the field ``PLATFORM_ROWS`` names,
+called after what they are. One that takes ``limit`` and ``offset`` and answers its ``total`` is read a
+page at a time; one without paging gives the whole list in one answer. It is called by its name with the context of
+whoever asks (``base.operations``), so its permission, its app being on and the columns that person may see apply as
+on its screen. Its pages are read one after the other with the filters, the search and the order it is asked with,
+each row once: a row that a new one pushes to the next page is not read twice. A list longer than the caller allows is
+refused by its first page, before the rest is read. What reads a list whole (Reports' data, the download of a list)
+reads it here."""
 
 import typing
 from collections.abc import Iterator
@@ -19,6 +22,14 @@ from base.exports import visible_columns
 PAGE = 100
 #: The paging of a list is the reader's own.
 PAGING = frozenset({"limit", "offset"})
+#: The field of the answer holding the rows of each of the platform's lists; every other list names it ``rows``.
+PLATFORM_ROWS = {
+    "base.approval.list": "approvals",
+    "base.failed_event.list": "items",
+    "base.person.list": "people",
+    "base.role.list": "roles",
+    "base.event.list": "entries",
+}
 
 
 class TooManyRows(Exception):
@@ -32,18 +43,35 @@ class TooManyRows(Exception):
 def list_operation(name: str) -> Operation | None:
     """The registered read ``name`` when it is a list; ``None`` for any other name."""
     op = registry.get(name)
-    if op is None or op.kind != "query" or not PAGING <= set(op.input.model_fields):
+    if op is None or op.kind != "query" or _rows_field(op) is None:
         return None
-    fields = op.output.model_fields
-    if "total" not in fields or "rows" not in fields:
+    if _paged(op) and "total" not in op.output.model_fields:
         return None
-    row = typing.get_args(fields["rows"].annotation)
-    return op if row and isinstance(row[0], type) and issubclass(row[0], BaseModel) else None
+    return op
 
 
 def row_schema(op: Operation) -> type[BaseModel]:
     """The schema of one row of the list ``op``."""
-    return typing.get_args(op.output.model_fields["rows"].annotation)[0]
+    return _records(op.output.model_fields[_rows_field(op)].annotation)
+
+
+def _rows_field(op: Operation) -> str | None:
+    """The field of ``op``'s answer that holds its rows; ``None`` when it holds no records."""
+    name = PLATFORM_ROWS.get(op.name, "rows")
+    field = op.output.model_fields.get(name)
+    return name if field is not None and _records(field.annotation) is not None else None
+
+
+def _records(annotation) -> type[BaseModel] | None:
+    """The schema of the records a ``list[...]`` holds; ``None`` for anything else."""
+    if typing.get_origin(annotation) is not list:
+        return None
+    (item,) = typing.get_args(annotation) or (None,)
+    return item if isinstance(item, type) and issubclass(item, BaseModel) else None
+
+
+def _paged(op: Operation) -> bool:
+    return PAGING <= set(op.input.model_fields)
 
 
 def columns(ctx: OperationContext, op: Operation) -> list[str]:
@@ -60,16 +88,25 @@ def money_columns(op: Operation) -> frozenset[str]:
 def pages(ctx: OperationContext, name: str, params: dict, *, most: int) -> Iterator[list]:
     """Each page of the list ``name`` asked with ``params`` for ``ctx``'s person, without the rows already read;
     ``TooManyRows`` when it holds more than ``most``. The refusals of the list reach the caller as they are."""
+    op = registry[name]
+    field = _rows_field(op)
     asked = {key: value for key, value in params.items() if key not in PAGING}
+    if not _paged(op):
+        rows = getattr(platform.call(ctx, name, asked), field)
+        if len(rows) > most:
+            raise TooManyRows(len(rows))
+        yield rows
+        return
     seen: set = set()
     offset = 0
     while True:
         page = platform.call(ctx, name, {**asked, "limit": PAGE, "offset": offset})
+        rows = getattr(page, field)
         if page.total > most:
             raise TooManyRows(page.total)
-        yield [row for row in page.rows if _first_time(row, seen)]
+        yield [row for row in rows if _first_time(row, seen)]
         offset += PAGE
-        if len(page.rows) < PAGE or offset >= page.total:
+        if len(rows) < PAGE or offset >= page.total:
             return
 
 

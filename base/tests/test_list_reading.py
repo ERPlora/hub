@@ -4,12 +4,16 @@ sees and the amounts its rows hold. What is not a list is no list here, and a li
 rows are read."""
 
 import pytest
+from django.utils import timezone
 from live.context import OperationContext
 from live.errors import PermissionDenied
+from live.models import OutboxEvent
 
 from apps.customer.models import Customer
 from apps.inventory.models import Product
 from base import list_reading
+from base.models.relay import EventDelivery
+from base.schemas.approvals import ApprovalOut
 from base.permissions import permissions_of_role
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
 
@@ -34,6 +38,20 @@ def names(ctx: OperationContext, operation: str, params: dict, most: int = 50_00
 def test_a_list_is_a_registered_read_that_answers_a_page_of_rows():
     assert list_reading.list_operation("customer.customer.list").name == "customer.customer.list"
     assert list_reading.list_operation("inventory.product.list").name == "inventory.product.list"
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["base.approval.list", "base.failed_event.list", "base.person.list", "base.role.list", "base.event.list"],
+)
+def test_the_platforms_own_lists_are_lists_though_their_rows_are_named_after_what_they_hold(name):
+    assert list_reading.list_operation(name).name == name
+
+
+def test_the_rows_of_the_approvals_are_its_approvals_not_the_actions_its_filter_offers():
+    approvals = list_reading.list_operation("base.approval.list")
+    assert list_reading.row_schema(approvals) is ApprovalOut
+    assert "operation" in list_reading.columns(admin(), approvals)
 
 
 @pytest.mark.parametrize(
@@ -119,3 +137,31 @@ def test_a_row_a_new_one_pushes_to_the_next_page_is_not_read_twice(monkeypatch):
     read = names(admin(), "customer.customer.list", {"sort": "name"})
     assert len(read) == len(set(read)) == 150
     assert read[99] == "Customer 099"
+
+
+def failed_event(number: int) -> None:
+    """An event the relay gave up handing to Invoicing, the ``number``-th in time."""
+    at = timezone.now() - timezone.timedelta(minutes=number)
+    event = OutboxEvent.objects.create(
+        scope_kind=A.kind, scope_key=A.key, name="sale.sale.completed", payload={"n": number}, created_at=at
+    )
+    EventDelivery.objects.create(
+        event=event, app_label="invoice", status=EventDelivery.Status.DEAD, attempts=8, next_attempt_at=at
+    )
+
+
+@HUB_DB
+def test_a_paged_list_whose_rows_are_not_named_rows_is_read_page_after_page():
+    for number in range(130):
+        failed_event(number)
+    read = [row for page in list_reading.pages(admin(), "base.failed_event.list", {}, most=50_000) for row in page]
+    assert len(read) == len({row.id for row in read}) == 130
+
+
+@HUB_DB
+def test_a_list_without_paging_is_read_whole_in_one_call_and_refused_whole_when_too_long():
+    keys = [row.key for page in list_reading.pages(admin(), "base.role.list", {}, most=50_000) for row in page]
+    assert keys and len(keys) == len(set(keys))
+    with pytest.raises(list_reading.TooManyRows) as refused:
+        list(list_reading.pages(admin(), "base.role.list", {}, most=len(keys) - 1))
+    assert refused.value.total == len(keys)

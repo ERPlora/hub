@@ -1,0 +1,73 @@
+"""Downloading the platform's own lists (``base.list.export``): the approvals on the record, the failed events, the
+people, the roles and the event log download like any app's list. Their CSV of the approvals is the one their own export
+writes; the other formats, and every format of the others, are the common download."""
+
+import base64
+import csv
+import io
+import json
+
+from django.utils import timezone, translation
+from live.context import OperationContext
+from live.operations import get
+
+from base.models.approvals import Approval
+from base.permissions import permissions_of_role
+from base.tenancy.tests.business import HUB_DB, A, in_business_a
+
+__all__ = ["in_business_a"]
+
+APPROVALS = [
+    {"key": "operation", "label": "Acción"},
+    {"key": "requested_by_name", "label": "Pidió"},
+]
+ROLES = [{"key": "label", "label": "Rol"}]
+
+
+def admin() -> OperationContext:
+    return OperationContext(scope=A, actor="tester", permissions=permissions_of_role("hub_admin"), language="es")
+
+
+def export(operation: str, columns: list[dict], **data):
+    op = get("base.list.export")
+    asked = {"operation": operation, "format": "csv", "title": "", "columns": json.dumps(columns), "params": "{}", **data}
+    with translation.override("es"):
+        return op(admin(), op.input.model_validate(asked))
+
+
+def csv_rows(answer) -> list[list[str]]:
+    return list(csv.reader(io.StringIO(base64.b64decode(answer.content_base64).decode("utf-8-sig"))))
+
+
+def approved(who: str, way: str) -> None:
+    Approval.objects.create(
+        operation="base.access.settings_update",
+        permission="base.manage",
+        requested_by="saas:4",
+        requested_by_name=who,
+        way=way,
+        used_at=timezone.now(),
+    )
+
+
+@HUB_DB
+def test_the_csv_of_the_approvals_is_their_own_export_with_the_lists_filters():
+    approved("Mario", "role")
+    approved("Eva", "pin")
+    answer = export("base.approval.list", APPROVALS, params=json.dumps({"way": "pin", "sort": "at", "limit": 20}))
+    assert (answer.filename, answer.rows) == ("approvals.csv", 1)
+    assert "Eva" in base64.b64decode(answer.content_base64).decode("utf-8-sig")
+
+
+@HUB_DB
+def test_the_approvals_in_excel_are_the_common_download_of_their_rows():
+    approved("Mario", "role")
+    answer = export("base.approval.list", APPROVALS, format="xlsx", title="Aprobaciones")
+    assert answer.filename.startswith("Aprobaciones-") and answer.rows == 1
+
+
+@HUB_DB
+def test_a_list_without_paging_downloads_whole_with_the_tables_columns():
+    rows = csv_rows(export("base.role.list", ROLES))
+    assert rows[0] == ["Rol"]
+    assert len(rows) > 1 and all(len(row) == 1 for row in rows)
