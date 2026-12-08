@@ -2115,7 +2115,7 @@ es una línea.
   acoplado desde 768 px dejaba la columna del catálogo en unos 90 px en una tableta de 834. Tests:
   `SpeakKey.test.ts`, `PosPage.phone.test.ts` y las e2e `tests/e2e/sale-speak.spec.ts` y
   `tests/e2e/sale-speak-microphone.spec.ts` (el micrófono denegado, con el reconocimiento de voz que las e2e ponen
-  en la página, `tests/e2e/speech.ts`).
+  en la página, `@erplora/ui/testing/speech`).
 - **El atrás del sistema** (BASE-F05, hub#302): las hojas de Ionic
   (`ion-modal`, como `PosSheet`) las cierra la shell; las capas propias del TPV, que la shell no ve —el menú ⋮
   (`ScreenMenu.vue`), «Cuentas abiertas» (`OpenChecksPopover`, abierto desde `PosCart.vue`) y el cajón de la cuenta
