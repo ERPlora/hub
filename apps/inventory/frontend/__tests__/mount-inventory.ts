@@ -67,6 +67,8 @@ export interface MountOptions {
   attach?: boolean;
   /** How the API answers from the start (what a page asks while mounting). */
   api?: (call: ApiCall) => Response | Promise<Response>;
+  /** More to provide for this test (`provideListTools` of the shell's list tools). */
+  provide?: Record<string | symbol, unknown>;
 }
 
 /** The subscription id the stream holds for `op` (the `index`-th one). */

@@ -13,7 +13,7 @@ import { A, B } from './stack';
 import { untilStill } from './still';
 import { formatSize } from '../../base/frontend/lib/files';
 import { act, contrast, dialog, item, type Listing, NOTE, PNG, png, upload, usedBytes, VIEWPORTS, wipe } from './base-files-helpers';
-import { readableToasts, toastSaying } from './toast-helpers';
+import { dismissToasts, readableToasts, toastSaying } from './toast-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -171,7 +171,15 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await testid(page, 'files-search').locator('input').fill('nothing like it');
       await expect(testid(page, 'files-no-match')).toHaveText('No file in this folder matches “nothing like it”.');
 
-      // Two notices in a row never cover each other: the second comes in front of the first, and it reads whole.
+      // Two notices in a row never cover each other: the second comes in front of the first, and it reads whole. From
+      // here the server answers late, as on a slow connection: the next file is chosen once this refusal is on screen,
+      // because the page does not take a file chosen while an upload is still running. The notices of the uploads above
+      // leave first: the refusal of the first «setup.exe» lasts five seconds and would pass for this one.
+      await dismissToasts(page);
+      await page.route('**/api/files/upload', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await route.continue();
+      });
       const refused = toastSaying(page, 'Could not upload “setup.exe”');
       await upload(page, [{ name: 'setup.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') }]);
       await expect(refused).toBeVisible();

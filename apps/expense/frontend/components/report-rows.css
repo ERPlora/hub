@@ -1,0 +1,51 @@
+/* The rows of the Panel's lists (the latest to review, the upcoming due dates): flush with the edges of their panel,
+ * the name above and what it is below, the amount at the end. */
+.expense-report-rows {
+  margin: 0 -1rem -1rem;
+  padding: 0;
+  background: transparent;
+  --ion-item-background: transparent;
+}
+.expense-report-rows ion-item {
+  --min-height: 56px;
+  --padding-start: 1rem;
+  --inner-padding-end: 1rem;
+}
+.expense-report-rows ion-item:last-of-type {
+  --border-width: 0;
+  --inner-border-width: 0;
+}
+.expense-report-rows ion-label h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.expense-report-rows ion-label p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 2px 0 0;
+  color: var(--ep-text-muted);
+  font-size: 0.8125rem;
+}
+.expense-report-rows__amount {
+  color: var(--ion-text-color);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.expense-report-rows__empty {
+  margin: 0;
+  padding-block: 1.5rem;
+  color: var(--ep-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.expense-report-rows__bone {
+  height: 10rem;
+  margin: 0;
+  border-radius: var(--ep-radius-md);
+}

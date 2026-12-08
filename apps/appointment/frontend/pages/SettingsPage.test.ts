@@ -20,6 +20,7 @@ const SETTINGS: SettingsOut = {
   calendar_end_hour: 20,
   slot_interval: 15,
   auto_confirm_online: true,
+  offer_rebooking: true,
   timezone: 'Europe/Madrid',
 };
 
@@ -71,6 +72,21 @@ describe('SettingsPage', () => {
     await ionValue(s.field('default_duration'), '45', 'ionInput');
     await pressEnter(s.inDoc('appointment-settings'));
     expect(s.sent().at(-1)?.body).toEqual({ default_duration: 45 });
+  });
+
+  it('turns off the offer to book the next appointment at the till, and only that is sent', async () => {
+    const s = await setup();
+    await s.show({ ...SETTINGS, offer_rebooking: true });
+    expect(s.field('offer_rebooking').textContent).toBe('Offer to book the next appointment when charging one');
+    expect(s.field('offer_rebooking').checked).toBe(true);
+    await ionChecked(s.field('offer_rebooking'), false);
+    s.answer(200, { ...SETTINGS, offer_rebooking: false });
+    await click(s.field('save'));
+    expect(s.sent()).toEqual([
+      { method: 'POST', path: '/api/appointment/settings', query: {}, body: { offer_rebooking: false } },
+    ]);
+    await settle();
+    expect(s.field('offer_rebooking').checked).toBe(false);
   });
 
   it('puts a refusal under its field', async () => {

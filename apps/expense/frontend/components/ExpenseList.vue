@@ -228,7 +228,8 @@ async function send(files: File[]): Promise<void> {
         :columns="columns"
         :actions="actions"
         :search-placeholder="$t('expense.list.search')"
-        :labels="{ loadError: $t('expense.list.loadError'), retry: $t('expense.live.retry') }"
+        :file-drop="canManage"
+        :labels="{ loadError: $t('expense.list.loadError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.upload.drop'), fileDropHint: $t('expense.upload.formats') }"
         @page-change="page = $event; windowPages = 1"
         @load-more="windowPages += 1"
         @sort-change="setSort"
@@ -237,6 +238,7 @@ async function send(files: File[]): Promise<void> {
         @action="onAction"
         @retry="refresh()"
         @filters-change="changeQuery($event)"
+        @files-drop="send"
       >
         <template #toolbar>
           <ExpenseUpload @files="send" />

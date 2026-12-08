@@ -213,11 +213,6 @@
         "count": "Count",
         "write_off": "Write-off",
         "refund": "Refund"
-      },
-      "filters": {
-        "type": "Filter by type",
-        "all": "All types",
-        "reference": "Reference"
       }
     },
     "categories": {

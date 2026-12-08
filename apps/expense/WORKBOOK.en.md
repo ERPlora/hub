@@ -49,19 +49,32 @@ services, Repairs and maintenance, Insurance, Advertising, Transport, Bank fees 
 - Documents count in the **plan's space**, like those of Files, with a limit of 25 MB per file.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:e7a8a88d5a96 -->
+<!-- from WORKBOOK.md sha256:54d79e92ea2d -->
 
 Expenses opens from **"My apps"** on its **Dashboard**. Its screens are the tabs at the bottom, as in the
-other apps: Dashboard, Expenses, Suppliers and Balance; the review of an expense opens from the list. Each
-tab shows only to whoever can open it: the Balance, to whoever sees the business's figures.
+other apps: Dashboard, Expenses and Suppliers; the review of an expense opens from the list. The Dashboard is
+the app's report, with the balance in it.
 
 ### Dashboard
-<!-- from WORKBOOK.md sha256:c56da4072bb6 -->
-The app's figures: "To review", "No invoice data", "Pending payment" and "Expenses this month". Each one
-opens the list with those expenses; the first three, on "All dates".
+<!-- from WORKBOOK.md sha256:062d5dfa3e42 -->
+The app's report, with a single period for the whole page: Month, Quarter, Half-year or Year, with arrows to the
+previous and the next period, also of past years; it opens on the current month and everything counts by the
+issue date. From top to bottom:
+- the period's figures: Income, Expenses, Result (with "Positive result" or "Negative result") and Pending
+  payment to suppliers, with how many expenses they are;
+- below, "To review" and "No invoice data", of all dates, and Output VAT, Input VAT and VAT to pay (or, if it
+  comes out in your favour, VAT to offset), as an estimate;
+- the expenses by month in bars, for the twelve months up to the period's, which is highlighted;
+- the expenses by category and the suppliers you spent most on (the first five);
+- the latest documents to review and the next due dates.
+
+"Expenses", "Pending payment", "To review" and "No invoice data" open the list with those expenses (the last
+three, on "All dates"); a category or a supplier, the list of that period filtered by it; a document to review
+or a due date, its expense. The expenses by month, the latest to review and the next due dates carry a button
+that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:c69b53c5c66f -->
+<!-- from WORKBOOK.md sha256:dd6ab96d143f -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
@@ -70,8 +83,10 @@ the rest shows when the row is opened; with more width the status, the date and 
 Above it, the period: Month, Quarter, Half-year, Year
 or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
 by supplier, tax ID or number, and filters by status, kind (invoice or
-receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (drag or pick one or several PDFs or
-images) and to **take a photo**. Dropping files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
+receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (pick one or several PDFs or
+images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the table (its bar, the
+header, the rows or the empty list): while they are dragged, the whole table is highlighted with a border, an icon and
+"Drop your invoices and receipts here". With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
 duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review.
 
 ### Expense review
@@ -90,16 +105,9 @@ answer or the messages ran out) and opening the document.
 The list of suppliers (name, tax ID and how many expenses they have, each column sorting it) and their card, where the name and
 the tax ID are changed. A supplier is born when its first expense is confirmed.
 
-### Balance
-<!-- from WORKBOOK.md sha256:c9cb7296cc06 -->
-Period: Month, Quarter, Half-year or Year, with arrows to the previous and the next period, also of past
-years; it opens on the current month and everything counts by the issue date. Figures: Income, Expenses, Result,
-Output VAT, Input VAT, VAT to pay (or, if it comes out in your favour, VAT to offset), as an estimate,
-and Pending payment to suppliers. Below, the expenses by category and the next due dates.
-
 ### On the Home
-<!-- from WORKBOOK.md sha256:d5b641c4c509 -->
-A panel with the month's balance — income, expenses and result — and the expenses to review and still to pay, which opens the balance.
+<!-- from WORKBOOK.md sha256:163e9b9f400c -->
+A panel with the month's balance — income, expenses and result — and the expenses to review and still to pay, which opens the app's Dashboard.
 
 ### In Files
 <!-- from WORKBOOK.md sha256:e226c83f1edb -->
@@ -108,18 +116,18 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:d40dd4e98b11 -->
+<!-- from WORKBOOK.md sha256:ad7c6ad3ff4e -->
 
 | State | What the person sees |
 |---|---|
-| Loading | "Loading…" in the list, the balance and the suppliers; on the Dashboard, each figure is painted in grey until it arrives; in the review, the document and the form are painted as they arrive. |
+| Loading | "Loading…" in the list and the suppliers; on the Dashboard, each figure, the chart and each list are painted in grey until they arrive, and on changing the period the previous one's figures never show; in the review, the document and the form are painted as they arrive. |
 | Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. |
-| Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". The balance of a period with nothing shows zeros. |
-| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, the figure that could not be loaded says so with "Retry", without covering the others. |
+| Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". On the Dashboard, the figures of a period with nothing show zeros; without confirmed expenses, the categories and the suppliers say "No confirmed expenses in this period"; without due dates, "No upcoming due dates", and with nothing to review, "Nothing left to review". |
+| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, "The balance could not be loaded" with the reason and "Retry"; the figure or the block that could not be loaded says so with "Retry", without covering the others. |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
 | No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
 | App inactive | "This app is not active in this business". |
-| No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "Pending payment" and "Expenses this month" with "—" and "You do not have permission to see business figures". |
+| No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
 <!-- from WORKBOOK.md sha256:690d43621d6a -->
@@ -145,13 +153,14 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F17 | Read a document again | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:ca5e6193b0d1 -->
+<!-- from WORKBOOK.md sha256:efe407d8b7fd -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
-1. In **Expenses**, drop one or several PDFs or images on the list, or tap the upload button and pick
-   them.
+1. In **Expenses**, drop one or several PDFs or images anywhere on the table (on the rows, the header or the
+   empty list), or tap the upload button and pick them. Dropping them outside the table uploads nothing and
+   does not let the browser open them.
 2. The list moves to "All dates", with no search or filters, because a document not read yet has no
    date, and each file shows at once on top as an expense "Reading".
 3. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
@@ -310,14 +319,14 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:97f22a088754 -->
+<!-- from WORKBOOK.md sha256:116321ffc30a -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard, Expenses
 Steps:
-1. Open **Expenses**: the Dashboard gives "To review", "No invoice data", "Pending payment" and "Expenses
-   this month". Tap "To review", "No invoice data" or "Pending payment" to see only those in the list,
-   across all dates.
+1. Open **Expenses**: the Dashboard gives "To review" and "No invoice data", the latest documents to review
+   and "Pending payment". Tap "To review", "No invoice data" or "Pending payment" to see only those in the
+   list, across all dates, or tap a document to review it.
 2. Or open the **Expenses** tab: the list of the current month, newest first, 50 per page (up to 100),
    with the base, the VAT and the total of each expense.
 3. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
@@ -345,14 +354,15 @@ empty name shows under its field.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:27db59cd223a -->
+<!-- from WORKBOOK.md sha256:7d66bc82c696 -->
 Status: done
 Actor: owner, administrator, manager, accountant
-Screen: Balance
+Screen: Dashboard
 Steps:
-1. Open **Balance**: the current month shows. Pick the period type (Month, Quarter, Half-year or Year)
-   and move to the previous or the next one with the arrows, also to past years.
-2. Look at the figures, the expenses by category and the next due dates.
+1. Open **Expenses**: the Dashboard shows the current month. Pick the period type (Month, Quarter,
+   Half-year or Year) and move to the previous or the next one with the arrows, also to past years.
+2. Look at the figures, the expenses by month, the expenses by category, the suppliers you spent most on and
+   the next due dates. Tap a category or a supplier to see its expenses of the period in the list.
 In: Invoicing's income for the same period (INVOICE-F45, INVOICE-F46) and the confirmed expenses by their
 issue date, never by when they were uploaded or confirmed: a March invoice confirmed in December counts
 in March, in the first quarter, in the first half-year and in its year.
@@ -365,17 +375,20 @@ Out: nothing saved. The figures:
   difference, as an estimate: "VAT to pay" if the output VAT is larger, or "VAT to offset", as a
   positive amount, if the input VAT is larger.
 - Pending payment: the total of the confirmed unpaid expenses, of any date, and how many they are.
+- Expenses by month: those of each of the twelve months up to the period's, counted as Expenses.
+- Expenses by category and suppliers you spent most on: the period's expenses, counted as Expenses; of the
+  suppliers, the five you spent most on.
 If it fails: "The balance could not be loaded" with the reason and "Retry".
 Involved: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the month's balance on the Home
-<!-- from WORKBOOK.md sha256:64ac23c8d253 -->
+<!-- from WORKBOOK.md sha256:b0a389c1fca5 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Home
 Steps:
 1. Open the **Home**: the balance panel of the month gives the income, the expenses and the result.
-2. Tap it to open the balance (EXPENSE-F12).
+2. Tap it to open the app's Dashboard (EXPENSE-F12).
 In: the same as EXPENSE-F12, for this month.
 Out: nothing saved.
 If it fails: the panel says it could not be loaded, without covering the rest of the Home.
@@ -449,7 +462,7 @@ Involved: EXPENSE-F03, EXPENSE-F06
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:ba5465b139d3 -->
+<!-- from WORKBOOK.md sha256:7b2551c39c10 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -459,7 +472,7 @@ Involved: EXPENSE-F03, EXPENSE-F06
 | The suppliers, with search and pages | view | F11, F15 | `expense.supplier.list` |
 | A supplier and how many expenses it has | view | F11, F15 | `expense.supplier.get` |
 | The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |
-| The expenses by category and the next due dates | view the balance | F12, F15 | `expense.balance.breakdown` |
+| The expenses by category, by month and by supplier, and the next due dates | view the balance | F12, F15 | `expense.balance.breakdown` |
 | The "Expenses" folder of Files | view | F14 | `expense.folder.list` |
 | When the oldest reading left half-way is due | the system | F16 | `expense.reading.next_resume` |
 

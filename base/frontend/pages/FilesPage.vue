@@ -3,7 +3,16 @@
 // business (`can`, from the server) uploads, makes folders, renames, moves and deletes; everyone opens and downloads.
 // The open folder is in the address (`?folder=`). Every refusal reads its own sentence and every notice is a sentence,
 // never a translation key.
-import { EmptyState, FormModal, InlineFeedback, UsageMeter, syncSearchbarInputName, useConfirm } from '@erplora/ui/components';
+import {
+  EmptyState,
+  FileDropOverlay,
+  FormModal,
+  InlineFeedback,
+  UsageMeter,
+  syncSearchbarInputName,
+  useConfirm,
+  useFileDrop,
+} from '@erplora/ui/components';
 import { type ApiError, fetchFile, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import {
@@ -157,7 +166,6 @@ watch([toolbar, locale], ([root]) => syncSearchbarInputName(root, () => t('base.
 // ── Upload ──
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const progress = ref<{ done: number; total: number } | null>(null);
-const dropping = ref(false);
 
 async function uploadAll(chosen: File[]): Promise<void> {
   if (!chosen.length || progress.value) return;
@@ -200,25 +208,13 @@ function picked(event: Event): void {
   void uploadAll(chosen);
 }
 
+const { dropping } = useFileDrop(useTemplateRef<HTMLElement>('manager'), {
+  enabled: () => can.value.upload,
+  onFiles: (chosen) => void uploadAll(chosen),
+});
+
 /** What is being dragged from the list: its path, to drop on a folder (a move). */
 const dragging = ref<string | null>(null);
-
-function draggingFiles(event: DragEvent): boolean {
-  return Array.from(event.dataTransfer?.types ?? []).includes('Files');
-}
-
-function overManager(event: DragEvent): void {
-  if (!can.value.upload || !draggingFiles(event)) return;
-  event.preventDefault();
-  dropping.value = true;
-}
-
-function dropOnManager(event: DragEvent): void {
-  dropping.value = false;
-  if (!can.value.upload || !draggingFiles(event)) return;
-  event.preventDefault();
-  void uploadAll(Array.from(event.dataTransfer?.files ?? []));
-}
 
 // ── New folder ──
 const folderOpen = ref(false);
@@ -399,11 +395,9 @@ async function askDelete(entry: Entry): Promise<void> {
 <template>
   <AppPage :title="t('base.files.title')">
     <div
+      ref="manager"
       class="files"
       data-testid="files-manager"
-      @dragover="overManager($event)"
-      @dragleave="dropping = false"
-      @drop="dropOnManager($event)"
     >
       <InlineFeedback
         v-if="failed"
@@ -778,13 +772,11 @@ async function askDelete(entry: Entry): Promise<void> {
               </li>
             </ul>
           </template>
-          <p
+          <FileDropOverlay
             v-if="dropping"
-            class="files-drop"
-            data-testid="files-drop"
-          >
-            {{ t('base.files.drop') }}
-          </p>
+            :heading="t('base.files.drop')"
+            testid="files-drop"
+          />
         </section>
       </div>
     </div>
@@ -1205,20 +1197,6 @@ p.files-space,
   position: absolute;
   inset-block-start: 4px;
   inset-inline-end: 0;
-}
-
-.files-drop {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  border: 2px dashed var(--ion-color-primary, #3880ff);
-  border-radius: var(--ep-radius, 12px);
-  background: rgb(255 255 255 / 85%);
-  font-weight: 600;
-  pointer-events: none;
 }
 
 .files-destinations {

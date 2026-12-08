@@ -161,6 +161,14 @@ def test_the_checks_of_a_sales_check_are_found_by_it():
     assert run("table.session.by_order", {"order_id": str(uuid.uuid7())}).rows == []
 
 
+def test_a_check_says_its_status_in_the_readers_words():
+    make_session(make_table("5"))
+    make_session(None, status="parked")
+    assert sorted(row["status_label"] for row in sessions()) == ["Open", "Parked"]
+    with translation.override("es"):
+        assert sorted(row["status_label"] for row in sessions()) == ["Abierta", "Aparcada"]
+
+
 def test_a_check_says_where_it_is_its_table_with_its_zone_or_parked():
     seated = make_session(make_table("5", zone=make_zone("Terrace")))
     away = make_session(None, status="parked")

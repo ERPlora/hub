@@ -27,7 +27,7 @@ const NUMBERS = [
   'calendar_end_hour',
   'slot_interval',
 ] as const;
-const SWITCHES = ['allow_overlapping', 'allow_customer_cancellation', 'auto_confirm_online'] as const;
+const SWITCHES = ['allow_overlapping', 'allow_customer_cancellation', 'auto_confirm_online', 'offer_rebooking'] as const;
 type NumberField = (typeof NUMBERS)[number];
 type SwitchField = (typeof SWITCHES)[number];
 type Form = Record<NumberField, string> & Record<SwitchField, boolean>;

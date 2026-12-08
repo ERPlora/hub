@@ -213,11 +213,6 @@
         "count": "Recuento",
         "write_off": "Baja",
         "refund": "Devolución"
-      },
-      "filters": {
-        "type": "Filtrar por tipo",
-        "all": "Todos los tipos",
-        "reference": "Referencia"
       }
     },
     "categories": {

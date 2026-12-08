@@ -25,17 +25,14 @@
     },
     "stats": {
       "review": "To review",
-      "noData": "No invoice data",
-      "pending": "Pending payment",
-      "month": "Expenses this month",
-      "unavailable": "You do not have permission to see business figures"
+      "noData": "No invoice data"
     },
     "list": {
       "search": "Search expenses",
       "loadError": "The expenses could not be loaded",
       "emptyHeading": "No expenses yet",
       "emptyPeriodHeading": "No expenses in this period",
-      "emptyMessage": "Upload a PDF or image, or take a photo.",
+      "emptyMessage": "Drop a PDF or image here, or use the upload button.",
       "noResultsHeading": "No results",
       "noResultsMessage": "No expense matches your search or filters.",
       "registry": "Register",
@@ -208,6 +205,21 @@
       "retry": "Retry",
       "appInactive": "This app is not active in this business",
       "reconnecting": "Reconnecting…"
+    },
+    "report": {
+      "figures": "Expense figures",
+      "vatOutputNote": "From your sales",
+      "vatInputNote": "From your expenses",
+      "byMonth": "Expenses by month",
+      "byMonthAside": "Last 12 months · without VAT",
+      "byMonthDescription": "Confirmed expenses without the VAT that is deducted, by issue month, over the twelve months up to the period; the period's month is highlighted.",
+      "suppliers": "Suppliers you spent most on",
+      "latestToReview": "Latest to review",
+      "nothingToReview": "Nothing left to review",
+      "uploaded": "Uploaded: {when}",
+      "openPeriod": "Open the expenses of the period",
+      "openToReview": "Open the expenses to review",
+      "openUnpaid": "Open the expenses pending payment"
     }
   }
 }

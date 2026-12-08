@@ -12,7 +12,6 @@ describe('SuppliersPage', () => {
     ['dashboard', 'Dashboard'],
     ['expenses', 'Expenses'],
     ['suppliers', 'Suppliers'],
-    ['balance', 'Balance'],
   ]);
 
   it('shows the suppliers under the app title, in English and in Spanish', async () => {
