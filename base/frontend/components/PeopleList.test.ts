@@ -1,5 +1,5 @@
 import { applySurface } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -263,5 +263,15 @@ describe('PeopleList', () => {
     await flush();
     expect(m.wrapper.text()).toContain('The people of this business could not be loaded.');
     expect(m.wrapper.find('[data-testid="people-row"]').exists()).toBe(false);
+  });
+});
+
+describe('PeopleList: the query of the list', () => {
+  it('hands its table the people with the search on screen, for «Download» and «Analyze» (BASE-F138)', async () => {
+    const m = await open();
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: 'base.person.list', params: {} });
+    m.wrapper.findComponent({ name: 'DataTable' }).vm.$emit('update:search', ' ana ');
+    await m.wrapper.vm.$nextTick();
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: 'base.person.list', params: { search: 'ana' } });
   });
 });

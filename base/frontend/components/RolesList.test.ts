@@ -1,5 +1,5 @@
 import { toastSuccess } from '@erplora/ui/shell';
-import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, click, EMPLOYEE, errorFrame, flush, installedApp, ionValue, leaveInstalledApp, mountBase, OWNER, settle, subId, tap } from '../__tests__/mount-base';
@@ -226,5 +226,15 @@ describe('RolesList', () => {
     m.call.push(errorFrame(subId(m.client, 'base.role.list'), 'server_error'));
     await flush();
     expect(m.wrapper.text()).toContain('The roles could not be loaded.');
+  });
+});
+
+describe('RolesList: the query of the list', () => {
+  it('hands its table the roles with the search on screen, for «Download» and «Analyze» (BASE-F138)', async () => {
+    const m = await open();
+    expect(listQueryOf(m.wrapper, 'roles')).toEqual({ operation: 'base.role.list', params: {} });
+    m.wrapper.findComponent({ name: 'DataTable' }).vm.$emit('update:search', ' caj ');
+    await flush();
+    expect(listQueryOf(m.wrapper, 'roles')).toEqual({ operation: 'base.role.list', params: { search: 'caj' } });
   });
 });

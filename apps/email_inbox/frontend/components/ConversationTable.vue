@@ -107,7 +107,7 @@ function chooseOrder(value: unknown): void {
     testid="email-inbox"
     fill
     server-side
-    :list-query="{ operation: 'email_inbox.conversation.list', params: query }"
+    :list-query="{ operation: 'email_inbox.conversation.list', params: { ...query } }"
     searchable
     :column-picker="false"
     :page-size-chooser="false"

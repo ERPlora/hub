@@ -2,6 +2,7 @@
 // «Download» and the pieces of its toolbar read every conversation with the search, the filters and the order it has
 // set, never the page on screen.
 import { DataTable } from '@erplora/ui/components';
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -13,11 +14,11 @@ describe('InboxPage: the query of the list', () => {
     const m = await mountInbox(InboxPage);
     await m.live();
     const table = m.wrapper.findComponent(DataTable as unknown as Component);
-    expect(table.props('listQuery')).toEqual({ operation: 'whatsapp_inbox.conversation.list', params: { sort: 'last_message_at', dir: 'desc' } });
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: 'whatsapp_inbox.conversation.list', params: { sort: 'last_message_at', dir: 'desc' } });
     table.vm.$emit('filtersChange', { status: 'pending', unread: 'true' });
     table.vm.$emit('update:search', ' ana ');
     await flush();
-    expect(table.props('listQuery')).toEqual({
+    expect(listQueryOf(m.wrapper)).toEqual({
       operation: 'whatsapp_inbox.conversation.list',
       params: { status: 'pending', unread: true, search: 'ana', sort: 'last_message_at', dir: 'desc' },
     });

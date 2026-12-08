@@ -9,6 +9,7 @@ import { openExternalLink, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { browserListQuery } from '../lib/browser-list-query';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
@@ -25,6 +26,8 @@ const membersUrl = readJsonBlock<HubHome>('hub-home')?.members_url ?? '';
 const offered = managementOffered();
 
 const { data, status, refresh } = useLive('base.role.list', {});
+/** What the table's «Download» and «Analyze» read: the roles with the search on screen. */
+const list = browserListQuery('base.role.list');
 
 const rows = computed<HubRoleRow[]>(() => data.value?.roles ?? []);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
@@ -107,6 +110,7 @@ async function confirmDelete(): Promise<void> {
     <DataTable
       testid="roles"
       row-key="key"
+      :list-query="list.listQuery.value"
       :columns="columns"
       :rows="rows"
       :page-size="10"
@@ -120,6 +124,7 @@ async function confirmDelete(): Promise<void> {
       :labels="{ add: t('base.roles.new') }"
       :actions="actions"
       row-clickable
+      @update:search="list.searched"
       @row-click="(row: HubRoleRow) => openRole(row.key)"
       @add="startFrom('hub_employee')"
       @action="onAction"

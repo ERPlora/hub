@@ -1,7 +1,6 @@
 // Types of base/schemas/people.py and roles.py for the SDK (`useLive`, `useCommand`, `client.api.call`), written by
 // hand: keep them in step with it and with `frontend/generated/operations.json`.
 
-type NoInput = Record<string, never>;
 
 /** `base.PersonWaysOut`: the account always; at the shared tills, a PIN and a badge. */
 export interface PersonWays {

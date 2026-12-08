@@ -287,7 +287,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       testid="whatsapp-inbox"
       fill
       server-side
-      :list-query="{ operation: 'whatsapp_inbox.conversation.list', params: listParams }"
+      :list-query="{ operation: 'whatsapp_inbox.conversation.list', params: { ...listParams } }"
       searchable
       row-clickable
       :filters="filters"

@@ -3,7 +3,7 @@
 // account (only in «All»), who it is assigned to, its status and when the last email came, with its attachments and
 // its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order; every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -43,8 +43,8 @@ async function mountTable(props: Record<string, unknown> = {}, session?: typeof 
 
 describe('ConversationTable', () => {
   it('hands its table the query of the inbox for «Download» and «Analyze» (BASE-F138, REPORTS-F09)', async () => {
-    const { table } = await mountTable();
-    expect(table().props('listQuery')).toEqual({ operation: 'email_inbox.conversation.list', params: QUERY });
+    const { wrapper } = await mountTable();
+    expect(listQueryOf(wrapper)).toEqual({ operation: 'email_inbox.conversation.list', params: QUERY });
   });
 
   it('marks the contact of a conversation with unread emails, and the one the chat started', async () => {

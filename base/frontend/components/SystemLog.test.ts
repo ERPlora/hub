@@ -1,5 +1,5 @@
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -100,5 +100,17 @@ describe('SystemLog', () => {
     expect(prop(m, 'error')).toBe(
       'The log could not be loaded. Check the connection and try again.',
     );
+  });
+});
+
+describe('SystemLog: the query of the list', () => {
+  it('hands its table the log with the level and the search on screen, for «Download» and «Analyze» (BASE-F138)', async () => {
+    const m = await open();
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: OP, params: {} });
+    const table = m.wrapper.findComponent(DataTable as unknown as Component);
+    table.vm.$emit('update:filters', { level: 'error' });
+    table.vm.$emit('update:search', ' kitchen ');
+    await flush();
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: OP, params: { level: 'error', search: 'kitchen' } });
   });
 });

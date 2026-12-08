@@ -9,6 +9,7 @@ import { HubIcon, openExternalLink, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { browserListQuery } from '../lib/browser-list-query';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
@@ -29,6 +30,8 @@ const { planUrl, offered: planOffered } = usePlanLink();
 const offered = managementOffered();
 
 const { data, status, refresh } = useLive('base.person.list', {});
+/** What the table's «Download» and «Analyze» read: the people with the search on screen. */
+const list = browserListQuery('base.person.list');
 
 const rows = computed<Person[]>(() => data.value?.people ?? []);
 const seats = computed(() => data.value?.seats);
@@ -112,6 +115,7 @@ function open(row: Person): void {
     </p>
     <DataTable
       testid="people"
+      :list-query="list.listQuery.value"
       :columns="columns"
       :rows="rows"
       :page-size="20"
@@ -122,6 +126,7 @@ function open(row: Person): void {
       :loading="data === undefined && !failed"
       :error="failed ? t('base.people.error') : undefined"
       :row-clickable="admin"
+      @update:search="list.searched"
       @row-click="open"
       @retry="refresh()"
     >

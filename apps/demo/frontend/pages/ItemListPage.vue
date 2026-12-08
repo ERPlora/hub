@@ -37,7 +37,7 @@ const tableFilters = computed((): Record<string, string> => (statusFilter.value 
 const filtered = computed(() => table.words.value !== '' || statusFilter.value !== undefined);
 
 /** What the list is asked for, without its page: also the query the table's «Download» and «Analyze» read. */
-const query = computed(() => ({
+const query = computed((): Omit<InputOf<'demo.item.list'>, 'limit' | 'offset'> => ({
   ...(table.words.value ? { search: table.words.value } : {}),
   ...(statusFilter.value ? { status: statusFilter.value } : {}),
   sort: table.sort.value,
