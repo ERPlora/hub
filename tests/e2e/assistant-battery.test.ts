@@ -15,6 +15,7 @@ import {
   parseFrames,
   redact,
   renderReport,
+  seededLine,
   CLEANUP_PY,
   cleanupCommand,
   QA_STAFF_EMAIL,
@@ -292,7 +293,6 @@ describe('renderReport', () => {
       run: 'r1',
       model: 'qwen/qwen3.7-plus',
       fallback: 'openai/gpt-5.4-mini',
-      service: 'openai',
       chunks: { help: 10, app_doc: 20 },
     });
     expect(text).toContain('## B21');
@@ -302,12 +302,24 @@ describe('renderReport', () => {
     expect(text).toContain('staff/README.md › Equipo › Alta (es)');
     expect(text).toContain('PASS');
     expect(text).toContain('/tmp/B21.png');
-    expect(text).toContain('qwen/qwen3.7-plus');
+    expect(text.split('\n')).toContain('- Answering model: qwen/qwen3.7-plus · fallback: openai/gpt-5.4-mini');
     expect(text).toMatch(/help 10 · app_doc 20 \(total 30\)/);
   });
 
   it('lists the items that did not run', () => {
-    expect(renderReport([], { run: 'r', model: '', fallback: '', service: '', chunks: {} })).toMatch(/Not run: B21, B22/);
+    expect(renderReport([], { run: 'r', model: '', fallback: '', chunks: {} })).toMatch(/Not run: B21, B22/);
+  });
+});
+
+describe('seededLine', () => {
+  it('says in the report which model answered and which one stood in reserve', () => {
+    expect(seededLine({ model: 'anthropic/claude-haiku-5-5', fallback: 'openai/gpt-5.4-mini' })).toBe(
+      '- Answering model: anthropic/claude-haiku-5-5 · fallback: openai/gpt-5.4-mini',
+    );
+  });
+
+  it('says so when the seed gave no model and when it seeded no fallback', () => {
+    expect(seededLine({ model: '', fallback: '' })).toBe('- Answering model: unknown · fallback: none');
   });
 });
 
