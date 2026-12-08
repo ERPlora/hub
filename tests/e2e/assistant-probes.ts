@@ -5,7 +5,7 @@
 // qa/probes.schema.json); the checks and the verdict, the report, the skeleton, its CLI and the SaaS accounts are
 // in the assistant-probes-*.ts modules. Pure, so Vitest proves it (assistant-probes.test.ts); qa/assistant-probes.spec.ts
 // drives Chrome with them, only with QA_REAL_PROVIDER=1.
-import type { Observed } from './assistant-battery.ts';
+import type { Observed, Seeded } from './assistant-battery.ts';
 
 export const ROLES = ['owner', 'admin', 'manager', 'employee'] as const;
 export type Role = (typeof ROLES)[number];
@@ -80,11 +80,8 @@ export interface ProbeVerdict {
   chosen: string;
 }
 
-export interface ProbeMeta {
+export interface ProbeMeta extends Seeded {
   run: string;
-  model: string;
-  fallback: string;
-  service: string;
   files: string[];
 }
 

@@ -151,11 +151,6 @@
       "count": 1
     }
   },
-  "apps/inventory/frontend/lib/download.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "apps/invoice/frontend/composables/useLiveWindows.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -615,7 +610,7 @@
   },
   "tests/e2e/assistant-battery.ts": {
     "complexity": {
-      "count": 3
+      "count": 2
     },
     "max-depth": {
       "count": 1

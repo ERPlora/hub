@@ -4,7 +4,7 @@
 // own speech recognition hears the words (speech.ts puts one in headless Chromium): they wait in
 // the assistant's box with its panel open and nothing is asked until the person sends; then `DICTATION` asks for a
 // write, which stops on its card. Offline, the key stays greyed and a tap says why. The SaaS must be seeded with this
-// provider and run with `ASSISTANT_SERVICE_PROVIDER=e2e-local` (README «El asistente»).
+// provider (README «El asistente»).
 // flow: SALE-F01
 // flow: BASE-F94
 import { expect, type Locator, type Page, test } from '@playwright/test';
