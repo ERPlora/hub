@@ -42,9 +42,9 @@
       "deviceZone": "Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: {zone}."
     },
     "rebooking": {
-    "notFound": "Esa cita ya no se pudo leer. Añade la próxima con «Añadir cita»."
-  },
-  "list": {
+      "notFound": "Esa cita ya no se pudo leer. Añade la próxima con «Añadir cita»."
+    },
+    "list": {
       "search": "Buscar cliente, servicio…",
       "empty": "Sin citas para este día.",
       "emptyWeek": "Sin citas esta semana.",
