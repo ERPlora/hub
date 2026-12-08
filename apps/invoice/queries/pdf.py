@@ -9,13 +9,13 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import OperationError
 from live.operations import operation
+from live import pdf
 
 from apps.invoice.models import Invoice
 from apps.invoice.queries.documents import invoice_page
 from apps.invoice.queries.rows import find_invoice
 from apps.invoice.schemas.invoices import DocumentIn
 from apps.invoice.schemas.pdf import InvoicePdfOut
-from base import pdf
 
 CONTENT_TYPE = "application/pdf"
 PDF_UNAVAILABLE = _("The PDF cannot be made right now. Try again later.")

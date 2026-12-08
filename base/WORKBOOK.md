@@ -5895,9 +5895,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   existen. Lee todas las páginas con el contexto de quien descarga, dentro de su única transacción y en el orden de la
   propia lista, cada fila una vez, y deja fuera las columnas que no son campos de las filas o que la persona no ve.
   Topes: 50.000 filas en Excel y CSV y 2.000 en PDF (`base.list_too_long`).
-- Los escritores son `base/list_files.py`: el CSV con lo de `base/exports.py`, el Excel con XlsxWriter y el PDF con
-  `base/pdf.py` y su plantilla `base/list_file.html` con su hoja `base/list_file.css`. Son del Hub: el panel de
-  erplora.com escribe los suyos con lo que tiene.
+- Los escritores son de `live` (`live.list_files`), los mismos para el Hub y el panel de erplora.com: el CSV con la
+  marca BOM y sin celdas que una hoja ejecute como fórmula, el Excel con XlsxWriter y el PDF con `live.pdf`
+  (WeasyPrint) y su plantilla `live/list_file.html` con su hoja `live/list_file.css`. Lo que el fichero dice en
+  palabras lo pone el Hub (`base/list_writing.py`): el importe en la moneda del negocio y, como CLDR, las cifras y las
+  fechas en el idioma de quien descarga.
 - Un formato que la app escribe ella misma se declara en su `LiveAppConfig`, `list_exports = {"<lista>": {"<formato>":
   "<su exportación>"}}`, y sale de esa exportación para quien puede ejecutarla, con los filtros de la lista que toma;
   quien puede leer la lista pero no exportarla recibe el común.

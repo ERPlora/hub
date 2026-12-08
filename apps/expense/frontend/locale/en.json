@@ -32,7 +32,7 @@
       "loadError": "The expenses could not be loaded",
       "emptyHeading": "No expenses yet",
       "emptyPeriodHeading": "No expenses in this period",
-      "emptyMessage": "Upload a PDF or image, or take a photo.",
+      "emptyMessage": "Drop a PDF or image here, or use the upload button.",
       "noResultsHeading": "No results",
       "noResultsMessage": "No expense matches your search or filters.",
       "registry": "Register",

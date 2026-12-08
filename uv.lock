@@ -689,6 +689,8 @@ dependencies = [
     { name = "markdown" },
     { name = "nh3" },
     { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "weasyprint" },
+    { name = "xlsxwriter" },
 ]
 
 [package.metadata]
@@ -699,11 +701,15 @@ requires-dist = [
     { name = "markdown", specifier = ">=3.8" },
     { name = "nh3", specifier = ">=0.3" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3" },
+    { name = "weasyprint", specifier = ">=66" },
+    { name = "xlsxwriter", specifier = ">=3.2.9" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "complexipy", specifier = ">=9.0.0" },
+    { name = "openpyxl", specifier = ">=3.1.5" },
+    { name = "pypdfium2", specifier = ">=5.15.2" },
     { name = "pytest", specifier = ">=9" },
     { name = "pytest-asyncio", specifier = ">=1.4" },
     { name = "pytest-django", specifier = ">=4.14" },
@@ -986,7 +992,6 @@ dependencies = [
     { name = "qrcode" },
     { name = "quotequail" },
     { name = "redis" },
-    { name = "weasyprint" },
     { name = "whitenoise" },
     { name = "xlsxwriter" },
     { name = "xmlschema" },
@@ -1039,7 +1044,6 @@ requires-dist = [
     { name = "qrcode", specifier = ">=8.2" },
     { name = "quotequail", specifier = ">=0.5.4" },
     { name = "redis", specifier = ">=8.1.0" },
-    { name = "weasyprint", specifier = ">=66" },
     { name = "whitenoise", specifier = ">=6.12" },
     { name = "xlsxwriter", specifier = ">=3.2.9" },
     { name = "xmlschema", specifier = ">=4.3" },
