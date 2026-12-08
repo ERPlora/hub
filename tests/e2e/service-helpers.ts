@@ -6,6 +6,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { capture } from './captures';
+import { clickLanding } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { expectRowShows } from './opened-row';
@@ -166,22 +167,6 @@ export async function rowActionIcon(page: Page, table: string, id: string, actio
   const seen = await where.evaluateAll(paintIn, { name, menu: menuHook });
   if (seen === 'in «⋮»') await menu.click();
   return seen;
-}
-
-/** Clicks `target` and says the `data-testid` of what the click landed on. A locator that matches either of two things
- *  (`a.or(b)`) is resolved again on each try, so the answer is what was there when the click went through: a click
- *  Playwright held back, because something else was under the pointer, never reaches the page's listeners. */
-async function clickLanding(page: Page, target: Locator): Promise<string | null> {
-  type Landing = Window & { e2eClickLanding?: string | null };
-  await page.evaluate(() => {
-    const record = (event: Event) => {
-      (window as Landing).e2eClickLanding = (event.target as Element | null)?.closest('[data-testid]')?.getAttribute('data-testid') ?? null;
-    };
-    (window as Landing).e2eClickLanding = undefined;
-    document.addEventListener('click', record, { capture: true, once: true });
-  });
-  await target.click();
-  return page.evaluate(() => (window as Landing).e2eClickLanding ?? null);
 }
 
 /** Picks `option` in the column filter `filter` of `table`, through its «Filters» panel, and applies it. */
