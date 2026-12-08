@@ -195,7 +195,7 @@ Si falla: un nombre vacío o de más de 255 caracteres, un mínimo o máximo fue
 debajo del mínimo salen debajo de su campo; un nombre que ya tiene otro grupo, «Ya hay un grupo con ese
 nombre.» debajo del Nombre. El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo
 mismo. Lo escrito se queda.
-Implicados: ninguno
+Implicados: BASE-F05, BASE-F114
 
 ### MODIFIER-F03 Cambiar o borrar un grupo
 Estado: hecho

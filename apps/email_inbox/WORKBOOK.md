@@ -306,7 +306,7 @@ Entra: la cuenta y la confirmación.
 Sale: la cuenta, su contraseña, su lista de acceso y la copia de sus conversaciones, sus notas y sus envíos pendientes,
 borradas del Hub; el buzón no se toca. Aviso `email_inbox.account.disconnected`.
 Si falla: «No se pudo desconectar la cuenta» con el motivo, y la cuenta sigue conectada.
-Implicados: ninguna otra app
+Implicados: CHAT-F11, CHAT-F13
 
 ### EMAIL_INBOX-F05 Recibir el correo en la bandeja
 Estado: hecho
@@ -423,7 +423,7 @@ Entra: el correo y el adjunto elegidos.
 Sale: nada cambia, ni en el Hub ni en el buzón.
 Si falla: si el correo ya no está en el buzón, «Este correo ya no está en el buzón.»; si el servidor no contesta, «No se
 ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos.».
-Implicados: ninguna otra app
+Implicados: CHAT-F07
 
 ### EMAIL_INBOX-F11 Buscar, filtrar y ordenar las conversaciones
 Estado: hecho

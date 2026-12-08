@@ -509,6 +509,7 @@ En la pantalla Archivos:
 | BASE-F118 | Abrir una pantalla sin permiso: «Sin acceso» y a quién pedirlo | hecho |
 | BASE-F119 | Lo que se ve según los permisos de dato | hecho |
 | BASE-F120 | Arrancar ERPlora al iniciar sesión en el ordenador | hecho |
+| BASE-F125 | Una llave deja de servir si su creador ya no puede | hecho |
 | BASE-F126 | Encender o apagar el acceso de soporte de ERPlora | hecho |
 | BASE-F127 | Crear un rol propio a partir de otro | hecho |
 | BASE-F128 | Ajustar lo que permite un rol propio | hecho |
@@ -725,7 +726,7 @@ Sale: el tablero elegido, guardado en este navegador: lo comparten las personas 
 y no viaja a otro.
 Si falla: un panel guardado cuya app se apagó desaparece del tablero sin aviso. Sin ninguna app que
 ofrezca paneles: «Ninguna app activa ofrece widgets todavía.».
-Implicados: ninguno
+Implicados: REPORTS-F13, SALE-F28, BASE-F119
 
 ### BASE-F08 Mantener los paneles al día sin recargar
 Estado: hecho
@@ -741,7 +742,7 @@ Entra: los avisos del negocio que declara cada panel.
 Sale: nada guardado.
 Si falla: si los datos nuevos no llegan, el panel dice «No disponible» (una cifra, «No se pudo cargar» con
 «Reintentar»), no el valor de antes; cuando vuelve la conexión, se pone al día solo.
-Implicados: ninguno
+Implicados: SALE-F28
 
 ### BASE-F09 Consultar la actividad reciente
 Estado: hecho
@@ -905,7 +906,7 @@ Sale: nada guardado.
 Si falla: «No hemos podido leer tus apps» — «No ha habido respuesta, o esta sesión ya no es válida: vuelve a
 entrar si sigue pasando.» con «Reintentar»; la lista que ya había se queda debajo (un fallo nunca dice que no
 hay apps). Sin ninguna app: «Aún no tienes apps. Abre «Añadir apps» para verlas todas.».
-Implicados: ninguno
+Implicados: BASE-F01, BASE-F16, BASE-F17, BASE-F25, BASE-F107
 
 ### BASE-F15 Abrir una app desde Apps
 Estado: hecho
@@ -1427,7 +1428,7 @@ Entra: las apps encendidas y cuántas filas tiene cada parte.
 Sale: nada guardado; lo marcado viaja al exportar.
 Si falla: «No se han podido cargar las apps de este negocio.» con «Reintentar»; sin ninguna app marcada no
 se puede exportar.
-Implicados: ninguno
+Implicados: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Restablecer el negocio por secciones
 Estado: hecho
@@ -1627,7 +1628,7 @@ Entra: los últimos sucesos de este negocio, nunca los de otro.
 Sale: nada guardado.
 Si falla: «No se pudo cargar el registro. Comprueba la conexión y reintenta.» con «Reintentar». Sin sucesos: «Sin
 eventos: todavía no ha pasado nada entre las apps de este negocio.».
-Implicados: ninguno
+Implicados: BASE-F39
 
 ### BASE-F43 Ver los eventos caídos
 Estado: hecho
@@ -1670,7 +1671,7 @@ Sale: el aviso, otra vez en la cola; `base.failed_event.retried`.
 Si falla: «No se pudo reenviar:» y el motivo: «ese evento ya no está en la cola; actualiza la lista.» (alguien lo
 reenvió o lo descartó antes), «la app a la que iba ya no está activa en este negocio; actívala y vuelve a
 reenviarlo.» o «solo el dueño o un administrador puede hacerlo.».
-Implicados: ninguno
+Implicados: BASE-F45, BASE-F46
 
 ### BASE-F45 Reenviar todos los eventos caídos
 Estado: hecho
@@ -2392,7 +2393,7 @@ esa carpeta.», «Una carpeta no se puede mover dentro de sí misma.», «Ese no
 ni puntos sueltos.» o «Ese archivo o carpeta ya no existe. Actualiza la lista.»; al arrastrar, «No se pudo mover:» y el
 motivo. Quien no administra el negocio no ve «Renombrar» ni «Mover a…» y, si lo intenta igual, lee «Solo un
 administrador puede modificar los archivos.».
-Implicados: ninguno
+Implicados: BASE-F05
 
 ### BASE-F76 Borrar un archivo o una carpeta
 Estado: hecho
