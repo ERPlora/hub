@@ -60,8 +60,9 @@ export const PopoverStub = defineComponent({
 /** The words inside an element as a person reads them (Ionic's label patches its own textContent in happy-dom). */
 export const said = (el: Element): string => el.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-export async function mountKitchen(component: Component, options: MountOptions = {}) {
-  return mountInShell(component, options, { path: '/kitchen/display', session: OWNER, messages: { en, es } });
+/** `provide`: more of what the shell gives app-wide, such as its list tools (`provideListTools`). */
+export async function mountKitchen(component: Component, options: MountOptions & { provide?: Record<symbol, unknown> } = {}) {
+  return mountInShell(component, options, { path: '/kitchen/display', session: OWNER, messages: { en, es }, provide: options.provide });
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';
