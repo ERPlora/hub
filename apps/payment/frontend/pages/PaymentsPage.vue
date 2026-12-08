@@ -78,9 +78,12 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
+/** The list as the table has it set: its filters, search and order, without the page. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+
 const { data: result, status, error, refresh } = useLiveList(
   'payment.payment.list',
-  () => ({ ...query.value, ...table.query.value }),
+  () => listParams.value,
   () => table.windows.value,
 );
 table.followResult(result);
@@ -206,6 +209,7 @@ function onCreated(): void {
       testid="payment-payments"
       fill
       server-side
+      :list-query="{ operation: 'payment.payment.list', params: listParams }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

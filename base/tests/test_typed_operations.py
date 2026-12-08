@@ -1,4 +1,4 @@
-"""``ts_fields`` reads a hand-written type of a page's operations (``frontend/operations.d.ts``) the way vue-tsc does:
+"""``ts_fields`` reads a hand-written type of a page's operations (``frontend/operations.ts``) the way vue-tsc does:
 its own fields, the optional ones too, and the ones it inherits."""
 
 import pytest
@@ -24,7 +24,7 @@ export interface ItemDetailOut extends ItemListIn {
 
 @pytest.fixture
 def operations_ts(tmp_path):
-    path = tmp_path / "operations.d.ts"
+    path = tmp_path / "operations.ts"
     path.write_text(OPERATIONS)
     return path
 
