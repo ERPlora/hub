@@ -5,24 +5,10 @@
 import { DateField, FormModal, TimeField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import { LUNCH, REPEATED } from '../__tests__/blocks';
 import { click, ionChecked, ionValue, mountAppointment, settle } from '../__tests__/mount-appointment';
 import BlockedTimeModal from './BlockedTimeModal.vue';
 
-const LUNCH: BlockedTimeOut = {
-  id: 'b1',
-  title: 'Lunch',
-  block_type: 'lunch',
-  start: '2026-12-09T14:00:00+01:00',
-  end: '2026-12-09T15:00:00+01:00',
-  all_day: false,
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  reason: '',
-  series_id: null,
-  repeat: null,
-};
-const REPEATED: BlockedTimeOut = { ...LUNCH, id: 'b2', series_id: 'r1', repeat: { frequency: 'daily', until: '2026-12-31' } };
 const PRESET = { day: '2026-12-09', time: '14:00', staffId: 's1', staffName: 'Ana López' };
 
 async function setup(props: Record<string, unknown>, locale: 'en' | 'es' = 'en') {
@@ -36,8 +22,14 @@ async function setup(props: Record<string, unknown>, locale: 'en' | 'es' = 'en')
     fields.find((field) => (field.props() as { testid?: string }).testid === testid)?.vm.$emit('update:modelValue', value);
     await settle();
   };
+  /** The types the dialog offers, each with what it reads. */
+  const kinds = () =>
+    [...(m.inDoc('appointment-block-type')?.querySelectorAll('ion-select-option') ?? [])].map((option) => [
+      (option as HTMLIonSelectOptionElement).value,
+      option.innerHTML.trim(),
+    ]);
   const sentBodies = () => m.sent().filter((call) => call.path.startsWith('/api/appointment/blocked_times'));
-  return { ...m, pick, sentBodies };
+  return { ...m, pick, kinds, sentBodies };
 }
 
 describe('BlockedTimeModal: a new block', () => {
@@ -45,7 +37,7 @@ describe('BlockedTimeModal: a new block', () => {
     const s = await setup({ preset: PRESET });
     expect(s.wrapper.getComponent(FormModal).props('title')).toBe('Block time');
     await ionValue(s.inDoc('appointment-block-title'), 'Team lunch', 'ionInput');
-    await click(s.inDoc('appointment-block-type-lunch'));
+    await ionValue(s.inDoc('appointment-block-type'), 'lunch');
     s.answer(200, { ...LUNCH, title: 'Team lunch' });
     await click(s.inDoc('appointment-block-submit'));
     expect(s.sentBodies()).toEqual([
@@ -103,7 +95,13 @@ describe('BlockedTimeModal: a new block', () => {
   it('keeps a refusal in the dialog, and speaks Spanish', async () => {
     const s = await setup({ preset: PRESET }, 'es');
     expect(s.wrapper.getComponent(FormModal).props('title')).toBe('Bloquear tiempo');
-    expect(s.inDoc('appointment-block-type-meeting')?.textContent).toContain('Reunión');
+    expect(s.kinds()).toEqual([
+      ['break', 'Descanso'],
+      ['lunch', 'Comida'],
+      ['meeting', 'Reunión'],
+      ['maintenance', 'Mantenimiento'],
+      ['other', 'Otro'],
+    ]);
     s.answer(422, { error: { code: 'invalid_payload', message: 'El final no puede ser anterior al inicio.' } });
     await click(s.inDoc('appointment-block-submit'));
     expect(s.inDoc('appointment-block-error')?.textContent).toContain('El final no puede ser anterior al inicio.');
@@ -112,8 +110,16 @@ describe('BlockedTimeModal: a new block', () => {
 });
 
 describe('BlockedTimeModal: a block that is there', () => {
+  it('a holiday made by the assistant keeps its type among the ones offered', async () => {
+    const s = await setup({ block: { ...LUNCH, block_type: 'holiday' } });
+    expect(s.kinds().map(([kind]) => kind)).toEqual(['break', 'lunch', 'meeting', 'maintenance', 'other', 'holiday']);
+    expect(s.kinds().at(-1)).toEqual(['holiday', 'Holiday']);
+  });
+
   it('opens with what it is; a single one changes on its own and has no repetition to change', async () => {
     const s = await setup({ block: LUNCH });
+    expect((s.inDoc('appointment-block-type') as HTMLIonSelectElement).value).toBe('lunch');
+    expect(s.kinds()).toHaveLength(5);
     expect(s.wrapper.getComponent(FormModal).props('title')).toBe('Blocked time');
     expect(s.inDoc('appointment-block-repeats')).toBeNull();
     await s.pick('appointment-block-end', '15:30');

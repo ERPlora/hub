@@ -9,6 +9,18 @@ from live.models import UUIDModel
 from apps.appointment.models.settings import ACTOR_MAX_LENGTH
 
 
+def professional() -> models.ForeignKey:
+    """Whose agenda a block keeps; empty, the whole business's."""
+    return models.ForeignKey(
+        "staff.Member",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("professional"),
+    )
+
+
 class BlockedTime(UUIDModel):
     """A period nobody books: the whole business (no professional) or one professional."""
 
@@ -37,14 +49,7 @@ class BlockedTime(UUIDModel):
         related_name="+",
         verbose_name=_("repeats"),
     )
-    staff = models.ForeignKey(
-        "staff.Member",
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="+",
-        verbose_name=_("professional"),
-    )
+    staff = professional()
     reason = models.CharField(_("reason"), max_length=500, blank=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
@@ -100,14 +105,7 @@ class BlockedTimeSeries(UUIDModel):
         _("type"), max_length=12, choices=BlockedTime.BlockType.choices, default=BlockedTime.BlockType.OTHER
     )
     all_day = models.BooleanField(_("all day"), default=False)
-    staff = models.ForeignKey(
-        "staff.Member",
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="+",
-        verbose_name=_("professional"),
-    )
+    staff = professional()
     reason = models.CharField(_("reason"), max_length=500, blank=True)
     # The series this one continues after a change «from this date on».
     split_from = models.ForeignKey(

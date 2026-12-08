@@ -3,7 +3,7 @@
 // type, for one professional or the whole business, a day from one time to another or whole days up to a last day, and
 // how it repeats. A block that is there opens here to change it or remove it: one that repeats asks «This one only» or
 // «This and the following ones», but a change of its repetition can only apply from that date on and asks nothing.
-import { ChoiceButton, ChoiceGroup, ConfirmDialog, DateField, FormModal, TimeField } from '@erplora/ui/components';
+import { ConfirmDialog, DateField, FormModal, TimeField } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
@@ -23,7 +23,7 @@ import {
   repeatChanged,
   withTitle,
 } from '../lib/blocks';
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import type { BlockedTimeOut, BlockType } from '../operations/blocked_times';
 import type { Frequency } from '../operations/series';
 import ScopeDialog from './ScopeDialog.vue';
 import StaffField from './StaffField.vue';
@@ -157,17 +157,24 @@ function answer(scope: BlockScope): void {
           :error-text="fieldErrors.title"
           @ion-input="set('title', String($event.detail.value ?? ''))"
         />
-        <ChoiceGroup :label="$t('appointment.block.form.type')">
-          <ChoiceButton
+        <ion-select
+          data-testid="appointment-block-type"
+          :value="draft.blockType"
+          :label="$t('appointment.block.form.type')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          @ion-change="set('blockType', $event.detail.value as BlockType)"
+        >
+          <ion-select-option
             v-for="kind in kinds"
             :key="kind"
-            :pressed="draft.blockType === kind"
-            :data-testid="`appointment-block-type-${kind}`"
-            @click="set('blockType', kind)"
+            :value="kind"
           >
             {{ $t(`appointment.block.types.${kind}`) }}
-          </ChoiceButton>
-        </ChoiceGroup>
+          </ion-select-option>
+        </ion-select>
         <StaffField
           :model-value="draft.staff"
           :service-ids="[]"
@@ -178,6 +185,15 @@ function answer(scope: BlockScope): void {
           :error-text="fieldErrors.staff_id"
           @update:model-value="set('staff', $event)"
         />
+        <DateField
+          :model-value="draft.day"
+          testid="appointment-block-day"
+          :label="$t('appointment.block.form.day')"
+          required
+          name="start"
+          :error-text="fieldErrors.start"
+          @update:model-value="set('day', $event)"
+        />
         <ion-toggle
           data-testid="appointment-block-all-day"
           label-placement="start"
@@ -187,32 +203,18 @@ function answer(scope: BlockScope): void {
         >
           {{ $t('appointment.block.form.allDay') }}
         </ion-toggle>
-        <div class="blocked-time__pair">
-          <DateField
-            :model-value="draft.day"
-            testid="appointment-block-day"
-            :label="$t('appointment.block.form.day')"
-            required
-            name="start"
-            :error-text="fieldErrors.start"
-            @update:model-value="set('day', $event)"
-          />
-          <DateField
-            v-if="draft.allDay"
-            :model-value="draft.lastDay"
-            testid="appointment-block-last-day"
-            :label="$t('appointment.block.form.lastDay')"
-            :min="draft.day"
-            required
-            name="end"
-            :error-text="fieldErrors.end"
-            @update:model-value="set('lastDay', $event)"
-          />
-        </div>
-        <div
-          v-if="!draft.allDay"
-          class="blocked-time__pair"
-        >
+        <DateField
+          v-if="draft.allDay"
+          :model-value="draft.lastDay"
+          testid="appointment-block-last-day"
+          :label="$t('appointment.block.form.lastDay')"
+          :min="draft.day"
+          required
+          name="end"
+          :error-text="fieldErrors.end"
+          @update:model-value="set('lastDay', $event)"
+        />
+        <template v-else>
           <TimeField
             :model-value="draft.start"
             testid="appointment-block-start"
@@ -229,53 +231,48 @@ function answer(scope: BlockScope): void {
             :error-text="fieldErrors.end"
             @update:model-value="set('end', $event)"
           />
-        </div>
-        <div
+        </template>
+        <ion-select
           v-if="!editing || repeating"
-          class="blocked-time__pair"
+          data-testid="appointment-block-repeats"
+          :value="draft.repeats"
+          :label="$t('appointment.block.form.repeats')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          @ion-change="set('repeats', $event.detail.value as Frequency | '')"
         >
-          <ion-select
-            data-testid="appointment-block-repeats"
-            :value="draft.repeats"
-            :label="$t('appointment.block.form.repeats')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            interface="popover"
-            @ion-change="set('repeats', $event.detail.value as Frequency | '')"
+          <ion-select-option
+            v-if="!editing"
+            value=""
           >
-            <ion-select-option
-              v-if="!editing"
-              value=""
-            >
-              {{ $t('appointment.block.form.once') }}
-            </ion-select-option>
-            <ion-select-option
-              v-for="option in FREQUENCIES"
-              :key="option"
-              :value="option"
-            >
-              {{ $t(`appointment.series.frequency.${option}`) }}
-            </ion-select-option>
-          </ion-select>
-          <DateField
-            v-if="draft.repeats"
-            :model-value="draft.until"
-            testid="appointment-block-until"
-            :label="$t('appointment.block.form.until')"
-            :min="draft.day"
-            required
-            name="repeat.until"
-            :error-text="fieldErrors['repeat.until']"
-            @update:model-value="set('until', $event)"
-          />
-        </div>
+            {{ $t('appointment.block.form.once') }}
+          </ion-select-option>
+          <ion-select-option
+            v-for="option in FREQUENCIES"
+            :key="option"
+            :value="option"
+          >
+            {{ $t(`appointment.series.frequency.${option}`) }}
+          </ion-select-option>
+        </ion-select>
+        <DateField
+          v-if="draft.repeats"
+          :model-value="draft.until"
+          testid="appointment-block-until"
+          :label="$t('appointment.block.form.until')"
+          :min="draft.day"
+          required
+          name="repeat.until"
+          :error-text="fieldErrors['repeat.until']"
+          @update:model-value="set('until', $event)"
+        />
       </div>
     </template>
     <template #footer="{ cancel, submit }">
       <ion-button
         v-if="editing"
-        class="blocked-time__remove"
         fill="clear"
         color="danger"
         data-testid="appointment-block-remove"
@@ -331,13 +328,3 @@ function answer(scope: BlockScope): void {
   />
 </template>
 
-<style scoped>
-.blocked-time__pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 14px 10px;
-}
-.blocked-time__remove {
-  margin-inline-end: auto;
-}
-</style>

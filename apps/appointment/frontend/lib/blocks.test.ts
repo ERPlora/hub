@@ -3,29 +3,8 @@
 // it and the following ones.
 import { describe, expect, it } from 'vitest';
 
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import { LUNCH, REPEATED } from '../__tests__/blocks';
 import { blockKinds, changeInput, createInput, draftOf, newDraft, repeatChanged, withTitle } from './blocks';
-
-const LUNCH: BlockedTimeOut = {
-  id: 'b1',
-  title: 'Lunch',
-  block_type: 'lunch',
-  start: '2026-12-09T14:00:00+01:00',
-  end: '2026-12-09T15:00:00+01:00',
-  all_day: false,
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  reason: '',
-  series_id: null,
-  repeat: null,
-};
-
-const REPEATED: BlockedTimeOut = {
-  ...LUNCH,
-  id: 'b2',
-  series_id: 'r1',
-  repeat: { frequency: 'daily', until: '2026-12-31' },
-};
 
 describe('newDraft', () => {
   it('starts on the day and time tapped, an hour long, for the professional of the column', () => {
