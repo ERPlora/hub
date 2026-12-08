@@ -39,8 +39,8 @@ saas_origin = "{0.scheme}://{0.netloc}".format(urlsplit(SAAS_URL))
 REDSYS_PAYMENT_PAGES = ["https://sis.redsys.es", "https://sis-t.redsys.es:25443"]
 SECURE_CSP["form-action"] = [*SECURE_CSP["form-action"], saas_origin, *REDSYS_PAYMENT_PAGES]
 # The SaaS serves a WhatsApp conversation's photos and voice notes (/whatsapp/media/<id>): the inbox's thread
-# shows and plays them from its origin, and from no other (never Meta's CDN). The assistant plays an answer read
-# aloud in the server's voice from a blob: the page made of /api/assistant/speak's mp3.
+# shows and plays them from its origin, and from no other (never Meta's CDN). The page also plays what it holds in
+# memory, under a `blob:` address (a video attached to a support chat, while it is previewed).
 SECURE_CSP["img-src"] = [*SECURE_CSP["img-src"], saas_origin]
 SECURE_CSP["media-src"] = [CSP.SELF, "blob:", saas_origin]
 

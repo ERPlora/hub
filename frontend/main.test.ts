@@ -179,17 +179,12 @@ describe('main.ts', () => {
     expect(configured).toBe(HUB_ASSISTANT);
   });
 
-  it('configures the server’s voice only when the page says there is one (hub-home server_voice)', async () => {
+  it('gives the panel no voice of a server, whatever its page says: the device reads the answers', async () => {
     document.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify({ server_voice: true })}</script>`);
-    const shell = fakeShell();
     configureAssistant(undefined);
-    let configured: { speak?: unknown } | undefined;
-    vi.mocked(createShell).mockImplementationOnce(async () => {
-      configured = assistantConfig();
-      return shell as never;
-    });
     await main.boot({});
-    expect(typeof configured?.speak).toBe('function');
+    expect(assistantConfig()).toBe(HUB_ASSISTANT);
+    expect(assistantConfig()).not.toHaveProperty('speak');
   });
 
   it('builds the live client from spa-config with the generated op → route map and provides it to the app', async () => {

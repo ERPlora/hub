@@ -25,8 +25,6 @@ export interface HubHome {
   manage_url?: string;
   /** ERPlora's own business, which has no plan to offer nor to ask for. */
   platform?: boolean;
-  /** Whether erplora.com reads the assistant's answers aloud in its voices (`ASSISTANT_SERVER_VOICE`). */
-  server_voice?: boolean;
   /** erplora.com's door to the ERPlora app of each system it publishes (hub#683; `lib/app-downloads.ts`). */
   app_downloads?: Record<string, string>;
   /** The pieces the apps put on the toolbar of every list (`base/table_tools.py`; `lib/table-tools.ts`). */

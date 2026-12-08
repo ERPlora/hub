@@ -135,9 +135,6 @@ def test_the_spas_route_map_names_every_base_route():
         ("POST", "/api/assistant/turn", "base.assistant.turn"),
         ("GET", "/api/assistant/usage", "base.assistant.usage"),
         ("POST", "/api/assistant/report", "base.assistant.report"),
-        ("POST", "/api/assistant/transcribe", "base.assistant.transcribe"),
-        # «Read aloud» in the server's voice: the mp3 of an answer.
-        ("POST", "/api/assistant/speak", "base.assistant.speak"),
         ("POST", "/api/saas-pass", "base.saas_pass.create"),
         # «Download» of every list (BASE-F138).
         ("GET", "/api/lists/export", "base.list.export"),

@@ -1,5 +1,5 @@
 // The AI provider of the assistant's e2e: a real HTTP server on 127.0.0.1 that speaks OpenAI's API
-// (`/v1/models`, streamed `/v1/chat/completions`, `/v1/embeddings`, `/v1/audio/transcriptions`). erplora.com's gateway
+// (`/v1/models`, streamed `/v1/chat/completions`, `/v1/embeddings`). erplora.com's gateway
 // of the run's SaaS talks to it (`assistant_seed.py gateway http://127.0.0.1:<port>/v1`, README «El asistente»): no test
 // reaches a real provider nor writes a real key. It answers in the language the Hub asks for, as a real model does: the
 // Hub's system message says «Answer in English» or «Answer in Spanish» (base/assistant/prompt.py `instructions`, the person's
@@ -30,11 +30,12 @@
 // - `E2E-LINK`: gives as its source a web address that nothing of the turn looked up;
 // - `E2E-DOWN`: the provider fails (500);
 // - `E2E-SLOW`: a long answer, piece by piece, to stop it half-way;
-// - anything else: a short greeting. A dictation is always `DICTATION` (below).
+// - anything else: a short greeting.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
 
+/** What a spec dictates in the browser's speech recognition: asks for the write `demo.item.create`. */
 export const DICTATION = 'E2E-CREATE Mesa dictada';
 
 /** The languages it answers in (the Hub's), English the source. */
@@ -466,7 +467,6 @@ export async function startProvider(port: number): Promise<Provider> {
         usage: { prompt_tokens: 4, total_tokens: 4 },
       });
     }
-    if (path === '/v1/audio/transcriptions') return json(200, { text: DICTATION });
     if (path === '/v1/chat/completions') {
       const answer = answerTo((body?.messages as Message[] | undefined) ?? []);
       if (answer.status !== 200) return json(answer.status, { error: { message: 'e2e: the provider is down' } });
