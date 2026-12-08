@@ -1,5 +1,5 @@
 """What the test of an app's typed operations checks: the fields of a hand-written type of its pages
-(``frontend/operations.d.ts``), to compare with its schema's (``set(schema.model_fields)``)."""
+(``frontend/operations.ts``), to compare with its schema's (``set(schema.model_fields)``)."""
 
 import re
 from pathlib import Path
