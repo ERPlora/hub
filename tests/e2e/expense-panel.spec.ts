@@ -148,8 +148,10 @@ test('EXPENSE-F10/F12: the Panel of a year of expenses, from the figures to the 
     ]);
     await expect(shown(page).locator('[data-testid^="expense-supplier-"]').first()).toContainText('Makro Cash & Carry');
     await expect(shown(page).locator('[data-testid^="expense-supplier-"]')).toHaveCount(5);
-    // The five newest documents to review, whichever spec left them: the stack is shared.
-    await expect(shown(page).getByTestId('expense-report-review').locator('ion-item')).toHaveCount(5);
+    // The newest documents to review, five at most: the three this spec leaves, or newer ones another spec left.
+    const toReview = shown(page).getByTestId('expense-report-review').locator('ion-item');
+    await expect.poll(() => toReview.count()).toBeGreaterThanOrEqual(3);
+    expect(await toReview.count()).toBeLessThanOrEqual(5);
     await expect(shown(page).getByTestId('expense-report-review')).toContainText('Subido:');
     await expect(shown(page).getByTestId('expense-report-upcoming')).toContainText('Vencido');
     await snapAtSizes(page, 'expense-panel-data');
