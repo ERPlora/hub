@@ -20,6 +20,7 @@ import {
   createInput,
   draftOf,
   newDraft,
+  onDay,
   repeatChanged,
   withTitle,
 } from '../lib/blocks';
@@ -56,6 +57,8 @@ const kinds = computed(() => blockKinds(props.block));
 const sent = computed(() => withTitle(draft.value, t(`appointment.block.types.${draft.value.blockType}`)));
 const missingHours = computed(() => !draft.value.allDay && (!draft.value.start || !draft.value.end));
 const missingUntil = computed(() => !!draft.value.repeats && !draft.value.until);
+/** A whole-day block, or one with hours that ends on a later day, shows the day it ends. */
+const showsLastDay = computed(() => draft.value.allDay || draft.value.lastDay !== draft.value.day);
 const hint = computed(() => {
   if (missingHours.value) return t('appointment.block.form.hintHours');
   return missingUntil.value ? t('appointment.block.form.hintUntil') : undefined;
@@ -192,7 +195,7 @@ function answer(scope: BlockScope): void {
           required
           name="start"
           :error-text="fieldErrors.start"
-          @update:model-value="set('day', $event)"
+          @update:model-value="draft = onDay(draft, $event)"
         />
         <ion-toggle
           data-testid="appointment-block-all-day"
@@ -204,7 +207,7 @@ function answer(scope: BlockScope): void {
           {{ $t('appointment.block.form.allDay') }}
         </ion-toggle>
         <DateField
-          v-if="draft.allDay"
+          v-if="showsLastDay"
           :model-value="draft.lastDay"
           testid="appointment-block-last-day"
           :label="$t('appointment.block.form.lastDay')"
@@ -214,7 +217,7 @@ function answer(scope: BlockScope): void {
           :error-text="fieldErrors.end"
           @update:model-value="set('lastDay', $event)"
         />
-        <template v-else>
+        <template v-if="!draft.allDay">
           <TimeField
             :model-value="draft.start"
             testid="appointment-block-start"

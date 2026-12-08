@@ -620,7 +620,8 @@ Pasos:
 2. O créalo desde la agenda «Por profesional»: **Bloquear tiempo**, encima de la agenda, abre el diálogo con el
    título (vacío, toma el nombre del tipo), el tipo (descanso, comida, reunión, mantenimiento u otro), **Para**
    (vacío, **Todo el negocio**; o un profesional), el día, **Empieza** y **Termina** o **Todo el día** (con su
-   **Último día**), y la **Repetición**: no se repite, cada día, cada semana, cada dos semanas o cada mes,
+   **Último día**, que también enseña uno con horas que acaba otro día; cambiar el día mueve los dos), y la
+   **Repetición**: no se repite, cada día, cada semana, cada dos semanas o cada mes,
    **Hasta** un día (incluido). **Bloquear** se enciende cuando tiene sus horas y, si se repite, su último día; lo
    que falta lo dice encima del botón. En «Por profesional · Día», quien puede bloquear y toca un hueco libre
    elige, en un menú junto al hueco, entre **Nueva cita** y **Bloquear este hueco**, que abre el mismo diálogo con

@@ -72,14 +72,16 @@ describe('BlockedTimeModal: a new block', () => {
     expect(s.sentBodies()[0].body).toMatchObject({ title: 'Break', block_type: 'break', staff_id: null });
   });
 
-  it('a whole day goes from its day to its last day, without hours', async () => {
+  it('a whole day goes from its day to its last day, without hours; moving the day moves the last one', async () => {
     const s = await setup({ preset: PRESET });
+    expect(s.inDoc('appointment-block-last-day')).toBeNull();
     await ionChecked(s.inDoc('appointment-block-all-day'), true);
     expect(s.inDoc('appointment-block-start')).toBeNull();
     await s.pick('appointment-block-last-day', '2026-12-10');
+    await s.pick('appointment-block-day', '2026-12-16');
     s.answer(200, LUNCH);
     await click(s.inDoc('appointment-block-submit'));
-    expect(s.sentBodies()[0].body).toMatchObject({ start: '2026-12-09T00:00', end: '2026-12-10T00:00', all_day: true });
+    expect(s.sentBodies()[0].body).toMatchObject({ start: '2026-12-16T00:00', end: '2026-12-17T00:00', all_day: true });
   });
 
   it('repeats until a day', async () => {
@@ -165,6 +167,15 @@ describe('BlockedTimeModal: a block that is there', () => {
     s.answer(200, REPEATED);
     await click(s.inDoc('appointment-block-submit'));
     expect(s.sentBodies()[0].body).toMatchObject({ scope: 'following', repeat: { frequency: 'daily', until: '2027-01-15' } });
+  });
+
+  it('one with hours over several days shows its last day and keeps it', async () => {
+    const weekend = { ...LUNCH, start: '2026-12-11T18:00:00+01:00', end: '2026-12-14T09:00:00+01:00' };
+    const s = await setup({ block: weekend });
+    expect(s.inDoc('appointment-block-last-day')).not.toBeNull();
+    s.answer(200, weekend);
+    await click(s.inDoc('appointment-block-submit'));
+    expect(s.sentBodies()[0].body).toMatchObject({ start: '2026-12-11T18:00', end: '2026-12-14T09:00' });
   });
 
   it('a single one is removed after a confirmation; its icon says what it does', async () => {

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { LUNCH, REPEATED } from '../__tests__/blocks';
-import { blockKinds, changeInput, createInput, draftOf, newDraft, repeatChanged, withTitle } from './blocks';
+import { blockKinds, changeInput, createInput, draftOf, newDraft, onDay, repeatChanged, withTitle } from './blocks';
 
 describe('newDraft', () => {
   it('starts on the day and time tapped, an hour long, for the professional of the column', () => {
@@ -88,6 +88,22 @@ describe('draftOf', () => {
   it('a whole-day block ends at the midnight after its last day: the form shows that last day', () => {
     const holiday = { ...LUNCH, all_day: true, staff_id: null, start: '2026-12-24T00:00:00+01:00', end: '2026-12-26T00:00:00+01:00' };
     expect(draftOf(holiday)).toMatchObject({ day: '2026-12-24', lastDay: '2026-12-25', allDay: true, staff: null });
+  });
+});
+
+describe('a block over several days with its hours', () => {
+  const WEEKEND = { ...LUNCH, start: '2026-12-11T18:00:00+01:00', end: '2026-12-14T09:00:00+01:00' };
+
+  it('keeps its last day: saved as it was opened, it is not cut to its first day', () => {
+    const draft = draftOf(WEEKEND);
+    expect([draft.day, draft.lastDay, draft.start, draft.end]).toEqual(['2026-12-11', '2026-12-14', '18:00', '09:00']);
+    expect(changeInput(WEEKEND, draft, 'one')).toMatchObject({ start: '2026-12-11T18:00', end: '2026-12-14T09:00' });
+  });
+
+  it('moved to another day, keeps its length in days', () => {
+    expect(onDay(draftOf(WEEKEND), '2026-12-18')).toMatchObject({ day: '2026-12-18', lastDay: '2026-12-21' });
+    expect(onDay(newDraft({ day: '2026-12-09' }), '2026-12-12')).toMatchObject({ day: '2026-12-12', lastDay: '2026-12-12' });
+    expect(onDay(newDraft({ day: '' }), '2026-12-12')).toMatchObject({ day: '2026-12-12', lastDay: '2026-12-12' });
   });
 });
 

@@ -652,7 +652,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:63b6bfa3d2dc -->
+<!-- from WORKBOOK.md sha256:eaeb2c63a066 -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (By professional), assistant
@@ -662,7 +662,8 @@ Steps:
 2. Or create it from the "By professional" agenda: **Block time**, above the agenda, opens the dialog with the
    title (empty, it takes the type's name), the type (break, lunch, meeting, maintenance or other), **For**
    (empty, **Whole business**; or one professional), the day, **Starts** and **Ends** or **All day** (with its
-   **Last day**), and **Repeats**: doesn't repeat, every day, every week, every two weeks or every month,
+   **Last day**, which one with times that ends on a later day shows too; changing the day moves both), and
+   **Repeats**: doesn't repeat, every day, every week, every two weeks or every month,
    **Until** a day (included). **Block** turns on once it has its times and, if it repeats, its last day; what is
    missing is said above the button. In "By professional · Day", whoever may block and taps a free slot chooses,
    in a menu next to the slot, between **New appointment** and **Block this slot**, which opens the same dialog

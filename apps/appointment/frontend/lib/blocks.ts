@@ -18,7 +18,7 @@ export interface BlockDraft {
   /** `null`: the whole business. */
   staff: ComboOption | null;
   day: string;
-  /** A whole-day block's last day. */
+  /** The day it ends: a whole-day block's last day, or the end's day of one with hours that runs past midnight. */
   lastDay: string;
   start: string;
   end: string;
@@ -60,6 +60,14 @@ export function newDraft(preset: BlockPreset): BlockDraft {
   };
 }
 
+const daysBetween = (from: string, to: string): number => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+
+/** The form moved to `day`: it keeps as many days as it spanned. */
+export function onDay(draft: BlockDraft, day: string): BlockDraft {
+  const span = daysBetween(draft.day, draft.lastDay);
+  return { ...draft, day, lastDay: addDays(day, Number.isFinite(span) && span > 0 ? span : 0) };
+}
+
 export function draftOf(block: BlockedTimeOut): BlockDraft {
   const day = dayOf(block.start);
   return {
@@ -67,7 +75,7 @@ export function draftOf(block: BlockedTimeOut): BlockDraft {
     blockType: block.block_type,
     staff: block.staff_id ? { id: block.staff_id, label: block.staff_name } : null,
     day,
-    lastDay: block.all_day ? addDays(dayOf(block.end), -1) : day,
+    lastDay: block.all_day ? addDays(dayOf(block.end), -1) : dayOf(block.end),
     start: block.all_day ? '' : timeOf(block.start),
     end: block.all_day ? '' : timeOf(block.end),
     allDay: block.all_day,
@@ -87,7 +95,7 @@ function common(draft: BlockDraft) {
     title: draft.title.trim(),
     block_type: draft.blockType,
     start: draft.allDay ? wallInput(draft.day, '00:00') : wallInput(draft.day, draft.start),
-    end: draft.allDay ? wallInput(draft.lastDay, '00:00') : wallInput(draft.day, draft.end),
+    end: wallInput(draft.lastDay, draft.allDay ? '00:00' : draft.end),
     all_day: draft.allDay,
     staff_id: draft.staff?.id ?? null,
   };
