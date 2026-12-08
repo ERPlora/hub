@@ -25,6 +25,7 @@ export function reservationRow(overrides: Partial<ReservationOut> = {}): Reserva
     table_capacity: 4,
     status: 'pending',
     source: 'phone',
+    source_label: 'Phone',
     notes: '',
     internal_notes: '',
     cancellation_reason: '',

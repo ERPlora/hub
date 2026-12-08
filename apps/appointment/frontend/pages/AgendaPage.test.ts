@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LanesOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
+import { appointmentRow } from '../__tests__/rows';
 import type { SettingsOut } from '../operations/settings';
 
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
@@ -55,28 +56,7 @@ const LANES: LanesOut = {
   sees_everyone: true,
   timezone: 'Europe/Madrid',
 };
-const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => ({
-  id,
-  number: `APT-${id}`,
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  start: '2026-10-19T10:00:00+02:00',
-  end: '2026-10-19T10:30:00+02:00',
-  duration_minutes: 30,
-  status: 'confirmed',
-  source: 'counter',
-  services: [],
-  service_names: 'Haircut',
-  total: 2000,
-  booked_by_customer: false,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
-  ...over,
-});
+const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => appointmentRow({ id, number: `APT-${id}`, ...over });
 
 async function setup(session = OWNER) {
   const m = await mountAppointment(AgendaPage, { session, path: '/appointment/agenda' });
@@ -119,6 +99,20 @@ describe('AgendaPage', () => {
     expect(s.params('appointment.appointment.count_to_confirm')).toEqual([{}]);
     await s.result(LIST, { ...page([row('a1')], 1, 100), timezone: 'Europe/Madrid' });
     expect(s.wrapper.findComponent(AppointmentList).props('rows')).toEqual([row('a1')]);
+  });
+
+  it('hands the list the read of its appointments, with the status it filters by, for its «Download»', async () => {
+    const s = await setup();
+    const day = s.today();
+    s.toolbar().vm.$emit('update:status', 'pending');
+    await settle();
+    expect(s.wrapper.findComponent(AppointmentList).props('listQuery')).toEqual({
+      operation: LIST,
+      params: { date_from: day, date_to: day, sort: 'start', status: 'pending' },
+    });
+    s.toolbar().vm.$emit('update:onlyToConfirm', true);
+    await s.reopen();
+    expect(s.wrapper.findComponent(AppointmentList).props('listQuery')).toBeUndefined();
   });
 
   it('asks every window when a day has more than a hundred appointments', async () => {
