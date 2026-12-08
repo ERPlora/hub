@@ -14,6 +14,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
+import { TYPE_CODES } from '../lib/invoice';
 import type { SeriesOut } from '../operations/series';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -42,6 +43,7 @@ const columns = computed<DataTableColumn<SeriesOut>[]>(() => [
     priority: 2,
     minWidth: '7rem',
     format: (_, row) => t(`invoice.typeNames.${row.invoice_type}`),
+    exportOptions: TYPE_CODES.map((code) => ({ value: code, label: t(`invoice.typeNames.${code}`) })),
   },
   { key: 'prefix', label: t('invoice.series.columns.prefix'), sortable: true, priority: 6, format: (value) => (value ? String(value) : '—') },
   {
@@ -99,6 +101,7 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
       testid="invoice-series"
       fill
       server-side
+      :list-query="{ operation: 'invoice.series.list', params: table.query.value }"
       searchable
       :row-clickable="canManage"
       :rows="result?.rows ?? []"

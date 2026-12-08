@@ -121,6 +121,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       testid="customer-groups"
       fill
       server-side
+      :list-query="{ operation: 'customer.group.list', params: query }"
       searchable
       :row-clickable="canConfigure"
       :rows="result?.rows ?? []"

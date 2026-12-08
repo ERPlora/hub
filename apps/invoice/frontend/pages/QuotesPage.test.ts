@@ -5,7 +5,7 @@
 // Every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
@@ -91,6 +91,16 @@ describe('QuotesPage', () => {
     expect(s.prop('searchPlaceholder')).toBe('Search quotes…');
     await s.emit('update:filters', { status: 'expired', date_from: '2026-11-01' });
     expect(s.params(OP).at(-1)).toMatchObject({ status: 'expired', date_from: '2026-11-01', offset: 0 });
+  });
+
+  it('hands its table the quotes with the search, the filters and the order in use, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.emit('update:filters', { status: 'accepted', date_from: '2026-11-01', date_to: '2026-11-30' });
+    await s.emit('update:search', ' garcía ');
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: OP,
+      params: { status: 'accepted', date_from: '2026-11-01', date_to: '2026-11-30', search: 'garcía', sort: 'date', dir: 'desc' },
+    });
   });
 
   it('opens a quote from its row and from «View»', async () => {

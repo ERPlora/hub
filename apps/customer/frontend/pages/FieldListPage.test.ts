@@ -3,7 +3,7 @@
 // behind the table's funnel by type, required and active; «Add», «Edit» and «Delete» to whoever configures.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -109,6 +109,18 @@ describe('FieldListPage', () => {
     expect(s.params(LIST)).toEqual([
       { field_type: 'select', is_required: true, is_active: false, sort: 'sort_order', descending: false, limit: 50, offset: 0 },
     ]);
+  });
+
+  it('hands its table the fields with the search, the filters and the order in use, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show(PAGE);
+    s.table().vm.$emit('update:search', 'dye');
+    s.table().vm.$emit('update:filters', { field_type: 'select', is_active: 'true' });
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: 'customer.field.list',
+      params: { field_type: 'select', is_active: true, search: 'dye', sort: 'sort_order', descending: false },
+    });
   });
 
   it('«Add», «Edit» and «Delete» for whoever configures', async () => {

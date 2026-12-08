@@ -120,6 +120,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       testid="customer-tags"
       fill
       server-side
+      :list-query="{ operation: 'customer.tag.list', params: query }"
       searchable
       :row-clickable="canConfigure"
       :rows="result?.rows ?? []"

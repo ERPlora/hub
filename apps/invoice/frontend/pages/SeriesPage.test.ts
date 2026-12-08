@@ -5,7 +5,7 @@
 // looks. Every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { liveTable } from '../__tests__/live-table';
@@ -94,6 +94,23 @@ describe('SeriesPage', () => {
       await s.show(PAGE);
       expect(columnHeaders(s.wrapper)).toEqual(['Code', 'Name']);
     });
+  });
+
+  it('hands its table the series with the search and the order in use, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show(PAGE);
+    await s.emit('update:search', ' fact ');
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { search: 'fact', sort: 'year', dir: 'desc' } });
+  });
+
+  it('downloads each type in the words of the screen, not its code', async () => {
+    const s = await setup();
+    const type = s.prop<Array<{ key: string; exportOptions?: { value: string; label: string }[] }>>('columns').find((c) => c.key === 'invoice_type');
+    expect(type?.exportOptions?.slice(0, 2)).toEqual([
+      { value: 'F1', label: 'Invoice (F1)' },
+      { value: 'F2', label: 'Ticket (F2)' },
+    ]);
+    expect(type?.exportOptions?.map((option) => option.value)).toEqual(['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5']);
   });
 
   it('«+» opens «New numbering series»; «Edit» or the row opens that series', async () => {

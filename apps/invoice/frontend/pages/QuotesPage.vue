@@ -123,6 +123,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       v-model:filters="filters"
       testid="quote-list"
       fill
+      :list-query="{ operation: 'invoice.quote.list', params: table.query.value }"
       searchable
       row-clickable
       :entity-label="{ one: $t('invoice.quotes.list.entity.one'), many: $t('invoice.quotes.list.entity.many') }"
