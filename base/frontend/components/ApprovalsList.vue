@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Employees › Approvals: the read-only record of each action a manager may approve, with their PIN or badge or done by
 // whoever needs no approval. Each action is named in its app's words, never by the command's technical name. The
-// server pages, searches, filters and sorts the whole record.
+// server pages, searches, filters and sorts the whole record, and the table's «Download» reads it (its CSV is the
+// record's own export).
 import {
   DataTable,
   type DataTableColumn,
@@ -15,24 +16,20 @@ import { computed } from 'vue';
 import { stepBackWhenEmptied } from '../lib/emptied-page';
 import { useBaseI18n } from '../lib/i18n';
 import { useServerPage } from '../lib/server-page';
-import type { ApprovalExportQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
-import ApprovalsExportButton from './ApprovalsExportButton.vue';
+import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
 
 const { t, locale } = useBaseI18n();
 const list = useServerPage<ApprovalSort>({ sort: 'at', dir: 'desc', pageSize: 20 });
 
-// What the person has on screen, for «Export CSV» and for the page: the search and the active filters (the table drops
-// the empty ones).
-const exportQuery = computed<ApprovalExportQuery>(() => ({
+// What the person has on screen, without the page: the search, the active filters (the table drops the empty ones) and
+// the order. Also the query the table's «Download» and «Analyze» read.
+const query = computed<ApprovalListQuery>(() => ({
   ...(list.words.value ? { search: list.words.value } : {}),
   ...list.filters.value,
-}));
-const { data, status, refresh } = useLive('base.approval.list', () => ({
-  ...exportQuery.value,
   sort: list.sort.value,
   dir: list.dir.value,
-  ...list.window.value,
 }));
+const { data, status, refresh } = useLive('base.approval.list', () => ({ ...query.value, ...list.window.value }));
 const shown = computed(() => data.value && { rows: data.value.approvals, total: data.value.total, offset: list.window.value.offset });
 stepBackWhenEmptied(shown, list.pageSize, list.goToPage);
 
@@ -97,6 +94,7 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
       v-model:search="list.search.value"
       testid="approvals"
       server-side
+      :list-query="{ operation: 'base.approval.list', params: query }"
       searchable
       :filters="list.filters.value"
       :columns="columns"
@@ -118,9 +116,6 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
       @sort-change="list.setSort"
       @retry="refresh()"
     >
-      <template #toolbar>
-        <ApprovalsExportButton :query="exportQuery" />
-      </template>
       <template #used="{ row }">
         <StatusPill
           data-testid="approvals-used"

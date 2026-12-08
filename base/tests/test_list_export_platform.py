@@ -9,6 +9,7 @@ import json
 
 from django.utils import timezone, translation
 from live.context import OperationContext
+from live.models import OutboxEvent
 from live.operations import get
 
 from base.models.approvals import Approval
@@ -71,3 +72,37 @@ def test_a_list_without_paging_downloads_whole_with_the_tables_columns():
     rows = csv_rows(export("base.role.list", ROLES))
     assert rows[0] == ["Rol"]
     assert len(rows) > 1 and all(len(row) == 1 for row in rows)
+
+
+# The lists the browser searches download what their screen shows
+
+
+def emails(answer) -> list[str]:
+    return [row[0] for row in csv_rows(answer)[1:]]
+
+
+@HUB_DB
+def test_the_people_download_with_the_search_their_screen_has(make_user):
+    make_user("saas:21", host=A.key, email="ana@salon.example")
+    make_user("saas:22", host=A.key, email="bea@salon.example")
+    people = [{"key": "email", "label": "Correo"}]
+    assert emails(export("base.person.list", people, params=json.dumps({"search": " ANA@ "}))) == ["ana@salon.example"]
+    assert len(emails(export("base.person.list", people))) >= 2
+
+
+@HUB_DB
+def test_the_roles_download_with_the_search_their_screen_has():
+    every = emails(export("base.role.list", ROLES))
+    wanted = every[0][:4]
+    found = emails(export("base.role.list", ROLES, params=json.dumps({"search": wanted.upper()})))
+    assert found == [label for label in every if wanted.lower() in label.lower()]
+
+
+@HUB_DB
+def test_the_event_log_downloads_with_the_level_and_the_search_its_screen_has():
+    for name in ("sale.sale.completed", "kitchen.ticket.fired"):
+        OutboxEvent.objects.create(scope_kind=A.kind, scope_key=A.key, name=name, payload={}, delivered_at=timezone.now())
+    events = [{"key": "name", "label": "Evento"}, {"key": "level", "label": "Nivel"}]
+    assert emails(export("base.event.list", events, params=json.dumps({"search": "KITCHEN"}))) == ["kitchen.ticket.fired"]
+    assert emails(export("base.event.list", events, params=json.dumps({"level": "error"}))) == []
+    assert len(emails(export("base.event.list", events, params=json.dumps({"level": "info"})))) == 2
