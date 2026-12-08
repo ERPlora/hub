@@ -4,10 +4,8 @@ import { type Download, expect, type Page } from '@playwright/test';
 
 export type ListFormat = 'xlsx' | 'pdf' | 'csv';
 
-/** «Download» of the list whose table is `table` in `format`, and the file the browser receives. The menu of a
- *  previous download has gone first: a menu opened while the last one is still closing is closed by it. */
+/** «Download» of the list whose table is `table` in `format`, and the file the browser receives. */
 export async function downloadFrom(page: Page, table: string, format: ListFormat): Promise<Download> {
-  await expect(page.locator(`[data-testid^="${table}-download-"]:visible`)).toHaveCount(0);
   const own = page.locator(`[data-testid="${table}-download"]:visible`);
   const opener = (await own.count()) ? own : page.locator(`[data-testid="${table}-list-actions"]:visible`);
   await expect(opener).toBeEnabled();

@@ -1,7 +1,8 @@
 // flow: BASE-F138 INVENTORY-F09 REPORTS-F09
 // The tools of every list's toolbar against the stack: «Download» of Sales with a search set, in Excel, PDF and CSV,
-// each the whole list as the server wrote it; «Import» of Products reading an Excel; and «Analyze», the piece of
-// Reports, on Categories (a list that is none of Reports' own sources) while Reports is on, and gone once it is off.
+// each the whole list as the server wrote it; «Download» of Categories pressed again while its last menu is still
+// closing; «Import» of Products reading an Excel; and «Analyze», the piece of Reports, on Categories (a list that is
+// none of Reports' own sources) while Reports is on, and gone once it is off.
 // Captures at the three sizes in DT_TOOLBAR_SHOTS (`/tmp/dt-toolbar-hub-shots` by default).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { testid } from './page-on-view';
 import { HUB_DIR } from './paths';
-import { downloadFrom, importInto, pressPiece } from './list-tools-helpers';
+import { downloadFrom, importInto, type ListFormat, pressPiece } from './list-tools-helpers';
 import { localOwner } from './reports-local-auth';
 import { chargeByApi, stamp } from './sale-helpers';
 import { A } from './stack';
@@ -132,6 +133,33 @@ async function categoriesAt(browser: Browser, size: (typeof SIZES)[number], name
   await captured(page, `${name}-${size.width}`);
   return page;
 }
+
+test('BASE-F138 — «Download» pressed again at once, after a format or a tap outside, opens and stays open', async ({ browser }) => {
+  const { context } = await localOwner(browser, SIZES[2]);
+  try {
+    await api(context, A, 'POST', '/inventory/categories', { name: `E2E Lista ${stamp()}` });
+    const page = await categoriesAt(browser, SIZES[2], 'categories-download-again');
+    const opener = page.locator('[data-testid="inventory-categories-download"]:visible');
+    const item = (format: ListFormat) => page.locator(`[data-testid="inventory-categories-download-${format}"]:visible`);
+    const received: string[] = [];
+    page.on('download', (file) => received.push(file.suggestedFilename().split('.').at(-1) ?? ''));
+
+    await opener.click();
+    await item('csv').click();
+    await opener.click();
+    await item('xlsx').click();
+    await expect.poll(() => received.toSorted()).toEqual(['csv', 'xlsx']);
+
+    await opener.click();
+    await page.mouse.click(SIZES[2].width / 2, SIZES[2].height - 5);
+    await opener.click();
+    await item('pdf').click();
+    await expect.poll(() => received.toSorted()).toEqual(['csv', 'pdf', 'xlsx']);
+    await page.context().close();
+  } finally {
+    await context.close();
+  }
+});
 
 test('REPORTS-F09 — «Analyze» on Categories opens a report on that list; with Reports off it is not there', async ({ browser }) => {
   const { context } = await localOwner(browser, SIZES[2]);
