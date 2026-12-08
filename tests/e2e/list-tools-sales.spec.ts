@@ -97,6 +97,8 @@ test('REPORTS-F09 — «Analyze» on the tips report opens a report on that list
   try {
     const report = LISTS.find((list) => list.table === 'tip-report')!;
     await opened(page, report);
+    // The piece of Reports mounts once the session says Reports is on, after the table's own «Download».
+    await expect(page.getByRole('button', { name: 'Analizar', exact: true })).toBeVisible();
     const created = page.waitForRequest((request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/reports/reports');
     await pressPiece(page, report.table, 'Analizar');
     const body = (await created).postDataJSON() as { sources: { key: string; params: Record<string, unknown> }[] };
