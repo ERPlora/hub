@@ -3204,15 +3204,27 @@ msgstr "Ninguna de las columnas de la tabla está en esta lista."
 
 #: base/queries/list_export.py
 #, python-format
-msgid "This list has more than %(most)s rows, the most a download takes: filter it more."
-msgstr "Esta lista tiene más de %(most)s filas, el máximo de una descarga: filtra más."
+msgid "This list has more than %(most)s row, the most a download takes: filter it more."
+msgid_plural "This list has more than %(most)s rows, the most a download takes: filter it more."
+msgstr[0] "Esta lista tiene más de %(most)s fila, el máximo de una descarga: filtra más."
+msgstr[1] "Esta lista tiene más de %(most)s filas, el máximo de una descarga: filtra más."
+msgstr[2] "Esta lista tiene más de %(most)s filas, el máximo de una descarga: filtra más."
 
 #: base/queries/list_export.py
 #, python-format
 msgid ""
+"This list has more than %(most)s row, the most a PDF takes: filter it more or "
+"download it in Excel."
+msgid_plural ""
 "This list has more than %(most)s rows, the most a PDF takes: filter it more "
 "or download it in Excel."
-msgstr ""
+msgstr[0] ""
+"Esta lista tiene más de %(most)s fila, el máximo de un PDF: filtra más o "
+"descárgala en Excel."
+msgstr[1] ""
+"Esta lista tiene más de %(most)s filas, el máximo de un PDF: filtra más o "
+"descárgala en Excel."
+msgstr[2] ""
 "Esta lista tiene más de %(most)s filas, el máximo de un PDF: filtra más o "
 "descárgala en Excel."
 
@@ -3223,7 +3235,7 @@ msgstr "Descargada el %(moment)s"
 
 #: base/queries/list_export.py
 #, python-format
-msgid "Search: «%(text)s»"
+msgid "Search: “%(text)s”"
 msgstr "Buscar: «%(text)s»"
 
 #: base/queries/list_export.py

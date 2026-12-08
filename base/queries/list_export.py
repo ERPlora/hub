@@ -14,7 +14,7 @@ from typing import Any
 
 from babel.numbers import format_decimal
 from django.utils import timezone
-from django.utils.translation import gettext
+from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload, PermissionDenied
@@ -44,10 +44,8 @@ CONTENT_TYPES = {
 NOT_A_LIST = _("This is not a list that can be downloaded.")
 UNTITLED = _("List")
 NO_COLUMNS = _("None of the table's columns is in this list.")
-TOO_LONG = _("This list has more than %(most)s rows, the most a download takes: filter it more.")
-TOO_LONG_PDF = _("This list has more than %(most)s rows, the most a PDF takes: filter it more or download it in Excel.")
 DOWNLOADED = _("Downloaded on %(moment)s")
-SEARCHED = _("Search: «%(text)s»")
+SEARCHED = _("Search: “%(text)s”")
 
 
 @operation(
@@ -131,8 +129,20 @@ def _visible(ctx: OperationContext, op: Operation, asked: list[ListColumnIn]) ->
 
 
 def _too_long(file_format: str, language: str) -> str:
-    most = format_decimal(MOST[file_format], locale=babel_locale(language))
-    return gettext(TOO_LONG_PDF if file_format == "pdf" else TOO_LONG) % {"most": most}
+    """Why a list too long for ``file_format`` is not downloaded, with the most it takes written as ``language`` does."""
+    most = MOST[file_format]
+    said = {"most": format_decimal(most, locale=babel_locale(language))}
+    if file_format == "pdf":
+        return ngettext(
+            "This list has more than %(most)s row, the most a PDF takes: filter it more or download it in Excel.",
+            "This list has more than %(most)s rows, the most a PDF takes: filter it more or download it in Excel.",
+            most,
+        ) % said
+    return ngettext(
+        "This list has more than %(most)s row, the most a download takes: filter it more.",
+        "This list has more than %(most)s rows, the most a download takes: filter it more.",
+        most,
+    ) % said
 
 
 def _heading(data: ListExportIn, now: dt.datetime, language: str) -> list[str]:
