@@ -108,6 +108,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
       testid="sale-quick-notes"
       fill
       server-side
+      :list-query="{ operation: 'sale.quick_note.list', params: table.query.value }"
       searchable
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"

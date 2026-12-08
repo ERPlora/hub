@@ -78,6 +78,8 @@ export interface MountOptions {
   answer?: { status: number; body: unknown };
   /** Mounted into this element of the document, where Ionic loads its elements and draws their native parts. */
   attachTo?: HTMLElement;
+  /** More to provide for this test (`provideListTools` of the shell's list tools). */
+  provide?: Record<string | symbol, unknown>;
   /** API answers by path, in place before the component mounts (what it reads when it opens). */
   answers?: Answers;
 }

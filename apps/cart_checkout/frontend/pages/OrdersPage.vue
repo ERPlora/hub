@@ -78,9 +78,12 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
   if (TOTAL_BOUNDS.some((name) => filters.value[name])) onFilters(filters.value);
 });
 
+/** The list as the table has it set: its filters, search and order, without the page. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+
 const { data: result, status, error, refresh } = useLiveList(
   'cart_checkout.order.list',
-  () => ({ ...query.value, ...table.query.value }),
+  () => listParams.value,
   () => table.windows.value,
 );
 table.followResult(result);
@@ -212,6 +215,7 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
       testid="cart-checkout-orders"
       fill
       server-side
+      :list-query="{ operation: 'cart_checkout.order.list', params: listParams }"
       searchable
       :filters="filters"
       :filter-errors="filterErrors"
