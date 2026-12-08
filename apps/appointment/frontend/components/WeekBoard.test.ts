@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LaneOut } from '../operations/agenda';
 import type { AppointmentRow } from '../operations/appointments';
+import { appointmentRow } from '../__tests__/rows';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
 import WeekBoard from './WeekBoard.vue';
 
@@ -14,28 +15,17 @@ const LANES: LaneOut[] = [
   { staff_id: 's1', name: 'Ana López', color: '', takes_bookings: true },
   { staff_id: 's2', name: 'Bea Ruiz', color: '', takes_bookings: true },
 ];
-const row = (id: string, staff: string, day: string, time: string, over: Partial<AppointmentRow> = {}): AppointmentRow => ({
-  id,
-  number: `APT-${id}`,
-  customer_id: 'c1',
-  customer_name: `Customer ${id}`,
-  staff_id: staff,
-  staff_name: '',
-  start: `${day}T${time}:00+02:00`,
-  end: `${day}T${time}:00+02:00`,
-  duration_minutes: 30,
-  status: 'confirmed',
-  source: 'counter',
-  services: [],
-  service_names: 'Haircut',
-  total: 2000,
-  booked_by_customer: false,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
-  ...over,
-});
+const row = (id: string, staff: string, day: string, time: string, over: Partial<AppointmentRow> = {}): AppointmentRow =>
+  appointmentRow({
+    id,
+    number: `APT-${id}`,
+    customer_name: `Customer ${id}`,
+    staff_id: staff,
+    staff_name: '',
+    start: `${day}T${time}:00+02:00`,
+    end: `${day}T${time}:00+02:00`,
+    ...over,
+  });
 
 afterEach(() => vi.restoreAllMocks());
 

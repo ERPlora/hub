@@ -1,5 +1,5 @@
 // flow: ATTENDANCE-F10
-// The month's CSV reads in the language of whoever exports it: with the Hub in Spanish, Records › «Exportar CSV»
+// The month's CSV reads in the language of whoever exports it: with the Hub in Spanish, Records › «Descargar» › CSV
 // downloads a file whose header, status and radius are in Spanish, as the invoices' and the products' exports are.
 import { readFileSync } from 'node:fs';
 
@@ -10,6 +10,7 @@ import { signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { downloadFrom } from './list-tools-helpers';
 
 const TAG = 'E2EAttCsv';
 const RECORDS = `select id from attendance_record where member_id in (select id from staff_member where first_name = '${TAG}')`;
@@ -37,9 +38,9 @@ test('ATTENDANCE-F10: with the Hub in Spanish, the month’s CSV says its header
     }
     await page.reload();
 
-    const download = page.waitForEvent('download');
-    await shown(page).locator('[data-testid=attendance-export-csv]').click();
-    const text = readFileSync((await (await download).path()) as string, 'utf8');
+    await expect(shown(page).locator('[data-testid=attendance-records-row]', { hasText: TAG }).first()).toBeVisible();
+    const download = await downloadFrom(page, 'attendance-records', 'csv');
+    const text = readFileSync((await download.path()) as string, 'utf8');
     expect(text.startsWith('﻿'), 'a BOM, so a spreadsheet reads the accents').toBe(true);
     const [header, ...lines] = text.slice(1).trim().split('\r\n');
     expect(header).toBe(

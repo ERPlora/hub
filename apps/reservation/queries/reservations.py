@@ -5,6 +5,7 @@ import datetime as dt
 from uuid import UUID
 
 from django.db.models import CharField, F, Func, QuerySet, Value
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
@@ -82,6 +83,7 @@ def reservation_out(ctx: OperationContext, reservation: Reservation) -> dict:
         "table_capacity": table.capacity if table is not None else None,
         "status": reservation.status,
         "source": reservation.source,
+        "source_label": _source_label(reservation, ctx.language),
         "notes": reservation.notes,
         "internal_notes": reservation.internal_notes,
         "cancellation_reason": reservation.cancellation_reason,
@@ -95,6 +97,11 @@ def reservation_out(ctx: OperationContext, reservation: Reservation) -> dict:
         "created_at": reservation.created_at,
         "updated_at": reservation.updated_at,
     }
+
+
+def _source_label(reservation: Reservation, language: str) -> str:
+    with translation.override(language):
+        return str(reservation.get_source_display())
 
 
 def reservation_label(ctx: OperationContext, reservation: Reservation) -> str:

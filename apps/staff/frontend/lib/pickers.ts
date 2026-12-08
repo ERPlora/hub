@@ -39,6 +39,22 @@ export function accountSearch(client: Pick<LiveClient, 'api'>): Search {
   };
 }
 
+/** A search that keeps the label of every option it offered: a filter by id (a member, an account) then says whose it is
+ *  where the table is described in words (a downloaded PDF's heading). */
+export function remembering(search: Search): { load: Search; selected: (value: string | undefined) => DataTableFilterOption | undefined } {
+  const labels = new Map<string, string>();
+  const load: Search = async (text) => {
+    const found = await search(text);
+    for (const option of found) labels.set(option.value, option.label);
+    return found;
+  };
+  const selected = (value: string | undefined) => {
+    const label = value === undefined ? undefined : labels.get(value);
+    return value === undefined || label === undefined ? undefined : { value, label };
+  };
+  return { load, selected };
+}
+
 /** A search as a Combo's (`{ id, label }`, the typing trimmed), with an optional «none» choice — id
  *  `''`, «No role» — first while nothing is typed: the way to empty the field, as in the old select. */
 export function asCombo(search: Search, none?: () => string): ComboSearch {
