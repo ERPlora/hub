@@ -92,7 +92,14 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
   { key: 'reason', label: t('inventory.movements.columns.reason'), priority: 7, minWidth: '3.25rem' },
   // INVENTORY-F16: a sale reads as the number on its ticket or invoice (the server's label), never as its id.
   // Wide enough for a whole ticket number (TICKET-2026-000001); the reason leaves the table first.
-  { key: 'reference_label', label: t('inventory.movements.columns.reference'), priority: 6, minWidth: '8.5rem', filter: { type: 'text', key: 'reference' } },
+  {
+    key: 'reference_label',
+    label: t('inventory.movements.columns.reference'),
+    priority: 6,
+    minWidth: '8.5rem',
+    // As long as the list takes it.
+    filter: { type: 'text', key: 'reference', maxlength: 200 },
+  },
 ]);
 </script>
 

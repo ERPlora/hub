@@ -150,7 +150,7 @@ describe('MovementsPage', () => {
     const type = s.filterOf('movement_type') as DataTableSelectFilter;
     expect(type.type).toBe('select');
     expect((type.options ?? []).map((option) => option.label)).toEqual(['Initial', 'Reception', 'Sale', 'Void', 'Count', 'Write-off', 'Refund']);
-    expect(s.filterOf('reference_label')).toEqual({ type: 'text', key: 'reference' });
+    expect(s.filterOf('reference_label')).toEqual({ type: 'text', key: 'reference', maxlength: 200 });
     await s.testid('inventory-movements-page-next').trigger('click');
     await flush();
     await s.filter({ movement_type: 'count' });
