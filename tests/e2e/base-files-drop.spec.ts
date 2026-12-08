@@ -16,21 +16,26 @@ test('a file dropped while another goes up is uploaded behind it', async ({ brow
     await wipe(context, A);
     await page.reload();
     await expect(testid(page, 'files-empty')).toBeVisible();
+    // The first upload reaches the server only once the second file is dropped: a large file on a slow connection.
+    let letFirstThrough = () => {};
+    const firstHeld = new Promise<void>((resolve) => (letFirstThrough = resolve));
     await page.route('**/api/files/upload', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      if ((route.request().postDataJSON() as { name: string }).name === 'first.txt') await firstHeld;
       await route.continue();
     });
     const manager = shown(page).getByTestId('files-manager');
+    const progress = testid(page, 'files-progress');
 
     await (await dragFiles(page, [{ name: 'first.txt', buffer: Buffer.from('first') }], await middleOf(manager))).drop();
-    await expect(testid(page, 'files-progress')).toHaveText('Uploading 1 of 1…');
+    await expect(progress).toHaveText('Uploading 1 of 1…');
 
     const second = await dragFiles(page, [{ name: 'second.txt', buffer: Buffer.from('second') }], await middleOf(manager));
     await expect(page.getByTestId('files-drop')).toContainText('Drop the files to upload them here');
     await second.drop();
-    await expect(testid(page, 'files-progress')).toHaveText('Uploading 1 of 2…');
+    await expect(progress).toHaveText('Uploading 1 of 2…');
 
-    await expect(testid(page, 'files-progress')).toBeHidden({ timeout: 10_000 });
+    letFirstThrough();
+    await expect(progress).toBeHidden();
     await expect(item(page, 'first.txt')).toBeVisible();
     await expect(item(page, 'second.txt')).toBeVisible();
     await expect.poll(() => readableToasts(page)).toEqual(['Files uploaded.']);
