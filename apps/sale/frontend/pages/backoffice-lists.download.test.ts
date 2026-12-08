@@ -1,29 +1,24 @@
 // The quick notes and the sections hand their table the query they read with (BASE-F138): «Download» reads every note
 // or section with the search and the order the list has set, never the page on screen; a section's tax by its name.
-import { DataTable } from '@erplora/ui/components';
 import type { OpName } from '@erplora/ui/sdk';
-import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, vi } from 'vitest';
+import { downloadList, listQueryOf, offeredListTools } from '@erplora/ui/testing/data-table';
+import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
+import { mountWithDownload } from '../../../../base/frontend/__tests__/list-download';
 import { flush, mountSale } from '../__tests__/mount-sale';
 import DepartmentsPage from './DepartmentsPage.vue';
 import QuickNotesPage from './QuickNotesPage.vue';
 
-const EMPTY = { rows: [], total: 0, limit: 50, offset: 0 };
-
-/** `screen` at `path` with the shell's «Download», its list `op` answered empty. */
+/** `screen` at `path` with the shell's «Download»; what the table emits reaches the list on the reopened stream. */
 async function setup(screen: Component, path: string, op: OpName) {
-  const exportList = vi.fn(async () => {});
-  const m = await mountSale(screen, { path, provide: provideListTools({ exportList }) });
-  await m.live();
-  await m.result(op, EMPTY);
+  const m = await mountWithDownload(mountSale, screen, { path, op });
   async function emit(event: string, ...args: unknown[]) {
-    m.wrapper.findComponent(DataTable as unknown as Component).vm.$emit(event, ...args);
+    m.table().vm.$emit(event, ...args);
     await flush();
     await m.reopen();
   }
-  return { ...m, emit, exportList };
+  return { ...m, emit };
 }
 
 describe('QuickNotesPage: the query of the list', () => {

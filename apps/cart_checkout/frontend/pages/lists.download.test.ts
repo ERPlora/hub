@@ -1,28 +1,16 @@
 // The carts and the orders hand their table the query they read with (BASE-F138): «Download» reads every cart or order
 // with the search, the filters and the order the list has set, never the page on screen, the status in words.
-import { DataTable } from '@erplora/ui/components';
-import type { OpName } from '@erplora/ui/sdk';
-import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, vi } from 'vitest';
-import type { Component } from 'vue';
+import { downloadList, listQueryOf, offeredListTools } from '@erplora/ui/testing/data-table';
+import { describe, expect, it } from 'vitest';
 
-import { flush, mountCartCheckout, page } from '../__tests__/mount-cart-checkout';
+import { mountWithDownload } from '../../../../base/frontend/__tests__/list-download';
+import { flush, mountCartCheckout } from '../__tests__/mount-cart-checkout';
 import CartsPage from './CartsPage.vue';
 import OrdersPage from './OrdersPage.vue';
 
-/** `screen` at `path` with the shell's «Download», its list `op` answered empty. */
-async function setup(screen: Component, path: string, op: OpName) {
-  const exportList = vi.fn(async () => {});
-  const m = await mountCartCheckout(screen, { path, provide: provideListTools({ exportList }) });
-  await m.live();
-  await m.result(op, page([]));
-  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
-  return { ...m, table, exportList };
-}
-
 describe('OrdersPage: the query of the list', () => {
   it('offers to download the orders with the search, the filters and the order it has set, never its page', async () => {
-    const s = await setup(OrdersPage, '/cart_checkout/orders', 'cart_checkout.order.list');
+    const s = await mountWithDownload(mountCartCheckout, OrdersPage, { path: '/cart_checkout/orders', op: 'cart_checkout.order.list' });
     s.table().vm.$emit('filtersChange', { status: 'paid', total_amount_from: '10' });
     s.table().vm.$emit('update:search', ' OS- ');
     await flush();
@@ -39,7 +27,7 @@ describe('OrdersPage: the query of the list', () => {
 
 describe('CartsPage: the query of the list', () => {
   it('offers to download the carts with the search, the filters and the order it has set, never its page', async () => {
-    const s = await setup(CartsPage, '/cart_checkout/carts', 'cart_checkout.cart.list');
+    const s = await mountWithDownload(mountCartCheckout, CartsPage, { path: '/cart_checkout/carts', op: 'cart_checkout.cart.list' });
     s.table().vm.$emit('filtersChange', { status: 'abandoned', customer_email: 'ana@' });
     s.table().vm.$emit('update:search', 'ana');
     await flush();

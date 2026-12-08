@@ -1,28 +1,16 @@
 // The payment lists hand their table the query they read with (BASE-F138): «Download» reads every payment or method
 // with the search, the filters and the order the list has set, never the page on screen.
-import { DataTable } from '@erplora/ui/components';
-import type { OpName } from '@erplora/ui/sdk';
-import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, vi } from 'vitest';
-import type { Component } from 'vue';
+import { downloadList, listQueryOf, offeredListTools } from '@erplora/ui/testing/data-table';
+import { describe, expect, it } from 'vitest';
 
-import { flush, mountPayment, page } from '../__tests__/mount-payment';
+import { mountWithDownload } from '../../../../base/frontend/__tests__/list-download';
+import { flush, mountPayment } from '../__tests__/mount-payment';
 import MethodsPage from './MethodsPage.vue';
 import PaymentsPage from './PaymentsPage.vue';
 
-/** `screen` at `path` with the shell's «Download», its list `op` answered empty. */
-async function setup(screen: Component, path: string, op: OpName) {
-  const exportList = vi.fn(async () => {});
-  const m = await mountPayment(screen, { path, provide: provideListTools({ exportList }) });
-  await m.live();
-  await m.result(op, page([]));
-  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
-  return { ...m, table, exportList };
-}
-
 describe('PaymentsPage: the query of the list', () => {
   it('offers to download the payments with the search, the filters and the order it has set, never its page', async () => {
-    const s = await setup(PaymentsPage, '/payment/payments', 'payment.payment.list');
+    const s = await mountWithDownload(mountPayment, PaymentsPage, { path: '/payment/payments', op: 'payment.payment.list' });
     s.table().vm.$emit('filtersChange', { beneficiary_name: 'norte', amount_from: '12', status: 'approved' });
     s.table().vm.$emit('update:search', ' PAY-2026 ');
     await flush();
@@ -39,7 +27,7 @@ describe('PaymentsPage: the query of the list', () => {
 
 describe('MethodsPage: the query of the list', () => {
   it('offers to download the methods with the search, the filters and the order it has set, the type and state in words', async () => {
-    const s = await setup(MethodsPage, '/payment/methods', 'payment.method.list');
+    const s = await mountWithDownload(mountPayment, MethodsPage, { path: '/payment/methods', op: 'payment.method.list' });
     s.table().vm.$emit('filtersChange', { method_type: 'cash', is_active: 'false' });
     s.table().vm.$emit('update:search', 'caja');
     await flush();

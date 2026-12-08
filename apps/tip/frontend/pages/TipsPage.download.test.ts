@@ -1,12 +1,12 @@
 // The tips' list hands its table the query it reads with (BASE-F138): «Download» reads every tip of the period with
 // the search, the filters and the order the list has set, never the page on screen; the person it is filtered by is
 // named, for the heading of a PDF.
-import { DataTable, type DataTableColumn, type DataTableLookupFilter } from '@erplora/ui/components';
-import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, vi } from 'vitest';
-import type { Component } from 'vue';
+import type { DataTableColumn, DataTableLookupFilter } from '@erplora/ui/components';
+import { downloadList, listQueryOf, offeredListTools } from '@erplora/ui/testing/data-table';
+import { describe, expect, it } from 'vitest';
 
-import { flush } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { mountWithDownload } from '../../../../base/frontend/__tests__/list-download';
+import { flush, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
 import TipsPage from './TipsPage.vue';
 
@@ -17,19 +17,16 @@ const TEAM = { rows: [{ id: 'm-bea', full_name: 'Bea Gil' }], total: 1, limit: 2
 onTheTwentyFifth();
 
 async function setup() {
-  const exportList = vi.fn(async () => {});
-  const m = await mountTip(TipsPage, { path: '/tip/tips', session: MANAGER, provide: provideListTools({ exportList }) });
-  await m.live();
-  await m.result(OP, { rows: [], total: 0, limit: 50, offset: 0 });
-  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const asManager = (screen: Parameters<typeof mountTip>[0], options: MountOptions) => mountTip(screen, { ...options, session: MANAGER });
+  const m = await mountWithDownload(asManager, TipsPage, { path: '/tip/tips', op: OP });
   async function emit(event: string, ...args: unknown[]) {
-    table().vm.$emit(event, ...args);
+    m.table().vm.$emit(event, ...args);
     await flush();
     await m.reopen();
   }
-  const columns = () => (table().props() as { columns: DataTableColumn[] }).columns;
+  const columns = () => (m.table().props() as { columns: DataTableColumn[] }).columns;
   const member = () => columns().find((column) => column.key === 'member_name')?.filter as DataTableLookupFilter;
-  return { ...m, emit, member, exportList };
+  return { ...m, emit, member };
 }
 
 describe('TipsPage: the query of the list', () => {
