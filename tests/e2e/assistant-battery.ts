@@ -80,11 +80,20 @@ export interface Verdict {
   reasons: string[];
 }
 
-export interface Meta {
-  run: string;
+/** What the seed (assistant-seed.ts, `SEED_PY`) prints: the provider/model that answers and the one in reserve,
+ *  empty when there is none. */
+export interface Seeded {
   model: string;
   fallback: string;
-  service: string;
+}
+
+/** The line of a run's report that says which model answered it. */
+export function seededLine({ model, fallback }: Seeded): string {
+  return `- Answering model: ${model || 'unknown'} · fallback: ${fallback || 'none'}`;
+}
+
+export interface Meta extends Seeded {
+  run: string;
   chunks: Record<string, number>;
 }
 
@@ -335,7 +344,7 @@ export function renderReport(outcomes: Outcome[], meta: Meta): string {
     '# Hub assistant QA — block B and C35–C37 (real model, real index)',
     '',
     `- Run: ${meta.run}`,
-    `- Answering model: ${meta.model || 'unknown'} · fallback: ${meta.fallback || 'none'} · embeddings: ${meta.service || 'unknown'}`,
+    seededLine(meta),
     `- Documentation index: ${chunks || 'empty'} (total ${total})`,
     `- Automatic verdicts: PASS ${verdicts.filter((v) => v.verdict.verdict === 'PASS').length} · FAIL ${verdicts.filter((v) => v.verdict.verdict === 'FAIL').length}`,
     ...(missing.length ? [`- Not run: ${missing.join(', ')}`] : []),

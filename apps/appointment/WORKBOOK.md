@@ -398,7 +398,7 @@ Sale: el aviso `appointment.appointment.cancelled`.
 Si falla: «Esta cita ya no se puede cancelar en su estado actual.» (en curso, completada o ya
 cancelada); con su cuenta abierta en el TPV, «Esta cita tiene una cuenta abierta en el TPV: cóbrala o
 anúlala allí primero.».
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 La clienta cancela o mueve su propia cita
 Estado: hecho
@@ -450,7 +450,7 @@ Pasos:
 Entra: una cita en curso o confirmada.
 Sale: el aviso `appointment.appointment.completed`.
 Si falla: «Esta cita no se puede completar en su estado actual.»
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F03
 
 ### APPOINTMENT-F09 Marcar que la clienta no se presentó
 Estado: hecho
@@ -464,7 +464,7 @@ Sale: el aviso `appointment.appointment.marked_no_show`.
 Si falla: antes de su hora, «Todavía no es la hora de esta cita: no se puede marcar como no
 presentada.»; en otro estado, «Esta cita no se puede marcar como no presentada en su estado actual.»;
 con su cuenta abierta en el TPV, «Esta cita tiene una cuenta abierta en el TPV: cóbrala o anúlala allí primero.»
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F04
 
 ### APPOINTMENT-F10 Ver el historial de una cita
 Estado: hecho
@@ -814,7 +814,7 @@ Pasos:
 Entra: las citas de la semana y los profesionales reservables.
 Sale: nada (solo lee).
 Si falla: «No se han podido cargar los profesionales.» con **Reintentar**, en lugar de la rejilla.
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F08
 
 ### APPOINTMENT-F28 Recibir el aviso del sistema de una cita nueva o cancelada
 Estado: hecho
@@ -838,7 +838,7 @@ horas y el dispositivo no repite un aviso que ya dio; el primer día de un dispo
 ya había, sin avisarlas todas de golpe. En un navegador no hay aviso del sistema: lo que espera se ve en la
 Agenda. En Android, con los avisos negados no sale ninguno. Una clienta cuyos datos se borraron sale sin
 nombre («Nueva cita»).
-Implicados: ninguno
+Implicados: BASE-F113, BASE-F133
 
 ### APPOINTMENT-F29 Cambiar el tamaño de la agenda por profesional
 Estado: hecho

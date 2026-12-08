@@ -411,7 +411,7 @@ and the appointment can still be edited.
 Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancel an appointment from the agenda
-<!-- from WORKBOOK.md sha256:7946011d011d -->
+<!-- from WORKBOOK.md sha256:f2629b94ed89 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -426,7 +426,7 @@ Out: the `appointment.appointment.cancelled` event.
 If it fails: "This appointment can no longer be cancelled in its current state." (in progress, completed
 or already cancelled); with its check open at the till, "This appointment has a check open in the till:
 charge it or void it there first.".
-Involved: none
+Involved: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
 <!-- from WORKBOOK.md sha256:c7b9c2f8da29 -->
@@ -471,7 +471,7 @@ If it fails: "This appointment cannot be started in its current state."
 Involved: none
 
 ### APPOINTMENT-F08 Complete the appointment
-<!-- from WORKBOOK.md sha256:20345296acaf -->
+<!-- from WORKBOOK.md sha256:42c84c46955e -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
@@ -481,10 +481,10 @@ Steps:
 In: an appointment in progress or confirmed.
 Out: the `appointment.appointment.completed` event.
 If it fails: "This appointment cannot be completed in its current state."
-Involved: none
+Involved: ONLINE_BOOKING-F03
 
 ### APPOINTMENT-F09 Mark that the customer did not show up
-<!-- from WORKBOOK.md sha256:05b8279d3068 -->
+<!-- from WORKBOOK.md sha256:e7c7a3b3d2da -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
@@ -496,7 +496,7 @@ Out: the `appointment.appointment.marked_no_show` event.
 If it fails: before its time, "It is not the appointment's time yet: it cannot be marked as a no-show.";
 in another state, "This appointment cannot be marked as a no-show in its current state.";
 with its check open at the till, "This appointment has a check open in the till: charge it or void it there first."
-Involved: none
+Involved: ONLINE_BOOKING-F04
 
 ### APPOINTMENT-F10 See an appointment's history
 <!-- from WORKBOOK.md sha256:811b4d8d2ddf -->
@@ -860,7 +860,7 @@ If it fails: a new booking with that service is refused (`appointment.service_no
 Involved: SERVICE-F04
 
 ### APPOINTMENT-F27 See the week's agenda
-<!-- from WORKBOOK.md sha256:4754133f3cdc -->
+<!-- from WORKBOOK.md sha256:397689684fc8 -->
 Status: done
 Actor: employee (theirs), manager
 Screen: Agenda (By professional · Week)
@@ -872,10 +872,10 @@ Steps:
 In: the week's appointments and the bookable professionals.
 Out: nothing (it only reads).
 If it fails: "The professionals could not be loaded." with **Retry**, instead of the grid.
-Involved: none
+Involved: ONLINE_BOOKING-F08
 
 ### APPOINTMENT-F28 Get the system notice of a new or cancelled appointment
-<!-- from WORKBOOK.md sha256:1a1b3b5d599b -->
+<!-- from WORKBOOK.md sha256:a64f83b43792 -->
 Status: done
 Actor: employee (those of their agenda), manager
 Screen: System notice, Agenda
@@ -897,7 +897,7 @@ again and the device does not repeat a notice it already gave; the first day of 
 the ones that were already there, without notifying them all at once. In a browser there is no system
 notice: what is waiting is seen in the Agenda. On Android, with notices denied, none shows. A customer
 whose data were erased shows without a name ("New appointment").
-Involved: none
+Involved: BASE-F113, BASE-F133
 
 ### APPOINTMENT-F29 Change the size of the agenda by professional
 <!-- from WORKBOOK.md sha256:a95d05dc1ec9 -->

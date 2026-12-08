@@ -175,7 +175,7 @@ Si falla: dentro del formulario, debajo de su campo: una sesión vacía; una ses
 carrito no borrado («Ya hay un carrito con esa sesión.»); un email que no es un email; por el asistente
 o la API, una moneda que no existe o una caducidad que ya pasó. Lo tecleado se conserva. Sin permiso, se
 rechaza.
-Implicados: ninguno
+Implicados: BASE-F05
 
 ### CART_CHECKOUT-F02 Añadir una línea a un carrito
 Estado: hecho
