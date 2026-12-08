@@ -29,9 +29,11 @@ from base import access
 from base.models import Hub, Membership
 from base.models.sessions import SessionOwner
 from base.models.access import TrustedDevice
+from base.models.profile import Profile
 from base.queries.devices import ended_by_the_device_limit
 from base.tenancy.context import use_hub
 from base.tests.test_access_account import enter
+from base.tests.conftest import ANA
 from base.tests.test_auth_views import A, B, HOST, ON_HUB_A
 from base.tests.test_entry_views import enter_anyway
 
@@ -132,6 +134,18 @@ class TestTheDevicesOfTheHub:
         assert (rows[str(other.pk)]["current"], rows[str(other.pk)]["unused"]) == (False, True)
         assert answer["unused"] == 1
         assert token not in json.dumps(answer) and "token" not in json.dumps(answer)
+
+    def test_who_entered_last_is_named_as_the_team_names_them_now(self, client, fake_saas, hub_a):
+        # erplora.com named her account by its address; she gave herself a name in «My profile» after entering.
+        fake_saas(body={**ANA, "name": "marta.qa@example.com", "email": "marta.qa@example.com"})
+        enter(client)
+        Membership.objects.filter(host=A).update(role=Membership.Role.OWNER)
+        [before] = get(client, "/devices").json()["devices"]
+        with use_hub(hub_a):
+            Profile.objects.create(username="saas:42", first_name="Marta", last_name="Gil QA")
+        [after] = get(client, "/devices").json()["devices"]
+        detail = get(client, f"/devices/detail?id={after['id']}").json()
+        assert (before["last_user"], after["last_user"], detail["last_user"]) == ("marta.qa", "Marta Gil QA", "Marta Gil QA")
 
     def test_the_one_in_hand_is_never_unused_however_old(self, client, owner, hub_a):
         with use_hub(hub_a):

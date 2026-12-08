@@ -265,16 +265,26 @@ def _profile_name(username: str) -> str:
     return f"{profile.first_name} {profile.last_name}".strip() if profile is not None else ""
 
 
-def team_name(person: HubUser | None, own: str | None = None) -> str:
+def team_name(person: HubUser | None, own: str | None = None, staff_name: str = "") -> str:
     """How a person of this business's database (``base.HubUser``: the account of a staff record, who wrote a task,
     the agent of a conversation) shows to a colleague, as their face on the till does (``face_name``): their «My
-    profile» name (``own``, when the read brought it with :func:`own_name`), else their account's, else what goes
-    before the «@» of their e-mail, else their username; empty for nobody."""
+    profile» name (``own``, when the read brought it with :func:`own_name`), else the name of their Staff record
+    (``staff_name``), else their account's, else what goes before the «@» of their e-mail, else their username; empty
+    for nobody."""
     if person is None:
         return ""
     if own is None:
         own = _profile_name(person.username)
-    return without_address(preferred_name(own, person.name, person.email) or person.username)
+    return without_address(preferred_name(own, staff_name, person.name, person.email) or person.username)
+
+
+def team_names(scope: Scope, usernames: Iterable[str]) -> dict[str, str]:
+    """:func:`team_name` of each of ``usernames`` that is a person of this business, read now: a name kept when they
+    did something goes stale once they name themselves in «My profile» or the business names them in Staff."""
+    usernames = set(usernames)
+    staff = staff_names(scope, usernames)
+    people = HubUser.objects.filter(username__in=usernames).annotate(own=own_name("username"))
+    return {person.username: team_name(person, person.own, staff.get(person.username, "")) for person in people}
 
 
 def own_name(username: str) -> Coalesce:
