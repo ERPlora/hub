@@ -1,11 +1,13 @@
 """The balance of income and expenses (``READ ONLY``): Invoicing's income and output VAT for a period, by name or a given
 month, quarter, half-year or year, asked with the caller's permissions; the confirmed expenses issued in it, where an
-invoice costs its bases (its VAT is deducted) and a receipt its whole total; the VAT to pay or to offset; and what the
-business owes its suppliers today.
+invoice costs its bases (its VAT is deducted) and a receipt its whole total; the VAT to pay or to offset; what the
+business owes its suppliers today; and how the expenses split by category, by month and by supplier.
 """
 
-from django.db.models import Count, QuerySet, Sum
-from django.db.models.functions import Coalesce
+import datetime as dt
+
+from django.db.models import Count, Expression, F, QuerySet, Sum
+from django.db.models.functions import Coalesce, TruncMonth
 from django.utils import timezone
 from live.context import OperationContext
 from live.operations import operation
@@ -13,11 +15,16 @@ from live.operations import operation
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.queries.expenses import VIEW_BALANCE
 from apps.expense.schemas import BalanceIn, BalanceOut, BreakdownOut
+from apps.invoice.revenue_periods import months_back
 from base.business import business_zone
 from base.operations import call
 
 #: How many due dates the breakdown lists.
 UPCOMING = 10
+#: How many months the breakdown draws, the period's last one included.
+MONTHS = 12
+#: How many suppliers the breakdown ranks.
+TOP_SUPPLIERS = 5
 
 _ASKS_SUMMARY = {
     "en": (
@@ -36,11 +43,15 @@ _ASKS_BREAKDOWN = {
         "what did I spend most on this year, by category?",
         "which supplier bills fall due next?",
         "what did my expenses go on in the second quarter of 2025?",
+        "which suppliers did I spend the most on this year?",
+        "how have my expenses gone month by month?",
     ),
     "es": (
         "¿en qué categoría he gastado más este año?",
         "¿qué facturas de proveedores vencen pronto?",
         "¿en qué se me fueron los gastos en el segundo trimestre de 2025?",
+        "¿con qué proveedores he gastado más este año?",
+        "¿cómo han ido mis gastos mes a mes?",
     ),
 }
 #: The periods both operations take, as their descriptions say them.
@@ -100,8 +111,9 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
     output=BreakdownOut,
     expose_api=True,
     ai={
-        "description": f"The confirmed expenses of a period ({_PERIODS}) by category, most first, and the next due "
-        "dates of the unpaid ones, overdue first. Amounts in cents.",
+        "description": f"The confirmed expenses of a period ({_PERIODS}) by category, most first; the twelve months up "
+        "to the period's last one; the five suppliers it spent most on; and the next due dates of the unpaid ones, "
+        "overdue first. Amounts in cents.",
         "asks": _ASKS_BREAKDOWN,
     },
 )
@@ -114,6 +126,8 @@ def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
         "date_to": period.date_to,
         "categories": _by_category(issued),
         "upcoming": _upcoming(),
+        "months": _by_month(period.date_to),
+        "suppliers": _by_supplier(issued),
     }
 
 
@@ -121,17 +135,38 @@ def _confirmed() -> QuerySet[Expense]:
     return Expense.objects.filter(status=Expense.Status.CONFIRMED)
 
 
-def _by_category(issued: QuerySet[Expense]) -> list[dict]:
-    amounts: dict[str, int] = {}
-    counts = dict(issued.values_list("category").annotate(count=Count("id")).values_list("category", "count"))
+def _amounts(issued: QuerySet[Expense], on_line: F | Expression, on_expense: F | Expression) -> dict:
+    """What ``issued`` costs by a key, read as ``on_line`` from an invoice's tax line and as ``on_expense`` from a
+    receipt: an invoice costs its bases (its VAT is deducted) and a receipt its whole total."""
     invoices = ExpenseTaxLine.objects.filter(expense__in=issued.filter(kind=Expense.Kind.INVOICE))
-    for category, amount in invoices.values_list("expense__category").annotate(amount=Sum("base")):
-        amounts[category] = amounts.get(category, 0) + amount
-    receipts = issued.filter(kind=Expense.Kind.RECEIPT).values_list("category").annotate(amount=Sum("total"))
-    for category, amount in receipts:
-        amounts[category] = amounts.get(category, 0) + amount
+    receipts = issued.filter(kind=Expense.Kind.RECEIPT)
+    amounts: dict = {}
+    for rows, key, field in ((invoices, on_line, "base"), (receipts, on_expense, "total")):
+        for value, amount in rows.order_by().annotate(key=key).values_list("key").annotate(amount=Sum(field)):
+            amounts[value] = amounts.get(value, 0) + amount
+    return amounts
+
+
+def _by_category(issued: QuerySet[Expense]) -> list[dict]:
+    amounts = _amounts(issued, F("expense__category"), F("category"))
+    counts = dict(issued.values_list("category").annotate(count=Count("id")).values_list("category", "count"))
     rows = [{"category": category, "amount": amounts.get(category, 0), "count": count} for category, count in counts.items()]
     return sorted(rows, key=lambda row: (-row["amount"], row["category"] == "", row["category"]))
+
+
+def _by_month(last_day: dt.date) -> list[dict]:
+    last = last_day.replace(day=1)
+    months = [months_back(last, back) for back in range(MONTHS - 1, -1, -1)]
+    issued = _confirmed().filter(issue_date__range=(months[0], last_day))
+    amounts = _amounts(issued, TruncMonth("expense__issue_date"), TruncMonth("issue_date"))
+    return [{"month": month, "amount": amounts.get(month, 0)} for month in months]
+
+
+def _by_supplier(issued: QuerySet[Expense]) -> list[dict]:
+    amounts = _amounts(issued, F("expense__supplier_id"), F("supplier_id"))
+    cards = issued.exclude(supplier=None).order_by().values_list("supplier_id", "supplier__name").annotate(count=Count("id"))
+    rows = [{"id": pk, "name": name, "amount": amounts.get(pk, 0), "count": count} for pk, name, count in cards]
+    return sorted(rows, key=lambda row: (-row["amount"], row["name"]))[:TOP_SUPPLIERS]
 
 
 def _upcoming() -> list[dict]:

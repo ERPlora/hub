@@ -284,12 +284,26 @@ class DueOut(Schema):
     overdue: bool
 
 
+class MonthAmountOut(Schema):
+    month: dt.date = Field(description="The first day of the month.")
+    amount: int | None = total("In cents.")
+
+
+class SupplierAmountOut(Schema):
+    id: UUID
+    name: str
+    amount: int | None = total("In cents.")
+    count: int
+
+
 class BreakdownOut(Schema):
     period: Period = Field(description=PERIOD)
     date_from: dt.date
     date_to: dt.date
     categories: list[CategoryAmountOut]
     upcoming: list[DueOut]
+    months: list[MonthAmountOut] = Field(description="The twelve months up to the period's last one, oldest first.")
+    suppliers: list[SupplierAmountOut] = Field(description="The suppliers the period spent most on, most first.")
 
 
 # ── Files ──────────────────────────────────────────────────────────────────────────────────────────────────────────

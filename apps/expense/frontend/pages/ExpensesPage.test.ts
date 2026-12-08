@@ -13,7 +13,6 @@ describe('ExpensesPage', () => {
     ['dashboard', 'Dashboard'],
     ['expenses', 'Expenses'],
     ['suppliers', 'Suppliers'],
-    ['balance', 'Balance'],
   ]);
 
   it('shows only the list of expenses, without the figures above it', async () => {
