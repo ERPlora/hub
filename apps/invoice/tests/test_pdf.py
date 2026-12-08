@@ -11,6 +11,7 @@ from django.utils import translation
 from live.context import system_context
 from live.errors import AppInactive, Conflict, NotFound, OperationError, PermissionDenied
 from live.operations import UnknownOperation, registry
+from live import pdf
 
 from apps.invoice.models import Invoice
 from apps.invoice.queries.documents import render_document
@@ -34,7 +35,6 @@ from apps.invoice.tests.printed import (
     words_of_page,
 )
 from apps.verifactu.models.records import Record
-from base import pdf
 from base.models import Hub
 from base.tenancy.context import use_hub
 

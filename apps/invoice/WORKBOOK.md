@@ -2743,7 +2743,7 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
       equipo muy cargado, de 0,4 a 2,5 s y de 3,2 a 4,3 s); la primera de cada proceso carga la librería y tarda 1,6 s, con
       unos 60 MB de memoria que se quedan. Se hace en la petición, dentro de la lectura, como el Excel: mientras tanto
       ocupa una de las transacciones a la vez del plan. Quien imprima muchas, o antes de esperar un envío, lo hace fuera de
-      la transacción (`base/pdf.py`).
+      la transacción (`live.pdf`).
     - **Fuera de Automatizaciones**: es un fichero con el nombre y el NIF de un cliente, para que lo baje una persona.
 
     | Producto | Cómo lo resuelve | Fuente |

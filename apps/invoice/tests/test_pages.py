@@ -9,12 +9,12 @@ import pytest
 from django.utils.html import escape
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import INTERNAL, registry
+from live import pdf
 
 from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
 from apps.invoice.tests.manual import manual
 from apps.invoice.tests.printed import unreadable_records
 from apps.invoice.tests.quoted import make_quote
-from base import pdf
 
 pytestmark = HUB_DB
 

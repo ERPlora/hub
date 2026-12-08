@@ -12,6 +12,7 @@ from django.apps import apps
 from django.utils import translation
 from live.context import system_context
 from live.operations import UnknownOperation
+from live import pdf
 
 from apps.invoice.services import issuing
 from apps.invoice.models import Invoice
@@ -21,7 +22,6 @@ from apps.invoice.tests.conftest import A, HUB_DB
 from apps.invoice.tests.test_integration_verifactu import manual
 from apps.verifactu import chain
 from apps.verifactu.models.records import Record
-from base import pdf
 
 pytestmark = HUB_DB
 
