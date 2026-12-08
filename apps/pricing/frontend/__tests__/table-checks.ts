@@ -83,3 +83,18 @@ export function itKeepsDeleteInTheRowMenu(setup: () => Promise<PricingTable>, fi
     expect(actions.find((a) => a.id === 'delete')).toMatchObject({ menuOnly: true, color: 'danger', icon: 'trash-outline' });
   });
 }
+
+/** The Status of a table's download: the rows carry `is_active`, written in the words of the column. */
+export function itDownloadsTheStatusInWords(setup: () => Promise<PricingTable>): void {
+  it('a download writes the Status in the words of the screen', async () => {
+    const s = await setup();
+    const status = s.prop<Array<{ key: string; exportKey?: string; exportOptions?: unknown }>>('columns').find((c) => c.key === 'status');
+    expect(status).toMatchObject({
+      exportKey: 'is_active',
+      exportOptions: [
+        { value: 'true', label: 'Active' },
+        { value: 'false', label: 'Inactive' },
+      ],
+    });
+  });
+}

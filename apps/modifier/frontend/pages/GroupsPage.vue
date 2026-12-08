@@ -48,11 +48,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'modifier.group.list',
-  () => ({ ...query.value, ...table.query.value, sort: table.query.value.sort as GroupSort }),
-  () => table.windows.value,
-);
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value, sort: table.query.value.sort as GroupSort }));
+const { data: result, status, error, refresh } = useLiveList('modifier.group.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -67,6 +65,8 @@ const columns = computed<DataTableColumn<GroupOut>[]>(() => [
     // «Obligatorio (mín. 1) · máx. 1» whole.
     minWidth: '14rem',
     format: (_, row) => choiceRule(row, t),
+    // A download writes the rule as its filter names it: required or optional.
+    exportKey: 'is_required',
     filter: {
       type: 'select',
       key: 'required',
@@ -159,6 +159,7 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="modifier-groups"
+      :list-query="{ operation: 'modifier.group.list', params: listParams }"
       fill
       server-side
       searchable

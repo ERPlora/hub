@@ -162,6 +162,17 @@ describe('AliasesPage: the filters (Alias, Category, Origin)', () => {
   });
 });
 
+describe('AliasesPage: the query of the list', () => {
+  it('is the aliases with the filters, the search and the order the list has set, never its page', async () => {
+    const s = await setup();
+    await s.filter({ alias: 'iva', source: 'learned' });
+    s.table().vm.$emit('sortChange', { sort: 'source', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' iva ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { alias: 'iva', source: 'learned', search: 'iva', sort: 'source', dir: 'desc' } });
+  });
+});
+
 describe('AliasesPage: who may create, and the states of the screen', () => {
   it('a manager gets «+», which opens «New category alias»', async () => {
     const s = await setup();

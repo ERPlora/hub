@@ -32,12 +32,14 @@ const table = useServerTable({ sort: 'alias' });
 const filters = ref<DataTableFilters>({});
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = computed(() => ({ ...filters.value, ...table.query.value }));
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLiveList('tax.alias.list', () => ({ ...filters.value, ...table.query.value }) as AliasListIn, () => table.windows.value);
+} = useLiveList('tax.alias.list', () => listParams.value as AliasListIn, () => table.windows.value);
 table.followResult(result);
 
 /** The Category filter searches the server: all the business's categories, not a first page. */
@@ -91,6 +93,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-aliases"
+      :list-query="{ operation: 'tax.alias.list', params: listParams }"
       fill
       server-side
       searchable

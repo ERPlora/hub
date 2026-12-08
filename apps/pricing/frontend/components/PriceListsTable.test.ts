@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, mountPricing, type MountOptions, page } from '../__tests__/mount-pricing';
-import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
+import { itDownloadsTheStatusInWords, itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
 import ListConfirm from './ListConfirm.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
 import PriceListsTable from './PriceListsTable.vue';
@@ -102,6 +102,34 @@ describe('PriceListsTable', () => {
   });
 
   itStartsOnTheActiveOnes(setup, OP, 'list');
+
+  it('hands its table the query of the list: its filters, search and order, never the page', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { code: 'vi', tax_basis: 'included', status: 'all' });
+    s.table().vm.$emit('sortChange', { sort: 'code', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' vip ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { code: 'vi', tax_basis: 'included', status: 'all', search: 'vip', sort: 'code', dir: 'desc' },
+    });
+  });
+
+  itDownloadsTheStatusInWords(setup);
+
+  it('is titled «Price lists»: what its download and a report opened from it are called', async () => {
+    const s = await setup();
+    expect(s.prop('title')).toBe('Price lists');
+  });
+
+  it('a download writes the Tax in the words of the screen', async () => {
+    const s = await setup();
+    const tax = s.prop<Array<{ key: string; exportOptions?: unknown }>>('columns').find((c) => c.key === 'tax_included');
+    expect(tax?.exportOptions).toEqual([
+      { value: 'true', label: 'Tax included' },
+      { value: 'false', label: 'Tax excluded' },
+    ]);
+  });
 
   it('with only the default filter, an empty answer is «No price lists.», not a search without results', async () => {
     const s = await setup();

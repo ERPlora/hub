@@ -29,15 +29,13 @@ const typeFilter = ref<MovementType | 'all'>('all');
 const referenceFilter = ref('');
 watch([typeFilter, referenceFilter], ([type, reference]) => table.restart({ narrowed: type !== 'all' || reference.trim() !== '' }));
 
-const { data: result, status, error, refresh } = useLiveList(
-  'inventory.movement.list',
-  () => ({
-    ...(typeFilter.value !== 'all' ? { movement_type: typeFilter.value } : {}),
-    ...(referenceFilter.value.trim() ? { reference: referenceFilter.value.trim() } : {}),
-    ...table.params.value,
-  }),
-  table.windows,
-);
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = () => ({
+  ...(typeFilter.value !== 'all' ? { movement_type: typeFilter.value } : {}),
+  ...(referenceFilter.value.trim() ? { reference: referenceFilter.value.trim() } : {}),
+  ...table.params.value,
+});
+const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', listParams, table.windows);
 table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -73,7 +71,14 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
   },
   { key: 'product_name', label: t('inventory.movements.columns.name'), priority: 2 },
   { key: 'sku', label: t('inventory.movements.columns.sku'), priority: 8, minWidth: '4.5rem' },
-  { key: 'movement_type', label: t('inventory.movements.columns.type'), sortable: true, priority: 4, cell: 'type' },
+  {
+    key: 'movement_type',
+    label: t('inventory.movements.columns.type'),
+    sortable: true,
+    priority: 4,
+    cell: 'type',
+    exportOptions: TYPES.map((value) => ({ value, label: typeLabel(value) })),
+  },
   {
     key: 'qty',
     label: t('inventory.movements.columns.qty'),
@@ -125,6 +130,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       v-else
       v-model:search="table.search.value"
       testid="inventory-movements"
+      :list-query="{ operation: 'inventory.movement.list', params: listParams() }"
       fill
       server-side
       searchable

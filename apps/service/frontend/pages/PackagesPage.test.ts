@@ -108,6 +108,16 @@ describe('PackagesPage', () => {
     expect(s.wrapper.findComponent(GrantsSheet).props()).toMatchObject({ open: true, pkg: pkg({ status: 'deleted' }) });
   });
 
+  it('hands its table the query of the list: its filters, search and order, never the page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('filtersChange', { status: 'archived', name: 'bono' });
+    s.table().vm.$emit('sortChange', { sort: 'fixed_price', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' corte ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { status: 'archived', name: 'bono', search: 'corte', sort: '-fixed_price' } });
+  });
+
   it('a row offers Edit, Movements, Sold vouchers and Delete, and each opens its own', async () => {
     const s = await setup();
     await s.show(page(ROWS));

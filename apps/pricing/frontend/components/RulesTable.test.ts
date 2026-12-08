@@ -10,7 +10,7 @@ import type { Component } from 'vue';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, rule } from '../__tests__/fixtures';
 import { click, EMPLOYEE, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
-import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
+import { itDownloadsTheStatusInWords, itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
 import RuleFormModal from './RuleFormModal.vue';
 import RulesTable from './RulesTable.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -81,6 +81,25 @@ describe('RulesTable', () => {
   });
 
   itStartsOnTheActiveOnes(setup, OP, 'rule');
+
+  it('hands its table the query of the list: its filters, search and order, never the page', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { rule_type: 'percent', applies_to: 'all', status: 'inactive' });
+    s.table().vm.$emit('sortChange', { sort: 'priority', dir: 'asc' });
+    s.table().vm.$emit('update:search', ' ten ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { rule_type: 'percent', applies_to: 'all', status: 'inactive', search: 'ten', sort: 'priority', dir: 'asc' },
+    });
+  });
+
+  itDownloadsTheStatusInWords(setup);
+
+  it('is titled «Discount rules»: what its download and a report opened from it are called', async () => {
+    const s = await setup();
+    expect(s.prop('title')).toBe('Discount rules');
+  });
 
   it('with only the default filter, an empty answer is «No discount rules.», not a search without results', async () => {
     const s = await setup();

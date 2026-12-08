@@ -239,6 +239,38 @@ describe('MovementsPage', () => {
   });
 });
 
+describe('MovementsPage: the query of the list and its download', () => {
+  it('is the movements with the search, the filters and the order the list has set, never its page', async () => {
+    const s = await setup();
+    await s.show(page(LEDGER.rows, 120));
+    await s.testid('inventory-movements-page-next').trigger('click');
+    await s.pick('inventory-movements-type-filter', 'count');
+    await s.pick('inventory-movements-reference-filter', ' ALB ', 'ionInput');
+    s.table().vm.$emit('sortChange', { sort: 'qty', dir: 'asc' });
+    s.table().vm.$emit('update:search', ' caf ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'inventory.movement.list',
+      params: { movement_type: 'count', reference: 'ALB', search: 'caf', sort: 'qty' },
+    });
+  });
+
+  it('a download writes each type in the words of the screen, never its code', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(LEDGER);
+    const type = s.prop<Array<{ key: string; exportOptions?: unknown }>>('columns').find((c) => c.key === 'movement_type');
+    expect(type?.exportOptions).toEqual([
+      { value: 'initial', label: 'Inicial' },
+      { value: 'reception', label: 'Recepción' },
+      { value: 'sale', label: 'Venta' },
+      { value: 'void', label: 'Anulación' },
+      { value: 'count', label: 'Recuento' },
+      { value: 'write_off', label: 'Baja' },
+      { value: 'refund', label: 'Devolución' },
+    ]);
+  });
+});
+
 describe('MovementsPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();

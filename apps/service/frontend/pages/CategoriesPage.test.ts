@@ -81,6 +81,15 @@ describe('CategoriesPage', () => {
     expect(s.list()).toEqual([{ search: 'ha', sort: '-service_count', limit: 50, offset: 0 }]);
   });
 
+  it('hands its table the query of the list: its search and order, never the page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('sortChange', { sort: 'service_count', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' ha ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { search: 'ha', sort: '-service_count' } });
+  });
+
   it('«New category» and a row open the form', async () => {
     const s = await setup();
     await s.show(page(ROWS));

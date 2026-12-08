@@ -221,6 +221,20 @@ describe('CategoriesPage: the filters (Key, Name, Description, Origin)', () => {
   });
 });
 
+describe('CategoriesPage: the query of the list', () => {
+  it('is the categories with the filters, the search and the order the list has set, never its page', async () => {
+    const s = await setup();
+    await s.filter({ key: 'food', is_system: 'false' });
+    s.table().vm.$emit('sortChange', { sort: 'display_name', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' rest ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { key: 'food', is_system: false, search: 'rest', sort: 'display_name', dir: 'desc' },
+    });
+  });
+});
+
 describe('CategoriesPage: a filter the server refuses (422)', () => {
   it('goes under its filter; the table keeps its rows and is not replaced by an error', async () => {
     const s = await setup();

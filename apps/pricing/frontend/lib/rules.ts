@@ -54,3 +54,14 @@ export function taxBasisLabel(value: boolean | null, t: Translate): string {
   if (value === null) return t('pricing.taxBasis.business');
   return t(value ? 'pricing.taxBasis.included' : 'pricing.taxBasis.excluded');
 }
+
+/** What a download writes in a Status column: the rows carry `is_active`, written in the column's words. */
+export function activeInWords(t: Translate): { exportKey: string; exportOptions: Array<{ value: string; label: string }> } {
+  return {
+    exportKey: 'is_active',
+    exportOptions: [
+      { value: 'true', label: t('pricing.state.active') },
+      { value: 'false', label: t('pricing.state.inactive') },
+    ],
+  };
+}

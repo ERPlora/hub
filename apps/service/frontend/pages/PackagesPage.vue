@@ -61,7 +61,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('service.package.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+const { data: result, status, error, refresh } = useLiveList('service.package.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -191,6 +193,7 @@ function onRowClick(row: PackageOut): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="service-packages"
+      :list-query="{ operation: 'service.package.list', params: listParams }"
       fill
       server-side
       searchable

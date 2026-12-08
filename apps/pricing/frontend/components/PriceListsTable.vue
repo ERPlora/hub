@@ -24,7 +24,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney, validityLabel } from '../lib/format';
-import { groupName, taxBasisLabel } from '../lib/rules';
+import { activeInWords, groupName, taxBasisLabel } from '../lib/rules';
 import type { Status } from '../operations/fields';
 import type { PriceListListIn, PriceListOut, TaxBasis } from '../operations/price_lists';
 import ListConfirm, { type ListAction } from './ListConfirm.vue';
@@ -65,11 +65,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'pricing.price_list.list',
-  () => ({ ...query.value, ...table.query.value }) as PriceListListIn,
-  () => table.windows.value,
-);
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+const { data: result, status, error, refresh } = useLiveList('pricing.price_list.list', () => listParams.value as PriceListListIn, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -103,6 +101,7 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
     sortable: true,
     priority: 5,
     format: (_, row) => taxBasisLabel(row.tax_included, t),
+    exportOptions: [true, false].map((value) => ({ value: String(value), label: taxBasisLabel(value, t) })),
     filter: { type: 'select', key: 'tax_basis', options: BASES.map((value) => ({ value, label: t(`pricing.taxBasis.${value}`) })) },
   },
   {
@@ -119,6 +118,7 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
     priority: 3,
     format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
+    ...activeInWords(t),
   },
 ]);
 
@@ -218,6 +218,8 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="pricing-lists"
+      :title="$t('pricing.lists.heading')"
+      :list-query="{ operation: 'pricing.price_list.list', params: listParams }"
       server-side
       searchable
       :filters="filters"

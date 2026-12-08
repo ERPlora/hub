@@ -211,6 +211,26 @@ describe('GroupsPage', () => {
   });
 });
 
+describe('GroupsPage: the query of the list and its download', () => {
+  it('is the groups with the search, the filters and the order the list has set, never its page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS, 120));
+    await s.find('modifier-groups-page-next').trigger('click');
+    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' sau ');
+    s.table().vm.$emit('filtersChange', { name: 'sa', required: 'false' });
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { name: 'sa', required: false, search: 'sau', sort: '-name' } });
+  });
+
+  it('a download writes the Choice as required or optional, the words of its filter', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const choice = s.prop<Array<{ key: string; exportKey?: string }>>('columns').find((c) => c.key === 'min_choices');
+    expect(choice?.exportKey).toBe('is_required');
+  });
+});
+
 describe('GroupsPage: a narrower list', () => {
   afterEach(() => vi.restoreAllMocks());
 

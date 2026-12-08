@@ -24,7 +24,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney, validityLabel } from '../lib/format';
-import { appliesToLabel, ruleValueLabel } from '../lib/rules';
+import { activeInWords, appliesToLabel, ruleValueLabel } from '../lib/rules';
 import type { RuleType, Status } from '../operations/fields';
 import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
@@ -63,11 +63,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'pricing.rule.list',
-  () => ({ ...query.value, ...table.query.value }) as RuleListIn,
-  () => table.windows.value,
-);
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+const { data: result, status, error, refresh } = useLiveList('pricing.rule.list', () => listParams.value as RuleListIn, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -104,6 +102,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     priority: 3,
     format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
+    ...activeInWords(t),
   },
 ]);
 
@@ -201,6 +200,8 @@ async function onAction({ actionId, row }: { actionId: string; row: RuleOut }): 
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="pricing-rules"
+      :title="$t('pricing.rules.heading')"
+      :list-query="{ operation: 'pricing.rule.list', params: listParams }"
       server-side
       searchable
       :filters="filters"

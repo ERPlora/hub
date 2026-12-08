@@ -154,6 +154,18 @@ describe('ServicesPage', () => {
     expect(s.prop('rowClickable')).toBe(false);
   });
 
+  it('hands its table the query of the list: its filters, search and order, never the page', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { pricing_type: 'from', price_from: '10', duration_minutes_to: '60', status: 'archived' });
+    s.table().vm.$emit('sortChange', { sort: 'price', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' cut ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({
+      operation: OP,
+      params: { pricing_type: 'from', status: 'archived', price_min: 1000, duration_max: 60, search: 'cut', sort: '-price' },
+    });
+  });
+
   it('wears its icons: the briefcase on its empty list, «Archive» its archive box', async () => {
     const s = await setup();
     await s.show(page(ROWS));

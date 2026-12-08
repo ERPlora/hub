@@ -58,12 +58,14 @@ function setStatus(event: CustomEvent<{ value?: unknown }>): void {
   ruleStatus.value = STATUSES.includes(value as RuleStatusFilter) ? (value as RuleStatusFilter) : 'active';
 }
 
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = computed(() => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }));
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLiveList('tax.rule.list', () => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }) as RuleListIn, () => table.windows.value);
+} = useLiveList('tax.rule.list', () => listParams.value as RuleListIn, () => table.windows.value);
 table.followResult(result);
 
 /** The countries the business has rules for (a filter only narrows what is there): the server's. */
@@ -102,6 +104,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     label: t('tax.rules.columns.category'),
     sortable: true,
     format: (_, row) => ruleName(row),
+    exportKey: 'tax_category_name',
     filter: { type: 'lookup', load: findCategories },
   },
   {
@@ -254,6 +257,7 @@ function create(): void {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-rules"
+      :list-query="{ operation: 'tax.rule.list', params: listParams }"
       fill
       server-side
       searchable

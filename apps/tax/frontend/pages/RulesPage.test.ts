@@ -293,6 +293,24 @@ describe('RulesPage: the filters (TAX-F03; the jurisdiction, TAX-F11)', () => {
   });
 });
 
+describe('RulesPage: the query of the list and its download', () => {
+  it('is the rules with the Status, the filters, the search and the order the list has set, never its page', async () => {
+    const s = await setup();
+    await s.status('inactive');
+    await s.filter({ tax_type: 'vat' });
+    s.table().vm.$emit('sortChange', { sort: 'rate_pct', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' iva ');
+    await flush();
+    expect(s.prop('listQuery')).toEqual({ operation: OP, params: { tax_type: 'vat', status: 'inactive', search: 'iva', sort: 'rate_pct', dir: 'desc' } });
+  });
+
+  it('a download writes the Category by its name, as the column, never its key', async () => {
+    const s = await setup();
+    const category = s.prop<Array<{ key: string; exportKey?: string }>>('columns').find((c) => c.key === 'tax_category_key');
+    expect(category?.exportKey).toBe('tax_category_name');
+  });
+});
+
 describe('RulesPage: the row actions (TAX-F07, F08)', () => {
   it('an active rule offers «Set end date» and «Deactivate»; a deactivated one only «Restore»', async () => {
     const s = await setup();

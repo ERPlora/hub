@@ -36,12 +36,14 @@ function filterParams(values: DataTableFilters): Partial<CategoryListIn> {
   return { ...text, ...(origin ? { is_system: origin === 'true' } : {}) };
 }
 
+/** The search, filters and sort of every window of the list; its download and «Analyze» read them too. */
+const listParams = computed(() => ({ ...filterParams(filters.value), ...table.query.value }));
 const {
   data: result,
   status,
   error,
   refresh,
-} = useLiveList('tax.category.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as CategoryListIn, () => table.windows.value);
+} = useLiveList('tax.category.list', () => listParams.value as CategoryListIn, () => table.windows.value);
 table.followResult(result);
 
 const blocked = computed(() => blockingError(error.value));
@@ -118,6 +120,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-categories"
+      :list-query="{ operation: 'tax.category.list', params: listParams }"
       fill
       server-side
       searchable
