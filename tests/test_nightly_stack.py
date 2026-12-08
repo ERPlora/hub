@@ -63,7 +63,7 @@ def test_the_servers_run_as_the_e2e_readme_says_and_are_waited_for(red):
     assert red.calls(
         f"runserver saas 127.0.0.1:9771 DB_NAME=saas_e2e_9771 VITE_DEV_PORT=9776 SAAS_URL="
         f" HUB_INTERNAL_URL=http://localhost:9770 EMAIL_FILE_PATH={red.nightly}/saas/.mail-9771"
-        " ASSISTANT_SERVICE_PROVIDER=e2e-local E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h"
+        " E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h"
         " HUB_CALLBACK_TEMPLATE=http://{slug}.localhost:9770/auth/callback"
         " HUB_ADMIN_CALLBACK_URL=http://hubs.localhost:9770/auth/callback HTTPS_PROXY=http://127.0.0.1:9779"
         " OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1") == 1
