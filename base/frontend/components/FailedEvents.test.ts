@@ -78,6 +78,7 @@ describe('FailedEvents', () => {
     m.table().vm.$emit('pageChange', 2);
     await flush();
     expect(m.client.stream.subscriptions(OP).map((sub) => sub.params)).toEqual([{ limit: 50, offset: 100 }]);
+    expect(m.prop('listQuery'), '«Download» and «Analyze» read them all, never the page').toEqual({ operation: OP, params: {} });
   });
 
   it('on a phone the rows grow at the end of the scroll, never past the 100 the server gives at once', async () => {
