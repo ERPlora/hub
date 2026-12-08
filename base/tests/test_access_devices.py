@@ -147,6 +147,12 @@ class TestTheDevicesOfTheHub:
         detail = get(client, f"/devices/detail?id={after['id']}").json()
         assert (before["last_user"], after["last_user"], detail["last_user"]) == ("marta.qa", "Marta Gil QA", "Marta Gil QA")
 
+    def test_a_name_kept_for_someone_the_business_no_longer_has_never_shows_their_address(self, client, owner, hub_a):
+        with use_hub(hub_a):
+            a_device(client, last_username="saas:77", last_user_label="gone.qa@example.com")
+        [row] = get(client, "/devices").json()["devices"]
+        assert row["last_user"] == "gone.qa"
+
     def test_the_one_in_hand_is_never_unused_however_old(self, client, owner, hub_a):
         with use_hub(hub_a):
             here = a_device(client, last_entry_at=timezone.now() - dt.timedelta(days=40))
