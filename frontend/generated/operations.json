@@ -3523,6 +3523,10 @@
     "method": "post",
     "path": "/api/support/report"
   },
+  "base.list.export": {
+    "method": "get",
+    "path": "/api/lists/export"
+  },
   "base.saas_pass.create": {
     "method": "post",
     "path": "/api/saas-pass"

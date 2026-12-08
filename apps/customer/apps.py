@@ -32,6 +32,8 @@ class CustomerConfig(LiveAppConfig):
         "keep their tax copy."
     )
     verticals = ["hair_salon", "invoicing", "restaurant"]
+    # The CSV of the customers is the one their import reads back (base.list.export).
+    list_exports = {"customer.customer.list": {"csv": "customer.customer.export"}}
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms): a customer assigned to a check, as
     # the till's button says it («Asignar cliente», «Assign customer»), or a check put in their name is what

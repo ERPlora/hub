@@ -54,6 +54,14 @@ def test_run_block_leaves_room_for_the_block_being_changed_within_the_turns_limi
     assert len(description) + assistant.ROOM_FOR_THE_PAGE <= limit
 
 
+def test_a_notebook_opened_with_another_list_offers_it_by_the_name_its_list_gave_beside_reports_own_sources():
+    report = Report.objects.create(sources=[{"key": "inventory.category.list", "params": {}, "name": "Categories"}])
+    offered = keys(tools(report=report)["run_block"])
+    assert list(offered)[-1] == "inventory.category.list"
+    assert offered["inventory.category.list"].startswith("Categories; it has no dates of the period.")
+    assert "inventory.category.list" not in keys(tools()["run_block"])
+
+
 def test_every_request_of_the_notebook_is_a_block_never_an_answer_in_words_or_from_another_tool():
     description = tools()["run_block"]["description"]
     assert "Every request" in description and "even when another of your tools could answer it" in description

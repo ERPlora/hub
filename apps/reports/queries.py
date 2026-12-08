@@ -34,6 +34,7 @@ from apps.reports.schemas import (
     ToolListIn,
     ToolListOut,
 )
+from base import list_files
 from base import operations as platform
 from base.models import HubUser
 from base.ordering import list_order_for
@@ -181,7 +182,7 @@ def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
     content = csv_file.block_csv(block, ctx.language)
     if content is None:
         raise NotFound(NO_TABLE)
-    return _download(exporting.file_name(block["request"], "csv"), csv_file.CONTENT_TYPE, content)
+    return _download(list_files.file_name(block["request"], "csv"), csv_file.CONTENT_TYPE, content)
 
 
 @operation(
@@ -253,25 +254,34 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
         "report_id": block.report_id,
         "position": block.position,
         "request": block.request,
-        "sources": sources_out(block.sources),
+        "sources": sources_out(block.sources, block.report.sources),
         "chart": block.chart,
         "pinned": block.pinned,
         "result": _result(block) if block.calculated_at and block.calculated_by_id == (me.pk if me else None) else None,
     }
 
 
-def sources_out(items: list[dict]) -> list[dict[str, Any]]:
+def sources_out(items: list[dict], starting: list[dict] | None = None) -> list[dict[str, Any]]:
     """Each source kept as ``{key, params}`` (and ``shown``, the data a notebook was opened with), with its name in the
-    reader's language."""
+    reader's language: a list that is not one of Reports' own by the name ``starting`` (the data its notebook was
+    opened with) gave it."""
+    named = items if starting is None else starting
     return [
-        {"key": item["key"], "label": _name(item["key"]), "params": item.get("params") or {}, "shown": item.get("shown") or []}
+        {
+            "key": item["key"],
+            "label": _name(item["key"], named),
+            "params": item.get("params") or {},
+            "shown": item.get("shown") or [],
+        }
         for item in items
     ]
 
 
-def _name(key: str) -> str:
-    source = sources.SOURCES.get(key)
-    return gettext(source.name) if source else key
+def _name(key: str, starting: list[dict]) -> str:
+    try:
+        return gettext(sources.source_of(key, starting).name)
+    except LookupError:
+        return key
 
 
 def _result(block: Block) -> dict[str, Any]:
@@ -313,7 +323,7 @@ def _seen(ctx: OperationContext, report_id: UUID) -> exporting.Seen:
 def _file(seen: exporting.Seen, extension: str, content_type: str, content: bytes) -> dict[str, str]:
     """A report's file, named by the report in the language of whoever exports it."""
     with translation.override(seen.language):
-        name = exporting.file_name(exporting.name(seen.report), extension)
+        name = list_files.file_name(exporting.name(seen.report), extension)
     return _download(name, content_type, content)
 
 

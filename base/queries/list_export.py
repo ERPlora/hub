@@ -1,0 +1,200 @@
+"""The download of a list (``base.list.export``, BASE-F138): any list of an app, asked with the filters, the search and
+the order its table has set, read whole as the person downloading it may read it (``base.list_reading``) and written
+to an Excel, a PDF or a CSV with the table's columns and headers (``base.list_files``). Its pages are read in the one
+transaction of this read, in the list's own order, each row once.
+
+A format an app writes itself (``LiveAppConfig.list_exports``: the Excel of Invoices for the accountant, a CSV its own
+import reads back) comes from that export, for whoever may run it."""
+
+import base64
+import datetime as dt
+import json
+import uuid
+from typing import Any
+
+from babel.numbers import format_decimal
+from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import InvalidPayload, PermissionDenied
+from live.meta import all_live_app_configs
+from live.operations import INTERNAL, Operation, operation, registry
+
+from base import list_files, list_reading
+from base import operations as platform
+from base.assistant.cards import moment
+from base.business import babel_locale, business_zone
+from base.exports import BOM
+from base.list_files import Money, Table
+from base.schemas.list_export import ListColumnIn, ListExportIn, ListExportOut
+
+#: The attribute of a module's ``LiveAppConfig`` naming the formats of its lists it writes itself: list → format →
+#: its own export, a read that takes the list's filters.
+LIST_EXPORTS_ATTRIBUTE = "list_exports"
+#: The most rows each format takes: a PDF of more is no longer a document anyone reads.
+MOST = {"xlsx": 50_000, "csv": 50_000, "pdf": 2_000}
+WRITERS = {"xlsx": list_files.excel_file, "pdf": list_files.pdf_file, "csv": list_files.csv_file}
+CONTENT_TYPES = {
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "pdf": "application/pdf",
+    "csv": "text/csv",
+}
+
+NOT_A_LIST = _("This is not a list that can be downloaded.")
+UNTITLED = _("List")
+NO_COLUMNS = _("None of the table's columns is in this list.")
+TOO_LONG = _("This list has more than %(most)s rows, the most a download takes: filter it more.")
+TOO_LONG_PDF = _("This list has more than %(most)s rows, the most a PDF takes: filter it more or download it in Excel.")
+DOWNLOADED = _("Downloaded on %(moment)s")
+SEARCHED = _("Search: «%(text)s»")
+
+
+@operation(
+    "base.list.export",
+    kind="query",
+    permission=None,  # The list's own read asks for its permission.
+    input=ListExportIn,
+    output=ListExportOut,
+    ai=INTERNAL,
+)
+def list_export(ctx: OperationContext, data: ListExportIn) -> dict:
+    """The list ``data`` names, whole, as a file of its format."""
+    op = list_reading.list_operation(data.operation)
+    if op is None:
+        # Never which reads exist: what is no list is refused as one the person may not download.
+        raise PermissionDenied(gettext(NOT_A_LIST), code="base.list_unknown")
+    columns = _visible(ctx, op, data.asked_columns)
+    own = _own_file(ctx, data)
+    if own is not None:
+        return own
+    cells = _Cells(ctx, op, columns)
+    try:
+        pages = list_reading.pages(ctx, op.name, data.asked_params, most=MOST[data.format])
+        rows = [cells.of(row) for page in pages for row in page]
+    except list_reading.TooManyRows:
+        raise InvalidPayload(_too_long(data.format, ctx.language), code="base.list_too_long") from None
+    now = timezone.localtime(timezone.now(), business_zone())
+    title = data.title.strip() or gettext(UNTITLED)
+    table = Table(title, _heading(data, now, ctx.language), [column.label for column in columns], rows, ctx.language)
+    return {
+        "filename": list_files.file_name(f"{title}-{now.date().isoformat()}", data.format),
+        "content_type": CONTENT_TYPES[data.format],
+        "rows": len(rows),
+        "content_base64": base64.b64encode(WRITERS[data.format](table)).decode(),
+    }
+
+
+def own_exports() -> dict[tuple[str, str], str]:
+    """Each format of a list its app writes itself, ``(list, format)``, with that app's export."""
+    return {
+        (listed, file_format): own
+        for config in all_live_app_configs()
+        for listed, formats in getattr(config, LIST_EXPORTS_ATTRIBUTE, {}).items()
+        for file_format, own in formats.items()
+    }
+
+
+def _own_file(ctx: OperationContext, data: ListExportIn) -> dict | None:
+    """The file of the list's own export of its format, with the filters it takes; ``None`` without one, or when
+    ``ctx``'s person may read the list but not run its export."""
+    own = registry.get(own_exports().get((data.operation, data.format), ""))
+    if own is None or not ctx.has(own.permission):
+        return None
+    taken = {key: value for key, value in data.asked_params.items() if key in own.input.model_fields}
+    answer = platform.call(ctx, own.name, {key: value for key, value in taken.items() if key not in list_reading.PAGING})
+    counted = next((getattr(answer, name) for name in ("rows", "invoices") if hasattr(answer, name)), None)
+    return {
+        "filename": answer.filename,
+        "content_type": answer.content_type,
+        "rows": counted,
+        "content_base64": _base64_of(answer),
+    }
+
+
+def _base64_of(answer) -> str:
+    """An export's file in base64: as it comes, or its CSV's text with the mark Excel needs."""
+    if hasattr(answer, "content_base64"):
+        return answer.content_base64
+    text = getattr(answer, "csv", None) or getattr(answer, "content", "")
+    return base64.b64encode((text if text.startswith(BOM) else BOM + text).encode()).decode()
+
+
+def _visible(ctx: OperationContext, op: Operation, asked: list[ListColumnIn]) -> list[ListColumnIn]:
+    """The table's columns that are fields of the list's rows ``ctx``'s person sees: a file never carries what its
+    screen would give empty."""
+    seen = set(list_reading.columns(ctx, op))
+    columns = [column for column in asked if column.key.split(".", 1)[0] in seen]
+    if not columns:
+        raise InvalidPayload(gettext(NO_COLUMNS), code="base.list_no_columns", fields={"columns": gettext(NO_COLUMNS)})
+    return columns
+
+
+def _too_long(file_format: str, language: str) -> str:
+    most = format_decimal(MOST[file_format], locale=babel_locale(language))
+    return gettext(TOO_LONG_PDF if file_format == "pdf" else TOO_LONG) % {"most": most}
+
+
+def _heading(data: ListExportIn, now: dt.datetime, language: str) -> list[str]:
+    """What a PDF says under its title: when it was downloaded, each filter as the list shows it, and its search."""
+    lines = [gettext(DOWNLOADED) % {"moment": moment(now.replace(tzinfo=None).isoformat(), "date-time", language)}]
+    lines += data.shown
+    search = data.asked_params.get("search")
+    if isinstance(search, str) and search.strip():
+        lines.append(gettext(SEARCHED) % {"text": search.strip()})
+    return lines
+
+
+class _Cells:
+    """A row of the list as the cells of the table's columns: an amount in its currency, a moment on the business's
+    clock, a value of a closed list in the table's words."""
+
+    def __init__(self, ctx: OperationContext, op: Operation, columns: list[ListColumnIn]) -> None:
+        self.columns = columns
+        self.money = list_reading.money_columns(op)
+        self.currency = platform.business_currency(ctx.scope)
+        self.zone = business_zone()
+
+    def of(self, row) -> list[list_files.Cell]:
+        values = row.model_dump()
+        currency = values.get("currency") or self.currency
+        return [self._cell(values, column, currency) for column in self.columns]
+
+    def _cell(self, values: dict, column: ListColumnIn, currency: str) -> list_files.Cell:
+        value = _reached(values, column.key)
+        if value is None:
+            return None
+        said = column.options.get(_option_key(value))
+        if said is not None:
+            return said
+        if column.key in self.money and isinstance(value, int) and not isinstance(value, bool):
+            return Money(value, currency)
+        return self._plain(value)
+
+    def _plain(self, value: Any) -> list_files.Cell:
+        if isinstance(value, dt.datetime) and timezone.is_aware(value):
+            return timezone.localtime(value, self.zone).replace(tzinfo=None)
+        if isinstance(value, uuid.UUID):
+            return str(value)
+        if isinstance(value, list) and all(isinstance(item, str | int | float) for item in value):
+            return ", ".join(str(item) for item in value)
+        if isinstance(value, list | dict):
+            return json.dumps(value, ensure_ascii=False, default=str)
+        return value
+
+
+def _reached(values: dict, key: str) -> Any:
+    """The value at ``key`` of a row, through the fields inside it for a dotted path; ``None`` where there is none."""
+    value: Any = values
+    for part in key.split("."):
+        if not isinstance(value, dict):
+            return None
+        value = value.get(part)
+    return value
+
+
+def _option_key(value: Any) -> str:
+    """A value as the table names its options: ``true``/``false`` for a yes or no, else its text."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
