@@ -26,6 +26,7 @@ import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
 const PAGE_MAX = 100;
+const LIST_PATH = '/expense/expenses';
 const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
 const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
@@ -78,7 +79,13 @@ const input = computed(() => ({
 const { data: result, status: liveStatus, error, refresh } = useLive('expense.expense.list', input);
 const liveRows = computed(() => result.value?.rows ?? []);
 const open = (id: string) => router.push(`/expense/expenses/${id}`);
-const uploads = useExpenseUploads(liveRows, open);
+
+/** Opens the review of a file uploaded alone; an upload can outlast the list, and whoever left it stays where they went. */
+function review(id: string): void {
+  if (router.currentRoute.value.path === LIST_PATH) void open(id);
+}
+
+const uploads = useExpenseUploads(liveRows, { open, review });
 const rows = computed(() => [...uploads.rows.value, ...liveRows.value]);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 const filtered = computed(() => Boolean(query('search').trim() || FILTER_KEYS.some((key) => query(key))));
@@ -132,7 +139,7 @@ const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? 
 async function changeQuery(values: Record<string, string>, replaced = ['search', ...FILTER_KEYS]): Promise<void> {
   const queryNext = { ...route.query };
   for (const key of replaced) delete queryNext[key];
-  await router.replace({ path: '/expense/expenses', query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
+  await router.replace({ path: LIST_PATH, query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
 }
 
 function selectPeriod(selection: ExpensePeriodSelection | null): void {

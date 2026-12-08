@@ -14,8 +14,7 @@ Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar
 
 ## Recorrido
 
-1. EXPENSE-F01, EXPENSE-F02 — una tanda con documentos de varios proveedores, y un documento suelto cuya revisión
-   se abre mientras se lee.
+1. EXPENSE-F01, EXPENSE-F02 — una tanda de varios proveedores y un documento suelto que abre su revisión al subirlo.
 2. EXPENSE-F03, EXPENSE-F16 — las lecturas terminan con datos propuestos o con un motivo recuperable.
 3. EXPENSE-F10 — en el Panel la persona distingue la cola, lo que no tiene datos de factura y lo que falta pagar.
 4. EXPENSE-F04, EXPENSE-F06 — la tanda queda revisada, incluido un documento completado a mano.

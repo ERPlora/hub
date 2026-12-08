@@ -12,10 +12,16 @@ export interface UploadFailure {
   message: string;
 }
 
+/** `open` follows the notice of a file already uploaded; `review` opens the expense of a file uploaded alone. */
+export interface UploadLinks {
+  open: (id: string) => void;
+  review: (id: string) => void;
+}
+
 interface UploadState {
   command: UseCommand<'expense.expense.upload'>;
   source: Ref<readonly ExpenseRow[]>;
-  open: (id: string) => void;
+  links: UploadLinks;
   t: (key: string) => string;
   drafts: Ref<ExpenseRow[]>;
   failures: Ref<UploadFailure[]>;
@@ -24,6 +30,13 @@ interface UploadState {
   finished: Ref<string[]>;
   total: Ref<number>;
   queue: Promise<void>;
+}
+
+/** One file on its way: its provisional row, and whether it was uploaded alone. */
+interface UploadJob {
+  file: File;
+  temporary: string;
+  alone: boolean;
 }
 
 function provisional(file: File): ExpenseRow {
@@ -58,24 +71,27 @@ function syncBatch(state: UploadState, rows: readonly ExpenseRow[]): void {
   }
 }
 
-function existing(state: UploadState, id: string, temporary: string): void {
-  removeDraft(state, temporary);
+function existing(state: UploadState, id: string, job: UploadJob): void {
+  removeDraft(state, job.temporary);
   state.total.value = Math.max(0, state.total.value - 1);
+  if (job.alone) state.links.review(id);
   toast({
     message: state.t('expense.upload.existing'),
     tone: 'warning',
-    action: { label: state.t('expense.upload.openExisting'), run: () => state.open(id) },
+    action: job.alone ? undefined : { label: state.t('expense.upload.openExisting'), run: () => state.links.open(id) },
   });
 }
 
-async function sendFile(state: UploadState, file: File, temporary: string): Promise<void> {
+async function sendFile(state: UploadState, job: UploadJob): Promise<void> {
+  const { file, temporary } = job;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const answer = await state.command.run({ name: file.name, content_base64: bytesToBase64(bytes) });
-    if (answer.existing) return existing(state, answer.expense.id, temporary);
+    if (answer.existing) return existing(state, answer.expense.id, job);
     state.actual.set(temporary, answer.expense.id);
     state.tracked.value.push(answer.expense.id);
     syncBatch(state, state.source.value);
+    if (job.alone) state.links.review(answer.expense.id);
   } catch (error) {
     removeDraft(state, temporary);
     state.total.value = Math.max(0, state.total.value - 1);
@@ -86,19 +102,20 @@ async function sendFile(state: UploadState, file: File, temporary: string): Prom
 async function addFiles(state: UploadState, files: File[]): Promise<void> {
   if (!files.length) return;
   state.total.value += files.length;
+  const alone = files.length === 1;
   for (const file of files) {
     const row = provisional(file);
     state.drafts.value.push(row);
     // One upload at a time, also across drops, so a batch never trips the server's request limit.
-    state.queue = state.queue.then(() => sendFile(state, file, row.id));
+    state.queue = state.queue.then(() => sendFile(state, { file, temporary: row.id, alone }));
   }
   await state.queue;
 }
 
-export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, open: (id: string) => void) {
+export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, links: UploadLinks) {
   const { t } = useBaseI18n();
   const state: UploadState = {
-    command: useCommand('expense.expense.upload'), source, open, t, drafts: ref([]), failures: ref([]),
+    command: useCommand('expense.expense.upload'), source, links, t, drafts: ref([]), failures: ref([]),
     actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0), queue: Promise.resolve(),
   };
   const progress = computed(() => {

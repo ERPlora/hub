@@ -38,9 +38,18 @@ describe('ExpenseList, files dropped on its table', () => {
     s.table().vm.$emit('filesDrop', files);
     await flush();
     await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses');
     expect(s.router.currentRoute.value.query).toEqual({ period: 'all' });
     const uploads = s.sent().filter((call) => call.path === UPLOAD).map((call) => (call.body as { name: string }).name);
     expect(uploads).toEqual(['bill.pdf', 'ticket.pdf']);
+  });
+
+  it('opens the review of a single file dropped, once it is kept', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filesDrop', [new File(['%PDF-1.4'], 'bill.pdf', { type: 'application/pdf' })]);
+    await flush();
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe(`/expense/expenses/${expenseDetail().id}`);
   });
 
   it('does not let a person who may not upload drop anything', async () => {
