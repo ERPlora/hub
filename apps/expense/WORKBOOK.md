@@ -74,9 +74,9 @@ Trimestre, Semestre, Año o «Todas las fechas», con flechas al periodo anterio
 mes en curso. Buscador por proveedor, NIF o número y filtros de
 estado, tipo (factura o tique), categoría, pago, proveedor y «Sin datos de factura». Botones de icono para **subir** (elegir
 uno o varios PDF o imágenes) y para **hacer una foto**. En el ordenador, los ficheros también se arrastran
-y se sueltan en cualquier punto de la pantalla: mientras se arrastran, toda ella se resalta con un borde, un
-icono y «Suelta aquí tus facturas y tiques». Sin gastos, la lista invita a soltarlos o a usar el botón de
-subir. Un gasto que puede ser un duplicado lleva la marca «Posible
+y se sueltan en cualquier punto de la tabla (su barra, la cabecera, las filas o la lista vacía): mientras se
+arrastran, toda la tabla se resalta con un borde, un icono y «Suelta aquí tus facturas y tiques». Sin gastos,
+la lista invita a soltarlos o a usar el botón de subir. Un gasto que puede ser un duplicado lleva la marca «Posible
 duplicado», y uno cuya lectura no encontró ningún dato de una factura, «Sin datos de factura». Tocar una
 fila abre la revisión.
 
@@ -149,9 +149,9 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Gastos
 Pasos:
-1. En **Gastos**, suelta uno o varios PDF o imágenes en cualquier punto de la pantalla (sobre las filas,
-   la lista vacía o el hueco de debajo), o pulsa el botón de subir y elígelos. Soltarlos en el menú de la
-   app no sube nada ni deja que el navegador los abra.
+1. En **Gastos**, suelta uno o varios PDF o imágenes en cualquier punto de la tabla (sobre las filas, la
+   cabecera o la lista vacía), o pulsa el botón de subir y elígelos. Soltarlos fuera de la tabla no sube
+   nada ni deja que el navegador los abra.
 2. La lista pasa a «Todas las fechas», sin búsqueda ni filtros, porque un documento aún sin leer no tiene
    fecha, y cada fichero aparece al momento arriba como un gasto «Leyendo».
 3. La lectura sigue aparte (EXPENSE-F03): la persona puede seguir trabajando o subir más.

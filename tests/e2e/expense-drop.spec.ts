@@ -1,6 +1,6 @@
-// EXPENSE-F01 by dragging: invoices dragged from the computer and dropped anywhere on the list of Expenses, with rows,
-// empty and below the table, one or two at a time; the whole page shows it takes them while they are dragged, and a
-// drop on the app's menu beside it is not left for Chrome to open.
+// EXPENSE-F01 by dragging: invoices dragged from the computer and dropped anywhere on the table of Expenses, with rows,
+// empty and on its header, one or two at a time; the whole table shows it takes them while they are dragged, and a
+// drop beside the table or on the app's menu is not left for Chrome to open.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -57,7 +57,7 @@ function uploaded(page: Page, count: number): Promise<void> {
   });
 }
 
-const zone = (page: Page) => page.getByTestId('expense-drop-zone');
+const zone = (page: Page) => shown(page).getByTestId('expense-table-file-drop');
 const table = (page: Page) => shown(page).locator('.data-table');
 const row = (page: Page, name: string) => shown(page).getByTestId('expense-table-row').filter({ hasText: name }).first();
 
@@ -66,16 +66,16 @@ async function snap(page: Page, name: string): Promise<void> {
   await capture(page, name);
 }
 
-/** Drags `files` to `point`, checks the whole page says it takes them, captures it as `name` and drops them there. */
+/** Drags `files` to `point`, checks the whole table says it takes them, captures it as `name` and drops them there. */
 async function dropAt(page: Page, files: DraggedFile[], point: Point, name: string): Promise<void> {
   const drag = await dragFiles(page, files, point);
   await expect(zone(page)).toBeVisible();
   await expect(zone(page)).toContainText(DROP_TEXT);
-  const whole = await shown(page).boundingBox();
+  await expect(zone(page)).toContainText('PDF o imágenes, hasta 25 MB cada uno');
+  const whole = await table(page).boundingBox();
   const highlighted = await zone(page).boundingBox();
-  // The notice keeps a small margin inside the page it covers.
-  expect(highlighted?.height).toBeGreaterThanOrEqual((whole?.height ?? 0) - 20);
-  expect(highlighted?.width).toBeGreaterThanOrEqual((whole?.width ?? 0) - 20);
+  expect(highlighted?.height).toBeGreaterThanOrEqual((whole?.height ?? 0) - 2);
+  expect(highlighted?.width).toBeGreaterThanOrEqual((whole?.width ?? 0) - 2);
   await snap(page, name);
   const done = uploaded(page, files.length);
   await drag.drop();
@@ -83,6 +83,16 @@ async function dropAt(page: Page, files: DraggedFile[], point: Point, name: stri
   await expect(zone(page)).toHaveCount(0);
 }
 
+
+/** A point of the page's content under the table, outside it. */
+async function belowTheTable(page: Page): Promise<Point> {
+  const box = await table(page).boundingBox();
+  const content = await shown(page).locator('ion-content').boundingBox();
+  if (!box || !content) throw new Error('belowTheTable: the table or the content is not on screen');
+  const point = { x: box.x + 40, y: Math.min(box.y + box.height + 60, content.y + content.height - 20) };
+  expect(point.y, 'room under the table').toBeGreaterThan(box.y + box.height);
+  return point;
+}
 
 async function expectRead(page: Page): Promise<void> {
   await relayPassAndWait('a');
@@ -115,7 +125,7 @@ test('EXPENSE-F01: a document dropped on the empty list is uploaded and read', a
   }
 });
 
-test('EXPENSE-F01: the list with rows takes a drop on a row and below the table, at 1280 and 820', async ({ browser }) => {
+test('EXPENSE-F01: the list with rows takes a drop on a row and on its header, at 1280 and 820', async ({ browser }) => {
   test.setTimeout(240_000);
   const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, LIST);
   context.setDefaultTimeout(30_000);
@@ -130,12 +140,9 @@ test('EXPENSE-F01: the list with rows takes a drop on a row and below the table,
 
     await page.setViewportSize({ width: 820, height: 1180 });
     await expect(row(page, 'Iberdrola Clientes')).toBeVisible();
-    const below = await table(page).boundingBox();
-    const content = await shown(page).locator('ion-content').boundingBox();
-    const hollow = { x: (below?.x ?? 0) + 40, y: Math.min((below?.y ?? 0) + (below?.height ?? 0) + 60, (content?.y ?? 0) + (content?.height ?? 0) - 20) };
-    expect(hollow.y).toBeGreaterThan((below?.y ?? 0) + (below?.height ?? 0));
-    await dropAt(page, await pdfs(context, ['expense-drop-below.pdf']), hollow, 'expense-drop-rows-dragging-820-light');
-    await expect(table(page)).toContainText('expense-drop-below.pdf');
+    const header = await middleOf(table(page).locator('thead th').first());
+    await dropAt(page, await pdfs(context, ['expense-drop-header.pdf']), header, 'expense-drop-rows-dragging-820-light');
+    await expect(table(page)).toContainText('expense-drop-header.pdf');
     await snap(page, 'expense-drop-rows-820-light');
     await expectRead(page);
   } finally {
@@ -160,7 +167,7 @@ test('EXPENSE-F01: two documents dropped at once are both uploaded', async ({ br
   }
 });
 
-test('EXPENSE-F01: a document dropped on the app’s menu is neither uploaded nor left for the browser to open', async ({ browser }) => {
+test('EXPENSE-F01: a document dropped below the table or on the app’s menu is neither uploaded nor left for the browser to open', async ({ browser }) => {
   test.setTimeout(120_000);
   const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, LIST);
   context.setDefaultTimeout(30_000);
@@ -169,10 +176,16 @@ test('EXPENSE-F01: a document dropped on the app’s menu is neither uploaded no
     const drops = await watchDrops(page);
     let requested = 0;
     page.on('request', (request) => { if (request.url().includes('/api/expense/expenses/upload')) requested += 1; });
-    const drag = await dragFiles(page, await pdfs(context, ['expense-drop-outside.pdf']), await middleOf(page.locator('ion-split-pane ion-menu').first()));
-    await expect(zone(page)).toHaveCount(0);
-    await drag.drop();
-    expect((await drops()).filter((seen) => seen.type === 'dragover').every((seen) => seen.taken)).toBe(true);
+    const below = await belowTheTable(page);
+    const files = await pdfs(context, ['expense-drop-outside.pdf']);
+    for (const point of [below, await middleOf(page.locator('ion-split-pane ion-menu').first())]) {
+      const drag = await dragFiles(page, files, point);
+      await expect(zone(page)).toHaveCount(0);
+      await drag.drop();
+    }
+    const overs = (await drops()).filter((seen) => seen.type === 'dragover');
+    expect(overs.length).toBeGreaterThan(0);
+    expect(overs.every((seen) => seen.taken)).toBe(true);
     await settled(page);
     expect(requested).toBe(0);
     expect(new URL(page.url()).pathname).toBe('/expense/expenses');

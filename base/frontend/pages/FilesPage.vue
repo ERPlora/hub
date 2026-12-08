@@ -3,7 +3,16 @@
 // business (`can`, from the server) uploads, makes folders, renames, moves and deletes; everyone opens and downloads.
 // The open folder is in the address (`?folder=`). Every refusal reads its own sentence and every notice is a sentence,
 // never a translation key.
-import { EmptyState, FormModal, InlineFeedback, UsageMeter, syncSearchbarInputName, useConfirm } from '@erplora/ui/components';
+import {
+  EmptyState,
+  FileDropOverlay,
+  FormModal,
+  InlineFeedback,
+  UsageMeter,
+  syncSearchbarInputName,
+  useConfirm,
+  useFileDrop,
+} from '@erplora/ui/components';
 import { type ApiError, fetchFile, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import {
@@ -20,12 +29,10 @@ import {
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import FileDropOverlay from '../components/FileDropOverlay.vue';
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
 import { bytesToBase64 } from '../lib/data';
 import { saveFile } from '../lib/download';
-import { useFileDrop } from '../lib/file-drop';
 import {
   afterDelete,
   afterMove,
@@ -201,7 +208,7 @@ function picked(event: Event): void {
   void uploadAll(chosen);
 }
 
-const { dropping, zone: dropZone } = useFileDrop(useTemplateRef<HTMLElement>('manager'), {
+const { dropping } = useFileDrop(useTemplateRef<HTMLElement>('manager'), {
   enabled: () => can.value.upload,
   onFiles: (chosen) => void uploadAll(chosen),
 });
@@ -767,7 +774,6 @@ async function askDelete(entry: Entry): Promise<void> {
           </template>
           <FileDropOverlay
             v-if="dropping"
-            :zone="dropZone"
             :heading="t('base.files.drop')"
             testid="files-drop"
           />

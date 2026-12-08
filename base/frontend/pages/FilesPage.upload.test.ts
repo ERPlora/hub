@@ -107,16 +107,24 @@ describe('FilesPage · upload and new folder', () => {
     expect(posted(m)).toEqual([['/api/files/upload', { folder: '', name: 'a.txt', content_base64: 'YWJj' }]]);
   });
 
-  it('says over the whole page, not only over the list, that it takes the files dragged onto it', async () => {
+  it('says over the manager that it takes the files dragged onto it, and keeps the browser from opening one dropped beside it', async () => {
     const m = await open();
-    const page = m.wrapper.find('[data-testid="files-manager"]').element.closest('.ion-page') as HTMLElement;
-    const enter = new Event('dragenter', { bubbles: true, cancelable: true }) as DragEvent;
-    Object.defineProperty(enter, 'dataTransfer', { value: { types: ['Files'], files: [], dropEffect: 'none' } });
-    page.querySelector('ion-content')?.dispatchEvent(enter);
+    const drag = (target: Element | null | undefined, type: string): Event => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', { value: { types: ['Files'], files: [new File(['abc'], 'a.txt')], dropEffect: 'none' } });
+      target?.dispatchEvent(event);
+      return event;
+    };
+    const manager = m.wrapper.find('[data-testid="files-manager"]').element;
+    expect(drag(manager.querySelector('[data-item]'), 'dragenter').defaultPrevented).toBe(true);
     await flush();
-    expect(enter.defaultPrevented).toBe(true);
-    expect(byTestid('files-drop')?.parentElement).toBe(page);
+    expect(byTestid('files-drop')?.closest('[data-testid="files-manager"]')).toBe(manager);
     expect(byTestid('files-drop')?.textContent).toContain('Drop the files to upload them here');
+    const header = manager.closest('.ion-page')?.querySelector('ion-header');
+    expect(header).toBeTruthy();
+    expect(drag(header, 'drop').defaultPrevented).toBe(true);
+    await flush();
+    expect(posted(m)).toEqual([]);
   });
 
   it('makes a new folder in the open one', async () => {

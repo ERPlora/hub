@@ -54,7 +54,6 @@ export interface MountOptions {
   stubs?: Record<string, Component | boolean>;
   answers?: Answers;
   router?: Router;
-  attachTo?: HTMLElement;
 }
 
 export async function mountExpense(component: Component, options: MountOptions = {}) {
