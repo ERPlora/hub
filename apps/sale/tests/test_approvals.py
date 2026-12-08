@@ -466,7 +466,7 @@ class TestWhatIsApprovedWithItsFigure:
         assert (str(line.discount_percent), line.discount_approved_by) == ("50.00", "mario")
         # Employees › Approvals (BASE-F85): the owner reads what Mario approved, with its figure, in their language.
         client.force_login(make_user("ana", role="hub_owner"))
-        rows = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="en").json()["approvals"]
+        rows = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="en").json()["rows"]
         assert [(row["action"], row["operation_label"]) for row in rows] == [
             ("Discount a line by 50%", "Discount a line above the maximum")
         ]

@@ -1,7 +1,10 @@
-"""Employees › Approvals reads the whole record a page at a time: the database sorts, filters and counts it."""
+"""Employees › Approvals reads the whole record a page at a time: the database sorts, filters and counts it. It is a
+list like any other, so its table downloads it whole, and its CSV is the record's own export."""
 
 import datetime as dt
 
+from base import list_reading
+from base.queries import list_export
 from base.tenancy.tests.business import HUB_DB
 from base.tests.test_approvals import adam, approvable, eva, get, in_business_a, recorded
 
@@ -23,7 +26,7 @@ def listed(client, **params) -> dict:
 
 
 def asked(client, **params) -> list[str]:
-    return [row["requested_by"] for row in listed(client, **params)["approvals"]]
+    return [row["requested_by"] for row in listed(client, **params)["rows"]]
 
 
 def test_a_page_of_the_record_with_its_total(client, adam, eva):
@@ -31,7 +34,7 @@ def test_a_page_of_the_record_with_its_total(client, adam, eva):
         recorded(at=day(n), asked=who)
     client.force_login(adam)
     first = listed(client, limit=2)
-    assert ([row["requested_by"] for row in first["approvals"]], first["total"]) == (["Carla", "Bea"], 3)
+    assert ([row["requested_by"] for row in first["rows"]], first["total"]) == (["Carla", "Bea"], 3)
     assert asked(client, limit=2, offset=2) == ["Ana"]
 
 
@@ -87,3 +90,8 @@ def test_the_action_filter_offers_each_action_of_the_whole_record_once(client, a
         {"operation": "base.access.settings_update", "label": "Change how the till asks who is there"},
         {"operation": GHOST, "label": "An action no app names now"},
     ]
+
+
+def test_it_is_a_list_its_table_downloads_and_its_csv_is_the_records_own_export():
+    assert list_reading.list_operation("base.approval.list") is not None
+    assert list_export.own_exports()[("base.approval.list", "csv")] == "base.approval.export"

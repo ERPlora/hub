@@ -110,14 +110,14 @@ test('BASE-F84: the dialog says the figures of the very line it approves, and a 
 });
 
 test('BASE-F85: Employees › Approvals says the figure in the language of who reads it', async () => {
-  const record = await api<{ approvals: { action: string; operation_label: string; used: boolean }[] }>(
+  const record = await api<{ rows: { action: string; operation_label: string; used: boolean }[] }>(
     owner.context,
     A,
     'GET',
     '/approvals',
   );
   expect(record.status).toBe(200);
-  const row = record.data.approvals.find((approved) => approved.action.includes(LINE_TEXT));
+  const row = record.data.rows.find((approved) => approved.action.includes(LINE_TEXT));
   expect(row).toMatchObject({ action: SAID_EN, operation_label: 'Add a line to an item', used: true });
 
   const { page } = owner;

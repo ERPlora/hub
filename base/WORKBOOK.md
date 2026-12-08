@@ -2782,15 +2782,15 @@ Pasos:
   4. Busca con «Buscar persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
      «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
-  5. «Exportar CSV» descarga un archivo con todas las acciones que dejan la búsqueda y los filtros, de todas las
-     páginas, con las mismas columnas en su idioma; mientras tanto dice «Exportando…».
+  5. **Descargar**, en la barra de la tabla, baja el registro en Excel, PDF o CSV con todas las acciones que dejan la
+     búsqueda y los filtros, de todas las páginas (BASE-F138); el CSV es el de siempre del registro, con las mismas
+     columnas en su idioma.
 Entra: el registro de aprobaciones.
-Sale: nada; es solo lectura (el archivo exportado no cambia nada). Se pone al día sola con cada aprobación y con cada
+Sale: nada; es solo lectura (el archivo descargado no cambia nada). Se pone al día sola con cada aprobación y con cada
 acción.
 Si falla: «No se pudo cargar el registro de aprobaciones.» con «Reintentar»; sin ninguna, «Todavía no hay ninguna acción
-de este tipo en este negocio.» (y el archivo exportado trae solo la cabecera). Si no se puede exportar, un aviso lo dice
-con su motivo y no se descarga nada.
-Implicados: BASE-F84, BASE-F100, BASE-F128, SALE-F30, SALE-F31, BASE-F112 (dentro de la app)
+de este tipo en este negocio.» (y el CSV trae solo la cabecera). Si no se puede descargar, lo dice como en BASE-F138.
+Implicados: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (dentro de la app)
 
 ### BASE-F86 Crear una llave de API y copiar su token
 Estado: hecho
@@ -3748,8 +3748,9 @@ Pasos:
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
      decimal (12.50) y las fechas como `2026-12-08 10:30`, en el reloj del negocio.
   7. En una lista con su propia exportación, ese formato es el suyo, para quien puede exportarla: el Excel de Facturas es
-     el de la gestoría (INVOICE-F24) y el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
-     (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer.
+     el de la gestoría (INVOICE-F24), el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
+     (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer, y el CSV de Aprobaciones es el
+     del registro (BASE-F85).
   8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx») y se guarda como cualquier descarga
      (BASE-F112).
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
@@ -3759,7 +3760,7 @@ Si falla: una lista de más de 50.000 filas en Excel o CSV no baja: «Esta lista
 una descarga: filtra más.»; en PDF, el tope es de 2.000: «Esta lista tiene más de 2.000 filas, el máximo de un PDF:
 filtra más o descárgala en Excel.». Nunca baja a medias. Sin permiso para ver esa lista, lo dice como su pantalla. Si no
 se puede preparar por otra razón, un aviso «No se pudo descargar la lista.» y el botón vuelve a estar listo.
-Implicados: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
+Implicados: BASE-F85, BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho

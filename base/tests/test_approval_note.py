@@ -264,8 +264,8 @@ class TestWhoActs:
 
         assert post(client, SETTINGS, CHANGE).status_code == 200
 
-        assert [row["requested_by"] for row in get(client, "/approvals").json()["approvals"]] == ["Bea"]
-        assert get(client, "/approvals", host=B_HOST).json()["approvals"] == []
+        assert [row["requested_by"] for row in get(client, "/approvals").json()["rows"]] == ["Bea"]
+        assert get(client, "/approvals", host=B_HOST).json()["rows"] == []
         with use_hub(hub_b):
             assert not Approval.objects.exists()
 

@@ -15,6 +15,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { api } from './hub-api';
+import { downloadFrom } from './list-tools-helpers';
 
 const VIEWPORTS = {
   390: { width: 390, height: 844 },
@@ -131,14 +132,12 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(page).toHaveURL(/\/employees#approvals$/);
     // BASE-F85: the record filters by day, action, how and whether it was done, behind its funnel (as the old hub's).
     await expect(shown(page).locator('[data-testid=approvals-filters-toggle]')).toBeVisible();
-    // BASE-F85: «Export CSV» downloads what the search and the filters keep, in the person's language: here, a search
-    // nothing answers, its header alone. What it keeps when something does is base-approvals-record.spec.ts's.
+    // BASE-F85: «Download» › CSV gives the record's own CSV of what the search and the filters keep, in the person's
+    // language: here, a search nothing answers, its header alone. What it keeps when something does is
+    // base-approvals-record.spec.ts's.
     await shown(page).locator('[data-testid=approvals-search] input').fill('e2e nothing on the record says this');
     await expect(shown(page).locator('.data-table__empty')).toBeVisible();
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      shown(page).locator('[data-testid=approvals-export]').click(),
-    ]);
+    const download = await downloadFrom(page, 'approvals', 'csv');
     expect(download.suggestedFilename()).toBe('approvals.csv');
     expect(readFileSync(await download.path(), 'utf8')).toBe('\ufeffWhen,Action,Approved by,Who,With,State\r\n');
     await shown(page).locator('[data-testid=approvals-search] input').fill('');

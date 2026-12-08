@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Employees › Approvals: the read-only record of each action a manager may approve, with their PIN or badge or done by
 // whoever needs no approval. Each action is named in its app's words, never by the command's technical name. The
-// server pages, searches, filters and sorts the whole record.
+// server pages, searches, filters and sorts the whole record, and the table downloads it whole as it has it.
 import {
   DataTable,
   type DataTableColumn,
@@ -16,27 +16,23 @@ import { stepBackWhenEmptied } from '../lib/emptied-page';
 import { useBaseI18n } from '../lib/i18n';
 import { useServerPage } from '../lib/server-page';
 import type { ApprovalExportQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
-import ApprovalsExportButton from './ApprovalsExportButton.vue';
 
 const { t, locale } = useBaseI18n();
 const list = useServerPage<ApprovalSort>({ sort: 'at', dir: 'desc', pageSize: 20 });
 
-// What the person has on screen, for «Export CSV» and for the page: the search and the active filters (the table drops
-// the empty ones).
-const exportQuery = computed<ApprovalExportQuery>(() => ({
+// The record as the person has it on screen: the search, the active filters (the table drops the empty ones) and the
+// order; the page adds its window, a download reads it whole.
+const query = computed(() => ({
   ...(list.words.value ? { search: list.words.value } : {}),
-  ...list.filters.value,
-}));
-const { data, status, refresh } = useLive('base.approval.list', () => ({
-  ...exportQuery.value,
+  ...(list.filters.value as ApprovalExportQuery),
   sort: list.sort.value,
   dir: list.dir.value,
-  ...list.window.value,
 }));
-const shown = computed(() => data.value && { rows: data.value.approvals, total: data.value.total, offset: list.window.value.offset });
+const { data, status, refresh } = useLive('base.approval.list', () => ({ ...query.value, ...list.window.value }));
+const shown = computed(() => data.value && { rows: data.value.rows, total: data.value.total, offset: list.window.value.offset });
 stepBackWhenEmptied(shown, list.pageSize, list.goToPage);
 
-const rows = computed<ApprovalRow[]>(() => data.value?.approvals ?? []);
+const rows = computed<ApprovalRow[]>(() => data.value?.rows ?? []);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
 
 /** The actions of the whole record, by their names without figures (a row says «… 50 %»), each once and in
@@ -96,6 +92,8 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     <DataTable
       v-model:search="list.search.value"
       testid="approvals"
+      :title="t('base.employees.tabs.approvals')"
+      :list-query="{ operation: 'base.approval.list', params: query }"
       server-side
       searchable
       :filters="list.filters.value"
@@ -118,9 +116,6 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
       @sort-change="list.setSort"
       @retry="refresh()"
     >
-      <template #toolbar>
-        <ApprovalsExportButton :query="exportQuery" />
-      </template>
       <template #used="{ row }">
         <StatusPill
           data-testid="approvals-used"

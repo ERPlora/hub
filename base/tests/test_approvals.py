@@ -294,7 +294,7 @@ class TestTheRecord:
         client.force_login(adam)
         response = get(client, "/approvals")
         assert response.status_code == 200, response.content
-        [row] = response.json()["approvals"]
+        [row] = response.json()["rows"]
         assert row["action"] == "Change how the till asks who is there"
         assert (row["requested_by"], row["approved_by"], row["used"]) == ("Eva", "Adam", True)
 
@@ -430,7 +430,7 @@ class TestDoneByWhoMayDoIt:
         declare(monkeypatch, PERCENT)
         row = done_by_role(figures={"pin_inactivity_minutes": 30})
         client.force_login(adam)
-        [shown] = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es").json()["approvals"]
+        [shown] = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es").json()["rows"]
         assert (shown["id"], shown["action"]) == (str(row.pk), "Lock the till at 30\xa0%")
         assert (shown["requested_by"], shown["approved_by"], shown["way"], shown["used"]) == ("Mario", "", "role", True)
 
@@ -439,7 +439,7 @@ class TestDoneByWhoMayDoIt:
         done_by_role(at=dt.datetime(2026, 10, 25, 9, 30, tzinfo=dt.UTC))
         recorded(way="badge", at=dt.datetime(2026, 10, 26, 9, 30, tzinfo=dt.UTC))
         client.force_login(adam)
-        assert [row["way"] for row in get(client, "/approvals").json()["approvals"]] == ["badge", "role", "pin"]
+        assert [row["way"] for row in get(client, "/approvals").json()["rows"]] == ["badge", "role", "pin"]
 
     def test_an_employee_reads_none_of_it(self, client, adam, eva):
         done_by_role()
@@ -639,10 +639,10 @@ class TestTheFigureOnTheRecord:
         post(client, SETTINGS, THIRTY, **with_pass(token))
         recorded(used=False)
         client.force_login(adam)
-        rows = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es").json()["approvals"]
+        rows = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es").json()["rows"]
         assert [row["action"] for row in rows] == ["Change how the till asks who is there", "Lock the till at 30\xa0%"]
         assert {row["operation_label"] for row in rows} == {"Change how the till asks who is there"}
-        [_, used] = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="en").json()["approvals"]
+        [_, used] = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="en").json()["rows"]
         assert used["action"] == "Lock the till at 30%"
 
     def test_the_export_says_it_and_its_search_finds_it(self, client, adam, eva, monkeypatch):
@@ -677,7 +677,7 @@ class TestTheFigureOfEachHub:
         def actions(hub) -> list[str]:
             response = client.get("/api/approvals", HTTP_HOST=f"{hub.slug}.localhost:8000")
             assert response.status_code == 200, response.content
-            return [row["action"] for row in response.json()["approvals"]]
+            return [row["action"] for row in response.json()["rows"]]
 
         assert actions(hub_a) == ["Lock the till at 30%"]
         assert actions(hub_b) == ["Lock the till at 5%"]
@@ -804,7 +804,7 @@ class TestTheFiguresTheReviewAdded:
     def test_the_record_says_the_amount_in_the_business_s_currency(self, client, adam, eva):
         recorded(operation=self.CHECK, figures={"discount_amount": 500})
         client.force_login(adam)
-        rows = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es").json()["approvals"]
+        rows = client.get("/api/approvals", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es").json()["rows"]
         assert [row["action"] for row in rows] == ["Discount the check by 5,00\xa0€"]
         assert [row[1] for row in lines(exported(client, "en"))[1:]] == ["Discount the check by €5.00"]
 

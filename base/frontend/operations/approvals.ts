@@ -47,7 +47,7 @@ export interface ApprovalListQuery extends ApprovalExportQuery {
 
 /** `base.ApprovalListOut`: a page of the record, how many the search and filters keep, and each action once. */
 export interface ApprovalPage {
-  approvals: ApprovalRow[];
+  rows: ApprovalRow[];
   total: number;
   actions: { operation: string; label: string }[];
 }

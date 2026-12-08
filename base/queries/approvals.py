@@ -89,7 +89,7 @@ def approval_list(ctx: OperationContext, data: ApprovalListIn) -> dict:
             {"operation": name, "label": approval_action(name)}
             for name in Approval.objects.order_by().values_list("operation", flat=True).distinct()
         ],
-        "approvals": [
+        "rows": [
             {
                 "id": row.id,
                 "at": row.created_at,

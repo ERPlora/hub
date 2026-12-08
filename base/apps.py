@@ -94,6 +94,8 @@ class BaseConfig(LiveAppConfig):
     }
     # The help of the Hub's own screens (base.platform_screens).
     help = Help()
+    # The CSV of the approvals' record is the one Employees › Approvals always gave.
+    list_exports = {"base.approval.list": {"csv": "base.approval.export"}}
 
     @cached_property
     def choices(self) -> dict[str, tuple[tuple[str, Any], ...]]:

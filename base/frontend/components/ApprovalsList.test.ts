@@ -1,10 +1,9 @@
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import type { ApprovalRow } from '../operations/approvals';
-import ApprovalsExportButton from './ApprovalsExportButton.vue';
 import ApprovalsList from './ApprovalsList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
@@ -24,9 +23,9 @@ function approval(fields: Partial<ApprovalRow> = {}): ApprovalRow {
   };
 }
 
-/** An answer of `base.approval.list`: a page of `approvals`, the record's `total` and each of its actions. */
-function page(approvals: ApprovalRow[], actions = [...new Map(approvals.map((row) => [row.operation, row.operation_label])).entries()]) {
-  return { approvals, total: approvals.length, actions: actions.map(([operation, label]) => ({ operation, label })) };
+/** An answer of `base.approval.list`: a page of `rows`, the record's `total` and each of its actions. */
+function page(rows: ApprovalRow[], actions = [...new Map(rows.map((row) => [row.operation, row.operation_label])).entries()]) {
+  return { rows, total: rows.length, actions: actions.map(([operation, label]) => ({ operation, label })) };
 }
 
 async function open(options: Parameters<typeof mountBase>[1] = {}) {
@@ -180,20 +179,22 @@ describe('ApprovalsList', () => {
     ]);
   });
 
-  it('carries «Export CSV» in its bar, with the search and the filters on screen', async () => {
-    const m = await open();
+  it('downloads the whole record as the table has it searched, filtered and sorted, titled as its tab', async () => {
+    const m = await open({ locale: 'es' });
     await m.result(m.call, 'base.approval.list', page([approval()]));
     const table = m.wrapper.getComponent(DataTable);
-    const exported = () => m.wrapper.getComponent(ApprovalsExportButton).props('query');
-    expect(table.find('[data-testid="approvals-export"]').exists()).toBe(true);
-    expect(exported()).toEqual({});
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: 'base.approval.list', params: { sort: 'at', dir: 'desc' } });
     table.vm.$emit('update:search', ' eva ');
     table.vm.$emit('update:filters', { at_from: '2026-10-01', way: 'pin', used: 'false' });
+    table.vm.$emit('sortChange', { sort: 'approved_by', dir: 'asc' });
     await flush();
-    expect(exported()).toEqual({ search: 'eva', at_from: '2026-10-01', way: 'pin', used: 'false' });
+    expect(listQueryOf(m.wrapper)).toEqual({
+      operation: 'base.approval.list',
+      params: { search: 'eva', at_from: '2026-10-01', way: 'pin', used: 'false', sort: 'approved_by', dir: 'asc' },
+    });
     // DataTable is generic: its props are read as a plain record.
-    const props = table.props() as Record<string, unknown>;
-    expect([props.search, props.filters]).toEqual([' eva ', { at_from: '2026-10-01', way: 'pin', used: 'false' }]);
+    expect((table.props() as Record<string, unknown>).title).toBe('Aprobaciones');
+    expect(m.wrapper.find('[data-testid="approvals-export"]').exists()).toBe(false);
   });
 
   it('none yet says nothing of the kind was done', async () => {

@@ -82,7 +82,7 @@ class ApprovalActionOut(Schema):
 
 
 class ApprovalListOut(Schema):
-    approvals: list[ApprovalOut]
+    rows: list[ApprovalOut]
     total: int = Field(description="Actions the search and the filters keep, in every page.")
     actions: list[ApprovalActionOut] = Field(description="Each action of the whole record once: the «Action» filter.")
 
