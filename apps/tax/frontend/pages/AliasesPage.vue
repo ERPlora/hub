@@ -9,12 +9,13 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import AliasCreateModal from '../components/AliasCreateModal.vue';
-import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
+import { useListErrors } from '../composables/useListErrors';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import { categorySearch } from '../lib/pickers';
+import { categoryFilter } from '../lib/pickers';
 import type { AliasListIn, AliasOut, AliasSource } from '../operations/aliases';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -32,27 +33,26 @@ const table = useServerTable({ sort: 'alias' });
 const filters = ref<DataTableFilters>({});
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-const {
-  data: result,
-  status,
-  error,
-  refresh,
-} = useLiveList('tax.alias.list', () => ({ ...filters.value, ...table.query.value }) as AliasListIn, () => table.windows.value);
+const listParams = () => ({ ...filters.value, ...table.query.value }) as AliasListIn;
+const { data: result, status, error, refresh } = useLiveList('tax.alias.list', listParams, () => table.windows.value);
 table.followResult(result);
 
 /** The Category filter searches the server: all the business's categories, not a first page. */
-const findCategories = categorySearch(client);
+const filterByCategory = categoryFilter(client);
 
-const blocked = computed(() => blockingError(error.value));
-/** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
-const filterErrors = computed(() => error.value?.fields ?? {});
-const tableError = computed(() => (status.value === 'error' && !Object.keys(filterErrors.value).length ? error.value?.message : undefined));
+const { blocked, filterErrors, tableError } = useListErrors(error, status);
 const creating = ref(false);
 
 const columns = computed<DataTableColumn<AliasOut>[]>(() => [
   // As long as AliasListIn takes it.
   { key: 'alias', label: t('tax.aliases.columns.alias'), sortable: true, filter: { type: 'text', maxlength: 200 } },
-  { key: 'tax_category_key', label: t('tax.aliases.columns.category'), sortable: true, priority: 1, filter: { type: 'lookup', load: findCategories } },
+  {
+    key: 'tax_category_key',
+    label: t('tax.aliases.columns.category'),
+    sortable: true,
+    priority: 1,
+    filter: filterByCategory(filters.value.tax_category_key),
+  },
   {
     key: 'source',
     label: t('tax.aliases.columns.source'),
@@ -91,6 +91,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-aliases"
+      :list-query="{ operation: 'tax.alias.list', params: { ...listParams() } }"
       fill
       server-side
       searchable
