@@ -36,7 +36,7 @@ const statusFilter = computed(() => {
 const tableFilters = computed((): Record<string, string> => (statusFilter.value ? { status: statusFilter.value } : {}));
 const filtered = computed(() => table.words.value !== '' || statusFilter.value !== undefined);
 /** What the list asks besides its window: the search, the status and the order; a download reads it whole. */
-const listParams = computed(() => ({
+const listParams = computed((): Omit<InputOf<'demo.item.list'>, 'limit' | 'offset'> => ({
   ...(table.words.value ? { search: table.words.value } : {}),
   ...(statusFilter.value ? { status: statusFilter.value } : {}),
   sort: table.sort.value,

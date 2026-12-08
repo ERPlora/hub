@@ -285,7 +285,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="whatsapp-inbox"
-      :list-query="{ operation: 'whatsapp_inbox.conversation.list', params: listParams }"
+      :list-query="{ operation: 'whatsapp_inbox.conversation.list', params: { ...listParams } }"
       fill
       server-side
       searchable
