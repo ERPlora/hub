@@ -20,7 +20,9 @@ HubRole = Literal[*Membership.Role.values]
 
 
 class PersonListIn(Schema):
-    """No input: the people of the business of the request."""
+    """The people of the business of the request."""
+
+    search: str | None = Field(None, max_length=120, description="Only those holding this text, as Employees searches.")
 
 
 class PersonWaysOut(Schema):

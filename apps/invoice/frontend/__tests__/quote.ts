@@ -6,6 +6,7 @@ export const QUOTE: QuoteOut = {
   number: 'PRE-2026-000001',
   status: 'pending',
   expired: false,
+  shown_status: 'pending',
   date: '2026-11-20',
   valid_until: '2026-12-20',
   customer_id: 'c1',

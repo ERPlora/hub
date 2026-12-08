@@ -2413,14 +2413,15 @@ moment." or "Check the connection and try again.") and "Retry"; a failure never 
 Involved: BASE-F40
 
 ### BASE-F73 Upload files and make folders
-<!-- from WORKBOOK.md sha256:a56840ce257f -->
+<!-- from WORKBOOK.md sha256:ff5d13a8c747 -->
 Status: done
 Actor: owner, administrator
 Screen: Files
 Steps:
   1. In the open folder, tap "Upload file" (the cloud) and choose one or several, or drag them onto the manager ("Drop the files
-     to upload them here"). While they upload: "Uploading 2 of 5…".
-  2. "Files uploaded." shows and they appear in the folder. If there was already one with the same name, it is not
+     to upload them here"). While they upload: "Uploading 2 of 5…". What they choose or drop meanwhile is not lost:
+     it goes up behind them, into the folder that was open, and the count grows ("Uploading 2 of 7…").
+  2. When everything is done, "Files uploaded." shows and they appear in the folder. If there was already one with the same name, it is not
      overwritten: the new one is kept as "menu (1).pdf" and "Uploaded as “menu (1).pdf”: there was already one with that
      name." shows.
   3. For a new folder, tap "New folder", type the "Folder name" (up to 100 characters) and tap "Create folder".
@@ -2890,7 +2891,7 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:963fda04bf64 -->
+<!-- from WORKBOOK.md sha256:0fe12cf1392e -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
@@ -2911,15 +2912,15 @@ Steps:
   4. They search with "Search person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
      "Action" (the ones on the record, each once and without figures), "When" (a day or a few days in a row), "With"
      and "State".
-  5. "Export CSV" downloads a file with every action the search and the filters keep, from every page, with the same
-     columns in their language; meanwhile it says "Exporting…".
+  5. **Download**, on the table's toolbar, brings down in Excel, PDF or CSV every action the search and the filters
+     keep, from every page, like any list; the CSV is the record's own, with the same columns in their language.
 In: the record of approvals.
 Out: nothing; it is read only (the exported file changes nothing). It updates by itself with each approval and each
 action.
 If it fails: "Could not load the record of approvals." with "Retry"; with none, "There is no action of this kind in this
-business yet." (and the exported file brings its header alone). If it cannot export, a notice says so with its reason
-and nothing is downloaded.
-Involved: BASE-F84, BASE-F100, BASE-F128, SALE-F30, SALE-F31, BASE-F112 (inside the app)
+business yet." (and the downloaded file brings its header alone). If it cannot be downloaded, "The list could not be
+downloaded." and nothing is downloaded.
+Involved: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (inside the app)
 
 ### BASE-F86 Create an API key and copy its token
 <!-- from WORKBOOK.md sha256:cec11afe25f2 -->
@@ -3871,18 +3872,21 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:e22731925d43 -->
+<!-- from WORKBOOK.md sha256:042fcf15fa5a -->
 Status: done
 Actor: anyone of the business who can see that list
-Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register…), on their table's
-toolbar
+Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
+inboxes, Reports…) and the platform's (in Employees, Staff, Roles and Approvals; in System, the failed events and the
+event log), on their table's toolbar
 Steps:
   1. In the list, with the search, the filters and the order they want, tap **Download** (the download icon; on a phone,
      inside the toolbar's "⋮" menu, "List actions").
   2. Choose **Excel**, **PDF** or **CSV**. While it is being prepared, the button spins and cannot be tapped again.
   3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on
      screen, with the table's columns and their headers in their language; a status or a type comes out in the
-     screen's words ("Paid", not "paid"). A column their permission hides (a product's cost) does not come out.
+     screen's words ("Paid", not "paid"). A column their permission hides (a product's cost) does not come out. In
+     Staff, Roles and the event log, which are searched on the screen itself, the file carries the same search and the
+     same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on
      the business's clock, which the sheet shows in its language; the first row, with the headers, stays fixed.
   5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; the table's
@@ -3891,8 +3895,9 @@ Steps:
   6. The **CSV** carries the mark for Excel to read accents correctly, amounts in units of their currency with a decimal
      point (12.50) and dates as `2026-12-08 10:30`, on the business's clock.
   7. In a list with its own export, that format is its own, for whoever may export it: the Excel of Invoices is the
-     accountant's (INVOICE-F24) and the CSV of Products, Categories, Customers and Attendance is the one they already
-     gave (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), the one their import reads back.
+     accountant's (INVOICE-F24), the CSV of Products, Categories, Customers and Attendance is the one they already
+     gave (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), the one their import reads back, and that of Approvals is the
+     record's own (BASE-F85).
   8. The file is named after the list and the day ("Sales-2026-12-08.xlsx") and is saved like any download
      (BASE-F112).
 In: the list with its search, its filters and its order, and the chosen format.
@@ -3903,7 +3908,7 @@ the most a download takes: filter it more."; in PDF, the limit is 2,000: "This l
 PDF takes: filter it more or download it in Excel.". It never comes down halfway. Without permission to see that list,
 it says so as its screen does. If it cannot be prepared for another reason, a notice "The list could not be downloaded."
 and the button is ready again.
-Involved: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
+Involved: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10, BASE-F85
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:06486b086cc0 -->

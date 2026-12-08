@@ -173,8 +173,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
 
       // Two notices in a row never cover each other: the second comes in front of the first, and it reads whole. From
       // here the server answers late, as on a slow connection: the next file is chosen once this refusal is on screen,
-      // because the page does not take a file chosen while an upload is still running. The notices of the uploads above
-      // leave first: the refusal of the first «setup.exe» lasts five seconds and would pass for this one.
+      // because a file chosen while an upload is still running joins it, and the two would end in a single notice. The
+      // notices of the uploads above leave first: the refusal of the first «setup.exe» lasts five seconds and would pass
+      // for this one.
       await dismissToasts(page);
       await page.route('**/api/files/upload', async (route) => {
         await new Promise((resolve) => setTimeout(resolve, 500));

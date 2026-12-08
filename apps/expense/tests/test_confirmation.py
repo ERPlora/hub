@@ -35,6 +35,16 @@ def test_confirming_gives_the_next_register_number_of_the_businesss_year(clock, 
     assert first.confirmed_at == NEW_YEAR
 
 
+def test_its_register_entry_reads_as_year_and_number_in_the_list_and_in_its_detail(clock):
+    clock(NEW_YEAR)
+    waiting = ready_to_confirm(number="F-0")
+    confirmed = confirm(ready_to_confirm(number="F-1"))
+    assert confirmed.registry == "2027-1"
+    listed = {row.number: row.registry for row in run("expense.expense.list", {}).rows}
+    assert listed == {"F-0": "", "F-1": "2027-1"}
+    assert run("expense.expense.get", {"id": str(waiting.id)}).registry == ""
+
+
 def test_confirming_files_the_supplier_on_its_first_expense_and_reuses_it_after():
     from apps.expense.models import Supplier
 

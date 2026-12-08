@@ -1,6 +1,6 @@
 import { DataTable, FormModal } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { describe, expect, it } from 'vitest';
+import { columnHeaders, downloadList, listQueryOf, openRow, provideListTools } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -118,5 +118,20 @@ describe('SupplierList', () => {
     await s.result('expense.supplier.list', PAGE);
     expect(s.prop('rowClickable')).toBe(false);
     expect(s.prop('actions')).toEqual([]);
+  });
+
+  it('downloads the suppliers with the search and the order the list has set', async () => {
+    const exportList = vi.fn(async () => undefined);
+    const mounted = await mountExpense(SupplierList, { provide: provideListTools({ exportList }) });
+    await mounted.live();
+    await mounted.result('expense.supplier.list', PAGE);
+    const table = mounted.wrapper.findComponent(DataTable as unknown as Component);
+    table.vm.$emit('update:search', ' iber ');
+    table.vm.$emit('sortChange', { sort: 'expense_count', dir: 'desc' });
+    await flush();
+    expect(listQueryOf(mounted.wrapper)).toEqual({ operation: 'expense.supplier.list', params: { search: 'iber', sort: 'expense_count', dir: 'desc' } });
+    const request = await downloadList(mounted.wrapper, 'csv');
+    expect(exportList).toHaveBeenCalledWith(request);
+    expect(request.columns.map((column) => column.key)).toEqual(['name', 'tax_id', 'expense_count']);
   });
 });

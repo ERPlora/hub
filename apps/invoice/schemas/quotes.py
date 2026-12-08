@@ -266,6 +266,7 @@ class QuoteRowOut(DocumentAmountsOut):
     number: str
     status: Status = Field(description="draft, pending, accepted, rejected, partially_invoiced or invoiced.")
     expired: bool = Field(description="Pending and its validity has passed.")
+    shown_status: StatusFilter = Field(description="Its status as the list shows it: expired when it is, else status.")
     date: dt.date
     valid_until: dt.date
     customer_id: UUID | None

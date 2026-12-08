@@ -28,6 +28,8 @@ export interface ExpenseRow {
   due_date: string | null;
   registry_year: number | null;
   registry_number: number | null;
+  /** Its register entry as year-number (`2027-1`); empty until it is confirmed. */
+  registry: string;
   reading_failure: ReadingFailure;
   possible_duplicate: boolean;
   /** Read without a failure and no invoice datum found in the document: the server decides. */
