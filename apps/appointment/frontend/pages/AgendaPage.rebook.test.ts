@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BOOKED } from '../__tests__/appointment-form';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
-import { mountAppointment, OWNER, page } from '../__tests__/mount-appointment';
+import { EMPLOYEE, mountAppointment, OWNER, page } from '../__tests__/mount-appointment';
 import type { SettingsOut } from '../operations/settings';
 import AgendaPage from './AgendaPage.vue';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
@@ -25,13 +25,15 @@ const SETTINGS: SettingsOut = {
 };
 const LANES = { rows: page([]).rows, unassigned: 0, own_staff_id: null, sees_everyone: true, timezone: 'Europe/Madrid' };
 const DETAIL = '/api/appointment/appointments/detail';
+/** Today in the business's zone, as the agenda's day picker writes it. */
+const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
 
 /** The agenda on `path`, with what the server answers to its calls from the start. */
-async function openOn(path: string, answers: Answers = {}, session = OWNER) {
+async function openOn(path: string, answers: Answers = {}, session = OWNER, lanes = LANES) {
   const m = await mountAppointment(AgendaPage, { session, path, answers });
   await m.live();
   await m.result('appointment.settings.get', SETTINGS);
-  await m.result('appointment.agenda.lanes', LANES);
+  await m.result('appointment.agenda.lanes', lanes);
   await m.reopen();
   return { ...m, panel: () => m.wrapper.findComponent(AppointmentFormModal) };
 }
@@ -45,7 +47,7 @@ describe('AgendaPage: the next appointment of the one just charged', () => {
       open: true,
       appointment: null,
       preset: {
-        day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        day: TODAY,
         staffId: 's1',
         staffName: 'Ana López',
         customer: { customer_id: 'c9', display_name: 'Lucía Pérez' },
@@ -56,10 +58,18 @@ describe('AgendaPage: the next appointment of the one just charged', () => {
     expect(m.router.currentRoute.value.query).toEqual({});
   });
 
-  it('keeps the day the address names', async () => {
+  it('opens on today even when the agenda shows another day', async () => {
     const m = await openOn('/appointment/agenda?date=2026-12-01&rebook=a1', { [DETAIL]: [200, BOOKED] });
-    expect(m.panel().props('preset')).toMatchObject({ day: '2026-12-01' });
+    expect(m.panel().props('preset')).toMatchObject({ day: TODAY });
     expect(m.router.currentRoute.value.query).toEqual({ date: '2026-12-01' });
+  });
+
+  it('opens it for an employee too, once the agenda knows her own professional', async () => {
+    const own = { ...LANES, rows: [{ staff_id: 's1', name: 'Ana López', color: '', takes_bookings: true }], own_staff_id: 's1', sees_everyone: false };
+    const m = await openOn('/appointment/agenda?rebook=a1', { [DETAIL]: [200, BOOKED] }, EMPLOYEE, own);
+    expect(m.sent().filter((call) => call.path === DETAIL)).toMatchObject([{ query: { id: 'a1' } }]);
+    expect(m.panel().props()).toMatchObject({ open: true, appointment: null, preset: { staffId: 's1', services: [{ id: 'cut' }] } });
+    expect(m.router.currentRoute.value.query).toEqual({});
   });
 
   it('says so and opens nothing when that appointment can no longer be read', async () => {

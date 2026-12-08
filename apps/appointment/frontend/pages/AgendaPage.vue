@@ -148,27 +148,37 @@ const actions = useAgendaActions({
 });
 
 // The till asks by the address for the next appointment of the one just charged; the address then lets the request
-// go, so that the next tap asks again.
+// go, so that the next tap asks again. An employee may book only once her rows say which professional she is.
+const rebookOf = ref<string | null>(null);
 watch(
   () => route.query.rebook,
-  async (value) => {
+  (value) => {
     if (typeof value !== 'string' || !value) return;
+    rebookOf.value = value;
     void router.replace({ path: route.path, query: { ...route.query, rebook: undefined } });
+  },
+  { immediate: true },
+);
+watch(
+  [rebookOf, () => lanes.data.value],
+  async ([id, rows]) => {
+    if (!id || !rows) return;
+    rebookOf.value = null;
     if (!canAdd.value) return;
-    const next = await nextOf(value);
+    const next = await nextOf(id);
     if (next) openNew(next);
   },
   { immediate: true },
 );
 
-/** What the booking panel opens with for appointment `id`: its customer, services and professional on the agenda's
- *  day; nothing, with a notice, when it can no longer be read. */
+/** What the booking panel opens with for appointment `id`: its customer, services and professional, today; nothing,
+ *  with a notice, when it can no longer be read. */
 async function nextOf(id: string): Promise<BookingPreset | null> {
   try {
     const appointment = await client.api.call('appointment.appointment.get', { id });
     const name = appointment.customer_name;
     return {
-      day: day.value,
+      day: today.value,
       staffId: appointment.staff_id,
       staffName: appointment.staff_name,
       customer: appointment.customer_id
