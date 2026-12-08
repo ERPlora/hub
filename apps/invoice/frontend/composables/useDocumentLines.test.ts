@@ -47,13 +47,19 @@ describe('useDocumentLines', () => {
     expect(s.draft().lines.value.map((line) => line.taxRate)).toEqual(['', '21']);
   });
 
-  it('starting again with a saved document keeps each row’s uid at its place, and a row past them gets one of its own', async () => {
+  it('a document opened on a new form gives each of its rows a uid of its own', async () => {
+    const s = await setup();
+    s.draft().reset([typed('Walls', '10'), typed('Doors', '10'), typed('Paint', '10')]);
+    expect(s.draft().lines.value.map((line) => line.uid)).toEqual([1, 2, 3]);
+  });
+
+  it('starting again with a saved document keeps each row’s uid at its place, and each row past them gets one of its own', async () => {
     const s = await setup();
     const row = (uid: number, description: string) => ({ ...typed(description, '10'), uid });
     s.draft().reset([row(1, 'Walls'), row(2, 'Doors'), row(3, 'Paint')]);
     s.draft().lines.value = [row(3, 'Paint'), row(1, 'Walls')];
-    s.draft().reset([row(1, 'Paint'), row(2, 'Walls'), row(3, 'Gloss')]);
-    expect(s.draft().lines.value.map((line) => [line.uid, line.description])).toEqual([[3, 'Paint'], [1, 'Walls'], [4, 'Gloss']]);
+    s.draft().reset([row(1, 'Paint'), row(2, 'Walls'), row(3, 'Gloss'), row(4, 'Trim')]);
+    expect(s.draft().lines.value.map((line) => [line.uid, line.description])).toEqual([[3, 'Paint'], [1, 'Walls'], [4, 'Gloss'], [5, 'Trim']]);
   });
 
   it('is ready only once the business has said its money and every line can be sent', async () => {
