@@ -108,6 +108,7 @@ test('REPORTS-F09 — «Analyze» on Groups opens a report on that list', async 
     await page.goto(`${A}/customer/groups`);
     await expect(page.locator('[data-testid="customer-groups-row"]:visible').first()).toBeVisible();
     const created = page.waitForRequest((request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/reports/reports');
+    await expect(page.getByRole('button', { name: 'Analizar', exact: true })).toBeVisible();
     await pressPiece(page, 'customer-groups', 'Analizar');
     const body = (await created).postDataJSON() as { sources: { key: string; name: string }[] };
     expect(body.sources[0]).toMatchObject({ key: 'customer.group.list', name: 'Grupos' });
