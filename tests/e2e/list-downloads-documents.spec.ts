@@ -3,41 +3,30 @@
 // color by its name), Quotes found by their customer (an expired one says so) and Expenses found by number (the
 // register entry as year-number), each in Excel, PDF and CSV; the Excel read back, headers and cells. The files stay in
 // DT_TOOLBAR_SHOTS (`/tmp/dt-toolbar-hub-shots` by default) to be looked at.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { deleteQuotes } from './invoice-helpers';
-import { downloadFrom, type ListFormat } from './list-tools-helpers';
+import {
+  appsOnDuringTheSpec,
+  DESK,
+  downloadFrom,
+  type ListFormat,
+  LIST_FILES as SHOTS,
+  LIST_SIZES as SIZES,
+} from './list-tools-helpers';
 import { testid } from './page-on-view';
 import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
 
-const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
-const DESK = { width: 1280, height: 900 };
-const SIZES = [{ width: 390, height: 844 }, { width: 820, height: 1180 }, DESK] as const;
-const NEEDED = ['customer', 'invoice', 'expense'];
-const turnedOn: string[] = [];
-
-test.beforeAll(async ({ browser }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  const { context } = await localOwner(browser, DESK);
-  await turnOnMissing(context, A, NEEDED, turnedOn);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const { context } = await localOwner(browser, DESK);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
-});
+appsOnDuringTheSpec(['customer', 'invoice', 'expense']);
 
 /** The list of the table `table`, found by `search`, downloaded in the three formats and kept as `name`; the Excel's
  *  rows, its headers first. */

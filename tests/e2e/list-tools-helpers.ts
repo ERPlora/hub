@@ -1,8 +1,35 @@
 // The tools of a list's toolbar as a person uses them: «Download» in a format and «Import» of a file. On a phone (or a
 // toolbar with no room) the tools fold into «List actions», whose menu lists them.
-import { type Download, expect, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+
+import { type Download, expect, type Page, test } from '@playwright/test';
+
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { localOwner } from './reports-local-auth';
+import { A } from './stack';
 
 export type ListFormat = 'xlsx' | 'pdf' | 'csv';
+
+/** Where a spec keeps the files it downloads and its captures, to be looked at. */
+export const LIST_FILES = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
+export const DESK = { width: 1280, height: 900 };
+export const LIST_SIZES = [{ width: 390, height: 844 }, { width: 820, height: 1180 }, DESK] as const;
+
+/** The apps `needed` that are off, turned on before the spec's tests and off again after them. */
+export function appsOnDuringTheSpec(needed: readonly string[]): void {
+  const turnedOn: string[] = [];
+  test.beforeAll(async ({ browser }) => {
+    mkdirSync(LIST_FILES, { recursive: true });
+    const { context } = await localOwner(browser, DESK);
+    await turnOnMissing(context, A, needed, turnedOn);
+    await context.close();
+  });
+  test.afterAll(async ({ browser }) => {
+    const { context } = await localOwner(browser, DESK);
+    await turnOffTurnedOn(context, A, turnedOn);
+    await context.close();
+  });
+}
 
 /** «Download» of the list whose table is `table` in `format`, and the file the browser receives. The menu of a
  *  previous download has gone first: a menu opened while the last one is still closing is closed by it. */
