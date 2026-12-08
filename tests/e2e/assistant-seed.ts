@@ -1,16 +1,16 @@
 // The model that answers a run of the assistant's QA with the real provider, and the seed that sets it on the stack's
 // SaaS. With no QA_ANSWER_* variable it is production's: Claude Haiku 5.5 at its prices, with OpenAI's model as the
-// fallback (production keeps Qwen in reserve; the run keeps OpenAI's, whose key it already needs). With QA_ANSWER_MODEL
-// it is the model under test, on a provider of its own and without a fallback, so a turn it fails is scored as its
-// failure and never as another model's answer. The SaaS reads each provider's key from its own environment, so the
-// keys stay in the shell that starts the stack and never reach its database. Pure, so Vitest proves it
-// (assistant-seed.test.ts).
+// fallback (production keeps Qwen in reserve; the run keeps OpenAI's, and needs OpenAI's key only for it). With
+// QA_ANSWER_MODEL it is the model under test, on a provider of its own and without a fallback, so a turn it fails is
+// scored as its failure and never as another model's answer. The SaaS reads each provider's key from its own
+// environment, so the keys stay in the shell that starts the stack and never reach its database. Pure, so Vitest
+// proves it (assistant-seed.test.ts).
 import { guardSaasDatabase, QA_STAFF_EMAIL } from './assistant-battery.ts';
 
 type Env = Record<string, string | undefined>;
 
 const FALLBACK_MODEL = 'gpt-5.4-mini';
-/** The variable the SaaS reads OpenAI's key from: the documentation search's embeddings and the fallback model. */
+/** The variable the SaaS reads OpenAI's key from: only the fallback model's. */
 const OPENAI_KEY = 'OPENAI_API_KEY';
 /** The APIs the gateway speaks (`assistant.models.AIProvider.Kind`). */
 const KINDS = ['openai', 'anthropic', 'gemini', 'deepseek'];
@@ -96,12 +96,11 @@ export function answerChoice(env: Env): AnswerChoice {
 
 /**
  * The SaaS side of the seed (`manage.py shell -c` in the stack's SaaS, DEBUG only): the real providers, as ERPlora's
- * staff sets them in the admin. The answering provider and `openai` (the services' provider: embeddings, and the
- * fallback model when there is one) are added as the admin's form adds them (validated; no operation adds a
- * provider), each naming the variable of the SaaS's environment it reads its key from. Their models and the policy go
- * through `model_select` and `policy_update` as a member of the staff, and the prices are typed on the model as the
- * admin does (no operation sets them). It never reads nor writes a key; it prints the models and the services'
- * provider as one line of JSON.
+ * staff sets them in the admin. The answering provider and, when the run has a fallback model, `openai` are added as
+ * the admin's form adds them (validated; no operation adds a provider), each naming the variable of the SaaS's
+ * environment it reads its key from. Their models and the policy go through `model_select` and `policy_update` as a
+ * member of the staff, and the prices are typed on the model as the admin does (no operation sets them). It never
+ * reads nor writes a key; it prints the models as one line of JSON.
  */
 export const SEED_PY = `
 import json, os
@@ -146,21 +145,20 @@ answering = provider(
     os.environ["QA_SEED_BASE_URL"],
     os.environ["QA_SEED_KEY_ENV"],
 )
-openai = provider("openai", "OpenAI", "openai", "", "${OPENAI_KEY}")
-
-
 answer = chosen(answering, os.environ["QA_SEED_MODEL"])
 prices = {"price_input_per_1m": os.environ["QA_SEED_PRICE_IN"], "price_output_per_1m": os.environ["QA_SEED_PRICE_OUT"]}
 prices = {field: Decimal(value) for field, value in prices.items() if value}
 if prices:
     AIModel.objects.filter(pk=answer.pk).update(**prices)
 AIModel.objects.filter(pk=answer.pk).update(supports_vision=os.environ["QA_SEED_VISION"] == "1")
-fallback = chosen(openai, os.environ["QA_SEED_FALLBACK_MODEL"]) if os.environ["QA_SEED_FALLBACK_MODEL"] else None
+fallback = None
+if os.environ["QA_SEED_FALLBACK_MODEL"]:
+    openai = provider("openai", "OpenAI", "openai", "", "${OPENAI_KEY}")
+    fallback = chosen(openai, os.environ["QA_SEED_FALLBACK_MODEL"])
 policy_update(ctx, PolicyIn(active_model=answer.pk, fallback_model=fallback.pk if fallback else None))
 print(json.dumps({
     "model": answering.slug + "/" + answer.model_id,
     "fallback": "openai/" + fallback.model_id if fallback else "",
-    "service": settings.ASSISTANT_SERVICE_PROVIDER,
 }))
 `;
 
@@ -179,7 +177,7 @@ export function seedSecrets(env: Env): string[] {
 export function seedCommand(env: Env, saasDatabase: string): { file: string; args: string[]; env: Record<string, string> } {
   guardSaasDatabase(saasDatabase);
   const choice = answerChoice(env);
-  for (const name of new Set([choice.keyEnv, OPENAI_KEY])) {
+  for (const name of new Set([choice.keyEnv, ...(choice.fallback ? [OPENAI_KEY] : [])])) {
     if (!given(env, name)) {
       throw new Error(`${name} is not set: export it, also for the stack's SaaS, before a run with the real provider (tests/e2e/README.md).`);
     }
@@ -191,7 +189,6 @@ export function seedCommand(env: Env, saasDatabase: string): { file: string; arg
     env: {
       ...base,
       DB_NAME: saasDatabase,
-      ASSISTANT_SERVICE_PROVIDER: 'openai',
       QA_SEED_PROVIDER: choice.provider,
       QA_SEED_PROVIDER_NAME: choice.name,
       QA_SEED_KIND: choice.kind,
