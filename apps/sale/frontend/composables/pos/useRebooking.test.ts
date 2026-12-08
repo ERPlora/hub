@@ -77,6 +77,23 @@ describe('useRebooking', () => {
     expect([s.rebooking.offers.value, s.reads()]).toEqual([false, []]);
   });
 
+  it('drops a late answer to an older ask: the window moved to another appointment whose settings could not be read', async () => {
+    const s = await setup();
+    const held: ((response: Response) => void)[] = [];
+    s.net.onApi(() => new Promise<Response>((resolve) => held.push(resolve)));
+    s.appointmentId.value = 'a1';
+    s.open.value = true;
+    await settle();
+    s.appointmentId.value = 'a2';
+    await settle();
+    expect(held).toHaveLength(2);
+    held[1](Response.json({}, { status: 503 }));
+    await settle();
+    held[0](Response.json(ON));
+    await settle();
+    expect(s.rebooking.offers.value).toBe(false);
+  });
+
   it('offers nothing when the settings cannot be read (Appointments off in the business, no network)', async () => {
     for (const answer of [[404, {}], [503, {}]] as [number, unknown][]) {
       const s = await setup(answer);
