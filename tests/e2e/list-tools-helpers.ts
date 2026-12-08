@@ -6,10 +6,8 @@ import { join } from 'node:path';
 
 import { type Download, expect, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
-import { localOwner } from './reports-local-auth';
-import { A } from './stack';
+import { appsOnForTheFile } from './local-owner-apps';
 
 export type ListFormat = 'xlsx' | 'pdf' | 'csv';
 
@@ -46,23 +44,13 @@ export async function pressPiece(page: Page, table: string, name: string): Promi
   await page.locator('ion-popover ion-item', { hasText: name }).click();
 }
 
-/** Around the tests of a spec of the lists' tools: `needed` turned on in business `a` before them, and after them turned
- *  off again only what this file turned on. It gives `captured(page, name)`, the capture of `page` once still, kept in
- *  `shots` too as `<name>.png`. */
+/** Around the tests of a spec of the lists' tools: `needed` on in business `a` for the file (`appsOnForTheFile`), and
+ *  `captured(page, name)`, the capture of `page` once still, kept in `shots` too as `<name>.png`. */
 export function listToolsSpec(needed: readonly string[], shots: string, prefix: string): (page: Page, name: string) => Promise<void> {
-  const turnedOn: string[] = [];
-  const desk = { width: 1280, height: 900 };
-  test.beforeAll(async ({ browser }) => {
+  test.beforeAll(() => {
     mkdirSync(shots, { recursive: true });
-    const { context } = await localOwner(browser, desk);
-    await turnOnMissing(context, A, needed, turnedOn);
-    await context.close();
   });
-  test.afterAll(async ({ browser }) => {
-    const { context } = await localOwner(browser, desk);
-    await turnOffTurnedOn(context, A, turnedOn);
-    await context.close();
-  });
+  appsOnForTheFile(needed);
   return async (page, name) => {
     writeFileSync(join(shots, `${name}.png`), await capture(page, `${prefix}-${name}`));
   };
