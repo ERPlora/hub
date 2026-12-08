@@ -1,5 +1,5 @@
 """The Tip pooling screen sends and reads the split's operations as its hand-written TypeScript types say
-(``frontend/operations/split.d.ts``, which vue-tsc checks the pages against): each type has the fields of its schema."""
+(``frontend/operations/split.ts``, which vue-tsc checks the pages against): each type has the fields of its schema."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import pytest
 from apps.tip.schemas import split
 from base.tests.typed_operations import ts_fields
 
-SPLIT_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "split.d.ts"
+SPLIT_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "split.ts"
 
 
 @pytest.mark.parametrize(

@@ -32,7 +32,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
 import { formatDate, formatTime } from '../lib/format';
-import { memberSearch } from '../lib/pickers';
+import { memberSearch, remembering } from '../lib/pickers';
 import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -92,7 +92,7 @@ const sortable = computed(() => view.value === 'all');
 
 /** Only «All» filters (`staff.time_off.mine` takes none): a column's filter, or none at all. */
 const filtering = computed(() => view.value === 'all');
-const findMembers = memberSearch(client);
+const members = remembering(memberSearch(client));
 const byColumn = (filter: DataTableColumnFilter): { filter?: DataTableColumnFilter } => (filtering.value ? { filter } : {});
 
 /** The filters with no column of their own, after the columns' (Member, Type, Status). */
@@ -116,7 +116,7 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     key: 'member_name',
     label: t('staff.timeOff.columns.member'),
     sortable: sortable.value,
-    ...byColumn({ type: 'lookup', key: 'member_id', load: findMembers }),
+    ...byColumn({ type: 'lookup', key: 'member_id', load: members.load, selected: members.selected(filters.value.member_id) }),
   },
   {
     key: 'leave_type',
@@ -274,6 +274,7 @@ function add(): void {
       testid="staff-time-off"
       fill
       server-side
+      :list-query="view === 'all' ? { operation: 'staff.time_off.list', params: { ...filterParams(filters), ...table.query.value } } : undefined"
       :searchable="view === 'all'"
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"

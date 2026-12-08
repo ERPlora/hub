@@ -33,7 +33,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES, memberStatusTone } from '../lib/enums';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import { accountSearch, roleSearch } from '../lib/pickers';
+import { accountSearch, remembering, roleSearch } from '../lib/pickers';
 import type { MemberListIn, MemberOut } from '../operations/members';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -94,7 +94,7 @@ const { data: mine } = useLive('staff.member.mine', {});
 
 /** Role (every one, by name) and Hub user filters search the server: there may be more than 100. */
 const findRoles = roleSearch(client, { activeOnly: false, by: 'name' });
-const findAccounts = accountSearch(client);
+const accounts = remembering(accountSearch(client));
 
 /** The filters with no column of their own, after the columns' (the old table's order otherwise). */
 const filterFields = computed<DataTableFilterField[]>(() => [
@@ -103,13 +103,15 @@ const filterFields = computed<DataTableFilterField[]>(() => [
   { type: 'boolean', key: 'is_bookable', label: t('staff.members.filters.bookable') },
   { type: 'daterange', key: 'hire_date', label: t('staff.members.filters.hireDate'), keys: ['hire_date_from', 'hire_date_to'] },
   { type: 'text', key: 'color', label: t('staff.members.filters.color') },
-  ...(canLink.value ? [{ type: 'lookup' as const, key: 'user_id', label: t('staff.members.filters.user'), load: findAccounts }] : []),
+  ...(canLink.value
+    ? [{ type: 'lookup' as const, key: 'user_id', label: t('staff.members.filters.user'), load: accounts.load, selected: accounts.selected(filters.value.user_id) }]
+    : []),
 ]);
 
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
 
 const columns = computed<DataTableColumn<MemberOut>[]>(() => [
-  { key: 'name', label: t('staff.members.columns.name'), sortable: true, format: (_, row) => row.full_name },
+  { key: 'name', label: t('staff.members.columns.name'), sortable: true, exportKey: 'full_name', format: (_, row) => row.full_name },
   { key: 'role_name', label: t('staff.members.columns.role'), sortable: true, priority: 2, minWidth: '9rem', format: dash, filter: { type: 'lookup', load: findRoles } },
   ...(canContact.value
     ? [
@@ -233,6 +235,7 @@ async function deactivate(): Promise<void> {
       testid="staff-members"
       fill
       server-side
+      :list-query="{ operation: 'staff.member.list', params: { ...filterParams(filters), ...table.query.value } }"
       searchable
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"

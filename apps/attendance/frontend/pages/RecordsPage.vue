@@ -2,7 +2,7 @@
 // Time clock → Records (WORKBOOK «Pantallas · Registros»; ATTENDANCE-F06, F07, F08, F09, F10, F11), the old
 // `erp-attendance-records`: the working days of the chosen month in a server-side DataTable — Date, Person (for a
 // manager), Clock-in, Clock-out, Breaks (min), Worked, Status and Location —, 50 a page,
-// with «Correct» (whoever may correct) and «History» on each row and «Export CSV» above. The server
+// with «Correct» (whoever may correct) and «History» on each row; the table's «Download» gives the month. The server
 // limits an employee to their own days (no Person, no search); a manager sees the team, filters by
 // Person (searched on the server), Month (the four years the law keeps) and Status, and «Clocked in
 // now» on top. Times are the business's; the worked time of an open day runs on by the minute.
@@ -21,7 +21,7 @@ import {
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
-import { IonButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import CorrectionModal from '../components/CorrectionModal.vue';
@@ -34,7 +34,6 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerNow } from '../composables/useServerNow';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { saveCsv } from '../lib/download';
 import { formatDay, formatHm, liveSeconds, monthBounds, monthLabel, monthOf, recentMonths, timeOfDay } from '../lib/time';
 import type { RecordListIn, RecordOut, RecordStatus } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -175,28 +174,6 @@ function onAction({ actionId, row }: { actionId: string; row: RecordOut }): void
 function onCorrected(): void {
   corrected.value = true;
 }
-
-// CSV (ATTENDANCE-F10): every row of the filter, written by the server.
-const exporting = ref(false);
-const exportName = computed(() => (exporting.value ? t('attendance.records.exporting') : t('attendance.records.exportCsv')));
-const exportNotice = ref<{ tone: 'info' | 'danger'; text: string } | null>(null);
-
-async function exportCsv(): Promise<void> {
-  if (exporting.value) return;
-  exporting.value = true;
-  exportNotice.value = null;
-  try {
-    const search = table.query.value.search;
-    const file = await client.api.call('attendance.record.export', { ...query.value, sort: table.query.value.sort, ...(search ? { search } : {}) });
-    await saveCsv(file.filename, file.csv, t);
-    if (file.rows === 0) exportNotice.value = { tone: 'info', text: t('attendance.records.exportEmpty') };
-  } catch {
-    exportNotice.value = { tone: 'danger', text: t('attendance.records.exportFailed') };
-  } finally {
-    exporting.value = false;
-  }
-}
-
 </script>
 
 <template>
@@ -221,21 +198,13 @@ async function exportCsv(): Promise<void> {
     >
       {{ $t('attendance.correct.corrected') }}
     </InlineFeedback>
-    <InlineFeedback
-      v-if="exportNotice"
-      :tone="exportNotice.tone"
-      dismissible
-      data-testid="attendance-records-export-notice"
-      @dismiss="exportNotice = null"
-    >
-      {{ exportNotice.text }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="attendance-records"
       fill
       server-side
+      :list-query="{ operation: 'attendance.record.list', params: { ...query, ...table.query.value } }"
       :searchable="team"
       :filters="filters"
       :rows="result?.rows ?? []"
@@ -291,28 +260,6 @@ async function exportCsv(): Promise<void> {
             @update:model-value="setPerson"
           />
         </div>
-      </template>
-      <template #toolbar>
-        <ion-button
-          size="small"
-          fill="outline"
-          data-testid="attendance-export-csv"
-          :disabled="exporting"
-          :aria-label="exportName"
-          :title="exportName"
-          @click="exportCsv"
-        >
-          <ion-spinner
-            v-if="exporting"
-            slot="icon-only"
-            name="crescent"
-          />
-          <HubIcon
-            v-else
-            slot="icon-only"
-            name="ion:download-outline"
-          />
-        </ion-button>
       </template>
       <template #day="{ row }">
         {{ formatDay(row.work_date, locale) }}

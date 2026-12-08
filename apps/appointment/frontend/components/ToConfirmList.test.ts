@@ -4,33 +4,24 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AppointmentRow } from '../operations/appointments';
+import { appointmentRow } from '../__tests__/rows';
 
 import { errorFrame, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
 import ToConfirmList from './ToConfirmList.vue';
 
 const OP = 'appointment.appointment.list_to_confirm';
-const booking: AppointmentRow = {
+const booking: AppointmentRow = appointmentRow({
   id: 'p1',
   number: 'APT-0013',
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  staff_id: 's1',
-  staff_name: 'Ana López',
   start: '2026-11-27T12:00:00+01:00',
   end: '2026-11-27T12:30:00+01:00',
-  duration_minutes: 30,
   status: 'pending',
+  status_label: 'Pending',
   source: 'online',
-  services: [],
   service_names: 'Styling',
-  total: 2000,
   booked_by_customer: true,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
-};
+});
 
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountAppointment(ToConfirmList, { props: { now: new Date('2026-11-26T10:00:00Z'), canDelete: true }, locale });
