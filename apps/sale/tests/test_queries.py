@@ -633,7 +633,7 @@ def test_the_preview_says_what_a_ticket_percent_takes_off_not_zero(product):
     assert loose.ticket_discount_amount == 55
 
 
-CHECKOUT_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "checkout.d.ts"
+CHECKOUT_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "checkout.ts"
 
 
 @pytest.mark.parametrize(
