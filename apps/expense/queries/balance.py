@@ -43,15 +43,13 @@ _ASKS_BREAKDOWN = {
         "what did I spend most on this year, by category?",
         "which supplier bills fall due next?",
         "what did my expenses go on in the second quarter of 2025?",
-        "which suppliers did I spend the most on this year?",
-        "how have my expenses evolved over the last year?",
+        "who did I spend the most with this year?",
     ),
     "es": (
         "¿en qué categoría he gastado más este año?",
         "¿qué facturas de proveedores vencen pronto?",
         "¿en qué se me fueron los gastos en el segundo trimestre de 2025?",
-        "¿con qué proveedores he gastado más este año?",
-        "¿cómo han evolucionado mis gastos en el último año?",
+        "¿con quién he gastado más este año?",
     ),
 }
 #: The periods both operations take, as their descriptions say them.
@@ -111,8 +109,8 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
     output=BreakdownOut,
     expose_api=True,
     ai={
-        "description": f"The confirmed expenses of a period ({_PERIODS}) by category, most first; the twelve months up "
-        "to the period's last one; the five suppliers it spent most on; and the next due dates of the unpaid ones, "
+        "description": f"The confirmed expenses of a period ({_PERIODS}) by category and by who issued them (the "
+        "five with the most), most first, by month for the year up to it, and the next due dates of the unpaid ones, "
         "overdue first. Amounts in cents.",
         "asks": _ASKS_BREAKDOWN,
     },

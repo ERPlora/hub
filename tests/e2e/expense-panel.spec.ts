@@ -104,15 +104,16 @@ test.afterAll(async ({ browser }) => {
   await context.close();
 });
 
-/** The page as tall as its content, so a capture shows the whole report and no blank under it. */
+/** The page as tall as its content, so a capture shows the whole report and no blank under it: the scroller with the
+ *  most left to scroll is the page's, never the side menu's. */
 async function fitToContent(page: Page, width: number): Promise<void> {
-  const tall = await page.evaluate(async () => {
+  const hidden = await page.evaluate(async () => {
     type Scrolling = HTMLElement & { getScrollElement(): Promise<HTMLElement> };
-    const content = [...document.querySelectorAll<Scrolling>('ion-content')].find((element) => element.offsetParent !== null) as Scrolling;
-    const scroller = await content.getScrollElement();
-    return window.innerHeight - scroller.clientHeight + scroller.scrollHeight;
+    const scrollers = await Promise.all([...document.querySelectorAll<Scrolling>('ion-content')].map((content) => content.getScrollElement()));
+    return Math.max(0, ...scrollers.map((scroller) => scroller.scrollHeight - scroller.clientHeight));
   });
-  await page.setViewportSize({ width, height: Math.ceil(tall) });
+  const height = page.viewportSize()?.height ?? 1000;
+  await page.setViewportSize({ width, height: height + Math.ceil(hidden) });
 }
 
 async function snapAtSizes(page: Page, name: string, scheme: 'light' | 'dark' = 'light', sizes: readonly ViewportSize[] = SIZES): Promise<void> {
