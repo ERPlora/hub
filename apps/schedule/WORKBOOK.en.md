@@ -386,7 +386,7 @@ If it fails: nothing to fail; the zone always comes from the server.
 Involved: none
 
 ### SCHEDULE-F10 Ask whether the business is open at a moment
-<!-- from WORKBOOK.md sha256:54ba4e906a23 -->
+<!-- from WORKBOOK.md sha256:05aa662a2725 -->
 Status: done (assistant and API)
 Actor: assistant, API
 Screen: none
@@ -407,7 +407,7 @@ already closed). The early hours of an interval that ran past midnight the day b
 (`overnight_open`), whatever rule it comes from. A day without a rule answers `no_hours`: it is not open.
 If it fails: a moment that is not a real date and time: "That date and time are not valid."; one outside
 1900–2200: "Choose a date between 1900 and 2200." (both, 422 under `when`).
-Involved: none
+Involved: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F14
 
 ### SCHEDULE-F11 Give Appointments the hours of some days
 <!-- from WORKBOOK.md sha256:21d859e1adf2 -->

@@ -319,7 +319,7 @@ Pasos:
 Entra: el título y la madre.
 Sale: la subtarea (`task.task.created`).
 Si falla: el motivo dentro de la hoja; el título tecleado se queda.
-Implicados: ninguno
+Implicados: BASE-F05
 
 ### TASK-F10 Comentar una tarea
 Estado: hecho (servidor y pantalla)
@@ -333,7 +333,7 @@ Entra: la tarea y el texto (obligatorio, hasta 5000). El autor sale siempre de l
 como al creador de la tarea (TASK-F02).
 Sale: el comentario (`task.comment.added`). El hilo es un registro: no se edita ni se borra.
 Si falla: texto vacío; «Esa tarea no existe en este negocio.».
-Implicados: ninguno
+Implicados: BASE-F05
 
 ### TASK-F11 Borrar una tarea
 Estado: hecho (servidor y pantalla)
@@ -376,7 +376,7 @@ Entra: el proyecto, por id o, desde el asistente, por su código o su nombre.
 Sale: el proyecto (`task.project.updated`). Guardar sin cambios no avisa.
 Si falla: «Ese proyecto no existe en este negocio.» dentro de la hoja, que sigue abierta; un nombre
 vacío no se envía.
-Implicados: ninguno
+Implicados: BASE-F05
 
 ### TASK-F14 Borrar un proyecto
 Estado: hecho (servidor y pantalla)

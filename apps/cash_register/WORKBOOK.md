@@ -336,7 +336,7 @@ en ella (sin ella, «1500» yenes se guardaría como 150 000). Si la moneda no s
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Registrar» se enciende.
 Un movimiento equivocado no se edita ni se borra: se apunta el contrario con un concepto que diga por
 qué.
-Implicados: ninguno
+Implicados: CASH_REGISTER-F01, TIP-F12
 
 ### CASH_REGISTER-F06 Contar el cajón por billetes y monedas
 Estado: hecho
