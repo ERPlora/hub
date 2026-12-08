@@ -44,6 +44,18 @@ def qr_image(url: str, image_format: str) -> bytes:
 
 
 CONTENT_TYPES = {"png": "image/png", "svg": "image/svg+xml"}
+#: What a QR's route answers, for the OpenAPI schema: the image (``served``), or the JSON to a caller that asks only JSON.
+QR_OPENAPI = {
+    "responses": {
+        200: {
+            "description": "The QR as the image it is, or the operation's JSON when only JSON is accepted.",
+            "content": {
+                "image/png": {"schema": {"type": "string", "format": "binary"}},
+                "image/svg+xml": {"schema": {"type": "string"}},
+            },
+        }
+    }
+}
 
 
 class QrOut(Schema):

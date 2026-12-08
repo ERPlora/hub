@@ -19,7 +19,7 @@ from apps.combo.schemas.references import ComboRefIn, GroupRefIn, OptionRefIn
 from apps.combo.schemas.till import ForSaleIn, ResolveIn
 from apps.combo.schemas.on_sale import ComboOnSaleIn
 from apps.combo.schemas.publishing import ComboQrIn
-from base.qr import served
+from base.qr import QR_OPENAPI, served
 from base.request_body import accept_body_up_to
 
 router = Router(tags=["combo"])
@@ -81,22 +81,7 @@ async def combo_unpublish(request, data: ComboRefIn):
     return await run_operation(request, services.publishing.unpublish, data)
 
 
-@bind(
-    router,
-    "combo.qr.get",
-    "/combo/qr",
-    openapi_extra={
-        "responses": {
-            200: {
-                "description": "The QR as the image it is, or the operation's JSON when only JSON is accepted.",
-                "content": {
-                    "image/png": {"schema": {"type": "string", "format": "binary"}},
-                    "image/svg+xml": {"schema": {"type": "string"}},
-                },
-            }
-        }
-    },
-)
+@bind(router, "combo.qr.get", "/combo/qr", openapi_extra=QR_OPENAPI)
 async def qr_get(request, params: Query[ComboQrIn]):
     return served(request, await run_operation(request, queries.qr.get_qr, params))
 

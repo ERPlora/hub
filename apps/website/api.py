@@ -16,7 +16,7 @@ from apps.website import queries, services
 from apps.website.csp import preview_policy
 from apps.website.schemas import CategoriesIn, QrIn, SaveIn
 from base.public_images import MAX_UPLOAD_BODY
-from base.qr import served
+from base.qr import QR_OPENAPI, served
 from base.request_body import accept_body_up_to
 from base.schemas.public_images import ImageUploadIn
 
@@ -74,22 +74,7 @@ async def image_upload(request, data: ImageUploadIn):
     return await run_operation(request, services.upload_image, data)
 
 
-@bind(
-    router,
-    "website.qr.get",
-    "/website/qr",
-    openapi_extra={
-        "responses": {
-            200: {
-                "description": "The QR as the image it is, or the operation's JSON when only JSON is accepted.",
-                "content": {
-                    "image/png": {"schema": {"type": "string", "format": "binary"}},
-                    "image/svg+xml": {"schema": {"type": "string"}},
-                },
-            }
-        }
-    },
-)
+@bind(router, "website.qr.get", "/website/qr", openapi_extra=QR_OPENAPI)
 async def qr_get(request, params: Query[QrIn]):
     return served(request, await run_operation(request, queries.editor.get_qr, params))
 

@@ -313,3 +313,8 @@ def test_the_qr_of_the_menus_page_downloads_as_the_image_it_is(employee_client):
     assert png.content.startswith(b"\x89PNG")
     svg = get(employee_client, "/combo/qr", format="svg")
     assert svg["Content-Type"] == "image/svg+xml" and svg.content.startswith(b"<svg")
+
+
+def test_the_qr_route_documents_the_image_it_answers():
+    content = api.get_openapi_schema()["paths"]["/api/combo/qr"]["get"]["responses"][200]["content"]
+    assert {"image/png", "image/svg+xml"} <= set(content)
