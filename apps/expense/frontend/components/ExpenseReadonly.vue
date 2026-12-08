@@ -64,14 +64,15 @@ const fields = computed(() => {
           animated
         />
       </dd>
-      <dd
-        v-for="value in field.values"
-        v-else
-        :key="value"
-        :data-testid="`expense-readonly-${field.key}`"
-      >
-        {{ value }}
-      </dd>
+      <template v-else>
+        <dd
+          v-for="value in field.values"
+          :key="value"
+          :data-testid="`expense-readonly-${field.key}`"
+        >
+          {{ value }}
+        </dd>
+      </template>
     </div>
   </dl>
 </template>
