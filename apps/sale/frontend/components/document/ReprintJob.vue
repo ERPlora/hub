@@ -5,12 +5,14 @@
 // paper is painted out of sight, always a «DUPLICATE», printed on the device as soon as it is there (the browser's
 // dialog; inside the installed app, its print screen, hub#455); then the job ends (`done`). A document that cannot
 // be loaded, or a print the browser or the app refuses, says «Could not print», with the app's reason when it gives
-// one. The host mounts one per reprint and drops it on `done`: its subscriptions go with it.
+// one. A copy Printing leaves to the main till (PRINTING-F26) says why and paints nothing. The host mounts one per
+// reprint and drops it on `done`: its subscriptions go with it.
 import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { onMounted, shallowRef } from 'vue';
 
 import { useT } from '../../composables/useT';
+import { leftToTheMainTill } from '../../composables/useReceiptsHere';
 import { printRefusal } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import SaleDocument from './SaleDocument.vue';
@@ -59,7 +61,12 @@ onMounted(async () => {
       finish();
       return;
     }
-  } catch {
+  } catch (failure) {
+    if (leftToTheMainTill(failure)) {
+      toastError(failure.message);
+      finish();
+      return;
+    }
     // The queue could not be asked: the screen's paper still prints.
   }
   here.value = true;

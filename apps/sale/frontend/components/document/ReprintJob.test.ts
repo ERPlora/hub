@@ -7,6 +7,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
+import { AT_THE_MAIN_TILL, REFUSED_HERE } from '../../__tests__/main-till';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import { LETTERHEAD, saleOut, SETTINGS } from './__tests__/fixtures';
@@ -43,6 +44,15 @@ describe('ReprintJob', () => {
     expect(m.sent().map((call) => [call.method, call.path, call.body])).toEqual([['POST', '/api/sale/sales/print', { sale_id: 's1' }]]);
     expect(toastSuccess).toHaveBeenCalledWith('Sent to Till.');
     expect(m.wrapper.findComponent(ReceiptPaper).exists()).toBe(false);
+    expect(m.params('sale.sale.get')).toEqual([]);
+    expect(printPaper).not.toHaveBeenCalled();
+    expect(m.wrapper.emitted('done')).toHaveLength(1);
+  });
+
+  it('a copy Printing leaves to the main till says why and paints nothing here (PRINTING-F26)', async () => {
+    const m = await mountSale(ReprintJob, { props: { saleId: 's1' }, answer: { status: 409, body: REFUSED_HERE } });
+    await flush();
+    expect(toastError).toHaveBeenCalledExactlyOnceWith(AT_THE_MAIN_TILL);
     expect(m.params('sale.sale.get')).toEqual([]);
     expect(printPaper).not.toHaveBeenCalled();
     expect(m.wrapper.emitted('done')).toHaveLength(1);
