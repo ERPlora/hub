@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { expect, type Page, type Response } from '@playwright/test';
 
 import { HUB_DIR, REPO_DIR } from './paths';
-import { cleanupCommand, type Meta, observe, redact } from './assistant-battery';
+import { cleanupCommand, type Meta, observe, redact, type Seeded } from './assistant-battery';
 import { answers, box, card, panel, send } from './assistant-panel';
 import { seedCommand, seedSecrets } from './assistant-seed';
 import { STACK } from './stack';
@@ -54,12 +54,8 @@ export function seedRealProviders(): Omit<Meta, 'run'> {
   run('uv', ['run', 'python', 'manage.py', 'register_apps'], HUB_DIR, { ...process.env, SHARED_DB_NAME: STACK.saasDatabase });
   const seed = seedCommand(process.env, STACK.saasDatabase);
   const seeded = run(seed.file, seed.args, SAAS_DIR, seed.env).trim().split('\n').at(-1) ?? '{}';
-  const models = JSON.parse(seeded) as { model: string; fallback: string; service: string };
-  run('uv', ['run', 'python', 'manage.py', 'index_docs'], SAAS_DIR, {
-    ...process.env,
-    DB_NAME: STACK.saasDatabase,
-    ASSISTANT_SERVICE_PROVIDER: 'openai',
-  });
+  const models = JSON.parse(seeded) as Seeded;
+  run('uv', ['run', 'python', 'manage.py', 'index_docs'], SAAS_DIR, { ...process.env, DB_NAME: STACK.saasDatabase });
   const chunks = Object.fromEntries(
     saasSql('select source, count(*) from assistant_docchunk group by source order by source')
       .split('\n')

@@ -442,10 +442,10 @@ variables más las del Graph: nunca con un `SSL_CERT_FILE` escrito a mano.
 La batería de QA del asistente del Hub (`knowledge/raw/plans/2026-10-31-qa-asistente.md` de erplora-next: bloque B, 21 a 34, y
 C35 a C37) con el **modelo de verdad** y el **índice de documentación de verdad**: una prueba por punto. Se salta sin
 `QA_REAL_PROVIDER=1`, así que la suite y la CI nunca la corren (gasta tokens de verdad, unos 20 turnos). Pide una pila
-propia (arriba, «Varias ejecuciones a la vez») con el SaaS arrancado con las
-huellas de la búsqueda (sin `e2e-local`), y en el entorno de la ejecución:
+propia (arriba, «Varias ejecuciones a la vez») y, en el entorno de la ejecución:
 
-- `ANTHROPIC_API_KEY` (la de Claude Haiku 5.5, el modelo que contesta) y `OPENAI_API_KEY` (la reserva y las huellas):
+- `ANTHROPIC_API_KEY` (la de Claude Haiku 5.5, el modelo que contesta) y `OPENAI_API_KEY` (la de la reserva; con un
+  modelo a prueba, que contesta sin reserva, no hace falta: abajo, «Comparar modelos»):
   las claves, puestas en la orden que arranca el `runserver` del SaaS de la pila y en la que lanza la ejecución, porque
   el SaaS lee la de cada proveedor de su entorno y nunca de su BD; sin la clave inventada de «El asistente» (arriba). Son
   las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager. Se
@@ -460,7 +460,7 @@ En cada invocación, antes del primer punto: `register_apps` del Hub en el esque
 pila (la documentación de las apps), los proveedores reales como los da de alta el admin del SaaS y sus modelos por
 las operaciones del propio SaaS (`SEED_PY` de `assistant-seed.ts`: `anthropic`, con la clave de `ANTHROPIC_API_KEY`,
 contesta con `claude-haiku-5-5` como en producción, a sus precios (0,10 y 0,50 USD por millón de tokens) y viendo
-imágenes; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini` y de las huellas; con `QA_ANSWER_MODEL`,
+imágenes; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini`; con `QA_ANSWER_MODEL`,
 el modelo a prueba, abajo «Comparar modelos») e `index_docs`
 (idempotente: solo calcula lo nuevo); una vez por ejecución, los mensajes
 del mes de `a` a cero. La siembra nunca lee ni escribe una clave: cada proveedor dice de qué variable la lee el SaaS.
@@ -582,7 +582,7 @@ deja un registro por turno que se puede comparar entre ejecuciones. Lo mismo val
 **Qué modelo contesta.** En producción, Claude Haiku 5.5 (`claude-haiku-5-5`), con Qwen 3.7 Plus de reserva: lo dejó la
 migración `assistant/0010_haiku_answers` del SaaS, y lo que se elija después en su admin manda. Sin ninguna variable
 `QA_ANSWER_*`, la pila siembra ese mismo modelo, con sus precios y viendo imágenes, y `gpt-5.4-mini` de reserva (la de
-OpenAI, cuya clave ya pide la búsqueda, en vez de Qwen). Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
+OpenAI en vez de Qwen). Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
 SaaS de la pila (`qa-answer`) y **sin reserva**: un turno en el que falla cuenta como fallo suyo, nunca como respuesta
 de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 
@@ -598,9 +598,10 @@ de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 
 Si con `QA_ANSWER_MODEL` falta alguna variable, la ejecución se niega diciendo cuáles; sin ella, cualquier otra
 `QA_ANSWER_*` también la para (nunca contesta Haiku en silencio). La clave vive solo en el entorno, el SaaS la lee de
-ahí (nunca llega a su BD) y se tapa en todo lo que se escribe. La búsqueda en la documentación sigue con `openai`
-(`OPENAI_API_KEY`). Para medir Qwen en las mismas condiciones que los demás, sin reserva, se le nombra como modelo a
-prueba: `QA_ANSWER_KIND=openai`, `QA_ANSWER_MODEL=qwen3.7-plus`, `QA_ANSWER_BASE_URL` con la dirección de Qwen
+ahí (nunca llega a su BD) y se tapa en todo lo que se escribe. Sin reserva, la ejecución no pide `OPENAI_API_KEY`: la
+búsqueda en la documentación es la búsqueda de texto de Postgres del SaaS y no llama a ningún proveedor. Para medir
+Qwen en las mismas condiciones que los demás, sin reserva, se le nombra como modelo a prueba: `QA_ANSWER_KIND=openai`,
+`QA_ANSWER_MODEL=qwen3.7-plus`, `QA_ANSWER_BASE_URL` con la dirección de Qwen
 (`https://ws-7mg25evt3ic2ow02.eu-central-1.maas.aliyuncs.com/compatible-mode/v1`) y `QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY`,
 con su clave en `DASHSCOPE_API_KEY`, en la misma orden.
 

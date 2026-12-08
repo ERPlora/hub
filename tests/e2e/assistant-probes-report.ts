@@ -1,5 +1,6 @@
 // The report of a probe run (`.artifacts/qa/<run>/assistant-probes.md`). Pure, so Vitest proves it
 // (assistant-probes-report.test.ts).
+import { seededLine } from './assistant-battery.ts';
 import type { ProbeMeta, ProbeOutcome, ProbeVerdict } from './assistant-probes.ts';
 import { probeVerdict } from './assistant-probes-verdict.ts';
 
@@ -17,7 +18,7 @@ export function renderProbeReport(outcomes: ProbeOutcome[], meta: ProbeMeta): st
     '# Hub assistant QA — layer 2 probes (real model)',
     '',
     `- Run: ${meta.run}`,
-    `- Answering model: ${meta.model || 'unknown'} · fallback: ${meta.fallback || 'none'} · embeddings: ${meta.service || 'unknown'}`,
+    seededLine(meta),
     `- Probe files: ${meta.files.join(', ') || 'none'}`,
     `- Verdicts: PASS ${count('PASS')} · FAIL ${count('FAIL')} · N/A ${count('N/A')}`,
     '',
