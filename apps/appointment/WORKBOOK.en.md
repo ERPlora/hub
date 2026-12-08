@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:9618af911c05 -->
+<!-- from WORKBOOK.md sha256:bf40e32ffcd4 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
@@ -127,7 +127,10 @@ professional**, also **Day · Week**.
   and, with a mouse, when hovering over it. A professional who no longer takes appointments (not bookable, inactive,
   left) keeps their column, behind the bookable ones, on the days they still have appointments, and above the agenda
   a notice "Ana no longer takes new appointments: their appointments for the day stay in their column so you can
-  move them to someone else.". Tapping a free slot opens the new appointment with that professional and that time;
+  move them to someone else.". Above the agenda, next to the magnifier, **Block time** (for whoever manages blocks)
+  and **Add appointment**. Tapping a free slot opens the new appointment with that professional and that time
+  (whoever also manages blocks first chooses, in a menu next to the slot, between **New appointment** and **Block
+  this slot**); tapping a block opens it for whoever manages blocks, and for everyone else it is only painted;
   tapping an appointment opens its card; dragging an appointment moves it to another time, up or down, or to another
   professional's column, and the grip on its bottom edge changes its length (with the mouse, on release; on a touch
   screen, holding down before dragging).
@@ -163,9 +166,9 @@ professional**, also **Day · Week**.
   with text come open) and **Save changes**; below, folded, the history.
 - Dialogs: **Overlapping appointment** (**Book anyway** / **Pick another time**), **Edit repeating
   appointment** (**This appointment only** / **This and all following appointments**), **Cancel the
-  appointment** (optional reason), **Delete the appointment** (confirmation), **Block time**
-  (APPOINTMENT-F16) and, for a block that repeats, **Remove block** and **Change repeating block**
-  (**This one only** / **This and the following ones**).
+  appointment** (optional reason), **Delete the appointment** (confirmation), **Block time** and **Blocked time**
+  (with the remove icon), **Remove block** (confirmation) and, for a block that repeats, **Change repeating block**
+  and **Remove repeating block** (**This one only** / **This and the following ones**).
 
 #### Repeating
 <!-- from WORKBOOK.md sha256:780caefbee0d -->
@@ -648,25 +651,31 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:1ceee8e51dd9 -->
+<!-- from WORKBOOK.md sha256:63b6bfa3d2dc -->
 Status: done
 Actor: manager, assistant
-Screen: Agenda (it paints it) and the "Block time" dialog
+Screen: Agenda (By professional), assistant
 Steps:
 1. Ask the assistant for a block with title, start and end, type (holiday, vacation, break, lunch, meeting,
    maintenance or other), whether it is all day and, if it belongs to a professional, which one.
-2. Or create it from the agenda: **Block time**, on the grid's bar, opens a dialog with the title, the type
-   (break, lunch, meeting, maintenance or other), whom it is for (the whole business or one professional),
-   the day, the start time and the end time or **All day**, and the repetition: every day, every week, every
-   two weeks or every month, until a day (included); without a repetition, the block is a one-off. Whoever
-   may block and taps a free slot chooses between **New appointment** and **Block this slot**, which opens
-   the same dialog with that day and time filled in.
+2. Or create it from the "By professional" agenda: **Block time**, above the agenda, opens the dialog with the
+   title (empty, it takes the type's name), the type (break, lunch, meeting, maintenance or other), **For**
+   (empty, **Whole business**; or one professional), the day, **Starts** and **Ends** or **All day** (with its
+   **Last day**), and **Repeats**: doesn't repeat, every day, every week, every two weeks or every month,
+   **Until** a day (included). **Block** turns on once it has its times and, if it repeats, its last day; what is
+   missing is said above the button. In "By professional · Day", whoever may block and taps a free slot chooses,
+   in a menu next to the slot, between **New appointment** and **Block this slot**, which opens the same dialog
+   with that day, that time (an hour's block) and that professional filled in; whoever blocks but does not book
+   goes straight to the dialog. The agenda says "Time blocked.".
 3. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
    all-day block covers those whole days, in the booking and in the free times.
 4. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
-5. Tapping a painted block opens it to change it or remove it with its remove icon. If it repeats, it first asks
-   **This one only** or **This and the following ones**: what comes before that day stays as it was, and the
-   repeating block is cut in two. A date changed on its own still belongs to its repetition.
+5. Tapping a painted block opens it in **Blocked time** to change it (**Save changes**) or remove it with its
+   remove icon. A one-off asks for confirmation before removing it and does not become a repeating one. One that
+   repeats first asks **This one only** or **This and the following ones**: what comes before that day stays as
+   it was, and the repeating block is cut in two; changing its repetition (how often or until when) applies from
+   that day on and asks nothing. A date changed on its own still belongs to its repetition. The agenda says
+   "Block changed." or "Block removed.".
 6. Through the assistant, the confirmation card puts first whose the block is (if it is a person's), its start and
    its end as one period ("Nov 26, 2026, 2:00 – 3:00 PM") and what it is.
 In: the professional (Staff), if the block is theirs.

@@ -124,8 +124,11 @@ profesional**, además, **Día · Semana**.
   en una cita más corta, termina en «…», y la cita entera (hora, clienta y servicios) sale en su ficha al tocarla y,
   con ratón, al pasar por encima. Un profesional que ya no admite citas (no reservable, inactivo, de baja) conserva su columna,
   detrás de los reservables, los días en que aún tiene citas, y encima de la agenda un aviso «Ana ya no admite citas
-  nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.». Tocar un
-  hueco abre el alta con ese profesional y esa hora; tocar una cita abre su ficha; arrastrar una cita la mueve a otra
+  nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.». Encima de la
+  agenda, junto a la lupa, **Bloquear tiempo** (para quien gestiona los bloqueos) y **Añadir cita**. Tocar un
+  hueco abre el alta con ese profesional y esa hora (quien además gestiona los bloqueos elige antes, en un menú junto
+  al hueco, entre **Nueva cita** y **Bloquear este hueco**); tocar un bloqueo lo abre a quien gestiona los bloqueos y
+  para los demás solo está pintado; tocar una cita abre su ficha; arrastrar una cita la mueve a otra
   hora, hacia arriba o hacia abajo, o a la columna de otro profesional, y el tirador de su borde inferior cambia su
   duración (con el ratón, al soltar; en una pantalla táctil, manteniendo pulsado antes de arrastrar).
 - **Por profesional · Semana**: una fila por profesional y una columna por día de la semana, con las
@@ -159,8 +162,9 @@ profesional**, además, **Día · Semana**.
   salen abiertas) y **Guardar cambios**; debajo, plegado, el historial.
 - Diálogos: **Cita solapada** (**Reservar igual** / **Elegir otra hora**), **Editar cita periódica**
   (**Solo esta cita** / **Esta y todas las siguientes**), **Cancelar la cita** (motivo opcional),
-  **Borrar la cita** (confirmación), **Bloquear tiempo** (APPOINTMENT-F16) y **Quitar hueco** y
-  **Cambiar hueco bloqueado** de un bloqueo que se repite (**Solo este** / **Este y los siguientes**).
+  **Borrar la cita** (confirmación), **Bloquear tiempo** y **Tiempo bloqueado** (con el icono de quitar), **Quitar
+  bloqueo** (confirmación) y, de un bloqueo que se repite, **Cambiar bloqueo repetido** y **Quitar bloqueo repetido**
+  (**Solo este** / **Este y los siguientes**).
 
 #### Periódicas
 Tercer segmento de la Agenda. Tabla: Cliente, Servicio, Profesional, Repetición (por ejemplo «Cada
@@ -608,22 +612,28 @@ Implicados: BASE-F114
 ### APPOINTMENT-F16 Bloquear tiempo en la agenda
 Estado: hecho
 Actor: responsable, asistente
-Pantalla: Agenda (lo pinta) y el diálogo «Bloquear tiempo»
+Pantalla: Agenda (Por profesional), asistente
 Pasos:
 1. Pide al asistente un bloqueo con título, inicio y fin, tipo (festivo, vacaciones, descanso, comida,
    reunión, mantenimiento u otro), si es de día entero y, si es de un profesional, cuál.
-2. O créalo desde la agenda: **Bloquear tiempo**, en la barra de la rejilla, abre el diálogo con el título, el
-   tipo (descanso, comida, reunión, mantenimiento u otro), para quién (todo el negocio o un profesional), el
-   día, la hora de inicio y la de fin o **Todo el día**, y la repetición: cada día, cada semana, cada dos
-   semanas o cada mes, hasta un día (incluido); sin repetición, el bloqueo es de una sola vez. Quien puede
-   bloquear y toca un hueco libre elige entre **Nueva cita** y **Bloquear este hueco**, que abre el mismo
-   diálogo con ese día y esa hora puestos.
+2. O créalo desde la agenda «Por profesional»: **Bloquear tiempo**, encima de la agenda, abre el diálogo con el
+   título (vacío, toma el nombre del tipo), el tipo (descanso, comida, reunión, mantenimiento u otro), **Para**
+   (vacío, **Todo el negocio**; o un profesional), el día, **Empieza** y **Termina** o **Todo el día** (con su
+   **Último día**), y la **Repetición**: no se repite, cada día, cada semana, cada dos semanas o cada mes,
+   **Hasta** un día (incluido). **Bloquear** se enciende cuando tiene sus horas y, si se repite, su último día; lo
+   que falta lo dice encima del botón. En «Por profesional · Día», quien puede bloquear y toca un hueco libre
+   elige, en un menú junto al hueco, entre **Nueva cita** y **Bloquear este hueco**, que abre el mismo diálogo con
+   ese día, esa hora (una hora de bloqueo) y ese profesional puestos; quien bloquea pero no reserva va directo al
+   diálogo. La agenda dice «Tiempo bloqueado.».
 3. Desde ese momento nadie puede reservar en esa franja; sin profesional, bloquea todo el negocio. Un
    bloqueo de día entero cubre esos días enteros, en la reserva y en las horas libres.
 4. La agenda «Por profesional» del día lo pinta rayado en su columna (o en todas, si es del negocio).
-5. Tocar un bloqueo pintado lo abre para cambiarlo o quitarlo con su icono de quitar. Si se repite, antes
-   pregunta **Solo este** o **Este y los siguientes**: lo anterior a ese día se queda como estaba, y el
-   bloqueo repetido se corta en dos. Una fecha que se cambió sola sigue perteneciendo a su repetición.
+5. Tocar un bloqueo pintado lo abre en **Tiempo bloqueado** para cambiarlo (**Guardar cambios**) o quitarlo con
+   su icono de quitar. Uno de una sola vez pide confirmación antes de quitarlo y no pasa a repetirse. Uno que se
+   repite pregunta antes **Solo este** o **Este y los siguientes**: lo anterior a ese día se queda como estaba, y
+   el bloqueo repetido se corta en dos; cambiar su repetición (cada cuánto o hasta cuándo) vale desde ese día y no
+   pregunta. Una fecha que se cambió sola sigue perteneciendo a su repetición. La agenda dice «Bloqueo
+   cambiado.» o «Bloqueo quitado.».
 6. Por el asistente, la tarjeta de confirmación pone delante de quién es el bloqueo (si es de una persona), su
    inicio y su fin como un periodo («26 nov 2026, 14:00–15:00») y qué es.
 Entra: el profesional (Personal), si el bloqueo es suyo.
