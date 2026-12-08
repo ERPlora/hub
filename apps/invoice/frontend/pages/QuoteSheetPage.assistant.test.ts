@@ -102,11 +102,12 @@ describe('QuoteSheetPage and the assistant', () => {
 
   it('rows proposed for a section still wait in it after «Save», though rows were moved before saving', async () => {
     const s = await setup('q1', { quote: SECTIONS });
-    const upkeep = () => s.wrapper.findAllComponents(SheetLineRow).find((painted) => painted.props('line').description === 'Upkeep');
-    for (const _ of [1, 2]) {
-      upkeep()?.vm.$emit('act', 'up');
+    const raiseUpkeep = async () => {
+      s.wrapper.findAllComponents(SheetLineRow).find((painted) => painted.props('line').description === 'Upkeep')?.vm.$emit('act', 'up');
       await flush();
-    }
+    };
+    await raiseUpkeep();
+    await raiseUpkeep();
     proposeOnPage({ rows: [{ description: 'Paint', price: 45 }], section: 'Painting' });
     const saved = { ...SECTIONS, lines: [row(1, 'section', 'Upkeep'), row(2, 'section', 'Painting'), row(3, 'item', 'Walls')] };
     s.answerBy({ [UPDATE]: [200, saved] });
