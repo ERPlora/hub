@@ -266,6 +266,12 @@
     "barcode": {
       "label": "Barcode {sku}",
       "invalid": "This SKU cannot be turned into a barcode: use letters without accents, digits and signs."
+    },
+    "translation": {
+      "heading": "In {language}",
+      "hint": "Customers see it on their phone in that language, on your website and in the ordering menu.",
+      "line": "In {language}: {name}",
+      "none": "Not translated to {language}"
     }
   }
 }

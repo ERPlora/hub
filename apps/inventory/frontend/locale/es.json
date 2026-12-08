@@ -266,6 +266,12 @@
     "barcode": {
       "label": "Código de barras {sku}",
       "invalid": "Este SKU no se puede pasar a código de barras: usa letras sin tilde, números y signos."
+    },
+    "translation": {
+      "heading": "En {language}",
+      "hint": "Lo ven los clientes con el móvil en ese idioma, en tu página web y en la carta para pedir.",
+      "line": "En {language}: {name}",
+      "none": "Sin traducir al {language}"
     }
   }
 }

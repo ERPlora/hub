@@ -318,7 +318,7 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F35 | Declarar los alérgenos de un producto | hecho |
 | INVENTORY-F36 | Mostrar u ocultar un producto en la página web | hecho |
 | INVENTORY-F37 | Ordenar las categorías del TPV | hecho |
-| INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
+| INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | parcial — el negocio ya lo traduce; la carta pública aún no lo enseña (WEBSITE-F13 y ONLINE_ORDER-F18; hub#2312) |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV o un Excel | hecho |
 | INVENTORY-F10 | Importar categorías desde un CSV o un Excel | hecho |
@@ -1344,7 +1344,7 @@ cambiar categorías no ve el botón, y la acción se lo niega también por el as
 Implicados: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01
 
 ### INVENTORY-F38 Traducir un producto o una categoría para la carta pública
-Estado: no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312)
+Estado: parcial — el negocio ya traduce el nombre y la descripción; la carta pública (WEBSITE-F13 y ONLINE_ORDER-F18) aún no lo enseña (hub#2312)
 Actor: administrador, responsable, asistente, API
 Pantalla: Productos, Ficha del producto, Categorías
 Pasos:

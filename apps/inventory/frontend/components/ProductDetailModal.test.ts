@@ -7,7 +7,7 @@
 // device's print dialog (the browser's; inside the installed app, its print screen, hub#455).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { EMPLOYEE, flush, mountInventory, ok, product, refusal } from '../__tests__/mount-inventory';
+import { business, EMPLOYEE, flush, mountInventory, ok, product, refusal } from '../__tests__/mount-inventory';
 import { PrintRefused } from '../../../../base/frontend/lib/print-paper';
 import { formatMoney } from '../lib/format';
 import ProductDetailModal from './ProductDetailModal.vue';
@@ -208,5 +208,17 @@ describe('ProductDetailModal', () => {
     expect(sold.value('status')).toBe('Sí · Agotado');
     expect(sold.el('inventory-product-detail-back-on-sale')?.textContent?.trim()).toBe('Volver a poner a la venta');
     expect(sold.el('inventory-product-detail-print-label')?.textContent?.trim()).toBe('Imprimir código de barras');
+  });
+
+  it('the sheet shows the product’s name in the other language, or says it is not translated', async () => {
+    const s = await setup({ product: product({ translated_name: 'Galician-style octopus', translation_language: 'en' }) }, { business: business({ language: 'es' }), locale: 'es' });
+    expect(document.querySelector('[data-testid="inventory-product-detail-translation"]')?.textContent?.trim()).toBe(
+      'En inglés: Galician-style octopus',
+    );
+    unmount(s);
+    await setup({ product: product({ translated_name: null, translation_language: 'en' }) }, { business: business({ language: 'es' }), locale: 'es' });
+    expect(document.querySelector('[data-testid="inventory-product-detail-translation"]')?.textContent?.trim()).toBe(
+      'Sin traducir al inglés',
+    );
   });
 });

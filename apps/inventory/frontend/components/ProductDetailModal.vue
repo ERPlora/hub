@@ -18,6 +18,7 @@ import { computed, ref, watch } from 'vue';
 import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import { useT } from '../composables/useT';
 import { formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
+import { languageName } from '../lib/translation';
 import { printRefusal } from '../../../../base/frontend/lib/print-paper';
 import { printLabel as printLabelSheet } from '../lib/print-label';
 import BarcodePlate from './BarcodePlate.vue';
@@ -35,6 +36,15 @@ const session = useSession();
 const canMove = computed(() => session.can('inventory.adjust_stock') && props.product?.product_type === 'physical');
 const canChange = computed(() => session.can('inventory.change_product'));
 const allergenText = computed(() => (props.product ? formatAllergens(props.product.allergens, locale.value) : ''));
+/** The name in the other language of the public pages, or that it has none (INVENTORY-F38). */
+const translationLine = computed(() => {
+  const p = props.product;
+  if (!p) return '';
+  const language = languageName(p.translation_language, locale.value);
+  return p.translated_name
+    ? t('inventory.translation.line', { language, name: p.translated_name })
+    : t('inventory.translation.none', { language });
+});
 
 const status = computed(() => {
   const p = props.product;
@@ -123,6 +133,13 @@ async function setSoldOut(value: boolean): Promise<void> {
           : $t('inventory.products.label.queued')
       }}
     </InlineFeedback>
+    <p
+      v-if="product"
+      class="product-detail__translation"
+      data-testid="inventory-product-detail-translation"
+    >
+      {{ translationLine }}
+    </p>
     <ion-list
       v-if="product"
       lines="full"

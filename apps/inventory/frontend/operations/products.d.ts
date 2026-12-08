@@ -45,6 +45,9 @@ export interface ProductIn {
   low_stock_threshold?: DecimalIn | null;
   ean13?: string | null;
   description?: string;
+  /** Its name and description in the other language of the public pages; empty: none. */
+  translated_name?: string;
+  translated_description?: string;
   product_type?: ProductType;
   unit?: UnitCode;
   price_quantity?: DecimalIn;
@@ -66,6 +69,9 @@ export interface ProductPatchIn extends ProductRefIn {
   /** An empty text removes it. */
   ean13?: string;
   description?: string;
+  /** New name and description in the other language of the public pages; an empty text removes it. */
+  translated_name?: string;
+  translated_description?: string;
   tax_category_key?: string;
   is_active?: boolean;
   unit?: UnitCode;
@@ -103,6 +109,11 @@ export interface SaleProductOut {
 }
 
 export interface ProductOut extends SaleProductOut {
+  /** Its name and description in the other language of the public pages; null: none. */
+  translated_name: string | null;
+  translated_description: string | null;
+  /** The language of those translations: the one the business does not write in. */
+  translation_language: string;
   ean13: string | null;
   stock: string;
   low_stock_threshold: string;

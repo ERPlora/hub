@@ -22,6 +22,8 @@ export interface CategoryIn {
   name: string;
   slug?: string;
   description?: string;
+  /** Its name in the other language of the public pages; empty: none. */
+  translated_name?: string;
   icon?: string;
   color?: string;
   order?: number;
@@ -33,6 +35,8 @@ export interface CategoryPatchIn extends CategoryRefIn {
   name?: string;
   slug?: string;
   description?: string;
+  /** Its name in the other language of the public pages; an empty text removes it. */
+  translated_name?: string;
   icon?: string;
   color?: string;
   order?: number;
@@ -49,6 +53,10 @@ export interface CategoryOut {
   order: number;
   tax_category_id: string | null;
   tax_category_key: string | null;
+  /** Its name in the other language of the public pages; null: none. */
+  translated_name: string | null;
+  /** The language of that translation: the one the business does not write in. */
+  translation_language: string;
   /** Active products in it. */
   product_count: number;
 }

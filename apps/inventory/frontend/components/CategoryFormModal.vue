@@ -13,13 +13,16 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import { errorFields } from '../lib/errors';
+import { useTranslationLanguage } from '../composables/useTranslationLanguage';
 import TaxCategorySelect from './TaxCategorySelect.vue';
+import TranslationFields from './TranslationFields.vue';
 
 type Category = OutputOf<'inventory.category.list'>['rows'][number];
 
 interface Fields {
   name: string;
   slug: string;
+  translatedName: string;
   tax: string;
 }
 
@@ -29,11 +32,13 @@ const open = defineModel<boolean>('open', { default: false });
 const { t } = useT();
 const create = useCommand('inventory.category.create');
 const update = useCommand('inventory.category.update');
+const translation = useTranslationLanguage();
 
 const editing = computed(() => props.category !== null);
 const original = computed<Fields>(() => ({
   name: props.category?.name ?? '',
   slug: props.category?.slug ?? '',
+  translatedName: props.category?.translated_name ?? '',
   tax: props.category?.tax_category_key ?? '',
 }));
 const form = ref<Fields>({ ...original.value });
@@ -67,18 +72,20 @@ async function save(): Promise<void> {
   const name = form.value.name.trim();
   if (!name) return;
   const slug = form.value.slug.trim();
+  const translatedName = form.value.translatedName.trim();
   try {
     if (props.category) {
       const changed = {
         ...(name !== original.value.name ? { name } : {}),
         // An emptied slug is not sent: the category keeps its own (never an empty one).
         ...(slug && slug !== original.value.slug ? { slug } : {}),
+        ...(translatedName !== original.value.translatedName.trim() ? { translated_name: translatedName } : {}),
         ...(form.value.tax !== original.value.tax ? { tax_category_key: form.value.tax } : {}),
       };
       await update.run({ id: props.category.id, ...changed });
     } else {
       // Without a slug the server makes it from the name.
-      await create.run({ name, ...(slug ? { slug } : {}), tax_category_key: form.value.tax || null });
+      await create.run({ name, ...(slug ? { slug } : {}), translated_name: translatedName, tax_category_key: form.value.tax || null });
     }
   } catch {
     return; // the dialog paints the error and stays open.
@@ -114,6 +121,13 @@ const canDismiss = useUnsavedFormOnOpen('inventory-category-form', form, open);
         :error-text="fields.name"
         :class="invalid('name')"
         @update:model-value="set('name', $event)"
+      />
+      <TranslationFields
+        testid="inventory-category-translation"
+        :language="translation"
+        :name="form.translatedName"
+        :name-error="fields.translated_name"
+        @update:name="set('translatedName', $event)"
       />
       <ion-input
         data-testid="inventory-category-slug"

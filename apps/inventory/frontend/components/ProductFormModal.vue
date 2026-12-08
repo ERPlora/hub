@@ -31,9 +31,12 @@ import type { Unit } from '../composables/useUnits';
 import { errorFields } from '../lib/errors';
 import { type Money, useBusinessMoney } from '../lib/format';
 import { readQuantity } from '../lib/quantity';
+import { translationChanges } from '../lib/translation';
+import { useTranslationLanguage } from '../composables/useTranslationLanguage';
 import ProductCategoriesField from './ProductCategoriesField.vue';
 import QuantityInput from './QuantityInput.vue';
 import TaxCategorySelect from './TaxCategorySelect.vue';
+import TranslationFields from './TranslationFields.vue';
 
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
 type UnitCode = Product['unit'];
@@ -47,6 +50,8 @@ interface Fields {
   threshold: string;
   ean13: string;
   description: string;
+  translatedName: string;
+  translatedDescription: string;
   type: Product['product_type'];
   /** The item's own decision; `null` follows the hub. */
   track: boolean | null;
@@ -82,6 +87,7 @@ const photo = useImageSave({
   upload: (id, data) => uploadImage.run({ id, data_base64: data }),
 });
 const session = useSession();
+const translation = useTranslationLanguage();
 const canChangePhoto = computed(() => session.can('inventory.change_product'));
 
 const editing = computed(() => props.product !== null);
@@ -99,6 +105,8 @@ const NEW_PRODUCT: Readonly<Fields> = {
   threshold: '',
   ean13: '',
   description: '',
+  translatedName: '',
+  translatedDescription: '',
   type: 'physical',
   track: null,
   unit: 'ud',
@@ -119,6 +127,8 @@ function fieldsOf(product: Product | null): Fields {
     threshold: quantityText(product.low_stock_threshold),
     ean13: product.ean13 ?? '',
     description: product.description,
+    translatedName: product.translated_name ?? '',
+    translatedDescription: product.translated_description ?? '',
     type: product.product_type,
     track: product.track_stock,
     unit: product.unit,
@@ -227,6 +237,7 @@ function patchOf(product: Product, values: NonNullable<ReturnType<typeof read>>)
     ...(values.threshold !== wasRead.threshold ? { low_stock_threshold: values.threshold } : {}),
     ...(now.ean13.trim() !== was.ean13 ? { ean13: now.ean13.trim() } : {}),
     ...(now.description !== was.description ? { description: now.description } : {}),
+    ...translationChanges(now, was),
     ...(now.tax !== was.tax ? { tax_category_key: now.tax } : {}),
     ...(now.unit !== was.unit ? { unit: now.unit } : {}),
     ...(now.track !== was.track && now.track !== null ? { track_stock: now.track } : {}),
@@ -265,6 +276,8 @@ async function save(): Promise<void> {
         low_stock_threshold: values.threshold,
         ean13: now.ean13.trim() || null,
         description: now.description,
+        translated_name: now.translatedName.trim(),
+        translated_description: now.translatedDescription,
         product_type: now.type,
         unit: now.unit,
         track_stock: now.type === 'service' ? null : now.track,
@@ -408,6 +421,17 @@ function retryPhoto(): void {
         :error-text="fields.description"
         :class="invalid('description')"
         @update:model-value="set('description', text($event))"
+      />
+      <TranslationFields
+        testid="inventory-product-translation"
+        :language="translation"
+        :name="form.translatedName"
+        :description="form.translatedDescription"
+        :name-error="fields.translated_name"
+        :description-error="fields.translated_description"
+        :hint="$t('inventory.translation.hint')"
+        @update:name="set('translatedName', $event)"
+        @update:description="set('translatedDescription', $event)"
       />
       <AllergenSelect
         testid="inventory-product-allergens"

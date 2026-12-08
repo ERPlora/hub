@@ -329,7 +329,7 @@ same, in the browser too (hub#1023).
 | INVENTORY-F35 | Declare a product's allergens | done |
 | INVENTORY-F36 | Show or hide a product on the website | done |
 | INVENTORY-F37 | Order the till's categories | done |
-| INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
+| INVENTORY-F38 | Translate a product or a category for the public menu | partial — the business already translates it; the public menu does not show it yet (WEBSITE-F13 and ONLINE_ORDER-F18; hub#2312) |
 | | **Import and export** | |
 | INVENTORY-F09 | Import products from a CSV or an Excel | done |
 | INVENTORY-F10 | Import categories from a CSV or an Excel | done |
@@ -1389,8 +1389,8 @@ change categories does not see the button, and the action refuses them through t
 Involved: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01
 
 ### INVENTORY-F38 Translate a product or a category for the public menu
-<!-- from WORKBOOK.md sha256:24699493083d -->
-Status: not done — the name and the description are kept in a single language (hub#2312)
+<!-- from WORKBOOK.md sha256:353baa599219 -->
+Status: partial — the business already translates the name and the description; the public menu (WEBSITE-F13 and ONLINE_ORDER-F18) does not show it yet (hub#2312)
 Actor: administrator, manager, assistant, API
 Screen: Products, Product card, Categories
 Steps:

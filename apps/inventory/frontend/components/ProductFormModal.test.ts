@@ -112,6 +112,8 @@ describe('ProductFormModal: new product', () => {
       low_stock_threshold: '10',
       ean13: null,
       description: '',
+      translated_name: '',
+      translated_description: '',
       product_type: 'physical',
       unit: 'kg',
       track_stock: null,
@@ -377,5 +379,37 @@ describe('ProductFormModal: a business whose money cannot be read (hub#938)', ()
     const inDoc = (testid: string) => document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
     const opens = late ? () => m.wrapper.setProps({ open: true }) : undefined;
     await expectWindowSaysMoneyUnreadable({ ...m, inDoc }, 'inventory-product-form-submit', () => m.calls('/api/inventory/products/update'), opens);
+  });
+});
+
+describe('ProductFormModal: the translation for the public pages', () => {
+  it('under the description, the other language of the business, with its name and description', async () => {
+    const s = await setup({}, { business: business({ language: 'es' }) });
+    expect(document.querySelector('[data-testid="inventory-product-translation-heading"]')?.textContent?.trim()).toBe('In English');
+    expect(s.el('inventory-product-translation-name')?.label).toBe('Name');
+    expect(s.el('inventory-product-translation-description')?.label).toBe('Description');
+  });
+
+  it('a business that writes in English gets the block in Spanish', async () => {
+    await setup({}, { business: business({ language: 'en' }) });
+    expect(document.querySelector('[data-testid="inventory-product-translation-heading"]')?.textContent?.trim()).toBe('In Spanish');
+  });
+
+  it('creates it with the translation typed in that language; an empty one is sent empty', async () => {
+    const s = await setup({}, { business: business({ language: 'es' }) });
+    await s.fillRequired();
+    await s.type('inventory-product-translation-name', 'Iced coffee');
+    s.net.onApi(() => ok(product(), 201));
+    await s.submit();
+    expect(s.sent('/api/inventory/products')).toMatchObject({ translated_name: 'Iced coffee', translated_description: '' });
+  });
+
+  it('an edit sends the translation only when it changed, and an emptied one clears it', async () => {
+    const s = await setup({ product: product({ translated_name: 'Coffee', translation_language: 'en' }) }, { business: business({ language: 'es' }) });
+    expect(s.el('inventory-product-translation-name')?.value).toBe('Coffee');
+    await s.type('inventory-product-translation-name', '');
+    s.net.onApi(() => ok(product()));
+    await s.submit();
+    expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', translated_name: '' });
   });
 });

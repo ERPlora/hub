@@ -71,7 +71,7 @@ describe('CategoryFormModal', () => {
     const [call] = s.calls('/api/inventory/categories');
     expect(call.init.method).toBe('POST');
     // No slug typed: none is sent, and the server makes it from the name.
-    expect(s.body(call)).toEqual({ name: 'Wines', tax_category_key: 'product.generic' });
+    expect(s.body(call)).toEqual({ name: 'Wines', translated_name: '', tax_category_key: 'product.generic' });
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
@@ -81,7 +81,7 @@ describe('CategoryFormModal', () => {
     await s.type('inventory-category-name', 'Drinks');
     await s.type('inventory-category-slug', 'bar');
     await s.submit();
-    expect(s.body(s.calls('/api/inventory/categories')[0])).toEqual({ name: 'Drinks', slug: 'bar', tax_category_key: null });
+    expect(s.body(s.calls('/api/inventory/categories')[0])).toEqual({ name: 'Drinks', slug: 'bar', translated_name: '', tax_category_key: null });
   });
 
   it('editing: «Editing category — <name>», its values, and only what changed is sent', async () => {
@@ -136,5 +136,31 @@ describe('CategoryFormModal: Android Back with unsaved changes (hub#1031, BASE-F
       change: () => s.type('inventory-category-name', 'Desserts'),
       restore: () => s.type('inventory-category-name', name),
     });
+  });
+});
+
+describe('CategoryFormModal: the name in the other language of the business', () => {
+  it('under the name, the block of the other language with its name field', async () => {
+    const s = await setup();
+    expect(s.el('inventory-category-translation-heading')?.textContent?.trim()).toBe('In English');
+    expect((s.el('inventory-category-translation-name') as Control).label).toBe('Name');
+  });
+
+  it('creates it with the translation typed in that language', async () => {
+    const s = await setup();
+    await s.type('inventory-category-name', 'Postres');
+    await s.type('inventory-category-translation-name', 'Desserts');
+    s.net.onApi(() => ok(category({ id: 'c9', name: 'Postres' }), 201));
+    await s.submit();
+    expect(s.body(s.calls('/api/inventory/categories')[0])).toMatchObject({ name: 'Postres', translated_name: 'Desserts' });
+  });
+
+  it('editing shows the translation and a change of the name alone does not send it', async () => {
+    const s = await setup({ category: category({ translated_name: 'Desserts', translation_language: 'en' }) });
+    expect((s.el('inventory-category-translation-name') as Control).value).toBe('Desserts');
+    await s.type('inventory-category-name', 'Dulces');
+    s.net.onApi(() => ok(category({ name: 'Dulces' })));
+    await s.submit();
+    expect(s.body(s.calls('/api/inventory/categories/update')[0])).toEqual({ id: 'c1', name: 'Dulces' });
   });
 });
