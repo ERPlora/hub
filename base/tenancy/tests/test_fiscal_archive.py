@@ -15,8 +15,9 @@ import pytest
 from botocore.exceptions import ClientError
 from django.utils import timezone
 from live.meta import all_live_app_configs
+from live import pdf
 
-from base import pdf, services, worker_data
+from base import services, worker_data
 from base.tenancy import dumps, fiscal_archive, offboarding, provision
 from base.tenancy.context import use_hub
 from base.tenancy.tests import s3
