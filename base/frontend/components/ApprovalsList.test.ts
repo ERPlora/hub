@@ -193,6 +193,9 @@ describe('ApprovalsList', () => {
       operation: 'base.approval.list',
       params: { search: 'eva', at_from: '2026-10-01', way: 'pin', used: 'false', sort: 'at', dir: 'desc' },
     });
+    // DataTable is generic: its props are read as a plain record.
+    const props = table.props() as Record<string, unknown>;
+    expect([props.search, props.filters]).toEqual([' eva ', { at_from: '2026-10-01', way: 'pin', used: 'false' }]);
   });
 
   it('none yet says nothing of the kind was done', async () => {

@@ -14,7 +14,7 @@ from live.operations import get
 
 from base.models.approvals import Approval
 from base.permissions import permissions_of_role
-from base.tenancy.tests.business import HUB_DB, A, in_business_a
+from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 
 __all__ = ["in_business_a"]
 
@@ -106,3 +106,22 @@ def test_the_event_log_downloads_with_the_level_and_the_search_its_screen_has():
     assert emails(export("base.event.list", events, params=json.dumps({"search": "KITCHEN"}))) == ["kitchen.ticket.fired"]
     assert emails(export("base.event.list", events, params=json.dumps({"level": "error"}))) == []
     assert len(emails(export("base.event.list", events, params=json.dumps({"level": "info"})))) == 2
+
+
+# Their routes take what their reads take
+
+
+@HUB_DB
+def test_the_routes_of_the_lists_the_browser_searches_take_their_search_and_level(client, make_user):
+    client.force_login(make_user("saas:31", host=A.key, role="hub_admin", email="ana@salon.example"))
+    make_user("saas:32", host=A.key, email="bea@salon.example")
+    for name in ("sale.sale.completed", "kitchen.ticket.fired"):
+        OutboxEvent.objects.create(scope_kind=A.kind, scope_key=A.key, name=name, payload={}, delivered_at=timezone.now())
+
+    def read(path: str, field: str, **asked) -> list[dict]:
+        return client.get(path, asked, HTTP_HOST=HOST).json()[field]
+
+    assert [person["email"] for person in read("/api/people", "people", search="BEA@")] == ["bea@salon.example"]
+    assert read("/api/roles", "roles", search="no role is called this") == []
+    assert [entry["name"] for entry in read("/api/system/events", "entries", search="kitchen", level="info")] == ["kitchen.ticket.fired"]
+    assert read("/api/system/events", "entries", level="error") == []
