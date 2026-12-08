@@ -388,6 +388,7 @@
       "loading": "Cargando documento…",
       "error": "Error cargando el documento",
       "close": "Cerrar",
+      "bookNext": "Reservar la próxima cita",
       "print": "Imprimir",
       "printFailed": "No se pudo imprimir",
       "queued": "Enviado a {printer}.",

@@ -2,12 +2,11 @@
 // Inventory → Movements (WORKBOOK «Movimientos», INVENTORY-F16), the old `erp-inventory-movements`:
 // the stock ledger, never edited, live (`inventory.movement.list`) in a server-side DataTable — Date,
 // Name, SKU, Type, Quantity with its sign, Balance, Reason and Reference —, most recent first, 50 a
-// page, search, filters by Type and Reference and sort by Date, Type, Quantity or Balance. Every
-// movement made anywhere (a reception, a count, a sale) re-runs the query on the server.
-import { type DataTableColumn, DataTable, InlineFeedback } from '@erplora/ui/components';
+// page, search, the table's filters by Type and Reference and sort by Date, Type, Quantity or Balance.
+// Every movement made anywhere (a reception, a count, a sale) re-runs the query on the server.
+import { type DataTableColumn, type DataTableFilters, DataTable, InlineFeedback } from '@erplora/ui/components';
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
@@ -25,31 +24,22 @@ const { t, locale } = useT();
 const tabs = useAppTabs('inventory');
 
 const table = useServerTable<NonNullable<InputOf<'inventory.movement.list'>['sort']>>({ sort: '-created_at' });
-const typeFilter = ref<MovementType | 'all'>('all');
-const referenceFilter = ref('');
-watch([typeFilter, referenceFilter], ([type, reference]) => table.restart({ narrowed: type !== 'all' || reference.trim() !== '' }));
+/** The table's filters (its funnel): a filter not in use is absent. */
+const filters = ref<DataTableFilters>({});
+watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-const { data: result, status, error, refresh } = useLiveList(
-  'inventory.movement.list',
-  () => ({
-    ...(typeFilter.value !== 'all' ? { movement_type: typeFilter.value } : {}),
-    ...(referenceFilter.value.trim() ? { reference: referenceFilter.value.trim() } : {}),
+const listParams = () => {
+  const { movement_type: type, reference } = filters.value;
+  return {
+    ...(type ? { movement_type: type as MovementType } : {}),
+    ...(reference?.trim() ? { reference: reference.trim() } : {}),
     ...table.params.value,
-  }),
-  table.windows,
-);
+  };
+};
+const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', listParams, table.windows);
 table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
-
-function filterByType(event: CustomEvent<{ value?: unknown }>): void {
-  const value = event.detail.value;
-  typeFilter.value = TYPES.includes(value as MovementType) ? (value as MovementType) : 'all';
-}
-
-function filterByReference(event: CustomEvent<{ value?: unknown }>): void {
-  referenceFilter.value = typeof event.detail.value === 'string' ? event.detail.value : '';
-}
 
 const TYPE_KEYS: Record<MovementType, string> = {
   initial: 'inventory.movements.types.initial',
@@ -73,7 +63,14 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
   },
   { key: 'product_name', label: t('inventory.movements.columns.name'), priority: 2 },
   { key: 'sku', label: t('inventory.movements.columns.sku'), priority: 8, minWidth: '4.5rem' },
-  { key: 'movement_type', label: t('inventory.movements.columns.type'), sortable: true, priority: 4, cell: 'type' },
+  {
+    key: 'movement_type',
+    label: t('inventory.movements.columns.type'),
+    sortable: true,
+    priority: 4,
+    cell: 'type',
+    filter: { type: 'select', options: TYPES.map((type) => ({ value: type, label: typeLabel(type) })) },
+  },
   {
     key: 'qty',
     label: t('inventory.movements.columns.qty'),
@@ -95,7 +92,14 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
   { key: 'reason', label: t('inventory.movements.columns.reason'), priority: 7, minWidth: '3.25rem' },
   // INVENTORY-F16: a sale reads as the number on its ticket or invoice (the server's label), never as its id.
   // Wide enough for a whole ticket number (TICKET-2026-000001); the reason leaves the table first.
-  { key: 'reference_label', label: t('inventory.movements.columns.reference'), priority: 6, minWidth: '8.5rem' },
+  {
+    key: 'reference_label',
+    label: t('inventory.movements.columns.reference'),
+    priority: 6,
+    minWidth: '8.5rem',
+    // As long as the list takes it.
+    filter: { type: 'text', key: 'reference', maxlength: 200 },
+  },
 ]);
 </script>
 
@@ -124,7 +128,9 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
     <DataTable
       v-else
       v-model:search="table.search.value"
+      v-model:filters="filters"
       testid="inventory-movements"
+      :list-query="{ operation: 'inventory.movement.list', params: listParams() }"
       fill
       server-side
       searchable
@@ -146,51 +152,9 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       @sort-change="table.setSort"
       @retry="refresh()"
     >
-      <template #filters>
-        <ion-select
-          data-testid="inventory-movements-type-filter"
-          interface="popover"
-          :aria-label="$t('inventory.movements.filters.type')"
-          :value="typeFilter"
-          @ion-change="filterByType"
-        >
-          <ion-select-option value="all">
-            {{ $t('inventory.movements.filters.all') }}
-          </ion-select-option>
-          <ion-select-option
-            v-for="type in TYPES"
-            :key="type"
-            :value="type"
-          >
-            {{ typeLabel(type) }}
-          </ion-select-option>
-        </ion-select>
-        <ion-input
-          class="inventory-movements__reference"
-          data-testid="inventory-movements-reference-filter"
-          :aria-label="$t('inventory.movements.filters.reference')"
-          :placeholder="$t('inventory.movements.filters.reference')"
-          :value="referenceFilter"
-          :debounce="300"
-          :clear-input="true"
-          @ion-input="filterByReference"
-        />
-      </template>
       <template #type="{ row }">
         <span data-testid="inventory-movement-type">{{ typeLabel(row.movement_type) }}</span>
       </template>
     </DataTable>
   </AppPage>
 </template>
-
-<style scoped>
-.inventory-movements__reference {
-  /* Boxed like the toolbar's selects, so it reads as a filter and not as loose text. */
-  max-width: 12rem;
-  min-height: 40px;
-  border: 1px solid var(--ion-color-step-250, #c8c7cc);
-  border-radius: 8px;
-  --padding-start: 10px;
-  --padding-end: 6px;
-}
-</style>

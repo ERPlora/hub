@@ -24,6 +24,7 @@ def settings_out(settings: Settings) -> dict:
         "calendar_end_hour",
         "slot_interval",
         "auto_confirm_online",
+        "offer_rebooking",
     )
     return {
         **{field: getattr(settings, field) for field in fields},

@@ -59,6 +59,8 @@ export interface MountOptions {
   stubs?: Record<string, Component | boolean>;
   /** API answers by path, in place before the component mounts (what it reads when it opens). */
   answers?: Answers;
+  /** More to provide for this test, over what the app provides (`provideListTools` of the shell's list tools). */
+  provide?: Record<string | symbol, unknown>;
 }
 
 /** The options of an app whose pages follow the business. */
@@ -131,7 +133,7 @@ export async function mountInShell(component: Component, options: ShellMountOpti
     attachTo: options.attachTo,
     global: {
       plugins: [router, i18n],
-      provide: { ...shell._context.provides, ...app.provide, [LIVE_CLIENT_KEY as symbol]: harness.client },
+      provide: { ...shell._context.provides, ...app.provide, ...options.provide, [LIVE_CLIENT_KEY as symbol]: harness.client },
       stubs: options.stubs,
     },
   });

@@ -1,0 +1,228 @@
+<script setup lang="ts">
+import { BarChart, InlineFeedback } from '@erplora/ui/components';
+import { fieldErrors, useLive } from '@erplora/ui/sdk';
+import { IonButton } from '@ionic/vue';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { formatDate } from '../../../invoice/frontend/lib/format';
+import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
+import { EXPENSES_TONE, monthsChart } from '../lib/report';
+import ExpenseBars, { type ExpenseBar } from './ExpenseBars.vue';
+import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
+import ReportFigures from './ReportFigures.vue';
+import ReportRestricted from './ReportRestricted.vue';
+import ReportSection from './ReportSection.vue';
+import ReviewList from './ReviewList.vue';
+import UpcomingList from './UpcomingList.vue';
+
+const LIST = '/expense/expenses';
+const TO_REVIEW = { path: LIST, query: { status: 'to_review', period: ALL_DATES } };
+const UNPAID = { path: LIST, query: { status: 'confirmed', paid: 'false', period: ALL_DATES } };
+
+const { t, locale } = useBaseI18n();
+const money = useBusinessMoney();
+const route = useRoute();
+const router = useRouter();
+const period = computed(() => readExpensePeriod(typeof route.query.period === 'string' ? route.query.period : undefined));
+const summary = useLive('expense.balance.summary', () => ({ period: period.value.period }));
+const breakdown = useLive('expense.balance.breakdown', () => ({ period: period.value.period }));
+const periodError = computed(() => fieldErrors(summary.error.value).period);
+const amount = (value: number | null) => (value === null ? '—' : formatMoney(value, locale.value, money.value));
+// A live query keeps its last answer while the next one loads: figures of another period are never shown.
+const shown = computed(() => (summary.data.value?.period === period.value.period ? summary.data.value : undefined));
+const shownBreakdown = computed(() => (breakdown.data.value?.period === period.value.period ? breakdown.data.value : undefined));
+const inactive = computed(() => summary.error.value?.code === 'app_inactive');
+const failed = computed(() => summary.status.value === 'error');
+const breakdownFailed = computed(() => breakdown.status.value === 'error');
+const restricted = computed(() => {
+  const data = shown.value;
+  return !!data && [data.income, data.expenses, data.result, data.vat_output, data.vat_input, data.vat_due, data.vat_to_offset, data.payable].some((value) => value === null);
+});
+const range = computed(() => (shown.value ? `${formatDate(shown.value.date_from, locale.value)} – ${formatDate(shown.value.date_to, locale.value)}` : ''));
+const inPeriod = computed(() => ({ period: period.value.period, date_from: period.value.date_from, date_to: period.value.date_to }));
+const confirmedInPeriod = computed(() => ({ path: LIST, query: { status: 'confirmed', ...inPeriod.value } }));
+const months = computed(() => monthsChart(shownBreakdown.value?.months ?? [], locale.value, t('expense.report.byMonth')));
+
+const categories = computed<ExpenseBar[]>(() => (shownBreakdown.value?.categories ?? []).map((row) => ({
+  key: row.category || 'none',
+  label: t(`expense.categories.${row.category || 'none'}`),
+  value: row.amount,
+  text: amount(row.amount),
+  to: row.category ? { path: LIST, query: { category: row.category, ...inPeriod.value } } : undefined,
+})));
+const suppliers = computed<ExpenseBar[]>(() => (shownBreakdown.value?.suppliers ?? []).map((row) => ({
+  key: row.id,
+  label: row.name,
+  value: row.amount,
+  text: amount(row.amount),
+  to: { path: LIST, query: { supplier_id: row.id, ...inPeriod.value } },
+})));
+
+function selectPeriod(selection: ExpensePeriodSelection | null): void {
+  if (!selection) return;
+  void router.replace({ path: '/expense/dashboard', query: { ...route.query, period: selection.period } });
+}
+</script>
+
+<template>
+  <section
+    class="expense-report"
+    data-testid="expense-report"
+  >
+    <InlineFeedback
+      v-if="inactive"
+      tone="warning"
+      :heading="$t('expense.live.appInactive')"
+    >
+      {{ summary.error.value?.message }}
+    </InlineFeedback>
+    <ReportRestricted v-else-if="restricted" />
+    <template v-else>
+      <div class="expense-report__head">
+        <ExpensePeriodPicker
+          :period="period.period"
+          :error="periodError"
+          @update="selectPeriod"
+        />
+        <p class="expense-report__range">
+          {{ range }}
+        </p>
+      </div>
+      <InlineFeedback
+        v-if="failed"
+        class="expense-report__failed"
+        tone="danger"
+        :heading="$t('expense.balance.loadError')"
+      >
+        {{ summary.error.value?.message }}
+        <template #actions>
+          <ion-button
+            data-testid="expense-balance-retry"
+            @click="summary.refresh()"
+          >
+            {{ $t('expense.live.retry') }}
+          </ion-button>
+        </template>
+      </InlineFeedback>
+      <ReportFigures
+        :period="period"
+        :balance="shown"
+        :loading="!shown && !failed"
+        :failed="failed"
+        @retry="summary.refresh()"
+      />
+      <ReportSection
+        :title="$t('expense.report.byMonth')"
+        :aside="$t('expense.report.byMonthAside')"
+        :to="confirmedInPeriod"
+        :link-label="$t('expense.report.openPeriod')"
+        testid="expense-report-months"
+      >
+        <BarChart
+          :labels="months.labels"
+          :series="months.series"
+          :highlight="months.highlight"
+          :description="$t('expense.report.byMonthDescription')"
+          :format="(value: number) => formatMoney(value, locale, money)"
+          :loading="!shownBreakdown && !breakdownFailed"
+          :error="breakdownFailed"
+          testid="expense-report-months-chart"
+          @retry="breakdown.refresh()"
+        />
+      </ReportSection>
+      <div class="expense-report__columns">
+        <ReportSection
+          :title="$t('expense.balance.byCategory')"
+          :aside="$t('expense.balance.withoutVat')"
+        >
+          <ExpenseBars
+            :items="categories"
+            :tone="EXPENSES_TONE"
+            testid="expense-category"
+            :empty-label="$t('expense.balance.noCategories')"
+            :loading="!shownBreakdown && !breakdownFailed"
+            :error="breakdownFailed"
+            @retry="breakdown.refresh()"
+          />
+        </ReportSection>
+        <ReportSection
+          :title="$t('expense.report.suppliers')"
+          :aside="$t('expense.balance.withoutVat')"
+        >
+          <ExpenseBars
+            :items="suppliers"
+            :tone="EXPENSES_TONE"
+            testid="expense-supplier"
+            :empty-label="$t('expense.balance.noCategories')"
+            :loading="!shownBreakdown && !breakdownFailed"
+            :error="breakdownFailed"
+            @retry="breakdown.refresh()"
+          />
+        </ReportSection>
+      </div>
+      <div class="expense-report__columns">
+        <ReportSection
+          :title="$t('expense.report.latestToReview')"
+          :to="TO_REVIEW"
+          :link-label="$t('expense.report.openToReview')"
+          testid="expense-report-review"
+        >
+          <ReviewList />
+        </ReportSection>
+        <ReportSection
+          :title="$t('expense.balance.upcoming')"
+          :to="UNPAID"
+          :link-label="$t('expense.report.openUnpaid')"
+          testid="expense-report-upcoming"
+        >
+          <UpcomingList
+            :rows="shownBreakdown?.upcoming ?? []"
+            :loading="!shownBreakdown && !breakdownFailed"
+            :error="breakdownFailed"
+            @retry="breakdown.refresh()"
+          />
+        </ReportSection>
+      </div>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.expense-report__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.expense-report__range {
+  margin: 0;
+  color: var(--ep-text-muted);
+  font-size: 0.8125rem;
+}
+.expense-report__failed {
+  margin-bottom: 14px;
+}
+.expense-report__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 0.875rem;
+}
+/* Each chart is named by its panel's heading: its caption stays for a screen reader only, as its table does. */
+.expense-report :deep(.ep-chart__caption) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .expense-report__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

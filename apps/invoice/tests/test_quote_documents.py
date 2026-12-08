@@ -5,12 +5,12 @@ import dataclasses
 
 import pytest
 from live.errors import NotFound, OperationError, PermissionDenied
+from live import pdf
 
 from apps.invoice.models import Issuer
 from apps.invoice.tests.conftest import A, B, HUB_DB, ctx_for, run
 from apps.invoice.tests.printed import A4, content, fonts_not_embedded, language, qr_urls, sizes, text, title
 from apps.invoice.tests.quoted import WORK, make_quote, stored
-from base import pdf
 from base.models import Hub
 from base.tenancy.context import use_hub
 

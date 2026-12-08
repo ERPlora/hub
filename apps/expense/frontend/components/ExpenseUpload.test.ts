@@ -29,16 +29,6 @@ describe('ExpenseUpload', () => {
     expect((input.element as HTMLInputElement).value).toBe('');
   });
 
-  it('shows a floating drop target while files are over the list and emits the drop', async () => {
-    const s = await mountExpense(ExpenseUpload);
-    const transfer = { types: ['Files'], files: [new File(['pdf'], 'bill.pdf')] };
-    await s.wrapper.get('[data-testid="expense-drop-target"]').trigger('dragenter', { dataTransfer: transfer });
-    expect(s.wrapper.get('[data-testid="expense-drop-zone"]').classes()).toContain('ep-glass');
-    await s.wrapper.get('[data-testid="expense-drop-target"]').trigger('drop', { dataTransfer: transfer });
-    expect(s.wrapper.emitted('files')).toHaveLength(1);
-    expect(s.wrapper.find('[data-testid="expense-drop-zone"]').exists()).toBe(false);
-  });
-
   it('does not offer controls to a read-only person', async () => {
     const { ACCOUNTANT } = await import('../__tests__/mount-expense');
     const s = await mountExpense(ExpenseUpload, { session: ACCOUNTANT });

@@ -132,6 +132,7 @@ class SessionOut(Schema):
     status: SessionStatus = Field(
         description="open, closed, transferred, merged or parked."
     )
+    status_label: str = Field(description="Its status as the screens name it, in the reader's language.")
     waiter_id: str = Field(description="Who opened it (serves it).")
     waiter_name: str = Field(description="Their name.")
     opened_at: dt.datetime = Field(description="When it opened.")

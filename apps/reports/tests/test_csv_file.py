@@ -6,9 +6,9 @@ import csv
 import io
 
 from django.utils import translation
+from live.list_files import BOM
 
 from apps.reports import csv_file
-from base.exports import BOM
 
 TABLE = {
     "type": "table",
