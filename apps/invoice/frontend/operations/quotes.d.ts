@@ -72,6 +72,8 @@ export interface QuoteRowOut {
   status: QuoteStatus;
   /** Pending and its validity has passed. */
   expired: boolean;
+  /** Its status as the list shows it: `expired` when it is, else `status`. */
+  shown_status: ShownQuoteStatus;
   date: string;
   valid_until: string;
   customer_id: string | null;

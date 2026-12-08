@@ -5,7 +5,7 @@
 // Every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, downloadList, listQueryOf, offeredListTools, openRow, provideListTools } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
@@ -28,6 +28,7 @@ const quote = (number: string, over: Partial<QuoteRowOut> = {}): QuoteRowOut => 
   number,
   status: 'pending',
   expired: false,
+  shown_status: 'pending',
   date: '2026-11-20',
   valid_until: '2026-12-20',
   customer_id: null,
@@ -163,6 +164,27 @@ describe('QuotesPage: a narrower list', () => {
     const s = await setup();
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Customer', 'Total', 'Status', 'Date']);
+  });
+});
+
+describe('QuotesPage: «Download»', () => {
+  it('downloads the quotes with the filters, the search and the order the list has set, each status as it shows it', async () => {
+    const exportList = vi.fn(async () => undefined);
+    const s = await setup({ provide: provideListTools({ exportList }) });
+    await s.show(PAGE);
+    await s.emit('update:filters', { status: 'expired', date_from: '2026-11-01' });
+    await s.emit('update:search', ' lema ');
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: 'invoice.quote.list',
+      params: { status: 'expired', date_from: '2026-11-01', search: 'lema', sort: 'date', dir: 'desc' },
+    });
+    expect(offeredListTools(s.wrapper)).toEqual(['download']);
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(exportList).toHaveBeenCalledWith(request);
+    expect(request.columns.find((column) => column.label === 'Status')).toMatchObject({
+      key: 'shown_status',
+      options: { pending: 'Pending', expired: 'Expired', accepted: 'Accepted' },
+    });
   });
 });
 
