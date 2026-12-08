@@ -847,4 +847,4 @@ OPERATIONS_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations"
 def test_the_typed_outputs_declare_their_schema_fields(module, interface, schema):
     # The pages read what the server answers through these TypeScript types (vue-tsc checks them): a field the
     # schema answers and the type does not declare is invisible to them, as the currency was (hub#942).
-    assert ts_fields(interface, OPERATIONS_TS / f"{module}.d.ts") == set(schema.model_fields)
+    assert ts_fields(interface, OPERATIONS_TS / f"{module}.ts") == set(schema.model_fields)

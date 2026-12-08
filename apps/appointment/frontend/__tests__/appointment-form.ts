@@ -2,31 +2,14 @@ import { Combo, DateField, TimeField } from '@erplora/ui/components';
 
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { AppointmentOut } from '../operations/appointments';
+import { appointmentRow } from './rows';
 import { business, click, ionValue, mountAppointment, page, settle } from './mount-appointment';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
 
 export type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; readonly?: boolean };
 
 export const BOOKED: AppointmentOut = {
-  id: 'a1',
-  number: 'APT-20261019-0001',
-  customer_id: 'c9',
-  customer_name: 'Lucía Pérez',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  start: '2026-10-19T10:00:00+02:00',
-  end: '2026-10-19T10:30:00+02:00',
-  duration_minutes: 30,
-  status: 'confirmed',
-  source: 'counter',
-  services: [{ service_id: 'cut', name: 'Haircut', price: 2000, duration_minutes: 30 }],
-  service_names: 'Haircut',
-  total: 2000,
-  booked_by_customer: false,
-  sale_id: null,
-  order_id: null,
-  recurring_id: null,
-  occurrence_date: null,
+  ...appointmentRow({ customer_id: 'c9', services: [{ service_id: 'cut', name: 'Haircut', price: 2000, duration_minutes: 30 }] }),
   customer_phone: '+34600111222',
   customer_email: '',
   notes: '',

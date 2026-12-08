@@ -12,7 +12,12 @@ export function teamSearch(client: Pick<LiveClient, 'api'>): (query: string) => 
   };
 }
 
-export function teamFilter(client: Pick<LiveClient, 'api'>): (query: string) => Promise<DataTableFilterOption[]> {
+/** The «For» filter's options; `seen` keeps the name of each person offered, for a download's heading to say it. */
+export function teamFilter(client: Pick<LiveClient, 'api'>, seen: Record<string, string> = {}): (query: string) => Promise<DataTableFilterOption[]> {
   const search = teamSearch(client);
-  return async (query) => (await search(query)).map((option) => ({ value: option.id, label: option.label }));
+  return async (query) =>
+    (await search(query)).map((option) => {
+      seen[option.id] = option.label;
+      return { value: option.id, label: option.label };
+    });
 }

@@ -93,10 +93,12 @@ watch(
 
 const days = computed(() => (span.value === 'week' ? weekDays(day.value) : [day.value]));
 const range = computed(() => ({ date_from: days.value[0], date_to: days.value[days.value.length - 1] }));
+/** What the list reads, but its window: the range, its order and the status filtered by («Download» reads it too). */
+const listParams = computed(() => ({ ...range.value, sort: 'start' as const, ...(status.value ? { status: status.value as AppointmentStatus } : {}) }));
 
 const list = useWholeList<'appointment.appointment.list', AppointmentRow>(
   'appointment.appointment.list',
-  () => ({ ...range.value, sort: 'start', ...(status.value ? { status: status.value as AppointmentStatus } : {}) }),
+  () => listParams.value,
 );
 
 const lanes = useLive('appointment.agenda.lanes', range);
@@ -281,6 +283,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
     <AppointmentList
       v-else-if="view === 'list'"
       :rows="list.rows.value"
+      :list-query="{ operation: 'appointment.appointment.list', params: listParams }"
       :now="clock"
       :can-add="canAdd"
       :can-delete="canDelete"

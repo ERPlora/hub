@@ -1,4 +1,4 @@
-// Types of the PDF operations of an invoice and of a quote, from apps/invoice/schemas/pdf.py, written by hand as `./fields.d.ts`.
+// Types of the PDF operations of an invoice and of a quote, from apps/invoice/schemas/pdf.py, written by hand as `./fields.ts`.
 import type { DocumentIn } from './invoices';
 import type { QuoteRefIn } from './quotes';
 

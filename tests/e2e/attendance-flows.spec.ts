@@ -23,6 +23,7 @@ import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
 import { expectRowShows } from './opened-row';
+import { downloadFrom } from './list-tools-helpers';
 
 type Rows<T> = { rows: T[]; total: number };
 type Day = { id: string; member_name: string; status: string; clock_in_at: string };
@@ -278,10 +279,8 @@ for (const vp of VIEWPORTS) {
       await search.fill('');
       await expect(recordRow(page, beaDay.id)).toBeVisible();
 
-      // F10: the month in CSV, every day of the filter, written by the server.
-      const download = page.waitForEvent('download');
-      await view.locator('[data-testid=attendance-export-csv]').click();
-      const file = await download;
+      // F10: the month in CSV, every day of the filter, written by the server: the table's «Download» → CSV.
+      const file = await downloadFrom(page, 'attendance-records', 'csv');
       expect(file.suggestedFilename()).toMatch(/^attendance-\d{4}-\d{2}\.csv$/);
       const text = readFileSync((await file.path()) as string, 'utf8');
       expect(text.startsWith('﻿'), 'a BOM, so a spreadsheet reads the accents').toBe(true);
@@ -289,15 +288,13 @@ for (const vp of VIEWPORTS) {
       expect(header).toBe('Date,Person,Clock-in,Clock-out,Break minutes,Worked minutes,Status,Clock-in within radius,Clock-out within radius');
       expect(lines.join('\n')).toContain(`${bea} Clock`);
       expect(lines.join('\n')).toContain(`${cid} Clock`);
-      // A month without days: the table says so and the file only has the header.
+      // A month without days: the table says so and its CSV only has the header.
       await view.locator('[data-testid=attendance-records-month]').click();
       await page.locator('ion-popover.select-popover ion-radio').nth(13).click();
       await expect(page.locator('ion-popover.select-popover')).toBeHidden();
       await expect(view.locator('[data-testid=attendance-records-empty]')).toBeVisible();
-      const empty = page.waitForEvent('download');
-      await view.locator('[data-testid=attendance-export-csv]').click();
-      expect(readFileSync((await (await empty).path()) as string, 'utf8').slice(1).trim().split('\r\n')).toHaveLength(1);
-      await expect(view.locator('[data-testid=attendance-records-export-notice]')).toContainText('the file only has the header');
+      const empty = await downloadFrom(page, 'attendance-records', 'csv');
+      expect(readFileSync((await empty.path()) as string, 'utf8').slice(1).trim().split('\r\n')).toHaveLength(1);
       await snap(page, 'F10', vp.label);
 
       // F11 again: the manager clocks out and leaves «Clocked in now» at once.

@@ -16,7 +16,6 @@
     "frontend/sdk-types.ts",
     "base/frontend/operations-*.ts",
     "base/frontend/operations/*.ts",
-    "apps/*/frontend/**/*.d.ts",
     "apps/*/frontend/operations.ts",
     "apps/*/frontend/operations/*.ts",
     "packages/ui/src/shell/shims.d.ts"
