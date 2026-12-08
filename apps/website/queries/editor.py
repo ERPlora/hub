@@ -33,14 +33,13 @@ from apps.website.schemas import (
     NoIn,
     PreviewOut,
     QrIn,
-    QrOut,
     SiteOut,
     Theme,
 )
 from base.catalog_groups import product_categories
 from base.images import read_kept
 from base.operations import business_currency, business_name
-from base.qr import public_url
+from base.qr import QrOut, public_url
 from base.registry import hub_by_slug
 
 IMAGE_NOT_FOUND = _("This image was not uploaded to this business's website: upload it again.")

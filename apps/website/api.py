@@ -7,8 +7,6 @@ takes its file in base64, more than Django's ceiling for any other view. The pub
 (``auth=None``): their operations check the site is published and count each visitor.
 """
 
-import base64
-
 from django.http import HttpResponse
 from live.ninja import bind, run_operation
 from ninja import Query, Router
@@ -18,6 +16,7 @@ from apps.website import queries, services
 from apps.website.csp import preview_policy
 from apps.website.schemas import CategoriesIn, QrIn, SaveIn
 from base.public_images import MAX_UPLOAD_BODY
+from base.qr import served
 from base.request_body import accept_body_up_to
 from base.schemas.public_images import ImageUploadIn
 
@@ -92,15 +91,7 @@ async def image_upload(request, data: ImageUploadIn):
     },
 )
 async def qr_get(request, params: Query[QrIn]):
-    qr = await run_operation(request, queries.editor.get_qr, params)
-    accepts = request.headers.get("Accept", "")
-    if "application/json" in accepts and "image/" not in accepts:
-        return qr
-    return HttpResponse(
-        base64.b64decode(qr.content_base64),
-        content_type=qr.content_type,
-        headers={"Content-Disposition": f'attachment; filename="{qr.filename}"'},
-    )
+    return served(request, await run_operation(request, queries.editor.get_qr, params))
 
 
 @bind(router, "website.catalog.categories", "/website/catalog/categories")

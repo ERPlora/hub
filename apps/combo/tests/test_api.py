@@ -28,6 +28,7 @@ ROUTES = {
     ("POST", "/combo/combos/set_active", "combo.combo.set_active"),
     ("POST", "/combo/combos/publish", "combo.combo.publish"),
     ("POST", "/combo/combos/unpublish", "combo.combo.unpublish"),
+    ("GET", "/combo/qr", "combo.qr.get"),
     ("POST", "/combo/groups", "combo.group.create"),
     ("POST", "/combo/groups/update", "combo.group.update"),
     ("POST", "/combo/groups/delete", "combo.group.delete"),
@@ -301,3 +302,14 @@ def test_an_unknown_menu_is_a_404(admin_client):
         response.json()["error"]["message"]
         == "That menu does not exist in this business."
     )
+
+
+@HUB_DB
+def test_the_qr_of_the_menus_page_downloads_as_the_image_it_is(employee_client):
+    png = get(employee_client, "/combo/qr", format="png")
+    assert png.status_code == 200
+    assert png["Content-Type"] == "image/png"
+    assert png["Content-Disposition"] == f'attachment; filename="menu-qr-{A.key}.png"'
+    assert png.content.startswith(b"\x89PNG")
+    svg = get(employee_client, "/combo/qr", format="svg")
+    assert svg["Content-Type"] == "image/svg+xml" and svg.content.startswith(b"<svg")
