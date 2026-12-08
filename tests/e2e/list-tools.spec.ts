@@ -134,6 +134,12 @@ async function categoriesAt(browser: Browser, size: (typeof SIZES)[number], name
   return page;
 }
 
+/** Settles once the next menu of `page` has finished opening: a tap outside while it is still appearing does not
+ *  close it. */
+function menuOpened(page: Page): Promise<void> {
+  return page.evaluate(() => new Promise<void>((done) => document.addEventListener('ionPopoverDidPresent', () => done(), { once: true })));
+}
+
 test('BASE-F138 — «Download» pressed again at once, after a format or a tap outside, opens and stays open', async ({ browser }) => {
   const { context } = await localOwner(browser, SIZES[2]);
   try {
@@ -150,8 +156,10 @@ test('BASE-F138 — «Download» pressed again at once, after a format or a tap 
     await item('xlsx').click();
     await expect.poll(() => received.toSorted()).toEqual(['csv', 'xlsx']);
 
+    const opened = menuOpened(page);
     await opener.click();
-    await page.mouse.click(SIZES[2].width / 2, SIZES[2].height - 5);
+    await opened;
+    await page.mouse.click(SIZES[2].width / 2, 30);
     await opener.click();
     await item('pdf').click();
     await expect.poll(() => received.toSorted()).toEqual(['csv', 'pdf', 'xlsx']);
