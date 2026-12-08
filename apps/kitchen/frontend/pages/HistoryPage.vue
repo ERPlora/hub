@@ -49,15 +49,13 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'kitchen.log.list',
-  () => ({
-    ...(table.query.value.search ? { search: table.query.value.search } : {}),
-    ...(filters.value.action ? { action: filters.value.action as LogAction } : {}),
-    sort: table.query.value.sort as LogSort,
-  }),
-  () => table.windows.value,
-);
+/** What the list is asked with now: its search, its action and its order, never its page. */
+const listParams = computed(() => ({
+  ...(table.query.value.search ? { search: table.query.value.search } : {}),
+  ...(filters.value.action ? { action: filters.value.action as LogAction } : {}),
+  sort: table.query.value.sort as LogSort,
+}));
+const { data: result, status, error, refresh } = useLiveList('kitchen.log.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -115,6 +113,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       testid="kitchen-history"
       fill
       server-side
+      :list-query="{ operation: 'kitchen.log.list', params: listParams }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"
