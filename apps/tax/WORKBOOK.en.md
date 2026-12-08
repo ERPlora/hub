@@ -476,7 +476,7 @@ If it fails: a text that does not match gives back "nothing", never a similar ca
 Involved: INVENTORY-F09, INVENTORY-F10
 
 ### TAX-F16 Seed the factory catalogue when turned on
-<!-- from WORKBOOK.md sha256:83b6f17933c2 -->
+<!-- from WORKBOOK.md sha256:66c0313de6db -->
 Status: done
 Actor: system
 Screen: none
@@ -496,7 +496,7 @@ for the whole country and from 01/09/2012: 21 % (`product.generic`, `service.gen
 21 %: `retail.alcohol` (aliases `takeaway_beer` and `takeaway_wine`). There are no rules of IGIC, IPSI,
 surcharge or of any other country: an invented rate would be declared.
 If it fails: it never overwrites a row that already exists nor duplicates anything.
-Involved: none
+Involved: ONLINE_ORDER-F15
 
 ### TAX-F17 Warn that rates are missing for the business's country
 <!-- from WORKBOOK.md sha256:16742d0966d0 -->

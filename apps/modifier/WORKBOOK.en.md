@@ -180,7 +180,7 @@ If it fails: the table's notice with "Retry"; without groups, "No modifier group
 Involved: none
 
 ### MODIFIER-F02 Create a group
-<!-- from WORKBOOK.md sha256:d7b3742a3628 -->
+<!-- from WORKBOOK.md sha256:67159c12a7a3 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Modifiers
@@ -204,7 +204,7 @@ If it fails: an empty name or one of more than 255 characters, a minimum or maxi
 maximum below the minimum show under their field; a name another group already has, "There is already
 a group with that name." under the Name. The reason of a field goes as soon as that field is corrected, even if
 another one says the same. What was typed stays.
-Involved: none
+Involved: BASE-F05, BASE-F114
 
 ### MODIFIER-F03 Change or delete a group
 <!-- from WORKBOOK.md sha256:2c17554d973b -->

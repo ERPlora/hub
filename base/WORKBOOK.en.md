@@ -423,7 +423,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:e96bdcdc2585 -->
+<!-- from WORKBOOK.md sha256:b7a6c94f3fb0 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -546,6 +546,7 @@ On the Employees screens and the API documentation:
 | BASE-F118 | Open a screen without permission: "No access" and whom to ask | done |
 | BASE-F119 | What each person sees by their data permissions | done |
 | BASE-F120 | Start ERPlora on signing in to the computer | done |
+| BASE-F125 | A key stops working when whoever made it no longer may | done |
 | BASE-F126 | Turn ERPlora's support access on or off | done |
 | BASE-F127 | Make a role of your own from another | done |
 | BASE-F128 | Adjust what a role of your own allows | done |
@@ -754,7 +755,7 @@ session closed without a count, shows a dash (—) and no bar, never a zero; a r
 Involved: BASE-F119
 
 ### BASE-F07 Customize the board of panels
-<!-- from WORKBOOK.md sha256:e02760696dae -->
+<!-- from WORKBOOK.md sha256:30be38a91b1b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -768,10 +769,10 @@ Out: the chosen board, kept in this browser: the people who use this device shar
 travel to another one.
 If it fails: a kept panel whose app was turned off disappears from the board without notice. Without any
 app offering panels: "No active app offers widgets yet.".
-Involved: none
+Involved: REPORTS-F13, SALE-F28, BASE-F119
 
 ### BASE-F08 Keep the panels up to date without reloading
-<!-- from WORKBOOK.md sha256:eb3d104180ba -->
+<!-- from WORKBOOK.md sha256:190755a33ee0 -->
 Status: done
 Actor: system
 Screen: Home · Summary
@@ -785,7 +786,7 @@ In: the business notices each panel declares.
 Out: nothing saved.
 If it fails: if the new data does not come, the panel says "Unavailable" (a figure, "Couldn't load" with
 "Retry"), not the value it had; when the connection is back, it updates by itself.
-Involved: none
+Involved: SALE-F28
 
 ### BASE-F09 Look at the recent activity
 <!-- from WORKBOOK.md sha256:c04f85d0acc7 -->
@@ -935,7 +936,7 @@ arrives then. A device without a connection gets it when it reconnects.
 Involved: HUBS-F26, HUBS-F27, HUBS-F28, BASE-F118, BASE-F128, BASE-F130
 
 ### BASE-F14 See the business's apps
-<!-- from WORKBOOK.md sha256:138b10da504c -->
+<!-- from WORKBOOK.md sha256:157a68eb816b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Apps
@@ -959,7 +960,7 @@ Out: nothing saved.
 If it fails: "We could not read your apps" — "There was no answer, or this session is no longer valid: sign in
 again if it keeps happening." with "Retry"; the list there was stays below (a failure never says there are no
 apps). With no app at all: "You have no apps yet. Open “Add apps” to see them all.".
-Involved: none
+Involved: BASE-F01, BASE-F16, BASE-F17, BASE-F25, BASE-F107
 
 ### BASE-F15 Open an app from Apps
 <!-- from WORKBOOK.md sha256:73e4950ec5ed -->
@@ -1477,7 +1478,7 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:a06d4a4f47a0 -->
+<!-- from WORKBOOK.md sha256:4e0869162e47 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
@@ -1496,7 +1497,7 @@ In: the apps on and how many rows each part has.
 Out: nothing saved; what is ticked travels on export.
 If it fails: "The apps of this business could not be loaded." with "Retry"; with no app ticked it cannot
 be exported.
-Involved: none
+Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
 <!-- from WORKBOOK.md sha256:647ecebf50de -->
@@ -1682,7 +1683,7 @@ try again." with "Retry".
 Involved: BASE-F39, BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
-<!-- from WORKBOOK.md sha256:6fe4dea0d5ef -->
+<!-- from WORKBOOK.md sha256:1b6e5d123821 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Logs
@@ -1702,7 +1703,7 @@ In: the last events of this business, never another's.
 Out: nothing saved.
 If it fails: "The log could not be loaded. Check the connection and try again." with "Retry". With no events:
 "No events yet: nothing has gone between this business's apps.".
-Involved: none
+Involved: BASE-F39
 
 ### BASE-F43 See the failed events
 <!-- from WORKBOOK.md sha256:89c6991fb49c -->
@@ -1733,7 +1734,7 @@ connection and try again." with "Retry" in sight: a failure never shows as "All 
 Involved: BASE-F10
 
 ### BASE-F44 Resend a failed event
-<!-- from WORKBOOK.md sha256:07f84545daff -->
+<!-- from WORKBOOK.md sha256:2c7ad643f5cf -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1748,7 +1749,7 @@ Out: the notice, back in the queue; `base.failed_event.retried`.
 If it fails: "Could not resend:" and the reason: "that event is no longer in the queue; refresh the list."
 (someone resent or discarded it first), "the app it was for is no longer on in this business; turn it on and
 resend it." or "only the owner or an administrator can do it.".
-Involved: none
+Involved: BASE-F45, BASE-F46
 
 ### BASE-F45 Resend all the failed events
 <!-- from WORKBOOK.md sha256:e365ee832500 -->
@@ -2478,7 +2479,7 @@ large to preview" with "The preview opens files of up to 10 MB. Download it to o
 Involved: BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
-<!-- from WORKBOOK.md sha256:f9982b93331f -->
+<!-- from WORKBOOK.md sha256:fed8913506ea -->
 Status: done
 Actor: owner, administrator
 Screen: Files
@@ -2497,7 +2498,7 @@ already in that folder.", "A folder can't be moved inside itself.", "That name i
 or lone dots." or "That file or folder no longer exists. Refresh the list."; when dragging, "Could not move:" and the
 reason. Whoever does not administer the business does not see "Rename" or "Move to…" and, if they try anyway, reads
 "Only an administrator can change the files.".
-Involved: none
+Involved: BASE-F05
 
 ### BASE-F76 Delete a file or a folder
 <!-- from WORKBOOK.md sha256:391b4ad55eb5 -->
