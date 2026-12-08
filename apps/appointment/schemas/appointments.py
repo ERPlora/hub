@@ -101,6 +101,7 @@ class AppointmentRow(Schema):
     end: dt.datetime
     duration_minutes: int
     status: Status
+    status_label: str = Field(description="Its status as the screens name it, in the language of the request.")
     source: Source
     services: list[LineOut]
     service_names: str = Field(description="The services' names, joined.")

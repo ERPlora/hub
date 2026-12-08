@@ -162,3 +162,10 @@ def test_the_day_and_hour_ready_to_read_are_the_wall_clock_whatever_the_zone():
         with timezone.override(zone):
             read = run("reservation.reservation.get", {"id": str(late.id)})
         assert (read.date_label, read.time_label) == ("Tuesday, March 5, 2030", "23:30")
+
+
+def test_a_listed_reservation_names_how_it_was_booked_in_the_callers_language():
+    # A downloaded book of reservations writes «Teléfono», never the internal «phone».
+    make_reservation(date=dt.date(2030, 3, 5), source="phone")
+    listed = run("reservation.reservation.list", {"date_from": "2030-03-05"}, ctx_for(language="es"))
+    assert [(row.source, row.source_label) for row in listed.rows] == [("phone", "Teléfono")]

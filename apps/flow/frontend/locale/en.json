@@ -2989,6 +2989,8 @@
       "start_date_label": "Start date, as text",
       "start_time_label": "Start time, as text",
       "date_label": "Date, as text",
+      "status_label": "Status, as text",
+      "source_label": "Source, as text",
       "time_label": "Time, as text",
       "previous_staff_id": "Previous professional",
       "on_behalf_of": "On behalf of the customer",

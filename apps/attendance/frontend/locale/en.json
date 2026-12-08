@@ -81,10 +81,6 @@
         "correct": "Correct",
         "history": "History"
       },
-      "exportCsv": "Export CSV",
-      "exporting": "Exporting…",
-      "exportEmpty": "There are no working days for this filter: the file only has the header.",
-      "exportFailed": "The CSV could not be exported. Try again.",
       "loading": "Loading working days…",
       "empty": "No working days this month.",
       "loadError": "The working days could not be loaded.",

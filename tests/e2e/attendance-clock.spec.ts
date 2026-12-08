@@ -18,6 +18,7 @@ import { A } from './stack';
 import { clockIn } from './attendance-helpers';
 import { pickDayTime } from './date-time-fields';
 import { offersRowAction, rowAction } from './service-helpers';
+import { downloadFrom } from './list-tools-helpers';
 
 type Envelope = { error?: { code: string } };
 type Page<T> = { rows: T[]; total: number };
@@ -172,10 +173,8 @@ test('a manager sees who is in, corrects a day with its reason, reads its histor
     await page.screenshot({ path: shot('attendance-history') });
     await history.locator('[data-testid=attendance-history-close-button]').click();
 
-    // CSV of the month: every row of the filter, by the server.
-    const download = page.waitForEvent('download');
-    await view.locator('[data-testid=attendance-export-csv]').click();
-    const file = await download;
+    // CSV of the month: every row of the filter, by the server, from the table's «Download».
+    const file = await downloadFrom(page, 'attendance-records', 'csv');
     expect(file.suggestedFilename()).toMatch(/^attendance-\d{4}-\d{2}\.csv$/);
     const text = readFileSync((await file.path()) as string, 'utf8').replace(/^﻿/, '');
     const [header, ...lines] = text.trim().split('\r\n');
