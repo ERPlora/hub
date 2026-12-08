@@ -24,6 +24,7 @@ import type { PrinterDraft } from '../lib/discovery';
 import type { SetupBrand } from '../lib/setup';
 import { deviceError, printerAddress, printerPaper, printerState, STATE_TONE } from '../lib/format';
 import { refusal } from '../lib/refusal';
+import type { PrinterKind, PrinterState, Usage } from '../operations/fields';
 import type { PrinterOut } from '../operations/printers';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -42,7 +43,10 @@ const appNote = computed(() =>
 /** «Waiting» comes from the clock: it turns by itself, without another result. */
 const now = useNow();
 
-const list = useLive('printing.printer.list', { limit: 100 });
+const LIST = 'printing.printer.list';
+const list = useLive(LIST, { limit: 100 });
+/** The whole list in the server's order, as the table shows it at first: its «Download» and «Analyze» read it. */
+const listQuery = { operation: LIST, params: {} };
 const update = useCommand('printing.printer.update');
 
 /** The two tests a printer takes from its row: the test page and the cash drawer. */
@@ -61,13 +65,31 @@ const TEST_KINDS: readonly TestKind[] = ['test', 'testDrawer'];
 /** An active printer takes both; the computer's own printer has no drawer. */
 const takesTest = (kind: TestKind, row: PrinterOut): boolean => row.is_active && (kind === 'test' || row.kind !== 'system');
 
+const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
+const KINDS: readonly PrinterKind[] = ['network', 'usb', 'bluetooth', 'system'];
+const STATES: readonly PrinterState[] = ['ready', 'waiting', 'failing', 'inactive'];
+/** Each value of a closed list with its words: what a download writes for it. */
+const words = (values: readonly string[], prefix: string) => values.map((value) => ({ value, label: t(`${prefix}.${value}`) }));
+
 const rows = computed(() => list.data.value?.rows ?? []);
 const { blocked, tableError } = useListBlock(list, () => t('printing.printers.loadError'));
 
 const columns = computed<DataTableColumn<PrinterOut>[]>(() => [
   { key: 'name', label: t('printing.printers.columns.name') },
-  { key: 'usage', label: t('printing.printers.columns.usage'), priority: 4, format: (_, row) => t(`printing.usage.${row.usage}`) },
-  { key: 'kind', label: t('printing.printers.columns.kind'), priority: 5, format: (_, row) => t(`printing.kind.${row.kind}`) },
+  {
+    key: 'usage',
+    label: t('printing.printers.columns.usage'),
+    priority: 4,
+    format: (_, row) => t(`printing.usage.${row.usage}`),
+    exportOptions: words(USAGES, 'printing.usage'),
+  },
+  {
+    key: 'kind',
+    label: t('printing.printers.columns.kind'),
+    priority: 5,
+    format: (_, row) => t(`printing.kind.${row.kind}`),
+    exportOptions: words(KINDS, 'printing.kind'),
+  },
   { key: 'address', label: t('printing.printers.columns.address'), priority: 6, format: (_, row) => printerAddress(row) },
   { key: 'paper_width', label: t('printing.printers.columns.paper'), priority: 7, format: (_, row) => printerPaper(row, t) },
   {
@@ -76,6 +98,7 @@ const columns = computed<DataTableColumn<PrinterOut>[]>(() => [
     priority: 2,
     cell: 'state',
     format: (_, row) => t(`printing.state.${printerState(row, now.value)}`),
+    exportOptions: words(STATES, 'printing.state'),
   },
   {
     key: 'is_active',
@@ -226,6 +249,7 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
           v-else
           testid="printing-printers"
           fill
+          :list-query="listQuery"
           :rows="rows"
           :page-size="100"
           :page-size-options="[]"

@@ -75,7 +75,10 @@ const query = computed<Omit<FlowListIn, 'limit' | 'offset'>>(() => ({
   ...(filters.value.state ? { enabled: filters.value.state === 'active' } : {}),
   ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
 }));
-const { data: result, status, error: listError, refresh } = useLiveList('flow.flow.list', () => query.value, () => table.windows.value);
+const LIST = 'flow.flow.list';
+/** The list's read without its page: the table's «Download» and «Analyze» read it whole. */
+const listQuery = computed(() => ({ operation: LIST, params: query.value }));
+const { data: result, status, error: listError, refresh } = useLiveList(LIST, () => query.value, () => table.windows.value);
 table.followResult(result);
 // Its first page (or failure) is painted: the page opens a linked card of the gallery below only then.
 useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
@@ -147,8 +150,18 @@ function when(iso: string): string {
 
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
   { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem' },
-  { key: 'last_run', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3 },
-  { key: 'enabled', label: phrasing.value.t('flow.list.columns.state'), cell: 'state', priority: 2, minWidth: '11rem' },
+  { key: 'last_run', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3, exportKey: 'last_run.started_at' },
+  {
+    key: 'enabled',
+    label: phrasing.value.t('flow.list.columns.state'),
+    cell: 'state',
+    priority: 2,
+    minWidth: '11rem',
+    exportOptions: [
+      { value: 'true', label: phrasing.value.t('flow.active') },
+      { value: 'false', label: phrasing.value.t('flow.paused') },
+    ],
+  },
 ]);
 
 const actions = computed<DataTableAction<FlowOut>[]>(() => [
@@ -183,6 +196,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       v-model:selected="selected"
       testid="flow-list"
       server-side
+      :list-query="listQuery"
       searchable
       selectable
       row-clickable

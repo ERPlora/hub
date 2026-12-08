@@ -34,6 +34,7 @@ PRODUCTS = [
     {"key": "cost", "label": "Coste"},
     {"key": "product_type", "label": "Tipo", "options": {"physical": "Físico", "service": "Servicio"}},
 ]
+PRINTERS = [("Caja", "10.0.0.1", "receipt"), ("Barra", "10.0.0.2", "bar")]
 CUSTOMERS = [
     {"key": "name", "label": "Nombre"},
     {"key": "is_active", "label": "Activo"},
@@ -104,6 +105,19 @@ def test_a_column_that_is_no_field_of_its_rows_is_left_out_and_one_inside_a_fiel
     Customer.objects.create(name="Ana")
     columns = [*CUSTOMERS[:1], {"key": "nothing", "label": "Nada"}, {"key": "name.first", "label": "Dentro"}]
     assert csv_rows(export(columns=columns)) == [["Nombre", "Dentro"], ["Ana", ""]]
+
+
+@HUB_DB
+def test_a_field_that_lists_named_records_is_written_as_their_names_never_as_their_data():
+    from apps.printing.models import Printer, PrintDevice
+
+    counter = PrintDevice.objects.create(name="Mostrador", key=PrintDevice.key_of("counter"))
+    till, bar = (Printer.objects.create(name=name, address=address, usage=usage) for name, address, usage in PRINTERS)
+    counter.printers.add(till.id, bar.id)
+    PrintDevice.objects.create(name="Tableta", key=PrintDevice.key_of("tablet"))
+    columns = [{"key": "name", "label": "Nombre"}, {"key": "printers", "label": "Impresoras"}]
+    answer = export(ctx_with("printing.view_settings"), operation="printing.device.list", title="Dispositivos", columns=columns)
+    assert csv_rows(answer) == [["Nombre", "Impresoras"], ["Mostrador", "Barra, Caja"], ["Tableta", ""]]
 
 
 @HUB_DB

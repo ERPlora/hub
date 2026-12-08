@@ -82,12 +82,17 @@ function onSegment(event: CustomEvent<{ value?: string | number }>): void {
   table.restart({ narrowed: Object.keys(filters.value).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('table.session.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
+const LIST = 'table.session.list';
+/** The list's read without its page: the table's «Download» and «Analyze» read it whole. */
+const listQuery = computed(() => ({ operation: LIST, params: { ...query.value, ...table.query.value } }));
+const { data: result, status, error, refresh } = useLiveList(LIST, () => listQuery.value.params, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
 const minutesOf = (row: SessionOut) => durationMinutes(row.opened_at, row.closed_at, now.value);
 const when = (iso: string | null) => clockTime(iso, now.value, locale.value, settings.value.timezone);
+
+const statusOptions = () => STATUSES.map((value) => ({ value, label: t(`table.sessionStatus.${value}`) }));
 
 const finishedColumns = (): DataTableColumn<SessionOut>[] => [
   {
@@ -144,9 +149,8 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       sortable: true,
       priority: 7,
       format: (_, row) => t(`table.sessionStatus.${row.status}`),
-      ...(segment.value === 'all'
-        ? { filter: { type: 'select' as const, options: STATUSES.map((value) => ({ value, label: t(`table.sessionStatus.${value}`) })) } }
-        : {}),
+      exportOptions: statusOptions(),
+      ...(segment.value === 'all' ? { filter: { type: 'select' as const, options: statusOptions() } } : {}),
     },
   ];
 });
@@ -250,6 +254,7 @@ async function confirmDelete(): Promise<void> {
       testid="table-sessions"
       fill
       server-side
+      :list-query="listQuery"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

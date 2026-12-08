@@ -50,7 +50,10 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('table.zone.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
+const LIST = 'table.zone.list';
+/** The list's read without its page: the table's «Download» and «Analyze» read it whole. */
+const listQuery = computed(() => ({ operation: LIST, params: { ...query.value, ...table.query.value } }));
+const { data: result, status, error, refresh } = useLiveList(LIST, () => listQuery.value.params, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -131,6 +134,7 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       testid="table-zones"
       fill
       server-side
+      :list-query="listQuery"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

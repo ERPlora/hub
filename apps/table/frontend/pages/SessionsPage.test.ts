@@ -4,7 +4,7 @@
 // table…», filters by zone, server and status; newest first. Details, Close session (asks first; Sales’
 // refusal shows), Seat again (a parked one) and Delete (a finished one, owner and admin).
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -208,5 +208,41 @@ describe('SessionsPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
+describe('SessionsPage: the query of the list', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('hands its table the checks of its segment with the search, the filters and the order it has set, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show([OPEN]);
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { status: 'open', sort: '-opened_at' } });
+    await s.segment('all');
+    s.table().vm.$emit('update:search', '4');
+    s.table().vm.$emit('filtersChange', { zone_id: 'z1', waiter_id: '2', status: 'parked' });
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { status: 'parked', zone_id: 'z1', waiter_id: '2', search: '4', sort: '-opened_at' } });
+  });
+});
+
+describe('SessionsPage: what a download writes', () => {
+  it('each check’s status in words, also in «Open» and «Closed», where the status has no filter', async () => {
+    const s = await setup();
+    await s.show([OPEN]);
+    const status = s.prop<Array<{ key: string; exportOptions?: Array<{ value: string; label: string }> }>>('columns').find((c) => c.key === 'status');
+    expect(status?.exportOptions).toEqual([
+      { value: 'open', label: 'Open' },
+      { value: 'closed', label: 'Closed' },
+      { value: 'transferred', label: 'Transferred' },
+      { value: 'merged', label: 'Merged' },
+      { value: 'parked', label: 'Parked' },
+    ]);
   });
 });

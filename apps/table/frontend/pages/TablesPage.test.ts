@@ -3,7 +3,7 @@
 // column filters (zone, capacity, status), list or cards, 50 a page. «+» opens «New table» (Number,
 // Capacity, Zone); Edit and a row open «Edit table»; Delete (owner and admin) asks first.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -137,5 +137,21 @@ describe('TablesPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
+describe('TablesPage: the query of the list', () => {
+  it('hands its table the tables with the search, the filters and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('sortChange', { sort: 'capacity', dir: 'desc' });
+    s.table().vm.$emit('update:search', ' 1 ');
+    s.table().vm.$emit('filtersChange', { zone_id: 'z2', status: 'occupied', capacity_from: '2', capacity_to: '6' });
+    s.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: OP,
+      params: { search: '1', sort: '-capacity', zone_id: 'z2', status: 'occupied', capacity_min: 2, capacity_max: 6 },
+    });
   });
 });

@@ -4,7 +4,7 @@
 // project's sheet; «+» (whoever manages projects) opens «New project».
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -130,5 +130,17 @@ describe('ProjectsPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
+describe('ProjectsPage: the query of the list', () => {
+  it('hands its table the projects with the search, the filters and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('filtersChange', { code: 'open', name: 'grand', is_active: 'false' });
+    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'asc' });
+    s.table().vm.$emit('update:search', 'op');
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { code: 'open', name: 'grand', is_active: false, search: 'op', sort: 'name' } });
   });
 });

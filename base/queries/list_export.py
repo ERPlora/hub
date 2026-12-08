@@ -188,6 +188,8 @@ class _Cells:
             return str(value)
         if isinstance(value, list) and all(isinstance(item, str | int | float) for item in value):
             return ", ".join(str(item) for item in value)
+        if isinstance(value, list) and all(isinstance(item, dict) and isinstance(item.get("name"), str) for item in value):
+            return ", ".join(item["name"] for item in value)
         if isinstance(value, list | dict):
             return json.dumps(value, ensure_ascii=False, default=str)
         return value

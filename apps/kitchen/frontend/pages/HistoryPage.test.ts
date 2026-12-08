@@ -2,7 +2,7 @@
 // the kitchen, newest first — Action, Ticket (its number), Dish, Who, Notes and When (the business's date and
 // time) —, «Search ticket or notes…» and a filter by action. Whoever may not read it is told so.
 import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -126,5 +126,17 @@ describe('HistoryPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
+describe('HistoryPage: the query of the list', () => {
+  it('hands its table the history with the search, the filter and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show([entry('l1')]);
+    s.table().vm.$emit('update:search', '0012');
+    s.table().vm.$emit('filtersChange', { action: 'cancelled' });
+    s.table().vm.$emit('sortChange', { sort: 'action', dir: 'asc' });
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { search: '0012', action: 'cancelled', sort: 'action' } });
   });
 });

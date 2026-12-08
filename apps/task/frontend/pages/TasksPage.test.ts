@@ -6,7 +6,7 @@
 // Start and Complete where they apply; the row and Detail open the sheet; «+» opens «New task».
 import { DataTable, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -288,4 +288,41 @@ describe('TasksPage: the list fills the page', () => {
 
 describe('TasksPage: its tab bar', () => {
   itPaintsTheTabsItsSessionOpens(() => setup({ session: withFirstEntries(EMPLOYEE, 1) }), [['tasks', 'Tasks']]);
+});
+
+describe('TasksPage: the query of each list', () => {
+  it('«All» hands its table the tasks with the search, the filters and the order it has set, never its page', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('filtersChange', { status: 'blocked', due_date: '2026-10-20', assignee_name: 'ana', project_id: 'p1' });
+    s.table().vm.$emit('sortChange', { sort: 'priority', dir: 'desc' });
+    s.table().vm.$emit('update:search', 'store');
+    await flush();
+    expect(listQueryOf(s.wrapper, 'task-tasks')).toEqual({
+      operation: ALL,
+      params: { status: 'blocked', due_from: '2026-10-20', due_to: '2026-10-20', assignee: 'ana', project_id: 'p1', search: 'store', sort: '-priority' },
+    });
+  });
+
+  it('«My tasks» hands its table the person’s open tasks with the search it has set', async () => {
+    const s = await setup();
+    await ionValue(s.wrapper.find('[data-testid="task-views"]').element, 'mine', 'ionChange');
+    await s.show(page([ROWS[0]]), MINE);
+    s.table().vm.$emit('update:search', 'dye');
+    await flush();
+    expect(listQueryOf(s.wrapper, 'task-mine')).toEqual({ operation: MINE, params: { search: 'dye' } });
+  });
+});
+
+describe('TasksPage: what a download of «My tasks» writes', () => {
+  it('the status and the priority in words, though the list offers no filters', async () => {
+    const s = await setup();
+    await ionValue(s.wrapper.find('[data-testid="task-views"]').element, 'mine', 'ionChange');
+    await s.show(page([ROWS[0]]), MINE);
+    const columns = s.prop<Array<{ key: string; filter?: unknown; exportOptions?: Array<{ value: string; label: string }> }>>('columns');
+    const texts = (key: string) => columns.find((c) => c.key === key)?.exportOptions?.map((o) => o.label);
+    expect(columns.every((c) => c.filter === undefined)).toBe(true);
+    expect(texts('status')).toEqual(['To Do', 'In Progress', 'Blocked', 'Done', 'Cancelled']);
+    expect(texts('priority')).toEqual(['Low', 'Medium', 'High', 'Urgent']);
+  });
 });

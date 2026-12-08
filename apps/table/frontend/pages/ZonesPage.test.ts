@@ -3,7 +3,7 @@
 // zone…», column filters, list or cards, 50 a page. «+» (whoever may add) and Edit open the zone's dialog;
 // Delete (owner and admin) asks first and is off for a zone with tables.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -113,5 +113,17 @@ describe('ZonesPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
+describe('ZonesPage: the query of the list', () => {
+  it('hands its table the zones with the search, the filters and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.table().vm.$emit('sortChange', { sort: 'name', dir: 'desc' });
+    s.table().vm.$emit('update:search', 'ter');
+    s.table().vm.$emit('filtersChange', { is_active: 'false', color: 'success' });
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { search: 'ter', sort: '-name', is_active: false, color: 'success' } });
   });
 });

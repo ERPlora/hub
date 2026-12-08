@@ -4,7 +4,7 @@
 // whoever may and only when the status allows: Fire, Ready, Served, Recall, Reprint and Cancel (asks
 // first, with an optional reason). A row opens its detail; «New ticket» opens the form.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -265,4 +265,19 @@ describe('TicketsPage: its tab bar', () => {
     () => setup({ session: EMPLOYEE }),
     [['display', 'Display'], ['tickets', 'Tickets'], ['history', 'History']],
   );
+});
+
+describe('TicketsPage: the query of the list', () => {
+  it('hands its table the tickets with the search, the filters and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show([PENDING, READY]);
+    s.table().vm.$emit('update:search', 'table');
+    s.table().vm.$emit('filtersChange', { status: 'ready', priority: 'rush', order_type: 'takeaway' });
+    s.table().vm.$emit('sortChange', { sort: 'total', dir: 'asc' });
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: OP,
+      params: { search: 'table', sort: 'total', status: 'ready', priority: 'rush', order_type: 'takeaway' },
+    });
+  });
 });

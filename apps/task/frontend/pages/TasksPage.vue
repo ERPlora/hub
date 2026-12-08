@@ -73,16 +73,17 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const all = useLiveList('task.task.list', () => ({ ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) }), () => table.windows.value);
+const ALL = 'task.task.list';
+/** Each list's read without its page: its table's «Download» and «Analyze» read it whole. */
+const allQuery = computed(() => ({ operation: ALL, params: { ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) } }));
+const all = useLiveList(ALL, () => allQuery.value.params, () => table.windows.value);
 table.followResult(all.data);
 
 // «My tasks»: its own pages and search; the order is the server's (dated first).
 const mineTable = useServerTable({ sort: 'due_date' });
-const mine = useLiveList(
-  'task.task.mine',
-  () => (mineTable.query.value.search ? { search: mineTable.query.value.search } : {}),
-  () => mineTable.windows.value,
-);
+const MINE = 'task.task.mine';
+const mineQuery = computed(() => ({ operation: MINE, params: mineTable.query.value.search ? { search: mineTable.query.value.search } : {} }));
+const mine = useLiveList(MINE, () => mineQuery.value.params, () => mineTable.windows.value);
 mineTable.followResult(mine.data);
 /** The tasks completed from «My tasks» during this visit to the tab. */
 let keptDone = new Map<string, TaskOut>();
@@ -109,6 +110,9 @@ const blocked = computed(() => blockingError(live.value.error.value));
 const { data: projects } = useLive('task.project.list', { limit: 100, sort: 'name' });
 
 const pill = (row: TaskOut) => row;
+/** Each status and priority with its words: the filter of «All» offers them and a download of either list writes them. */
+const statusWords = computed(() => STATUSES.map((value) => ({ value, label: t(`task.status.${value}`) })));
+const priorityWords = computed(() => PRIORITIES.map((value) => ({ value, label: t(`task.priority.${value}`) })));
 const columns = computed<DataTableColumn<TaskOut>[]>(() => [
   { key: 'title', label: t('task.columns.title'), sortable: true, minWidth: '10rem', filter: { type: 'text' } },
   { key: 'number', label: t('task.columns.number'), sortable: true, priority: 6, minWidth: '11rem', filter: { type: 'text' } },
@@ -119,7 +123,8 @@ const columns = computed<DataTableColumn<TaskOut>[]>(() => [
     priority: 2,
     cell: 'status',
     format: (_, row) => t(`task.status.${row.status}`),
-    filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`task.status.${value}`) })) },
+    exportOptions: statusWords.value,
+    filter: { type: 'select', options: statusWords.value },
   },
   {
     key: 'priority',
@@ -128,7 +133,8 @@ const columns = computed<DataTableColumn<TaskOut>[]>(() => [
     priority: 4,
     cell: 'priority',
     format: (_, row) => t(`task.priority.${row.priority}`),
-    filter: { type: 'select', options: PRIORITIES.map((value) => ({ value, label: t(`task.priority.${value}`) })) },
+    exportOptions: priorityWords.value,
+    filter: { type: 'select', options: priorityWords.value },
   },
   {
     key: 'due_date',
@@ -266,6 +272,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       testid="task-tasks"
       fill
       server-side
+      :list-query="allQuery"
       searchable
       :filters="filters"
       :rows="all.data.value?.rows ?? []"
@@ -331,6 +338,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       testid="task-mine"
       fill
       server-side
+      :list-query="mineQuery"
       searchable
       :rows="mineRows"
       :total="Math.max(mine.data.value?.total ?? 0, mineRows.length)"

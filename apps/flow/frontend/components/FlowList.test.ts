@@ -3,6 +3,7 @@
 // —, search, «Order», and «Showing» and «Starts with» behind the table's filters button; several chosen are
 // turned on or paused at once; each row is copied or deleted (asked first); a row opens the editor.
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -265,5 +266,33 @@ describe('FlowList', () => {
     const notice = s.wrapper.findComponent(EmptyState as unknown as Component);
     expect(notice.find('[data-testid="flow-list-clear"]').exists()).toBe(true);
     expect(notice.attributes('data-testid')).toBe('flow-list-nomatch');
+  });
+});
+
+describe('FlowList: the query of the list', () => {
+  it('hands its table the automations with the search, the filters and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { state: 'paused', trigger_kind: 'schedule' });
+    await ionValue(s.find('flow-list-sort').element, 'name');
+    s.table().vm.$emit('update:search', 'week');
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { search: 'week', sort: 'name', enabled: false, trigger_kind: 'schedule' } });
+  });
+
+  it('a download writes when each one last ran, not the whole run', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as { columns: Array<{ key: string; exportKey?: string }> }).columns;
+    expect(columns.find((c) => c.key === 'last_run')?.exportKey).toBe('last_run.started_at');
+  });
+});
+
+describe('FlowList: what a download writes', () => {
+  it('whether each one is on in the list’s words, not yes or no', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as { columns: Array<{ key: string; exportOptions?: Array<{ value: string; label: string }> }> }).columns;
+    expect(columns.find((c) => c.key === 'enabled')?.exportOptions).toEqual([
+      { value: 'true', label: 'Active' },
+      { value: 'false', label: 'Paused' },
+    ]);
   });
 });

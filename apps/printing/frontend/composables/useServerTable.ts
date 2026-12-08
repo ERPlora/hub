@@ -107,6 +107,8 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     sort: sort.value,
     dir: dir.value,
   }));
+  /** The list without its rows on screen: what the table's «Download» and «Analyze» read whole. */
+  const listQuery = computed(() => ({ operation: op, params: query.value }));
 
   const windows = computed(() => windowsOf(page.value * pageSize.value, pageSize.value * windowPages.value, MAX_LIMIT));
 
@@ -191,6 +193,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     dir,
     filtered,
     windows,
+    listQuery,
     goToPage,
     setPageSize,
     setSort,

@@ -4,7 +4,7 @@
 // by permission. «Test» queues the test page and says so; a refusal is said in the server's words.
 import { DataTable, type DataTableAction, type DataTableColumn } from '@erplora/ui/components';
 import { AppPage, applySurface, toastError, toastSuccess } from '@erplora/ui/shell';
-import { columnHeaders } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -312,4 +312,22 @@ describe('the note says what is true where it is read', () => {
 
 describe('PrintersPage: its tab bar', () => {
   itPaintsTheTabsItsSessionOpens(() => setup({ session: withFirstEntries(MANAGER, 1) }), [['printers', 'Printers']]);
+});
+
+describe('PrintersPage: the query of the list', () => {
+  it('hands its table the printers, by name as it lists them, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'printing.printer.list', params: {} });
+  });
+});
+
+describe('PrintersPage: what a download writes', () => {
+  it('each printer’s role, connection and status in words', async () => {
+    const s = await setup();
+    const texts = (key: string) =>
+      Object.fromEntries((s.prop<DataTableColumn<PrinterOut>[]>('columns').find((c) => c.key === key)?.exportOptions ?? []).map((o) => [o.value, o.label]));
+    expect(texts('usage')).toEqual({ receipt: 'Receipt', kitchen: 'Kitchen', bar: 'Bar', label: 'Label' });
+    expect(texts('kind')).toEqual({ network: 'Network', usb: 'USB', bluetooth: 'Bluetooth', system: 'System printer (A4)' });
+    expect(texts('state')).toEqual({ ready: 'Ready', waiting: 'Waiting', failing: 'With errors', inactive: 'Inactive' });
+  });
 });

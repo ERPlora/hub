@@ -77,6 +77,15 @@ describe('useServerTable: the query', () => {
     narrowed.value = true;
     expect(s.table.filtered.value).toBe(true);
   });
+
+  it('the list query is the list with its filters, search and sort, never the rows on screen', async () => {
+    const s = await setup();
+    await s.change(() => (filters.value = { status: 'failed' }));
+    await s.change(() => (s.table.search.value = ' 0007 '));
+    await s.change(() => s.table.loadMore());
+    await s.change(() => s.table.goToPage(1));
+    expect(s.table.listQuery.value).toEqual({ operation: OP, params: { status: 'failed', search: '0007', sort: 'created_at', dir: 'desc' } });
+  });
 });
 
 describe('useServerTable: «Load more» in windows of at most 100', () => {

@@ -5,7 +5,7 @@
 // any device and retire it after asking; everybody else reads.
 import { DataTable, type DataTableAction, type DataTableColumn } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
-import { columnHeaders } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -251,5 +251,12 @@ describe('DevicesPage', () => {
     await flush();
     expect(words(off.find('printing-devices-blocked').element)).toBe('Printing is not active in this business.');
     expect(off.find('printing-devices-this').exists()).toBe(false);
+  });
+});
+
+describe('DevicesPage: the query of the list', () => {
+  it('hands its table the devices, by name as it lists them, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'printing.device.list', params: {} });
   });
 });

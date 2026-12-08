@@ -4,7 +4,7 @@
 // failed (or unanswered) job and cancels a queued, failed or unanswered one; nobody else sees those buttons.
 import { DataTable, type DataTableAction, type DataTableColumn, InlineFeedback } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -215,5 +215,26 @@ describe('JobsPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
+describe('JobsPage: the query of the list', () => {
+  it('hands its table the queue with the search, the filters and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    s.table().vm.$emit('update:filters', { status: 'failed', usage: 'label', printer_id: 'p1' });
+    s.table().vm.$emit('sortChange', { sort: 'attempts', dir: 'asc' });
+    s.table().vm.$emit('update:search', ' T-0001 ');
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: LIST,
+      params: { status: 'failed', usage: 'label', printer_id: 'p1', search: 'T-0001', sort: 'attempts', dir: 'asc' },
+    });
+  });
+
+  it('a download writes the document’s reference and the printer’s name, which the screen paints from them', async () => {
+    const s = await setup();
+    const exported = Object.fromEntries(s.prop<DataTableColumn<JobOut>[]>('columns').map((c) => [c.key, c.exportKey ?? c.key]));
+    expect([exported.document, exported.printer_id]).toEqual(['reference', 'printer_name']);
   });
 });

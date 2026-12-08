@@ -3,7 +3,7 @@
 // a tap on the row) and Delete (asks first; a refusal shows in the dialog). Under it, the routing: what goes
 // to each station, «Route» and «Remove». The actions only for whoever runs the stations.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -178,5 +178,37 @@ describe('StationsPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
+describe('StationsPage: the query of each list', () => {
+  it('hands each table its list with the search and the order it has set, never its page, for «Download» and «Analyze»', async () => {
+    const s = await setup();
+    await s.show([GRILL, BAR], [BURGER]);
+    s.stations().vm.$emit('update:search', 'gri');
+    s.stations().vm.$emit('sortChange', { sort: 'in_progress', dir: 'desc' });
+    s.routing().vm.$emit('update:search', 'burg');
+    s.routing().vm.$emit('sortChange', { sort: 'station_name', dir: 'desc' });
+    await settle();
+    expect(listQueryOf(s.wrapper, 'kitchen-stations')).toEqual({ operation: 'kitchen.station.list', params: { search: 'gri', sort: '-in_progress' } });
+    expect(listQueryOf(s.wrapper, 'kitchen-routing')).toEqual({ operation: 'kitchen.routing.list', params: { search: 'burg', sort: '-station_name' } });
+  });
+});
+
+describe('StationsPage: what a download writes', () => {
+  /** The words a download writes for each value of the column `key` of `table`. */
+  const texts = (table: { props: () => unknown }, key: string) =>
+    Object.fromEntries(
+      ((prop(table, 'columns') as Array<{ key: string; exportOptions?: Array<{ value: string; label: string }> }>).find((c) => c.key === key)?.exportOptions ?? []).map(
+        (o) => [o.value, o.label],
+      ),
+    );
+
+  it('a station’s destination and its printer, and what is routed, in words', async () => {
+    const s = await setup();
+    await s.show([GRILL], [BURGER]);
+    expect(texts(s.stations(), 'destination')).toEqual({ both: 'Screen and paper', display: 'Screen only', printer: 'Paper only' });
+    expect(texts(s.stations(), 'printer_usage')).toEqual({ kitchen: 'Kitchen', bar: 'Bar' });
+    expect(texts(s.routing(), 'kind')).toEqual({ product: 'Product', category: 'Category' });
   });
 });
