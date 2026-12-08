@@ -1,5 +1,5 @@
 """The signed calls of the Hub's assistant to erplora.com's gateway (``base/assistant/gateway.py``:
-``/internal/assistant/*``, ``/internal/speech/transcribe``) and the turn it streams back.
+``/internal/assistant/*``) and the turn it streams back.
 
 The gateway is ``fake_gateway.FakeGateway``: a real HTTP server on 127.0.0.1 that answers in the gateway's contract.
 """
@@ -59,10 +59,10 @@ def test_a_report_that_could_not_be_sent_says_so(gateway):
     assert caught.value.code == "assistant.report_not_sent"
 
 
-def test_a_dictation_is_transcribed_by_erplora(gateway):
-    gateway.reply("/internal/speech/transcribe", json={"text": "cobra la mesa 4", "language": "es"})
-    assert assistant.gateway.transcribe(A, audio="UklGRg==", mime_type="audio/webm", language="es") == {"text": "cobra la mesa 4", "language": "es"}
-    assert gateway.sent("/internal/speech/transcribe")[0].body == {"hub": A.key, "audio": "UklGRg==", "mime_type": "audio/webm", "language": "es"}
+def test_speech_has_no_door_to_erplora_com():
+    """A dictation is heard by the browser and an answer is read by the device: the Hub never sends audio either way."""
+    doors = [value for name, value in vars(assistant.gateway).items() if name.endswith("_PATH")]
+    assert not [path for path in doors if "speech" in path]
 
 
 # ── The turn, streamed ───────────────────────────────────────────────────────────────────────────────────────────

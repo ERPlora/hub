@@ -3,9 +3,10 @@
 // `inventory.product.list` in a server-side DataTable — Name, SKU, Price, Stock («—» without stock control) and Status
 // (a switch, «Yes»/«No», or «Not configured · Missing tax category», which opens the form; «Sold out» beside it) —,
 // search, sort, the filters behind the table's funnel (name, SKU, price and stock ranges, status), 50 a page. «+»,
-// import and export CSV; per row the sheet, the stock dialogs (physical products), edit, «Mark sold out» / «Put back on
-// sale», «Hide from website» / «Show on website» and delete; each only for whoever may. Writes come back through the stream; nothing here refetches. A refused
-// row action (the switch, delete, export) is said above the table: no dialog is open then.
+// the table's «Import» (a CSV or an Excel) and «Download» of the list; per row the sheet, the stock dialogs (physical
+// products), edit, «Mark sold out» / «Put back on sale», «Hide from website» / «Show on website» and delete; each only
+// for whoever may. Writes come back through the stream; nothing here refetches. A refused row action (the switch,
+// delete) is said above the table: no dialog is open then.
 import {
   type DataTableAction,
   type DataTableActionEvent,
@@ -23,9 +24,6 @@ import { HubIcon } from '@erplora/ui/shell';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
-import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
-import { filterTexts } from '../../../../base/frontend/lib/analyze';
-import CsvButtons from '../components/CsvButtons.vue';
 import ImportPreviewModal from '../components/ImportPreviewModal.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
 import ImportTaxModal from '../components/ImportTaxModal.vue';
@@ -38,7 +36,6 @@ import { useProductImport } from '../composables/useProductImport';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { useUnits } from '../composables/useUnits';
-import { saveTextFile } from '../lib/download';
 import { amountFilterErrors, formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
 import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductStatus, unreadableQuantities } from '../lib/productFilters';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -62,7 +59,6 @@ const canChange = can('inventory.change_product');
 const canDelete = can('inventory.delete_product');
 const canMove = can('inventory.adjust_stock');
 const canImport = computed(() => session.can('inventory.import_product') && session.can('inventory.add_product'));
-const canExport = can('inventory.export_product');
 /** The «Not configured» chip of a row: what it says, also its `title` when a narrow column cuts it to «…». */
 const unconfiguredText = computed(() => `${t('inventory.tax.unconfigured')} · ${t('inventory.tax.unconfiguredReason')}`);
 
@@ -275,23 +271,9 @@ watch(importer.error, (message) => {
 const previewOpen = computed({ get: () => importer.phase.value === 'preview', set: (open) => !open && importer.cancel() });
 const taxOpen = computed({ get: () => importer.phase.value === 'tax', set: (open) => !open && importer.cancel() });
 
-async function importFile(text: string): Promise<void> {
+async function importFile(file: File): Promise<void> {
   pageError.value = '';
-  await importer.start(text);
-}
-
-const exporting = ref(false);
-async function exportFile(): Promise<void> {
-  pageError.value = '';
-  exporting.value = true;
-  try {
-    const file = await client.api.call('inventory.product.export', listQuery());
-    await saveTextFile(file.filename, file.content, file.content_type, t);
-  } catch (failure) {
-    pageError.value = failure instanceof Error ? failure.message : t('inventory.products.exportError');
-  } finally {
-    exporting.value = false;
-  }
+  await importer.start(file);
 }
 </script>
 
@@ -349,6 +331,9 @@ async function exportFile(): Promise<void> {
       testid="inventory-products"
       fill
       server-side
+      :list-query="{ operation: 'inventory.product.list', params: listQuery() }"
+      :importable="canImport"
+      :importing="importer.phase.value === 'running'"
       searchable
       :filter-errors="filterErrors"
       row-clickable
@@ -373,24 +358,8 @@ async function exportFile(): Promise<void> {
       @action="onAction"
       @add="openForm(null)"
       @retry="refresh()"
+      @import="importFile"
     >
-      <template #toolbar>
-        <CsvButtons
-          testid="inventory-products"
-          :importable="canImport"
-          :exportable="canExport"
-          :busy="exporting || importer.phase.value === 'running'"
-          @import="importFile"
-          @export="exportFile"
-          @read-error="pageError = $t('inventory.import.readError')"
-        />
-        <AnalyzeButton
-          source="products"
-          :params="listQuery()"
-          :shown="filterTexts(columns, filters, { locale, t })"
-          testid="inventory-products-analyze"
-        />
-      </template>
       <template #stock="{ row }">
         <span data-testid="inventory-product-stock">{{ row.tracks_stock ? formatQuantity(row.stock, locale) : '—' }}</span>
       </template>

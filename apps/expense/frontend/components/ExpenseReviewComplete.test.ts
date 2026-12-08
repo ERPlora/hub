@@ -14,6 +14,6 @@ describe('ExpenseReviewComplete', () => {
     expect(mounted.wrapper.get('[data-testid="expense-review-balance"]').text()).toBe('Ver balance');
     await mounted.wrapper.get('[data-testid="expense-review-balance"]').trigger('click');
     await flush();
-    expect(mounted.router.currentRoute.value.fullPath).toBe('/expense?tab=balance');
+    expect(mounted.router.currentRoute.value.fullPath).toBe('/expense/balance');
   });
 });

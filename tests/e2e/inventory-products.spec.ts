@@ -43,6 +43,7 @@ import {
 import { expectNameWhole } from './name-cell';
 import { openRowUnder } from './opened-row';
 import { rowAction } from './service-helpers';
+import { downloadFrom } from './list-tools-helpers';
 
 test.afterAll(() => {
   cleanInventory();
@@ -352,7 +353,7 @@ test('a long product name is never cut with «…» nor split inside a word: it 
   }
 });
 
-test('INVENTORY-F11: the export downloads what the search finds, with the headers the import reads', async ({ page, context }) => {
+test('INVENTORY-F11: «Download» › CSV gives what the search finds, with the headers the import reads', async ({ page, context }) => {
   const sku = `E2E-EXP-${stamp()}`;
   await login(page, A, '/inventory/products');
   await productsReady(page);
@@ -362,7 +363,7 @@ test('INVENTORY-F11: the export downloads what the search finds, with the header
   await expect(shown(page).locator('[data-testid=inventory-products-row]')).toHaveCount(1);
   await expect(productRow(page, sku)).toBeVisible();
   await shootFlow(page, 'INVENTORY-F11');
-  const [download] = await Promise.all([page.waitForEvent('download'), shown(page).locator('[data-testid=inventory-products-csv-export]').click()]);
+  const download = await downloadFrom(page, 'inventory-products', 'csv');
   expect(download.suggestedFilename()).toMatch(/^inventor(y|io)-product(s|os)\.csv$/);
   const path = await download.path();
   const { readFileSync } = await import('node:fs');

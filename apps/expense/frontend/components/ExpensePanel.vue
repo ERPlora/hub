@@ -33,7 +33,7 @@ const trend = computed(() => {
       :value="amount(summary.data.value?.result)"
       :note="summary.data.value ? $t('expense.panel.monthSummary', { income: amount(summary.data.value.income), expenses: amount(summary.data.value.expenses) }) : undefined"
       :trend="trend"
-      to="/expense?tab=balance"
+      to="/expense/balance"
       :loading="loading"
       :error="failed"
       :empty-label="$t('expense.balance.noPermission')"
@@ -42,13 +42,13 @@ const trend = computed(() => {
     />
     <div class="expense-panel__links">
       <RouterLink
-        :to="`/expense?status=to_review&period=${ALL_DATES}`"
+        :to="`/expense/expenses?status=to_review&period=${ALL_DATES}`"
         data-testid="expense-panel-review"
       >
         {{ $t('expense.panel.review', { n: review.data.value?.total ?? '—' }) }}
       </RouterLink>
       <RouterLink
-        :to="`/expense?status=confirmed&paid=false&period=${ALL_DATES}`"
+        :to="`/expense/expenses?status=confirmed&paid=false&period=${ALL_DATES}`"
         data-testid="expense-panel-payable"
       >
         {{ $t('expense.panel.payable', { amount: amount(summary.data.value?.payable) ?? '—' }) }}

@@ -4,6 +4,8 @@ from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import registry
 
+from base.tests.shell_icons import shell_icon_registry
+
 
 def expense():
     return apps.get_app_config("expense")
@@ -49,10 +51,25 @@ def test_roles():
     assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
 
 
-def test_one_menu_entry_leads_to_the_app_whose_tabs_are_the_expenses_the_suppliers_and_the_balance():
-    [entry] = expense().navigation
-    assert isinstance(entry, Nav)
-    assert (entry.id, str(entry.label), entry.path, entry.permission) == ("expense", "Expenses", "/expense", "expense.view")
+def test_the_menu_is_the_dashboard_the_expenses_the_suppliers_and_the_balance_each_behind_its_permission():
+    entries = expense().navigation
+    assert all(isinstance(entry, Nav) for entry in entries)
+    assert [(entry.id, str(entry.label), entry.icon, entry.path, entry.permission) for entry in entries] == [
+        ("dashboard", "Dashboard", "ion:file-tray-outline", "/expense/dashboard", "expense.view"),
+        ("expenses", "Expenses", "ion:receipt-outline", "/expense/expenses", "expense.view"),
+        ("suppliers", "Suppliers", "ion:people-outline", "/expense/suppliers", "expense.view"),
+        ("balance", "Balance", "ion:bar-chart-outline", "/expense/balance", "expense.view_balance"),
+    ]
+
+
+def test_the_first_menu_entry_carries_the_app_icon_so_my_apps_shows_the_same_one():
+    assert expense().navigation[0].icon == expense().icon
+
+
+def test_each_tab_icon_is_one_the_shell_paints():
+    shell = shell_icon_registry()
+    for entry in expense().navigation:
+        assert f"'{entry.icon.removeprefix('ion:')}':" in shell, entry.icon
 
 
 def test_a_reading_left_half_way_is_picked_up_every_minute_only_while_one_is_waiting():

@@ -151,7 +151,7 @@ async function discardCurrent(): Promise<void> {
   try {
     await discardCommand.run({ id: props.id });
     toastSuccess(t('expense.review.discarded'));
-    await router.replace('/expense');
+    await router.replace('/expense/expenses');
   } catch (error) {
     showFailure(error);
   }
@@ -199,7 +199,7 @@ function onEnter(event: KeyboardEvent): void {
 <template>
   <AppPage
     :title="complete ? $t('expense.detail.title') : current?.supplier_name || current?.file_name || $t('expense.detail.title')"
-    back-href="/expense"
+    back-href="/expense/expenses"
     content-layout="detail-fill"
   >
     <template

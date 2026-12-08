@@ -72,6 +72,7 @@ class ExpenseListIn(PageIn):
     supplier_id: UUID | None = Field(None, title=T_SUPPLIER, json_schema_extra=A_SUPPLIER)
     date_from: dt.date | None = Field(None, description="Issued on or after this day.")
     date_to: dt.date | None = Field(None, description="Issued on or before this day.")
+    no_data: bool | None = Field(None, description="True: only the documents read with no invoice datum found; false: the others.")
     sort: Literal["created_at", "supplier_name", "number", "issue_date", "total", "status", "paid"] = Field(
         "created_at", description="Column to sort by; created_at is when it arrived."
     )
@@ -167,6 +168,7 @@ class ExpenseRowOut(Schema):
     registry_number: int | None
     reading_failure: Failure
     possible_duplicate: bool
+    no_data: bool = Field(description="Read without a failure and no invoice datum found in the document.")
     file_name: str
     created_at: dt.datetime
     updated_at: dt.datetime

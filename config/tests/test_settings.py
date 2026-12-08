@@ -17,7 +17,7 @@ REDSYS_PAYMENT_PAGES = ["https://sis.redsys.es", "https://sis-t.redsys.es:25443"
 def with_saas_origin(policy: dict, saas_origin: str) -> dict:
     """``policy`` with its frames (test_settings_frames.py) and the SaaS's origin where the Hub's page reaches it:
     ``form-action`` (the logout's redirect leaves for it), ``img-src`` and ``media-src`` (the WhatsApp attachments it
-    serves); ``media-src`` also plays the assistant's answers read aloud in the server's voice, a ``blob:`` of the page.
+    serves); ``media-src`` also plays what the page holds in memory, a ``blob:`` of its own.
     ``form-action`` also lets a table's customer go on to Redsys's payment page."""
     return {
         **with_frames(policy, YOUTUBE_NOCOOKIE),
@@ -139,7 +139,7 @@ def test_the_inbox_shows_photos_and_voice_notes_from_the_saas_s_origin_only(
 ):
     # The SaaS serves a WhatsApp conversation's attachments (/whatsapp/media/<id>): the thread shows the photo
     # and plays the voice note from its origin, and from nowhere else (no `*`, `https:` nor Meta's CDN).
-    # Besides, the page plays its own blob: (the assistant's answer read aloud in the server's voice).
+    # Besides, the page plays what it holds in memory, under its own `blob:` addresses.
     # Nothing else widens: connect-src keeps the Tauri bridge (ipc:) as live.csp gives it.
     csp = load_settings(**env)["SECURE_CSP"]
     assert csp["img-src"] == [*policy["img-src"], saas_origin]

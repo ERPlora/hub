@@ -5,11 +5,11 @@
 // one of them, in windows of 100 —, the agenda's rows (`appointment.agenda.lanes`), the blocks and the
 // bookings to confirm, which «N to confirm» lists instead of the view, of every day. «Add appointment» and a
 // tapped slot open the booking panel; an appointment opens its panel (or its history once it can no longer move);
-// a drag moves it; the row actions run (`useAgendaActions`). An employee sees her own agenda, and is told when her
-// account has no record. The address may name the day (`?date=YYYY-MM-DD`: a tap on the device's notice of a
-// booking, APPOINTMENT-F28), ask for the bookings to confirm (`?to_confirm=1`: the bell's «Confirm the
-// appointments», APPOINTMENT-F03) or for the next appointment of the one just charged at the till (`?rebook=<id>`,
-// APPOINTMENT-F17). «By professional · Day» zooms in and out, at the size this device keeps (F29).
+// a drag moves it, a stretch changes its length; the row actions run (`useAgendaActions`). An employee sees her own
+// agenda, and is told when her account has no record. The address may name the day (`?date=YYYY-MM-DD`: a tap on the
+// device's notice of a booking, APPOINTMENT-F28), ask for the bookings to confirm (`?to_confirm=1`: the bell's
+// «Confirm the appointments», APPOINTMENT-F03) or for the next appointment of the one just charged at the till
+// (`?rebook=<id>`, APPOINTMENT-F17). «By professional · Day» zooms in and out, at the size this device keeps (F29).
 import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -196,6 +196,11 @@ function onMove(move: { row: AppointmentRow; staffId: string | null; time?: stri
   void actions.move(move.row, { start: when, staffId: move.staffId });
 }
 
+function onResize(resize: { row: AppointmentRow; minutes: number }): void {
+  // The length alone: the server keeps the start, so a row not yet repainted after a move cannot go back to its old time.
+  void actions.move(resize.row, { durationMinutes: resize.minutes });
+}
+
 function onOutcome(text: string): void {
   actions.notice.value = { tone: 'success', text };
 }
@@ -348,6 +353,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           @slot="onSlot"
           @open="openRow"
           @move="onMove"
+          @resize="onResize"
         />
         <WeekBoard
           v-else

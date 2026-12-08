@@ -30,6 +30,7 @@ import {
   spanishMobile,
 } from './customer-helpers';
 import { toastSaying, toasts } from './toast-helpers';
+import { downloadFrom, importInto } from './list-tools-helpers';
 
 test.afterAll(() => cleanUp());
 
@@ -233,18 +234,17 @@ test('CUSTOMER-F07: «Delete» asks in a dialog what it means; confirmed, the ca
 });
 
 // flow: CUSTOMER-F08 — importing the same file again does not duplicate
-test('CUSTOMER-F08: «Import CSV» reports what it created and skipped; the same file again creates nothing', async ({ page, context }) => {
+test('CUSTOMER-F08: «Import» reports what it created and skipped; the same file again creates nothing', async ({ page, context }) => {
   await login(page, A, '/customer/customers');
   await customersReady(page);
   const marker = e2eName('F08 Import');
   const csv = join(tmpdir(), `customers-f08-${Date.now()}.csv`);
   writeFileSync(csv, ['Nombre;Teléfono;Email', `${marker} Ana;${spanishMobile()};ana.f08@example.com`, `;${spanishMobile()};`].join('\n'));
-  const file = shown(page).locator('[data-testid=customer-import] ~ input[type=file]');
   const report = shown(page).locator('[data-testid=customer-import-report]');
-  await file.setInputFiles(csv);
+  await importInto(page, 'customer-list', csv);
   await expect(report.locator('[data-testid=customer-import-summary]')).toHaveText(/2 rows — 1 created, 1 skipped|2 filas — 1 creadas, 1 omitidas/);
   await report.locator('[data-testid=customer-import-close]').click();
-  await file.setInputFiles(csv);
+  await importInto(page, 'customer-list', csv);
   await expect(report.locator('[data-testid=customer-import-summary]')).toHaveText(/2 rows — 0 created, 2 skipped|2 filas — 0 creadas, 2 omitidas/);
   await expect(report.locator('[data-testid=customer-import-skipped] li').first()).toContainText(/already a card|Ya hay una ficha/);
   await threeShots(page, 'CUSTOMER-F08', () => shown(page).locator('[data-testid=customer-import-summary]'));
@@ -254,7 +254,7 @@ test('CUSTOMER-F08: «Import CSV» reports what it created and skipped; the same
 });
 
 // flow: CUSTOMER-F09
-test('CUSTOMER-F09: «Export CSV» downloads every card of the search', async ({ page, context }) => {
+test('CUSTOMER-F09: «Download» › CSV gives every card of the search', async ({ page, context }) => {
   await login(page, A, '/customer/customers');
   const marker = e2eName('F09 Export');
   await createCard(context, { name: `${marker} one` });
@@ -262,10 +262,9 @@ test('CUSTOMER-F09: «Export CSV» downloads every card of the search', async ({
   await customersReady(page);
   await searchList(page, 'customer-list', marker);
   await expect(shown(page).locator('[data-testid=customer-list-row]')).toHaveCount(2);
-  await threeShots(page, 'CUSTOMER-F09', () => shown(page).locator('[data-testid=customer-export]'));
-  const download = page.waitForEvent('download');
-  await shown(page).locator('[data-testid=customer-export]').click();
-  const text = readFileSync((await (await download).path()) as string, 'utf8');
+  await threeShots(page, 'CUSTOMER-F09', () => shown(page).locator('[data-testid=customer-list-download]:visible, [data-testid=customer-list-list-actions]:visible').first());
+  const download = await downloadFrom(page, 'customer-list', 'csv');
+  const text = readFileSync((await download.path()) as string, 'utf8');
   expect(text.trim().split('\n')).toHaveLength(3);
 });
 

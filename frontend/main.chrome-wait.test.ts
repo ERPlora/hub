@@ -4,7 +4,7 @@
 // hangs from the first import of main.ts, which boots on import (main.chrome.test.ts holds one that arrives).
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@erplora/ui/shell', async () => (await import('./__tests__/main-boot')).shellModule());
+vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('./__tests__/main-boot')).shellModule(importOriginal));
 vi.mock('@erplora/ui/sdk', async (importOriginal) => (await import('./__tests__/main-boot')).sdkModule(importOriginal));
 // Each piece a stub of its own (`__esModule`: Vue takes `default` from a module it recognises); the one beside the pane
 // never settles.

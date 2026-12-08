@@ -31,7 +31,8 @@ function provisional(file: File): ExpenseRow {
   return {
     id: `upload-${crypto.randomUUID()}`, status: 'reading', kind: 'invoice', supplier_name: '', supplier_tax_id: '',
     number: '', issue_date: null, base: 0, vat: 0, total: 0, category: '', paid: false, due_date: null, registry_year: null,
-    registry_number: null, reading_failure: '', possible_duplicate: false, file_name: file.name, created_at: now, updated_at: now,
+    registry_number: null, reading_failure: '', possible_duplicate: false, no_data: false, file_name: file.name,
+    created_at: now, updated_at: now,
   };
 }
 

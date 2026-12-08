@@ -3,9 +3,9 @@
 // figures, then the live `customer.customer.list` in a server-side DataTable — Name, Email and Phone for whoever sees
 // the customers' contact details, Stage, Spent —, search on the server (name, tax id and company, and phone and email
 // for whoever sees them; a phone however it is typed), filters behind the table's funnel, sort by any column but the
-// contact details, 50 a page. «Add» and «Import CSV» to whoever manages cards,
-// «Export CSV» to whoever exports; a row opens the card; «Delete» on a row asks first. Nothing here
-// refetches: a write anywhere re-runs the queries on the server and the results arrive by the stream.
+// contact details, 50 a page. «Add» and the table's «Import» (a CSV or an Excel) to whoever manages cards, «Download»
+// of the list to whoever sees it; a row opens the card; «Delete» on a row asks first. Nothing here refetches: a write
+// anywhere re-runs the queries on the server and the results arrive by the stream.
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -22,8 +22,6 @@ import { useRouter } from 'vue-router';
 
 import CustomerCreateModal from '../components/CustomerCreateModal.vue';
 import CustomerDeleteDialog from '../components/CustomerDeleteDialog.vue';
-import CustomerExportButton from '../components/CustomerExportButton.vue';
-import CustomerImportButton from '../components/CustomerImportButton.vue';
 import CustomerStats from '../components/CustomerStats.vue';
 import ImportReport from '../components/ImportReport.vue';
 import { STAGES } from '../lib/customerForm';
@@ -35,8 +33,6 @@ import { useCustomerImport } from '../lib/useCustomerImport';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import type { CustomerListIn, CustomerRow, CustomerSort } from '../operations/cards';
-import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
-import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');
@@ -44,7 +40,6 @@ const tabs = useAppTabs('customer');
 const router = useRouter();
 const session = useSession();
 const canManage = computed(() => session.can('customer.manage'));
-const canExport = computed(() => session.can('customer.export'));
 const canDelete = computed(() => session.can('customer.delete'));
 /** The customers' email and phone reach only whoever sees them: for anyone else they come empty, so no column. */
 const canContact = computed(() => session.can('base.view_customer_contact'));
@@ -67,8 +62,6 @@ const { data: result, status, error, refresh } = useLiveList('customer.customer.
 list.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
-/** What «Export CSV» exports: the search and filters of the table, every page. */
-const exportFilters = computed(() => query.value);
 
 const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
   { key: 'name', label: t('customer.list.columns.name'), sortable: true },
@@ -199,6 +192,9 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         testid="customer-list"
         fill
         server-side
+        :list-query="{ operation: 'customer.customer.list', params: { ...query } }"
+        :importable="canManage"
+        :importing="importer.importing.value"
         searchable
         :filter-fields="filterFields"
         :filter-errors="filterErrors"
@@ -225,24 +221,8 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         @action="onAction"
         @add="creating = true"
         @retry="refresh()"
+        @import="importer.importFile"
       >
-        <template #toolbar>
-          <CustomerImportButton
-            v-if="canManage"
-            :busy="importer.importing.value"
-            @pick="importer.importFile"
-          />
-          <CustomerExportButton
-            v-if="canExport"
-            :filters="exportFilters"
-          />
-          <AnalyzeButton
-            source="customers"
-            :params="query"
-            :shown="filterTexts([...columns, ...filterFields], filters, { locale, t })"
-            testid="customer-analyze"
-          />
-        </template>
         <template #phone="{ row }">
           <span data-testid="customer-list-phone">{{ formatPhone(row.phone) }}</span>
         </template>

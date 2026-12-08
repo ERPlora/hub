@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { type Component, defineComponent, h } from 'vue';
 
-import { appComponent, loadedComponent } from './app-components';
+import { appComponent, loadedComponent, preloaded } from './app-components';
 
 describe('appComponent', () => {
   it('loads a component of an app by its file name', async () => {
@@ -38,6 +38,25 @@ describe('loadedComponent', () => {
 
   it('is none without a loader: the app has no such component', () => {
     expect(loadedComponent(appComponent('demo', 'Nope'), () => undefined)).toBeNull();
+  });
+
+  it('hands a component loaded ahead itself: it paints in the same render as the screen around it, with no task between', async () => {
+    const loader = vi.fn(() => Promise.resolve({ default: Probe }));
+    await preloaded(loader);
+    const component = loadedComponent(loader, () => undefined);
+    expect(component).toBe(Probe);
+    expect(within(component, { id: 'i2' }).text()).toBe('probe i2');
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
+  it('a component whose code did not arrive ahead loads again at render, and says so if it fails again', async () => {
+    const loader = vi.fn(() => Promise.reject(new Error('the chunk did not arrive')));
+    await expect(preloaded(loader)).rejects.toThrow('the chunk did not arrive');
+    const failed = vi.fn();
+    within(loadedComponent(loader, failed));
+    await flushPromises();
+    expect(loader).toHaveBeenCalledTimes(2);
+    expect(failed).toHaveBeenCalledWith(new Error('the chunk did not arrive'));
   });
 
   it('says so when the code does not arrive, and renders nothing', async () => {

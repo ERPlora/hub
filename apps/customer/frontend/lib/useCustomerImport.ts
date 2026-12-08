@@ -1,4 +1,4 @@
-// «Import CSV» (CUSTOMER-F08): reads the file (UTF-8, or the Windows-1252 of Excel), sends its rows in blocks of 50 to
+// «Import» of the customers (CUSTOMER-F08): reads the file, a CSV or an Excel (base's `table-file`), sends its rows in blocks of 50 to
 // `customer.customer.import` one after the other and builds the summary: created, every skipped row
 // with the server's reasons, the rows to review (a country it could not read) and any block the
 // server refused (the next blocks still go: the ones already sent stay created). Every rule about a
@@ -6,8 +6,9 @@
 import { useCommand } from '@erplora/ui/sdk';
 import { ref, shallowRef } from 'vue';
 
-import { type CsvRow, importBlocks, rowsFromCsv } from './csvImport';
+import { type CsvRow, importBlocks, rowsFromTable } from './csvImport';
 import { useCustomerI18n } from './useCustomerI18n';
+import { readTableFile } from '../../../../base/frontend/lib/table-file';
 
 export interface ImportLine {
   /** Line of the file (the header is line 1). */
@@ -26,18 +27,6 @@ export interface ImportReport {
 
 /** Why there is nothing to import: no customer in the file, or the file could not be read. */
 export type ImportProblem = 'noRows' | 'unreadable';
-
-/**
- * The file's text. UTF-8 when it is (with or without its byte-order mark); else Windows-1252, what
- * Excel writes on Windows («Teléfono», «García» would otherwise arrive broken and the column unread).
- */
-export function decode(buffer: ArrayBuffer): string {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-  } catch {
-    return new TextDecoder('windows-1252').decode(buffer);
-  }
-}
 
 /** The label of each column of a row the server may refuse, as the card's form names it. */
 const COLUMN_LABELS: Record<string, string> = {
@@ -71,7 +60,7 @@ export function useCustomerImport() {
 
   async function readRows(file: File): Promise<CsvRow[] | null> {
     try {
-      return rowsFromCsv(decode(await file.arrayBuffer()));
+      return rowsFromTable(await readTableFile(file));
     } catch {
       problem.value = 'unreadable';
       return null;
