@@ -864,7 +864,7 @@ In ERPlora's own business, which has no plan and buys nothing, its owner has nei
 Involved: BASE-F40, BASE-F104, WHATSAPP_INBOX-F13, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
-<!-- from WORKBOOK.md sha256:2502fed09265 -->
+<!-- from WORKBOOK.md sha256:f0ed6be5e1ae -->
 Status: done
 Actor: anyone who has entered the business
 Screen: The side menu, "Open on your phone"
@@ -880,10 +880,14 @@ Steps:
   3. With the menu folded to its icons (desktop), only the QR icon stays, which says "Open on your phone" on hover;
      pressing it unfolds the menu.
   4. They scan the code with the phone's camera and this business's address opens in its browser.
+  5. To keep it there, they install it from the browser's menu: in Chrome on Android, "Install app"; in Safari on the
+     iPhone or the iPad, Share → "Add to Home Screen". It stays on the home screen with its icon and the name
+     "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app. That phone does not
+     need the ERPlora app.
 In: the business's address.
-Out: nothing saved.
+Out: nothing saved in the business.
 If it fails: if the code cannot be drawn, the address to type on the phone shows in its place, also over the page when
-the row is tapped.
+the row is tapped. A private window installs nothing: there the Hub works the same, as one more page.
 Involved: BASE-F11
 
 ### BASE-F12 Ask the assistant to go over the setup

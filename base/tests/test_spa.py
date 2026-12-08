@@ -2,7 +2,7 @@
 
 import json
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 from django.utils.csp import CSP
@@ -342,11 +342,13 @@ def test_a_file_s_path_with_a_trailing_slash_is_the_same_404_and_no_redirect_to_
         assert (response.status_code, dict(response.cookies)) == (404, {}), path
 
 
-# With /favicon.ico a 404, the shell declares its tab and home-screen icons, as the old hub's <head> did: static files
-# of the Hub (live.spa, LIVE["spa"]["icons"]), never a CDN.
+# With /favicon.ico a 404, the shell declares its tab and home-screen icons, as the old hub's <head> did, and the web
+# app manifest the browser installs it from: static files of the Hub (live.spa, LIVE["spa"]["icons"]), never a CDN.
+WEB_MANIFEST = "base/manifest.webmanifest"
 HUB_ICONS = [
     ("icon", "base/icons/favicon.ico", ' sizes="any"'),
     ("apple-touch-icon", "base/icons/apple-touch-icon.png", ""),
+    ("manifest", WEB_MANIFEST, ""),
 ]
 
 
@@ -356,8 +358,46 @@ def test_the_shell_declares_the_old_hub_s_icons_from_its_static_files(client, ma
 
     if signed_in:
         client.force_login(make_user("ana", host=A.key, role="hub_employee"))
-    html = client.get("/demo/items", HTTP_HOST=HOST, HTTP_ACCEPT="*/*").content.decode()
+    response = client.get("/demo/items", HTTP_HOST=HOST, HTTP_ACCEPT="*/*")
+    html = response.content.decode()
     head = html[: html.index("</head>")]
     for rel, path, sizes in HUB_ICONS:
         assert f'<link rel="{rel}" href="/static/{path}"{sizes}>' in head
         assert finders.find(path), f"{path} is no static file of the Hub"
+    # The page's policy lets the manifest load: its own directive or, without one, default-src.
+    directives = csp_directives(response)
+    assert "'self'" in directives.get("manifest-src", directives["default-src"]).split()
+
+
+# flow: BASE-F132 — from the manifest, Chrome on Android offers «Install app» and opens the Hub from its icon full screen,
+# without the browser's bar, and Safari adds it to the iPhone's home screen the same way. No service worker: Chrome no
+# longer needs one to install.
+def test_the_web_manifest_installs_the_hub_as_a_full_screen_app(settings):
+    from django.contrib.staticfiles import finders
+    from PIL import Image
+
+    manifest_url = f"{settings.STATIC_URL}{WEB_MANIFEST}"
+    path = finders.find(WEB_MANIFEST)
+    assert path, f"{WEB_MANIFEST} is no static file of the Hub"
+    with open(path, encoding="utf-8") as file:
+        manifest = json.load(file)
+    assert {key: manifest.get(key) for key in ("id", "name", "short_name", "start_url", "scope", "display")} == {
+        "id": "/",
+        "name": "ERPlora",
+        "short_name": "ERPlora",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+    }
+    declared = set()
+    for icon in manifest["icons"]:
+        # The browser resolves each icon against the manifest's own address.
+        url = urljoin(manifest_url, icon["src"])
+        assert url.startswith(settings.STATIC_URL), url
+        found = finders.find(url.removeprefix(settings.STATIC_URL))
+        assert found, f"{url} is no static file of the Hub"
+        with Image.open(found) as image:
+            assert (image.format, f"{image.width}x{image.height}", icon["type"]) == ("PNG", icon["sizes"], "image/png")
+        declared.add((icon["sizes"], icon.get("purpose", "any")))
+    # Chrome installs with a 192 and a 512 px icon; Android's round launcher crops the maskable one.
+    assert {("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")} <= declared
