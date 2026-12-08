@@ -36,7 +36,7 @@ describe('ExpenseList: «Download»', () => {
     const supplier = { id: 's1', name: 'Iberdrola', tax_id: 'A95758389', expense_count: 3 };
     const s = await setup('/expense/expenses', { '/api/expense/suppliers': [200, { rows: [supplier], total: 1, limit: 10, offset: 0 }] });
     await s.result('expense.expense.list', expensePage({ rows: [expenseRow()] }));
-    const field = () => (s.table().props('filterFields') as DataTableFilterField[]).find((one) => one.key === 'supplier_id');
+    const field = () => ((s.table().props() as { filterFields: DataTableFilterField[] }).filterFields).find((one) => one.key === 'supplier_id');
     const lookup = field() as { load: (query: string) => Promise<unknown> };
     await lookup.load('iber');
     s.table().vm.$emit('filtersChange', { supplier_id: 's1' });
