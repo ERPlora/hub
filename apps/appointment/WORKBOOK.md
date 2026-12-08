@@ -268,8 +268,9 @@ Estado: hecho
 Actor: empleado (para sí), responsable, asistente
 Pantalla: Agenda
 Pasos:
-1. Pulsa **Añadir cita**, o en «Por profesional» toca un hueco libre (rellena profesional y hora); también
-   llega ya rellenada desde el TPV, al cobrar una cita entera.
+1. Pulsa **Añadir cita**, o en «Por profesional» toca un hueco libre (rellena profesional y hora; quien además
+   puede bloquear tiempo elige antes **Nueva cita** en el menú del hueco); también llega ya rellenada desde el
+   TPV, al cobrar una cita entera.
 2. Elige la clienta (se busca por nombre, teléfono o email, y por teléfono o email solo quien ve el contacto de
    los clientes; si no está, **+ Nuevo cliente** la crea con nombre y teléfono), uno o varios servicios y el profesional. Con servicios elegidos solo salen los
    profesionales **Activos y Reservables que los hacen todos**; si un servicio no tiene a nadie

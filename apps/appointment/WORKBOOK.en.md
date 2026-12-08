@@ -279,13 +279,14 @@ for those of any professional, just as the customer books with whoever she likes
 they do not do (APPOINTMENT-F01 and F04).
 
 ### APPOINTMENT-F01 Book an appointment from the agenda
-<!-- from WORKBOOK.md sha256:94a388b3f7f5 -->
+<!-- from WORKBOOK.md sha256:91ad1c4477a4 -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Agenda
 Steps:
-1. Tap **Add appointment**, or in "By professional" tap a free slot (it fills in professional and time). It
-   also arrives already filled in from the till, when an appointment is charged whole.
+1. Tap **Add appointment**, or in "By professional" tap a free slot (it fills in professional and time; whoever
+   may also block time first chooses **New appointment** in the slot's menu). It also arrives already filled in
+   from the till, when an appointment is charged whole.
 2. Pick the customer (searched by name, phone or email, and by phone or email only by whoever sees the customers'
    contact details; if they are not there, **+ New customer** creates them with name and phone), one or more services and the professional. With services picked, only the
    professionals who are **Active and Bookable and perform all of them** show; if a service has nobody
