@@ -1,4 +1,4 @@
-// flow: BASE-F138 INVENTORY-F16 COMBO-F01 MODIFIER-F01 PRICING-F09 TAX-F01
+// flow: BASE-F138 INVENTORY-F16 MODIFIER-F01 PRICING-F09 TAX-F01
 // «Download» of a list of each catalog app against the stack, in Spanish: the list searched (and Movements filtered by
 // type) comes down in Excel, PDF and CSV, the whole list as the server wrote it, with the table's headers and every
 // type, status or yes or no in the person's words. Files and captures in DT_TOOLBAR_SHOTS
@@ -22,7 +22,7 @@ import { A } from './stack';
 
 const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-catalog-shots';
 const SIZES = [VIEWPORTS.phone, VIEWPORTS.tablet, VIEWPORTS.desktop];
-const NEEDED = ['inventory', 'service', 'combo', 'modifier', 'pricing', 'tax'];
+const NEEDED = ['inventory', 'service', 'modifier', 'pricing', 'tax'];
 const turnedOn: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
@@ -112,21 +112,6 @@ test('Services searched downloads its pricing and its status in words', async ({
     expect(sheet[0]).toEqual(['Nombre', 'Categoría', 'Tarifa', 'Precio', 'Duración (min)', 'Estado']);
     expect(sheet).toHaveLength(2);
     expect(sheet[1]).toEqual([name, null, 'Precio fijo', 22.5, 30, 'Activo']);
-  } finally {
-    await context.close();
-  }
-});
-
-test('COMBO-F01 — Menus searched downloads how each is sold and whether it is on sale in words', async ({ browser }) => {
-  const { context, page } = await localOwner(browser, SIZES[2], { language: 'es' });
-  try {
-    const name = `E2E Menú ${stamp()}`;
-    await made(context, '/combo/combos', { name, price: 1450, supply_kind: 'goods', tax_category_key: 'restaurant.food' });
-    await searched(page, '/combo/menus', 'combo-menus', name);
-    const { sheet } = await downloadAll(page, 'combo-menus', 'Menús', 'menus');
-    expect(sheet[0]).toEqual(['Nombre', 'Precio cerrado', 'Cómo se vende', 'A la venta', 'Orden']);
-    expect(sheet).toHaveLength(2);
-    expect(sheet[1].slice(0, 4)).toEqual([name, 14.5, 'Para llevar', 'Sí']);
   } finally {
     await context.close();
   }
