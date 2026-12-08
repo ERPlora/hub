@@ -371,14 +371,14 @@ If it fails: "The history could not be loaded.".
 Involved: ATTENDANCE-F08, ATTENDANCE-F13
 
 ### ATTENDANCE-F10 Export the month in CSV for the accountant or the Inspectorate
-<!-- from WORKBOOK.md sha256:f24defb18c63 -->
+<!-- from WORKBOOK.md sha256:d1d6ad48de5d -->
 Status: done (server and screen)
 Actor: everyone (the employee, only their working days)
 Screen: Records
 Steps:
 1. In "Records", choose the month (and, as a manager, the person and the status).
-2. Tap **Download** on the table's bar and choose **CSV** (Excel and PDF are those of every list, BASE-F138);
-   meanwhile the button spins.
+2. Tap **Download** on the table's bar and choose **CSV** (Excel and PDF are those of every list); meanwhile the
+   button spins.
 3. "attendance-2026-10.csv" downloads with one line per working day of the filter, all of them, not only
    those that fit on the screen, in the language of whoever exports it: date, person, clock-in, clock-out,
    break minutes, minutes worked, status ("Open", "Closed" or "Needs review") and whether the clock-in and

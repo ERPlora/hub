@@ -363,8 +363,8 @@ Actor: todos (el empleado, solo sus jornadas)
 Pantalla: Registros
 Pasos:
 1. En «Registros», elige el mes (y, si es responsable, la persona y el estado).
-2. Pulsa **Descargar** en la barra de la tabla y elige **CSV** (Excel y PDF son los de toda lista, BASE-F138);
-   mientras tanto el botón da vueltas.
+2. Pulsa **Descargar** en la barra de la tabla y elige **CSV** (Excel y PDF son los de toda lista); mientras tanto
+   el botón da vueltas.
 3. Se descarga «attendance-2026-10.csv» con una línea por jornada del filtro, todas, no solo las que
    caben en la pantalla, en el idioma de quien lo exporta: fecha, persona, entrada, salida, minutos de
    pausa, minutos trabajados, estado («Abierta», «Cerrada» o «Por revisar») y si la entrada y la salida
