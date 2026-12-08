@@ -21,7 +21,7 @@ from apps.appointment.schemas.blocked_times import (
     BlockedTimeRepeatIn,
     BlockedTimeUpdateIn,
 )
-from apps.appointment.schemas.fields import DeletedOut
+from apps.appointment.schemas.fields import END_BEFORE_START, DeletedOut
 from apps.appointment.services.writes import _actor
 from apps.staff.queries.reads import resolve_member
 from base.business import business_zone
@@ -58,21 +58,38 @@ def span(series: BlockedTimeSeries, day: dt.date) -> dict:
     return {"start": start, "end": engine.ends_at(start, series.duration_minutes)}
 
 
-def block_span(start, end, all_day: bool) -> tuple[dt.datetime, dt.datetime]:
-    """When a block that starts and ends at these business times starts and ends: a whole-day one covers its days
-    from midnight to midnight."""
+def block_span(start: dt.datetime, end: dt.datetime, all_day: bool) -> tuple[dt.datetime, dt.datetime]:
+    """When a block sent with this start and end starts and ends, read on the business's clock: a whole-day one is
+    sent with its last day as its end and covers its days from midnight to midnight."""
+    start, end = read_moment(start, "start"), read_moment(end, "end")
+    if all_day:
+        zone = business_zone()
+        last = engine.wall(end, zone).date() + dt.timedelta(days=1)
+        start, end = engine.midnight(engine.wall(start, zone).date(), zone), engine.midnight(last, zone)
+    if end <= start:
+        message = str(END_BEFORE_START)
+        raise InvalidPayload(message, fields={"end": message})
+    return start, end
+
+
+def as_sent(block: BlockedTime, all_day: bool) -> tuple[dt.datetime, dt.datetime]:
+    """The start and end of ``block`` as a change sends them: a whole-day block that stays so ends on its last day,
+    not at the midnight after it."""
+    if not (all_day and block.all_day):
+        return block.start, block.end
     zone = business_zone()
-    if not all_day:
-        return read_moment(start, "start"), read_moment(end, "end")
-    first = engine.wall(start, zone).date()
-    last = engine.wall(end, zone).date()
-    return engine.midnight(first, zone), engine.midnight(last + dt.timedelta(days=1), zone)
+    return block.start, engine.midnight(engine.wall(block.end, zone).date() - dt.timedelta(days=1), zone)
 
 
-def check_repeat(data) -> None:
-    """A repetition cannot end before the first day of the block it repeats."""
-    first = engine.wall(data.start, business_zone()).date()
-    if data.repeat is not None and data.repeat.until < first:
+def changed_span(block: BlockedTime, data: BlockedTimeUpdateIn, all_day: bool) -> tuple[dt.datetime, dt.datetime]:
+    """When ``block`` starts and ends after ``data``: what it sends, else its own, read as a new block's are."""
+    start, end = as_sent(block, all_day)
+    return block_span(kept(data, "start", start), kept(data, "end", end), all_day)
+
+
+def check_repeat(repeat: BlockedTimeRepeatIn | None, start: dt.datetime) -> None:
+    """A repetition cannot end before the first day of the block it repeats, which starts at ``start``."""
+    if repeat is not None and repeat.until < engine.wall(start, business_zone()).date():
         message = str(REPEAT_TOO_EARLY)
         raise InvalidPayload(message, fields={"repeat.until": message})
 
@@ -158,8 +175,8 @@ def write_series(data, member, start, end, series: BlockedTimeSeries | None = No
 )
 def create_blocked_time(ctx: OperationContext, data: BlockedTimeCreateIn) -> dict:
     member = member_of(data, None)
-    check_repeat(data)
     start, end = block_span(data.start, data.end, data.all_day)
+    check_repeat(data.repeat, start)
     series_id = None
     if data.repeat is None:
         block = BlockedTime.objects.create(
@@ -216,10 +233,8 @@ def change_one(block: BlockedTime, data: BlockedTimeUpdateIn) -> None:
         block.staff = member_of(data, block.staff)
     for name in ("title", "block_type", "reason"):
         setattr(block, name, kept(data, name, getattr(block, name)))
-    zone = business_zone()
-    start = engine.wall(kept(data, "start", block.start), zone)
-    end = engine.wall(kept(data, "end", block.end), zone)
-    block.start, block.end = block_span(start, end, kept(data, "all_day", block.all_day))
+    block.all_day = kept(data, "all_day", block.all_day)
+    block.start, block.end = changed_span(block, data, block.all_day)
     block.save()
 
 
@@ -229,27 +244,29 @@ def change_following(block: BlockedTime, data: BlockedTimeUpdateIn) -> BlockedTi
     series = block.series
     cut = first_day(block)
     zone = business_zone()
+    all_day = kept(data, "all_day", series.all_day)
+    start, end = changed_span(block, data, all_day)
+    if engine.wall(start, zone).date() < cut:
+        message = str(FOLLOWS_TOO_EARLY)
+        raise InvalidPayload(message, fields={"start": message})
     new = BlockedTimeCreateIn(
         title=kept(data, "title", series.title),
         block_type=kept(data, "block_type", series.block_type),
-        start=engine.wall(kept(data, "start", block.start), zone),
-        end=engine.wall(kept(data, "end", block.end), zone),
-        all_day=kept(data, "all_day", series.all_day),
+        start=start,
+        end=end,
+        all_day=all_day,
         reason=kept(data, "reason", series.reason),
         repeat=data.repeat or BlockedTimeRepeatIn(frequency=series.frequency, until=series.end_date),
     )
-    if new.start.date() < cut:
-        message = str(FOLLOWS_TOO_EARLY)
-        raise InvalidPayload(message, fields={"start": message})
-    check_repeat(new)
+    check_repeat(new.repeat, start)
     pattern = engine.Pattern(series.frequency, series.day_of_week, series.start_date, series.end_date)
     whole = cut <= engine.first_date(pattern)
     if whole:
-        return first_of(write_series(new, member_of(data, series.staff), new.start, new.end, series))
+        return first_of(write_series(new, member_of(data, series.staff), start, end, series))
     BlockedTime.objects.filter(series=series, end__gt=engine.midnight(cut, zone)).delete()
     series.end_date = cut - dt.timedelta(days=1)
     series.save(update_fields=["end_date"])
-    tail = write_series(new, member_of(data, series.staff), new.start, new.end)
+    tail = write_series(new, member_of(data, series.staff), start, end)
     tail.split_from = series
     tail.save(update_fields=["split_from"])
     return first_of(tail)

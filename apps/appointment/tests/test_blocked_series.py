@@ -2,6 +2,7 @@
 
 import datetime as dt
 from functools import partial
+from zoneinfo import ZoneInfo
 
 import pytest
 from live.errors import InvalidPayload, NotFound, PermissionDenied
@@ -17,6 +18,7 @@ pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
 
 DAY = dt.timedelta(days=1)
 WEDNESDAY, THURSDAY, FRIDAY = (TUESDAY + index * DAY for index in (1, 2, 3))
+CANARY = ZoneInfo("Atlantic/Canary")
 
 
 def lunch(salon, **extra):
@@ -36,6 +38,23 @@ def lunch(salon, **extra):
 
 def rows_of(series_id) -> list[BlockedTime]:
     return list(BlockedTime.objects.filter(series_id=series_id).order_by("start", "id"))
+
+
+def whole(**extra):
+    return run(
+        "appointment.blocked_time.create",
+        {"title": "Closed", "start": wall(MONDAY, "00:00"), "end": wall(MONDAY, "00:00"), "all_day": True, **extra},
+    )
+
+
+@pytest.fixture
+def canary(monkeypatch):
+    """A business on the Canary Islands' clock, an hour behind the deployment's."""
+    monkeypatch.setattr("base.business.zone_of", lambda name: CANARY)
+
+
+def canary_at(day: dt.date, hhmm: str) -> dt.datetime:
+    return dt.datetime.combine(day, dt.time.fromisoformat(hhmm), tzinfo=CANARY)
 
 
 def test_a_block_that_repeats_creates_one_block_per_date_and_nobody_books_them(salon):
@@ -191,3 +210,72 @@ def test_the_agenda_painted_block_opens_with_what_repeats_it(salon):
     first = lunch(salon)
     said = run("appointment.blocked_time.get", {"id": str(first.id)})
     assert said.series_id == first.series_id
+
+
+def test_renaming_a_whole_day_block_keeps_its_days(salon):
+    block = whole()
+    before = BlockedTime.objects.get(pk=block.id)
+    run("appointment.blocked_time.update", {"id": str(block.id), "title": "Shut"})
+    after = BlockedTime.objects.get(pk=block.id)
+    assert (after.start, after.end) == (before.start, before.end)
+
+
+def test_a_whole_day_block_changes_from_one_date_on_as_the_dialog_sends_it(salon):
+    block = whole(repeat={"frequency": "daily", "until": WEDNESDAY})
+    second = rows_of(block.series_id)[1]
+    run(
+        "appointment.blocked_time.update",
+        {
+            "id": str(second.id),
+            "title": "Shut",
+            "start": wall(TUESDAY, "00:00"),
+            "end": wall(TUESDAY, "00:00"),
+            "all_day": True,
+            "scope": "following",
+            "repeat": {"frequency": "daily", "until": WEDNESDAY},
+        },
+    )
+    rows = list(BlockedTime.objects.filter(title="Shut").order_by("start"))
+    assert [(row.start, row.end) for row in rows] == [
+        (at(TUESDAY, "00:00"), at(WEDNESDAY, "00:00")),
+        (at(WEDNESDAY, "00:00"), at(THURSDAY, "00:00")),
+    ]
+
+
+def test_a_whole_day_block_falls_on_its_day_in_another_zone(salon, canary):
+    row = BlockedTime.objects.get(pk=whole().id)
+    assert (row.start, row.end) == (canary_at(MONDAY, "00:00"), canary_at(TUESDAY, "00:00"))
+
+
+def test_a_change_keeps_the_hour_typed_in_another_zone(salon, canary):
+    block = run(
+        "appointment.blocked_time.create",
+        {"title": "Lunch", "start": wall(MONDAY, "13:00"), "end": wall(MONDAY, "14:00")},
+    )
+    run(
+        "appointment.blocked_time.update",
+        {"id": str(block.id), "start": wall(MONDAY, "15:00"), "end": wall(MONDAY, "16:00")},
+    )
+    row = BlockedTime.objects.get(pk=block.id)
+    assert (row.start, row.end) == (canary_at(MONDAY, "15:00"), canary_at(MONDAY, "16:00"))
+
+
+def test_one_block_turns_into_whole_days_and_back_as_the_dialog_sends_it(salon):
+    block = make_block(at(MONDAY, "10:00"), at(MONDAY, "11:00"))
+    whole_day = {"start": wall(MONDAY, "00:00"), "end": wall(MONDAY, "00:00"), "all_day": True}
+    run("appointment.blocked_time.update", {"id": str(block.id), **whole_day})
+    block.refresh_from_db()
+    assert (block.all_day, block.start, block.end) == (True, at(MONDAY, "00:00"), at(TUESDAY, "00:00"))
+    hours = {"start": wall(MONDAY, "10:00"), "end": wall(MONDAY, "11:00"), "all_day": False}
+    run("appointment.blocked_time.update", {"id": str(block.id), **hours})
+    block.refresh_from_db()
+    assert (block.all_day, block.start, block.end) == (False, at(MONDAY, "10:00"), at(MONDAY, "11:00"))
+
+
+@pytest.mark.parametrize("scope", ["one", "following"])
+def test_a_change_that_would_end_before_it_starts_is_refused(salon, scope):
+    first = lunch(salon)
+    with pytest.raises(InvalidPayload) as caught:
+        run("appointment.blocked_time.update", {"id": str(first.id), "start": wall(MONDAY, "15:00"), "scope": scope})
+    assert set(caught.value.fields) == {"end"}
+    assert [row.start for row in rows_of(first.series_id)] == [at(MONDAY, "13:00"), at(TUESDAY, "13:00")]
