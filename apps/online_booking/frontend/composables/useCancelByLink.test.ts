@@ -1,21 +1,17 @@
-import { ApiError, type ApiClient } from '@erplora/ui/sdk';
+import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
+import { fakeApi } from '../__tests__/fake-api';
 import type { PublicBookingOut } from '../operations';
 import { useCancelByLink } from './useCancelByLink';
 
 const TOKEN = 't'.repeat(43);
 const CANCELLED = { number: 'APT-1', status: 'cancelled', can_cancel: false } as PublicBookingOut;
 
-function client(answer: () => Promise<unknown>) {
-  const call = vi.fn(answer);
-  return { api: { call } as unknown as Pick<ApiClient, 'call'>, call };
-}
-
 describe('useCancelByLink', () => {
   it('cancels through the link with the reason and hands over the cancelled booking', async () => {
     let resolve: (value: unknown) => void = () => {};
-    const { api, call } = client(() => new Promise((done) => { resolve = done; }));
+    const { api, call } = fakeApi(() => new Promise((done) => { resolve = done; }));
     const cancelled = vi.fn();
     const link = useCancelByLink(api, () => TOKEN, cancelled);
     const running = link.cancel('I cannot make it');
@@ -30,7 +26,7 @@ describe('useCancelByLink', () => {
 
   it('keeps the refusal, hands over nothing, and forgets it on the next try', async () => {
     const refusal = new ApiError(409, 'appointment.cannot_cancel', 'This appointment can no longer be cancelled.');
-    const { api, call } = client(() => Promise.reject(refusal));
+    const { api, call } = fakeApi(() => Promise.reject(refusal));
     const cancelled = vi.fn();
     const link = useCancelByLink(api, () => TOKEN, cancelled);
     await link.cancel('');
@@ -44,7 +40,7 @@ describe('useCancelByLink', () => {
   });
 
   it('says a failure that is not the server’s as an error too', async () => {
-    const { api } = client(() => Promise.reject(new TypeError('Failed to fetch')));
+    const { api } = fakeApi(() => Promise.reject(new TypeError('Failed to fetch')));
     const link = useCancelByLink(api, () => TOKEN, vi.fn());
     await link.cancel('');
     expect(link.error.value).toBeInstanceOf(ApiError);

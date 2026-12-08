@@ -7,8 +7,9 @@ import { computed, inject, onMounted, ref } from 'vue';
 
 import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
 import { useCancelByLink } from '../composables/useCancelByLink';
+import { useRescheduleByLink } from '../composables/useRescheduleByLink';
 import { PUBLIC_DOOR } from '../lib/door';
-import type { PublicBookingOut } from '../operations';
+import type { PublicBookingOut, PublicSlotOut } from '../operations';
 import BookingResult from './BookingResult.vue';
 
 const props = defineProps<{ token: string }>();
@@ -37,6 +38,22 @@ async function load(): Promise<void> {
 const { pending: cancelling, error: cancelError, cancel } = useCancelByLink(api, () => props.token, (booking) => {
   seen.value = booking;
 });
+
+const { pending: moving, error: moveError, reschedule } = useRescheduleByLink(api, () => props.token, (booking) => {
+  seen.value = booking;
+});
+
+/** The free times of a day for the booking's own services and professional, as the public page offers them. */
+async function loadSlots(day: string): Promise<PublicSlotOut[]> {
+  const booking = seen.value;
+  if (!booking) return [];
+  const offer = await api.call('online_booking.public.slots', {
+    service_ids: booking.service_ids,
+    date: day,
+    staff_id: booking.staff_id ?? undefined,
+  });
+  return offer.slots;
+}
 
 onMounted(load);
 </script>
@@ -85,12 +102,15 @@ onMounted(load);
         v-else-if="seen"
         :booked="null"
         :seen="seen"
-        :pending="cancelling"
+        :pending="cancelling || moving"
         error=""
         :token="token"
         :cancel-error="cancelError"
+        :reschedule-error="moveError"
+        :load-slots="loadSlots"
         personal
         @cancel="cancel"
+        @reschedule="reschedule"
       />
     </div>
   </AppPage>

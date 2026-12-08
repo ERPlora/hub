@@ -48,21 +48,17 @@ def test_past_the_cancelling_window_the_link_cannot_move_the_booking(salon):
     assert appointment.start == at(TUESDAY, "07:00")
 
 
-def test_without_customer_cancellation_the_link_cannot_move_the_booking(salon):
-    make_rules(allow_customer_cancellation=False)
-    appointment = linked(salon, WEDNESDAY, "10:00")
-
-    with pytest.raises(Conflict) as refused:
-        public("reschedule", {"token": TOKEN, "start": wall(WEDNESDAY, "11:00")})
-
-    appointment.refresh_from_db()
-    assert refused.value.code == "online_booking.cannot_reschedule"
-    assert appointment.start == at(WEDNESDAY, "10:00")
-
-
-def test_a_cancelled_booking_cannot_be_moved_from_its_link(salon):
-    make_rules(cancellation_notice_hours=24)
-    appointment = linked(salon, WEDNESDAY, "10:00", status="cancelled")
+@pytest.mark.parametrize(
+    ("rules", "status"),
+    [
+        ({"allow_customer_cancellation": False}, "confirmed"),
+        ({"cancellation_notice_hours": 24}, "cancelled"),
+    ],
+    ids=["without_customer_cancellation", "cancelled_booking"],
+)
+def test_the_link_cannot_move_a_booking_the_customer_may_not_cancel(salon, rules, status):
+    make_rules(**rules)
+    appointment = linked(salon, WEDNESDAY, "10:00", status=status)
 
     with pytest.raises(Conflict) as refused:
         public("reschedule", {"token": TOKEN, "start": wall(WEDNESDAY, "11:00")})

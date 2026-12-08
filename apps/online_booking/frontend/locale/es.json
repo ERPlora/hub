@@ -145,6 +145,18 @@
       "cancelled": "Esta reserva está cancelada.",
       "cancel": {
         "message": "¿Cancelar la reserva {number} ({when})?"
+      },
+      "reschedule": {
+        "open": "Cambiar la hora",
+        "title": "Cambiar la hora",
+        "message": "Elige una hora libre para la reserva {number}. Sus servicios y su profesional siguen igual.",
+        "day": "Día",
+        "loading": "Cargando horas libres…",
+        "loadFailed": "No se pudieron cargar las horas libres. Inténtalo de nuevo.",
+        "none": "No quedan horas libres ese día.",
+        "confirm": "Mover la reserva",
+        "keep": "Dejarla como está",
+        "times": "Horas libres"
       }
     }
   }

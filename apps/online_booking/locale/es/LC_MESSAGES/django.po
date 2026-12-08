@@ -273,3 +273,6 @@ msgstr "Configurar la página de reservas"
 
 msgid "Try out the public booking page"
 msgstr "Probar la página pública de reservas"
+
+msgid "This booking can no longer be moved from its link: the time to change it has passed."
+msgstr "Esta reserva ya no se puede mover desde su enlace: el plazo para cambiar la hora ha pasado."

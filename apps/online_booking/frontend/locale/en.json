@@ -145,6 +145,18 @@
       "cancelled": "This booking is cancelled.",
       "cancel": {
         "message": "Cancel booking {number} ({when})?"
+      },
+      "reschedule": {
+        "open": "Change the time",
+        "title": "Change the time",
+        "message": "Choose a free time for booking {number}. Its services and professional stay the same.",
+        "day": "Day",
+        "loading": "Loading free times…",
+        "loadFailed": "The free times could not be loaded. Try again.",
+        "none": "No free times that day.",
+        "confirm": "Move the booking",
+        "keep": "Keep it",
+        "times": "Free times"
       }
     }
   }

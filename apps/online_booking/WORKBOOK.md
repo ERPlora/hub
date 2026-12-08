@@ -167,7 +167,7 @@ Fechas y horas salen en el reloj del negocio y con el formato del idioma de quie
 | ONLINE_BOOKING-F11 | La clienta cancela su reserva con su enlace | hecho |
 | ONLINE_BOOKING-F12 | Borrar los datos de una clienta (RGPD) | hecho |
 | ONLINE_BOOKING-F13 | Ofrecer solo horas pegadas a otras citas | no hecho — falta el ajuste y el filtro de horas para la clienta (hub#2868) |
-| ONLINE_BOOKING-F14 | La clienta cambia la hora de su reserva con su enlace | no hecho — falta la puerta pública del enlace y el bloque «Cambiar la hora» de la página (hub#2867) |
+| ONLINE_BOOKING-F14 | La clienta cambia la hora de su reserva con su enlace | hecho |
 
 ### ONLINE_BOOKING-F01 La clienta reserva desde la página de reservas
 Estado: hecho
@@ -409,7 +409,7 @@ cambia. Un rechazo al guardar el ajuste, debajo de su campo, como en ONLINE_BOOK
 Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
 
 ### ONLINE_BOOKING-F14 La clienta cambia la hora de su reserva con su enlace
-Estado: no hecho — falta la puerta pública del enlace y el bloque «Cambiar la hora» de la página (hub#2867); el movimiento con sus reglas ya existe (APPOINTMENT-F06)
+Estado: hecho
 Actor: clienta (sin sesión)
 Pantalla: Página de reservas (la de su enlace, `/p/<negocio>/book/<enlace>`, en la dirección del negocio; tras
 reservar, la propia página; en desarrollo, la vista previa)
@@ -456,7 +456,7 @@ como «la reserva de internet de Olga» o «lo que tengo en la bandeja».
 | Cancela, con motivo | cambiar reservas (+ cambiar citas) | F05 | `online_booking.booking.cancel` |
 | Borra | borrar reservas (+ borrar citas) | F06 | `online_booking.booking.delete` |
 | Guarda la configuración (y las reglas de Citas) | ajustes (+ ajustes de Citas para las reglas) | F07 | `online_booking.settings.update` |
-| Reserva y cancela desde la página (públicas) | `online_booking.public` | F01, F11 | `online_booking.public.book`, `.cancel` |
+| Reserva, cancela y cambia la hora desde la página o el enlace (públicas) | `online_booking.public` | F01, F11, F14 | `online_booking.public.book`, `.cancel`, `.reschedule` |
 
 No-show, cancelar y borrar son de **riesgo alto** para el asistente: su tarjeta pide la confirmación antes de
 hacerlo, sin preguntarlo antes en el chat (BASE-F97). Las acciones de

@@ -13,6 +13,7 @@ export const PUBLIC_OPERATIONS = [
   'online_booking.public.book',
   'online_booking.public.booking',
   'online_booking.public.cancel',
+  'online_booking.public.reschedule',
 ] as const;
 
 /** What the page calls the business with, the money it writes its prices in (unknown without it), and its slug. */

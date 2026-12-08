@@ -202,6 +202,10 @@ export interface PublicCancelIn extends TokenIn {
   reason?: string;
 }
 
+export interface PublicRescheduleIn extends TokenIn {
+  start: string;
+}
+
 export interface PublicBookingOut {
   business_name: string;
   logo_url: string;
@@ -210,7 +214,9 @@ export interface PublicBookingOut {
   start: string;
   end: string;
   timezone: string;
+  service_ids: string[];
   service_names: string;
+  staff_id: string | null;
   staff_name: string;
   can_cancel: boolean;
   cancel_until: string | null;
@@ -242,5 +248,6 @@ declare module '@erplora/ui/sdk' {
     'online_booking.public.booking': { input: TokenIn; output: PublicBookingOut };
     'online_booking.public.book': { input: PublicBookIn; output: BookedOut };
     'online_booking.public.cancel': { input: PublicCancelIn; output: PublicBookingOut };
+    'online_booking.public.reschedule': { input: PublicRescheduleIn; output: PublicBookingOut };
   }
 }

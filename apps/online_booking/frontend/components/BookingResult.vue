@@ -7,8 +7,9 @@ import { computed, ref, watch } from 'vue';
 import { dayOf, formatDay, formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
 import { STATUS_TONE } from '../../../appointment/frontend/lib/states';
 import { useLocale, useT } from '../composables/useT';
-import type { BookedOut, PublicBookingOut } from '../operations';
+import type { BookedOut, PublicBookingOut, PublicSlotOut } from '../operations';
 import CancelDialog from './CancelDialog.vue';
+import RescheduleDialog from './RescheduleDialog.vue';
 
 const props = withDefaults(defineProps<{
   booked: BookedOut | null;
@@ -17,12 +18,16 @@ const props = withDefaults(defineProps<{
   error: string;
   token: string;
   cancelError?: ApiError | null;
+  rescheduleError?: ApiError | null;
   link?: string;
   personal?: boolean;
-}>(), { cancelError: null, link: '', personal: false });
+  /** The free times of a day for this booking (only on her own link, where it can be moved). */
+  loadSlots?: (day: string) => Promise<PublicSlotOut[]>;
+}>(), { cancelError: null, rescheduleError: null, link: '', personal: false, loadSlots: async () => [] });
 const emit = defineEmits<{
   view: [];
   cancel: [reason: string];
+  reschedule: [start: string];
   again: [];
 }>();
 const t = useT();
@@ -40,16 +45,25 @@ const startsAt = computed(() => {
 // It opens without the last refusal: only what this attempt is refused with shows in it.
 const asking = ref(false);
 const refusal = ref<ApiError | null>(null);
+const moving = ref(false);
 watch(() => props.cancelError, (error) => {
   refusal.value = error;
 });
 watch(() => props.seen?.status, (status) => {
   if (status === 'cancelled') asking.value = false;
 });
+// The moved booking shows its new time: the dialog has done its job.
+watch(() => props.seen?.start, () => {
+  moving.value = false;
+});
 
 function ask(): void {
   refusal.value = null;
   asking.value = true;
+}
+
+function askNewTime(): void {
+  moving.value = true;
 }
 </script>
 
@@ -124,6 +138,15 @@ function ask(): void {
       {{ $t('online_booking.preview.cancel') }}
     </ion-button>
     <ion-button
+      v-if="personal && seen?.can_cancel"
+      data-testid="ob-personal-reschedule"
+      fill="outline"
+      :disabled="pending"
+      @click="askNewTime"
+    >
+      {{ $t('online_booking.door.reschedule.open') }}
+    </ion-button>
+    <ion-button
       v-if="booked && !personal"
       data-testid="ob-preview-again"
       fill="clear"
@@ -139,6 +162,16 @@ function ask(): void {
   >
     {{ error }}
   </InlineFeedback>
+  <RescheduleDialog
+    v-if="seen"
+    v-model:open="moving"
+    :booking="seen"
+    :token="token"
+    :pending="pending"
+    :error="rescheduleError"
+    :load-slots="loadSlots"
+    @confirm="emit('reschedule', $event)"
+  />
   <CancelDialog
     v-model:open="asking"
     :booking="seen ?? booked"

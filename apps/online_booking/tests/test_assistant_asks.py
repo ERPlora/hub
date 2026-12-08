@@ -65,6 +65,7 @@ OWN_WORDS = [
     ("online_booking.public.booking", "¿qué datos tiene Leire en su enlace?"),
     ("online_booking.public.book", "Maite quiere unas mechas el sábado por internet, con cualquiera"),
     ("online_booking.public.cancel", "deja libre lo de Leire usando su enlace"),
+    ("online_booking.public.reschedule", "pasa lo de Leire al jueves a las once, con su enlace"),
     ("online_booking.booking.confirm", "dile que sí a Nerea con lo de internet"),
     ("online_booking.booking.complete", "lo de la bandeja de Nerea, márcalo como acabado"),
     ("online_booking.booking.no_show", "ni rastro de Olga ayer, faltó sin avisar"),
@@ -83,12 +84,12 @@ def test_online_booking_is_listed_so_layer_1_sweeps_every_ask_of_it():
     assert "online_booking" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
 
 
-def test_online_booking_offers_its_fifteen_tools():
+def test_online_booking_offers_its_sixteen_tools():
     """Online booking's tools are its fifteen operations (``AI``, never ``INTERNAL``): a silent drop of a tool fails.
     The platform's reaction to a customer's erasure is none."""
     tools = online_booking_tools()
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
-    assert len(tools) == 15
+    assert len(tools) == 16
     assert {name for name, _ in REPORTED} <= set(tools)
     assert "online_booking.customer.erase" not in tools
 
@@ -130,6 +131,7 @@ OWN_WORDS_EN = [
     ),
     ("online_booking.public.booking", "what details does Leire have on her own link?"),
     ("online_booking.public.cancel", "free up Leire's using her own link"),
+    ("online_booking.public.reschedule", "move Leire's to Thursday at eleven, through her own link"),
     ("online_booking.public.page", "what do people see when they open my link?"),
     ("online_booking.public.services", "which treatments do I let people pick on the web?"),
     ("online_booking.public.slots", "on Tuesday, what times are left for anyone on the web?"),

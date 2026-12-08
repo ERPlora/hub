@@ -5,6 +5,7 @@ import type { BookedOut, PublicBookingOut } from '../operations';
 import { click, ionValue, mountOnlineBooking, settle } from '../__tests__/mount-online-booking';
 import BookingResult from './BookingResult.vue';
 import CancelDialog from './CancelDialog.vue';
+import RescheduleDialog from './RescheduleDialog.vue';
 
 const BOOKED = {
   number: 'APT-1',
@@ -89,5 +90,32 @@ describe('BookingResult', () => {
     await click(s.inDoc('ob-preview-cancel'));
     await settle();
     expect(s.inDoc('ob-cancel-error')).toBeNull();
+  });
+
+  it('on her own link, Change the time asks for a new time, and confirming emits the chosen start', async () => {
+    const link = { ...BOOKED, can_cancel: true, cancel_until: '2030-03-04T10:00:00+01:00', cancellation_policy: '' } as unknown as PublicBookingOut;
+    const s = await mountOnlineBooking(BookingResult, {
+      props: {
+        booked: null, seen: link, pending: false, error: '', token: BOOKED.token, personal: true,
+        loadSlots: async () => [{ start: '2030-03-05T12:00:00+01:00', end: '', professionals: [] }],
+      },
+      locale: 'en',
+    });
+    expect(s.inDoc('ob-personal-reschedule')).not.toBeNull();
+    await click(s.inDoc('ob-personal-reschedule'));
+    expect(s.wrapper.findComponent(RescheduleDialog).props('open')).toBe(true);
+    s.wrapper.findComponent(RescheduleDialog).vm.$emit('confirm', '2030-03-05T12:00:00+01:00');
+    expect(s.wrapper.emitted('reschedule')).toEqual([['2030-03-05T12:00:00+01:00']]);
+  });
+
+  it('a booking that can no longer be cancelled from the link does not offer to change its time', async () => {
+    const s = await mountOnlineBooking(BookingResult, {
+      props: {
+        booked: null, seen: { ...BOOKED, can_cancel: false, cancel_until: null } as unknown as PublicBookingOut,
+        pending: false, error: '', token: BOOKED.token, personal: true, loadSlots: async () => [],
+      },
+      locale: 'en',
+    });
+    expect(s.inDoc('ob-personal-reschedule')).toBeNull();
   });
 });

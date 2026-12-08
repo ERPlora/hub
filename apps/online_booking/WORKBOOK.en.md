@@ -156,7 +156,7 @@ cancellation policy of Appointments applies the same when the team tries a booki
 Dates and times show on the business's clock and in the format of the language of whoever looks.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:51e8ad97901a -->
+<!-- from WORKBOOK.md sha256:79c57ecef4ec -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -173,7 +173,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F11 | The customer cancels her booking with her link | done |
 | ONLINE_BOOKING-F12 | Erase a customer's data (GDPR) | done |
 | ONLINE_BOOKING-F13 | Offer only times next to other appointments | not done — the setting and the customer's time filter are missing (hub#2868) |
-| ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
+| ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | done |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
 <!-- from WORKBOOK.md sha256:a2fc9763cd4e -->
@@ -430,8 +430,8 @@ not change. A refusal when saving the setting, under its field, as in ONLINE_BOO
 Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19
 
 ### ONLINE_BOOKING-F14 The customer changes the time of her booking with her link
-<!-- from WORKBOOK.md sha256:8ff7b948c7f9 -->
-Status: not done — the link's public gate and the page's "Change the time" block are missing (hub#2867); the move with its rules already exists (APPOINTMENT-F06)
+<!-- from WORKBOOK.md sha256:0aff56898b65 -->
+Status: done
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
 itself; in development, the preview)
@@ -471,7 +471,7 @@ asked for as "Olga's internet booking" or "what I have in the inbox".
 | Page, services, free times and booking by link (public) | `online_booking.public` | F01, F10 | `online_booking.public.page`, `.services`, `.slots`, `.booking` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:4dea720d5440 -->
+<!-- from WORKBOOK.md sha256:7845885133e8 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -481,7 +481,7 @@ asked for as "Olga's internet booking" or "what I have in the inbox".
 | Cancels, with a reason | change bookings (+ change appointments) | F05 | `online_booking.booking.cancel` |
 | Deletes | delete bookings (+ delete appointments) | F06 | `online_booking.booking.delete` |
 | Saves the settings (and the rules of Appointments) | settings (+ Appointments settings for the rules) | F07 | `online_booking.settings.update` |
-| Books and cancels from the page (public) | `online_booking.public` | F01, F11 | `online_booking.public.book`, `.cancel` |
+| Books, cancels and changes the time from the page or the link (public) | `online_booking.public` | F01, F11, F14 | `online_booking.public.book`, `.cancel`, `.reschedule` |
 
 No-show, cancel and delete are **high risk** for the assistant: its card asks for confirmation before doing
 it, without asking first in the chat (BASE-F97). The actions of
