@@ -83,11 +83,12 @@ the same. While the business has not answered, an amount shows as "—", never i
 examples in this document are from a business in Spain, in euros.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:a80c078dabc8 -->
+<!-- from WORKBOOK.md sha256:afe023e2f666 -->
 
 Services opens from the **Services** menu and has three tabs: **Services**, **Categories** and
 **Packages**, plus **Settings** for whoever may change them. What a person cannot do does not show, and
-the app refuses it even if they try through the API or the assistant.
+the app refuses it even if they try through the API or the assistant. In the three tabs, the table's toolbar
+downloads the list in Excel, PDF or CSV and, with Reports, analyzes it.
 
 ### Services
 <!-- from WORKBOOK.md sha256:373d2a6899e7 -->

@@ -238,11 +238,12 @@ Three windows in a row:
    · SKU — reason") and "Copy report".
 
 ### Movements
-<!-- from WORKBOOK.md sha256:2f11def10984 -->
+<!-- from WORKBOOK.md sha256:ac6e829d1559 -->
 The history of every stock receipt and removal, the most recent first: the date, the product, the type
 (a goods receipt, a sale, a count, a write-off…), the quantity with its sign, the balance left, the
 reason and the reference, which in a sale is the number of its ticket or its invoice. It is read-only: a
-movement is never edited or deleted. Search by product, SKU or ticket number and filter by type.
+movement is never edited or deleted. Search by product, SKU or ticket number and filter by type. The table's toolbar
+downloads the history in Excel, PDF or CSV, with each type in words, and, with Reports, analyzes it.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:7cee624c978d -->

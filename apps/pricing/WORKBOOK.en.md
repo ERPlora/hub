@@ -117,12 +117,13 @@ Price Lists opens from the **Price Lists** menu (tags icon). What a person canno
 show, and the app refuses it even if they try through the API or the assistant.
 
 ### Price Lists
-<!-- from WORKBOOK.md sha256:03c660f0c4cc -->
-Two tables, one above the other. At the top, the **Price lists**, with their code, name, currency, customer group,
+<!-- from WORKBOOK.md sha256:7d5b39965ee1 -->
+Two tables, one above the other, each with its title and how many rows it has. At the top, the **Price lists**, with their code, name, currency, customer group,
 validity, how many prices they have and whether they are active; below, the **Discount rules**, with their type,
 their value, what they apply to and their priority. On opening the active ones show, and the toolbar's funnel also
 shows the inactive ones. **+** in each table creates a price list or a rule, and tapping a price list opens its
-detail with its prices.
+detail with its prices. The toolbar of each table downloads it in Excel, PDF or CSV, with that table's name and the
+status in words, and, with Reports, analyzes it.
 
 #### Price lists
 <!-- from WORKBOOK.md sha256:4099dd2e39ca -->

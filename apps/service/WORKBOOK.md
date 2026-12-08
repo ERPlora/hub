@@ -89,7 +89,8 @@ de este documento son de un negocio de España, en euros.
 
 Servicios se abre desde el menú **Servicios** y tiene tres pestañas: **Servicios**, **Categorías** y
 **Bonos y paquetes**, más **Ajustes** para quien puede cambiarlos. Lo que una persona no puede hacer
-no aparece, y la app lo rechaza aunque lo intente por la API o por el asistente.
+no aparece, y la app lo rechaza aunque lo intente por la API o por el asistente. En las tres pestañas, la barra de la
+tabla descarga la lista en Excel, PDF o CSV y, con Informes, la analiza.
 
 ### Servicios
 Aquí está tu catálogo de servicios. La lista enseña cada uno con su foto, su categoría, su tarifa, su precio, su

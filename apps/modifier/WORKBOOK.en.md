@@ -79,12 +79,13 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Modifiers
-<!-- from WORKBOOK.md sha256:4ca55683e01c -->
+<!-- from WORKBOOK.md sha256:e4fc25bf7bfe -->
 Here are the modifier groups, each one with its choice rule (optional or required, how many options at most and
 whether one can be repeated), how many options it has and to how many products and categories it applies. With "New
 group" you create one and, on its row, you change or delete it. Tap a group to open its sheet: there you add its
 options, with their supplement and their allergens, and in "Applies to" you link it to the products or the categories
-that carry it. A group without options or that applies to nothing does not show at the till.
+that carry it. A group without options or that applies to nothing does not show at the till. The table's toolbar
+downloads the groups in Excel, PDF or CSV and, with Reports, analyzes them.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:c80cd269b407 -->

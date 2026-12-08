@@ -121,10 +121,11 @@ Tarifas se abre desde el menú **Tarifas** (icono de etiquetas). Lo que una pers
 aparece, y la app lo rechaza aunque lo intente por la API o por el asistente.
 
 ### Tarifas
-Dos tablas, una encima de otra. Arriba, las **Listas de precios**, con su código, nombre, divisa, grupo de clientes,
+Dos tablas, una encima de otra, cada una con su título y cuántas filas tiene. Arriba, las **Listas de precios**, con su código, nombre, divisa, grupo de clientes,
 vigencia, cuántos precios tienen y si están activas; debajo, las **Reglas de descuento**, con su tipo, su valor, a qué
 se aplican y su prioridad. Al abrir salen las activas, y el embudo de la barra enseña también las inactivas. **+**
-en cada tabla crea una tarifa o una regla, y pulsar una tarifa abre su detalle con sus precios.
+en cada tabla crea una tarifa o una regla, y pulsar una tarifa abre su detalle con sus precios. La barra de cada tabla
+la descarga en Excel, PDF o CSV, con el nombre de esa tabla y el estado en palabras, y, con Informes, la analiza.
 
 #### Listas de precios
 

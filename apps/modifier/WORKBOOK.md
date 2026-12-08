@@ -87,7 +87,8 @@ Aquí están los grupos de suplementos, cada uno con su regla de elección (opci
 mucho y si una se puede repetir), cuántas opciones tiene y a cuántos productos y categorías se aplica. Con «Nuevo grupo»
 creas uno y, en su fila, lo cambias o lo borras. Toca un grupo para abrir su hoja: ahí añades sus opciones, con su
 suplemento y sus alérgenos, y en «Se aplica a» lo enganchas a los productos o a las categorías que lo llevan. Un grupo
-sin opciones o que no se aplica a nada no sale en el TPV.
+sin opciones o que no se aplica a nada no sale en el TPV. La barra de la tabla descarga los grupos en Excel, PDF o CSV
+y, con Informes, los analiza.
 
 #### Detalle
 Menú **Suplementos** (una sola entrada). Arriba, el título «Suplementos». Debajo, la tabla de grupos

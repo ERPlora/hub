@@ -90,7 +90,7 @@ Initial setup, step by step:
 4. Make a test sale and check the ticket's breakdown.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:a706ab738bfb -->
+<!-- from WORKBOOK.md sha256:3f4fe1dd0341 -->
 
 Taxes opens from the **Taxes** menu and has four tabs in the bottom bar: **Categories**, **Rules**,
 **Aliases** and **Settings**. While no rate of the business's country is in force, the first three carry the "Your taxes" notice at the
@@ -98,7 +98,8 @@ top for whoever can manage them, the same step the Home brings in "Finish settin
 All of them follow the permission of whoever looks: with view
 only, the notice "You can view the tax rules but not change them." shows, the **+** button disappears and,
 in Rules, so do the row actions. The app requires the permission on every action even if the screen shows
-the button.
+the button. In Categories, Rules and Aliases, the table's toolbar downloads the list in Excel, PDF or CSV and, with
+Reports, analyzes it.
 
 ### Categories
 <!-- from WORKBOOK.md sha256:952cd4e1f880 -->

@@ -238,7 +238,8 @@ Tres ventanas seguidas:
 El historial de cada entrada y salida de stock, la más reciente primero: la fecha, el producto, el tipo
 (una recepción, una venta, un recuento, una baja…), la cantidad con su signo, el saldo que quedó, el
 motivo y la referencia, que en una venta es el número de su tique o de su factura. Es solo de lectura:
-un movimiento no se edita ni se borra. Busca por producto, SKU o número de tique y filtra por tipo.
+un movimiento no se edita ni se borra. Busca por producto, SKU o número de tique y filtra por tipo. La barra de la
+tabla descarga el historial en Excel, PDF o CSV, con cada tipo en palabras, y, con Informes, lo analiza.
 
 #### Detalle
 Tabla de solo lectura: Fecha, Nombre, SKU, Tipo («Inicial», «Recepción», «Venta», «Anulación»,

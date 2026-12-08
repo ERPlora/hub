@@ -101,7 +101,8 @@ aviso «Tus impuestos» para quien puede gestionarlos, el mismo paso que trae el
 negocio» (TAX-F17). Todas siguen el permiso de quien mira: con solo consulta
 sale el aviso «Puedes consultar las reglas fiscales pero no modificarlas.», desaparece el botón **+** y,
 en Reglas, las acciones de fila. La app exige el permiso en cada acción aunque la pantalla enseñe el
-botón.
+botón. En Categorías, Reglas y Alias, la barra de la tabla descarga la lista en Excel, PDF o CSV y, con Informes, la
+analiza.
 
 ### Categorías
 Aquí están las categorías fiscales a las que apuntan tus productos, tus servicios y tus menús: su clave, que no cambia
