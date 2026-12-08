@@ -3,8 +3,8 @@
 // the same actions as Groups.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { afterEach, describe, expect, it } from 'vitest';
+import { columnHeaders, downloadList, listQueryOf, offeredListTools, openRow, provideListTools } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { pageOf } from '../__tests__/fixtures';
@@ -61,13 +61,26 @@ describe('TagListPage', () => {
     expect(s.wrapper.findAll('[data-testid="customer-tags-active"]').map((c) => c.text())).toEqual(['Yes', 'No']);
   });
 
-  it('filters by active behind the table funnel, on its column', async () => {
+  it('filters by color and by active behind the table funnel, on their columns', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(s.find('customer-tags-filters-toggle').exists()).toBe(true);
     type Filter = { type: string; options?: Array<{ value: string; label: string }> };
     const columns = s.prop<Array<{ key: string; filter?: Filter }>>('columns');
-    expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([['is_active', 'select']]);
+    expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([
+      ['color', 'select'],
+      ['is_active', 'select'],
+    ]);
+    expect(columns.find((c) => c.key === 'color')?.filter?.options?.map((o) => o.label)).toEqual([
+      'Blue',
+      'Light blue',
+      'Purple',
+      'Green',
+      'Yellow',
+      'Red',
+      'Grey',
+      'Black',
+    ]);
     expect(columns.find((c) => c.key === 'is_active')?.filter?.options).toEqual([
       { value: 'true', label: 'Active' },
       { value: 'false', label: 'Not active' },
@@ -81,6 +94,27 @@ describe('TagListPage', () => {
     await flush();
     expect(s.params(LIST)).toEqual([{ is_active: false, sort: 'name', descending: false, limit: 50, offset: 0 }]);
     expect(s.find('customer-tags-filters-count').text()).toBe('1');
+    s.table().vm.$emit('update:filters', { color: 'danger' });
+    await flush();
+    expect(s.params(LIST).at(-1)).toEqual({ color: 'danger', sort: 'name', descending: false, limit: 50, offset: 0 });
+  });
+
+  it('downloads the tags with the filters, the search and the order the list has set, each color by its name', async () => {
+    const exportList = vi.fn(async () => undefined);
+    const s = await setup({ provide: provideListTools({ exportList }) });
+    await s.show(PAGE);
+    s.table().vm.$emit('update:filters', { color: 'success', is_active: 'true' });
+    s.table().vm.$emit('update:search', ' loy ');
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: 'customer.tag.list',
+      params: { color: 'success', is_active: true, search: 'loy', sort: 'name', descending: false },
+    });
+    expect(offeredListTools(s.wrapper)).toEqual(['download']);
+    const request = await downloadList(s.wrapper, 'xlsx');
+    expect(exportList).toHaveBeenCalledWith(request);
+    expect(request.columns.find((c) => c.key === 'color')?.options).toMatchObject({ success: 'Green', danger: 'Red' });
+    expect(request.columns.find((c) => c.key === 'is_active')?.options).toEqual({ true: 'Active', false: 'Not active' });
   });
 
   it('«Add», «Edit» and the row open the tag\'s dialog; «Delete» asks in its own', async () => {

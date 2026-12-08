@@ -141,8 +141,8 @@ Las etiquetas son marcas de color que pones a una ficha para reconocer al client
 que lleva.
 
 #### Detalle
-Tabla «Nombre», «Color», «Clientes» y «Activa»; buscador «Buscar etiqueta…»; mismas acciones que
-Grupos.
+Tabla «Nombre», «Color», «Clientes» y «Activa»; buscador «Buscar etiqueta…» y filtros de color y de activas;
+mismas acciones que Grupos.
 
 ### Campos
 Los campos propios son los datos que tu negocio quiere guardar de cada cliente y que la ficha no trae, como la talla

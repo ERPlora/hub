@@ -140,8 +140,9 @@ Tags are colored marks you put on a card to recognise the customer at a glance, 
 mornings". Here you create, change and delete them; on each customer's card you tick the ones they carry.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:9f5c74e35ffe -->
-Table "Name", "Color", "Customers" and "Active"; search "Search tag…"; same actions as Groups.
+<!-- from WORKBOOK.md sha256:a09b73c71a2d -->
+Table "Name", "Color", "Customers" and "Active"; search "Search tag…" and color and active filters; same actions as
+Groups.
 
 ### Fields
 <!-- from WORKBOOK.md sha256:796220c857b0 -->
