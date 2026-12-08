@@ -94,7 +94,17 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     format: (_, row) => t(`redsys.payments.status.${row.status}`),
     filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
   },
-  { key: 'receipt_pending', label: t('redsys.payments.columns.receipt'), priority: 4, format: (_, row) => receipt(row) },
+  {
+    key: 'receipt_pending',
+    label: t('redsys.payments.columns.receipt'),
+    priority: 4,
+    format: (_, row) => receipt(row),
+    // A payment without a sale has no receipt: the server gives it empty, and so it downloads.
+    exportOptions: [
+      { value: 'true', label: t('redsys.payments.receipt.pending') },
+      { value: 'false', label: t('redsys.payments.receipt.printed') },
+    ],
+  },
 ]);
 
 /** Payments and refunds a decision or a print is running on: their buttons wait. */

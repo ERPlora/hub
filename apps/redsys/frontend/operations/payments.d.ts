@@ -41,7 +41,7 @@ interface PaymentFields {
   /** The number the payment has in Redsys's portal. */
   order_number: string;
   status: PaymentStatus;
-  receipt_pending: boolean;
+  receipt_pending: boolean | null;
 }
 
 export interface PaymentRowOut extends PaymentFields {

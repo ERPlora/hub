@@ -42,7 +42,9 @@ class PaymentFields(Schema):
     )
     order_number: str = Field(description="The number the payment has in Redsys's portal.")
     status: PaymentStatus = Field(description="How it is.")
-    receipt_pending: bool = Field(description="Whether its receipt is left to print.")
+    receipt_pending: bool | None = Field(
+        description="Whether its receipt is left to print; empty: the payment has no sale, so no receipt."
+    )
 
 
 class PaymentRowOut(PaymentFields):

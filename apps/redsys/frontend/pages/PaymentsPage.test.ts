@@ -108,6 +108,16 @@ describe('PaymentsPage: the live list', () => {
     });
   });
 
+  it('«Receipt» downloads in the words of the screen; a payment without a sale has no receipt and downloads empty', async () => {
+    const s = await setup();
+    await s.show();
+    const receipt = s.props().columns.find((column) => column.key === 'receipt_pending') as { exportOptions?: unknown };
+    expect(receipt.exportOptions).toEqual([
+      { value: 'true', label: 'To print' },
+      { value: 'false', label: 'Printed' },
+    ]);
+  });
+
   it('sorts on the server by when, check, amount, order and status, from the first page', async () => {
     const s = await setup();
     await s.show();

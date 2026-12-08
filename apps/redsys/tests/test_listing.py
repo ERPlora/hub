@@ -3,6 +3,7 @@ status filter and its pages; one payment with what was paid, its sale and its re
 to print. Everyone who sees the online payments sees all of them, the employee too: a sale opens in Sales only for
 whoever Sales lets see it."""
 
+import uuid
 from datetime import timedelta
 
 import pytest
@@ -95,7 +96,8 @@ def test_a_page_says_how_many_there_are_on_every_page(three):
 
 
 def test_a_row_says_what_its_screen_shows():
-    payment = make_payment(status=Payment.Status.PARTLY_REFUNDED, receipt_pending=True)
+    sale_id = uuid.uuid7()
+    payment = make_payment(status=Payment.Status.PARTLY_REFUNDED, sale_id=sale_id, receipt_pending=True)
     make_refund(payment, amount=500, status=Refund.Status.DONE)
     make_refund(payment, amount=300, status=Refund.Status.PENDING)
     [row] = run("redsys.payment.list", {}).rows
@@ -107,8 +109,20 @@ def test_a_row_says_what_its_screen_shows():
         "refunded": 500,
         "order_number": "261200000001",
         "status": "partly_refunded",
-        "sale_id": None,
+        "sale_id": sale_id,
         "receipt_pending": True,
+    }
+
+
+def test_a_payment_without_a_sale_has_no_receipt_either_to_print_or_printed():
+    make_payment("261200000001", status=Payment.Status.PAID, sale_id=uuid.uuid7(), receipt_pending=False)
+    make_payment("261200000002", status=Payment.Status.PAID, sale_id=uuid.uuid7(), receipt_pending=True)
+    make_payment("261200000003")
+    rows = run("redsys.payment.list", {}).rows
+    assert {row.order_number: row.receipt_pending for row in rows} == {
+        "261200000001": False,
+        "261200000002": True,
+        "261200000003": None,
     }
 
 

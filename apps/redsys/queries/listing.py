@@ -45,7 +45,8 @@ def _with_refunded(payments):
 
 
 def _row(payment: Payment) -> dict:
-    return {field: getattr(payment, field) for field in ROW} | {"refunded": payment.refunded}
+    receipt = payment.receipt_pending if payment.sale_id else None
+    return {field: getattr(payment, field) for field in ROW} | {"refunded": payment.refunded, "receipt_pending": receipt}
 
 
 def _list_row(payment: Payment) -> dict:
