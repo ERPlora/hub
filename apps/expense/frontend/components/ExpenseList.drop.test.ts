@@ -18,14 +18,15 @@ async function setup(session?: typeof ACCOUNTANT) {
   });
   await mounted.live();
   const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
-  return { ...mounted, table };
+  const prop = (name: string) => (table().props() as Record<string, unknown>)[name];
+  return { ...mounted, table, prop };
 }
 
 describe('ExpenseList, files dropped on its table', () => {
   it('lets its table take them, saying what it takes in the app’s words', async () => {
     const s = await setup();
-    expect(s.table().props('fileDrop')).toBe(true);
-    expect(s.table().props('labels')).toMatchObject({
+    expect(s.prop('fileDrop')).toBe(true);
+    expect(s.prop('labels')).toMatchObject({
       fileDrop: 'Drop your invoices and receipts here',
       fileDropHint: 'PDF or images, up to 25 MB each',
     });
@@ -44,6 +45,6 @@ describe('ExpenseList, files dropped on its table', () => {
 
   it('does not let a person who may not upload drop anything', async () => {
     const s = await setup(ACCOUNTANT);
-    expect(s.table().props('fileDrop')).toBe(false);
+    expect(s.prop('fileDrop')).toBe(false);
   });
 });
