@@ -3,27 +3,19 @@
 // «Analyze» on its table's toolbar at the three sizes (on a phone, inside «List actions»); Series downloads its CSV with
 // each series' type in the words of the screen, not its code; and «Analyze» on Groups opens a report on that list.
 // Captures at the three sizes in DT_TOOLBAR_SHOTS (`/tmp/dt-toolbar-hub-shots` by default).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import { capture } from './captures';
 import { api } from './hub-api';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { downloadFrom, pressPiece } from './list-tools-helpers';
+import { capturer, SHOTS, SIZES, withAppsOn } from './list-tools-stack';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
 
-const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
-const SIZES = [
-  { width: 390, height: 844 },
-  { width: 820, height: 1180 },
-  { width: 1280, height: 900 },
-] as const;
-const NEEDED = ['customer', 'invoice', 'verifactu', 'expense', 'reports'];
 const LISTS = [
   { path: '/customer/groups', table: 'customer-groups' },
   { path: '/customer/tags', table: 'customer-tags' },
@@ -37,28 +29,16 @@ const LISTS = [
   { path: '/expense/expenses', table: 'expense-table' },
   { path: '/expense/suppliers', table: 'expense-suppliers-table' },
 ] as const;
-const turnedOn: string[] = [];
 /** Whether a test made a series: `cleanInvoices` then removes it, with the snapshot `readyToInvoice` took. */
 let invoiced = false;
 
-test.beforeAll(async ({ browser }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOnMissing(context, A, NEEDED, turnedOn);
-  await context.close();
-});
+withAppsOn(['customer', 'invoice', 'verifactu', 'expense', 'reports']);
 
-test.afterAll(async ({ browser }) => {
+test.afterAll(() => {
   if (invoiced) cleanInvoices();
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
 });
 
-/** The capture `name` of `page` once still (`capture`), kept in SHOTS too. */
-async function captured(page: Page, name: string): Promise<void> {
-  writeFileSync(join(SHOTS, `${name}.png`), await capture(page, `list-tools-documents-${name}`));
-}
+const captured = capturer('list-tools-documents');
 
 /** The toolbar of `table` as it is at this size: «Download» and «Analyze» each with its button, or both inside «List
  *  actions» where the tools fold. */

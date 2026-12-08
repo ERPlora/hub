@@ -109,3 +109,32 @@ describe('useListState', () => {
     expect(list.page.value).toBe(1);
   });
 });
+
+describe('useListState: what its table takes', () => {
+  it('is the rows and the total of the list, its page, its sort and the handlers of its paging and sorting', async () => {
+    const list = useListState({ sort: 'name' });
+    const result = ref<{ rows: { id: string }[]; total: number; offset: number } | undefined>(undefined);
+    const table = list.follow(result);
+    expect(table.value).toMatchObject({ serverSide: true, rows: [], total: 0, page: 0, pageSize: 50, sort: 'name', sortDir: 'asc' });
+    result.value = { rows: [{ id: 'g1' }], total: 120, offset: 0 };
+    table.value.onPageChange(2);
+    table.value.onSortChange({ sort: 'customer_count', dir: 'desc' });
+    table.value.onPageSizeChange(25);
+    await nextTick();
+    expect(table.value).toMatchObject({ rows: [{ id: 'g1' }], total: 120, page: 0, pageSize: 25, sort: 'customer_count', sortDir: 'desc' });
+    table.value.onLoadMore();
+    expect(list.windows.value).toEqual([{ limit: 50, offset: 0 }]);
+  });
+});
+
+describe('useListState: following its result for the table', () => {
+  it('steps back to the last page with rows when the one on screen is emptied elsewhere', async () => {
+    const list = useListState({ sort: 'name' });
+    const result = ref<{ rows: { id: string }[]; total: number; offset: number } | undefined>(undefined);
+    const table = list.follow(result);
+    table.value.onPageChange(3);
+    result.value = { rows: [], total: 120, offset: 150 };
+    await nextTick();
+    expect(table.value.page).toBe(2);
+  });
+});

@@ -4,7 +4,7 @@
 // configures, «Delete» to the owner and the admin.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -114,7 +114,7 @@ describe('GroupListPage', () => {
     s.table().vm.$emit('update:search', 'vip');
     s.table().vm.$emit('update:filters', { is_active: 'false' });
     await flush();
-    expect(listQueryOf(s.wrapper)).toEqual({
+    expect(s.prop('listQuery')).toEqual({
       operation: 'customer.group.list',
       params: { is_active: false, search: 'vip', sort: 'name', descending: false },
     });

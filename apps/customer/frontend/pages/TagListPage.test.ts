@@ -3,7 +3,7 @@
 // the same actions as Groups.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -89,7 +89,7 @@ describe('TagListPage', () => {
     s.table().vm.$emit('update:search', 'gold');
     s.table().vm.$emit('update:filters', { is_active: 'true' });
     await flush();
-    expect(listQueryOf(s.wrapper)).toEqual({
+    expect(s.prop('listQuery')).toEqual({
       operation: 'customer.tag.list',
       params: { is_active: true, search: 'gold', sort: 'name', descending: false },
     });

@@ -17,7 +17,7 @@ import { computed, ref, watch } from 'vue';
 import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import TagFormModal from '../components/TagFormModal.vue';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import { type SortDir, useListState } from '../lib/useListState';
+import { useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import { isThemeColor } from '../lib/colors';
 import type { TagListIn, TagRow } from '../operations/tags';
@@ -43,7 +43,7 @@ const query = computed(
     }) as TagListIn,
 );
 const { data: result, status, error, refresh } = useLiveList('customer.tag.list', () => query.value, list.windows);
-list.followResult(result);
+const table = list.follow(result);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
 const columns = computed<DataTableColumn<TagRow>[]>(() => [
@@ -86,9 +86,6 @@ function onAction(event: { actionId: string; row: TagRow }): void {
   if (event.actionId === 'delete') deleting.value = { id: event.row.id, name: event.row.name };
 }
 
-function onSort(next: { sort: string; dir: SortDir }): void {
-  list.setSort(next);
-}
 </script>
 
 <template>
@@ -119,16 +116,10 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       v-model:filters="filters"
       testid="customer-tags"
       fill
-      server-side
+      v-bind="table"
       :list-query="{ operation: 'customer.tag.list', params: { ...query } }"
       searchable
       :row-clickable="canConfigure"
-      :rows="result?.rows ?? []"
-      :total="result?.total ?? 0"
-      :page="list.page.value"
-      :page-size="list.pageSize.value"
-      :sort="list.sort.value"
-      :sort-dir="list.dir.value"
       :entity-label="{ one: $t('customer.tags.entity.one'), many: $t('customer.tags.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
@@ -137,10 +128,6 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       :search-placeholder="$t('customer.tags.search')"
       :labels="{ add: $t('customer.common.add'), loadError: $t('customer.tags.loadError'), retry: $t('customer.live.retry') }"
       :columns="columns"
-      @page-change="list.goToPage"
-      @load-more="list.loadMore"
-      @page-size-change="list.setPageSize"
-      @sort-change="onSort"
       @row-click="edit"
       @action="onAction"
       @add="edit(null)"

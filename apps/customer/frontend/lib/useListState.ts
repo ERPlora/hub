@@ -117,6 +117,25 @@ export function useListState(options: ListStateOptions) {
     });
   }
 
+  /** Follows the list's `result` (`followResult`) and gives what its server-side DataTable takes, spread with
+   *  `v-bind`: the rows and the total of `result`, the paging, the sort, and the handlers of its paging and sorting. */
+  function follow<Row>(result: Readonly<Ref<{ rows: Row[]; total: number; offset: number } | undefined>>) {
+    followResult(result);
+    return computed(() => ({
+      serverSide: true,
+      rows: result.value?.rows ?? ([] as Row[]),
+      total: result.value?.total ?? 0,
+      page: page.value,
+      pageSize: pageSize.value,
+      sort: sort.value,
+      sortDir: dir.value,
+      onPageChange: goToPage,
+      onLoadMore: loadMore,
+      onPageSizeChange: setPageSize,
+      onSortChange: setSort,
+    }));
+  }
+
   return {
     search,
     page,
@@ -133,5 +152,6 @@ export function useListState(options: ListStateOptions) {
     loadMore,
     restart,
     followResult,
+    follow,
   };
 }
