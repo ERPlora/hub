@@ -1,5 +1,5 @@
 // flow: BASE-F138
-// «Download» of the lists of Sections (Sales), Payments, Orders (online orders) and Tips against the stack: each list
+// «Download» of the lists of Sections (Sales), Payments, Orders (cart and checkout) and Tips against the stack: each list
 // searched down to the row this spec made, downloaded in Excel, PDF and CSV, the Excel read back with its headings, its
 // statuses and its tax in the person's language, never an internal key. The files stay in DT_TOOLBAR_SHOTS
 // (`/tmp/dt-toolbar-hub-shots` by default) to be opened.
@@ -9,33 +9,21 @@ import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { post } from './cart-checkout-helpers';
 import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { testid } from './page-on-view';
 import { downloadFrom } from './list-tools-helpers';
+import { appsOnForTheFile } from './local-owner-apps';
 import { localOwner } from './reports-local-auth';
 import { chargeByApi, stamp } from './sale-helpers';
 import { A } from './stack';
 
 const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
 const DESK = { width: 1280, height: 900 } as const;
-const NEEDED = ['sale', 'payment', 'cart_checkout', 'tip'];
-const turnedOn: string[] = [];
 
-test.beforeAll(async ({ browser }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  const { context } = await localOwner(browser, DESK);
-  await turnOnMissing(context, A, NEEDED, turnedOn);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const { context } = await localOwner(browser, DESK);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
-});
+appsOnForTheFile(['sale', 'payment', 'cart_checkout', 'tip']);
+test.beforeAll(() => mkdirSync(SHOTS, { recursive: true }));
 
 /** The list `table` at `path`, searched by `search` down to one row. */
 async function searched(page: Page, path: string, table: string, search: string): Promise<void> {

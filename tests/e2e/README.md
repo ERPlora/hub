@@ -40,6 +40,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `still.ts` | la espera de «nada se mueve» (`settled`, `untilStill`, `painted`, `exposeMovingInPage`), y lo que se mueve ahora o a otra velocidad para las specs que miden esa espera (`moving`, `playbackRate`) |
 | `captures.ts` | las capturas (`capture`, `shot`) y las medidas para el informe (`record`) |
 | `app-commands.ts` | las apps de la spec, con los comandos de Apps (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`, `APP_SET_UP_MS`) |
+| `local-owner-apps.ts` | las apps que necesita un fichero de specs, encendidas por el dueño local de `a` antes de la primera y apagadas después de la última solo las que encendió (`appsOnForTheFile`) |
 | `psql.ts` | el SQL de una spec en las bases de la pila, cada sentencia donde viven sus tablas (`psql`), y las personas que lee allí (`usernamesOf`, `hubUserIdOf`) |
 | `problems.ts` | lo que sale mal en la página mientras corre la spec (`collectProblems`) y si la página está en el SaaS (`onSaas`) |
 | `plan-upgrade.ts` | «Mejorar plan» pulsado sin sesión en erplora.com (`upgradeLandsInside`) |
