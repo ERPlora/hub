@@ -107,6 +107,18 @@ describe('FilesPage · upload and new folder', () => {
     expect(posted(m)).toEqual([['/api/files/upload', { folder: '', name: 'a.txt', content_base64: 'YWJj' }]]);
   });
 
+  it('says over the whole page, not only over the list, that it takes the files dragged onto it', async () => {
+    const m = await open();
+    const page = m.wrapper.find('[data-testid="files-manager"]').element.closest('.ion-page') as HTMLElement;
+    const enter = new Event('dragenter', { bubbles: true, cancelable: true }) as DragEvent;
+    Object.defineProperty(enter, 'dataTransfer', { value: { types: ['Files'], files: [], dropEffect: 'none' } });
+    page.querySelector('ion-content')?.dispatchEvent(enter);
+    await flush();
+    expect(enter.defaultPrevented).toBe(true);
+    expect(byTestid('files-drop')?.parentElement).toBe(page);
+    expect(byTestid('files-drop')?.textContent).toContain('Drop the files to upload them here');
+  });
+
   it('makes a new folder in the open one', async () => {
     const m = await open(
       { path: '/files?folder=Facturas', onApi: () => reply(200, { path: 'Facturas/2027', name: '2027' }) },

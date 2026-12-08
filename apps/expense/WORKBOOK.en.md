@@ -61,7 +61,7 @@ The app's figures: "To review", "No invoice data", "Pending payment" and "Expens
 opens the list with those expenses; the first three, on "All dates".
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:c69b53c5c66f -->
+<!-- from WORKBOOK.md sha256:7dd06594c884 -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
@@ -70,8 +70,10 @@ the rest shows when the row is opened; with more width the status, the date and 
 Above it, the period: Month, Quarter, Half-year, Year
 or "All dates", with arrows to the previous and the next period; it opens on the current month. Search
 by supplier, tax ID or number, and filters by status, kind (invoice or
-receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (drag or pick one or several PDFs or
-images) and to **take a photo**. Dropping files on the list uploads them too. An expense that may be a duplicate carries the mark "Possible
+receipt), category, payment, supplier and "No invoice data". Icon buttons to **upload** (pick one or several PDFs or
+images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the screen: while they
+are dragged, the whole screen is highlighted with a border, an icon and "Drop your invoices and receipts here". With no
+expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
 duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review.
 
 ### Expense review
@@ -145,13 +147,14 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F17 | Read a document again | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:ca5e6193b0d1 -->
+<!-- from WORKBOOK.md sha256:047551fda8cb -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
-1. In **Expenses**, drop one or several PDFs or images on the list, or tap the upload button and pick
-   them.
+1. In **Expenses**, drop one or several PDFs or images anywhere on the screen (on the rows, the empty list
+   or the space below it), or tap the upload button and pick them. Dropping them on the app's menu uploads
+   nothing and does not let the browser open them.
 2. The list moves to "All dates", with no search or filters, because a document not read yet has no
    date, and each file shows at once on top as an expense "Reading".
 3. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.

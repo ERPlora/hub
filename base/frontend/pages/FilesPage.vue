@@ -20,10 +20,12 @@ import {
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import FileDropOverlay from '../components/FileDropOverlay.vue';
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
 import { bytesToBase64 } from '../lib/data';
 import { saveFile } from '../lib/download';
+import { useFileDrop } from '../lib/file-drop';
 import {
   afterDelete,
   afterMove,
@@ -157,7 +159,6 @@ watch([toolbar, locale], ([root]) => syncSearchbarInputName(root, () => t('base.
 // ── Upload ──
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const progress = ref<{ done: number; total: number } | null>(null);
-const dropping = ref(false);
 
 async function uploadAll(chosen: File[]): Promise<void> {
   if (!chosen.length || progress.value) return;
@@ -200,25 +201,13 @@ function picked(event: Event): void {
   void uploadAll(chosen);
 }
 
+const { dropping, zone: dropZone } = useFileDrop(useTemplateRef<HTMLElement>('manager'), {
+  enabled: () => can.value.upload,
+  onFiles: (chosen) => void uploadAll(chosen),
+});
+
 /** What is being dragged from the list: its path, to drop on a folder (a move). */
 const dragging = ref<string | null>(null);
-
-function draggingFiles(event: DragEvent): boolean {
-  return Array.from(event.dataTransfer?.types ?? []).includes('Files');
-}
-
-function overManager(event: DragEvent): void {
-  if (!can.value.upload || !draggingFiles(event)) return;
-  event.preventDefault();
-  dropping.value = true;
-}
-
-function dropOnManager(event: DragEvent): void {
-  dropping.value = false;
-  if (!can.value.upload || !draggingFiles(event)) return;
-  event.preventDefault();
-  void uploadAll(Array.from(event.dataTransfer?.files ?? []));
-}
 
 // ── New folder ──
 const folderOpen = ref(false);
@@ -399,11 +388,9 @@ async function askDelete(entry: Entry): Promise<void> {
 <template>
   <AppPage :title="t('base.files.title')">
     <div
+      ref="manager"
       class="files"
       data-testid="files-manager"
-      @dragover="overManager($event)"
-      @dragleave="dropping = false"
-      @drop="dropOnManager($event)"
     >
       <InlineFeedback
         v-if="failed"
@@ -778,13 +765,12 @@ async function askDelete(entry: Entry): Promise<void> {
               </li>
             </ul>
           </template>
-          <p
+          <FileDropOverlay
             v-if="dropping"
-            class="files-drop"
-            data-testid="files-drop"
-          >
-            {{ t('base.files.drop') }}
-          </p>
+            :zone="dropZone"
+            :heading="t('base.files.drop')"
+            testid="files-drop"
+          />
         </section>
       </div>
     </div>
@@ -1205,20 +1191,6 @@ p.files-space,
   position: absolute;
   inset-block-start: 4px;
   inset-inline-end: 0;
-}
-
-.files-drop {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  border: 2px dashed var(--ion-color-primary, #3880ff);
-  border-radius: var(--ep-radius, 12px);
-  background: rgb(255 255 255 / 85%);
-  font-weight: 600;
-  pointer-events: none;
 }
 
 .files-destinations {

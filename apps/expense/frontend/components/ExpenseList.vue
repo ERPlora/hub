@@ -13,9 +13,11 @@ import {
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import FileDropOverlay from '../../../../base/frontend/components/FileDropOverlay.vue';
+import { useFileDrop } from '../../../../base/frontend/lib/file-drop';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
@@ -84,6 +86,10 @@ const inactive = computed(() => error.value?.code === 'app_inactive');
 const filtered = computed(() => Boolean(query('search').trim() || FILTER_KEYS.some((key) => query(key))));
 const filters = computed<DataTableFilters>(() => Object.fromEntries(FILTER_KEYS.map((key) => [key, query(key)]).filter(([, value]) => value)));
 const paidCommand = useCommand('expense.expense.mark_paid');
+const { dropping, zone: dropZone } = useFileDrop(useTemplateRef<HTMLElement>('list'), {
+  enabled: () => canManage.value && !inactive.value,
+  onFiles: (files) => void send(files),
+});
 
 watch(() => route.query, () => {
   page.value = 0;
@@ -166,7 +172,17 @@ async function send(files: File[]): Promise<void> {
 </script>
 
 <template>
-  <section data-testid="expense-list">
+  <section
+    ref="list"
+    data-testid="expense-list"
+  >
+    <FileDropOverlay
+      v-if="dropping"
+      :zone="dropZone"
+      :heading="$t('expense.upload.drop')"
+      :hint="$t('expense.upload.formats')"
+      testid="expense-drop-zone"
+    />
     <InlineFeedback
       v-if="inactive"
       tone="warning"

@@ -35,7 +35,7 @@
       "loadError": "No se pudieron cargar los gastos",
       "emptyHeading": "Todavía no hay gastos",
       "emptyPeriodHeading": "No hay gastos en este periodo",
-      "emptyMessage": "Sube un PDF o una imagen, o haz una foto.",
+      "emptyMessage": "Suelta aquí un PDF o una imagen, o usa el botón de subir.",
       "noResultsHeading": "Sin resultados",
       "noResultsMessage": "Ningún gasto coincide con la búsqueda o los filtros.",
       "registry": "Registro",
