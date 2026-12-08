@@ -18,6 +18,7 @@ const row = (status: AppointmentStatus, over: Partial<AppointmentRow> = {}): App
   end: '2026-10-19T10:30:00+02:00',
   duration_minutes: 30,
   status,
+  status_label: status,
   source: 'counter',
   services: [],
   service_names: 'Haircut',

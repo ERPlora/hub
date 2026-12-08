@@ -24,6 +24,7 @@ const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow => 
   end: '2026-10-19T10:30:00+02:00',
   duration_minutes: 30,
   status: 'confirmed',
+  status_label: 'Confirmed',
   source: 'counter',
   services: [],
   service_names: 'Haircut, Colour',

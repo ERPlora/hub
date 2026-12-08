@@ -18,6 +18,7 @@ export const BOOKED: AppointmentOut = {
   end: '2026-10-19T10:30:00+02:00',
   duration_minutes: 30,
   status: 'confirmed',
+  status_label: 'Confirmed',
   source: 'counter',
   services: [{ service_id: 'cut', name: 'Haircut', price: 2000, duration_minutes: 30 }],
   service_names: 'Haircut',

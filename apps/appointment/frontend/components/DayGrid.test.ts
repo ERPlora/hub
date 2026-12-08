@@ -31,6 +31,7 @@ const row = (id: string, staff: string | null, start: string, minutes = 30, over
   end: `2026-10-19T${start}:00+02:00`,
   duration_minutes: minutes,
   status: 'confirmed',
+  status_label: 'Confirmed',
   source: 'counter',
   services: [],
   service_names: 'Haircut',

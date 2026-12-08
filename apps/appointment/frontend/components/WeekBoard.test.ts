@@ -25,6 +25,7 @@ const row = (id: string, staff: string, day: string, time: string, over: Partial
   end: `${day}T${time}:00+02:00`,
   duration_minutes: 30,
   status: 'confirmed',
+  status_label: 'Confirmed',
   source: 'counter',
   services: [],
   service_names: 'Haircut',

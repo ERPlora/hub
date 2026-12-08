@@ -21,6 +21,7 @@ const booking: AppointmentRow = {
   end: '2026-11-27T12:30:00+01:00',
   duration_minutes: 30,
   status: 'pending',
+  status_label: 'Pending',
   source: 'online',
   services: [],
   service_names: 'Styling',

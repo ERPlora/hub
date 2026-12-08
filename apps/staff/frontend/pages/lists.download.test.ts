@@ -12,7 +12,7 @@ import RolesPage from './RolesPage.vue';
 import TimeOffPage from './TimeOffPage.vue';
 
 /** `screen` at `path` with the shell's «Download», its list `op` answered empty. */
-async function setup(screen: Component, path: string, op: string) {
+async function setup(screen: Component, path: string, op: 'staff.member.list' | 'staff.role.list' | 'staff.time_off.list') {
   const exportList = vi.fn(async () => {});
   const m = await mountStaff(screen, { path, provide: provideListTools({ exportList }) });
   await m.live();
