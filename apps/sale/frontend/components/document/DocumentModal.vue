@@ -10,12 +10,15 @@
 // document pending) or the queue out of reach, the device prints the screen's paper (`printPaper`: inside the
 // installed app, its print screen, hub#455), titled with the document's number; a failure says so, with the app's
 // reason when it gives one.
+// The till passes the appointment the sale comes from (`appointmentId`): then the footer also offers to book the
+// next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none.
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonContent, IonFooter, IonModal, IonToolbar } from '@ionic/vue';
-import { shallowRef, watch } from 'vue';
+import { shallowRef, toRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
+import { useRebooking } from '../../composables/pos/useRebooking';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import SaleDocument from './SaleDocument.vue';
@@ -25,13 +28,16 @@ const props = withDefaults(
     saleId: string | null;
     /** «DUPLICATE» on the paper (every print from Sales). */
     duplicate?: boolean;
+    /** The appointment the sale comes from (a charge from the agenda), once all of it was charged. */
+    appointmentId?: string | null;
   }>(),
-  { duplicate: true },
+  { duplicate: true, appointmentId: null },
 );
 
 const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();
+const rebooking = useRebooking(open, toRef(props, 'appointmentId'));
 
 /** The painted paper, once there is one, and its number: what the print button prints, and the print's title. */
 const paper = shallowRef<HTMLElement | null>(null);
@@ -130,6 +136,15 @@ async function queued(saleId: string): Promise<boolean> {
             name="ion:receipt-outline"
           />
         </ion-button>
+        <ion-button
+          v-if="rebooking.offers.value"
+          class="sale-doc-modal__book-next"
+          fill="outline"
+          data-testid="sale-document-book-next"
+          @click="rebooking.bookNext"
+        >
+          {{ $t('sale.document.bookNext') }}
+        </ion-button>
       </ion-toolbar>
     </ion-footer>
   </ion-modal>
@@ -165,5 +180,11 @@ ion-modal.sale-doc-modal .sale-receipt {
 ion-modal.sale-doc-modal .sale-doc-modal__footer ion-toolbar {
   --padding-start: 12px;
   --padding-end: 12px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+}
+ion-modal.sale-doc-modal .sale-doc-modal__book-next {
+  display: block;
+  margin-top: 8px;
 }
 </style>

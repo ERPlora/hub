@@ -52,6 +52,11 @@ class SettingsIn(In):
         None,
         description="The customer's own bookings are born confirmed (false: pending, to review).",
     )
+    offer_rebooking: bool | None = Field(
+        None,
+        description="Once an appointment is charged at the till, it offers to book the next one with the same "
+        "customer, services and professional.",
+    )
 
     @model_validator(mode="after")
     def _window(self):
@@ -72,4 +77,5 @@ class SettingsOut(Schema):
     calendar_end_hour: int
     slot_interval: int
     auto_confirm_online: bool
+    offer_rebooking: bool
     timezone: str

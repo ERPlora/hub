@@ -11,7 +11,7 @@ import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { aMonday, salonCleanUp } from './appointment-helpers';
+import { aMonday, bookFor, salonCleanUp } from './appointment-helpers';
 import { cardDeletes, pickCustomer } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { ownerPage, pick, post, rowAction, VIEWPORTS } from './service-helpers';
@@ -205,12 +205,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
 
 /** Her appointment on `DAY` at 10:00, booked through the API, open in «Edit appointment», which warns of her allergies. */
 async function editBooked(page: Page, context: BrowserContext): Promise<void> {
-  const booked = await post<{ id: string }>(context, '/appointment/appointments', {
-    customer_id: who.customer.id,
-    services: [{ service_id: who.service.id }],
-    staff_id: who.member.id,
-    start: `${DAY}T10:00`,
-  });
+  const booked = await bookFor(context, who, `${DAY}T10:00`);
   await goToDay(page);
   await rowAction(page, 'appointment-list', booked.id, 'edit');
   await expect(form(page).locator('[data-testid=appointment-allergy-notice]')).toContainText(ALLERGIES);

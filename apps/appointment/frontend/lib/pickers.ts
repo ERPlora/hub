@@ -11,8 +11,7 @@
 //   - Her terms: the minutes and price she does each service at (`service.assignment.eligible`: her own,
 //     or the catalog's), which the server books; a service without her row keeps the catalog's.
 import type { ComboOption, ComboSearch } from '@erplora/ui/components';
-import type { LiveClient } from '@erplora/ui/sdk';
-
+import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import { formatMoney, type Money } from './format';
 
 const PAGE = 20;
@@ -61,6 +60,26 @@ export async function eligibleStaff(client: LiveClient, serviceIds: readonly str
 export interface Terms {
   minutes: number;
   price: number;
+}
+
+/** The professional's own terms for the services chosen, with the catalog's length and price of each one the
+ *  panel has not learned yet (a booking that opened with its services): choosing them here would have read them.
+ *  A service that is gone from the catalog keeps nothing (the server refuses it when booking). */
+export async function chosenTerms(
+  client: LiveClient,
+  chosen: { staffId: string | null; services: ComboOption[] },
+  facts: Map<string, ServiceFacts>,
+): Promise<Map<string, Terms>> {
+  for (const service of chosen.services) {
+    if (facts.has(service.id)) continue;
+    try {
+      const row = await client.api.call('service.service.get', { id: service.id });
+      facts.set(row.id, { name: row.name, minutes: row.duration_minutes, price: row.price });
+    } catch (failure) {
+      if (!(failure instanceof ApiError && failure.status === 404)) throw failure;
+    }
+  }
+  return chosen.staffId ? ownTerms(client, chosen.staffId, chosen.services.map((service) => service.id)) : new Map();
 }
 
 /** What `memberId` does each of `serviceIds` at, for the services Services lists her for. */
