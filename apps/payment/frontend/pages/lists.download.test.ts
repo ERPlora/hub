@@ -1,6 +1,7 @@
 // The payment lists hand their table the query they read with (BASE-F138): «Download» reads every payment or method
 // with the search, the filters and the order the list has set, never the page on screen.
 import { DataTable } from '@erplora/ui/components';
+import type { OpName } from '@erplora/ui/sdk';
 import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -10,7 +11,7 @@ import MethodsPage from './MethodsPage.vue';
 import PaymentsPage from './PaymentsPage.vue';
 
 /** `screen` at `path` with the shell's «Download», its list `op` answered empty. */
-async function setup(screen: Component, path: string, op: string) {
+async function setup(screen: Component, path: string, op: OpName) {
   const exportList = vi.fn(async () => {});
   const m = await mountPayment(screen, { path, provide: provideListTools({ exportList }) });
   await m.live();

@@ -1,6 +1,7 @@
 // The quick notes and the sections hand their table the query they read with (BASE-F138): «Download» reads every note
 // or section with the search and the order the list has set, never the page on screen; a section's tax by its name.
 import { DataTable } from '@erplora/ui/components';
+import type { OpName } from '@erplora/ui/sdk';
 import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -12,7 +13,7 @@ import QuickNotesPage from './QuickNotesPage.vue';
 const EMPTY = { rows: [], total: 0, limit: 50, offset: 0 };
 
 /** `screen` at `path` with the shell's «Download», its list `op` answered empty. */
-async function setup(screen: Component, path: string, op: string) {
+async function setup(screen: Component, path: string, op: OpName) {
   const exportList = vi.fn(async () => {});
   const m = await mountSale(screen, { path, provide: provideListTools({ exportList }) });
   await m.live();

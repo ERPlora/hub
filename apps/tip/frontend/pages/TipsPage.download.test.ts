@@ -27,7 +27,8 @@ async function setup() {
     await flush();
     await m.reopen();
   }
-  const member = () => (table().props('columns') as DataTableColumn[]).find((column) => column.key === 'member_name')?.filter as DataTableLookupFilter;
+  const columns = () => (table().props() as { columns: DataTableColumn[] }).columns;
+  const member = () => columns().find((column) => column.key === 'member_name')?.filter as DataTableLookupFilter;
   return { ...m, emit, member, exportList };
 }
 
