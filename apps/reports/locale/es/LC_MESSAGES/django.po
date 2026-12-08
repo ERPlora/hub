@@ -310,6 +310,10 @@ msgid "This list has no such filter."
 msgstr "Esta lista no tiene ese filtro."
 
 #: schemas.py:31
+msgid "This is not a list Reports can read."
+msgstr "Esta no es una lista que Informes pueda leer."
+
+#: schemas.py:31
 msgid "Reports reads every row in its own order: leave it out."
 msgstr "Informes lee todas las filas en su propio orden: quítalo."
 

@@ -29,7 +29,7 @@ import { computed, onMounted, reactive, ref, shallowRef } from 'vue';
 import DocumentModal from '../components/document/DocumentModal.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import ReprintJob from '../components/document/ReprintJob.vue';
-import { type DayBounds, type Period, PERIODS, periodBounds, REPORT_PERIODS } from '../components/sales/period';
+import { type DayBounds, type Period, PERIODS, periodBounds } from '../components/sales/period';
 import RefundModal from '../components/sales/RefundModal.vue';
 import SalesKpis from '../components/sales/SalesKpis.vue';
 import SalesWeek from '../components/sales/SalesWeek.vue';
@@ -42,8 +42,6 @@ import { amountFilterErrors, formatMoney, type Money, moneyOf, useBusinessMoney 
 import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
-import AnalyzeButton from '../../../../base/frontend/components/AnalyzeButton.vue';
-import { filterTexts } from '../../../../base/frontend/lib/analyze';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 
@@ -123,6 +121,11 @@ const money = (cents: number, of: Money | undefined): string => formatMoney(cent
 /** «Payment» searches the business's methods on the server: there may be more than a list holds. */
 const methodNames = reactive<Record<string, string>>({});
 const findPaymentMethods = paymentMethodSearch(client, methodNames);
+/** The method the list is filtered by, with its name: what the heading of a download and of a report says. */
+function selectedMethod(): { selected?: { value: string; label: string } } {
+  const value = filters.value.payment_method_name;
+  return value && methodNames[value] ? { selected: { value, label: methodNames[value] } } : {};
+}
 
 const columns = computed<DataTableColumn<SaleRow>[]>(() => [
   {
@@ -143,7 +146,7 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     format: dash,
     // A sale paid with several methods says them all: «Efectivo + Tarjeta» whole.
     minWidth: '9.5rem',
-    filter: { type: 'lookup', load: findPaymentMethods },
+    filter: { type: 'lookup', load: findPaymentMethods, ...selectedMethod() },
   },
   {
     key: 'status',
@@ -168,10 +171,6 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
   },
 ]);
 
-// «Analyze»: the list's period (or its days) as the report's, and its filters as the list shows them.
-const SALE_DAYS = ['date_from', 'date_to'] as const;
-const reportPeriod = computed(() => (segmentValue.value === undefined ? undefined : REPORT_PERIODS[segmentValue.value]));
-const shownFilters = computed(() => filterTexts(columns.value, filters.value, { locale: locale.value, t, labels: methodNames }));
 
 /** A completed sale part of whose money already went back: what is still left to refund. */
 const leftToRefund = (row: SaleRow): string | null =>
@@ -317,6 +316,7 @@ function beginRefund(row: SaleRow): void {
       testid="sales-table"
       fill
       server-side
+      :list-query="{ operation: 'sale.sale.list', params: table.query.value }"
       searchable
       :filter-errors="filterErrors"
       row-clickable
@@ -358,16 +358,6 @@ function beginRefund(row: SaleRow): void {
             :label="$t('sale.sales.status.documentsPending')"
           />
         </span>
-      </template>
-      <template #toolbar>
-        <AnalyzeButton
-          source="sales"
-          :params="table.query.value"
-          :dates="SALE_DAYS"
-          :rolling="reportPeriod"
-          :shown="shownFilters"
-          testid="sales-analyze"
-        />
       </template>
       <template #empty>
         <EmptyState

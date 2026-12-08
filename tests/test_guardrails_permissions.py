@@ -86,6 +86,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
     "base.hub.seed_local": (PLATFORM, "seed_local_hubs registers a and b, in local development only (DEBUG)."),
     "base.hub.state_apply": (PLATFORM, "The SaaS's photo of a business: plan, apps, members and roles (/internal)."),
     "base.hub_user.sync": (PLATFORM, "Inside the photo's own transaction: the people of the business's database."),
+    "base.list.export": (
+        CHECKED_INSIDE,
+        "The download of a list (BASE-F138) asks the permission of the list it reads, by calling that list with the "
+        "caller's context; a name that is no list is refused before anything is read.",
+    ),
     "base.session.me": (
         OWN_SESSION,
         "The SPA's own session, read at start: an anonymous visitor gets no user and no permission (the login).",

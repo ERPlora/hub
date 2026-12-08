@@ -1,0 +1,20 @@
+// The invoices' list hands its table the query it reads with (BASE-F138, INVOICE-F24, REPORTS-F09): the table's
+// «Download» (whose Excel is the accountant's) and the pieces of its toolbar («Analyze») read the whole list with the
+// search, the filters and the order it has set, never the page on screen.
+import { describe, expect, it } from 'vitest';
+
+import { ACCOUNTANT } from '../__tests__/mount-invoice';
+import { PAGE, setup } from '../__tests__/invoices-page';
+
+describe('InvoicesPage: the query of the list', () => {
+  it('is the invoices with the search, the filters and the order the list has set, never its page', async () => {
+    const s = await setup({ session: ACCOUNTANT });
+    await s.show(PAGE);
+    await s.filter({ issue_date_from: '2026-10-01', issue_date_to: '2026-10-31' });
+    await s.emit('update:search', ' pérez ');
+    expect(s.prop('listQuery')).toEqual({
+      operation: 'invoice.invoice.list',
+      params: { issue_date_from: '2026-10-01', issue_date_to: '2026-10-31', search: 'pérez', sort: 'issued_at', dir: 'desc' },
+    });
+  });
+});

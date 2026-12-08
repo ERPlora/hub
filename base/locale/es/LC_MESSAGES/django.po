@@ -3183,3 +3183,61 @@ msgstr "Esa persona no trabaja en este negocio."
 #: base/services/assignees.py
 msgid "Only a person can be assigned a conversation."
 msgstr "Solo se puede asignar una conversación a una persona."
+
+#: base/list_files.py
+msgctxt "list file"
+msgid "Yes"
+msgstr "Sí"
+
+#: base/list_files.py
+msgctxt "list file"
+msgid "No"
+msgstr "No"
+
+#: base/queries/list_export.py
+msgid "This is not a list that can be downloaded."
+msgstr "Esta no es una lista que se pueda descargar."
+
+#: base/queries/list_export.py
+msgid "None of the table's columns is in this list."
+msgstr "Ninguna de las columnas de la tabla está en esta lista."
+
+#: base/queries/list_export.py
+#, python-format
+msgid "This list has more than %(most)s row, the most a download takes: filter it more."
+msgid_plural "This list has more than %(most)s rows, the most a download takes: filter it more."
+msgstr[0] "Esta lista tiene más de %(most)s fila, el máximo de una descarga: filtra más."
+msgstr[1] "Esta lista tiene más de %(most)s filas, el máximo de una descarga: filtra más."
+msgstr[2] "Esta lista tiene más de %(most)s filas, el máximo de una descarga: filtra más."
+
+#: base/queries/list_export.py
+#, python-format
+msgid ""
+"This list has more than %(most)s row, the most a PDF takes: filter it more or "
+"download it in Excel."
+msgid_plural ""
+"This list has more than %(most)s rows, the most a PDF takes: filter it more "
+"or download it in Excel."
+msgstr[0] ""
+"Esta lista tiene más de %(most)s fila, el máximo de un PDF: filtra más o "
+"descárgala en Excel."
+msgstr[1] ""
+"Esta lista tiene más de %(most)s filas, el máximo de un PDF: filtra más o "
+"descárgala en Excel."
+msgstr[2] ""
+"Esta lista tiene más de %(most)s filas, el máximo de un PDF: filtra más o "
+"descárgala en Excel."
+
+#: base/queries/list_export.py
+#, python-format
+msgid "Downloaded on %(moment)s"
+msgstr "Descargada el %(moment)s"
+
+#: base/queries/list_export.py
+#, python-format
+msgid "Search: “%(text)s”"
+msgstr "Buscar: «%(text)s»"
+
+#: base/queries/list_export.py
+msgid "List"
+msgstr "Lista"

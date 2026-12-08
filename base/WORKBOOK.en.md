@@ -423,7 +423,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f3a17a59e99a -->
+<!-- from WORKBOOK.md sha256:e96bdcdc2585 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -558,6 +558,7 @@ On the Employees screens and the API documentation:
 | BASE-F135 | Talk to support in the chat | done |
 | BASE-F136 | See an app's documents in Files | done |
 | BASE-F137 | Take a person's badge away | done |
+| BASE-F138 | Download a list in Excel, PDF or CSV | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:d16981332772 -->
@@ -3871,6 +3872,41 @@ in its place it says "The file «menu.csv» is no longer here: ask for it again 
 (Data and backups › Copies) come down through a signed link and do not go through here.
 Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VERIFACTU-F05, ATTENDANCE-F10,
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
+
+### BASE-F138 Download a list in Excel, PDF or CSV
+<!-- from WORKBOOK.md sha256:e22731925d43 -->
+Status: done
+Actor: anyone of the business who can see that list
+Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register…), on their table's
+toolbar
+Steps:
+  1. In the list, with the search, the filters and the order they want, tap **Download** (the download icon; on a phone,
+     inside the toolbar's "⋮" menu, "List actions").
+  2. Choose **Excel**, **PDF** or **CSV**. While it is being prepared, the button spins and cannot be tapped again.
+  3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on
+     screen, with the table's columns and their headers in their language; a status or a type comes out in the
+     screen's words ("Paid", not "paid"). A column their permission hides (a product's cost) does not come out.
+  4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on
+     the business's clock, which the sheet shows in its language; the first row, with the headers, stays fixed.
+  5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; the table's
+     header repeats on every page and, with many columns, the page is landscape. Figures, amounts and dates are written
+     as their language writes them.
+  6. The **CSV** carries the mark for Excel to read accents correctly, amounts in units of their currency with a decimal
+     point (12.50) and dates as `2026-12-08 10:30`, on the business's clock.
+  7. In a list with its own export, that format is its own, for whoever may export it: the Excel of Invoices is the
+     accountant's (INVOICE-F24) and the CSV of Products, Categories, Customers and Attendance is the one they already
+     gave (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), the one their import reads back.
+  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx") and is saved like any download
+     (BASE-F112).
+In: the list with its search, its filters and its order, and the chosen format.
+Out: the downloaded file. Nothing of the business changes. A text a spreadsheet would run as a formula ("=…", "+…")
+comes out as text.
+If it fails: a list of more than 50,000 rows in Excel or CSV does not come down: "This list has more than 50,000 rows,
+the most a download takes: filter it more."; in PDF, the limit is 2,000: "This list has more than 2,000 rows, the most a
+PDF takes: filter it more or download it in Excel.". It never comes down halfway. Without permission to see that list,
+it says so as its screen does. If it cannot be prepared for another reason, a notice "The list could not be downloaded."
+and the button is ready again.
+Involved: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:06486b086cc0 -->

@@ -56,6 +56,11 @@ class InventoryConfig(LiveAppConfig):
     verticals = ["restaurant"]
     # Each product and category points at a tax category (tax.TaxCategory).
     requires = ["tax"]
+    # The CSV of Products and of Categories is the one their import reads back (base.list.export).
+    list_exports = {
+        "inventory.product.list": {"csv": "inventory.product.export"},
+        "inventory.category.list": {"csv": "inventory.category.export"},
+    }
     # The products' own photos (base.images): served by /p/media/ to anyone, as the website's catalog shows them.
     public_media = ["inventory/products/"]
     default_auto_field = "django.db.models.BigAutoField"

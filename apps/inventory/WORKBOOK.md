@@ -154,7 +154,8 @@ Tu catálogo: cada producto con su foto, su nombre, su SKU, su precio, su stock 
 Búscalo por nombre o SKU y fíltralo por precio, stock o estado. Con **+** das de alta un producto y con
 «Editar» lo cambias; desde cada fila recibes mercancía, cuentas el stock, das de baja lo que se rompe o
 se pierde, lo marcas agotado o lo eliminas. Tocar la fila abre su ficha, con el código de barras para
-imprimir su etiqueta. Los botones de la tabla importan y exportan el catálogo en un fichero CSV.
+imprimir su etiqueta. La barra de la tabla importa el catálogo desde un CSV o un Excel y lo descarga en Excel, PDF
+o CSV.
 
 #### Detalle
 Tabla con Nombre, SKU, Precio, Stock («—» en un artículo sin control de stock) y Estado: un
@@ -169,8 +170,8 @@ Es la misma tabla en el teléfono: el nombre se ve siempre y las columnas que no
 SKU; el stock, la última) y se ven al abrir la fila con su flecha, cada dato con su nombre delante («SKU QA-AGUA-01»,
 «Precio 1,50 €»).
 
-Botones de la tabla: **+** (dar de alta), importar CSV y exportar CSV, cada uno solo para quien
-tiene ese permiso. Por fila, a la vista: «Recibir stock» y «Contar stock» (con permiso de stock y
+Botones de la tabla: **+** (dar de alta), **Importar** (un CSV o un Excel) y **Descargar** (Excel, PDF o CSV),
+cada uno solo para quien tiene ese permiso. Por fila, a la vista: «Recibir stock» y «Contar stock» (con permiso de stock y
 solo en productos físicos) y «Editar». En el menú «⋮»: «Detalles» (la misma ficha que abre tocar la
 fila), «Dar de baja stock» (además, solo en artículos con control de stock), «Marcar agotado» o, si
 ya lo está, «Volver a poner a la venta», «Ocultar de la página web» o, si ya lo está, «Mostrar en la página web»
@@ -253,13 +254,13 @@ tabla con «Reintentar».
 ### Categorías
 Las categorías que agrupan los productos en el TPV, cada una con cuántos productos activos tiene (los
 agotados también cuentan). Con **+** creas una, tocando la fila la editas y «Eliminar» la borra sin
-borrar sus productos: solo dejan de estar en ella. Los botones de la tabla importan y exportan las
-categorías en un fichero CSV.
+borrar sus productos: solo dejan de estar en ella. La barra de la tabla importa las categorías desde un CSV o un
+Excel y las descarga en Excel, PDF o CSV.
 
 #### Detalle
 Tabla con Nombre, Slug y Productos (cuántos activos tiene, agotados incluidos: la misma cifra que la
-tira de categorías del TPV, que también los enseña); buscador «Buscar categoría…»; 25 por página; importar y
-exportar CSV. Abre en el orden del TPV: la posición de cada categoría y, a igual posición, el nombre. El
+tira de categorías del TPV, que también los enseña); buscador «Buscar categoría…»; 25 por página; **Importar** (CSV o
+Excel) y **Descargar**. Abre en el orden del TPV: la posición de cada categoría y, a igual posición, el nombre. El
 botón «Ordenar categorías» (solo el icono, con su nombre como etiqueta y título) abre la ventana que ordena
 la tira entera (F37): sale a quien puede cambiar categorías y cuando hay dos o más. El **+** y la fila (o «Editar») abren el panel: Nombre, «Slug
 (opcional)», «Tipo de IVA / Impuesto» («— (por defecto)» o una categoría fiscal), «Cancelar
@@ -319,9 +320,9 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F37 | Ordenar las categorías del TPV | hecho |
 | INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
 | | **Importar y exportar** | |
-| INVENTORY-F09 | Importar productos desde un CSV | hecho |
-| INVENTORY-F10 | Importar categorías desde un CSV | hecho |
-| INVENTORY-F11 | Exportar el catálogo a CSV | hecho |
+| INVENTORY-F09 | Importar productos desde un CSV o un Excel | hecho |
+| INVENTORY-F10 | Importar categorías desde un CSV o un Excel | hecho |
+| INVENTORY-F11 | Descargar el catálogo en CSV para volver a importarlo | hecho |
 | INVENTORY-F12 | Cargar la carta de una plantilla del sector | hecho |
 | | **Stock** | |
 | INVENTORY-F13 | Recibir mercancía | hecho |
@@ -565,14 +566,14 @@ Si falla: los rechazos del formulario; si algo falla no se guarda ni el producto
 categorías. Un producto sin categoría se vende igual: sale en «Todos».
 Implicados: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
-### INVENTORY-F09 Importar productos desde un CSV
+### INVENTORY-F09 Importar productos desde un CSV o un Excel
 Estado: hecho
 Actor: administrador, responsable
 Pantalla: Importar productos
 Pasos:
-1. En **Productos**, pulsa el botón de importar CSV de la tabla y elige el fichero (con cabecera en
-   la primera línea; separado por comas o por punto y coma, como lo guarda Excel en español). No se
-   crea nada todavía.
+1. En **Productos**, pulsa **Importar** en la barra de la tabla (el icono de subir; en el teléfono, en su menú «⋮») y
+   elige el fichero: un CSV (separado por comas o por punto y coma, como lo guarda Excel en español) o un Excel
+   (se lee su primera hoja), con la cabecera en la primera línea. No se crea nada todavía.
 2. En «Revisa la importación», cada columna trae su campo adivinado por la cabecera, en español o
    inglés y con o sin tildes («Nombre», «Código», «Precio», «IVA»…). Cámbialo o pon «No importar».
    Se pueden importar Nombre, SKU, Precio, Coste, Stock, Umbral, EAN-13, Descripción, Alérgenos,
@@ -612,13 +613,13 @@ estaba.». Los costes solo los importa quien ve los costes: un fichero con coste
 entero como una operación sin permiso y no se crea nada.
 Implicados: TAX-F02, TAX-F14, TAX-F15, BASE-F119, INVENTORY-F26
 
-### INVENTORY-F10 Importar categorías desde un CSV
+### INVENTORY-F10 Importar categorías desde un CSV o un Excel
 Estado: hecho
 Actor: administrador, responsable
 Pantalla: Categorías
 Pasos:
-1. En **Categorías**, pulsa el botón de importar CSV de la tabla y elige el fichero (separado por
-   comas o por punto y coma).
+1. En **Categorías**, pulsa **Importar** en la barra de la tabla y elige el fichero: un CSV (separado por comas o por
+   punto y coma) o un Excel (se lee su primera hoja).
 2. Se reconocen las columnas Nombre (obligatoria), Slug y Categoría fiscal por su cabecera, en
    español o inglés («Nombre»/«name», «IVA»/«tax»…).
 3. Se crea una categoría por fila con nombre, en el orden del fichero y detrás de las que ya había
@@ -629,19 +630,20 @@ Entra: el fichero; las categorías fiscales y los textos aprendidos, de Impuesto
 Sale: las categorías creadas. Una fila con el nombre de una categoría que ya existe se omite, así
 que repetir el fichero no duplica nada.
 Si falla: cada fila que no entra sale en el informe con su motivo: «Falta el nombre» o «Categoría
-fiscal no reconocida:» seguido del texto del fichero.
+fiscal no reconocida:» seguido del texto del fichero. Un fichero que no se puede leer (un Excel dañado) dice «No se
+pudo leer el fichero» y no importa nada.
 Implicados: TAX-F15
 
-### INVENTORY-F11 Exportar el catálogo a CSV
+### INVENTORY-F11 Descargar el catálogo en CSV para volver a importarlo
 Estado: hecho
 Actor: administrador, responsable
 Pantalla: Productos, Categorías
 Pasos:
-1. En **Productos** (con la búsqueda y los filtros que quieras), pulsa el botón de exportar CSV de
-   la tabla.
+1. En **Productos** (con la búsqueda y los filtros que quieras), pulsa **Descargar** en la barra de la tabla y elige
+   **CSV** (Excel y PDF son los de toda lista).
 2. Se descarga «inventario-productos.csv» con **todos** los productos que cumplen la búsqueda y los
    filtros, no solo la página que se ve.
-3. En **Categorías**, el mismo botón descarga «inventario-categorias.csv» (Nombre, Slug y número de
+3. En **Categorías**, el CSV de **Descargar** es «inventario-categorias.csv» (Nombre, Slug y número de
    productos).
 4. Pedido al asistente («Sácame la carta entera en un CSV»), bajo su respuesta sale «Descargar
    inventario-productos.csv», el mismo fichero que da el botón; el asistente no pega su contenido en el
@@ -651,8 +653,8 @@ Sale: el fichero, con las mismas cabeceras que reconoce la importación (Nombre,
 Stock, Umbral, EAN-13, Descripción, Alérgenos, Unidad, Categoría fiscal, Activo) y las cifras como se leen en
 pantalla (2,20 €, 3 unidades), de modo que se puede volver a importar sin cambiar nada. La columna «Coste» solo
 la lleva el fichero de quien ve los costes; el de quien no los ve sale sin ella. No guarda ni avisa nada.
-Si falla: sin productos, el fichero lleva solo la cabecera. Sin permiso de exportar, el botón no
-sale y la app no lo entrega por ninguna otra puerta. Un texto que una hoja de cálculo ejecutaría como
+Si falla: sin productos, el fichero lleva solo la cabecera. Sin permiso de exportar, el CSV de **Descargar** es el de
+toda lista, con las columnas de la tabla, y este fichero no lo entrega ninguna otra puerta. Un texto que una hoja de cálculo ejecutaría como
 fórmula (empieza por =, +, -, @…) sale con un apóstrofo delante, que la importación quita.
 Implicados: BASE-F112 (dentro de la app y desde el asistente), BASE-F119
 
@@ -1781,7 +1783,7 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
 | Borrado que conserva el historial y libera el código | sí | F04 |
 | Categorías con orden, color e icono para la carta | parcial: se guardan por el asistente o la API; el TPV las enseña por su posición, sin color ni icono (duda 6) | F06, F08 |
 | Borrar una categoría desvincula | sí | F07 |
-| Importar CSV con mapeo, ensayo e informe | sí | F09, F10 |
+| Importar CSV o Excel con mapeo, ensayo e informe | sí | F09, F10 |
 | CSV con punto y coma (el de Excel en español) | sí | F09, F10 |
 | Actualizar precios de productos existentes por CSV | no: un SKU que ya existe se omite (duda 9) | F09 |
 | Exportar el catálogo entero | sí | F11 |

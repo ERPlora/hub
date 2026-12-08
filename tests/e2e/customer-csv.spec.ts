@@ -1,4 +1,4 @@
-// «Export CSV» and «Import CSV» in Ioan's Chrome (CUSTOMER-F09, F08): the export downloads
+// «Download» › CSV and «Import» of the customers in Chrome (CUSTOMER-F09, F08): the download gives
 // `customers.csv` with every card matching the search (not just the page shown); the import reads a
 // spreadsheet's CSV (Spanish headers, semicolons), creates the good rows and reports the skipped one
 // with its line and reason; the live list shows the new cards by themselves.
@@ -13,10 +13,11 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { downloadFrom, importInto } from './list-tools-helpers';
 
 test.afterAll(() => cleanUp());
 
-test('«Export CSV» downloads customers.csv with every card matching the search', async ({ page, context }) => {
+test('«Download» › CSV gives customers.csv with every card matching the search', async ({ page, context }) => {
   await login(page, A, '/customer/customers');
   const marker = e2eName('Export');
   const phone = spanishMobile();
@@ -27,9 +28,7 @@ test('«Export CSV» downloads customers.csv with every card matching the search
   await searchList(page, 'customer-list', marker);
   await expect(shown(page).locator('[data-testid=customer-list-row]')).toHaveCount(2);
 
-  const download = page.waitForEvent('download');
-  await shown(page).locator('[data-testid=customer-export]').click();
-  const file = await download;
+  const file = await downloadFrom(page, 'customer-list', 'csv');
   expect(file.suggestedFilename()).toBe('customers.csv');
   const text = readFileSync((await file.path()) as string, 'utf8').replace(/^﻿/, '');
   const [header, ...rows] = text.trim().split('\n');
@@ -40,7 +39,7 @@ test('«Export CSV» downloads customers.csv with every card matching the search
   expect(rows.join('\n')).toContain(`'+34${phone}`);
 });
 
-test('«Import CSV» creates the good rows of a spreadsheet\'s file and reports the skipped one', async ({ page }) => {
+test('«Import» creates the good rows of a spreadsheet\'s file and reports the skipped one', async ({ page }) => {
   await login(page, A, '/customer/customers');
   await customersReady(page);
   const marker = e2eName('Import');
@@ -49,7 +48,7 @@ test('«Import CSV» creates the good rows of a spreadsheet\'s file and reports 
     csv,
     ['Nombre;Teléfono;Email;País;Etapa', `${marker} Ana;${spanishMobile()};;España;`, `;${spanishMobile()};nobody@example.com;;`, `${marker} Luis;;;Narnia;vip`].join('\n'),
   );
-  await shown(page).locator('[data-testid=customer-import] ~ input[type=file]').setInputFiles(csv);
+  await importInto(page, 'customer-list', csv);
   const report = shown(page).locator('[data-testid=customer-import-report]');
   await expect(report.locator('[data-testid=customer-import-summary]')).toHaveText(/^(Import: 3 rows — 2 created, 1 skipped\.|Importación: 3 filas — 2 creadas, 1 omitida\.)$/);
   await expect(report.locator('[data-testid=customer-import-skipped] li')).toHaveText([

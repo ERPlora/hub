@@ -128,7 +128,6 @@
       "invalidNumber": "Introduce un número."
     },
     "importCsv": {
-      "button": "Importar CSV",
       "importing": "Importando…",
       "summary": "Importación: {rows} — {created}, {skipped}.",
       "rows": "{n} fila | {n} filas",
@@ -140,10 +139,6 @@
       "failedBlock": "Las filas {from}–{to} no se importaron: {reason}",
       "review": "Para revisar",
       "close": "Cerrar"
-    },
-    "exportCsv": {
-      "button": "Exportar CSV",
-      "failed": "No se pudieron exportar los clientes: {reason}"
     },
     "detail": {
       "title": "Cliente",

@@ -1,5 +1,5 @@
 // flow: REPORTS-F09 REPORTS-F03 REPORTS-F02
-// «Analyze» on Sales opens the notebook on the list's period with its filters as the list shows them (not their keys);
+// «Analyze» on Sales opens the notebook on the list's days with its filters as the list shows them (not their keys);
 // a change is asked in words for the block, whose code the Hub keeps and never hands to the page; a request answered in
 // words alone is said plainly, with the suggested questions and «Retry». The assistant's turn is played by the spec, and the calculation answered by it: the isolated function is
 // not part of the stack.
@@ -10,6 +10,7 @@ import { shown, testid } from './page-on-view';
 import { A } from './stack';
 import { asks, call, playedTurn, says } from './played-turn';
 import { answerBlock, askNotebook, newNotebook, openBlockItem } from './reports-blocks';
+import { pressPiece } from './list-tools-helpers';
 import { localOwner } from './reports-local-auth';
 import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
 
@@ -43,20 +44,26 @@ async function answeredRuns(page: Page): Promise<Record<string, unknown>[]> {
 test.beforeAll(prepareReportShots);
 
 for (const size of REPORT_SIZES) {
-  test(`REPORTS-F09 — «Analyze» on Sales by card today opens the notebook on Today, saying the card as the list does, at ${size.width}`, async ({ browser }) => {
+  test(`REPORTS-F09 — «Analyze» on Sales by card today opens the notebook on today's date, saying the card as the list does, at ${size.width}`, async ({ browser }) => {
     const { context, page } = await localOwner(browser, size, { language: 'es' });
     try {
       await page.goto(`${A}/sale/sales`);
       const card = await filterByCard(page);
       const created = page.waitForRequest((request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/reports/reports');
-      await testid(page, 'sales-analyze').click();
-      const body = (await created).postDataJSON() as { period: string; sources: { params: Record<string, unknown>; shown: string[] }[] };
-      expect(body.period).toBe('today');
+      await pressPiece(page, 'sales-table', 'Analizar');
+      const body = (await created).postDataJSON() as {
+        period: string;
+        period_from: string;
+        period_to: string;
+        sources: { key: string; params: Record<string, unknown>; shown: string[] }[];
+      };
+      expect([body.period, body.period_from]).toEqual(['custom', body.period_to]);
+      expect(body.sources[0].key).toBe('sale.sale.list');
       expect(body.sources[0].params).toEqual({ payment_method_name: card.name });
       expect(body.sources[0].shown).toEqual([`Pago: ${card.label}`]);
       await expect(page).toHaveURL(/\/reports\/reports\/[0-9a-f-]+$/);
       await expect(shown(page).locator('.notebook__chips')).toContainText(`Ventas · Pago: ${card.label}`);
-      await expect(testid(page, 'notebook-period')).toHaveText('Hoy');
+      await expect(testid(page, 'notebook-period')).toHaveText(/\d{4}/);
       await captureReports(page, `reports-analyze-${size.width}`, 'light');
     } finally {
       await context.close();

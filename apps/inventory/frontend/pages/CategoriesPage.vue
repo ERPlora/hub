@@ -3,8 +3,8 @@
 // `erp-inventory-categories`: the live `inventory.category.list` in a server-side DataTable — Name,
 // Slug and Products (active ones) —, 25 a page in the till's order. «+», a row or «Edit» open the form
 // (CategoryFormModal); «Delete» says what will happen and unlinks; the sort button opens the
-// sort-categories window (CategoryReorderModal); import (calls of at most 100 rows, then «Import
-// result») and export (the server's file, filtered as the list). Writes come back through the stream:
+// sort-categories window (CategoryReorderModal); the table's «Import» of a CSV or an Excel (calls of at
+// most 100 rows, then «Import result») and «Download» of the list. Writes come back through the stream:
 // nothing here refetches.
 import { type DataTableAction, type DataTableActionEvent, type DataTableColumn, DataTable, EmptyState, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
@@ -14,16 +14,14 @@ import { computed, ref } from 'vue';
 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoryReorderModal from '../components/CategoryReorderModal.vue';
-import CsvButtons from '../components/CsvButtons.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import { parseCsv } from '../lib/csv';
-import { saveTextFile } from '../lib/download';
 import { CATEGORY_IMPORT_ALIASES, guessMapping, mapRow } from '../lib/import-mapping';
 import { addReport, chunk, emptyReport, failRows, type ImportReport } from '../lib/import-report';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { type FileTable, readTableFile } from '../../../../base/frontend/lib/table-file';
 
 type Category = OutputOf<'inventory.category.list'>['rows'][number];
 
@@ -36,7 +34,6 @@ const { confirm } = useConfirm();
 const canAdd = computed(() => session.can('inventory.add_category'));
 const canChange = computed(() => session.can('inventory.change_category'));
 const canDelete = computed(() => session.can('inventory.delete_category'));
-const canExport = computed(() => session.can('inventory.export_product'));
 
 const table = useServerTable<NonNullable<InputOf<'inventory.category.list'>['sort']>>({ sort: 'order', pageSize: 25 });
 const { data: result, status, error, refresh } = useLiveList('inventory.category.list', () => table.params.value, table.windows);
@@ -94,9 +91,16 @@ const busy = ref(false);
 const report = ref<ImportReport | null>(null);
 const reportOpen = ref(false);
 
-async function importFile(text: string): Promise<void> {
+async function importFile(file: File): Promise<void> {
   pageError.value = '';
-  const { headers, rows } = parseCsv(text);
+  let read: FileTable;
+  try {
+    read = await readTableFile(file);
+  } catch {
+    pageError.value = t('inventory.import.readError');
+    return;
+  }
+  const { headers, rows } = read;
   if (rows.length === 0) {
     pageError.value = t('inventory.import.emptyFile');
     return;
@@ -121,19 +125,6 @@ async function importFile(text: string): Promise<void> {
   reportOpen.value = true;
 }
 
-async function exportFile(): Promise<void> {
-  pageError.value = '';
-  busy.value = true;
-  try {
-    const { search, sort } = table.params.value;
-    const file = await client.api.call('inventory.category.export', { search, sort });
-    await saveTextFile(file.filename, file.content, file.content_type, t);
-  } catch (failure) {
-    pageError.value = failure instanceof Error ? failure.message : String(failure);
-  } finally {
-    busy.value = false;
-  }
-}
 </script>
 
 <template>
@@ -169,6 +160,9 @@ async function exportFile(): Promise<void> {
       v-else
       v-model:search="table.search.value"
       testid="inventory-categories"
+      :list-query="{ operation: 'inventory.category.list', params: { ...table.params.value } }"
+      :importable="canAdd"
+      :importing="busy"
       fill
       server-side
       searchable
@@ -194,6 +188,7 @@ async function exportFile(): Promise<void> {
       @action="onAction"
       @add="openForm(null)"
       @retry="refresh()"
+      @import="importFile"
     >
       <template #toolbar>
         <ion-button
@@ -210,15 +205,6 @@ async function exportFile(): Promise<void> {
             name="ion:swap-vertical-outline"
           />
         </ion-button>
-        <CsvButtons
-          testid="inventory-categories"
-          :importable="canAdd"
-          :exportable="canExport"
-          :busy="busy"
-          @import="importFile"
-          @export="exportFile"
-          @read-error="pageError = $t('inventory.import.readError')"
-        />
       </template>
       <template #empty>
         <EmptyState

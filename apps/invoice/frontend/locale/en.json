@@ -93,12 +93,7 @@
         "markPaid": "Mark as paid",
         "rectify": "Rectify"
       },
-      "noResultsMessage": "Nothing matches your search or filters.",
-      "export": {
-        "button": "Download in Excel",
-        "pending": "Preparing…",
-        "failed": "The invoices could not be downloaded: {reason}"
-      }
+      "noResultsMessage": "Nothing matches your search or filters."
     },
     "filters": {
       "series": "Series",

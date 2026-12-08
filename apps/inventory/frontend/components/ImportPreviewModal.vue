@@ -12,7 +12,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import type { Rehearsal } from '../composables/useProductImport';
-import type { CsvTable } from '../lib/csv';
+import type { FileTable } from '../../../../base/frontend/lib/table-file';
 import { PRODUCT_IMPORT_FIELDS, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
 
 /** Rows shown: enough to see the mapping is right, few enough to fit. */
@@ -22,7 +22,7 @@ const REASONS = 10;
 
 const props = withDefaults(
   defineProps<{
-    table: CsvTable | null;
+    table: FileTable | null;
     mapping: readonly (ProductImportField | '')[];
     requiredMapped: boolean;
     rehearsal: Rehearsal;
