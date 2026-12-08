@@ -12,7 +12,14 @@ from ninja import Query, Router
 
 from apps.online_booking import queries, services
 from apps.online_booking.schemas.bookings import BookingListIn, BookingRefIn, CancelIn
-from apps.online_booking.schemas.public import PublicBookIn, PublicCancelIn, PublicServicesIn, PublicSlotsIn, TokenIn
+from apps.online_booking.schemas.public import (
+    PublicBookIn,
+    PublicCancelIn,
+    PublicRescheduleIn,
+    PublicServicesIn,
+    PublicSlotsIn,
+    TokenIn,
+)
 from apps.online_booking.schemas.settings import SettingsIn
 
 router = Router(tags=["online_booking"])
@@ -100,3 +107,8 @@ async def public_book(request, data: PublicBookIn):
 @bind(router, "online_booking.public.cancel", "/online_booking/public/cancel")
 async def public_cancel(request, data: PublicCancelIn):
     return await run_operation(request, services.links.public_cancel, data)
+
+
+@bind(router, "online_booking.public.reschedule", "/online_booking/public/reschedule")
+async def public_reschedule(request, data: PublicRescheduleIn):
+    return await run_operation(request, services.links.public_reschedule, data)

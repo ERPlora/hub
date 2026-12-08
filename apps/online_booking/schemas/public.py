@@ -165,13 +165,22 @@ class PublicCancelIn(TokenIn):
     reason: _text(500) = Field("", description="Why she cancels (optional).")
 
 
+class PublicRescheduleIn(TokenIn):
+    start: dt.datetime = Field(
+        title=gettext_noop("Day and time"),
+        description="The new start: the business's wall-clock date and time (2030-03-05 10:00).",
+    )
+
+
 class PublicBookingOut(LinkOwnerOut):
     number: str
     status: Status = Field(json_schema_extra=OF_STATUS)
     start: dt.datetime
     end: dt.datetime
     timezone: str
+    service_ids: list[UUID] = Field(description="Its services, in order: to offer the free times for the same ones.")
     service_names: str
+    staff_id: UUID | None = Field(description="Its professional; empty when nobody is assigned.")
     staff_name: str
     can_cancel: bool = Field(description="She may still cancel it from the link.")
     cancel_until: dt.datetime | None = Field(

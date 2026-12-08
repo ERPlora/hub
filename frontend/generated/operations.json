@@ -1567,6 +1567,10 @@
     "method": "post",
     "path": "/api/online_booking/public/cancel"
   },
+  "online_booking.public.reschedule": {
+    "method": "post",
+    "path": "/api/online_booking/public/reschedule"
+  },
   "online_order.delivery_zone.create": {
     "method": "post",
     "path": "/api/online_order/delivery_zones"
