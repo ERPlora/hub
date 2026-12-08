@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { ask } from './assistant-panel';
 import { api } from './hub-api';
-import { deleteQuotes } from './invoice-helpers';
+import { deleteQuotes, pickInMenu } from './invoice-helpers';
 import { closePanel, quoteSheet as sheet, TOOL } from './invoice-sheet-proposals';
 import { login } from './login';
 import { asks, call, playedTurn, says } from './played-turn';
@@ -53,8 +53,7 @@ function painted(page: Page): Promise<string[]> {
 
 /** «Move up» in the menu of the row «Upkeep», the third of the quote as it opens. */
 async function raiseUpkeep(page: Page): Promise<void> {
-  await sheet(page).locator('[data-testid=sheet-row-3-more]').click();
-  await page.locator('[data-testid=sheet-row-3-menu-up]').last().click();
+  await pickInMenu(page, sheet(page).locator('[data-testid=sheet-row-3-more]'), 'sheet-row-3-menu', 'up');
 }
 
 /** «Save», once the server has answered and the sheet is still. */
