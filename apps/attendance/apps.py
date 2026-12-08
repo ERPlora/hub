@@ -39,6 +39,8 @@ class AttendanceConfig(LiveAppConfig):
     verticals = ["hair_salon", "restaurant"]
     # A working day belongs to a staff record (staff.Member).
     requires = ["staff"]
+    # The CSV of the records is the one Attendance writes (base.list.export).
+    list_exports = {"attendance.record.list": {"csv": "attendance.record.export"}}
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms): «mi salida» or «mi entrada»
     # is clocking (attendance.record.clock_*). Only after «mi»: «la salida de» or «su entrada» also says the drawer's

@@ -113,7 +113,7 @@ def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
         if asked is None:
             return _Ready(_tenant(ctx), {}, [], _no_longer_read(), before=before)
     ready = _read(ctx, report, asked)
-    told = "; ".join(_told_of(ctx, sources.narrowed(item, report.sources)) for item in asked)
+    told = "; ".join(_told_of(ctx, sources.narrowed(item, report.sources), report.sources) for item in asked)
     return dataclasses.replace(ready, told=told, before=before, sources=tuple(asked))
 
 
@@ -126,8 +126,9 @@ def _asked(data: BlockRunIn, ready: _Ready, code: str) -> dict | None:
     return {"request": title, "sources": [item.model_dump() for item in ready.sources], "code": code}
 
 
-def _told_of(ctx: OperationContext, asked: SourceIn) -> str:
-    return f'"{asked.key}" with {json.dumps(asked.params, ensure_ascii=False)}: {assistant.source_text(ctx, sources.SOURCES[asked.key])}'
+def _told_of(ctx: OperationContext, asked: SourceIn, starting: list[dict]) -> str:
+    source = sources.source_of(asked.key, starting)
+    return f'"{asked.key}" with {json.dumps(asked.params, ensure_ascii=False)}: {assistant.source_text(ctx, source)}'
 
 
 def _written(ctx: OperationContext, data: BlockRunIn, ready: _Ready) -> tuple[str, dict]:
@@ -179,7 +180,7 @@ def _read(ctx: OperationContext, report: Report, asked: list[SourceIn]) -> _Read
         "currency": platform.business_currency(ctx.scope),
     }
     try:
-        data = [sources.read(ctx, sources.narrowed(item, report.sources), (start, end)) for item in asked]
+        data = [sources.read(ctx, sources.narrowed(item, report.sources), (start, end), report.sources) for item in asked]
     except sources.SourceRefused as refused:
         return _Ready(_tenant(ctx), params, [], refused)
     return _Ready(_tenant(ctx), params, data)

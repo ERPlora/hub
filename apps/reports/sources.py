@@ -1,9 +1,11 @@
-"""The data a block reads. Each source is the list of an app, called by its name with the context of whoever asks
-(``base.operations.call``): its permission, the app being on and the columns that person may see apply as on its
-screen. Reports requires no app and never touches another app's models.
+"""The data a block reads. Each source is the list of an app, read whole by its name with the context of whoever asks
+(``base.list_reading``): its permission, the app being on and the columns that person may see apply as on its screen.
+Reports requires no app and never touches another app's models. Its own sources (``SOURCES``) are those the assistant
+offers in a new notebook; any other list is a source by the name of its read, with the name and the days the list it
+was opened from gave it.
 
-A source is read whole, page after page in the order its rows were created, so a row that arrives meanwhile goes at
-the end instead of shifting the pages. It goes to the isolated function as a CSV: the amounts in units of their
+One of its own sources is read in the order its rows were created, so a row that arrives meanwhile goes at the end
+instead of shifting the pages. It goes to the isolated function as a CSV: the amounts in units of their
 currency (never cents) and the moments on the business's clock, without a zone, so a block groups by the business's
 day and hour. Too much data is refused before the calculation, never calculated on half of it."""
 
@@ -11,10 +13,10 @@ import csv
 import datetime as dt
 import io
 import json
-import typing
 from dataclasses import dataclass
 from decimal import Decimal
 
+from django.apps import apps as installed
 from django.utils import timezone
 from django.utils.functional import Promise
 from django.utils.text import capfirst
@@ -25,14 +27,12 @@ from live.errors import AppInactive, PermissionDenied
 from live.operations import UnknownOperation, registry
 from pydantic import BaseModel
 
+from base import list_reading
 from base import operations as platform
 from base.apps_on import active_apps
 from base.business import business_zone, currency_decimals
 from base.entitlement import EntitlementBlocked
-from base.exports import visible_columns
 
-#: Rows a list gives at most per call.
-PAGE = 100
 #: Rows a source may have at most; its first page's ``total`` says it before anything else is read.
 MAX_ROWS = 50_000
 #: Bytes a source may weigh at most in the call to the function, which takes 6 MB in all.
@@ -49,10 +49,10 @@ UNAVAILABLE = _("%(source)s are not available: their app is off.")
 class Source:
     key: str
     operation: str
-    #: What a sentence calls it, with its article: «the sales».
-    label: Promise
+    #: What a sentence calls it, with its article: «the sales»; a list's own name for any other list.
+    label: Promise | str
     #: What a chip or a picker calls it: «Sales».
-    name: Promise
+    name: Promise | str
     #: The order its pages are read in: creation, oldest first.
     order: dict
     #: The filters of its list that the report's period sets: its first and last day.
@@ -126,30 +126,59 @@ class SourceData:
     size: int
 
 
+def source_key(key: str) -> str | None:
+    """The key a source is kept by: one of Reports' own, also by the name of its list; any other list, by the name of
+    its read; ``None`` for what is no list."""
+    if key in SOURCES:
+        return key
+    own = next((source.key for source in SOURCES.values() if source.operation == key), None)
+    if own is not None:
+        return own
+    return key if list_reading.list_operation(key) is not None else None
+
+
+def source_of(key: str, starting: list[dict] = ()) -> Source:
+    """The source ``key`` (a ``source_key``) names: one of Reports' own, or a list with the name and the days that the
+    data a notebook was opened with (``Report.sources``) gave it, else its app's name and no days."""
+    if key in SOURCES:
+        return SOURCES[key]
+    item = next((item for item in starting if item.get("key") == key), {})
+    name = item.get("name") or installed.get_app_config(key.split(".", 1)[0]).verbose_name
+    dates = item.get("dates")
+    return Source(key, key, name, name, {}, tuple(dates) if dates else None)
+
+
 def available(ctx: OperationContext) -> list[Source]:
-    """The sources ``ctx``'s person may use: their app on in the business and their list theirs to read."""
+    """Reports' own sources that ``ctx``'s person may use: their app on in the business and their list theirs to read."""
     on = active_apps(ctx.scope)
-    return [
-        source
-        for source in SOURCES.values()
-        if source.app in on and source.operation in registry and ctx.has(registry[source.operation].permission)
-    ]
+    return [source for source in SOURCES.values() if _readable(ctx, source, on)]
+
+
+def offered(ctx: OperationContext, starting: list[dict]) -> list[Source]:
+    """The sources ``ctx``'s person may use in a notebook opened with ``starting``: Reports' own and the other lists it
+    was opened with, those too only when they may read them."""
+    on = active_apps(ctx.scope)
+    others = [source_of(item["key"], starting) for item in starting if item["key"] not in SOURCES]
+    return available(ctx) + [source for source in others if _readable(ctx, source, on)]
+
+
+def _readable(ctx: OperationContext, source: Source, on) -> bool:
+    return source.app in on and source.operation in registry and ctx.has(registry[source.operation].permission)
 
 
 def row_schema(source: Source) -> type[BaseModel]:
     """The schema of one row of ``source``'s list."""
-    return typing.get_args(registry[source.operation].output.model_fields["rows"].annotation)[0]
+    return list_reading.row_schema(registry[source.operation])
 
 
 def columns(ctx: OperationContext, source: Source) -> list[str]:
     """The columns of ``source`` that ``ctx``'s person sees, in the order of its list."""
-    return visible_columns(ctx, row_schema(source))
+    return list_reading.columns(ctx, registry[source.operation])
 
 
 def money_columns(source: Source) -> frozenset[str]:
     """The columns of ``source`` that hold an amount, in minor units in its list."""
-    properties = row_schema(source).model_json_schema()["properties"]
-    return frozenset(name for name, prop in properties.items() if prop.get("money") is True)
+    return list_reading.money_columns(registry[source.operation])
 
 
 def filters(source: Source, params: dict, period: tuple[dt.date | None, dt.date | None]) -> dict:
@@ -166,7 +195,7 @@ def filters(source: Source, params: dict, period: tuple[dt.date | None, dt.date 
 def narrowed(asked, starting: list[dict]):
     """``asked`` (a ``SourceIn``) with the filters of the data its notebook was opened with (``Report.sources``) over
     its own wherever they find its rows: the notebook is about the rows its list showed."""
-    found = {asked.key, *SOURCES[asked.key].rows_of}
+    found = {asked.key, *source_of(asked.key).rows_of}
     params = dict(asked.params)
     for item in starting:
         if item["key"] in found:
@@ -174,31 +203,25 @@ def narrowed(asked, starting: list[dict]):
     return asked.model_copy(update={"params": params})
 
 
-def read(ctx: OperationContext, asked, period: tuple[dt.date | None, dt.date | None]) -> SourceData:
+def read(
+    ctx: OperationContext, asked, period: tuple[dt.date | None, dt.date | None], starting: list[dict] = ()
+) -> SourceData:
     """The whole of the source ``asked`` names (a ``SourceIn``) for ``ctx``'s person, filtered by its params and by
-    ``period``, as a CSV; ``SourceRefused`` when it cannot be read or is too large."""
-    source = SOURCES[asked.key]
+    ``period``, as a CSV; ``SourceRefused`` when it cannot be read or is too large. ``starting``: the data the
+    notebook was opened with, which names a list that is not one of Reports' own sources and gives its days."""
+    source = source_of(asked.key, starting)
     sheet = _Sheet(ctx, source)
-    wanted = filters(source, asked.params, period)
-    offset = 0
-    while True:
-        page = _page(ctx, source, {**wanted, "limit": PAGE, "offset": offset})
-        if page.total > MAX_ROWS:
-            raise _too_large(source)
-        sheet.add(page.rows)
-        offset += PAGE
-        if len(page.rows) < PAGE or offset >= page.total:
-            return sheet.data()
-
-
-def _page(ctx: OperationContext, source: Source, data: dict):
     try:
-        return platform.call(ctx, source.operation, data)
+        for rows in list_reading.pages(ctx, source.operation, filters(source, asked.params, period), most=MAX_ROWS):
+            sheet.add(rows)
+    except list_reading.TooManyRows:
+        raise _too_large(source) from None
     except PermissionDenied:
         raise SourceRefused("source_forbidden", gettext(FORBIDDEN) % {"source": gettext(source.label)}) from None
     except (AppInactive, EntitlementBlocked, UnknownOperation):
         message = capfirst(gettext(UNAVAILABLE) % {"source": gettext(source.label)})
         raise SourceRefused("source_unavailable", message) from None
+    return sheet.data()
 
 
 def _too_large(source: Source) -> SourceRefused:
@@ -214,28 +237,17 @@ class _Sheet:
         self.money = money_columns(source) & set(self.columns)
         self.zone = business_zone()
         self.decimals = currency_decimals(platform.business_currency(ctx.scope))
-        self.seen: set = set()
         self.parts: list[str] = []
         self.rows = 0
         self.size = 2  # the quotes around the content
         self._write([self.columns])
 
     def add(self, rows: list) -> None:
-        fresh = [row for row in rows if self._first_time(row)]
-        self._write([self._cells(row) for row in fresh])
-        self.rows += len(fresh)
+        self._write([self._cells(row) for row in rows])
+        self.rows += len(rows)
 
     def data(self) -> SourceData:
         return SourceData(key=self.source.key, rows=self.rows, content="".join(self.parts), size=self.size)
-
-    def _first_time(self, row) -> bool:
-        key = getattr(row, "id", None)
-        if key is None:
-            return True
-        if key in self.seen:
-            return False
-        self.seen.add(key)
-        return True
 
     def _write(self, lines: list[list[str]]) -> None:
         buffer = io.StringIO()

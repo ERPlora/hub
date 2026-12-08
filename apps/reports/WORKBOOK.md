@@ -474,7 +474,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `pinned` (puesto en Inicio) y el último resultado: `status` (`done`, `empty`, `failed`), `outputs`, `stdout`,
   `error_code`, `error_message`, `traceback`, `duration_ms`, `corrected`, `calculated_at` y `calculated_by`.
 - Claves UUIDv7. Las personas son `base.HubUser`. Ninguna clave ajena a otra app: una fuente es una clave de
-  `apps/reports/sources.py`, que dice la operación de lista de su app.
+  `apps/reports/sources.py`, que dice la operación de lista de su app, o el nombre de la operación de cualquier otra
+  lista (`expense.expense.list`). Los datos de partida de un cuaderno (`Report.sources`) guardan además, de una lista
+  que no es de las seis, el nombre (`name`) y los dos filtros de sus días (`dates`) que le dio su tabla.
 
 ### Reglas que no se rompen
 
@@ -517,10 +519,14 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **Los datos entran solo por las consultas de lista de las apps**, llamadas por su nombre con el contexto de quien pide
   o abre (`base.operations.call`): su permiso y sus datos ocultos según el rol se aplican solos, y las columnas que la
   persona no ve no salen (`base.exports.visible_columns`). Sin `requires`: una fuente de una app apagada no se ofrece
-  ni se lee. Las seis fuentes son las de Ventas (las ventas y sus líneas, `sale.sale_line.list`), Productos, Clientes,
-  Facturas y Caja (sus sesiones), leídas de 100 en 100 en orden de creación hasta el conjunto entero. Las líneas de las
-  ventas son las que contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo
-  dice de esa fuente.
+  ni se lee. Las seis fuentes propias son las de Ventas (las ventas y sus líneas, `sale.sale_line.list`), Productos,
+  Clientes, Facturas y Caja (sus sesiones), leídas de 100 en 100 en orden de creación hasta el conjunto entero, y son
+  las que el asistente ofrece por su cuenta. Cualquier otra lista que la persona pueda leer es también una fuente, por
+  el nombre de su operación, cuando un cuaderno se abre con ella («Analizar»): el asistente la ofrece en ese cuaderno
+  con el nombre que le dio su tabla, y se lee en el orden de la propia lista. La lectura de una lista entera es la de
+  `base/list_reading.py`, la misma que la descarga de una lista (BASE-F138). Las líneas de las ventas son las que
+  contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo dice de esa
+  fuente.
 - **Las horas, en el reloj del negocio y sin desfase**: con desfases de verano e invierno mezclados, pandas dejaría la
   columna como texto y el bloque no agruparía por día ni por hora. Los importes, en unidades de su moneda.
 - **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas y

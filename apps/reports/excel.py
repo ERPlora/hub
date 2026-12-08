@@ -7,7 +7,6 @@ import base64
 import datetime as dt
 import io
 import json
-import re
 from typing import Any
 
 import xlsxwriter
@@ -15,13 +14,10 @@ from django.utils import translation
 from django.utils.translation import pgettext_lazy
 
 from apps.reports import exporting
-from base.business import currency_decimals, currency_symbol
+from base.list_files import money_format, sheet_name
 
 CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 SUMMARY = pgettext_lazy("reports export", "Summary")
-#: What Excel refuses in a sheet's name, and how long one can be.
-REFUSED = re.compile(r"[\[\]:*?/\\]+")
-SHEET_LENGTH = 31
 #: Excel's own formats for a day and a moment: it writes them as its reader's computer does.
 DAY_FORMAT, MOMENT_FORMAT = 14, 22
 #: What a block puts on a sheet of its own.
@@ -89,9 +85,7 @@ class _Writer:
         """An amount with the decimals and the symbol of the business's currency; a percentage (21 is 21 %) and a
         number, with two decimals when they have some."""
         if figure["format"] == "currency":
-            decimals = currency_decimals(self.seen.currency)
-            symbol = currency_symbol(self.seen.currency, self.seen.language)
-            return f'#,##0{"." + "0" * decimals if decimals else ""} "{symbol}"'
+            return money_format(self.seen.currency, self.seen.language)
         whole = float(figure["value"]).is_integer()
         if figure["format"] == "percent":
             return "0%" if whole else "0.00%"
@@ -101,7 +95,7 @@ class _Writer:
         pieces = [output for output in exporting.outputs(block) if output["type"] in SHEETED]
         for at, piece in enumerate(pieces, start=1):
             label = f"{number}.{at}" if len(pieces) > 1 else str(number)
-            sheet = self.book.add_worksheet(_sheet_name(f"{label} {block['request']}"))
+            sheet = self.book.add_worksheet(sheet_name(f"{label} {block['request']}"))
             if piece["type"] == "image":
                 sheet.insert_image(0, 0, "image.png", {"image_data": io.BytesIO(base64.b64decode(piece["data"]))})
             else:
@@ -142,9 +136,3 @@ class _Writer:
         if number_format not in self.formats:
             self.formats[number_format] = self.book.add_format({"num_format": number_format})
         return self.formats[number_format]
-
-
-def _sheet_name(text: str) -> str:
-    """``text`` as Excel takes a sheet's name: a dash for what it refuses, 31 characters at most, and no apostrophe or
-    space at its ends."""
-    return REFUSED.sub("-", text)[:SHEET_LENGTH].strip("' ")
