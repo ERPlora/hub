@@ -6,7 +6,7 @@
 // is connected, for whoever configures), month spent, number erased; every state of the screen.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage, applySurface } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -104,6 +104,21 @@ describe('InboxPage: the live list', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('hands its table the query of the list with its filters, its search and its order, never its page', async () => {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    s.table().vm.$emit('filtersChange', { status: 'pending', assigned: 'me', unread: 'true' });
+    s.table().vm.$emit('update:search', '600 111');
+    s.table().vm.$emit('sortChange', { sort: 'status', dir: 'asc' });
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: LIST,
+      params: { status: 'pending', assigned: 'me', unread: true, search: '600 111', sort: 'status', dir: 'asc' },
+    });
+    const contact = s.prop<{ key: string; exportKey?: string }[]>('columns').find((c) => c.key === 'contact');
+    expect(contact?.exportKey).toBe('display_name');
   });
 
   it('while the list loads, the table says it is loading, never «0 conversations»', async () => {

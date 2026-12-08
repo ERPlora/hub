@@ -3,7 +3,7 @@
 // its notebook; Rename, Duplicate and Delete are its actions for whoever manages; «+» starts a new report.
 import { DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -96,6 +96,15 @@ describe('ReportsPage', () => {
     m.table().vm.$emit('sortChange', { sort: 'title', dir: 'asc' });
     await flush();
     expect(m.params('reports.report.list')).toEqual([{ ...FIRST, sort: 'title' }]);
+  });
+
+  it('hands its table the query of the list, searched and sorted, never its page: what a download reads whole', async () => {
+    const m = await withRow();
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: 'reports.report.list', params: { sort: '-updated_at' } });
+    m.table().vm.$emit('update:search', ' november ');
+    m.table().vm.$emit('sortChange', { sort: 'title', dir: 'asc' });
+    await flush();
+    expect(listQueryOf(m.wrapper)).toEqual({ operation: 'reports.report.list', params: { search: 'november', sort: 'title' } });
   });
 
   it('opens a report from its row', async () => {

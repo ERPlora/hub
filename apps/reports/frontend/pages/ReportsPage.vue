@@ -47,11 +47,12 @@ function setSort(next: { sort: string; dir: 'asc' | 'desc' }): void {
   dir.value = next.dir;
   list.goToPage(0);
 }
-const { data, status, error, refresh } = useLive('reports.report.list', () => ({
+/** What the list asks besides its window: the search and the order; a download reads it whole. */
+const listParams = computed(() => ({
   ...(text.value.trim() ? { search: text.value.trim() } : {}),
   sort: (dir.value === 'desc' ? `-${sort.value}` : sort.value) as ReportSort,
-  ...list.window.value,
 }));
+const { data, status, error, refresh } = useLive('reports.report.list', () => ({ ...listParams.value, ...list.window.value }));
 stepBackWhenEmptied(data, list.pageSize, list.goToPage);
 const sources = shallowRef<SourceInfoOut[]>([]);
 const pickerOpen = shallowRef(false);
@@ -184,6 +185,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       v-else
       v-model:search="search"
       testid="reports-list"
+      :list-query="{ operation: 'reports.report.list', params: listParams }"
       fill
       server-side
       searchable
