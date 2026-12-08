@@ -84,11 +84,11 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Menus
-<!-- from WORKBOOK.md sha256:605d0b56768e -->
+<!-- from WORKBOOK.md sha256:40acb5ec2acc -->
 Here are your menus, with their photo, their closed price, whether they are eaten in or sold to take away and whether
 they are on sale. With **+** you create one; on its row, "Edit details" changes it and "Withdraw" takes it off sale
 with its courses. Tap a menu to open its builder: there you add its courses, in each course the choices with their
-supplement, and you mark what is sold out today. At the top of the builder, a notice says whether the menu is already
+supplement, and you mark what is sold out today and what is always on the menu. At the top of the builder, a notice says whether the menu is already
 on the till or what it lacks, and with "Publish online" the menu shows on the business's menus page, which the
 customer opens from their phone without signing in.
 
@@ -111,7 +111,7 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:e7f41035438e -->
+<!-- from WORKBOOK.md sha256:3e91b0977279 -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
@@ -129,7 +129,9 @@ down", "Edit details" and "Withdraw". Inside, "Choices": a row per product with 
 sign ("+€2.00" in Spain, "+zł 2.00" in Poland), a "Sold out" mark if it is not available today, "Sold out in Inventory" if its product is sold out
 for the whole business and, if the product can no longer be sold, "Deactivated in Inventory", "No
 longer in the catalogue", "Not sold by units in Inventory" or, in a menu "to take away", "No VAT
-category to take away"; per row, the handle, move up, move down, "Sold out / Available", edit and
+category to take away", and "Always on the menu", with a pin in front, if it is one that does not change from one day
+to the next (COMBO-F19); with the right to manage, after its marks, the "Always on the menu" pin, which puts it and
+takes it off; per row, the handle, move up, move down, "Sold out / Available", edit and
 remove. Below, the search box "Search a product…" (each product with its SKU and its price), "Supplement
 (<currency>)", "Add choice" and "Add several"
 (window with a search box and checkboxes, and the "Category" field with "Tick all of “{category}”
@@ -168,7 +170,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05); a price rewritten by itself in the business's currency is no change.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:2633ba6ded67 -->
+<!-- from WORKBOOK.md sha256:1944cc35f3b1 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -189,6 +191,7 @@ With the window as it opened, Back closes it without asking (BASE-F05); a price 
 | COMBO-F15 | Recover the menus, their courses and their choices from a separate copy | done |
 | COMBO-F16 | Publish a menu online | done |
 | COMBO-F17 | See the published menus from a phone, without a session | done |
+| COMBO-F19 | Mark a choice as always on the menu | done |
 
 ### COMBO-F01 Look up and search the menus
 <!-- from WORKBOOK.md sha256:539f57014097 -->
@@ -666,6 +669,27 @@ shows: the kitchen name, the VAT category, how it is billed, the choices sold ou
 published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
 
+### COMBO-F19 Mark a choice as always on the menu
+<!-- from WORKBOOK.md sha256:ec98010e90dd -->
+Status: done
+Actor: owner, administrator, manager, assistant
+Screen: Menu builder
+Steps:
+1. On the row of the choice that does not change from one day to the next (the beef steak, the salad), tap the
+   "Always on the menu" pin, after its name (or say "the beef steak is always on the menu of the day").
+2. The row is marked "Always on the menu" and the pin fills in; the mark stays after a reload and shows at once on the
+   other devices.
+3. To take it off, tap the pin again (or say "the steak is no longer always on the menu of the day").
+In: the choice.
+Out: the choice changed (notifies: choice changed).
+If it fails: the refusal shows inside its course, as for any choice; if it was removed meanwhile, from another device,
+the row disappears. The mark does not change what the till offers nor the menus page: a choice "Always on the menu"
+sells out (COMBO-F12) and is removed like any other. It does not travel when the business is exported nor come back
+when a choice is recovered from a separate copy (COMBO-F15): it is put again with its pin. Without the right to manage
+the mark is seen, but not the pin, and the assistant does not offer it. Through the assistant, a choice said by its
+product that fits several or none draws no card, as when changing it (COMBO-F06).
+Involved: COMBO-F06, COMBO-F12
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f76a259809f -->
 
@@ -703,13 +727,13 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:44336d97f159 -->
+<!-- from WORKBOOK.md sha256:e778a1269f7a -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The menus, with search, filters and order, in pages of up to 100 (live) | view | F01 | `combo.combo.list` |
-| A menu with its courses and its choices, whether it is on the till and why not, and the address of the menus page (live) | view | F05, F06, F12, F13, F16 | `combo.combo.get` |
-| A choice of a menu, by its id: only to name the dish on the assistant's card (SALE-F20, BASE-F97) | view | F06 | `combo.option.get` |
+| A menu with its courses and its choices, whether it is on the till and why not, and the address of the menus page (live) | view | F05, F06, F12, F13, F16, F19 | `combo.combo.get` |
+| A choice of a menu, by its id: only to name the dish on the assistant's card (SALE-F20, BASE-F97) | view | F06, F19 | `combo.option.get` |
 | A course of a menu with its choices, by its id or by its name within the menu: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
 | What a new choice names, before the assistant's card that adds it: the course, with its menu, and the Inventory product; if one does not exist or fits several, no card comes up (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.check` |
 | The same with several choices at once: the course and each product, before the card that adds them (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.bulk_check` |
@@ -719,7 +743,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | The menus page: the business's name and logo and the published menus the till offers, with their courses and their available choices; with no menu published, 404 as a page that does not exist. It is no tool of the assistant and has no route in the API: the page asks for it, through the public door | anyone, without a session | F17 | `combo.public.menu` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:c9a5af588987 -->
+<!-- from WORKBOOK.md sha256:6bf308546ffc -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -735,7 +759,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Orders the courses of a menu, all at once | manage | F05 | `combo.group.reorder` |
 | Adds a choice (at the end) | manage | F06, F13, F15 | `combo.option.create` |
 | Adds several choices at once | manage | F06 | `combo.option.bulk_create` |
-| Changes a choice: product, supplement or available (only what is sent) | manage | F06, F12 | `combo.option.update` |
+| Changes a choice: product, supplement, available or always on the menu (only what is sent) | manage | F06, F12, F19 | `combo.option.update` |
 | Removes a choice | manage | F06 | `combo.option.delete` |
 | Orders the choices of a course, all at once | manage | F06 | `combo.option.reorder` |
 | Removes the choices of a deleted product | the platform only | F13 | `combo.option.drop_product` |
@@ -743,7 +767,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Uploads a menu's own photo | manage | F14 | `combo.combo.upload_image` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:00d1e17973cc -->
+<!-- from WORKBOOK.md sha256:314f11b75b54 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -752,7 +776,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Menu withdrawn | Withdrawing | `id`, `name` | `combo.combo.deleted` |
 | Course new, changed or withdrawn | Creating (or recovering it from a separate copy), saving with changes or withdrawing a course | `id`, `combo_id` | `combo.group.created`, `.updated`, `.deleted` |
 | Courses reordered | Changing the order | `combo_id` | `combo.group.reordered` |
-| Choice new, changed or removed | Adding (one or several, or recovering it from a separate copy), saving with changes, marking sold out or removing; removing because the product was deleted carries `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
+| Choice new, changed or removed | Adding (one or several, or recovering it from a separate copy), saving with changes, marking sold out, marking always on the menu or removing; removing because the product was deleted carries `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
 | Choices reordered | Changing the order | `group_id`, `combo_id` | `combo.option.reordered` |
 
 ### What it reacts to
