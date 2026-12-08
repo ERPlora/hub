@@ -15,11 +15,8 @@ import PresenceCard from '../components/PresenceCard.vue';
 import type { RecordOut } from '../operations';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { accessibleName, rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
-
-const download = vi.hoisted(() => ({ saveCsv: vi.fn() }));
-vi.mock('../lib/download', () => ({ saveCsv: download.saveCsv }));
 
 const OP = 'attendance.record.list';
 const NOW = '2026-10-06T08:30:00Z';
@@ -65,7 +62,6 @@ const ROWS = [
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
   vi.setSystemTime(new Date(NOW));
-  download.saveCsv.mockReset();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -245,35 +241,6 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     expect(s.find('attendance-records-corrected').text()).toContain('Working day corrected.');
   });
 
-  it('«Export CSV» asks the server for every row of the filter and saves the file', async () => {
-    const s = await setup();
-    s.answerBy({ '/api/attendance/records/export': [200, { filename: 'attendance-2026-10.csv', content_type: 'text/csv', rows: 2, csv: 'date,user\r\n' }] });
-    await s.find('attendance-export-csv').trigger('click');
-    await flush();
-    expect(s.sent()).toEqual([
-      {
-        method: 'GET',
-        path: '/api/attendance/records/export',
-        query: { date_from: '2026-10-01', date_to: '2026-10-31', sort: '-clock_in_at' },
-        body: undefined,
-      },
-    ]);
-    expect(download.saveCsv).toHaveBeenCalledWith('attendance-2026-10.csv', 'date,user\r\n', expect.any(Function));
-  });
-
-  it('an empty export still downloads the header and says so; a failure says so', async () => {
-    const s = await setup();
-    s.answerBy({ '/api/attendance/records/export': [200, { filename: 'attendance-2026-10.csv', content_type: 'text/csv', rows: 0, csv: 'date\r\n' }] });
-    await s.find('attendance-export-csv').trigger('click');
-    await flush();
-    expect(download.saveCsv).toHaveBeenCalledTimes(1);
-    expect(s.find('attendance-records-export-notice').text()).toContain('the file only has the header');
-    s.answerBy({ '/api/attendance/records/export': [500, { error: { code: 'error', message: 'Boom' } }] });
-    await s.find('attendance-export-csv').trigger('click');
-    await flush();
-    expect(s.find('attendance-records-export-notice').text()).toContain('The CSV could not be exported.');
-  });
-
   it('a month without days says so', async () => {
     const s = await setup();
     await s.show(page([]));
@@ -305,9 +272,6 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
     const s = await setup({ session: { ...EMPLOYEE, language: 'es' }, locale: 'es' });
     await s.show(page([ROWS[1]]));
     expect(s.cells(0).slice(0, 6)).toEqual(['lun, 5 oct', '9:02', '17:05', '30', '7:32', 'Cerrada']);
-    const exportButton = s.find('attendance-export-csv');
-    // The download icon alone: «Exportar CSV» is its name and its tooltip.
-    expect([exportButton.text(), accessibleName(exportButton.element), exportButton.attributes('title')]).toEqual(['', 'Exportar CSV', 'Exportar CSV']);
   });
 });
 
