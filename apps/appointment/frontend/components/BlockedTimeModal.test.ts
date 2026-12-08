@@ -30,14 +30,14 @@ async function setup(props: Record<string, unknown>, locale: 'en' | 'es' = 'en')
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   await m.wrapper.setProps({ open: true });
   await settle();
-  const field = <T>(kind: typeof DateField | typeof TimeField, testid: string) =>
-    m.wrapper.findAllComponents(kind as never).find((c) => (c as { props: (k: string) => unknown }).props('testid') === testid) as T;
-  const pick = async (kind: typeof DateField | typeof TimeField, testid: string, value: string) => {
-    field<{ vm: { $emit: (e: string, v: string) => void } }>(kind, testid).vm.$emit('update:modelValue', value);
+  /** Chooses `value` in the day or time field `testid`, as its calendar or clock would. */
+  const pick = async (testid: string, value: string) => {
+    const fields = [...m.wrapper.findAllComponents(DateField), ...m.wrapper.findAllComponents(TimeField)];
+    fields.find((field) => (field.props() as { testid?: string }).testid === testid)?.vm.$emit('update:modelValue', value);
     await settle();
   };
   const sentBodies = () => m.sent().filter((call) => call.path.startsWith('/api/appointment/blocked_times'));
-  return { ...m, field, pick, sentBodies };
+  return { ...m, pick, sentBodies };
 }
 
 describe('BlockedTimeModal: a new block', () => {
@@ -72,8 +72,8 @@ describe('BlockedTimeModal: a new block', () => {
     const s = await setup({ preset: { day: '2026-12-09' } });
     expect(s.wrapper.getComponent(FormModal).props('submitDisabled')).toBe(true);
     expect(s.wrapper.getComponent(FormModal).props('submitHint')).toBe('Choose when it starts and ends.');
-    await s.pick(TimeField, 'appointment-block-start', '09:00');
-    await s.pick(TimeField, 'appointment-block-end', '09:30');
+    await s.pick('appointment-block-start', '09:00');
+    await s.pick('appointment-block-end', '09:30');
     expect(s.wrapper.getComponent(FormModal).props('submitDisabled')).toBe(false);
     s.answer(200, LUNCH);
     await click(s.inDoc('appointment-block-submit'));
@@ -84,7 +84,7 @@ describe('BlockedTimeModal: a new block', () => {
     const s = await setup({ preset: PRESET });
     await ionChecked(s.inDoc('appointment-block-all-day'), true);
     expect(s.inDoc('appointment-block-start')).toBeNull();
-    await s.pick(DateField, 'appointment-block-last-day', '2026-12-10');
+    await s.pick('appointment-block-last-day', '2026-12-10');
     s.answer(200, LUNCH);
     await click(s.inDoc('appointment-block-submit'));
     expect(s.sentBodies()[0].body).toMatchObject({ start: '2026-12-09T00:00', end: '2026-12-10T00:00', all_day: true });
@@ -94,7 +94,7 @@ describe('BlockedTimeModal: a new block', () => {
     const s = await setup({ preset: PRESET });
     await ionValue(s.inDoc('appointment-block-repeats'), 'weekly');
     expect(s.wrapper.getComponent(FormModal).props('submitHint')).toBe('Choose the last day it repeats.');
-    await s.pick(DateField, 'appointment-block-until', '2027-01-27');
+    await s.pick('appointment-block-until', '2027-01-27');
     s.answer(200, REPEATED);
     await click(s.inDoc('appointment-block-submit'));
     expect(s.sentBodies()[0].body).toMatchObject({ repeat: { frequency: 'weekly', until: '2027-01-27' } });
@@ -116,7 +116,7 @@ describe('BlockedTimeModal: a block that is there', () => {
     const s = await setup({ block: LUNCH });
     expect(s.wrapper.getComponent(FormModal).props('title')).toBe('Blocked time');
     expect(s.inDoc('appointment-block-repeats')).toBeNull();
-    await s.pick(TimeField, 'appointment-block-end', '15:30');
+    await s.pick('appointment-block-end', '15:30');
     s.answer(200, LUNCH);
     await click(s.inDoc('appointment-block-submit'));
     expect(s.sentBodies()[0]).toMatchObject({
@@ -128,7 +128,7 @@ describe('BlockedTimeModal: a block that is there', () => {
 
   it('a repeating one asks first: «This one only» changes that date alone', async () => {
     const s = await setup({ block: REPEATED });
-    await s.pick(TimeField, 'appointment-block-end', '15:30');
+    await s.pick('appointment-block-end', '15:30');
     await click(s.inDoc('appointment-block-submit'));
     expect(s.sentBodies()).toEqual([]);
     s.answer(200, REPEATED);
@@ -155,7 +155,7 @@ describe('BlockedTimeModal: a block that is there', () => {
 
   it('a change of its repetition applies from that date on without asking', async () => {
     const s = await setup({ block: REPEATED });
-    await s.pick(DateField, 'appointment-block-until', '2027-01-15');
+    await s.pick('appointment-block-until', '2027-01-15');
     s.answer(200, REPEATED);
     await click(s.inDoc('appointment-block-submit'));
     expect(s.sentBodies()[0].body).toMatchObject({ scope: 'following', repeat: { frequency: 'daily', until: '2027-01-15' } });

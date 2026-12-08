@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { BlockedTimeOut } from '../operations/blocked_times';
-import { blockKinds, changeInput, createInput, draftOf, newDraft, repeatChanged } from './blocks';
+import { blockKinds, changeInput, createInput, draftOf, newDraft, repeatChanged, withTitle } from './blocks';
 
 const LUNCH: BlockedTimeOut = {
   id: 'b1',
@@ -56,7 +56,7 @@ describe('newDraft', () => {
 describe('createInput', () => {
   it('sends the wall-clock times of the day, once, for one professional', () => {
     const draft = { ...newDraft({ day: '2026-12-09', time: '14:00', staffId: 's1', staffName: 'Ana' }), title: ' Lunch ', blockType: 'lunch' as const };
-    expect(createInput(draft, 'Break')).toEqual({
+    expect(createInput(draft)).toEqual({
       title: 'Lunch',
       block_type: 'lunch',
       start: '2026-12-09T14:00',
@@ -67,10 +67,9 @@ describe('createInput', () => {
     });
   });
 
-  it('names an untitled block by its type, and a whole day goes from its day to its last day', () => {
+  it('a whole day goes from its day to its last day', () => {
     const draft = { ...newDraft({ day: '2026-12-09' }), allDay: true, lastDay: '2026-12-10' };
-    expect(createInput(draft, 'Break')).toMatchObject({
-      title: 'Break',
+    expect(createInput(draft)).toMatchObject({
       start: '2026-12-09T00:00',
       end: '2026-12-10T00:00',
       all_day: true,
@@ -80,7 +79,14 @@ describe('createInput', () => {
 
   it('repeats until the day chosen', () => {
     const draft = { ...newDraft({ day: '2026-12-09', time: '14:00' }), repeats: 'weekly' as const, until: '2026-12-30' };
-    expect(createInput(draft, 'Break').repeat).toEqual({ frequency: 'weekly', until: '2026-12-30' });
+    expect(createInput(draft).repeat).toEqual({ frequency: 'weekly', until: '2026-12-30' });
+  });
+});
+
+describe('withTitle', () => {
+  it('an untitled block takes its type’s name; a title is kept without its spaces', () => {
+    expect(withTitle({ ...newDraft({ day: '2026-12-09' }), title: '  ' }, 'Break').title).toBe('Break');
+    expect(withTitle({ ...newDraft({ day: '2026-12-09' }), title: ' Lunch ' }, 'Break').title).toBe('Lunch');
   });
 });
 
@@ -109,7 +115,7 @@ describe('draftOf', () => {
 describe('changeInput', () => {
   it('sends the whole form for one date, without its repetition', () => {
     const draft = { ...draftOf(REPEATED), end: '15:30', staff: null };
-    expect(changeInput(REPEATED, draft, 'one', 'Break')).toEqual({
+    expect(changeInput(REPEATED, draft, 'one')).toEqual({
       id: 'b2',
       title: 'Lunch',
       block_type: 'lunch',
@@ -123,7 +129,7 @@ describe('changeInput', () => {
 
   it('for it and the following ones, sends the repetition too', () => {
     const draft = { ...draftOf(REPEATED), until: '2027-01-15' };
-    expect(changeInput(REPEATED, draft, 'following', 'Break')).toMatchObject({
+    expect(changeInput(REPEATED, draft, 'following')).toMatchObject({
       scope: 'following',
       repeat: { frequency: 'daily', until: '2027-01-15' },
     });

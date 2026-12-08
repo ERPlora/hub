@@ -76,11 +76,15 @@ export function draftOf(block: BlockedTimeOut): BlockDraft {
   };
 }
 
-/** The title, the type, when and for whom: what a new block and a change both send. `typeLabel` names an untitled
- *  block. */
-function common(draft: BlockDraft, typeLabel: string) {
+/** The form as it is sent: an untitled block takes its type's name (`typeLabel`). */
+export function withTitle(draft: BlockDraft, typeLabel: string): BlockDraft {
+  return { ...draft, title: draft.title.trim() || typeLabel };
+}
+
+/** The title, the type, when and for whom: what a new block and a change both send. */
+function common(draft: BlockDraft) {
   return {
-    title: draft.title.trim() || typeLabel,
+    title: draft.title.trim(),
     block_type: draft.blockType,
     start: draft.allDay ? wallInput(draft.day, '00:00') : wallInput(draft.day, draft.start),
     end: draft.allDay ? wallInput(draft.lastDay, '00:00') : wallInput(draft.day, draft.end),
@@ -91,13 +95,13 @@ function common(draft: BlockDraft, typeLabel: string) {
 
 const repeatOf = (draft: BlockDraft) => (draft.repeats ? { frequency: draft.repeats, until: draft.until } : null);
 
-export function createInput(draft: BlockDraft, typeLabel: string): BlockedTimeCreateIn {
-  return { ...common(draft, typeLabel), repeat: repeatOf(draft) };
+export function createInput(draft: BlockDraft): BlockedTimeCreateIn {
+  return { ...common(draft), repeat: repeatOf(draft) };
 }
 
 /** A change of `block`: of its date alone, or of it and the dates that follow it with their repetition. */
-export function changeInput(block: BlockedTimeOut, draft: BlockDraft, scope: BlockScope, typeLabel: string): BlockedTimeUpdateIn {
-  const change: BlockedTimeUpdateIn = { id: block.id, ...common(draft, typeLabel), scope };
+export function changeInput(block: BlockedTimeOut, draft: BlockDraft, scope: BlockScope): BlockedTimeUpdateIn {
+  const change: BlockedTimeUpdateIn = { id: block.id, ...common(draft), scope };
   if (scope === 'following') change.repeat = repeatOf(draft);
   return change;
 }

@@ -11,7 +11,18 @@ import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
-import { type BlockDraft, type BlockPreset, type BlockScope, blockKinds, changeInput, createInput, draftOf, newDraft, repeatChanged } from '../lib/blocks';
+import {
+  type BlockDraft,
+  type BlockPreset,
+  type BlockScope,
+  blockKinds,
+  changeInput,
+  createInput,
+  draftOf,
+  newDraft,
+  repeatChanged,
+  withTitle,
+} from '../lib/blocks';
 import type { BlockedTimeOut } from '../operations/blocked_times';
 import type { Frequency } from '../operations/series';
 import ScopeDialog from './ScopeDialog.vue';
@@ -42,7 +53,7 @@ const canDismiss = useUnsavedFormOnOpen('appointment-block', () => draft.value, 
 const editing = computed(() => props.block !== null);
 const repeating = computed(() => !!props.block?.series_id);
 const kinds = computed(() => blockKinds(props.block));
-const typeLabel = computed(() => t(`appointment.block.types.${draft.value.blockType}`));
+const sent = computed(() => withTitle(draft.value, t(`appointment.block.types.${draft.value.blockType}`)));
 const missingHours = computed(() => !draft.value.allDay && (!draft.value.start || !draft.value.end));
 const missingUntil = computed(() => !!draft.value.repeats && !draft.value.until);
 const hint = computed(() => {
@@ -88,13 +99,13 @@ async function attempt(run: () => Promise<unknown>, text: string): Promise<void>
 
 function change(scope: BlockScope): Promise<void> {
   const block = props.block as BlockedTimeOut;
-  return attempt(() => update.run(changeInput(block, draft.value, scope, typeLabel.value)), t('appointment.block.outcome.changed'));
+  return attempt(() => update.run(changeInput(block, sent.value, scope)), t('appointment.block.outcome.changed'));
 }
 
 function save(): void {
   const block = props.block;
   if (!block) {
-    void attempt(() => create.run(createInput(draft.value, typeLabel.value)), t('appointment.block.outcome.created'));
+    void attempt(() => create.run(createInput(sent.value)), t('appointment.block.outcome.created'));
   } else if (!repeating.value) {
     void change('one');
   } else if (repeatChanged(block, draft.value)) {
