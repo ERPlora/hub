@@ -3,7 +3,7 @@
 The harm is an interpreter that aborts on its way out, code 134 after every test has passed: ``socketserver`` prints
 what a request raises to stderr from a daemon thread, and a daemon thread caught holding stderr's lock as the
 interpreter closes is fatal. The Hub's assistant tests cut conversations on purpose: a turn the Hub stops reading, a
-voice it stops waiting for (``test_assistant_speak.py``: the Hub waits 0.2 s, the door answers in 1 s). The SaaS had
+slow door it stops waiting for (``before_the_answer``: the Hub waits less than the door takes to answer). The SaaS had
 the same harm and has the same cure (its own ``base/tests/quiet_server.py``). That every double answering in threads
 runs on it is ``tests/test_guardrails_suite.py`` (j).
 """
@@ -22,7 +22,7 @@ from base.tests.fake_gateway import FakeGateway
 
 REPO = Path(__file__).resolve().parents[2]
 STREAM = "/internal/assistant/chat/stream"
-SYNTHESIZE = "/internal/speech/synthesize"
+USAGE = "/internal/assistant/usage"
 
 
 def handlers() -> list[threading.Thread]:
@@ -76,9 +76,9 @@ def mid_request(fake: FakeGateway) -> socket.socket:
 def before_the_answer(fake: FakeGateway) -> socket.socket:
     """A client that stops waiting for a slow door and closes as ``httpx`` does: the double writes to nobody
     (``BrokenPipeError``)."""
-    fake.reply(SYNTHESIZE, content=b"mp3", content_type="audio/mpeg", delay=1.0)
-    client = ask(fake, SYNTHESIZE)
-    wait_until(lambda: fake.sent(SYNTHESIZE), "the double never had the call")  # it has it and waits to answer
+    fake.reply(USAGE, json={"used": 1}, delay=1.0)
+    client = ask(fake, USAGE)
+    wait_until(lambda: fake.sent(USAGE), "the double never had the call")  # it has it and waits to answer
     return client
 
 

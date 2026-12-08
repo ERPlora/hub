@@ -205,6 +205,7 @@ class SettingsAdmin(admin.ModelAdmin):
         "calendar_end_hour",
         "slot_interval",
         "auto_confirm_online",
+        "offer_rebooking",
         "updated_at",
         "updated_by",
     )

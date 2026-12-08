@@ -1,14 +1,9 @@
-"""The SaaS the Hub talks to: its addresses, the secret /internal shares with it and the assistant's voice."""
+"""The SaaS the Hub talks to: its addresses and the secret /internal shares with it."""
 
-import pytest
 
 from config.tests.settings_env import DEVELOPMENT_ENV, PRODUCTION_ENV
 
 
-@pytest.mark.parametrize(("env", "on"), [({}, False), ({"ASSISTANT_SERVER_VOICE": "True"}, True)])
-def test_the_server_voice_of_the_assistant_is_off_unless_the_environment_turns_it_on(load_settings, env, on):
-    """No voice provider is configured: the panel reads with the device's voice."""
-    assert load_settings(**PRODUCTION_ENV, **env)["ASSISTANT_SERVER_VOICE"] is on
 
 
 def test_the_saas_defaults_to_the_local_one_in_development(load_settings):

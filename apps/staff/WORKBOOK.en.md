@@ -304,7 +304,7 @@ at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:98ba31251444 -->
+<!-- from WORKBOOK.md sha256:1ae186ac2139 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -319,7 +319,7 @@ records; the ones that already carry it keep it. "Members" counts only **Active*
 no permissions.
 If it fails: "A role with that name already exists." (case-insensitive); "That
 role does not exist in this business.".
-Involved: none
+Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional
 <!-- from WORKBOOK.md sha256:094392549505 -->

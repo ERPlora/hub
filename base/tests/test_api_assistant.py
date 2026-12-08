@@ -43,7 +43,6 @@ def post(client, path, body, **extra):
         ("/assistant/turn", "POST", "base.assistant.turn"),
         ("/assistant/usage", "GET", "base.assistant.usage"),
         ("/assistant/report", "POST", "base.assistant.report"),
-        ("/assistant/transcribe", "POST", "base.assistant.transcribe"),
     ],
 )
 def test_each_route_is_bound_to_its_operation(path, method, operation):
@@ -161,23 +160,22 @@ def test_a_turn_too_heavy_is_refused_before_it_is_read(client, make_user):
     assert response.status_code == 413
 
 
-def test_usage_report_and_dictation_go_through_their_routes(client, make_user, gateway):
+def test_usage_and_report_go_through_their_routes(client, make_user, gateway):
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))
     gateway.reply("/internal/assistant/usage", json={"used": 1, "limit": 30, "resets_at": None, "demo": False})
     gateway.reply("/internal/assistant/report", status=202, json={"sent": True, "duplicate": False})
-    gateway.reply("/internal/speech/transcribe", json={"text": "hola", "language": "es"})
     assert client.get("/api/assistant/usage", **HOST).json()["limit"] == 30
     report = {"message_id": "m1", "reason": "harmful", "answer": "x"}
     assert post(client, "/assistant/report", report).json() == {"sent": True, "duplicate": False}
-    dictation = {"audio": "UklGRg==", "mime_type": "audio/webm"}
-    assert post(client, "/assistant/transcribe", dictation).json()["text"] == "hola"
-    assert gateway.sent("/internal/speech/transcribe")[0].body["language"] == "en"
 
 
-def test_a_dictation_over_two_megabytes_is_refused_by_the_hub(client, make_user):
+
+def test_the_hub_takes_no_dictation_and_reads_no_answer_aloud(client, make_user, gateway):
+    """The browser itself hears a dictation and the device reads an answer aloud: no route takes audio or answers speech."""
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))
-    dictation = {"audio": "A" * 2_800_001, "mime_type": "audio/webm"}
-    assert post(client, "/assistant/transcribe", dictation).status_code == 422
+    for path in ("/assistant/transcribe", "/assistant/speak"):
+        assert post(client, path, {"audio": "UklGRg==", "mime_type": "audio/webm"}).status_code == 404
+    assert gateway.requests == []
 
 
 def test_a_long_answer_can_be_reported_whole(client, make_user, gateway):

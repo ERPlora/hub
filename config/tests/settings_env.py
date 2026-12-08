@@ -6,7 +6,6 @@ from pathlib import Path
 SETTINGS_PACKAGE = "config.settings"
 BASE_DIR = Path(__file__).resolve().parents[2]
 ENV_KEYS = (
-    "ASSISTANT_SERVER_VOICE",
     "DEBUG",
     "SECRET_KEY",
     "ALLOWED_HOSTS",

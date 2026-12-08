@@ -188,21 +188,22 @@ notes, whether it is charged and its **History**: each change with its time on t
 made it ("Requested by the customer" when it was them) and what changed.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:02ddcefedc3a -->
+<!-- from WORKBOOK.md sha256:98c7d383336f -->
 Here you decide the agenda's rules for the whole business: the default length of an appointment, how far ahead
 customers can book and how many days ahead at most, whether overlapping appointments are allowed, whether the
 customer can cancel on their own and with how many hours' notice, what time the calendar starts and ends, how many
-minutes apart the slots are and whether the appointments customers book are confirmed by themselves. Change what you
+minutes apart the slots are, whether the appointments customers book are confirmed by themselves and whether,
+when an appointment is charged, the till offers to book the next one. Change what you
 need and tap **Save**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a529086f739e -->
+<!-- from WORKBOOK.md sha256:7fe69ae5f957 -->
 **Settings** tab (only for whoever can change them): "Default duration (minutes)", "Minimum booking notice
 (minutes)" (only for the bookings made by the customer), "Book at most this far ahead (days; 0 = no
 limit)", "Allow overlapping appointments (the front desk is warned first)",
 "Let customers cancel their appointment", "Minimum cancellation notice (hours)", "Calendar starts at
-(hour)", "Calendar ends at (hour)", "Slot interval (minutes)" and "Confirm bookings made by the customer
-automatically"; **Save** button.
+(hour)", "Calendar ends at (hour)", "Slot interval (minutes)", "Confirm bookings made by the customer
+automatically" and "Offer to book the next appointment when charging one"; **Save** button.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:95e831c0d7a7 -->
@@ -273,12 +274,13 @@ for those of any professional, just as the customer books with whoever she likes
 they do not do (APPOINTMENT-F01 and F04).
 
 ### APPOINTMENT-F01 Book an appointment from the agenda
-<!-- from WORKBOOK.md sha256:668d280ddb2e -->
+<!-- from WORKBOOK.md sha256:94a388b3f7f5 -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Agenda
 Steps:
-1. Tap **Add appointment**, or in "By professional" tap a free slot (it fills in professional and time).
+1. Tap **Add appointment**, or in "By professional" tap a free slot (it fills in professional and time). It
+   also arrives already filled in from the till, when an appointment is charged whole.
 2. Pick the customer (searched by name, phone or email, and by phone or email only by whoever sees the customers'
    contact details; if they are not there, **+ New customer** creates them with name and phone), one or more services and the professional. With services picked, only the
    professionals who are **Active and Bookable and perform all of them** show; if a service has nobody
@@ -293,7 +295,8 @@ Steps:
    the professional.
 In: the customer's card (Customers), the services with their price and duration (Services), the
 professional and who does what (Staff and Services), the business's opening hours (Schedules) and the
-professional's shift and time off (Staff).
+professional's shift and time off (Staff); when arriving from the till after charging an appointment
+(APPOINTMENT-F17), that appointment (`appointment.appointment.get`).
 Out: the appointment with the customer's name, phone and email and each service's name, price and
 duration **frozen** (changing the catalogue later does not change the appointment), its "Booked" line in
 the history and the appointment-created event (`appointment.appointment.created`), the same for a single
@@ -308,7 +311,8 @@ only books for themselves; an automation allowed to book, with any professional.
 who book the same slot of the same professional at once: one gets in and the other gets the refusal.
 Involved: CUSTOMER-F11, CUSTOMER-F25, CUSTOMER-F30, SERVICE-F10, SERVICE-F33, STAFF-F16, SCHEDULE-F11, BASE-F119,
 BASE-F114 (ERPlora's staff recovers from a separate copy the appointments the business no longer has, each by this same
-booking; a deleted one comes back the same, APPOINTMENT-F11)
+booking; a deleted one comes back the same, APPOINTMENT-F11), APPOINTMENT-F17 (when an appointment is
+charged, the till asks for the next one)
 
 ### APPOINTMENT-F02 See which times are still free
 <!-- from WORKBOOK.md sha256:bf0c2907e3ae -->
@@ -410,7 +414,7 @@ and the appointment can still be edited.
 Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancel an appointment from the agenda
-<!-- from WORKBOOK.md sha256:7946011d011d -->
+<!-- from WORKBOOK.md sha256:f2629b94ed89 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -425,7 +429,7 @@ Out: the `appointment.appointment.cancelled` event.
 If it fails: "This appointment can no longer be cancelled in its current state." (in progress, completed
 or already cancelled); with its check open at the till, "This appointment has a check open in the till:
 charge it or void it there first.".
-Involved: none
+Involved: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
 <!-- from WORKBOOK.md sha256:c7b9c2f8da29 -->
@@ -470,7 +474,7 @@ If it fails: "This appointment cannot be started in its current state."
 Involved: none
 
 ### APPOINTMENT-F08 Complete the appointment
-<!-- from WORKBOOK.md sha256:20345296acaf -->
+<!-- from WORKBOOK.md sha256:42c84c46955e -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
@@ -480,10 +484,10 @@ Steps:
 In: an appointment in progress or confirmed.
 Out: the `appointment.appointment.completed` event.
 If it fails: "This appointment cannot be completed in its current state."
-Involved: none
+Involved: ONLINE_BOOKING-F03
 
 ### APPOINTMENT-F09 Mark that the customer did not show up
-<!-- from WORKBOOK.md sha256:05b8279d3068 -->
+<!-- from WORKBOOK.md sha256:e7c7a3b3d2da -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
@@ -495,7 +499,7 @@ Out: the `appointment.appointment.marked_no_show` event.
 If it fails: before its time, "It is not the appointment's time yet: it cannot be marked as a no-show.";
 in another state, "This appointment cannot be marked as a no-show in its current state.";
 with its check open at the till, "This appointment has a check open in the till: charge it or void it there first."
-Involved: none
+Involved: ONLINE_BOOKING-F04
 
 ### APPOINTMENT-F10 See an appointment's history
 <!-- from WORKBOOK.md sha256:811b4d8d2ddf -->
@@ -661,7 +665,7 @@ does not exist in this business.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
-<!-- from WORKBOOK.md sha256:934422bb5ece -->
+<!-- from WORKBOOK.md sha256:be06e7dde1b1 -->
 Status: done
 Actor: manager, employee (their own appointments), with the right to sell in Sales
 Screen: Agenda
@@ -685,7 +689,15 @@ Steps:
    is greyed out. If the sale is voided, the appointment stops being charged and **Charge** is active
    again. In its history, «Charged», the «Completed» the charge brings and «Sale voided» say who charged
    or voided the sale at the till, like every other change.
-In: a pending, confirmed, in progress or completed appointment that is not charged.
+6. When the appointment is charged whole, the sale's document in the till offers **Book next appointment**:
+   the agenda opens with **New appointment** already filled in with the charged
+   appointment's customer, services and professional, on today's day; only the day and the time are left
+   to pick, then **Add appointment**. It can be closed without booking. It is not offered when only part
+   of the check is charged, nor to someone who cannot book appointments, nor with **Offer to book the
+   next appointment when charging one** turned off in Settings.
+In: a pending, confirmed, in progress or completed appointment that is not charged; for the next one,
+the appointment just charged (`appointment.appointment.get`) and the Appointments settings, which the
+till reads when it opens the document (`appointment.settings.get`).
 Out: the check open in Sales (`sale.order.opened`) and here `appointment.appointment.check_opened`; on
 charging, the Sales event `sale.sale.created_from_appointment` and here `appointment.appointment.charged`;
 on voiding the check, `sale.order.voided` and here `appointment.appointment.check_closed`.
@@ -696,8 +708,9 @@ active in this business: the appointment cannot be charged there."; a service th
 that is not the appointment's, the Sales sentence; without the right to sell, the Sales notice. If the
 customer's card is no longer available (deleted, merged into another or with its data erased) or whoever
 charges has no right to assign customers, the check opens all the same, without a customer, and the till still
-offers "Assign customer".
-Involved: SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
+offers "Assign customer". If that appointment can no longer be read when the next one is asked for,
+"That appointment could no longer be read. Add the next one with “Add appointment”.".
+Involved: APPOINTMENT-F01, APPOINTMENT-F19, SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
 
 ### APPOINTMENT-F18 Appointment booked by the customer
 <!-- from WORKBOOK.md sha256:cb00b37449d2 -->
@@ -724,7 +737,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:46e46cd7f0b9 -->
+<!-- from WORKBOOK.md sha256:e77996966ba9 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -732,6 +745,8 @@ Steps:
 1. Open the Appointments **Settings** tab.
 2. Change the settings and tap **Save**: "Settings saved." Only what changes is saved.
    What is changed while it is saving is not lost: it stays on screen, still to save.
+   With **Offer to book the next appointment when charging one** (on by default), charging an
+   appointment whole makes the till offer to book the next one.
 In: the current Appointments settings.
 Out: `appointment.settings.updated`.
 If it fails: each reason under its field, once, without losing what was written: the notice "The
@@ -740,7 +755,7 @@ calendar has to end after it starts.". As in the form
 windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field stays until the next
 try.
-Involved: ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
+Involved: APPOINTMENT-F17, ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 See a customer's appointments on their card
 <!-- from WORKBOOK.md sha256:6d7d1097b46f -->
@@ -859,7 +874,7 @@ If it fails: a new booking with that service is refused (`appointment.service_no
 Involved: SERVICE-F04
 
 ### APPOINTMENT-F27 See the week's agenda
-<!-- from WORKBOOK.md sha256:4754133f3cdc -->
+<!-- from WORKBOOK.md sha256:397689684fc8 -->
 Status: done
 Actor: employee (theirs), manager
 Screen: Agenda (By professional · Week)
@@ -871,10 +886,10 @@ Steps:
 In: the week's appointments and the bookable professionals.
 Out: nothing (it only reads).
 If it fails: "The professionals could not be loaded." with **Retry**, instead of the grid.
-Involved: none
+Involved: ONLINE_BOOKING-F08
 
 ### APPOINTMENT-F28 Get the system notice of a new or cancelled appointment
-<!-- from WORKBOOK.md sha256:1a1b3b5d599b -->
+<!-- from WORKBOOK.md sha256:a64f83b43792 -->
 Status: done
 Actor: employee (those of their agenda), manager
 Screen: System notice, Agenda
@@ -896,7 +911,7 @@ again and the device does not repeat a notice it already gave; the first day of 
 the ones that were already there, without notifying them all at once. In a browser there is no system
 notice: what is waiting is seen in the Agenda. On Android, with notices denied, none shows. A customer
 whose data were erased shows without a name ("New appointment").
-Involved: none
+Involved: BASE-F113, BASE-F133
 
 ### APPOINTMENT-F29 Change the size of the agenda by professional
 <!-- from WORKBOOK.md sha256:a95d05dc1ec9 -->

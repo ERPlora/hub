@@ -4,6 +4,7 @@
 // are rows of «⋮», and each one opens once the menu has gone. The bar folds by its own width, not the window's.
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { clickLanding } from './click-landing';
 import { shown } from './page-on-view';
 
 /** What opens «My apps» on the hub's topbar: its ⠿ button from a tablet, the shell's «⋮» on a phone. */
@@ -19,12 +20,16 @@ export const topbar = (page: Page): Locator => shown(page).locator('ion-header.a
 const NARROW_BAR = 767;
 
 /** Whether the bar of the screen on view is a narrow page's, measured: the shell folds «My apps» and the assistant into
- *  «⋮». */
+ *  «⋮». Right after a tap that changes screen, the bar first found can be the leaving screen's, gone without a box by
+ *  the time it is measured: it is looked for and measured again until the screen on view answers with its bar. */
 export async function compactBar(page: Page): Promise<boolean> {
-  await expect(topbar(page), 'the bar of the screen on view').toBeVisible();
-  const bar = await topbar(page).boundingBox();
-  if (!bar) throw new Error('compactBar(): the screen on view shows no bar');
-  return bar.width <= NARROW_BAR;
+  let width = 0;
+  await expect(async () => {
+    const bar = await topbar(page).boundingBox({ timeout: 1_000 });
+    expect(bar, 'compactBar(): the screen on view shows no bar').not.toBeNull();
+    width = bar?.width ?? 0;
+  }).toPass({ intervals: [100, 250, 500], timeout: 10_000 });
+  return width <= NARROW_BAR;
 }
 
 /** The shell's «⋮» of the screen on view: on a narrow page's bar only. */
@@ -37,17 +42,20 @@ export const topbarMoreMenu = (page: Page): Locator =>
 /** What opens «My apps» on the bar of the screen on view: its ⠿ button, or «⋮» on a narrow page. */
 export const appsDoor = (page: Page): Locator => topbar(page).locator(MY_APPS_DOOR);
 
-/** What opens the assistant on the bar of the screen on view: its sparkles, or «⋮» on a narrow page. Read from what the
- *  bar shows, once it shows one of them: right after a resize the bar folds a frame or more after its width changes. */
-export async function assistantDoor(page: Page): Promise<Locator> {
-  const sparkles = topbar(page).locator('[data-testid=assistant-button]');
-  await expect(sparkles.or(topbarMore(page)).first(), 'the assistant’s way in on the bar').toBeVisible();
-  return (await sparkles.isVisible()) ? sparkles : topbarMore(page);
-}
+/** What opens the assistant on the bar of the screen on view: its sparkles, or «⋮» on a narrow page, whichever the bar
+ *  shows when it is used. The bar folds by measuring its page, a frame or more after a resize and right after a screen
+ *  mounts: a door chosen by looking first can be gone by the time it is waited for or pressed. */
+export const assistantDoor = (page: Page): Locator =>
+  topbar(page).locator('[data-testid=assistant-button]').or(topbarMore(page)).first();
 
 /** Opens «⋮» and picks its row `id`: what that row opens comes once the menu has gone. */
 async function pickFromMore(page: Page, id: string): Promise<void> {
   await topbarMore(page).click();
+  await pickFromOpenMore(page, id);
+}
+
+/** Picks the row `id` of the open «⋮». */
+async function pickFromOpenMore(page: Page, id: string): Promise<void> {
   await topbarMoreMenu(page).locator(`[data-testid=${id}]`).click();
 }
 
@@ -76,18 +84,20 @@ export async function pressBarAction(page: Page, id: string): Promise<void> {
   await expect(topbarMoreMenu(page)).toHaveCount(0);
 }
 
-/** Presses the assistant's sparkles (its row of «⋮» on a narrow page): they open the panel, or close it when open. */
+/** Presses the assistant's sparkles (its row of «⋮» on a narrow page): they open the panel, or close it when open. The
+ *  click goes to whichever door the bar shows when it lands, and the row is picked in «⋮» only when it landed there. */
 export async function pressAssistant(page: Page): Promise<void> {
-  const door = await assistantDoor(page);
-  if ((await door.getAttribute('data-testid')) === 'topbar-more') await pickFromMore(page, 'assistant-button');
-  else await door.click();
+  const landed = await clickLanding(page, assistantDoor(page));
+  if (landed === 'assistant-button') return;
+  if (landed !== 'topbar-more') throw new Error(`pressAssistant: the click landed on ${landed ?? 'nothing'}, neither the sparkles nor «⋮»`);
+  await pickFromOpenMore(page, 'assistant-button');
 }
 
 /** Opens the assistant's panel from the bar, unless it is open already (its state is the tab's, across screens and
  *  reloads), and returns it once open with its box ready. */
 export async function openAssistant(page: Page): Promise<Locator> {
   const panel = page.locator('[data-testid=assistant-panel]');
-  await expect(await assistantDoor(page)).toBeVisible();
+  await expect(assistantDoor(page), 'the assistant’s way in on the bar').toBeVisible();
   if ((await panel.getAttribute('data-open')) !== 'true') await pressAssistant(page);
   await expect(panel).toHaveAttribute('data-open', 'true');
   await expect(panel.locator('[data-testid=assistant-input] textarea')).toBeVisible();

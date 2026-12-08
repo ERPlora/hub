@@ -22,9 +22,6 @@ INTERNAL_SHARED_SECRET_PREVIOUS = config("INTERNAL_SHARED_SECRET_PREVIOUS", defa
 #: Where the support chat and «Report a problem» tell the person to write when erplora.com does not answer (BASE-F135,
 #: BASE-F108): the SaaS's own support mailbox.
 SUPPORT_EMAIL = config("SUPPORT_EMAIL", default="support@erplora.com")
-#: Whether erplora.com reads the assistant's answers aloud in its own voices (base.assistant.speak). Off until a voice
-#: provider is configured there: the panel reads with the device's voice and offers no choice.
-ASSISTANT_SERVER_VOICE = config("ASSISTANT_SERVER_VOICE", default=False, cast=bool)
 # How far an internal call's X-Erplora-Timestamp may be from now (both ways), as in the SaaS.
 INTERNAL_SIGNATURE_MAX_AGE_SECONDS = 300
 # SESSION_COOKIE_SAMESITE stays "Lax": /auth/callback is a top-level POST from the SaaS (cross-site

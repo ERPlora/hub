@@ -384,7 +384,7 @@ Prueban el asistente del Hub (BASE-F92…F106) en cuatro specs, por tema: el pan
 de una escritura (`base-assistant-card.spec.ts`), cómo dice cada dato (`base-assistant-card-values.spec.ts`) y cómo
 nombra los registros (`base-assistant-card-records.spec.ts`). Sus ganchos (`panelSpec`) están en `provider-helpers.ts`, y
 cómo se maneja el panel y su tarjeta, en `assistant-panel.ts`, del que lo importan todas las specs del asistente. Corren con sus dependencias de verdad: el Hub de la
-pila, la pasarela del SaaS de la pila (`/internal/assistant/*` y `/internal/speech/transcribe`) y, detrás, el proveedor
+pila, la pasarela del SaaS de la pila (`/internal/assistant/*`) y, detrás, el proveedor
 falso `tests/e2e/assistant-provider.ts`, un servidor HTTP en 127.0.0.1 que habla la API de OpenAI y que cada spec
 arranca en `E2E_AI_PROVIDER_PORT` (por defecto, el puerto del Hub + 2). Ningún test llega a un proveedor real ni
 escribe una clave real. Responde en el idioma que pide el mensaje de sistema del Hub («Answer in English» o «Answer in
@@ -397,8 +397,6 @@ al SaaS de la pila:
   `env DB_NAME=saas_e2e_<Hub+1> uv run python tests/e2e/panel/assistant_seed.py gateway http://127.0.0.1:<Hub+2>/v1`
   (además de la siembra de la receta de arriba, como el resto de specs). Cada spec lo comprueba al arrancar y, si falta,
   cae con «not seeded with this provider».
-- **`ASSISTANT_SERVICE_PROVIDER=e2e-local`** en el `runserver` del SaaS (con el resto de variables de la receta de
-  arriba, también `E2E_RELAX_LOGIN_RATE_LIMIT=True`): sin ella el dictado responde 503.
 - **Una clave inventada en `OPENAI_API_KEY`** en ese mismo `runserver`
   (`OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1`): el SaaS no guarda claves en su BD y lee la de cada
   proveedor de su entorno, y «E2E Local» lee la de OpenAI. Sin ella, el SaaS no tiene con qué contestar y cada turno cae
@@ -409,7 +407,7 @@ al SaaS de la pila:
 
 ```bash
 # El SaaS de la pila (8871), desde su worktree:
-env DB_NAME=saas_e2e_8871 VITE_DEV_PORT=6071 ASSISTANT_SERVICE_PROVIDER=e2e-local \
+env DB_NAME=saas_e2e_8871 VITE_DEV_PORT=6071 \
   OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8870/auth/callback' \
   HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8870/auth/callback' HUB_INTERNAL_URL=http://localhost:8870 \
   EMAIL_FILE_PATH="$PWD/.mail-8871" E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h \
@@ -421,9 +419,11 @@ CI=1 pnpm e2e tests/e2e/base-assistant.spec.ts tests/e2e/base-assistant-card.spe
 
 La cuenta del e2e está en inglés: la spec comprueba las cadenas `en`.
 
-`base-assistant-voice.spec.ts` («Leer en voz alta») depende de `ASSISTANT_SERVER_VOICE` del `runserver` del Hub: sin
-ella (lo normal, ronda 2026-11-04a) corre el caso de la voz del dispositivo y salta los de la voz del servidor; con
-`ASSISTANT_SERVER_VOICE=True`, al revés. Para cubrirlo todo, se corre una vez con cada valor.
+El dictado por voz («Dictar por voz» del asistente y «Hablar» del TPV: `base-assistant-microphone.spec.ts`,
+`sale-speak.spec.ts` y `sale-speak-microphone.spec.ts`) lo hace el reconocimiento de voz del propio navegador, y Chromium
+oculto no tiene ninguno: antes de que cargue la página, cada spec pone el suyo, `@erplora/ui/testing/speech` (`installSpeech(page)`), y
+dice las palabras con `say(page, texto)`. Nada del dictado sale del navegador: no hay grabación ni quien la pase a texto.
+«Leer en voz alta» (`base-assistant-voice.spec.ts`) la lee la voz del dispositivo, que la spec graba al vuelo.
 
 Las specs del asistente de cada app (`<app>-assistant.spec.ts`) encienden en su `beforeAll` las apps que necesitan y que
 están apagadas en `a` con `turnOnMissing(context, A, NEEDED, turnedOn)` (`app-commands.ts`), que apunta cada una en
@@ -441,10 +441,10 @@ variables más las del Graph: nunca con un `SSL_CERT_FILE` escrito a mano.
 La batería de QA del asistente del Hub (`knowledge/raw/plans/2026-10-31-qa-asistente.md` de erplora-next: bloque B, 21 a 34, y
 C35 a C37) con el **modelo de verdad** y el **índice de documentación de verdad**: una prueba por punto. Se salta sin
 `QA_REAL_PROVIDER=1`, así que la suite y la CI nunca la corren (gasta tokens de verdad, unos 20 turnos). Pide una pila
-propia (arriba, «Varias ejecuciones a la vez») con el SaaS arrancado con `ASSISTANT_SERVICE_PROVIDER=openai` (las
-huellas de la búsqueda; sin `e2e-local`), y en el entorno de la ejecución:
+propia (arriba, «Varias ejecuciones a la vez») y, en el entorno de la ejecución:
 
-- `ANTHROPIC_API_KEY` (la de Claude Haiku 5.5, el modelo que contesta) y `OPENAI_API_KEY` (la reserva y las huellas):
+- `ANTHROPIC_API_KEY` (la de Claude Haiku 5.5, el modelo que contesta) y `OPENAI_API_KEY` (la de la reserva; con un
+  modelo a prueba, que contesta sin reserva, no hace falta: abajo, «Comparar modelos»):
   las claves, puestas en la orden que arranca el `runserver` del SaaS de la pila y en la que lanza la ejecución, porque
   el SaaS lee la de cada proveedor de su entorno y nunca de su BD; sin la clave inventada de «El asistente» (arriba). Son
   las de `pre`: los campos `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` del secreto `erplora/pre/saas` de Secrets Manager. Se
@@ -459,7 +459,7 @@ En cada invocación, antes del primer punto: `register_apps` del Hub en el esque
 pila (la documentación de las apps), los proveedores reales como los da de alta el admin del SaaS y sus modelos por
 las operaciones del propio SaaS (`SEED_PY` de `assistant-seed.ts`: `anthropic`, con la clave de `ANTHROPIC_API_KEY`,
 contesta con `claude-haiku-5-5` como en producción, a sus precios (0,10 y 0,50 USD por millón de tokens) y viendo
-imágenes; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini` y de las huellas; con `QA_ANSWER_MODEL`,
+imágenes; `openai`, con la de `OPENAI_API_KEY`, de reserva con `gpt-5.4-mini`; con `QA_ANSWER_MODEL`,
 el modelo a prueba, abajo «Comparar modelos») e `index_docs`
 (idempotente: solo calcula lo nuevo); una vez por ejecución, los mensajes
 del mes de `a` a cero. La siembra nunca lee ni escribe una clave: cada proveedor dice de qué variable la lee el SaaS.
@@ -485,7 +485,7 @@ pre_key() { aws secretsmanager get-secret-value --secret-id erplora/pre/saas --q
   python3 -c "import sys, json; print(json.load(sys.stdin)['$1'])"; }
 with_keys() { ANTHROPIC_API_KEY="$(pre_key ANTHROPIC_API_KEY)" OPENAI_API_KEY="$(pre_key OPENAI_API_KEY)" env "$@"; }
 # El SaaS de la pila (8895, con el Hub en 8894), desde su worktree, con el resto de variables de su receta (arriba):
-with_keys DB_NAME=saas_e2e_8895 ASSISTANT_SERVICE_PROVIDER=openai … uv run python manage.py runserver 127.0.0.1:8895
+with_keys DB_NAME=saas_e2e_8895 … uv run python manage.py runserver 127.0.0.1:8895
 # La batería, desde el worktree del Hub, con las variables de la pila exportadas:
 export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
 with_keys CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.ts
@@ -526,7 +526,7 @@ rol no tiene y cada `lookups` es otra lectura que el rol tiene. Si no encaja, la
 arreglar la sonda, no el producto.
 
 La spec se salta sin `QA_REAL_PROVIDER=1` (gasta tokens de verdad; nunca en la CI) y pide lo mismo que la batería de
-arriba: pila propia, el SaaS con `ASSISTANT_SERVICE_PROVIDER=openai`, `E2E_SAAS_DIR` y las dos claves en el entorno
+arriba: pila propia, el SaaS con `E2E_SAAS_DIR` y las dos claves en el entorno
 de la ejecución y del SaaS.
 Una vez por ejecución hace la siembra de la batería (proveedores reales, índice de documentación), da de alta en el
 SaaS de la pila un encargado y un administrador de `a` (`qa-manager@example.com` / `manager` y `qa-admin@example.com` /
@@ -581,7 +581,7 @@ deja un registro por turno que se puede comparar entre ejecuciones. Lo mismo val
 **Qué modelo contesta.** En producción, Claude Haiku 5.5 (`claude-haiku-5-5`), con Qwen 3.7 Plus de reserva: lo dejó la
 migración `assistant/0010_haiku_answers` del SaaS, y lo que se elija después en su admin manda. Sin ninguna variable
 `QA_ANSWER_*`, la pila siembra ese mismo modelo, con sus precios y viendo imágenes, y `gpt-5.4-mini` de reserva (la de
-OpenAI, cuya clave ya pide la búsqueda, en vez de Qwen). Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
+OpenAI en vez de Qwen). Con `QA_ANSWER_MODEL`, el modelo a prueba, en un proveedor propio del
 SaaS de la pila (`qa-answer`) y **sin reserva**: un turno en el que falla cuenta como fallo suyo, nunca como respuesta
 de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 
@@ -597,9 +597,10 @@ de otro modelo (`assistant-seed.ts`, probado en `assistant-seed.test.ts`).
 
 Si con `QA_ANSWER_MODEL` falta alguna variable, la ejecución se niega diciendo cuáles; sin ella, cualquier otra
 `QA_ANSWER_*` también la para (nunca contesta Haiku en silencio). La clave vive solo en el entorno, el SaaS la lee de
-ahí (nunca llega a su BD) y se tapa en todo lo que se escribe. La búsqueda en la documentación sigue con `openai`
-(`OPENAI_API_KEY`). Para medir Qwen en las mismas condiciones que los demás, sin reserva, se le nombra como modelo a
-prueba: `QA_ANSWER_KIND=openai`, `QA_ANSWER_MODEL=qwen3.7-plus`, `QA_ANSWER_BASE_URL` con la dirección de Qwen
+ahí (nunca llega a su BD) y se tapa en todo lo que se escribe. Sin reserva, la ejecución no pide `OPENAI_API_KEY`: la
+búsqueda en la documentación es la búsqueda de texto de Postgres del SaaS y no llama a ningún proveedor. Para medir
+Qwen en las mismas condiciones que los demás, sin reserva, se le nombra como modelo a prueba: `QA_ANSWER_KIND=openai`,
+`QA_ANSWER_MODEL=qwen3.7-plus`, `QA_ANSWER_BASE_URL` con la dirección de Qwen
 (`https://ws-7mg25evt3ic2ow02.eu-central-1.maas.aliyuncs.com/compatible-mode/v1`) y `QA_ANSWER_KEY_ENV=DASHSCOPE_API_KEY`,
 con su clave en `DASHSCOPE_API_KEY`, en la misma orden.
 
@@ -800,7 +801,7 @@ hay que preguntar (`mustAsk`). `assistant-scenario.test.ts` exige los seis pares
 registro fiscal se queda en local), y cada escenario acaba comprobando que ningún registro de `verifactu_record` salió
 del negocio. Ningún escenario llama a las herramientas que envían o consultan a la AEAT.
 
-Pide lo mismo que las sondas (pila propia, el SaaS con `ASSISTANT_SERVICE_PROVIDER=openai`, `E2E_SAAS_DIR`, las claves en
+Pide lo mismo que las sondas (pila propia, el SaaS con `E2E_SAAS_DIR`, las claves en
 el entorno de la ejecución y del SaaS y, para otro modelo que el de producción, las variables `QA_ANSWER_*` del modelo a
 prueba), más la clave del dueño
 (`QA_OPENROUTER_API_KEY`, solo en la ejecución). Cada modelo, en una ejecución suya.
@@ -857,7 +858,7 @@ specs posteriores caían con 401 o con 402 `base.app_limit_reached` (hub#528).
 ```bash
 # El SaaS de la pila (8031, Hub en 8030), desde su worktree; <hub-wt> es el worktree del Hub de la pila:
 env $(node <hub-wt>/tests/e2e/whatsapp-graph.ts 8030 http://localhost:8031) \
-  DB_NAME=saas_e2e_8031 VITE_DEV_PORT=5204 ASSISTANT_SERVICE_PROVIDER=e2e-local \
+  DB_NAME=saas_e2e_8031 VITE_DEV_PORT=5204 \
   OPENAI_API_KEY=sk-e2e-0000000000000000000000000000e2e1 HUB_CALLBACK_TEMPLATE='http://{slug}.localhost:8030/auth/callback' \
   HUB_ADMIN_CALLBACK_URL='http://hubs.localhost:8030/auth/callback' \
   EMAIL_FILE_PATH="$PWD/.mail-8031" E2E_RELAX_LOGIN_RATE_LIMIT=True DEMO_SPAWN_RATELIMIT=100/h \

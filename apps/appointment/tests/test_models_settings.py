@@ -24,7 +24,8 @@ def test_the_factory_settings_are_one_set():
         settings.calendar_end_hour,
         settings.slot_interval,
         settings.auto_confirm_online,
-    ) == (60, 60, 90, True, True, 24, 8, 20, 15, True)
+        settings.offer_rebooking,
+    ) == (60, 60, 90, True, True, 24, 8, 20, 15, True, True)
 
 
 def test_the_settings_are_a_single_row():

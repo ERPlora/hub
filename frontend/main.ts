@@ -28,7 +28,9 @@ import { APP_BLOCKED_ROUTE, appOfRouteFile, createAppGate } from '../base/fronte
 import { installErrorReport } from '../base/frontend/lib/error-report';
 import { exportList } from '../base/frontend/lib/export-list';
 import { approvalPass } from '../base/frontend/lib/approval';
+import { type ComponentLoader, preloaded } from '../base/frontend/lib/app-components';
 import { hubAssistant } from '../base/frontend/lib/assistant-hub';
+import { boardComponents } from '../base/frontend/lib/board-components';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
 import { openReportProblem } from '../base/frontend/lib/report-problem';
@@ -62,24 +64,27 @@ type AsyncPiece = { __asyncLoader?: () => Promise<unknown> };
 export const CHROME_WAIT_MS = 3000;
 
 /**
- * Loads the chrome's pieces, settled whether they load or not, for at most `CHROME_WAIT_MS`. The apps followed beside
- * the pane read a live query: mounted with the screen, it goes in its one stream; mounted
+ * Loads the chrome's pieces and `panels` (the components of the Home's board on a page that opens on it), settled
+ * whether they load or not, for at most `CHROME_WAIT_MS`. The apps followed beside the pane and those panels read a
+ * live query: mounted with the screen, it goes in its one stream; mounted
  * once their chunk arrived, more than 150 ms after the screen's queries on a slow device (the tab's CPU ×6), they cut it
- * and opened it again. Through each piece's own loader, not another `import()`: a
+ * and opened it again. Through each piece's own loader (a panel's, `preloaded`), not another `import()`: a
  * module already here still resolves in a later task, after the stream opened. A piece that does not load never keeps
  * the hub from mounting: it loads again at render, and Vue hands that failure to base's report (`installErrorReport`);
  * one still loading past the wait paints when its chunk comes.
  */
-export function chromeLoaded(pieces: object = CHROME): Promise<unknown> {
+export function chromeLoaded(pieces: object = CHROME, panels: readonly ComponentLoader[] = []): Promise<unknown> {
   // Called inside a promise's executor: a loader that throws (none of Vue's does) is a piece that failed, like one that
   // rejects, never a `boot` that dies before `app.mount`.
-  const loaded = Promise.allSettled(
-    Object.values(pieces).map((piece) => new Promise((resolve) => resolve((piece as AsyncPiece).__asyncLoader?.()))),
-  );
+  const loaders = [
+    ...Object.values(pieces).map((piece) => () => (piece as AsyncPiece).__asyncLoader?.()),
+    ...panels.map((loader) => () => preloaded(loader)),
+  ];
+  const loaded = Promise.allSettled(loaders.map((load) => new Promise((resolve) => resolve(load()))));
   let timer: ReturnType<typeof setTimeout> | undefined;
   const waited = new Promise<void>((resolve) => {
     timer = setTimeout(() => {
-      console.warn(`hub: base's chrome did not load within ${CHROME_WAIT_MS} ms; the hub mounts without it`);
+      console.warn(`hub: base's chrome or the Home's panels did not load within ${CHROME_WAIT_MS} ms; the hub mounts without them`);
       resolve();
     }, CHROME_WAIT_MS);
   });
@@ -202,7 +207,7 @@ export async function boot(
   // A manager's approval: the pass of the command being repeated travels in `X-Elevation-Token`.
   const client = createLiveClient(config, { routes: OPERATION_ROUTES, getElevationToken: approvalPass, reload: reloadThePage });
   const { reload, ...session } = loadSession(client, doc);
-  const chrome = chromeLoaded();
+  const chrome = chromeLoaded(CHROME, boardComponents(doc));
   const shellSession = createShellSession(session.session, session.status);
   // The words of «Download»'s notices, in the shell's language, and the screen a list is on, once the shell is up.
   let translate: Translate = (key) => key;

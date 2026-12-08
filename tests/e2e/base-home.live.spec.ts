@@ -1,6 +1,6 @@
 // The Home's one live stream, at the sizes of base-home-helpers.ts; the rest of the Home is in base-home.spec.ts.
 // flow: BASE-F06 BASE-F08
-import { expect, type Page, test } from '@playwright/test';
+import { type Browser, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { hostPage } from './login';
 import { A } from './stack';
@@ -42,31 +42,43 @@ function liveOps(url: string): string[] {
 /** base's three pieces of the chrome (frontend/main.ts `CHROME`), by their module: the source in dev, the chunk in a build. */
 const CHROME_PIECE = /\/(TopbarChrome|SidebarFooter|BackgroundChrome)[.-]/;
 
-// On a slow device base's chrome can arrive well after the screen's queries; the stream must still open once, with the
-// bell's `base.bell.counters` and the apps beside the pane (`base.app.list`), never cut and opened again for them. Here
-// each piece arrives a second late, whatever the machine's load: the screen mounts with its chrome, and one stream
-// carries them all. The page that signed in is left first: its own stream is not counted.
+/** The components of `a`'s default panels that bring their own (`apps/<app>/frontend/components/`), the income and the
+ *  expenses of the month, by their module. */
+const PANEL_PIECE = /\/(RevenuePanel|ExpensePanel)[.-]/;
+
+/** The Home loaded with each module `late` names arriving a second late, whatever the machine's load: the stream opens
+ *  once, with `ops` in it, never cut and opened again for them. The page that signed in is left first: its own stream is
+ *  not counted. */
+async function oneStreamWhenLate(browser: Browser, viewport: ViewportSize, late: RegExp, ops: string[]): Promise<void> {
+  const { context, page } = await hostPage(browser, A, { viewport, next: '/' });
+  await page.goto('about:blank');
+  await page.route(
+    (url) => late.test(url.pathname),
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await route.continue();
+    },
+  );
+  const { opened, cut } = countLiveOpens(page);
+  // Their queries only come in a stream opened once those modules mounted: by then any reopening has happened.
+  const withThem = page.waitForRequest((request) => isLiveStream(request.url()) && ops.every((op) => liveOps(request.url()).includes(op)));
+  await page.goto(`${A}/`);
+  await withThem;
+  await panelOnOneStream(page, cut, opened);
+  await context.close();
+}
+
+// On a slow device base's chrome can arrive well after the screen's queries: the stream still carries the bell's
+// `base.bell.counters` and the apps beside the pane (`base.app.list`) in one go.
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   test(`BASE-F06 BASE-F08 — the Home opens one live stream when base's chrome arrives late, at ${label}`, async ({ browser }) => {
-    const { context, page } = await hostPage(browser, A, { viewport, next: '/' });
-    await page.goto('about:blank');
-    await page.route(
-      (url) => CHROME_PIECE.test(url.pathname),
-      async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await route.continue();
-      },
-    );
-    const { opened, cut } = countLiveOpens(page);
-    // The chrome's queries only come in a stream opened once its pieces mounted: by then any reopening has happened.
-    const withChrome = page.waitForRequest((request) => {
-      if (!isLiveStream(request.url())) return false;
-      const ops = liveOps(request.url());
-      return ops.includes('base.bell.counters') && ops.includes('base.app.list');
-    });
-    await page.goto(`${A}/`);
-    await withChrome;
-    await panelOnOneStream(page, cut, opened);
-    await context.close();
+    await oneStreamWhenLate(browser, viewport, CHROME_PIECE, ['base.bell.counters', 'base.app.list']);
+  });
+}
+
+// A panel's own component can arrive as late: the stream still carries the month's income and expenses in one go.
+for (const [label, viewport] of Object.entries(VIEWPORTS)) {
+  test(`BASE-F06 BASE-F08 — the Home opens one live stream when its panels' own components arrive late, at ${label}`, async ({ browser }) => {
+    await oneStreamWhenLate(browser, viewport, PANEL_PIECE, ['invoice.invoice.revenue', 'expense.balance.summary']);
   });
 }
