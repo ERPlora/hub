@@ -60,7 +60,8 @@ const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? qu
 const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
 const period = computed(() => readExpensePeriod(query('period') || undefined, query('date_from') || undefined, query('date_to') || undefined));
 const everyDate = computed(() => query('period') === ALL_DATES);
-const input = computed(() => ({
+/** What narrows and orders the list, without its page: also what its download and «Analyze» read. */
+const listParams = computed(() => ({
   search: query('search').trim() || undefined,
   status: status.value,
   kind: kind.value,
@@ -72,6 +73,9 @@ const input = computed(() => ({
   date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
   sort: sort.value,
   dir: dir.value,
+}));
+const input = computed(() => ({
+  ...listParams.value,
   limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
   offset: page.value * pageSize.value,
 }));
@@ -95,7 +99,7 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
     key: 'supplier_name', label: t('expense.list.supplier'), format: (_value, row) => row.supplier_name || row.file_name,
     identity: { icon: () => 'ion:receipt-outline' }, sortable: true,
   },
-  { key: 'registry', label: t('expense.list.registry'), cell: 'registry', priority: 5, minWidth: '4.5rem' },
+  { key: 'registry', label: t('expense.list.registry'), cell: 'registry', priority: 5, minWidth: '4.5rem', exportKey: 'registry_number' },
   { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 6, minWidth: '7rem', sortable: true },
   { key: 'issue_date', label: t('expense.list.date'), cell: 'date', priority: 3, minWidth: '4.5rem', sortable: true },
   { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 7, minWidth: '4.5rem' },
@@ -212,6 +216,7 @@ async function send(files: File[]): Promise<void> {
         v-model:search="search"
         testid="expense-table"
         server-side
+        :list-query="{ operation: 'expense.expense.list', params: listParams }"
         searchable
         row-clickable
         :filters="filters"

@@ -14,12 +14,13 @@ const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
 const table = useServerPage<SupplierSort>({ sort: 'name' });
-const { data, status, error, refresh } = useLive('expense.supplier.list', () => ({
+/** What narrows and orders the list, without its page: also what its download and «Analyze» read. */
+const listParams = computed(() => ({
   ...(table.words.value ? { search: table.words.value } : {}),
   sort: table.sort.value,
   dir: table.dir.value,
-  ...table.window.value,
 }));
+const { data, status, error, refresh } = useLive('expense.supplier.list', () => ({ ...listParams.value, ...table.window.value }));
 stepBackWhenEmptied(data, table.pageSize, table.goToPage);
 const save = useCommand('expense.supplier.update');
 const open = ref(false);
@@ -73,6 +74,7 @@ async function submit(): Promise<void> {
       v-model:search="table.search.value"
       testid="expense-suppliers-table"
       server-side
+      :list-query="{ operation: 'expense.supplier.list', params: listParams }"
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"

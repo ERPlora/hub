@@ -1,5 +1,5 @@
 import { DataTable, FormModal } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -28,6 +28,16 @@ describe('SupplierList', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Tax ID', 'Expenses']);
     expect(s.wrapper.text()).toContain('Iberdrola');
     expect(s.wrapper.text()).toContain('3');
+  });
+
+  it('hands its table the suppliers with the search and the order in use, never its page', async () => {
+    const s = await setup();
+    await s.result('expense.supplier.list', { ...PAGE, total: 120 });
+    s.table().vm.$emit('update:search', '  iber  ');
+    s.table().vm.$emit('sortChange', { sort: 'expense_count', dir: 'desc' });
+    s.table().vm.$emit('pageChange', 1);
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: 'expense.supplier.list', params: { search: 'iber', sort: 'expense_count', dir: 'desc' } });
   });
 
   it('on a phone keeps the name; what does not fit waits under the row', async () => {

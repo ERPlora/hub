@@ -1,5 +1,5 @@
 import { DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
-import { columnHeaders, openRow, resize } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow, resize } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -111,6 +111,21 @@ describe('ExpenseList', () => {
     s.table().vm.$emit('update:search', '  Iberdrola  ');
     await flush();
     expect(s.params('expense.expense.list')).toContainEqual({ search: 'Iberdrola', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
+  });
+
+  it('hands its table the expenses of the period with the search, the filters and the order in use, never its page', async () => {
+    const s = await setup({ path: '/expense/expenses?status=confirmed&paid=false&search=Iberdrola&period=2026-Q2&date_from=2026-04-01&date_to=2026-06-30' });
+    s.table().vm.$emit('pageChange', 2);
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: 'expense.expense.list',
+      params: { search: 'Iberdrola', status: 'confirmed', paid: false, date_from: '2026-04-01', date_to: '2026-06-30', sort: 'created_at', dir: 'desc' },
+    });
+  });
+
+  it('downloads the register number of each expense in its Register column', async () => {
+    const s = await setup();
+    expect(s.prop<{ key: string; exportKey?: string }[]>('columns').find((column) => column.key === 'registry')?.exportKey).toBe('registry_number');
   });
 
   it('shows dashes rather than zero base or VAT while a document is being read', async () => {
