@@ -65,11 +65,8 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'pricing.price_list.list',
-  () => ({ ...query.value, ...table.query.value }) as PriceListListIn,
-  () => table.windows.value,
-);
+const listParams = () => ({ ...query.value, ...table.query.value }) as PriceListListIn;
+const { data: result, status, error, refresh } = useLiveList('pricing.price_list.list', listParams, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -116,6 +113,7 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
     key: 'status',
     label: t('pricing.lists.columns.status'),
     cell: 'status',
+    exportKey: 'is_active',
     priority: 3,
     format: (_, row) => t(row.is_active ? 'pricing.state.active' : 'pricing.state.inactive'),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`pricing.status.${value}`) })) },
@@ -218,6 +216,8 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="pricing-lists"
+      :title="$t('pricing.lists.heading')"
+      :list-query="{ operation: 'pricing.price_list.list', params: { ...listParams() } }"
       server-side
       searchable
       :filters="filters"

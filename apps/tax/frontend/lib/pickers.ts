@@ -21,12 +21,20 @@ function listCategories(client: Client, search: string) {
   });
 }
 
-/** Categories by name for a table filter; the value is the category key. */
-export function categorySearch(client: Client): (search: string) => Promise<DataTableFilterOption[]> {
+/** Categories by name for a table filter; the value is the category key. Each label offered is kept in `seen` by its
+ *  key, so the list can name the category it is filtered by. */
+export function categorySearch(client: Client, seen: Record<string, string> = {}): (search: string) => Promise<DataTableFilterOption[]> {
   return async (search) => {
     const answer = await listCategories(client, search);
-    return answer.rows.map((category) => ({ value: category.key, label: categoryOptionLabel(category) }));
+    const options = answer.rows.map((category) => ({ value: category.key, label: categoryOptionLabel(category) }));
+    for (const option of options) seen[option.value] = option.label;
+    return options;
   };
+}
+
+/** The `selected` of a category filter holding `key`, named as `seen` offered it; nothing while it is unnamed. */
+export function selectedCategory(key: string | undefined, seen: Record<string, string>): { selected?: DataTableFilterOption } {
+  return key && seen[key] ? { selected: { value: key, label: seen[key] } } : {};
 }
 
 /** Categories by name for a `Combo`: the option is the key, read by its name with the key as a hint. */

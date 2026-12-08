@@ -48,7 +48,8 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('combo.combo.list', () => ({ ...query.value, ...table.query.value }), () => table.windows.value);
+const listParams = () => ({ ...query.value, ...table.query.value });
+const { data: result, status, error, refresh } = useLiveList('combo.combo.list', listParams, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -161,6 +162,7 @@ function onRowClick(row: ComboOut): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="combo-menus"
+      :list-query="{ operation: 'combo.combo.list', params: listParams() }"
       fill
       server-side
       searchable

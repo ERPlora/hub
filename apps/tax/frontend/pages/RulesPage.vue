@@ -20,7 +20,7 @@ import {
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
@@ -31,7 +31,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatDate, formatPercent } from '../lib/format';
-import { categorySearch } from '../lib/pickers';
+import { categorySearch, selectedCategory } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
 import type { RuleListIn, RuleOut, RuleStatusFilter } from '../operations/rules';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -58,18 +58,15 @@ function setStatus(event: CustomEvent<{ value?: unknown }>): void {
   ruleStatus.value = STATUSES.includes(value as RuleStatusFilter) ? (value as RuleStatusFilter) : 'active';
 }
 
-const {
-  data: result,
-  status,
-  error,
-  refresh,
-} = useLiveList('tax.rule.list', () => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }) as RuleListIn, () => table.windows.value);
+const listParams = () => ({ ...filters.value, status: ruleStatus.value, ...table.query.value }) as RuleListIn;
+const { data: result, status, error, refresh } = useLiveList('tax.rule.list', listParams, () => table.windows.value);
 table.followResult(result);
 
 /** The countries the business has rules for (a filter only narrows what is there): the server's. */
 const { data: countriesInUse } = useLive('tax.rule.countries', {});
 /** The Category filter searches the server: all the business's categories, not a first page. */
-const findCategories = categorySearch(client);
+const categoryNames = reactive<Record<string, string>>({});
+const findCategories = categorySearch(client, categoryNames);
 
 const blocked = computed(() => blockingError(error.value));
 /** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
@@ -102,7 +99,8 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     label: t('tax.rules.columns.category'),
     sortable: true,
     format: (_, row) => ruleName(row),
-    filter: { type: 'lookup', load: findCategories },
+    exportKey: 'tax_category_name',
+    filter: { type: 'lookup', load: findCategories, ...selectedCategory(filters.value.tax_category_key, categoryNames) },
   },
   {
     key: 'country_code',
@@ -254,6 +252,7 @@ function create(): void {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="tax-rules"
+      :list-query="{ operation: 'tax.rule.list', params: { ...listParams() } }"
       fill
       server-side
       searchable
