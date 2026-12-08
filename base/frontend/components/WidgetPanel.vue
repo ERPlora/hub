@@ -16,10 +16,10 @@ import { StatCard, type StatCardVariant } from '@erplora/ui/components';
 import { type OpName, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonSkeletonText } from '@ionic/vue';
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, type Ref, shallowRef } from 'vue';
+import { computed, onMounted, onUnmounted, ref, type Ref, shallowRef } from 'vue';
 
 import type { WidgetDef } from '../operations/home';
-import { appComponent } from '../lib/app-components';
+import { appComponent, loadedComponent } from '../lib/app-components';
 import { widgetView } from '../lib/home-panels';
 import { figureCard, figureTone, isFigure } from '../lib/home-figures';
 import { useBaseI18n } from '../lib/i18n';
@@ -69,16 +69,10 @@ function askedOnce(op: OpName): Source {
 
 const componentFailed = ref(false);
 const loader = props.widget.component ? appComponent(props.widget.app, props.widget.component) : undefined;
-const custom = loader
-  ? defineAsyncComponent({
-      loader,
-      onError(error, _retry, fail) {
-        console.warn(`base: the panel ${props.widget.key} could not load its component`, error);
-        componentFailed.value = true;
-        fail();
-      },
-    })
-  : undefined;
+const custom = loadedComponent(loader, (error) => {
+  console.warn(`base: the panel ${props.widget.key} could not load its component`, error);
+  componentFailed.value = true;
+});
 
 const op = props.widget.operation as OpName | null;
 const source: Source | undefined = !props.widget.component && op ? (props.widget.live ? followed(op) : askedOnce(op)) : undefined;

@@ -1,7 +1,8 @@
 // flow: FLOW-F02
 // In «Your automations» a long automation name is read whole. The owner of hub `a` finds an automation with a long name
-// (made for this run, through the API) at 390, 834 and 1440 px. In the table it wraps over several lines of its row,
-// breaking only between words, with nothing of it hidden, and its `title` carries it too; the phone has the same table.
+// (made for this run, through the API) at 390, 834 and 1440 px. In the table it is read whole, with nothing of it hidden,
+// and its `title` carries it too; on the phone and the tablet it wraps over several lines of its row, breaking only
+// between words; on a desk it may fit on one.
 // Never a word cut at the edge with no sign. No sideways scroll. Each width leaves its capture. The automation is
 // deleted after it.
 import { expect, type Locator, test } from '@playwright/test';
@@ -17,9 +18,9 @@ import { linesOf, splitWords } from './words';
 
 const KEY = 'FIX-HUB-FLOW-LONG-AUTOMATION-NAME-READ-WHOLE';
 const SIZES = [
-  { label: '390', width: 390, height: 844 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '1440', width: 1440, height: 900 },
+  { label: '390', width: 390, height: 844, wraps: true },
+  { label: '834', width: 834, height: 1112, wraps: true },
+  { label: '1440', width: 1440, height: 900, wraps: false },
 ];
 
 /** Where the text of `name` is cut on screen, by itself or by a box around it that clips it (`overflow` other than
@@ -43,10 +44,12 @@ function cutOf(name: Locator): Promise<string> {
   });
 }
 
-/** The table: the whole name, over several lines that break only between words, and in its tooltip. */
-async function expectReadWholeInTheRow(shownName: Locator, name: string, label: string): Promise<void> {
+/** The table: the whole name, in its tooltip too, over several lines that break only between words where the row has
+ *  no room for it on one. */
+async function expectReadWholeInTheRow(shownName: Locator, name: string, size: (typeof SIZES)[number]): Promise<void> {
+  const { label } = size;
   expect(await cutOf(shownName), `the long name at ${label} px`).toBe('');
-  expect(await linesOf(shownName), `the long name takes several lines at ${label} px`).toBeGreaterThan(1);
+  if (size.wraps) expect(await linesOf(shownName), `the long name takes several lines at ${label} px`).toBeGreaterThan(1);
   expect(await splitWords(shownName), `words split over two lines at ${label} px`).toEqual([]);
   await expect(shownName).toHaveAttribute('title', name);
 }
@@ -76,7 +79,7 @@ for (const size of SIZES) {
       await expect(shownName).toHaveCount(1);
       await untilStill(page);
       await shownName.scrollIntoViewIfNeeded();
-      await expectReadWholeInTheRow(shownName, name, size.label);
+      await expectReadWholeInTheRow(shownName, name, size);
 
       const overflow = await horizontalOverflow(page);
       expect(overflow, `no sideways scroll at ${size.label}`).toBeLessThanOrEqual(0);

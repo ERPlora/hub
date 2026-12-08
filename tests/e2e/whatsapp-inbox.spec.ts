@@ -105,8 +105,10 @@ test('the owner reads, answers, organises and erases a WhatsApp conversation; th
   await flowShots(page, 'WHATSAPP_INBOX-F01', async (p) => {
     await expect(shown(p).locator('[data-testid=whatsapp-inbox-go-to-settings]')).toBeVisible();
   });
+  // By its id at every width: on a phone the number waits under the row.
+  const conversationId = await rowOf(page, phone).getAttribute('data-id');
   await flowShots(page, 'WHATSAPP_INBOX-F03', async (p) => {
-    await expect(rowOf(p, phone)).toBeVisible();
+    await expect(shown(p).locator(`[data-testid=whatsapp-inbox-row][data-id="${conversationId}"]`)).toBeVisible();
   });
 
   // F05: opening it reads it and shows the thread.

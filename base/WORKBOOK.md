@@ -4599,6 +4599,15 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   llegarían más de 150 ms después que las de la pantalla y reabrirían el flujo (`net::ERR_ABORTED`). Se precargan con el cargador del propio componente de Vue: otro `import()` de un módulo ya cargado se
   resuelve en otra tarea, cuando el flujo ya ha abierto. Lo comprueban `frontend/main.chrome.test.ts`, `frontend/main.chrome-wait.test.ts` y
   `tests/e2e/base-home.live.spec.ts` («when base's chrome arrives late»: cada pieza llega un segundo tarde).
+- Lo mismo con los paneles del Inicio que traen su propio componente (los ingresos y los gastos del mes,
+  `component` de su `Widget`): una página que abre en el Inicio carga, con el marco, el componente de cada panel que
+  monta su tablero (`widget-list` y lo elegido en este navegador, `base/frontend/lib/board-components.ts`), y monta
+  cuando han llegado o como mucho a los 3 s. Lo que trae cada uno se guarda (`preloaded` de
+  `base/frontend/lib/app-components.ts`) y el panel recibe el componente mismo, que se pinta en el mismo render que el
+  Inicio: otro `import()` se resolvería en otra tarea, que en el escritorio llegaba con el flujo ya abierto. Montados
+  al llegar su trozo, sus consultas vivas llegaban tarde y reabrían el flujo. Otra pantalla no los espera. Lo
+  comprueban `base/frontend/lib/board-components.test.ts`, `base/frontend/lib/app-components.test.ts`,
+  `frontend/main.chrome.test.ts` y `tests/e2e/base-home.live.spec.ts` («when its panels' own components arrive late»).
 - La SPA responde toda ruta sin URL propia en Django, salvo la que nombra un fichero (`base.spa.NOT_A_FILE`: el
   último segmento lleva extensión, con barra final o sin ella, como `/robots.txt`, `/favicon.ico` o
   `/wp-login.php`): esa no es ruta de la SPA (`spa_route` en `config/urls.py`) y recibe el 404 llano de Django, sin

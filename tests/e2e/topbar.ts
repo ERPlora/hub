@@ -20,12 +20,16 @@ export const topbar = (page: Page): Locator => shown(page).locator('ion-header.a
 const NARROW_BAR = 767;
 
 /** Whether the bar of the screen on view is a narrow page's, measured: the shell folds «My apps» and the assistant into
- *  «⋮». */
+ *  «⋮». Right after a tap that changes screen, the bar first found can be the leaving screen's, gone without a box by
+ *  the time it is measured: it is looked for and measured again until the screen on view answers with its bar. */
 export async function compactBar(page: Page): Promise<boolean> {
-  await expect(topbar(page), 'the bar of the screen on view').toBeVisible();
-  const bar = await topbar(page).boundingBox();
-  if (!bar) throw new Error('compactBar(): the screen on view shows no bar');
-  return bar.width <= NARROW_BAR;
+  let width = 0;
+  await expect(async () => {
+    const bar = await topbar(page).boundingBox({ timeout: 1_000 });
+    expect(bar, 'compactBar(): the screen on view shows no bar').not.toBeNull();
+    width = bar?.width ?? 0;
+  }).toPass({ intervals: [100, 250, 500], timeout: 10_000 });
+  return width <= NARROW_BAR;
 }
 
 /** The shell's «⋮» of the screen on view: on a narrow page's bar only. */
