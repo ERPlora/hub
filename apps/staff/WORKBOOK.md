@@ -308,7 +308,7 @@ fichas; las que ya lo llevan lo conservan. «Miembros» cuenta solo personas **A
 concede permisos.
 Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas);
 «Ese rol no existe en este negocio.».
-Implicados: ninguno
+Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional
 Estado: hecho (servidor y pantalla)
