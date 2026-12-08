@@ -650,7 +650,7 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Constructor del menú
 Pasos:
-1. Abre un menú publicado (COMBO-F16): debajo del interruptor «Publicar en internet» sale la dirección de la página de
+1. Abre un menú publicado: debajo del interruptor «Publicar en internet» sale la dirección de la página de
    los menús y, a su lado, el botón del código QR, «Compartir y QR».
 2. Tócalo: se abre «Compartir y QR» con «La dirección de la página de tus menús», el botón de copiarla y el código QR
    de esa dirección.
@@ -662,7 +662,7 @@ Sale: el enlace copiado o el archivo del QR, «menu-qr-<negocio>.png» o «.svg�
 app instalada, en sus Descargas, que dice dónde lo ha guardado.
 Si falla: si el navegador no deja copiar, debajo del enlace se dice cómo copiarlo a mano; si el QR no llega, «No se ha
 podido descargar el archivo.». Un menú sin publicar no tiene «Compartir y QR». El QR abre la página de los menús, que
-enseña solo lo publicado y a la venta (COMBO-F17). El asistente no da el archivo del QR, como no lo da el de Página web:
+enseña solo lo publicado y a la venta. El asistente no da el archivo del QR, como no lo da el de Página web:
 dice la dirección de la página cuando publica un menú y el QR se descarga desde la pantalla.
 Implicados: COMBO-F16, COMBO-F17
 

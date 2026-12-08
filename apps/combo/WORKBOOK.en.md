@@ -669,12 +669,12 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
 
 ### COMBO-F18 Share the menus page: its link and its QR code
-<!-- from WORKBOOK.md sha256:2afd95bfff01 -->
+<!-- from WORKBOOK.md sha256:9dff2c5ead4d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Menu builder
 Steps:
-1. Open a published menu (COMBO-F16): under the "Publish online" switch is the address of the menus page and, beside
+1. Open a published menu: under the "Publish online" switch is the address of the menus page and, beside
    it, the QR code button, "Share and QR".
 2. Tap it: "Share and QR" opens with "The address of your menus' page", the button to copy it and the QR code of that
    address.
@@ -686,7 +686,7 @@ Out: the link copied or the QR's file, "menu-qr-<business>.png" or ".svg", in th
 installed app, in its Downloads, which says where it saved it.
 If it fails: if the browser does not allow copying, under the link it says how to copy it by hand; if the QR does not
 come, "The file could not be downloaded.". A menu not published has no "Share and QR". The QR opens the menus page,
-which shows only what is published and on sale (COMBO-F17). The assistant does not give the QR's file, as it does not
+which shows only what is published and on sale. The assistant does not give the QR's file, as it does not
 give the Website's: it says the page's address when it publishes a menu and the QR is downloaded from the screen.
 Involved: COMBO-F16, COMBO-F17
 
