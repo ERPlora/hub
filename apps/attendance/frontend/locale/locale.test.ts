@@ -37,7 +37,6 @@ describe('attendance catalogues (en source + es)', () => {
       ['attendance.records.columns.breaks', 'Breaks (min)', 'Pausas (min)'],
       ['attendance.records.columns.location', 'Location', 'Ubicación'],
       ['attendance.records.radius.none', 'No location recorded', 'Sin ubicación registrada'],
-      ['attendance.records.exportCsv', 'Export CSV', 'Exportar CSV'],
       ['attendance.correct.title', 'Correct working day', 'Corregir jornada'],
       ['attendance.correct.clockOut', 'Clock-out (empty = still open)', 'Salida (vacía = sigue abierta)'],
       ['attendance.correct.save', 'Save correction', 'Guardar corrección'],

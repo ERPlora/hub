@@ -331,7 +331,7 @@ def test_without_weasyprint_s_libraries_the_pdf_is_503(client, platform_hub, mon
     def missing():
         raise OSError("cannot load library 'libpango-1.0-0'")
 
-    monkeypatch.setattr("base.pdf._weasyprint", missing)
+    monkeypatch.setattr("live.pdf._weasyprint", missing)
 
     answer = get(client, f"{ROOT}/{BODY['id']}/pdf")
 
