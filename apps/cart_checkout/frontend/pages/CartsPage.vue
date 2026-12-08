@@ -91,9 +91,12 @@ watch([() => money.value?.currency, () => money.value?.decimals], () => {
   if (TOTAL_BOUNDS.some((name) => filters.value[name])) onFilters(filters.value);
 });
 
+/** The list as the table has it set: its filters, search and order, without the page. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }));
+
 const { data: result, status, error, refresh } = useLiveList(
   'cart_checkout.cart.list',
-  () => ({ ...query.value, ...table.query.value }),
+  () => listParams.value,
   () => table.windows.value,
 );
 table.followResult(result);
@@ -232,6 +235,7 @@ function onCreated(): void {
       v-model:search="table.search.value"
       testid="cart-checkout-carts"
       server-side
+      :list-query="{ operation: 'cart_checkout.cart.list', params: listParams }"
       searchable
       fill
       :filters="filters"

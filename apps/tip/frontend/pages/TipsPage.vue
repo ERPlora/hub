@@ -16,7 +16,7 @@ import {
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, ref, shallowRef } from 'vue';
+import { computed, reactive, ref, shallowRef } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import { useServerTable } from '../../../sale/frontend/composables/useServerTable';
@@ -72,7 +72,13 @@ const { data: result, status, error, refresh } = table;
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
-const findTeam = teamFilter(client);
+/** The names of the people «For» offered: the one the list is filtered by is named in a download's heading. */
+const teamNames = reactive<Record<string, string>>({});
+const findTeam = teamFilter(client, teamNames);
+function selectedMember(): { selected?: { value: string; label: string } } {
+  const value = filters.value.member_id;
+  return value && teamNames[value] ? { selected: { value, label: teamNames[value] } } : {};
+}
 const saleOf = (row: TipOut): string => (row.pool ? t('tip.list.pool') : row.sale_number);
 
 const columns = computed<DataTableColumn<TipOut>[]>(() => [
@@ -91,7 +97,7 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     priority: 3,
     sortable: true,
     format: (_, row) => row.member_name || t('tip.list.unassigned'),
-    filter: { type: 'lookup', key: 'member_id', load: findTeam },
+    filter: { type: 'lookup', key: 'member_id', load: findTeam, ...selectedMember() },
   },
   {
     key: 'method_name',
@@ -160,6 +166,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       testid="tip-list"
       fill
       server-side
+      :list-query="{ operation: 'tip.tip.list', params: table.query.value }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"
