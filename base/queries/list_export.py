@@ -1,6 +1,7 @@
 """The download of a list (``base.list.export``, BASE-F138): any list of an app, asked with the filters, the search and
 the order its table has set, read whole as the person downloading it may read it (``base.list_reading``) and written
-to an Excel, a PDF or a CSV with the table's columns and headers (``base.list_files``). Its pages are read in the one
+to an Excel, a PDF or a CSV with the table's columns and headers (``live.list_files``, in the Hub's words:
+``base.list_writing``). Its pages are read in the one
 transaction of this read, in the list's own order, each row once.
 
 A format an app writes itself (``LiveAppConfig.list_exports``: the Excel of Invoices for the accountant, a CSV its own
@@ -16,17 +17,18 @@ from babel.numbers import format_decimal
 from django.utils import timezone
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
+from live import list_files
 from live.context import OperationContext
 from live.errors import InvalidPayload, PermissionDenied
+from live.list_files import BOM, Money, Table
 from live.meta import all_live_app_configs
 from live.operations import INTERNAL, Operation, operation, registry
 
-from base import list_files, list_reading
+from base import list_reading
 from base import operations as platform
 from base.assistant.cards import moment
 from base.business import babel_locale, business_zone
-from base.exports import BOM
-from base.list_files import Money, Table
+from base.list_writing import BusinessWriting
 from base.schemas.list_export import ListColumnIn, ListExportIn, ListExportOut
 
 #: The attribute of a module's ``LiveAppConfig`` naming the formats of its lists it writes itself: list → format →
@@ -74,7 +76,8 @@ def list_export(ctx: OperationContext, data: ListExportIn) -> dict:
         raise InvalidPayload(_too_long(data.format, ctx.language), code="base.list_too_long") from None
     now = timezone.localtime(timezone.now(), business_zone())
     title = data.title.strip() or gettext(UNTITLED)
-    table = Table(title, _heading(data, now, ctx.language), [column.label for column in columns], rows, ctx.language)
+    labels = [column.label for column in columns]
+    table = Table(title, _heading(data, now, ctx.language), labels, rows, BusinessWriting(ctx.language))
     return {
         "filename": list_files.file_name(f"{title}-{now.date().isoformat()}", data.format),
         "content_type": CONTENT_TYPES[data.format],

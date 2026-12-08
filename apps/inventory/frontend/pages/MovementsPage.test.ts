@@ -1,9 +1,10 @@
 // Inventory → Movements (WORKBOOK «Movimientos», INVENTORY-F16): the stock ledger, read only, live
 // (`inventory.movement.list`): Date, Name, SKU, Type, Quantity with its sign, Balance, Reason and
-// Reference; most recent first, 50 a page; search by product, SKU or reference; filters by Type and
-// by Reference; sort by Date, Type, Quantity or Balance. An empty ledger says where movements come
+// Reference; most recent first, 50 a page; search by product, SKU or reference; the table's filters by
+// Type and by Reference; sort by Date, Type, Quantity or Balance. An empty ledger says where movements come
 // from; a search that finds nothing says how a sale is found. A new movement (a reception, a count, a
 // sale) arrives through the stream.
+import type { DataTableColumn, DataTableSelectFilter } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,11 +49,14 @@ async function setup(options: MountOptions = {}) {
     await m.clock.advance(150);
     await m.result(m.net.lastStream(), 'inventory.movement.list', data);
   }
-  async function pick(id: string, value: string, event = 'ionChange') {
-    testid(id).element.dispatchEvent(new CustomEvent(event, { detail: { value } }));
+  /** The table's funnel applies its filters (`v-model:filters`): what the panel's «Apply» emits. */
+  async function filter(values: Record<string, string>) {
+    table().vm.$emit('update:filters', values);
     await flush();
   }
-  return { ...m, call, testid, table, prop, rows, onNewStream, pick, show: (data: unknown, rev?: number) => m.result(call, 'inventory.movement.list', data, rev) };
+  /** The filter of the column `key`. */
+  const filterOf = (key: string) => prop<DataTableColumn[]>('columns').find((column) => column.key === key)?.filter;
+  return { ...m, call, testid, table, prop, rows, onNewStream, filter, filterOf, show: (data: unknown, rev?: number) => m.result(call, 'inventory.movement.list', data, rev) };
 }
 
 describe('MovementsPage', () => {
@@ -124,8 +128,8 @@ describe('MovementsPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page([movement('m1', 'write_off', '-2.000', '94.000', { reason: 'Rotura' })]));
     expect(s.testid('inventory-movement-type').text()).toBe('Baja');
-    const options = s.testid('inventory-movements-type-filter').findAll('ion-select-option');
-    expect(options.find((o) => (o.element as HTMLElement & { value?: string }).value === 'write_off')?.text()).toBe('Baja');
+    const options = (s.filterOf('movement_type') as DataTableSelectFilter).options ?? [];
+    expect(options.find((option) => option.value === 'write_off')?.label).toBe('Baja');
   });
 
   it('searches on the server, from the first page', async () => {
@@ -140,26 +144,20 @@ describe('MovementsPage', () => {
     expect(s.params('inventory.movement.list')).toEqual([{ search: '20261004-0002', sort: '-created_at', limit: 50, offset: 0 }]);
   });
 
-  it('filters by type («All types» drops it) and by reference', async () => {
+  it('filters by type and by reference with the table’s filters, from the first page', async () => {
     const s = await setup();
-    await s.show(LEDGER);
-    const select = s.testid('inventory-movements-type-filter');
-    expect(select.attributes('aria-label')).toBe('Filter by type');
-    expect(select.findAll('ion-select-option').map((o) => o.text())).toEqual([
-      'All types',
-      'Initial',
-      'Reception',
-      'Sale',
-      'Void',
-      'Count',
-      'Write-off',
-      'Refund',
-    ]);
-    await s.pick('inventory-movements-type-filter', 'count');
+    await s.show(page(LEDGER.rows, 120));
+    const type = s.filterOf('movement_type') as DataTableSelectFilter;
+    expect(type.type).toBe('select');
+    expect((type.options ?? []).map((option) => option.label)).toEqual(['Initial', 'Reception', 'Sale', 'Void', 'Count', 'Write-off', 'Refund']);
+    expect(s.filterOf('reference_label')).toEqual({ type: 'text', key: 'reference', maxlength: 200 });
+    await s.testid('inventory-movements-page-next').trigger('click');
+    await flush();
+    await s.filter({ movement_type: 'count' });
     expect(s.params('inventory.movement.list')).toEqual([{ movement_type: 'count', sort: '-created_at', limit: 50, offset: 0 }]);
-    await s.pick('inventory-movements-reference-filter', ' ALB ', 'ionInput');
+    await s.filter({ movement_type: 'count', reference: ' ALB ' });
     expect(s.params('inventory.movement.list')).toEqual([{ movement_type: 'count', reference: 'ALB', sort: '-created_at', limit: 50, offset: 0 }]);
-    await s.pick('inventory-movements-type-filter', 'all');
+    await s.filter({ reference: 'ALB' });
     expect(s.params('inventory.movement.list')).toEqual([{ reference: 'ALB', sort: '-created_at', limit: 50, offset: 0 }]);
   });
 
@@ -177,7 +175,7 @@ describe('MovementsPage', () => {
     expect(s.prop('emptyMessage')).toBe(
       'No movements yet. They appear when you use Receive stock or Count stock on a product in Products, and with every sale.',
     );
-    await s.pick('inventory-movements-type-filter', 'sale');
+    await s.filter({ movement_type: 'sale' });
     await s.onNewStream(page([]));
     expect(s.prop('emptyMessage')).toBe(
       'No movement matches the search or the filters. A sale is found by the number of its ticket, invoice or sale.',

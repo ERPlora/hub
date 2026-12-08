@@ -297,7 +297,7 @@ writing from it say why nothing goes out.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F04 Disconnect an account
-<!-- from WORKBOOK.md sha256:fe8173d9a27c -->
+<!-- from WORKBOOK.md sha256:f96170c421f3 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -311,7 +311,7 @@ In: the account and the confirmation.
 Out: the account, its password, its access list and the copy of its conversations, notes and pending sendings, erased
 from the Hub; the mailbox is not touched. Notice `email_inbox.account.disconnected`.
 If it fails: "The account could not be disconnected" with the reason, and the account stays connected.
-Involved: no other app
+Involved: CHAT-F11, CHAT-F13
 
 ### EMAIL_INBOX-F05 Receive email in the inbox
 <!-- from WORKBOOK.md sha256:0a5b8aac62ff -->
@@ -421,7 +421,7 @@ access to says "You have no access to this email account.".
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
-<!-- from WORKBOOK.md sha256:4433a97c607d -->
+<!-- from WORKBOOK.md sha256:55e9812bdfe1 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -434,7 +434,7 @@ In: the chosen email and attachment.
 Out: nothing changes, neither in the Hub nor in the mailbox.
 If it fails: if the email is no longer in the mailbox, "This email is no longer in the mailbox."; if the server does
 not answer, "The attachment could not be fetched from the mailbox. Try again in a few minutes.".
-Involved: no other app
+Involved: CHAT-F07
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
 <!-- from WORKBOOK.md sha256:16cae68ebf3b -->

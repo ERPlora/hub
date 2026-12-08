@@ -8,7 +8,7 @@ Para qué: activar VeriFactu, decidir quién remite los registros a la AEAT y co
 
 ## Punto de partida
 
-- Un negocio con Facturación y su emisor configurado (`restaurant-new-business.md`).
+- Un negocio con Facturación y su emisor configurado (`restaurant-new-business.md`; en la peluquería, `salon-setup.md`).
 - Un certificado de pruebas para el entorno de pruebas de la AEAT. La transmisión real y los certificados reales
   solo se tocan con la supervisión de quien los custodia.
 

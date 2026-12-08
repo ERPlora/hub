@@ -135,7 +135,7 @@ describe('ExpenseList', () => {
   it('distinguishes an empty period, an empty business and a list emptied by filters', async () => {
     const s = await setup();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { date_from: '2026-12-01', date_to: '2026-12-31', limit: 50, offset: 0 });
-    expect(s.wrapper.getComponent(EmptyState).props()).toMatchObject({ heading: 'No expenses in this period', message: 'Upload a PDF or image, or take a photo.' });
+    expect(s.wrapper.getComponent(EmptyState).props()).toMatchObject({ heading: 'No expenses in this period', message: 'Drop a PDF or image here, or use the upload button.' });
     await s.router.replace('/expense/expenses?period=all');
     await s.reopen();
     await s.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { limit: 50, offset: 0 });
