@@ -120,6 +120,20 @@ describe('AgendaPage', () => {
     expect(s.wrapper.findComponent(AppointmentList).props('rows')).toEqual([row('a1')]);
   });
 
+  it('hands the list the read of its appointments, with the status it filters by, for its «Download»', async () => {
+    const s = await setup();
+    const day = s.today();
+    s.toolbar().vm.$emit('update:status', 'pending');
+    await settle();
+    expect(s.wrapper.findComponent(AppointmentList).props('listQuery')).toEqual({
+      operation: LIST,
+      params: { date_from: day, date_to: day, sort: 'start', status: 'pending' },
+    });
+    s.toolbar().vm.$emit('update:onlyToConfirm', true);
+    await s.reopen();
+    expect(s.wrapper.findComponent(AppointmentList).props('listQuery')).toBeUndefined();
+  });
+
   it('asks every window when a day has more than a hundred appointments', async () => {
     const s = await setup();
     await s.result(LIST, { ...page([row('a1')], 230, 100), timezone: 'Europe/Madrid' });
