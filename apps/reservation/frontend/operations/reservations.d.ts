@@ -92,6 +92,8 @@ export interface ReservationOut {
   table_capacity: number | null;
   status: ReservationStatus;
   source: ReservationSource;
+  /** How it was booked, in the caller's language (what a download writes). */
+  source_label: string;
   notes: string;
   internal_notes: string;
   /** «unconfirmed» = released by the book. */

@@ -3168,16 +3168,6 @@ msgstr "Esa persona no trabaja en este negocio."
 msgid "Only a person can be assigned a conversation."
 msgstr "Solo se puede asignar una conversación a una persona."
 
-#: base/list_files.py
-msgctxt "list file"
-msgid "Yes"
-msgstr "Sí"
-
-#: base/list_files.py
-msgctxt "list file"
-msgid "No"
-msgstr "No"
-
 #: base/queries/list_export.py
 msgid "This is not a list that can be downloaded."
 msgstr "Esta no es una lista que se pueda descargar."

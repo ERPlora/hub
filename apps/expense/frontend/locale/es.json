@@ -25,17 +25,14 @@
     },
     "stats": {
       "review": "Por revisar",
-      "noData": "Sin datos de factura",
-      "pending": "Pendientes de pago",
-      "month": "Gastos del mes",
-      "unavailable": "No tienes permiso para ver las cifras del negocio"
+      "noData": "Sin datos de factura"
     },
     "list": {
       "search": "Buscar gastos",
       "loadError": "No se pudieron cargar los gastos",
       "emptyHeading": "Todavía no hay gastos",
       "emptyPeriodHeading": "No hay gastos en este periodo",
-      "emptyMessage": "Sube un PDF o una imagen, o haz una foto.",
+      "emptyMessage": "Suelta aquí un PDF o una imagen, o usa el botón de subir.",
       "noResultsHeading": "Sin resultados",
       "noResultsMessage": "Ningún gasto coincide con la búsqueda o los filtros.",
       "registry": "Registro",
@@ -208,6 +205,21 @@
       "retry": "Reintentar",
       "appInactive": "Esta app no está activa en este negocio",
       "reconnecting": "Reconectando…"
+    },
+    "report": {
+      "figures": "Cifras de los gastos",
+      "vatOutputNote": "De tus ventas",
+      "vatInputNote": "De tus gastos",
+      "byMonth": "Gastos por mes",
+      "byMonthAside": "Últimos 12 meses · sin IVA",
+      "byMonthDescription": "Gastos confirmados sin el IVA que se deduce, por mes de emisión, en los doce meses hasta el periodo; el mes del periodo va resaltado.",
+      "suppliers": "Proveedores con más gasto",
+      "latestToReview": "Últimos por revisar",
+      "nothingToReview": "No queda nada por revisar",
+      "uploaded": "Subido: {when}",
+      "openPeriod": "Abrir los gastos del periodo",
+      "openToReview": "Abrir los gastos por revisar",
+      "openUnpaid": "Abrir los gastos pendientes de pago"
     }
   }
 }

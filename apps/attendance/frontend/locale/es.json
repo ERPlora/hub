@@ -81,10 +81,6 @@
         "correct": "Corregir",
         "history": "Historial"
       },
-      "exportCsv": "Exportar CSV",
-      "exporting": "Exportando…",
-      "exportEmpty": "No hay jornadas con este filtro: el fichero solo lleva la cabecera.",
-      "exportFailed": "No se ha podido exportar el CSV. Inténtalo de nuevo.",
       "loading": "Cargando jornadas…",
       "empty": "No hay jornadas en este mes.",
       "loadError": "No se han podido cargar las jornadas.",

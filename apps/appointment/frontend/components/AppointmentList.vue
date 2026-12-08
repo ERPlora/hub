@@ -8,10 +8,11 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableListQuery,
   EmptyState,
   StatusPill,
 } from '@erplora/ui/components';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatShortDate, formatShortDay, formatTime, timeOf } from '../lib/clock';
@@ -31,14 +32,23 @@ const props = withDefaults(
     /** The rows may be of any day (the bookings to confirm): the time says its whole date. */
     withDate?: boolean;
     emptyMessage?: string;
+    /** The read of the rows (the agenda's range and status): the table's «Download» reads it with the search typed. */
+    listQuery?: DataTableListQuery;
   }>(),
-  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined },
+  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined, listQuery: undefined },
 );
 
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; add: []; retry: [] }>();
 
 const t = useT();
 const locale = useLocale();
+
+const search = ref('');
+const query = computed<DataTableListQuery | undefined>(() => {
+  if (!props.listQuery) return undefined;
+  const words = search.value.trim();
+  return { ...props.listQuery, params: { ...props.listQuery.params, ...(words ? { search: words } : {}) } };
+});
 
 const ICONS: Record<AgendaAction, string> = {
   charge: 'cash-outline',
@@ -81,7 +91,7 @@ const columns = computed<DataTableColumn<AppointmentRow>[]>(() => [
     priority: 5,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.list.unassigned')),
   },
-  { key: 'status', label: t('appointment.list.columns.status'), priority: 3, cell: 'status', minWidth: '9rem' },
+  { key: 'status', label: t('appointment.list.columns.status'), priority: 3, cell: 'status', minWidth: '9rem', exportKey: 'status_label' },
 ]);
 
 const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
@@ -101,6 +111,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     testid="appointment-list"
     fill
     searchable
+    :list-query="query"
     :rows="rows"
     :columns="columns"
     :actions="actions"
@@ -112,6 +123,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     :error="error"
     :addable="canAdd"
     :labels="{ add: $t('appointment.toolbar.add'), loadError: $t('appointment.list.loadError'), retry: $t('appointment.retry') }"
+    @update:search="search = $event"
     @action="emit('action', $event)"
     @add="emit('add')"
     @retry="emit('retry')"

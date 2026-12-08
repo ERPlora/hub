@@ -170,7 +170,8 @@ teléfono sale al abrir la fila, primero la repetición. El
 botón de añadir abre **Nueva cita periódica** (Cliente, Servicios, Profesional, Repetición, Día de la
 semana, Empieza el, Hora, «Duración (min)», «Termina el (opcional)», «Número de citas (opcional)») con **Crear
 cita periódica**; editar abre **Editar cita periódica** con «Desde» y **Guardar de esta cita en
-adelante**; el buscador es «Buscar cliente o servicio…». Tras reservar sale solo lo que ha pasado: «{n}
+adelante**; el buscador es «Buscar cliente o servicio…» y los filtros, «Repetición» y «Activa» («Sí» o «No»).
+Tras reservar sale solo lo que ha pasado: «{n}
 citas reservadas» y, si alguna no cupo, «{n} no se han podido reservar» con cada fecha y su motivo (si ya
 estaban todas, «Nada nuevo que reservar: sus {n} citas ya estaban reservadas»), y si quedan fechas, «Las
 fechas desde el {date} aún no están reservadas: pulsa «Reservar citas» en la serie para reservarlas.».

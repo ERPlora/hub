@@ -116,6 +116,7 @@ function openForm(role: RoleOut | null): void {
       testid="staff-roles"
       fill
       server-side
+      :list-query="{ operation: 'staff.role.list', params: { ...filterParams(filters), ...table.query.value } }"
       searchable
       :filter-fields="filterFields"
       :rows="result?.rows ?? []"
