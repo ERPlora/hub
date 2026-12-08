@@ -240,7 +240,6 @@ async function confirmRemove(): Promise<void> {
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="reservation-waitlist"
-      :list-query="{ operation: 'reservation.waitlist.list', params: { ...query, ...table.query.value } }"
       server-side
       searchable
       fill
@@ -252,6 +251,7 @@ async function confirmRemove(): Promise<void> {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.waitlist.entity.one'), many: $t('reservation.waitlist.entity.many') }"
+      :list-query="{ operation: 'reservation.waitlist.list', params: { ...query, ...table.query.value } }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('reservation.waitlist.loadError') : undefined"
       :addable="canChange"

@@ -9,15 +9,13 @@ import { join } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { capture } from './captures';
 import { downloadFrom } from './list-tools-helpers';
 import { testid } from './page-on-view';
 import { psql } from './psql';
-import { localOwner } from './reports-local-auth';
+import { appsOnForTheSpec, localOwner } from './reports-local-auth';
 import { post } from './service-helpers';
-import { A } from './stack';
 
 const SHOTS = process.env.AGENDA_LIST_SHOTS ?? '/tmp/agenda-list-shots';
 const SIZES = [
@@ -27,21 +25,12 @@ const SIZES = [
 ] as const;
 const NEEDED = ['inventory', 'sale', 'customer', 'service', 'staff', 'schedule', 'appointment', 'reservation', 'online_booking', 'attendance', 'reports'];
 const TAG = `E2E AgDl ${Date.now().toString(36)}`;
-const turnedOn: string[] = [];
 
-test.beforeAll(async ({ browser }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOnMissing(context, A, NEEDED, turnedOn);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
+appsOnForTheSpec(NEEDED);
+test.beforeAll(() => mkdirSync(SHOTS, { recursive: true }));
+test.afterAll(() => {
   cleanSalonAndCards(TAG);
   psql(`delete from staff_member where first_name like '${TAG}%'`);
-  const { context } = await localOwner(browser, SIZES[2]);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
 });
 
 /** The download of `table` in CSV with what the server was asked: its rows, without the header, and its params. */

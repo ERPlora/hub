@@ -261,7 +261,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="reservation-list"
-      :list-query="{ operation: 'reservation.reservation.list', params: { ...query, ...table.query.value } }"
       server-side
       searchable
       fill
@@ -273,6 +272,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.list.entity.one'), many: $t('reservation.list.entity.many') }"
+      :list-query="{ operation: 'reservation.reservation.list', params: { ...query, ...table.query.value } }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('reservation.list.loadError') : undefined"
       :addable="canAdd"

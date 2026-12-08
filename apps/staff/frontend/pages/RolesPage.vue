@@ -113,7 +113,6 @@ function openForm(role: RoleOut | null): void {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="staff-roles"
-      :list-query="{ operation: 'staff.role.list', params: query }"
       fill
       server-side
       searchable
@@ -125,6 +124,7 @@ function openForm(role: RoleOut | null): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.roles.entity.one'), many: $t('staff.roles.entity.many') }"
+      :list-query="{ operation: 'staff.role.list', params: query }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? error?.message : undefined"
       :addable="canManage"

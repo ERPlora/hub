@@ -17,15 +17,14 @@ import {
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
-import { useLiveList } from '../composables/useLiveList';
-import { useServerTable } from '../composables/useServerTable';
+import { useFilteredList } from '../composables/useFilteredList';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
 import { hoursSummary } from '../lib/intervals';
 import type { SpecialDayListIn, SpecialDayOut } from '../operations';
-import PageNotices, { blockingError } from './PageNotices.vue';
+import PageNotices from './PageNotices.vue';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';
 
 const session = useSession();
@@ -34,11 +33,6 @@ const locale = useLocale();
 const canAdd = computed(() => session.can('schedule.add'));
 const canChange = computed(() => session.can('schedule.change'));
 const canDelete = computed(() => session.can('schedule.delete'));
-
-const table = useServerTable({ sort: 'date' });
-/** The table's filters (its funnel): a filter not in use is absent. */
-const filters = ref<DataTableFilters>({});
-watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
 /** The filters as the query takes them: status and yearly are yes/no. */
 function filterParams(values: DataTableFilters): Partial<SpecialDayListIn> {
@@ -50,19 +44,10 @@ function filterParams(values: DataTableFilters): Partial<SpecialDayListIn> {
   };
 }
 
-/** What the list is read with, and what «Download» and «Analyze» read: the filters, the search and the order. */
-const query = computed(() => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn);
-
-const {
-  data: result,
-  status,
-  error,
-  refresh,
-} = useLiveList('schedule.special_day.list', () => query.value, () => table.windows.value);
-table.followResult(result);
-
-const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));
+const { table, filters, query, data: result, status, error, refresh, blocked, tableError } = useFilteredList('schedule.special_day.list', {
+  sort: 'date',
+  filterParams,
+});
 
 const columns = computed<DataTableColumn<SpecialDayOut>[]>(() => [
   {

@@ -1,8 +1,9 @@
 // A local owner session for the isolated Reports stack; no SaaS process is needed by this spec.
 import { execFileSync } from 'node:child_process';
 
-import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test';
+import { type Browser, type BrowserContext, type BrowserContextOptions, type Page, test } from '@playwright/test';
 
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { A, STACK } from './stack';
 
 interface Cookies {
@@ -52,4 +53,21 @@ export async function localOwner(
   const page = await context.newPage();
   await page.goto(`${A}/reports/reports`);
   return { context, page };
+}
+
+/** For the whole spec: turns on in `a`, as its local owner, each app of `needed` that is off, and turns those off again
+ *  once the spec ends. */
+export function appsOnForTheSpec(needed: readonly string[]): void {
+  const turnedOn: string[] = [];
+  const desk = { width: 1280, height: 900 };
+  test.beforeAll(async ({ browser }) => {
+    const { context } = await localOwner(browser, desk);
+    await turnOnMissing(context, A, needed, turnedOn);
+    await context.close();
+  });
+  test.afterAll(async ({ browser }) => {
+    const { context } = await localOwner(browser, desk);
+    await turnOffTurnedOn(context, A, turnedOn);
+    await context.close();
+  });
 }

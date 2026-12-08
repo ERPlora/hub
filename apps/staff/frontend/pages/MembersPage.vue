@@ -230,7 +230,6 @@ async function deactivate(): Promise<void> {
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="staff-members"
-      :list-query="{ operation: 'staff.member.list', params: query }"
       fill
       server-side
       searchable
@@ -242,6 +241,7 @@ async function deactivate(): Promise<void> {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.members.entity.one'), many: $t('staff.members.entity.many') }"
+      :list-query="{ operation: 'staff.member.list', params: query }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? error?.message : undefined"
       :addable="canAdd"
