@@ -12,7 +12,7 @@ describe('ExpensePanel', () => {
     await mounted.result('expense.expense.list', expensePage({ rows: [], total: 3 }), { status: 'to_review' });
     await mounted.result('expense.balance.summary', balance());
     const card = mounted.wrapper.getComponent(StatCard);
-    expect(card.props('to')).toBe('/expense/balance');
+    expect(card.props('to')).toBe('/expense/dashboard');
     expect(card.props('label')).toBe('Resultado del mes');
     expect(card.props('value')).toBe('4.000,00 €');
     expect(card.props('note')).toContain('5.000,00 €');

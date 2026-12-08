@@ -8,20 +8,19 @@ import routes from './routes';
 vi.mock('./pages/DashboardPage.vue', () => ({ default: { name: 'DashboardPage' } }));
 vi.mock('./pages/ExpensesPage.vue', () => ({ default: { name: 'ExpensesPage' } }));
 vi.mock('./pages/SuppliersPage.vue', () => ({ default: { name: 'SuppliersPage' } }));
-vi.mock('./pages/BalancePage.vue', () => ({ default: { name: 'BalancePage' } }));
 vi.mock('./pages/ExpenseDetailPage.vue', () => ({ default: { name: 'ExpenseDetailPage' } }));
 
-const TABS = ['/expense/dashboard', '/expense/expenses', '/expense/suppliers', '/expense/balance'];
+const TABS = ['/expense/dashboard', '/expense/expenses', '/expense/suppliers'];
 
 describe('expense routes.ts', () => {
-  it('maps the four tabs and the review of an expense, all behind a session', () => {
+  it('maps the three tabs and the review of an expense, all behind a session', () => {
     expect(routes.map((route) => [route.path, route.meta?.auth])).toEqual([
       ...TABS.map((path) => [path, true]),
       ['/expense/expenses/:id', true],
     ]);
   });
 
-  routeChecks(import.meta.url, routes, ['DashboardPage', 'ExpensesPage', 'SuppliersPage', 'BalancePage', 'ExpenseDetailPage']);
+  routeChecks(import.meta.url, routes, ['DashboardPage', 'ExpensesPage', 'SuppliersPage', 'ExpenseDetailPage']);
 
   it('has a page for every entry of its menu, in its order, and every path apps.py names is one of them', () => {
     expect(menuPaths('expense')).toEqual(TABS);

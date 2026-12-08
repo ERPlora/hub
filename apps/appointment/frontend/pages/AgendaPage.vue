@@ -7,8 +7,9 @@
 // tapped slot open the booking panel; an appointment opens its panel (or its history once it can no longer move);
 // a drag moves it, a stretch changes its length; the row actions run (`useAgendaActions`). An employee sees her own
 // agenda, and is told when her account has no record. The address may name the day (`?date=YYYY-MM-DD`: a tap on the
-// device's notice of a booking, APPOINTMENT-F28) or ask for the bookings to confirm (`?to_confirm=1`: the bell's
-// «Confirm the appointments», APPOINTMENT-F03). «By professional · Day» zooms in and out, at the size this device keeps (F29).
+// device's notice of a booking, APPOINTMENT-F28), ask for the bookings to confirm (`?to_confirm=1`: the bell's
+// «Confirm the appointments», APPOINTMENT-F03) or for the next appointment of the one just charged at the till
+// (`?rebook=<id>`, APPOINTMENT-F17). «By professional · Day» zooms in and out, at the size this device keeps (F29).
 import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -147,6 +148,51 @@ const actions = useAgendaActions({
     formOpen.value = true;
   },
 });
+
+// The till asks by the address for the next appointment of the one just charged; the address then lets the request
+// go, so that the next tap asks again. An employee may book only once her rows say which professional she is.
+const rebookOf = ref<string | null>(null);
+watch(
+  () => route.query.rebook,
+  (value) => {
+    if (typeof value !== 'string' || !value) return;
+    rebookOf.value = value;
+    void router.replace({ path: route.path, query: { ...route.query, rebook: undefined } });
+  },
+  { immediate: true },
+);
+watch(
+  [rebookOf, () => lanes.data.value],
+  async ([id, rows]) => {
+    if (!id || !rows) return;
+    rebookOf.value = null;
+    if (!canAdd.value) return;
+    const next = await nextOf(id);
+    if (next) openNew(next);
+  },
+  { immediate: true },
+);
+
+/** What the booking panel opens with for appointment `id`: its customer, services and professional, today; nothing,
+ *  with a notice, when it can no longer be read. */
+async function nextOf(id: string): Promise<BookingPreset | null> {
+  try {
+    const appointment = await client.api.call('appointment.appointment.get', { id });
+    const name = appointment.customer_name;
+    return {
+      day: today.value,
+      staffId: appointment.staff_id,
+      staffName: appointment.staff_name,
+      customer: appointment.customer_id
+        ? { customer_id: appointment.customer_id, customer_name: name, display_name: name, customer_tax_id: '', customer_address: '', customer_country: '' }
+        : undefined,
+      services: appointment.services.map((line) => ({ id: line.service_id, label: line.name })),
+    };
+  } catch {
+    actions.notice.value = { tone: 'danger', text: t('appointment.rebooking.notFound') };
+    return null;
+  }
+}
 
 function openRow(row: AppointmentRow): void {
   void actions.run(canChange.value && allows('edit', row, clock.value) ? 'edit' : 'history', row);

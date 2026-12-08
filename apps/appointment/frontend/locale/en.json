@@ -41,6 +41,9 @@
       "week": "Week of {date}",
       "deviceZone": "This device is on a different time zone. The agenda always shows the business clock: {zone}."
     },
+    "rebooking": {
+      "notFound": "That appointment could no longer be read. Add the next one with “Add appointment”."
+    },
     "list": {
       "search": "Search customer, service…",
       "empty": "No appointments for this day.",
@@ -312,7 +315,8 @@
         "calendar_start_hour": "Calendar starts at (hour)",
         "calendar_end_hour": "Calendar ends at (hour)",
         "slot_interval": "Slot interval (minutes)",
-        "auto_confirm_online": "Confirm bookings made by the customer automatically"
+        "auto_confirm_online": "Confirm bookings made by the customer automatically",
+        "offer_rebooking": "Offer to book the next appointment when charging one"
       },
       "save": "Save",
       "saved": "Settings saved.",

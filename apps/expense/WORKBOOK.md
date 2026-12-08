@@ -57,12 +57,25 @@ Reparaciones y mantenimiento, Seguros, Publicidad, Transporte, Comisiones bancar
 ## Pantallas
 
 Gastos se abre desde **«Mis apps»** en su **Panel**. Sus pantallas son las pestañas de abajo, como en las
-demás apps: Panel, Gastos, Proveedores y Balance; la revisión de un gasto se abre desde la lista. Cada
-pestaña sale solo a quien puede abrirla: el Balance, a quien ve las cifras del negocio.
+demás apps: Panel, Gastos y Proveedores; la revisión de un gasto se abre desde la lista. El Panel es el
+informe de la app, con el balance dentro.
 
 ### Panel
-Las cifras de la app: «Por revisar», «Sin datos de factura», «Pendientes de pago» y «Gastos del mes». Cada
-una abre la lista con esos gastos; las tres primeras, en «Todas las fechas».
+El informe de la app, con un solo periodo para toda la página: Mes, Trimestre, Semestre o Año, con flechas al
+periodo anterior y al siguiente, también de años pasados; se abre en el mes en curso y todo cuenta por la fecha
+de emisión. De arriba abajo:
+- las cifras del periodo: Ingresos, Gastos, Resultado (con «Resultado positivo» o «Resultado negativo») y
+  Pendiente de pagar a proveedores, con cuántos gastos son;
+- debajo, «Por revisar» y «Sin datos de factura», de todas las fechas, e IVA repercutido, IVA soportado e IVA a
+  pagar (o, si sale a favor, IVA a compensar), como estimación;
+- los gastos por mes en barras, de los doce meses hasta el del periodo, que va resaltado;
+- los gastos por categoría y los proveedores con más gasto (los cinco primeros);
+- los últimos documentos por revisar y los próximos vencimientos.
+
+«Gastos», «Pendiente de pagar», «Por revisar» y «Sin datos de factura» abren la lista con esos gastos (las tres
+últimas, en «Todas las fechas»); una categoría o un proveedor, la lista de ese periodo filtrada por él; un
+documento por revisar o un vencimiento, su gasto. Los gastos por mes, los últimos por revisar y los próximos
+vencimientos llevan un botón que abre la lista con todos ellos.
 
 ### Gastos
 La lista de lo recibido, del más reciente al más antiguo: Proveedor, Registro, Número, Fecha, Base, IVA,
@@ -92,15 +105,8 @@ se acabaron los mensajes) y abrir el documento.
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
-### Balance
-Periodo: Mes, Trimestre, Semestre o Año, con flechas al periodo anterior y al siguiente, también de años
-pasados; se abre en el mes en curso y todo cuenta por la fecha de emisión. Cifras: Ingresos, Gastos, Resultado,
-IVA repercutido, IVA soportado, IVA a pagar (o, si sale a favor, IVA a compensar), como
-estimación, y Pendiente de pagar a proveedores. Debajo, los
-gastos por categoría y los próximos vencimientos.
-
 ### En el Inicio
-Un panel con el balance del mes —ingresos, gastos y resultado— y los gastos por revisar y pendientes de pagar, que abre el balance.
+Un panel con el balance del mes —ingresos, gastos y resultado— y los gastos por revisar y pendientes de pagar, que abre el Panel de la app.
 
 ### En Archivos
 La carpeta **«Gastos»**, con una carpeta por año y, dentro, «Facturas recibidas» y «Tiques». Cada
@@ -111,14 +117,14 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 
 | Estado | Qué ve la persona |
 |---|---|
-| Cargando | «Cargando…» en la lista, el balance y los proveedores; en el Panel, cada cifra se pinta en gris hasta que llega; en la revisión, el documento y el formulario se pintan cuando llegan. |
+| Cargando | «Cargando…» en la lista y los proveedores; en el Panel, cada cifra, el gráfico y cada lista se pintan en gris hasta que llegan, y al cambiar de periodo nunca se ven las cifras del anterior; en la revisión, el documento y el formulario se pintan cuando llegan. |
 | Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. |
-| Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». El balance de un periodo sin nada sale a cero. |
-| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, la cifra que no se pudo cargar lo dice con «Reintentar», sin tapar las demás. |
+| Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». En el Panel, las cifras de un periodo sin nada salen a cero; sin gastos confirmados, las categorías y los proveedores dicen «No hay gastos confirmados en este periodo»; sin vencimientos, «No hay próximos vencimientos», y sin nada por revisar, «No queda nada por revisar». |
+| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
 | Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar» y en la lista lleva la marca «Sin datos de factura». |
 | App inactiva | «Esta app no está activa en este negocio». |
-| Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». En el Panel, quien no ve las cifras del negocio tiene «Pendientes de pago» y «Gastos del mes» con «—» y «No tienes permiso para ver las cifras del negocio». |
+| Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». En el Panel, quien no ve las cifras del negocio tiene «No tienes permiso para ver las cifras del negocio» y «El balance está oculto, no vale cero.» en lugar del periodo, las cifras, el gráfico y los desgloses, nunca ceros, y sigue viendo «Por revisar», «Sin datos de factura» y los últimos por revisar. |
 
 ## Flujos
 
@@ -303,9 +309,9 @@ Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
 Pantalla: Panel, Gastos
 Pasos:
-1. Abre **Gastos**: el Panel da «Por revisar», «Sin datos de factura», «Pendientes de pago» y «Gastos del
-   mes». Pulsa «Por revisar», «Sin datos de factura» o «Pendientes de pago» para ver solo esos en la lista,
-   en todas las fechas.
+1. Abre **Gastos**: el Panel da «Por revisar» y «Sin datos de factura», los últimos documentos por revisar y
+   «Pendiente de pagar». Pulsa «Por revisar», «Sin datos de factura» o «Pendiente de pagar» para ver solo
+   esos en la lista, en todas las fechas, o toca un documento para revisarlo.
 2. O abre la pestaña **Gastos**: la lista del mes en curso, del más reciente al más antiguo, 50 por
    página (hasta 100), con la base, el IVA y el total de cada gasto.
 3. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de
@@ -335,11 +341,12 @@ Implicados: EXPENSE-F04
 ### EXPENSE-F12 Ver el balance de ingresos y gastos
 Estado: hecho
 Actor: propietario, administrador, responsable, gestoría
-Pantalla: Balance
+Pantalla: Panel
 Pasos:
-1. Abre **Balance**: sale el mes en curso. Elige el tipo de periodo (Mes, Trimestre, Semestre o Año) y
-   pasa al anterior o al siguiente con las flechas, también a años pasados.
-2. Mira las cifras, los gastos por categoría y los próximos vencimientos.
+1. Abre **Gastos**: el Panel sale en el mes en curso. Elige el tipo de periodo (Mes, Trimestre, Semestre o
+   Año) y pasa al anterior o al siguiente con las flechas, también a años pasados.
+2. Mira las cifras, los gastos por mes, los gastos por categoría, los proveedores con más gasto y los
+   próximos vencimientos. Toca una categoría o un proveedor para ver sus gastos del periodo en la lista.
 Entra: los ingresos de Facturación del mismo periodo (INVOICE-F45, INVOICE-F46) y los gastos confirmados
 por su fecha de emisión, nunca por la de subida ni la de confirmación: una factura de marzo confirmada en
 diciembre cuenta en marzo, en el primer trimestre, en el primer semestre y en su año.
@@ -352,6 +359,9 @@ Sale: nada guardado. Las cifras:
   tiques) y su resta, como estimación: «IVA a pagar» si el repercutido es mayor, o «IVA a compensar», en
   positivo, si es mayor el soportado.
 - Pendiente de pagar: el total de los gastos confirmados sin pagar, de cualquier fecha, y cuántos son.
+- Gastos por mes: los de cada uno de los doce meses hasta el del periodo, con el mismo criterio que Gastos.
+- Gastos por categoría y proveedores con más gasto: los gastos del periodo, con el mismo criterio que Gastos;
+  de los proveedores, los cinco con más gasto.
 Si falla: «No se pudo cargar el balance» con el motivo y «Reintentar».
 Implicados: INVOICE-F45, EXPENSE-F04, EXPENSE-F13
 
@@ -361,7 +371,7 @@ Actor: propietario, administrador, responsable, gestoría
 Pantalla: Inicio
 Pasos:
 1. Abre el **Inicio**: el panel del balance del mes da los ingresos, los gastos y el resultado.
-2. Tócalo para abrir el balance (EXPENSE-F12).
+2. Tócalo para abrir el Panel de la app (EXPENSE-F12).
 Entra: lo mismo que EXPENSE-F12, para este mes.
 Sale: nada guardado.
 Si falla: el panel dice que no se pudo cargar, sin tapar el resto del Inicio.
@@ -437,7 +447,7 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 | Los proveedores, con búsqueda y páginas | ver | F11, F15 | `expense.supplier.list` |
 | Un proveedor y cuántos gastos tiene | ver | F11, F15 | `expense.supplier.get` |
 | Las cifras del balance de un periodo | ver el balance | F12, F13, F15 | `expense.balance.summary` |
-| Los gastos por categoría y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
+| Los gastos por categoría, por mes y por proveedor, y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
 | La carpeta «Gastos» de Archivos | ver | F14 | `expense.folder.list` |
 | Cuándo vence la lectura más antigua a medias | el sistema | F16 | `expense.reading.next_resume` |
 
@@ -542,9 +552,10 @@ cifras del negocio (Facturación).
   `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
 - El menú tiene una entrada por pestaña, como las demás apps: Panel (`/expense/dashboard`, con el icono de la app,
   porque «Mis apps» abre la primera), Gastos (`/expense/expenses`, y la revisión en `/expense/expenses/<id>`),
-  Proveedores (`/expense/suppliers`) y Balance (`/expense/balance`, solo con `expense.view_balance`); las pestañas
-  salen de ese menú (`useAppTabs`). Las palabras del menú también son cómo el asistente nombra la app: las frases de
-  ejemplo de todas las apps siguen llevando cada herramienta entre las diez primeras con estas cuatro entradas
+  Proveedores (`/expense/suppliers`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
+  persona tiene `expense.view_balance`, y si no, solo lo que queda por revisar. Las palabras del menú también son cómo
+  el asistente nombra la app: las frases de ejemplo de todas las apps siguen llevando cada herramienta entre las diez
+  primeras con estas tres entradas
   (`test_assistant_asks.py`). Las descripciones y las frases de ejemplo de las herramientas de Gastos evitan
   «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 

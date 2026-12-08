@@ -9,7 +9,7 @@ Para qué: que la agenda sepa quién trabaja, cuándo y qué cobra cada profesio
 ## Punto de partida
 
 - Una peluquería con la plantilla de peluquería cargada (el primer paso de `salon-setup.md`), que trae Personal.
-- Una cuenta del negocio para Ana, que trabajará de estilista.
+- Cuentas del negocio para las dos estilistas: Ana, responsable, y Bea, empleada.
 
 ## Recorrido
 
@@ -21,15 +21,16 @@ Para qué: que la agenda sepa quién trabaja, cuándo y qué cobra cada profesio
 6. STAFF-F13 — su horario semanal.
 7. STAFF-F14 — el horario, cambiado: los sábados por la mañana.
 8. STAFF-F15 — el horario de verano, desactivado.
-9. STAFF-F07 — tres profesionales más, pedidos al asistente.
-10. STAFF-F22 — los ajustes de Personal.
-11. STAFF-F17 — las vacaciones de Ana, también pedidas al asistente: su tarjeta dice de quién son, el tipo y sus días.
-12. STAFF-F24 — Ana pide un día libre desde su sesión.
-13. STAFF-F18 — se aprueba; otra petición se rechaza.
-14. STAFF-F19 — una ausencia, cancelada.
-15. STAFF-F08 — Ana ve su ficha y sus ausencias.
-16. STAFF-F21 — Ana, desde su sesión, abre Comisiones: solo su propia fila.
-17. STAFF-F20 — quién falta hoy.
-18. STAFF-F23 — las cifras de la plantilla y por rol.
-19. STAFF-F05 — un profesional, desactivado.
-20. STAFF-F06 — otro, dado de baja.
+9. STAFF-F07 — tres profesionales más, Bea entre ellas, pedidos al asistente.
+10. STAFF-F03 — la ficha de Bea, vinculada a su cuenta.
+11. STAFF-F22 — los ajustes de Personal.
+12. STAFF-F17 — las vacaciones de Ana, también pedidas al asistente: su tarjeta dice de quién son, el tipo y sus días.
+13. STAFF-F24 — Bea pide un día libre desde su sesión.
+14. STAFF-F18 — se aprueba; otra petición se rechaza.
+15. STAFF-F19 — una ausencia, cancelada.
+16. STAFF-F08 — Bea ve su ficha y sus ausencias.
+17. STAFF-F21 — Bea, desde su sesión, abre Comisiones: solo su propia fila.
+18. STAFF-F20 — quién falta hoy.
+19. STAFF-F23 — las cifras de la plantilla y por rol.
+20. STAFF-F05 — uno de los otros dos profesionales, desactivado.
+21. STAFF-F06 — el último, dado de baja.
