@@ -11,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useAttachments } from '../composables/useAttachments';
 import { useT } from '../../../../base/frontend/lib/translate';
-import { addressList } from '../lib/addresses';
+import { addressList } from '../../../../base/frontend/lib/addresses';
 import type { ConversationOut } from '../operations/conversations';
 import AttachButton from './AttachButton.vue';
 import PickedFiles from './PickedFiles.vue';

@@ -3738,5 +3738,13 @@
   "expense.folder.list": {
     "method": "get",
     "path": "/api/expense/folder"
+  },
+  "expense.settings.get": {
+    "method": "get",
+    "path": "/api/expense/settings"
+  },
+  "expense.settings.update": {
+    "method": "post",
+    "path": "/api/expense/settings/update"
   }
 }

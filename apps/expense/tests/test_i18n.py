@@ -7,13 +7,15 @@ from django.utils import translation
 
 from apps.expense import models
 from apps.expense.queries import expenses, folder, suppliers
-from apps.expense.services import confirmation, reading, uploads
+from apps.expense.services import confirmation, reading, sending, uploads
+from apps.expense.services import settings as settings_writes
 from apps.expense.services import suppliers as supplier_writes
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
     config_texts,
     missing_from_catalogue,
+    module_texts,
     model_texts,
     untranslated,
 )
@@ -39,9 +41,21 @@ def visible_texts() -> set:
         confirmation.POSSIBLE_DUPLICATE,
         reading.NOT_READ_AGAIN,
         supplier_writes.SUPPLIER_EXISTS,
+        *config.permissions.values(),
+        *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
+        *module_texts(sending, settings_writes),
     ]
-    lazies += model_texts((models.Supplier, models.Expense, models.ExpenseTaxLine, models.RegistryCounter))
-    for choices in (models.Category, models.Expense.Kind, models.Expense.Status, models.Expense.Failure):
+    lazies += model_texts(
+        (models.Supplier, models.Expense, models.ExpenseTaxLine, models.RegistryCounter, models.Settings, models.PeriodEmail)
+    )
+    for choices in (
+        models.Category,
+        models.Expense.Kind,
+        models.Expense.Status,
+        models.Expense.Failure,
+        models.Settings.Every,
+        models.PeriodEmail.Status,
+    ):
         lazies += list(choices.labels)
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies}
@@ -67,3 +81,5 @@ def test_spanish_texts():
         assert str(models.Category.SUPPLIES.label) == "Suministros"
         assert str(confirmation.STILL_READING) == "Este gasto aún se está leyendo."
         assert str(reading.NOT_READ_AGAIN) == "Este documento no se puede volver a leer: rellena el gasto a mano."
+        assert str(settings_writes.NO_EMAIL) == "Escribe al menos un correo."
+        assert str(apps.get_app_config("expense").bell[0].label) == "Gastos por pagar"

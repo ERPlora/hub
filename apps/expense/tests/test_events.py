@@ -17,6 +17,9 @@ def test_the_events_of_the_app():
         "expense.expense.paid",
         "expense.supplier.created",
         "expense.supplier.updated",
+        "expense.settings.updated",
+        "expense.period_email.sent",
+        "expense.period_email.failed",
     ]
 
 
