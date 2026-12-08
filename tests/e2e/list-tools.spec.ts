@@ -4,17 +4,18 @@
 // Reports, on Categories (a list that is none of Reports' own sources) while Reports is on, and gone once it is off.
 // Captures at the three sizes in DT_TOOLBAR_SHOTS (`/tmp/dt-toolbar-hub-shots` by default).
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { turnOn } from './app-commands';
+import { turnOffTurnedOn, turnOn, turnOnMissing } from './app-commands';
+import { capture } from './captures';
 import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { testid } from './page-on-view';
 import { HUB_DIR } from './paths';
-import { downloadFrom, importInto, listToolsSpec, pressPiece } from './list-tools-helpers';
+import { downloadFrom, importInto, pressPiece } from './list-tools-helpers';
 import { localOwner } from './reports-local-auth';
 import { chargeByApi, stamp } from './sale-helpers';
 import { A } from './stack';
@@ -25,7 +26,26 @@ const SIZES = [
   { width: 820, height: 1180 },
   { width: 1280, height: 900 },
 ] as const;
-const captured = listToolsSpec(['inventory', 'sale', 'reports'], SHOTS, 'list-tools');
+const NEEDED = ['inventory', 'sale', 'reports'];
+const turnedOn: string[] = [];
+
+test.beforeAll(async ({ browser }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  const { context } = await localOwner(browser, SIZES[2]);
+  await turnOnMissing(context, A, NEEDED, turnedOn);
+  await context.close();
+});
+
+test.afterAll(async ({ browser }) => {
+  const { context } = await localOwner(browser, SIZES[2]);
+  await turnOffTurnedOn(context, A, turnedOn);
+  await context.close();
+});
+
+/** The capture `name` of `page` once still (`capture`), kept in SHOTS too. */
+async function captured(page: Page, name: string): Promise<void> {
+  writeFileSync(join(SHOTS, `${name}.png`), await capture(page, `list-tools-${name}`));
+}
 
 /** A sale of `sku` charged by card, its number. */
 async function sold(page: Page, sku: string): Promise<string> {
