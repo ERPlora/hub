@@ -169,10 +169,11 @@ test('EXPENSE-F01: two documents dropped at once are both uploaded', async ({ br
 
 test('EXPENSE-F01: a document dropped below the table or on the app’s menu is neither uploaded nor left for the browser to open', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, LIST);
+  // The empty list leaves room under the table, whatever other specs left in the business.
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, EMPTY_LIST);
   context.setDefaultTimeout(30_000);
   try {
-    await expect(row(page, 'Iberdrola Clientes')).toBeVisible();
+    await expect(shown(page).locator('.empty-state')).toBeVisible();
     const drops = await watchDrops(page);
     let requested = 0;
     page.on('request', (request) => { if (request.url().includes('/api/expense/expenses/upload')) requested += 1; });
