@@ -1,18 +1,20 @@
 // flow: BASE-F138 ATTENDANCE-F10
-// «Download» › Excel of the lists of the agenda apps against the stack, in Spanish: each list searched down to the one
-// row a spec made, and the file opened here with a reader of its own, its headers the table's in Spanish and its row in
+// «Download» of the lists of the agenda apps against the stack, in Spanish: each list searched down to the one row a
+// spec made and downloaded in Excel, PDF and CSV (kept in DT_TOOLBAR_FILES, `/tmp/dt-toolbar-agenda-files` by default,
+// for a person to open); the Excel read here with a reader of its own, its headers the table's in Spanish and its row in
 // the screen's words (a status, how it was booked), never the internal value. The Agenda's «List» and the online
 // bookings share one appointment, booked on a Monday ahead and marked as booked online.
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { type BrowserContext, type Download, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
 import { aMonday, bookACut, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { removeTagged } from './attendance-helpers';
 import { api } from './hub-api';
-import { downloadFrom } from './list-tools-helpers';
+import { downloadFrom, type ListFormat } from './list-tools-helpers';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
@@ -33,6 +35,7 @@ const DESK = { width: 1280, height: 900 };
 const NEEDED = ['customer', 'service', 'schedule', 'staff', 'appointment', 'online_booking', 'attendance', 'reservation'];
 const turnedOn: string[] = [];
 const DAY = aMonday(2);
+const FILES = process.env.DT_TOOLBAR_FILES ?? '/tmp/dt-toolbar-agenda-files';
 
 function cleanUp(): void {
   cleanSalonAndCards(SALON);
@@ -42,6 +45,7 @@ function cleanUp(): void {
 }
 
 test.beforeAll(async ({ browser }) => {
+  mkdirSync(FILES, { recursive: true });
   const { context } = await localOwner(browser, DESK);
   await turnOnMissing(context, A, NEEDED, turnedOn);
   const salon = await openForACut(context, SALON, DAY);
@@ -57,19 +61,26 @@ test.afterAll(async ({ browser }) => {
   await context.close();
 });
 
-/** The first sheet of a downloaded Excel: its headers and its rows. */
-async function sheetOf(file: Download): Promise<{ headers: unknown[]; rows: unknown[][] }> {
-  const [{ data }] = await readXlsxFile(readFileSync((await file.path()) as string));
-  const [headers, ...rows] = data;
-  return { headers, rows };
+/** The download of the list `table` in `format`, kept in FILES as `<table>.<format>`; its bytes. */
+async function kept(page: Page, table: string, format: ListFormat): Promise<Buffer> {
+  const path = join(FILES, `${table}.${format}`);
+  await (await downloadFrom(page, table, format)).saveAs(path);
+  return readFileSync(path);
 }
 
-/** The list `table` at `path`, searched for `text` down to one row, downloaded in Excel. */
+/** The list `table` at `path`, searched for `text` down to one row and downloaded in the three formats: a PDF, a CSV of
+ *  its header and that row, and the Excel's first sheet, its headers and its rows. */
 async function searchedExcel(page: Page, path: string, table: string, text: string): Promise<{ headers: unknown[]; rows: unknown[][] }> {
   await page.goto(`${A}${path}`);
   await shown(page).locator(`[data-testid=${table}-search] input`).fill(text);
   await expect(shown(page).locator(`[data-testid=${table}-row]`)).toHaveCount(1);
-  return sheetOf(await downloadFrom(page, table, 'xlsx'));
+  expect((await kept(page, table, 'pdf')).subarray(0, 4).toString()).toBe('%PDF');
+  const csv = (await kept(page, table, 'csv')).toString('utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  expect(csv).toHaveLength(2);
+  expect(csv[1]).toContain(text);
+  const [{ data }] = await readXlsxFile(await kept(page, table, 'xlsx'));
+  const [headers, ...rows] = data;
+  return { headers, rows };
 }
 
 /** A spec's own signed-in owner, in Spanish. */
