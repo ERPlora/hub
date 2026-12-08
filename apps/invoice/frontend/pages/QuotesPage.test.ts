@@ -167,6 +167,13 @@ describe('QuotesPage: a narrower list', () => {
   });
 });
 
+describe('QuotesPage: the list fills the page', () => {
+  it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
+    const s = await setup();
+    expect(listFillProblems(s.wrapper)).toEqual([]);
+  });
+});
+
 describe('QuotesPage: «Download»', () => {
   it('downloads the quotes with the filters, the search and the order the list has set, each status as it shows it', async () => {
     const exportList = vi.fn(async () => undefined);
@@ -185,12 +192,5 @@ describe('QuotesPage: «Download»', () => {
       key: 'shown_status',
       options: { pending: 'Pending', expired: 'Expired', accepted: 'Accepted' },
     });
-  });
-});
-
-describe('QuotesPage: the list fills the page', () => {
-  it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
-    const s = await setup();
-    expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 });

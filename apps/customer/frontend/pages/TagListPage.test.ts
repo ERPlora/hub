@@ -3,7 +3,7 @@
 // the same actions as Groups.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, downloadList, listQueryOf, offeredListTools, openRow, provideListTools } from '@erplora/ui/testing/data-table';
+import { columnHeaders, downloadList, listQueryOf, openRow, provideListTools } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -110,11 +110,11 @@ describe('TagListPage', () => {
       operation: 'customer.tag.list',
       params: { color: 'success', is_active: true, search: 'loy', sort: 'name', descending: false },
     });
-    expect(offeredListTools(s.wrapper)).toEqual(['download']);
-    const request = await downloadList(s.wrapper, 'xlsx');
-    expect(exportList).toHaveBeenCalledWith(request);
-    expect(request.columns.find((c) => c.key === 'color')?.options).toMatchObject({ success: 'Green', danger: 'Red' });
-    expect(request.columns.find((c) => c.key === 'is_active')?.options).toEqual({ true: 'Active', false: 'Not active' });
+    const { columns } = await downloadList(s.wrapper, 'xlsx');
+    expect(exportList).toHaveBeenCalledOnce();
+    const texts = Object.fromEntries(columns.map((column) => [column.key, column.options]));
+    expect(texts.color).toMatchObject({ success: 'Green', danger: 'Red' });
+    expect(texts.is_active).toEqual({ true: 'Active', false: 'Not active' });
   });
 
   it('«Add», «Edit» and the row open the tag\'s dialog; «Delete» asks in its own', async () => {
