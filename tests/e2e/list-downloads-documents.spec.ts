@@ -3,7 +3,7 @@
 // color by its name), Quotes found by their customer (an expired one says so) and Expenses found by number (the
 // register entry as year-number), each in Excel, PDF and CSV; the Excel read back, headers and cells. The files stay in
 // DT_TOOLBAR_SHOTS (`/tmp/dt-toolbar-hub-shots` by default) to be looked at.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
@@ -12,21 +12,16 @@ import readXlsxFile from 'read-excel-file/node';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { deleteQuotes } from './invoice-helpers';
-import {
-  appsOnDuringTheSpec,
-  DESK,
-  downloadFrom,
-  type ListFormat,
-  LIST_FILES as SHOTS,
-  LIST_SIZES as SIZES,
-} from './list-tools-helpers';
+import { DESK, downloadFrom, type ListFormat, LIST_FILES as SHOTS, LIST_SIZES as SIZES } from './list-tools-helpers';
+import { appsOnForTheFile } from './local-owner-apps';
 import { testid } from './page-on-view';
 import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
 
-appsOnDuringTheSpec(['customer', 'invoice', 'expense']);
+appsOnForTheFile(['customer', 'invoice', 'expense']);
+test.beforeAll(() => mkdirSync(SHOTS, { recursive: true }));
 
 /** The list of the table `table`, found by `search`, downloaded in the three formats and kept as `name`; the Excel's
  *  rows, its headers first. */
