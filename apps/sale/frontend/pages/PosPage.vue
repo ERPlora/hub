@@ -433,10 +433,9 @@ const {
 
 // ── Charging ─────────────────────────────────────────────────────────────────────────────────────
 const documentOpen = shallowRef(false);
-const documentSaleId = shallowRef<string | null>(null);
-const documentAppointmentId = shallowRef<string | null>(null);
-/** The charge already queued its original for the printer (PRINTING-F07): the paper on screen is a copy. */
-const documentDuplicate = shallowRef(false);
+/** The sale the document window shows: a copy when the charge already queued its original for the printer (PRINTING-F07),
+ *  and the appointment it charged whole, whose next one the window offers (APPOINTMENT-F17). */
+const shownSale = shallowRef({ saleId: null as string | null, duplicate: false, appointmentId: null as string | null });
 
 /** The lines of the check when «Charge» opened the sheet: what a charge of all of them means. */
 let chargingLines: string[] = [];
@@ -502,9 +501,7 @@ function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
     marks.value = [];
   }
   if (sale.printed?.queued) toastSuccess(t('sale.document.queued', { printer: sale.printed.printer ?? '' }));
-  documentDuplicate.value = !!sale.printed?.queued;
-  documentSaleId.value = sale.id;
-  documentAppointmentId.value = whole ? sale.appointment_id : null;
+  shownSale.value = { saleId: sale.id, duplicate: !!sale.printed?.queued, appointmentId: whole ? sale.appointment_id : null };
   documentOpen.value = true;
 }
 
@@ -789,9 +786,7 @@ onMounted(() => {
       />
       <DocumentModal
         v-model:open="documentOpen"
-        :sale-id="documentSaleId"
-        :duplicate="documentDuplicate"
-        :appointment-id="documentAppointmentId"
+        v-bind="shownSale"
       />
     </div>
   </AppPage>
