@@ -61,6 +61,7 @@ def test_the_rows_of_the_approvals_are_its_approvals_not_the_actions_its_filter_
         "customer.customer.create",  # a write
         "customer.customer.missing",  # nothing registered under it
         "base.session.me",  # a read with no rows
+        "invoice.catalog_item.search",  # the first rows of a search: a limit and no offset to page with
         "",
     ],
 )

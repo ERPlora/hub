@@ -1,12 +1,12 @@
 """Reading a list whole. A list is any registered read of an app that answers its rows: ``rows`` in the apps' lists,
 and in the platform's own (approvals, failed events, people, roles, the event log) the field ``PLATFORM_ROWS`` names,
-called after what they are. One that takes ``limit`` and ``offset`` and answers its ``total`` is read a
-page at a time; one without paging gives the whole list in one answer. It is called by its name with the context of
-whoever asks (``base.operations``), so its permission, its app being on and the columns that person may see apply as
-on its screen. Its pages are read one after the other with the filters, the search and the order it is asked with,
-each row once: a row that a new one pushes to the next page is not read twice. A list longer than the caller allows is
-refused by its first page, before the rest is read. What reads a list whole (Reports' data, the download of a list)
-reads it here."""
+called after what they are. One that takes ``limit`` and ``offset`` and answers its ``total`` is read a page at a
+time; one that takes neither gives the whole list in one answer (a report of a period, the roles). It is called by its
+name with the context of whoever asks (``base.operations``), so its permission, its app being on and the columns that
+person may see apply as on its screen. Its pages are read one after the other with the filters, the search and the
+order it is asked with, each row once: a row that a new one pushes to the next page is not read twice. A list longer
+than the caller allows is refused by its first page, before the rest is read. What reads a list whole (Reports' data,
+the download of a list) reads it here."""
 
 import typing
 from collections.abc import Iterator
@@ -45,9 +45,7 @@ def list_operation(name: str) -> Operation | None:
     op = registry.get(name)
     if op is None or op.kind != "query" or _rows_field(op) is None:
         return None
-    if _paged(op) and "total" not in op.output.model_fields:
-        return None
-    return op
+    return op if _paged(op) or not PAGING & set(op.input.model_fields) else None
 
 
 def row_schema(op: Operation) -> type[BaseModel]:
@@ -71,7 +69,7 @@ def _records(annotation) -> type[BaseModel] | None:
 
 
 def _paged(op: Operation) -> bool:
-    return PAGING <= set(op.input.model_fields)
+    return PAGING <= set(op.input.model_fields) and "total" in op.output.model_fields
 
 
 def columns(ctx: OperationContext, op: Operation) -> list[str]:
