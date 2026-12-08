@@ -173,6 +173,7 @@ function onAction({ actionId, row }: { actionId: string; row: RecordRowOut }): v
       testid="verifactu-records"
       fill
       server-side
+      :list-query="{ operation: 'verifactu.record.list', params: table.query.value }"
       searchable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"

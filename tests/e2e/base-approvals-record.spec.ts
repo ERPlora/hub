@@ -3,7 +3,7 @@
 // Shopify list every void with who did it, and who approved it only when somebody had to). The owner adds a line to an
 // item of Demo and voids a sale, which a manager would have to approve for a cashier: each one is a row with their name,
 // «Their role» and nobody who approved it, with its figures when its app says them. It is searched, filtered by «With»
-// and exported, and the record already on screen gets the void without a reload. In Spanish, in the three sizes; on a
+// and downloaded in CSV from the table's «Download», and the record already on screen gets the void without a reload. In Spanish, in the three sizes; on a
 // tablet held upright, the price of an open price and the names are read whole and nothing scrolls sideways.
 // Everything this file creates goes with it (`afterAll`).
 import { readFileSync } from 'node:fs';
@@ -17,6 +17,7 @@ import { shown, testid, THREE_SIZES } from './page-on-view';
 import { psql, usernamesOf } from './psql';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
+import { downloadFrom } from './list-tools-helpers';
 import { createItem } from './demo-items';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
@@ -52,7 +53,7 @@ async function searchFor(words: string): Promise<void> {
 }
 
 async function exported(): Promise<string> {
-  const [download] = await Promise.all([page.waitForEvent('download'), testid(page, 'approvals-export').click()]);
+  const download = await downloadFrom(page, 'approvals', 'csv');
   expect(download.suggestedFilename()).toBe('approvals.csv');
   return readFileSync(await download.path(), 'utf8');
 }

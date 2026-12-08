@@ -48,10 +48,19 @@ export const ACCOUNTANT: SessionMe = withMenu('verifactu', {
 
 /** What a test mounts a screen with; Records reads its total in the business's money, so a test can say how the
  *  business answers. */
-export type MountOptions = BusinessMountOptions;
+export type MountOptions = BusinessMountOptions & {
+  /** More of what the shell provides (its list tools: `provideListTools`). */
+  provide?: Record<symbol, unknown>;
+};
 
 export async function mountVerifactu(component: Component, options: MountOptions = {}) {
-  return mountInShell(component, options, { path: '/verifactu/records', session: OWNER, messages: overBase(en, es), inDocFrom: 'component' });
+  return mountInShell(component, options, {
+    path: '/verifactu/records',
+    session: OWNER,
+    messages: overBase(en, es),
+    inDocFrom: 'component',
+    provide: options.provide,
+  });
 }
 
 /** Mounts `use` (a composable call) inside a component of the verifactu app's harness. */

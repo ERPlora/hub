@@ -47,6 +47,8 @@ export interface MountOptions {
   session?: SessionMe;
   stubs?: Record<string, Component | boolean>;
   attachTo?: HTMLElement;
+  /** More of what the shell provides (its list tools: `provideListTools`). */
+  provide?: Record<symbol, unknown>;
 }
 
 /** A JSON answer of the fake API. */
@@ -64,7 +66,12 @@ export function sent(call: ApiCall): { path: string; body: unknown; query: Recor
 }
 
 export async function mountCustomer(component: Component, options: MountOptions = {}) {
-  const mounted = await mountInShell(component, options, { path: '/customer/customers', session: OWNER, messages: overBase(en, es) });
+  const mounted = await mountInShell(component, options, {
+    path: '/customer/customers',
+    session: OWNER,
+    messages: overBase(en, es),
+    provide: options.provide,
+  });
   return { ...mounted, result: mounted.resultOn };
 }
 

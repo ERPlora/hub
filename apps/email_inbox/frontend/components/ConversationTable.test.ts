@@ -3,7 +3,7 @@
 // account (only in «All»), who it is assigned to, its status and when the last email came, with its attachments and
 // its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order; every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -28,10 +28,13 @@ const ROWS = [
   }),
 ];
 
+/** What the inbox asks its list for, without the page. */
+const QUERY = { view: 'important', search: 'cita', order: 'newest', status: 'open' };
+
 async function mountTable(props: Record<string, unknown> = {}, session?: typeof EMPLOYEE) {
   const m = await mountInbox(ConversationTable, {
     session,
-    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', zone: 'Europe/Madrid', filters: {}, filterFields: [], ...props },
+    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', query: QUERY, zone: 'Europe/Madrid', filters: {}, filterFields: [], ...props },
   });
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const row = (index: number) => m.wrapper.findAll('[data-testid="email-inbox-contact"]')[index];
@@ -39,6 +42,11 @@ async function mountTable(props: Record<string, unknown> = {}, session?: typeof 
 }
 
 describe('ConversationTable', () => {
+  it('hands its table the query of the inbox for «Download» and «Analyze» (BASE-F138, REPORTS-F09)', async () => {
+    const { wrapper } = await mountTable();
+    expect(listQueryOf(wrapper)).toEqual({ operation: 'email_inbox.conversation.list', params: QUERY });
+  });
+
   it('marks the contact of a conversation with unread emails, and the one the chat started', async () => {
     const { row } = await mountTable();
     expect(row(0).classes()).toContain('ei-contact--unread');
@@ -142,5 +150,18 @@ describe('ConversationTable', () => {
     const { table } = await mountTable({ rows: [], total: 0, error: 'Server down' });
     expect(prop(table(), 'error')).toBe('Server down');
     expect(prop(table(), 'labels')).toMatchObject({ retry: 'Retry' });
+  });
+});
+
+describe('ConversationTable: what «Download» writes', () => {
+  it('each status in words, and the subject for the column of the subject with the start of the text', async () => {
+    const { table } = await mountTable();
+    const columns = table().props('columns' as never) as { key: string; exportKey?: string; exportOptions?: unknown }[];
+    expect(columns.find((column) => column.key === 'status')?.exportOptions).toEqual([
+      { value: 'open', label: 'Open' },
+      { value: 'pending', label: 'Pending' },
+      { value: 'closed', label: 'Closed' },
+    ]);
+    expect(columns.find((column) => column.key === 'summary')?.exportKey).toBe('subject');
   });
 });

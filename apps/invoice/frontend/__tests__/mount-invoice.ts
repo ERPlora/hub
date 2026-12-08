@@ -88,6 +88,8 @@ export interface MountOptions {
   answers?: Answers;
   /** The page behind a session with the hub's chrome: base's action center fed beside it, in base's words too. */
   platformNotice?: boolean;
+  /** More of what the shell provides (its list tools: `provideListTools`). */
+  provide?: Record<symbol, unknown>;
 }
 
 export async function mountInvoice(component: Component, options: MountOptions = {}) {
@@ -99,6 +101,7 @@ export async function mountInvoice(component: Component, options: MountOptions =
     messages: overBase(en, es),
     router: memoryRouter(options.platformNotice ? { auth: true } : {}),
     inDocFrom: 'component',
+    provide: options.provide,
   });
   /** What the hub's action center is told beside the page (`platformNotice`): none without it. */
   const notices = (): readonly ActionNotice[] => source?.notices.value ?? [];

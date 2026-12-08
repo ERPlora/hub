@@ -5,6 +5,7 @@ import { DataTable, type DataTableColumn, StatusPill, type StatusPillTone } from
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
+import { browserListQuery } from '../lib/browser-list-query';
 import { useBaseI18n } from '../lib/i18n';
 import type { EventLogEntry } from '../operations/system';
 
@@ -14,6 +15,8 @@ const TONE: Record<EventLogEntry['level'], StatusPillTone> = { info: 'neutral', 
 const { t, locale } = useBaseI18n();
 
 const { data, status, refresh } = useLive('base.event.list', {});
+/** What the table's «Download» and «Analyze» read: the log with the level and the search on screen. */
+const list = browserListQuery('base.event.list');
 
 const rows = computed<EventLogEntry[]>(() => data.value?.entries ?? []);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
@@ -32,7 +35,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
     sortValue: (row) => LEVELS.indexOf(row.level),
     filter: { type: 'select', options: LEVELS.map((value) => ({ value, label: t(`base.system.log.levels.${value}`) })) },
   },
-  { key: 'event', label: t('base.system.log.columns.event'), cell: 'event', minWidth: '14rem', sortable: false },
+  { key: 'event', label: t('base.system.log.columns.event'), cell: 'event', minWidth: '14rem', sortable: false, exportKey: 'label' },
 ]);
 </script>
 
@@ -49,6 +52,9 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
       :empty-message="t('base.system.log.empty')"
       :loading="data === undefined && !failed"
       :error="failed ? t('base.system.log.error') : undefined"
+      :list-query="list.listQuery.value"
+      @update:search="list.searched"
+      @update:filters="list.filtered"
       @retry="refresh()"
     >
       <template #level="{ row }">

@@ -3,8 +3,8 @@
 // behind the table's funnel by type, required and active; «Add», «Edit» and «Delete» to whoever configures.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { afterEach, describe, expect, it } from 'vitest';
+import { columnHeaders, downloadList, listQueryOf, openRow, provideListTools } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { pageOf } from '../__tests__/fixtures';
@@ -140,6 +140,24 @@ describe('FieldListPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(pageOf([]));
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Sin campos personalizados.');
+  });
+});
+
+describe('FieldListPage: «Download»', () => {
+  it('downloads the fields with the filters, the search and the order the list has set, each type by its name', async () => {
+    const exportList = vi.fn(async () => undefined);
+    const s = await setup({ provide: provideListTools({ exportList }) });
+    await s.show(PAGE);
+    s.table().vm.$emit('update:filters', { field_type: 'select', is_required: 'true' });
+    s.table().vm.$emit('update:search', ' dye ');
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({
+      operation: 'customer.field.list',
+      params: { field_type: 'select', is_required: true, search: 'dye', sort: 'sort_order', descending: false },
+    });
+    const request = await downloadList(s.wrapper, 'pdf');
+    expect(exportList).toHaveBeenCalledWith(request);
+    expect(request.columns.find((c) => c.key === 'field_type')?.options).toMatchObject({ select: 'Select', textarea: 'Long text' });
   });
 });
 

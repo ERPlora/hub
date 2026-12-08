@@ -5,6 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from ninja import Schema
+from pydantic import Field
 
 
 # ── System ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -25,7 +26,10 @@ class SystemStatusOut(Schema):
 
 
 class EventListIn(Schema):
-    """No input: the last events between apps of the hub of the request."""
+    """The last events between apps of the hub of the request."""
+
+    search: str | None = Field(None, max_length=120, description="Only those holding this text, as System › Logs searches.")
+    level: Literal["info", "warning", "error"] | None = Field(None, description="Only the events of this level.")
 
 
 class EventLogEntryOut(Schema):

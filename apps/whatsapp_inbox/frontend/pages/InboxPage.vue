@@ -77,11 +77,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'whatsapp_inbox.conversation.list',
-  () => ({ ...query.value, ...table.query.value }) as ConversationListIn,
-  () => table.windows.value,
-);
+/** What the list is asked for, without its page: also the query the table's «Download» and «Analyze» read. */
+const listParams = computed(() => ({ ...query.value, ...table.query.value }) as ConversationListIn);
+const { data: result, status, error, refresh } = useLiveList('whatsapp_inbox.conversation.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -133,7 +131,7 @@ const actions = computed<DataTableAction<ConversationOut>[]>(() => [
 ]);
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
-  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, cell: 'contact', format: (_, row) => row.display_name },
+  { key: 'contact', label: t('whatsapp_inbox.inbox.columns.contact'), sortable: true, cell: 'contact', format: (_, row) => row.display_name, exportKey: 'display_name' },
   // The number only for whoever sees the customers' contact details, and never sorted: the order would tell it.
   ...(seesContact.value ? [{ key: 'phone', label: t('whatsapp_inbox.inbox.columns.phone'), priority: 6 }] : []),
   {
@@ -289,6 +287,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       testid="whatsapp-inbox"
       fill
       server-side
+      :list-query="{ operation: 'whatsapp_inbox.conversation.list', params: { ...listParams } }"
       searchable
       row-clickable
       :filters="filters"

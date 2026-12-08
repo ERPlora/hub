@@ -31,8 +31,8 @@ import { useRoute, useRouter } from 'vue-router';
 
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
-import { bytesToBase64 } from '../lib/data';
 import { saveFile } from '../lib/download';
+import { useFileUploads } from '../lib/file-uploads';
 import {
   afterDelete,
   afterMove,
@@ -49,7 +49,6 @@ import {
   parentOf,
   refusalKey,
   splitName,
-  tooLarge,
 } from '../lib/files';
 import { useBaseI18n } from '../lib/i18n';
 import { fileUrl } from '../lib/file-url';
@@ -165,52 +164,33 @@ watch([toolbar, locale], ([root]) => syncSearchbarInputName(root, () => t('base.
 
 // ── Upload ──
 const picker = useTemplateRef<HTMLInputElement>('picker');
-const progress = ref<{ done: number; total: number } | null>(null);
-
-async function uploadAll(chosen: File[]): Promise<void> {
-  if (!chosen.length || progress.value) return;
-  const into = folder.value;
-  const failures: string[] = [];
-  const renamed: string[] = [];
-  let saved = 0;
-  progress.value = { done: 0, total: chosen.length };
-  for (const file of chosen) {
-    if (tooLarge(file.size)) {
-      failures.push(t('base.files.uploadFailed', { name: file.name, reason: t('base.files.refusal.tooLarge') }));
-    } else {
-      try {
-        const content_base64 = bytesToBase64(new Uint8Array(await file.arrayBuffer()));
-        const answer = await upload.run({ folder: into, name: file.name, content_base64 });
-        saved += 1;
-        if (answer.name !== file.name.trim().normalize('NFC')) renamed.push(answer.name);
-      } catch (failure) {
-        failures.push(t('base.files.uploadFailed', { name: file.name, reason: reasonOf(failure, file.name) }));
-      }
-    }
-    progress.value = { done: progress.value.done + 1, total: chosen.length };
-  }
-  progress.value = null;
-  const done = !saved
-    ? ''
-    : renamed.length === 1 && saved === 1
-      ? t('base.files.uploadedAs', { name: renamed[0] })
-      : t('base.files.uploaded');
-  // One notice for the batch (a second one would close the first): what was kept, then each refusal with its reason,
-  // as sentences on one line.
-  if (failures.length) toastError(joinSentences([done, ...failures]));
-  else if (done) toastSuccess(done);
-}
+const { progress, add: addUploads } = useFileUploads({
+  send: (body) => upload.run(body),
+  refused: (file, failure) => t('base.files.uploadFailed', { name: file.name, reason: reasonOf(failure, file.name) }),
+  finished: ({ saved, renamed, failures }) => {
+    const done = !saved
+      ? ''
+      : renamed.length === 1 && saved === 1
+        ? t('base.files.uploadedAs', { name: renamed[0] })
+        : t('base.files.uploaded');
+    // One notice for the run (a second one would close the first): what was kept, then each refusal with its reason,
+    // as sentences on one line.
+    if (failures.length) toastError(joinSentences([done, ...failures]));
+    else if (done) toastSuccess(done);
+  },
+});
+const uploadAll = (chosen: File[]) => addUploads(chosen, folder.value);
 
 function picked(event: Event): void {
   const input = event.target as HTMLInputElement;
   const chosen = Array.from(input.files ?? []);
   input.value = '';
-  void uploadAll(chosen);
+  uploadAll(chosen);
 }
 
 const { dropping } = useFileDrop(useTemplateRef<HTMLElement>('manager'), {
   enabled: () => can.value.upload,
-  onFiles: (chosen) => void uploadAll(chosen),
+  onFiles: uploadAll,
 });
 
 /** What is being dragged from the list: its path, to drop on a folder (a move). */
@@ -581,7 +561,6 @@ async function askDelete(entry: Entry): Promise<void> {
                 size="small"
                 data-testid="files-upload"
                 v-bind="{ 'aria-label': t('base.files.upload'), title: t('base.files.upload') }"
-                :disabled="!!progress"
                 @click="picker?.click()"
               >
                 <HubIcon

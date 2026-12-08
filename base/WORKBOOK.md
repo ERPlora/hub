@@ -2319,8 +2319,9 @@ Actor: propietario, administrador
 Pantalla: Archivos
 Pasos:
   1. En la carpeta abierta pulsa «Subir archivo» (la nube) y elige uno o varios, o los arrastra al gestor («Suelta los
-     archivos para subirlos aquí»). Mientras suben: «Subiendo 2 de 5…».
-  2. Sale «Archivos subidos.» y aparecen en la carpeta. Si ya había uno con el mismo nombre, no se pisa: el nuevo se
+     archivos para subirlos aquí»). Mientras suben: «Subiendo 2 de 5…». Lo que elige o suelta mientras tanto no se
+     pierde: se sube detrás, en la carpeta que tenía abierta, y el contador crece («Subiendo 2 de 7…»).
+  2. Al acabar todo sale «Archivos subidos.» y aparecen en la carpeta. Si ya había uno con el mismo nombre, no se pisa: el nuevo se
      guarda como «carta (1).pdf» y sale «Se ha subido como «carta (1).pdf»: ya había uno con ese nombre.».
   3. Para una carpeta nueva pulsa «Nueva carpeta», escribe el «Nombre de la carpeta» (hasta 100 caracteres) y pulsa
      «Crear carpeta». Sale «Carpeta creada.» y la carpeta aparece en el árbol y en la carpeta abierta.
@@ -2787,15 +2788,16 @@ Pasos:
   4. Busca con «Buscar persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
      «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
-  5. «Exportar CSV» descarga un archivo con todas las acciones que dejan la búsqueda y los filtros, de todas las
-     páginas, con las mismas columnas en su idioma; mientras tanto dice «Exportando…».
+  5. **Descargar**, en la barra de la tabla, baja en Excel, PDF o CSV todas las acciones que dejan la búsqueda y los
+     filtros, de todas las páginas, como cualquier lista; el CSV es el del registro, con las mismas columnas en su
+     idioma.
 Entra: el registro de aprobaciones.
 Sale: nada; es solo lectura (el archivo exportado no cambia nada). Se pone al día sola con cada aprobación y con cada
 acción.
 Si falla: «No se pudo cargar el registro de aprobaciones.» con «Reintentar»; sin ninguna, «Todavía no hay ninguna acción
-de este tipo en este negocio.» (y el archivo exportado trae solo la cabecera). Si no se puede exportar, un aviso lo dice
-con su motivo y no se descarga nada.
-Implicados: BASE-F84, BASE-F100, BASE-F128, SALE-F30, SALE-F31, BASE-F112 (dentro de la app)
+de este tipo en este negocio.» (y el archivo descargado trae solo la cabecera). Si no se puede descargar, «No se pudo
+descargar la lista.» y no se descarga nada.
+Implicados: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (dentro de la app)
 
 ### BASE-F86 Crear una llave de API y copiar su token
 Estado: hecho
@@ -3737,14 +3739,18 @@ INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 ### BASE-F138 Descargar una lista en Excel, PDF o CSV
 Estado: hecho
 Actor: cualquier persona del negocio que puede ver esa lista
-Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Categorías, Caja…), en la barra de su tabla
+Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Categorías, Caja, las bandejas de correo y de
+WhatsApp, Informes…) y las de la plataforma (en Empleados, Personal, Roles y Aprobaciones; en Sistema, los eventos
+caídos y el registro de eventos), en la barra de su tabla
 Pasos:
   1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga; en el
      teléfono, dentro del menú «⋮» de la barra, «Acciones de la lista»).
   2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
-     («Pagada», no «paid»). Una columna que su permiso le esconde (el coste de un producto) no sale.
+     («Pagada», no «paid»). Una columna que su permiso le esconde (el coste de un producto) no sale. En Personal, Roles
+     y el registro de eventos, que se buscan en la propia pantalla, el archivo lleva la misma búsqueda y los mismos
+     filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de
@@ -3753,8 +3759,9 @@ Pasos:
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
      decimal (12.50) y las fechas como `2026-12-08 10:30`, en el reloj del negocio.
   7. En una lista con su propia exportación, ese formato es el suyo, para quien puede exportarla: el Excel de Facturas es
-     el de la gestoría (INVOICE-F24) y el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
-     (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer.
+     el de la gestoría (INVOICE-F24), el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
+     (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer, y el de Aprobaciones es el del
+     registro (BASE-F85).
   8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx») y se guarda como cualquier descarga
      (BASE-F112).
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
@@ -3764,7 +3771,7 @@ Si falla: una lista de más de 50.000 filas en Excel o CSV no baja: «Esta lista
 una descarga: filtra más.»; en PDF, el tope es de 2.000: «Esta lista tiene más de 2.000 filas, el máximo de un PDF:
 filtra más o descárgala en Excel.». Nunca baja a medias. Sin permiso para ver esa lista, lo dice como su pantalla. Si no
 se puede preparar por otra razón, un aviso «No se pudo descargar la lista.» y el botón vuelve a estar listo.
-Implicados: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10
+Implicados: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10, BASE-F85
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho
