@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ExpenseSettings, LastSend } from '../operations/settings';
-import { emailsOf, periodLabel, toForm, toServer } from './expenseSettings';
+import { dayLabel, emailsOf, periodLabel, toForm, toServer } from './expenseSettings';
 
 const SETTINGS: ExpenseSettings = {
   send_enabled: true,
@@ -39,6 +39,13 @@ describe('the period of a sending', () => {
   it('names a quarter by its months and a month by itself', () => {
     expect(periodLabel('2026-10-01', '2026-12-31', 'es-ES')).toBe('oct–dic 2026');
     expect(periodLabel('2026-11-01', '2026-11-30', 'en-GB')).toBe('Nov 2026');
+  });
+});
+
+describe('the day of a sending', () => {
+  it('is said with its short month, as the language writes it', () => {
+    expect(dayLabel('2027-01-01', 'es-ES')).toBe('1 ene 2027');
+    expect(dayLabel('2027-01-01', 'en-US')).toBe('Jan 1, 2027');
   });
 });
 
