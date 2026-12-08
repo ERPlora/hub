@@ -27,6 +27,8 @@ def test_the_link_shows_the_booking_and_until_when_it_can_be_cancelled(salon):
     assert seen["status"] == "confirmed"
     assert seen["service_names"] == "Haircut"
     assert seen["staff_name"] == "Ana López"
+    assert seen["service_ids"] == [str(salon.cut.id)]
+    assert seen["staff_id"] == str(salon.ana.id)
     assert seen["can_cancel"] is True
     assert seen["cancel_until"].isoformat() == "2030-03-05T10:00:00+01:00"
     assert seen["cancellation_policy"] == "Cancel 24 h ahead."

@@ -32,6 +32,7 @@ ROUTES = {
     ("GET", "/online_booking/public/booking", "online_booking.public.booking"),
     ("POST", "/online_booking/public/book", "online_booking.public.book"),
     ("POST", "/online_booking/public/cancel", "online_booking.public.cancel"),
+    ("POST", "/online_booking/public/reschedule", "online_booking.public.reschedule"),
 }
 
 
