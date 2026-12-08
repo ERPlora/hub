@@ -1,6 +1,6 @@
 // The document window after charging an appointment whole offers to book the next one (APPOINTMENT-F17): a text
-// button beside «Print», only while the sale comes from an appointment, the person may book and Appointments' settings
-// ask for it. A tap goes to the agenda with the appointment charged.
+// button beside «Print», only while the sale comes from an appointment, the person may book and Appointments'
+// settings ask for it. A tap closes the window and goes to the agenda with the appointment charged.
 import { describe, expect, it } from 'vitest';
 
 import type { SessionMe } from '@erplora/ui/shell';
@@ -37,6 +37,8 @@ describe('DocumentModal: the next appointment of the one just charged', () => {
     s.offer()?.click();
     await flush();
     expect(s.router.currentRoute.value.fullPath).toBe('/appointment/agenda?rebook=a1');
+    // The window closes: back on the till there is a new sale to make, not the paper of this one.
+    expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
   it('says it in Spanish', async () => {

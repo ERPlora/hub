@@ -1069,7 +1069,7 @@ If it fails: Tables will say.
 Involved: TABLE-F15
 
 ### SALE-F26 Charge an appointment from the calendar
-<!-- from WORKBOOK.md sha256:540b247ff85d -->
+<!-- from WORKBOOK.md sha256:cc17bb114cbb -->
 Status: done (the calendar's "Charge" button belongs to Appointments: APPOINTMENT-F17)
 Vertical: hair salon
 Actor: employee, manager
@@ -1083,9 +1083,9 @@ Steps:
 2. It is charged as always; if it is parked and retrieved, the check stays tied to the appointment.
 3. Pressing "Charge" again (or on another device at the same time) goes back to the same open check: an
    appointment has a single open check, never two.
-4. When the whole check is charged, the sale's document offers **Book next appointment**: it opens the
-   Appointments agenda with **New appointment** already filled in with the customer, the services and
-   the professional (APPOINTMENT-F17). It can be closed without booking; charging only part of it
+4. When the whole check is charged, the sale's document offers **Book next appointment**: it closes the
+   document and opens the Appointments agenda with **New appointment** already filled in with the customer,
+   the services and the professional (APPOINTMENT-F17). It can be closed without booking; charging only part of it
    offers nothing.
 In: the appointment, from Appointments.
 Out: the sale with the appointment, the customer and the professional, and the purchase on the customer's

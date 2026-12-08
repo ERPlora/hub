@@ -1029,8 +1029,8 @@ Pasos:
 2. Se cobra como siempre; si se aparca y se recupera, la cuenta sigue atada a la cita.
 3. Pulsar «Cobrar» otra vez (o en otro dispositivo a la vez) vuelve a la misma cuenta abierta: una cita
    tiene una sola cuenta abierta, nunca dos.
-4. Al cobrar la cuenta entera, el documento de la venta ofrece **Reservar la próxima cita**: abre la agenda
-   de Citas con «Nueva cita» ya rellenada con la clienta, los servicios y el profesional
+4. Al cobrar la cuenta entera, el documento de la venta ofrece **Reservar la próxima cita**: cierra el documento
+   y abre la agenda de Citas con «Nueva cita» ya rellenada con la clienta, los servicios y el profesional
    (APPOINTMENT-F17). Se puede cerrar sin reservar; si se cobra solo una parte, no se ofrece.
 Entra: la cita, de Citas.
 Sale: la venta con la cita, la clienta y la profesional, y la compra en la ficha de la clienta (avisa:

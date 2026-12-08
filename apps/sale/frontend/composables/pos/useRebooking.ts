@@ -1,9 +1,10 @@
 // `useRebooking()`: what the till offers once an appointment is charged whole, to book the next one
 // (APPOINTMENT-F17), as salon software does. Its button is in the document window's footer while that window is open
-// on a sale that comes from an appointment; a tap goes to the agenda by its address with the appointment charged, and
-// Appointments opens its booking panel from there. It is offered only to someone who may book and while Appointments'
-// settings (its operation, by name: Sales does not require Appointments) ask for it; settings that cannot be read
-// (Appointments off in the business, no network) offer nothing and say nothing: the paper is not at stake.
+// on a sale that comes from an appointment; a tap closes it and goes to the agenda by its address with the
+// appointment charged, and Appointments opens its booking panel from there. It is offered only to someone who may
+// book and while Appointments' settings (its operation, by name: Sales does not require Appointments) ask for it;
+// settings that cannot be read (Appointments off in the business, no network) offer nothing and say nothing: the
+// paper is not at stake.
 import { useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, type ComputedRef, type Ref, shallowRef, watch } from 'vue';
@@ -12,7 +13,7 @@ import { useRouter } from 'vue-router';
 export interface Rebooking {
   /** The document window offers to book the next appointment now. */
   offers: ComputedRef<boolean>;
-  /** Goes to the agenda with the appointment charged; nothing when there is none. */
+  /** Closes the document window and goes to the agenda with the appointment charged; nothing when there is none. */
   bookNext(): void;
 }
 
@@ -43,7 +44,9 @@ export function useRebooking(open: Ref<boolean>, appointmentId: Ref<string | nul
 
   function bookNext(): void {
     const id = appointmentId.value;
-    if (id) void router.push({ path: '/appointment/agenda', query: { rebook: id } });
+    if (!id) return;
+    open.value = false;
+    void router.push({ path: '/appointment/agenda', query: { rebook: id } });
   }
 
   return { offers: computed(() => open.value && !!appointmentId.value && allowed.value && mayBook.value), bookNext };
