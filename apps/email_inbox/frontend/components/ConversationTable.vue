@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The conversations of the chosen account and view in a server-side DataTable: contact, subject with the start of the
 // text, account (only in «All»), assigned to, status and when the last email came (on the business clock), with its
-// attachments and its unread emails; the order beside the search; «Write an email» for whoever may answer.
+// attachments and its unread emails; the order beside the search; «Write an email» for whoever may answer. «Download»
+// reads the whole list with the query it has (`query`), the status in the words of its column's filter.
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -19,7 +20,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { listTime } from '../lib/time';
-import type { ConversationOut, ListOrder } from '../operations/conversations';
+import type { ConversationListIn, ConversationOut, ConversationStatus, ListOrder } from '../operations/conversations';
 
 const props = defineProps<{
   rows: readonly ConversationOut[];
@@ -38,6 +39,8 @@ const props = defineProps<{
   filterFields: DataTableFilterField[];
   /** The business's time zone. */
   zone: string | undefined;
+  /** What the list asks besides its window. */
+  query: Omit<ConversationListIn, 'limit' | 'offset'>;
 }>();
 const emit = defineEmits<{
   open: [row: ConversationOut];
@@ -52,6 +55,7 @@ const emit = defineEmits<{
 }>();
 
 const STATUS_TONES = { open: 'success', pending: 'warning', closed: 'neutral' } as const;
+const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];
 
 const t = useT();
 const locale = useLocale();
@@ -75,6 +79,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     label: t('email_inbox.inbox.columns.subject'),
     priority: 4,
     cell: 'summary',
+    exportKey: 'subject',
     minWidth: '12rem',
     format: (_, row) => [row.subject, row.last_message_preview].filter(Boolean).join(' — '),
   },
@@ -82,7 +87,14 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 6, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
     : []),
   { key: 'assigned_to_name', label: t('email_inbox.inbox.columns.assigned'), priority: 5, cell: 'assignee', format: (v) => String(v || t('email_inbox.inbox.unassigned')) },
-  { key: 'status', label: t('email_inbox.inbox.columns.status'), priority: 3, cell: 'status', format: (v) => t(`email_inbox.status.${String(v)}`) },
+  {
+    key: 'status',
+    label: t('email_inbox.inbox.columns.status'),
+    priority: 3,
+    cell: 'status',
+    format: (v) => t(`email_inbox.status.${String(v)}`),
+    filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`email_inbox.status.${value}`) })) },
+  },
   {
     key: 'last_message_at',
     label: t('email_inbox.inbox.columns.lastMessage'),
@@ -103,6 +115,7 @@ function chooseOrder(value: unknown): void {
 <template>
   <DataTable
     testid="email-inbox"
+    :list-query="{ operation: 'email_inbox.conversation.list', params: query }"
     fill
     server-side
     searchable

@@ -1,5 +1,5 @@
-// The inbox's filters, as the list's DataTable paints them (its panel, its sheet on a phone with «Apply»): «Status»,
-// «Assigned to» (Me, Unassigned, or a person who sees the account: of the chosen account, or of each of the person's,
+// The inbox's filters, as the list's DataTable paints them (its panel, its sheet on a phone with «Apply»): «Status» (the
+// filter of its column), «Assigned to» (Me, Unassigned, or a person who sees the account: of the chosen account, or of each of the person's,
 // or the whole team for whoever configures), «Unread», «Customer» (Customers' own search), «Waiting for a reply» and
 // «Received since» (a day). What they ask the server, and each applied filter named for its chip.
 import type { DataTableFilterField, DataTableFilterOption, DataTableFilters } from '@erplora/ui/components';
@@ -13,7 +13,6 @@ import type { ConversationStatus } from '../operations/conversations';
 import type { InboxFilters } from './useInboxList';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 
-const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];
 const LOOKUP_ROWS = 20;
 const LABELS: Record<string, string> = {
   status: 'email_inbox.inbox.filters.status',
@@ -100,11 +99,16 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
     return remember(page.rows.map((row) => ({ value: row.id, label: row.name })));
   }
 
+  /** What was picked in the lookup `key`, by its name: what the heading of a download says. */
+  function picked(key: string): { selected?: DataTableFilterOption } {
+    const value = filters.value[key];
+    return value && named[value] ? { selected: { value, label: named[value] } } : {};
+  }
+
   const fields = computed<DataTableFilterField[]>(() => [
-    { key: 'status', type: 'select', label: t(LABELS.status), options: STATUSES.map((value) => ({ value, label: t(`email_inbox.status.${value}`) })) },
-    { key: 'assigned', type: 'lookup', label: t(LABELS.assigned), load: assignees },
+    { key: 'assigned', type: 'lookup', label: t(LABELS.assigned), load: assignees, ...picked('assigned') },
     { key: 'unread', type: 'boolean', label: t(LABELS.unread) },
-    { key: 'customer_id', type: 'lookup', label: t(LABELS.customer_id), load: customers },
+    { key: 'customer_id', type: 'lookup', label: t(LABELS.customer_id), load: customers, ...picked('customer_id') },
     { key: 'awaiting_reply', type: 'boolean', label: t(LABELS.awaiting_reply) },
     { key: 'received_since', type: 'date', label: t(LABELS.received_since) },
   ]);

@@ -73,6 +73,7 @@ describe('InboxPage', () => {
     m.wrapper.findComponent(ConversationTable).vm.$emit('filtersChange', { status: 'open', unread: 'true' });
     await m.reopen();
     expect(m.params(LIST)).toEqual([{ view: 'important', order: 'newest', status: 'open', unread: true, limit: 50, offset: 0 }]);
+    expect(m.wrapper.findComponent(ConversationTable).props('query')).toEqual({ view: 'important', order: 'newest', status: 'open', unread: true });
     expect(m.wrapper.findComponent(FilterChips).props('chips')).toEqual([
       { key: 'status', label: 'Status: Open' },
       { key: 'unread', label: 'Unread' },

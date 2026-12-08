@@ -3,7 +3,7 @@
 // account (only in «All»), who it is assigned to, its status and when the last email came, with its attachments and
 // its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order; every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -31,7 +31,7 @@ const ROWS = [
 async function mountTable(props: Record<string, unknown> = {}, session?: typeof EMPLOYEE) {
   const m = await mountInbox(ConversationTable, {
     session,
-    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', zone: 'Europe/Madrid', filters: {}, filterFields: [], ...props },
+    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', zone: 'Europe/Madrid', filters: {}, filterFields: [], query: { view: 'important', order: 'newest' }, ...props },
   });
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const row = (index: number) => m.wrapper.findAll('[data-testid="email-inbox-contact"]')[index];
@@ -128,6 +128,22 @@ describe('ConversationTable', () => {
     expect(table().props()).toMatchObject({ filters: { unread: 'true' }, filterFields: fields });
     table().vm.$emit('filtersChange', { status: 'open' });
     expect(wrapper.emitted('filtersChange')).toEqual([[{ status: 'open' }]]);
+  });
+
+  it('hands its table the query of the list, and downloads the subject and the status in words', async () => {
+    const query = { view: 'important', search: 'boda', order: 'newest', status: 'open' };
+    const { table, wrapper } = await mountTable({ query });
+    expect(listQueryOf(wrapper)).toEqual({ operation: 'email_inbox.conversation.list', params: query });
+    const columns = (table().props() as { columns: { key: string; exportKey?: string; filter?: { type: string; options?: unknown } }[] }).columns;
+    expect(columns.find((column) => column.key === 'summary')?.exportKey).toBe('subject');
+    expect(columns.find((column) => column.key === 'status')?.filter).toEqual({
+      type: 'select',
+      options: [
+        { value: 'open', label: 'Open' },
+        { value: 'pending', label: 'Pending' },
+        { value: 'closed', label: 'Closed' },
+      ],
+    });
   });
 
   it('says there are no conversations, or no results when the list is narrowed', async () => {

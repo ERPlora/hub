@@ -1,6 +1,6 @@
-// The inbox's filters (EMAIL_INBOX-F11): «Status», «Assigned to» (Me, Unassigned or a person who sees the account),
-// «Unread», «Customer», «Waiting for a reply» and «Received since» (a day), as the list's DataTable paints them (its
-// panel, and its sheet on a phone); what they ask the server; and each one applied, named for its chip.
+// The inbox's filters (EMAIL_INBOX-F11): «Status» (its column's filter), «Assigned to» (Me, Unassigned or a person who
+// sees the account), «Unread», «Customer», «Waiting for a reply» and «Received since» (a day), as the list's DataTable
+// paints them (its panel, and its sheet on a phone); what they ask the server; and each one applied, named for its chip.
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
@@ -33,10 +33,9 @@ async function setup(props: Record<string, unknown> = {}, answer: (path: string,
 }
 
 describe('useInboxFilters', () => {
-  it('offers the six filters of the WORKBOOK, each named', async () => {
+  it('offers the filters of the WORKBOOK besides «Status», which is the filter of its column, each named', async () => {
     const s = await setup();
     expect(s.filters.fields.value.map((f) => [f.key, f.type, f.label])).toEqual([
-      ['status', 'select', 'Status'],
       ['assigned', 'lookup', 'Assigned to'],
       ['unread', 'boolean', 'Unread'],
       ['customer_id', 'lookup', 'Customer'],
@@ -94,6 +93,19 @@ describe('useInboxFilters', () => {
       { key: 'awaiting_reply', label: 'Waiting for a reply: No' },
       { key: 'received_since', label: 'Received since: Dec 1' },
     ]);
+  });
+
+  it('names the person and the customer picked in their lookups, for the heading of a download', async () => {
+    const s = await setup({ accountId: 'a1' }, (path) =>
+      path === '/api/customer/customers' ? { rows: [{ id: 'k1', name: 'Carmen Ruiz' }], total: 1, limit: 20, offset: 0 } : TEAM([{ id: 'p2', name: 'Marta' }]),
+    );
+    await (s.field('assigned') as { load: (q: string) => Promise<unknown> }).load('');
+    await (s.field('customer_id') as { load: (q: string) => Promise<unknown> }).load('car');
+    s.filters.filters.value = { assigned: 'p2', customer_id: 'k1' };
+    expect((s.field('assigned') as { selected?: unknown }).selected).toEqual({ value: 'p2', label: 'Marta' });
+    expect((s.field('customer_id') as { selected?: unknown }).selected).toEqual({ value: 'k1', label: 'Carmen Ruiz' });
+    s.filters.filters.value = {};
+    expect((s.field('assigned') as { selected?: unknown }).selected).toBeUndefined();
   });
 
   it('takes one filter off, or all of them', async () => {

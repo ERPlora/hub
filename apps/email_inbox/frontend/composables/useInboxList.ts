@@ -44,5 +44,5 @@ export function useInboxList() {
     return figures.reduce((sum, row) => ({ important: sum.important + row.important, other: sum.other + row.other }), { important: 0, other: 0 });
   });
 
-  return { accountId, view, search, order, filters, windows, filtered, unread, ...live };
+  return { accountId, view, search, order, filters, windows, query, filtered, unread, ...live };
 }
