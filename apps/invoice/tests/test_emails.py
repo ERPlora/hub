@@ -14,6 +14,7 @@ from live.live_registry import live_registry
 from live.models import OutboxEvent
 from live.operations import atomic, get
 from pydantic import ValidationError
+from live import pdf
 
 from apps.customer.models import Customer
 from apps.invoice import events
@@ -26,7 +27,7 @@ from apps.invoice.tests.emailed import ANA, OWNER, SEND, asked, emails, kept, ke
 from apps.invoice.tests.manual import NOON, RECIPIENT, manual, stored, withheld
 from apps.invoice.tests.printed import qr_urls, text, unreadable_records, words
 from apps.verifactu.models.records import Record
-from base import outbound, pdf
+from base import outbound
 from base.models import Hub
 from base.tenancy.context import current_alias, use_hub
 from base.throttle import RateLimited

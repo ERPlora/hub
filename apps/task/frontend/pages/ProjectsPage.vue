@@ -47,11 +47,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
-  'task.project.list',
-  () => ({ ...query.value, ...(table.query.value as { search?: string; sort: ProjectSort }) }),
-  () => table.windows.value,
-);
+/** What the list is asked with now: its filters, its search and its order, never its page. */
+const listParams = computed(() => ({ ...query.value, ...(table.query.value as { search?: string; sort: ProjectSort }) }));
+const { data: result, status, error, refresh } = useLiveList('task.project.list', () => listParams.value, () => table.windows.value);
 table.followResult(result);
 const blocked = computed(() => blockingError(error.value));
 
@@ -117,6 +115,7 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       testid="task-projects"
       fill
       server-side
+      :list-query="{ operation: 'task.project.list', params: listParams }"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

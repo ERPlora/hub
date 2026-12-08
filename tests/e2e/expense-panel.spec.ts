@@ -1,0 +1,237 @@
+// flow: EXPENSE-F10, EXPENSE-F12
+// The Panel of Expenses, the app's report with the balance in it: a year of expenses across categories and suppliers at
+// the three sizes and in both themes, a period with nothing in it, and whoever cannot see the business figures; next to
+// them, Invoicing's revenue report, whose layout it follows. The year it fills is its own and is wiped after it.
+import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
+
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { uniqueName } from './business';
+import { capture } from './captures';
+import { api } from './hub-api';
+import { hostPage, signedInSpanish } from './login';
+import { horizontalOverflow, shown } from './page-on-view';
+import { psql } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
+import { A } from './stack';
+import { settled } from './still';
+
+const SIZES = [
+  { width: 390, height: 844 },
+  { width: 820, height: 1180 },
+  { width: 1280, height: 1000 },
+] as const;
+const YEAR = 2025;
+const FILLED = `/expense/dashboard?period=${YEAR}-12`;
+const NOTHING = '/expense/dashboard?period=2023-06';
+/** Where the documents this spec makes say they are kept: what tells them apart to wipe them. */
+const MARK = 'expense/e2e-panel/';
+const turnedOn: string[] = [];
+
+test.describe.configure({ mode: 'serial' });
+
+/** name, category, kind, VAT rate and the base (an invoice) or the total (a receipt) of each month, in cents. */
+const SUPPLIERS: [string, string, 'invoice' | 'receipt', number, (month: number) => number][] = [
+  ['Makro Cash & Carry', 'goods', 'invoice', 10, (month) => 250000 + month * 3700],
+  ['Distribuciones Mahou', 'goods', 'invoice', 21, (month) => 80000 + month * 2000],
+  ['Iberdrola Clientes', 'supplies', 'invoice', 21, (month) => 30000 + month * 1500],
+  ['Inmobiliaria Sol Levante', 'rent', 'invoice', 21, () => 150000],
+  ['Frutas Hermanos García', 'goods', 'receipt', 0, (month) => 30000 + month * 1000],
+  ['Gestoría Ruiz', 'services', 'invoice', 21, (month) => (month % 3 === 0 ? 25000 : 0)],
+  ['Banco Sabadell', 'bank_fees', 'receipt', 0, () => 4500],
+];
+/** December's expenses as the balance counts them: the invoices' bases and the receipts' totals. */
+const DECEMBER = '6.679,00';
+/** The December documents still to pay and when they fall due, in days from today. */
+const UNPAID: Record<string, number> = { 'Iberdrola Clientes': -10, 'Makro Cash & Carry': 4, 'Distribuciones Mahou': 7, 'Inmobiliaria Sol Levante': 12 };
+
+const quoted = (text: string) => `'${text.replaceAll("'", "''")}'`;
+const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+function expenseSql(index: number, month: number, [name, category, kind, rate, cents]: (typeof SUPPLIERS)[number]): string {
+  const base = cents(month);
+  if (!base) return '';
+  const tax = Math.round((base * rate) / 100);
+  const due = month === 12 && name in UNPAID ? day(UNPAID[name]) : null;
+  const issued = `${YEAR}-${String(month).padStart(2, '0')}-${String(3 + index * 3).padStart(2, '0')}`;
+  const file = `${name.toLowerCase().replaceAll(' ', '-')}-${month}.pdf`;
+  const key = `${MARK}${index}-${month}.pdf`;
+  const insert = `insert into expense_expense (id, kind, status, supplier_id, supplier_name, supplier_tax_id, number, issue_date,
+    total, withholding_amount, category, paid, due_date, file_key, file_name, file_type, file_size, file_sha256,
+    reading_failure, reading_attempts, confirmed_at, created_at, updated_at)
+    select gen_random_uuid(), '${kind}', 'confirmed', s.id, s.name, s.tax_id, 'F-${month}-${index}', date '${issued}',
+    ${kind === 'invoice' ? base + tax : base}, 0, '${category}', ${due === null}, ${due ? `date '${due}'` : 'null'},
+    '${key}', ${quoted(file)}, 'application/pdf', 1000, md5('${key}a') || md5('${key}b'), '', 0, now(), now(), now()
+    from expense_supplier s where s.tax_id = 'ZZ${index}' returning id`;
+  if (kind === 'receipt') return `${insert};`;
+  return `with made as (${insert}) insert into expense_expensetaxline (id, expense_id, base, rate, tax, position)
+    select gen_random_uuid(), made.id, ${base}, ${rate}, ${tax}, 0 from made;`;
+}
+
+function toReviewSql(name: string, total: number, minutesAgo: number): string {
+  const file = name ? `${name.toLowerCase().replaceAll(' ', '-')}.pdf` : 'ticket-gasolinera.jpg';
+  const key = `${MARK}${file}`;
+  return `insert into expense_expense (id, kind, status, supplier_name, supplier_tax_id, number, total, withholding_amount,
+    category, paid, file_key, file_name, file_type, file_size, file_sha256, reading_failure, reading_attempts, created_at,
+    updated_at) values (gen_random_uuid(), 'invoice', 'to_review', ${quoted(name)}, '', '', ${total}, 0, '', false,
+    '${key}', ${quoted(file)}, 'application/pdf', 1000, md5('${key}a') || md5('${key}b'), '', 1,
+    now() - interval '${minutesAgo} minutes', now());`;
+}
+
+function wipe(): void {
+  psql(`delete from expense_expensetaxline where expense_id in (select id from expense_expense where file_key like '${MARK}%');
+    delete from expense_expense where file_key like '${MARK}%'; delete from expense_supplier where tax_id like 'ZZ%';`);
+}
+
+function fill(): void {
+  const suppliers = SUPPLIERS.map(([name], index) => `(gen_random_uuid(), ${quoted(name)}, 'ZZ${index}', now(), now())`);
+  const expenses = SUPPLIERS.flatMap((supplier, index) => Array.from({ length: 12 }, (_, month) => expenseSql(index, month + 1, supplier)));
+  const toReview = [toReviewSql('Leroy Merlin', 8990, 30), toReviewSql('', 0, 600), toReviewSql('Frutas Hermanos García', 21240, 5)];
+  psql([`insert into expense_supplier (id, name, tax_id, created_at, updated_at) values ${suppliers.join(', ')};`, ...expenses, ...toReview].join('\n'));
+}
+
+test.beforeAll(async ({ browser }) => {
+  const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
+  await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
+  await context.close();
+  wipe();
+  fill();
+});
+
+test.afterAll(async ({ browser }) => {
+  wipe();
+  const { context } = await hostPage(browser, A);
+  await turnOffTurnedOn(context, A, turnedOn);
+  await context.close();
+});
+
+/** The page as tall as its content, so a capture shows the whole report and no blank under it: the scroller with the
+ *  most left to scroll is the page's, never the side menu's. */
+async function fitToContent(page: Page, width: number): Promise<void> {
+  const hidden = await page.evaluate(async () => {
+    type Scrolling = HTMLElement & { getScrollElement(): Promise<HTMLElement> };
+    const scrollers = await Promise.all([...document.querySelectorAll<Scrolling>('ion-content')].map((content) => content.getScrollElement()));
+    return Math.max(0, ...scrollers.map((scroller) => scroller.scrollHeight - scroller.clientHeight));
+  });
+  const height = page.viewportSize()?.height ?? 1000;
+  await page.setViewportSize({ width, height: height + Math.ceil(hidden) });
+}
+
+async function snapAtSizes(page: Page, name: string, scheme: 'light' | 'dark' = 'light', sizes: readonly ViewportSize[] = SIZES): Promise<void> {
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await settled(page);
+    await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
+    expect(await horizontalOverflow(page), `${name} ${size.width}`).toBe(0);
+    await fitToContent(page, size.width);
+    await settled(page);
+    await capture(page, `${name}-${size.width}-${scheme}`);
+  }
+}
+
+async function reportReady(page: Page): Promise<void> {
+  await expect(shown(page).getByTestId('expense-report-months-chart')).toHaveAttribute('data-state', 'ready');
+  await expect(shown(page).getByTestId('expense-balance-expenses')).toHaveAttribute('data-state', 'ready');
+  await expect(shown(page).getByTestId('expense-stat-review')).toHaveAttribute('data-state', 'ready');
+}
+
+test('EXPENSE-F10/F12: the Panel of a year of expenses, from the figures to the due dates, at three sizes and both themes', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[2], FILLED);
+  context.setDefaultTimeout(30_000);
+  try {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await reportReady(page);
+    await expect(shown(page).getByTestId('expense-period-current')).toHaveText(`diciembre de ${YEAR}`);
+    await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toContainText(DECEMBER);
+    await expect(shown(page).locator('.expense-report-section h2')).toHaveText([
+      'Gastos por mes', 'Gastos por categoría', 'Proveedores con más gasto', 'Últimos por revisar', 'Próximos vencimientos',
+    ]);
+    await expect(shown(page).locator('[data-testid^="expense-supplier-"]').first()).toContainText('Makro Cash & Carry');
+    await expect(shown(page).locator('[data-testid^="expense-supplier-"]')).toHaveCount(5);
+    // The newest documents to review, five at most: the three this spec leaves, or newer ones another spec left.
+    const toReview = shown(page).getByTestId('expense-report-review').locator('ion-item');
+    await expect.poll(() => toReview.count()).toBeGreaterThanOrEqual(3);
+    expect(await toReview.count()).toBeLessThanOrEqual(5);
+    await expect(shown(page).getByTestId('expense-report-review')).toContainText('Subido:');
+    await expect(shown(page).getByTestId('expense-report-upcoming')).toContainText('Vencido');
+    await snapAtSizes(page, 'expense-panel-data');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await snapAtSizes(page, 'expense-panel-data', 'dark', [SIZES[2]]);
+    await page.emulateMedia({ colorScheme: 'light' });
+
+    await page.setViewportSize(SIZES[2]);
+    await shown(page).locator('[data-testid^="expense-supplier-"]').first().click();
+    await expect(page).toHaveURL(/\/expense\/expenses\?/);
+    await expect(page).toHaveURL(/supplier_id=/);
+    await expect(page).toHaveURL(new RegExp(`period=${YEAR}-12`));
+    await expect(shown(page).locator('.data-table')).toContainText('Makro Cash & Carry');
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F12: a period with nothing in it says so in each block, never a blank page', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[2], NOTHING);
+  context.setDefaultTimeout(30_000);
+  try {
+    await reportReady(page);
+    await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toHaveText(/^0,00\s*€$/);
+    await expect(shown(page).getByText('No hay gastos confirmados en este periodo')).toHaveCount(2);
+    await snapAtSizes(page, 'expense-panel-empty');
+  } finally {
+    await context.close();
+  }
+});
+
+/** The employee with a role of their own that sees the expenses but not the balance, for `use`; their role after it. */
+async function withoutTheBalance(browser: Browser, use: (context: BrowserContext, page: Page) => Promise<void>): Promise<void> {
+  // The employee is in the business once they have signed in.
+  await (await hostPage(browser, A, { credentials: EMPLOYEE })).context.close();
+  const owner = await hostPage(browser, A);
+  const made = await api<{ key: string }>(owner.context, A, 'POST', '/roles', { based_on: 'hub_accountant', name: uniqueName('Gestoría sin balance') });
+  expect(made.status).toBe(200);
+  const role = made.data.key;
+  const person = psql(`select username from auth_user where email = '${EMPLOYEE.email}'`);
+  try {
+    expect((await api(owner.context, A, 'POST', '/roles/update', { role, states: { 'expense.view_balance': 'off' } })).status).toBe(200);
+    expect((await api(owner.context, A, 'POST', '/roles/assign', { person, role })).status).toBe(200);
+    const employee = await hostPage(browser, A, { credentials: EMPLOYEE, viewport: SIZES[2], next: '/expense/dashboard' });
+    await employee.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+    await employee.page.reload();
+    try {
+      await use(employee.context, employee.page);
+    } finally {
+      await employee.context.close();
+    }
+  } finally {
+    await api(owner.context, A, 'POST', '/roles/assign', { person, role: 'hub_employee' });
+    await api(owner.context, A, 'POST', '/roles/delete', { role });
+    await owner.context.close();
+  }
+}
+
+test('EXPENSE-F10: whoever cannot see the business figures is told so, never shown zeros, and keeps what is left to review', async ({ browser }) => {
+  test.setTimeout(240_000);
+  await withoutTheBalance(browser, async (context, page) => {
+    context.setDefaultTimeout(30_000);
+    await expect(shown(page).getByTestId('expense-report-restricted')).toBeVisible();
+    await expect(shown(page).getByText('No tienes permiso para ver las cifras del negocio')).toBeVisible();
+    await expect(shown(page).getByTestId('expense-stat-review')).toHaveAttribute('data-state', 'ready');
+    await expect(shown(page).getByTestId('expense-balance-income')).toHaveCount(0);
+    await expect(shown(page).getByTestId('expense-report-review').locator('ion-item').first()).toContainText('Subido:');
+    await snapAtSizes(page, 'expense-panel-restricted');
+  });
+});
+
+test("the Panel next to Invoicing's revenue report, whose layout it follows", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[2], '/invoice/revenue');
+  context.setDefaultTimeout(30_000);
+  try {
+    await expect(shown(page).getByTestId('invoice-revenue-months')).toHaveAttribute('data-state', /ready|empty/);
+    await snapAtSizes(page, 'expense-panel-compare-invoice', 'light', [SIZES[1], SIZES[2]]);
+  } finally {
+    await context.close();
+  }
+});

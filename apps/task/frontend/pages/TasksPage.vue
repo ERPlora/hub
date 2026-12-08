@@ -73,7 +73,9 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const all = useLiveList('task.task.list', () => ({ ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) }), () => table.windows.value);
+/** What «All» is asked with now: its filters, its search and its order, never its page. */
+const listParams = computed(() => ({ ...query.value, ...(table.query.value as { search?: string; sort: TaskSort }) }));
+const all = useLiveList('task.task.list', () => listParams.value, () => table.windows.value);
 table.followResult(all.data);
 
 // «My tasks»: its own pages and search; the order is the server's (dated first).
@@ -266,6 +268,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       testid="task-tasks"
       fill
       server-side
+      :list-query="{ operation: 'task.task.list', params: listParams }"
       searchable
       :filters="filters"
       :rows="all.data.value?.rows ?? []"

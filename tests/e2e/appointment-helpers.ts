@@ -51,11 +51,20 @@ export async function bookACut(
     name: `${cut.tag} ${cut.customer ?? 'Lucía'}`,
     phone: `6${String(Date.now()).slice(-8)}`,
   });
+  return bookFor(context, { customer, service: cut.service, member: cut.member }, `${cut.day}T${cut.time ?? '10:00'}`);
+}
+
+/** `who.customer` booked for `who.service` with `who.member` at `start` (`YYYY-MM-DDTHH:MM`), through Appointments' API. */
+export function bookFor(
+  context: BrowserContext,
+  who: { customer: { id: string }; service: { id: string }; member: { id: string } },
+  start: string,
+): Promise<{ id: string }> {
   return post<{ id: string }>(context, '/appointment/appointments', {
-    customer_id: customer.id,
-    services: [{ service_id: cut.service.id }],
-    staff_id: cut.member.id,
-    start: `${cut.day}T${cut.time ?? '10:00'}`,
+    customer_id: who.customer.id,
+    services: [{ service_id: who.service.id }],
+    staff_id: who.member.id,
+    start,
   });
 }
 

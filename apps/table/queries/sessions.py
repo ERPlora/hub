@@ -136,6 +136,7 @@ def session_rows(sessions: list[TableSession]) -> list[dict]:
                 "order_id": session.order_id,
                 "guests_count": session.guests_count,
                 "status": session.status_now,
+                "status_label": str(TableSession.Status(session.status_now).label),
                 "waiter_id": session.waiter_id,
                 "waiter_name": session.waiter_name,
                 "opened_at": session.opened_at,

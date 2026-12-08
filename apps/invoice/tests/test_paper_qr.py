@@ -7,13 +7,13 @@ import pypdfium2
 import pytest
 import zxingcpp
 from django.utils import translation
+from live import pdf
 
 from apps.invoice.models import Invoice
 from apps.invoice.queries.documents import render_document
 from apps.invoice.tests.conftest import HUB_DB
 from apps.invoice.tests.manual import manual
 from apps.verifactu import chain
-from base import pdf
 
 pytestmark = HUB_DB
 
