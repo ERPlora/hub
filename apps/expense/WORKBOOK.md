@@ -57,8 +57,8 @@ Reparaciones y mantenimiento, Seguros, Publicidad, Transporte, Comisiones bancar
 ## Pantallas
 
 Gastos se abre desde **«Mis apps»** en su **Panel**. Sus pantallas son las pestañas de abajo, como en las
-demás apps: Panel, Gastos y Proveedores; la revisión de un gasto se abre desde la lista. El Panel es el
-informe de la app, con el balance dentro.
+demás apps: Panel, Gastos, Proveedores y Ajustes (este, solo para quien puede cambiar los ajustes); la
+revisión de un gasto se abre desde la lista. El Panel es el informe de la app, con el balance dentro.
 
 ### Panel
 El informe de la app, con un solo periodo para toda la página: Mes, Trimestre, Semestre o Año, con flechas al
@@ -107,6 +107,14 @@ se acabaron los mensajes) y abrir el documento.
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
+### Ajustes
+Dos apartados, uno al lado del otro cuando caben, con un solo «Guardar»:
+- **Envío a la gestoría**: «Enviar los gastos de cada periodo», «Correos de destino» (uno o varios, separados por
+  comas) y «Cada» (mes o trimestre). Debajo, el próximo envío con su periodo y el último hecho: a cuántos correos
+  salió y, si alguno no salió, por qué.
+- **Avisos de pago**: «Avisar de los gastos por pagar» y «Días antes del vencimiento». Debajo, cuántos gastos hay
+  ahora vencidos y cuántos vencen en ese plazo.
+
 ### En el Inicio
 Un panel con el balance del mes —ingresos, gastos y resultado— y los gastos por revisar y pendientes de pagar, que abre el Panel de la app.
 
@@ -119,10 +127,10 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 
 | Estado | Qué ve la persona |
 |---|---|
-| Cargando | «Cargando…» en la lista y los proveedores; en el Panel, cada cifra, el gráfico y cada lista se pintan en gris hasta que llegan, y al cambiar de periodo nunca se ven las cifras del anterior; en la revisión, el documento y el formulario se pintan cuando llegan. |
+| Cargando | «Cargando…» en la lista, los proveedores y Ajustes; en el Panel, cada cifra, el gráfico y cada lista se pintan en gris hasta que llegan, y al cambiar de periodo nunca se ven las cifras del anterior; en la revisión, el documento y el formulario se pintan cuando llegan. |
 | Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. |
 | Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». En el Panel, las cifras de un periodo sin nada salen a cero; sin gastos confirmados, las categorías y los proveedores dicen «No hay gastos confirmados en este periodo»; sin vencimientos, «No hay próximos vencimientos», y sin nada por revisar, «No queda nada por revisar». |
-| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. |
+| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. En Ajustes, «No se pudieron cargar los ajustes» con el motivo y «Reintentar». |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
 | Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar» y en la lista lleva la marca «Sin datos de factura». |
 | App inactiva | «Esta app no está activa en este negocio». |
@@ -149,6 +157,8 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F15 | Preguntar al asistente por los gastos y el balance | hecho |
 | EXPENSE-F16 | Retomar una lectura que se quedó a medias | hecho |
 | EXPENSE-F17 | Volver a leer un documento | hecho |
+| EXPENSE-F18 | Enviar los gastos a la gestoría cada mes o cada trimestre | hecho |
+| EXPENSE-F19 | Avisar de los gastos por pagar | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: hecho
@@ -438,6 +448,46 @@ Si falla: con otro motivo (un documento que no se puede leer), «Este documento 
 leer: rellena el gasto a mano».
 Implicados: EXPENSE-F03, EXPENSE-F06
 
+### EXPENSE-F18 Enviar los gastos a la gestoría cada mes o cada trimestre
+Estado: hecho
+Actor: propietario, administrador, responsable
+Pantalla: Ajustes
+Pasos:
+1. En Ajustes, activa «Enviar los gastos de cada periodo», escribe los correos de destino separados por
+   comas y elige «Cada»: mes o trimestre.
+2. Pulsa «Guardar».
+3. El día 1 de cada mes o de cada trimestre, cada correo recibe el listado en Excel de los gastos
+   confirmados del periodo que acaba de terminar, por fecha de emisión, el mismo que se descarga de la
+   lista. Las respuestas van al correo del propietario.
+4. Ajustes dice cuándo es el próximo envío y de qué periodo, y el último que se hizo: a cuántos correos
+   salió y, si alguno no salió, por qué.
+Entra: uno o varios correos y la periodicidad.
+Sale: los ajustes guardados; Gastos avisa (`expense.settings.updated`). Cada periodo sale una sola vez a
+cada correo, y el primero que sale es el que termina después de activar el envío o de cambiar la
+periodicidad. Al desactivarlo no sale ninguno más.
+Si falla: un correo que no vale: «Introduce una dirección de correo electrónico válida.» bajo el campo;
+activarlo sin ningún correo: «Escribe al menos un correo.». Un envío que no sale se queda en Ajustes con
+su motivo (el correo no admite mensajes, el servidor de correo no contestó, el negocio no tiene un correo
+de propietario para las respuestas) y no se vuelve a mandar solo.
+Implicados: EXPENSE-F10, BASE-F138
+
+### EXPENSE-F19 Avisar de los gastos por pagar
+Estado: hecho
+Actor: propietario, administrador, responsable
+Pantalla: Ajustes
+Pasos:
+1. En Ajustes, activa «Avisar de los gastos por pagar» y escribe cuántos días antes del vencimiento
+   quieres el aviso.
+2. Pulsa «Guardar».
+3. Mientras haya gastos confirmados sin pagar que vencen en ese plazo o ya vencidos, la campana lo dice
+   con cuántos son, y su botón lleva a la lista de los gastos pendientes de pago.
+4. Al marcarlos como pagados, el aviso baja solo.
+Entra: los días antes del vencimiento (con 0, solo los que vencen hoy o ya vencieron).
+Sale: los ajustes guardados; Gastos avisa (`expense.settings.updated`). El aviso lo ve quien puede
+gestionar los gastos.
+Si falla: un número que no es entero o es negativo, su motivo bajo el campo.
+Implicados: EXPENSE-F09, EXPENSE-F10
+
 ## Servicios: lo que entra y lo que sale
 
 ### Lo que ofrece: consultas (leen, no cambian nada; todas se pueden seguir en vivo)
@@ -453,6 +503,9 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 | Los gastos por categoría, por mes y por proveedor, y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
 | La carpeta «Gastos» de Archivos | ver | F14 | `expense.folder.list` |
 | Cuándo vence la lectura más antigua a medias | el sistema | F16 | `expense.reading.next_resume` |
+| Los ajustes de Gastos, con el próximo envío a la gestoría y el último | ver | F18, F19 | `expense.settings.get` |
+| Cuántos gastos sin pagar vencen en el plazo del aviso o ya vencieron | gestionar | F19 | `expense.expense.count_due` |
+| Cuándo toca el próximo envío a la gestoría o recoger uno a medias | el sistema | F18 | `expense.period_email.next_due` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -468,6 +521,10 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 | Guarda lo leído, o el motivo de no haberlo leído | el sistema | F03 | `expense.reading.record` |
 | Vuelve a mandar a leer las lecturas a medias | el sistema | F16 | `expense.reading.resume_due` |
 | Vuelve a leer un gasto que no se leyó porque el asistente no contestó o no quedaban mensajes | gestionar | F17 | `expense.reading.retry` |
+| Cambia los ajustes (solo lo enviado) | cambiar los ajustes | F18, F19 | `expense.settings.update` |
+| Prepara los envíos del periodo a la gestoría y recoge los que se quedaron a medias | el sistema | F18 | `expense.period_email.send_due` |
+| Toma un envío que espera salir, para que nadie más lo mande | el sistema | F18 | `expense.period_email.claim` |
+| Guarda cómo acabó un envío: si salió o por qué no | el sistema | F18 | `expense.period_email.record` |
 
 ### Lo que avisa
 
@@ -481,11 +538,15 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 | Gasto pagado | Marcarlo como pagado | El gasto (`id`) | `expense.expense.paid` |
 | Proveedor nuevo | Confirmar o corregir un gasto con un NIF sin ficha | El proveedor (`id`) | `expense.supplier.created` |
 | Proveedor cambiado | Cambiar su nombre o su NIF | El proveedor (`id`) | `expense.supplier.updated` |
+| Ajustes cambiados | Guardar los ajustes | Los campos cambiados (`fields`) | `expense.settings.updated` |
+| Envío a la gestoría hecho | Sale el correo de un periodo | El envío (`id`) | `expense.period_email.sent` |
+| Envío a la gestoría no hecho | El correo de un periodo no sale | El envío (`id`) y su motivo (`failure`) | `expense.period_email.failed` |
 
 Qué refresca cada aviso: la lista y la revisión, con todos los del gasto; los proveedores, con los del
 proveedor y la confirmación; el balance, con la confirmación, el cambio, el pago y el borrado, y con
 los avisos de Facturación que cambian sus ingresos; la carpeta de Archivos, con la confirmación, el
-cambio y el borrado.
+cambio y el borrado; Ajustes, con los ajustes cambiados y cada envío hecho o no hecho; el aviso de los
+gastos por pagar, con todos los del gasto y los ajustes cambiados.
 
 ### A qué reacciona y lo que necesita de otras apps
 
@@ -501,6 +562,7 @@ cambio y el borrado.
 | Ver los gastos y los proveedores | sí | sí | sí | no | sí | `expense.view` |
 | Subir, revisar, confirmar y descartar gastos y cambiar proveedores | sí | sí | sí | no | no | `expense.manage` |
 | Ver el balance de ingresos y gastos | sí | sí | sí | no | sí | `expense.view_balance` |
+| Cambiar los ajustes de Gastos | sí | sí | sí | no | no | `expense.manage_settings` |
 
 El balance enseña los ingresos de todo el negocio solo a quien puede ver las facturas de todos y las
 cifras del negocio (Facturación).
@@ -513,6 +575,21 @@ cifras del negocio (Facturación).
   una lectura no hecha, el plazo de la lectura `resume_at` y, al confirmar, `registry_year` y
   `registry_number`), `ExpenseTaxLine` (base, tipo y cuota) y `RegistryCounter` (uno por año). Importes
   en céntimos y claves UUIDv7.
+- Ajustes: `Settings`, una fila como mucho (`singleton`); sin ella valen los de fábrica (sin envío, cada
+  trimestre, sin avisos, 3 días). `sending_since` guarda desde cuándo envía con la periodicidad de ahora:
+  se pone al activar el envío o al cambiar la periodicidad, y solo sale un periodo que termina después.
+- El envío a la gestoría: `PeriodEmail`, uno por periodo y correo (único), con su estado `queued`,
+  `sending`, `sent` o `failed` y su motivo. La tarea `send_period_emails` (cada 5 minutos, `pending`:
+  `expense.period_email.next_due`, el día 1 a las 00:00 en la zona del negocio) crea los de cada correo y
+  deja su entrega a `base.outbound.after_commit`: `expense.period_email.claim` la toma, el Excel sale de
+  `base.list.export` sobre `expense.expense.list` (confirmados, por fecha de emisión) en el idioma del
+  negocio y `base.business_mail.send` lo entrega con las respuestas al propietario;
+  `expense.period_email.record` guarda cómo acabó. La misma tarea vuelve a entregar uno que nadie tomó en
+  10 minutos y deja como no confirmado (`unconfirmed`) uno que lleva 30 minutos saliendo. Los motivos:
+  `refused`, `unavailable`, `no_reply`, `not_built` y `unconfirmed`.
+- El aviso de los gastos por pagar es un contador de la campana (`BellCounter` `payments_due`) sobre
+  `expense.expense.count_due`: los confirmados sin pagar con vencimiento hasta hoy más los días del ajuste,
+  y la fecha del más antiguo (`earliest`). Con el aviso apagado cuenta cero.
 - El número de registro sale del contador del año con `UPDATE … RETURNING` (un `F() + 1` que Django lee
   de vuelta), nunca con secuencias ni optimista; dos confirmaciones a la vez nunca comparten número. El
   año es el de la confirmación, en la zona del negocio.
@@ -555,10 +632,11 @@ cifras del negocio (Facturación).
   `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
 - El menú tiene una entrada por pestaña, como las demás apps: Panel (`/expense/dashboard`, con el icono de la app,
   porque «Mis apps» abre la primera), Gastos (`/expense/expenses`, y la revisión en `/expense/expenses/<id>`),
-  Proveedores (`/expense/suppliers`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
+  Proveedores (`/expense/suppliers`) y Ajustes (`/expense/settings`, solo con `expense.manage_settings`); las
+  pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
   persona tiene `expense.view_balance`, y si no, solo lo que queda por revisar. Las palabras del menú también son cómo
   el asistente nombra la app: las frases de ejemplo de todas las apps siguen llevando cada herramienta entre las diez
-  primeras con estas tres entradas
+  primeras con estas cuatro entradas
   (`test_assistant_asks.py`). Las descripciones y las frases de ejemplo de las herramientas de Gastos evitan
   «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 
@@ -570,4 +648,6 @@ cifras del negocio (Facturación).
 - No enlaza con Pagos: el gasto lleva su propio «pagada» o «pendiente».
 - No comprueba el NIF contra ninguna lista: se guarda como está en el documento.
 - No borra un gasto confirmado: se corrige.
-- No tiene pantalla de ajustes: no hay nada que configurar, como en Facturación, Clientes o Pagos.
+- El envío a la gestoría lleva el listado, no los documentos: la gestoría los ve y los descarga con su
+  propio acceso (el rol Gestoría).
+- Los avisos de pago salen en la campana, no por correo.

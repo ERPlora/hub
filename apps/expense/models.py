@@ -1,5 +1,6 @@
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
@@ -133,3 +134,65 @@ class RegistryCounter(UUIDModel):
 
     def __str__(self) -> str:
         return f"{self.year}: {self.current_number}"
+
+
+class Settings(UUIDModel):
+    """The expense settings of the business: one row at most; without it, the factory values apply."""
+
+    class Every(models.TextChoices):
+        MONTH = "month", pgettext_lazy("sending period", "Month")
+        QUARTER = "quarter", pgettext_lazy("sending period", "Quarter")
+
+    singleton = models.BooleanField(_("single row"), default=True, editable=False)
+    send_enabled = models.BooleanField(_("send to the accountant"), default=False)
+    send_to = models.JSONField(_("recipient emails"), default=list, blank=True)
+    send_every = models.CharField(_("send every"), max_length=8, choices=Every.choices, default=Every.QUARTER)
+    # Only a period that ends after it goes: set when the sending is turned on or its frequency changes.
+    sending_since = models.DateTimeField(_("sending since"), null=True, blank=True)
+    remind_enabled = models.BooleanField(_("remind of the expenses to pay"), default=False)
+    remind_days = models.PositiveSmallIntegerField(_("days before the due date"), default=3)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    updated_by = models.CharField(_("updated by"), max_length=150, blank=True)
+
+    class Meta:
+        verbose_name = _("expense settings")
+        verbose_name_plural = _("expense settings")
+        constraints = [
+            models.UniqueConstraint(fields=["singleton"], name="expense_settings_single_row"),
+            models.CheckConstraint(condition=Q(singleton=True), name="expense_settings_singleton"),
+        ]
+
+    def __str__(self) -> str:
+        return str(_("expense settings"))
+
+
+class PeriodEmail(UUIDModel):
+    """The listing of a period's expenses sent to one of the accountant's emails, and how it ended."""
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", _("Waiting to go")
+        SENDING = "sending", pgettext_lazy("email", "Sending")
+        SENT = "sent", pgettext_lazy("email", "Sent")
+        FAILED = "failed", pgettext_lazy("email", "Not sent")
+
+    period_from = models.DateField(_("period from"))
+    period_to = models.DateField(_("period to"))
+    to_address = models.EmailField(_("to"))
+    status = models.CharField(_("status"), max_length=8, choices=Status.choices, default=Status.QUEUED)
+    status_at = models.DateTimeField(_("status at"), default=timezone.now)
+    sent_at = models.DateTimeField(pgettext_lazy("email", "sent at"), null=True, blank=True)
+    failure = models.CharField(_("reason"), max_length=20, blank=True)
+
+    class Meta:
+        verbose_name = _("email to the accountant")
+        verbose_name_plural = _("emails to the accountant")
+        ordering = ["-period_from", "to_address", "id"]
+        indexes = [models.Index(fields=["status", "status_at"], name="expense_period_email_due_idx")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["period_from", "period_to", "to_address"], name="expense_period_email_once"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.period_from}–{self.period_to} {self.to_address}"
