@@ -20,6 +20,7 @@ from apps.inventory.schemas.categories import (
 )
 from apps.inventory.schemas.fields import CategoryRefIn
 from apps.inventory.schemas.product_categories import ProductCategoryListIn, ProductCategoryPage
+from apps.inventory.translations import NAME, business_language, other_language, text_in
 from base.ordering import list_order_for
 from base.text_search import contains_text
 
@@ -178,8 +179,11 @@ def _category_row(category: Category) -> dict:
         "tax_category_id",
         "product_count",
     )
+    language = other_language(business_language())
     return {
         **{field: getattr(category, field) for field in fields},
+        "translated_name": text_in(category.translations, language, NAME),
+        "translation_language": language,
         "tax_category_key": category.tax_category.key
         if category.tax_category
         else None,

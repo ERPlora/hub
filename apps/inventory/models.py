@@ -114,6 +114,8 @@ class Category(UUIDModel):
     icon = models.CharField(_("icon"), max_length=64, blank=True, default=DEFAULT_CATEGORY_ICON)
     color = models.CharField(_("color"), max_length=7, blank=True, default=DEFAULT_CATEGORY_COLOR)
     order = models.PositiveIntegerField(_("order"), default=0)
+    # Its name in the other language of the public pages, by language code (apps.inventory.translations).
+    translations = models.JSONField(_("translations"), blank=True, default=dict, db_default={})
     # Optional for a category; tax.TaxCategory is a ``requires`` and is never deleted.
     tax_category = models.ForeignKey(
         "tax.TaxCategory",
@@ -196,6 +198,8 @@ class Product(UUIDModel):
     is_sold_out = models.BooleanField(_("sold out"), default=False, db_default=False)
     # Off: the website's catalog leaves it out; the till still sells it. ``db_default``: as ``is_sold_out``.
     show_on_website = models.BooleanField(_("show on website"), default=True, db_default=True)
+    # Its name and description in the other language of the public pages, by language code (apps.inventory.translations).
+    translations = models.JSONField(_("translations"), blank=True, default=dict, db_default={})
     # Its image (base.images): one of the shared library («catalog:<folder>/<name>») or a photo of its own
     # («file:inventory/products/<uuid7 hex>.webp» under its hub's prefix); empty: none, the till shows its initials.
     # Never a URL. ``db_default``: a process still on the previous code inserts products without it (expand/contract).

@@ -18,6 +18,7 @@ from apps.inventory.queries.products import load_product
 from apps.inventory.queries.reads import find_product, held
 from apps.inventory.queries.settings import current_settings
 from apps.inventory.schemas.fields import DeletedOut, ProductRefIn
+from apps.inventory.translations import DESCRIPTION, NAME, business_language, other_language, with_changes
 from apps.inventory.schemas.products import (
     ProductIn,
     ProductOut,
@@ -104,6 +105,11 @@ def create_product(ctx: OperationContext, data: ProductIn) -> dict:
         sku=data.sku,
         ean13=data.ean13 or None,
         description=data.description,
+        translations=with_changes(
+            {},
+            other_language(business_language()),
+            **{NAME: data.translated_name, DESCRIPTION: data.translated_description},
+        ),
         allergens=data.allergens,
         product_type=data.product_type,
         price=data.price,
@@ -127,6 +133,17 @@ def create_product(ctx: OperationContext, data: ProductIn) -> dict:
     if data.initial_stock:
         _move(ctx, product, StockMovement.Type.INITIAL, data.initial_stock)
     return load_product(product.id, ctx.scope)
+
+
+def _move_translation(product: Product, sent: dict) -> None:
+    """Takes the translated texts sent out of ``sent`` into the product's translations (an empty text removes it)."""
+    translated = {key: sent.pop(key) for key in ("translated_name", "translated_description") if key in sent}
+    if translated:
+        sent["translations"] = with_changes(
+            product.translations,
+            other_language(business_language()),
+            **{NAME: translated.get("translated_name"), DESCRIPTION: translated.get("translated_description")},
+        )
 
 
 @operation(
@@ -167,6 +184,7 @@ def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
         sent["tax_category"] = _tax_category(sent.pop("tax_category_key"))
     if "ean13" in sent:
         sent["ean13"] = sent["ean13"] or None
+    _move_translation(product, sent)
     unit = sent.get("unit", product.unit)
     if unit != product.unit and product.stock != 0:
         raise Conflict(str(UNIT_HAS_STOCK), code="inventory.unit_has_stock", fields={"unit": str(UNIT_HAS_STOCK)})

@@ -62,6 +62,7 @@ def _inventory_category_rows(ctx: OperationContext) -> list[dict]:
             "icon": row.icon,
             "color": row.color,
             "order": row.order,
+            **blueprint_products.optional_translation(row.translated_name, "translated_name"),
         }
         for row in pages(ctx, "inventory.category.list")
     ]
@@ -72,7 +73,11 @@ def _inventory_category_load(ctx: OperationContext, rows: list[dict], loaded: Lo
 
     def build(row: dict) -> dict:
         fields = {"name": text_of(row, "name"), "tax_category_key": text_of(row, "tax_category_key") or None}
-        fields |= {name: row[name] for name in ("description", "icon", "color", "order") if row.get(name) not in (None, "")}
+        fields |= {
+            name: row[name]
+            for name in ("description", "icon", "color", "order", "translated_name")
+            if row.get(name) not in (None, "")
+        }
         return fields
 
     create_each(ctx, rows, loaded, name="inventory.category.create", key=lambda row: natural_key(text_of(row, "name")),
@@ -119,6 +124,8 @@ def _product_cells(row: dict, line: int) -> dict:
         "price_quantity": text_of(row, "price_quantity"),
         "pricing_unit": text_of(row, "pricing_unit"),
         "tax_category_key": text_of(row, "tax_category_key"),
+        "translated_name": text_of(row, "translated_name"),
+        "translated_description": text_of(row, "translated_description"),
     } | blueprint_products.allergens_cell(row)
 
 

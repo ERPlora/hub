@@ -22,6 +22,7 @@ from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.inventory import events, import_card
+from apps.inventory.translations import business_language, other_language, with_changes
 from apps.inventory.models import Category, fits_unit, measure_alike, Product, QUANTITY, Settings, StockMovement, Unit
 from apps.inventory.queries.exports import FORMULA_STARTS
 from apps.inventory.queries.reads import held
@@ -221,9 +222,21 @@ def _product_fields(row: ProductImportRowIn, fields: dict, file: _ProductFile) -
 
 def _read_texts(row: ProductImportRowIn, fields: dict, _file: _ProductFile) -> dict | str:
     ean13 = _unguarded(row.ean13.strip())
-    if len(fields["name"]) > 200 or len(fields["sku"]) > 64 or len(ean13) > 13:
+    translated_name = _unguarded(row.translated_name.strip())
+    if len(fields["name"]) > 200 or len(fields["sku"]) > 64 or len(ean13) > 13 or len(translated_name) > 200:
         return str(ROW_TOO_LONG)
-    return {**fields, "ean13": ean13 or None, "description": _unguarded(row.description)}
+    translations = with_changes(
+        {},
+        other_language(business_language()),
+        name=translated_name,
+        description=_unguarded(row.translated_description),
+    )
+    return {
+        **fields,
+        "ean13": ean13 or None,
+        "description": _unguarded(row.description),
+        "translations": translations,
+    }
 
 
 def _read_amounts(row: ProductImportRowIn, fields: dict, file: _ProductFile) -> dict | str:

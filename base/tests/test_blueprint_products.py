@@ -17,7 +17,7 @@ from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.operations import get
 
-from apps.inventory.models import Product
+from apps.inventory.models import Category, Product
 from apps.tax.models import TaxCategory
 from base import blueprint, blueprint_products
 from base.models import Membership
@@ -112,6 +112,7 @@ def test_every_datum_of_a_product_comes_back_as_it_was(ctx):
     marked = {
         "ean13": "8412345678905", "description": "De bellota", "allergens": ["milk"], "cost": 130, "initial_stock": 5000,
         "low_stock_threshold": 500, "track_stock": True, "is_active": False, "show_on_website": False,
+        "translated_name": "Iberian ham",
     }  # fmt: skip
     call(ctx, "inventory.product.create", **{**HAM, **marked, "pricing_unit": "kg", "price_quantity": "0.1"})
     call(ctx, "inventory.product.create", **DELIVERY)
@@ -428,3 +429,32 @@ def test_the_marks_of_a_row_are_the_ones_that_change_a_product_just_created(row,
 )
 def test_the_categories_of_a_row_are_the_names_it_lists(categories, names):
     assert blueprint_products.category_names({"categories": categories}) == names
+
+
+def test_a_backup_and_a_template_carry_the_translation_of_a_product(ctx):
+    call(ctx, "inventory.product.create", **BURGER, translated_name="Burger", translated_description="Beef burger")
+    for purpose in ("backup", "template"):
+        [row] = exported_products(ctx, purpose)
+        assert (row["translated_name"], row["translated_description"]) == ("Burger", "Beef burger"), purpose
+
+
+def test_what_a_backup_carries_loads_into_another_business_with_its_translation(ctx, hub_b):
+    call(ctx, "inventory.product.create", **BURGER, translated_name="Burger")
+    exported = exported_products(ctx)
+
+    with use_hub(hub_b):
+        assert products_report(load(owner_of_b(), exported))["created"] == 1
+        assert Product.objects.get(sku="HAM-01").translations == {"es": {"name": "Burger"}}
+
+
+def test_a_backup_carries_the_translation_of_a_category_and_loads_it_back(ctx, hub_b):
+    call(ctx, "inventory.category.create", name="Desserts", translated_name="Postres")
+    exported = blueprint.export.export_data(ctx, {"inventory": ["inventory.category"]}, purpose="backup")
+    [row] = exported["inventory.category"]
+    assert row["translated_name"] == "Postres"
+
+    bundle = blueprint.archive.Bundle(manifest=manifest(purpose="backup"), data={"inventory.category": [row]})
+    with use_hub(hub_b):
+        result = blueprint.loading.apply(owner_of_b(), bundle, apps=None)
+        assert Category.objects.get().translations == {"es": {"name": "Postres"}}
+        assert result is not None

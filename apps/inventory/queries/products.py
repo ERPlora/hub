@@ -22,6 +22,7 @@ from apps.inventory.schemas.products import (
     SaleProductPage,
 )
 from apps.inventory.schemas.stock import LowStockListIn, LowStockPage
+from apps.inventory.translations import DESCRIPTION, NAME, business_language, other_language, text_in
 from base import images
 from base.queries.catalog_images import image_suggestion, titled_search
 from base.ordering import list_order_for
@@ -312,9 +313,13 @@ def _product_row(product: Product, urls: images.Urls) -> dict:
         "created_at",
         "updated_at",
     )
+    language = other_language(business_language())
     return {
         **_sale_row(product, urls),
         **{field: getattr(product, field) for field in fields},
+        "translated_name": text_in(product.translations, language, NAME),
+        "translated_description": text_in(product.translations, language, DESCRIPTION),
+        "translation_language": language,
         "category_ids": [link.category_id for link in product.live_links],
     }
 

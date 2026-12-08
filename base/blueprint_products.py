@@ -29,7 +29,14 @@ def optional_fields(product: Any) -> dict:
         fields["price_quantity"] = f"{product.price_quantity.normalize():f}"
     if product.pricing_unit != product.unit:
         fields["pricing_unit"] = product.pricing_unit
+    fields |= optional_translation(product.translated_name, "translated_name")
+    fields |= optional_translation(product.translated_description, "translated_description")
     return fields
+
+
+def optional_translation(text: str | None, key: str) -> dict:
+    """The translation of a product or a category as its row's key, when it has one."""
+    return {key: text} if text else {}
 
 
 def allergens_cell(row: dict) -> dict:

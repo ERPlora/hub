@@ -23,6 +23,7 @@ from apps.inventory.schemas.categories import (
 )
 from apps.inventory.schemas.fields import CategoryRefIn, DeletedOut
 from apps.inventory.services.writes import SYSTEM, _actor, _next_category_order, _record_link, _tax_category
+from apps.inventory.translations import NAME, business_language, other_language, with_changes
 
 
 @operation(
@@ -79,7 +80,10 @@ def recover_category(ctx: OperationContext, data: CategoryRecoverIn) -> dict:
 def _new_category(ctx: OperationContext, data: CategoryIn) -> Category:
     tax_category = _tax_category(data.tax_category_key) if data.tax_category_key else None
     category = Category.objects.create(
-        **data.model_dump(include=CategoryIn.model_fields.keys() - {"slug", "order", "tax_category_key"}),
+        **data.model_dump(
+            include=CategoryIn.model_fields.keys() - {"slug", "order", "tax_category_key", "translated_name"}
+        ),
+        translations=with_changes({}, other_language(business_language()), **{NAME: data.translated_name}),
         slug=data.slug or slugify(data.name),
         order=_next_category_order() if data.order is None else data.order,
         tax_category=tax_category,
@@ -124,6 +128,10 @@ def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
     if "tax_category_key" in sent:
         key = sent.pop("tax_category_key")
         sent["tax_category"] = _tax_category(key) if key else None
+    if "translated_name" in sent:
+        sent["translations"] = with_changes(
+            category.translations, other_language(business_language()), **{NAME: sent.pop("translated_name")}
+        )
     changes = {field: value for field, value in sent.items() if getattr(category, field) != value}
     if changes:
         for field, value in changes.items():

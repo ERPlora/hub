@@ -37,6 +37,12 @@ class ProductImportRowIn(AllergensCellIn):
     description: Annotated[str, StringConstraints(max_length=2000)] = Field(
         "", description="Description cell."
     )
+    translated_name: Cell = Field(
+        "", description="Name in the other language of the public pages, as written; empty: none."
+    )
+    translated_description: Annotated[str, StringConstraints(max_length=2000)] = Field(
+        "", description="Description in the other language of the public pages; empty: none."
+    )
     unit: Cell = Field(
         "", description="Unit cell (ud, kg, g, t, l, ml, min, h); empty = ud."
     )

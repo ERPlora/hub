@@ -464,3 +464,16 @@ def test_only_the_stock_may_be_below_zero_and_what_is_not_a_number_still_fails(c
     [outcome] = import_products(row("NEG", **cells), dry_run=True).rows
 
     assert (outcome.status, outcome.reason) == ("ready" if not reason else "failed", reason)
+
+
+def test_an_imported_product_keeps_the_translation_of_its_name_and_description():
+    import_products(row("A", translated_name="Alpha", translated_description="Primera letra"))
+
+    product = Product.objects.get()
+    assert product.translations == {"es": {"name": "Alpha", "description": "Primera letra"}}
+
+
+def test_a_row_longer_than_the_translated_name_limit_fails_alone():
+    report = import_products(row("A", translated_name="x" * 201), row("B"))
+
+    assert [(item.key, item.status) for item in report.rows] == [("A", "failed"), ("B", "created")]

@@ -32,6 +32,8 @@ TAX_RATE = gettext_noop("Tax rate")
 # What the assistant's card calls the record a write acts on by its id (its Spanish in this app's catalog), as the
 # screens call one («Delete product», «New category»), never «Record».
 T_PRODUCT = gettext_noop("Product")
+TRANSLATED_NAME = gettext_noop("Translated name")
+TRANSLATED_DESCRIPTION = gettext_noop("Translated description")
 T_CATEGORY = gettext_noop("Category")
 #: The categories' new order, as the assistant's card titles it («Orden»). Not «Order»: that msgid is another app's «Pedido».
 ORDER = gettext_noop("Display order")

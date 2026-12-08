@@ -14,6 +14,8 @@ from apps.inventory.schemas.fields import (
     CATEGORIES,
     MAX_BATCH,
     TAX_CATEGORY,
+    TRANSLATED_DESCRIPTION,
+    TRANSLATED_NAME,
     T_PRODUCT,
     Cents,
     Description,
@@ -173,6 +175,16 @@ class ProductIn(AllergensIn):
     )
     ean13: Ean13 | None = Field(None, description="Its EAN-13 barcode, if it has one.")
     description: Description = Field("", description="Free description.")
+    translated_name: _text(200) | None = Field(
+        None,
+        title=TRANSLATED_NAME,
+        description="Its name in the other language of the public pages; empty or left out: none.",
+    )
+    translated_description: Description | None = Field(
+        None,
+        title=TRANSLATED_DESCRIPTION,
+        description="Its description in the other language of the public pages; empty or left out: none.",
+    )
     product_type: ProductType = Field(
         "physical", description="physical (has stock) or service (never has stock)."
     )
@@ -228,6 +240,14 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
         None, description="New EAN-13; an empty text removes it."
     )
     description: Description | None = Field(None, description="New description.")
+    translated_name: _text(200) | None = Field(
+        None, title=TRANSLATED_NAME, description="New name in the other language of the public pages; empty removes it."
+    )
+    translated_description: Description | None = Field(
+        None,
+        title=TRANSLATED_DESCRIPTION,
+        description="New description in the other language of the public pages; empty removes it.",
+    )
     tax_category_key: TaxKey | None = Field(
         None, title=TAX_CATEGORY, description="Key of the new tax category; it cannot be emptied.", json_schema_extra=A_TAX_CATEGORY
     )
@@ -261,6 +281,15 @@ class ProductOut(AllergensOut):
     sku: str = Field(description="SKU, its identity.")
     ean13: str | None = Field(description="EAN-13 barcode.")
     description: str = Field(description="Description.")
+    translated_name: str | None = Field(
+        description="Its name in the other language of the public pages; null: none."
+    )
+    translated_description: str | None = Field(
+        description="Its description in the other language of the public pages; null: none."
+    )
+    translation_language: str = Field(
+        description="The language of those translations: the one the business does not write in."
+    )
     product_type: ProductType = Field(description="physical or service.")
     price: int = Field(
         description="Price in cents, per price_quantity of pricing_unit.", json_schema_extra={"money": True}

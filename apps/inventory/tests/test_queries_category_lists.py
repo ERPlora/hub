@@ -67,6 +67,8 @@ def test_categories_with_how_many_active_products_each_has(general):
         "name": "Drinks",
         "slug": "drinks",
         "description": "",
+        "translated_name": None,
+        "translation_language": "es",
         "icon": "ion:cube-outline",
         "color": "#3880ff",
         "order": 2,

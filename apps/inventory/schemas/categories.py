@@ -11,6 +11,7 @@ from apps.inventory.schemas.fields import (
     MAX_CATEGORIES,
     ORDER,
     TAX_RATE,
+    TRANSLATED_NAME,
     CategoryRefIn,
     Description,
     Page,
@@ -88,6 +89,11 @@ class CategoryIn(Schema):
         "", description="Lowercase with dashes; empty = made from the name."
     )
     description: Description = Field("", description="Free description.")
+    translated_name: _text(100) | None = Field(
+        None,
+        title=TRANSLATED_NAME,
+        description="Its name in the other language of the public pages; empty or left out: none.",
+    )
     icon: Icon = Field(
         "ion:cube-outline", description="Iconify icon (e.g. ion:wine-outline) for the till's strip."
     )
@@ -116,6 +122,9 @@ class CategoryPatchIn(CategoryRefIn):
     name: CategoryName | None = Field(None, description="New name.")
     slug: Slug | None = Field(None, description="New slug.")
     description: Description | None = Field(None, description="New description.")
+    translated_name: _text(100) | None = Field(
+        None, title=TRANSLATED_NAME, description="New name in the other language of the public pages; empty removes it."
+    )
     icon: Icon | None = Field(None, description="New icon.")
     color: Color | None = Field(None, description="New colour.")
     order: int | None = Field(None, ge=0, le=1_000_000, description="New position on the till's strip.")
@@ -138,6 +147,12 @@ class CategoryOut(Schema):
     name: str = Field(description="Name.")
     slug: str = Field(description="Slug.")
     description: str = Field(description="Description.")
+    translated_name: str | None = Field(
+        description="Its name in the other language of the public pages; null: none."
+    )
+    translation_language: str = Field(
+        description="The language of that translation: the one the business does not write in."
+    )
     icon: str = Field(description="Icon.")
     color: str = Field(description="Colour.")
     order: int = Field(description="Position.")
