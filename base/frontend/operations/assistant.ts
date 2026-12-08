@@ -14,17 +14,8 @@ export interface AssistantReportInput {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    // Assistant; its turn is a stream the shared panel reads itself (@erplora/ui, Assistant/stream.ts).
+    // Assistant; its turn is a stream the shared panel reads itself (@erplora/ui, Assistant/stream.ts), a dictation
+    // is heard by the browser and an answer is read by the device.
     'base.assistant.report': { input: AssistantReportInput; output: { sent: boolean; duplicate: boolean } };
-    'base.assistant.transcribe': {
-      input: { audio: string; mime_type: string; language?: string };
-      output: { text: string; language: string };
-    };
-    // «Read aloud» in a server voice: its route answers the mp3 itself (assistant-hub.ts
-    // `speakAloud`); this output is what an integration that accepts only JSON gets.
-    'base.assistant.speak': {
-      input: { text: string; language?: string; voice?: string };
-      output: { content_type: string; content_base64: string };
-    };
   }
 }

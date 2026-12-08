@@ -345,6 +345,24 @@ def test_templates_list_by_name_and_filter_by_state():
     ] == ["promo_otono"]
 
 
+def test_templates_sort_by_the_column_asked_both_ways():
+    connect(
+        templates=[
+            template("recordatorio", language="en"),
+            template("promo_otono", category="MARKETING"),
+            template("vieja", status="REJECTED", rejected_reason="INVALID_FORMAT"),
+        ]
+    )
+
+    def names(**params) -> list[str]:
+        return [t.name for t in run("whatsapp_inbox.template.list", params).rows]
+
+    assert names(sort="name", dir="desc") == ["vieja", "recordatorio", "promo_otono"]
+    assert names(sort="language", dir="asc")[0] == "recordatorio"
+    assert names(sort="category", dir="asc")[0] == "promo_otono"
+    assert names(sort="status", dir="desc")[0] == "vieja"
+
+
 def test_the_channel_before_erplora_speaks_and_after():
     empty = run("whatsapp_inbox.channel.get", {}, ctx_for("hub_employee"))
     assert (empty.status, empty.monthly_limit, empty.cap_reached, empty.synced_at) == (

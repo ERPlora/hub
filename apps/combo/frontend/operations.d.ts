@@ -4,6 +4,7 @@
 // no path parameters, ids travel in the input. Money is in cents; moments are ISO date-times.
 import type { CatalogImage } from '../../../base/frontend/operations/catalog_images';
 import type { Page } from '../../../frontend/sdk-types';
+import type { ComboViewOut } from './operations-public';
 
 export type SupplyKind = 'service' | 'goods';
 export type SortDir = 'asc' | 'desc';
@@ -189,6 +190,7 @@ export interface ComboOut {
   tax_category_name: string | null;
   sort_order: number;
   is_active: boolean;
+  is_published: boolean;
   group_count: number;
   /** `catalog:<folder>/<name>`, `file:combo/combos/<uuid7 hex>.webp` or `''` (COMBO-F14). The server always sends
    *  both; optional only so that the menus other apps' tests typed before them still compile. */
@@ -276,7 +278,7 @@ export interface ResolvedOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'combo.combo.list': { input: ComboListIn; output: Page<ComboOut> };
-    'combo.combo.get': { input: ComboRefIn; output: ComboDetailOut };
+    'combo.combo.get': { input: ComboRefIn; output: ComboViewOut };
     'combo.combo.for_sale': { input: ForSaleIn; output: Page<SaleComboOut> };
     'combo.combo.resolve': { input: ResolveIn; output: ResolvedOut };
     'combo.combo.create': { input: ComboIn; output: ComboDetailOut };

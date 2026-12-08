@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WidgetDef } from '../operations/home';
 import { openItemsPanel } from '../__tests__/home-fixtures';
 import { business, errorFrame, flush, mountBase, POLISH, subId } from '../__tests__/mount-base';
+import { appComponent, preloaded } from '../lib/app-components';
 import WidgetPanel from './WidgetPanel.vue';
 
 async function panel(fields: Partial<WidgetDef> = {}, locale: 'en' | 'es' = 'en') {
@@ -362,5 +363,13 @@ describe('WidgetPanel', () => {
     const m = await panel({ kind: null, operation: null, component: 'Nope', live: false });
     await flush();
     expect(m.wrapper.get('[data-testid="widget-error"]').text()).toBe('Unavailable');
+  });
+
+  // Last: what it loads ahead stays loaded for the rest of the file.
+  it('mounts a component loaded with the page as itself, in the same render as the panel: its live query goes with the board’s', async () => {
+    await preloaded(appComponent('demo', 'ItemStats')!);
+    const m = await panel({ kind: null, operation: null, component: 'ItemStats', live: false });
+    expect(m.wrapper.findComponent({ name: 'AsyncComponentWrapper' }).exists()).toBe(false);
+    expect(m.wrapper.find('[data-testid="demo-stats"]').exists()).toBe(true);
   });
 });

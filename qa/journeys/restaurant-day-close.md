@@ -38,10 +38,11 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 22. TIP-F14 — el empleado ve sus propinas de hoy y de la semana, y lo pagado y lo pendiente, sin nada de gestión.
 23. SALE-F28, SALE-F29 — el empleado solo ve en Ventas los cobros que hizo él, con las cifras de esos cobros, y reimprime uno.
 24. SALE-F28 — el responsable ve las ventas de todos y las cifras del día, también en Inicio, con las del empleado.
-25. INVENTORY-F17 — lo que se ha quedado bajo de stock.
-26. VERIFACTU-F31 — que todo ha llegado a la AEAT.
-27. BASE-F09 — la actividad del día.
-28. ATTENDANCE-F01 — el responsable ficha la salida.
-29. TIP-F11 — con todas las jornadas cerradas, el responsable aprueba el reparto de hoy y la tabla pasa a lo fijado; lo reabre y lo vuelve a aprobar.
-30. TIP-F12 — en el Informe, «Por pagar», paga al cocinero lo suyo por otra vía: con la caja ya cerrada, en efectivo lo diría.
-31. BASE-F61 — cierra la sesión.
+25. BASE-F138 — el responsable descarga las ventas del día con un filtro de pago en Excel, en PDF y en CSV, y abre los tres.
+26. INVENTORY-F17 — lo que se ha quedado bajo de stock.
+27. VERIFACTU-F31 — que todo ha llegado a la AEAT.
+28. BASE-F09 — la actividad del día.
+29. ATTENDANCE-F01 — el responsable ficha la salida.
+30. TIP-F11 — con todas las jornadas cerradas, el responsable aprueba el reparto de hoy y la tabla pasa a lo fijado; lo reabre y lo vuelve a aprobar.
+31. TIP-F12 — en el Informe, «Por pagar», paga al cocinero lo suyo por otra vía: con la caja ya cerrada, en efectivo lo diría.
+32. BASE-F61 — cierra la sesión.

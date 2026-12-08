@@ -11,9 +11,9 @@ from ninja import Field, Schema
 from pydantic import StringConstraints, field_validator, model_validator
 from pydantic_core import PydanticCustomError, ValidationError
 
-from apps.reports.sources import PAGING, SOURCES
+from apps.reports import sources
+from apps.reports.sources import PAGING
 
-SourceKey = Literal[tuple(SOURCES)]
 PeriodKey = Literal[
     "", "today", "yesterday", "last_7_days", "last_30_days", "this_week", "last_week", "this_month", "last_month",
     "this_year", "last_year", "custom",
@@ -32,6 +32,7 @@ MAX_SOURCES = 4
 MAX_SHOWN = 12
 
 NOT_A_FILTER = _("This list has no such filter.")
+NOT_A_SOURCE = _("This is not a list Reports can read.")
 ITS_OWN_ORDER = _("Reports reads every row in its own order: leave it out.")
 PERIOD_DAYS = _("A custom period needs its first and its last day, the last not before the first.")
 
@@ -40,10 +41,19 @@ PERIOD_DAYS = _("A custom period needs its first and its last day, the last not 
 
 
 class SourceIn(Schema):
-    """A source by its key, with the filters of its list (those its list takes, checked as it checks them)."""
+    """A source by its key, with the filters of its list (those its list takes, checked as it checks them): one of
+    Reports' own sources, or any list of an app by the name of its read."""
 
-    key: SourceKey
+    key: str = Field(max_length=100)
     params: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("key")
+    @classmethod
+    def _a_list(cls, value: str) -> str:
+        key = sources.source_key(value)
+        if key is None:
+            raise PydanticCustomError("invalid_source", gettext(NOT_A_SOURCE))
+        return key
 
     @field_validator("params")
     @classmethod
@@ -51,7 +61,7 @@ class SourceIn(Schema):
         key = info.data.get("key")
         if key is None:
             return value
-        accepted = registry[SOURCES[key].operation].input
+        accepted = registry[sources.source_of(key).operation].input
         wrong = [
             {"type": PydanticCustomError("invalid_filter", gettext(ITS_OWN_ORDER if name in PAGING else NOT_A_FILTER)),
              "loc": (name,), "input": given}
@@ -65,7 +75,8 @@ class SourceIn(Schema):
 
 
 class ReportSourceIn(SourceIn):
-    """The data a notebook is opened with: a list and its filters, with those filters as the list showed them."""
+    """The data a notebook is opened with: a list and its filters, with those filters as the list showed them, and the
+    list's name and the filters of its days as the list gave them."""
 
     shown: list[Shown] = Field(
         default_factory=list,
@@ -73,6 +84,18 @@ class ReportSourceIn(SourceIn):
         description="Each filter as the list showed it to the person («Card», «Total: 10 – 50»), for the notebook's "
         "header.",
     )
+    name: str = Field("", max_length=120, description="The list's name as its screen gives it («Expenses»).")
+    dates: tuple[str, str] | None = Field(
+        None, description="The list's two filters of its first and last day, which the report's period sets."
+    )
+
+    @model_validator(mode="after")
+    def _its_lists_days(self):
+        accepted = registry[sources.source_of(self.key).operation].input.model_fields
+        if self.dates is not None and not all(name in accepted for name in self.dates):
+            error = {"type": PydanticCustomError("invalid_filter", gettext(NOT_A_FILTER)), "loc": ("dates",), "input": self.dates}
+            raise ValidationError.from_exception_data("ReportSourceIn", [error])
+        return self
 
 
 class SourceOut(Schema):

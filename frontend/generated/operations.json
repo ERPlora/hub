@@ -459,6 +459,10 @@
     "method": "post",
     "path": "/api/inventory/categories/delete"
   },
+  "inventory.category.reorder": {
+    "method": "post",
+    "path": "/api/inventory/categories/reorder"
+  },
   "inventory.movement.list": {
     "method": "get",
     "path": "/api/inventory/movements"
@@ -1910,6 +1914,14 @@
   "combo.combo.set_active": {
     "method": "post",
     "path": "/api/combo/combos/set_active"
+  },
+  "combo.combo.publish": {
+    "method": "post",
+    "path": "/api/combo/combos/publish"
+  },
+  "combo.combo.unpublish": {
+    "method": "post",
+    "path": "/api/combo/combos/unpublish"
   },
   "combo.group.create": {
     "method": "post",
@@ -3483,14 +3495,6 @@
     "method": "post",
     "path": "/api/assistant/report"
   },
-  "base.assistant.transcribe": {
-    "method": "post",
-    "path": "/api/assistant/transcribe"
-  },
-  "base.assistant.speak": {
-    "method": "post",
-    "path": "/api/assistant/speak"
-  },
   "base.support.messages": {
     "method": "get",
     "path": "/api/support/messages"
@@ -3514,6 +3518,10 @@
   "base.support.report": {
     "method": "post",
     "path": "/api/support/report"
+  },
+  "base.list.export": {
+    "method": "get",
+    "path": "/api/lists/export"
   },
   "base.saas_pass.create": {
     "method": "post",

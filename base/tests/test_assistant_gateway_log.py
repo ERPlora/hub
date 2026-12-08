@@ -18,10 +18,7 @@ from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 A = Scope("host", "a")
 QUESTION = "cuanto vendi hoy en la mesa 4"
-AUDIO = "UklGRiQAAABXQVZFZm10IBAAAAABAAEA"
 TURN_PATH = "/internal/assistant/chat/stream"
-TRANSCRIBE_PATH = "/internal/speech/transcribe"
-SYNTHESIZE_PATH = "/internal/speech/synthesize"
 
 
 def frames_of(**kwargs):
@@ -46,7 +43,7 @@ def only_line(caplog) -> str:
 
 
 def says_nothing_of_the_person(caplog) -> None:
-    assert QUESTION not in caplog.text and AUDIO not in caplog.text
+    assert QUESTION not in caplog.text
 
 
 @pytest.fixture
@@ -88,8 +85,6 @@ def test_a_refusal_with_no_envelope_still_says_its_status(gateway, caplog):
 @pytest.mark.parametrize(
     "door, path",
     [
-        (lambda: assistant.gateway.transcribe(A, audio=AUDIO, mime_type="audio/webm", language="es"), TRANSCRIBE_PATH),
-        (lambda: assistant.gateway.speak(A, text=QUESTION, language="es", voice=""), SYNTHESIZE_PATH),
         (lambda: assistant.gateway.usage(A), "/internal/assistant/usage"),
         (
             lambda: assistant.gateway.report(A, message_id="m1", reason="other", comment="", question=QUESTION, answer="x"),
@@ -117,37 +112,6 @@ def test_a_turn_that_never_reaches_erplora_says_how(settings, caplog):
     line = only_line(caplog)
     assert line.startswith("base.assistant.gateway_unreachable ")
     assert f"path={TURN_PATH}" in line and "hub=a" in line and "kind=ConnectError" in line
-
-
-def test_a_dictation_that_never_reaches_erplora_says_how(settings, caplog):
-    settings.SAAS_INTERNAL_URL = "http://127.0.0.1:9"
-    with pytest.raises(assistant.gateway.GatewayError):
-        assistant.gateway.transcribe(A, audio=AUDIO, mime_type="audio/webm", language="es")
-    line = only_line(caplog)
-    assert line.startswith("base.assistant.gateway_unreachable ")
-    assert f"path={TRANSCRIBE_PATH}" in line and "kind=ConnectError" in line
-    says_nothing_of_the_person(caplog)
-
-
-def test_a_reading_aloud_that_never_reaches_erplora_says_how(settings, caplog):
-    settings.SAAS_INTERNAL_URL = "http://127.0.0.1:9"
-    with pytest.raises(assistant.gateway.GatewayError):
-        assistant.gateway.speak(A, text=QUESTION, language="es", voice="")
-    line = only_line(caplog)
-    assert line.startswith("base.assistant.gateway_unreachable ")
-    assert f"path={SYNTHESIZE_PATH}" in line and "kind=ConnectError" in line
-    says_nothing_of_the_person(caplog)
-
-
-def test_a_reading_aloud_answered_with_no_audio_leaves_its_line(gateway, caplog):
-    """A 200 that is no mp3 (a proxy's page, an empty body) plays nothing: the log says so, never the text."""
-    gateway.reply(SYNTHESIZE_PATH, json={"text": QUESTION})
-    with pytest.raises(assistant.gateway.GatewayError):
-        assistant.gateway.speak(A, text=QUESTION, language="es", voice="")
-    line = only_line(caplog)
-    assert line.startswith("base.assistant.gateway_refused ")
-    assert f"path={SYNTHESIZE_PATH}" in line and "status=200" in line and "code=assistant.not_audio" in line
-    says_nothing_of_the_person(caplog)
 
 
 # ── Half way: the provider's failure, or a turn cut short ────────────────────────────────────────────────────────
@@ -191,9 +155,7 @@ def test_a_turn_broken_half_way_says_how(gateway, caplog):
 # ── What works says nothing ──────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_an_answered_turn_and_dictation_leave_no_line(gateway, caplog):
+def test_an_answered_turn_leaves_no_line(gateway, caplog):
     gateway.turn({"type": "text_delta", "text": "Hola"}, {"type": "response", "output": [], "usage": {}, "continuation": None})
-    gateway.reply(TRANSCRIBE_PATH, json={"text": "hola", "language": "es"})
     frames_of(**TURN)
-    assistant.gateway.transcribe(A, audio=AUDIO, mime_type="audio/webm", language="es")
     assert lines(caplog) == []

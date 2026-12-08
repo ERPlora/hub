@@ -125,6 +125,7 @@ D_PRODUCT_ID = "Id of the product (Inventory app)."
 D_PRODUCT = "The product's SKU or name («Lentils»), without its id: in the person's own words, never translated."
 D_PRICE = "The closed price in cents: what the customer pays for the whole menu, whatever they pick."
 D_DELTA = "Supplement in cents added to the closed price when this choice is picked; negative makes it cheaper."
+D_PUBLISHED = "Show it on the menus' public page (true) or take it off (false)."
 D_SUPPLY = (
     "How the menu is sold and billed: `service` = eaten in, one line at the menu's own tax category, drinks "
     "included (art. 91.Uno.2.2 LIVA); `goods` = to take away, split in one line per dish when the dishes do "

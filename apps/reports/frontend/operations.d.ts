@@ -1,7 +1,8 @@
 // Types of apps/reports/schemas.py for the SDK (`useLive`, `useCommand`, `client.api.call`). Written by hand, as
 // `frontend/sdk-types.ts` is: keep it in step with schemas.py and `frontend/generated/operations.json`.
 
-export type SourceKey = 'sales' | 'sale_lines' | 'products' | 'customers' | 'invoices' | 'cash_sessions';
+/** One of Reports' own sources, or any list of an app by the name of its read (`expense.expense.list`). */
+export type SourceKey = 'sales' | 'sale_lines' | 'products' | 'customers' | 'invoices' | 'cash_sessions' | (string & {});
 export type PeriodKey =
   | ''
   | 'today'
@@ -29,9 +30,12 @@ export interface SourceIn {
   params?: Record<string, unknown>;
 }
 
-/** The data a notebook is opened with: a list and its filters, with those filters as the list showed them. */
+/** The data a notebook is opened with: a list and its filters, with those filters as the list showed them, and the
+ *  list's name and its two filters of days as the list gave them. */
 export interface ReportSourceIn extends SourceIn {
   shown?: string[];
+  name?: string;
+  dates?: [string, string] | null;
 }
 
 export interface SourceOut {

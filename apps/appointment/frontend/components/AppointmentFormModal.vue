@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Duration (min)» and the Total are the professional's own for each service, the catalog's where she has none: what
 // the server books. An overlap (409 `appointment.overlap_needs_confirmation`) asks before «Book anyway» sends it again.
-import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, StatusPill, TimeField } from '@erplora/ui/components';
+import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -17,10 +17,10 @@ import { type Chosen, newBooking, noteChanges, refusedFields, seriesChange, slot
 import { dayOf, timeOf, wallInput } from '../lib/clock';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { describeUpdate } from '../lib/outcome';
-import { eligibleStaff, ownTerms, type ServiceFacts, type Terms } from '../lib/pickers';
-import { STATUS_TONE } from '../lib/states';
+import { chosenTerms, eligibleStaff, type ServiceFacts, type Terms } from '../lib/pickers';
 import type { AppointmentOut } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
+import BookedCustomer from './BookedCustomer.vue';
 import BookingNotes from './BookingNotes.vue';
 import BookingSummary from './BookingSummary.vue';
 import DurationPicker from './DurationPicker.vue';
@@ -29,12 +29,14 @@ import FreeSlots from './FreeSlots.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';
 
-/** What a tapped slot of the grid brings. */
+/** What a tapped slot of the grid brings, or the appointment just charged at the till (APPOINTMENT-F17). */
 export interface BookingPreset {
   day: string;
   time?: string;
   staffId?: string | null;
   staffName?: string;
+  customer?: CustomerSnapshot;
+  services?: ComboOption[];
 }
 
 const props = withDefaults(
@@ -141,9 +143,9 @@ function reset(): void {
     internalNotes.value = booked.internal_notes;
     return;
   }
-  const preset = props.preset;
-  customer.value = null;
-  services.value = [];
+  const preset = { customer: null, services: [], ...props.preset };
+  customer.value = preset.customer;
+  services.value = preset.services;
   staff.value = props.ownStaff
     ? { id: props.ownStaff.id, label: props.ownStaff.name }
     : preset?.staffId
@@ -157,16 +159,19 @@ function reset(): void {
   internalNotes.value = '';
 }
 
-/** The professional and services the panel opened with: as booked, nothing to ask Services. */
+/** The professional and services the panel opened with: as booked until one of them changes. */
 const termsKey = (): string => `${staff.value?.id ?? ''}|${serviceIds.value.join()}`;
 let baseline = '';
 /** Number of the last question for her terms: an older answer is dropped. */
 let asked = 0;
+/** A new booking that opened with its services (the appointment just charged): their terms are asked for too. */
+let withServices = false;
 
 watch(
   () => [open.value, props.appointment?.id] as const,
   ([isOpen]) => {
     if (isOpen) reset();
+    withServices = isOpen && !props.appointment && !!props.preset?.services?.length;
     asked += 1;
     baseline = termsKey();
   },
@@ -174,15 +179,15 @@ watch(
 );
 
 // The professional or the services changed by hand: her own minutes and prices (as booked until then).
-watch(termsKey, async (key) => {
+watch([termsKey, open], async ([key]) => {
   const mine = ++asked;
   const memberId = staff.value?.id;
-  if (key === baseline || !memberId || !serviceIds.value.length) {
+  if (!open.value || (!withServices && key === baseline) || !memberId || !serviceIds.value.length) {
     own.value = new Map();
     return;
   }
   try {
-    const terms = await ownTerms(client, memberId, serviceIds.value);
+    const terms = await chosenTerms(client, { staffId: memberId, services: services.value }, facts);
     if (mine !== asked) return;
     own.value = terms;
     if (!minutesTouched.value) minutes.value = sumMinutes();
@@ -313,24 +318,12 @@ function thisOnly(): void {
           class="appointment-form__who"
           data-testid="appointment-form-who"
         >
-          <div
+          <BookedCustomer
             v-if="appointment"
-            class="appointment-form__booked"
-            data-testid="appointment-form-booked"
-          >
-            <strong class="appointment-form__booked-name">{{ appointment.customer_name || $t('appointment.list.erasedCustomer') }}</strong>
-            <span class="appointment-form__booked-number">
-              {{ appointment.number }}
-              <StatusPill
-                size="sm"
-                :tone="STATUS_TONE[appointment.status]"
-                :label="$t(`appointment.status.${appointment.status}`)"
-              />
-            </span>
-            <p class="appointment-form__note">
-              {{ $t('appointment.form.hint') }}
-            </p>
-          </div>
+            :appointment="appointment"
+            :may-leave="canDismiss"
+            @leave="open = false"
+          />
           <InlineFeedback
             v-if="charged"
             tone="info"
@@ -598,22 +591,6 @@ function thisOnly(): void {
     padding-inline-start: 24px;
     border-inline-start: 1px solid var(--ep-border, #d9dde3);
   }
-}
-.appointment-form__booked {
-  display: grid;
-  gap: 4px;
-}
-.appointment-form__booked-name {
-  font-size: 1.05rem;
-}
-.appointment-form__booked-number {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--ep-text-muted, #646b78);
-  font-variant-numeric: tabular-nums;
 }
 .appointment-form__label {
   display: block;

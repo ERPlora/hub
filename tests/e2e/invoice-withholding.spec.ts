@@ -13,6 +13,7 @@ import { A } from './stack';
 import { a4, cleanInvoices, fillCompanyInvoice, flowShots, invoiceOf, issuedIds, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
+import { downloadFrom } from './list-tools-helpers';
 
 const RUN = stamp();
 const CUSTOMER = `e2e Retenida ${RUN}`;
@@ -61,9 +62,8 @@ test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says wha
   await expect(shown(page).locator('[data-testid=invoice-list-row]')).toHaveCount(1);
   // The list shows the invoice's total, as ever.
   await expect(shown(page).locator('[data-testid=invoice-list-row]', { hasText: CUSTOMER })).toContainText('€121.00');
-  const download = page.waitForEvent('download');
-  await shown(page).locator('[data-testid=invoice-export]').click();
-  const [{ data }] = await readXlsxFile(readFileSync((await (await download).path()) as string));
+  const download = await downloadFrom(page, 'invoice-list', 'xlsx');
+  const [{ data }] = await readXlsxFile(readFileSync((await download.path()) as string));
   expect(data.map((cells) => cells.slice(7))).toEqual([
     ['Total', 'Withholding %', 'Withholding', 'Amount due'],
     [121, 15, -15, 106],

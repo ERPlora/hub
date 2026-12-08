@@ -1,7 +1,7 @@
 ---
 title: Preparar la carta del restaurante
 vertical: restaurant
-roles: administrador, responsable
+roles: administrador, responsable, cliente (sin sesión)
 ---
 
 Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplementos, el menú del día y el TPV ajustado.
@@ -37,3 +37,4 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 23. SALE-F35 — la sección «Varios», de precio libre.
 24. SALE-F34 — los ajustes del TPV; el descuento máximo sin un responsable, al 5 %, para el descuento de `restaurant-service-incidents.md`.
 25. INVENTORY-F32 — la foto de la tarta, en la ficha del TPV.
+26. COMBO-F16, COMBO-F17 — el «Menú del día», publicado; su dirección, abierta en un móvil sin sesión.

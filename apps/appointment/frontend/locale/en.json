@@ -41,6 +41,9 @@
       "week": "Week of {date}",
       "deviceZone": "This device is on a different time zone. The agenda always shows the business clock: {zone}."
     },
+    "rebooking": {
+      "notFound": "That appointment could no longer be read. Add the next one with “Add appointment”."
+    },
     "list": {
       "search": "Search customer, service…",
       "empty": "No appointments for this day.",
@@ -91,6 +94,8 @@
       "notLinked": "Your account is not linked to any Staff record: there is no agenda of yours to show.",
       "slot": "Book with {staff} at {time}",
       "moved": "Appointment moved.",
+      "resized": "Duration changed.",
+      "resize": "Drag to change the duration",
       "moveError": "The appointment could not be moved.",
       "notMovable": "This appointment can no longer be moved (its state is final).",
       "label": "Agenda of {date}",
@@ -119,6 +124,8 @@
       "save": "Save changes",
       "pastNotice": "This appointment starts in the past. It will be saved at that time.",
       "hint": "Change the slot, the services or the professional. The customer stays as it is.",
+      "allergies": "Allergies: {text}",
+      "allergiesError": "The customer's allergies could not be loaded.",
       "staffNotForService": "The professional you had chosen does not perform these services: pick one of those who do.",
       "servicesLoading": "Loading services…",
       "servicesError": "The services could not be loaded.",
@@ -211,6 +218,7 @@
     "series": {
       "search": "Search customer or service…",
       "empty": "No repeating appointments yet.",
+      "noMatches": "No repeating appointment matches your search.",
       "loadError": "Repeating appointments could not be loaded.",
       "add": "New repeating appointment",
       "entity": {
@@ -305,7 +313,8 @@
         "calendar_start_hour": "Calendar starts at (hour)",
         "calendar_end_hour": "Calendar ends at (hour)",
         "slot_interval": "Slot interval (minutes)",
-        "auto_confirm_online": "Confirm bookings made by the customer automatically"
+        "auto_confirm_online": "Confirm bookings made by the customer automatically",
+        "offer_rebooking": "Offer to book the next appointment when charging one"
       },
       "save": "Save",
       "saved": "Settings saved.",

@@ -82,6 +82,7 @@ export function sessionRow(overrides: Partial<SessionOut> = {}): SessionOut {
     order_id: 'o1',
     guests_count: 3,
     status: 'open',
+    status_label: 'Open',
     waiter_id: '2',
     waiter_name: 'Luis',
     opened_at: '2026-10-14T19:05:00Z',

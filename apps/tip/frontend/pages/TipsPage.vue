@@ -62,6 +62,8 @@ const filterQuery = computed<Partial<TipListIn>>(() => {
 });
 
 const table = useServerTable('tip.tip.list', {
+  sort: 'created_at',
+  dir: 'desc',
   maxSearch: MAX_SEARCH,
   filters: () => ({ ...bounds.value, ...filterQuery.value }),
   narrowed: () => Object.keys(filterQuery.value).length > 0,
@@ -79,6 +81,7 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     label: t('tip.list.columns.date'),
     // The date with its time, whole.
     minWidth: '8.5rem',
+    sortable: true,
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
   { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 5, format: (_, row) => saleOf(row) },
@@ -86,6 +89,7 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     key: 'member_name',
     label: t('tip.list.columns.for'),
     priority: 3,
+    sortable: true,
     format: (_, row) => row.member_name || t('tip.list.unassigned'),
     filter: { type: 'lookup', key: 'member_id', load: findTeam },
   },
@@ -101,6 +105,7 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     priority: 2,
     align: 'right',
     minWidth: '4.5rem',
+    sortable: true,
     format: (_, row) => formatMoney(row.amount, locale.value, money.value),
   },
   {
@@ -108,6 +113,7 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     label: t('tip.list.columns.status'),
     priority: 4,
     cell: 'status',
+    sortable: true,
     format: (_, row) => t(`tip.list.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`tip.list.status.${value}`) })) },
   },
@@ -160,6 +166,8 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       :total="result?.total ?? 0"
       :page="table.page.value"
       :page-size="table.pageSize.value"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
       :entity-label="{ one: $t('tip.list.entity.one'), many: $t('tip.list.entity.many') }"
       :loading="status === 'loading'"
       :error="tableError"
@@ -172,6 +180,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
+      @sort-change="table.setSort"
       @add="recording = true"
       @action="onAction"
       @retry="refresh()"

@@ -1,5 +1,6 @@
 // The Hub's configuration of the shared assistant (`@erplora/ui/components`, `configureAssistant`, done in main.ts):
-// a turn goes to `base.assistant.turn`'s route; the allowance, a dictation and a report go through base's operations;
+// a turn goes to `base.assistant.turn`'s route; the allowance and a report go through base's operations (a dictation is
+// heard by the browser itself and an answer is read by the device: no speech passes through the Hub);
 // whoever sees the Home uses it and whoever administers the business upgrades the plan, on erplora.com's page the
 // Home's block gives; the verbs of the writes and the platform's screens are base's catalogue (the server's guardrail
 // keeps them complete: base/tests/test_assistant.py); a write a manager must approve goes through the managers'
@@ -33,7 +34,6 @@ import {
   platformScreenKey,
   hubAssistant,
   setupShortcuts,
-  speakAloud,
 } from './assistant-hub';
 
 afterEach(() => {
@@ -64,7 +64,7 @@ describe('HUB_ASSISTANT: where things go', () => {
     expect([HUB_ASSISTANT.elevationToken!(), approvalPass()]).toEqual([undefined, undefined]);
   });
 
-  it("the allowance, a dictation and a report go through base's operations, with the page's client", async () => {
+  it("the allowance and a report go through base's operations, with the page's client", async () => {
     const sent: [string, unknown][] = [];
     const m = await mountBase(
       { template: '<div />' },
@@ -73,93 +73,25 @@ describe('HUB_ASSISTANT: where things go', () => {
           const path = url.replace(/^.*\/api/, '/api');
           sent.push([path, init.body ? JSON.parse(String(init.body)) : null]);
           if (path === '/api/assistant/usage') return Response.json({ used: 3, limit: 30, resets_at: null, demo: false });
-          if (path === '/api/assistant/transcribe') return Response.json({ text: 'dos cafés', language: 'es' });
           return Response.json({ sent: true, duplicate: false });
         },
       },
     );
     expect(await HUB_ASSISTANT.usage!(m.client)).toEqual({ used: 3, limit: 30, resets_at: null, demo: false });
-    expect(await HUB_ASSISTANT.transcribe!(m.client, { audio: 'dm96', mime_type: 'audio/webm', language: 'es' })).toMatchObject({
-      text: 'dos cafés',
-    });
     const report = { message_id: 'b1', reason: 'other' as const, answer: 'Hola' };
     await HUB_ASSISTANT.report!(m.client, report);
     expect(sent).toEqual([
       ['/api/assistant/usage', null],
-      ['/api/assistant/transcribe', { audio: 'dm96', mime_type: 'audio/webm', language: 'es' }],
       ['/api/assistant/report', report],
     ]);
   });
 });
 
-/** A page of the Hub as `base/spa.py` serves it: its SPA configuration and the CSRF cookie. */
-const MP3 = new Uint8Array([0x49, 0x44, 0x33, 0x04, 0xff, 0xfb, 0x90, 0x64]);
-const READING = { text: 'Tienes 3 mesas abiertas.', language: 'es' as const, voice: 'a-voice' };
-
-describe("«Read aloud» in the server's voice", () => {
-  it("posts the text, its language and its voice to base.assistant.speak's route and hands back the mp3", async () => {
-    const fetcher = vi.fn(async () => new Response(MP3, { status: 200, headers: { 'Content-Type': 'audio/mpeg' } }));
-    const audio = await speakAloud(READING, spaDocument('es'), fetcher);
-    expect(audio).toBeInstanceOf(Blob);
-    expect(audio.type).toBe('audio/mpeg');
-    expect(new Uint8Array(await audio.arrayBuffer())).toEqual(MP3);
-    const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
-    const headers = init.headers as Record<string, string>;
-    expect([url, init.method, init.credentials]).toEqual(['/api/assistant/speak', 'POST', 'same-origin']);
-    expect([headers['X-CSRFToken'], headers.Accept, headers['Content-Type']]).toEqual([
-      'tok123',
-      'audio/mpeg',
-      'application/json',
-    ]);
-    expect(JSON.parse(String(init.body))).toEqual(READING);
-  });
-
-  it('a reading stopped before its audio arrives aborts the request: the signal goes to fetch, never into the body', async () => {
-    const fetcher = vi.fn(async () => new Response(MP3, { status: 200, headers: { 'Content-Type': 'audio/mpeg' } }));
-    const stop = new AbortController();
-    await speakAloud({ ...READING, signal: stop.signal }, spaDocument('es'), fetcher);
-    const [, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
-    expect(init.signal).toBe(stop.signal);
-    expect(JSON.parse(String(init.body))).toEqual(READING);
-  });
-
-  it("a refusal rejects with the envelope's code and sentence, so the panel reads with the device's voice", async () => {
-    const envelope = { error: { code: 'base.assistant_speech_unavailable', message: 'Not available.' } };
-    const fetcher = vi.fn(async () => Response.json(envelope, { status: 503 }));
-    const refused = await speakAloud(READING, spaDocument('es'), fetcher).catch((error: unknown) => error);
-    expect(refused).toBeInstanceOf(ApiError);
-    expect([(refused as ApiError).status, (refused as ApiError).code, (refused as ApiError).message]).toEqual([
-      503,
-      'base.assistant_speech_unavailable',
-      'Not available.',
-    ]);
-  });
-
-  it("a page that is no envelope (a proxy's) still rejects, with its status", async () => {
-    const fetcher = vi.fn(async () => new Response('<html>Bad gateway</html>', { status: 502 }));
-    const refused = await speakAloud(READING, spaDocument('es'), fetcher).catch((error: unknown) => error);
-    expect(refused).toBeInstanceOf(ApiError);
-    expect((refused as ApiError).status).toBe(502);
-  });
-
-  it('without the server’s voice (the default) the panel gets no speak: no choice of voice, no request', () => {
-    expect(HUB_ASSISTANT.speak).toBeUndefined();
-    const off = spaDocument('es');
-    off.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify({ server_voice: false })}</script>`);
-    expect(hubAssistant(off)).toBe(HUB_ASSISTANT);
+describe('HUB_ASSISTANT: no speech through the Hub', () => {
+  it('a dictation is heard by the browser and an answer is read by the device: the Hub gives the panel no dictation and no voice', () => {
+    expect(HUB_ASSISTANT).not.toHaveProperty('transcribe');
+    expect(HUB_ASSISTANT).not.toHaveProperty('speak');
     expect(hubAssistant(spaDocument('es'))).toBe(HUB_ASSISTANT);
-  });
-
-  it('with the server’s voice the panel reads through base.assistant.speak’s route, the rest as HUB_ASSISTANT', async () => {
-    const on = spaDocument('es');
-    on.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify({ server_voice: true })}</script>`);
-    const fetcher = vi.fn(async () => new Response(MP3, { status: 200, headers: { 'Content-Type': 'audio/mpeg' } }));
-    vi.stubGlobal('fetch', fetcher);
-    const config = hubAssistant(on);
-    expect([config.turnUrl, config.transcribe]).toEqual([HUB_ASSISTANT.turnUrl, HUB_ASSISTANT.transcribe]);
-    expect((await config.speak!(READING)).type).toBe('audio/mpeg');
-    const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
-    expect([url, (init.headers as Record<string, string>)['X-CSRFToken']]).toEqual(['/api/assistant/speak', 'tok123']);
   });
 });
 

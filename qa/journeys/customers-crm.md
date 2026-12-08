@@ -30,7 +30,7 @@ Para qué: conocer a los clientes habituales: sus datos, sus alergias, de qué s
 15. CUSTOMER-F24 — lo que otras apps saben de ella.
 16. CUSTOMER-F13 — dos fichas de la misma persona, unidas.
 17. CUSTOMER-F08 — las fichas del CSV del programa anterior.
-18. CUSTOMER-F09 — todas las fichas, exportadas desde Clientes y otra vez pidiéndoselas al asistente.
+18. CUSTOMER-F09 — todas las fichas, descargadas en CSV desde Clientes y otra vez pidiéndoselas al asistente.
 19. CUSTOMER-F31 — las cifras de los clientes; el empleado las ve sin «Ingresos».
 20. CUSTOMER-F16 — un cliente pide que se borren sus datos personales.
 21. CUSTOMER-F07 — se elimina una ficha de prueba.

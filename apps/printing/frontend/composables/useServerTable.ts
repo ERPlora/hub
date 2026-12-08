@@ -184,6 +184,8 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
   });
 
   return {
+    /** What the list is asked with now: its filters, its search and its order, never its page. */
+    query,
     search,
     page,
     pageSize,

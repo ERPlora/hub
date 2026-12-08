@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:7dfd85e21598 -->
+<!-- from WORKBOOK.md sha256:9e63849edbfe -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -154,11 +154,11 @@ or with the phone's back button. Two areas:
   takes two lines at most (a longer one ends in "…"); on a very narrow phone, the button keeps only its
   icon and the customer chip in the heading already names them.
 
-**Speak** (the strip's microphone key; only for whoever may use the assistant and on a device that can
-record; only the icon, called "Speak"): press it and speak. While it records it turns red, changes to the stop
+**Speak** (the strip's microphone key; only for whoever may use the assistant and where the browser
+recognises speech; only the icon, called "Speak"): press it and speak. While it listens it turns red, changes to the stop
 icon, is called "Stop" and "Listening…" shows
-underneath; press it again to finish (it stops by itself after two minutes). After "Transcribing…",
-what was understood lands in the assistant's box, after whatever had been written, and its panel opens:
+underneath; press it again to finish (it stops by itself after two minutes). Each sentence
+lands in the assistant's box, after whatever had been written, and its panel opens:
 the person reads what was understood, corrects it if needed and sends it themselves. **Nothing is sent
 by itself**, and whatever it asks for goes through the confirmation card like any other request to the
 assistant. Offline the key shows switched off and, when pressed, says "No
@@ -280,7 +280,7 @@ settings…"; error: "Could not load settings." with "Retry"; without permission
 by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:e1561dc202b1 -->
+<!-- from WORKBOOK.md sha256:ac80db76729d -->
 
 | State | What the person sees |
 |---|---|
@@ -290,7 +290,7 @@ by its address, "No access" (BASE-F118).
 | Reconnecting | What is painted stays; a band warns "Reconnecting…" until the connection is back. It shows as soon as the device loses its network or the live connection drops; in **Sell**, above the grid of articles. |
 | No connection (Sell) | What is tapped and does not reach the server (an article, "Charge" with the order still to send, a change to the check) does nothing and says so: "Could not connect to the server. Check your connection and try again in a few seconds.". Once the connection is back, the check is as it was. |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
-| Speaking (Sell) | The microphone key, red, changes to the stop icon and is called "Stop"; "Listening…" shows underneath; on stopping, "Transcribing…". A notice says what fails: no voice, "Nothing was heard. Try again closer to the microphone."; with the microphone denied, "Microphone access is blocked. Allow it in your browser to speak." (in the installed app, which has no browser, "Microphone access is blocked. Allow it in your device settings to speak."); too long, "The recording is too long: say something shorter."; if it cannot be transcribed, "The audio could not be transcribed. Try again."; offline, "No connection: talking to the assistant needs the internet.". |
+| Speaking (Sell) | The microphone key, red, changes to the stop icon and is called "Stop"; "Listening…" shows underneath. A notice says what fails: no voice, "Nothing was heard. Try again closer to the microphone."; with the microphone denied, "Microphone access is blocked. Allow it in your browser to speak."; if the recognition fails, "The audio could not be transcribed. Try again."; offline, "No connection: talking to the assistant needs the internet.". In the installed app the key does not show. |
 | No permission | What they cannot do does not show; if it arrives through another door, "You do not have permission". What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
 
 ## Unsaved changes on Android
@@ -423,7 +423,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:b7be83b4424f -->
+<!-- from WORKBOOK.md sha256:c0ac34247ad5 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -446,7 +446,7 @@ disabled with its reason ("The law does not allow cash for sales of €1,000.00 
 or Bizum."). Charging the check in parts does not get round it: it counts the whole check (what has
 already been charged of it and all that is left), because the law adds up the payments a sale is split
 into: on a check of €1,000 or more no partial payment can carry cash.
-Involved: none
+Involved: CASH_REGISTER-F13
 
 ### SALE-F04 Choose ticket or invoice and the customer's details
 <!-- from WORKBOOK.md sha256:da588f275c55 -->
@@ -700,7 +700,7 @@ product (1 ud).". If the menus cannot be read, above the grid "The menus could n
 Involved: COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, INVENTORY-F22, SALE-F42
 
 ### SALE-F13 Put a note on a line
-<!-- from WORKBOOK.md sha256:169ff0f5ddb3 -->
+<!-- from WORKBOOK.md sha256:eb98a111c4d8 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -716,7 +716,7 @@ the sale.
 If it fails: if the quick notes do not load, "The quick notes could not be loaded — type the note by
 hand.". If it is not saved, "That change to the line could not be saved. The line is back as it was.".
 A line already sent to the kitchen has no note button.
-Involved: none
+Involved: KITCHEN-F07, SALE-F41
 
 ### SALE-F14 Apply a discount to a line or to the check
 <!-- from WORKBOOK.md sha256:d71ed1a11dec -->
@@ -1069,7 +1069,7 @@ If it fails: Tables will say.
 Involved: TABLE-F15
 
 ### SALE-F26 Charge an appointment from the calendar
-<!-- from WORKBOOK.md sha256:7e28657e02da -->
+<!-- from WORKBOOK.md sha256:4601aebfa221 -->
 Status: done (the calendar's "Charge" button belongs to Appointments: APPOINTMENT-F17)
 Vertical: hair salon
 Actor: employee, manager
@@ -1083,6 +1083,9 @@ Steps:
 2. It is charged as always; if it is parked and retrieved, the check stays tied to the appointment.
 3. Pressing "Charge" again (or on another device at the same time) goes back to the same open check: an
    appointment has a single open check, never two.
+4. When the whole check is charged, the sale's document offers **Book next appointment**: it closes the
+   document and opens the Appointments agenda with **New appointment** already filled in with the customer,
+   the services and the professional. It can be closed without booking; charging only part of it offers nothing.
 In: the appointment, from Appointments.
 Out: the sale with the appointment, the customer and the professional, and the purchase on the customer's
 card (announces: sale charged and sale born from an appointment, with the appointment, who served and the

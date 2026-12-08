@@ -78,7 +78,7 @@ abre en su móvil el QR de su mesa, la de Pedidos online.
 
 ### Pagos online
 Aquí están los pagos que los clientes han hecho o empezado desde el QR de su mesa, del más reciente al más antiguo, cada
-uno con su estado. Desde aquí imprimes el tique de quien pasa por caja, decides qué ha pasado con un pago que Redsys no
+uno con su estado; la fecha, la cuenta, el importe, el pedido y el estado los ordenan al tocar su cabecera. Desde aquí imprimes el tique de quien pasa por caja, decides qué ha pasado con un pago que Redsys no
 ha confirmado y resuelves una devolución que no ha salido. Mientras queda un tique por imprimir o una devolución por
 resolver, el centro de avisos lo dice y te trae aquí.
 
@@ -404,7 +404,7 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Los ajustes: el código de comercio, el terminal, si hay clave guardada, el entorno, si se puede elegir el real, si aquí un pago de prueba cobra, si se paga desde la mesa, si los datos están completos para cobrar y si el servidor puede guardar claves; nunca la clave | cambiar los ajustes | F01, F02 | `redsys.settings.get` |
-| Los pagos online, del más reciente al más antiguo, con búsqueda por cuenta o pedido y filtro de estado, en páginas (hasta 100) | ver los pagos online | F06, F07, F08, F10, F11 | `redsys.payment.list` |
+| Los pagos online, del más reciente al más antiguo o por la columna que se pida, con búsqueda por cuenta o pedido y filtro de estado, en páginas (hasta 100) | ver los pagos online | F06, F07, F08, F10, F11 | `redsys.payment.list` |
 | Un pago por su id, con sus líneas, su venta y sus devoluciones | ver los pagos online | F08, F09 | `redsys.payment.get` |
 | El documento de la venta de un pago, para imprimirlo en este dispositivo | ver los pagos online | F07 | `redsys.payment.receipt` |
 | Cuántos tiques de pagos online quedan por imprimir (el aviso del centro de avisos) | ver los pagos online | F07 | `redsys.payment.count_to_print` |

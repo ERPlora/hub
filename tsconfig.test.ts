@@ -3,9 +3,9 @@
 // `process.env` in a page passes `pnpm typecheck` and throws in the browser. Once the root
 // tsconfig.json held the SPA, its Vitest tests and the root config together, and `vite` and `vitest` brought
 // @types/node into all of them. These tests read the projects the `typecheck` script checks (one per chained
-// `vue-tsc` run), plant a `process.env` in SPA files in memory and prove the SPA's project reports it, and prove
-// the split left nothing the single project checked out of `pnpm typecheck`, nor out of the project an editor
-// opens each file in (the root tsconfig.json only references the projects).
+// `vue-tsc` run), plant a `process.env` and a broken import in SPA files in memory and prove the SPA's project
+// reports them, and prove the split left nothing the single project checked out of `pnpm typecheck`, nor out of
+// the project an editor opens each file in (the root tsconfig.json only references the projects).
 import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -126,6 +126,19 @@ async function readsOneByOne<T>(run: () => T | Promise<T>): Promise<[T, number]>
   }
 }
 
+/** The project's files TypeScript itself reads (no .vue: vue-tsc's own), warmed up, and a host that passes each
+ *  file's text through `plant` before the compiler reads it. */
+async function plantedHost(
+  spa: ts.ParsedCommandLine,
+  plant: (file: string, text: string | undefined) => string | undefined,
+): Promise<{ rootNames: string[]; host: ts.CompilerHost }> {
+  const rootNames = spa.fileNames.filter((file) => !file.endsWith('.vue'));
+  await readProgram(rootNames, spa.options);
+  const host = ts.createCompilerHost(spa.options);
+  host.readFile = (file) => plant(resolve(file), readText(file));
+  return { rootNames, host };
+}
+
 // Parsing a project walks the repo for its files, and the tests read the same projects again and again (each run of
 // the typecheck and build scripts, and an editor's); listing a project's files resolves each of them, and the editor's
 // lookup asked for them once per file of the repo. At rest that is 1.3 s and 160 garbage collections; under load what
@@ -193,14 +206,9 @@ it('reports a process.env planted in the shell entry and in an app of the SPA', 
   if (!spa) throw new Error('no project of the typecheck script holds frontend/main.ts');
   expect(planted.filter((file) => !checked(spa).has(file)).map((file) => relative(root, file))).toEqual([]);
 
-  // TypeScript reads no .vue file (vue-tsc's own): the program takes the rest of the project.
-  const rootNames = spa.fileNames.filter((file) => !file.endsWith('.vue'));
-  await readProgram(rootNames, spa.options);
-  const host = ts.createCompilerHost(spa.options);
-  host.readFile = (file) => {
-    const text = readText(file);
-    return planted.includes(resolve(file)) ? `${text}\nexport const planted = process.env.VITE_DEV_PORT;\n` : text;
-  };
+  const { rootNames, host } = await plantedHost(spa, (file, text) =>
+    planted.includes(file) ? `${text}\nexport const planted = process.env.VITE_DEV_PORT;\n` : text,
+  );
   const [errors, oneByOne] = await readsOneByOne(() => {
     const program = ts.createProgram({ rootNames, options: spa.options, host });
     return planted.flatMap((file) => {
@@ -216,6 +224,24 @@ it('reports a process.env planted in the shell entry and in an app of the SPA', 
   ]);
   // Built from its files read at once beforehand: TypeScript read none of them from the disk while building it.
   expect(oneByOne).toBe(0);
+}, NO_CLOCK);
+
+it('reports a broken import planted in an app\'s operations type module', async () => {
+  const module = join(root, 'apps/appointment/frontend/operations/agenda.ts');
+  const spa = typecheckProjects().find((candidate) => checked(candidate).has(module));
+  if (!spa) throw new Error('no project of the typecheck script holds apps/appointment/frontend/operations/agenda.ts');
+
+  const { rootNames, host } = await plantedHost(spa, (file, text) => {
+    if (file !== module) return text;
+    if (text === undefined) throw new Error('apps/appointment/frontend/operations/agenda.ts cannot be read');
+    return text.replace("from './appointments'", "from './appointmentsx'");
+  });
+  const program = ts.createProgram({ rootNames, options: spa.options, host });
+  const source = program.getSourceFile(module);
+  if (!source) throw new Error('apps/appointment/frontend/operations/agenda.ts is not in the program');
+  // TS2307: Cannot find module './appointmentsx'. The same import in a .d.ts reports nothing: skipLibCheck
+  // skips the inside of every declaration file, so the module is written as .ts for the typecheck to read it.
+  expect(program.getSemanticDiagnostics(source).map((diagnostic) => diagnostic.code)).toEqual([2307]);
 }, NO_CLOCK);
 
 it('keeps in pnpm typecheck every file the single tsconfig.json checked: the SPA, its tests and the root config', async () => {

@@ -1,0 +1,66 @@
+.day-grid__appointment {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 3px 6px;
+  border: 0;
+  border-left: 4px solid var(--ion-color-primary, #3880ff);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--ion-background-color, #fff);
+  text-align: left;
+  font-size: 0.78rem;
+  color: var(--ion-text-color, #1c1b17);
+  background: color-mix(in srgb, var(--ion-color-primary, #3880ff) 16%, var(--ion-background-color, #fff));
+  cursor: pointer;
+  touch-action: pan-x pan-y;
+}
+.day-grid__appointment--movable {
+  cursor: grab;
+}
+/* The text shows the lines its height holds; past them «…», and the block's title says it whole. */
+.day-grid__text {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1rem;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--day-grid-lines);
+  line-clamp: var(--day-grid-lines);
+}
+.day-grid__grip {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  bottom: 0;
+  height: 10px;
+  cursor: ns-resize;
+}
+.day-grid__grip::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 24px;
+  height: 3px;
+  margin-left: -12px;
+  border-radius: 2px;
+  background: var(--ion-color-medium, #9ca3af);
+}
+.day-grid__appointment--pending {
+  border-left-color: var(--ion-color-warning, #ffc409);
+}
+.day-grid__appointment--in_progress {
+  border-left-color: var(--ion-color-tertiary, #5260ff);
+}
+.day-grid__appointment--completed {
+  border-left-color: var(--ion-color-success, #2dd36f);
+}
+.day-grid__appointment--cancelled,
+.day-grid__appointment--no_show {
+  opacity: 0.55;
+  border-left-color: var(--ion-color-medium, #9ca3af);
+  text-decoration: line-through;
+}

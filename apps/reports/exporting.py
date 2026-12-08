@@ -30,10 +30,6 @@ VALUE = pgettext_lazy("reports chart data", "Value")
 YES, NO = _("Yes"), _("No")
 #: What the isolated function says of a failure: words for the model, not for a person.
 RUNNER_ERRORS = frozenset(get_args(RunnerErrorOut.model_fields["kind"].annotation))
-#: What some computer refuses in a file's name.
-REFUSED = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
-#: The longest a file's name grows before its extension.
-NAME_LENGTH = 100
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 INSTANT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?")
 NOTHING = "—"
@@ -51,11 +47,6 @@ class Seen:
 
 def name(report: dict[str, Any]) -> str:
     return report["title"] or gettext(UNTITLED)
-
-
-def file_name(text: str, extension: str) -> str:
-    """``text`` as a file's name, with a dash for what no computer takes, cut short, and ``extension``."""
-    return f"{REFUSED.sub('-', text)[:NAME_LENGTH].strip('-. ')}.{extension}"
 
 
 def period_text(report: dict[str, Any], language: str) -> str:

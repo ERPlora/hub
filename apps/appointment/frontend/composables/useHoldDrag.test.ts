@@ -1,5 +1,6 @@
 // Dragging an appointment on the agenda: the mouse drags at once, a finger holds it 400 ms first so a scroll moves
-// nothing, and the click that follows a drag is not a tap.
+// nothing, and the click that follows a drag is not a tap. A press on the bottom grip drags to resize instead of
+// to move, with the same hold.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useHoldDrag } from './useHoldDrag';
@@ -10,14 +11,23 @@ interface Item {
 
 const ITEM: Item = { id: 'a1' };
 
-function setup(movable = true) {
+function setup(movable = true, resize = vi.fn()) {
   const drop = vi.fn();
   const open = vi.fn();
-  const gesture = useHoldDrag<Item>({ movable: () => movable, drop, open });
+  const gesture = useHoldDrag<Item>({ movable: () => movable, drop, open, resize });
   const capture = vi.fn();
   const at = (x: number, y: number, pointerType = 'mouse') =>
     ({ clientX: x, clientY: y, pointerId: 7, pointerType, target: { setPointerCapture: capture } }) as unknown as PointerEvent;
-  return { ...gesture, drop, open, capture, at };
+  return { ...gesture, drop, open, resize, capture, at };
+}
+
+/** After a release the drag is gone and the first click is swallowed: only the next one opens. */
+function expectReleasedThenClickOpens(s: ReturnType<typeof setup>): void {
+  expect(s.drag.value).toBeNull();
+  s.onClick(ITEM);
+  expect(s.open).not.toHaveBeenCalled();
+  s.onClick(ITEM);
+  expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
 }
 
 describe('useHoldDrag', () => {
@@ -35,15 +45,11 @@ describe('useHoldDrag', () => {
     s.onPointerMove(s.at(103, 100));
     expect(s.drag.value).toBeNull();
     s.onPointerMove(s.at(220, 156));
-    expect(s.drag.value).toEqual({ item: ITEM, dx: 120, dy: 56 });
+    expect(s.drag.value).toEqual({ item: ITEM, mode: 'move', dx: 120, dy: 56 });
     const up = s.at(230, 160);
     s.onPointerUp(up);
-    expect(s.drop).toHaveBeenCalledExactlyOnceWith({ item: ITEM, dx: 120, dy: 56 }, up);
-    expect(s.drag.value).toBeNull();
-    s.onClick(ITEM);
-    expect(s.open).not.toHaveBeenCalled();
-    s.onClick(ITEM);
-    expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
+    expect(s.drop).toHaveBeenCalledExactlyOnceWith({ item: ITEM, mode: 'move', dx: 120, dy: 56 }, up);
+    expectReleasedThenClickOpens(s);
   });
 
   it('a finger that moves before holding 400 ms is scrolling: nothing drags', () => {
@@ -65,7 +71,7 @@ describe('useHoldDrag', () => {
     s.onPointerMove(s.at(108, 100, 'touch'));
     vi.advanceTimersByTime(400);
     s.onPointerMove(s.at(220, 100, 'touch'));
-    expect(s.drag.value).toEqual({ item: ITEM, dx: 120, dy: 0 });
+    expect(s.drag.value).toEqual({ item: ITEM, mode: 'move', dx: 120, dy: 0 });
     s.onPointerUp(s.at(220, 100, 'touch'));
     expect(s.drop).toHaveBeenCalledOnce();
   });
@@ -156,6 +162,82 @@ describe('useHoldDrag', () => {
     expect(s.drag.value).toBeNull();
     s.onPointerUp(s.at(220, 100));
     expect(s.drop).not.toHaveBeenCalled();
+    s.onClick(ITEM);
+    expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
+  });
+
+  it('a press on the grip drags to resize: the drop is a resize, not a move, and the click after it is not a tap', () => {
+    const s = setup();
+    s.onResizeDown(s.at(100, 190), ITEM);
+    expect(s.capture).toHaveBeenCalledWith(7);
+    s.onPointerMove(s.at(100, 250));
+    expect(s.drag.value).toEqual({ item: ITEM, mode: 'resize', dx: 0, dy: 60 });
+    const up = s.at(100, 250);
+    s.onPointerUp(up);
+    expect(s.resize).toHaveBeenCalledExactlyOnceWith({ item: ITEM, mode: 'resize', dx: 0, dy: 60 }, up);
+    expect(s.drop).not.toHaveBeenCalled();
+    expectReleasedThenClickOpens(s);
+  });
+
+  it('a finger must hold the grip 400 ms before it resizes; moving before that is scrolling', () => {
+    const s = setup();
+    s.onResizeDown(s.at(100, 190, 'touch'), ITEM);
+    vi.advanceTimersByTime(399);
+    s.onPointerMove(s.at(100, 250, 'touch'));
+    s.onPointerUp(s.at(100, 250, 'touch'));
+    expect(s.resize).not.toHaveBeenCalled();
+    s.onResizeDown(s.at(100, 190, 'touch'), ITEM);
+    vi.advanceTimersByTime(400);
+    s.onPointerMove(s.at(100, 250, 'touch'));
+    expect(s.drag.value).toEqual({ item: ITEM, mode: 'resize', dx: 0, dy: 60 });
+    s.onPointerUp(s.at(100, 250, 'touch'));
+    expect(s.resize).toHaveBeenCalledOnce();
+  });
+
+  it('what may not move does not resize either, and tapping its grip opens it', () => {
+    const s = setup(false);
+    s.onResizeDown(s.at(100, 190), ITEM);
+    s.onPointerMove(s.at(100, 250));
+    s.onPointerUp(s.at(100, 250));
+    expect(s.capture).not.toHaveBeenCalled();
+    expect(s.resize).not.toHaveBeenCalled();
+    s.onClick(ITEM);
+    expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
+  });
+
+  it('without a resize callback the grip starts nothing and the tile still moves', () => {
+    const drop = vi.fn();
+    const open = vi.fn();
+    const s = useHoldDrag<Item>({ movable: () => true, drop, open });
+    const at = (x: number, y: number) =>
+      ({ clientX: x, clientY: y, pointerId: 7, pointerType: 'mouse', target: {} }) as unknown as PointerEvent;
+    s.onResizeDown(at(100, 190), ITEM);
+    s.onPointerMove(at(100, 250));
+    expect(s.drag.value).toBeNull();
+    s.onPointerUp(at(100, 250));
+    s.onPointerDown(at(100, 100), ITEM);
+    s.onPointerMove(at(100, 250));
+    s.onPointerUp(at(100, 250));
+    expect(drop).toHaveBeenCalledOnce();
+  });
+
+  it('a tap on the grip without a drag opens the appointment', () => {
+    const s = setup();
+    s.onResizeDown(s.at(100, 190), ITEM);
+    s.onPointerUp(s.at(100, 190));
+    expect(s.resize).not.toHaveBeenCalled();
+    s.onClick(ITEM);
+    expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
+  });
+
+  it('a cancelled resize drops nothing and the next tap opens', () => {
+    const s = setup();
+    s.onResizeDown(s.at(100, 190), ITEM);
+    s.onPointerMove(s.at(100, 250));
+    s.cancelDrag();
+    expect(s.drag.value).toBeNull();
+    s.onPointerUp(s.at(100, 250));
+    expect(s.resize).not.toHaveBeenCalled();
     s.onClick(ITEM);
     expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
   });

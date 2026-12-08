@@ -1,22 +1,18 @@
 <script setup lang="ts">
 import { AppPage } from '@erplora/ui/shell';
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
 
-import BalanceReport from '../components/BalanceReport.vue';
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import ExpenseList from '../components/ExpenseList.vue';
-import ExpenseTabs from '../components/ExpenseTabs.vue';
-import SupplierList from '../components/SupplierList.vue';
 
-const route = useRoute();
-const section = computed(() => route.query.tab);
+const tabs = useAppTabs('expense');
 </script>
 
 <template>
-  <AppPage :title="$t('expense.title')">
-    <ExpenseTabs />
-    <SupplierList v-if="section === 'suppliers'" />
-    <BalanceReport v-else-if="section === 'balance'" />
-    <ExpenseList v-else />
+  <AppPage
+    :title="$t('expense.title')"
+    :tabs="tabs"
+    :tabs-label="$t('expense.tabs.label')"
+  >
+    <ExpenseList />
   </AppPage>
 </template>

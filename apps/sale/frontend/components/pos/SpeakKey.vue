@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // The till's «Speak» key (WORKBOOK «Vender»): the assistant opened by dictating. Only to whoever may use the assistant
-// (it answers to whoever sees the Home, as its topbar button) on a device that records; offline it stays, greyed (the
-// strip does not move when the network blinks), and a tap says why. A tap records («Listening…»: the key turns «Stop»),
-// the next one stops; erplora.com transcribes, the words land in the assistant's box after what was written and its
-// panel opens: the person sees what was understood and sends it, and a write still asks its card. Nothing is sent by
-// itself. A refused microphone, an empty or too long dictation and a failure are a toast. The dictation is the shared
-// assistant's (`useDictation` of @erplora/ui: one recording per tap, two minutes, 2 MB, the words into the box and the
-// panel open, the recording thrown away on leaving); the key says each reason with its own text and keeps the offline
-// guard the dictation does not have.
+// (it answers to whoever sees the Home, as its topbar button) on a browser that recognises speech; offline it stays,
+// greyed (the strip does not move when the network blinks), and a tap says why, because the browser listens to speech
+// over the internet. A tap listens («Listening…»: the key turns «Stop»), the next one stops; the browser itself hears
+// the words, they land in the assistant's box after what was written and its panel opens: the person sees what was
+// understood and sends it, and a write still asks its card. Nothing is sent by itself. A refused microphone, an empty
+// dictation and a failure are a toast. The dictation is the shared assistant's (`useDictation` of @erplora/ui: one
+// dictation per tap, two minutes, the words into the box and the panel open, the dictation thrown away on leaving); the
+// key says each reason with its own text and keeps the offline guard the dictation does not have.
 import { ASSISTANT_ICONS, browserVoice, type DictationProblem, useDictation, type VoiceEnv } from '@erplora/ui/components';
 import { toast, toastWarning, useSession } from '@erplora/ui/shell';
-import { IonButton, IonIcon, IonSpinner } from '@ionic/vue';
+import { IonButton, IonIcon } from '@ionic/vue';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 import { useT } from '../../composables/useT';
@@ -26,11 +26,11 @@ function say(problem: DictationProblem): void {
   toast({ message: t(`sale.pos.speak.${problem}`), tone: problem === 'failed' ? 'error' : 'warning' });
 }
 
-const { available, recording, transcribing, toggle, cancel } = useDictation({ voice: () => props.voice, onProblem: say });
+const { available, recording, starting, toggle, cancel } = useDictation({ voice: () => props.voice, onProblem: say });
 
 const shown = computed(() => session.can('base.view_home') && available.value);
 const offline = ref(globalThis.navigator?.onLine === false);
-/** Greyed: offline and not recording (a recording can always be stopped). */
+/** Greyed: offline and not listening (a dictation can always be stopped). */
 const unavailable = computed(() => offline.value && !recording.value);
 /** The key is its icon alone; what it does now is its name and its tooltip. */
 const name = computed(() => (recording.value ? t('sale.pos.speak.stop') : t('sale.pos.speak.label')));
@@ -47,9 +47,9 @@ onMounted(() => {
   window.addEventListener('offline', onConnection);
 });
 
-async function press(): Promise<void> {
+function press(): void {
   if (!offline.value) return toggle();
-  // Without a connection nothing can be transcribed: a recording is thrown away, and the toast says why.
+  // Without a connection the browser hears nobody: a dictation is thrown away, and the toast says why.
   if (recording.value) cancel();
   toastWarning(t('sale.pos.speak.offline'));
 }
@@ -74,18 +74,12 @@ onBeforeUnmount(() => {
       :aria-pressed="recording ? 'true' : 'false'"
       :aria-disabled="unavailable ? 'true' : 'false'"
       :data-aria-disabled="String(unavailable)"
-      :disabled="transcribing"
+      :disabled="starting"
       :aria-label="name"
       :title="unavailable ? t('sale.pos.speak.offline') : name"
       @click="press"
     >
-      <ion-spinner
-        v-if="transcribing"
-        class="pos-speak__icon"
-        name="crescent"
-      />
       <ion-icon
-        v-else
         class="pos-speak__icon"
         :src="recording ? ASSISTANT_ICONS.stop : ASSISTANT_ICONS.mic"
         aria-hidden="true"
@@ -96,15 +90,14 @@ onBeforeUnmount(() => {
       role="status"
     >
       <p
-        v-if="recording || transcribing"
+        v-if="recording"
         class="pos-speak__status"
         data-testid="pos-speak-status"
       >
         <span
-          v-if="recording"
           class="pos-speak__dot"
           aria-hidden="true"
-        />{{ recording ? t('sale.pos.speak.listening') : t('sale.pos.speak.transcribing') }}
+        />{{ t('sale.pos.speak.listening') }}
       </p>
     </div>
   </div>

@@ -3,7 +3,21 @@ order of ``ROUTERS``, which is the order of their routes in the OpenAPI document
 
 from ninja import Router
 
-from . import access, apps, assistant, business, catalog_images, data, files, home, locations, people, support, system
+from . import (
+    access,
+    apps,
+    assistant,
+    business,
+    catalog_images,
+    data,
+    files,
+    home,
+    list_export,
+    locations,
+    people,
+    support,
+    system,
+)
 
 ROUTERS = (
     home.router,
@@ -18,6 +32,7 @@ ROUTERS = (
     locations.router,
     catalog_images.router,
     support.router,
+    list_export.router,
 )
 
 # The areas' routers name no tags: ninja adds a child router's tags to its parent's, and base's routes would carry two.

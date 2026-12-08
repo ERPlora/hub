@@ -32,7 +32,7 @@ class Reply:
     headers: dict[str, str] = field(default_factory=dict)
     #: Hang up after this many frames, without ``[DONE]`` (a connection that dies half way).
     cut_after: int | None = None
-    #: A body that is not JSON (the mp3 of ``/internal/speech/synthesize``), sent as it is with ``content_type``.
+    #: A body that is not JSON, sent as it is with ``content_type``.
     content: bytes | None = None
     content_type: str = "application/octet-stream"
     #: Seconds the door waits before it answers (a gateway slower than the Hub waits for).

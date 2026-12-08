@@ -599,7 +599,7 @@ def test_a_reaction_the_business_refuses_is_a_warning_with_its_code_and_no_trace
         "pending",
         1,
         now + dt.timedelta(seconds=2),
-        f"{type(refusal).__name__}: {refusal}",
+        str(refusal),
     )
 
 
@@ -642,7 +642,7 @@ def test_a_refusal_given_up_at_the_last_attempt_is_an_error_with_its_code(one_de
     assert (delivery.status, delivery.attempts, delivery.last_error) == (
         "dead",
         relay.MAX_ATTEMPTS,
-        "Conflict: Set up the issuer first.",
+        "Set up the issuer first.",
     )
 
 

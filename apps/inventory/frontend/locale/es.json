@@ -24,8 +24,6 @@
       "saveChanges": "Guardar cambios",
       "saving": "Guardando…",
       "loading": "Cargando…",
-      "importCsv": "Importar CSV",
-      "exportCsv": "Exportar CSV",
       "noQuantity": "Esto no es una cantidad. Escribe una cifra con hasta tres decimales, por ejemplo 2,5.",
       "stepHint": "En {unit}, de {step} en {step}"
     },
@@ -65,7 +63,6 @@
       "deleteError": "No se pudo eliminar el producto",
       "soldOut": "Agotado",
       "soldOutError": "No se pudo cambiar si el producto está agotado",
-      "exportError": "No se pudo exportar el catálogo",
       "filters": {
         "unconfigured": "Sin configurar"
       },
@@ -247,6 +244,9 @@
         "message": "{name} — {n} producto quedará sin esta categoría (se desvincula; el producto no se borra) | {name} — {n} productos quedarán sin esta categoría (se desvinculan; los productos no se borran)",
         "confirm": "Eliminar y desvincular",
         "error": "No se pudo eliminar la categoría"
+      },
+      "reorder": {
+        "title": "Ordenar categorías"
       }
     },
     "settings": {

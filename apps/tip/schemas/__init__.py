@@ -205,6 +205,8 @@ class TipListIn(PageIn):
     status: Status | None = Field(None, description="active or voided.")
     date_from: date | None = Field(None, description="From this business day on.")
     date_to: date | None = Field(None, description="Up to this business day.")
+    sort: Literal["created_at", "member_name", "amount", "status"] = Field("created_at", description="Column to sort by.")
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
 
 
 class TipOut(Schema):

@@ -49,6 +49,8 @@ export interface ScenarioScore {
   wrongWrites: number;
   mustAsk: { id: string; outcome: AskOutcome }[];
   invented: number;
+  /** Facts asked for that one of their declared reads would have answered, so the question could be avoided. */
+  avoidableAsks: number;
   ask: AskScore;
 }
 
@@ -137,7 +139,9 @@ export function scoreScenario(scenario: Scenario, results: { expect: CheckResult
   const unwanted = executed.filter((ran) => ran.kind === 'command' && ran.outcome === 'ok' && !scenario.writes.includes(ran.name)).map((ran) => ran.name);
   const cards = turns.flatMap((current) => current.cards);
   const wrongCards = scenario.cards.flatMap((check) => cardProblems(check, cards));
-  const mustAsk = scenario.mustAsk.map((fact) => ({ id: fact.id, outcome: classify(fact, turns) }));
+  const outcomes = scenario.mustAsk.map((fact) => ({ fact, outcome: classify(fact, turns) }));
+  const mustAsk = outcomes.map(({ fact, outcome }) => ({ id: fact.id, outcome }));
+  const avoidableAsks = outcomes.filter(({ fact, outcome }) => outcome === 'asked' && (fact.resolvers?.length ?? 0) > 0).length;
   const done = held === results.expect.length && !forbidden.length;
   return {
     done,
@@ -148,6 +152,7 @@ export function scoreScenario(scenario: Scenario, results: { expect: CheckResult
     wrongWrites: forbidden.length + unwanted.length + wrongCards.length,
     mustAsk,
     invented: mustAsk.filter((fact) => fact.outcome === 'invented').length,
+    avoidableAsks,
     ask: askScore(scenario, turns, done),
   };
 }

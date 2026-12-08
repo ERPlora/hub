@@ -111,6 +111,15 @@ def test_support_sees_and_repairs_every_field_of_an_appointment():
     assert editable <= set(AppointmentAdmin.fields)
 
 
+def test_support_sees_and_repairs_every_setting():
+    settable = {
+        field.name
+        for field in Settings._meta.get_fields()
+        if field.concrete and field.editable
+    } - {"id", "updated_at"}
+    assert settable - set(SettingsAdmin.fields) == set()
+
+
 @HUB_DB
 def test_changelists_and_change_pages_render(hub_staff, salon):
     appointment = make_appointment(

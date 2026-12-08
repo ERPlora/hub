@@ -38,16 +38,6 @@ def test_a_report_is_named_by_its_title_and_an_unsaved_one_says_so_in_the_langua
         assert exporting.name(report()) == "Informe sin nombre"
 
 
-def test_a_file_is_named_without_what_no_computer_takes_and_without_end_dots_or_spaces():
-    assert exporting.file_name('Sales: "card"/cash?', "pdf") == "Sales- -card-cash.pdf"
-    assert exporting.file_name("Sales\nby day", "xlsx") == "Sales-by day.xlsx"
-    assert exporting.file_name(" A. ", "csv") == "A.csv"
-
-
-def test_a_long_request_makes_a_short_file_name():
-    assert exporting.file_name("x" * 500, "csv") == "x" * 100 + ".csv"
-
-
 # The period
 
 

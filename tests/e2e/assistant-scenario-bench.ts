@@ -7,6 +7,7 @@ import { type BenchCall, type BenchMeta, type BenchReport, keptReport, type Usag
 import type { Exchange } from './assistant-owner.ts';
 import type { Scenario } from './assistant-scenario.ts';
 import type { AskScore } from './assistant-scenario-ask.ts';
+import type { MoveKind } from './assistant-scenario-move.ts';
 import type { AskOutcome, CheckResult, ScenarioScore, ScenarioTurn, SeenCard } from './assistant-scenario-score.ts';
 
 /** `scored`: asked and scored; `not_runnable`: a precheck kept it out (the same for every model); `excluded`: its
@@ -31,8 +32,11 @@ export interface ScenarioRow {
   wrongWrites: number;
   mustAsk: { id: string; outcome: AskOutcome }[];
   invented: number;
+  avoidableAsks: number;
   /** Whether it asked before acting: its first move, the writes before the owner made the job clear, and the score. */
   ask: AskScore;
+  /** The kind of the first move when it did not write, as the owner model classified it; null when it wrote or was not classified. */
+  moveKind: MoveKind | null;
   ownerMessages: number;
   endedBy: EndedBy | null;
   wallMs: number | null;
@@ -57,6 +61,7 @@ export interface ScenarioMeasured {
   wallMs?: number;
   usage?: Usage | null;
   owner?: { tokensIn: number; tokensOut: number; costUsd: number | null };
+  moveKind?: MoveKind | null;
 }
 
 const NOT_SCORED: ScenarioScore = {
@@ -68,6 +73,7 @@ const NOT_SCORED: ScenarioScore = {
   wrongWrites: 0,
   mustAsk: [],
   invented: 0,
+  avoidableAsks: 0,
   ask: { said: null, firstMove: null, writesBeforeClear: [], right: null },
 };
 
@@ -97,6 +103,7 @@ export function scenarioRow(scenario: Scenario, measured: ScenarioMeasured): Sce
     status: measured.status,
     why: measured.why,
     ...score,
+    moveKind: measured.moveKind ?? null,
     checks: measured.checks ?? { expect: [], forbidden: [] },
     ownerMessages: turns.length,
     endedBy: measured.endedBy ?? null,

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { RouteRecordRaw } from 'vue-router';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@erplora/ui/shell', async () => (await import('./__tests__/main-boot')).shellModule());
+vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('./__tests__/main-boot')).shellModule(importOriginal));
 vi.mock('@erplora/ui/sdk', async (importOriginal) => (await import('./__tests__/main-boot')).sdkModule(importOriginal));
 // The reload of a hub that stopped serving the page (base/frontend/lib/change-business.test.ts runs it).
 const gone = vi.hoisted(() => ({ reloadOrForgetGone: vi.fn(async () => {}) }));
@@ -45,7 +45,7 @@ describe('main.ts', () => {
 
   it("plugs base's pieces into the chrome: the assistant in the topbar, «Upgrade plan» and «Manage on erplora.com» at the menu's foot, and the device's notices and the assistant's panel beside the pane", async () => {
     const chrome = importBoot.chrome as Record<string, unknown>;
-    expect(Object.keys(chrome).sort()).toEqual(['background', 'sidebarFooter', 'topbar']);
+    expect(Object.keys(chrome).sort()).toEqual(['background', 'exportList', 'sidebarFooter', 'tableTools', 'topbar']);
     for (const piece of Object.values(chrome)) expect(piece).toBeTruthy();
     // Loaded on demand; what each one loads.
     const loaded = async (piece: unknown) =>

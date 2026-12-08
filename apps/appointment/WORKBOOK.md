@@ -126,8 +126,8 @@ profesional**, además, **Día · Semana**.
   detrás de los reservables, los días en que aún tiene citas, y encima de la agenda un aviso «Ana ya no admite citas
   nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.». Tocar un
   hueco abre el alta con ese profesional y esa hora; tocar una cita abre su ficha; arrastrar una cita la mueve a otra
-  hora, hacia arriba o hacia abajo, o a la columna de otro profesional (con el ratón, al soltar; en una pantalla
-  táctil, manteniéndola pulsada antes de arrastrar).
+  hora, hacia arriba o hacia abajo, o a la columna de otro profesional, y el tirador de su borde inferior cambia su
+  duración (con el ratón, al soltar; en una pantalla táctil, manteniendo pulsado antes de arrastrar).
 - **Por profesional · Semana**: una fila por profesional y una columna por día de la semana, con las
   citas de cada día en orden. Tocar una cita abre su ficha; arrastrarla a otro día u otra fila la
   mueve conservando la hora.
@@ -185,7 +185,8 @@ la clienta» cuando fue ella) y qué cambió.
 Aquí decides las reglas de la agenda para todo el negocio: la duración por defecto de una cita, con cuánta
 antelación pueden reservar las clientas y hasta cuántos días antes, si se permiten citas que se pisan, si la clienta puede
 cancelar sola y con cuántas horas de margen, a qué hora empieza y termina el calendario, cada cuántos minutos hay
-un hueco y si las citas que reservan las clientas se confirman solas. Cambia lo que necesites y pulsa **Guardar**.
+un hueco, si las citas que reservan las clientas se confirman solas y si, al cobrar una cita, el TPV
+ofrece reservar la siguiente. Cambia lo que necesites y pulsa **Guardar**.
 
 #### Detalle
 Pestaña **Ajustes** (solo para quien puede cambiarlos): «Duración por defecto (minutos)», «Antelación
@@ -193,7 +194,7 @@ mínima para reservar (minutos)» (solo para las reservas de la clienta), «Rese
 antelación (días; 0 = sin límite)», «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
 «Permitir que la clienta cancele su cita», «Antelación mínima para cancelar (horas)», «El calendario empieza a las (hora)», «El calendario
 termina a las (hora)», «Intervalo entre huecos (minutos)» y «Confirmar automáticamente las citas que
-reserva la clienta»; botón **Guardar**.
+reserva la clienta» y «Ofrecer reservar la próxima cita al cobrar una»; botón **Guardar**.
 
 ## Estados de cada pantalla
 
@@ -248,6 +249,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | APPOINTMENT-F27 | Ver la agenda de la semana | hecho |
 | APPOINTMENT-F28 | Recibir el aviso del sistema de una cita nueva o cancelada | hecho |
 | APPOINTMENT-F29 | Cambiar el tamaño de la agenda por profesional | hecho |
+| APPOINTMENT-F30 | La clienta recibe un recordatorio antes de su cita | no hecho |
 
 Quien pide algo en nombre de la clienta sin ser una persona del equipo (un paso de una automatización, la
 conversación de WhatsApp, la reserva online) se juzga y se contesta **como la clienta**: no tiene las
@@ -262,7 +264,8 @@ Estado: hecho
 Actor: empleado (para sí), responsable, asistente
 Pantalla: Agenda
 Pasos:
-1. Pulsa **Añadir cita**, o en «Por profesional» toca un hueco libre (rellena profesional y hora).
+1. Pulsa **Añadir cita**, o en «Por profesional» toca un hueco libre (rellena profesional y hora); también
+   llega ya rellenada desde el TPV, al cobrar una cita entera.
 2. Elige la clienta (se busca por nombre, teléfono o email, y por teléfono o email solo quien ve el contacto de
    los clientes; si no está, **+ Nuevo cliente** la crea con nombre y teléfono), uno o varios servicios y el profesional. Con servicios elegidos solo salen los
    profesionales **Activos y Reservables que los hacen todos**; si un servicio no tiene a nadie
@@ -277,7 +280,8 @@ Pasos:
    la profesional.
 Entra: la ficha de la clienta (Clientes), los servicios con su precio y duración (Servicios), el
 profesional y quién hace qué (Personal y Servicios), el horario del negocio (Horarios) y el turno y las
-ausencias del profesional (Personal).
+ausencias del profesional (Personal); si se llega desde el TPV tras cobrar una cita (APPOINTMENT-F17),
+esa cita (`appointment.appointment.get`).
 Sale: la cita con el nombre, el teléfono y el email de la clienta y el nombre, precio y duración de
 cada servicio **congelados** (cambiar el catálogo después no cambia la cita), su línea «Reservada» en
 el historial y el aviso de cita creada (`appointment.appointment.created`), el mismo para una cita
@@ -291,7 +295,8 @@ solo reserva para sí; una automatización a la que se permite reservar, con cua
 que reservan a la vez el mismo hueco del mismo profesional: entra una y la otra recibe el rechazo.
 Implicados: CUSTOMER-F11, CUSTOMER-F25, CUSTOMER-F30, SERVICE-F10, SERVICE-F33, STAFF-F16, SCHEDULE-F11, BASE-F119,
 BASE-F114 (el personal de ERPlora recupera desde una copia aparte las citas que el negocio ya no tiene, cada una por esta misma
-reserva; una borrada vuelve la misma, APPOINTMENT-F11)
+reserva; una borrada vuelve la misma, APPOINTMENT-F11),
+APPOINTMENT-F17 (al cobrar una cita, el TPV pide la próxima)
 
 ### APPOINTMENT-F02 Ver qué horas quedan libres
 Estado: hecho
@@ -332,7 +337,7 @@ Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igu
 profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
 noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
-Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
+Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirmar una cita pendiente
 Estado: hecho
@@ -349,7 +354,7 @@ Pasos:
 Entra: una cita pendiente (la que reservó la clienta con la confirmación automática apagada).
 Sale: la cita confirmada, su línea de historial y el aviso `appointment.appointment.confirmed`.
 Si falla: «Esta cita ya no se puede confirmar: ya no está pendiente.»; no se escribe nada.
-Implicados: ninguno
+Implicados: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Mover una cita o cambiarle el profesional o los servicios
 Estado: hecho
@@ -357,25 +362,30 @@ Actor: empleado (las suyas), responsable, asistente
 Pantalla: Agenda
 Pasos:
 1. Pulsa **Editar** (o toca la cita en «Por profesional»): se abre «Editar la cita», con las horas libres del
-   profesional ese día (la de la propia cita cuenta como libre).
+   profesional ese día (la de la propia cita cuenta como libre). Arriba, el nombre de la clienta cierra el panel y
+   abre su ficha en Clientes (quien puede ver clientes); si hay cambios sin guardar, antes pregunta «¿Descartar los
+   cambios?». Si tiene alergias apuntadas, el panel las avisa a la vista para que el equipo las lea antes de
+   empezar.
 2. Cambia Día, Hora, «Duración (min)», Servicios o Profesional y pulsa **Guardar cambios**. Si la cita es de una
    serie, elige **Solo esta cita** o **Esta y todas las siguientes**. Desde el
    mostrador se puede llevar a una hora ya pasada (para apuntar lo que ya ocurrió). Una cita reservada con otra
    duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma.
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
-   otro día u otra fila). Arrastrando no se lleva a
-   una hora ya pasada (eso, desde el panel).
+   otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
+   del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
+   ni más allá del final de la ventana del calendario.
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
    de servicio».
 Entra: una cita **Pendiente** o **Confirmada**.
 Sale: la cita movida (servicios nuevos traen su nombre y precio del catálogo y su duración, la propia
 del profesional si la tiene; un profesional nuevo conserva el precio y la duración), su historial y el
 aviso `appointment.appointment.rescheduled`.
-Si falla: el motivo en el panel y en un aviso; un bloque arrastrado vuelve a su sitio. Una cita en
-curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Un empleado solo mueve
-las suyas; una automatización a la que se permite moverlas, las de cualquier profesional, con las reglas de
-la clienta.
-Implicados: SERVICE-F33, STAFF-F16, SCHEDULE-F11
+Si falla: el motivo en el panel y en un aviso; un bloque arrastrado vuelve a su sitio y uno estirado, a su
+tamaño. Una cita en curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Un
+empleado solo mueve las suyas; una automatización a la que se permite moverlas, las de cualquier profesional,
+con las reglas de la clienta. Si no se pueden leer las alergias, el panel dice «No se pudieron cargar las
+alergias de la clienta.» y se puede seguir editando la cita.
+Implicados: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancelar una cita desde la agenda
 Estado: hecho
@@ -392,7 +402,7 @@ Sale: el aviso `appointment.appointment.cancelled`.
 Si falla: «Esta cita ya no se puede cancelar en su estado actual.» (en curso, completada o ya
 cancelada); con su cuenta abierta en el TPV, «Esta cita tiene una cuenta abierta en el TPV: cóbrala o
 anúlala allí primero.».
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 La clienta cancela o mueve su propia cita
 Estado: hecho
@@ -411,13 +421,16 @@ Pasos:
    puede cancelar fuera de la política; una automatización, nunca.
 7. Una automatización solo cancela si pregunta antes: un paso **Pedírselo al asistente** con «Que me lo pregunte», al
    que se le permite, y tras el sí de quien puede cambiar las citas de cualquier profesional; entonces vale para la
-   cita de cualquiera, con la misma política (FLOW-F28, FLOW-F38). Sin esa pregunta, no puede.
+   cita de cualquiera, con la misma política (FLOW-F28, FLOW-F38). Sin esa pregunta, no puede. La excepción es el
+   botón **Anular** del recordatorio (APPOINTMENT-F30, WHATSAPP_INBOX-F39): no es una automatización que interpreta
+   lo que la clienta escribe, sino la propia clienta que anula su cita con un toque, y se aplica al momento con su
+   política, sin preguntar al equipo.
 Entra: la cita de la clienta y los ajustes de cancelación y de antelación.
 Sale: la cita cancelada o movida, su línea «Lo pidió la clienta» y el aviso
 `appointment.appointment.cancelled` o `appointment.appointment.rescheduled`.
 Si falla: `appointment.customer_cancellation_disabled`, `appointment.cancellation_notice_required`,
 `appointment.too_soon`, `appointment.appointment_not_found` o `permission_denied`.
-Implicados: FLOW-F28, FLOW-F38
+Implicados: FLOW-F28, FLOW-F38, APPOINTMENT-F30, WHATSAPP_INBOX-F39, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F07 Empezar el servicio
 Estado: hecho
@@ -441,7 +454,7 @@ Pasos:
 Entra: una cita en curso o confirmada.
 Sale: el aviso `appointment.appointment.completed`.
 Si falla: «Esta cita no se puede completar en su estado actual.»
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F03
 
 ### APPOINTMENT-F09 Marcar que la clienta no se presentó
 Estado: hecho
@@ -455,7 +468,7 @@ Sale: el aviso `appointment.appointment.marked_no_show`.
 Si falla: antes de su hora, «Todavía no es la hora de esta cita: no se puede marcar como no
 presentada.»; en otro estado, «Esta cita no se puede marcar como no presentada en su estado actual.»;
 con su cuenta abierta en el TPV, «Esta cita tiene una cuenta abierta en el TPV: cóbrala o anúlala allí primero.»
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F04
 
 ### APPOINTMENT-F10 Ver el historial de una cita
 Estado: hecho
@@ -646,7 +659,14 @@ Pasos:
    Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a estar activo. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
    el TPV, como el resto de cambios.
-Entra: una cita pendiente, confirmada, en curso o completada que no esté cobrada.
+6. Al cobrar la cita entera, el documento de la venta en el TPV ofrece **Reservar la próxima cita**: se abre
+   la agenda con «Nueva cita» ya rellenada con la clienta, los servicios y el profesional
+   de la cita cobrada, en el día de hoy; solo queda elegir día y hora y pulsar **Añadir cita**. Se puede
+   cerrar sin reservar. No se ofrece si se cobra solo una parte de la cuenta, ni a quien no puede reservar
+   citas, ni con **Ofrecer reservar la próxima cita al cobrar una** apagado en Ajustes.
+Entra: una cita pendiente, confirmada, en curso o completada que no esté cobrada; para la próxima, la cita
+recién cobrada (`appointment.appointment.get`) y los ajustes de Citas, que el TPV lee al abrir el documento
+(`appointment.settings.get`).
 Sale: la cuenta abierta en Venta (`sale.order.opened`) y aquí `appointment.appointment.check_opened`; al
 cobrar, el aviso de Venta `sale.sale.created_from_appointment` y aquí `appointment.appointment.charged`;
 al anular la cuenta, `sale.order.voided` y aquí `appointment.appointment.check_closed`.
@@ -656,8 +676,9 @@ hay que ponérsela en Servicios antes de cobrar; con Venta apagada, «El TPV (Ve
 negocio: la cita no se puede cobrar allí.»; un servicio que ya no se ofrece o un precio que no es el de la cita, la
 frase de Venta; sin permiso de vender, el aviso de Venta. Si la ficha de la clienta ya no está disponible
 (eliminada, unida a otra o con los datos borrados) o quien cobra no tiene permiso para asignar clientes, la
-cuenta se abre igual, sin cliente, y el TPV sigue ofreciendo «Asignar cliente».
-Implicados: SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
+cuenta se abre igual, sin cliente, y el TPV sigue ofreciendo «Asignar cliente». Si la cita ya no se pudo
+leer al pedir la próxima, «Esa cita ya no se pudo leer. Añade la próxima con «Añadir cita».».
+Implicados: APPOINTMENT-F01, APPOINTMENT-F19, SALE-F26, SALE-F27, SALE-F30, SALE-F38, CUSTOMER-F19, CUSTOMER-F20
 
 ### APPOINTMENT-F18 Cita que reserva la clienta
 Estado: hecho
@@ -678,7 +699,7 @@ ajustes de Citas.
 Sale: la cita **Confirmada** o **Pendiente** con su origen y el aviso `appointment.appointment.created`.
 Si falla: demasiado pronto (`appointment.too_soon`), en el pasado (`appointment.in_past`) o la hora ya
 tomada (`appointment.slot_taken`); la automatización ofrece otra hora.
-Implicados: CUSTOMER-F26, ONLINE_BOOKING-F01
+Implicados: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Ajustar las reglas de reserva
 Estado: hecho
@@ -688,6 +709,8 @@ Pasos:
 1. Abre la pestaña **Ajustes** de Citas.
 2. Cambia los ajustes y pulsa **Guardar**: «Ajustes guardados.» Se guarda solo lo que cambia.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
+   Con **Ofrecer reservar la próxima cita al cobrar una** (encendido de fábrica), al cobrar una cita entera
+   el TPV ofrece reservar la siguiente.
 Entra: los ajustes actuales de Citas.
 Sale: `appointment.settings.updated`.
 Si falla: cada motivo bajo su campo, una sola vez, sin perder lo escrito: el aviso «No se pudieron
@@ -696,7 +719,7 @@ tiene que terminar después de empezar.». Como en
 las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento.
-Implicados: ninguno
+Implicados: APPOINTMENT-F17, ONLINE_BOOKING-F13, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F20 Ver las citas de una clienta en su ficha
 Estado: hecho
@@ -817,7 +840,7 @@ Pasos:
 Entra: las citas de la semana y los profesionales reservables.
 Sale: nada (solo lee).
 Si falla: «No se han podido cargar los profesionales.» con **Reintentar**, en lugar de la rejilla.
-Implicados: ninguno
+Implicados: ONLINE_BOOKING-F08
 
 ### APPOINTMENT-F28 Recibir el aviso del sistema de una cita nueva o cancelada
 Estado: hecho
@@ -841,7 +864,7 @@ horas y el dispositivo no repite un aviso que ya dio; el primer día de un dispo
 ya había, sin avisarlas todas de golpe. En un navegador no hay aviso del sistema: lo que espera se ve en la
 Agenda. En Android, con los avisos negados no sale ninguno. Una clienta cuyos datos se borraron sale sin
 nombre («Nueva cita»).
-Implicados: ninguno
+Implicados: BASE-F113, BASE-F133
 
 ### APPOINTMENT-F29 Cambiar el tamaño de la agenda por profesional
 Estado: hecho
@@ -862,6 +885,45 @@ Sale: nada.
 Si falla: un navegador que no guarda nada (el modo privado) cambia el tamaño igual, pero cada vez abre la agenda en
 el tamaño de siempre.
 Implicados: ninguno
+
+### APPOINTMENT-F30 La clienta recibe un recordatorio antes de su cita
+Estado: no hecho — falta la tarea programada que avisa cuando la cita entra en la ventana y la confirmación de la
+clienta desde el mensaje (hub#2859)
+Actor: la plataforma, clienta
+Pantalla: ninguna (se ve en la Agenda y en el historial de la cita)
+Pasos:
+1. Una tarea programada de Citas revisa cada minuto las citas que entran en la ventana del recordatorio: las que
+   empiezan dentro de 24 horas, siguen pendientes o confirmadas y no han recibido ya el recordatorio. Por cada una
+   anota que ya lo tiene y lanza el aviso `appointment.appointment.reminder_due`, una sola vez por cita y hora.
+2. No recibe recordatorio una cita reservada o movida a una hora que empieza dentro de menos de 24 horas, ni una
+   anulada, completada o marcada como no presentada. Si el sistema estuvo parado, las citas que siguen pendientes o
+   confirmadas y entraron en la ventana mientras tanto lo reciben al volver, una sola vez.
+3. El aviso arranca la automatización de fábrica «Avisar por WhatsApp a la clienta antes de su cita» de la Bandeja de
+   WhatsApp (WHATSAPP_INBOX-F39), que el negocio enciende en Automatizaciones. Citas no manda el mensaje: solo dice
+   qué cita entra en la ventana. El recordatorio sale por WhatsApp; el correo queda para cuando Automatizaciones
+   pueda mandar correos a clientes (hub#3254): la Bandeja de correo ya los envía, pero Automatizaciones todavía no.
+4. La clienta recibe el WhatsApp con el día, la hora, el servicio y el profesional, y dos botones: **Confirmar** y
+   **Anular**.
+5. **Confirmar** no cambia el estado de la cita: deja la marca **«Confirmada por la clienta»** (se ve en la Agenda y
+   en el historial) con su propio aviso `appointment.appointment.customer_confirmed`, nunca
+   `appointment.appointment.confirmed`, para que no salga el aviso de la confirmación del equipo (WHATSAPP_INBOX-F23).
+   Una Pendiente sigue Pendiente hasta que la confirme el equipo (APPOINTMENT-F03). Si la marca ya estaba, se le dice
+   y el botón no cambia nada.
+6. **Anular** anula su cita con la política de la clienta (APPOINTMENT-F06): «Permitir que la clienta cancele su
+   cita» y «Antelación mínima para cancelar (horas)». Fuera de plazo, o con la cancelación apagada, se le explica y
+   la cita sigue. En el historial queda que lo pidió la clienta, como en F06.
+7. El botón actúa sobre la cita que nombraba el recordatorio, nunca sobre otra de la clienta aunque haya reservado
+   otra después (WHATSAPP_INBOX-F38). El recordatorio sale una vez por cita y hora: el momento del cambio cuenta como
+   el de la reserva, así que mover la cita a una hora que empieza dentro de menos de 24 horas no manda recordatorio,
+   y a una más lejana manda uno para la hora nueva (el de la hora vieja no se repite).
+Entra: las citas del negocio con su hora, su estado y la ficha de la clienta; los ajustes de cancelación de la
+clienta.
+Sale: el aviso `appointment.appointment.reminder_due` por cada cita y hora que entra en la ventana, una vez; la marca
+«Confirmada por la clienta» (`appointment.appointment.customer_confirmed`) o la cita anulada
+(`appointment.appointment.cancelled`) con su línea en el historial cuando la clienta toca el botón.
+Si falla: una cita sin ficha o sin teléfono no recibe nada; el motivo de lo que no sale queda en el historial de la
+automatización (WHATSAPP_INBOX-F39), nunca en la Agenda.
+Implicados: APPOINTMENT-F03, APPOINTMENT-F06, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F38, WHATSAPP_INBOX-F39, FLOW-F33
 
 ## Servicios: lo que entra y lo que sale
 
@@ -1195,9 +1257,10 @@ Lo que queda abierto:
 Lo que no entra, a propósito o hasta otra fase:
 
 - **Volver a activar los avisos negados** desde Sistema: hoy, negados en Android, se activan en los ajustes del sistema.
-- **Recordatorios** («Enviar recordatorios»): no hay ajuste, porque un ajuste visible que no hace nada es lo
-  que la regla «nada a medias ni simulado» prohíbe. Los mensajes son de la app de WhatsApp y de las
-  automatizaciones.
+- **Recordatorios**: el aviso previo a la cita con Confirmar y Anular es APPOINTMENT-F30 (no hecho, hub#2859);
+  Citas lanza el aviso y la Bandeja de WhatsApp lo manda (WHATSAPP_INBOX-F39). No hay un ajuste «Enviar
+  recordatorios» en Citas: se enciende como automatización de fábrica en Automatizaciones. El recordatorio por
+  correo queda fuera (hub#3254): la Bandeja de correo ya manda correos a clientes, pero Automatizaciones todavía no.
 - **Depósitos o cargo por no presentarse** (hub#2866), **lista de espera** (hub#2865), **salas o equipos**
   (hub#2864), **reservas de grupo** y **calendario externo**: fuera del MVP.
 
@@ -1207,7 +1270,8 @@ Lo que no entra, a propósito o hasta otra fase:
   cada reserva entra en la agenda como una cita de la clienta (APPOINTMENT-F18).
 - No guarda el horario del negocio (Horarios) ni el turno del profesional (Personal).
 - No cobra ni arma ventas: abre la cuenta en Venta y anota que se cobró.
-- No envía mensajes ni recordatorios.
+- No envía mensajes por sí misma: el recordatorio previo (APPOINTMENT-F30) lo manda la Bandeja de WhatsApp
+  (WHATSAPP_INBOX-F39); Citas solo dice qué cita entra en la ventana.
 - No cambia todas las citas de una serie: solo **Solo esta cita** o **Esta y todas las siguientes**.
 - No retiene un hueco mientras alguien decide.
 
@@ -1228,3 +1292,16 @@ leída, (S) solo el extracto del buscador).
 | Solape con otra cita del profesional | En el mostrador **avisa y deja «Reservar igual»** (ajuste encendido de fábrica; apagado, bloqueo); la reserva de la clienta **nunca** solapa | Fresha (S) fresha.com/for-business/features/scheduling · Vagaro (S) support.vagaro.com/hc/en-us/articles/204347690 · Mangomint (S) mangomint.com/learn/faq-calendar-and-appointments · Timely (S) help.gettimely.com/hc/en-gb/articles/360060705974 · Mindbody (S) Repeating-Appointments |
 | Margen para limpiar o preparar entre citas | **Del servicio y después de la cita**, una sola vez: el mayor de sus servicios; la clienta no puede reservar en ese rato y no se pinta como cita | Treatwell (F) help.treatwell.co.uk/connect/1000343-how-do-i-add-or-amend-my-services · Square (F) community.squareup.com/t5/Questions-How-To/How-do-I-create-a-30-minute-gap-between-appointments-to-prepare/m-p/123304 · Fresha (F) fresha.com/help-center/knowledge-base/catalog/101630-add-extra-time-to-services-and-appointments-1 |
 | ¿Se cancela, se marca no presentada o se borra una cita con su cuenta abierta (sin cobrar) en el TPV? ¿Y volver a pulsar Cobrar? | **Se rechaza** hasta cobrar o anular la cuenta en el TPV (8 de 11: cancelar no toca la caja a escondidas); volver a cobrar **va a la misma cuenta** | Timely (F) help.gettimely.com/hc/en-gb/articles/1500002197102 · Jane (F) jane.app/guide/cancel-or-delete-an-appointment-from-the-schedule · Mangomint (F) mangomint.com/learn/discard-an-existing-checkout/ y mangomint.com/learn/save-a-checkout-for-later/ · Fresha (F) fresha.com/help-center/knowledge-base/calendar/600-update-appointment-statuses · Vagaro (F) support.vagaro.com/hc/en-us/articles/360013133794 · Zenoti (F) help.zenoti.com/en/appointments/daily-tasks/faq-and-troubleshooting.html · ezyVet (S) docs.ezyvet.com (appointments troubleshooting) · Toast (F) doc.toasttab.com/doc/platformguide/adminVoidingOrders.html · Square (F, no deja una cita en dos tickets) community.squareup.com/t5/Appointments-Bookings/Can-t-save-appointments-to-open-ticket-now/m-p/752438 · en contra: Odoo y Rendezvous anulan solos un borrador que solo lleva esa cita |
+
+## Decisiones de mercado (2026-12-07)
+
+El recordatorio previo a la cita con Confirmar y Anular (APPOINTMENT-F30, WHATSAPP_INBOX-F39), resuelto con la
+skill `market-decision` (10 referencias, todas con página leída).
+
+| Duda | Gana | Referencias |
+|---|---|---|
+| ¿Cuándo sale el recordatorio y cuántas veces? | **24 horas antes, una sola vez por cita y hora**; no sale si se reservó con menos de 24 horas; el momento del cambio cuenta como el de la reserva: una cita movida a una hora que empieza dentro de menos de 24 horas tampoco lo recibe, y a una más lejana recibe uno para la hora nueva (el de la hora vieja no se repite) | Fresha (F) fresha.com/help-center/knowledge-base/calendar/130-send-appointment-updates («Rescheduled appointment message»: avisa a la clienta si cambia la hora de su cita) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS 24 h, se omite si se reservó con <24 h; email se omite con <8 h) · Vagaro (F) support.vagaro.com/hc/en-us/articles/115000439594-Send-Notifications-and-Reminders-to-Your-Customers («one time») · Square (F) squareup.com/help/us/en/article/6729-customer-confirmations-with-square-appointments (reenvía la petición de confirmación con el recordatorio) · Booksy (F) biz.booksy.com/en-us/blog/appointment-confirmations-reminders (24–72 h, antes de la ventana de cancelación) · patio11 (F) kalzumeus.com/2011/04/15/appointment-reminder-update/ (cola no idempotente → 40 llamadas duplicadas; el mismo recordatorio no se duplica) |
+| ¿Confirmar y Anular desde el mensaje esperan aprobación del equipo? | **No**: el toque de la clienta sobre su propia cita se aplica al momento. Confirmar no cambia el estado: deja la marca «Confirmada por la clienta» con su propio aviso (`customer_confirmed`), y una Pendiente sigue Pendiente hasta que la confirme el equipo (F03); Anular aplica la política de cancelación de la clienta (fuera de plazo se explica y la cita sigue). Lo que escribe libre sigue esperando «Aprobar» (WHATSAPP_INBOX-F22) | Square (F) squareup.com/help/us/en/article/6729-customer-confirmations-with-square-appointments («If an appointment has not been confirmed by a client, you can either resend a confirmation request or mark the appointment as confirmed»: la confirmación de la clienta es un dato aparte del estado) · Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html («Allow Cancelling» corta la anulación tardía de la clienta) · Ask HN (F) news.ycombinator.com/item?id=46512745 («the real problem is managing cancellations and reschedules, not the initial notification») |
+| ¿Dónde vive la cuenta atrás «el día antes de la cita»? | **En Citas**: una tarea programada lanza el aviso cuando la cita entra en la ventana; Automatizaciones lo manda con su receta de fábrica (FLOW-F33). No se añade un disparador nuevo «contar desde una fecha» a Automatizaciones; FLOW-F22 no se toca | Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html (el recordatorio es del tipo de cita) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings (confirmación 2 h–1 semana, recordatorio 1 h–3 días) |
+| ¿El recordatorio abre conversación si la clienta nunca escribió? | **Sí, con plantilla aprobada**: el recordatorio sale unas 24 horas antes, casi siempre fuera de las 24 horas del último mensaje de la clienta; fuera de esa ventana —y para abrir una conversación— WhatsApp solo deja pasar una plantilla aprobada, así que sale siempre con plantilla (un solo envío vale dentro y fuera). Sale por el envío de plantilla de la bandeja (F33), que abre la conversación, no por el estrecho de las automatizaciones (`message.notify`, FLOW-F31); sin esto, la clienta que reservó por teléfono o web no recibiría nada. Número internacional exacto de la ficha, nunca otra conversación | Meta (F) developers.facebook.com/docs/whatsapp/business-management-api/message-templates (fuera de la ventana de servicio, solo plantilla APPROVED) · Meta (F) developers.facebook.com/docs/whatsapp/business-management-api/message-templates/components (el botón de respuesta rápida manda su texto al negocio al tocarlo; ≤10 botones) |
+| ¿Correo además de WhatsApp? | **Más adelante (hub#3254)**: la Bandeja de correo ya manda correos a clientes; lo que falta es que los mande Automatizaciones. El recordatorio sale por WhatsApp y el correo llega cuando exista ese envío | flow WORKBOOK «Qué queda fuera» («Mandar un correo a un cliente desde una automatización»: FLOW-F31 lo manda por WhatsApp) · Treatwell (F) help.treatwell.co.uk/connect/1000369-how-do-i-notify-my-clients-about-appointments (SMS y email) · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings (recordatorio por SMS y email) |

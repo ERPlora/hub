@@ -1,7 +1,8 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04 — «New appointment» and «Edit appointment» in Chrome at the
 // three sizes: wide in two columns (the whole screen on a phone), the length of one tap, the free times in one tab per
 // span of the professional's day, a booking at a time of the second tab and its edit. Each state of the free times the
-// server gives is captured: something still missing, none left, a day off and the free times that cannot load.
+// server gives is captured: something still missing, none left, a day off and the free times that cannot load. The
+// edit warns of the customer's allergies, and her name closes the panel and opens her card, asking first about a change.
 // Everything is named «E2E Panel …» and removed before and after.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -10,11 +11,11 @@ import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { aMonday, salonCleanUp } from './appointment-helpers';
+import { aMonday, bookFor, salonCleanUp } from './appointment-helpers';
 import { cardDeletes, pickCustomer } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { ownerPage, pick, post, rowAction, VIEWPORTS } from './service-helpers';
-import { discardChanges } from './unsaved-back-helpers';
+import { askedQuestion, discardChanges } from './unsaved-back-helpers';
 
 const TAG = 'E2E Panel';
 const RUN = Date.now().toString(36);
@@ -48,6 +49,19 @@ interface Cast {
 const openDay = (context: BrowserContext, date: string, intervals: { open_time: string; close_time: string }[]) =>
   post(context, '/schedule/special_days', { date, name: named(`Open ${date}`), is_closed: false, intervals });
 
+const ALLERGIES = 'PPD (hair dye)';
+
+/** Her consent to keep health data, then her allergies, in Customers' «Health and allergies». */
+async function withAllergies(context: BrowserContext, customerId: string): Promise<void> {
+  const steps: [string, Record<string, unknown>][] = [
+    ['/customer/health/grant', { notice_text: 'I give my permission to keep my allergies.' }],
+    ['/customer/health/update', { allergies: ALLERGIES }],
+  ];
+  for (const [path, body] of steps) {
+    expect((await api(context, A, 'POST', path, { customer_id: customerId, ...body })).status, path).toBeLessThan(300);
+  }
+}
+
 /** A cut a professional performs, a customer, `DAY` open in two spans and `AWAY` open with the professional away. */
 async function cast(context: BrowserContext): Promise<Cast> {
   const service = await post<Cast['service']>(context, '/service/services', {
@@ -59,6 +73,7 @@ async function cast(context: BrowserContext): Promise<Cast> {
   const member = await post<Cast['member']>(context, '/staff/members', { first_name: named('Pablo'), last_name: 'Serrano' });
   await post(context, '/service/assignments/assign', { service_id: service.id, member_id: member.id }, 200);
   const customer = await post<Cast['customer']>(context, '/customer/customers', { name: named('Elena'), phone: `6${String(Date.now()).slice(-8)}` });
+  await withAllergies(context, customer.id);
   await openDay(context, DAY, [
     { open_time: '09:00', close_time: '13:00' },
     { open_time: '15:00', close_time: '18:00' },
@@ -187,6 +202,55 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     }
   });
 }
+
+/** Her appointment on `DAY` at 10:00, booked through the API, open in «Edit appointment», which warns of her allergies. */
+async function editBooked(page: Page, context: BrowserContext): Promise<void> {
+  const booked = await bookFor(context, who, `${DAY}T10:00`);
+  await goToDay(page);
+  await rowAction(page, 'appointment-list', booked.id, 'edit');
+  await expect(form(page).locator('[data-testid=appointment-allergy-notice]')).toContainText(ALLERGIES);
+}
+
+const nameLink = (page: Page): Locator => form(page).locator('[data-testid=appointment-customer-card-link]');
+
+/** Her card is on view and the panel is gone, not left on top of it. */
+async function onHerCard(page: Page): Promise<void> {
+  await expect(page).toHaveURL(new RegExp(`/customer/customers/${who.customer.id}$`));
+  await expect(form(page)).toBeHidden();
+  await expect(shown(page).locator('[data-testid=customer-detail-actions]')).toBeVisible();
+}
+
+for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+  test(`APPOINTMENT-F04 at ${size}: the panel warns of her allergies, and her name closes it and opens her card`, async ({ browser }) => {
+    dropAppointments();
+    const { context, page } = await ownerPage(browser, '/appointment/agenda', viewport);
+    try {
+      await editBooked(page, context);
+      await nameLink(page).click();
+      await onHerCard(page);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('APPOINTMENT-F04: with a change, her name asks first; «Keep editing» stays, «Discard changes» opens her card', async ({ browser }) => {
+  dropAppointments();
+  const { context, page } = await ownerPage(browser, '/appointment/agenda', VIEWPORTS.phone);
+  try {
+    await editBooked(page, context);
+    await time(page, /^11:00\sAM$/).click();
+    const asked = await askedQuestion(page, () => nameLink(page).click());
+    await asked.locator('.ep-form-modal__cancel').click();
+    await expect(asked).toBeHidden();
+    await expect(form(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/appointment\/agenda/);
+    await discardChanges(page, () => nameLink(page).click());
+    await onHerCard(page);
+  } finally {
+    await context.close();
+  }
+});
 
 /** The day of `DAY` as the shift's sentence writes it, in the page's language. */
 function dayInWords(page: Page): Promise<string> {

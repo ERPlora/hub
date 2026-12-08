@@ -1,11 +1,12 @@
-// «Download in Excel» of Invoices (INVOICE-F24) in Chrome: an invoice with two rates, found by its customer, downloads
-// as a real spreadsheet, opened here with a reader of its own: its figures are numbers that add up to what the list
-// shows. An employee has no button.
+// «Download» › Excel of Invoices (INVOICE-F24) in Chrome: an invoice with two rates, found by its customer, downloads
+// as the accountant's spreadsheet, opened here with a reader of its own: its figures are numbers that add up to what the
+// list shows. An employee, who may not run that export, downloads the list's common Excel (BASE-F138).
 import { readFileSync } from 'node:fs';
 
 import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
+import { downloadFrom } from './list-tools-helpers';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
@@ -34,13 +35,11 @@ async function searchFor(page: Page, text: string): Promise<void> {
   await expect(shown(page).locator('[data-testid=invoice-list-row]')).toHaveCount(1);
 }
 
-test('«Download in Excel» saves the list as a real spreadsheet whose figures add up', async ({ page }) => {
+test('«Download» › Excel saves the list as the accountant’s spreadsheet, whose figures add up', async ({ page }) => {
   await login(page, A, '/invoice/invoices');
   await searchFor(page, CUSTOMER);
 
-  const download = page.waitForEvent('download');
-  await shown(page).locator('[data-testid=invoice-export]').click();
-  const file = await download;
+  const file = await downloadFrom(page, 'invoice-list', 'xlsx');
   expect(file.suggestedFilename()).toBe('invoices.xlsx');
   const [{ data }] = await readXlsxFile(readFileSync((await file.path()) as string));
   const [headers, ...rows] = data;
@@ -54,15 +53,16 @@ test('«Download in Excel» saves the list as a real spreadsheet whose figures a
   expect(big[1]).toBeInstanceOf(Date);
 
   await flowShots(page, 'F24', async (shot) => {
-    await expect(shown(shot).locator('[data-testid=invoice-export]')).toBeVisible();
+    await expect(shown(shot).locator('[data-testid=invoice-list-download]:visible, [data-testid=invoice-list-list-actions]:visible').first()).toBeVisible();
   });
 });
 
-test('an employee has no «Download in Excel»', async ({ browser }) => {
+test('an employee downloads the list’s common Excel, not the accountant’s', async ({ browser }) => {
   const context = await browser.newContext({ baseURL: A });
   const page = await context.newPage();
   await login(page, A, '/invoice/invoices', EMPLOYEE);
   await expect(shown(page).locator('[data-testid=invoice-list-row], [data-testid=invoice-list-empty]').first()).toBeVisible();
-  await expect(shown(page).locator('[data-testid=invoice-export]')).toHaveCount(0);
+  const file = await downloadFrom(page, 'invoice-list', 'xlsx');
+  expect(file.suggestedFilename()).toMatch(/^(Facturas|Invoices)-\d{4}-\d{2}-\d{2}\.xlsx$/);
   await context.close();
 });

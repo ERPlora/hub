@@ -115,11 +115,12 @@ sales (the ones they charged and the ones attributed to them) and what rectifies
 the owner and the administrator see everyone's.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ca0adec36688 -->
+<!-- from WORKBOOK.md sha256:af94fd4a8449 -->
 Menu **Invoicing → Invoices**. Table paginated 50 at a time with "Number", "Customer", "Total", "Status", "Date" and
 "Type"; every column sorts. On a narrow screen, what does not fit shows when the row is opened (the type, the date and
 the customer go first, and last the status and the total; on a phone the number stays). An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
-"Download in Excel", for whoever sees everyone's invoices, saves the list as it is filtered (INVOICE-F24).
+**Download**, on the table's toolbar, saves the list as it is filtered in Excel, PDF or CSV; for whoever sees everyone's
+invoices, the Excel is the accountant's (INVOICE-F24).
 Search box "Search invoices…" (number, name or tax ID of the customer) and filters for "Status" ("Issued", which are
 the ones not paid, overdue or not; "Overdue", "Paid" and "Cancelled"),
 "Type", "Series", "Source", "Date" (between two days) and "Total" (between two amounts, in the business's
@@ -663,7 +664,7 @@ number, even if other details are typed.
 Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Turn a ticket into a full invoice at the counter
-<!-- from WORKBOOK.md sha256:78da7c840d80 -->
+<!-- from WORKBOOK.md sha256:20aaac81dbbf -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoice detail, Full invoice
@@ -688,7 +689,7 @@ replaced by a full invoice.". If the ticket already has its F3, it answers with 
 another or using a number. An employee only finds their own tickets (the ones of their sales): someone else's
 does not show up in **Invoices** and the API or the assistant say "Invoice not found."; the manager turns it,
 or the customer themselves with the code of their ticket.
-Involved: none
+Involved: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
 
 ### INVOICE-F06 A charged sale that could not be invoiced
 <!-- from WORKBOOK.md sha256:22172139dd57 -->
@@ -840,7 +841,7 @@ original is rectified.
 Involved: SALE-F31
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:b103e410cfbc -->
+<!-- from WORKBOOK.md sha256:ffda44c4d78a -->
 Status: done
 Actor: system
 Screen: none
@@ -860,10 +861,10 @@ If it fails: if the issue is refused or fails, nothing is saved and the counter 
 left. Two charges at once in the same series wait for each other and get consecutive numbers; two
 documents of the same series cannot carry the same number ("The number {number} already exists in series
 {code}…": it happens if a series of another year uses a format without the year).
-Involved: none
+Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:a73542074239 -->
+<!-- from WORKBOOK.md sha256:a9b3e179d4c9 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -894,10 +895,10 @@ that code that year.". Each refused field, the invoice type too, is marked red w
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
 corrected, the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
-Involved: none
+Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:813bc125b29a -->
+<!-- from WORKBOOK.md sha256:5a03ce7bf9a7 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -917,10 +918,10 @@ offered (and is refused) in the manual entry; sales keep numbering in TICKET, FA
 If it fails: with the series already used, prefix, format and next number are locked and "This series has
 already issued invoices, so its prefix, its format and its next number can no longer change: the number
 is part of the VeriFactu chain. Create a new series if you need others." says so.
-Involved: none
+Involved: INVOICE-F23
 
 ### INVOICE-F14 Know whether the year's numbering is ready
-<!-- from WORKBOOK.md sha256:28fd85817c36 -->
+<!-- from WORKBOOK.md sha256:f27537415745 -->
 Status: done
 Actor: owner, manager, administrator, assistant
 Screen: Home, Series
@@ -945,7 +946,7 @@ In: the business's series.
 Out: nothing; it only reads (neither Home nor the question creates any series).
 If it fails: nothing to fail; a newly created business has the step pending (recommended) and, when asked,
 the assistant says there are no series yet and that they will be created on their own with the first sale.
-Involved: none
+Involved: INVOICE-F23
 
 ### INVOICE-F15 Check that the numbering has no gaps
 <!-- from WORKBOOK.md sha256:6b9d08af9773 -->
@@ -1188,14 +1189,14 @@ Involved: VERIFACTU-F13, INVOICE-F03, INVOICE-F05, INVOICE-F08, INVOICE-F12, INV
 INVOICE-F17, INVOICE-F19, HUBS-F39 (erplora.com), BASE-F11, BASE-F40
 
 ### INVOICE-F24 Download the issued invoices in Excel
-<!-- from WORKBOOK.md sha256:f9e0702fd5e9 -->
+<!-- from WORKBOOK.md sha256:009ee643a170 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Invoices
 Steps:
 1. In **Invoicing → Invoices**, filter the list by what you want: usually the date, between the first and the last day
    of the month or the quarter; also by status, type, series, source, total or a search.
-2. Tap "Download in Excel".
+2. Tap **Download** on the table's toolbar and choose **Excel** (PDF and CSV are those of every list).
 3. An Excel file is downloaded, for example "invoices-2026-10.xlsx", with the invoices the list keeps (all of them, not
    only those of the page), from the oldest to the newest. One row per invoice and tax rate: "Number", "Date",
    "Customer", "Tax ID", "Taxable base", "Rate %", "Tax" and "Total". An invoice with three rates has three rows, each
@@ -1209,11 +1210,12 @@ Steps:
 5. The same can be asked of the assistant ("download the invoices of October in Excel for my accountant"): the file
    stays under its answer, with "Download" and its name.
 In: the invoices the person sees and the list filters.
-Out: the file; nothing changes. With no invoice, the button is off.
-If it fails: an employee does not have the button and the API answers that they have no permission; if the business is
-busy or another failure prevents it, a notice says that the invoices could not be downloaded and why, and it can be
+Out: the file; nothing changes. With no invoice, the file comes out with only the headers.
+If it fails: for whoever does not see everyone's invoices, the Excel of **Download** is that of every list, with the
+table's columns, and the API of this file answers that they have no permission; if the business is busy or
+another failure prevents it, a notice says so and it can be
 tapped again.
-Involved: INVOICE-F16, INVOICE-F45, BASE-F112
+Involved: INVOICE-F16, INVOICE-F45, BASE-F112, BASE-F138
 
 ### INVOICE-F25 Download an invoice in PDF
 <!-- from WORKBOOK.md sha256:03052aa46e28 -->

@@ -24,7 +24,7 @@ import StationFormModal from '../components/StationFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import type { RouteOut } from '../operations/routing';
+import type { RouteOut, RouteSort } from '../operations/routing';
 import type { StationOut } from '../operations/stations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -109,15 +109,15 @@ async function confirmDelete(): Promise<void> {
 const routes = useServerTable({ sort: 'kind' });
 const { data: routing, status: routingStatus, refresh: refreshRouting } = useLiveList(
   'kitchen.routing.list',
-  () => ({ search: routes.query.value.search }),
+  () => ({ search: routes.query.value.search, sort: routes.query.value.sort as RouteSort }),
   () => routes.windows.value,
 );
 routes.followResult(routing);
 
 const routeColumns = computed<DataTableColumn<RouteOut>[]>(() => [
-  { key: 'target_name', label: t('kitchen.routing.columns.target') },
-  { key: 'kind', label: t('kitchen.routing.columns.kind'), priority: 2, format: (_, r) => t(`kitchen.routing.kind.${r.kind}`) },
-  { key: 'station_name', label: t('kitchen.routing.columns.station'), priority: 1 },
+  { key: 'target_name', label: t('kitchen.routing.columns.target'), sortable: true },
+  { key: 'kind', label: t('kitchen.routing.columns.kind'), priority: 2, sortable: true, format: (_, r) => t(`kitchen.routing.kind.${r.kind}`) },
+  { key: 'station_name', label: t('kitchen.routing.columns.station'), priority: 1, sortable: true },
 ]);
 const routeActions = computed<DataTableAction<RouteOut>[]>(() =>
   canManage.value ? [{ id: 'remove', label: t('kitchen.routing.remove'), icon: 'close-circle-outline', color: 'danger' }] : [],
@@ -228,6 +228,8 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
         :total="routing?.total ?? 0"
         :page="routes.page.value"
         :page-size="routes.pageSize.value"
+        :sort="routes.sort.value"
+        :sort-dir="routes.dir.value"
         :entity-label="{ one: $t('kitchen.routing.entity.one'), many: $t('kitchen.routing.entity.many') }"
         :loading="routingStatus === 'loading'"
         :error="routingStatus === 'error' ? $t('kitchen.routing.loadError') : undefined"
@@ -239,6 +241,7 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
         @page-change="routes.goToPage"
         @load-more="routes.loadMore"
         @page-size-change="routes.setPageSize"
+        @sort-change="routes.setSort"
         @action="onRouteAction"
         @primary-action="openRoute(null)"
         @retry="refreshRouting()"

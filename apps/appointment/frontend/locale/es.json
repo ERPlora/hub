@@ -41,6 +41,9 @@
       "week": "Semana del {date}",
       "deviceZone": "Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: {zone}."
     },
+    "rebooking": {
+      "notFound": "Esa cita ya no se pudo leer. Añade la próxima con «Añadir cita»."
+    },
     "list": {
       "search": "Buscar cliente, servicio…",
       "empty": "Sin citas para este día.",
@@ -91,6 +94,8 @@
       "notLinked": "Tu cuenta no está vinculada a ninguna ficha de Personal: no hay agenda tuya que enseñar.",
       "slot": "Reservar con {staff} a las {time}",
       "moved": "Cita movida.",
+      "resized": "Duración cambiada.",
+      "resize": "Arrastra para cambiar la duración",
       "moveError": "No se ha podido mover la cita.",
       "notMovable": "Esta cita ya no se puede mover (su estado es final).",
       "label": "Agenda del {date}",
@@ -119,6 +124,8 @@
       "save": "Guardar cambios",
       "pastNotice": "Esta cita empieza en el pasado. Se guardará a esa hora.",
       "hint": "Cambia la hora, los servicios o el profesional. La clienta no cambia.",
+      "allergies": "Alergias: {text}",
+      "allergiesError": "No se pudieron cargar las alergias de la clienta.",
       "staffNotForService": "El profesional que habías elegido no hace estos servicios: elige uno de los que los hacen.",
       "servicesLoading": "Cargando servicios…",
       "servicesError": "No se han podido cargar los servicios.",
@@ -211,6 +218,7 @@
     "series": {
       "search": "Buscar cliente o servicio…",
       "empty": "Todavía no hay citas periódicas.",
+      "noMatches": "Ninguna cita periódica coincide con la búsqueda.",
       "loadError": "No se han podido cargar las citas periódicas.",
       "add": "Nueva cita periódica",
       "entity": {
@@ -305,7 +313,8 @@
         "calendar_start_hour": "El calendario empieza a las (hora)",
         "calendar_end_hour": "El calendario termina a las (hora)",
         "slot_interval": "Intervalo entre huecos (minutos)",
-        "auto_confirm_online": "Confirmar automáticamente las citas que reserva la clienta"
+        "auto_confirm_online": "Confirmar automáticamente las citas que reserva la clienta",
+        "offer_rebooking": "Ofrecer reservar la próxima cita al cobrar una"
       },
       "save": "Guardar",
       "saved": "Ajustes guardados.",

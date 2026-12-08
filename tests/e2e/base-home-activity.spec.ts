@@ -262,7 +262,10 @@ test('BASE-F09 — a sale paid in cash and by card is found under «Method» by 
 /** The fleet's tablet (820) beside the old hub's reference sizes. */
 const TOOLBAR_VIEWPORTS = [...THREE_SIZES, { label: '820', width: 820, height: 1180 }];
 
-test('BASE-F09 — the toolbar of «Activity» is one row from 820 to 1440, as in the old hub, and spills nowhere', async ({ page }) => {
+/** Up to this width the list's search takes a line of its own, so its hint is read whole (@erplora/ui's catalogue). */
+const SEARCH_OWN_LINE_MAX = 1024;
+
+test('BASE-F09 — the toolbar of «Activity» spills nowhere: its controls share one line, below the search up to 1024 and beside it on a desk', async ({ page }) => {
   await login(page, A, '/');
   await page.goto(`${A}/#actividad`);
   await expect(shown(page).locator('[data-testid=home-activity-filters-toggle]')).toBeVisible();
@@ -273,13 +276,16 @@ test('BASE-F09 — the toolbar of «Activity» is one row from 820 to 1440, as i
       expect(control.left, `${control.name} inside the bar at ${vp.label}`).toBeGreaterThanOrEqual(bar.left - 0.5);
       expect(control.right, `${control.name} inside the bar at ${vp.label}`).toBeLessThanOrEqual(bar.right + 0.5);
     }
-    if (vp.label === '390') continue; // On a phone the search takes its own line (the old hub's too).
-    // As in the old hub: search, columns, rows per page and the funnel on one line. Every control shares the search's
-    // line.
     const search = controls.find((c) => c.name === 'data-table__search');
     expect(search, `the search at ${vp.label}`).toBeDefined();
-    for (const control of controls) {
-      expect(control.top, `${control.name} on the search's line at ${vp.label}`).toBeLessThan(search!.bottom);
+    const others = controls.filter((c) => c !== search);
+    expect(others.length, `the controls beside the search at ${vp.label}`).toBeGreaterThan(0);
+    // Columns, rows per page and the funnel on one line: below the search on a phone and a tablet, on its line on a desk.
+    const own = vp.width <= SEARCH_OWN_LINE_MAX;
+    for (const control of others) {
+      if (own) expect(control.top, `${control.name} below the search at ${vp.label}`).toBeGreaterThanOrEqual(search!.bottom);
+      else expect(control.top, `${control.name} on the search's line at ${vp.label}`).toBeLessThan(search!.bottom);
+      expect(control.top, `${control.name} on the controls' line at ${vp.label}`).toBeLessThan(others[0].bottom);
     }
   }
 });

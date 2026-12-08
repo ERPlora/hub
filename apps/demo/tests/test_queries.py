@@ -77,6 +77,21 @@ def test_pages_are_stable_with_id_as_tie_break():
     assert [(page.total, page.limit, page.offset, len(page.rows)) for page in pages] == [(5, 2, 0, 2), (5, 2, 2, 2), (5, 2, 4, 1)]
 
 
+def test_sorted_by_the_column_asked_both_ways():
+    make("bravo", lines=2, minutes_ago=3)
+    make("Alpha", status="done", minutes_ago=1)
+    make("charlie", lines=1, minutes_ago=2)
+
+    def names(**params) -> list[str]:
+        return [row.name for row in list_items(**params).rows]
+
+    assert names(sort="name", dir="asc") == ["Alpha", "bravo", "charlie"]
+    assert names(sort="name", dir="desc") == ["charlie", "bravo", "Alpha"]
+    assert names(sort="line_count", dir="desc") == ["bravo", "charlie", "Alpha"]
+    assert names(sort="status", dir="asc")[0] == "Alpha"
+    assert names(sort="updated_at", dir="asc") == ["bravo", "charlie", "Alpha"]
+
+
 def test_search_ignores_case_and_status_filters():
     make("Table one")
     make("TABLE two", status="done")

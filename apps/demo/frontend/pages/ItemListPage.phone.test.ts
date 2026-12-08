@@ -45,13 +45,13 @@ describe('ItemListPage on a phone: the end of the list grows the live window', (
     await s.show({ rows: many(12), total: 12, limit: 50, offset: 0 });
     s.wrapper.get('.data-table__page-size-select').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 10 } }));
     await flush();
-    expect(s.params()).toEqual([{ limit: 10, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 10, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     await s.showOnNewStream({ rows: many(10), total: 12, limit: 10, offset: 0 });
     await cross(true);
-    expect(s.params(), 'the first page alone is already a phone window').toEqual([{ limit: 10, offset: 0 }]);
+    expect(s.params(), 'the first page alone is already a phone window').toEqual([{ limit: 10, offset: 0, sort: 'updated_at', dir: 'desc' }]);
 
     await scrollToEnd(s);
-    expect(s.params()).toEqual([{ limit: 20, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 20, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     expect(s.rows(), 'the shown rows stay while the bigger window loads').toHaveLength(10);
     await s.showOnNewStream({ rows: many(12), total: 12, limit: 20, offset: 0 });
     expect(s.rows().map((r) => r.attributes('data-id'))).toEqual(ids(12));
@@ -74,7 +74,7 @@ describe('ItemListPage on a phone: the end of the list grows the live window', (
     expect(s.prop('maxWindow')).toBe(100);
     for (let n = 0; n < 3; n += 1) s.table().vm.$emit('loadMore');
     await flush();
-    expect(s.params()).toEqual([{ limit: 100, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 100, offset: 0, sort: 'updated_at', dir: 'desc' }]);
   });
 
   it('past 100 rows a phone pages one page at a time instead of growing at the end', async () => {
@@ -84,37 +84,37 @@ describe('ItemListPage on a phone: the end of the list grows the live window', (
     expect(ended(s), 'nothing at the end that would ask past 100 rows').toBe(true);
     await s.testid('demo-items-page-next').trigger('click');
     await flush();
-    expect(s.params()).toEqual([{ limit: 50, offset: 50 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 50, sort: 'updated_at', dir: 'desc' }]);
   });
 
   // 100 rows at most: a longer query pages on a phone (the tests above), so the window here stays within them.
   it('back on a desk, or with a new search, the window starts again at one page', async () => {
     viewport(true);
     const s = await setup();
-    expect(s.params()).toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     await s.show({ rows: many(50), total: 100, limit: 50, offset: 0 });
     await scrollToEnd(s);
-    expect(s.params()).toEqual([{ limit: 100, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 100, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     await s.showOnNewStream({ rows: many(100), total: 100, limit: 100, offset: 0 });
 
     await cross(false);
-    expect(s.params(), 'a desk pages one page at a time').toEqual([{ limit: 50, offset: 0 }]);
+    expect(s.params(), 'a desk pages one page at a time').toEqual([{ limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     await s.showOnNewStream({ rows: many(50), total: 100, limit: 50, offset: 0 });
 
     await cross(true);
     await scrollToEnd(s);
-    expect(s.params()).toEqual([{ limit: 100, offset: 0 }]);
+    expect(s.params()).toEqual([{ limit: 100, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     const bar = s.testid('demo-items-search').element as HTMLElement & { value?: string };
     bar.value = 'item';
     bar.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'item' } }));
     await flush();
-    expect(s.params()).toEqual([{ search: 'item', limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ search: 'item', limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
 
     // A new status filter starts the window again too.
     await s.showOnNewStream({ rows: many(50), total: 100, limit: 50, offset: 0 });
     await scrollToEnd(s);
-    expect(s.params()).toEqual([{ search: 'item', limit: 100, offset: 0 }]);
+    expect(s.params()).toEqual([{ search: 'item', limit: 100, offset: 0, sort: 'updated_at', dir: 'desc' }]);
     await s.filterBy('open');
-    expect(s.params()).toEqual([{ search: 'item', status: 'open', limit: 50, offset: 0 }]);
+    expect(s.params()).toEqual([{ search: 'item', status: 'open', limit: 50, offset: 0, sort: 'updated_at', dir: 'desc' }]);
   });
 });

@@ -146,15 +146,15 @@ stock.". Loading: "Loading…". Error: "Inventory metrics could not be loaded." 
 with "Retry".
 
 ### Products
-<!-- from WORKBOOK.md sha256:4853f466b5dd -->
+<!-- from WORKBOOK.md sha256:aa5a0a0f8720 -->
 Your catalog: each product with its photo, its name, its SKU, its price, its stock and whether it is on
 sale. Search it by name or SKU and filter it by price, stock or status. With **+** you add a product and
 with "Edit" you change it; from each row you receive goods, count the stock, write off what breaks or is
 lost, mark it sold out or delete it. Tapping the row opens its card, with the barcode to print its label.
-The table's buttons import and export the catalog as a CSV file.
+The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b6eba5147462 -->
+<!-- from WORKBOOK.md sha256:36545d475cde -->
 Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
 Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
@@ -167,8 +167,8 @@ quantity…"), and does not filter; 50 per page. It is the same table on a phone
 the columns that do not fit leave the table (the SKU first; the stock, last) and show when the row opens with its
 arrow, each value with its name before it ("SKU QA-AGUA-01", "Price €1.50").
 
-The table's buttons: **+** (create), import CSV and export CSV, each one only for whoever has that
-permission. Per row, in sight: "Receive stock" and "Count stock" (with stock permission and only on
+The table's buttons: **+** (create), **Import** (a CSV or an Excel) and **Download** (Excel, PDF or CSV), each one only
+for whoever has that permission. Per row, in sight: "Receive stock" and "Count stock" (with stock permission and only on
 physical products) and "Edit". In the "⋮" menu: "Details" (the same card that tapping the row
 opens), "Write off stock" (also, only on items with stock control), "Mark sold out" or, if it already
 is, "Put back on sale", "Hide from website" or, if it already is, "Show on website" (these two pairs, for whoever
@@ -256,17 +256,20 @@ Products, and with every sale.". No matches: "No movement matches the search or 
 found by the number of its ticket, invoice or sale.". Error: the table's notice with "Retry".
 
 ### Categories
-<!-- from WORKBOOK.md sha256:96951d506c60 -->
+<!-- from WORKBOOK.md sha256:681ba19eda47 -->
 The categories that group the products on the till, each one with how many active products it has
 (sold-out ones count too). With **+** you create one, tapping the row edits it and "Delete" removes it
-without deleting its products: they just stop being in it. The table's buttons import and export the
-categories as a CSV file.
+without deleting its products: they just stop being in it. The table's toolbar imports the categories from a CSV or
+an Excel and downloads them in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8f710badce80 -->
+<!-- from WORKBOOK.md sha256:99d23d777311 -->
 Table with Name, Slug and Products (how many active ones it has, sold-out ones included: the same
 figure as the till's category strip, which shows them too); search box "Search category…"; 25 per page;
-import and export CSV. The **+** and the row (or "Edit") open the panel: Name, "Slug (optional)",
+**Import** (CSV or Excel) and **Download**. It opens in the till's order: each category's position and, at the same position,
+its name. The "Sort categories" button (the icon alone, with its name as label and title) opens the
+window that orders the whole strip (F37): it is there for whoever may change categories and when there
+are two or more. The **+** and the row (or "Edit") open the panel: Name, "Slug (optional)",
 "Tax rate" ("— (default)" or a tax category), "Cancel editing" and "Save" / "Save changes". "Delete"
 opens "Delete category" with what is going to happen and "Delete and unlink" / "Cancel". Empty: "No
 categories.". Loading: "Loading…".
@@ -308,7 +311,7 @@ When creating and editing a product, "Cancel" ("Cancel editing"), the panel's "�
 same, in the browser too (hub#1023).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:cd8d7916a422 -->
+<!-- from WORKBOOK.md sha256:6bb7bfcd44c8 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -325,12 +328,12 @@ same, in the browser too (hub#1023).
 | INVENTORY-F34 | Recover a deleted product | done |
 | INVENTORY-F35 | Declare a product's allergens | done |
 | INVENTORY-F36 | Show or hide a product on the website | done |
-| INVENTORY-F37 | Order the till's categories | not done — the Categories screen neither shows nor changes the position of the categories: only the assistant or the API change it (hub#2224) |
+| INVENTORY-F37 | Order the till's categories | done |
 | INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
 | | **Import and export** | |
-| INVENTORY-F09 | Import products from a CSV | done |
-| INVENTORY-F10 | Import categories from a CSV | done |
-| INVENTORY-F11 | Export the catalog to CSV | done |
+| INVENTORY-F09 | Import products from a CSV or an Excel | done |
+| INVENTORY-F10 | Import categories from a CSV or an Excel | done |
+| INVENTORY-F11 | Download the catalog in CSV to import it back | done |
 | INVENTORY-F12 | Load the menu of a sector template | done |
 | | **Stock** | |
 | INVENTORY-F13 | Receive goods | done |
@@ -580,14 +583,15 @@ If it fails: the form's refusals; if something fails neither the product nor its
 A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
-### INVENTORY-F09 Import products from a CSV
-<!-- from WORKBOOK.md sha256:162443c90a4c -->
+### INVENTORY-F09 Import products from a CSV or an Excel
+<!-- from WORKBOOK.md sha256:d154ccee618a -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
 Steps:
-1. In **Products**, tap the table's import CSV button and choose the file (with a header on the first
-   line; separated by commas or by semicolons, as Excel saves it in Spanish). Nothing is created yet.
+1. In **Products**, tap **Import** on the table's toolbar (the upload icon; on a phone, in its "⋮" menu) and choose the
+   file: a CSV (separated by commas or by semicolons, as Excel saves it in Spanish) or an Excel (its first sheet is
+   read), with the header on the first line. Nothing is created yet.
 2. In "Check the import", each column comes with its field guessed from the header, in Spanish or
    English and with or without accents ("Name", "Code", "Price", "VAT"…). Change it or set "Do not
    import". Name, SKU, Price, Cost, Stock, Threshold, EAN-13, Description, Allergens, Unit and Tax category
@@ -627,14 +631,14 @@ sees the costs imports costs: a file with costs from someone who does not see th
 they may not run and nothing is created.
 Involved: TAX-F02, TAX-F14, TAX-F15, BASE-F119, INVENTORY-F26
 
-### INVENTORY-F10 Import categories from a CSV
-<!-- from WORKBOOK.md sha256:7325e08f39cc -->
+### INVENTORY-F10 Import categories from a CSV or an Excel
+<!-- from WORKBOOK.md sha256:2576fbb16570 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
 Steps:
-1. In **Categories**, tap the table's import CSV button and choose the file (separated by commas or by
-   semicolons).
+1. In **Categories**, tap **Import** on the table's toolbar and choose the file: a CSV (separated by commas or by
+   semicolons) or an Excel (its first sheet is read).
 2. The columns Name (required), Slug and Tax category are recognised by their header, in Spanish or
    English ("Nombre"/"name", "IVA"/"tax"…).
 3. A category is created per row with a name, in the file's order and after the ones there already
@@ -645,19 +649,21 @@ In: the file; the tax categories and the learnt texts, from Taxes.
 Out: the categories created. A row with the name of a category that already exists is skipped, so
 repeating the file duplicates nothing.
 If it fails: each row that does not go in shows in the report with its reason: "The name is missing" or
-"Tax category not recognized:" followed by the file's text.
+"Tax category not recognized:" followed by the file's text. A file that cannot be read (a damaged Excel) says "The file
+could not be read" and imports nothing.
 Involved: TAX-F15
 
-### INVENTORY-F11 Export the catalog to CSV
-<!-- from WORKBOOK.md sha256:60ad0a73f8ea -->
+### INVENTORY-F11 Download the catalog in CSV to import it back
+<!-- from WORKBOOK.md sha256:7c33cdc49a02 -->
 Status: done
 Actor: administrator, manager
 Screen: Products, Categories
 Steps:
-1. In **Products** (with the search and the filters you want), tap the table's export CSV button.
+1. In **Products** (with the search and the filters you want), tap **Download** on the table's toolbar and choose
+   **CSV** (Excel and PDF are those of every list).
 2. "inventory-products.csv" downloads with **all** the products that match the search and the
    filters, not only the page shown.
-3. In **Categories**, the same button downloads "inventory-categories.csv" (Name, Slug and number of
+3. In **Categories**, the CSV of **Download** is "inventory-categories.csv" (Name, Slug and number of
    products).
 4. Asked of the assistant ("Give me the whole menu as a CSV"), "Download inventory-products.csv" comes under its
    answer, the same file the button gives; the assistant does not paste its content into the chat.
@@ -667,8 +673,8 @@ EAN-13, Description, Allergens, Unit, Tax category, Active) and the figures as t
 units), so it can be imported back without changing anything. Only the file of whoever sees the costs carries the
 "Cost" column; the file of whoever does not see them comes out without it. It neither saves nor tells
 anything.
-If it fails: with no products, the file carries only the header. Without permission to export, the
-button does not show and the app does not hand it over through any other door. A text a spreadsheet
+If it fails: with no products, the file carries only the header. Without permission to export, the CSV of **Download**
+is that of every list, with the table's columns, and no other door hands over this file. A text a spreadsheet
 would run as a formula (it starts with =, +, -, @…) comes out with an apostrophe in front, which the
 import removes.
 Involved: BASE-F112 (inside the app and from the assistant), BASE-F119
@@ -1352,9 +1358,8 @@ app gives). Whoever cannot change products sees the card's line, but not the act
 Involved: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
 ### INVENTORY-F37 Order the till's categories
-<!-- from WORKBOOK.md sha256:6b24af0c8d36 -->
-Status: not done — the Categories screen neither shows nor changes the position of the categories: only the assistant
-or the API change it (hub#2224)
+<!-- from WORKBOOK.md sha256:23c22ac0a3fd -->
+Status: done
 Actor: administrator, manager, assistant, API
 Screen: Categories
 Steps:
@@ -1367,8 +1372,8 @@ Steps:
 3. Drag each category by its handle to its place, or move it with "Move up" and "Move down", which do the same with a tap
    or with the keyboard, without dragging.
 4. Press "Save": the order is saved whole at once and the table and the till's category strip show it without
-   reloading. "Cancel" or the "×" close the window without changing anything; with something moved, the phone's Back
-   button asks first "Discard changes?", as in the category window.
+   reloading. "Cancel", the "×", Escape or the phone's Back button close the window without changing anything when
+   nothing has been moved; with something moved they ask first "Discard changes?", as in the category window.
 In: all the business's categories in the new order (`inventory.category.reorder`, with the right to change
 categories). The assistant and the API order them with the same action, naming each category by its name or its
 identifier, and the confirmation card shows them in the new order ("Order: Starters, Mains, Desserts, Drinks"). Moving
@@ -1475,7 +1480,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Up to five library images for a product's photo, by its name and titled in the language of whoever asks; it sets none | view products | F30 | `inventory.product.suggest_image` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:cf3be781420c -->
+<!-- from WORKBOOK.md sha256:e15f22c8ba8c -->
 
 | What it does | Who can | Confirmation in the assistant | Flows | Service |
 |---|---|---|---|---|
@@ -1494,6 +1499,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Changes a category | change categories | one tap | F06 | `inventory.category.update` |
 | Deletes a category and unlinks its products | delete categories | type to confirm | F07 | `inventory.category.delete` |
 | Gives a deleted category back, as a new one, with the deleted products it had (the system only, when recovering from a separate copy) | system | not the assistant's: only the platform does it | F07, F34 | `inventory.category.recover` |
+| Orders the till's categories, all at once | change categories | one tap | F37 | `inventory.category.reorder` |
 | Exports products or categories to CSV | export products | one tap | F11, F35 | `inventory.product.export`, `inventory.category.export` |
 | Records a goods receipt (one or several products, cost and delivery note) | move stock | one tap | F13 | `inventory.stock.receive` |
 | Applies a count: the balance becomes what was counted, with a reason | move stock | one tap | F14 | `inventory.stock.count` |
@@ -1502,7 +1508,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Saves the settings | manage settings | one tap | F19 | `inventory.config.update` |
 
 ### What it announces (for the apps that want to react)
-<!-- from WORKBOOK.md sha256:2567a13b12b4 -->
+<!-- from WORKBOOK.md sha256:d5c84aaecea9 -->
 
 | Notice | When | What it carries | Who uses it | Service |
 |---|---|---|---|---|
@@ -1515,6 +1521,7 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Stock changed | Any movement: initial, goods receipt, count, write-off, sale, void | Product, quantity, balance and type of movement | Dashboard and Home's panels | `inventory.stock.changed` |
 | Minimum crossed | An item with control crosses its threshold, downwards or "recovered" | Product (SKU and name), quantity before and after, threshold, type of movement, sale or delivery note | Flows (warn to restock) | `inventory.stock.threshold_crossed` |
 | Category new, changed or deleted | Create, change or delete a category | Which one (id and name) | The open screens | `inventory.category.created`, `.updated`, `.deleted` |
+| Categories reordered | Saving the new order of the till's strip | Nothing | The open screens and the till | `inventory.category.reordered` |
 | Settings changed | Saving the settings with some change | Nothing | The Dashboard and the open lists | `inventory.config.updated` |
 
 The notices carry only what the "What it carries" column says: neither the business's tax identity nor

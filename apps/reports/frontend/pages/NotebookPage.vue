@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EmptyState, FormModal, InlineFeedback, useAssistant, useConfirm } from '@erplora/ui/components';
+import { AssistantWriting, EmptyState, FormModal, InlineFeedback, useAssistant, useConfirm } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonChip, IonFooter, IonInput, IonSkeletonText } from '@ionic/vue';
@@ -82,7 +82,7 @@ const suggestions = computed(() => {
   return all.filter(([key]) => keys.has(key)).map(([, key]) => t(`reports.suggestions.${key}`));
 });
 const pendingBlock = computed<BlockOut | null>(() => {
-  if (!pendingRequest.value || pendingBlockId.value || !assistant.state.busy) return null;
+  if (!pendingRequest.value || pendingBlockId.value || tools.computing.value !== null) return null;
   return {
     id: 'pending',
     report_id: props.id,
@@ -113,8 +113,11 @@ async function run(action: () => Promise<void>): Promise<void> {
 }
 
 function calculating(block: BlockOut): boolean {
-  return notebook.calculating(block.id) || (assistant.state.busy && pendingBlockId.value === block.id);
+  return notebook.calculating(block.id) || tools.computing.value === block.id;
 }
+
+/** A request of the notebook is in flight and no block is being calculated yet: the assistant is still deciding. */
+const waiting = computed(() => Boolean(pendingRequest.value) && !pendingBlockId.value && tools.computing.value === undefined);
 
 async function save(): Promise<void> {
   if (!canManage.value || !notebook.report.value) return;
@@ -327,7 +330,7 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
           :aria-label="pageTitle"
         >
           <EmptyState
-            v-if="!blocks.length && !pendingBlock"
+            v-if="!blocks.length && !pendingBlock && !waiting"
             icon="ion:trending-up-outline"
             :heading="$t('reports.notebook.empty')"
             :message="$t('reports.notebook.emptyMessage')"
@@ -378,6 +381,10 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
             :can-manage="false"
             calculating
             data-testid="notebook-pending"
+          />
+          <AssistantWriting
+            v-if="waiting"
+            data-testid="notebook-writing"
           />
         </section>
       </div>

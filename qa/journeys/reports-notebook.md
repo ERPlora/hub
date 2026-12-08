@@ -13,7 +13,7 @@ Para qué: pasar de una lista filtrada a un cuaderno calculado, dejarlo guardado
 
 ## Recorrido
 
-1. REPORTS-F09 — desde Ventas con un filtro de pago; se repite desde Productos, Clientes, Facturas y Caja.
+1. REPORTS-F09 — desde Ventas con un filtro de pago; se repite desde Categorías, una lista que no es de las fuentes propias de Informes; con Informes apagada, «Analizar» no sale.
 2. REPORTS-F02 — el primer bloque responde sobre esos datos; se pide otro sobre el mismo cuaderno.
 3. REPORTS-F03 — el segundo bloque se agrupa por semanas.
 4. REPORTS-F04 — el primer bloque alterna líneas, barras y lista, y abre la tabla de sus valores.

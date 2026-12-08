@@ -103,6 +103,17 @@ def test_a_report_comes_with_its_blocks_and_each_reader_sees_only_the_result_the
     assert (theirs.request, theirs.result) == (block.request, None)
 
 
+def test_a_list_that_is_not_one_of_reports_own_goes_by_the_name_its_list_gave_in_the_report_and_its_blocks(ana):
+    opened = [{"key": "inventory.category.list", "params": {"search": "Dr"}, "name": "Categories", "shown": ["Dr"]}]
+    report = saved("Categories", sources=opened)
+    Block.objects.create(report=report, position=1, request="How many?", sources=[{"key": "inventory.category.list", "params": {}}])
+    detail = run("reports.report.detail", {"id": str(report.pk)}, person_ctx(ana))
+    assert [(source.key, source.label, source.shown) for source in detail.sources] == [
+        ("inventory.category.list", "Categories", ["Dr"])
+    ]
+    assert [(source.key, source.label) for source in detail.blocks[0].sources] == [("inventory.category.list", "Categories")]
+
+
 def test_an_unsaved_notebook_is_only_its_openers(ana, marta):
     draft = Report.objects.create(created_by=ana.person)
     assert run("reports.report.detail", {"id": str(draft.pk)}, person_ctx(ana)).saved is False

@@ -82,7 +82,7 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
 3. Si hace falta segmentar, crear los grupos, las etiquetas (CUSTOMER-F27, F28) y los campos propios
    del negocio (CUSTOMER-F29). Marcar como obligatorios solo los imprescindibles: se exigen cada vez
    que se guarda la ficha completa (no al darla de alta).
-4. Traer los clientes que ya se tienen con **Importar CSV** (CUSTOMER-F08) o darlos de alta
+4. Traer los clientes que ya se tienen con **Importar**, de un CSV o un Excel (CUSTOMER-F08), o darlos de alta
    (CUSTOMER-F01).
 5. Comprobar en el TPV que la ficha sale en el buscador y que la venta se cobra con ella
    (CUSTOMER-F17).
@@ -100,8 +100,8 @@ Clientes: vive en **Ventas → Vender**, con el botón «Asignar cliente».
 ### Clientes
 Aquí está el fichero de tus clientes. Arriba ves cuatro cifras: cuántos hay, cuántos están activos, cuántos son VIP
 y cuánto han gastado. Debajo, la lista: búscalos por nombre, teléfono, email, NIF o empresa, fíltralos y ordénalos.
-Con **Añadir** das de alta una ficha, con **Importar CSV** traes los clientes que ya tenías y con **Exportar CSV**
-te los llevas a una hoja de cálculo. Toca una fila para abrir su ficha: sus datos, sus notas, su permiso de
+Con **Añadir** das de alta una ficha, con **Importar** traes los clientes que ya tenías de un CSV o un Excel y con
+**Descargar** te los llevas en Excel, PDF o CSV. Toca una fila para abrir su ficha: sus datos, sus notas, su permiso de
 publicidad, sus alergias y sus compras.
 
 #### Detalle
@@ -111,8 +111,8 @@ o teléfono…» (busca también email, NIF y empresa); filtros por etapa, orige
 («Desde / Hasta», en la moneda del negocio); orden por cualquier columna menos «Email» y «Teléfono»; 50 por página.
 Quien no ve el contacto de los clientes tiene la tabla sin «Email» ni «Teléfono» y el buscador «Buscar nombre o
 NIF…» (busca también la empresa), que no mira el email ni el teléfono. En la barra, **Añadir** e
-**Importar CSV** a quien puede gestionar fichas, y **Exportar CSV** a quien puede exportar. Tocar
-una fila abre la ficha.
+**Importar** (un CSV o un Excel) a quien puede gestionar fichas, y **Descargar** (Excel, PDF o CSV) a quien ve la lista.
+Tocar una fila abre la ficha.
 
 #### Ficha de cliente
 El nombre y los botones que permite el perfil: **Editar**, **Eliminar**, **Fusionar con…** y
@@ -183,8 +183,8 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | CUSTOMER-F05 | Añadir una nota a la ficha | hecho | común |
 | CUSTOMER-F06 | Poner grupos y etiquetas a una ficha | hecho | común |
 | CUSTOMER-F07 | Eliminar una ficha | hecho | común |
-| CUSTOMER-F08 | Importar fichas desde un CSV | hecho | común |
-| CUSTOMER-F09 | Exportar las fichas a CSV | hecho | común |
+| CUSTOMER-F08 | Importar fichas desde un CSV o un Excel | hecho | común |
+| CUSTOMER-F09 | Descargar las fichas en CSV para volver a importarlas | hecho | común |
 | CUSTOMER-F10 | Reconocer a una persona por su número de teléfono | hecho | común |
 | CUSTOMER-F11 | Guardar el teléfono en formato internacional (E.164) | hecho | común |
 | CUSTOMER-F12 | Evitar fichas duplicadas de la misma persona | hecho | común |
@@ -351,7 +351,7 @@ Si falla: un grupo o una etiqueta que otra persona acaba de eliminar: «Ese grup
 «Esa etiqueta ya no existe.», y no se guarda nada; lo que se borró sale de tu selección (lo demás que
 marcaste se queda, aunque la búsqueda lo esconda) y el siguiente **Guardar grupos** o **Guardar
 etiquetas** funciona. Sin grupos o etiquetas: «No hay grupos.» / «No hay etiquetas.».
-Implicados: ninguno
+Implicados: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Eliminar una ficha
 Estado: hecho
@@ -374,12 +374,13 @@ una ficha ya eliminada, unida a otra o con los datos borrados NO falla: responde
 avisar.
 Implicados: SERVICE-F29, CUSTOMER-F33 (la ficha eliminada puede volver tal como era)
 
-### CUSTOMER-F08 Importar fichas desde un CSV
+### CUSTOMER-F08 Importar fichas desde un CSV o un Excel
 Estado: hecho
 Actor: todos los que gestionan fichas
 Pantalla: Clientes
 Pasos:
-1. Pulsa **Importar CSV** y elige el fichero.
+1. Pulsa **Importar** en la barra de la tabla (el icono de subir; en el teléfono, en su menú «⋮») y elige el fichero:
+   un CSV o un Excel (se lee su primera hoja).
 2. La primera fila del fichero nombra las columnas, en español o con los nombres de la exportación: «Nombre»,
    «Email» o «correo», «Teléfono» o «tel», «NIF» o «CIF», «Empresa», «Dirección», «Ciudad», «CP» o «Código
    postal», «País», «Etapa» y «Notas». Un fichero exportado de Clientes se puede volver a importar tal cual.
@@ -400,23 +401,25 @@ consentimiento (aunque el fichero traiga una columna de consentimiento), y un av
 por cada una, así WhatsApp une sus conversaciones como en el alta a mano. Una fila sin etapa entra
 como «Activo» (es un cliente que ya se tenía); la etapa `customer` también se lee como «Activo». Una fila
 sin origen entra como «Importación».
-Si falla: una fila mala se omite con su motivo y las demás se crean. Una fila con el mismo nombre,
+Si falla: un fichero que no se puede leer (un Excel dañado) dice que no se ha podido leer y no importa nada. Una fila
+mala se omite con su motivo y las demás se crean. Una fila con el mismo nombre,
 teléfono y email que una ficha que ya está (porque ya se importó o porque el fichero la repite) se
 omite con «Ya hay una ficha con este nombre, teléfono y email: no se vuelve a crear.»; así, volver a
 importar el mismo fichero tras un corte a mitad solo crea lo que faltaba. Basta que cambie uno de los
 tres para que se cree (una madre y su hija pueden compartir teléfono).
 Implicados: WHATSAPP_INBOX-F04
 
-### CUSTOMER-F09 Exportar las fichas a CSV
+### CUSTOMER-F09 Descargar las fichas en CSV para volver a importarlas
 Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Clientes
 Pasos:
-1. Con la búsqueda y los filtros que se quieran, pulsa **Exportar CSV**.
+1. Con la búsqueda y los filtros que se quieran, pulsa **Descargar** en la barra de la tabla y elige **CSV** (Excel y
+   PDF son los de toda lista).
 2. El navegador descarga el fichero «customers.csv» con TODAS las fichas que cumplen la búsqueda, no solo la
    página que se ve.
 3. Pedido al asistente («Sácame todos los clientes en un CSV»), bajo su respuesta sale «Descargar customers.csv», el
-   mismo fichero que da el botón; el asistente no pega las fichas en el chat.
+   mismo fichero que da **Descargar**; el asistente no pega las fichas en el chat.
 Entra: la búsqueda y los filtros de la tabla.
 Sale: un fichero con las columnas `name`, `email`, `phone`, `tax_id`, `company_name`, `address`,
 `city`, `postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `is_active`,
@@ -425,8 +428,8 @@ ninguno en yenes), `last_purchase_at`, `created_at`,
 `groups` y `tags`. Un valor que empieza por `=`, `+`, `-` o `@` (un teléfono, por ejemplo) sale con
 un apóstrofo delante para que la hoja de cálculo no lo lea como una fórmula; la importación lo quita. A quien no
 ve el contacto de los clientes (BASE-F119) le sale sin las columnas `email` ni `phone`.
-Si falla: sin permiso de exportar, el servidor lo rechaza aunque se llame por la API. Sin fichas,
-sale un fichero solo con las cabeceras.
+Si falla: sin permiso de exportar, el servidor lo rechaza aunque se llame por la API, y el CSV de **Descargar** es el de
+toda lista, con las columnas de la tabla. Sin fichas, sale un fichero solo con las cabeceras.
 Implicados: BASE-F112 (dentro de la app y desde el asistente)
 
 ### CUSTOMER-F10 Reconocer a una persona por su número de teléfono
@@ -926,7 +929,7 @@ fecha de la prueba.», cada uno debajo de su campo: se quita en cuanto se corrig
 siguiente intento también se rechaza; lo que no es de un campo sale en el bloque y se queda hasta el siguiente
 intento. «Este cliente ya no está disponible.» si la ficha ya no está. Quien no gestiona
 fichas ve el bloque sin botones.
-Implicados: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41
+Implicados: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
 ### CUSTOMER-F33 Recuperar una ficha eliminada
 Estado: hecho

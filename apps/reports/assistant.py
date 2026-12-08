@@ -68,8 +68,8 @@ class _Shape:
 
 def tools(ctx: OperationContext, report=None) -> list[dict[str, Any]]:
     """The notebook's tools for ``ctx``'s person, as the page offers them in the assistant's turn; ``run_block`` only
-    when they may use some source."""
-    offered = sources.available(ctx)
+    when they may use some source: Reports' own, and the lists the notebook was opened with."""
+    offered = sources.offered(ctx, report.sources if report is not None else [])
     cannot = {"name": "cannot_answer", "description": CANNOT_ANSWER, "parameters": CANNOT_ANSWER_PARAMETERS}
     if not offered:
         return [cannot]

@@ -1175,6 +1175,7 @@
     "approvals": {
       "search": "Search person or action…",
       "empty": "There is no action of this kind in this business yet.",
+      "noMatches": "No action matches your search or filters.",
       "error": "Could not load the record of approvals.",
       "used": "Done",
       "unused": "Not done",
@@ -1651,6 +1652,12 @@
           "whatsapp_inbox": {
             "channel": {
               "disconnect": "Disconnect the number"
+            }
+          },
+          "website": {
+            "site": {
+              "publish": "Publish the website",
+              "unpublish": "Take the website offline"
             }
           },
           "redsys": {

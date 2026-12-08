@@ -2,7 +2,7 @@
 // the business day, both ends included; the server filters by business day (`date_from`, `date_to`).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { deviceDay, PERIODS, periodBounds, REPORT_PERIODS } from './period';
+import { deviceDay, PERIODS, periodBounds } from './period';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -37,11 +37,5 @@ describe('deviceDay', () => {
     expect(deviceDay()).toBe('2026-10-14');
     vi.setSystemTime(new Date(2026, 0, 2, 0, 5));
     expect(deviceDay()).toBe('2026-01-02');
-  });
-});
-
-describe('REPORT_PERIODS', () => {
-  it('names each period of Sales as a report names the same days', () => {
-    expect(REPORT_PERIODS).toEqual({ today: 'today', week: 'last_7_days', month: 'last_30_days', all: '' });
   });
 });

@@ -117,7 +117,8 @@ propietario y el administrador ven las de todos.
 Menú **Facturación → Facturas**. Tabla paginada de 50 en 50 con «Número», «Cliente», «Total», «Estado», «Fecha» y
 «Tipo»; cada columna se ordena. En una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se van el tipo,
 la fecha y el cliente, y por último el estado y el total; en el teléfono queda el número). Una emitida que no se ha cobrado y cuyo vencimiento ya pasó dice «Vencida» en lugar de «Emitida».
-«Descargar en Excel», para quien ve las facturas de todos, guarda la lista tal como está filtrada (INVOICE-F24).
+**Descargar**, en la barra de la tabla, guarda la lista tal como está filtrada en Excel, PDF o CSV; para quien ve las
+facturas de todos, el Excel es el de la gestoría (INVOICE-F24).
 Buscador «Buscar facturas…» (número, nombre o NIF del cliente) y filtros de «Estado»
 («Emitida», que son las no cobradas, vencidas o no; «Vencida», «Pagada» y «Cancelada»),
 «Tipo», «Serie», «Origen», «Fecha» (entre dos días) y «Total» (entre dos importes, en la moneda del negocio). Sin ordenar, lo
@@ -662,7 +663,7 @@ documento que no es un tique, «Solo un tique (factura simplificada) se puede su
 completa.». Si el tique ya tiene su F3, responde con ella sin emitir otra ni gastar número. Un empleado solo
 encuentra sus tiques (los de sus ventas): el de otro no le sale en **Facturas** y la API o el asistente dicen
 «Factura no encontrada.»; lo pasa el responsable o el propio cliente con el código de su tique.
-Implicados: ninguno
+Implicados: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
 
 ### INVOICE-F06 Una venta cobrada que no se ha podido facturar
 Estado: hecho
@@ -829,7 +830,7 @@ Si falla: si la emisión se rechaza o falla, no se guarda nada y el contador no 
 Dos cobros a la vez en la misma serie esperan uno al otro y reciben números seguidos; dos documentos de
 la misma serie no pueden llevar el mismo número («El número {número} ya existe en la serie {código}…»: pasa si una serie
 de otro año usa un formato sin el año).
-Implicados: ninguno
+Implicados: INVOICE-F35
 
 ### INVOICE-F12 Crear una serie de numeración
 Estado: hecho
@@ -860,7 +861,7 @@ formato; un código que ya existe ese año, «Ya hay una serie con ese código e
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
-Implicados: ninguno
+Implicados: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Cambiar una serie
 Estado: hecho
@@ -882,7 +883,7 @@ rechaza) en el alta manual; las ventas siguen numerando en TICKET, FACT y RECT.
 Si falla: con la serie ya usada, prefijo, formato y siguiente número están bloqueados y lo dice «Esta
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
 cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.».
-Implicados: ninguno
+Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada
 Estado: hecho
@@ -908,7 +909,7 @@ Entra: las series del negocio.
 Sale: nada; solo se lee (ni el Inicio ni la pregunta crean ninguna serie).
 Si falla: nada que fallar; un negocio recién creado tiene el paso pendiente (recomendado) y, preguntado, el
 asistente dice que aún no hay series y que se crearán solas con la primera venta.
-Implicados: ninguno
+Implicados: INVOICE-F23
 
 ### INVOICE-F15 Comprobar que la numeración no tiene huecos
 Estado: hecho
@@ -1147,7 +1148,7 @@ Pantalla: Facturas
 Pasos:
 1. En **Facturación → Facturas**, filtra la lista por lo que quieras: normalmente la fecha, entre el primer y el último
    día del mes o del trimestre; también vale por estado, tipo, serie, origen, total o una búsqueda.
-2. Pulsa «Descargar en Excel».
+2. Pulsa **Descargar** en la barra de la tabla y elige **Excel** (PDF y CSV son los de toda lista).
 3. Se descarga un fichero de Excel, por ejemplo «facturas-2026-10.xlsx», con las facturas que la lista deja (todas,
    no solo las de la página), de la más antigua a la más nueva. Una fila por factura y tipo de impuesto: «Número»,
    «Fecha», «Cliente», «NIF», «Base imponible», «Tipo %», «Cuota» y «Total». Una factura con tres tipos tiene tres
@@ -1160,10 +1161,11 @@ Pasos:
 5. Lo mismo se puede pedir al asistente («descárgame en Excel las facturas de octubre para la gestoría»): el fichero
    queda bajo su respuesta, con «Descargar» y su nombre.
 Entra: las facturas que la persona ve y que la lista filtra.
-Sale: el fichero; nada cambia. Sin ninguna factura, el botón está apagado.
-Si falla: un empleado no tiene el botón y la API le responde que no tiene permiso; si el negocio está ocupado u otro
-fallo lo impide, un aviso dice que no se han podido descargar las facturas y por qué, y se puede volver a pulsar.
-Implicados: INVOICE-F16, INVOICE-F45, BASE-F112
+Sale: el fichero; nada cambia. Sin ninguna factura, sale el fichero solo con las cabeceras.
+Si falla: a quien no ve las facturas de todos, el Excel de **Descargar** es el de toda lista, con las columnas de la
+tabla, y la API de este fichero le responde que no tiene permiso; si el negocio está ocupado u otro fallo
+lo impide, un aviso lo dice y se puede volver a pulsar.
+Implicados: INVOICE-F16, INVOICE-F45, BASE-F112, BASE-F138
 
 ### INVOICE-F25 Descargar en PDF una factura
 Estado: hecho

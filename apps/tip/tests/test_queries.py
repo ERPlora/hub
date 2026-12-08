@@ -53,6 +53,17 @@ def test_the_payment_method_is_named_in_the_readers_language_as_sales_names_it(t
     assert rows[2].method_name == sale.payment_method_name
 
 
+def test_sorted_by_the_column_asked_both_ways_nobody_s_last(three):
+    assert listed(sort="created_at", dir="asc") == [100, 200, 300]
+    assert listed(sort="amount", dir="desc") == [300, 200, 100]
+    assert listed(sort="member_name", dir="asc") == [200, 100, 300]
+    assert listed(sort="member_name", dir="desc") == [100, 200, 300]
+    run("tip.tip.void", {"id": str(three["tips"][0].id), "reason": "wrong sale"})
+    assert listed(sort="status", dir="asc") == [200, 300, 100]
+    with pytest.raises(pydantic.ValidationError):
+        TipListIn.model_validate({"sort": "method_name"})
+
+
 def test_a_page_at_a_time_up_to_100():
     assert run("tip.tip.list", {"limit": 2, "offset": 1}).limit == 2
     with pytest.raises(pydantic.ValidationError):

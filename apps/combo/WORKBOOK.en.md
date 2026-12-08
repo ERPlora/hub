@@ -6,7 +6,7 @@ price. Each menu has its courses (Starter, Main, Drink…) and each course, the 
 supplement if one costs more. The till charges it with the right VAT and the kitchen gets each dish at its station.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:71cb76cb2789 -->
+<!-- from WORKBOOK.md sha256:196845ed7974 -->
 
 Menus and combos keeps the composite items that are sold at a **closed price**: the menu of the day
 ("starter + main + dessert + drink for €13.50"), the kids' menu or the "sandwich + drink" to take
@@ -27,8 +27,11 @@ This module keeps the menu and says what it costs and how it is billed; **Sales*
 and charges it, **Inventory** lowers the stock of each dish and **Kitchen** receives each dish at its
 station. It is not a discount nor a variant, nor the extras of a dish (that is Modifiers).
 
+A menu can also be **published online**: it shows on the business's menus page, which anyone opens from their phone
+without signing in and which shows the menu as it is at that moment, without needing a website.
+
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:8afbe8438d9d -->
+<!-- from WORKBOOK.md sha256:fb79f581b881 -->
 
 What the market does is adopted:
 
@@ -50,6 +53,10 @@ What the market does is adopted:
   individual selling price: [VATVAL03800](https://www.gov.uk/hmrc-internal-manuals/vat-valuation/vatval03800)).
 - Confirm before deleting (Square, Odoo, Shopify): a menu, a course or a choice is removed after a
   question.
+- The menu on the customer's phone, without ordering from it: [Odoo — "QR menu" mode](https://www.odoo.com/documentation/18.0/applications/sales/point_of_sale/self_order.html)
+  shows the menu to whoever scans the code, and [Square — QR code menu](https://squareup.com/us/en/point-of-sale/restaurants/features/qr-code-menu)
+  shows dishes, prices and photos, and what is changed in the dashboard shows without reprinting the code. A menus
+  address of its own is adopted, which the business switches on menu by menu and which reads the menus when it opens.
 
 ## Before you start
 <!-- from WORKBOOK.md sha256:3e9a187ba246 -->
@@ -77,12 +84,13 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Menus
-<!-- from WORKBOOK.md sha256:35f7243cd415 -->
+<!-- from WORKBOOK.md sha256:605d0b56768e -->
 Here are your menus, with their photo, their closed price, whether they are eaten in or sold to take away and whether
 they are on sale. With **+** you create one; on its row, "Edit details" changes it and "Withdraw" takes it off sale
 with its courses. Tap a menu to open its builder: there you add its courses, in each course the choices with their
 supplement, and you mark what is sold out today. At the top of the builder, a notice says whether the menu is already
-on the till or what it lacks.
+on the till or what it lacks, and with "Publish online" the menu shows on the business's menus page, which the
+customer opens from their phone without signing in.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:c18efef8d5b3 -->
@@ -103,12 +111,16 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:0bed6d0db840 -->
+<!-- from WORKBOOK.md sha256:e7f41035438e -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
 billed as goods: its price will be split across the components you add, one line each.". Below, if
 the menu is not on the till yet, another notice, "Not on the till yet", says why, one reason per line.
+
+Under the notices, the "Publish online" switch (COMBO-F16), saved when it is tapped: on, it says below the address of
+the menus page, which opens in another tab, and, if the menu is not on the till, "Not shown on the page while the till
+does not offer it.". Without the right to manage it is seen, but cannot be moved.
 
 Then, the "Courses" section, the steps of the menu (starter, main, dessert, drink) in the order they are
 asked for, with a card per course, in order: name, its rule ("Compulsory ·
@@ -127,8 +139,15 @@ At the end, the "Add a course" form (Course name, "Minimum picks", "Maximum pick
 same option may be picked more than once" and "Save"), which becomes "Course · {name}" when editing
 one.
 
+#### Menus page (the customer, without a session)
+<!-- from WORKBOOK.md sha256:d07398d3805e -->
+The one the customer sees on their phone, without signing in, at `/p/<business>/menu` of the business's address
+(`https://bar-pepe.erplora.com/p/bar-pepe/menu`): the business's logo and name with "Our menus" and, below, each
+published menu the till offers now, with its photo, its name, its closed price and its courses with what can be picked
+today (COMBO-F17). It has no side menu nor app bar: only the menus.
+
 ## States of each screen
-<!-- from WORKBOOK.md sha256:dae524a4ba43 -->
+<!-- from WORKBOOK.md sha256:572bdb5a50b9 -->
 
 | State | What the person sees |
 |---|---|
@@ -139,6 +158,7 @@ one.
 | No longer exists | If the menu is withdrawn while its builder is open (here or on another device), the builder empties and says "This menu no longer exists" ("It has been withdrawn, perhaps from another device."); the top bar's back arrow goes back to Menus. |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
+| Menus page | Loading: "Loading the menus…". With no menu published: "This page does not exist", as an address the business does not have. With menus published but none on sale now: "No menu is on sale right now.". If they cannot be read: "The menus could not be loaded.", with the reason and "Retry". |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:1527674e7bce -->
@@ -148,7 +168,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05); a price rewritten by itself in the business's currency is no change.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:fdb609818538 -->
+<!-- from WORKBOOK.md sha256:2633ba6ded67 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -167,6 +187,8 @@ With the window as it opened, Back closes it without asking (BASE-F05); a price 
 | COMBO-F13 | When a product leaves the catalogue | done |
 | COMBO-F14 | The menu's photo | done |
 | COMBO-F15 | Recover the menus, their courses and their choices from a separate copy | done |
+| COMBO-F16 | Publish a menu online | done |
+| COMBO-F17 | See the published menus from a phone, without a session | done |
 
 ### COMBO-F01 Look up and search the menus
 <!-- from WORKBOOK.md sha256:539f57014097 -->
@@ -544,7 +566,7 @@ saved. Try again.". A menu without a photo, or whose photo does not load, shows 
 Involved: COMBO-F03, COMBO-F04, COMBO-F07, INVENTORY-F30, INVENTORY-F31, INVENTORY-F32
 
 ### COMBO-F15 Recover the menus, their courses and their choices from a separate copy
-<!-- from WORKBOOK.md sha256:d200aa799299 -->
+<!-- from WORKBOOK.md sha256:ed98d945f757 -->
 Status: done
 Actor: ERPlora's staff who run the platform, when a business asks for it (BASE-F114)
 Screen: none of Menus: in the Hubs admin, Separate copies › "Recover into the business…", with **Menus, Menu courses,
@@ -557,7 +579,8 @@ Steps:
    COMBO-F04) comes back as a new one, created as the Menus screen creates it (COMBO-F02): with its name, its kitchen
    name, its closed price, how it is sold (eaten in or to take away), its tax category, its order and on sale or not,
    as it was, and with the library image it had (COMBO-F14). Its own photo does not come back: it was deleted when the
-   menu was withdrawn, and the copy is of the database, not of the files.
+   menu was withdrawn, and the copy is of the database, not of the files. It comes back not published online, as a new
+   menu is born (COMBO-F16): showing it to customers again is the business's decision.
 3. Then, each course the copy has and its menu no longer does (the menu has just come back, or the business removed
    the course, COMBO-F05) is added to its menu again as the builder adds it: with its name, its minimum and maximum
    picks and whether the same choice may be picked again, at the end of the menu and in the order it had in the copy.
@@ -592,7 +615,56 @@ switched off or no longer sold by units (`combo.product_inactive`, `combo.produc
 (`combo.too_many_options`). The product a recovery made is recognised by its SKU, whether this recovery made it or an
 earlier one: asked again from an earlier copy, it offers it again in its courses the choices the business removed from
 it since, like everything it no longer has.
-Involved: BASE-F114, INVENTORY-F01, INVENTORY-F34, COMBO-F02, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F12, COMBO-F13, COMBO-F14
+Involved: BASE-F114, INVENTORY-F01, INVENTORY-F34, COMBO-F02, COMBO-F04, COMBO-F05, COMBO-F06, COMBO-F12, COMBO-F13, COMBO-F14, COMBO-F16
+
+### COMBO-F16 Publish a menu online
+<!-- from WORKBOOK.md sha256:0b71d6bedc60 -->
+Status: done
+Actor: owner, administrator, manager, assistant
+Screen: Menu builder
+Steps:
+1. Open the menu (tap its row in Menus).
+2. Turn on "Publish online". It is saved at once, without pressing "Save".
+3. Under the switch shows the address of the business's menus page; tap it to see in another tab what the customer
+   sees. It is the same for every menu: each published menu shows on it.
+4. To stop showing it, turn the switch off: it stops showing on the page as soon as the page is opened again. With no
+   menu published, the address answers as a page that does not exist.
+5. Through the assistant, "publish the menu of the day online" or "take the kids' menu off the internet" comes in a
+   one-tap card, like the switch: "Publish" or "Unpublish" in Menus and combos, with the menu, and it is confirmed with
+   "Run", without typing anything.
+In: the menu (by id or by name); publishing it and taking it off the page are two actions.
+Out: the menu changed (announces: menu changed). A new menu is born unpublished.
+If it fails: the switch goes back to how it was and the reason shows below ("That menu does not exist in this
+business." if someone else withdrew it). A published menu the till does not offer (it is not on sale, or the "Not on
+the till yet" notice says what it lacks) does not show on the page either, and under the switch it reads "Not shown on
+the page while the till does not offer it.". Without the right to manage, the switch is seen but cannot be moved, and
+the assistant does not offer it. Through the assistant, a name that fits several menus or none draws no card.
+Involved: COMBO-F03, COMBO-F04, COMBO-F17
+
+### COMBO-F17 See the published menus from a phone, without a session
+<!-- from WORKBOOK.md sha256:13187848cf94 -->
+Status: done
+Actor: customer (without a session)
+Screen: Menus page (`/p/<business>/menu`, on the business's address)
+Steps:
+1. The customer opens the business's menus address from a link, without signing in.
+2. At the top, the business's logo and name with "Our menus". Below, each published menu the till offers now, in the
+   order of the list of menus: its photo, its name and its closed price in the business's currency ("€13.90"); and
+   each course ("Starters", "Mains"…) with what can be picked today, each choice with its supplement with its sign if
+   it has one ("+€2.00") and its allergens ("Allergens: Gluten, Milk").
+3. The page reads the menus when it opens: a dish that sells out, a price that changes or a menu taken off sale shows
+   when it is opened again, without publishing anything again.
+4. The page's texts come in the customer's language (Spanish or English); the names of the menus, the courses and the
+   products, as the business wrote them.
+In: the published menus, as the till offers them (COMBO-F07): on sale, that can be completed and with their choices
+available; the business's name and logo.
+Out: nothing; it only reads.
+If it fails: with no menu published, or with Menus and combos off, the address answers as a page that does not exist
+("This page does not exist"). With menus published but none on sale now: "No menu is on sale right now.". If the
+menus cannot be read: "The menus could not be loaded.", with the reason and "Retry". What belongs to the team never
+shows: the kitchen name, the VAT category, how it is billed, the choices sold out or no longer sold, and the menus not
+published. Another business's address shows nothing of this one.
+Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f76a259809f -->
@@ -631,12 +703,12 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:a8cd4948eaef -->
+<!-- from WORKBOOK.md sha256:44336d97f159 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The menus, with search, filters and order, in pages of up to 100 (live) | view | F01 | `combo.combo.list` |
-| A menu with its courses and its choices, whether it is on the till and why not (live) | view | F05, F06, F12, F13 | `combo.combo.get` |
+| A menu with its courses and its choices, whether it is on the till and why not, and the address of the menus page (live) | view | F05, F06, F12, F13, F16 | `combo.combo.get` |
 | A choice of a menu, by its id: only to name the dish on the assistant's card (SALE-F20, BASE-F97) | view | F06 | `combo.option.get` |
 | A course of a menu with its choices, by its id or by its name within the menu: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
 | What a new choice names, before the assistant's card that adds it: the course, with its menu, and the Inventory product; if one does not exist or fits several, no card comes up (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.check` |
@@ -644,15 +716,18 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | The till's menu catalogue: the ones that can be sold, with their courses and their available choices (live) | view | F07 | `combo.combo.for_sale` |
 | The line of a menu with what was chosen: amount, components and tax split | view | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Up to five images of the library for a menu's photo, by its name; it sets none | view | F14 | `combo.combo.suggest_image` |
+| The menus page: the business's name and logo and the published menus the till offers, with their courses and their available choices; with no menu published, 404 as a page that does not exist. It is no tool of the assistant and has no route in the API: the page asks for it, through the public door | anyone, without a session | F17 | `combo.public.menu` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f4fdd6c04206 -->
+<!-- from WORKBOOK.md sha256:c9a5af588987 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Creates a menu | manage | F02 | `combo.combo.create` |
 | Changes a menu (only what is sent) | manage | F03 | `combo.combo.update` |
 | Puts a menu on sale or takes it off the till, changing nothing else | manage | F03 | `combo.combo.set_active` |
+| Publishes a menu on the menus page, changing nothing else | manage | F16 | `combo.combo.publish` |
+| Takes a menu off the menus page, changing nothing else | manage | F16 | `combo.combo.unpublish` |
 | Withdraws a menu with its courses and choices | manage | F04 | `combo.combo.delete` |
 | Adds a course (at the end) | manage | F05 | `combo.group.create` |
 | Changes a course (only what is sent) | manage | F05 | `combo.group.update` |
@@ -668,12 +743,12 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Uploads a menu's own photo | manage | F14 | `combo.combo.upload_image` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:b4eedcf4aac5 -->
+<!-- from WORKBOOK.md sha256:00d1e17973cc -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | New menu | Creating a menu (or recovering it from a separate copy) | `id`, `name` | `combo.combo.created` |
-| Menu changed | Saving with some change | `id`, `name` | `combo.combo.updated` |
+| Menu changed | Saving with some change, also publishing it or unpublishing it | `id`, `name` | `combo.combo.updated` |
 | Menu withdrawn | Withdrawing | `id`, `name` | `combo.combo.deleted` |
 | Course new, changed or withdrawn | Creating (or recovering it from a separate copy), saving with changes or withdrawing a course | `id`, `combo_id` | `combo.group.created`, `.updated`, `.deleted` |
 | Courses reordered | Changing the order | `combo_id` | `combo.group.reordered` |
@@ -752,9 +827,10 @@ whoever sells, and if Menus is not active the till offers no menus.
   (KITCHEN-F06, KITCHEN-F08). Tested end to end with the worker's real handing out of notices.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:e40a868aed5b -->
+<!-- from WORKBOOK.md sha256:e436c22c3f5e -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
 | See the menus, the till's catalogue and calculate a menu line | yes | yes | yes | yes | `combo.view` |
-| Create, change, order and withdraw menus, courses and choices, and a menu's photo | yes | yes | yes | no | `combo.manage` |
+| Create, change, order and withdraw menus, courses and choices, a menu's photo and publish it online | yes | yes | yes | no | `combo.manage` |
+| Open the menus page: anyone who opens it holds it, without a session, and nothing else | yes | yes | yes | no | `combo.public` |
