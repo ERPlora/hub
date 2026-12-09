@@ -65,7 +65,7 @@ def test_the_menu_is_the_dashboard_the_expenses_and_the_suppliers():
         ("dashboard", "Dashboard", "ion:file-tray-outline", "/expense/dashboard", "expense.view"),
         ("expenses", "Expenses", "ion:receipt-outline", "/expense/expenses", "expense.view"),
         ("suppliers", "Suppliers", "ion:people-outline", "/expense/suppliers", "expense.view"),
-        ("bank", "Bank", "ion:card-outline", "/expense/bank", "expense.view_bank"),
+        ("bank", "Statements", "ion:card-outline", "/expense/bank", "expense.view_bank"),
     ]
 
 

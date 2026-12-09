@@ -28,6 +28,7 @@ def _changed(ctx: OperationContext, charge: BankCharge) -> dict:
 @operation(
     "expense.charge.mark_not_needed",
     kind="command",
+    repeatable=True,  # Only its database.
     permission=MANAGE_BANK,
     input=ChargeRefIn,
     output=ChargeOut,
@@ -43,6 +44,7 @@ def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
 @operation(
     "expense.charge.mark_needed",
     kind="command",
+    repeatable=True,  # Only its database.
     permission=MANAGE_BANK,
     input=ChargeRefIn,
     output=ChargeOut,
@@ -58,6 +60,7 @@ def mark_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
 @operation(
     "expense.charge.unmatch",
     kind="command",
+    repeatable=True,  # Only its database.
     permission=MANAGE_BANK,
     input=ChargeRefIn,
     output=ChargeOut,
@@ -75,6 +78,7 @@ def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
 @operation(
     "expense.charge.upload_invoice",
     kind="command",
+    repeatable=True,  # Only its database and a file kept by its fingerprint.
     permission=MANAGE_BANK,
     input=ChargeUploadIn,
     output=ChargeUploadOut,

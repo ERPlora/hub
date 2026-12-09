@@ -1,5 +1,5 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:310713b543e5 -->
+<!-- from WORKBOOK.md sha256:2b332e4cb1e5 -->
 
 Expenses keeps what the business **receives** from its suppliers: the **invoices** (electricity, goods,
 the accountant) and the **receipts** (fuel, the hardware shop). Drop the PDF or take a photo; the
@@ -15,7 +15,7 @@ for past periods, and always by each document's issue date.
 - The same document twice, or the same invoice in another photo, shows as a **warning**, never as a
   block: the person decides.
 - Documents are kept as they are and are also seen in **Files**, in the "Expenses" folder.
-- In **Bank** you upload the statement you download from your bank and see which **charges** have no
+- In **Statements** you upload the statement you download from your bank and see which **charges** have no
   invoice: each charge is matched with an uploaded expense of the same amount and a nearby date, and what
   does not match is justified by uploading its invoice or marking that it needs none.
 
@@ -25,7 +25,7 @@ Who uses it:
   unconfirmed expenses, change suppliers and see the balance.
 - The **accountant** sees the expenses, the suppliers and the balance, without changing anything.
 - The **employee** does not see it.
-- Only the **owner** and the **administrator** see **Bank**: a statement carries more than the expenses
+- Only the **owner** and the **administrator** see **Statements**: a statement carries more than the expenses
   (payroll, transfers to people), so neither the manager nor the accountant get it.
 
 ## Reference adopted
@@ -60,10 +60,10 @@ needed"), and "Not this one" undoes a wrong match.
 - Documents count in the **plan's space**, like those of Files, with a limit of 25 MB per file.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:a9d1f3442ae6 -->
+<!-- from WORKBOOK.md sha256:b1ab548c7ee3 -->
 
 Expenses opens from **"My apps"** on its **Dashboard**. Its screens are the tabs at the bottom, as in the
-other apps: Dashboard, Expenses, Suppliers and Bank; the review of an expense opens from the list. The Dashboard is
+other apps: Dashboard, Expenses, Suppliers and Statements; the review of an expense opens from the list. The Dashboard is
 the app's report, with the balance in it.
 
 ### Dashboard
@@ -119,8 +119,8 @@ answer or the messages ran out) and opening the document.
 The list of suppliers (name, tax ID and how many expenses they have, each column sorting it) and their card, where the name and
 the tax ID are changed. A supplier is born when its first expense is confirmed.
 
-### Bank
-<!-- from WORKBOOK.md sha256:518e203eb5a2 -->
+### Statements
+<!-- from WORKBOOK.md sha256:7277213f0314 -->
 Two lists chosen at the top, "Charges" and "Statements", with an icon button to **upload a statement**
 (Excel, CSV, PDF or photo); on the computer, the statement can also be dragged and dropped anywhere on the screen.
 
@@ -146,15 +146,15 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:99a821232ee1 -->
+<!-- from WORKBOOK.md sha256:1e20f44914b7 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" in the list and the suppliers; on the Dashboard, each figure, the chart and each list are painted in grey until they arrive, and on changing the period the previous one's figures never show; in the review, the document and the form are painted as they arrive. |
 | Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. In the review, the document is in view and the data show in grey until it ends; then the form fills in by itself. |
 | Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". On the Dashboard, the figures of a period with nothing show zeros; without confirmed expenses, the categories and the suppliers say "No confirmed expenses in this period"; without due dates, "No upcoming due dates", and with nothing to review, "Nothing left to review". |
-| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, "The balance could not be loaded" with the reason and "Retry"; the figure or the block that could not be loaded says so with "Retry", without covering the others. In Bank, "The charges could not be loaded" or "The statements could not be loaded", with the reason and "Retry". |
-| Bank empty | Without statements, "You have not uploaded any statement yet", with upload; with statements and no charge without invoice, "No invoice is missing"; with a search or a filter, "No results". |
+| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, "The balance could not be loaded" with the reason and "Retry"; the figure or the block that could not be loaded says so with "Retry", without covering the others. In Statements, "The charges could not be loaded" or "The statements could not be loaded", with the reason and "Retry". |
+| Statements empty | Without statements, "You have not uploaded any statement yet", with upload; with statements and no charge without invoice, "No invoice is missing"; with a search or a filter, "No results". |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
 | No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
 | App inactive | "This app is not active in this business". |
@@ -505,13 +505,13 @@ fill in the expense by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Upload the bank statement in Excel or CSV
-<!-- from WORKBOOK.md sha256:54bea0bf982a -->
+<!-- from WORKBOOK.md sha256:914bf08bae3b -->
 Status: done
 Actor: owner, administrator
-Screen: Bank
+Screen: Statements
 Steps:
 1. Download the account's statement from the bank in Excel (`.xlsx`) or CSV.
-2. In **Bank**, drop it on the screen or press the upload button and choose it. The file is read on the
+2. In **Statements**, drop it on the screen or press the upload button and choose it. The file is read on the
    device, without sending it whole or spending assistant messages.
 3. "Import statement" shows the columns recognised (Date, Description and Amount, or Charge if the bank
    splits charges and credits) and how many charges come out and of which dates. Change a column if it is
@@ -531,12 +531,12 @@ is not kept.
 Involved: EXPENSE-F19, EXPENSE-F20
 
 ### EXPENSE-F19 See the bank charges and the ones without invoice
-<!-- from WORKBOOK.md sha256:8dde42364e2d -->
+<!-- from WORKBOOK.md sha256:e6e685700727 -->
 Status: done
 Actor: owner, administrator
-Screen: Bank
+Screen: Statements
 Steps:
-1. Open **Bank**: the list of the charges without invoice, newest first.
+1. Open **Statements**: the list of the charges without invoice, newest first.
 2. Change the status to see the ones with an invoice, the ones that need none or all; filter by statement
    or dates, or search by description.
 3. On a charge with an invoice, tap its invoice to open the expense.
@@ -547,10 +547,10 @@ If it fails: "The charges could not be loaded" with the reason and "Retry".
 Involved: EXPENSE-F18, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23
 
 ### EXPENSE-F20 Match the charges with the expenses
-<!-- from WORKBOOK.md sha256:3e8506e330b4 -->
+<!-- from WORKBOOK.md sha256:9d79a15e87ce -->
 Status: done
 Actor: the system
-Screen: none (it shows in Bank)
+Screen: none (it shows in Statements)
 Steps:
 1. When a statement is imported, and each time an expense is read, corrected, confirmed or discarded,
    each charge without invoice looks for an expense with the same amount and the issue date between 90
@@ -567,10 +567,10 @@ rejected with "Not this one" (EXPENSE-F23) never goes back to that charge.
 Involved: EXPENSE-F18, EXPENSE-F23
 
 ### EXPENSE-F21 Upload the invoice of a charge
-<!-- from WORKBOOK.md sha256:caeeee74ab2e -->
+<!-- from WORKBOOK.md sha256:4ac36afb64a6 -->
 Status: done
 Actor: owner, administrator
-Screen: Bank
+Screen: Statements
 Steps:
 1. On a charge without invoice, press the upload-the-invoice button and choose the PDF or the photo.
 2. The document enters Expenses as in EXPENSE-F01, "Reading", and the charge becomes "With invoice" with
@@ -584,10 +584,10 @@ another charge, "That invoice already goes with another charge" and it is not ti
 Involved: EXPENSE-F01, EXPENSE-F04
 
 ### EXPENSE-F22 Mark that a charge needs no invoice
-<!-- from WORKBOOK.md sha256:abc02d4de456 -->
+<!-- from WORKBOOK.md sha256:20cd347fa998 -->
 Status: done
 Actor: owner, administrator
-Screen: Bank
+Screen: Statements
 Steps:
 1. On a charge without invoice that carries none (a bank fee, a tax, a payroll, a transfer), press the
    no-invoice-needed button: it becomes "No invoice needed".
@@ -599,10 +599,10 @@ If it fails: a charge that no longer exists, "This charge no longer exists".
 Involved: EXPENSE-F19, EXPENSE-F20
 
 ### EXPENSE-F23 Let go of a wrongly matched expense
-<!-- from WORKBOOK.md sha256:602c7ebee5ef -->
+<!-- from WORKBOOK.md sha256:e4b7e57463c8 -->
 Status: done
 Actor: owner, administrator
-Screen: Bank
+Screen: Statements
 Steps:
 1. On a charge with an invoice whose expense is not its own, press the Not-this-one button.
 2. The charge lets go of that expense, which is never offered to it again, and looks for another
@@ -614,10 +614,10 @@ If it fails: a charge that no longer exists, "This charge no longer exists".
 Involved: EXPENSE-F20
 
 ### EXPENSE-F24 Delete a statement
-<!-- from WORKBOOK.md sha256:00b521781b2f -->
+<!-- from WORKBOOK.md sha256:2b96be9156df -->
 Status: done
 Actor: owner, administrator
-Screen: Bank
+Screen: Statements
 Steps:
 1. In **Statements**, press the delete button of a statement: "Delete this statement and its charges?"
    shows.
@@ -629,12 +629,12 @@ If it fails: a statement that no longer exists, "This statement no longer exists
 Involved: EXPENSE-F18
 
 ### EXPENSE-F25 Read a statement in PDF or a photo
-<!-- from WORKBOOK.md sha256:d4614c2170f3 -->
+<!-- from WORKBOOK.md sha256:5f8620b7a9eb -->
 Status: done
 Actor: owner, administrator; the system
-Screen: Bank
+Screen: Statements
 Steps:
-1. In **Bank**, drop the statement in PDF or a photo, or press the upload button and choose it: it shows in
+1. In **Statements**, drop the statement in PDF or a photo, or press the upload button and choose it: it shows in
    **Statements** "Reading".
 2. The Hub sends it to be read apart, as the document of an expense (EXPENSE-F03); the person can keep working.
 3. When it ends, the statement becomes "Read" with how many charges were read and of which dates, and a notice says so
