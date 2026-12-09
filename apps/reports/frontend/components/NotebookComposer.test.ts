@@ -55,7 +55,7 @@ describe('NotebookComposer', () => {
     expect(m.wrapper.emitted('ask')).toEqual([[SUGGESTIONS[0]]]);
   });
 
-  it('asks through the shared assistant with the written question', async () => {
+  it('asks the written question', async () => {
     const m = await setup();
     await ionValue(m.find('notebook-question').element, 'Sales by hour', 'ionInput');
     await m.wrapper.get('[data-testid="notebook-ask"]').trigger('click');
