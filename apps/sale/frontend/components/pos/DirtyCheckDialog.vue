@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «You have a check in progress» (SALE-F17 step 4): before another check comes on screen while this one
-// has lines. «Cancel» | «Delete it and open» (only for whoever may void the check) | «Park it and open»
+// has lines and no table. «Cancel» | «Delete it and open» (only for whoever may void the check) | «Park it and open»
 // (only where parking is allowed). The page parks or voids it and then opens the other; a refusal is
 // read here and the check stays on screen.
 import { IonButton } from '@ionic/vue';

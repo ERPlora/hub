@@ -817,7 +817,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:abb956f749c2 -->
+<!-- from WORKBOOK.md sha256:396a648b9399 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -829,14 +829,15 @@ Steps:
    confirm: "Parked as “…”" shows and the screen is left empty, of customer too.
 3. To resume it, open **Open checks** (ticket icon with the number of checks) and tap its row; its
    customer comes back with it.
-4. If there is another check in front, it asks "You have a check in progress": "Park it and open",
-   "Delete it and open" or "Cancel".
+4. If there is another check in front with lines and no table, it asks "You have a check in progress":
+   "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
+   table and the other one opens.
 5. On reloading the screen, each device goes back to the check it had open.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19).
 Out: the check stays open with its title; parking never voids it.
 If it fails: "The check could not be parked. It is still on screen.". With "Allow parked tickets" off
 there is no park button anywhere.
-Involved: CUSTOMER-F19, TABLE-F33
+Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Delete an open check
 <!-- from WORKBOOK.md sha256:dd2d813c2362 -->
