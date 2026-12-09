@@ -295,8 +295,8 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     last = rounds >= shared.MAX_ROUNDS
     with _assistant_switched(ctx, executed) as switched:
         tools = assistant.tools.catalog(ctx) if switched else tools
-        alone = assistant.page_tools.alone(data.page_tools)
-        offered, unavailable = _assistant_offer(ctx, tools, still_open, last=last or alone, switched=switched)
+        share = assistant.page_tools.share(data.page_tools, last=last)
+        offered, unavailable = _assistant_offer(ctx, tools, still_open, share=share, switched=switched)
         on_page = assistant.page_tools.offered(data.page_tools, last=last)
         said = _assistant_said(unavailable, on_page, last)
         text = _assistant_instructions(ctx, business, offered, setup=data.setup, said=said)
@@ -337,19 +337,25 @@ def _assistant_switched(ctx: OperationContext, executed: list[dict]) -> Iterator
         yield True
 
 
-def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, last: bool, switched: bool) -> tuple:
-    """What the round offers: the tools of what was asked in the request still open, by relevance, with the switch for
-    the apps not on it names; and what the model hears of what was asked that the person cannot do here: those apps
-    (``assistant.apps_not_on``), none of them right after an app went on or off (``switched``: what is on was just
-    decided), and the actions their role does not let them do (``assistant.not_theirs``). Nothing on the last round."""
-    if last:
+def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, share: str, switched: bool) -> tuple:
+    """What the round offers: the tools of what was asked in the request still open, by relevance, as the ``share`` of
+    the Hub's beside the open page's says (``assistant.page_tools``), with the switch for the apps not on it names; and
+    what the model hears of what was asked that the person cannot do here: those apps (``assistant.apps_not_on``), none
+    of them right after an app went on or off (``switched``: what is on was just decided), and the actions their role
+    does not let them do (``assistant.not_theirs``), beside the page's tools only those the model searched for. Nothing
+    when the round offers none of the Hub's."""
+    if share == assistant.page_tools.NONE:
         return [], []
     words = _assistant_asked(still_open)
     # The tasks the model searched the person's tools for in the request still open (``base.assistant.find_tools``).
     searched = shared.searched(still_open, get_operation(assistant.relevance.FIND_TOOLS))
     off = [] if switched else assistant.apps_not_on.named(ctx, words, searched)
     offered = assistant.relevance.relevant(tools, words, ctx.language, searched=searched)
-    refused = assistant.not_theirs.named(ctx, tools, words, searched)
+    beside = share == assistant.page_tools.BESIDE
+    if beside:
+        offered = assistant.page_tools.beside(offered, tools, searched, ctx.language)
+    # Beside the page's tools, what the person asks is for that screen: only what the model searched for names actions.
+    refused = assistant.not_theirs.named(ctx, tools, [] if beside else words, searched)
     said = [assistant.apps_not_on.said(ctx, off), assistant.not_theirs.said(ctx, refused)]
     return assistant.apps_not_on.with_switch(offered, tools, off), [block for block in said if block]
 

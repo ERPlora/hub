@@ -1718,7 +1718,7 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:78d3e28bff1c -->
+<!-- from WORKBOOK.md sha256:82f8b361dd28 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1727,7 +1727,10 @@ Steps:
    switches to its narrow view, with narrow margins so that no figure is cut; on a phone, the assistant takes the whole
    screen.
 2. Ask it for what you want to add: "add a line of 4 h of training at €45", "add a maintenance section with 10 hours at
-   €45", "add a payment terms block", "put a note: hourly rate, €45".
+   €45", "add a payment terms block", "put a note: hourly rate, €45". It goes on the sheet even when it is named like a
+   service or a product of the catalogue ("add an item of keratin treatment at €45"): the assistant only creates a
+   service or a product, or adds to a sale of the POS, if you expressly ask it to ("create the keratin treatment at €45
+   in Services"), and then with its card, as always.
 3. What it proposes appears on the sheet highlighted, in its place, with "Accept" and "Undo", and the assistant says what
    it added and where. Rows go at the end of the table or of the section you name; a block, above the table, under the
    totals or, if it is an annex, at the end. What is proposed does not count in the total until it is accepted.
