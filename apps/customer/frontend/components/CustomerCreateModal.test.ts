@@ -72,7 +72,7 @@ describe('CustomerCreateModal', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Customer Ana created');
   });
 
-  it('a phone that is not one of its country stays under «Phone», with what was typed, and the dialog open', async () => {
+  it('a phone that is not one of its country stays under «Phone», with what was typed, and the dialog open, until it is corrected', async () => {
     const s = await setup();
     s.net.onApi(() => refusal(422, 'customer.phone_invalid', PHONE_INVALID, { phone: PHONE_INVALID }));
     await s.type('customer-form-name', 'Ana');
@@ -85,6 +85,10 @@ describe('CustomerCreateModal', () => {
     expect(phone.value).toBe('600111');
     expect(s.el('customer-create-error')).toBeNull();
     expect(s.created).toEqual([]);
+    // Another phone takes the reason away before «Save» is pressed again (hub#3322).
+    phone.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-form-phone', '+34600111222');
+    expect([phone.errorText ?? '', phone.classList.contains('ion-invalid')]).toEqual(['', false]);
   });
 
   it('a birthday typed without its year and a whole anniversary travel as the card keeps them', async () => {
@@ -138,18 +142,6 @@ describe('CustomerCreateModal: Android Back with unsaved changes (hub#1020, BASE
 
 // CUSTOMER-F01, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
 describe('CustomerCreateModal: a corrected field loses its refusal (hub#3322)', () => {
-  it('a phone that is not one of its country: typing another takes the reason away', async () => {
-    const s = await setup();
-    s.net.onApi(() => refusal(422, 'customer.phone_invalid', PHONE_INVALID, { phone: PHONE_INVALID }));
-    await s.type('customer-form-name', 'Ana');
-    await s.type('customer-form-phone', '600111');
-    await s.save();
-    s.el('customer-form-phone')!.dispatchEvent(new Event('input', { bubbles: true }));
-    await s.type('customer-form-phone', '+34600111222');
-    const phone = s.el('customer-form-phone') as HTMLElement & { errorText?: string };
-    expect([phone.errorText ?? '', phone.classList.contains('ion-invalid')]).toEqual(['', false]);
-  });
-
   it('a birthday refused under its three boxes: typing in one of them takes the reason away', async () => {
     const s = await setup();
     const NOT_A_DAY = 'Enter a real day: that month does not have it.';
@@ -170,6 +162,6 @@ describe('CustomerCreateModal: a corrected field loses its refusal (hub#3322)', 
   itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
     const s = await setup(locale);
     await s.type('customer-form-name', 'Ana');
-    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.save, settle: flush }, answer);
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.save });
   });
 });

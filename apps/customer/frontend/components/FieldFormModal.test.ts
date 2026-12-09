@@ -4,11 +4,10 @@
 // type that cannot change once cards have values.
 import { toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval } from '../__tests__/approval-dialog';
 import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
-import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
+import { flush, json, mountWindow, refusal, sent } from '../__tests__/mount-customer';
 import type { FieldRow } from '../operations/custom_fields';
 import FieldFormModal from './FieldFormModal.vue';
 
@@ -20,28 +19,14 @@ beforeEach(() => {
 const DYE: FieldRow = { id: 'f1', name: 'Dye', field_type: 'select', options: ['Blonde', 'Brown'], is_required: true, sort_order: 3, is_active: true };
 
 async function setup(field: FieldRow | null = null, locale: 'en' | 'es' = 'en') {
-  const open = ref(true);
-  const Host = defineComponent({ setup: () => () => h(FieldFormModal, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), field }) });
-  const m = await mountCustomer(Host, { attachTo: document.body, locale });
-  await flush();
-  const el = (id: string) =>
-    document.querySelector(`[data-testid="${id}"]`) as HTMLElement & { value?: unknown; disabled?: boolean; errorText?: string; checked?: boolean };
-  async function type(id: string, value: string) {
-    el(id).value = value;
-    el(id).dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
-    await flush();
-  }
+  const w = await mountWindow(FieldFormModal, { field }, { testid: 'customer-field-form', locale });
   /** As Ionic does: the select takes the value, then says so. */
   async function choose(id: string, value: string) {
-    el(id).value = value;
-    el(id).dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
+    w.el(id).value = value;
+    w.el(id).dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
     await flush();
   }
-  const save = async () => {
-    el('customer-field-form-submit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await flush();
-  };
-  return { ...m, open, el, type, choose, save };
+  return { ...w, choose };
 }
 
 describe('FieldFormModal', () => {
@@ -145,7 +130,7 @@ describe('FieldFormModal: a corrected field loses its refusal (hub#3322)', () =>
     const s = await setup(null, locale);
     await s.type('customer-field-form-name', 'Dye');
     await s.choose('customer-field-form-type', 'select');
-    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.save, settle: flush }, answer);
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.save });
   });
 });
 

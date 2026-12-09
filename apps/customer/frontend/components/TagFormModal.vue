@@ -5,15 +5,15 @@
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonCheckbox, IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { colorOptions } from '../lib/colors';
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { TagRow } from '../operations/tags';
+import ColorSelect from './ColorSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -87,26 +87,14 @@ const canDismiss = useUnsavedFormOnOpen('customer-tag-form', () => ({ name: name
           :error-text="fieldErrors.name"
           :class="invalid(fieldErrors.name)"
         />
-        <ion-select
+        <ColorSelect
           v-model="color"
-          data-testid="customer-tag-form-color"
+          testid="customer-tag-form-color"
           :label="$t('customer.tags.color')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          interface="popover"
+          :stored="tag?.color ?? ''"
           name="color"
           :error-text="fieldErrors.color"
-          :class="invalid(fieldErrors.color)"
-        >
-          <ion-select-option
-            v-for="option in colorOptions(tag?.color ?? '')"
-            :key="option"
-            :value="option"
-          >
-            {{ $te(`customer.colors.${option}`) ? $t(`customer.colors.${option}`) : option }}
-          </ion-select-option>
-        </ion-select>
+        />
         <ion-checkbox
           v-if="tag"
           data-testid="customer-tag-form-active"

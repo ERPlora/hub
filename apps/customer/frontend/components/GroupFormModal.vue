@@ -7,15 +7,15 @@
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonCheckbox, IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { colorOptions } from '../lib/colors';
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { GroupRow } from '../operations/groups';
+import ColorSelect from './ColorSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -110,26 +110,14 @@ const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: na
           :error-text="fieldErrors.description"
           :class="invalid(fieldErrors.description)"
         />
-        <ion-select
+        <ColorSelect
           v-model="color"
-          data-testid="customer-group-form-color"
+          testid="customer-group-form-color"
           :label="$t('customer.groups.color')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          interface="popover"
+          :stored="group?.color ?? ''"
           name="color"
           :error-text="fieldErrors.color"
-          :class="invalid(fieldErrors.color)"
-        >
-          <ion-select-option
-            v-for="option in colorOptions(group?.color ?? '')"
-            :key="option"
-            :value="option"
-          >
-            {{ $te(`customer.colors.${option}`) ? $t(`customer.colors.${option}`) : option }}
-          </ion-select-option>
-        </ion-select>
+        />
         <ion-input
           v-model="order"
           data-testid="customer-group-form-order"

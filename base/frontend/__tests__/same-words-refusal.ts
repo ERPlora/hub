@@ -9,6 +9,8 @@
 // every app with such a window, like `save-waits-for-money.ts`: free of side effects.
 import { expect, it } from 'vitest';
 
+import { flush } from './mount-in-shell';
+
 /** The words the server refuses every field with, in a test that does not give its own. */
 export const SAME_WORDS = 'Check this field.';
 /** The same, in Spanish. */
@@ -34,11 +36,15 @@ export interface RefusedWindow {
   settle: () => Promise<void>;
 }
 
-/** A window of a test whose submit the server answers with `answer` (`refusedWithTheSameWords`, as a 422), handed to
- *  `itTellsTheCorrectedFieldApart` as it reads it. */
-export function refusingWindow(window: RefusedWindow & { net: { onApi: (handler: () => Response) => void } }, answer: unknown): RefusedWindow {
-  window.net.onApi(() => Response.json(answer, { status: 422 }));
-  return { field: window.field, send: window.send, settle: window.settle };
+/** A window of a test whose submit (`send`) the server answers with `answer` (`refusedWithTheSameWords`, as a 422), each
+ *  refused key in the field whose test id `fieldOf` gives: what `itTellsTheCorrectedFieldApart` reads. */
+export function refusingWindow(
+  s: { net: { onApi: (handler: () => Response) => void }; el: (testid: string) => Element | null },
+  answer: unknown,
+  how: { fieldOf: Readonly<Record<string, string>>; send: () => Promise<void> },
+): RefusedWindow {
+  s.net.onApi(() => Response.json(answer, { status: 422 }));
+  return { field: (key) => s.el(how.fieldOf[key]), send: how.send, settle: flush };
 }
 
 /** The fields a person changes by choosing, not by typing: they speak by `ionChange` only. */

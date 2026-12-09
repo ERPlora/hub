@@ -389,7 +389,7 @@ describe('ProductFormModal: fields refused with the same words', () => {
     await s.fillRequired();
     // Figures that still read once the correction adds a digit to them.
     for (const [id, value] of [['price', '2'], ['cost', '1'], ['initial-stock', '3'], ['threshold', '5']]) await s.type(`inventory-product-${id}`, value);
-    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush }, answer);
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.submit });
   });
 });
 

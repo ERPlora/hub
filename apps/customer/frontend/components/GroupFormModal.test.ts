@@ -78,7 +78,7 @@ describe('GroupFormModal', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Group updated');
   });
 
-  it('a name already taken is said under «Name»; the dialog stays open', async () => {
+  it('a name already taken is said under «Name»; the dialog stays open; another name takes it away (hub#3322)', async () => {
     const s = await setup();
     s.net.onApi(() => refusal(409, 'customer.group_name_taken', TAKEN, { name: TAKEN }));
     await s.type('customer-group-form-name', 'VIP');
@@ -86,6 +86,10 @@ describe('GroupFormModal', () => {
     expect(s.el('customer-group-form-name').errorText).toBe(TAKEN);
     expect(s.el('customer-group-form-error')).toBeNull();
     expect(s.open.value).toBe(true);
+    s.el('customer-group-form-name').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-group-form-name', 'VIP clients');
+    expect(s.el('customer-group-form-name').errorText ?? '').toBe('');
+    expect(s.el('customer-group-form-name').classList.contains('ion-invalid')).toBe(false);
   });
 
   it('speaks Spanish', async () => {
@@ -149,17 +153,6 @@ describe('GroupFormModal: Android Back with unsaved changes (hub#1020, BASE-F05)
 
 // CUSTOMER-F27, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
 describe('GroupFormModal: a corrected field loses its refusal (hub#3322)', () => {
-  it('a name already taken: another name takes the reason away', async () => {
-    const s = await setup();
-    s.net.onApi(() => refusal(409, 'customer.group_name_taken', TAKEN, { name: TAKEN }));
-    await s.type('customer-group-form-name', 'VIP');
-    await s.save();
-    s.el('customer-group-form-name').dispatchEvent(new Event('input', { bubbles: true }));
-    await s.type('customer-group-form-name', 'VIP clients');
-    expect(s.el('customer-group-form-name').errorText ?? '').toBe('');
-    expect(s.el('customer-group-form-name').classList.contains('ion-invalid')).toBe(false);
-  });
-
   const FIELD_OF: Record<string, string> = {
     name: 'customer-group-form-name',
     description: 'customer-group-form-description',
@@ -169,6 +162,6 @@ describe('GroupFormModal: a corrected field loses its refusal (hub#3322)', () =>
   itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
     const s = await setup(null, locale);
     await s.type('customer-group-form-name', 'VIP');
-    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.save, settle: flush }, answer);
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.save });
   });
 });

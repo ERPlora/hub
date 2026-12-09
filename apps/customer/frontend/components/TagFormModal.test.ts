@@ -2,11 +2,10 @@
 // by another active tag is said under «Name».
 import { toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval } from '../__tests__/approval-dialog';
 import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
-import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
+import { json, mountWindow, refusal, sent } from '../__tests__/mount-customer';
 import type { TagRow } from '../operations/tags';
 import TagFormModal from './TagFormModal.vue';
 
@@ -19,21 +18,7 @@ const LOYAL: TagRow = { id: 't1', name: 'Loyal', color: 'success', is_active: tr
 const TAKEN = 'There is already a tag with that name. Choose another name.';
 
 async function setup(tag: TagRow | null = null, locale: 'en' | 'es' = 'en') {
-  const open = ref(true);
-  const Host = defineComponent({ setup: () => () => h(TagFormModal, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), tag }) });
-  const m = await mountCustomer(Host, { attachTo: document.body, locale });
-  await flush();
-  const el = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement & { value?: unknown; disabled?: boolean; errorText?: string; checked?: boolean };
-  async function type(id: string, value: string) {
-    el(id).value = value;
-    el(id).dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
-    await flush();
-  }
-  const save = async () => {
-    el('customer-tag-form-submit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await flush();
-  };
-  return { ...m, open, el, type, save };
+  return mountWindow(TagFormModal, { tag }, { testid: 'customer-tag-form', locale });
 }
 
 describe('TagFormModal', () => {
@@ -58,12 +43,15 @@ describe('TagFormModal', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Tag updated');
   });
 
-  it('a name already taken is said under «Name»', async () => {
+  it('a name already taken is said under «Name»; another name takes it away (hub#3322)', async () => {
     const s = await setup();
     s.net.onApi(() => refusal(409, 'customer.tag_name_taken', TAKEN, { name: TAKEN }));
     await s.type('customer-tag-form-name', 'Loyal');
     await s.save();
     expect(s.el('customer-tag-form-name').errorText).toBe(TAKEN);
+    s.el('customer-tag-form-name').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-tag-form-name', 'Very loyal');
+    expect(s.el('customer-tag-form-name').errorText ?? '').toBe('');
   });
 });
 
@@ -107,21 +95,10 @@ describe('TagFormModal: Android Back with unsaved changes (hub#1020, BASE-F05)',
 
 // CUSTOMER-F28, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
 describe('TagFormModal: a corrected field loses its refusal (hub#3322)', () => {
-  it('a name already taken: another name takes the reason away', async () => {
-    const s = await setup();
-    s.net.onApi(() => refusal(409, 'customer.tag_name_taken', TAKEN, { name: TAKEN }));
-    await s.type('customer-tag-form-name', 'Loyal');
-    await s.save();
-    expect(s.el('customer-tag-form-name').errorText).toBe(TAKEN);
-    s.el('customer-tag-form-name').dispatchEvent(new Event('input', { bubbles: true }));
-    await s.type('customer-tag-form-name', 'Very loyal');
-    expect(s.el('customer-tag-form-name').errorText ?? '').toBe('');
-  });
-
   const FIELD_OF: Record<string, string> = { name: 'customer-tag-form-name', color: 'customer-tag-form-color' };
   itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
     const s = await setup(null, locale);
     await s.type('customer-tag-form-name', 'Loyal');
-    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.save, settle: flush }, answer);
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.save });
   });
 });

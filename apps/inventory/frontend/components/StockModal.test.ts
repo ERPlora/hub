@@ -325,7 +325,7 @@ describe('StockModal: a corrected field loses its refusal (hub#3322)', () => {
     itTellsTheCorrectedFieldApart(CASES[kind].keys, async (locale, answer) => {
       const s = await setup(kind, {}, locale);
       for (const [id, value] of Object.entries(CASES[kind].typed)) await s.type(id, value);
-      return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush }, answer);
+      return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.submit });
     });
   });
 });

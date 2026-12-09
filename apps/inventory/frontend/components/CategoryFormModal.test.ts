@@ -134,7 +134,7 @@ describe('CategoryFormModal: fields refused with the same words', () => {
     const s = await setup({}, locale);
     await s.type('inventory-category-name', 'Wines');
     await s.type('inventory-category-slug', 'wines');
-    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush }, answer);
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.submit });
   });
 });
 
