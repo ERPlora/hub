@@ -2,21 +2,16 @@
 
 
 from django.db import IntegrityError
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import InvalidPayload, NotFound
 from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.printing import events
-from apps.printing.models import Printer, Settings
+from apps.printing.models import Settings
+from apps.printing.queries.function_printer import chosen_printer
 from apps.printing.queries.jobs import actor
-from apps.printing.queries.printers import find_printer
 from apps.printing.queries.settings import DEFAULT_FIELDS, settings_row
 from apps.printing.schemas.settings import SettingsOut, SettingsPatchIn
-
-NOT_ITS_FUNCTION = _("That printer does not have this role.")
-DEFAULT_INACTIVE = _("That printer is inactive.")
 
 
 def _locked_settings(ctx: OperationContext) -> Settings:
@@ -29,22 +24,6 @@ def _locked_settings(ctx: OperationContext) -> Settings:
             return Settings.objects.create(updated_by=actor(ctx))
     except IntegrityError:
         return Settings.objects.select_for_update().get()
-
-
-def _chosen_printer(field: str, ref: str | None, usage: str) -> Printer | None:
-    """The printer chosen for ``usage`` (by id or name): one of its own and active; ``None`` clears it. It is
-    held until the settings that name it are saved: a deletion waits for them."""
-    if ref is None:
-        return None
-    try:
-        printer = find_printer(None, ref, hold=True)
-    except NotFound as missing:  # said at the field the person filled
-        raise InvalidPayload(missing.message, fields={field: missing.message}) from None
-    if printer.usage != usage:
-        raise InvalidPayload(str(NOT_ITS_FUNCTION), fields={field: str(NOT_ITS_FUNCTION)})
-    if not printer.is_active:
-        raise InvalidPayload(str(DEFAULT_INACTIVE), fields={field: str(DEFAULT_INACTIVE)})
-    return printer
 
 
 @operation(
@@ -73,6 +52,7 @@ def _chosen_printer(field: str, ref: str | None, usage: str) -> Printer | None:
         "drawer with it, print the business's logo on the receipts, bills and invoices, receipt copies (1 to 3), and the printer of each function by its name («the kitchen orders go "
         "to Kitchen 2»; null = the first active one of that function). What is not sent is kept.",
         "risk": "normal",
+        "check": "printing.settings.check",
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
@@ -82,7 +62,7 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     for field, value in sent.items():
         usage = next((u for u, f in DEFAULT_FIELDS.items() if f == field), None)
         if usage is not None:
-            values[field] = _chosen_printer(field, value, usage)
+            values[field] = chosen_printer(field, value, usage, hold=True)
         elif value is not None:
             values[field] = value
     changes = {field: value for field, value in values.items() if getattr(settings, field) != value}

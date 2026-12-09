@@ -68,7 +68,9 @@ class JobCreateIn(Closed):
         None, description="The function that prints it; without it, from the document: kitchen_order → kitchen, "
         "barcode_label → label, the rest → receipt."
     )
-    printer: Name | None = Field(None, description="A given printer, by its id or its name («Kitchen»).")
+    printer: Name | None = Field(
+        None, description="A given printer, by its id or its name as the business named it; never its function (usage)."
+    )
     copies: int | None = Field(
         None,
         ge=1,

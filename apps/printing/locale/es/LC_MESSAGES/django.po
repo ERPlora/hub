@@ -222,6 +222,14 @@ msgstr "No hay ningún trabajo de impresión con ese id o número."
 msgid "There is no printer with that name."
 msgstr "No hay ninguna impresora con ese nombre."
 
+#, python-format
+msgid "There is no printer called «%(name)s». The business's printers: %(printers)s."
+msgstr "No hay ninguna impresora llamada «%(name)s». Las impresoras del negocio: %(printers)s."
+
+#, python-format
+msgid "«%(name)s» (%(function)s)"
+msgstr "«%(name)s» (%(function)s)"
+
 msgid "Type a valid IP or network name (for example 192.168.1.100)."
 msgstr "Escribe una IP o un nombre de red válidos (por ejemplo 192.168.1.100)."
 

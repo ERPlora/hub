@@ -668,7 +668,7 @@ If it fails: with Sales switched off, the note shows without the link.
 Involved: SALE-F02
 
 ### PRINTING-F16 Send to print from the assistant
-<!-- from WORKBOOK.md sha256:b602b1b73c06 -->
+<!-- from WORKBOOK.md sha256:00f194e4fd53 -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Assistant
@@ -681,6 +681,10 @@ Steps:
    printer and the device by their name, the job as the queue titles it (its document and its number) and
    the document of a new job with the queue's word, never by an identifier; what whoever
    asks cannot see, or what is no longer there (a retired device), does not show on the card.
+   The printer is looked for among the business's before the card is shown: asked for by its function ("the kitchen
+   one") or by a name the business does not have, the card comes with the name of its own ("ZZA-Cocina"), and it
+   never comes for a printer the business does not have nor, when choosing the printer of a function, for one of
+   another function or an inactive one. If it does not know which one it is, it asks.
 3. What it leaves in a queue no device that is on prints (none set up with that printer, or the one
    that has it, off) it does not call printed: it says it waits in that printer's queue and will come
    out when a device set up to print it does.
@@ -781,7 +785,7 @@ anybody could pretend to be the till.
 Involved: PRINTING-F03, PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
 
 ### PRINTING-F19 See the state of a printer
-<!-- from WORKBOOK.md sha256:94853f0ed370 -->
+<!-- from WORKBOOK.md sha256:51b3bb8a3a82 -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Printers
@@ -798,7 +802,8 @@ Steps:
 In: the printer.
 Out: its state, how many jobs are waiting and since when, when it last printed and its last
 error.
-If it fails: "There is no printer with that name.".
+If it fails: with a name the business does not have, it says which ones it has, by their name and their function:
+"There is no printer called «Cocina». The business's printers: «ZZA-Barra» (Receipt) and «ZZA-Cocina» (Kitchen).".
 Involved: PRINTING-F01
 
 ### PRINTING-F20 How long the hub keeps the print jobs

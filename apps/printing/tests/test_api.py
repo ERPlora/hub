@@ -89,6 +89,8 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     # presence /ws/print tells at its hello and beats (printing.device.seen, print_presence), and what the hub's devices
     # print, which base says before an entry on another device signs them out (printing.device.duties, device_duties),
     # and the count of the bell's «Check the paper of “…”» (printing.job.count_unknown; printing.job.summary says it).
+    # And what the assistant reads before the card of a write that names a printer by its name, which the write itself
+    # refuses anyway (printing.printer.check, printing.settings.check).
     platform = {
         "printing.job.prune",
         "printing.job.next_prune",
@@ -96,6 +98,8 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
         "printing.device.seen",
         "printing.device.duties",
         "printing.job.count_unknown",
+        "printing.printer.check",
+        "printing.settings.check",
     }
     assert platform <= ops
     assert all(not registry[name].expose_api and not registry[name].ai for name in platform)

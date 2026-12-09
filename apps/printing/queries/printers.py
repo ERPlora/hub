@@ -9,15 +9,23 @@ import uuid
 
 from django.db.models import Count, Min, Q, QuerySet
 from django.db.models.functions import Lower
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.printing.models import Printer, PrintJob
 from apps.printing.schemas.fields import Page
-from apps.printing.schemas.printers import PrinterListIn, PrinterOut, PrinterRefIn, PrinterStatusOut
+from apps.printing.schemas.printers import (
+    PrinterListIn,
+    PrinterNameIn,
+    PrinterNameOut,
+    PrinterOut,
+    PrinterRefIn,
+    PrinterStatusOut,
+)
+from base import listing
 from base.ordering import list_order
 from base.text_search import contains_text
 
@@ -28,6 +36,9 @@ from .waiting import queue_counts
 WAITING_AFTER = dt.timedelta(minutes=1)
 
 NO_PRINTER = _("There is no printer with that name.")
+NO_PRINTER_NAMED = _("There is no printer called «%(name)s». The business's printers: %(printers)s.")
+#: A printer of the business as the refusal above lists it: its name and its function.
+PRINTER_OF_FUNCTION = _("«%(name)s» (%(function)s)")
 
 
 def _as_uuid(text: str) -> uuid.UUID | None:
@@ -73,8 +84,19 @@ def find_printer(
         if found is None:
             found = first(printers.annotate(lowered=Lower("name")).filter(lowered=name.strip().lower()))
     if found is None:
-        raise NotFound(str(NO_PRINTER), code="printing.printer_not_found")
+        raise NotFound(_not_found(None if printer_id is not None else name), code="printing.printer_not_found")
     return found
+
+
+def _not_found(name: str | None) -> str:
+    """Why no printer goes by ``name``: with the business's printers and their functions, so whoever said it (the
+    assistant) names one of them next. An id is no name a person said (a screen sends the one it shows)."""
+    said_a_name = name is not None and _as_uuid(name) is None
+    printers = Printer.objects.order_by(Lower("name")) if said_a_name else Printer.objects.none()
+    said = [str(PRINTER_OF_FUNCTION) % {"name": p.name, "function": p.get_usage_display()} for p in printers]
+    if not said:
+        return str(NO_PRINTER)
+    return str(NO_PRINTER_NAMED) % {"name": name.strip(), "printers": listing.joined(said, translation.get_language())}
 
 
 def _with_queue(printers: QuerySet[Printer]) -> QuerySet[Printer]:
@@ -178,7 +200,7 @@ def list_printers(ctx: OperationContext, params: PrinterListIn) -> dict:
     output=PrinterOut,
     expose_api=True,
     ai={
-        "description": "Get one printer by its id or its name («the kitchen one» → Kitchen), with its state.",
+        "description": "Get one printer by its id or its name, with its state.",
         "asks": {
             "en": (
                 "tell me about the kitchen printer",
@@ -194,6 +216,23 @@ def list_printers(ctx: OperationContext, params: PrinterListIn) -> dict:
 )
 def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     return printer_row(find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all())))
+
+
+# Not an assistant tool: what the assistant reads before the card of a write that names its printer by its name (its
+# ``check``), with no more permission than printing asks.
+@operation(
+    "printing.printer.check",
+    kind="query",
+    permission="printing.print",
+    input=PrinterNameIn,
+    output=PrinterNameOut,
+    ai=INTERNAL,
+)
+def check_printer(ctx: OperationContext, params: PrinterNameIn) -> dict:
+    if params.printer is None:
+        return {"id": None, "name": None}
+    found = find_printer(None, params.printer)
+    return {"id": found.id, "name": found.name}
 
 
 @operation(

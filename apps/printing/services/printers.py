@@ -196,6 +196,7 @@ def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
         "too when the character set changes: send both to change both. A printer is never deleted. A printer that "
         "changes function stops being the chosen one of its old function.",
         "risk": "normal",
+        "check": "printing.printer.get",
     },
 )
 def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
