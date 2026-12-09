@@ -82,6 +82,22 @@ export function formatTime(value: string | null | undefined, locale: string): st
   return value ? formatTimeOfDay(value, locale) : '';
 }
 
+/** The days of a time-off request as the API gives them. */
+export interface TimeOffDays {
+  start_date: string;
+  end_date: string;
+  start_time: string | null;
+  end_time: string | null;
+  is_full_day: boolean;
+}
+
+/** Its first or last day, with the hour when it covers only part of the day («11/10/2026 9:00 AM»). */
+export function dayOfTimeOff(request: TimeOffDays, edge: 'start' | 'end', locale: string): string {
+  const day = formatDate(request[`${edge}_date`], locale);
+  const time = request[`${edge}_time`];
+  return request.is_full_day || !time ? day : `${day} ${formatTime(time, locale)}`;
+}
+
 /** A working day as the API gives it. */
 export interface DaySpan {
   weekday: number;
