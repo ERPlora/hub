@@ -27,11 +27,19 @@ QUERIES = {
     "combo.option.bulk_check",
     # The menus' public page, read by whoever opens it without a session (COMBO-F17).
     "combo.public.menu",
+    # The QR of that page, the file «Share and QR» downloads (COMBO-F18).
+    "combo.qr.get",
 }
 #: The read of the menus' public page: the one permission its visitor holds, no tool and no route.
 PUBLIC_READS = {"combo.public.menu"}
 #: The reads that are no assistant tool.
-INTERNAL_READS = {"combo.option.get", "combo.group.get", "combo.option.check", "combo.option.bulk_check"} | PUBLIC_READS
+INTERNAL_READS = {
+    "combo.option.get",
+    "combo.group.get",
+    "combo.option.check",
+    "combo.option.bulk_check",
+    "combo.qr.get",
+} | PUBLIC_READS
 COMMANDS = {
     "combo.combo.create",
     "combo.combo.update",

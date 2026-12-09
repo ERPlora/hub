@@ -80,8 +80,6 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
     'fills the form in with the signer’s data and downloads it: a submit says its consequence',
   'apps/verifactu/frontend/components/RepresentationGrant.vue#verifactu-grant-resend': '«Send again» has no icon of its own (a refresh arrow reloads)',
   'apps/verifactu/frontend/pages/ConfigPage.vue#verifactu-config-cert-choose': 'a key names the certificate, not choosing its file',
-  'apps/website/frontend/components/ShareDialog.vue#`${one.testid}-png`': 'the format tells the two downloads apart',
-  'apps/website/frontend/components/ShareDialog.vue#`${one.testid}-svg`': 'the format tells the two downloads apart',
   'apps/website/frontend/pages/WebsitePage.vue#website-publish': 'publishing puts the site online: a cloud with an arrow reads as uploading a file',
   'base/frontend/components/AppStateCell.vue#`apps-row-${row.id}-plans`': '«Upgrade plan» has no icon of its own',
   'base/frontend/components/AppStateCell.vue#`apps-row-${row.id}-retry`': RETRY,

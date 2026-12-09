@@ -159,6 +159,11 @@
       "label": "Publicar en internet",
       "hidden": "No se ve en la página mientras no salga en el TPV."
     },
+    "share": {
+      "action": "Compartir y QR",
+      "url": "La dirección de la página de tus menús",
+      "qr": "Código QR de la página de tus menús"
+    },
     "door": {
       "title": "Nuestros menús",
       "loading": "Cargando los menús…",
