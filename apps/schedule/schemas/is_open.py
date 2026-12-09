@@ -61,7 +61,8 @@ class IsOpenOut(Schema):
         description="The row that decided (null with no rule)."
     )
     intervals: list[str] = Field(
-        description="The intervals that explain it, HH:MM–HH:MM."
+        description="Every opening interval of that day under the rule that decided, HH:MM–HH:MM; with "
+        "overnight_open, the interval of the day before that is still running."
     )
     timezone: str
     today: dt.date = Field(description="The business's date of the moment.")
