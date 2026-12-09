@@ -15,8 +15,10 @@ TO_ANOTHER_BUSINESS = (
     "«Exportar»), as a Template to share («Plantilla para compartir»: never the customers) or a Backup of this "
     "business («Copia de seguridad de este negocio»: the customers too), choosing the apps and which of their data "
     "go: the products and services go with their own photos inside; never the business's history, people, PINs or "
-    "fiscal data. The other business loads that file. It is made only on that screen, never in the chat."
+    "fiscal data. The other business loads that file."
 )
+#: Said after it only by a tool that hands no file in the chat: the model took it for the CSV the products' export hands.
+ONLY_ON_THAT_SCREEN = "It is made only on that screen, never in the chat."
 
 
 def selection_of(data: dict[str, list[dict]]) -> dict[str, list[str]]:
