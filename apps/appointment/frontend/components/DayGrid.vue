@@ -41,12 +41,15 @@ const props = defineProps<{
   canBook: boolean;
   /** May move appointments (each one also has to allow it). */
   canMove: boolean;
+  /** May block time: a painted block opens, and the free slots are buttons even without booking. */
+  canBlock: boolean;
   /** Pixels a minute takes down the grid (`useGridZoom`). */
   pxPerMinute: number;
 }>();
 
 const emit = defineEmits<{
-  slot: [slot: { staffId: string | null; staffName: string; time: string }];
+  slot: [slot: { staffId: string | null; staffName: string; time: string }, tap: Event];
+  block: [block: BlockedTimeOut];
   open: [row: AppointmentRow];
   move: [move: { row: AppointmentRow; staffId: string | null; time: string }];
   resize: [resize: { row: AppointmentRow; minutes: number }];
@@ -215,9 +218,9 @@ function laneBlocks(lane: Lane): Array<{ block: BlockedTimeOut } & Span> {
   return out;
 }
 
-function tapSlot(lane: Lane, minute: number): void {
+function tapSlot(lane: Lane, minute: number, tap: Event): void {
   const bookable = lane.takesBookings && lane.staffId !== null;
-  emit('slot', { staffId: bookable ? lane.staffId : null, staffName: bookable ? lane.name : '', time: hhmm(minute) });
+  emit('slot', { staffId: bookable ? lane.staffId : null, staffName: bookable ? lane.name : '', time: hhmm(minute) }, tap);
 }
 
 const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
@@ -329,7 +332,7 @@ const label = (row: AppointmentRow): string =>
           :aria-label="lane.name"
           :style="{ height: `${height}px`, backgroundSize: `100% ${60 * pxPerMinute}px` }"
         >
-          <template v-if="canBook">
+          <template v-if="canBook || canBlock">
             <button
               v-for="minute in slots"
               :key="minute"
@@ -340,7 +343,7 @@ const label = (row: AppointmentRow): string =>
               :data-time="hhmm(minute)"
               :style="px(vertical(minute, step) ?? { top: 0, height: 0 })"
               :aria-label="t('appointment.grid.slot', { staff: lane.name, time: formatTime(hhmm(minute), locale) })"
-              @click="tapSlot(lane, minute)"
+              @click="tapSlot(lane, minute, $event)"
             />
           </template>
           <div
@@ -350,16 +353,21 @@ const label = (row: AppointmentRow): string =>
             data-testid="appointment-grid-closed"
             :style="px(painted)"
           />
-          <div
+          <component
+            :is="canBlock ? 'button' : 'div'"
             v-for="painted in laneBlocks(lane)"
             :key="painted.block.id"
             class="day-grid__blocked"
+            :class="{ 'day-grid__blocked--open': canBlock }"
             data-testid="appointment-grid-block"
+            :type="canBlock ? 'button' : undefined"
+            :aria-label="canBlock ? t('appointment.block.open', { title: painted.block.title }) : undefined"
             :title="painted.block.title"
             :style="{ ...px(painted), '--day-grid-lines': linesIn(painted.height) }"
+            @click="canBlock && emit('block', painted.block)"
           >
             {{ painted.block.title }}
-          </div>
+          </component>
           <DayGridBlock
             v-for="row in visibleRows(lane)"
             :key="row.id"
@@ -486,6 +494,15 @@ const label = (row: AppointmentRow): string =>
   font-size: 0.72rem;
   color: var(--ion-color-medium, #6b7280);
   background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ion-color-medium, #9ca3af) 18%, transparent) 0 6px, transparent 6px 12px);
+}
+/* Whoever may block opens it: it takes the tap instead of the slot below. */
+.day-grid__blocked--open {
+  border: 0;
+  pointer-events: auto;
+  font: inherit;
+  font-size: 0.72rem;
+  text-align: start;
+  cursor: pointer;
 }
 /* A blocked period shows the lines its height holds; past them «…», and its title says it whole. */
 .day-grid__blocked {

@@ -4,6 +4,7 @@ import datetime as dt
 from typing import Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator, model_validator
 
@@ -20,14 +21,33 @@ from apps.appointment.schemas.fields import (
     Said,
     _text,
 )
+from apps.appointment.schemas.series import Frequency
 
-BlockType = Literal["holiday", "vacation", "break", "maintenance", "other"]
+BlockType = Literal["holiday", "vacation", "break", "lunch", "meeting", "maintenance", "other"]
+
+REPEAT_TOO_EARLY = _("A block cannot stop repeating before its first day")
+FOLLOWS_TOO_EARLY = _("This change starts before the date chosen: it would also change earlier blocks")
+REPEAT_ONLY_FOLLOWING = _("A repetition can only be changed from a date on")
+SCOPE = "Applies to"
+REPEATS = "Repeats"
+
+
+class BlockedTimeRefIn(In):
+    id: UUID = Field(title=T_BLOCK, description="The blocked period's id.", json_schema_extra=A_BLOCK)
+
+
+class BlockedTimeRepeatIn(In):
+    frequency: Frequency = Field(description="How often it repeats.")
+    until: dt.date = Field(description="Its last day (included).")
 
 
 class BlockedTimeCreateIn(In):
     title: _text(200, 1) = Field(description="What it is (e.g. Training, Holiday).")
     block_type: BlockType = Field(
-        "other", description="holiday, vacation, break, maintenance or other."
+        "other",
+        description="What it is: break, lunch, meeting, maintenance or other (holiday and vacation are kept for the "
+        "assistant).",
+
     )
     start: dt.datetime = Field(description=D_START)
     end: dt.datetime = Field(description="When it ends (a whole day: its last day).")
@@ -39,6 +59,9 @@ class BlockedTimeCreateIn(In):
     )
     staff: Said | None = Field(None, description="Only this professional, by name.")
     reason: Reason = Field("", description="Why (optional).")
+    repeat: BlockedTimeRepeatIn | None = Field(
+        None, title=REPEATS, description="Its repetition: without it, the block is one."
+    )
 
     @model_validator(mode="after")
     def _order(self):
@@ -55,8 +78,42 @@ class BlockedTimeCreateIn(In):
         return value
 
 
-class BlockedTimeRefIn(In):
-    id: UUID = Field(title=T_BLOCK, description="The blocked period's id.", json_schema_extra=A_BLOCK)
+class BlockedTimeUpdateIn(BlockedTimeRefIn):
+    title: _text(200, 1) | None = None
+    block_type: BlockType | None = None
+    start: dt.datetime | None = Field(None, description=D_START)
+    end: dt.datetime | None = Field(None, description="When it ends (a whole day: its last day).")
+    all_day: bool | None = None
+    staff_id: UUID | None = Field(
+        None, description="Only this professional; empty = the whole business.", json_schema_extra=A_MEMBER
+    )
+    staff: Said | None = Field(None, description="Only this professional, by name.")
+    reason: Reason | None = Field(None, description="Why (optional).")
+    scope: Literal["one", "following"] = Field(
+        "one", title=SCOPE, description="One date only, or that one and all that follow it in its repetition."
+    )
+    repeat: BlockedTimeRepeatIn | None = Field(
+        None, title=REPEATS, description="The repetition from that date on: only with the scope «following»."
+    )
+
+    @model_validator(mode="after")
+    def _order(self):
+        if self.scope != "following" and self.repeat is not None:
+            raise ValueError(str(REPEAT_ONLY_FOLLOWING))
+        # Both sent: what is not, the block keeps, and the service checks it.
+        if self.start is None or self.end is None:
+            return self
+        all_day = self.all_day if self.all_day is not None else False
+        if self.end < self.start or (not all_day and self.end == self.start):
+            raise ValueError(str(END_BEFORE_START))
+        return self
+
+
+
+class BlockedTimeDeleteIn(BlockedTimeRefIn):
+    scope: Literal["one", "following"] = Field(
+        "one", title=SCOPE, description="One date only, or that one and all that follow it in its repetition."
+    )
 
 
 class BlockedTimeListIn(DateRange):
@@ -65,6 +122,11 @@ class BlockedTimeListIn(DateRange):
     staff_id: UUID | None = Field(
         None, description="This professional's blocks and the whole business's."
     )
+
+
+class BlockedTimeRepeatOut(Schema):
+    frequency: Frequency
+    until: dt.date
 
 
 class BlockedTimeOut(Schema):
@@ -77,6 +139,8 @@ class BlockedTimeOut(Schema):
     staff_id: UUID | None
     staff_name: str
     reason: str
+    series_id: UUID | None = Field(None, description="Its repetition; empty when the block is one.")
+    repeat: BlockedTimeRepeatOut | None = Field(None, description="How it repeats; empty when the block is one.")
 
 
 class BlockedTimeNamedOut(BlockedTimeOut):

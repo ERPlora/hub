@@ -18,7 +18,12 @@ from apps.appointment.schemas.appointments import (
     NoticesIn,
 )
 from apps.appointment.schemas.availability import CheckIn, SlotsIn
-from apps.appointment.schemas.blocked_times import BlockedTimeCreateIn, BlockedTimeListIn, BlockedTimeRefIn
+from apps.appointment.schemas.blocked_times import (
+    BlockedTimeCreateIn,
+    BlockedTimeDeleteIn,
+    BlockedTimeListIn,
+    BlockedTimeUpdateIn,
+)
 from apps.appointment.schemas.booking import AppointmentCreateIn, BulkCreateIn
 from apps.appointment.schemas.changes import BulkDeleteIn, CancelIn, RescheduleIn, UpdateIn
 from apps.appointment.schemas.series import (
@@ -195,8 +200,13 @@ async def blocked_time_create(request, data: BlockedTimeCreateIn):
     return await run_operation(request, services.blocked_times.create_blocked_time, data)
 
 
+@bind(router, "appointment.blocked_time.update", "/appointment/blocked_times/update")
+async def blocked_time_update(request, data: BlockedTimeUpdateIn):
+    return await run_operation(request, services.blocked_times.update_blocked_time, data)
+
+
 @bind(router, "appointment.blocked_time.delete", "/appointment/blocked_times/delete")
-async def blocked_time_delete(request, data: BlockedTimeRefIn):
+async def blocked_time_delete(request, data: BlockedTimeDeleteIn):
     return await run_operation(request, services.blocked_times.delete_blocked_time, data)
 
 

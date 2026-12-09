@@ -10,7 +10,7 @@ from django.utils.functional import Promise
 
 from apps.appointment import assistant_cards, queries, schemas, services
 from apps.appointment.models.appointments import Appointment, AppointmentService, History
-from apps.appointment.models.blocked_times import BlockedTime
+from apps.appointment.models.blocked_times import BlockedTime, BlockedTimeSeries
 from apps.appointment.models.numbering import Counter
 from apps.appointment.models.series import Recurring, RecurringService
 from apps.appointment.models.settings import Settings
@@ -29,7 +29,7 @@ from base.tests.po import (
 from .conftest import HOST, HUB_DB, A
 
 LOCALE = Path(apps.get_app_config("appointment").path) / "locale" / "es" / "LC_MESSAGES"
-MODELS = (Settings, Counter, Recurring, RecurringService, Appointment, AppointmentService, History, BlockedTime)
+MODELS = (Settings, Counter, Recurring, RecurringService, Appointment, AppointmentService, History, BlockedTime, BlockedTimeSeries)
 
 
 def visible_texts() -> set[str]:
@@ -103,6 +103,8 @@ def test_the_card_says_each_title_with_the_spanish_of_the_workbook():
             "Book from": "Reservar desde",
             "Book up to": "Reservar hasta",
             "Duplicate customer": "Ficha duplicada",
+            "Applies to": "Se aplica a",
+            "Repeats": "Se repite",
         }
 
 

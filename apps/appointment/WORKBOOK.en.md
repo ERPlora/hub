@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:9618af911c05 -->
+<!-- from WORKBOOK.md sha256:bf40e32ffcd4 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
@@ -127,7 +127,10 @@ professional**, also **Day · Week**.
   and, with a mouse, when hovering over it. A professional who no longer takes appointments (not bookable, inactive,
   left) keeps their column, behind the bookable ones, on the days they still have appointments, and above the agenda
   a notice "Ana no longer takes new appointments: their appointments for the day stay in their column so you can
-  move them to someone else.". Tapping a free slot opens the new appointment with that professional and that time;
+  move them to someone else.". Above the agenda, next to the magnifier, **Block time** (for whoever manages blocks)
+  and **Add appointment**. Tapping a free slot opens the new appointment with that professional and that time
+  (whoever also manages blocks first chooses, in a menu next to the slot, between **New appointment** and **Block
+  this slot**); tapping a block opens it for whoever manages blocks, and for everyone else it is only painted;
   tapping an appointment opens its card; dragging an appointment moves it to another time, up or down, or to another
   professional's column, and the grip on its bottom edge changes its length (with the mouse, on release; on a touch
   screen, holding down before dragging).
@@ -163,7 +166,9 @@ professional**, also **Day · Week**.
   with text come open) and **Save changes**; below, folded, the history.
 - Dialogs: **Overlapping appointment** (**Book anyway** / **Pick another time**), **Edit repeating
   appointment** (**This appointment only** / **This and all following appointments**), **Cancel the
-  appointment** (optional reason) and **Delete the appointment** (confirmation).
+  appointment** (optional reason), **Delete the appointment** (confirmation), **Block time** and **Blocked time**
+  (with the remove icon), **Remove block** (confirmation) and, for a block that repeats, **Change repeating block**
+  and **Remove repeating block** (**This one only** / **This and the following ones**).
 
 #### Repeating
 <!-- from WORKBOOK.md sha256:e4d5266a0260 -->
@@ -275,13 +280,14 @@ for those of any professional, just as the customer books with whoever she likes
 they do not do (APPOINTMENT-F01 and F04).
 
 ### APPOINTMENT-F01 Book an appointment from the agenda
-<!-- from WORKBOOK.md sha256:94a388b3f7f5 -->
+<!-- from WORKBOOK.md sha256:91ad1c4477a4 -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Agenda
 Steps:
-1. Tap **Add appointment**, or in "By professional" tap a free slot (it fills in professional and time). It
-   also arrives already filled in from the till, when an appointment is charged whole.
+1. Tap **Add appointment**, or in "By professional" tap a free slot (it fills in professional and time; whoever
+   may also block time first chooses **New appointment** in the slot's menu). It also arrives already filled in
+   from the till, when an appointment is charged whole.
 2. Pick the customer (searched by name, phone or email, and by phone or email only by whoever sees the customers'
    contact details; if they are not there, **+ New customer** creates them with name and phone), one or more services and the professional. With services picked, only the
    professionals who are **Active and Bookable and perform all of them** show; if a service has nobody
@@ -647,22 +653,41 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:9ccb7aa3986e -->
+<!-- from WORKBOOK.md sha256:eaeb2c63a066 -->
 Status: done
 Actor: manager, assistant
-Screen: Agenda (it paints it)
+Screen: Agenda (By professional), assistant
 Steps:
-1. Ask the assistant for a block with title, start and end, type (holiday, vacation, break, maintenance or
-   other), whether it is all day and, if it belongs to a professional, which one.
-2. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
+1. Ask the assistant for a block with title, start and end, type (holiday, vacation, break, lunch, meeting,
+   maintenance or other), whether it is all day and, if it belongs to a professional, which one.
+2. Or create it from the "By professional" agenda: **Block time**, above the agenda, opens the dialog with the
+   title (empty, it takes the type's name), the type (break, lunch, meeting, maintenance or other), **For**
+   (empty, **Whole business**; or one professional), the day, **Starts** and **Ends** or **All day** (with its
+   **Last day**, which one with times that ends on a later day shows too; changing the day moves both), and
+   **Repeats**: doesn't repeat, every day, every week, every two weeks or every month,
+   **Until** a day (included). **Block** turns on once it has its times and, if it repeats, its last day; what is
+   missing is said above the button. In "By professional · Day", whoever may block and taps a free slot chooses,
+   in a menu next to the slot, between **New appointment** and **Block this slot**, which opens the same dialog
+   with that day, that time (an hour's block) and that professional filled in; whoever blocks but does not book
+   goes straight to the dialog. The agenda says "Time blocked.".
+3. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
    all-day block covers those whole days, in the booking and in the free times.
-3. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
-4. Through the assistant, the confirmation card puts first whose the block is (if it is a person's), its start and
+4. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
+5. Tapping a painted block opens it in **Blocked time** to change it (**Save changes**) or remove it with its
+   remove icon. A one-off asks for confirmation before removing it and does not become a repeating one. One that
+   repeats first asks **This one only** or **This and the following ones**: what comes before that day stays as
+   it was, and the repeating block is cut in two; changing its repetition (how often or until when) applies from
+   that day on and asks nothing. A date changed on its own still belongs to its repetition. The agenda says
+   "Block changed." or "Block removed.".
+6. Through the assistant, the confirmation card puts first whose the block is (if it is a person's), its start and
    its end as one period ("Nov 26, 2026, 2:00 – 3:00 PM") and what it is.
 In: the professional (Staff), if the block is theirs.
-Out: `appointment.blocked_time.created` / `appointment.blocked_time.deleted`.
-If it fails: "The end cannot be before the start."; removing one that is no longer there, "That blocked period
-does not exist in this business.".
+Out: `appointment.blocked_time.created` / `appointment.blocked_time.updated` /
+`appointment.blocked_time.deleted`.
+If it fails: "The end cannot be before the start."; a repetition that ends before its first day, "A block
+cannot stop repeating before its first day"; changing from a date backwards, "This change starts before the
+date chosen: it would also change earlier blocks"; removing or changing one that is no longer there, "That
+blocked period does not exist in this business.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
@@ -1006,7 +1031,7 @@ which ones and asks to choose.
 | The settings | see appointments | F19 | `appointment.settings.get` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:ff9dab8d4a90 -->
+<!-- from WORKBOOK.md sha256:2b2e0d697119 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1020,7 +1045,7 @@ which ones and asks to choose.
 | Deletes an appointment / several | delete appointments | F11 | `appointment.appointment.delete`, `.bulk_delete` |
 | Brings a deleted appointment back to the agenda, the same one | the platform only (when recovering from a separate copy) | F11 | `appointment.appointment.restore` |
 | Opens the appointment's check at the till | change appointments + sell | F17 | `appointment.appointment.charge` |
-| Creates / removes a block | manage blocks | F16 | `appointment.blocked_time.create`, `.delete` |
+| Creates, changes or removes a block | manage blocks | F16 | `appointment.blocked_time.create`, `.update`, `.delete` |
 | Creates a series and books its window | book | F12, F13 | `appointment.recurring.create` |
 | Books the dates of a series | book | F13 | `appointment.recurring.materialize` |
 | Edits a series from a date | change appointments | F14 | `appointment.recurring.update` |
@@ -1031,7 +1056,7 @@ Cancelling, marking as no-show, charging and deleting are **high risk** for the 
 confirmation before doing them.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:61be2d931f6f -->
+<!-- from WORKBOOK.md sha256:0467421fbe18 -->
 
 | Event | When | What it carries |
 |---|---|---|
@@ -1044,7 +1069,7 @@ confirmation before doing them.
 | `appointment.appointment.check_opened` / `.check_closed` | **Charge** opens its check / the check is voided at the till | The appointment and the check |
 | `appointment.appointment.unassigned` | Its professional leaves | The appointment |
 | `appointment.appointment.reassigned` | Merging of cards | The card that stays and the absorbed one |
-| `appointment.blocked_time.created`, `.deleted` | Blocks | The block |
+| `appointment.blocked_time.created`, `.updated`, `.deleted` | Blocks | The block |
 | `appointment.recurring.created`, `.updated`, `.deleted` | Series | The series |
 | `appointment.recurring.restored` | A deleted series comes back to Repeating (recovering from a separate copy) | The series and its customer |
 | `appointment.settings.updated` | Saving settings with some change | Nothing |
