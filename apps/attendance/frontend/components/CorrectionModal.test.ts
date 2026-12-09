@@ -30,6 +30,8 @@ const DAY: RecordOut = {
   break_count: 0,
   break_seconds: 0,
   worked_seconds: 28942,
+  worked_time: '8:02',
+  break_minutes: 0,
   break_started_at: null,
   correction_count: 0,
   as_of: '2026-10-06T08:30:00Z',

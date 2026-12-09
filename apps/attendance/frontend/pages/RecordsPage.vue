@@ -134,7 +134,7 @@ const columns = computed<DataTableColumn<RecordOut>[]>(() => [
   { key: 'clock_out_at', label: t('attendance.records.columns.out'), sortable: true, priority: 4, minWidth: '6.5rem', format: (_, row) => timeOfDay(row.clock_out_at, row.work_date, clock.value) },
   // Leaves the table first (the worked time already takes the breaks off).
   { key: 'break_minutes', label: t('attendance.records.columns.breaks'), align: 'right', priority: 6, minWidth: '7rem', format: (_, row) => String(breakMinutes(row)) },
-  { key: 'worked', label: t('attendance.records.columns.worked'), align: 'right', priority: 2, minWidth: '6.5rem', cell: 'worked' },
+  { key: 'worked', exportKey: 'worked_time', label: t('attendance.records.columns.worked'), align: 'right', priority: 2, minWidth: '6.5rem', cell: 'worked' },
   {
     key: 'status',
     label: t('attendance.records.columns.status'),
