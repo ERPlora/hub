@@ -36,6 +36,7 @@ const STILL_READ_RAW: Record<string, number> = {};
  *  through FormModal hearing a control of its name: by file, those keys. This guard cannot see that; the window's own
  *  test proves each, and an entry the tree no longer needs leaves. */
 const TAKEN_AWAY_BY_THE_WINDOW: Record<string, readonly string[]> = {
+  'apps/flow/frontend/components/FlowEditor.vue': ['steps'],
   'apps/whatsapp_inbox/frontend/components/TemplateFormModal.vue': ['buttons', 'header_sample'],
 };
 

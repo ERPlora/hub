@@ -118,6 +118,19 @@ describe('SettingsPage', () => {
     expect(s.field('send_to').errorText).toBe('Enter a valid email address.');
   });
 
+  it('taking the wrong email out of the list takes its reason away, though the saved ones are left', async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    s.answer(422, {
+      error: { code: 'invalid_payload', message: 'Invalid payload', fields: { 'send_to.2': 'Enter a valid email address.' } },
+    });
+    await ionValue(s.field('send_to'), 'ana@gestoria.es, luis@gestoria.es, bad', 'ionInput');
+    await click(s.field('save'));
+    expect(s.field('send_to').errorText).toBe('Enter a valid email address.');
+    await ionValue(s.field('send_to'), 'ana@gestoria.es, luis@gestoria.es', 'ionInput');
+    expect(s.field('send_to').errorText ?? '').toBe('');
+  });
+
   it('says why the settings could not be loaded, with Retry', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(s.subId(OP), 'internal_error'));

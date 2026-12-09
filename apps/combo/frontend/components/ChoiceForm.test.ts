@@ -47,6 +47,15 @@ describe('ChoiceForm', () => {
     expect(s.said()).toEqual(['', '']);
   });
 
+  it('the product and the supplement refused with the same words are told apart', async () => {
+    const s = await setup({ error: refusal({ new_product_id: AMOUNT, price_delta: AMOUNT }) });
+    await s.changed(s.supplement());
+    expect(s.said()).toEqual([AMOUNT, '']);
+    await s.wrapper.setProps({ error: refusal({ product_id: AMOUNT, price_delta: AMOUNT }) });
+    await s.changed(s.picker().element.querySelector('ion-input')!);
+    expect(s.said()).toEqual(['', AMOUNT]);
+  });
+
   it('a new try refused says it again', async () => {
     const s = await setup({ error: refusal({ price_delta: AMOUNT }) });
     await s.changed(s.supplement());

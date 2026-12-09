@@ -44,3 +44,15 @@ export function withoutTheSinks(script: string): string {
   for (const { start, end } of refusalSinks(script)) out = out.slice(0, start) + out.slice(start, end).replace(/[^\n]/g, ' ') + out.slice(end);
   return out;
 }
+
+/** The names a form that is no FormModal window paints its refusal from: the `fieldErrors` its script takes from
+ *  `useFormRefusal(…)` (`{ fieldErrors: errors }`), or a computed value read from them (`saved.fieldErrors.value`). */
+export function saidByTheForms(script: string): string[] {
+  const taken = [...script.matchAll(/\{([^{}]*)\}\s*=\s*useFormRefusal\s*\(/g)].flatMap(([, names]) => {
+    const said = /\bfieldErrors\b(?:\s*:\s*(\w+))?/.exec(names);
+    return said ? [said[1] ?? 'fieldErrors'] : [];
+  });
+  const whole = [...script.matchAll(/\bconst\s+(\w+)\s*=\s*useFormRefusal\s*\(/g)].map(([, name]) => `${name}.fieldErrors.value`);
+  const computed = [...script.matchAll(/\bconst\s+(\w+)\s*=\s*computed\b(.*)/g)].filter(([, , text]) => whole.some((read) => text.includes(read)));
+  return [...taken, ...computed.map(([, name]) => name)];
+}

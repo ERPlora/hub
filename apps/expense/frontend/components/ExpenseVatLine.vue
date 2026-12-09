@@ -25,6 +25,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
 <template>
   <MoneyInput
     :testid="`expense-vat-base-${index}`"
+    :name="`vat_breakdown.${index}.base`"
     :model-value="line.base"
     :label="$t('expense.list.base')"
     :money="money"
@@ -34,6 +35,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
   />
   <ion-input
     :data-testid="`expense-vat-rate-${index}`"
+    :name="`vat_breakdown.${index}.rate`"
     mode="md"
     fill="outline"
     label-placement="stacked"
@@ -51,6 +53,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
   />
   <MoneyInput
     :testid="`expense-vat-tax-${index}`"
+    :name="`vat_breakdown.${index}.tax`"
     :model-value="line.tax"
     :label="$t('expense.list.vat')"
     :money="money"

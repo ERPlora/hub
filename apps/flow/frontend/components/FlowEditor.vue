@@ -205,8 +205,14 @@ function updateStep(index: number, step: Step): void {
   doc.value = patchStep(doc.value, index, step);
 }
 
+/** A step's reasons name it by its place: once another step takes that place they speak of none on screen. */
+function forgetReasons(about: RegExp): void {
+  for (const key of Object.keys(refusal.fieldErrors.value)) if (about.test(key)) refusal.changed(key);
+}
+
 function remove(index: number): void {
   doc.value = removeStep(doc.value, index);
+  forgetReasons(/^steps(\.|$)/);
 }
 
 function toggleStep(id: string): void {
@@ -215,6 +221,7 @@ function toggleStep(id: string): void {
 
 function onReorder(event: CustomEvent<{ from: number; to: number; complete: (data?: boolean) => void }>): void {
   doc.value = moveStep(doc.value, event.detail.from, event.detail.to);
+  forgetReasons(/^steps\./);
   // The list is drawn from the document: Ionic puts its items back and Vue moves them.
   event.detail.complete(false);
 }

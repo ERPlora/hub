@@ -30,7 +30,8 @@ const searchArticles = computed(() => searchProducts(client, locale.value, props
 const { fieldErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('fields'), () => props.error);
 /** Each try brings a refusal of its own, though it says the same as the last one. */
 watch(() => props.error, sayItAllAgain);
-const articleError = computed(() => fieldErrors.value.product_id || fieldErrors.value.new_product_id || fieldErrors.value.product || undefined);
+/** The server refuses the product by one of these names, as the choice is new or changed. */
+const articleField = computed(() => ['product_id', 'new_product_id', 'product'].find((name) => fieldErrors.value[name]));
 </script>
 
 <template>
@@ -41,11 +42,13 @@ const articleError = computed(() => fieldErrors.value.product_id || fieldErrors.
       :search="searchArticles"
       :label="t('combo.choices.picker')"
       :placeholder="t('combo.choices.pickerPlaceholder')"
-      :error-text="articleError"
+      :name="articleField"
+      :error-text="articleField && fieldErrors[articleField]"
     />
     <MoneyInput
       v-model="delta"
       signed
+      name="price_delta"
       :testid="`${testid}-delta`"
       :money="money"
       :label="money ? t('combo.choices.deltaIn', { currency: money.currency }) : t('combo.choices.delta')"

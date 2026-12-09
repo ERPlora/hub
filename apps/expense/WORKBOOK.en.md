@@ -288,7 +288,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:18f2180b2b6e -->
+<!-- from WORKBOOK.md sha256:6090e98a782a -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -309,8 +309,10 @@ If it fails: a datum that is missing or does not hold shows under its field, als
 the VAT of a row, and nothing is confirmed; what has no field in the form shows in a notice. The
 supplier, the date and the total (or the VAT rows) are always needed; for an invoice, also the
 supplier's tax ID, the number and at least one VAT row: with none, under "VAT rates" it says "Add at
-least one VAT line. If the invoice has no VAT, use 0%.". If it may be a duplicate, the warning of
-EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
+least one VAT line. If the invoice has no VAT, use 0%.". Each reason goes as soon as its field is
+corrected, without tapping "Confirm" again: switching to "Receipt" takes away those of the missing tax ID,
+number and VAT rates, which a receipt does not ask for, and adding a VAT row takes away its own. If it may
+be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
@@ -533,7 +535,7 @@ fill in the expense by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Send the expenses to the accountant every month or every quarter
-<!-- from WORKBOOK.md sha256:e80c71deaa76 -->
+<!-- from WORKBOOK.md sha256:56a3e149cef9 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings
@@ -550,8 +552,8 @@ In: one or more emails and the frequency.
 Out: the settings saved; Expenses announces it (`expense.settings.updated`). Each period goes once to
 each email, and the first to go is the one that ends after the sending is turned on or the frequency
 changed. Turned off, no more go.
-If it fails: an email that is not valid: "Enter a valid email address." under the field; turning it on
-without any email: "Write at least one email.". A sending that does not go stays in Settings with its
+If it fails: an email that is not valid: "Enter a valid email address." under the field, until the emails
+are changed; turning it on without any email: "Write at least one email.". A sending that does not go stays in Settings with its
 reason (the email takes no mail, the mail server did not answer, the business has no owner's email for the
 replies) and is not sent again by itself.
 Involved: EXPENSE-F10, BASE-F138

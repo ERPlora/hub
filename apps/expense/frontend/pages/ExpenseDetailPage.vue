@@ -13,7 +13,7 @@ import ExpenseForm from '../components/ExpenseForm.vue';
 import ExpenseNotices from '../components/ExpenseNotices.vue';
 import ExpenseReviewComplete from '../components/ExpenseReviewComplete.vue';
 import ExpenseReadonly from '../components/ExpenseReadonly.vue';
-import { draftOf, inputOf, unplacedErrors, type ExpenseDraft } from '../lib/expenseDraft';
+import { draftOf, inputOf, notAsked, unplacedErrors, type ExpenseDraft } from '../lib/expenseDraft';
 import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
@@ -54,6 +54,14 @@ const formPane = useTemplateRef('formPane');
 const saved = useFormRefusal(formPane, update.error);
 const confirmed = useFormRefusal(formPane, confirmCommand.error);
 const errors = computed(() => ({ ...saved.fieldErrors.value, ...confirmed.fieldErrors.value }));
+function settle(fields: readonly string[]): void {
+  for (const field of fields) for (const refusal of [saved, confirmed]) refusal.changed(field);
+}
+watch(() => draft.value && notAsked(draft.value, money.value), (fields) => settle(fields ?? []));
+// A removed VAT line leaves its place to the next one, which was not refused for that.
+watch(() => draft.value?.vat_breakdown.length ?? 0, (now, before) => {
+  if (now < before) settle(Object.keys(errors.value).filter((field) => field.startsWith('vat_breakdown.')));
+});
 const queueRows = computed(() => queue.data.value?.rows ?? []);
 const queueIndex = computed(() => queueRows.value.findIndex((row) => row.id === props.id));
 const previousId = computed(() => queueIndex.value > 0 ? queueRows.value[queueIndex.value - 1].id : undefined);

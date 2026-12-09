@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { parse } from 'vue/compiler-sfc';
 
-import { refusalSinks, withoutTheSinks } from './refusal-sinks';
+import { refusalSinks, saidByTheForms, withoutTheSinks } from './refusal-sinks';
 
 /** The root of the hub: the paths below are relative to it. */
 const HUB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -113,7 +113,7 @@ const CONDITIONS = new Set(['if', 'else-if', 'show']);
 export function paintedApart(reach: Reach): Notice[] {
   const found = new Map<string, Notice>();
   const note = (expression: string | undefined, line: number, tag: string): void => {
-    for (const [shown, key] of (expression ?? '').matchAll(new RegExp(`\\b${reach.refusal}\\??\\.(\\w+)`, 'g'))) {
+    for (const [shown, key] of (expression ?? '').matchAll(new RegExp(`(?<![\\w$.])${reach.refusal}\\??\\.(\\w+)`, 'g'))) {
       if (!found.has(key)) found.set(key, { key, line, tag, shown });
     }
   };
@@ -411,7 +411,8 @@ function rawReads(file: string, errors: readonly string[], from: { scripts: read
   );
 }
 
-/** Every field without its name in the windows of the file at `path`, and every read of a refusal raw in any form of it,
+/** Every field without its name in the windows of the file at `path` and in its forms that are none (`useFormRefusal`),
+ *  and every read of a refusal raw in any form of it,
  *  a FormModal window or not. */
 export function scan(path: string, readFile: Reader): string[] {
   const source = readFile(path);
@@ -419,8 +420,9 @@ export function scan(path: string, readFile: Reader): string[] {
   if (!template) return [];
   const sinks = template.scripts.flatMap((block) => refusalSinks(block.content).map((sink) => sink.text));
   const scripts = template.scripts.map((block) => ({ ...block, content: withoutTheSinks(block.content) }));
+  const pages = template.scripts.flatMap((block) => saidByTheForms(block.content).map((refusal) => ({ refusal, nodes: template.nodes })));
   return [
-    ...windows(template.nodes).flatMap((reach) => unnamedFields(path, { ...reach, voiced: template.voiced }, { imports: template.imports, readFile, seen: new Set() })),
+    ...[...windows(template.nodes), ...pages].flatMap((reach) => unnamedFields(path, { ...reach, voiced: template.voiced }, { imports: template.imports, readFile, seen: new Set() })),
     ...rawReads(path, [...handedRefusals(template.nodes), ...sinks], { scripts, readFile }),
   ];
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
-import { draftOf, expectedTotal, inputOf, totalMismatch, unplacedErrors, withVat } from './expenseDraft';
+import { draftOf, expectedTotal, inputOf, notAsked, totalMismatch, unplacedErrors, withVat } from './expenseDraft';
 
 const MONEY = { currency: 'EUR', decimals: 2 };
 
@@ -95,5 +95,25 @@ describe('the refusals of a draft', () => {
     const refused = { supplier_name: 'Fill this in', 'vat_breakdown.3.tax': 'Enter a whole number.', __all__: 'Something else' };
     expect(unplacedErrors(refused, draft)).toEqual(['Enter a whole number.', 'Something else']);
     expect(unplacedErrors({ due_date: 'Invalid date' }, { ...draft, paid: true })).toEqual(['Invalid date']);
+  });
+});
+
+describe('what confirming a draft no longer asks for', () => {
+  const draft = (fields: Parameters<typeof expenseDetail>[0]) => draftOf(expenseDetail(fields), 'es', MONEY);
+  const EMPTY = { supplier_tax_id: '', number: '', vat_breakdown: [], total: 0 } as const;
+
+  it('of a receipt, the tax ID, the number and the VAT lines it lacks; of an invoice, its total', () => {
+    expect(notAsked(draft({ ...EMPTY, vat_breakdown: [], kind: 'receipt' }), MONEY)).toEqual(['supplier_tax_id', 'number', 'vat_breakdown']);
+    expect(notAsked(draft({ ...EMPTY, vat_breakdown: [], kind: 'invoice' }), MONEY)).toEqual(['total']);
+  });
+
+  it('a receipt with a VAT line has its total in it; what is written was not missing', () => {
+    expect(notAsked(draft({ kind: 'receipt', number: '', total: 0 }), MONEY)).toEqual(['number', 'total']);
+    expect(notAsked(draft({ kind: 'receipt' }), MONEY)).toEqual([]);
+    expect(notAsked(draft({ kind: 'invoice' }), MONEY)).toEqual([]);
+  });
+
+  it('a total that is no amount is still wrong', () => {
+    expect(notAsked({ ...draft({ kind: 'invoice' }), total: 'a lot' }, MONEY)).toEqual([]);
   });
 });

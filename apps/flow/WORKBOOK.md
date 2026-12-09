@@ -390,7 +390,8 @@ acciones de sus apps activas).
 Sale: una automatización nueva, en pausa salvo que se haya encendido el interruptor antes de guardar, y
 sin permisos (`flow.flow.created`). Sin nombre se guarda como «Automatización sin nombre».
 Si falla: lo que no encaja, en rojo y junto al paso que lo tiene («Elige qué tiene que hacer este
-paso.», «Eso no pasa en este negocio: «…».», «Esa fecha y hora ya ha pasado.»…); no se guarda nada.
+paso.», «Eso no pasa en este negocio: «…».», «Esa fecha y hora ya ha pasado.»…); no se guarda nada. Cada
+motivo se quita en cuanto se corrige; al quitar o mover un paso, los de los pasos.
 Implicados: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Elegir cuándo arranca

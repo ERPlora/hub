@@ -378,7 +378,7 @@ If it fails: it reads nothing of the business; without permission, "You do not h
 Involved: FLOW-F04, FLOW-F21
 
 ### FLOW-F09 Create an automation from scratch
-<!-- from WORKBOOK.md sha256:a7da458aa63d -->
+<!-- from WORKBOOK.md sha256:88ddf5276b95 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -395,7 +395,7 @@ Out: a new automation, paused unless the switch was turned on before saving, and
 (`flow.flow.created`). Without a name it is saved as "Untitled automation".
 If it fails: what does not fit, in red and next to the step that has it ("Choose what this step does.",
 "That does not happen in this business: «…».", "That date and time has already passed."…); nothing is
-saved.
+saved. Each reason goes as soon as it is corrected; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
