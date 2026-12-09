@@ -153,6 +153,14 @@ describe('FailedEvents', () => {
     expect(await openRow(m.wrapper, 'd1')).toMatchObject({ Apps: 'From Sales & POS to Invoicing', Attempts: '8' });
   });
 
+  it('on a tablet the last error keeps room to be read, and the internal name waits under the row', async () => {
+    layOutBox(754, 820);
+    onTestFinished(clearLayout);
+    const m = await open();
+    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
+    expect(columnHeaders(m.wrapper)).toEqual(['When', 'Event', 'Apps', 'Attempts', 'Last error']);
+  });
+
   it('on a desk, where it went and its attempts too', async () => {
     layOutBox(1000, 1280);
     onTestFinished(clearLayout);

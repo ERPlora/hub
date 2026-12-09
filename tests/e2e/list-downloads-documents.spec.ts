@@ -16,7 +16,6 @@ import { deleteQuotes } from './invoice-helpers';
 import { DESK, downloadFrom, type ListFormat, LIST_FILES as SHOTS, LIST_SIZES as SIZES } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { testid } from './page-on-view';
-import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
