@@ -4,7 +4,7 @@ import datetime as dt
 
 import pytest
 from django.utils import translation
-from live.errors import PermissionDenied
+from live.errors import NotFound
 
 from apps.staff.models import TimeOff
 from apps.staff.queries.time_off import list_time_off
@@ -109,10 +109,24 @@ def test_time_off_sorts_both_ways():
 # staff.time_off.detail
 
 
-def test_an_employee_does_not_read_the_reason():
-    leave = make_time_off(make_member(), "2026-10-12", reason="Surgery")
-    with pytest.raises(PermissionDenied):
-        run("staff.time_off.detail", ByIdIn(id=leave.id), "hub_employee")
+def test_an_employee_reads_the_reason_and_notes_of_their_own_time_off(make_user):
+    me = make_user("ana")
+    leave = make_time_off(make_member("Ana", user=me.person), "2026-10-12", reason="Day off", notes="Back on Tuesday")
+
+    detail = run("staff.time_off.detail", ByIdIn(id=leave.id), "hub_employee", actor=me)
+
+    assert (detail.id, detail.reason, detail.notes) == (leave.id, "Day off", "Back on Tuesday")
+
+
+def test_someone_elses_time_off_is_not_found_for_an_employee_as_if_it_did_not_exist(make_user):
+    """Their reason is theirs: to whoever reads only their own, another's is the same 404 as a missing one."""
+    me = make_user("ana")
+    make_member("Ana", user=me.person)
+    leave = make_time_off(make_member("Bea"), "2026-10-12", reason="Surgery")
+    for actor in (me, make_user("nobody")):
+        with pytest.raises(NotFound):
+            run("staff.time_off.detail", ByIdIn(id=leave.id), "hub_employee", actor=actor)
+    assert run("staff.time_off.detail", ByIdIn(id=leave.id), "hub_manager").reason == "Surgery"  # positive control
 
 
 # staff.time_off.today (STAFF-F20)

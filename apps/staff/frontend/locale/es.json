@@ -182,6 +182,12 @@
         "status": "Estado",
         "reason": "Motivo"
       },
+      "detail": {
+        "title": "Ausencia",
+        "titleOf": "Ausencia · {name}",
+        "notes": "Notas",
+        "approvedBy": "Aprobada por"
+      },
       "filters": {
         "member": "Miembro",
         "fullDay": "Día completo",

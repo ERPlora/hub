@@ -134,7 +134,8 @@ miembro, tipo, estado y fechas. Acciones de fila: **Aprobar**, **Rechazar** y **
 valen. **+** abre el formulario: **Miembro** (solo para quien gestiona ausencias; el empleado la pide
 para sí), **Tipo** (Vacaciones, Baja por enfermedad, Asuntos propios, Formación u Otros), **Desde,
 Hasta, Día completo** (si se apaga, **Desde (hora)** y **Hasta (hora)**) y **Motivo**. El motivo y las
-notas solo los ven quien tiene permiso y la propia persona.
+notas solo los ven quien tiene permiso y la propia persona: el empleado entra en **Mis ausencias**, las suyas con su
+motivo, y una ausencia se abre con su motivo y sus notas.
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
@@ -373,13 +374,16 @@ Estado: hecho (servidor y pantalla)
 Actor: empleado (y cualquier persona con ficha vinculada), asistente
 Pantalla: Personal (vista propia), Ausencias
 Pasos:
-1. Una persona con su cuenta vinculada a su ficha pulsa **Mi ficha** en **Personal**, o abre **Ausencias**.
-2. Ve su ficha con **su propia** tarifa y comisión (sin las notas de RRHH) y su propio email y teléfono, aunque no
-   vea el contacto del resto del equipo, y sus ausencias con su motivo y sus notas.
-3. La ficha es solo de lectura: un único botón, **Cerrar**.
+1. Una persona con su cuenta vinculada a su ficha pulsa **Mi ficha** en **Personal**, o abre **Ausencias**, que se
+   abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo.
+2. En **Mi ficha** ve su ficha con **su propia** tarifa y comisión (sin las notas de RRHH) y su propio email y
+   teléfono, aunque no vea el contacto del resto del equipo; en **Mis ausencias**, sus ausencias con su motivo, y al
+   tocar una, la ausencia con su motivo, sus notas y quién la aprobó.
+3. La ficha y la ausencia son solo de lectura: un único botón, **Cerrar**.
 Entra: la cuenta con la que entra (no se puede falsear).
 Sale: nada cambia. Sin ficha vinculada, la respuesta viene vacía.
-Si falla: sin ficha o sin ausencias, vacío.
+Si falla: sin ficha o sin ausencias, vacío. La ausencia de otra persona, para quien solo ve las suyas (por la API o
+el asistente): «Esa solicitud de ausencia no existe en este negocio.», como una que no existe.
 Implicados: ninguno
 
 ### STAFF-F09 Dar el equipo a otras apps
@@ -506,7 +510,7 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Ausencias
 Pasos:
-1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda).
+1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda); al tocarla, se abre con su motivo y sus notas.
 2. Pulsa **Aprobar** o **Rechazar**: la fila pasa a **Aprobada** o **Rechazada**.
 Entra: la ausencia y las otras aprobadas de la misma persona.
 Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil o, sin él, el de su cuenta, o, si
@@ -676,7 +680,7 @@ López · Vacaciones · 2 nov 2026 – 5 nov 2026»). Lo que quien pregunta no p
 | Un horario con su semana y la `label` con la que lo nombra la tarjeta del asistente (BASE-F97) | ver | F14, F15 | `staff.schedule.detail` |
 | La disponibilidad de una persona por días | ver | F16 | `staff.availability.for_member` |
 | Las ausencias, sin motivo, con filtros y orden | ver ausencias | F17–F19 | `staff.time_off.list` |
-| Una ausencia con su motivo, sus notas y quién la aprobó | ver el detalle de ausencias | F18 | `staff.time_off.detail` |
+| Una ausencia con su motivo, sus notas y quién la aprobó | ver ausencias: las propias; con ver el detalle de ausencias, cualquiera | F08, F18 | `staff.time_off.detail` |
 | Una ausencia sin su motivo y con la `label` con la que la nombra la tarjeta del asistente (BASE-F97) | ver ausencias | F18, F19 | `staff.time_off.get` |
 | Quién falta hoy, con el tipo de cada ausencia en el idioma de quien pregunta | ver ausencias | F20 | `staff.time_off.today` |
 | Mis ausencias, con su motivo y sus notas | ver ausencias | F08 | `staff.time_off.mine` |
@@ -751,7 +755,7 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
 | Dar de alta fichas | sí | sí | sí | no | `staff.add_member` |
 | Editar fichas | sí | sí | sí | no | `staff.change_member` |
 | Desactivar y dar de baja | sí | sí | no | no | `staff.delete_member` |
-| Ver ausencias (sin motivo) | sí | sí | sí | sí | `staff.view_time_off` |
+| Ver ausencias (sin motivo, salvo el de las propias) | sí | sí | sí | sí | `staff.view_time_off` |
 | Ver el motivo y las notas de cualquier ausencia | sí | sí | sí | no | `staff.view_time_off_detail` |
 | Registrar ausencias de cualquiera, aprobarlas, rechazarlas y cancelarlas | sí | sí | sí | no | `staff.manage_time_off` |
 | Roles, horarios y ajustes | sí | sí | sí | no | `staff.manage_settings` |
@@ -815,6 +819,10 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
   sumar.
 - Los avisos solo llevan identificadores: nunca el motivo de una baja ni de una ausencia (datos
   personales, y la baja por enfermedad es un dato de salud).
+- El motivo y las notas de una ausencia son de su persona: `staff.time_off.detail` lee por `TIME_OFF_DETAILS`
+  (`Owned`, declarado en `queries/time_off.py` y no en `ownership.py`, porque la ausencia la ve todo el equipo en la
+  lista), que da a cada uno las suyas y todas con `staff.view_time_off_detail`; la de otra persona es el mismo 404
+  que una que no existe.
 - Asistente: toda operación declara `ai={"description", "risk", "asks"}` (`risk` solo en las acciones; `high`
   en editar una ficha, que puede cambiar la compensación, desactivar, dar de baja y eliminar un
   horario) y todo campo de entrada lleva `description`; las mismas descripciones salen en el OpenAPI.
@@ -834,9 +842,9 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
 - La tarjeta de confirmación del asistente (BASE-F97) nombra cada registro que una escritura señala por su id con las
   marcas `refers` de `schemas/` (`A_MEMBER`, `A_ROLE`, `A_SCHEDULE`, `A_TIME_OFF`), leídas como quien pregunta.
   `staff.role.detail` y `staff.time_off.get` son lecturas internas (`ai=INTERNAL`, sin API), porque el modelo encuentra
-  esos registros en sus listas. La segunda existe porque `staff.time_off.detail` trae el motivo y pide un permiso que
-  el rol de empleado no tiene, y un empleado también anula su propia solicitud (STAFF-F19). Lo que no se puede leer se
-  deja fuera:
+  esos registros en sus listas. La segunda existe porque la tarjeta nombra la ausencia sin su motivo ni sus notas, y
+  `staff.time_off.detail` solo da la de otra persona a quien ve el detalle de todas, mientras que un empleado también
+  anula su propia solicitud (STAFF-F19). Lo que no se puede leer se deja fuera:
   `tests/test_assistant_card_records.py`, y el trinquete `UNNAMED_REFERENCES` de `base/tests/test_assistant_card_values_references.py`
   impide que entre un dato sin marca.
 - El admin de Django del Hub tiene **CRUD completo** sobre todos los modelos (PLAN §17),
@@ -895,7 +903,10 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
   `proposedBreak`); hasta que llega la primera lectura, los valores propuestos de Ajustes
   (`DEFAULT_WORKDAY`). Un día libre de un horario que se edita propone esa misma jornada al marcarlo.
 - «Mi ficha» (STAFF-F08) es un botón de la barra de Personal para quien tiene ficha vinculada; «Mis
-  ausencias» es el selector «Todas» / «Mis ausencias» de Ausencias (con el motivo).
+  ausencias» es el selector «Todas» / «Mis ausencias» de Ausencias (con el motivo), donde entra quien tiene ficha y no
+  ve el motivo de todas, hasta que elige otra vista. Una fila abre `TimeOffDetailModal` (`staff.time_off.detail`, en
+  vivo): en «Mis ausencias», siempre; en «Todas», solo con `staff.view_time_off_detail`. «Mi ficha» y la ausencia
+  pintan sus campos con `RecordFields`.
 - Los selectores de listas largas (miembro, rol, usuario del Hub) son el `Combo` de
   `@erplora/ui/components` y buscan en el servidor (`frontend/lib/pickers.ts`; «Sin rol» y «Sin acceso
   al Hub» van primero mientras no se teclea, con `asCombo`).

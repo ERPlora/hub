@@ -127,14 +127,15 @@ people hold it). **+** opens **New** (**Role name, Description, Color**); a row 
 role is also **retired** (it stops being offered) or turned active again.
 
 ### Time Off
-<!-- from WORKBOOK.md sha256:d6cfe7b14c36 -->
+<!-- from WORKBOOK.md sha256:5b0f71086c06 -->
 Above the table, **Today’s time off**: who is away today, with the type and, if it is only part of the
 day, its hours. Below, the table with a search by name and columns **Member, Type, From, To,
 Status**, with filters by member, type, status and dates. Row actions: **Approve**, **Reject** and
 **Cancel**, where they apply. **+** opens the form: **Member** (only for whoever manages time off; the
 employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, Training or Other),
 **From, To, Full day** (if it is turned off, **From (time)** and **To (time)**) and **Reason**. The reason
-and the notes are only seen by whoever has the permission and by the person themselves.
+and the notes are only seen by whoever has the permission and by the person themselves: the employee lands on **My
+time off**, their own with their reason, and a time off opens with its reason and its notes.
 
 ### Schedules
 <!-- from WORKBOOK.md sha256:af328a2d3801 -->
@@ -380,19 +381,22 @@ refused whole.
 Involved: none
 
 ### STAFF-F08 See my own record and my time off
-<!-- from WORKBOOK.md sha256:81805f096696 -->
+<!-- from WORKBOOK.md sha256:02c6cc1ac1cd -->
 Status: done (server and screen)
 Actor: employee (and any person with a linked record), assistant
 Screen: Staff (own view), Time Off
 Steps:
-1. A person with their account linked to their record taps **My record** in **Staff**, or opens **Time Off**.
-2. They see their record with **their own** rate and commission (without the HR notes) and their own email and
-   phone, even if they do not see the rest of the team's contact details, and their time off with its reason and its
-   notes.
-3. The record is read-only: a single button, **Close**.
+1. A person with their account linked to their record taps **My record** in **Staff**, or opens **Time Off**, which
+   opens on **My time off** if they cannot see the reason of the rest of the team's.
+2. In **My record** they see their record with **their own** rate and commission (without the HR notes) and their
+   own email and phone, even if they do not see the rest of the team's contact details; in **My time off**, their time
+   off with its reason, and on tapping one, the time off with its reason, its notes and who approved it.
+3. The record and the time off are read-only: a single button, **Close**.
 In: the account they get in with (it cannot be faked).
 Out: nothing changes. Without a linked record, the answer comes empty.
-If it fails: without a record or without time off, empty.
+If it fails: without a record or without time off, empty. Someone else's time off, for whoever sees only their own
+(through the API or the assistant): "That time-off request does not exist in this business.", as one that does not
+exist.
 Involved: none
 
 ### STAFF-F09 Give the team to other apps
@@ -520,12 +524,12 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:585dfb63b5fe -->
+<!-- from WORKBOOK.md sha256:3daf17b59a99 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
 Steps:
-1. Find the **Pending** time off (the Status filter helps).
+1. Find the **Pending** time off (the Status filter helps); tapping it opens it with its reason and its notes.
 2. Tap **Approve** or **Reject**: the row turns **Approved** or **Rejected**.
 In: the time off and the person's other approved ones.
 Out: the new status and, when approving, who approved (by their name in My profile or, without it, their
@@ -684,7 +688,7 @@ whose it is and what it is called ("Ana López · Regular schedule") and a time-
 its days ("Ana López · Vacation · Nov 2, 2026 – Nov 5, 2026"). What the person asking cannot see is left out.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:6b4bba69cb5b -->
+<!-- from WORKBOOK.md sha256:1c2fb985ae5e -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -702,7 +706,7 @@ its days ("Ana López · Vacation · Nov 2, 2026 – Nov 5, 2026"). What the per
 | A schedule with its week and the `label` the assistant's card names it by (BASE-F97) | see | F14, F15 | `staff.schedule.detail` |
 | A person's availability by days | see | F16 | `staff.availability.for_member` |
 | The time off, without reason, with filters and sorting | see time off | F17–F19 | `staff.time_off.list` |
-| One time off with its reason, its notes and who approved it | see the time-off detail | F18 | `staff.time_off.detail` |
+| One time off with its reason, its notes and who approved it | see time off: their own; with see the time-off detail, any | F08, F18 | `staff.time_off.detail` |
 | One time off without its reason and with the `label` the assistant's card names it by (BASE-F97) | see time off | F18, F19 | `staff.time_off.get` |
 | Who is away today, with the type of each time off in the language of whoever asks | see time off | F20 | `staff.time_off.today` |
 | My time off, with its reason and its notes | see time off | F08 | `staff.time_off.mine` |
@@ -770,7 +774,7 @@ the directory for "Who is serving this check" without needing Staff, and Automat
 "The checklist of someone new in the team" on the adding of a record (`staff.member.created`).
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:b1fa6877083d -->
+<!-- from WORKBOOK.md sha256:398b6ea407f1 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
@@ -780,7 +784,7 @@ the directory for "Who is serving this check" without needing Staff, and Automat
 | Add records | yes | yes | yes | no | `staff.add_member` |
 | Edit records | yes | yes | yes | no | `staff.change_member` |
 | Deactivate and terminate | yes | yes | no | no | `staff.delete_member` |
-| See time off (without reason) | yes | yes | yes | yes | `staff.view_time_off` |
+| See time off (without reason, but for that of their own) | yes | yes | yes | yes | `staff.view_time_off` |
 | See the reason and the notes of any time off | yes | yes | yes | no | `staff.view_time_off_detail` |
 | Register anyone's time off, approve, reject and cancel it | yes | yes | yes | no | `staff.manage_time_off` |
 | Roles, schedules and settings | yes | yes | yes | no | `staff.manage_settings` |
