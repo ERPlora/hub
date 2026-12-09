@@ -46,6 +46,8 @@ function day(over: Partial<RecordOut> = {}): RecordOut {
     break_count: 0,
     break_seconds: 0,
     worked_seconds: 5400,
+    worked_time: '1:30',
+    break_minutes: 0,
     break_started_at: null,
     correction_count: 0,
     as_of: NOW,

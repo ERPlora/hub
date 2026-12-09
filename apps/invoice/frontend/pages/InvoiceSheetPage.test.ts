@@ -131,6 +131,27 @@ describe('InvoiceSheetPage: «Issue invoice»', () => {
     expect(s.text('sheet-lines-error')).toBe('Add at least one item.');
   });
 
+  it('a blank item beside a written one is not issued: it leaves the sheet and only the written one is sent', async () => {
+    const s = await readySheet();
+    await s.rows([blankLine(1, '21'), { uid: 2, kind: 'item', description: 'Course', quantity: '1', price: '100', taxRate: '21' }, blankLine(3, '21')]);
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.issue();
+    expect(s.issuedBodies().map((body) => body.lines)).toEqual([[{ description: 'Course', quantity: '1', unit_price: 10000, tax_rate: '21' }]]);
+    expect(s.wrapper.findComponent(SheetLinesEditor).props('lines').map((line: DraftLine) => line.uid)).toEqual([2]);
+  });
+
+  it('with only a blank item nothing is issued, and a half-written item is still said under its row', async () => {
+    const s = await readySheet();
+    await s.rows([blankLine(1, '21')]);
+    await s.issue();
+    expect(s.text('sheet-lines-error')).toBe('Add at least one item.');
+    expect(s.find('sheet-row-1-error').exists()).toBe(false);
+    await s.rows([blankLine(1, '21'), { uid: 2, kind: 'item', description: '', quantity: '1', price: '100', taxRate: '21' }]);
+    await s.issue();
+    expect(s.text('sheet-row-2-error')).toBe('Write its description, quantity, price and rate.');
+    expect(s.issuedBodies()).toEqual([]);
+  });
+
   it('sends the dates and the payment details the person changed, and leaves the rest to the server', async () => {
     const s = await readySheet();
     const dates = s.wrapper.findComponent(InvoiceDateFields);

@@ -11,6 +11,7 @@ from live.outbox import record_event
 
 from apps.redsys import events
 from apps.redsys.models import Environment, Payment, Refund
+from apps.redsys.queries.payments import SALE_READS
 from apps.redsys.queries.settings import on_production
 from apps.redsys.services.refund_sending import owed
 from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
@@ -19,12 +20,14 @@ from base.operations import call
 logger = logging.getLogger(__name__)
 
 #: What the charge does, added to its own calls alone: Redsys declares none of them, or the owner and the administrator
-#: would hold them. Without issuing, the document of every payment would wait.
-CHARGE_PERMISSIONS = frozenset(
+#: would hold them. Without issuing, the document of every payment would wait. The charge values the check as its page
+#: reads it.
+CHARGE_PERMISSIONS = SALE_READS | frozenset(
     {
         TAKE_ONLINE_PAYMENT,
         "sale.take_payment",
-        "sale.view_sale",
+        # A line a voucher pays spends its session with the sale.
+        "service.redeem_package",
         "invoice.add_invoice",
         # The document's VeriFactu record is sealed by its own issue, and its QR goes on the receipt.
         "verifactu.add_record",

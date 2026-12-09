@@ -90,7 +90,7 @@ Configuración inicial, paso a paso:
 Aquí están tus menús, con su foto, su precio cerrado, si se toman en el local o se venden para llevar y si están a la
 venta. Con **+** creas uno; en su fila, «Editar datos» lo cambia y «Retirar» lo quita de la venta con sus platos. Toca
 un menú para abrir su constructor: ahí añades sus platos, en cada plato las elecciones con su suplemento, y marcas lo
-que hoy está agotado. Arriba del constructor, un aviso dice si el menú ya sale en el TPV o qué le falta, y con
+que hoy está agotado y lo que está siempre en el menú. Arriba del constructor, un aviso dice si el menú ya sale en el TPV o qué le falta, y con
 «Publicar en internet» el menú sale en la página de los menús del negocio, que el cliente abre desde su móvil sin
 iniciar sesión.
 
@@ -133,7 +133,9 @@ preguntan, con una tarjeta por plato, en orden: nombre, su regla
 suplemento con su signo («+2,00 €» en España, «+2,00 zł» en Polonia), una marca «Agotado» si no está disponible hoy, «Agotado en Inventario» si su producto está agotado
 para todo el negocio y, si el producto ya no se puede vender, «Desactivado en Inventario», «Ya no está en el
 catálogo», «No se vende por unidades en Inventario» o, en un menú «para llevar», «Sin tipo de IVA para
-llevar»; por fila, el asa, subir, bajar, «Agotado / Disponible», editar y quitar. Debajo, el buscador
+llevar», y «Siempre en el menú», con una chincheta delante, si es de las que no cambian de un día a otro (COMBO-F19);
+por fila, el asa, subir, bajar, «Agotado / Disponible», la chincheta «Siempre en el menú», que la pone y la quita y
+sale en azul mientras está puesta, editar y quitar. Debajo, el buscador
 «Busca un producto…» (cada producto con su SKU y su precio), «Suplemento (<moneda>)», «Añadir elección» y
 «Añadir varios» (ventana con buscador y
 casillas, y el campo «Categoría» con «Marcar todos los de «{categoría}» (N)»: «Añadir N seleccionados»
@@ -189,6 +191,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | COMBO-F16 | Publicar un menú en internet | hecho |
 | COMBO-F17 | Ver los menús publicados desde el móvil, sin sesión | hecho |
 | COMBO-F18 | Compartir la página de los menús: su enlace y su código QR | hecho |
+| COMBO-F19 | Marcar una elección como siempre en el menú | hecho |
 
 ### COMBO-F01 Consultar y buscar los menús
 Estado: hecho
@@ -666,6 +669,26 @@ enseña solo lo publicado y a la venta. El asistente no da el archivo del QR, co
 dice la dirección de la página cuando publica un menú y el QR se descarga desde la pantalla.
 Implicados: COMBO-F16, COMBO-F17
 
+### COMBO-F19 Marcar una elección como siempre en el menú
+Estado: hecho
+Actor: propietario, administrador, responsable, asistente
+Pantalla: Constructor del menú
+Pasos:
+1. En la fila de la elección que no cambia de un día a otro (el filete de ternera, la ensalada), pulsa la chincheta
+   «Siempre en el menú», entre «Agotado» y el lápiz (o di «el filete de ternera está siempre en el menú del día»).
+2. La fila se marca «Siempre en el menú» y la chincheta se rellena en azul; la marca se conserva al recargar y se ve al
+   momento en los demás dispositivos.
+3. Para quitarla, vuelve a pulsar la chincheta (o di «el filete ya no está siempre en el menú del día»).
+Entra: la elección.
+Sale: la elección cambiada (avisa: elección cambiada).
+Si falla: el rechazo sale dentro de su plato, como el de cualquier elección; si se ha quitado mientras tanto, desde
+otro dispositivo, la fila desaparece. La marca no cambia lo que ofrece el TPV ni la página de los menús: una elección
+«Siempre en el menú» se agota y se quita como cualquier otra. No viaja al exportar el negocio ni vuelve al
+recuperar una elección desde una copia aparte: se pone otra vez con su chincheta. Sin permiso de gestión
+se ve la marca, pero no la chincheta, y el asistente no lo ofrece. Por el asistente, una elección dicha por su producto
+que vale para varias o para ninguna no saca tarjeta, como al cambiarla.
+Implicados: COMBO-F06, COMBO-F12, COMBO-F15
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de quien
@@ -706,8 +729,8 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Los menús, con búsqueda, filtros y orden, en páginas de hasta 100 (en vivo) | ver | F01 | `combo.combo.list` |
-| Un menú con sus platos y sus elecciones, si sale en el TPV y por qué no, y la dirección de la página de los menús (en vivo) | ver | F05, F06, F12, F13, F16 | `combo.combo.get` |
-| Una elección de un menú, por su id: solo para nombrar el plato en la tarjeta del asistente (SALE-F20, BASE-F97) | ver | F06 | `combo.option.get` |
+| Un menú con sus platos y sus elecciones, si sale en el TPV y por qué no, y la dirección de la página de los menús (en vivo) | ver | F05, F06, F12, F13, F16, F19 | `combo.combo.get` |
+| Una elección de un menú, por su id: solo para nombrar el plato en la tarjeta del asistente (SALE-F20, BASE-F97) | ver | F06, F19 | `combo.option.get` |
 | Un plato de un menú con sus elecciones, por su id o por su nombre dentro del menú: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F05, F06 | `combo.group.get` |
 | Lo que nombra una elección nueva, antes de la tarjeta del asistente que la añade: el plato, con su menú, y el producto de Inventario; si alguno no existe o vale para varios, no sale tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `combo.option.check` |
 | Lo mismo con varias elecciones a la vez: el plato y cada producto, antes de la tarjeta que las añade (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `combo.option.bulk_check` |
@@ -733,7 +756,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Ordena los platos de un menú, todos a la vez | gestionar | F05 | `combo.group.reorder` |
 | Añade una elección (al final) | gestionar | F06, F13, F15 | `combo.option.create` |
 | Añade varias elecciones de golpe | gestionar | F06 | `combo.option.bulk_create` |
-| Cambia una elección: producto, suplemento o disponible (solo lo enviado) | gestionar | F06, F12 | `combo.option.update` |
+| Cambia una elección: producto, suplemento, disponible o siempre en el menú (solo lo enviado) | gestionar | F06, F12, F19 | `combo.option.update` |
 | Quita una elección | gestionar | F06 | `combo.option.delete` |
 | Ordena las elecciones de un plato, todas a la vez | gestionar | F06 | `combo.option.reorder` |
 | Quita las elecciones de un producto eliminado | solo la plataforma | F13 | `combo.option.drop_product` |
@@ -749,7 +772,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Menú retirado | Retirar | `id`, `name` | `combo.combo.deleted` |
 | Plato nuevo, cambiado o retirado | Crear (o recuperarlo desde una copia aparte), guardar con cambios o retirar un plato | `id`, `combo_id` | `combo.group.created`, `.updated`, `.deleted` |
 | Platos reordenados | Cambiar el orden | `combo_id` | `combo.group.reordered` |
-| Elección nueva, cambiada o quitada | Añadir (una o varias, o al recuperarla desde una copia aparte), guardar con cambios, agotar o quitar; quitar por producto eliminado lleva `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
+| Elección nueva, cambiada o quitada | Añadir (una o varias, o al recuperarla desde una copia aparte), guardar con cambios, agotar, marcarla siempre en el menú o quitar; quitar por producto eliminado lleva `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
 | Elecciones reordenadas | Cambiar el orden | `group_id`, `combo_id` | `combo.option.reordered` |
 
 ### A qué reacciona
@@ -870,7 +893,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 - Modelos: `Combo` (precio en céntimos ≥ 0; `supply_kind` `service` | `goods`; restricción: `service`
   ⇒ categoría fiscal), `ChoiceGroup` (`min_choices`, `max_choices` con 0 = sin límite y restricción
   `max = 0 o max ≥ min`, ambos ≤ 50; nombre único por menú, sin distinguir mayúsculas) y `ChoiceOption`
-  (`price_delta` con signo, `is_available`; producto único por plato). UUIDv7, sin `hub_id`. Borrado
+  (`price_delta` con signo, `is_available`, `always_on_menu`; producto único por plato). UUIDv7, sin `hub_id`. Borrado
   físico en cascada: las ventas llevan su copia. `Combo.stands_for` y `ChoiceGroup.stands_for` solo los pone una
   recuperación desde una copia aparte (F15).
 - **Orden**: un plato o una elección nuevos entran los últimos (`max + 1`); `reorder` recibe la lista

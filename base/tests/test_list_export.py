@@ -107,6 +107,15 @@ def test_a_column_that_is_no_field_of_its_rows_is_left_out_and_one_inside_a_fiel
 
 
 @HUB_DB
+def test_a_yes_or_no_is_written_with_the_words_the_table_gives_true_and_false():
+    Customer.objects.create(name="Ana", is_active=True)
+    Customer.objects.create(name="Bea", is_active=False)
+    state = {"key": "is_active", "label": "Estado", "options": {"true": "Activo", "false": "De baja"}}
+    answer = export(columns=[CUSTOMERS[0], state], params={"sort": "name"})
+    assert csv_rows(answer) == [["Nombre", "Estado"], ["Ana", "Activo"], ["Bea", "De baja"]]
+
+
+@HUB_DB
 def test_its_filters_its_search_and_its_order_are_the_tables():
     for name, active in (("Ana", True), ("Bea", False), ("Berta", False), ("Carla", False)):
         Customer.objects.create(name=name, is_active=active)

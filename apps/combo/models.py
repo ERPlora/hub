@@ -157,6 +157,8 @@ class ChoiceOption(UUIDModel):
     price_delta = models.BigIntegerField(_("supplement"), default=0)
     # Sold out today: kept in the course, not offered.
     is_available = models.BooleanField(_("available"), default=True)
+    # A dish that does not change from one day to the next (the steak, the salad).
+    always_on_menu = models.BooleanField(_("always on the menu"), default=False, db_default=False)
     sort_order = models.PositiveIntegerField(_("order"), default=0)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)

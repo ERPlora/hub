@@ -74,6 +74,11 @@ class OptionPatchIn(OptionRefIn):
     is_available: bool | None = Field(
         None, description="false: sold out today (not offered); true: back on offer."
     )
+    always_on_menu: bool | None = Field(
+        None,
+        description="true: always on the menu, a dish that does not change from one day to the next; false: it changes "
+        "with the day.",
+    )
 
 
 class OptionReorderIn(_GroupOfIn):
@@ -108,6 +113,7 @@ class OptionOut(Schema):
     )
     price_delta: int = Field(json_schema_extra={"money": True})
     is_available: bool
+    always_on_menu: bool
     sort_order: int
     status: Literal[
         "offered", "sold_out", "product_inactive", "product_sold_out", "product_deleted", "not_by_unit", "untaxed"

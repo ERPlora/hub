@@ -80,6 +80,15 @@ describe('useDocumentLines', () => {
     expect(s.draft().refused.value).toBeNull();
   });
 
+  it('takes the blank items off the sheet before giving the lines, so what is sent is the sheet row for row', async () => {
+    const s = await setup();
+    await s.result('base.business.get', business());
+    s.draft().reset([typed('', ''), { ...typed('Course', '12,50'), uid: 2 }, { ...typed('', ''), uid: 3 }, { ...typed('Paint', '12 euros'), uid: 4 }]);
+    expect(s.draft().payload()).toBeNull();
+    expect(s.draft().refused.value).toBe('Line 2: the price is not an amount. Type a figure, such as 12.50.');
+    expect(s.draft().lines.value.map((line) => line.uid)).toEqual([2, 4]);
+  });
+
   it('names the line whose price is not an amount and gives nothing to send', async () => {
     const s = await setup();
     await s.result('base.business.get', business());

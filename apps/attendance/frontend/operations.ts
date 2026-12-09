@@ -104,6 +104,10 @@ export interface RecordOut {
   break_seconds: number;
   /** As of `as_of`; `null` for a day waiting for review. */
   worked_seconds: number | null;
+  /** The same time as hours and minutes («7:35»); `null` for a day waiting for review. */
+  worked_time: string | null;
+  /** Whole minutes of break as of `as_of`. */
+  break_minutes: number;
   break_started_at: string | null;
   correction_count: number;
   as_of: string;
