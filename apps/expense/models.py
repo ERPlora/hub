@@ -72,6 +72,8 @@ class Expense(UUIDModel):
     withholding_amount = models.BigIntegerField(_("withholding amount"), default=0)
     category = models.CharField(_("category"), max_length=12, choices=Category.choices, blank=True)
     paid = models.BooleanField(_("paid"), default=False)
+    # Empty when the document is in the business's currency; otherwise its code, and the amounts are the business's.
+    document_currency = models.CharField(_("document currency"), max_length=3, blank=True, default="", db_default="")
     due_date = models.DateField(pgettext_lazy("expense", "due date"), null=True, blank=True)
     file_key = models.CharField(_("file key"), max_length=200)
     file_name = models.CharField(_("file name"), max_length=255)

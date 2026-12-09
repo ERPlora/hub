@@ -41,6 +41,14 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
       {{ $t('expense.notices.fillByHand') }}
     </InlineFeedback>
     <InlineFeedback
+      v-if="expense.document_currency"
+      tone="info"
+      data-testid="expense-document-currency"
+      :heading="$t('expense.notices.otherCurrency', { currency: expense.document_currency })"
+    >
+      {{ $t('expense.notices.inBusinessCurrency', { currency: money?.currency ?? '—' }) }}
+    </InlineFeedback>
+    <InlineFeedback
       v-if="failure"
       :tone="failure === 'quota' || failure === 'unavailable' ? 'warning' : 'danger'"
       :heading="$t(headings[failure])"
