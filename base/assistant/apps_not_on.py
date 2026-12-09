@@ -7,7 +7,9 @@ person's words, or the model's searches, say its name (``_names``) and it has a 
 every app on: as ``base.app.get`` reads it (its name, its state and what it is for), best first and ``NAMED`` at most.
 Whoever may turn apps on is offered ``base.app.enable``, whose card asks before it does. Its own tools stay out until it
 is on. What the apps on do names none: «¿cuántos servicios tengo?» says no app off, though one of their tools may rank
-among those places.
+among those places. An app off whose whole name the person said goes with the apps on whose names, or the sections of
+their menus, have that whole name too (``_sharing``), and the model asks which one they mean: «Reservas» is Reservations
+and part of Online booking's name; «Horarios» is Schedules and a section of Staff's menu.
 """
 
 from collections.abc import Iterable
@@ -31,9 +33,11 @@ SWITCHES = frozenset({ENABLE, "base.app.disable", "base.app.retry"})
 
 HEADER = "Apps not on whose tools would do what was asked (their tools are yours only once the app is on):"
 DOES_IT = (
-    "If one of them does it and none of your tools does, say that app does it and its state, and never try it with "
-    "another tool."
+    "If one of them does what was asked, say that app does it, what it is for and its state, and never try it with "
+    "another tool, even one that seems near."
 )
+SHARES = " «{name}» ({state}) shares its name: {summary}"
+ASK_WHICH = " If what they ask fits both, ask which one they mean before any tool, naming both with what each is for."
 TURN_ON = (
     f" Off: offer to turn it on with `{tool_name(ENABLE)}`, whose card asks the person, then go on with what they"
     " asked. Blocked: a paid app the business has no right to, bought on erplora.com. Creating: on in a moment. Failed:"
@@ -45,19 +49,58 @@ ASK_WHO_RUNS_IT = " Whoever runs the business turns it on in Apps."
 def named(ctx: OperationContext, texts: Iterable[str], searched: Iterable[str]) -> list[dict]:
     """The apps not on whose name ``texts`` or the model's ``searched`` tasks say, with a tool among a turn's places for
     them against what ``ctx``'s person would hold with every app on: best first and ``NAMED`` at most, as
-    ``base.app.get`` reads each. None when no app off is said."""
+    ``base.app.get`` reads each, with the apps on that share the name ``texts`` say whole (``sharing``). None when no
+    app off is said."""
     texts, searched = list(texts), list(searched)
-    words = set().union(*(stems(text) for text in [*texts, *searched]))
+    said = set().union(*(stems(text) for text in texts))
+    words = said.union(*(stems(text) for text in searched))
     on = tools.active_apps(ctx.scope)
-    not_on = {config.label for config in home.shown_modules.shown_modules()} - set(on)
+    shown = {config.label for config in home.shown_modules.shown_modules()}
+    not_on = shown - set(on)
     called = {label for label in not_on if not words.isdisjoint(_names(label, ctx.language))}
     if not called:
         return []
     every = tools.catalog(ctx, active_labels={*on, *not_on})
     ranked = relevance.relevant(every, texts, ctx.language, searched=searched)
     labels = list(dict.fromkeys(op.app_label for op in ranked if op.app_label in called))[:NAMED]
+    return [{**_read(ctx, label), "sharing": _sharing(ctx, label, shown & set(on), said)} for label in labels]
+
+
+def _read(ctx: OperationContext, label: str) -> dict:
     read = get("base.app.get")
-    return [read(ctx, read.input(app=label)).model_dump(mode="json") for label in labels]
+    return read(ctx, read.input(app=label)).model_dump(mode="json")
+
+
+def _sharing(ctx: OperationContext, label: str, on: set[str], said: set[str]) -> list[dict]:
+    """The apps ``on`` whose name, or a section of their menu the person may open, has the whole of app ``label``'s
+    name, which ``said`` says whole: as ``base.app.get`` reads each, named as the first that has it. Not one whose
+    longer name ``said`` says whole («reservas online»), nor one that has only a part of ``label``'s («carrito y pago»
+    is not «Pagos»; «bandeja de correo» is not «Bandeja de WhatsApp»)."""
+    name = _names(label, ctx.language)
+    if not name <= said:
+        return []
+    sharing = []
+    for other in sorted(on):
+        titles = [(title, words) for title, words, permission in _titles(other, ctx.language)
+                  if not permission or ctx.has(permission)]
+        if any(name < words <= said for _, words in titles):
+            continue
+        fit = [title for title, words in titles if name <= words]
+        if fit:
+            sharing.append({**_read(ctx, other), "name": fit[0]})
+    return sharing
+
+
+@cache
+def _titles(label: str, language: str) -> tuple[tuple[str, frozenset[str], str], ...]:
+    """App ``label``'s name and each section of its menu as «App › Section», with their stems and the permission that
+    opens the section, in ``language``."""
+    config = django_apps.get_app_config(label)
+    with translation.override(language):
+        app = str(config.verbose_name)
+        sections = [(f"{app} › {nav.label}", frozenset(stems(str(nav.label))), nav.permission or "")
+                    for nav in getattr(config, "navigation", None) or []]
+    return ((app, _names(label, language), ""), *sections)
 
 
 @cache
@@ -74,8 +117,14 @@ def said(ctx: OperationContext, apps: list[dict]) -> str:
     does. Nothing when there are none."""
     if not apps:
         return ""
-    lines = [HEADER, *(f"- «{app['name']}» ({app['state']}): {app['summary']}" for app in apps)]
+    lines = [HEADER, *(_line(app) for app in apps)]
     return "\n".join([*lines, DOES_IT + (TURN_ON if ctx.has(get(ENABLE).permission) else ASK_WHO_RUNS_IT)])
+
+
+def _line(app: dict) -> str:
+    """An app named, with the apps on that share its name and the question that tells them apart."""
+    sharing = "".join(SHARES.format(**other) for other in app["sharing"])
+    return f"- «{app['name']}» ({app['state']}): {app['summary']}{sharing}{ASK_WHICH if sharing else ''}"
 
 
 def with_switch(offered: list[Operation], person: dict[str, Operation], apps: list[dict]) -> list[Operation]:
