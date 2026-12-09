@@ -245,8 +245,8 @@ Pasos:
 3. Sin resultados: «Aquí no hay nada que encaje con eso.» y **Volver a verlas todas**.
 4. Toca una fila para abrirla en el editor.
 5. Con **Descargar** de la barra de la tabla baja la lista tal como está buscada, filtrada y ordenada, en Excel, PDF o
-   CSV (BASE-F138): el nombre, cuándo se ejecutó por última vez y su estado con las palabras de su fila, «Activa»,
-   «En pausa» o «Sin terminar».
+   CSV: el nombre, cuándo se ejecutó por última vez y su estado con las palabras de su fila, «Activa», «En pausa» o
+   «Sin terminar».
 Entra: las automatizaciones del negocio, en páginas de hasta 100.
 Sale: nada guardado. La lista se actualiza sola cuando alguien cambia una o termina una ejecución.
 Si falla: si no se puede leer la lista, el mensaje en rojo arriba con **Reintentar**; lo que ya estaba

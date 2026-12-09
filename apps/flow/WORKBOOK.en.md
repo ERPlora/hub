@@ -231,7 +231,7 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:c2fad3ef661b -->
+<!-- from WORKBOOK.md sha256:3e15393258f4 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -247,8 +247,7 @@ Steps:
 3. With no results: "Nothing here matches that." and **Show them all again**.
 4. Tap a row to open it in the editor.
 5. With **Download** on the table's toolbar the list comes down as it is searched, filtered and sorted, in Excel, PDF
-   or CSV (BASE-F138): the name, when it last ran and its state in the words of its row, "Active", "Paused" or
-   "Unfinished".
+   or CSV: the name, when it last ran and its state in the words of its row, "Active", "Paused" or "Unfinished".
 In: the business's automations, in pages of up to 100.
 Out: nothing saved. The list updates itself when someone changes one or a run ends.
 If it fails: if the list cannot be read, the message in red at the top with **Retry**; what was already
