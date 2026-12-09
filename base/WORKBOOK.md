@@ -3045,8 +3045,8 @@ archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjun
 o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
 se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
 micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.»; sin voz,
-«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; y si el reconocimiento falla, «No se ha podido
-transcribir el audio. Inténtalo de nuevo.».
+«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; si el reconocimiento falla, «No se ha podido
+transcribir el audio. Inténtalo de nuevo.»; y sin conexión, «Sin conexión: para dictar hace falta internet.», sin escuchar.
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
@@ -5558,7 +5558,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con PIN y con placa. El abierto o cerrado es del dispositivo y, sin eso, pasaría a la persona siguiente. Comprobaciones de la respuesta en `grounding.ts`, formato en
   `markdown.ts` (nunca `v-html`), adjuntos y voz en `input.ts` (`MediaRecorder`, dos minutos), el dictado en
   `dictation.ts` (`useDictation`: una grabación por pulsación, 2 MB, el texto al cuadro y el panel abierto; el mismo
-  para el cuadro y para la app que abre el asistente dictando), fallos y cupo en `guide.ts`, todos en
+  para el cuadro y para la app que abre el asistente dictando) y su micrófono en `DictateButton.vue`, que también lleva
+  la caja de otra pantalla con sus palabras (el cuaderno de Informes), fallos y cupo en `guide.ts`, todos en
   `packages/ui/src/components/Assistant/`. Desde 768 px el panel se ancla (clase `assistant-docked` en `<html>`, que
   empuja el pane); por debajo, velo.
 - **El registro cuando la pasarela falla** (ERPlora/saas#167): el panel dice cada fallo con sus palabras (BASE-F94,
