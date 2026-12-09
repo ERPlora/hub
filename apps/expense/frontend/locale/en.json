@@ -5,7 +5,8 @@
       "label": "Expense sections"
     },
     "detail": {
-      "title": "Review expense"
+      "title": "Review expense",
+      "paidInBank": "Payment seen in the statement: {date} · {description}"
     },
     "period": {
       "type": "Period type",

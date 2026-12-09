@@ -16,6 +16,7 @@ import ExpenseReadonly from '../components/ExpenseReadonly.vue';
 import { draftOf, inputOf, type ExpenseDraft } from '../lib/expenseDraft';
 import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { ExpenseDetail } from '../operations/expense';
 
 const props = defineProps<{ id: string }>();
@@ -308,6 +309,13 @@ function onEnter(event: KeyboardEvent): void {
             :errors="errors"
             :readonly="false"
           />
+          <p
+            v-if="current.bank_charge"
+            class="expense-review__bank"
+            data-testid="expense-paid-in-bank"
+          >
+            {{ $t('expense.detail.paidInBank', { date: formatDate(current.bank_charge.date, locale), description: current.bank_charge.description }) }}
+          </p>
         </section>
       </div>
     </div>
@@ -418,5 +426,9 @@ function onEnter(event: KeyboardEvent): void {
   .expense-review__form-pane {
     overflow: visible;
   }
+}
+.expense-review__bank {
+  margin: 12px 0 0;
+  color: var(--ion-color-medium-shade, var(--ion-color-medium));
 }
 </style>

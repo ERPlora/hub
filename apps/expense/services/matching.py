@@ -62,10 +62,26 @@ def match(ctx: OperationContext) -> int:
             continue
         free.remove(best)
         charge.expense = best
-        charge.save(update_fields=["expense"])
+        pay(ctx, charge)
+        charge.save(update_fields=["expense", "marked_paid"])
         record_event(ctx, events.CHARGE_UPDATED, {"id": str(charge.pk)})
         matched += 1
     return matched
+
+
+def pay(ctx: OperationContext, charge: BankCharge) -> None:
+    """Marks the charge's expense as paid, the money having gone out, and remembers it did when it was not paid yet."""
+    charge.marked_paid = bool(Expense.objects.filter(pk=charge.expense_id, paid=False).update(paid=True))
+    if charge.marked_paid:
+        record_event(ctx, events.EXPENSE_PAID, {"id": str(charge.expense_id)})
+
+
+def unpay(ctx: OperationContext, charge: BankCharge) -> None:
+    """Takes back the payment the charge's matching made, before the charge lets go of its expense; one marked paid by a
+    person stays paid."""
+    if charge.marked_paid and Expense.objects.filter(pk=charge.expense_id, paid=True).update(paid=False):
+        record_event(ctx, events.EXPENSE_UPDATED, {"id": str(charge.expense_id)})
+    charge.marked_paid = False
 
 
 def _best(charge: BankCharge, expenses: list[Expense]) -> Expense | None:

@@ -178,6 +178,11 @@ class ExpenseRowOut(Schema):
     updated_at: dt.datetime
 
 
+class PaidInBankOut(Schema):
+    date: dt.date
+    description: str
+
+
 class ExpenseOut(ExpenseRowOut):
     supplier: SupplierRefOut | None
     vat_breakdown: list[TaxLineOut]
@@ -186,6 +191,7 @@ class ExpenseOut(ExpenseRowOut):
     duplicates: list[DuplicateOut]
     document: DocumentOut
     confirmed_at: dt.datetime | None
+    bank_charge: PaidInBankOut | None = Field(None, description="The charge of the bank statement it goes with, if any.")
 
 
 ExpensePage = Page[ExpenseRowOut]

@@ -83,7 +83,7 @@ def test_uploading_the_invoice_of_a_charge_makes_its_expense_and_ties_them():
     charge = refreshed(charge)
     assert (charge.expense_id, charge.no_invoice_needed) == (expense.pk, False)
     assert (answer.existing, answer.charge.status, answer.charge.expense.id) == (False, "matched", expense.pk)
-    assert [name for name, _ in events()] == ["expense.expense.uploaded", "expense.charge.updated"]
+    assert [name for name, _ in events()] == ["expense.expense.uploaded", "expense.expense.paid", "expense.charge.updated"]
 
 
 @pytest.mark.usefixtures("hub_files")
@@ -130,3 +130,41 @@ def test_only_who_manages_the_bank_acts_on_a_charge(role, name):
     charge = make_charge()
     with pytest.raises(PermissionDenied):
         run(name, {"id": str(charge.pk)}, ctx_for(role))
+
+
+def test_letting_go_of_an_expense_the_matching_paid_leaves_it_pending_again():
+    from apps.expense.models import Expense
+
+    expense = make_expense(total=12100, issue_date=DAY, paid=True)
+    charge = make_charge(date=DAY, amount=12100, expense=expense, marked_paid=True)
+    run("expense.charge.unmatch", {"id": str(charge.pk)})
+    assert Expense.objects.get(pk=expense.pk).paid is False
+    assert ("expense.expense.updated", {"id": str(expense.pk)}) in events()
+    assert refreshed(charge).marked_paid is False
+
+
+def test_letting_go_of_an_expense_paid_by_hand_keeps_it_paid():
+    from apps.expense.models import Expense
+
+    expense = make_expense(total=12100, issue_date=DAY, paid=True)
+    charge = make_charge(date=DAY, amount=12100, expense=expense, marked_paid=False)
+    run("expense.charge.unmatch", {"id": str(charge.pk)})
+    assert Expense.objects.get(pk=expense.pk).paid is True
+
+
+def test_a_charge_that_needs_no_invoice_takes_back_the_payment_its_matching_made():
+    from apps.expense.models import Expense
+
+    expense = make_expense(total=12100, issue_date=DAY, paid=True)
+    charge = make_charge(date=DAY, amount=12100, expense=expense, marked_paid=True)
+    run("expense.charge.mark_not_needed", {"id": str(charge.pk)})
+    assert Expense.objects.get(pk=expense.pk).paid is False
+
+
+@pytest.mark.usefixtures("hub_files")
+def test_the_invoice_uploaded_for_a_charge_is_paid():
+    from apps.expense.models import Expense
+
+    charge = make_charge()
+    upload_invoice(charge)
+    assert (Expense.objects.get().paid, refreshed(charge).marked_paid) == (True, True)

@@ -1789,6 +1789,7 @@
     },
     "fields": {
       "added": "Añadidos",
+      "bank_charge": "Cargo del banco",
       "charge": "Cargo del banco",
       "charges_read": "Cargos leídos",
       "combos": "Menús",
