@@ -12,6 +12,8 @@
 // typed shows it ungrouped (QtyStepper).
 
 
+import { quantityWithUnit } from '@erplora/ui/components';
+
 import type { Money } from '../../../../base/frontend/lib/money';
 
 export type { Money };
@@ -101,6 +103,20 @@ export function centsFromAmount(value: string | number | null | undefined, money
  *  business has answered its money (hub#921: «1500» yen read with two decimals would go up as 150000). */
 export function keypadCents(typed: string, money: Money): number {
   return centsFromAmount(typed.replace(/\.$/, ''), money) ?? 0;
+}
+
+/** What a price is for: how much of which unit. */
+export interface PricedPer {
+  price_quantity: string | number;
+  pricing_unit: string;
+}
+
+/** A price as written (`money`) with what it is for when that is not one unit: «12,00 € / kg», «6,50 € / 100 g»; a
+ *  price for units, as written. */
+export function perUnitPrice(money: string, { price_quantity, pricing_unit }: PricedPer, locale: string): string {
+  if (pricing_unit === 'ud') return money;
+  const per = Number(price_quantity) === 1 ? pricing_unit : quantityWithUnit(price_quantity, pricing_unit, locale);
+  return `${money} / ${per}`;
 }
 
 /** A day as the reader writes it («14/11/2026», «11/14/2026»); nothing to show is «—». */

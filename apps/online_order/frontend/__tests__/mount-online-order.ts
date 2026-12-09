@@ -67,8 +67,8 @@ export function waitingRow(overrides: Partial<WaitingOrderOut> = {}): WaitingOrd
     postal_code: null,
     delivery_fee: null,
     lines: [
-      { name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' },
-      { name: 'Menu of the day', quantity: 1, picks: ['Lentils', '2× Hake'], notes: '' },
+      { name: 'Croquettes', quantity: '2.000', unit: 'ud', picks: ['Aioli'], notes: 'No salt' },
+      { name: 'Menu of the day', quantity: '1.000', unit: 'ud', picks: ['Lentils', '2× Hake'], notes: '' },
     ],
     total: 2950,
     created_at: '2026-11-20T13:05:00Z',

@@ -25,6 +25,7 @@ applies them to the control database and to every hub database, under the same d
 """
 
 import math
+import re
 from typing import NamedTuple
 
 import pytest
@@ -211,6 +212,8 @@ CONSTRAIN = (
 )
 # Changes of the column type that take every value of the old one.
 WIDER = {("smallint", "integer"), ("smallint", "bigint"), ("integer", "bigint")}
+# The digits of the longest value of an integer type: a decimal column with as many before its point takes them all.
+INTEGER_DIGITS = {"smallint": 5, "integer": 10, "bigint": 19}
 
 
 class Finding(NamedTuple):
@@ -251,10 +254,19 @@ def _length(db_type: str) -> float | None:
     return int(db_type[8:-1]) if db_type.startswith("varchar(") else None
 
 
+def _whole_digits(db_type: str) -> int | None:
+    """How many digits a decimal column keeps before its point (``numeric(15, 3)``: 12); ``None`` if not decimal."""
+    found = re.fullmatch(r"numeric\((\d+), ?(\d+)\)", db_type)
+    return int(found[1]) - int(found[2]) if found else None
+
+
 def _narrower(before: str, after: str) -> bool:
     """Whether a column of type ``before`` turned ``after`` refuses some value it took."""
     if before == after or (before, after) in WIDER:
         return False
+    whole = _whole_digits(after)
+    if before in INTEGER_DIGITS and whole is not None:
+        return whole < INTEGER_DIGITS[before]
     old, new = _length(before), _length(after)
     return old is None or new is None or new < old
 
@@ -506,8 +518,12 @@ def _alter(name, field):
         _alter("name", models.CharField(max_length=10)),
         _alter("name", models.IntegerField(default=0)),
         _alter("units", models.PositiveSmallIntegerField(default=0)),
+        _alter("units", models.DecimalField(max_digits=6, decimal_places=3, default=0)),
     ],
-    ids=["not-null", "not-null-with-db-default", "foreign-key-not-null", "shorter", "other-type", "new-check"],
+    ids=[
+        "not-null", "not-null-with-db-default", "foreign-key-not-null", "shorter", "other-type", "new-check",
+        "decimal-too-short",
+    ],
 )
 def test_narrowing_a_column_the_code_of_before_writes_breaks_it(operation):
     assert _keys(operation) == [("shop", "0002_change", "AlterField", f"product.{operation.name}")]
@@ -522,13 +538,34 @@ def test_narrowing_a_column_the_code_of_before_writes_breaks_it(operation):
         _alter("name", models.CharField(max_length=20, choices=[("a", "A")], default="a", db_default="a")),
         _alter("units", models.IntegerField(default=0)),
         _alter("units", models.BigIntegerField(default=0)),
+        _alter("units", models.DecimalField(max_digits=15, decimal_places=3, default=0)),
         _alter("note", models.CharField(max_length=400, null=True)),
         _alter("brand", models.ForeignKey("shop.Brand", on_delete=models.PROTECT, null=True)),
     ],
-    ids=["longer", "text", "nullable", "choices-and-default", "integer", "bigint", "nullable-longer", "on-delete"],
+    ids=[
+        "longer", "text", "nullable", "choices-and-default", "integer", "bigint", "decimal-with-room",
+        "nullable-longer", "on-delete",
+    ],
 )
 def test_widening_or_a_change_outside_the_database_keeps_it_working(operation):
     assert _keys(operation) == []
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "narrows"),
+    [
+        ("smallint", "numeric(8, 3)", False),
+        ("smallint", "numeric(7, 3)", True),
+        ("integer", "numeric(13, 3)", False),
+        ("integer", "numeric(12, 3)", True),
+        ("bigint", "numeric(22, 3)", False),
+        ("bigint", "numeric(21, 3)", True),
+        ("numeric(15, 3)", "smallint", True),
+        ("numeric(15, 3)", "numeric(6, 3)", True),
+    ],
+)
+def test_a_decimal_takes_an_integer_column_only_with_room_for_its_longest_value(before, after, narrows):
+    assert _narrower(before, after) is narrows
 
 
 def test_an_operation_on_a_table_created_by_the_same_migration_keeps_it_working():
