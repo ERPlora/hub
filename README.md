@@ -125,7 +125,7 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   informe (`screens-text-fits.spec.ts`, en los tres tamaños y midiendo en Arial, la misma fuente en todas las máquinas).
   El recorrido de todas las
   pantallas de las apps de los recorridos de peluquería y restaurante, y el de las hojas de un registro (una tarea, un
-  proyecto, un grupo de suplementos, un bono) y la bandeja de correo, de la misma spec, corren cada noche con el resto
+  proyecto, un grupo de suplementos, un bono), la bandeja de correo y el aviso de una subida, de la misma spec, corren cada noche con el resto
   de la e2e: no caben en el tope del humo. Cualquier texto cortado los hace caer, con una captura de dónde salió.
   Nada del grupo fiscal llega a la AEAT: el runner no tiene pasarela de envío ni certificados, y sus
   tests caen si un registro va al entorno de producción de la AEAT. Tampoco pide un PDF al servidor (la factura se
