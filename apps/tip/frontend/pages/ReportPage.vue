@@ -112,8 +112,8 @@ function fileOnScreen(): [string, string] | null {
   const inMoney = money.value;
   if (!inMoney) return null;
   const say = { t, locale: locale.value, zone: zone.value, money: inMoney };
-  if (owing.value) return due.data.value ? [dueFilename(today.value), dueCsv(due.data.value.rows, say)] : null;
-  return data.value ? [reportFilename(data.value), reportCsv(data.value, say)] : null;
+  if (owing.value) return due.data.value ? [dueFilename(today.value, t), dueCsv(due.data.value.rows, say)] : null;
+  return data.value ? [reportFilename(data.value, t), reportCsv(data.value, say)] : null;
 }
 
 async function exportCsv(): Promise<void> {

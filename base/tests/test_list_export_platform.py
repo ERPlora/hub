@@ -56,7 +56,7 @@ def test_the_csv_of_the_approvals_is_their_own_export_with_the_lists_filters():
     approved("Mario", "role")
     approved("Eva", "pin")
     answer = export("base.approval.list", APPROVALS, params=json.dumps({"way": "pin", "sort": "at", "limit": 20}))
-    assert (answer.filename, answer.rows) == ("approvals.csv", 1)
+    assert (answer.filename, answer.rows) == ("aprobaciones.csv", 1)
     assert "Eva" in base64.b64decode(answer.content_base64).decode("utf-8-sig")
 
 

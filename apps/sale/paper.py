@@ -9,16 +9,25 @@ the payment and, with VeriFactu, the fiscal QR. Every figure is the server's; th
 from decimal import Decimal
 
 from django.utils import timezone
-from django.utils.translation import gettext
+from django.utils.translation import gettext, pgettext, pgettext_lazy
 
-from apps.sale.schemas.checkout import PreviewOut
+from apps.sale.schemas.checkout import BreakdownOut, PreviewOut
 from apps.sale.schemas.sales import SaleOut
-from base.business import money_text, paper_date
+from apps.tax.models import TaxRule
+from apps.tax.schemas.jurisdiction import TAX_KIND_NAMES
+from base.business import money_text, paper_date, percent_text
 
 #: The legal texts of the fiscal QR (Orden HAC/1177/2024 art. 20.1.b and 21.1; RD 1619/2012 art. 6.5.b): the
 #: AEAT fixes them in Spanish, whatever the paper's language.
 QR_HEADING = "QR tributario:"
 QR_LEGEND = "VERI*FACTU"
+
+#: The short name of each tax on the paper, the one the screen's paper gives it.
+TAX_NAMES = {
+    **dict(TaxRule.TaxType.choices),
+    **TAX_KIND_NAMES,
+    TaxRule.TaxType.SURCHARGE: pgettext_lazy("receipt", "Surcharge"),
+}
 
 
 def units(amount: int, decimals: int) -> float:
@@ -93,12 +102,38 @@ def _added(payments, decimals: int) -> list[dict]:
     return [{"label": label, "amount": units(amount, decimals)} for label, amount in by_label.items()]
 
 
+def _tax_name(label: str) -> str:
+    """The name of a tax, or the one its rule gave it."""
+    return str(TAX_NAMES.get(label, label))
+
+
+def _tax_row(row: BreakdownOut) -> str:
+    """How a row of the breakdown reads, as on the screen's paper (``taxRow`` of ``frontend/lib/breakdown.ts``):
+    «IGIC 7 %», «Exempt (E1)». The app prints it as it comes, and without it names every tax «IVA»."""
+    if row.qualification == "exempt":
+        exempt = pgettext("receipt", "Exempt")
+        return f"{exempt} ({row.exempt_reason})" if row.exempt_reason else exempt
+    if row.qualification.startswith("not_subject"):
+        return pgettext("receipt", "Not subject")
+    # A plain space: the app pads its columns counting the bytes of a no-break one.
+    rated = f"{_tax_name(row.label)} {' '.join(percent_text(row.rate_pct).split())}"
+    return f"{rated} · {pgettext('receipt', 'Reverse charge')}" if row.qualification == "subject_reverse" else rated
+
+
+def _tax_line(breakdown: list[BreakdownOut]) -> str:
+    """The name of the one line with all the tax, which a bill, a full invoice and the ticket of an app without the
+    rows by rate print: the tax every row shares, or plain «Taxes»."""
+    labels = {row.label for row in breakdown}
+    return _tax_name(labels.pop()) if len(labels) == 1 else gettext("Taxes")
+
+
 def receipt(
     sale: SaleOut, *, letterhead: dict, footer: str, duplicate: bool, record: dict | None = None
 ) -> tuple[str, dict]:
     """The document type and the document of ``sale``'s receipt, dated when it was charged, whenever it prints:
-    ``receipt`` for a ticket, ``invoice`` for a sale charged as a full invoice (both parties). Both carry the VAT
-    breakdown: the ticket prints each rate with its quota, the invoice its table of rate, base and quota.
+    ``receipt`` for a ticket, ``invoice`` for a sale charged as a full invoice (both parties). Both carry the tax
+    breakdown, each row with its name: the ticket prints each with its quota, the invoice its table of rate, base and
+    quota.
     ``record``: VeriFactu's record of its document (``qr_url``), whose QR opens the paper. Who charged it is the
     caller's to add (``cashier``)."""
     full = sale.document_type == "invoice"
@@ -111,8 +146,14 @@ def receipt(
         "items": [_item(line, decimals) for line in sale.lines],
         "subtotal": units(sale.subtotal, decimals),
         "tax_amount": units(sale.tax_total, decimals),
+        "tax_label": _tax_line(sale.breakdown),
         "tax_breakdown": [
-            {"rate": float(row.rate_pct), "base": units(row.base, decimals), "tax": units(row.tax, decimals)}
+            {
+                "label": _tax_row(row),
+                "rate": float(row.rate_pct),
+                "base": units(row.base, decimals),
+                "tax": units(row.tax, decimals),
+            }
             for row in sale.breakdown
         ],
         "total": units(sale.total, decimals),
@@ -168,6 +209,7 @@ def bill(valued: PreviewOut, *, label: str, letterhead: dict, decimals: int) -> 
         "items": [_item(line, decimals) for line in valued.lines],
         "subtotal": units(valued.subtotal, decimals),
         "tax_amount": units(valued.tax_total, decimals),
+        "tax_label": _tax_line(valued.breakdown),
         "total": units(valued.total, decimals),
     }
     if label:
