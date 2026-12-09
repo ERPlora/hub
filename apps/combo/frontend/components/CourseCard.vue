@@ -9,11 +9,11 @@
 // amount is in the business's currency, its country's, with its decimals; a dash (and just «Supplement»)
 // until the business answers, never a euro. «Add choice» / «Save» wait in grey until then: the supplement is read in
 // that currency (hub#946); the builder's page says it, with «Retry», if the business's money cannot be read.
-import { Combo, type ComboOption, ConfirmDialog, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, ConfirmDialog, InlineFeedback, MoneyInput, moneyFieldText, parseMoney, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonReorder, IonReorderGroup } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDelta, useBusinessMoney } from '../lib/format';
@@ -149,7 +149,8 @@ watch(money, (now, before) => {
 
 /** The refusal of the last save: of the form when it was one, of anything else in the course otherwise. */
 const formError = computed<ApiError | null>(() => (editing.value ? update.error.value : create.error.value));
-const fields = computed(() => formError.value?.fields ?? {});
+/** A reason goes as soon as its field changes (the product picked, the supplement typed); the other keeps its own. */
+const { fieldErrors: fields } = useFormRefusal(useTemplateRef('choiceForm'), formError);
 const articleError = computed(() => fields.value.product_id || fields.value.new_product_id || fields.value.product || undefined);
 const courseError = computed(() => {
   const errors = [reorder.error.value, remove.error.value && !removeOpen.value ? remove.error.value : null, formError.value, update.error.value];
@@ -373,7 +374,10 @@ async function save(): Promise<void> {
       >
         {{ $t('combo.choices.editing', { article: editing.product_name }) }}
       </p>
-      <div class="combo-course__form">
+      <div
+        ref="choiceForm"
+        class="combo-course__form"
+      >
         <Combo
           :testid="`${prefix}-picker`"
           :model-value="article"

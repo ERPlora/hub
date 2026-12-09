@@ -57,15 +57,14 @@ export { countryOptions, type CountryOption };
 // mother and her daughter share a phone), as Square and Lightspeed ask: never assigned in silence.
 // «Remove customer» leaves the sale without one. Linking the
 // customer to the open order (F19) is the sale's: `customer.order.link` / `customer.order.customer`.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useSheetWaysOut, useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { refusalFields } from '../lib/apiErrors';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import CustomerPicker from './CustomerPicker.vue';
 
@@ -128,8 +127,9 @@ const { canDismiss, close } = useSheetWaysOut(
   open,
 );
 const create = useCommand('customer.customer.create');
-const quickErrors = computed(() => refusalFields(create.error.value));
-const quickFailure = computed(() => (create.error.value && !Object.keys(quickErrors.value).length ? create.error.value.message : ''));
+/** A field's reason goes as soon as that field is corrected; a refusal of no field stays on top until the next try. */
+const { fieldErrors: quickErrors, refusedFields } = useFormRefusal(useTemplateRef('quickForm'), create.error);
+const quickFailure = computed(() => (create.error.value && !Object.keys(refusedFields.value).length ? create.error.value.message : ''));
 const creating = ref(false);
 /** Live cards that already have the phone typed: shown, and nothing happens until a choice. */
 const matches = ref<{ id: string; name: string; phone: string | null }[]>([]);
@@ -249,6 +249,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
       </ion-button>
       <form
         v-if="canCreate && quickOpen"
+        ref="quickForm"
         class="customer-search__quick"
         data-testid="customer-search-quick-form"
         novalidate
@@ -265,6 +266,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
           <ion-input
             v-model="quickName"
             data-testid="customer-search-quick-name"
+            name="name"
             :label="$t('customer.pos.quickName')"
             label-placement="floating"
             fill="outline"
@@ -276,6 +278,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
           <ion-input
             v-model="quickPhone"
             data-testid="customer-search-quick-phone"
+            name="phone"
             type="tel"
             inputmode="tel"
             :label="$t('customer.pos.quickPhone')"

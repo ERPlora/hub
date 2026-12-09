@@ -65,6 +65,7 @@ def test_a_tax_id_is_never_another_suppliers():
     with pytest.raises(Conflict) as refused:
         run("expense.supplier.update", {"id": str(kiosk.id), "tax_id": " a95758389"})
     assert refused.value.code == "expense.supplier_exists"
+    assert refused.value.fields == {"tax_id": str(refused.value)}
 
 
 def test_the_accountant_sees_the_suppliers_and_changes_none():

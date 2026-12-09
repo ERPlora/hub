@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 import { parse } from 'vue/compiler-sfc';
 
+import { refusalSinks, withoutTheSinks } from './refusal-sinks';
+
 /** The root of the hub: the paths below are relative to it. */
 const HUB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -50,7 +52,7 @@ const camelize = (text: string): string => text.replace(/-(\w)/g, (_, letter: st
 const pascalize = (text: string): string => camelize(text).replace(/^\w/, (letter) => letter.toUpperCase());
 
 /** `element`'s bound value of `prop` (`:prop`, `v-bind:prop`, also camelCased), or nothing. */
-function bound(element: Element, prop: string): string | undefined {
+export function bound(element: Element, prop: string): string | undefined {
   const names = new Set([prop, camelize(prop)]);
   for (const p of element.props) {
     if (p.type === DIRECTIVE && p.name === 'bind' && p.arg?.content && names.has(p.arg.content)) return p.exp?.content?.trim();
@@ -70,7 +72,7 @@ function literal(expression: string): string | undefined {
   return match?.[2];
 }
 
-function walk(nodes: readonly TemplateNode[], visit: (element: Element) => void): void {
+export function walk(nodes: readonly TemplateNode[], visit: (element: Element) => void): void {
   for (const node of nodes) {
     if (!isElement(node)) continue;
     visit(node);
@@ -234,7 +236,7 @@ function handedRefusals(nodes: readonly TemplateNode[]): string[] {
 }
 
 /** What `read(file)` says about the hub's file at `path` (relative to the hub), or nothing for a file it cannot read. */
-type Reader = (path: string) => string | undefined;
+export type Reader = (path: string) => string | undefined;
 
 /** Every field without its name in `reach`, as `<file>:<line>: <tag> …`, following the refusal into the components it is
  *  handed to (`:field-errors="fieldErrors"`) by the file's `imports`; each component file is followed once per prop. */
@@ -339,7 +341,7 @@ function derivedValues(script: string): Map<string, { start: number; end: number
 /** Where the refusal a window hands FormModal (`:error`) comes from: the names that expression reads, followed through
  *  the computed values it is derived from to the refs and the `<command>.error` they read (`origins`), and those
  *  computed values (`way`), which shape the refusal for FormModal rather than paint it. */
-function originOf(error: string, script: string): { origins: Set<string>; way: Set<string> } {
+export function originOf(error: string, script: string): { origins: Set<string>; way: Set<string> } {
   const derived = derivedValues(script);
   const origins = new Set((error.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((name) => !['null', 'undefined', 'true', 'false'].includes(name)));
   const way = new Set<string>();
@@ -368,15 +370,18 @@ function withoutTheWay(script: string, way: ReadonlySet<string>): string {
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Where the scripts read raw the fields of the refusal a window hands FormModal, followed to its origin (`originOf`):
- *  `.fields` of it or of a command's own `error`, or handed to a function, imported or the script's own, that reads
- *  them; but on its way to FormModal, where it is shaped for it. As `<file>:<line>: …`. */
-function rawReads(file: string, error: string, from: { scripts: readonly Script[]; readFile: Reader }): string[] {
+/** Where the scripts read raw the fields of a refusal, followed to its origin (`originOf`) from each one the file hands
+ *  to the piece that takes a reason away once it is corrected (`errors`: FormModal's `:error`, `useRefusal`,
+ *  `useFormRefusal`): `.fields` of it or of a command's own `error`, or handed to a function, imported or the script's
+ *  own, that reads them; but on its way to that piece, where it is shaped for it. As `<file>:<line>: …`. */
+function rawReads(file: string, errors: readonly string[], from: { scripts: readonly Script[]; readFile: Reader }): string[] {
   const whole = from.scripts.map((block) => block.content).join('\n');
-  const { origins, way } = originOf(error, whole);
+  const followed = errors.map((error) => originOf(error, whole));
+  const origins = new Set(followed.flatMap((each) => [...each.origins]));
+  const way = new Set(followed.flatMap((each) => [...each.way]));
   const names = [...origins].map(escapeRegExp);
   const raw = new RegExp(`(?<![\\w$.])(?:${[...names, '[\\w$]+\\.error'].join('|')})(?:\\.value)?\\??\\.fields\\b`, 'g');
-  const handed = [escapeRegExp(error.trim()), ...names.map((name) => `${name}(?:\\.value)?`)].join('|');
+  const handed = [...errors.map((error) => escapeRegExp(error.trim())), ...names.map((name) => `${name}(?:\\.value)?`)].join('|') || '(?!)';
   const call = new RegExp(`(?<![\\w$.])([\\w$]+)\\(\\s*(${handed})\\s*[,)]`, 'g');
   const imports = functionImports(whole);
   const own = ownFunctions(whole);
@@ -385,7 +390,7 @@ function rawReads(file: string, error: string, from: { scripts: readonly Script[
   // A line that writes a value the refusal is derived from (`edited.value = …`) shapes it for FormModal too.
   const shaping = [...origins].filter((name) => !name.endsWith('.error')).map(escapeRegExp);
   const writesTheWay = new RegExp(`(?<![\\w$.])(?:${shaping.join('|')})\\.value\\s*=(?!=)`);
-  const why = 'FormModal never takes away what is painted from it, paint fieldErrors of its slot';
+  const why = 'nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal';
   const readsAt = (text: string, at: string): string[] => {
     if (shaping.length > 0 && writesTheWay.test(text)) return [];
     return [
@@ -402,14 +407,17 @@ function rawReads(file: string, error: string, from: { scripts: readonly Script[
   );
 }
 
-/** Every field without its name in the windows of the file at `path`, and every read of their refusal raw. */
+/** Every field without its name in the windows of the file at `path`, and every read of a refusal raw in any form of it,
+ *  a FormModal window or not. */
 export function scan(path: string, readFile: Reader): string[] {
   const source = readFile(path);
   const template = source ? read(source) : undefined;
   if (!template) return [];
+  const sinks = template.scripts.flatMap((block) => refusalSinks(block.content).map((sink) => sink.text));
+  const scripts = template.scripts.map((block) => ({ ...block, content: withoutTheSinks(block.content) }));
   return [
     ...windows(template.nodes).flatMap((reach) => unnamedFields(path, { ...reach, voiced: template.voiced }, { imports: template.imports, readFile, seen: new Set() })),
-    ...handedRefusals(template.nodes).flatMap((error) => rawReads(path, error, { scripts: template.scripts, readFile })),
+    ...rawReads(path, [...handedRefusals(template.nodes), ...sinks], { scripts, readFile }),
   ];
 }
 
@@ -428,7 +436,7 @@ export const SOURCES: ReadonlyMap<string, string> = new Map(
 );
 
 /** A `.vue` file of the hub as SOURCES read it, or a `.ts` module a window imports, read from disk when asked. */
-const hubFile: Reader = (path) => SOURCES.get(path) ?? (path.endsWith('.ts') && existsSync(join(HUB_DIR, path)) ? readFileSync(join(HUB_DIR, path), 'utf8') : undefined);
+export const hubFile: Reader = (path) => SOURCES.get(path) ?? (path.endsWith('.ts') && existsSync(join(HUB_DIR, path)) ? readFileSync(join(HUB_DIR, path), 'utf8') : undefined);
 
 /** Every field without its name in the hub's windows, once (a component two windows hand their refusal to is one
  *  file), as `<file>:<line>: …`. */

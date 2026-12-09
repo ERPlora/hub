@@ -336,6 +336,7 @@ class TestABadge:
         client.force_login(adam)
         response = post(client, "/people/badge", {"person": "saas:3", "badge": "card-0004"})
         assert (response.status_code, code(response)) == (409, "base.badge_taken")
+        assert list(response.json()["error"]["fields"]) == ["badge"]
         assert Credential.objects.filter(username="saas:3").exclude(badge_digest="").count() == 0
 
     def test_trying_cards_is_braked_and_then_says_nothing_about_them(self, client, adam, eva, mario):

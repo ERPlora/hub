@@ -45,7 +45,7 @@ def supplier_update(ctx: OperationContext, data: SupplierPatchIn) -> Supplier:
     changes = {field: value for field, value in changes.items() if getattr(supplier, field) != value}
     if changes.get("tax_id") and Supplier.objects.filter(tax_id=changes["tax_id"]).exclude(pk=supplier.pk).exists():
         with translation.override(ctx.language):
-            raise Conflict(str(SUPPLIER_EXISTS), code="expense.supplier_exists")
+            raise Conflict(str(SUPPLIER_EXISTS), code="expense.supplier_exists", fields={"tax_id": str(SUPPLIER_EXISTS)})
     if changes:
         for field, value in changes.items():
             setattr(supplier, field, value)

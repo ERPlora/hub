@@ -12,11 +12,11 @@
 // until the business has answered its money, in which the count is written and read (hub#921), and says so with
 // «Retry» if that read fails (hub#938). Success says the three figures and tells the window. What another app records
 // (tips, CASH_REGISTER-F18) is said before the expected, in the lines the detail names it with.
-import { InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { InlineFeedback, MoneyInput, moneyFieldText, parseMoney, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
@@ -110,7 +110,10 @@ const review = computed(() => {
 const pending = computed(() => review.value.openChecks + review.value.unserved + review.value.prints > 0);
 
 const error = computed(() => refusal(command.error.value, t('cash_register.close.failed')));
-const countedError = computed(() => error.value?.fields?.closing_balance ?? (missing.value ? t('cash_register.close.countedRequired') : undefined));
+/** The server's reason under the counted cash goes as soon as it is typed again; the notice above it too, when it only
+ *  points at that field. */
+const { fieldErrors, showsError } = useFormRefusal(useTemplateRef('body'), error);
+const countedError = computed(() => fieldErrors.value.closing_balance ?? (missing.value ? t('cash_register.close.countedRequired') : undefined));
 
 async function confirm(): Promise<void> {
   // No count is read before the business answers its money: «1500» would be read with two decimals, whatever its
@@ -155,7 +158,10 @@ defineExpose({ confirm, canDismiss });
 </script>
 
 <template>
-  <div class="cash-close">
+  <div
+    ref="body"
+    class="cash-close"
+  >
     <ShiftReview
       v-bind="review"
       :acknowledged="acknowledged"
@@ -191,7 +197,7 @@ defineExpose({ confirm, canDismiss });
     />
     <BusinessMoneyError />
     <InlineFeedback
-      v-if="error"
+      v-if="error && showsError"
       tone="danger"
       icon="alert-circle-outline"
       data-testid="cash-register-close-error"

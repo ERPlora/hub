@@ -77,6 +77,19 @@ describe('CourseForm', () => {
     expect(s.field('name').value).toBe('Mains');
   });
 
+  it('the server’s reason under a field goes as soon as that field changes, and the other keeps its own (COMBO-F05)', async () => {
+    const s = await setup();
+    const words = 'Enter a whole number.';
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { min_choices: words, max_choices: words } } });
+    await ionValue(s.field('name'), 'Mains', 'ionInput');
+    await click(s.field('save'));
+    expect([s.field('min').errorText, s.field('max').errorText]).toEqual([words, words]);
+
+    s.field('max').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('max'), '3', 'ionInput');
+    expect([s.field('min').errorText, s.field('max').errorText || '']).toEqual([words, '']);
+  });
+
   it('edits a course, sending only what changed, and is done', async () => {
     const s = await setup(COURSE);
     expect(s.field('title').textContent?.trim()).toBe('Course · Mains');

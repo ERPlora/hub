@@ -289,6 +289,26 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
     expect(s.value.value).toBeNull();
   });
 
+  it('the reason under the phone goes as soon as the phone is corrected, and the name keeps its own (CUSTOMER-F25)', async () => {
+    const s = await setup(null, undefined, true);
+    await s.results([]);
+    await s.type('customer-picker-search', 'Marta');
+    await s.click('customer-search-quick-add');
+    await s.type('customer-search-quick-phone', '123');
+    s.net.onApi((call) =>
+      sent(call).path.endsWith('/by_phone')
+        ? json({ rows: [] })
+        : refusal(422, 'invalid_payload', 'Check the highlighted details.', { phone: PHONE_INVALID, name: 'Too long.' }),
+    );
+    await s.click('customer-search-quick-submit');
+    expect([s.el('customer-search-quick-phone')!.errorText, s.el('customer-search-quick-name')!.errorText]).toEqual([PHONE_INVALID, 'Too long.']);
+
+    // A keystroke: the native input says it (as Ionic's does in a browser), then the field's ionInput.
+    s.el('customer-search-quick-phone')!.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-search-quick-phone', '+34 600 000 102');
+    expect([s.el('customer-search-quick-phone')!.errorText || '', s.el('customer-search-quick-name')!.errorText]).toEqual(['', 'Too long.']);
+  });
+
   it('whoever does not see the customers\' contact details is never told who has that phone: the card is created (F18)', async () => {
     const s = await setup(null, WITHOUT_CONTACT, true);
     await s.results([]);

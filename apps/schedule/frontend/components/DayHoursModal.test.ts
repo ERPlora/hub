@@ -120,6 +120,26 @@ describe('DayHoursModal (SCHEDULE-F02)', () => {
     expect(picked(s.inDoc('schedule-day-form-intervals-open-1'))).toBe('13:00');
   });
 
+  it('the server’s refusal of the intervals goes as soon as one of their times changes, or a line is removed', async () => {
+    const s = await setup();
+    const same = 'An interval cannot start and end at the same time; 00:00–00:00 is open 24 hours.';
+    const refused = () => s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { intervals: same } } });
+    const reason = () => s.inDoc('schedule-day-form-intervals-error')?.textContent?.trim();
+    refused();
+    await click(s.submit());
+    expect(reason()).toBe(same);
+    await ionValue(s.control('weekday'), 3);
+    expect(reason()).toBe(same);
+    await pick(s.inDoc('schedule-day-form-intervals-close-1'), '21:00');
+    expect(reason()).toBeUndefined();
+
+    refused();
+    await click(s.submit());
+    expect(reason()).toBe(same);
+    await click(s.inDoc('schedule-day-form-intervals-remove-1'));
+    expect(reason()).toBeUndefined();
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup(MONDAY, 'es');
     expect(s.inDoc('schedule-day-form')?.getAttribute('aria-label')).toBe('Editar horario — Lunes');

@@ -5,10 +5,10 @@
 // (the server places it). With a `course` it is «Course · {name}», keeps its place and sends only what
 // changed; «Cancel» or a save ends the edit (`done`). A missing name or a ceiling below the floor is
 // said before sending; the server's refusals go under their field.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonCheckbox, IonInput } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import type { GroupOut, GroupPatchIn } from '../operations';
@@ -31,7 +31,8 @@ const t = useT();
 const create = useCommand('combo.group.create');
 const update = useCommand('combo.group.update');
 const error = computed(() => (props.course ? update.error.value : create.error.value));
-const fields = computed(() => error.value?.fields ?? {});
+/** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
+const { fieldErrors: fields } = useFormRefusal(useTemplateRef('section'), error);
 const pending = computed(() => create.pending.value || update.pending.value);
 
 const fromCourse = (course: GroupOut | null): Form =>
@@ -103,6 +104,7 @@ const loose = computed(() => {
 
 <template>
   <section
+    ref="section"
     class="combo-course-form"
     data-testid="combo-course-form"
   >
@@ -115,6 +117,7 @@ const loose = computed(() => {
     <div class="combo-course-form__row">
       <ion-input
         data-testid="combo-course-form-name"
+        name="name"
         :value="form.name"
         :label="$t('combo.courseForm.name')"
         label-placement="floating"
@@ -127,6 +130,7 @@ const loose = computed(() => {
       />
       <ion-input
         data-testid="combo-course-form-min"
+        name="min_choices"
         type="number"
         inputmode="numeric"
         min="0"
@@ -142,6 +146,7 @@ const loose = computed(() => {
       />
       <ion-input
         data-testid="combo-course-form-max"
+        name="max_choices"
         type="number"
         inputmode="numeric"
         min="0"

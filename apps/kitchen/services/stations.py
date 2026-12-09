@@ -47,7 +47,7 @@ def _name_free(name: str, but=None) -> None:
     if but is not None:
         taken = taken.exclude(pk=but.pk)
     if taken.exists():
-        raise Conflict(str(STATION_NAME_TAKEN), code="kitchen.station_name_taken")
+        raise _name_taken()
 
 
 def _save_station(station: Station, **save) -> None:
@@ -55,9 +55,11 @@ def _save_station(station: Station, **save) -> None:
         with atomic():
             station.save(**save)
     except IntegrityError:
-        raise Conflict(
-            str(STATION_NAME_TAKEN), code="kitchen.station_name_taken"
-        ) from None
+        raise _name_taken() from None
+
+
+def _name_taken() -> Conflict:
+    return Conflict(str(STATION_NAME_TAKEN), code="kitchen.station_name_taken", fields={"name": str(STATION_NAME_TAKEN)})
 
 
 @operation(

@@ -88,7 +88,16 @@ describe('SupplierList', () => {
     s.table().vm.$emit('rowClick', SUPPLIER);
     await flush();
     s.answerBy({
-      '/api/expense/suppliers/update': [409, { error: { code: 'expense.supplier_exists', message: 'There is already a supplier with that tax ID.' } }],
+      '/api/expense/suppliers/update': [
+        409,
+        {
+          error: {
+            code: 'expense.supplier_exists',
+            message: 'There is already a supplier with that tax ID.',
+            fields: { tax_id: 'There is already a supplier with that tax ID.' },
+          },
+        },
+      ],
     });
     await s.wrapper.getComponent(FormModal).vm.$emit('submit');
     await flush();
