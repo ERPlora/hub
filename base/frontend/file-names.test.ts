@@ -4,7 +4,8 @@
 // extension is no word, nor are the few in NEUTRAL, the same in every language.
 // Where a name ends up is what is read: the first argument of `saveFile` and `saveCsv`, what a function named
 // `…Filename`/`…FileName` returns, the `filename`/`fileName` of an object and the `file-name`, `fileName` or `download`
-// of an element. Its twin over the server is tests/test_guardrails_file_names.py.
+// of an element. A name kept first in a variable of the same file is read where it is written. Its twin over the server
+// is tests/test_guardrails_file_names.py.
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -35,19 +36,33 @@ function joined(lefts: string[], rights: string[]): string[] {
   return (lefts.length ? lefts : [VALUE]).flatMap((left) => (rights.length ? rights : [VALUE]).map((right) => left + right));
 }
 
+/** What the variable `variable` is given in its file (`const name = …`), but for those already being `read`. */
+function kept(variable: ts.Identifier, read: Set<string>): ts.Expression[] {
+  if (read.has(variable.text)) return [];
+  read.add(variable.text);
+  const given: ts.Expression[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isVariableDeclaration(node) && nameOf(node.name) === variable.text && node.initializer) given.push(node.initializer);
+    ts.forEachChild(node, visit);
+  };
+  visit(variable.getSourceFile());
+  return given;
+}
+
 /** The texts `node` may give as a name, with `{}` for what is not written there; none for a translation or a datum. */
-function texts(node: ts.Expression): string[] {
+function texts(node: ts.Expression, read = new Set<string>()): string[] {
   const expression = bare(node);
   if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) return [expression.text];
+  if (ts.isIdentifier(expression)) return kept(expression, read).flatMap((given) => texts(given, new Set(read)));
   if (ts.isTemplateExpression(expression)) {
     return [expression.head.text + expression.templateSpans.map((span) => VALUE + span.literal.text).join('')];
   }
-  if (ts.isConditionalExpression(expression)) return [...texts(expression.whenTrue), ...texts(expression.whenFalse)];
+  if (ts.isConditionalExpression(expression)) return [...texts(expression.whenTrue, read), ...texts(expression.whenFalse, read)];
   if (!ts.isBinaryExpression(expression)) return [];
   const operator = expression.operatorToken.kind;
-  if (operator === ts.SyntaxKind.PlusToken) return joined(texts(expression.left), texts(expression.right));
+  if (operator === ts.SyntaxKind.PlusToken) return joined(texts(expression.left, read), texts(expression.right, read));
   if (operator === ts.SyntaxKind.BarBarToken || operator === ts.SyntaxKind.QuestionQuestionToken) {
-    return [...texts(expression.left), ...texts(expression.right)];
+    return [...texts(expression.left, read), ...texts(expression.right, read)];
   }
   return [];
 }
@@ -131,6 +146,8 @@ describe('guardrail: a file the Hub saves is named with words of the catalogue, 
       "await download.saveFile(name || 'notes.txt', blob, t);",
     ].join('\n');
     expect(fixedNames(code, 'report.ts')).toEqual([1, 3, 5, 6, 7]);
+    const keptFirst = ["const name = 'tips.csv';", 'await saveCsv(name, csv, t);', 'const dated = `tips-${day}.csv`;', 'await saveFile(dated, blob, t);'].join('\n');
+    expect(fixedNames(keptFirst, 'report.ts')).toEqual([2, 4]);
     const page = [
       '<script setup lang="ts">',
       "const other = 'pickup-qr.png';",
@@ -153,6 +170,10 @@ describe('guardrail: a file the Hub saves is named with words of the catalogue, 
       'await saveFile(attachment.name, blob, t);',
       "const doc = (slug: string) => (slug ? `erplora-${slug}-openapi.json` : 'erplora-openapi.json');",
       "const name = 'notes.csv';",
+      "const title = t('tip.report.file.due');",
+      'await saveCsv(`${title}.csv`, csv, t);',
+      'const handed = file.filename || String(file.id);',
+      'await saveFile(handed, blob, t);',
     ].join('\n');
     expect(fixedNames(code, 'report.ts')).toEqual([]);
     const page = ['<template>', '  <QrShare :file-name="`${t(\'chat.page.qrFile\')}.png`" />', '</template>'].join('\n');
