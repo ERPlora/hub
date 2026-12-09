@@ -371,6 +371,8 @@ Pasos:
    siempre.
 4. Si el Chat del negocio está abierto y con su botón visible, el botón redondo del chat de abajo a la derecha abre la
    página del chat.
+5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
+   de los menús del negocio.
 Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. El
@@ -379,12 +381,15 @@ del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
 también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
 botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
-Chat (más el minuto que el navegador puede guardar la página).
+Chat, y «Nuestros menús», como mucho un minuto después de publicar el primer menú o quitar el último (más el minuto
+que el navegador puede guardar la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar** y el botón del chat llevan a su dirección de erplora.com y, sin página que enseñar, el dominio
-dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón, nunca con un error.
-Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
+misma página: **Entrar**, el botón del chat y «Nuestros menús» llevan a su dirección de erplora.com y, sin página que
+enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón,
+y con Menús y combos apagada o sin ningún menú publicado, sin «Nuestros menús»: nunca con un error.
+Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
+COMBO-F16, COMBO-F17
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)

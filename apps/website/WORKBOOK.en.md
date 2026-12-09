@@ -363,7 +363,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:1f7d2a1201f2 -->
+<!-- from WORKBOOK.md sha256:464182f7add4 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -376,6 +376,8 @@ Steps:
    app as always.
 4. If the business's Chat is open with its button visible, the round chat button at the bottom right opens the chat
    page.
+5. If Menus and combos has a menu published, the bar and the footer lead with «Our menus», which opens the
+   business's menus' page.
 In: the business's address.
 Out: the published page, with its own security policy (no user scripts: only the page's bundle), without cookies and
 kept a minute by the browser; the tab shows the logo or the name's initial. The name in the bar, in the header without
@@ -383,14 +385,15 @@ a title, in the footer and in the tab is the one the owner wrote or, if empty, t
 Business**, and a change of that name on erplora.com shows on the next visit. The page tells search engines which is its
 main address: the business's own domain if it opens there (BASE-F110), also from this address, which does not redirect
 because it is still the team's way in; without an own domain, this one. The chat button shows or goes at most a
-minute after its switch is turned on or off, or the Chat is opened or closed (plus the minute the browser may keep the
-page).
+minute after its switch is turned on or off, or the Chat is opened or closed, and «Our menus», at most a minute after
+the first menu is published or the last one taken off (plus the minute the browser may keep the page).
 If it fails: not published, taken offline or with the app off, the address leads to the team's sign-in; whoever
 makes more than 60 reads a minute from one connection waits a moment. On the business's own domain it is the
-same page: **Log in** and the chat button lead to its address on erplora.com and, with no page to show, the domain
-says there is nothing there. With the Chat off, without it or if it does not answer, the page comes without the button,
-never with an error.
-Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
+same page: **Log in**, the chat button and «Our menus» lead to its address on erplora.com and, with no page to
+show, the domain says there is nothing there. With the Chat off, without it or if it does not answer, the page comes
+without the button, and with Menus and combos off or no menu published, without «Our menus»: never with an error.
+Involved: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
+COMBO-F16, COMBO-F17
 
 ### WEBSITE-F11 Show a photo gallery
 <!-- from WORKBOOK.md sha256:a2cf25adf8c6 -->
