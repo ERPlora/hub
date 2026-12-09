@@ -36,6 +36,7 @@ describe('BankPage', () => {
     statements?.vm.$emit('rowClick', STATEMENT);
     await flush();
     expect(s.params('expense.charge.list')).toContainEqual({ statement_id: 's1', sort: 'date', dir: 'desc', limit: 50, offset: 0 });
+    expect(s.router.currentRoute.value.query).toEqual({ statement_id: 's1', status: 'all' });
   });
 
   it('reads a statement picked and asks to check its columns', async () => {
@@ -59,6 +60,7 @@ describe('BankPage', () => {
     await flush();
     expect(s.sent().map((call) => call.path)).toContain('/api/expense/bank/statements/upload');
     expect(s.wrapper.find('[data-testid="expense-bank-statements"]').exists()).toBe(true);
+    expect(s.router.currentRoute.value.query).toEqual({ view: 'statements' });
   });
 
   it('offers no upload to whoever only sees the bank', async () => {

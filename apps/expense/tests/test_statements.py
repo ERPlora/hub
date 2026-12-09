@@ -141,3 +141,22 @@ def test_deleting_a_statement_takes_back_the_payments_its_charges_made():
     make_charge(statement=statement, amount=900, expense=by_hand, marked_paid=False)
     run("expense.statement.delete", {"id": str(statement.pk)})
     assert (Expense.objects.get(pk=by_the_bank.pk).paid, Expense.objects.get(pk=by_hand.pk).paid) == (False, True)
+
+
+def test_each_charge_keeps_who_was_paid_and_the_bank_s_remarks():
+    from apps.expense.models import BankCharge
+
+    imported([{**row(3, "ADEUDO A SU CARGO", 12100), "details": "  IBERDROLA CLIENTES SAU ·  RECIBO 0042 "}])
+    assert BankCharge.objects.get().details == "IBERDROLA CLIENTES SAU · RECIBO 0042"
+
+
+def test_the_same_statement_again_never_repeats_its_charges_and_completes_their_details():
+    from apps.expense.models import BankCharge
+
+    imported([row(3, "ADEUDO A SU CARGO", 12100), row(4, "ADEUDO A SU CARGO", 900)])
+    answer = imported([
+        {**row(3, "ADEUDO A SU CARGO", 12100), "details": "IBERDROLA CLIENTES SAU"},
+        {**row(4, "ADEUDO A SU CARGO", 900), "details": "BANCO COMISION"},
+    ])
+    assert (answer.added, answer.already) == (0, 2)
+    assert sorted(BankCharge.objects.values_list("amount", "details")) == [(900, "BANCO COMISION"), (12100, "IBERDROLA CLIENTES SAU")]

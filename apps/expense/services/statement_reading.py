@@ -108,7 +108,7 @@ def record(ctx: OperationContext, data: StatementRecordIn) -> dict:
         _not_read(ctx, statement, "empty")
     elif rows:
         statement.status, statement.resume_at = BankStatement.Status.READ, None
-        statements.add_charges(statement, rows, statements.not_there(rows))
+        statements.add_charges(statement, rows, statements.not_there(ctx, rows))
         _done(ctx, statement)
         matching.match(ctx)
     else:
