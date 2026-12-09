@@ -100,7 +100,7 @@ const actions = computed<DataTableAction<BankCharge>[]>(() => (canManage.value ?
     id: 'upload_invoice', label: t('expense.bank.uploadInvoice'), icon: 'ion:cloud-upload-outline',
     hidden: (row) => row.status !== 'missing', loading: (row) => uploadingFor.value === row.id,
   },
-  { id: 'link', label: t('expense.bank.linkExpense'), icon: 'ion:link-outline', hidden: (row) => row.status !== 'missing' },
+  { id: 'link', label: t('expense.bank.linkExpense'), icon: 'ion:attach-outline', hidden: (row) => row.status !== 'missing' },
   { id: 'not_needed', label: t('expense.bank.markNotNeeded'), icon: 'ion:ban-outline', hidden: (row) => row.status !== 'missing' },
   { id: 'unmatch', label: t('expense.bank.unmatch'), icon: 'lucide:unlink', hidden: (row) => row.status !== 'matched' },
   { id: 'needed', label: t('expense.bank.markNeeded'), icon: 'ion:arrow-undo-outline', hidden: (row) => row.status !== 'not_needed' },
