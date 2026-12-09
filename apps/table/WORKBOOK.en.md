@@ -559,13 +559,14 @@ cannot do it.
 Involved: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
 ### TABLE-F11 Go back to an occupied table to order more or charge it
-<!-- from WORKBOOK.md sha256:192792bf6bce -->
+<!-- from WORKBOOK.md sha256:2c577bdb3aee -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
 Steps:
 1. In **Floor plan → Service**, tap an Occupied table: its check opens in **Sales → Sell**, with no window
-   on the way; there rounds are added and it is charged.
+   on the way, also with another table's check on the till, which stays on its table; there rounds are
+   added and it is charged.
 2. With two checks at the table (split), the check is chosen first ("Check 1", "Check 2") and that one
    opens.
 3. The table's details (guests, since when, server and customer) and its actions (transfer, merge, split,
