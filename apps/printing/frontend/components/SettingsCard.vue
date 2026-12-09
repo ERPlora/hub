@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The ticket settings (PRINTING-F06; the old «Ticket settings» zone): «Print receipt on checkout», «Open
-// drawer on checkout», «Print the logo» (PRINTING-F24) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
+// drawer on checkout», «Print the logo» (PRINTING-F24), «Devices without their own printer can print the bill and the
+// receipt» (PRINTING-F26) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
 // active one of this role» or one of its active printers. The note that the receipt's header and footer
 // are the till's, with «Open the receipt settings» while Sales is on. The values are the business's, live
 // (the factory ones until saved). The form is every settings page's (`useSettingsForm` and
@@ -27,14 +28,14 @@ defineProps<{
   editable: boolean;
 }>();
 
-type SwitchKey = 'print_receipt_on_sale' | 'open_drawer_on_sale' | 'print_logo';
+type SwitchKey = 'print_receipt_on_sale' | 'open_drawer_on_sale' | 'print_logo' | 'any_device_prints_receipts';
 type PrinterKey = `${Usage}_printer`;
 /** What the card holds: a role's printer is its id, or `''` for automatic. */
 type Fields = Record<SwitchKey, boolean> & { receipt_copies: number } & Record<PrinterKey, string>;
 
-const SWITCHES: readonly SwitchKey[] = ['print_receipt_on_sale', 'open_drawer_on_sale', 'print_logo'];
+const SWITCHES: readonly SwitchKey[] = ['print_receipt_on_sale', 'open_drawer_on_sale', 'print_logo', 'any_device_prints_receipts'];
 /** The switches that say a line more under their name. */
-const HINTED: ReadonlySet<SwitchKey> = new Set(['print_logo']);
+const HINTED: ReadonlySet<SwitchKey> = new Set(['print_logo', 'any_device_prints_receipts']);
 const COPIES = [1, 2, 3] as const;
 const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
 const printerKey = (usage: Usage): PrinterKey => `${usage}_printer`;
@@ -64,6 +65,7 @@ function toForm(now: SettingsOut): Fields {
     print_receipt_on_sale: now.print_receipt_on_sale,
     open_drawer_on_sale: now.open_drawer_on_sale,
     print_logo: now.print_logo,
+    any_device_prints_receipts: now.any_device_prints_receipts,
     receipt_copies: now.receipt_copies,
     ...(Object.fromEntries(USAGES.map((usage) => [printerKey(usage), now[`${usage}_printer_id`] ?? ''])) as Record<PrinterKey, string>),
   };

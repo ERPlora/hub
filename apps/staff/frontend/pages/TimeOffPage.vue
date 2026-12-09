@@ -1,12 +1,8 @@
 <script setup lang="ts">
-// Staff → Time Off (WORKBOOK «Pantallas · Ausencias»; STAFF-F08, F17–F20, F24): the live
-// `staff.time_off.list` — Member, Type, From, To (a part day with its hours) and Status, never the
-// reason —, «Search member…», sort by any column (newest first), filters behind the table's funnel, 50 a page. Row actions where
-// they apply: «Approve» and «Reject» a pending request and «Cancel» (confirmed) a pending or approved
-// one for whoever manages time off; an employee cancels only their own pending request. «+» registers
-// anyone's (managers) or asks for one's own. «My time off» (`staff.time_off.mine`, with the reason) for
-// whoever has a linked record. Above the list, «Today's time off» (the old Home panel, STAFF-F20). Every
-// change comes back through the stream: nothing here refetches.
+// Staff → Time Off (STAFF-F08, F17–F20, F24): «All» is the live `staff.time_off.list`, never the reason; «My time
+// off» (`staff.time_off.mine`) is one's own with it, and where whoever sees only their own reasons lands. A row opens
+// the request with its reason and notes for whoever may read them: their own, or everyone's with
+// `staff.view_time_off_detail`. Every change comes back through the stream: nothing here refetches.
 import {
   ConfirmDialog,
   type DataTableAction,
@@ -26,12 +22,13 @@ import { computed, ref, watch } from 'vue';
 
 import AwayToday from '../components/AwayToday.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
-import { formatDate, formatTime } from '../lib/format';
+import { dayOfTimeOff, formatDate } from '../lib/format';
 import { memberSearch, remembering } from '../lib/pickers';
 import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -47,9 +44,14 @@ const client = useLiveClient();
 
 const canManage = computed(() => session.can('staff.manage_time_off'));
 const canRequest = computed(() => session.can('staff.request_time_off'));
+const readsEveryReason = computed(() => session.can('staff.view_time_off_detail'));
 
 // ── The lists ──────────────────────────────────────────────────────────────────────────────────
-const view = ref<View>('all');
+/** One's own record: who «mine» is, and whether there is a «My time off» at all. */
+const { data: mine } = useLive('staff.member.mine', {});
+/** The view the person picked; until then, «My time off» for whoever reads only their own reasons. */
+const chosen = ref<View | null>(null);
+const view = computed<View>(() => chosen.value ?? (mine.value?.member && !readsEveryReason.value ? 'mine' : 'all'));
 const table = useServerTable({ sort: '-start_date' });
 /** The table's filters (its funnel, «All» only): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
@@ -68,8 +70,6 @@ const all = useLiveList(
 );
 /** One's own requests, with their reason (STAFF-F08). */
 const mineList = useLiveList('staff.time_off.mine', () => ({}), () => table.windows.value);
-/** One's own record: who «mine» is, and whether there is a «My time off» at all. */
-const { data: mine } = useLive('staff.member.mine', {});
 
 const current = computed(() => (view.value === 'mine' ? mineList : all));
 const result = computed(() => current.value.data.value as { rows: TimeOffOut[]; total: number; offset: number } | undefined);
@@ -84,7 +84,7 @@ function setView(event: CustomEvent<{ value?: unknown }>): void {
   const next: View = event.detail.value === 'mine' ? 'mine' : 'all';
   if (next === view.value) return;
   table.search.value = '';
-  view.value = next;
+  chosen.value = next;
 }
 
 /** Only «All» sorts on the server (`staff.time_off.mine` gives one's own in its own order). */
@@ -105,12 +105,6 @@ const filterFields = computed<DataTableFilterField[]>(() =>
     : [],
 );
 
-/** A day, with the hour of a part-day absence («10/11/2026 9:00»). */
-function when(date: string, time: string | null, row: TimeOffOut): string {
-  const day = formatDate(date, locale.value);
-  return row.is_full_day || !time ? day : `${day} ${formatTime(time, locale.value)}`;
-}
-
 const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
   {
     key: 'member_name',
@@ -128,8 +122,8 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     ...byColumn({ type: 'select', options: LEAVE_TYPES.map((value) => ({ value, label: t(`staff.leaveType.${value}`) })) }),
   },
   // Room for a part day's hour («12/10/2026 9:00 AM»).
-  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', format: (_, row) => when(row.start_date, row.start_time, row) },
-  { key: 'end_date', label: t('staff.timeOff.columns.to'), sortable: sortable.value, priority: 3, minWidth: '10.25rem', format: (_, row) => when(row.end_date, row.end_time, row) },
+  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'start', locale.value) },
+  { key: 'end_date', label: t('staff.timeOff.columns.to'), sortable: sortable.value, priority: 3, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'end', locale.value) },
   {
     key: 'status',
     label: t('staff.timeOff.columns.status'),
@@ -239,6 +233,14 @@ const cancelMessage = computed(() =>
     : '',
 );
 
+// ── A request opened, with its reason and notes ───────────────────────────────────────────────────
+/** «My time off» holds only one's own; «All» opens only for whoever reads everyone's reasons. */
+const rowsOpen = computed(() => view.value === 'mine' || readsEveryReason.value);
+const opened = ref<string | null>(null);
+function openRequest(row: TimeOffOut): void {
+  if (rowsOpen.value) opened.value = row.id;
+}
+
 // ── «+» ────────────────────────────────────────────────────────────────────────────────────────
 const formOpen = ref(false);
 function add(): void {
@@ -288,6 +290,7 @@ function add(): void {
       :error="status === 'error' && !blocked ? error?.message : undefined"
       :addable="canManage || canRequest"
       :actions="actions"
+      :row-clickable="rowsOpen"
       :search-placeholder="$t('staff.timeOff.search')"
       :labels="{ add: $t('staff.add'), loadError: $t('staff.timeOff.loadError'), retry: $t('staff.live.retry') }"
       :columns="columns"
@@ -296,6 +299,7 @@ function add(): void {
       @page-size-change="table.setPageSize"
       @sort-change="table.setSort"
       @action="onAction"
+      @row-click="openRequest"
       @add="add"
       @retry="current.refresh()"
     >
@@ -332,6 +336,12 @@ function add(): void {
         />
       </template>
     </DataTable>
+    <TimeOffDetailModal
+      v-if="opened"
+      :time-off-id="opened"
+      :open="true"
+      @update:open="opened = null"
+    />
     <TimeOffFormModal
       v-if="canManage || canRequest"
       v-model:open="formOpen"

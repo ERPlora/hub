@@ -1,13 +1,19 @@
 import type { FloorBox } from '@erplora/ui/components';
 
-import type { Frame, Size } from './floor';
+import { BOX, type Frame, type Size } from './floor';
 import type { TableOut } from '../operations/floor';
 
+/** The smallest spread at which the label under each table is still read. */
 const MIN_SPREAD = 1.7;
 const MAX_SPREAD = 2.2;
 const MAX_BOX = 1.3;
 /** A table grows this much less than the gaps around it: a row keeps room for its labels under it. */
 const BOX_GAP = 0.5;
+/** A compact table (no label under it) grows with the spread by this much less: with its seats it stays inside its cell. */
+const COMPACT_BOX = 0.9;
+/** A table is never painted smaller than a finger (`--ep-touch-min`): below that the stage scrolls. */
+const TOUCH_MIN = 48;
+const MIN_COMPACT_SPREAD = TOUCH_MIN / (BOX * COMPACT_BOX);
 const RECTANGLE_RATIO = 1.25;
 const RECTANGLE_HEIGHT = 0.68;
 
@@ -15,20 +21,31 @@ export interface FloorFit {
   spread: number;
   box: number;
   plane: Size;
+  /** The zone does not fit with the labels under its tables: they go without them. */
+  compact: boolean;
 }
 
 function rounded(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-export function fitPlan(content: Size, stage: Size): FloorFit {
+function scaled(size: Size, spread: number): Size {
+  return { w: rounded(size.w * spread), h: rounded(size.h * spread) };
+}
+
+/** Frames the zone in the stage: with each table's label under it while that fits, else with compact tables. When it
+ *  may not go compact, the labels keep their legible size and a zone too large for the stage scrolls. */
+export function fitPlan(content: Size, stage: Size, compactable = true): FloorFit {
   if (content.w <= 0 || content.h <= 0 || stage.w <= 0 || stage.h <= 0) {
-    return { spread: 1, box: 1, plane: { ...content } };
+    return { spread: 1, box: 1, plane: { ...content }, compact: false };
   }
   const available = Math.min(stage.w / content.w, stage.h / content.h);
-  const spread = Math.min(MAX_SPREAD, Math.max(MIN_SPREAD, available));
-  const plane = { w: rounded(content.w * spread), h: rounded(content.h * spread) };
-  return { spread, box: Math.min(MAX_BOX, spread - BOX_GAP), plane };
+  if (available >= MIN_SPREAD || !compactable) {
+    const spread = Math.min(MAX_SPREAD, Math.max(MIN_SPREAD, available));
+    return { spread, box: Math.min(MAX_BOX, spread - BOX_GAP), plane: scaled(content, spread), compact: false };
+  }
+  const spread = Math.max(MIN_COMPACT_SPREAD, available);
+  return { spread, box: Math.min(MIN_SPREAD - BOX_GAP, spread * COMPACT_BOX), plane: scaled(content, spread), compact: true };
 }
 
 type Shaped = Pick<TableOut, 'shape' | 'width' | 'height'>;

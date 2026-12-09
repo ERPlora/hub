@@ -14,6 +14,10 @@ class SettingsOut(Schema):
         description="The receipts, table bills and invoices carry the business's logo, when it has one; never the "
         "kitchen orders."
     )
+    any_device_prints_receipts: bool = Field(
+        description="Any device prints the bill and the receipt; false = only a device set up with an active receipt "
+        "printer of its own: the others are refused them, and the kitchen order still prints."
+    )
     receipt_copies: int = Field(description="Copies of each receipt, 1 to 3.")
     receipt_printer_id: UUID | None = Field(description="The printer of the receipts; none = the first active one.")
     kitchen_printer_id: UUID | None = Field(description="The printer of the kitchen; none = the first active one.")
@@ -27,6 +31,10 @@ class SettingsPatchIn(Closed):
     open_drawer_on_sale: bool | None = Field(None, description="Open the drawer with the receipt at checkout.")
     print_logo: bool | None = Field(
         None, description="Print the business's logo on the receipts, table bills and invoices."
+    )
+    any_device_prints_receipts: bool | None = Field(
+        None, description="Let any device print the bill and the receipt; false = only a device set up with its own "
+        "receipt printer."
     )
     receipt_copies: int | None = Field(None, ge=1, le=3, description="Copies of each receipt, 1 to 3.")
     receipt_printer: str | None = Field(
