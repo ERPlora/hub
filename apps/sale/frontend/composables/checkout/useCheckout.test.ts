@@ -3,12 +3,14 @@
 // `sale.sale.complete_over_limit` with the same payload when a discount over the cap needs it: directly for whoever
 // may approve it, with a manager's approval on this very device for anybody else, BASE-F84); a refusal kept with the server's words; and, when the answer is lost (no
 // network, a 5xx, a proxy's HTML), the recovery: ask `sale.sale.by_idempotency_key` up to twice —
-// charged finishes as a charge, not charged says the server is not answering, unknown sends to Sales.
+// charged finishes as a charge, not charged says the server is not answering, unknown sends to Sales and is asked
+// again each time the live connection comes back.
+import { DEFAULT_RETRY_MS } from '@erplora/ui/sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { approvalDialog, asksApproval, CANCELLED } from '../../__tests__/approval-dialog';
-import { EMPLOYEE, flush, MANAGER, mountSale } from '../../__tests__/mount-sale';
+import { BYE, EMPLOYEE, flush, HELLO, MANAGER, mountSale } from '../../__tests__/mount-sale';
 import type { CompleteIn } from '../../operations/checkout';
 import type { SaleOut } from '../../operations/sales';
 import { RECOVERY_DELAY_MS, useCheckout } from './useCheckout';
@@ -204,6 +206,67 @@ describe('useCheckout', () => {
     expect(s.sent().map((c) => c.path)).toEqual([COMPLETE, BY_KEY, BY_KEY]);
     expect(s.checkout.failure.value).toEqual({ kind: 'unknown' });
     expect([s.checkout.key.value, s.checkout.busy.value]).toEqual([key, false]);
+  });
+
+  describe('unknown until the connection comes back', () => {
+    /** A charge sent as the network goes: the answer is lost and neither lookup gets through. */
+    async function chargeOffline() {
+      const s = await setup();
+      s.client.stream.subscribe('sale.checkout.preview', { order_id: 'o1' }, () => {});
+      await s.live();
+      s.replies({});
+      s.net.lastStream().push(BYE);
+      const done = s.checkout.charge(INPUT);
+      await s.clock.advance(RECOVERY_DELAY_MS);
+      await done;
+      expect(s.checkout.failure.value).toEqual({ kind: 'unknown' });
+      return s;
+    }
+    async function connectionBack(s: Awaited<ReturnType<typeof chargeOffline>>): Promise<void> {
+      await s.clock.advance(DEFAULT_RETRY_MS);
+      s.net.lastStream().push(HELLO);
+      await flush();
+    }
+
+    it('recorded after all: asks by the same key and finishes as a charge, without charging again', async () => {
+      const s = await chargeOffline();
+      const key = s.checkout.key.value;
+      s.replies({ [BY_KEY]: [Response.json({ found: true, sale: { ...SALE, already: true } })] });
+      await connectionBack(s);
+      expect(s.sent().map((c) => [c.method, c.path])).toEqual([
+        ['POST', COMPLETE],
+        ['GET', BY_KEY],
+        ['GET', BY_KEY],
+        ['GET', BY_KEY],
+      ]);
+      expect(s.sent().at(-1)?.query).toEqual({ idempotency_key: key });
+      expect(s.charged()).toEqual([[{ ...SALE, already: true }]]);
+      expect([s.checkout.failure.value, s.checkout.busy.value]).toEqual([null, false]);
+    });
+
+    it('not recorded: says nothing was charged, and the next press reuses the key', async () => {
+      const s = await chargeOffline();
+      const key = s.checkout.key.value;
+      s.replies({ [BY_KEY]: [Response.json({ found: false, sale: null })] });
+      await connectionBack(s);
+      expect(s.checkout.failure.value).toEqual({ kind: 'not_charged' });
+      expect(s.charged()).toEqual([]);
+      expect(s.sent().filter((c) => c.method === 'POST')).toHaveLength(1);
+      expect(s.checkout.key.value).toBe(key);
+    });
+
+    it('a connection that comes back once it is known asks nothing more', async () => {
+      const s = await setup();
+      s.client.stream.subscribe('sale.checkout.preview', { order_id: 'o1' }, () => {});
+      await s.live();
+      s.replies({ [BY_KEY]: [Response.json({ found: false, sale: null })] });
+      await s.checkout.charge(INPUT);
+      s.net.lastStream().push(BYE);
+      await s.clock.advance(DEFAULT_RETRY_MS);
+      s.net.lastStream().push(HELLO);
+      await flush();
+      expect(s.sent().map((c) => c.path)).toEqual([COMPLETE, BY_KEY]);
+    });
   });
 
   it('the same attempt already being recorded is resolved by its key', async () => {
