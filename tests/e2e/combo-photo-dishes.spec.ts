@@ -75,6 +75,7 @@ test('combo-photo-dishes — the dishes of a photo come in on one card that keep
   ]);
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
+    await expect(card(page)).toContainText('Cambiar los platos en Menús y combos');
     await expect(card(page)).toContainText(`Se queda: ${salad.name} (siempre en el menú)`);
     await expect(card(page).locator('[data-testid="assistant-confirm-input"]')).toHaveCount(1);
     await untilStill(page);
