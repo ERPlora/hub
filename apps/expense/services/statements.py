@@ -26,6 +26,7 @@ from apps.expense.services import matching
 @operation(
     "expense.statement.import",
     kind="command",
+    repeatable=True,  # Only its database: a charge already there is never kept twice.
     permission=MANAGE_BANK,
     input=StatementImportIn,
     output=StatementImportOut,
@@ -68,6 +69,7 @@ def _not_there(rows: list[StatementRowIn]) -> list[StatementRowIn]:
 @operation(
     "expense.statement.delete",
     kind="command",
+    repeatable=True,  # Only its database.
     permission=MANAGE_BANK,
     input=StatementRefIn,
     output=StatementDeletedOut,

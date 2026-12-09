@@ -89,5 +89,5 @@ class ExpenseConfig(LiveAppConfig):
         Nav("dashboard", _("Dashboard"), "ion:file-tray-outline", "/expense/dashboard", permission="expense.view"),
         Nav("expenses", _("Expenses"), "ion:receipt-outline", "/expense/expenses", permission="expense.view"),
         Nav("suppliers", _("Suppliers"), "ion:people-outline", "/expense/suppliers", permission="expense.view"),
-        Nav("bank", _("Bank"), "ion:card-outline", "/expense/bank", permission="expense.view_bank"),
+        Nav("bank", _("Statements"), "ion:card-outline", "/expense/bank", permission="expense.view_bank"),
     ]

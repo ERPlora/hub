@@ -402,8 +402,8 @@ msgid "The document could not be kept. Try again in a moment."
 msgstr "No se pudo guardar el documento. Vuelve a intentarlo en un momento."
 
 #: apps.py
-msgid "Bank"
-msgstr "Banco"
+msgid "Statements"
+msgstr "Extractos"
 
 #: apps.py
 msgid "View the bank charges and statements"
@@ -438,6 +438,7 @@ msgid "date"
 msgstr "fecha"
 
 #: models.py
+msgctxt "bank charge"
 msgid "description"
 msgstr "concepto"
 

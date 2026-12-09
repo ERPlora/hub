@@ -165,7 +165,7 @@ class BankCharge(UUIDModel):
         BankStatement, on_delete=models.CASCADE, related_name="charges", verbose_name=_("bank statement")
     )
     date = models.DateField(_("date"))
-    description = models.CharField(_("description"), max_length=300, blank=True)
+    description = models.CharField(pgettext_lazy("bank charge", "description"), max_length=300, blank=True)
     amount = models.BigIntegerField(_("amount"))
     no_invoice_needed = models.BooleanField(_("no invoice needed"), default=False)
     expense = models.OneToOneField(

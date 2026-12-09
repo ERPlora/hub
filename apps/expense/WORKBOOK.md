@@ -23,7 +23,7 @@ por la fecha de emisión de cada documento.
 - El mismo documento dos veces, o la misma factura en otra foto, sale como **aviso**, nunca como un
   bloqueo: la persona decide.
 - Los documentos se guardan tal cual y se ven también en **Archivos**, en la carpeta «Gastos».
-- En **Banco** se sube el extracto que se descarga del banco y se ve qué **cargos** no tienen factura: cada cargo se
+- En **Extractos** se sube el extracto que se descarga del banco y se ve qué **cargos** no tienen factura: cada cargo se
   empareja con un gasto subido del mismo importe y una fecha cercana, y lo que no casa se justifica subiendo su factura
   o marcándolo como que no la necesita.
 
@@ -33,7 +33,7 @@ Quién la usa:
   borran gastos sin confirmar, cambian los proveedores y ven el balance.
 - La **gestoría** ve los gastos, los proveedores y el balance, sin cambiar nada.
 - El **empleado** no la ve.
-- **Banco** solo lo ven el **propietario** y el **administrador**: un extracto lleva más que los gastos (nóminas,
+- **Extractos** solo lo ven el **propietario** y el **administrador**: un extracto lleva más que los gastos (nóminas,
   traspasos a personas), así que ni el responsable ni la gestoría lo reciben.
 
 ## Referencia adoptada
@@ -67,7 +67,7 @@ para subir su factura o excluirlo («no necesita factura»), y «No es esta» de
 ## Pantallas
 
 Gastos se abre desde **«Mis apps»** en su **Panel**. Sus pantallas son las pestañas de abajo, como en las
-demás apps: Panel, Gastos, Proveedores y Banco; la revisión de un gasto se abre desde la lista. El Panel es el
+demás apps: Panel, Gastos, Proveedores y Extractos; la revisión de un gasto se abre desde la lista. El Panel es el
 informe de la app, con el balance dentro.
 
 ### Panel
@@ -119,7 +119,7 @@ se acabaron los mensajes) y abrir el documento.
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
-### Banco
+### Extractos
 Dos listas que se eligen arriba, «Cargos» y «Extractos», con un botón de icono para **subir un extracto** (Excel o
 CSV); en el ordenador, el extracto también se arrastra y se suelta en cualquier punto de la pantalla.
 
@@ -148,8 +148,8 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | Cargando | «Cargando…» en la lista y los proveedores; en el Panel, cada cifra, el gráfico y cada lista se pintan en gris hasta que llegan, y al cambiar de periodo nunca se ven las cifras del anterior; en la revisión, el documento y el formulario se pintan cuando llegan. |
 | Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. En la revisión, el documento se ve y los datos salen en gris hasta que termina; entonces el formulario se rellena solo. |
 | Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». En el Panel, las cifras de un periodo sin nada salen a cero; sin gastos confirmados, las categorías y los proveedores dicen «No hay gastos confirmados en este periodo»; sin vencimientos, «No hay próximos vencimientos», y sin nada por revisar, «No queda nada por revisar». |
-| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. En Banco, «No se pudieron cargar los cargos» o «No se pudieron cargar los extractos», con el motivo y «Reintentar». |
-| Banco vacío | Sin extractos, «Todavía no has subido ningún extracto», con subir; con extractos y ningún cargo sin factura, «No falta ninguna factura»; con búsqueda o filtro, «Sin resultados». |
+| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. En Extractos, «No se pudieron cargar los cargos» o «No se pudieron cargar los extractos», con el motivo y «Reintentar». |
+| Extractos vacío | Sin extractos, «Todavía no has subido ningún extracto», con subir; con extractos y ningún cargo sin factura, «No falta ninguna factura»; con búsqueda o filtro, «Sin resultados». |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
 | Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar» y en la lista lleva la marca «Sin datos de factura». |
 | App inactiva | «Esta app no está activa en este negocio». |
@@ -481,10 +481,10 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 ### EXPENSE-F18 Subir el extracto del banco en Excel o CSV
 Estado: hecho
 Actor: propietario, administrador
-Pantalla: Banco
+Pantalla: Extractos
 Pasos:
 1. Descarga del banco el extracto de la cuenta en Excel (`.xlsx`) o CSV.
-2. En **Banco**, suéltalo en la pantalla o pulsa el botón de subir y elígelo. El fichero se lee en el dispositivo, sin
+2. En **Extractos**, suéltalo en la pantalla o pulsa el botón de subir y elígelo. El fichero se lee en el dispositivo, sin
    mandarlo entero ni gastar mensajes del asistente.
 3. Sale «Importar extracto» con las columnas que se han reconocido (Fecha, Concepto e Importe, o Cargo si el banco
    separa cargos y abonos) y cuántos cargos salen y de qué fechas. Cambia una columna si no es la buena.
@@ -504,9 +504,9 @@ Implicados: EXPENSE-F19, EXPENSE-F20
 ### EXPENSE-F19 Ver los cargos del banco y los que no tienen factura
 Estado: hecho
 Actor: propietario, administrador
-Pantalla: Banco
+Pantalla: Extractos
 Pasos:
-1. Abre **Banco**: la lista de los cargos sin factura, del más reciente al más antiguo.
+1. Abre **Extractos**: la lista de los cargos sin factura, del más reciente al más antiguo.
 2. Cambia el estado para ver los que tienen factura, los que no la necesitan o todos; filtra por extracto o fechas, o
    busca por concepto.
 3. En un cargo con factura, toca su factura para abrir el gasto.
@@ -519,7 +519,7 @@ Implicados: EXPENSE-F18, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23
 ### EXPENSE-F20 Emparejar los cargos con los gastos
 Estado: hecho
 Actor: el sistema
-Pantalla: ninguna (se ve en Banco)
+Pantalla: ninguna (se ve en Extractos)
 Pasos:
 1. Al importar un extracto, y cada vez que un gasto se lee, se corrige, se confirma o se descarta, cada cargo sin
    factura busca un gasto con el mismo importe y la fecha de emisión entre 90 días antes y 20 días después del cargo.
@@ -536,7 +536,7 @@ Implicados: EXPENSE-F18, EXPENSE-F23
 ### EXPENSE-F21 Subir la factura de un cargo
 Estado: hecho
 Actor: propietario, administrador
-Pantalla: Banco
+Pantalla: Extractos
 Pasos:
 1. En un cargo sin factura, pulsa el botón de subir la factura y elige el PDF o la foto.
 2. El documento entra en Gastos como en EXPENSE-F01, «Leyendo», y el cargo pasa a «Con factura» con ese gasto.
@@ -551,7 +551,7 @@ Implicados: EXPENSE-F01, EXPENSE-F04
 ### EXPENSE-F22 Marcar que un cargo no necesita factura
 Estado: hecho
 Actor: propietario, administrador
-Pantalla: Banco
+Pantalla: Extractos
 Pasos:
 1. En un cargo sin factura que no la lleva (una comisión del banco, un impuesto, una nómina, un traspaso), pulsa el
    botón de no necesita factura: pasa a «No necesita factura».
@@ -564,7 +564,7 @@ Implicados: EXPENSE-F19, EXPENSE-F20
 ### EXPENSE-F23 Soltar un gasto mal emparejado
 Estado: hecho
 Actor: propietario, administrador
-Pantalla: Banco
+Pantalla: Extractos
 Pasos:
 1. En un cargo con factura cuyo gasto no es el suyo, pulsa el botón de No es esta.
 2. El cargo suelta ese gasto, que no vuelve a proponerse para él, y busca otro (EXPENSE-F20); si no lo hay, queda «Sin
@@ -577,7 +577,7 @@ Implicados: EXPENSE-F20
 ### EXPENSE-F24 Borrar un extracto
 Estado: hecho
 Actor: propietario, administrador
-Pantalla: Banco
+Pantalla: Extractos
 Pasos:
 1. En **Extractos**, pulsa el botón de borrar de un extracto: sale «¿Borrar este extracto y sus cargos?».
 2. Pulsa «Borrar» («Cancelar» no borra nada).
@@ -720,14 +720,14 @@ cifras del negocio (Facturación).
   `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
 - El menú tiene una entrada por pestaña, como las demás apps: Panel (`/expense/dashboard`, con el icono de la app,
   porque «Mis apps» abre la primera), Gastos (`/expense/expenses`, y la revisión en `/expense/expenses/<id>`),
-  Proveedores (`/expense/suppliers`), Banco (`/expense/bank`, con `expense.view_bank`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
+  Proveedores (`/expense/suppliers`), Extractos (`/expense/bank`, con `expense.view_bank`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
   persona tiene `expense.view_balance`, y si no, solo lo que queda por revisar. Las palabras del menú también son cómo
   el asistente nombra la app: las frases de ejemplo de todas las apps siguen llevando cada herramienta entre las diez
   primeras con estas tres entradas
   (`test_assistant_asks.py`). Las descripciones y las frases de ejemplo de las herramientas de Gastos evitan
   «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 
-- Banco: `BankStatement` (el nombre y el tipo del fichero, cuántos cargos traía y de qué fechas), `BankCharge`
+- Extractos: `BankStatement` (el nombre y el tipo del fichero, cuántos cargos traía y de qué fechas), `BankCharge`
   (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed` y el gasto con el que casa, uno a uno, que se
   suelta solo al borrar el gasto) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
   leen en el navegador con `readTableFile` (`base/frontend/lib/table-file.ts`), que reconoce la fila de cabecera y las
