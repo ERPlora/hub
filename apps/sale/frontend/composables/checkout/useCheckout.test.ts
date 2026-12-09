@@ -255,6 +255,21 @@ describe('useCheckout', () => {
       expect(s.checkout.key.value).toBe(key);
     });
 
+    it('the device’s network coming back asks again too, also when the live connection never dropped', async () => {
+      const s = await setup();
+      window.dispatchEvent(new Event('offline'));
+      s.replies({});
+      const done = s.checkout.charge(INPUT);
+      await s.clock.advance(RECOVERY_DELAY_MS);
+      await done;
+      expect(s.checkout.failure.value).toEqual({ kind: 'unknown' });
+      s.replies({ [BY_KEY]: [Response.json({ found: true, sale: SALE })] });
+      window.dispatchEvent(new Event('online'));
+      await flush();
+      expect(s.sent().map((c) => c.path)).toEqual([COMPLETE, BY_KEY, BY_KEY, BY_KEY]);
+      expect(s.charged()).toEqual([[SALE]]);
+    });
+
     it('a connection that comes back once it is known asks nothing more', async () => {
       const s = await setup();
       s.client.stream.subscribe('sale.checkout.preview', { order_id: 'o1' }, () => {});

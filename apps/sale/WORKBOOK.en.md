@@ -501,7 +501,7 @@ requires a customer on every sale.".
 Involved: CUSTOMER-F17, CUSTOMER-F18
 
 ### SALE-F06 Recover a charge left without an answer
-<!-- from WORKBOOK.md sha256:27338cb1d165 -->
+<!-- from WORKBOOK.md sha256:c1ddf75454c1 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -514,6 +514,10 @@ Steps:
    pressing again does not duplicate the sale.
 4. If it could not be known, "We couldn't confirm whether this charge went through. Check it in Sales
    before charging again." shows with the "Check in Sales" button.
+5. With the charge sheet open, each time the connection comes back the POS asks by itself about that
+   attempt again: if it was recorded, it closes like a normal charge; if not, the message of step 3
+   shows. While it is not known, the sheet does not say that the check changed or that nothing was
+   charged.
 In: nothing from other apps.
 Out: at most one sale per charge attempt: the attempt's key is born when the sheet opens and is reused
 on every retry; the same attempt returns the same sale, also if two devices send it at once (the second
@@ -522,7 +526,7 @@ other lines or another counter sale is refused: "That attempt key was already us
 Open it again to charge this one.". If that sale's fiscal document had been left pending, the retry asks
 Invoicing for it again (without charging again); if it still cannot, it stays pending, in sight
 (SALE-F29).
-If it fails: see steps 3 and 4; it never says "not charged" without knowing it.
+If it fails: see steps 3 to 5; it never says "not charged" without knowing it.
 Involved: none
 
 ### SALE-F07 The POS warns of what cannot be sold today

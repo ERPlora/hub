@@ -11,10 +11,11 @@
 //     recorded (`sale.checkout_in_progress`) is never read as «not charged»: the sale is looked up by
 //     its key, up to twice. Charged → it finishes as a charge; not there → the server is not answering
 //     and the next press reuses the key; no answer either → unknown, to be checked in Sales, and asked by
-//     its key again each time the live connection comes back (the network that went with the answer).
+//     its key again each time the network comes back: the device's link, or the live connection.
+import { useOnline } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
-import { onScopeDispose, readonly, shallowRef } from 'vue';
+import { onScopeDispose, readonly, shallowRef, watch } from 'vue';
 
 import { throughManager } from '../../lib/approval';
 import type { CompleteIn } from '../../operations/checkout';
@@ -119,7 +120,11 @@ export function useCheckout(options: UseCheckoutOptions) {
       busy.value = false;
     }
   }
-  // The live connection coming back is the network that went with the answer.
+  // The network that went with the answer is back: the device's link (the live connection may have outlived a short
+  // cut), or the live connection itself (a link that never seemed down).
+  watch(useOnline(), (online) => {
+    if (online) void recheck();
+  });
   const stopFollowing = client.stream.onStatus((status) => {
     if (status === 'live') void recheck();
   });
