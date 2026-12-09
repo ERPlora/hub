@@ -161,11 +161,32 @@ describe('ExpenseList', () => {
   it('shows every date before uploading so the new documents stay in sight', async () => {
     const s = await setup({ path: '/expense/expenses?status=confirmed' });
     s.answer(200, { expense: expenseDetail({ status: 'reading', issue_date: null }), existing: false });
-    s.wrapper.getComponent(ExpenseUpload).vm.$emit('files', [new File(['%PDF-1.4'], 'old.pdf')]);
+    s.wrapper.getComponent(ExpenseUpload).vm.$emit('files', [new File(['%PDF-1.4'], 'old.pdf'), new File(['%PDF-2.0'], 'older.pdf')]);
     await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses');
     expect(s.router.currentRoute.value.query).toEqual({ period: 'all' });
     expect(s.params('expense.expense.list')).toContainEqual({ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
     expect(s.sent()).toContainEqual(expect.objectContaining({ path: '/api/expense/expenses/upload' }));
+  });
+
+  it('opens the review of a single file uploaded with the button, or with the camera, once it is kept', async () => {
+    const s = await setup();
+    s.answer(200, { expense: expenseDetail({ id: 'e7', status: 'reading', issue_date: null }), existing: false });
+    s.wrapper.getComponent(ExpenseUpload).vm.$emit('files', [new File(['%PDF-1.4'], 'bill.pdf')]);
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e7');
+  });
+
+  it('stays where the person went while a single file was still uploading', async () => {
+    const s = await setup();
+    let answer: (response: Response) => void = () => undefined;
+    s.net.onApi(() => new Promise<Response>((resolve) => { answer = resolve; }));
+    s.wrapper.getComponent(ExpenseUpload).vm.$emit('files', [new File(['%PDF-1.4'], 'bill.pdf')]);
+    await flush();
+    await s.router.push('/expense/suppliers');
+    answer(Response.json({ expense: expenseDetail({ id: 'e7', status: 'reading', issue_date: null }), existing: false }));
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/suppliers');
   });
 
   it('marks a read document with no invoice data and lists those alone, from the address', async () => {

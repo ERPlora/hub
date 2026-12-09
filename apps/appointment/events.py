@@ -40,6 +40,7 @@ APPOINTMENT_CHECK_CLOSED = "appointment.appointment.check_closed"
 APPOINTMENT_UNASSIGNED = "appointment.appointment.unassigned"
 APPOINTMENT_REASSIGNED = "appointment.appointment.reassigned"
 BLOCKED_TIME_CREATED = "appointment.blocked_time.created"
+BLOCKED_TIME_UPDATED = "appointment.blocked_time.updated"
 BLOCKED_TIME_DELETED = "appointment.blocked_time.deleted"
 RECURRING_CREATED = "appointment.recurring.created"
 RECURRING_UPDATED = "appointment.recurring.updated"
@@ -84,7 +85,7 @@ TO_CONFIRM_EVENTS = [
     APPOINTMENT_DELETED,
     APPOINTMENT_RESTORED,
 ]
-BLOCKED_TIME_EVENTS = [BLOCKED_TIME_CREATED, BLOCKED_TIME_DELETED]
+BLOCKED_TIME_EVENTS = [BLOCKED_TIME_CREATED, BLOCKED_TIME_UPDATED, BLOCKED_TIME_DELETED]
 RECURRING_EVENTS = [RECURRING_CREATED, RECURRING_UPDATED, RECURRING_DELETED, RECURRING_RESTORED]
 ALL = [*APPOINTMENT_EVENTS, *BLOCKED_TIME_EVENTS, *RECURRING_EVENTS, SETTINGS_UPDATED]
 #: Recorded only by the recovery from a separate copy, never by something done in the business: no automation starts on

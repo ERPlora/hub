@@ -165,6 +165,7 @@ def serve_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
         },
         "description": "Recall a ticket marked ready by mistake: it goes back to preparing with its ready dishes.",
         "risk": "normal",
+        "does": ("withdraw",),  # Recalling takes the ticket off the pass.
     },
 )
 def recall_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:

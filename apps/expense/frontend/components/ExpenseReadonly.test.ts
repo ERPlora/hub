@@ -19,4 +19,24 @@ describe('ExpenseReadonly', () => {
     expect(s.wrapper.get('[data-testid="expense-readonly-withholding"]').text()).toContain('15.00');
     expect(s.wrapper.get('[data-testid="expense-readonly-payment"]').text()).toContain('Pending');
   });
+
+  it('paints every value as loading while the document is being read, never as dashes or zeros', async () => {
+    const reading = expenseDetail({ status: 'reading', supplier_name: '', supplier_tax_id: '', number: '', issue_date: null, total: 0, vat_breakdown: [] });
+    const s = await mountExpense(ExpenseReadonly, { props: { expense: reading } });
+    await s.live();
+
+    const list = s.wrapper.get('[data-testid="expense-readonly"]');
+    expect(list.attributes('aria-busy')).toBe('true');
+    expect(s.wrapper.text()).toContain('Supplier');
+    expect(s.wrapper.findAll('dd').length).toBe(s.wrapper.findAll('dt').length);
+    expect(s.wrapper.findAll('dd ion-skeleton-text').length).toBe(s.wrapper.findAll('dt').length);
+    expect(s.wrapper.text()).not.toContain('—');
+    expect(s.wrapper.text()).not.toContain('€0.00');
+
+    await s.wrapper.setProps({ expense: expenseDetail({ status: 'to_review' }) });
+    expect(s.wrapper.find('ion-skeleton-text').exists()).toBe(false);
+    expect(list.attributes('aria-busy')).toBeUndefined();
+    expect(s.wrapper.get('[data-testid="expense-readonly-total"]').text()).toContain('€121.00');
+  });
 });
+
