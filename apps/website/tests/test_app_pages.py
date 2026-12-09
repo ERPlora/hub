@@ -10,7 +10,7 @@ from live.operations import registry
 
 from apps.website import app_pages
 from apps.website.app_pages import AppPage
-from apps.website.tests.conftest import HUB_DB, A, later
+from apps.website.tests.conftest import HUB_DB, A, B, later
 
 pytestmark = HUB_DB
 
@@ -96,3 +96,12 @@ def test_each_page_keeps_its_own_answer(monkeypatch):
     monkeypatch.setitem(registry, READ, Answering())
     other = AppPage(app="chat", read=READ, permission="chat.public", path="other", wanted=lambda answer: not answer.wanted)
     assert (app_pages.address(PAGE, A), app_pages.address(other, A)) == (LINK, "")
+
+
+def test_each_business_keeps_its_own_answer(monkeypatch):
+    read = Answering()
+    monkeypatch.setitem(registry, READ, read)
+    assert app_pages.address(PAGE, A) == LINK
+    read.wanted = False
+    assert app_pages.address(PAGE, B) == ""
+    assert app_pages.address(PAGE, A) == LINK
