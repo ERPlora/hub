@@ -8,12 +8,18 @@ model's searches, is named in the instructions with its state and what it is for
 has a tool among the places a turn gives with every app on; whoever may turn apps on is offered ``base.app.enable``,
 whose card asks before it does. What the apps on already do names nothing and adds no tool. The app's own tools stay
 out of the turn until it is on (``base.assistant.tools.catalog``), and every tool the turn offered keeps its place.
+
+Told the app off did it only if none of its tools did, the model judged its own did: with Reservations off and Online
+booking on, «quiero gestionar reservas» listed the online bookings; asked for the salon's hours with Schedules off, it
+read the staff's. Now an app off that does it is what the model tells, and a name an app on shares asks which one.
 """
 
 import dataclasses
 import json
 
 import pytest
+from django.apps import apps as django_apps
+from django.utils import translation
 from live import assistant as shared
 from live.context import OperationContext
 from live.operations import get
@@ -38,6 +44,8 @@ ENABLE = "base.app.enable"
 SALON = {"service": "on*", "tax": "on", "staff": "on", "customer": "on"}
 #: The same salon with Appointments on, and what it needs.
 WITH_APPOINTMENTS = {**SALON, "appointment": "on*", "schedule": "on"}
+#: The salon with Online booking on and Reservations off: «Reservas» names one and is part of the other's name.
+BOOKING_ON = {**WITH_APPOINTMENTS, "online_booking": "on*"}
 
 HOURS = (
     "¿Qué horario tengo puesto en la peluquería? Si es el que viene de serie, déjalo confirmado, que de momento nos "
@@ -83,9 +91,10 @@ DAILY = [
 #: anyone else.
 HEADER = "Apps not on whose tools would do what was asked (their tools are yours only once the app is on):"
 DOES_IT = (
-    "If one of them does it and none of your tools does, say that app does it and its state, and never try it with "
-    "another tool."
+    "If one of them does what was asked, say that app does it, what it is for and its state, and never try it with "
+    "another tool, even one that seems near."
 )
+ASK_WHICH = " If what they ask fits both, ask which one they mean before any tool, naming both with what each is for."
 TURN_ON = (
     " Off: offer to turn it on with `base__app__enable`, whose card asks the person, then go on with what they asked."
     " Blocked: a paid app the business has no right to, bought on erplora.com. Creating: on in a moment. Failed: it is"
@@ -154,7 +163,7 @@ def test_with_the_app_on_nothing_is_said_of_it_and_its_tools_are_offered_or_foun
     set_rows(**({label: "on" for label in needs} | on | {app: "on*"}))
     context = owner_of_a(make_user, language)
     plan = turn(context, user(said))
-    assert f"«{read_app(context, app)['name']}» (" not in plan["instructions"]
+    assert f"- «{read_app(context, app)['name']}» (" not in plan["instructions"]  # not among the apps not on
     tools = assistant.tools.catalog(context)
     first = {"reservation": "reservation.reservation.list", "appointment": "appointment.appointment.create",
              "schedule": "schedule.week.confirm", "online_booking": "online_booking.settings.update"}[app]
@@ -301,3 +310,74 @@ def test_an_app_off_the_models_search_finds_is_named_in_the_round_that_follows(m
     search = call("base.assistant.find_tools", {"query": "crear una reserva de mesa"}, "s1")
     plan = turn(context, said, asked(search), {"role": "tool", "tool_call_id": "s1", "content": "{}"})
     assert said_off(context, "reservation") in plan["instructions"]
+
+
+def shares_its_name(context, off: str, on: str, screen: str = "") -> str:
+    """How the instructions name an app off whose name the person said whole and an app on whose name, or the name of
+    a ``screen`` of its menu, has it too."""
+    app = read_app(context, on)
+    if screen:
+        with translation.override(context.language):
+            nav = next(nav for nav in django_apps.get_app_config(on).navigation if nav.id == screen)
+            app["name"] = f"{app['name']} › {nav.label}"
+    return f"{said_off(context, off)} «{app['name']}» ({app['state']}) shares its name: {app['summary']}{ASK_WHICH}"
+
+
+@pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.EMPLOYEE])
+def test_a_name_an_app_on_shares_asks_which_one_naming_both(make_user, role):
+    """«Reservas» is Reservations, off, and part of Online booking's name, on: the model listed the online bookings and
+    never named Reservations (BASE-F24). Now it is told both, to ask which."""
+    set_rows(**BOOKING_ON)
+    context = person(make_user, role)
+    plan = turn(context, user("quiero gestionar reservas"))
+    assert shares_its_name(context, "reservation", "online_booking") in plan["instructions"]
+    assert of_app(offered(plan), "online_booking") != []  # its tools stay, for the answer
+
+
+@pytest.mark.parametrize(
+    ("on", "said"),
+    [
+        (BOOKING_ON, "quiero ver las reservas online de hoy"),  # the whole name of the app on says which
+        (SALON, "quiero gestionar reservas"),  # both off: each is named as such
+        (SALON, "apunta una cita"),  # no app on shares «Citas»
+        ({**SALON, "payment": "on*"}, "quiero activar el carrito y pago de la tienda"),  # «Pagos» is shorter
+    ],
+    ids=["whole-name-on", "both-off", "no-app-on-shares-it", "shorter-name-on"],
+)
+def test_no_app_on_is_asked_about_when_none_shares_what_was_said(make_user, on, said):
+    set_rows(**on)
+    context = owner_of_a(make_user, "es")
+    text = turn(context, user(said))["instructions"]
+    assert HEADER in text  # positive control: an app off is named
+    assert "shares its name" not in text
+
+
+def test_an_app_on_named_only_by_the_models_search_is_not_asked_about(make_user):
+    """The person's words, not the model's searches, are what may fit two apps."""
+    set_rows(**BOOKING_ON)
+    context = owner_of_a(make_user, "es")
+    said = user("ayúdame con lo del sábado")
+    search = call("base.assistant.find_tools", {"query": "ver las reservas"}, "s1")
+    plan = turn(context, said, asked(search), {"role": "tool", "tool_call_id": "s1", "content": "{}"})
+    assert said_off(context, "reservation") in plan["instructions"]  # positive control: the search names it
+    assert "shares its name" not in plan["instructions"]
+
+
+def test_a_name_a_screen_of_an_app_on_has_too_asks_which_one(make_user):
+    """«horario» is Schedules, off, and Staff's «Horarios», on: asked for the salon's hours, the model read the staff's
+    working hours and never named Schedules."""
+    set_rows(**SALON)
+    context = owner_of_a(make_user, "es")
+    plan = turn(context, user(HOURS))
+    assert shares_its_name(context, "schedule", "staff", screen="schedules") in plan["instructions"]
+
+
+def test_a_screen_the_person_may_not_open_is_not_asked_about(make_user):
+    set_rows(**SALON)
+    employee = person(make_user, Membership.Role.EMPLOYEE)
+    theirs = turn(employee, user(HOURS))["instructions"]
+    assert shares_its_name(employee, "schedule", "staff", screen="schedules") in theirs  # positive control
+    cannot = dataclasses.replace(employee, permissions=employee.permissions - {"staff.view"})
+    text = turn(cannot, user(HOURS))["instructions"]
+    assert said_off(cannot, "schedule") in text
+    assert "shares its name" not in text
