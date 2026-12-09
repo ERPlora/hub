@@ -123,7 +123,7 @@ test('EXPENSE-F18/F19/F20: a CSV statement is read on the device, its charges ma
   }
 });
 
-test('EXPENSE-F22/F21/F23: a fee and a payroll need no invoice, the missing invoice is uploaded and a wrong match is let go', async ({ browser }) => {
+test('EXPENSE-F22/F21: a fee and a payroll need no invoice, and the missing invoice is uploaded from its charge', async ({ browser }) => {
   test.setTimeout(300_000);
   const { context, page } = await signedInSpanish(browser, SIZES[1], BANK);
   context.setDefaultTimeout(30_000);
