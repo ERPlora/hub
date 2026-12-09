@@ -66,12 +66,12 @@ export function choiceOptions(action: string, field: FieldOut, p: Phrasing): { v
   return field.choices.filter((value) => value !== '').map((value) => ({ value, label: choiceLabel({ action, field: field.name }, value, p) }));
 }
 
+/** A yes or a no as the screen says it: Yes or No, never as it is kept («true»). */
+export const yesNoLabel = (value: boolean, p: Phrasing): string => p.t(value ? 'flow.picker.yes' : 'flow.picker.no');
+
 /** Yes and No, kept as a yes and a no. */
 export function yesNoOptions(p: Phrasing): ValueOption[] {
-  return [
-    { value: true, label: p.t('flow.picker.yes') },
-    { value: false, label: p.t('flow.picker.no') },
-  ];
+  return [true, false].map((value) => ({ value, label: yesNoLabel(value, p) }));
 }
 
 /** What a datum of `action` is chosen from instead of typed: Yes and No for one of yes or no, the values of a closed
