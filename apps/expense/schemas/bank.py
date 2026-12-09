@@ -34,9 +34,15 @@ class StatementImportIn(Schema):
     rows: list[StatementRowIn] = Field(min_length=1, max_length=ROWS_MAX, description="The statement's charges.")
 
 
+StatementStatus = Literal["reading", "read", "not_read"]
+StatementFailure = Literal["quota", "unsupported", "too_large", "unreadable", "unavailable", "cut", "empty", ""]
+
+
 class StatementOut(Schema):
     id: UUID
     file_name: str
+    status: StatementStatus = Field(description="A PDF or a photo is `reading` until the assistant has read it.")
+    reading_failure: StatementFailure = Field(description="Why it was not read, when it was not.")
     charges_read: int
     period_from: dt.date | None
     period_to: dt.date | None
@@ -122,3 +128,22 @@ class ChargePage(Schema):
 
 class MatchIn(Schema):
     id: UUID | None = Field(None, description="The expense whose change asked for the matching, if any.")
+
+
+class StatementUploadOut(Schema):
+    statement: StatementOut
+    existing: bool = Field(description="True when the same file was uploaded already and its statement is given as it is.")
+
+
+class MovementIn(Schema):
+    date: dt.date
+    description: Description = Field("", max_length=DESCRIPTION_MAX)
+    amount: int = Field(description="In signed cents: below zero, a charge.")
+
+
+class StatementRecordIn(Schema):
+    id: UUID
+    movements: list[MovementIn] | None = None
+    failure: StatementFailure = ""
+    #: The assistant said waiting may mend it: the reading is sent again later, while it has tries left.
+    retriable: bool = False

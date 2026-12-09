@@ -16,9 +16,14 @@ export interface BankCharge {
   statement_name: string;
 }
 
+export type StatementStatus = 'reading' | 'read' | 'not_read';
+export type StatementFailure = 'quota' | 'unsupported' | 'too_large' | 'unreadable' | 'unavailable' | 'cut' | 'empty' | '';
+
 export interface BankStatement {
   id: string;
   file_name: string;
+  status: StatementStatus;
+  reading_failure: StatementFailure;
   charges_read: number;
   period_from: string | null;
   period_to: string | null;
@@ -56,6 +61,10 @@ declare module '@erplora/ui/sdk' {
       output: { statement: BankStatement | null; added: number; already: number };
     };
     'expense.statement.delete': { input: { id: string }; output: { id: string } };
+    'expense.statement.upload': {
+      input: { name: string; content_base64: string };
+      output: { statement: BankStatement; existing: boolean };
+    };
     'expense.charge.upload_invoice': {
       input: { id: string; name: string; content_base64: string };
       output: { charge: BankCharge; existing: boolean };

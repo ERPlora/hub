@@ -9,8 +9,12 @@ import BankChargeList from '../components/BankChargeList.vue';
 import BankStatementList from '../components/BankStatementList.vue';
 import StatementImportModal from '../components/StatementImportModal.vue';
 import { useStatementImport } from '../composables/useStatementImport';
+import { useStatementUpload } from '../composables/useStatementUpload';
 
 type View = 'charges' | 'statements';
+
+/** What is read on the device; anything else (a PDF, a photo) is read apart by the assistant. */
+const SPREADSHEET = /\.(csv|xlsx|xlsm|xls)$/i;
 
 const tabs = useAppTabs('expense');
 const session = useSession();
@@ -22,15 +26,21 @@ const picker = useTemplateRef<HTMLInputElement>('picker');
 const statements = useLive('expense.statement.list', { limit: 100 });
 const statementOptions = computed(() => (statements.data.value?.rows ?? []).map((row) => ({ value: row.id, label: row.file_name })));
 const noStatements = computed(() => statements.data.value?.total === 0);
+const uploader = useStatementUpload(computed(() => statements.data.value?.rows ?? []));
 
-function upload(files: File[]): void {
+async function upload(files: File[]): Promise<void> {
   const [file] = files;
-  if (file) void importer.open(file);
+  if (!file) return;
+  if (SPREADSHEET.test(file.name)) {
+    await importer.open(file);
+    return;
+  }
+  if (await uploader.upload(file)) view.value = 'statements';
 }
 
 function picked(event: Event): void {
   const input = event.target as HTMLInputElement;
-  upload(Array.from(input.files ?? []));
+  void upload(Array.from(input.files ?? []));
   input.value = '';
 }
 
@@ -65,7 +75,7 @@ function openStatement(id: string): void {
         class="bank-page__input"
         data-testid="bank-statement-input"
         type="file"
-        accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+        accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/pdf,image/*"
         tabindex="-1"
         aria-hidden="true"
         @change="picked"

@@ -477,3 +477,39 @@ msgstr "Este extracto ya no existe."
 #: services/charges.py
 msgid "That invoice already goes with another charge."
 msgstr "Esa factura ya va con otro cargo."
+
+#: models.py
+msgid "Read"
+msgstr "Leído"
+
+#: models.py
+msgid "Not read"
+msgstr "No leído"
+
+#: models.py
+msgid "The file is too large to read"
+msgstr "El archivo es demasiado grande para leerlo"
+
+#: models.py
+msgid "The statement could not be read"
+msgstr "No se pudo leer el extracto"
+
+#: models.py
+msgid "The reading came back cut short"
+msgstr "La lectura llegó cortada"
+
+#: models.py
+msgid "No charges were found in the statement"
+msgstr "No se han encontrado cargos en el extracto"
+
+#: services/statement_reading.py
+msgid "A statement is read from a PDF or a photo; an Excel or a CSV is imported as it is."
+msgstr "Un extracto se lee de un PDF o una foto; un Excel o un CSV se importa tal cual."
+
+#: models.py
+msgid "The assistant's messages of the month are used up"
+msgstr "Los mensajes del asistente del mes están gastados"
+
+#: models.py
+msgid "The file cannot be read"
+msgstr "El archivo no se puede leer"

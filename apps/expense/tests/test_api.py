@@ -39,6 +39,7 @@ ROUTES = {
     ("GET", "/expense/bank/statements", "expense.statement.list"),
     ("POST", "/expense/bank/statements/import", "expense.statement.import"),
     ("POST", "/expense/bank/statements/delete", "expense.statement.delete"),
+    ("POST", "/expense/bank/statements/upload", "expense.statement.upload"),
     ("POST", "/expense/bank/charges/upload_invoice", "expense.charge.upload_invoice"),
     ("POST", "/expense/bank/charges/mark_not_needed", "expense.charge.mark_not_needed"),
     ("POST", "/expense/bank/charges/mark_needed", "expense.charge.mark_needed"),

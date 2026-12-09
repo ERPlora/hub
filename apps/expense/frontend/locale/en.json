@@ -227,7 +227,7 @@
       "statements": "Statements",
       "upload": "Upload a statement",
       "drop": "Drop your bank statement here to import it",
-      "formats": "Excel (.xlsx) or CSV",
+      "formats": "Excel (.xlsx), CSV, PDF or a photo",
       "date": "Date",
       "description": "Description",
       "amount": "Amount",
@@ -270,6 +270,21 @@
         "added": "no charges added | {n} charge added | {n} charges added",
         "already": "none was there already | {n} was there already | {n} were there already",
         "allThere": "Every charge of this statement was there already."
+      },
+      "read": "Read",
+      "notRead": "Not read",
+      "statementUploaded": "Statement uploaded: it is being read.",
+      "statementExisting": "That statement was uploaded already.",
+      "statementRead": "“{name}” read: {summary}.",
+      "statementNotRead": "“{name}” could not be read: {reason}.",
+      "failures": {
+        "quota": "the assistant's messages of the month are used up",
+        "unsupported": "the file cannot be read",
+        "too_large": "the file is too large to read",
+        "unreadable": "the statement could not be read",
+        "unavailable": "the assistant did not answer",
+        "cut": "the reading came back cut short; upload it in parts or in Excel",
+        "empty": "no charges were found in it"
       }
     }
   }

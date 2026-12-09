@@ -227,7 +227,7 @@
       "statements": "Extractos",
       "upload": "Subir un extracto",
       "drop": "Suelta aquí el extracto del banco para importarlo",
-      "formats": "Excel (.xlsx) o CSV",
+      "formats": "Excel (.xlsx), CSV, PDF o una foto",
       "date": "Fecha",
       "description": "Concepto",
       "amount": "Importe",
@@ -270,6 +270,21 @@
         "added": "No se ha añadido ningún cargo | Se ha añadido {n} cargo | Se han añadido {n} cargos",
         "already": "ninguno estaba | {n} ya estaba | {n} ya estaban",
         "allThere": "Todos los cargos de este extracto ya estaban."
+      },
+      "read": "Leído",
+      "notRead": "No leído",
+      "statementUploaded": "Extracto subido: se está leyendo.",
+      "statementExisting": "Ese extracto ya estaba subido.",
+      "statementRead": "«{name}» leído: {summary}.",
+      "statementNotRead": "No se pudo leer «{name}»: {reason}.",
+      "failures": {
+        "quota": "los mensajes del asistente del mes están gastados",
+        "unsupported": "el archivo no se puede leer",
+        "too_large": "el archivo es demasiado grande para leerlo",
+        "unreadable": "no se pudo leer el extracto",
+        "unavailable": "el asistente no contestó",
+        "cut": "la lectura llegó cortada; súbelo por partes o en Excel",
+        "empty": "no se han encontrado cargos"
       }
     }
   }

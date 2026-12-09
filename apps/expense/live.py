@@ -12,6 +12,8 @@ from apps.expense.events import (
     EXPENSE_UPDATED,
     STATEMENT_DELETED,
     STATEMENT_IMPORTED,
+    STATEMENT_READ,
+    STATEMENT_UPLOADED,
     SUPPLIER_EVENTS,
     SUPPLIER_UPDATED,
 )
@@ -31,4 +33,4 @@ live("expense.balance.breakdown", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENS
 live("expense.folder.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED])
 # A charge shows the supplier and the number of its expense, read or corrected later.
 live("expense.charge.list", on=[*BANK_EVENTS, EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED])
-live("expense.statement.list", on=[STATEMENT_IMPORTED, STATEMENT_DELETED])
+live("expense.statement.list", on=[STATEMENT_IMPORTED, STATEMENT_DELETED, STATEMENT_UPLOADED, STATEMENT_READ])

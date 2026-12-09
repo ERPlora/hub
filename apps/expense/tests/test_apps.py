@@ -144,6 +144,9 @@ def test_the_operations_of_the_app():
         "expense.charge.mark_needed",
         "expense.charge.unmatch",
         "expense.charge.match",
+        "expense.statement.upload",
+        "expense.statement.read_start",
+        "expense.statement.record",
     }
 
 
@@ -159,6 +162,9 @@ NOT_TOOLS = {
     "expense.charge.mark_needed",
     "expense.charge.unmatch",
     "expense.charge.match",
+    "expense.statement.upload",
+    "expense.statement.read_start",
+    "expense.statement.record",
     "expense.expense.upload",
     "expense.expense.file",
     "expense.folder.list",

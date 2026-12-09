@@ -120,8 +120,8 @@ La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada column
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
 ### Extractos
-Dos listas que se eligen arriba, «Cargos» y «Extractos», con un botón de icono para **subir un extracto** (Excel o
-CSV); en el ordenador, el extracto también se arrastra y se suelta en cualquier punto de la pantalla.
+Dos listas que se eligen arriba, «Cargos» y «Extractos», con un botón de icono para **subir un extracto** (Excel,
+CSV, PDF o foto); en el ordenador, el extracto también se arrastra y se suelta en cualquier punto de la pantalla.
 
 - **Cargos**: las salidas de los extractos subidos, de la más reciente a la más antigua: Fecha, Concepto, Importe,
   Estado («Sin factura», «Con factura» o «No necesita factura»), Factura (el proveedor y el número del gasto con el que
@@ -130,7 +130,7 @@ CSV); en el ordenador, el extracto también se arrastra y se suelta en cualquier
   cargo sin factura, **subir la factura** y **no necesita factura**; en uno con factura, **No es esta**, y su factura
   abre el gasto; en uno que no la necesita, **necesita factura**.
 - **Extractos**: los extractos subidos, del último al primero: Nombre, Subido, Periodo (la fecha del primer cargo y la
-  del último) y Cargos (cuántos tenía). Tocar uno abre sus cargos; la acción de icono **borrar** lo quita con sus
+  del último), Cargos (cuántos tenía) y Estado («Leyendo», «Leído» o «No leído», con su motivo). Tocar uno abre sus cargos; la acción de icono **borrar** lo quita con sus
   cargos.
 
 ### En el Inicio
@@ -183,6 +183,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F22 | Marcar que un cargo no necesita factura | hecho |
 | EXPENSE-F23 | Soltar un gasto mal emparejado | hecho |
 | EXPENSE-F24 | Borrar un extracto | hecho |
+| EXPENSE-F25 | Leer un extracto en PDF o foto | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: hecho
@@ -587,6 +588,27 @@ Sale: el extracto y los cargos que trajo, borrados; sus gastos siguen en Gastos.
 Si falla: un extracto que ya no existe, «Este extracto ya no existe».
 Implicados: EXPENSE-F18
 
+### EXPENSE-F25 Leer un extracto en PDF o foto
+Estado: hecho
+Actor: propietario, administrador; el sistema
+Pantalla: Extractos
+Pasos:
+1. En **Extractos**, suelta el extracto en PDF o una foto, o pulsa el botón de subir y elígelo: sale en **Extractos**
+   «Leyendo».
+2. El Hub lo manda a leer aparte, como el documento de un gasto (EXPENSE-F03); la persona puede seguir trabajando.
+3. Al terminar, el extracto pasa a «Leído» con cuántos cargos se han leído y de qué fechas, y un aviso lo dice en la
+   pantalla, para que se vea si falta alguno. Sus cargos entran en la lista y se emparejan (EXPENSE-F20).
+Entra: el extracto, de hasta 25 MB (un PDF se lee hasta 9 MB); un mensaje del asistente del plan.
+Sale: el extracto «Leído» con sus cargos, los movimientos de importe negativo, en positivo; los ingresos no se guardan
+y un cargo que ya estaba no se repite. El fichero se borra al terminar la lectura. Gastos avisa
+(`expense.statement.uploaded` y `expense.statement.read`).
+Si falla: el extracto queda «No leído», con su motivo y sin ningún cargo: la lectura llegó cortada (un extracto muy
+largo, que se sube por partes o en Excel), no se encontraron cargos, los mensajes del mes están gastados, el archivo no
+se puede leer o es demasiado grande, o el asistente no contestó tras tres envíos. Un fichero que no es PDF ni imagen:
+«Un extracto se lee de un PDF o una foto; un Excel o un CSV se importa tal cual». El mismo fichero otra vez da el
+extracto que ya existe.
+Implicados: EXPENSE-F03, EXPENSE-F18, EXPENSE-F20
+
 ## Servicios: lo que entra y lo que sale
 
 ### Lo que ofrece: consultas (leen, no cambian nada; todas se pueden seguir en vivo)
@@ -601,7 +623,7 @@ Implicados: EXPENSE-F18
 | Las cifras del balance de un periodo | ver el balance | F12, F13, F15 | `expense.balance.summary` |
 | Los gastos por categoría, por mes y por proveedor, y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
 | La carpeta «Gastos» de Archivos | ver | F14 | `expense.folder.list` |
-| Cuándo vence la lectura más antigua a medias | el sistema | F16 | `expense.reading.next_resume` |
+| Cuándo vence la lectura más antigua a medias, de un gasto o de un extracto | el sistema | F16, F25 | `expense.reading.next_resume` |
 | Los cargos del banco, con búsqueda, filtros y páginas | ver el banco | F19 | `expense.charge.list` |
 | Los extractos subidos, con páginas | ver el banco | F19, F24 | `expense.statement.list` |
 
@@ -617,10 +639,13 @@ Implicados: EXPENSE-F18
 | Cambia el nombre o el NIF de un proveedor | gestionar | F11, F15 | `expense.supplier.update` |
 | Manda a leer un gasto recién subido | el sistema | F03 | `expense.reading.start` |
 | Guarda lo leído, o el motivo de no haberlo leído | el sistema | F03 | `expense.reading.record` |
-| Vuelve a mandar a leer las lecturas a medias | el sistema | F16 | `expense.reading.resume_due` |
+| Vuelve a mandar a leer las lecturas a medias, de gastos y de extractos | el sistema | F16, F25 | `expense.reading.resume_due` |
 | Vuelve a leer un gasto que no se leyó porque el asistente no contestó o no quedaban mensajes | gestionar | F17 | `expense.reading.retry` |
 | Guarda los cargos de un extracto leído en el dispositivo y los empareja | gestionar el banco | F18 | `expense.statement.import` |
 | Borra un extracto y sus cargos | gestionar el banco | F24 | `expense.statement.delete` |
+| Sube un extracto en PDF o foto y lo deja «Leyendo» | gestionar el banco | F25 | `expense.statement.upload` |
+| Manda a leer un extracto recién subido | el sistema | F25 | `expense.statement.read_start` |
+| Guarda los cargos leídos de un extracto, o el motivo de no haberlo leído | el sistema | F25 | `expense.statement.record` |
 | Sube la factura de un cargo y la une a él | gestionar el banco | F21 | `expense.charge.upload_invoice` |
 | Marca que un cargo no necesita factura | gestionar el banco | F22 | `expense.charge.mark_not_needed` |
 | Vuelve a pedir factura para un cargo | gestionar el banco | F22 | `expense.charge.mark_needed` |
@@ -641,6 +666,8 @@ Implicados: EXPENSE-F18
 | Proveedor cambiado | Cambiar su nombre o su NIF | El proveedor (`id`) | `expense.supplier.updated` |
 | Extracto importado | Importar un extracto | El extracto (`id`) | `expense.statement.imported` |
 | Extracto borrado | Borrar un extracto | El extracto (`id`) | `expense.statement.deleted` |
+| Extracto subido | Subir un extracto en PDF o foto | El extracto (`id`) | `expense.statement.uploaded` |
+| Extracto leído | Termina la lectura de un extracto, con cargos o con su motivo | El extracto (`id`) | `expense.statement.read` |
 | Cargo cambiado | Emparejarlo, soltarlo, subir su factura o marcar si la necesita | El cargo (`id`) | `expense.charge.updated` |
 
 Qué refresca cada aviso: la lista y la revisión, con todos los del gasto; los proveedores, con los del
@@ -650,7 +677,8 @@ cambio y el borrado.
 
 ### A qué reacciona y lo que necesita de otras apps
 
-- Reacciona a su propio aviso de documento subido para mandarlo a leer (EXPENSE-F03).
+- Reacciona a su propio aviso de documento subido para mandarlo a leer (EXPENSE-F03), y al de extracto subido para
+  leerlo (EXPENSE-F25).
 - Reacciona a sus avisos de gasto leído, cambiado, confirmado y borrado para emparejar los cargos sin factura
   (EXPENSE-F20).
 - Necesita **Facturación** (`requires`): los ingresos sin IVA y el IVA repercutido del balance salen de
@@ -733,7 +761,11 @@ cifras del negocio (Facturación).
   leen en el navegador con `readTableFile` (`base/frontend/lib/table-file.ts`), que reconoce la fila de cabecera y las
   columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
   fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a
-  `expense.expense.read`, `updated`, `confirmed` y `discarded`.
+  `expense.expense.read`, `updated`, `confirmed` y `discarded`. Un extracto en PDF o foto se lee como un gasto
+  (`statement_reader.py`, con la herramienta `record_bank_movements`, el mismo arriendo y los mismos tres envíos, y la
+  tarea de las lecturas a medias, que recoge gastos y extractos); unos argumentos que no se leen son una respuesta
+  cortada (`cut`) y no guardan nada. El fichero va a `expense/statements/<SHA-256>.<extensión>` y se borra tras el
+  COMMIT que guarda la lectura.
 
 ## Lo que NO hace, a propósito
 
