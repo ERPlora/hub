@@ -2211,7 +2211,9 @@ Pasos:
   2. Una fila por dispositivo, el último en usarse primero: el nombre que le puso el negocio (o «Dispositivo sin nombre»
      y qué es, por ejemplo Chrome · Android), «El que estás usando» en el actual, el modo («Pide PIN» o «Se queda
      abierto»), «En uso ahora mismo» o «Se usó por última vez 24 nov 2026, 10:30», «Su sesión sigue abierta hasta 24 nov
-     2026, 22:00» y «La última vez entró Ana». Nunca su identificador.
+     2026, 22:00» y «La última vez entró Ana», con el nombre con el que la conoce hoy el equipo: el de su Mi perfil, si
+     no el de su ficha de Personal, si no el de su cuenta y, sin ninguno, lo de antes de la @ de su correo; también si
+     se puso el nombre después de entrar. Nunca su identificador.
   3. Se pone al día sola cuando alguien cambia, nombra o quita un dispositivo.
 Entra: los dispositivos del negocio.
 Sale: nada guardado.

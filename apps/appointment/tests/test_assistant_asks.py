@@ -125,11 +125,11 @@ def test_appointments_is_listed_so_layer_1_sweeps_every_ask_of_it():
     assert "appointment" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
 
 
-def test_appointment_offers_its_thirty_five_tools():
-    """Appointments' tools are its thirty-five operations (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
+def test_appointment_offers_its_thirty_six_tools():
+    """Appointments' tools are its thirty-six operations (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = appointment_tools()
     assert all(isinstance(op.ai_spec(), AI) for op in tools.values())
-    assert len(tools) == 35
+    assert len(tools) == 36
     assert {name for name, _ in REPORTED} <= set(tools)
 
 
@@ -213,6 +213,7 @@ OWN_WORDS_EN = [
     ("appointment.blocked_time.create", "nobody should book Inés on Friday afternoon, she has training"),
     ("appointment.blocked_time.delete", "no need to close Friday afternoon anymore, unblock it"),
     ("appointment.blocked_time.list", "anything off next month?"),
+    ("appointment.blocked_time.update", "let Ana's lunch go on until three o'clock"),
     ("appointment.recurring.activate", "resume Marisa's weekly one"),
     ("appointment.recurring.create", "Marisa will come every Tuesday at 6 pm"),
     ("appointment.recurring.deactivate", "stop Marisa's weekly one until September"),
@@ -233,6 +234,7 @@ def test_every_tool_is_caught_by_a_probe_or_by_words_of_its_own():
     whose probe ``REPORTED``, ``PROBES`` or ``TWINS`` already need them): a tool added later without either is seen."""
     without_own = set(appointment_tools()) - {name for name, _ in OWN_WORDS}
     assert without_own == {
+        "appointment.blocked_time.update",
         "appointment.appointment.complete",
         "appointment.appointment.history",
         "appointment.appointment.mark_no_show",

@@ -25,6 +25,7 @@ BLOCK_NOT_FOUND = _("That blocked period does not exist in this business.")
 
 def blocked_out(block: BlockedTime) -> dict:
     zone = business_zone()
+    series = block.series
     return {
         "id": block.id,
         "title": block.title,
@@ -35,6 +36,8 @@ def blocked_out(block: BlockedTime) -> dict:
         "staff_id": block.staff_id,
         "staff_name": block.staff.full_name if block.staff else "",
         "reason": block.reason,
+        "series_id": series.id if series else None,
+        "repeat": {"frequency": series.frequency, "until": series.end_date} if series else None,
     }
 
 
@@ -61,7 +64,7 @@ def blocked_out(block: BlockedTime) -> dict:
 )
 def list_blocked_times(ctx: OperationContext, params: BlockedTimeListIn) -> dict:
     start, end = day_bounds(params.date_from, params.date_to)
-    rows = BlockedTime.objects.select_related("staff").filter(
+    rows = BlockedTime.objects.select_related("staff", "series").filter(
         start__lt=end, end__gt=start
     )
     if params.staff_id:
@@ -80,7 +83,7 @@ def list_blocked_times(ctx: OperationContext, params: BlockedTimeListIn) -> dict
 def list_upcoming_blocked_times(ctx: OperationContext, params: PageIn) -> dict:
     """The blocks that have not ended yet, however far ahead, page by page: what an export of the business carries of
     the agenda (``apps.appointment.blueprint``). The agenda's own list reads a few weeks at a time."""
-    rows = BlockedTime.objects.select_related("staff").filter(end__gt=timezone.now())
+    rows = BlockedTime.objects.select_related("staff", "series").filter(end__gt=timezone.now())
     return _page(rows.order_by("start", "id"), params.limit, params.offset, blocked_out)
 
 
@@ -104,7 +107,7 @@ def block_label(ctx: OperationContext, block: dict) -> str:
 def get_blocked_time(ctx: OperationContext, data: BlockedTimeRefIn) -> dict:
     """One blocked period with its name: what names one on the assistant's card (``schemas.A_BLOCK``); the model and the
     Agenda read the blocks by their list."""
-    block = BlockedTime.objects.select_related("staff").filter(pk=data.id).first()
+    block = BlockedTime.objects.select_related("staff", "series").filter(pk=data.id).first()
     if block is None:
         raise NotFound(str(BLOCK_NOT_FOUND), code="appointment.blocked_time_not_found")
     said = blocked_out(block)

@@ -17,6 +17,7 @@ from django.utils import timezone
 from base import access, device_duties
 from base.models import Hub, Membership
 from base.models.access import TrustedDevice
+from base.models.profile import Profile
 from base.saas_store import plans_url
 from base.tenancy.context import use_hub
 from base.tests.test_access_account import enter
@@ -82,6 +83,13 @@ class TestWithTheAccount:
             "devices": [{"name": "Bar tablet", "agent": "Chrome · Android", "last_user": "Ana", "duties": []}],
             "plan_url": plans_url(A),
         }
+
+    def test_it_names_who_entered_on_each_device_as_the_team_names_them_now(self, tablet, hub_a):
+        with use_hub(hub_a):
+            Profile.objects.create(username="saas:42", first_name="Ana", last_name="López")
+        laptop = Client()
+        enter(laptop)
+        assert held(laptop).json()["devices"][0]["last_user"] == "Ana López"
 
     def test_it_says_what_each_device_does_for_the_apps(self, tablet, hub_a, monkeypatch):
         with use_hub(hub_a):
