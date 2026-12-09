@@ -150,7 +150,7 @@ watch(money, (now, before) => {
 /** The refusal of the last save: of the form when it was one, of anything else in the course otherwise. */
 const formError = computed<ApiError | null>(() => (editing.value ? update.error.value : create.error.value));
 /** A reason goes as soon as its field changes (the product picked, the supplement typed); the other keeps its own. */
-const { fieldErrors: fields } = useFormRefusal(useTemplateRef('choiceForm'), formError);
+const { fieldErrors: fields } = useFormRefusal(useTemplateRef('card'), formError);
 const articleError = computed(() => fields.value.product_id || fields.value.new_product_id || fields.value.product || undefined);
 const courseError = computed(() => {
   const errors = [reorder.error.value, remove.error.value && !removeOpen.value ? remove.error.value : null, formError.value, update.error.value];
@@ -196,6 +196,7 @@ async function save(): Promise<void> {
 
 <template>
   <section
+    ref="card"
     class="combo-course"
     :data-testid="prefix"
     :data-required="String(course.min_choices >= 1)"
@@ -374,10 +375,7 @@ async function save(): Promise<void> {
       >
         {{ $t('combo.choices.editing', { article: editing.product_name }) }}
       </p>
-      <div
-        ref="choiceForm"
-        class="combo-course__form"
-      >
+      <div class="combo-course__form">
         <Combo
           :testid="`${prefix}-picker`"
           :model-value="article"

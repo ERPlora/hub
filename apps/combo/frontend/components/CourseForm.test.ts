@@ -88,6 +88,10 @@ describe('CourseForm', () => {
     s.field('max').dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(s.field('max'), '3', 'ionInput');
     expect([s.field('min').errorText, s.field('max').errorText || '']).toEqual([words, '']);
+
+    s.field('min').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('min'), '1', 'ionInput');
+    expect([s.field('min').errorText || '', s.inDoc('combo-course-form-error')]).toEqual(['', null]);
   });
 
   it('edits a course, sending only what changed, and is done', async () => {

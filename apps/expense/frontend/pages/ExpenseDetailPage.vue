@@ -2,9 +2,9 @@
 import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { InlineFeedback, useConfirm } from '@erplora/ui/components';
+import { InlineFeedback, useConfirm, useFormRefusal } from '@erplora/ui/components';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { saveFile } from '../../../../base/frontend/lib/download';
@@ -49,7 +49,11 @@ const current = computed(() => locallySaved.value?.id === props.id ? locallySave
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
 const readonly = computed(() => !canManage.value || (current.value?.status !== 'to_review' && !editing.value));
 const pending = computed(() => update.pending.value || confirmCommand.pending.value || paidCommand.pending.value || discardCommand.pending.value || readCommand.pending.value);
-const errors = computed(() => ({ ...fieldErrors(update.error.value), ...fieldErrors(confirmCommand.error.value) }));
+/** Each field's reason, of a save or of a confirmation, goes as soon as that field changes. */
+const formPane = useTemplateRef('formPane');
+const saved = useFormRefusal(formPane, update.error);
+const confirmed = useFormRefusal(formPane, confirmCommand.error);
+const errors = computed(() => ({ ...saved.fieldErrors.value, ...confirmed.fieldErrors.value }));
 const queueRows = computed(() => queue.data.value?.rows ?? []);
 const queueIndex = computed(() => queueRows.value.findIndex((row) => row.id === props.id));
 const previousId = computed(() => queueIndex.value > 0 ? queueRows.value[queueIndex.value - 1].id : undefined);
@@ -294,7 +298,10 @@ function onEnter(event: KeyboardEvent): void {
           :expense="current"
           @download="download"
         />
-        <section class="expense-review__form-pane">
+        <section
+          ref="formPane"
+          class="expense-review__form-pane"
+        >
           <ExpenseNotices
             :expense="current"
             @read-again="readAgain"

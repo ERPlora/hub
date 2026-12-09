@@ -255,7 +255,7 @@ describe('ItemDetailPage: «Add line» at once, undone on a 409', () => {
     expect(s.input('demo-line-input-text').props('modelValue')).toBe('Bread');
   });
 
-  it('on a 422 the message goes under its field, with no toast', async () => {
+  it('on a 422 the message goes under its field, with no toast, until that field changes', async () => {
     const s = await setup();
     await s.show(ITEM);
     s.net.onApi(() =>
@@ -270,6 +270,10 @@ describe('ItemDetailPage: «Add line» at once, undone on a 409', () => {
     expect(qty.classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
     expect(s.lines()).toEqual([LINE]);
     expect(toastError).not.toHaveBeenCalled();
+
+    qty.element.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect((qty.element as Control).errorText || '').toBe('');
   });
 
   it('cannot add a line without text', async () => {

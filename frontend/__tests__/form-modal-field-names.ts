@@ -343,7 +343,11 @@ function derivedValues(script: string): Map<string, { start: number; end: number
  *  computed values (`way`), which shape the refusal for FormModal rather than paint it. */
 export function originOf(error: string, script: string): { origins: Set<string>; way: Set<string> } {
   const derived = derivedValues(script);
-  const origins = new Set((error.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((name) => !['null', 'undefined', 'true', 'false'].includes(name)));
+  // A command's own error (`create.error.value`) is one origin, not its words: `error` alone is any other value.
+  const declared = new Set([...script.matchAll(/\bconst\s+([\w$]+)\s*=\s*useCommand\b/g)].map(([, name]) => name));
+  const commands = [...error.matchAll(/(?<![\w$.])([\w$]+)\.error\b/g)].filter(([, name]) => declared.has(name)).map(([read]) => read);
+  const rest = commands.reduce((text, read) => text.replaceAll(new RegExp(`(?<![\\w$.])${read.replace('.', '\\.')}(?:\\.value)?\\b`, 'g'), ' '), error);
+  const origins = new Set([...commands, ...(rest.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((name) => !['null', 'undefined', 'true', 'false'].includes(name))]);
   const way = new Set<string>();
   const follow = (name: string): void => {
     const value = derived.get(name);

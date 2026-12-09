@@ -19,6 +19,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { apartKeyOf, byFile, everyUnnamedInTheHub, fileOf, isRawRead, offTheList, rawReadsInTheHub, SOURCES } from './__tests__/form-modal-field-names';
+import { paintedRawInTheHub } from './__tests__/painted-refusals';
 
 /** What is left of the fields without their name, by file: it only goes down, and nothing is left, so a field without
  *  its name fails. A component around a field (Combo of @erplora/ui, ServicesField) has to hand its `name` to its
@@ -59,6 +60,10 @@ describe('the hub’s FormModal windows name the fields they paint the refusal o
   it('no window paints a refusal its script reads raw, whether it takes fieldErrors or not: what it paints from there stays (hub#1460, hub#1470, hub#3322)', () => {
     const over = new Set(offTheList(byFile(rawReadsInTheHub()), STILL_READ_RAW).over);
     expect(rawReadsInTheHub().filter((read) => over.has(fileOf(read)))).toEqual([]);
+  });
+
+  it('no form of the hub, a window or not, paints under a field a command’s refusal read raw: only FormModal’s slot and useFormRefusal take a reason away once corrected (hub#3322)', () => {
+    expect(paintedRawInTheHub()).toEqual([]);
   });
 
   it('the raw reads only go down: a file that reads fewer lowers its number, a fixed one leaves', () => {

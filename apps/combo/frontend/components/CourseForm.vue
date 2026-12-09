@@ -32,7 +32,7 @@ const create = useCommand('combo.group.create');
 const update = useCommand('combo.group.update');
 const error = computed(() => (props.course ? update.error.value : create.error.value));
 /** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
-const { fieldErrors: fields } = useFormRefusal(useTemplateRef('section'), error);
+const { fieldErrors: fields, refusedFields } = useFormRefusal(useTemplateRef('section'), error);
 const pending = computed(() => create.pending.value || update.pending.value);
 
 const fromCourse = (course: GroupOut | null): Form =>
@@ -98,7 +98,7 @@ function cancel(): void {
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 const loose = computed(() => {
   const known = ['name', 'min_choices', 'max_choices'];
-  return error.value && !Object.keys(fields.value).some((key) => known.includes(key)) ? error.value.message : '';
+  return error.value && !Object.keys(refusedFields.value).some((key) => known.includes(key)) ? error.value.message : '';
 });
 </script>
 

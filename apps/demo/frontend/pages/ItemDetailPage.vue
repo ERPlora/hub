@@ -4,11 +4,11 @@
 // at once (faded) on this screen and the list, and the SDK undoes it if the server refuses (409 on
 // a done item). The server always wins: its next result replaces every provisional line. «Edit»
 // opens the item's form as its own page.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { fieldErrors, type InputOf, type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonAlert, IonBadge, IonButton, IonChip, IonInput, IonSpinner, IonTextarea } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
@@ -108,7 +108,8 @@ const addLine = useCommand('demo.item.add_line', {
         : undefined,
   },
 });
-const lineErrors = computed(() => fieldErrors(addLine.error.value));
+/** A field's reason goes as soon as that field changes; the other keeps its own until the next line. */
+const { fieldErrors: lineErrors } = useFormRefusal(useTemplateRef('lineForm'), addLine.error);
 const lineText = ref('');
 const lineQty = ref<string | number>('1');
 
@@ -234,6 +235,7 @@ async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise
       <ItemLines :lines="shown.lines" />
       <form
         v-if="canManage"
+        ref="lineForm"
         class="demo-line-form"
         data-testid="demo-line-form"
         novalidate
@@ -242,6 +244,7 @@ async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise
         <ion-input
           v-model="lineText"
           data-testid="demo-line-input-text"
+          name="text"
           :label="$t('demo.detail.lineText')"
           label-placement="floating"
           fill="outline"
@@ -253,6 +256,7 @@ async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise
         <ion-input
           v-model="lineQty"
           data-testid="demo-line-input-qty"
+          name="qty"
           type="number"
           inputmode="decimal"
           step="any"
