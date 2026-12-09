@@ -38,9 +38,10 @@ export interface LinkCandidate {
 export interface ChargeSummary {
   statements: number;
   missing: number;
-  missing_amount: number;
+  /** Null for whoever does not see the business totals, like the rest of the Dashboard's amounts. */
+  missing_amount: number | null;
   /** The charges less the totals of the expenses they go with: only a pair linked by hand leaves them apart. */
-  difference: number;
+  difference: number | null;
 }
 
 export type StatementStatus = 'reading' | 'read' | 'not_read';

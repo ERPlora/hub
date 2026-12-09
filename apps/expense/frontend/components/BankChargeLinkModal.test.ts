@@ -1,6 +1,5 @@
 import { Combo, FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
-import type { Component } from 'vue';
 
 import { BANK_OWNER, flush, mountExpense } from '../__tests__/mount-expense';
 import type { BankCharge, LinkCandidate } from '../operations/bank';
@@ -22,7 +21,7 @@ async function setup(answers: Record<string, [number, unknown]> = {}) {
   s.answerBy({ '/api/expense/bank/charges/candidates': [200, { rows: [HOSTING, UNREAD] }], ...answers });
   const combo = () => s.wrapper.findComponent(Combo);
   const search = (text: string) => (combo().props('search') as (q: string) => Promise<unknown>)(text);
-  const modal = () => s.wrapper.findComponent(FormModal as unknown as Component);
+  const modal = () => s.wrapper.findComponent(FormModal);
   return { ...s, combo, search, modal };
 }
 
