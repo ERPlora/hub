@@ -149,17 +149,27 @@ def test_the_smoke_and_the_nightly_set_the_stack_up_with_the_same_action(nightly
     smoke = load(WORKFLOWS / "test.yml")["jobs"]["smoke"]
     for job in (smoke, nightly["jobs"]["e2e"]):
         assert step_using(job, STACK)["uses"] == STACK
+        assert step_using(job, STACK)["with"] == {"saas-read-key": "${{ secrets.SAAS_READ_KEY }}"}
         assert job["permissions"] == {"contents": "read"}
         assert not any(needle in str(step.get("run", "")) + str(step.get("uses", ""))
                        for step in steps(job) for needle in ("clone-repo.sh", "docker compose", "setup-uv"))
 
 
+def test_the_stack_clones_the_private_saas_with_its_deploy_key_which_it_takes_as_an_input(action):
+    # A composite action sees no secrets: the deploy key of ERPlora/saas comes in as an input.
+    assert action["inputs"]["saas-read-key"]["required"] is True
+    clone = step_using({"steps": action["runs"]["steps"]}, "clone-repo.sh ERPlora/saas")
+    assert clone["run"].splitlines() == ["bash .github/scripts/clone-repo.sh ERPlora/saas ../saas"]
+    assert clone["env"] == {"SSH_KEY": "${{ inputs.saas-read-key }}"}
+    assert clone["shell"] == "bash"
+
+
 def test_the_stack_has_the_saas_the_images_and_postgres_beside_the_hub(action):
     assert action["runs"]["using"] == "composite"
-    setup = action["runs"]["steps"][-1]
+    clone, setup = action["runs"]["steps"][-2:]
+    assert "clone-repo.sh ERPlora/saas ../saas" in clone["run"]
     lines = setup["run"].splitlines()
-    assert lines[:2] == ["bash .github/scripts/clone-repo.sh ERPlora/saas ../saas",
-                         "bash .github/scripts/clone-repo.sh ERPlora/blueprints ../blueprints img"]
+    assert lines[0] == "bash .github/scripts/clone-repo.sh ERPlora/blueprints ../blueprints img"
     assert {"cp .env.example .env", "cp ../saas/.env.example ../saas/.env"} <= set(lines)
     assert lines[-1] == "docker compose -f ../compose.yaml up -d --wait"
     assert setup["env"] == {"GH_TOKEN": "${{ github.token }}"}

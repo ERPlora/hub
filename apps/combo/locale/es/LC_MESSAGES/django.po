@@ -441,3 +441,8 @@ msgstr "Esta página no existe."
 #: events.py
 msgid "Its product was deleted"
 msgstr "Se borró su producto"
+
+#: queries/qr.py
+msgctxt "file name"
+msgid "menu-qr"
+msgstr "qr-menus"

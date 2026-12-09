@@ -2,11 +2,16 @@
 print for the tables: it opens on the business's own domain too), as the file the editor downloads. The code itself is
 drawn by ``base.qr``."""
 
+from django.utils.translation import pgettext_lazy
+
 from base.qr import public_url
 from base.qr import qr_file as address_qr_file
 
-#: What each QR opens, after the address, and the name its file starts with.
-TARGETS = {"page": ("", "website-qr"), "catalog": ("#catalog", "website-catalog-qr")}
+#: What each QR opens, after the address, and the name its file starts with, in the language of whoever downloads it.
+TARGETS = {
+    "page": ("", pgettext_lazy("file name", "website-qr")),
+    "catalog": ("#catalog", pgettext_lazy("file name", "website-catalog-qr")),
+}
 
 
 def qr_file(slug: str, request, image_format: str, target: str) -> dict:

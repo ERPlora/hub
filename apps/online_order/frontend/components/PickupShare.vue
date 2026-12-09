@@ -26,7 +26,7 @@ defineProps<{ url: string }>();
       :label="$t('online_order.pickup.title')"
       :paper-title="$t('online_order.share.title')"
       :alt="$t('online_order.share.alt')"
-      file-name="pickup-qr.png"
+      :file-name="`${$t('online_order.share.file')}.png`"
       testid="online-order-pickup"
       sheet-testid="online-order-qr-sheet"
     />

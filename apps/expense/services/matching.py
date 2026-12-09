@@ -15,14 +15,13 @@ from live.outbox import record_event
 
 from apps.expense import events
 from apps.expense.models import BankCharge, BankChargeRejection, Expense
+from apps.expense.queries.bank import MATCHABLE
 from apps.expense.queries.expenses import SYSTEM
 from apps.expense.schemas import CountOut
 from apps.expense.schemas.bank import MatchIn
 
 BEFORE = dt.timedelta(days=90)
 AFTER = dt.timedelta(days=20)
-#: The expenses a charge can go with: those read already, under review or confirmed.
-MATCHABLE = (Expense.Status.TO_REVIEW, Expense.Status.CONFIRMED)
 _NOT_A_LETTER = re.compile(r"[^A-Z0-9]+")
 
 
@@ -39,8 +38,8 @@ def match_charges(ctx: OperationContext, data: MatchIn) -> dict:
 
 
 def match(ctx: OperationContext) -> int:
-    """Pairs again the charges matching paired and those without invoice with the expenses not held by a person, nearest
-    pairs first, and says how many charges it gave an expense to. A pair that stays as it was is not touched."""
+    """Pairs again the charges matching paired and those without invoice with the expenses not held by a person, and
+    says how many charges it gave an expense to. A pair that stays as it was is not touched."""
     charges = list(
         BankCharge.objects.filter(no_invoice_needed=False, matched_by_hand=False)
         .select_for_update(of=("self",))
