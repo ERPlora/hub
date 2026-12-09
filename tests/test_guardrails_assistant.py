@@ -45,8 +45,10 @@ __all__ = ["in_business_a", "make_user"]
 #: domain, a number with decimals) are blanked before the sentences are read, so a description may name them.
 NAMES = re.compile(r"«[^»]*»|`[^`]*`|\b\w+(?:\.\w+)+\b")
 #: Asking which one they mean asks for a datum, never for a yes («ask which one they mean before any tool»): blanked
-#: like a name, up to the end of its clause.
-WHICH = re.compile(r"\bask\s+(?:the\s+person\s+|them\s+)?which\b[^,.;:]*", re.IGNORECASE)
+#: like a name, up to the end of its clause or to what the sentence goes on to tell («…and confirm it first»).
+WHICH = re.compile(
+    r"\bask\s+(?:the\s+person\s+|them\s+)?which\b(?:(?!\s+(?:and|then|or)\b)[^,.;:])*", re.IGNORECASE
+)
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 #: What makes the model stop in the chat before the card, each read within one sentence.
@@ -115,6 +117,9 @@ def test_the_guard_reads_the_old_texts_and_their_wordings():
         "If one does, offer to turn it on with `flow.recipe.enable`, with the permissions it asks for.",
         "See whether a ready-made automation does it (`flow.recipe.list`): then offer to turn that one on with "
         "`flow.recipe.enable`.",
+        # Asking which one excuses nothing else in its sentence.
+        "Ask which one they mean and confirm it first.",
+        "Ask which reason they give and wait for their yes.",
     ]
     assert [text for text in said if not stops_in_the_chat(text)] == []
 
