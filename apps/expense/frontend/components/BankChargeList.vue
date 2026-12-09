@@ -180,6 +180,7 @@ async function picked(event: Event): Promise<void> {
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('expense.bank.search')"
       :labels="{ loadError: $t('expense.bank.chargesError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"
+      route-query="charges"
       @page-change="table.goToPage"
       @page-size-change="table.setPageSize"
       @load-more="table.loadMore"
