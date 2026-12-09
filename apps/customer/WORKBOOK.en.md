@@ -113,13 +113,15 @@ CSV or an Excel) for whoever may manage cards, and **Download** (Excel, PDF or C
 row opens the card.
 
 #### Customer card
-<!-- from WORKBOOK.md sha256:0f1c6f95ca84 -->
+<!-- from WORKBOOK.md sha256:da757bd23a87 -->
 The name and the buttons the profile allows: **Edit**, **Delete**, **Merge with…** and **Erase personal
 data** (the employee sees **Merge with…**, which they do with a manager's PIN). Blocks: the details (Email, Phone, Tax ID, Company, Address, Stage, Source, Preferred channel,
 Purchases, Spent, Last purchase, Active, internal notes, birthday, anniversary and custom fields);
 "Groups" and "Tags" with checkboxes; "Marketing consent" with one line per channel and "Everything that
 was decided"; "Add note"; "Activity"; "Purchases", a table with the date, the amount and the status of each sale; "Linked orders", a
-table with each order and when it was linked; and at the
+table with each order as Sales names it (while open, its table, its title or its amount and the hour it was
+opened; once charged, its title and the number of its sale, the one to look it up by in Sales; "—" if whoever
+looks cannot see sales, never an identifier) and when it was linked; and at the
 end the blocks of other apps (today, the "Visit history" of Appointments). Whoever does not see the customers'
 contact details gets the card without "Email" or "Phone" and the consent without the address it was given for.
 

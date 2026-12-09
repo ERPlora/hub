@@ -37,9 +37,16 @@ def _check_name(ctx: OperationContext, order_id: UUID) -> str:
     """A check at a table as Tables says where it is («4 (Dining room)»), in the reader's language: its title is
     written once, in the language of whoever seated it. Any other check as «Open checks» lists it: by its title or,
     with none, by its amount and the hour it was opened («0,00 € · 9:15»), as an amount alone tells no empty check
-    from another."""
+    from another. A charged check adds the numbers of the sales it became, the ones «Sales» lists it by; with no
+    title they alone name it, as nothing is left to charge on it."""
     order = find_order(order_id)
+    if order.status == Order.Status.COMPLETED:
+        return " · ".join(part for part in (order.label, _sale_numbers(order)) if part)
     return _table_of(ctx, order_id) or order.label or _untitled_check_name(ctx, order)
+
+
+def _sale_numbers(order: Order) -> str:
+    return ", ".join(order.sales.order_by("created_at", "id").values_list("number", flat=True))
 
 
 def _untitled_check_name(ctx: OperationContext, order: Order) -> str:

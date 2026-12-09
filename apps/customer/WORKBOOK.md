@@ -122,7 +122,9 @@ Etapa, Origen, Canal preferido, Compras, Gastado, Última compra, Activo, notas 
 aniversario y campos personalizados); «Grupos» y «Etiquetas» con casillas; «Consentimiento de
 marketing» con una línea por canal y «Todo lo que se decidió»; «Añadir nota»; «Actividad»;
 «Compras», una tabla con la fecha, el importe y el estado de cada venta; «Pedidos enlazados», una tabla con cada
-pedido y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
+pedido como lo nombra Ventas (mientras está abierto, su mesa, su título o su importe y la hora a la que se abrió;
+ya cobrado, su título y el número de su venta, el que se busca en Ventas; «—» si quien mira no puede ver ventas,
+nunca un identificador) y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
 «Historial de visitas» de Citas). Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono»
 y el consentimiento sin la dirección para la que se dio.
 
