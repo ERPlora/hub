@@ -7,7 +7,7 @@ import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import type { RunOut } from '../operations/runs';
 import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
-import { click, errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
+import { click, errorFrame, mountFlow, settle, whatsappReceived } from '../__tests__/mount-flow';
 import HistoryPanel from './HistoryPanel.vue';
 
 const toastSuccess = vi.hoisted(() => vi.fn<(message: string) => Promise<void>>(async () => undefined));
@@ -139,6 +139,24 @@ describe('HistoryPanel', () => {
     expect([toggle.text(), toggle.attributes('aria-label'), toggle.attributes('title')]).toEqual(['', 'Show its steps', 'Show its steps']);
     await click(toggle.element);
     expect(m.find('flow-run-steps-r1').text()).toContain('Did: Create a task');
+  });
+
+  // hub#3348 (FLOW-F10, F16): a run that a condition on a WhatsApp message's direction stopped says the value by the
+  // words the app of the event that started it gives, never as the app keeps it («inbound»).
+  it('says a value the run’s event lists by its words', async () => {
+    const received = whatsappReceived().name;
+    const catalog = { ...CATALOG, events: [whatsappReceived()] } as unknown as CatalogOut;
+    const stopped = run('r5', {
+      status: 'stopped',
+      event_name: received,
+      log: [{ step: 's1', kind: 'condition', outcome: 'stopped', at: '2026-10-15T10:00:00+02:00', failed: [{ path: 'input.direction', op: 'eq', value: 'inbound' }] }],
+    });
+    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', steps: [{ id: 's1', kind: 'condition', when: { 'input.direction': { eq: 'inbound' } } }], catalog } });
+    await m.live();
+    await m.result(OP, { rows: [stopped], total: 1, limit: 20, offset: 0, failed: 0 });
+    await click(m.find('flow-run-toggle-r5').element);
+    expect(m.find('flow-run-steps-r5').text()).toContain('Direction equal to From the customer');
+    expect(internalCodesIn(screenText(m.wrapper), catalogNames(catalog))).toEqual([]);
   });
 
   it('paints what the assistant answered with its format, as its panel does: a table, a list and a quote (hub#2600)', async () => {

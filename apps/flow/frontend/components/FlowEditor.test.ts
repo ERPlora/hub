@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CatalogOut } from '../operations/catalog';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
-import { type Answers, click, ionChecked, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
+import { type Answers, click, ionChecked, ionValue, mountFlow, settle, whatsappReceived } from '../__tests__/mount-flow';
 import { emptyDocument, fromFlow } from '../lib/document';
 import FieldPicker from './FieldPicker.vue';
 import FlowEditor from './FlowEditor.vue';
@@ -115,6 +115,13 @@ describe('FlowEditor: a new automation', () => {
     expect(s.wrapper.findComponent(StepNode).props('fixedByApp')).toEqual(fixedByApp);
     const mine = await setup({ flow: FLOW, initial: fromFlow(FLOW) });
     expect(mine.wrapper.findComponent(TriggerCard).props('fixedByApp')).toBeNull();
+  });
+
+  it('offers the values the event it starts on lists, by their words, in «Only when…» (hub#3348)', async () => {
+    const flow: FlowOut = { ...FLOW, trigger: { kind: 'event', event: whatsappReceived().name, filter: { 'input.direction': { eq: 'inbound' } } } };
+    const s = await setup({ flow, initial: fromFlow(flow) }, { '/api/flow/catalog': [200, { ...CATALOG, events: [whatsappReceived()] }] });
+    await click(s.find('flow-trigger-open').element);
+    expect(s.find('flow-trigger-filter-value-0').findAll('ion-select-option').map((option) => option.text())).toEqual(['From the customer', 'From the business']);
   });
 
   it('«Save» says its word, never an empty button', async () => {

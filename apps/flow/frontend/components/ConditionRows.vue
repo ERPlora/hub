@@ -6,18 +6,19 @@
 // value may also be another datum («the total is what the event brought»), picked with the
 // editor's picker and shown as a pill in words. What a step leaves as yes or no («Failed», «Skipped»,
 // «Approved», «Expired», «Found»; FLOW-F25, F28) and a datum of the event that is a yes or a no (its value, or a real
-// event's example, says so: events have no catalog of their data) are compared with Yes / No chosen: a «yes» typed
-// is text.
+// event's example, says so) are compared with Yes / No chosen: a «yes» typed is text. A datum of the event whose app lists
+// its values (a WhatsApp message's direction) is compared with one of them, or several for «one of», chosen by its words.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
+import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoOptions } from '../lib/choices';
 import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
 import { isPath } from '../lib/paths';
-import { pathLabel } from '../lib/phrasing';
-import type { CatalogOut } from '../operations/catalog';
+import { eventChoices, pathLabel } from '../lib/phrasing';
+import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
 
@@ -36,6 +37,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: Condition] }>();
 const phrasing = usePhrasing();
+const event = useTriggerEvent();
 /** «Data»'s list: its names («1. Read an appointment › Start date, as text») wrap instead of being cut. */
 const DATA_LIST = { cssClass: 'flow-conditions__data-list' };
 
@@ -64,6 +66,12 @@ const isYesNo = (path: string): boolean => YES_NO.test(path) || typeof props.cho
 /** Whether the row's value is a Yes / No to choose: «present», or equal to a yes-or-no datum or to a yes or a no. */
 function asksYesNo(row: ConditionRow): boolean {
   return row.op === 'exists' || ((row.op === 'eq' || row.op === 'neq') && (isYesNo(row.path) || typeof row.value === 'boolean'));
+}
+
+/** The values row `row` is compared with when its event lists them: equal, not equal or one of them. */
+function listed(row: ConditionRow): readonly EventChoiceOut[] | undefined {
+  const comparesValues = row.op === 'eq' || row.op === 'neq' || row.op === 'in';
+  return comparesValues ? eventChoices(row.path, { catalog: props.catalog, event: event.value }) : undefined;
 }
 
 /** A new datum for row `index`: one of yes or no starts at Yes; another datum drops a Yes / No. */
@@ -156,7 +164,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           :key="path"
           :value="path"
         >
-          {{ pathLabel(path, steps, catalog, phrasing) }}
+          {{ pathLabel(path, { steps, catalog, p: phrasing }) }}
         </IonSelectOption>
       </IonSelect>
       <IonSelect
@@ -201,7 +209,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           v-else-if="comparesWithDatum(row)"
           class="flow-conditions__pill"
         >
-          <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(String(row.value), steps, catalog, phrasing) }}</span>
+          <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(String(row.value), { steps, catalog, p: phrasing }) }}</span>
           <button
             type="button"
             class="flow-conditions__unpill"
@@ -213,6 +221,26 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
             <HubIcon name="ion:close-outline" />
           </button>
         </span>
+        <IonSelect
+          v-else-if="listed(row)"
+          :data-testid="`${testid}-value-${index}`"
+          :value="row.value"
+          :multiple="row.op === 'in'"
+          :label="$t('flow.steps.value')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          @ion-change="patch(index, { value: $event.detail.value })"
+        >
+          <IonSelectOption
+            v-for="choice in listed(row)"
+            :key="choice.value"
+            :value="choice.value"
+          >
+            {{ choice.label }}
+          </IonSelectOption>
+        </IonSelect>
         <IonInput
           v-else
           :data-testid="`${testid}-value-${index}`"
@@ -230,7 +258,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           @click="insert(index)"
         />
         <span
-          v-if="row.op === 'in'"
+          v-if="row.op === 'in' && !listed(row)"
           class="flow-conditions__hint"
           :data-testid="`${testid}-hint-${index}`"
         >{{ $t('flow.steps.inHint') }}</span>
