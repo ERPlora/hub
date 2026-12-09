@@ -126,8 +126,8 @@ test('MODIFIER-F01 — Modifier groups searched downloads whether each must be c
     const { sheet } = await downloadAll(page, 'modifier-groups', 'Suplementos', 'suplementos');
     expect(sheet[0]).toEqual(['Nombre', 'En la comanda', 'Elección', 'Opciones', 'Se aplica a', 'Orden']);
     expect(sheet).toHaveLength(2);
-    // No kitchen name of its own: the screen paints the group's name there, the file leaves it empty.
-    expect(sheet[1].slice(0, 5)).toEqual([name, null, 'Opcional', 0, 0]);
+    // No kitchen name of its own: the kitchen reads the group's name, as the screen says and the file too.
+    expect(sheet[1].slice(0, 5)).toEqual([name, name, 'Opcional', 0, 0]);
   } finally {
     await context.close();
   }
@@ -145,9 +145,9 @@ test('PRICING-F09 — Discount rules searched downloads as its table, with its t
     }
     await page.setViewportSize(SIZES[2]);
     const { sheet } = await downloadAll(page, 'pricing-rules', 'Reglas de descuento', 'reglas-de-descuento');
-    expect(sheet[0]).toEqual(['Nombre', 'Código', 'Tipo', 'Se aplica a', 'Prioridad', 'Estado']);
+    expect(sheet[0]).toEqual(['Nombre', 'Código', 'Tipo', 'Valor', 'Se aplica a', 'Vigencia', 'Prioridad', 'Estado']);
     expect(sheet).toHaveLength(2);
-    expect(sheet[1]).toEqual([`E2E Regla ${code}`, code, 'Porcentaje', 'Todo', 100, 'Activa']);
+    expect(sheet[1]).toEqual([`E2E Regla ${code}`, code, 'Porcentaje', '10\u00a0%', 'Todo', 'Siempre', 100, 'Activa']);
   } finally {
     await context.close();
   }
