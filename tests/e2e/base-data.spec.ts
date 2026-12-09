@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
 import { api } from './hub-api';
@@ -37,14 +37,14 @@ const VIEWPORTS = {
   1440: { width: 1440, height: 900 },
 } as const;
 
-/** A .blueprint.zip with two products of Inventory, the second with a price no app takes: it loads in part. */
-function partialFile(stamp: string): string {
+/** A .blueprint.zip of Inventory called `name`, which carries `rows` as its part `dataset`. */
+function inventoryFile(name: string, dataset: string, rows: unknown[]): string {
   mkdirSync(ARTIFACTS, { recursive: true });
-  const path = join(ARTIFACTS, `partial-${stamp}.blueprint.zip`);
+  const path = join(ARTIFACTS, `${name.replaceAll(' ', '-')}.blueprint.zip`);
   const manifest = {
     format: 'erplora.blueprint',
     format_version: 1,
-    name: `E2E partial ${stamp}`,
+    name,
     language: 'en',
     country: 'ES',
     purpose: 'template',
@@ -53,6 +53,19 @@ function partialFile(stamp: string): string {
     version: '',
     apps: ['inventory'],
   };
+  const script = [
+    'import json, sys, zipfile',
+    'path, manifest, dataset, rows = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]',
+    "with zipfile.ZipFile(path, 'w') as z:",
+    "    z.writestr('manifest.json', manifest)",
+    "    z.writestr(f'data/{dataset}.json', rows)",
+  ].join('\n');
+  execFileSync('python3', ['-I', '-c', script, path, JSON.stringify(manifest), dataset, JSON.stringify(rows)]);
+  return path;
+}
+
+/** A .blueprint.zip with two products of Inventory, the second with a price no app takes: it loads in part. */
+function partialFile(stamp: string): string {
   const product = (name: string, sku: string, price: unknown) => ({
     name,
     sku,
@@ -69,44 +82,13 @@ function partialFile(stamp: string): string {
     is_active: true,
   });
   const products = [product(`E2E good ${stamp}`, `E2G-${stamp}`, 500), product(`E2E broken ${stamp}`, `E2B-${stamp}`, 'abc')];
-  const script = [
-    'import json, sys, zipfile',
-    'path, manifest, products = sys.argv[1], sys.argv[2], sys.argv[3]',
-    "with zipfile.ZipFile(path, 'w') as z:",
-    "    z.writestr('manifest.json', manifest)",
-    "    z.writestr('data/inventory.product.json', products)",
-  ].join('\n');
-  execFileSync('python3', ['-I', '-c', script, path, JSON.stringify(manifest), JSON.stringify(products)]);
-  return path;
+  return inventoryFile(`E2E partial ${stamp}`, 'inventory.product', products);
 }
 
 /** A .blueprint.zip with two categories of Inventory, the second with an order that is no number: it loads in part. */
 function categoriesFile(stamp: string): string {
-  mkdirSync(ARTIFACTS, { recursive: true });
-  const path = join(ARTIFACTS, `categories-${stamp}.blueprint.zip`);
-  const manifest = {
-    format: 'erplora.blueprint',
-    format_version: 1,
-    name: `E2E categories ${stamp}`,
-    language: 'es',
-    country: 'ES',
-    purpose: 'template',
-    created_at: new Date().toISOString(),
-    vertical: 'restaurant',
-    version: '',
-    apps: ['inventory'],
-  };
   const category = (name: string, order: unknown) => ({ name, tax_category_key: 'restaurant.food', order });
-  const categories = [category(`E2E good ${stamp}`, 1), category(`E2E order ${stamp}`, 'abc')];
-  const script = [
-    'import json, sys, zipfile',
-    'path, manifest, categories = sys.argv[1], sys.argv[2], sys.argv[3]',
-    "with zipfile.ZipFile(path, 'w') as z:",
-    "    z.writestr('manifest.json', manifest)",
-    "    z.writestr('data/inventory.category.json', categories)",
-  ].join('\n');
-  execFileSync('python3', ['-I', '-c', script, path, JSON.stringify(manifest), JSON.stringify(categories)]);
-  return path;
+  return inventoryFile(`E2E categories ${stamp}`, 'inventory.category', [category(`E2E good ${stamp}`, 1), category(`E2E order ${stamp}`, 'abc')]);
 }
 
 /** The capture of a flow, once the screen settled and nothing scrolls sideways. */
@@ -284,6 +266,14 @@ async function importFile(page: Page, file: string): Promise<void> {
   await expect(testid(page, 'report')).toBeVisible();
 }
 
+/** Every load of the file called `name` undone, so `a` is left as the run found it. */
+async function undoImports(context: BrowserContext, name: string): Promise<void> {
+  const imports = await api<{ imports: { id: string; name: string; undone: boolean }[] }>(context, A, 'GET', '/settings/data/imports');
+  for (const load of imports.data.imports.filter((row) => row.name === name && !row.undone)) {
+    expect((await api(context, A, 'POST', '/settings/data/imports/undo', { id: load.id })).status, 'undo').toBeLessThan(300);
+  }
+}
+
 for (const language of ['en', 'es'] as const) {
   test(`the import report says each figure in singular or plural, in ${language}`, async ({ browser }) => {
     const wide = REPORT_SIZES[2];
@@ -307,10 +297,7 @@ for (const language of ['en', 'es'] as const) {
         }
       }
     } finally {
-      const imports = await api<{ imports: { id: string; name: string; undone: boolean }[] }>(context, A, 'GET', '/settings/data/imports');
-      for (const load of imports.data.imports.filter((row) => row.name === `E2E partial ${stamp}` && !row.undone)) {
-        expect((await api(context, A, 'POST', '/settings/data/imports/undo', { id: load.id })).status, 'undo').toBeLessThan(300);
-      }
+      await undoImports(context, `E2E partial ${stamp}`);
       await context.close();
     }
   });
@@ -333,10 +320,7 @@ test('the import report says why a row did not go in, in Spanish and naming the 
       await capture(page, `BASE-F32-reason-es-${size.label}`);
     }
   } finally {
-    const imports = await api<{ imports: { id: string; name: string; undone: boolean }[] }>(context, A, 'GET', '/settings/data/imports');
-    for (const load of imports.data.imports.filter((row) => row.name === `E2E categories ${stamp}` && !row.undone)) {
-      expect((await api(context, A, 'POST', '/settings/data/imports/undo', { id: load.id })).status, 'undo').toBeLessThan(300);
-    }
+    await undoImports(context, `E2E categories ${stamp}`);
     await context.close();
   }
 });
