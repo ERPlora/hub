@@ -9,14 +9,14 @@ from apps.verifactu.schemas.fields import EnvironmentCode, StatusCode
 
 
 class ComplianceSummaryOut(Schema):
-    unsent_count: int = Field(
-        description="Records not in the AEAT yet (pending or sent without answer)."
+    not_in_aeat_count: int = Field(
+        description="Records not in the AEAT yet: queued plus rejected, the Home panel's figure."
     )
-    pending_count: int = Field(
-        description="Records not accepted: unsent plus rejected."
+    queued_count: int = Field(
+        description="Records in the queue (pending or sent without answer)."
     )
     rejected_count: int = Field(description="Records the AEAT rejected.")
-    accepted_count: int = Field(
+    in_aeat_count: int = Field(
         description="Records in the AEAT (accepted, with or without errors)."
     )
     total: int = Field(description="Every record.")

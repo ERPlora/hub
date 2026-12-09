@@ -384,8 +384,10 @@ Pasos:
 Entra: solo el momento; el horario lo lee el servidor de este negocio, nunca lo manda quien pregunta.
 Sale: nada guardado. `is_open`, `code` (`exception_closed`, `exception_hours`, `open_interval`,
 `closed_today`, `overnight_open`, `outside_hours` o `no_hours`), `source` (`special_day`, `override`,
-`weekly` o `none`), `rule_id`, los tramos que lo explican, `timezone`, `today`, `current_time` y, si lo
-hay, `reason` (el nombre del día especial o el motivo del cambio que ganó). Orden: día especial de la
+`weekly` o `none`), `rule_id`, todos los tramos de ese día según la regla que decidió, no solo el que está
+en marcha (un día de 13:00–16:30 y 20:00–23:30 cierra a las 23:30; con `overnight_open`, el tramo de la
+víspera que sigue abierto), `timezone`, `today`, `current_time` y, si lo hay, `reason` (el nombre del día
+especial o el motivo del cambio que ganó). Orden: día especial de la
 fecha exacta, día especial anual del mismo día y mes, cambio temporal que cubre la fecha, semana, nada.
 Se está abierto desde la apertura y se deja de estar justo al cierre (a las 18:00 en punto ya está
 cerrado). La madrugada de un tramo que pasó de medianoche la víspera cuenta como abierta
