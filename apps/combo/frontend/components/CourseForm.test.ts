@@ -91,7 +91,7 @@ describe('CourseForm', () => {
 
     s.field('min').dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(s.field('min'), '1', 'ionInput');
-    expect([s.field('min').errorText || '', s.inDoc('combo-course-form-error')]).toEqual(['', null]);
+    expect([s.field('min').errorText || '', s.inDoc('combo-course-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('edits a course, sending only what changed, and is done', async () => {

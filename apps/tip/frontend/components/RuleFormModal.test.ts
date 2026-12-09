@@ -157,11 +157,11 @@ describe('RuleFormModal: what the server refuses', () => {
     await s.pick('role-0', 'b');
     await s.submit();
     const name = s.inDoc('tip-rule-form-name') as HTMLElement & { errorText?: string };
-    expect([name.errorText, s.inDoc('tip-rule-form-error')]).toEqual([TAKEN, null]);
+    expect([name.errorText, s.inDoc('tip-rule-form-error')?.textContent ?? null]).toEqual([TAKEN, null]);
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
     name.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
-    expect([name.errorText || '', s.inDoc('tip-rule-form-error')]).toEqual(['', null]);
+    expect([name.errorText || '', s.inDoc('tip-rule-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('opened again, no longer says what the server refused the last time', async () => {
@@ -174,7 +174,7 @@ describe('RuleFormModal: what the server refuses', () => {
     await s.wrapper.setProps({ open: false });
     await s.wrapper.setProps({ open: true });
     await flush();
-    expect([said(), s.inDoc('tip-rule-form-error')]).toEqual(['', null]);
+    expect([said(), s.inDoc('tip-rule-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('a figure of a line is said under its field, and a list’s reason under its list', async () => {

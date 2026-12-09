@@ -71,11 +71,11 @@ describe('TableFormModal · edit', () => {
     expect(f.field('number-required').textContent).toContain('The table number is required');
     await ionValue(f.field('number'), '5', 'ionInput');
     await click(f.field('submit'));
-    expect([f.field('number').errorText, f.field('error')]).toEqual([TAKEN, null]);
+    expect([f.field('number').errorText, f.field('error')?.textContent ?? null]).toEqual([TAKEN, null]);
     expect(f.closed()).toBe(false);
     f.field('number').dispatchEvent(new Event('input', { bubbles: true }));
     await settle();
-    expect([f.field('number').errorText || '', f.field('error')]).toEqual(['', null]);
+    expect([f.field('number').errorText || '', f.field('error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('shows its box on the plan as Width and Height, within the server’s limits; a new size moves the box where it is', async () => {

@@ -67,11 +67,11 @@ describe('StationFormModal', () => {
     const f = await form(null, { '/api/kitchen/stations': [409, { error: { code: 'kitchen.station_name_taken', message: taken, fields: { name: taken } } }] });
     await ionValue(f.field('name'), 'Grill', 'ionInput');
     await click(f.field('submit'));
-    expect([f.field('name').errorText, f.inDoc('kitchen-station-form-error')]).toEqual([taken, null]);
+    expect([f.field('name').errorText, f.inDoc('kitchen-station-form-error')?.textContent ?? null]).toEqual([taken, null]);
     expect(f.closed()).toBe(false);
     f.field('name').dispatchEvent(new Event('input', { bubbles: true }));
     await settle();
-    expect([f.field('name').errorText || '', f.inDoc('kitchen-station-form-error')]).toEqual(['', null]);
+    expect([f.field('name').errorText || '', f.inDoc('kitchen-station-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('speaks Spanish', async () => {

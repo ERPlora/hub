@@ -61,11 +61,11 @@ describe('AddModal', () => {
     const a = await add('z1', { [path]: [409, { error: { code, message: taken, fields: { [key]: taken } } }] });
     await ionValue(a.field(field), '1', 'ionInput');
     await click(a.field(submit));
-    expect([a.field(field).errorText, a.field('error')]).toEqual([taken, null]);
+    expect([a.field(field).errorText, a.field('error')?.textContent ?? null]).toEqual([taken, null]);
     expect(a.closed()).toBe(false);
     a.field(field).dispatchEvent(new Event('input', { bubbles: true }));
     await settle();
-    expect([a.field(field).errorText || '', a.field('error')]).toEqual(['', null]);
+    expect([a.field(field).errorText || '', a.field('error')?.textContent ?? null]).toEqual(['', null]);
   });
 });
 

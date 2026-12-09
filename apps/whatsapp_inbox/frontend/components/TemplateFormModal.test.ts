@@ -149,12 +149,12 @@ describe('TemplateFormModal: a new template (WHATSAPP_INBOX-F29)', () => {
     s.answer(409, { error: { code: 'whatsapp_inbox.template_exists', message, fields: { name: message } } });
     await click(s.submit());
     await flush();
-    expect([s.field('name').errorText, s.inDoc(`${ID}-error`)]).toEqual([message, null]);
+    expect([s.field('name').errorText, s.inDoc(`${ID}-error`)?.textContent ?? null]).toEqual([message, null]);
     expect(s.field('name').value).toBe('recordatorio');
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
     s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
     await s.type('name', 'recordatorio_2');
-    expect([s.field('name').errorText || '', s.inDoc(`${ID}-error`)]).toEqual(['', null]);
+    expect([s.field('name').errorText || '', s.inDoc(`${ID}-error`)?.textContent ?? null]).toEqual(['', null]);
   });
 });
 

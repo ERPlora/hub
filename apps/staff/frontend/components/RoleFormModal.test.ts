@@ -54,7 +54,7 @@ describe('RoleFormModal: New', () => {
     s.answer(409, { error: { code: 'staff.role_name_taken', message: taken, fields: { name: taken } } });
     await ionValue(s.field('name'), 'stylist', 'ionInput');
     await click(s.save());
-    expect([s.field('name').errorText, s.inDoc('staff-role-form-error')]).toEqual([taken, null]);
+    expect([s.field('name').errorText, s.inDoc('staff-role-form-error')?.textContent ?? null]).toEqual([taken, null]);
     s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
     await ionValue(s.field('name'), 'Senior stylist', 'ionInput');
     expect(s.field('name').errorText || '').toBe('');
