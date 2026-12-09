@@ -7,8 +7,8 @@ from ninja import Query, Router
 from base import queries, services
 from base.schemas.api_keys import ApiDocSettingsUpdateIn, ApiKeyCreateIn, ApiKeyIdIn
 from base.schemas.approvals import ApprovalExportIn, ApprovalIn, ApprovalListIn, ApproversIn
-from base.schemas.people import BadgeSetIn, PersonIn
-from base.schemas.roles import RoleAssignIn, RoleCreateIn, RoleDetailIn, RoleIn, RoleUpdateIn
+from base.schemas.people import BadgeSetIn, PersonIn, PersonListIn
+from base.schemas.roles import RoleAssignIn, RoleCreateIn, RoleDetailIn, RoleIn, RoleListIn, RoleUpdateIn
 
 router = Router()
 
@@ -17,8 +17,8 @@ router = Router()
 
 
 @bind(router, "base.person.list", "/people")
-async def person_list(request):
-    return await run_operation(request, queries.people.person_list)
+async def person_list(request, params: Query[PersonListIn]):
+    return await run_operation(request, queries.people.person_list, params)
 
 
 @bind(router, "base.person.detail", "/people/detail")
@@ -42,8 +42,8 @@ async def person_badge_remove(request, data: PersonIn):
 
 
 @bind(router, "base.role.list", "/roles")
-async def role_list(request):
-    return await run_operation(request, queries.roles.role_list)
+async def role_list(request, params: Query[RoleListIn]):
+    return await run_operation(request, queries.roles.role_list, params)
 
 
 @bind(router, "base.role.detail", "/roles/detail")

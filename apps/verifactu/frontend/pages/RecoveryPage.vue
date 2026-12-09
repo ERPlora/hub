@@ -247,12 +247,13 @@ async function continueManually(): Promise<void> {
     </section>
 
     <section class="verifactu-recovery__section">
-      <h3>{{ $t('verifactu.recovery.aeatTitle') }}</h3>
       <DataTable
         v-model:search="aeatTable.search.value"
         v-model:filters="aeatFilters"
         testid="verifactu-recovery-aeat"
+        :title="$t('verifactu.recovery.aeatTitle')"
         server-side
+        :list-query="{ operation: 'verifactu.aeat_record.list', params: aeatTable.query.value }"
         searchable
         :filter-errors="aeatFilterErrors"
         :rows="aeat?.rows ?? []"

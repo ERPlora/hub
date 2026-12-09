@@ -65,6 +65,11 @@ describe('InboxPage', () => {
     await m.reopen();
     expect(m.params(LIST)).toEqual([{ account_id: 'a1', view: 'other', order: 'newest', limit: 50, offset: 0 }]);
     expect(m.wrapper.findComponent(ConversationTable).props('showAccount')).toBe(false);
+    expect(m.wrapper.findComponent(ConversationTable).props('query'), 'what «Download» reads: the list without its page').toEqual({
+      account_id: 'a1',
+      view: 'other',
+      order: 'newest',
+    });
   });
 
   it('narrows the list by the filters applied, each in its chip, and takes them off', async () => {

@@ -91,13 +91,15 @@ y se sueltan en cualquier punto de la pantalla: mientras se arrastran, toda ella
 ventana y en el centro sale una tarjeta con un icono, «Suelta aquí tus facturas y tiques» y los formatos; en el
 teléfono y la tableta no hay arrastre. Sin gastos, la lista invita a soltarlos o a usar el botón de subir. Un gasto que puede ser un duplicado lleva la marca «Posible
 duplicado», y uno cuya lectura no encontró ningún dato de una factura, «Sin datos de factura». Tocar una
-fila abre la revisión.
+fila abre la revisión; al subir un solo documento, su revisión se abre sola.
 
 ### Revisión del gasto
 El documento a un lado y el formulario al otro (en el móvil, el documento plegado arriba). Campos: Tipo
 («Factura» o «Tique»), Proveedor (nombre y NIF), Número, Fecha, una línea por tipo de IVA (Base, Tipo y
 Cuota), Retención (tipo e importe), Total, Categoría, Pago («Pagada» o «Pendiente» y Vencimiento). Con
-líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Si la
+líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Mientras el
+documento se lee, ya se ve, y los datos salen en gris con «Este gasto aún se está leyendo»; al terminar la
+lectura, el formulario se rellena solo, sin recargar. Si la
 lectura no pudo hacerse, el motivo sale arriba y el formulario queda vacío para rellenarlo a mano. Si
 puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide. Acciones: «Confirmar»,
 «Descartar» (solo sin confirmar), «Marcar como pagada», «Volver a leer» (si el asistente no contestó o
@@ -120,7 +122,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | «Cargando…» en la lista y los proveedores; en el Panel, cada cifra, el gráfico y cada lista se pintan en gris hasta que llegan, y al cambiar de periodo nunca se ven las cifras del anterior; en la revisión, el documento y el formulario se pintan cuando llegan. |
-| Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. |
+| Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. En la revisión, el documento se ve y los datos salen en gris hasta que termina; entonces el formulario se rellena solo. |
 | Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». En el Panel, las cifras de un periodo sin nada salen a cero; sin gastos confirmados, las categorías y los proveedores dicen «No hay gastos confirmados en este periodo»; sin vencimientos, «No hay próximos vencimientos», y sin nada por revisar, «No queda nada por revisar». |
 | Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
@@ -160,16 +162,21 @@ Pasos:
    el arrastre sale de la ventana o se pulsa Escape, no se sube nada.
 2. La lista pasa a «Todas las fechas», sin búsqueda ni filtros, porque un documento aún sin leer no tiene
    fecha, y cada fichero aparece al momento arriba como un gasto «Leyendo».
-3. La lectura sigue aparte (EXPENSE-F03): la persona puede seguir trabajando o subir más.
+3. Con un solo fichero, en cuanto está subido se abre su revisión (EXPENSE-F04): el documento a la vista
+   y los datos en gris mientras se lee, que se rellenan solos al terminar la lectura. Con varios, se
+   quedan en la lista y cada uno se revisa desde ella.
+4. La lectura sigue aparte (EXPENSE-F03): la persona puede seguir trabajando o subir más.
 Entra: los ficheros, de hasta 25 MB cada uno.
 Sale: un gasto «Leyendo» por fichero, con el documento guardado tal cual; Gastos avisa de cada uno
 (`expense.expense.uploaded`). Un fichero idéntico a uno ya subido (el mismo contenido, se llame como se
-llame) no crea otro gasto ni gasta lectura: se enseña el que ya existe. Dos ficheros distintos con el
+llame) no crea otro gasto ni gasta lectura: «Ese fichero ya estaba subido» y, si era el único, se abre
+el gasto que ya existe; en una tanda, el aviso lleva «Abrir el gasto». Dos ficheros distintos con el
 mismo nombre son dos gastos.
 Si falla: un fichero de más de 25 MB, «El archivo pasa de 25 MB»; sin espacio en el plan, «No queda
 espacio para ese archivo», con el espacio del plan; en los dos casos no se guarda nada de ese fichero y
-los demás siguen.
-Implicados: EXPENSE-F03, EXPENSE-F05, BASE-F40
+los demás siguen. Si era el único, no se abre ninguna revisión: el fallo queda en la lista con
+«Reintentar».
+Implicados: EXPENSE-F03, EXPENSE-F04, EXPENSE-F05, BASE-F40
 
 ### EXPENSE-F02 Hacer una foto de una factura o un tique
 Estado: hecho
@@ -178,13 +185,13 @@ Pantalla: Gastos
 Pasos:
 1. En **Gastos**, en la tableta o el móvil, pulsa el botón de la cámara: se abre la cámara del
    dispositivo.
-2. Haz la foto y acéptala: sube como en EXPENSE-F01 y queda «Leyendo».
-3. Repite para el siguiente documento o vuelve a la lista.
+2. Haz la foto y acéptala: sube como en EXPENSE-F01 y se abre su revisión mientras se lee.
+3. Para el siguiente documento, vuelve a la lista y repite.
 Entra: la foto, tal como la hace el dispositivo.
 Sale: lo mismo que EXPENSE-F01. La foto se guarda tal cual; para leerla se manda reducida.
 Si falla: lo mismo que EXPENSE-F01; sin permiso de cámara, el dispositivo lo dice y se puede elegir una
 foto ya hecha.
-Implicados: EXPENSE-F01, EXPENSE-F03
+Implicados: EXPENSE-F01, EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F03 Leer el documento y proponer sus datos
 Estado: hecho
@@ -220,7 +227,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
-1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario.
+1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario. Tras subir
+   un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura.
 2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. El IVA de cada tipo se calcula
    solo con su base y su porcentaje, también al 0 %, hasta que se escribe otro a mano.
 3. Pulsa «Confirmar». El gasto recibe su número de registro, el siguiente del año, y cuenta desde ese
@@ -236,7 +244,7 @@ número y al menos un tipo de IVA; sin ninguno, «Añade al menos un tipo de IVA
 IVA, pon 0 %.». Lo que no vale de un tipo de IVA sale debajo de su base, su porcentaje o su IVA, y lo que
 el formulario no tiene dónde señalar, en un aviso. Si puede ser un duplicado, sale el aviso de
 EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
-Implicados: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
+Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado
 Estado: hecho

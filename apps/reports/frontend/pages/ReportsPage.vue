@@ -47,11 +47,12 @@ function setSort(next: { sort: string; dir: 'asc' | 'desc' }): void {
   dir.value = next.dir;
   list.goToPage(0);
 }
-const { data, status, error, refresh } = useLive('reports.report.list', () => ({
+/** What the list is asked for, without its page: also the query the table's «Download» reads. */
+const query = computed(() => ({
   ...(text.value.trim() ? { search: text.value.trim() } : {}),
   sort: (dir.value === 'desc' ? `-${sort.value}` : sort.value) as ReportSort,
-  ...list.window.value,
 }));
+const { data, status, error, refresh } = useLive('reports.report.list', () => ({ ...query.value, ...list.window.value }));
 stepBackWhenEmptied(data, list.pageSize, list.goToPage);
 const sources = shallowRef<SourceInfoOut[]>([]);
 const pickerOpen = shallowRef(false);
@@ -186,6 +187,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       testid="reports-list"
       fill
       server-side
+      :list-query="{ operation: 'reports.report.list', params: query }"
       searchable
       hide-toolbar-when-empty
       row-clickable

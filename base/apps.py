@@ -56,6 +56,8 @@ class BaseConfig(LiveAppConfig):
     kind = "platform"
     verbose_name = _("Base")
     default_auto_field = "django.db.models.BigAutoField"
+    # The CSV of the approvals on the record is their own export (base.list.export).
+    list_exports = {"base.approval.list": {"csv": "base.approval.export"}}
     # Everyone of the hub sees the Home; whoever runs the hub is also told its platform steps and the failed events.
     # Everyone sees and opens the files; whoever runs the hub uploads, renames and deletes them.
     # «Manage on erplora.com» at the menu's foot: the owner, an administrator and a manager open this business on

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IonSkeletonText } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -9,6 +10,7 @@ import type { ExpenseDetail } from '../operations/expense';
 const props = defineProps<{ expense: ExpenseDetail }>();
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
+const reading = computed(() => props.expense.status === 'reading');
 
 function amount(value: number): string {
   return formatMoney(value, locale.value, money.value);
@@ -49,19 +51,28 @@ const fields = computed(() => {
   <dl
     class="expense-readonly"
     data-testid="expense-readonly"
+    :aria-busy="reading || undefined"
   >
     <div
       v-for="field in fields"
       :key="field.key"
     >
       <dt>{{ field.label }}</dt>
-      <dd
-        v-for="value in field.values"
-        :key="value"
-        :data-testid="`expense-readonly-${field.key}`"
-      >
-        {{ value }}
+      <dd v-if="reading">
+        <ion-skeleton-text
+          class="expense-readonly__loading"
+          animated
+        />
       </dd>
+      <template v-else>
+        <dd
+          v-for="value in field.values"
+          :key="value"
+          :data-testid="`expense-readonly-${field.key}`"
+        >
+          {{ value }}
+        </dd>
+      </template>
     </div>
   </dl>
 </template>
@@ -84,5 +95,9 @@ const fields = computed(() => {
   color: var(--ep-text);
   font-weight: 500;
   overflow-wrap: break-word;
+}
+.expense-readonly__loading {
+  width: 60%;
+  height: 1.1em;
 }
 </style>

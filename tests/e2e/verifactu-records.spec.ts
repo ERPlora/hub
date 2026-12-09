@@ -11,7 +11,11 @@
 //     amount of the Hub («12,10 €», «1.000,50»); a total that is not an amount, or a day «until» before its «from», is
 //     said under its field (the total with the money field's words) and does not filter.
 // What this file creates is deleted after it (VeriFactu's rows first: a record keeps its invoice).
+import { mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { type BrowserContext, expect, test } from '@playwright/test';
+import readXlsxFile from 'read-excel-file/node';
 
 import { capture, record as recordMetrics, shot } from './captures';
 import { api } from './hub-api';
@@ -24,10 +28,14 @@ import { cleanInventory, createProduct, type Product } from './inventory-helpers
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, shots, stamp } from './sale-helpers';
 import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
+import { downloadFrom } from './list-tools-helpers';
 import { CELL_VIEWPORTS, clippingAncestor, correctionCell, expectCorrectionBeside, openRecord, recordOf, type RecordOut } from './verifactu-records-helpers';
 
 const RUN = stamp();
 const STARTED = new Date().toISOString();
+/** Where the downloaded files stay to be looked at. */
+const SHOTS = process.env.DT_TOOLBAR_SHOTS ?? '/tmp/dt-toolbar-hub-shots';
+mkdirSync(SHOTS, { recursive: true });
 /** Whether the hub had VeriFactu's configuration row before the run (a run that made it removes it). */
 let hadConfig = true;
 let product: Product;
@@ -117,6 +125,21 @@ test('VERIFACTU-F13, F16–F18: an issued ticket is sealed, listed pending with 
   await shots(page, 'verifactu-record', async (p) => {
     await expect(shown(p).locator('[data-testid=verifactu-record-qr]')).toBeVisible();
   });
+});
+
+test('BASE-F138: Records found by its invoice downloads in Excel, its type, environment and status in words', async ({ page, context }) => {
+  await login(page, A, '/verifactu/records');
+  const issued = await ticket(context);
+  const list = shown(page);
+  await list.locator('[data-testid=verifactu-records-search] input').fill(issued.number);
+  await expect(list.locator('[data-testid=verifactu-records-row]')).toHaveCount(1);
+  const path = join(SHOTS, 'verifactu-records.xlsx');
+  await (await downloadFrom(page, 'verifactu-records', 'xlsx')).saveAs(path);
+  const [{ data: rows }] = await readXlsxFile(readFileSync(path));
+  expect(rows[0]).toEqual(['Invoice', 'Seq', 'Date', 'Type', 'F.', 'Issuer', 'Total', 'Environment', 'Status']);
+  expect(rows.slice(1).map((row) => [row[0], row[3], row[4], row[6], row[7], row[8]])).toEqual([
+    [issued.number, 'Registration', 'F2', 12.1, 'Testing (AEAT test)', 'Pending'],
+  ]);
 });
 
 test('VERIFACTU-F14: voiding a charged sale registers its R5 as an alta, never as an anulación @smoke', async ({ page, context }) => {

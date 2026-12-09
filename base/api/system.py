@@ -5,6 +5,7 @@ from ninja import Query, Router
 
 from base import queries, services
 from base.schemas.failed_events import FailedEventDiscardIn, FailedEventIn, FailedEventListIn
+from base.schemas.system import EventListIn
 
 router = Router()
 
@@ -20,8 +21,8 @@ async def system_status(request):
 
 
 @bind(router, "base.event.list", "/system/events")
-async def event_list(request):
-    return await run_operation(request, queries.system.event_list)
+async def event_list(request, params: Query[EventListIn]):
+    return await run_operation(request, queries.system.event_list, params)
 
 
 @bind(router, "base.failed_event.list", "/system/failed-events")

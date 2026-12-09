@@ -13,7 +13,7 @@ import {
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -26,6 +26,7 @@ import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
 const PAGE_MAX = 100;
+const LIST_PATH = '/expense/expenses';
 const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
 const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
@@ -36,6 +37,7 @@ const router = useRouter();
 const session = useSession();
 const client = useLiveClient();
 const canManage = computed(() => session.can('expense.manage'));
+const supplierNames = reactive<Record<string, string>>({});
 const page = ref(0);
 const pageSize = ref(50);
 const windowPages = ref(1);
@@ -60,7 +62,8 @@ const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? qu
 const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
 const period = computed(() => readExpensePeriod(query('period') || undefined, query('date_from') || undefined, query('date_to') || undefined));
 const everyDate = computed(() => query('period') === ALL_DATES);
-const input = computed(() => ({
+/** What narrows and orders the list, without its page: also the table's list query. */
+const listParams = computed(() => ({
   search: query('search').trim() || undefined,
   status: status.value,
   kind: kind.value,
@@ -72,13 +75,22 @@ const input = computed(() => ({
   date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
   sort: sort.value,
   dir: dir.value,
+}));
+const input = computed(() => ({
+  ...listParams.value,
   limit: Math.min(pageSize.value * windowPages.value, PAGE_MAX),
   offset: page.value * pageSize.value,
 }));
 const { data: result, status: liveStatus, error, refresh } = useLive('expense.expense.list', input);
 const liveRows = computed(() => result.value?.rows ?? []);
 const open = (id: string) => router.push(`/expense/expenses/${id}`);
-const uploads = useExpenseUploads(liveRows, open);
+
+/** Opens the review of a file uploaded alone; an upload can outlast the list, and whoever left it stays where they went. */
+function review(id: string): void {
+  if (router.currentRoute.value.path === LIST_PATH) void open(id);
+}
+
+const uploads = useExpenseUploads(liveRows, { open, review });
 const rows = computed(() => [...uploads.rows.value, ...liveRows.value]);
 const inactive = computed(() => error.value?.code === 'app_inactive');
 const filtered = computed(() => Boolean(query('search').trim() || FILTER_KEYS.some((key) => query(key))));
@@ -116,10 +128,19 @@ const filterFields = computed<DataTableFilterField[]>(() => [
     key: 'supplier_id', label: t('expense.list.supplierFilter'), type: 'lookup',
     load: async (search) => {
       const answer = await client.api.call('expense.supplier.list', { search: search || undefined, limit: 10 });
+      for (const supplier of answer.rows) supplierNames[supplier.id] = supplier.name;
       return answer.rows.map((supplier) => ({ value: supplier.id, label: supplier.name }));
     },
+    ...selectedSupplier(),
   },
 ]);
+
+/** The supplier the list is filtered by, with its name once its filter found it: what the heading of a download and
+ *  of a report says. */
+function selectedSupplier(): { selected?: { value: string; label: string } } {
+  const value = query('supplier_id');
+  return value && supplierNames[value] ? { selected: { value, label: supplierNames[value] } } : {};
+}
 
 const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? [{
   id: 'paid',
@@ -132,7 +153,7 @@ const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? 
 async function changeQuery(values: Record<string, string>, replaced = ['search', ...FILTER_KEYS]): Promise<void> {
   const queryNext = { ...route.query };
   for (const key of replaced) delete queryNext[key];
-  await router.replace({ path: '/expense/expenses', query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
+  await router.replace({ path: LIST_PATH, query: { ...queryNext, ...Object.fromEntries(Object.entries(values).filter(([, value]) => value)) } });
 }
 
 function selectPeriod(selection: ExpensePeriodSelection | null): void {
@@ -212,6 +233,7 @@ async function send(files: File[]): Promise<void> {
         v-model:search="search"
         testid="expense-table"
         server-side
+        :list-query="{ operation: 'expense.expense.list', params: listParams }"
         searchable
         row-clickable
         :filters="filters"
@@ -244,7 +266,7 @@ async function send(files: File[]): Promise<void> {
           <ExpenseUpload @files="send" />
         </template>
         <template #registry="{ row }">
-          <span data-testid="expense-registry">{{ row.registry_number === null ? '—' : `${row.registry_year}-${row.registry_number}` }}</span>
+          <span data-testid="expense-registry">{{ row.registry || '—' }}</span>
         </template>
         <template #number="{ row }">
           <span
