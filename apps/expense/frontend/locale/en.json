@@ -275,8 +275,8 @@
       "notRead": "Not read",
       "statementUploaded": "Statement uploaded: it is being read.",
       "statementExisting": "That statement was uploaded already.",
-      "statementRead": "«{name}» read: {summary}.",
-      "statementNotRead": "«{name}» could not be read: {reason}.",
+      "statementRead": "“{name}” read: {summary}.",
+      "statementNotRead": "“{name}” could not be read: {reason}.",
       "failures": {
         "quota": "the assistant's messages of the month are used up",
         "unsupported": "the file cannot be read",

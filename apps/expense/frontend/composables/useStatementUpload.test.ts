@@ -64,7 +64,7 @@ describe('useStatementUpload', () => {
     statements.value = [{ ...READING, status: 'read', charges_read: 2, period_from: '2026-10-01', period_to: '2026-10-20' }];
     await nextTick();
     await flush();
-    expect(mocks.success).toHaveBeenCalledWith('«october.pdf» read: 2 charges, from 10/1/2026 to 10/20/2026.');
+    expect(mocks.success).toHaveBeenCalledWith('“october.pdf” read: 2 charges, from 10/1/2026 to 10/20/2026.');
     statements.value = [{ ...READING, status: 'read', charges_read: 3 }];
     await nextTick();
     expect(mocks.success).toHaveBeenCalledTimes(1);
@@ -77,7 +77,7 @@ describe('useStatementUpload', () => {
     statements.value = [{ ...READING, status: 'not_read', reading_failure: 'cut' }];
     await nextTick();
     expect(mocks.error).toHaveBeenCalledWith(
-      '«october.pdf» could not be read: the reading came back cut short; upload it in parts or in Excel.',
+      '“october.pdf” could not be read: the reading came back cut short; upload it in parts or in Excel.',
     );
   });
 
