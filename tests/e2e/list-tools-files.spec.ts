@@ -3,17 +3,17 @@
 // list, searched down to what this run made, comes down in Excel, PDF and CSV, the Excel read back with the table's
 // headers and every status in the screen's words; the CSV of Approvals is the record's own. On Employees and System
 // each tab's list is named after itself, not after the screen. The files stay in DT_TOOLBAR_SHOTS (`list-files.ts`).
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { createItem } from './demo-items';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { api } from './hub-api';
-import { datedName, listInEveryFormat } from './list-files';
+import { datedName, listInEveryFormat, searchedList } from './list-files';
 import { DESK, downloadFrom } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep } from './login';
-import { testid, THREE_SIZES } from './page-on-view';
+import { THREE_SIZES } from './page-on-view';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
@@ -24,18 +24,12 @@ const MADE = `E2E Descarga ${RUN}`;
 appsOnForTheFile(['demo', 'reports', 'task', 'flow']);
 test.afterAll(() => deleteFlowsNamed(MADE));
 
-/** The table `table` searched for `words`, until it shows `rows` rows. */
-async function searched(page: Page, table: string, words: string, rows: number): Promise<void> {
-  await testid(page, `${table}-search`).locator('input').fill(words);
-  await expect(page.locator(`[data-testid="${table}-row"]:visible`)).toHaveCount(rows);
-}
-
 test('DEMO-F01 — the items, searched, come down with their headers and their status in Spanish', async ({ browser }) => {
   const { context, page } = await localOwner(browser, DESK, { language: 'es' });
   try {
     await createItem(context, A, MADE);
     await page.goto(`${A}/demo/items`);
-    await searched(page, 'demo-items', MADE, 1);
+    await searchedList(page, 'demo-items', MADE, 1);
     const { sheet, names } = await listInEveryFormat(page, 'demo-items', 'demo');
     expect(names.xlsx).toMatch(datedName('Elementos', 'xlsx'));
     expect(sheet[0]).toEqual(['Nombre', 'Estado', 'Líneas', 'Actualizado']);
@@ -54,7 +48,7 @@ test('REPORTS-F07 — the saved reports, searched, come down with their headers 
     expect(created.status).toBe(201);
     expect((await api(context, A, 'POST', '/reports/reports/save', { id: created.data.id, title: MADE })).status).toBe(200);
     await page.goto(`${A}/reports/reports`);
-    await searched(page, 'reports-list', MADE, 1);
+    await searchedList(page, 'reports-list', MADE, 1);
     const { sheet } = await listInEveryFormat(page, 'reports-list', 'informes');
     expect(sheet[0]).toEqual(['Informe', 'Cambiado', 'Guardado por', 'Bloques', 'Calculado']);
     expect(sheet).toHaveLength(2);
@@ -71,7 +65,7 @@ test('FLOW-F02 — the automations, searched, come down with their state in the 
     const step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: MADE } };
     await manualFlow(context, `${MADE} a medias`, [step], []);
     await page.goto(`${A}/flow/automations`);
-    await searched(page, 'flow-list', MADE, 2);
+    await searchedList(page, 'flow-list', MADE, 2);
     for (const size of THREE_SIZES) {
       await page.setViewportSize(size);
       await capture(page, `list-tools-files-automations-${size.label}`);
@@ -97,7 +91,7 @@ test('BASE-F85 — the approvals, searched, come down in Excel and PDF named aft
     const line = `Línea ${RUN}`;
     expect((await api(context, A, 'POST', '/demo/items/add_line', { id: item.id, text: line, qty: '1' })).status).toBe(200);
     await page.goto(`${A}/employees#approvals`);
-    await searched(page, 'approvals', line, 1);
+    await searchedList(page, 'approvals', line, 1);
     const { sheet, csv, names } = await listInEveryFormat(page, 'approvals', 'aprobaciones');
     expect(names.xlsx).toMatch(datedName('Aprobaciones', 'xlsx'));
     expect(names.pdf).toMatch(datedName('Aprobaciones', 'pdf'));

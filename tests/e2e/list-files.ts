@@ -7,6 +7,7 @@ import { expect, type Page } from '@playwright/test';
 import { readSheet } from 'read-excel-file/node';
 
 import { downloadFrom, LIST_FILES, type ListFormat } from './list-tools-helpers';
+import { testid } from './page-on-view';
 
 export interface ListFiles {
   /** The rows of the Excel, its headers first. */
@@ -15,6 +16,12 @@ export interface ListFiles {
   csv: string[];
   /** The name the browser gave each file. */
   names: Record<ListFormat, string>;
+}
+
+/** The table `table` searched for `words`, until it shows `rows` rows. */
+export async function searchedList(page: Page, table: string, words: string, rows: number): Promise<void> {
+  await testid(page, `${table}-search`).locator('input').fill(words);
+  await expect(page.locator(`[data-testid="${table}-row"]:visible`)).toHaveCount(rows);
 }
 
 /** «Download» of the table `table` in Excel, PDF and CSV, each file kept as `<keep>.<format>`. */

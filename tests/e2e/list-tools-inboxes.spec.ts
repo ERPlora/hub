@@ -7,9 +7,9 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { allDelivered, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
 import { readPdf } from './invoice-helpers';
-import { listInEveryFormat } from './list-files';
+import { listInEveryFormat, searchedList } from './list-files';
 import { downloadFrom } from './list-tools-helpers';
-import { shown, testid } from './page-on-view';
+import { shown } from './page-on-view';
 import { stamp } from './sale-helpers';
 import { cleanUp, e2ePhone, keepPhoto, pushChannel, receive, restorePhoto } from './whatsapp-helpers';
 
@@ -29,12 +29,6 @@ test.afterAll(() => {
   restorePhoto();
 });
 
-/** The table `table` searched for `words`, until it shows `rows` rows. */
-async function searched(page: Page, table: string, words: string, rows: number): Promise<void> {
-  await testid(page, `${table}-search`).locator('input').fill(words);
-  await expect(page.locator(`[data-testid="${table}-row"]:visible`)).toHaveCount(rows);
-}
-
 /** The email inbox filtered by «Asignada a» `option`, picked by its name in the filter's search. */
 async function assignedTo(page: Page, option: string): Promise<void> {
   await shown(page).locator('[data-testid=email-inbox-filters-toggle]').click();
@@ -49,7 +43,7 @@ test('WHATSAPP_INBOX-F03 — the conversations, searched, come down with their h
   const phone = e2ePhone();
   receive(phone, 'Hola, ¿tenéis hueco el sábado?', contact);
   const { page } = await ownerAt(browser, '/whatsapp_inbox/inbox');
-  await searched(page, 'whatsapp-inbox', contact, 1);
+  await searchedList(page, 'whatsapp-inbox', contact, 1);
   const [headers, ...rows] = (await listInEveryFormat(page, 'whatsapp-inbox', 'whatsapp')).sheet;
   expect(headers).toEqual(['Contacto', 'Teléfono', 'Estado', 'Asignada a', 'Sin leer', 'Último mensaje']);
   expect(rows).toHaveLength(1);
@@ -66,7 +60,7 @@ test('EMAIL_INBOX-F09 — the conversations, searched, come down with their head
   await expect.poll(() => allDelivered(), { message: 'the fake mailbox took the email' }).toBe(true);
   readMailboxes();
   const { page } = await ownerAt(browser);
-  await searched(page, 'email-inbox', RUN, 1);
+  await searchedList(page, 'email-inbox', RUN, 1);
   const [headers, ...rows] = (await listInEveryFormat(page, 'email-inbox', 'correo')).sheet;
   expect(headers).toEqual(['Contacto', 'Asunto', 'Cuenta', 'Asignada a', 'Estado', 'Último correo']);
   expect(rows).toHaveLength(1);
