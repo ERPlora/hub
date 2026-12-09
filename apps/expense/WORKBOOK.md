@@ -76,8 +76,9 @@ periodo anterior y al siguiente, también de años pasados; se abre en el mes en
 de emisión. De arriba abajo:
 - las cifras del periodo: Ingresos, Gastos, Resultado (con «Resultado positivo» o «Resultado negativo») y
   Pendiente de pagar a proveedores, con cuántos gastos son;
-- debajo, «Por revisar» y «Sin datos de factura», de todas las fechas, e IVA repercutido, IVA soportado e IVA a
-  pagar (o, si sale a favor, IVA a compensar), como estimación;
+- debajo, «Por revisar» y «Sin datos de factura», de todas las fechas; para quien ve el banco, «Cargos sin factura»
+  del periodo (EXPENSE-F29); e IVA repercutido, IVA soportado e IVA a pagar (o, si sale a favor, IVA a compensar),
+  como estimación;
 - los gastos por mes en barras, de los doce meses hasta el del periodo, que va resaltado;
 - los gastos por categoría y los proveedores con más gasto (los cinco primeros);
 - los últimos documentos por revisar y los próximos vencimientos.
@@ -199,6 +200,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F26 | Borrar un extracto | hecho |
 | EXPENSE-F27 | Leer un extracto en PDF o foto | hecho |
 | EXPENSE-F28 | Vincular un cargo con un gasto que ya está en Gastos | hecho |
+| EXPENSE-F29 | Ver en el Panel los cargos del banco sin factura | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: hecho
@@ -707,6 +709,22 @@ Si falla: sin gastos que vincular, «No hay gastos sin cargo»; si la lista no s
 va con otro cargo, «Esa factura ya va con otro cargo»; un cargo que ya no existe, «Este cargo ya no existe».
 Implicados: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 
+### EXPENSE-F29 Ver en el Panel los cargos del banco sin factura
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Panel
+Pasos:
+1. Abre el **Panel** de Gastos: junto a «Por revisar» y «Sin datos de factura» está «Cargos sin factura», con cuántos
+   cargos del periodo elegido no tienen factura y cuánto suman.
+2. Si algún cargo del periodo va con un gasto de otro importe (EXPENSE-F28), debajo sale «Diferencia en vinculados» con
+   la suma de esas diferencias, el cargo menos el total del gasto.
+3. Toca la cifra: se abre Extractos en los cargos sin factura de ese periodo (EXPENSE-F21).
+Entra: los cargos de los extractos subidos, por su fecha; los que no necesitan factura no cuentan.
+Sale: nada guardado. Si aún no se ha subido ningún extracto, la cifra no dice cero: dice «Subir un extracto» y lleva a
+Extractos. Quien no ve el banco no la tiene, y quien lo ve sin ver las cifras del negocio ve cuántos son, sin importes.
+Si falla: la cifra dice que no se pudo cargar, con «Reintentar».
+Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
+
 
 ## Servicios: lo que entra y lo que sale
 
@@ -729,6 +747,7 @@ Implicados: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 | Los cargos del banco, con búsqueda, filtros y páginas | ver el banco | F21 | `expense.charge.list` |
 | Los extractos subidos, con páginas | ver el banco | F21, F26 | `expense.statement.list` |
 | Los gastos que se pueden vincular con un cargo, los más parecidos primero | ver el banco | F28 | `expense.charge.candidates` |
+| Cuántos cargos de unas fechas no tienen factura, cuánto suman y la diferencia de los vinculados | ver el banco | F29 | `expense.charge.summary` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -895,7 +914,8 @@ cifras del negocio (Facturación).
   columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
   fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a
   `expense.expense.read`, `updated`, `confirmed` y `discarded`. El selector de «Vincular con un gasto» pregunta a
-  `expense.charge.candidates` (hasta 20, por proveedor o número) y vincula con `expense.charge.link`. Un extracto en PDF o foto se lee como un gasto
+  `expense.charge.candidates` (hasta 20, por proveedor o número) y vincula con `expense.charge.link`. La cifra del Panel
+  sale de `expense.charge.summary`, viva con los mismos avisos que la lista de cargos. Un extracto en PDF o foto se lee como un gasto
   (`statement_reader.py`, con la herramienta `record_bank_movements`, el mismo arriendo y los mismos tres envíos, y la
   tarea de las lecturas a medias, que recoge gastos y extractos); unos argumentos que no se leen son una respuesta
   cortada (`cut`) y no guardan nada. El fichero va a `expense/statements/<SHA-256>.<extensión>` y se borra tras el
