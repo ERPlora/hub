@@ -42,6 +42,17 @@ async function setup(id?: string, options: MountOptions & { quote?: QuoteOut; te
   return { ...m, text };
 }
 
+type Sent = { lines: { description: string }[]; blocks: unknown[] };
+
+/** Accepts the first proposal and saves the new quote: what «Save» sent to make it. */
+async function acceptAndSave(s: Awaited<ReturnType<typeof setup>>): Promise<Sent> {
+  await click(s.find('sheet-proposal-1-accept').element);
+  s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft' }] });
+  await click(s.find('quote-sheet-save').element);
+  await flush();
+  return s.sent().find((sent) => sent.path === CREATE)?.body as Sent;
+}
+
 describe('QuoteSheetPage and the assistant', () => {
   it('offers its tool, and what it proposes waits on the sheet out of the total until accepted, sending nothing', async () => {
     const s = await setup();
@@ -65,11 +76,7 @@ describe('QuoteSheetPage and the assistant', () => {
     proposeOnPage({ rows: [{ description: 'Paint', price: 45 }] });
     proposeOnPage({ rows: [{ description: 'Gloss', price: 10 }], blocks: [{ title: 'Terms', body: 'Half now' }] });
     await flush();
-    await click(s.find('sheet-proposal-1-accept').element);
-    s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft' }] });
-    await click(s.find('quote-sheet-save').element);
-    await flush();
-    const body = s.sent().find((sent) => sent.path === CREATE)?.body as { lines: { description: string }[]; blocks: unknown[] };
+    const body = await acceptAndSave(s);
     expect(body.lines.map((line) => line.description)).toEqual(['Work', 'Paint']);
     expect(body.blocks).toEqual([]);
   });
@@ -105,12 +112,8 @@ describe('QuoteSheetPage and the assistant', () => {
     await s.find('sheet-customer-name').setValue('Bodas Mar');
     proposeOnPage({ rows: [{ description: 'Paint', price: 45 }, { description: 'Gloss', price: 10 }] });
     await flush();
-    await click(s.find('sheet-proposal-1-accept').element);
-    s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft' }] });
-    await click(s.find('quote-sheet-save').element);
-    await flush();
+    const body = await acceptAndSave(s);
     expect(s.find('quote-sheet-failure').exists()).toBe(false);
-    const body = s.sent().find((sent) => sent.path === CREATE)?.body as { lines: { description: string }[] };
     expect(body.lines.map((line) => line.description)).toEqual(['Paint', 'Gloss']);
   });
 
