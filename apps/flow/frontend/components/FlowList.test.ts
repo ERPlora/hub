@@ -3,6 +3,7 @@
 // —, search, «Order», and «Showing» and «Starts with» behind the table's filters button; several chosen are
 // turned on or paused at once; each row is copied or deleted (asked first); a row opens the editor.
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -137,6 +138,25 @@ describe('FlowList', () => {
     ]);
     expect(s.find('flow-list-state').exists()).toBe(false);
     expect(s.find('flow-list-trigger').exists()).toBe(false);
+  });
+
+  it('hands its table the query of the list with its filters, its search and its order, never its page (BASE-F138)', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { state: 'active', trigger_kind: 'event' });
+    s.table().vm.$emit('update:search', 'sale');
+    await ionValue(s.find('flow-list-sort').element, 'name');
+    await flush();
+    expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { search: 'sale', sort: 'name', enabled: true, trigger_kind: 'event' } });
+  });
+
+  it('downloads when it last ran, and each automation running or paused in words', async () => {
+    const s = await setup();
+    const columns = (s.table().props() as { columns: { key: string; exportKey?: string; exportOptions?: unknown }[] }).columns;
+    expect(columns.find((c) => c.key === 'last_run')?.exportKey).toBe('last_run.started_at');
+    expect(columns.find((c) => c.key === 'enabled')?.exportOptions).toEqual([
+      { value: 'true', label: 'Active' },
+      { value: 'false', label: 'Paused' },
+    ]);
   });
 
   it('«Order» is a select of its own in the bar, named for assistive tech (FLOW-F02)', async () => {
