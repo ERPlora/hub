@@ -165,6 +165,8 @@
     },
     "notices": {
       "reading": "This expense is still being read",
+      "otherCurrency": "This document is in {currency}",
+      "inBusinessCurrency": "Write its amounts in {currency}: what your bank charged.",
       "manual": "You can fill in the expense by hand.",
       "quota": "No AI readings left this month",
       "unsupported": "This document type cannot be read",

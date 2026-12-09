@@ -14,14 +14,15 @@ def test_the_tool_takes_every_datum_of_the_form_and_any_may_be_empty():
     parameters = tool["parameters"]
     assert set(parameters["properties"]) == {
         "kind", "supplier_name", "supplier_tax_id", "number", "issue_date", "vat_breakdown", "withholding_rate",
-        "withholding_amount", "total", "category", "paid", "due_date",
+        "withholding_amount", "total", "currency", "category", "paid", "due_date",
     }  # fmt: skip
     assert parameters.get("required", []) == []
     assert "empty" in proposal.INSTRUCTIONS
+    assert "euros" not in proposal.INSTRUCTIONS
     assert "without its VAT" in parameters["properties"]["vat_breakdown"]["description"]
 
 
-def test_amounts_in_euros_become_cents_and_dates_days():
+def test_amounts_become_cents_and_dates_days():
     said = {
         "kind": "invoice",
         "supplier_name": " Iberdrola Clientes ",
@@ -92,6 +93,11 @@ def test_several_lines_and_a_line_whose_tax_is_above_the_total_stay_as_read():
     assert [line.base for line in proposal.parsed(json.dumps({"total": 99, "vat_breakdown": several})).vat_breakdown] == [10000, 5000]
     above = {"total": 10, "vat_breakdown": [{"base": 100, "rate": 21, "tax": 21}]}
     assert proposal.parsed(json.dumps(above)).vat_breakdown[0].base == 10000
+
+
+def test_the_currency_of_the_document_is_its_code():
+    assert proposal.parsed(json.dumps({"currency": " usd "})).currency == "USD"
+    assert proposal.parsed(json.dumps({"currency": "dollars"})).currency is None
 
 
 def test_arguments_that_are_not_an_object_propose_nothing():
