@@ -16,6 +16,7 @@ from apps.kitchen.models.fields import Destination, OrderType
 from apps.kitchen.models.settings import KitchenSettings
 from apps.kitchen.models.tickets import Ticket
 from apps.kitchen.queries.reads import STRUCK
+from apps.kitchen.queries.views import online_check
 from apps.inventory.models import Unit
 from apps.kitchen.services.writes import logger
 from base.business import paper_time
@@ -25,6 +26,8 @@ from base.queries.catalog_images import business_language
 URGENT = _("!! URGENT !!")
 VOIDED_DISH = _("VOIDED DISH · %(label)s")
 CANCELLED_TICKET = _("CANCELLED · %(label)s")
+#: The device's printer only knows a waiter's line: an online order's origin goes with its label.
+ONLINE_ORDER = _("%(label)s · Online order")
 
 #: What ``_print`` answers when Printing is off or absent: no paper, and nobody waits for it.
 UNAVAILABLE = object()
@@ -91,6 +94,8 @@ def _sheet(  # noqa: PLR0913
     duplicate=False,
 ) -> dict:
     label = ticket.label or str(OrderType(ticket.order_type).label)
+    if online_check(ticket.order_id):
+        label = str(ONLINE_ORDER) % {"label": label}
     rush = ticket.priority == "rush" if urgent is None else urgent
     heading = str(title) % {"label": label} if title else ""
     return {

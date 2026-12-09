@@ -102,7 +102,8 @@ class TicketOut(Schema):
         description="pending, preparing, ready, served or cancelled."
     )
     round_no: int = Field(description="The round of its check (1 the first).")
-    waiter: str = Field(description="Who sent it.")
+    waiter: str = Field(description="Who sent it; empty when nobody of the staff did (an online order's round).")
+    online: bool = Field(description="Its check is an online order's: the card and the paper say «Online order».")
     notes: str = Field(description="Notes of the whole ticket.")
     order_id: UUID | None = Field(
         description="The check of Sales it came from; none for one made by hand."
