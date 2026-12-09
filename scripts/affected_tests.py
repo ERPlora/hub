@@ -162,9 +162,14 @@ def testpaths(root: Path) -> tuple[str, ...]:
     return tuple(ini["pytest"]["testpaths"].split())
 
 
-def readers(root: Path, path: str) -> set[str]:
+def read_by(path: str) -> set[str]:
     """The tests that read path, when it is one of the files only some tests read (READ_BY), and none otherwise."""
-    tests = {test for pattern, names in READ_BY if pattern.fullmatch(path) for test in names}
+    return {test for pattern, names in READ_BY if pattern.fullmatch(path) for test in names}
+
+
+def readers(root: Path, path: str) -> set[str]:
+    """``read_by``; the whole suite when one of those tests does not exist."""
+    tests = read_by(path)
     missing = sorted(test for test in tests if not (root / test).is_file())
     if missing:
         raise WholeSuite("warning", f"{missing[0]}, which reads {path}, does not exist")

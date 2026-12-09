@@ -2,8 +2,11 @@
 commit, in a temporary worktree.
 
 1. Every guardrail test of the tests folder (``tests/test_guardrails*.py``), whichever file the change touches: they
-   read the repository as text, so no test is related to the change. They run without a network or a database, on four
-   workers when they are many: the ones that need a database are left out, and the CI runs them.
+   read the repository as text, so no test is related to the change. Beside them, the tests the CI chooses for the
+   change beyond the apps' folders (scripts/affected_tests.py, ``swept``): those that read a file it touches and, on a
+   change to an app or to anything the CI cannot narrow, those of the tests folder that walk every app. They run without
+   a network or a database, on four workers when they are many: the ones that need a database are left out
+   (scripts/no_database.py), and the CI runs them.
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
    left origin/main, or HEAD's parent on origin/main itself (the point the guardrails' exception lists compare with).
    - ESLint on its TypeScript, JavaScript and Vue files, the typecheck when it touches any, and the Vitest tests related
@@ -13,8 +16,8 @@ commit, in a temporary worktree.
      test imports, as the icons each app's apps.py names.
    - pytest on its test files and on each touched module's ``test_<module>.py``, on the Postgres of compose.yaml, in a
      test database of this checkout's own unless TEST_DB_NAME names one. A touched WORKBOOK runs its module's
-     ``test_workbook.py`` and the tests that read every WORKBOOK. The tests of a folder with a pyproject.toml of its
-     own (reports_runner/) run with ``uv run --locked`` in that folder, on its own environment.
+     ``test_workbook.py``. The tests of a folder with a pyproject.toml of its own (reports_runner/) run with
+     ``uv run --locked`` in that folder, on its own environment.
 
 Every check runs, and any red one fails the command. The whole suite is the CI's (.github/workflows/test.yml).
 
@@ -35,7 +38,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.affected_tests import server_only, testpaths
+from scripts.affected_tests import WholeSuite, app_graph, every_app_tests, narrowed, read_by, server_only, testpaths
 
 #: How a Vitest test lists the files of a folder, instead of importing them one by one.
 WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta\.glob[<(]|\bglob\(|fast-glob|tinyglobby|globby")
@@ -46,14 +49,10 @@ HELPERS = ("__tests__", "testing", "tests")
 #: costs more than a few guards take: six files take 8 s alone and 11 s on four workers, fifteen take 27 s and 19 s.
 MANY = 10
 WORKBOOK = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
-#: The tests that read every WORKBOOK of the repository, run when any of them changes.
-EVERY_WORKBOOK_TESTS = (
-    "base/tests/test_workbooks_scheduled_tasks.py",
-    "tests/test_help_workbooks.py",
-    "tests/test_qa_coverage.py",
-    "tests/test_workbook_only_useful.py",
-    "tests/test_workbook_translations.py",
-)
+#: The repository's tests folder: the tests that read the repository as a whole.
+TESTS = "tests"
+#: The pytest plugin that leaves out the tests that need a database.
+NO_DATABASE = "scripts.no_database"
 FRONTEND = (".ts", ".vue", ".js", ".mjs")
 UI = Path("packages/ui")
 #: What the frontend checks need: the file that shows it is there, and how a person gets it.
@@ -79,10 +78,15 @@ def comparison_point(since: str | None) -> str:
     return point if point != git("rev-parse", "HEAD").strip() else git("rev-parse", "HEAD^").strip()
 
 
+def changed(point: str) -> list[str]:
+    """The files that differ from the point, untracked and removed ones included."""
+    listed = git("diff", "--name-only", "-z", point) + git("ls-files", "--others", "--exclude-standard", "-z")
+    return sorted({path for path in listed.split("\0") if path})
+
+
 def touched(point: str) -> list[str]:
     """The files that differ from the point and still exist, untracked ones included."""
-    listed = git("diff", "--name-only", "-z", point) + git("ls-files", "--others", "--exclude-standard", "-z")
-    return sorted({path for path in listed.split("\0") if Path(path).is_file()})
+    return [path for path in changed(point) if Path(path).is_file()]
 
 
 def named_tests(path: Path) -> list[Path]:
@@ -95,12 +99,30 @@ def named_tests(path: Path) -> list[Path]:
 
 
 def tests_of(path: Path) -> list[Path]:
-    """The test file itself, or the module's own tests that exist (``named_tests``). A WORKBOOK also runs the tests that
-    read every WORKBOOK."""
+    """The test file itself, or the module's own tests that exist (``named_tests``)."""
     if path.name.startswith("test_") and path.suffix == ".py":
         return [path]
-    own = [test for test in named_tests(path) if test.is_file()]
-    return sorted([*own, *map(Path, EVERY_WORKBOOK_TESTS)] if WORKBOOK.fullmatch(path.name) else own)
+    return [test for test in named_tests(path) if test.is_file()]
+
+
+def walks_every_app(files: list[str]) -> bool:
+    """Whether the CI runs the tests that walk every app for these changes: on a change to an app, and with its whole
+    suite on one it cannot narrow (scripts/affected_tests.py)."""
+    root = Path.cwd()
+    try:
+        return bool(narrowed(root, files, app_graph(root))[0])
+    except (WholeSuite, OSError, ValueError):
+        return True
+
+
+def swept(files: list[str]) -> set[str]:
+    """The tests the CI chooses for these changes beyond the apps' folders that this command runs: those that read one
+    of the files (``read_by``), wherever they are, and, when the CI runs the tests that walk every app, those of the
+    tests folder. Base's, which walk every app through the assistant and the tenancy, take longer than the whole command
+    and stay with the CI; so do this command's own tests, each of which runs it again."""
+    read = {test for path in files for test in read_by(path) if Path(test).is_file()}
+    every = every_app_tests(Path.cwd(), (TESTS,)) if walks_every_app(files) else set()
+    return (read | every) - {test.as_posix() for test in named_tests(Path("scripts/checks.py"))}
 
 
 def submodules() -> dict[Path, str]:
@@ -243,14 +265,14 @@ def hub_tests_failed(tests: list[Path], lent: dict[str, str]) -> bool:
     return run([sys.executable, "-m", "pytest", "-q", "--tb=short", *map(str, tests)], TEST_DB_NAME=database, **lent)
 
 
-def guardrails_failed(lent: dict[str, str]) -> bool:
-    """Every guardrail test of the tests folder. The ones that need a database are left out: without one they stop on
-    an error instead of on what they check, and the CI runs them."""
-    guards = sorted(path.as_posix() for path in Path("tests").glob("test_guardrails*.py"))
-    if not guards:
+def repository_failed(chosen: set[str], lent: dict[str, str]) -> bool:
+    """Every guardrail test of the tests folder and the ``chosen`` ones. The ones that need a database are left out:
+    without one they stop on an error instead of on what they check, and the CI runs them."""
+    tests = sorted({*(path.as_posix() for path in Path(TESTS).glob("test_guardrails*.py")), *chosen})
+    if not tests:
         return False
-    workers = ["-n", "4"] if len(guards) > MANY else []
-    command = [sys.executable, "-m", "pytest", "-q", "--tb=short", *workers, *guards, "-m", "not django_db"]
+    workers = ["-n", "4"] if len(tests) > MANY else []
+    command = [sys.executable, "-m", "pytest", "-q", "--tb=short", *workers, *tests, "-p", NO_DATABASE]
     return run(command, **lent)
 
 
@@ -259,7 +281,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("mode", choices=["fast"])
     parser.add_argument("since", nargs="?", help=f"the commit to compare with (default: where HEAD left {BASE_REF})")
     args = parser.parse_args(argv)
-    files = touched(comparison_point(args.since))
+    point = comparison_point(args.since)
+    files = touched(point)
     frontend = [path for path in files if path.endswith(FRONTEND)]
     data = [path for path in files if frontend_data(path)]
     roots = testpaths(Path.cwd())
@@ -268,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
     # Before every check: a Python test may read packages/ui as much as a frontend one, and a Vitest one run uv.
     lender = os.environ.get(LENDER)
     lent = borrow(Path(lender)) if lender else {}
-    failed = guardrails_failed(lent)
+    failed = repository_failed(swept(changed(point)) - {test.as_posix() for test in tests}, lent)
     if reaching:
         failed = frontend_failed(frontend, data, lent) or failed
     if tests:
