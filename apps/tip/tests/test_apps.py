@@ -89,6 +89,7 @@ def test_its_operations_are_the_ones_of_this_layer():
         "tip.rule.get",
         "tip.rule.update",
         "tip.sale.refund",
+        "tip.sale.returned",
         "tip.sale.void",
         "tip.settings.get",
         "tip.settings.update",
@@ -102,7 +103,8 @@ def test_its_operations_are_the_ones_of_this_layer():
 
 
 def test_it_adds_its_step_to_the_charge_for_whoever_records_tips_where_the_settings_ask_for_a_tip():
-    # Sales mounts it between the amount and the tenders without knowing Tips (SALE-F39, TIP-F02).
+    # Sales mounts it between the amount and the tenders without knowing Tips (SALE-F39, TIP-F02), and its refund window
+    # says what of the sale's tips goes back with it refunded whole (SALE-F31, TIP-F06).
     assert config().checkout == [
         CheckoutStep(
             key="tip",
@@ -111,6 +113,7 @@ def test_it_adds_its_step_to_the_charge_for_whoever_records_tips_where_the_setti
             operation="tip.settings.get",
             asked_when=[SetupCheck(field="enabled", truthy=True)],
             refresh_on=["tip.settings.updated"],
+            returned="tip.sale.returned",
         )
     ]
 

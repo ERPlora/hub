@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import type { LineOption, TenderOption } from '../../operations/refunds';
 import {
   allocations,
+  alsoReturned,
   amountInput,
   attemptKey,
   lineShare,
@@ -247,5 +248,31 @@ describe('the session of a voucher (SALE-F32)', () => {
     const lines = [covered('a'), covered('b', { left: '0.000', returned: '1.000' }), { ...covered('c'), paid_by_voucher: false, line_total: 300 }];
     expect(sessionsPicked(lines, { a: 1000, c: 1000 })).toBe(1);
     expect(sessionsLeft(lines)).toBe(1);
+  });
+});
+
+describe('alsoReturned: what other apps keep with the sale goes back only when the refund leaves nothing', () => {
+  const tip = [{ app: 'tip', label: 'Tip', amount: 50 }];
+  const tenders = [tender('p1', { remaining: 100 }), tender('p2', { remaining: 50 })];
+  const sale = (lines: LineOption[] = [line('a')]) => ({ tenders, lines, also_returned: tip });
+  const voucherLine = line('v', { paid_by_voucher: true, voucher_name: 'Bono' });
+
+  it('all the money left, and every voucher session, takes it back too', () => {
+    expect(alsoReturned(sale(), { p1: 100, p2: 50 }, {})).toEqual(tip);
+    expect(alsoReturned(sale([voucherLine]), { p1: 100, p2: 50 }, { v: 1000 })).toEqual(tip);
+  });
+
+  it('less money than is left leaves it', () => {
+    expect(alsoReturned(sale(), { p1: 100, p2: 49 }, {})).toEqual([]);
+  });
+
+  it('a voucher session left unmarked leaves it', () => {
+    expect(alsoReturned(sale([voucherLine]), { p1: 100, p2: 50 }, {})).toEqual([]);
+  });
+
+  it('what is not an amount never makes it whole, not even on a tender with nothing left', () => {
+    expect(alsoReturned(sale(), { p1: Number.NaN, p2: 50 }, {})).toEqual([]);
+    const spent = { tenders: [tender('p1', { remaining: 0 }), tender('p2', { remaining: 50 })], lines: [line('a')], also_returned: tip };
+    expect(alsoReturned(spent, { p1: Number.NaN, p2: 50 }, {})).toEqual([]);
   });
 });

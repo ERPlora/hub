@@ -21,6 +21,7 @@ const REFUND_OPTIONS = {
   refundable_total: 100,
   tenders: [{ payment_id: 'p1', position: 1, method_id: 'm1', method_name: 'Cash', method_type: 'cash', charged: 100, refunded: 0, remaining: 100, refundable: true, reason: '' }],
   lines: [],
+  also_returned: [],
 };
 
 async function setup(open = true, locale: 'en' | 'es' = 'en') {

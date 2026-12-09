@@ -44,8 +44,9 @@ ROUTES = {
     ("GET", "/tip/payouts/due", "tip.payout.due"),
     ("POST", "/tip/payouts", "tip.payout.add"),
 }
-#: The platform's own reactions to Sales' events: no route.
-REACTIONS = {"tip.sale.void", "tip.sale.refund"}
+#: Run by the platform only, with no route: its reactions to Sales' events and what goes back with a sale refunded whole,
+#: which Sales reads for its refund window.
+REACTIONS = {"tip.sale.void", "tip.sale.refund", "tip.sale.returned"}
 
 
 @pytest.fixture

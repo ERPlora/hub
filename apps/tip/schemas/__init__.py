@@ -311,3 +311,15 @@ class SaleRefundedIn(Payload):
 
 class ReactionOut(Schema):
     changed: int = Field(description="How many tips the reaction voided.")
+
+
+# What goes back with a sale refunded whole, which Sales asks through the step of the charge
+
+
+class SaleReturnedIn(Closed):
+    sale_id: UUID = Field(description="The sale.")
+
+
+class SaleReturnedOut(Schema):
+    amount: Cents = Field(description="The sale's active tips: what goes back to the customer with it when it is refunded whole.")
+    label: str = Field(description="What it is, as the refund window names it.")

@@ -1269,7 +1269,10 @@ Pasos:
    2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
-   está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV.
+   está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV. Si la devolución deja la
+   venta devuelta del todo y la venta tiene propina, la propina vuelve con ella: «Se devuelve» y el botón
+   la suman y debajo sale «1,50 € de la venta + 0,50 € de propina», con el botón «Devolver 2,00 €», lo mismo que
+   sale de la caja. Una devolución de solo una parte no la toca y no la nombra.
 5. Escribe el «Motivo» y pulsa «Devolver 12,00 €». Si tu rol devuelve «Con aprobación», sale encima
    «Hace falta una aprobación» con «Se aprueba: Devolver una venta»: un responsable la aprueba con su PIN
    (o su placa) en ese mismo dispositivo. Quien tiene el permiso no ve esta pregunta, y a quien su rol le dice «No»
@@ -1277,7 +1280,8 @@ Pasos:
 6. Sale «Devolución registrada.»; si ya no queda nada por devolver, la venta pasa a Devuelta; si
    queda, la fila dice «Por devolver 6,00 €».
 Entra: lo cobrado y lo ya devuelto por cada forma de pago; las líneas de la venta y las que ya
-volvieron. Lo cobrado con «Pago online» puede volver por «Pago online»; lo cobrado con otro medio, no.
+volvieron. Lo cobrado con «Pago online» puede volver por «Pago online»; lo cobrado con otro medio, no. Lo que otra
+app guarda con la venta y vuelve con ella devuelta entera (la propina de Propinas), que dice esa app.
 Sale: el documento de devolución con una fila por forma de pago, las líneas que vuelven con sus
 unidades, su motivo y quién la hizo (avisa: venta devuelta, con las líneas devueltas y si queda
 devuelta del todo) y, con Facturación, su rectificativa en la misma devolución (R5 de un tique, R1 de
@@ -1293,7 +1297,8 @@ encargado.». La devolución aprobada es la misma, una sola vez, con su rectific
 bono que vuelven; quién la aprobó, o que la hizo por su cuenta quien puede, queda en **Empleados › Aprobaciones**.
 Si el rol pasa a «No» con la ventana abierta, la devolución se rechaza y no se devuelve nada, aunque un
 responsable ya la hubiera aprobado.
-Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
+Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10, TIP-F06,
+CASH_REGISTER-F15
 Clientes resta lo devuelto del gasto de la ficha al oír «venta devuelta» (CUSTOMER-F22) e Inventario
 repone las unidades que vuelven (INVENTORY-F24), una vez por devolución.
 

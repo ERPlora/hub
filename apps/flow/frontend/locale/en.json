@@ -2696,6 +2696,7 @@
       "reference": "Reference",
       "refund": "Refund",
       "refund_id": "Refund",
+      "also_returned": "Also goes back",
       "refundable_total": "Refundable total",
       "refunded_at": "Refunded at",
       "refunded_by": "Refunded by",
