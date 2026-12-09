@@ -71,7 +71,7 @@ describe('SettingsCard', () => {
     const s = await setup();
     await s.result(OP, FACTORY);
     await ionToggle(s.field('allow_negative_balance'), true);
-    s.answer(403, { error: { code: 'permission_denied', message: 'Permission “cash_register.manage_settings” is required.' } });
+    s.answer(403, { error: { code: 'permission_denied', message: "You don't have permission to “Change the settings and drawers”." } });
     await click(s.inDoc('cash-register-settings-save'));
     expect(s.find('cash-register-settings-save-error').text()).toContain('Could not save the settings.');
   });

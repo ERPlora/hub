@@ -10,13 +10,13 @@ from uuid import UUID
 
 from apps.kitchen.models.tickets import ItemStatus, Ticket, TicketItem
 from apps.kitchen.queries.reads import IN_FLIGHT, STRUCK, TO_DO
-from apps.sale.models.orders import OrderLine
+from apps.sale.models.orders import Order, OrderLine
 from base.queries.people import without_address
 
 
 @dataclass
 class LineFacts:
-    """What Sales says today of the line of a dish: voided, and its check's status and title."""
+    """What Sales says today of the line of a dish: voided, and its check's status, title and source."""
 
     removed_at: dt.datetime | None
     void_reason: str
@@ -24,6 +24,7 @@ class LineFacts:
     order_status: str
     order_closed_at: dt.datetime | None
     order_label: str
+    order_source: str = ""
 
 
 @dataclass
@@ -99,6 +100,11 @@ class TicketView:
         return self.number[-4:]
 
     @property
+    def online(self) -> bool:
+        """Its check is an online order's (ONLINE_ORDER-F08), as Sales says of its dishes' lines."""
+        return any(item.facts and item.facts.order_source == Order.Source.ONLINE for item in self.items)
+
+    @property
     def live_items(self) -> list[ItemView]:
         return [item for item in self.items if not item.struck]
 
@@ -135,6 +141,7 @@ def line_facts(line_ids: Iterable[UUID]) -> dict[UUID, LineFacts]:
         "order__status",
         "order__closed_at",
         "order__label",
+        "order__source",
     )
     return {
         row["id"]: LineFacts(
@@ -144,9 +151,15 @@ def line_facts(line_ids: Iterable[UUID]) -> dict[UUID, LineFacts]:
             order_status=row["order__status"],
             order_closed_at=row["order__closed_at"],
             order_label=row["order__label"],
+            order_source=row["order__source"],
         )
         for row in rows
     }
+
+
+def online_check(order_id: UUID | None) -> bool:
+    """Whether the check ``order_id`` is an online order's (ONLINE_ORDER-F08)."""
+    return order_id is not None and Order.objects.filter(pk=order_id, source=Order.Source.ONLINE).exists()
 
 
 def check_title(ticket: Ticket, dishes: list[ItemView]) -> str:

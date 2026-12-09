@@ -156,11 +156,12 @@ def test_pay_needs_the_pay_permission():
         {"commission_rate": Decimal("5")},
         {"notes": "x"},
     ):
-        with pytest.raises(PermissionDenied):
+        with pytest.raises(PermissionDenied) as refused:
             get("staff.member.create")(
                 ctx_for(permissions=clerk),
                 MemberIn(first_name="A", last_name="B", **fields),
             )
+        assert refused.value.permission == "staff.view_compensation"
     assert get("staff.member.create")(
         ctx_for(permissions=clerk), MemberIn(first_name="A", last_name="B")
     ).id

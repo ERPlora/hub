@@ -264,7 +264,7 @@ describe('turning one on (F14, F15)', () => {
 
   it('without the permission it says only an owner or an admin may', async () => {
     mocks.confirm.mockResolvedValue(true);
-    const denied = api({ [`/api/flow/recipes/enable ${BOOKING}`]: [{ status: 403, body: { error: { code: 'permission_denied', message: 'Permission “flow.manage” is required.' } } }] });
+    const denied = api({ [`/api/flow/recipes/enable ${BOOKING}`]: [{ status: 403, body: { error: { code: 'permission_denied', message: "You don't have permission to “Create, change, turn on, run and delete automations, and answer what they ask whoever runs the business”." } } }] });
     const page = await mount({ recipes: shelf(), api: denied });
     await click(page.find('whatsapp-inbox-autoreply-appointments-on').element);
     expect(page.find('whatsapp-inbox-autoreply-appointments-error').text()).toBe('Only an owner or an admin can turn it on.');
