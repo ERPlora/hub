@@ -6,11 +6,20 @@ export const NUMBER_FORMATS: readonly string[] = ['', '{prefix}-{year}-{seq:04d}
 
 const SEQUENCE = /\{seq(?::0([1-9])d)?\}/g;
 
+/** What fills the placeholders of a format besides the sequence. */
+interface Numbering {
+  prefix: string;
+  /** Only a format typed by hand writes the code of its series. */
+  code?: string;
+  year: number;
+}
+
 /** The first number `format` gives (empty = the default), written as the server writes it: the width is a minimum. */
-export function firstNumber(format: string, prefix: string, year: number): string {
+export function firstNumber(format: string, { prefix, code = '', year }: Numbering): string {
   return (format || DEFAULT_NUMBER_FORMAT)
     .replace(SEQUENCE, (_, width?: string) => '1'.padStart(Number(width ?? 1), '0'))
     .replaceAll('{year}', String(year))
+    .replaceAll('{code}', code)
     .replaceAll('{prefix}', prefix);
 }
 
