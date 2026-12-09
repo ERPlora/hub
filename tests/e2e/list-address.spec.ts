@@ -4,7 +4,7 @@
 // (base/frontend/list-address.test.ts); this is the one the browser walks.
 import { expect, type Page, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture } from './captures';
 import { cleanInventory, createProduct, productRowById, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -54,7 +54,7 @@ test('a searched and filtered list comes back as it was after a reload and from 
 
     await page.reload();
     await expectAsLeft(page, run, dear.id, cheap.id);
-    await page.screenshot({ path: shot(`LIST-ADDRESS-reloaded-${size.label}`) });
+    await capture(page, `LIST-ADDRESS-reloaded-${size.label}`);
 
     const shared = await context.newPage();
     await shared.setViewportSize({ width: size.width, height: size.height });
