@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
-import { draftOf, expectedTotal, inputOf, totalMismatch } from './expenseDraft';
+import { draftOf, expectedTotal, inputOf, totalMismatch, unplacedErrors, withVat } from './expenseDraft';
 
 const MONEY = { currency: 'EUR', decimals: 2 };
 
@@ -40,5 +40,60 @@ describe('expense drafts', () => {
   it('does not invent a sum warning for a receipt without VAT lines', () => {
     const draft = draftOf(expenseDetail({ kind: 'receipt', vat_breakdown: [] }), 'en', MONEY);
     expect(totalMismatch(draft)).toBe(false);
+  });
+
+  it('sends the VAT of a line left empty worked out from its base and rate, also at 0 %', () => {
+    const draft = draftOf(expenseDetail({ vat_breakdown: [] }), 'es', MONEY);
+    draft.vat_breakdown = [{ base: '9,67', rate: '0', tax: '' }, { base: '9,67', rate: '21', tax: ' ' }, { base: '10', rate: '5.5', tax: '0,50' }];
+    draft.total = '31,87';
+    expect(inputOf(draft, MONEY).vat_breakdown).toEqual([
+      { base: 967, rate: '0', tax: 0 }, { base: 967, rate: '21', tax: 203 }, { base: 1000, rate: '5.5', tax: 50 },
+    ]);
+    expect(expectedTotal(draft, MONEY)).toBe(3187);
+    expect(totalMismatch(draft, MONEY)).toBe(false);
+  });
+
+  it('leaves the VAT of a line empty when its base or rate cannot be read, for the server to point at it', () => {
+    const draft = draftOf(expenseDetail({ vat_breakdown: [] }), 'en', MONEY);
+    draft.vat_breakdown = [{ base: '', rate: '21', tax: '' }, { base: '10', rate: '', tax: '' }];
+    expect(inputOf(draft, MONEY).vat_breakdown).toEqual([{ base: null, rate: '21', tax: null }, { base: 1000, rate: '', tax: null }]);
+  });
+});
+
+describe('a VAT line being typed', () => {
+  const ES = { locale: 'es', money: MONEY };
+  const line = { base: '', rate: '21', tax: '' };
+
+  it('works its VAT out as its base and rate change', () => {
+    const based = withVat(line, { base: '9,67' }, ES);
+    expect(based).toEqual({ base: '9,67', rate: '21', tax: '2,03' });
+    expect(withVat(based, { rate: '0' }, ES)).toEqual({ base: '9,67', rate: '0', tax: '0,00' });
+    expect(withVat(based, { base: '9,' }, ES).tax).not.toBe('2,03');
+  });
+
+  it('keeps a VAT typed by hand when its base or rate change after', () => {
+    const typed = withVat(withVat(line, { base: '9,67' }, ES), { tax: '2,00' }, ES);
+    expect(typed.tax).toBe('2,00');
+    expect(withVat(typed, { base: '20' }, ES)).toEqual({ base: '20', rate: '21', tax: '2,00' });
+    expect(withVat(typed, { rate: '10' }, ES).tax).toBe('2,00');
+  });
+});
+
+describe('the refusals of a draft', () => {
+  const draft = draftOf(expenseDetail(), 'en', MONEY);
+
+  it('leaves to the form every refusal it shows beside a field', () => {
+    const shown = {
+      kind: 'k', supplier_name: 'a', supplier_tax_id: 'b', number: 'c', issue_date: 'd', category: 'e', vat_breakdown: 'f',
+      'vat_breakdown.0.base': 'g', 'vat_breakdown.0.rate': 'h', 'vat_breakdown.0.tax': 'i', withholding_rate: 'j',
+      withholding_amount: 'l', total: 'm', paid: 'n', due_date: 'o',
+    };
+    expect(unplacedErrors(shown, draft)).toEqual([]);
+  });
+
+  it('gives back the refusals no field of the form can show', () => {
+    const refused = { supplier_name: 'Fill this in', 'vat_breakdown.3.tax': 'Enter a whole number.', __all__: 'Something else' };
+    expect(unplacedErrors(refused, draft)).toEqual(['Enter a whole number.', 'Something else']);
+    expect(unplacedErrors({ due_date: 'Invalid date' }, { ...draft, paid: true })).toEqual(['Invalid date']);
   });
 });

@@ -1,7 +1,8 @@
-// flow: EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27, EXPENSE-F28
+// flow: EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27, EXPENSE-F28,
+// EXPENSE-F29
 // The bank of Expenses: a month's statement in CSV, made up here, with two charges that match expenses already uploaded,
 // one whose invoice is uploaded with another amount and is linked by hand, a bank fee, a payroll and a charge whose
-// invoice is missing; imported, matched, linked, justified and deleted, at four sizes
+// invoice is missing; imported, matched, linked, counted on the Dashboard, justified and deleted, at four sizes
 // and in both themes; and a statement in PDF, which waits «Reading» (the stack relays no reading) and then says how it
 // was read. The expenses and the statements are its own and are wiped after it.
 import { expect, type Page, test, type ViewportSize } from '@playwright/test';
@@ -162,6 +163,29 @@ test('EXPENSE-F28: a charge whose invoice is in Expenses with another amount is 
     await filterBy(page, TABLE, 'status', 'Con factura');
     await expect(table.getByTestId('bank-charge-difference')).toHaveText('Diferencia: -0,53 €');
     await snapAtSizes(page, 'expense-bank-link-matched');
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F29: the Dashboard says how many charges of the month have no invoice, and the difference of the linked one', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[1], '/expense/dashboard?period=2026-10');
+  context.setDefaultTimeout(30_000);
+  try {
+    const card = shown(page).getByTestId('expense-stat-bank');
+    await expect(card).toHaveAttribute('data-state', 'ready');
+    await expect(card).toContainText('Cargos sin factura');
+    await expect(card).toContainText('3');
+    await expect(card).toContainText('1.269,50 € en total');
+    await expect(card).toContainText('Diferencia en vinculados: -0,53 €');
+    await snapAtSizes(page, 'expense-panel-bank');
+    await page.setViewportSize(SIZES[1]);
+    await card.click();
+    await expect(page).toHaveURL(/\/expense\/bank\?status=missing&date_from=2026-10-01&date_to=2026-10-31/);
+    const table = shown(page).getByTestId('expense-bank-charges');
+    await expect(table.getByText('NOMINA OCTUBRE')).toBeVisible();
+    await expect(table.getByText('COMPRA CLOUD HOSTING')).toHaveCount(0);
   } finally {
     await context.close();
   }

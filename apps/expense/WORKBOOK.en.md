@@ -67,14 +67,15 @@ other apps: Dashboard, Expenses, Suppliers, Statements and Settings (this one, o
 settings); the review of an expense opens from the list. The Dashboard is the app's report, with the balance in it.
 
 ### Dashboard
-<!-- from WORKBOOK.md sha256:062d5dfa3e42 -->
+<!-- from WORKBOOK.md sha256:e3d776974aa8 -->
 The app's report, with a single period for the whole page: Month, Quarter, Half-year or Year, with arrows to the
 previous and the next period, also of past years; it opens on the current month and everything counts by the
 issue date. From top to bottom:
 - the period's figures: Income, Expenses, Result (with "Positive result" or "Negative result") and Pending
   payment to suppliers, with how many expenses they are;
-- below, "To review" and "No invoice data", of all dates, and Output VAT, Input VAT and VAT to pay (or, if it
-  comes out in your favour, VAT to offset), as an estimate;
+- below, "To review" and "No invoice data", of all dates; for whoever sees the bank, "Charges without invoice" of the
+  period (EXPENSE-F29); and Output VAT, Input VAT and VAT to pay (or, if it comes out in your favour, VAT to
+  offset), as an estimate;
 - the expenses by month in bars, for the twelve months up to the period's, which is highlighted;
 - the expenses by category and the suppliers you spent most on (the first five);
 - the latest documents to review and the next due dates.
@@ -173,7 +174,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:30c54e09be1b -->
+<!-- from WORKBOOK.md sha256:b5a5a71ab14f -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -205,6 +206,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F26 | Delete a statement | done |
 | EXPENSE-F27 | Read a statement in PDF or a photo | done |
 | EXPENSE-F28 | Link a charge with an expense already in Expenses | done |
+| EXPENSE-F29 | See on the Dashboard the bank charges without invoice | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
 <!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
@@ -249,7 +251,7 @@ already taken can be picked.
 Involved: EXPENSE-F01, EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F03 Read the document and propose its data
-<!-- from WORKBOOK.md sha256:da1dc1e44493 -->
+<!-- from WORKBOOK.md sha256:b7102ee06444 -->
 Status: done
 Actor: the system
 Screen: none (the result is seen in Expenses and in the review)
@@ -267,7 +269,10 @@ Steps:
 In: the document kept in EXPENSE-F01; one assistant message of the plan.
 Out: the expense "To review" with the data proposed; Expenses announces it (`expense.expense.read`). A
 datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside
-0 to 100, a category not on the list), stays empty to be filled in. If it read no datum at all (the
+0 to 100, a category not on the list), stays empty to be filled in. An invoice in which the reading
+finds no VAT but does find the total (one from a supplier outside Spain, an exempt fee) comes with one
+row at 0 % whose base is the total (plus the withholding, if it carries one), instead of leaving "VAT
+rates" without rows; a receipt with no VAT read stays without rows. If it read no datum at all (the
 document is neither an invoice nor a receipt), the review says "We could not find invoice data in this
 document." and "You can fill it in by hand." (EXPENSE-F06), and in the list it carries the mark "No invoice
 data", by which it is filtered (EXPENSE-F10).
@@ -281,7 +286,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:6340d889a13d -->
+<!-- from WORKBOOK.md sha256:18f2180b2b6e -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -289,7 +294,8 @@ Steps:
 1. In **Expenses**, tap an expense "To review": it opens with the document beside the form. After
    uploading a single document it opens by itself (EXPENSE-F01), and the form fills in as soon as the
    reading ends.
-2. Check what was proposed against the document and correct what is needed.
+2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
+   worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand.
 3. Tap "Confirm". The expense gets its register number, the next of the year, and counts in the
    balance from that moment.
 4. If the supplier had no card (by its tax ID; a receipt without tax ID, by its name), it is created.
@@ -297,10 +303,12 @@ In: the expense "To review".
 Out: the confirmed expense, with its year and its register number; Expenses announces it
 (`expense.expense.confirmed` and, with a new supplier, `expense.supplier.created`). Confirming again an
 expense already confirmed changes nothing.
-If it fails: a missing datum shows under its field and nothing is confirmed. The supplier, the date
-and the total (or the VAT rows) are always needed; for an invoice, also the supplier's tax ID, the
-number and at least one VAT row. If it may be a duplicate, the warning of EXPENSE-F05 shows. An
-expense still being read: "This expense is still being read".
+If it fails: a datum that is missing or does not hold shows under its field, also the base, the rate or
+the VAT of a row, and nothing is confirmed; what has no field in the form shows in a notice. The
+supplier, the date and the total (or the VAT rows) are always needed; for an invoice, also the
+supplier's tax ID, the number and at least one VAT row: with none, under "VAT rates" it says "Add at
+least one VAT line. If the invoice has no VAT, use 0%.". If it may be a duplicate, the warning of
+EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
@@ -745,12 +753,30 @@ expense that already goes with another charge, "That invoice already goes with a
 longer exists, "This charge no longer exists".
 Involved: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 
+### EXPENSE-F29 See on the Dashboard the bank charges without invoice
+<!-- from WORKBOOK.md sha256:d7057e5a9ceb -->
+Status: done
+Actor: owner, administrator
+Screen: Dashboard
+Steps:
+1. Open the Expenses **Dashboard**: next to "To review" and "No invoice data" is "Charges without invoice", with how
+   many charges of the period chosen have no invoice and what they add up to.
+2. If a charge of the period goes with an expense of another amount (EXPENSE-F28), "Difference in linked" shows under
+   it with the sum of those differences, the charge less the expense's total.
+3. Tap the figure: Statements opens on the charges without invoice of that period (EXPENSE-F21).
+In: the charges of the statements uploaded, by their date; those that need no invoice do not count.
+Out: nothing saved. If no statement has been uploaded yet, the figure does not say zero: it says "Upload a
+statement" and leads to Statements. Whoever does not see the bank does not have it, and whoever sees it without the
+business figures sees how many there are, without amounts.
+If it fails: the figure says it could not be loaded, with "Retry".
+Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
+
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:e60afa07e745 -->
+<!-- from WORKBOOK.md sha256:3958a225f9db -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -769,6 +795,7 @@ Involved: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 | The bank charges, with search, filters and pages | see the bank | F21 | `expense.charge.list` |
 | The statements uploaded, with pages | see the bank | F21, F26 | `expense.statement.list` |
 | The expenses a charge can be linked with, the closest first | see the bank | F28 | `expense.charge.candidates` |
+| How many charges of some dates have no invoice, what they add up to and the difference of the linked ones | see the bank | F29 | `expense.charge.summary` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:0035cb7d53de -->

@@ -28,6 +28,7 @@ from apps.expense.schemas.bank import (
     CandidatesIn,
     ChargeLinkIn,
     ChargeListIn,
+    ChargeSummaryIn,
     ChargeRefIn,
     ChargeUploadIn,
     StatementImportIn,
@@ -179,6 +180,11 @@ async def charge_unmatch(request, data: ChargeRefIn):
 @bind(router, "expense.charge.candidates", "/expense/bank/charges/candidates")
 async def charge_candidates(request, params: Query[CandidatesIn]):
     return await run_operation(request, queries.bank.candidates, params)
+
+
+@bind(router, "expense.charge.summary", "/expense/bank/charges/summary")
+async def charge_summary(request, params: Query[ChargeSummaryIn]):
+    return await run_operation(request, queries.bank.charge_summary, params)
 
 
 @bind(router, "expense.charge.link", "/expense/bank/charges/link")

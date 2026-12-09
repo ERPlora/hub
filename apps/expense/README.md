@@ -14,7 +14,7 @@ balance de ingresos y gastos.
 |---|---|
 | `LiveAppConfig` | `kind = "app"`, icono `ion:file-tray-outline`, categoría `sales`, gratuita (`premium = False`), en la tienda (`listed = True`) |
 | Necesita | `invoice` |
-| Operaciones | 15 consultas (`queries/`) y 25 acciones (`services/`), todas con `ai=`; 28 rutas en `/api/expense/…` (sin ruta: `expense.reading.start`, `record`, `resume_due` y `next_resume`, `expense.charge.match`, `expense.statement.read_start` y `expense.statement.record`, los envíos a la gestoría `expense.period_email.*`, que son del sistema, y `expense.expense.count_due`, que lee la campana) |
+| Operaciones | 16 consultas (`queries/`) y 25 acciones (`services/`), todas con `ai=`; 29 rutas en `/api/expense/…` (sin ruta: `expense.reading.start`, `record`, `resume_due` y `next_resume`, `expense.charge.match`, `expense.statement.read_start` y `expense.statement.record`, los envíos a la gestoría `expense.period_email.*`, que son del sistema, y `expense.expense.count_due`, que lee la campana) |
 | Tareas programadas | `resume_readings`, cada minuto solo mientras hay una lectura a medias, de un gasto o de un extracto; `send_period_emails`, cada 5 minutos solo cuando toca mandar a la gestoría el listado de un periodo o recoger un envío a medias |
 | Campana | `payments_due`, los gastos por pagar que vencen en el plazo del aviso o ya vencieron |
 | Carpeta en Archivos | `files_folder`, de solo lectura, con `expense.folder.list` |
