@@ -81,6 +81,12 @@ describe('FailedEvents', () => {
     expect(m.prop('listQuery'), '«Download» and «Analyze» read them all, never the page').toEqual({ operation: OP, params: {} });
   });
 
+  it('the table carries the heading of the list, «Failed events», once, and «Download» names the file after it, not after System', async () => {
+    const m = await open();
+    expect(m.prop('title')).toBe('Failed events');
+    expect(m.wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Failed events']);
+  });
+
   it('on a phone the rows grow at the end of the scroll, never past the 100 the server gives at once', async () => {
     const m = await open();
     await m.result(m.call, OP, { items: [failed('d1')], total: 300 });

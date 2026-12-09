@@ -128,10 +128,11 @@ async function confirmDiscard(): Promise<void> {
 
 <template>
   <section class="failed-events">
-    <header class="failed-events-head">
-      <h2>{{ t('base.system.failed.heading') }}</h2>
+    <header
+      v-if="items.length"
+      class="failed-events-head"
+    >
       <ion-button
-        v-if="items.length"
         size="small"
         fill="outline"
         data-testid="failed-events-retry-all"
@@ -143,6 +144,7 @@ async function confirmDiscard(): Promise<void> {
     </header>
     <DataTable
       testid="failed-events"
+      :title="t('base.system.failed.heading')"
       server-side
       :list-query="{ operation: 'base.failed_event.list', params: {} }"
       :rows="items"
@@ -240,16 +242,7 @@ async function confirmDiscard(): Promise<void> {
 
 .failed-events-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.failed-events-head h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  justify-content: flex-end;
 }
 
 .failed-event-event {
