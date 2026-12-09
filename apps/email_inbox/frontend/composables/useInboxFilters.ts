@@ -100,11 +100,17 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
     return remember(page.rows.map((row) => ({ value: row.id, label: row.name })));
   }
 
+  /** What was picked in the lookup `key`, by its name: what its chip and the heading of a downloaded PDF say. */
+  function picked(key: string): { selected?: DataTableFilterOption } {
+    const value = filters.value[key];
+    return value && named[value] ? { selected: { value, label: named[value] } } : {};
+  }
+
   const fields = computed<DataTableFilterField[]>(() => [
     { key: 'status', type: 'select', label: t(LABELS.status), options: STATUSES.map((value) => ({ value, label: t(`email_inbox.status.${value}`) })) },
-    { key: 'assigned', type: 'lookup', label: t(LABELS.assigned), load: assignees },
+    { key: 'assigned', type: 'lookup', label: t(LABELS.assigned), load: assignees, ...picked('assigned') },
     { key: 'unread', type: 'boolean', label: t(LABELS.unread) },
-    { key: 'customer_id', type: 'lookup', label: t(LABELS.customer_id), load: customers },
+    { key: 'customer_id', type: 'lookup', label: t(LABELS.customer_id), load: customers, ...picked('customer_id') },
     { key: 'awaiting_reply', type: 'boolean', label: t(LABELS.awaiting_reply) },
     { key: 'received_since', type: 'date', label: t(LABELS.received_since) },
   ]);
