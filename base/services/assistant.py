@@ -342,7 +342,8 @@ def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, sh
     the Hub's beside the open page's says (``assistant.page_tools``), with the switch for the apps not on it names; and
     what the model hears of what was asked that the person cannot do here: those apps (``assistant.apps_not_on``), none
     of them right after an app went on or off (``switched``: what is on was just decided), and the actions their role
-    does not let them do (``assistant.not_theirs``). Nothing when the round offers none of the Hub's."""
+    does not let them do (``assistant.not_theirs``), beside the page's tools only those the model searched for. Nothing
+    when the round offers none of the Hub's."""
     if share == assistant.page_tools.NONE:
         return [], []
     words = _assistant_asked(still_open)
@@ -350,9 +351,11 @@ def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, sh
     searched = shared.searched(still_open, get_operation(assistant.relevance.FIND_TOOLS))
     off = [] if switched else assistant.apps_not_on.named(ctx, words, searched)
     offered = assistant.relevance.relevant(tools, words, ctx.language, searched=searched)
-    if share == assistant.page_tools.BESIDE:
+    beside = share == assistant.page_tools.BESIDE
+    if beside:
         offered = assistant.page_tools.beside(offered, tools, searched, ctx.language)
-    refused = assistant.not_theirs.named(ctx, tools, words, searched)
+    # Beside the page's tools, what the person asks is for that screen: only what the model searched for names actions.
+    refused = assistant.not_theirs.named(ctx, tools, [] if beside else words, searched)
     said = [assistant.apps_not_on.said(ctx, off), assistant.not_theirs.said(ctx, refused)]
     return assistant.apps_not_on.with_switch(offered, tools, off), [block for block in said if block]
 

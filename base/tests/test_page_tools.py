@@ -91,6 +91,15 @@ def test_a_write_the_persons_words_name_is_not_offered_beside_them():
     assert ("demo__item__create" in alone, "demo__item__create" in beside) == (True, False)
 
 
+def test_beside_them_the_actions_a_role_does_not_allow_are_only_the_ones_the_model_searched_for():
+    header = assistant.not_theirs.HEADER
+    alone = run("base.assistant.turn", EMPLOYEE, messages=[ASK])["instructions"]
+    beside = run("base.assistant.turn", EMPLOYEE, messages=[ASK], page_tools=[PROPOSE])["instructions"]
+    messages = [ASK, *searched("create an item")]
+    after_search = run("base.assistant.turn", EMPLOYEE, messages=messages, page_tools=[PROPOSE])["instructions"]
+    assert (header in alone, header in beside, header in after_search) == (True, False, True)
+
+
 def test_a_write_the_model_searched_for_is_offered_beside_them():
     # Asked expressly to do it elsewhere, the model looks for the tool that does it, and the next round offers it.
     messages = [ASK, *searched("create an item")]
