@@ -20,6 +20,7 @@ from hub_python_sources import hub_python_sources
 TAKEN = re.compile(r"_(taken|exists)$")
 #: Where a taken value is no field a person changes, by ``<file>#<code>``: what the Hub chose itself.
 NOT_A_FIELD = {
+    "apps/expense/services/charges.py#expense.invoice_taken": "the uploaded invoice is paired with another bank charge",
     "apps/invoice/services/numbering.py#invoice.number_taken": "the number is the series' next one",
     "apps/invoice/services/platform_invoices.py#invoice.number_taken": "the number comes from the platform's invoice",
     "apps/invoice/services/quote_numbering.py#invoice.quote_number_taken": "the number is the series' next one",
