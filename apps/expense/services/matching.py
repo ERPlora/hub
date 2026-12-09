@@ -92,7 +92,7 @@ def _best(charge: BankCharge, expenses: list[Expense]) -> Expense | None:
     ]
     if not fitting:
         return None
-    named = _words(charge.description)
+    named = _words(f"{charge.description} {charge.details}")
     return min(
         fitting,
         key=lambda expense: (

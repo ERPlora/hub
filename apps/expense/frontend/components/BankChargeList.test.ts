@@ -9,7 +9,7 @@ import BankChargeList from './BankChargeList.vue';
 
 function charge(fields: Partial<BankCharge> = {}): BankCharge {
   return {
-    id: 'c1', date: '2026-10-03', description: 'RECIBO IBERDROLA', amount: 12100, status: 'missing', expense: null,
+    id: 'c1', date: '2026-10-03', description: 'RECIBO IBERDROLA', details: '', amount: 12100, status: 'missing', expense: null,
     statement_id: 's1', statement_name: 'october.xlsx', ...fields,
   };
 }
@@ -21,9 +21,10 @@ const MATCHED = charge({
 const NOT_NEEDED = charge({ id: 'c3', status: 'not_needed', description: 'COMISION', amount: 900 });
 const page = (rows: BankCharge[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
 
-async function setup(props: Record<string, unknown> = {}, session = BANK_OWNER) {
+async function setup(path = '/expense/bank', session = BANK_OWNER) {
   const router = memoryRouter();
-  const mounted = await mountExpense(BankChargeList, { session, props, router });
+  await router.push(path);
+  const mounted = await mountExpense(BankChargeList, { session, router, path });
   await mounted.live();
   const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
   return { ...mounted, table, router };
@@ -85,9 +86,30 @@ describe('BankChargeList', () => {
     expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e1');
   });
 
-  it('follows the statement the page chooses', async () => {
-    const s = await setup({ statementId: 's9' });
-    expect(s.params('expense.charge.list')).toEqual([{ statement_id: 's9', sort: 'date', dir: 'desc', limit: 50, offset: 0 }]);
+  it('follows the statement and the filters the address names', async () => {
+    const s = await setup('/expense/bank?statement_id=s9&status=all&search=pepe');
+    expect(s.params('expense.charge.list')).toEqual([
+      { statement_id: 's9', search: 'pepe', sort: 'date', dir: 'desc', limit: 50, offset: 0 },
+    ]);
+  });
+
+  it('keeps its filters and its search in the address, and a cleared state filter too', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { status: 'matched' });
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ status: 'matched' });
+    s.table().vm.$emit('filtersChange', {});
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ status: 'all' });
+    s.table().vm.$emit('update:search', ' amable ');
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ status: 'all', search: 'amable' });
+  });
+
+  it('tells apart charges of one kind by who was paid', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([charge({ description: 'ADEUDO A SU CARGO', details: 'SEGUROS LA AMABLE' })]));
+    expect(s.wrapper.text()).toContain('SEGUROS LA AMABLE');
   });
 
   it('says no invoice is missing when there is none', async () => {
@@ -97,7 +119,7 @@ describe('BankChargeList', () => {
   });
 
   it('offers nothing to change to whoever only sees the bank', async () => {
-    const s = await setup({}, { ...OWNER, permissions: ['expense.view_bank'] });
+    const s = await setup('/expense/bank', { ...OWNER, permissions: ['expense.view_bank'] });
     await s.result('expense.charge.list', page([charge()]));
     expect(offeredRowActions(s.wrapper, 'c1')).toEqual([]);
   });

@@ -94,3 +94,10 @@ def test_only_who_sees_the_bank_reads_it(role, name):
 @pytest.mark.parametrize("role", ["hub_owner", "hub_admin"])
 def test_the_owner_and_the_administrator_see_the_bank(role):
     assert charges(ctx_for(role)).total == 0
+
+
+def test_a_charge_shows_and_is_found_by_its_details():
+    make_charge(description="ADEUDO A SU CARGO", details="IBERDROLA CLIENTES SAU")
+    make_charge(description="ADEUDO A SU CARGO", details="SEGUROS LA AMABLE")
+    page = charges(search="amable")
+    assert [(row.description, row.details) for row in page.rows] == [("ADEUDO A SU CARGO", "SEGUROS LA AMABLE")]

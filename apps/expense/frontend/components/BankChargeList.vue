@@ -14,6 +14,7 @@ import {
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref, useTemplateRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
@@ -25,14 +26,12 @@ import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
 
 const props = withDefaults(
   defineProps<{
-    /** The statement whose charges to show; none: the charges without invoice of every statement. */
-    statementId?: string;
     /** The statements uploaded, for the filter. */
     statements?: { value: string; label: string }[];
     /** No statement uploaded yet: the empty list says so. */
     noStatements?: boolean;
   }>(),
-  { statementId: '', statements: () => [], noStatements: false },
+  { statements: () => [], noStatements: false },
 );
 const emit = defineEmits<{ files: [files: File[]] }>();
 
@@ -48,14 +47,21 @@ const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage_bank'));
+const route = useRoute();
+const router = useRouter();
 const table = useServerPage<ChargeSort>({ sort: 'date', dir: 'desc' });
-const startingFilters = (id: string): DataTableFilters => (id ? { statement_id: id } : { status: 'missing' });
-table.filters.value = startingFilters(props.statementId);
-watch(() => props.statementId, (id) => table.setFilters(startingFilters(id)));
+const query = (name: string): string => (typeof route.query[name] === 'string' ? route.query[name] : '');
+/** The filters the address names: without a state, the charges without invoice; `all`, every state. */
+const filters = computed<DataTableFilters>(() => {
+  const status = query('status') === 'all' ? '' : query('status') || 'missing';
+  return Object.fromEntries(FILTER_KEYS.map((key) => [key, key === 'status' ? status : query(key)]).filter(([, value]) => value));
+});
+const search = computed({ get: () => query('search'), set: (value: string) => void changeQuery({ ...filters.value, search: value.trim() }) });
+watch(() => route.query, () => table.goToPage(0));
 /** The search, the filters and the order, without the page: also the table's list query. */
 const listParams = computed(() => ({
-  ...(table.words.value ? { search: table.words.value } : {}),
-  ...Object.fromEntries(FILTER_KEYS.map((key) => [key, table.filters.value[key]]).filter(([, value]) => value)),
+  ...(query('search').trim() ? { search: query('search').trim() } : {}),
+  ...filters.value,
   sort: table.sort.value,
   dir: table.dir.value,
 }));
@@ -73,7 +79,7 @@ const uploadingFor = ref<string>();
 const columns = computed<DataTableColumn<BankCharge>[]>(() => [
   {
     key: 'description', label: t('expense.bank.description'), sortable: true, format: (value) => String(value || '—'),
-    identity: { icon: () => 'ion:card-outline' },
+    identity: { icon: () => 'ion:card-outline', subtitle: (row) => row.details || undefined },
   },
   { key: 'date', label: t('expense.bank.date'), cell: 'date', priority: 3, minWidth: '4.5rem', sortable: true, filter: { type: 'daterange' } },
   { key: 'amount', label: t('expense.bank.amount'), cell: 'amount', align: 'right', priority: 1, minWidth: '5.5rem', sortable: true },
@@ -96,16 +102,24 @@ const actions = computed<DataTableAction<BankCharge>[]>(() => (canManage.value ?
   { id: 'unmatch', label: t('expense.bank.unmatch'), icon: 'lucide:unlink', hidden: (row) => row.status !== 'matched' },
   { id: 'needed', label: t('expense.bank.markNeeded'), icon: 'ion:arrow-undo-outline', hidden: (row) => row.status !== 'not_needed' },
 ] : []));
-const filteredBeyondStart = computed(() => Boolean(table.words.value)
-  || Object.entries(table.filters.value).some(([key, value]) => value && key !== 'status' && key !== 'statement_id'));
+const filteredBeyondStart = computed(() => Boolean(query('search').trim())
+  || Object.entries(filters.value).some(([key, value]) => value && key !== 'status' && key !== 'statement_id'));
 const emptyHeading = computed(() => {
   if (props.noStatements) return t('expense.bank.noStatements');
   if (filteredBeyondStart.value) return t('expense.list.noResultsHeading');
-  return table.filters.value.status === 'missing' ? t('expense.bank.noneMissing') : t('expense.bank.noCharges');
+  return filters.value.status === 'missing' ? t('expense.bank.noneMissing') : t('expense.bank.noCharges');
 });
 
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
 const expenseName = (row: BankCharge) => [row.expense?.supplier_name, row.expense?.number].filter(Boolean).join(' ') || row.expense?.file_name;
+
+/** Writes the search and the filters in the address, a cleared state filter as `all`. */
+async function changeQuery(values: DataTableFilters): Promise<void> {
+  const next = { ...route.query };
+  for (const key of ['search', ...FILTER_KEYS]) delete next[key];
+  const named = Object.fromEntries(Object.entries(values).filter(([, value]) => value));
+  await router.replace({ query: { ...next, ...named, status: values.status || 'all' } });
+}
 
 async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
   if (event.actionId === 'upload_invoice') {
@@ -159,7 +173,7 @@ async function picked(event: Event): Promise<void> {
     </InlineFeedback>
     <DataTable
       v-else
-      v-model:search="table.search.value"
+      v-model:search="search"
       testid="expense-bank-charges-table"
       server-side
       :list-query="{ operation: 'expense.charge.list', params: listParams }"
@@ -173,7 +187,7 @@ async function picked(event: Event): Promise<void> {
       :sort-dir="table.dir.value"
       :columns="columns"
       :actions="actions"
-      :filters="table.filters.value"
+      :filters="filters"
       :filter-fields="filterFields"
       :file-drop="canManage"
       :loading="!data && status === 'loading'"
@@ -184,7 +198,7 @@ async function picked(event: Event): Promise<void> {
       @page-size-change="table.setPageSize"
       @load-more="table.loadMore"
       @sort-change="table.setSort"
-      @filters-change="table.setFilters"
+      @filters-change="changeQuery"
       @files-drop="emit('files', $event)"
       @action="act"
       @retry="refresh()"

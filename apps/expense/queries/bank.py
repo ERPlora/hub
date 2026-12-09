@@ -63,7 +63,7 @@ def charge_list(ctx: OperationContext, params: ChargeListIn) -> dict:
 
 def _charges_filtered(rows: QuerySet[BankCharge], params: ChargeListIn) -> QuerySet[BankCharge]:
     if params.search:
-        rows = rows.filter(contains_text(params.search, "description"))
+        rows = rows.filter(contains_text(params.search, "description", "details"))
     exact = {
         "status": params.status,
         "statement_id": params.statement_id,
@@ -80,6 +80,7 @@ def charge_row(charge: BankCharge) -> dict:
         "id": charge.pk,
         "date": charge.date,
         "description": charge.description,
+        "details": charge.details,
         "amount": charge.amount,
         "status": getattr(charge, "status", None) or status_of(charge),
         "expense": None if expense is None else _expense_of(expense),

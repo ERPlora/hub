@@ -88,16 +88,16 @@ describe('chargesOf', () => {
 
   it('keeps the charges of a signed amount, in positive cents, and leaves the income out', () => {
     expect(chargesOf(rows, { date: 0, description: 1, amount: 2 })).toEqual([
-      { date: '2026-10-01', description: 'RECIBO IBERDROLA', amount: 12100 },
-      { date: '2026-10-03', description: 'COMISION', amount: 900 },
+      { date: '2026-10-01', description: 'RECIBO IBERDROLA', details: '', amount: 12100 },
+      { date: '2026-10-03', description: 'COMISION', details: '', amount: 900 },
     ]);
   });
 
   it('takes the charges column when the bank splits them', () => {
     const split = [['01/10/2026', 'CAFE', '1,50', ''], ['02/10/2026', 'VENTA', '', '20,00'], ['03/10/2026', 'TASA', '-3,00', '']];
     expect(chargesOf(split, { date: 0, description: 1, debit: 2 })).toEqual([
-      { date: '2026-10-01', description: 'CAFE', amount: 150 },
-      { date: '2026-10-03', description: 'TASA', amount: 300 },
+      { date: '2026-10-01', description: 'CAFE', details: '', amount: 150 },
+      { date: '2026-10-03', description: 'TASA', details: '', amount: 300 },
     ]);
   });
 
@@ -110,9 +110,9 @@ describe('chargesOf', () => {
 describe('summaryOf', () => {
   it('says how many charges and from which day to which', () => {
     const charges = [
-      { date: '2026-10-09', description: 'A', amount: 1 },
-      { date: '2026-10-01', description: 'B', amount: 1 },
-      { date: '2026-10-31', description: 'C', amount: 1 },
+      { date: '2026-10-09', description: 'A', details: '', amount: 1 },
+      { date: '2026-10-01', description: 'B', details: '', amount: 1 },
+      { date: '2026-10-31', description: 'C', details: '', amount: 1 },
     ];
     expect(summaryOf(charges)).toEqual({ count: 3, from: '2026-10-01', to: '2026-10-31' });
     expect(summaryOf([])).toEqual({ count: 0, from: null, to: null });
@@ -138,5 +138,42 @@ describe('readStatement', () => {
   it('takes the first row as the header when none is recognised', () => {
     const statement = readStatement({ headers: ['a', 'b'], rows: [{ line: 2, values: ['1', '2'] }] });
     expect(statement).toEqual({ headers: ['a', 'b'], rows: [['1', '2']], mapping: {} });
+  });
+});
+
+/** A business account's movements as a Spanish bank's Excel brings them: the bank's own block above the header (the
+ *  holder, the account, the dates asked), the operation and value dates, the kind of movement, who was paid and the
+ *  remarks apart, signed amounts with a decimal comma. Every datum is made up. */
+const ACCOUNT_SHEET = {
+  headers: ['Histórico de movimientos'],
+  rows: [
+    ['', ''], ['Titular', 'EMPRESA DE PRUEBA SL'], ['Cuenta', 'ES00 0000 0000 0000 0000 0000'], ['Divisa', 'EUR'],
+    ['Desde', '01/10/2026'], ['Hasta', '31/10/2026'], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''],
+    ['', ''],
+    ['F. CONTABLE', 'F. VALOR', 'CÓDIGO', 'CONCEPTO', 'BENEFICIARIO/ORDENANTE', 'OBSERVACIONES', 'IMPORTE', 'SALDO', 'DIVISA', 'OFICINA', 'REMESA'],
+    ['03/10/2026', '03/10/2026', '001', 'ADEUDO A SU CARGO', 'LUZ DEL NORTE SA', 'N 2026001 LUZ DEL NORTE SA', '-121,00', '4.879,00', 'EUR', '0001', ''],
+    ['05/10/2026', '05/10/2026', '002', 'ADEUDO A SU CARGO', 'SEGUROS LA AMABLE', '', '-45,90', '4.833,10', 'EUR', '0001', ''],
+    ['07/10/2026', '07/10/2026', '003', 'TRANSFERENCIAS', 'CLIENTE DE PRUEBA', 'FACTURA 0001', '500,00', '5.333,10', 'EUR', '0001', ''],
+    ['10/10/2026', '10/10/2026', '004', 'ADEUDO MENSUAL DE TARJETA', '', '', '-318,40', '5.014,70', 'EUR', '0001', ''],
+  ].map((values, index) => ({ line: index + 2, values })),
+};
+
+describe('a Spanish bank account sheet', () => {
+  it('finds its header under the bank block and takes who was paid and the remarks as details', () => {
+    const statement = readStatement(ACCOUNT_SHEET);
+    expect(statement.mapping).toEqual({ date: 0, description: 3, details: [4, 5], amount: 6 });
+    expect(chargesOf(statement.rows, statement.mapping)).toEqual([
+      { date: '2026-10-03', description: 'ADEUDO A SU CARGO', details: 'LUZ DEL NORTE SA · N 2026001 LUZ DEL NORTE SA', amount: 12100 },
+      { date: '2026-10-05', description: 'ADEUDO A SU CARGO', details: 'SEGUROS LA AMABLE', amount: 4590 },
+      { date: '2026-10-10', description: 'ADEUDO MENSUAL DE TARJETA', details: '', amount: 31840 },
+    ]);
+  });
+
+  it('keeps no details when no column brings them', () => {
+    expect(guessMapping(['Fecha', 'Concepto', 'Importe'])).toEqual({ date: 0, description: 1, amount: 2 });
+  });
+
+  it('never takes the description column again as a detail', () => {
+    expect(guessMapping(['Fecha', 'Observaciones', 'Importe'])).toEqual({ date: 0, description: 1, amount: 2 });
   });
 });

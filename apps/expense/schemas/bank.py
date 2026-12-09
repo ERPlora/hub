@@ -26,6 +26,7 @@ Description = Annotated[str, BeforeValidator(_description)]
 class StatementRowIn(Schema):
     date: dt.date
     description: Description = Field("", max_length=DESCRIPTION_MAX)
+    details: Description = Field("", max_length=DESCRIPTION_MAX, description="Who was paid and the bank's remarks.")
     amount: int = Field(gt=0, description="What went out of the account, in cents.", json_schema_extra={"money": True})
 
 
@@ -97,6 +98,7 @@ class ChargeOut(Schema):
     id: UUID
     date: dt.date
     description: str
+    details: str = Field(description="Who was paid and the bank's remarks, when the statement brings them.")
     amount: int = money("What went out of the account, in cents.")
     status: ChargeStatus
     expense: ChargeExpenseOut | None

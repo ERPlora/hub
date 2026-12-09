@@ -182,3 +182,11 @@ def test_an_expense_paid_by_its_charge_no_longer_counts_as_due_nor_payable(at):
     match()
     assert run("expense.expense.count_due", {}).count == 0
     assert run("expense.balance.summary", {"period": "2026-10"}).payable_count == 0
+
+
+def test_the_supplier_named_in_the_details_wins_a_tie():
+    make_expense(total=12100, issue_date=DAY, supplier_name="Makro")
+    named = make_expense(total=12100, issue_date=DAY - dt.timedelta(days=30), supplier_name="Iberdrola Clientes, S.A.U.")
+    charge = make_charge(date=DAY, amount=12100, description="ADEUDO A SU CARGO", details="IBERDROLA CLIENTES SAU")
+    match()
+    assert expense_of(charge) == named.pk

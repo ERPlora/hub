@@ -43,6 +43,20 @@ function announce(t: Translate, added: number, already: number): void {
   toastSuccess(already ? `${message}; ${t('expense.bank.import.already', { n: already })}.` : `${message}.`);
 }
 
+function withColumn(mapping: StatementMapping, field: StatementField, column: number | undefined): StatementMapping {
+  const next = { ...mapping };
+  if (column === undefined) delete next[field];
+  else next[field] = column;
+  return next;
+}
+
+function withDetails(mapping: StatementMapping, columns: number[]): StatementMapping {
+  const next = { ...mapping };
+  if (columns.length) next.details = columns;
+  else delete next.details;
+  return next;
+}
+
 export function useStatementImport() {
   const { t } = useBaseI18n();
   const command = useCommand('expense.statement.import');
@@ -62,12 +76,6 @@ export function useStatementImport() {
     opened.value = true;
   }
 
-  function choose(field: StatementField, column: number | undefined): void {
-    const next = { ...mapping.value };
-    if (column === undefined) delete next[field];
-    else next[field] = column;
-    mapping.value = next;
-  }
 
   async function submit(): Promise<void> {
     if (!charges.value.length) return;
@@ -88,7 +96,8 @@ export function useStatementImport() {
     pending: command.pending,
     error: computed<ApiError | null>(() => command.error.value),
     open,
-    choose,
+    choose: (field: StatementField, column: number | undefined) => { mapping.value = withColumn(mapping.value, field, column); },
+    chooseDetails: (columns: number[]) => { mapping.value = withDetails(mapping.value, columns); },
     submit,
     close: () => { opened.value = false; },
   };

@@ -125,9 +125,11 @@ y el NIF. Un proveedor nace al confirmar su primer gasto.
 Dos listas que se eligen arriba, «Cargos» y «Extractos», con un botón de icono para **subir un extracto** (Excel,
 CSV, PDF o foto); en el ordenador, el extracto también se arrastra y se suelta en cualquier punto de la pantalla.
 
-- **Cargos**: las salidas de los extractos subidos, de la más reciente a la más antigua: Fecha, Concepto, Importe,
-  Estado («Sin factura», «Con factura» o «No necesita factura»), Factura (el proveedor y el número del gasto con el que
-  casa) y Extracto. Se abre en «Sin factura»; buscador por concepto y filtros de estado, extracto y fechas. Fecha,
+- **Cargos**: las salidas de los extractos subidos, de la más reciente a la más antigua: Fecha, Concepto (con el
+  beneficiario y las observaciones del banco debajo, cuando el extracto los trae), Importe, Estado («Sin factura», «Con
+  factura» o «No necesita factura»), Factura (el proveedor y el número del gasto con el que casa) y Extracto. Se abre en
+  «Sin factura»; buscador por concepto, beneficiario u observaciones y filtros de estado, extracto y fechas, que van en
+  la dirección, como la lista abierta. Fecha,
   Concepto e Importe la ordenan. En el teléfono quedan a la vista el concepto y el importe. Acciones de icono: en un
   cargo sin factura, **subir la factura** y **no necesita factura**; en uno con factura, **No es esta**, y su factura
   abre el gasto; en uno que no la necesita, **necesita factura**.
@@ -541,14 +543,16 @@ Pasos:
 2. En **Extractos**, suéltalo en la pantalla o pulsa el botón de subir y elígelo. El fichero se lee en el dispositivo, sin
    mandarlo entero ni gastar mensajes del asistente.
 3. Sale «Importar extracto» con las columnas que se han reconocido (Fecha, Concepto e Importe, o Cargo si el banco
-   separa cargos y abonos) y cuántos cargos salen y de qué fechas. Cambia una columna si no es la buena.
+   separa cargos y abonos; y en «Beneficiario y observaciones», las que dicen a quién se pagó y lo que anota el banco,
+   como Beneficiario, Ordenante, Observaciones o Más datos) y cuántos cargos salen y de qué fechas. Cambia una columna
+   si no es la buena.
 4. Pulsa «Importar»: los cargos entran en la lista y se emparejan con los gastos (EXPENSE-F22).
 Entra: el extracto, con una fila de cabecera; las filas de antes de la cabecera (el titular, la cuenta) no cuentan.
 Fechas como `31/12/2026` o `2026-12-31` e importes como `-1.234,56` o `-1234.56`.
 Sale: el extracto con sus **cargos**, las filas de importe negativo (o con importe en la columna de cargos), cada uno
 en positivo; los ingresos no se guardan. Un cargo que ya estaba (la misma fecha, concepto e importe, contados por
-veces) no se repite. Sale «Se han añadido N cargos» y, si alguno ya estaba, cuántos. Gastos avisa
-(`expense.statement.imported`).
+veces) no se repite; si ahora trae el beneficiario o las observaciones que le faltaban, se completan. Sale «Se han
+añadido N cargos» y, si alguno ya estaba, cuántos. Gastos avisa (`expense.statement.imported`).
 Si falla: un `.xls` antiguo, «Este Excel es del formato antiguo (.xls): ábrelo y guárdalo como .xlsx o descarga el
 extracto en CSV»; un fichero que no se lee, «No se pudo leer el extracto»; sin una columna de fecha o de importe, o sin
 ningún cargo, «No hay cargos con estas columnas» y no se importa nada; con todos los cargos ya subidos, «Todos los
@@ -578,7 +582,8 @@ Pasos:
 1. Al importar un extracto, y cada vez que un gasto se lee, se corrige, se confirma o se descarta, cada cargo sin
    factura busca un gasto con el mismo importe y la fecha de emisión entre 90 días antes y 20 días después del cargo.
 2. Cuentan los gastos por revisar y los confirmados que no van ya con otro cargo; un gasto va con un solo cargo.
-3. Si hay varios, gana el que lleva el nombre del proveedor en el concepto y, después, el de fecha más cercana. Los
+3. Si hay varios, gana el que lleva el nombre del proveedor en el concepto, el beneficiario o las observaciones y,
+   después, el de fecha más cercana. Los
    cargos se emparejan del más antiguo al más reciente.
 Entra: los cargos sin factura y los gastos.
 Sale: los cargos emparejados pasan a «Con factura»; Gastos avisa de cada uno (`expense.charge.updated`). Su gasto pasa a
@@ -845,7 +850,8 @@ cifras del negocio (Facturación).
 
 - Extractos: `BankStatement` (el nombre y el tipo del fichero, cuántos cargos traía y de qué fechas), `BankCharge`
   (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed`, el gasto con el que casa, uno a uno, que se
-  suelta solo al borrar el gasto, y `marked_paid`, si fue el emparejamiento quien marcó ese gasto como pagado) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
+  suelta solo al borrar el gasto, `marked_paid`, si fue el emparejamiento quien marcó ese gasto como pagado, y `details`,
+  el beneficiario y las observaciones; un cargo repetido se reconoce sin ellos, para no repetir los ya guardados) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
   leen en el navegador con `readTableFile` (`base/frontend/lib/table-file.ts`), que reconoce la fila de cabecera y las
   columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
   fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a

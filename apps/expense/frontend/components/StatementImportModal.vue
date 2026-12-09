@@ -23,6 +23,10 @@ const summary = computed(() => {
   return t('expense.bank.import.summary', { n: count, from: formatDate(from, locale.value), to: formatDate(to, locale.value) });
 });
 
+function chosenDetails(value: unknown): void {
+  props.importer.chooseDetails((Array.isArray(value) ? value : []).map(Number).filter((column) => column !== NONE));
+}
+
 function chosen(field: StatementField, value: unknown): void {
   const column = Number(value);
   props.importer.choose(field, column === NONE || Number.isNaN(column) ? undefined : column);
@@ -58,6 +62,25 @@ function chosen(field: StatementField, value: unknown): void {
         <ion-select-option :value="NONE">
           {{ $t('expense.bank.import.none') }}
         </ion-select-option>
+        <ion-select-option
+          v-for="(header, index) in importer.headers.value"
+          :key="index"
+          :value="index"
+        >
+          {{ header || `#${index + 1}` }}
+        </ion-select-option>
+      </ion-select>
+      <ion-select
+        data-testid="bank-import-details"
+        mode="md"
+        fill="outline"
+        label-placement="stacked"
+        interface="popover"
+        multiple
+        :label="$t('expense.bank.import.details')"
+        :value="importer.mapping.value.details ?? []"
+        @ion-change="chosenDetails($event.detail.value)"
+      >
         <ion-select-option
           v-for="(header, index) in importer.headers.value"
           :key="index"
