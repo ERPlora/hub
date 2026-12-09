@@ -33,8 +33,8 @@ class SettingsPatchIn(Closed):
         None, description="Print the business's logo on the receipts, table bills and invoices."
     )
     any_device_prints_receipts: bool | None = Field(
-        None, description="Let any device print the bill and the receipt; false = only the main till, the one with "
-        "its own receipt printer."
+        None, description="Let any device print the bill and the receipt; false = only a device set up with its own "
+        "receipt printer."
     )
     receipt_copies: int | None = Field(None, ge=1, le=3, description="Copies of each receipt, 1 to 3.")
     receipt_printer: str | None = Field(

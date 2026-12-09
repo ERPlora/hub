@@ -179,7 +179,7 @@ def _note_bill_requested(ctx: OperationContext, order: Order) -> None:
     ai=AI(
         description="Print a sale's receipt (or its full invoice) again on the receipt printer, marked as a "
         "duplicate, by the sale's id or number. With no receipt printer for it, its fiscal document still pending, "
-        "its VeriFactu record unreadable or Printing leaving receipts to the main till, it fails and says why: nothing "
+        "its VeriFactu record unreadable or Printing's settings leaving receipts to another device, it fails and says why: nothing "
         "was printed. When the answer says no "
         "device that prints that printer is on, say it stays in that printer's queue until a device set up in "
         "Printing › Devices prints it, never that it was printed. It creates no sale nor fiscal document.",
@@ -219,8 +219,8 @@ def print_sale(ctx: OperationContext, data: SalePrintIn) -> dict:
     expose_api=True,
     ai=AI(
         description="Print the bill of an open check for the table (not an invoice: no number, no payment) on the "
-        "receipt printer. Each call prints one. With no receipt printer for it, or with Printing leaving bills to the "
-        "main till, it fails and says why: nothing was printed. When the answer says no device that prints that printer is on, say it stays in that printer's queue "
+        "receipt printer. Each call prints one. With no receipt printer for it, or with Printing's settings leaving bills "
+        "to another device, it fails and says why: nothing was printed. When the answer says no device that prints that printer is on, say it stays in that printer's queue "
         "until a device set up in Printing › Devices prints it, never that it was printed. Once queued, its table shows "
         "on the floor plan that the bill was requested until the check is charged in full.",
         risk="normal",
