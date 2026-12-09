@@ -133,8 +133,8 @@ suplemento con su signo («+2,00 €» en España, «+2,00 zł» en Polonia), un
 para todo el negocio y, si el producto ya no se puede vender, «Desactivado en Inventario», «Ya no está en el
 catálogo», «No se vende por unidades en Inventario» o, en un menú «para llevar», «Sin tipo de IVA para
 llevar», y «Siempre en el menú», con una chincheta delante, si es de las que no cambian de un día a otro (COMBO-F19);
-con permiso de gestión, detrás de sus marcas, la chincheta «Siempre en el menú», que la pone y la quita; por fila, el
-asa, subir, bajar, «Agotado / Disponible», editar y quitar. Debajo, el buscador
+por fila, el asa, subir, bajar, «Agotado / Disponible», la chincheta «Siempre en el menú», que la pone y la quita y
+sale en azul mientras está puesta, editar y quitar. Debajo, el buscador
 «Busca un producto…» (cada producto con su SKU y su precio), «Suplemento (<moneda>)», «Añadir elección» y
 «Añadir varios» (ventana con buscador y
 casillas, y el campo «Categoría» con «Marcar todos los de «{categoría}» (N)»: «Añadir N seleccionados»
@@ -652,19 +652,19 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Constructor del menú
 Pasos:
 1. En la fila de la elección que no cambia de un día a otro (el filete de ternera, la ensalada), pulsa la chincheta
-   «Siempre en el menú», detrás de su nombre (o di «el filete de ternera está siempre en el menú del día»).
-2. La fila se marca «Siempre en el menú» y la chincheta se rellena; la marca se conserva al recargar y se ve al momento
-   en los demás dispositivos.
+   «Siempre en el menú», entre «Agotado» y el lápiz (o di «el filete de ternera está siempre en el menú del día»).
+2. La fila se marca «Siempre en el menú» y la chincheta se rellena en azul; la marca se conserva al recargar y se ve al
+   momento en los demás dispositivos.
 3. Para quitarla, vuelve a pulsar la chincheta (o di «el filete ya no está siempre en el menú del día»).
 Entra: la elección.
 Sale: la elección cambiada (avisa: elección cambiada).
 Si falla: el rechazo sale dentro de su plato, como el de cualquier elección; si se ha quitado mientras tanto, desde
 otro dispositivo, la fila desaparece. La marca no cambia lo que ofrece el TPV ni la página de los menús: una elección
-«Siempre en el menú» se agota (COMBO-F12) y se quita como cualquier otra. No viaja al exportar el negocio ni vuelve al
-recuperar una elección desde una copia aparte (COMBO-F15): se pone otra vez con su chincheta. Sin permiso de gestión
+«Siempre en el menú» se agota y se quita como cualquier otra. No viaja al exportar el negocio ni vuelve al
+recuperar una elección desde una copia aparte: se pone otra vez con su chincheta. Sin permiso de gestión
 se ve la marca, pero no la chincheta, y el asistente no lo ofrece. Por el asistente, una elección dicha por su producto
-que vale para varias o para ninguna no saca tarjeta, como al cambiarla (COMBO-F06).
-Implicados: COMBO-F06, COMBO-F12
+que vale para varias o para ninguna no saca tarjeta, como al cambiarla.
+Implicados: COMBO-F06, COMBO-F12, COMBO-F15
 
 ## Servicios: lo que entra y lo que sale
 

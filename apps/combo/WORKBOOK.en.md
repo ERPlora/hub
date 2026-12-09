@@ -111,7 +111,7 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:3e91b0977279 -->
+<!-- from WORKBOOK.md sha256:390026410874 -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
@@ -130,8 +130,8 @@ sign ("+€2.00" in Spain, "+zł 2.00" in Poland), a "Sold out" mark if it is no
 for the whole business and, if the product can no longer be sold, "Deactivated in Inventory", "No
 longer in the catalogue", "Not sold by units in Inventory" or, in a menu "to take away", "No VAT
 category to take away", and "Always on the menu", with a pin in front, if it is one that does not change from one day
-to the next (COMBO-F19); with the right to manage, after its marks, the "Always on the menu" pin, which puts it and
-takes it off; per row, the handle, move up, move down, "Sold out / Available", edit and
+to the next (COMBO-F19); per row, the handle, move up, move down, "Sold out / Available", the "Always on the menu" pin,
+which puts it and takes it off and shows in blue while it is on, edit and
 remove. Below, the search box "Search a product…" (each product with its SKU and its price), "Supplement
 (<currency>)", "Add choice" and "Add several"
 (window with a search box and checkboxes, and the "Category" field with "Tick all of “{category}”
@@ -670,25 +670,26 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
 
 ### COMBO-F19 Mark a choice as always on the menu
-<!-- from WORKBOOK.md sha256:ec98010e90dd -->
+<!-- from WORKBOOK.md sha256:f5d424ca0a9d -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
 Steps:
 1. On the row of the choice that does not change from one day to the next (the beef steak, the salad), tap the
-   "Always on the menu" pin, after its name (or say "the beef steak is always on the menu of the day").
-2. The row is marked "Always on the menu" and the pin fills in; the mark stays after a reload and shows at once on the
-   other devices.
+   "Always on the menu" pin, between "Sold out" and the pencil (or say "the beef steak is always on the menu of the
+   day").
+2. The row is marked "Always on the menu" and the pin fills in blue; the mark stays after a reload and shows at once on
+   the other devices.
 3. To take it off, tap the pin again (or say "the steak is no longer always on the menu of the day").
 In: the choice.
 Out: the choice changed (notifies: choice changed).
 If it fails: the refusal shows inside its course, as for any choice; if it was removed meanwhile, from another device,
 the row disappears. The mark does not change what the till offers nor the menus page: a choice "Always on the menu"
-sells out (COMBO-F12) and is removed like any other. It does not travel when the business is exported nor come back
-when a choice is recovered from a separate copy (COMBO-F15): it is put again with its pin. Without the right to manage
+sells out and is removed like any other. It does not travel when the business is exported nor come back
+when a choice is recovered from a separate copy: it is put again with its pin. Without the right to manage
 the mark is seen, but not the pin, and the assistant does not offer it. Through the assistant, a choice said by its
-product that fits several or none draws no card, as when changing it (COMBO-F06).
-Involved: COMBO-F06, COMBO-F12
+product that fits several or none draws no card, as when changing it.
+Involved: COMBO-F06, COMBO-F12, COMBO-F15
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f76a259809f -->
