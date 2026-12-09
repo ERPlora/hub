@@ -23,7 +23,17 @@ const PRAWNS: MenuItemOut = {
   pricing_unit: 'kg',
   price_ratio: [1, 1],
 };
-const WEIGHED: PublicMenuOut = { ...MENU, groups: [{ name: 'Seafood', items: [PRAWNS] }, ...MENU.groups] };
+/** Ham sold by the kilo at €6.50 the 100 g: a kilo is ten times its price. */
+const HAM: MenuItemOut = {
+  ...PRAWNS,
+  id: 'p4',
+  name: 'Ham',
+  price: 650,
+  price_quantity: '100.000',
+  pricing_unit: 'g',
+  price_ratio: [10, 1],
+};
+const WEIGHED: PublicMenuOut = { ...MENU, groups: [{ name: 'Seafood', items: [PRAWNS, HAM] }, ...MENU.groups] };
 const NO_OPTIONS = { ...OPTIONS, product_id: 'p3', groups: [] };
 
 async function typeQuantity(s: Awaited<ReturnType<typeof setup>>, value: string) {
@@ -63,6 +73,19 @@ describe('TableMenu: a dish sold by weight', () => {
       code: CODE,
       lines: [{ product_id: 'p3', option_ids: [], quantity: 0.5, notes: '' }],
     });
+  });
+
+  it('prices a weight by what its price is for: a quarter kilo of ham at €6.50 / 100 g', async () => {
+    const s = await setup(WEIGHED, { ...NO_OPTIONS, product_id: 'p4' });
+    expect(words(s.inDoc('oo-menu-dish-p4')!)).toContain('€6.50 / 100 g');
+    await click(s.inDoc('oo-menu-dish-p4'));
+    await settle();
+    await typeQuantity(s, '0.25');
+    expect(words(s.inDoc('oo-menu-sheet-submit')!)).toBe('Add · €16.25');
+    await click(s.inDoc('oo-menu-sheet-submit'));
+    expect(words(s.inDoc('oo-order-view')!)).toBe('View order (1) · €16.25');
+    await click(s.inDoc('oo-order-view'));
+    expect(words(s.inDoc('oo-order-line-1')!)).toContain('€16.25');
   });
 
   it('reads a weight typed in Spanish and prices it to the cent', async () => {
