@@ -3,9 +3,9 @@ and going back takes the column away. It runs on a business's own database, clon
 through the migrator's alias as ``migrate_hubs`` runs it.
 """
 
-from apps.whatsapp_inbox.tests.test_migrations import database, migrate
+from base.tests.hub_migration import database, migrate
 
-#: The fixture taken from the inbox's migration tests: a business's database cloned from the template.
+#: The platform's fixture: a business's database cloned from the template.
 __all__ = ["database"]
 
 TABLE = "combo_choiceoption"
