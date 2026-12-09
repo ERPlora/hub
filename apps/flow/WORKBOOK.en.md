@@ -399,7 +399,7 @@ saved.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:b75969945e5c -->
+<!-- from WORKBOOK.md sha256:822d9ba82325 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -415,7 +415,9 @@ Steps:
      datum that only takes the values of a list its app declares (the direction and the source of a WhatsApp
      message, the status of a reservation, the kind of document and the payment method of a sale) is compared by
      choosing from that list by their names ("From the customer", "Live", "Confirmed", "Invoice", "Card"), one or several with "one of", never by typing the value as the app keeps
-     it; "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
+     it. A saved value that is not in the list (what someone typed before there was a list) is kept: it shows in its
+     row and in the line of the condition as "Debit card (not in the list)", so it is not mistaken for one of the list;
+     nothing changes it on its own, and it goes when another is chosen or, with "one of", when it is unticked. "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
      say it with those same words.
    - **On a schedule**: "How often" (every day, every week, every month), the day of the week or of the
      month when it applies, and the time, in the business's time. A day of the month that does not exist

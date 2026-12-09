@@ -107,6 +107,18 @@ export function eventChoices(path: string, w: Pick<FlowWords, 'catalog' | 'event
   return listed?.length ? listed : undefined;
 }
 
+/** The comparisons whose value is one of the list of its datum: equal, not equal or one of them. */
+const FROM_A_LIST: ReadonlySet<string> = new Set(['eq', 'neq', 'in']);
+
+/** What the value of a comparison is chosen from when its event lists the datum: the list and, after it, each value it
+ *  already has that is not there (typed before its app listed them), kept and marked; `undefined` when it is typed. */
+export function listedValues({ path, op, value }: Pick<ClauseOut, 'path' | 'op' | 'value'>, w: Pick<FlowWords, 'catalog' | 'event' | 'p'>): readonly EventChoiceOut[] | undefined {
+  const listed = FROM_A_LIST.has(op) ? eventChoices(path, w) : undefined;
+  const kept = (one: unknown): one is string | number => (typeof one === 'string' && one !== '' && !isPath(one)) || typeof one === 'number';
+  const off = [value].flat().filter(kept).filter((one) => !listed?.some((choice) => choice.value === one));
+  return listed && [...listed, ...off.map((one) => ({ value: one, label: w.p.t('flow.steps.notInList', { value: one }) }))];
+}
+
 /** What a step's own options leave of it (FLOW-F25): whether it was skipped, whether it failed and with which code. An
  *  action may leave something else by the same name (the days a bulk create skipped), said by its own word. */
 function optionLabel(name: string, step: Step, p: Phrasing): string | undefined {
@@ -193,8 +205,8 @@ export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>,
   const what = pathLabel(clause.path, w);
   const op = p.t(`flow.steps.operators.${clause.op}`);
   if (clause.op === 'exists') return `${what} ${op}: ${valueText(clause.value, p)}`;
-  // Another datum is named in words, never by its path; a value its event lists, by its words.
-  const listed = eventChoices(clause.path, w);
+  // Another datum is named in words, never by its path; a value its event lists, by its words, and one off that list, said so.
+  const listed = listedValues(clause, w) ?? eventChoices(clause.path, w);
   const named = (value: unknown): unknown => (isPath(value) ? pathLabel(String(value), w) : (listed?.find((choice) => choice.value === value)?.label ?? value));
   const value = Array.isArray(clause.value) ? clause.value.map(named) : named(clause.value);
   return `${what} ${op} ${valueText(value, p)}`;

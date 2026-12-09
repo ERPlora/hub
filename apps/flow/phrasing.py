@@ -206,9 +206,13 @@ def _value_text(value: Any, p: Phrasing) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")) if isinstance(value, dict) else str(value)
 
 
+#: The comparisons whose value is one of the list of its datum: equal, not equal or one of them.
+_FROM_A_LIST = frozenset({"eq", "neq", "in"})
+
+
 def describe_clause(path: str, op: str, value: Any, p: Phrasing) -> str:
     """«Total greater than or equal to 10000», «Customer present: yes»; another datum, and a value its event lists, by
-    their words."""
+    their words; one that list does not have, said so («Tarjeta (no está en la lista)»)."""
     what = path_label(path, p)
     operator = p.words["steps"]["operators"].get(op, op)
     if op == "exists":
@@ -217,7 +221,11 @@ def describe_clause(path: str, op: str, value: Any, p: Phrasing) -> str:
     listed = {one["value"]: one["label"] for one in p.lists.get(path.removeprefix("input."), ())} if path.startswith("input.") else {}
 
     def named(item: Any) -> Any:
-        return path_label(item, p) if is_path(item) else listed.get(item, item) if isinstance(item, str | int) else item
+        if is_path(item):
+            return path_label(item, p)
+        if not listed or item == "" or isinstance(item, bool) or not isinstance(item, str | int | float):
+            return item
+        return listed.get(item) or (_fill(p.words["steps"]["notInList"], value=item) if op in _FROM_A_LIST else item)
 
     shown = [named(item) for item in value] if isinstance(value, list) else named(value)
     return f"{what} {operator} {_value_text(shown, p)}"

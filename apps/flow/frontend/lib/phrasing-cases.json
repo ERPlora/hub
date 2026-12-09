@@ -115,8 +115,20 @@
     {
       "language": "es",
       "event": { "name": "whatsapp_inbox.message.received", "choices": { "direction": [{ "value": "inbound", "label": "Del cliente" }, { "value": "outbound", "label": "Del negocio" }] } },
-      "step": { "id": "s1", "kind": "condition", "when": { "input.direction": { "in": ["inbound", "outbound"], "neq": "other" } } },
-      "said": "Dirección uno de Del cliente, Del negocio; Dirección distinto de other"
+      "step": { "id": "s1", "kind": "condition", "when": { "input.direction": { "in": ["inbound", "outbound"] } } },
+      "said": "Dirección uno de Del cliente, Del negocio"
+    },
+    {
+      "language": "es",
+      "event": { "name": "sale.sale.completed", "choices": { "payment_method_name": [{ "value": "Cash", "label": "Efectivo" }, { "value": "Card", "label": "Tarjeta" }] } },
+      "step": { "id": "s1", "kind": "condition", "when": { "input.payment_method_name": { "eq": "Tarjeta", "neq": "Visa", "in": ["Card", "Tarjeta"], "contains": "Tarj" } } },
+      "said": "Nombre de la forma de pago igual a Tarjeta (no está en la lista); Nombre de la forma de pago distinto de Visa (no está en la lista); Nombre de la forma de pago uno de Tarjeta, Tarjeta (no está en la lista); Nombre de la forma de pago contiene Tarj"
+    },
+    {
+      "language": "en",
+      "event": { "name": "sale.sale.completed", "choices": { "payment_method_name": [{ "value": "Cash", "label": "Cash" }, { "value": "Card", "label": "Card" }] } },
+      "step": { "id": "s1", "kind": "condition", "when": { "input.payment_method_name": { "eq": "Visa", "neq": "", "in": ["Card", "input.total"] } } },
+      "said": "Payment method name equal to Visa (not in the list); Payment method name not equal to empty; Payment method name one of Card, Total"
     },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “Id”?" },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "" }, "said": "Ask someone first" },

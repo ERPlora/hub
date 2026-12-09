@@ -352,6 +352,7 @@
       "is": "Is",
       "value": "Value",
       "inHint": "Separate the values with commas.",
+      "notInList": "{value} (not in the list)",
       "yes": "yes",
       "no": "no",
       "empty": "empty",

@@ -408,9 +408,13 @@ Pasos:
      sobre los datos del aviso («el total es mayor que 10000»); sin ellas arranca sola con cada aviso. Un dato
      que solo toma los valores de una lista que su app declara (la dirección y el origen de un mensaje de
      WhatsApp, el estado de una reserva, el tipo de documento y la forma de pago de una venta) se compara eligiendo
-     en esa lista por sus nombres («Del cliente», «En vivo», «Confirmada», «Factura», «Tarjeta»), uno o varios con «uno de», nunca escribiendo el valor como lo guarda la app;
-     con esas mismas palabras lo dicen «Probar», la línea de un paso de condición, el ejemplo de «¿Qué dato?», el
-     Historial y la tarjeta del asistente.
+     en esa lista por sus nombres («Del cliente», «En vivo», «Confirmada», «Factura», «Tarjeta»), uno o varios con
+     «uno de», nunca escribiendo el valor como lo guarda la app. Un valor ya guardado que no está en la lista (lo que
+     alguien escribió a mano antes de que hubiera lista) se conserva: se ve en su fila y en la línea de la condición
+     como «Tarjeta (no está en la lista)», para no confundirlo con la «Tarjeta» de la lista; nada lo cambia solo, y
+     desaparece al elegir otro o, con «uno de», al desmarcarlo. Los valores de la lista salen con esas mismas
+     palabras en «Probar», en la línea de un paso de condición, en el ejemplo de «¿Qué dato?», en el Historial y en la
+     tarjeta del asistente.
    - **Según un horario**: «Cada cuánto» (todos los días, todas las semanas, todos los meses), el día de
      la semana o del mes si toca, y la hora, en la hora del negocio. Un día del mes que no existe (el 31
      en abril) se salta ese mes.

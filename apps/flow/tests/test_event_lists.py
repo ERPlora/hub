@@ -231,6 +231,8 @@ def test_every_datum_an_event_brings_as_a_code_is_listed_by_its_app():
         ("reservation.reservation.status_changed", "previous_status"),
         ("inventory.stock.threshold_crossed", "crossing"),
         ("cash_register.movement.added", "app"),
+        ("combo.option.deleted", "reason"),
+        ("invoice.invoice.issued", "source.type"),
     ],
 )
 def test_a_code_that_goes_by_a_name_of_its_own_is_listed_too(event, datum):
