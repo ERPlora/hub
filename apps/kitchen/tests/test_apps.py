@@ -145,6 +145,16 @@ CHECKED = {
 }
 
 
+def declared_by(op) -> set[str]:
+    """What the ``ai=`` of a tool of Kitchen declares besides what a person types to ask for it: a command its risk, and
+    what each table above gives it."""
+    expected = {"description", "risk"} if op.kind == "command" else {"description"}
+    for key, table in (("summary", SUMMARIZED), ("does", DOES), ("check", CHECKED)):
+        if op.name in table:
+            expected.add(key)
+    return expected
+
+
 def test_every_operation_is_a_tool_of_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: the operation's
     # permission is its only door. A command says its risk; a read has none.
@@ -158,10 +168,7 @@ def test_every_operation_is_a_tool_of_the_assistant():
             assert (op.kind, op.expose_api) == ("query", False), op.name
             continue
         assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        expected |= {"summary"} if op.name in SUMMARIZED else set()
-        expected |= {"does"} if op.name in DOES else set()
-        expected |= {"check"} if op.name in CHECKED else set()
+        expected = declared_by(op)
         if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
             expected |= {"asks"}
             said = {language: len(op.ai.get("asks", {}).get(language, ())) for language in ("en", "es")}

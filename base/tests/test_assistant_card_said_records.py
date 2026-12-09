@@ -87,27 +87,40 @@ def _its_id(name: str, prop: dict, props: dict, entity: str) -> str | None:
     return "id" if name == entity else None
 
 
-def said_as_said(op: Operation) -> list[str]:
-    """The texts of ``op``'s input, at any depth, that take a record by words and that its card does not read as the
-    write will find it: no ``refers`` mark read by that text itself, or, on the write's own data, a write that does not
-    check it with that read before its card."""
-    schema = op.input.model_json_schema()
+def _taken_by_words(schema: dict, entity: str) -> list[tuple[str, str, dict]]:
+    """Each text of ``schema``, at any depth, that takes a record by words: the path of its object, its name and its
+    schema."""
     defs = schema.get("$defs", {})
-    entity = op.name.split(".")[1]
-    declared = check_of(op)
-    checks = {declared} if isinstance(declared, str) else set(declared or ())
     found = []
     for path, props in _objects(schema, defs):
         for name, prop in props.items():
             prop = shared.resolved(prop, defs)
             its_id = _its_id(name, prop, props, entity)
-            if not _is_text(prop) or its_id is None or not _is_record(props.get(its_id), defs):
-                continue
-            mark = shared.refers_of(prop)
-            read = mark is not None and mark.get("by") == name
-            if not read or (not path and mark["read"] not in checks):
-                found.append(f"{path}.{name}" if path else name)
+            if _is_text(prop) and its_id is not None and _is_record(props.get(its_id), defs):
+                found.append((path, name, prop))
     return found
+
+
+def _said_as_found(path: str, name: str, prop: dict, checks: set[str]) -> bool:
+    """Whether the card reads the text ``name`` as the write will find it: marked by what was said, and, on the write's
+    own data (no ``path``), checked by the write with that same read."""
+    mark = shared.refers_of(prop)
+    if mark is None or mark.get("by") != name:
+        return False
+    return bool(path) or mark["read"] in checks
+
+
+def said_as_said(op: Operation) -> list[str]:
+    """The texts of ``op``'s input, at any depth, that take a record by words and that its card does not read as the
+    write will find it: no ``refers`` mark read by that text itself, or, on the write's own data, a write that does not
+    check it with that read before its card."""
+    declared = check_of(op)
+    checks = {declared} if isinstance(declared, str) else set(declared or ())
+    return [
+        f"{path}.{name}" if path else name
+        for path, name, prop in _taken_by_words(op.input.model_json_schema(), op.name.split(".")[1])
+        if not _said_as_found(path, name, prop, checks)
+    ]
 
 
 def by_app(operations) -> dict[str, int]:
