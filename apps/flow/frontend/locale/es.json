@@ -1789,6 +1789,7 @@
     },
     "fields": {
       "added": "Añadidos",
+      "bank_charge": "Cargo del banco",
       "charge": "Cargo del banco",
       "charges_read": "Cargos leídos",
       "combos": "Menús",
@@ -2695,6 +2696,7 @@
       "reference": "Referencia",
       "refund": "Devolución",
       "refund_id": "Devolución",
+      "also_returned": "También vuelve",
       "refundable_total": "Total que se puede devolver",
       "refunded_at": "Fecha de la devolución",
       "refunded_by": "Devuelto por",

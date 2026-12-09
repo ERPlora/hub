@@ -1789,6 +1789,7 @@
     },
     "fields": {
       "added": "Added",
+      "bank_charge": "Bank charge",
       "charge": "Bank charge",
       "charges_read": "Charges read",
       "combos": "Menus",
@@ -2695,6 +2696,7 @@
       "reference": "Reference",
       "refund": "Refund",
       "refund_id": "Refund",
+      "also_returned": "Also goes back",
       "refundable_total": "Refundable total",
       "refunded_at": "Refunded at",
       "refunded_by": "Refunded by",

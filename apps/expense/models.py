@@ -203,6 +203,8 @@ class BankCharge(UUIDModel):
         related_name="bank_charge",
         verbose_name=_("expense"),
     )
+    #: Whether matching this charge is what marked its expense as paid: letting go of it then takes the payment back.
+    marked_paid = models.BooleanField(_("marked paid"), default=False, db_default=False)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
 
     class Meta:

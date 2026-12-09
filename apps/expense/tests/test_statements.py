@@ -129,3 +129,15 @@ def test_only_who_manages_the_bank_deletes_a_statement():
     statement = make_statement()
     with pytest.raises(PermissionDenied):
         run("expense.statement.delete", {"id": str(statement.pk)}, ctx_for("hub_manager"))
+
+
+def test_deleting_a_statement_takes_back_the_payments_its_charges_made():
+    from apps.expense.models import Expense
+
+    statement = make_statement()
+    by_the_bank = make_expense(total=12100, paid=True)
+    by_hand = make_expense(total=900, paid=True)
+    make_charge(statement=statement, expense=by_the_bank, marked_paid=True)
+    make_charge(statement=statement, amount=900, expense=by_hand, marked_paid=False)
+    run("expense.statement.delete", {"id": str(statement.pk)})
+    assert (Expense.objects.get(pk=by_the_bank.pk).paid, Expense.objects.get(pk=by_hand.pk).paid) == (False, True)
