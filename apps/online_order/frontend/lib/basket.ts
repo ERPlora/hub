@@ -1,9 +1,24 @@
 // The basket of a table's page: the dishes and set menus a customer adds before sending the order. Its total is the
-// menu's prices as the page shows them; the order sends only ids, and the server prices it again.
+// menu's prices as the page shows them; the order sends only ids, and the server prices it again. A dish sold by a
+// measure (a kilo, a litre) is ordered in its unit, and a quantity comes to its price times how many of the price's
+// quantity it is, rounded once to the cent, as the till prices its line.
 import type { SendLineIn } from '../operations';
+import type { MeasureOut } from '../operations/measures';
 
-/** The most units of one line, as the server takes them. */
+/** The most portions of one line, as the server takes them. */
 export const MAX_QUANTITY = 20;
+/** The most of a measure one line orders, in its unit. */
+export const MAX_MEASURE = 9999;
+/** What a portion counts: a dish sold by the unit, or a set menu. */
+export const PORTION_UNIT = 'ud';
+/** How a set menu is measured: in portions, its price for one. */
+export const PORTION: MeasureOut = {
+  unit: PORTION_UNIT,
+  step: '1',
+  price_quantity: '1',
+  pricing_unit: PORTION_UNIT,
+  price_ratio: [1, 1],
+};
 
 /** An option of a dish, or a dish of a set menu, as picked: once per time it was picked. */
 export interface BasketPick {
@@ -20,8 +35,12 @@ export interface BasketLine {
   name: string;
   price: number;
   picks: BasketPick[];
+  /** Whole portions, or a measure in `unit` (0.532 kg). */
   quantity: number;
   notes: string;
+  unit: string;
+  /** How many of the price's quantity one of `unit` is, as numerator and denominator. */
+  ratio: [number, number];
 }
 
 export function addLine(lines: BasketLine[], line: Omit<BasketLine, 'key'>): BasketLine[] {
@@ -33,8 +52,25 @@ export function unitPrice(line: Omit<BasketLine, 'key'>): number {
   return line.price + line.picks.reduce((sum, pick) => sum + pick.price_delta, 0);
 }
 
+/** What `quantity` comes to at `price`: the price × how many of the price's quantity it is (`ratio` for each one of its
+ *  unit), rounded once to the nearest cent (half up), in whole numbers so that no binary fraction slips a cent. */
+export function amountOf(price: number, quantity: number, [numerator, denominator]: [number, number]): number {
+  const top = BigInt(price) * BigInt(Math.round(quantity * 1000)) * BigInt(numerator);
+  const bottom = BigInt(denominator) * 1000n;
+  return Number((2n * top + bottom) / (2n * bottom));
+}
+
+export function lineAmount(line: Omit<BasketLine, 'key'>): number {
+  return amountOf(unitPrice(line), line.quantity, line.ratio);
+}
+
 export function basketTotal(lines: BasketLine[]): number {
-  return lines.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0);
+  return lines.reduce((sum, line) => sum + lineAmount(line), 0);
+}
+
+/** How many things the order has: the portions of each line, and one for each line of a measure. */
+export function basketCount(lines: BasketLine[]): number {
+  return lines.reduce((sum, line) => sum + (line.unit === PORTION_UNIT ? line.quantity : 1), 0);
 }
 
 /** The line `key` with `quantity`; at zero it leaves the basket. */

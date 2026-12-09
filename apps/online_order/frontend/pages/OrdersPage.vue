@@ -58,7 +58,7 @@ function customerOf(row: WaitingOrderOut): string {
 
 /** What it orders, and for delivery its charge last. */
 function summaryOf(row: WaitingOrderOut): string {
-  const lines = orderSummary(row.lines);
+  const lines = orderSummary(row.lines, locale.value);
   if (row.channel !== 'delivery') return lines;
   const fee = row.delivery_fee ?? 0;
   const charge = fee

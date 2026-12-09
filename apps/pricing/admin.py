@@ -9,6 +9,7 @@ import pydantic
 from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
+from live.ninja import field_message
 
 from apps.pricing.models import DiscountRule, PriceItem, PriceList
 from apps.pricing.schemas.rules import MAX_TIERS, TIERS_RISING, TOO_MANY_TIERS, Tier
@@ -64,7 +65,7 @@ class DiscountRuleForm(forms.ModelForm):
             rows = pydantic.TypeAdapter(list[Tier]).validate_python(tiers)
         except pydantic.ValidationError as invalid:
             raise ValidationError(
-                "; ".join(f"{'.'.join(map(str, error['loc']))}: {error['msg']}" for error in invalid.errors())
+                "; ".join(f"{'.'.join(map(str, error['loc']))}: {field_message(error)}" for error in invalid.errors())
             ) from None
         if len(rows) > MAX_TIERS:
             raise ValidationError(TOO_MANY_TIERS % {"count": MAX_TIERS})
