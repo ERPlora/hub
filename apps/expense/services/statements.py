@@ -85,6 +85,8 @@ def not_there(rows: list[StatementRowIn]) -> list[StatementRowIn]:
 def delete_statement(ctx: OperationContext, data: StatementRefIn) -> dict:
     statement = find_statement(data.id, lock=True)
     statement_id, key = statement.pk, statement.file_key
+    for charge in statement.charges.filter(marked_paid=True):
+        matching.unpay(ctx, charge)
     statement.delete()
     if key:
         # A PDF or a photo still being read: its file goes with it.

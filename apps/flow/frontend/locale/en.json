@@ -1789,6 +1789,7 @@
     },
     "fields": {
       "added": "Added",
+      "bank_charge": "Bank charge",
       "charge": "Bank charge",
       "charges_read": "Charges read",
       "combos": "Menus",

@@ -114,6 +114,8 @@ lectura no pudo hacerse, el motivo sale arriba y el formulario queda vacío para
 puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide. Acciones: «Confirmar»,
 «Descartar» (solo sin confirmar), «Marcar como pagada», «Volver a leer» (si el asistente no contestó o
 se acabaron los mensajes) y abrir el documento.
+Si el gasto va con un cargo del extracto del banco, bajo el formulario sale «Pago visto en el extracto» con la fecha y
+el concepto del cargo.
 
 ### Proveedores
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
@@ -353,7 +355,8 @@ Pasos:
 1. En la lista o en la revisión de un gasto pendiente, pulsa el botón de pagado.
 2. El gasto pasa a «Pagada» y deja de contar como pendiente de pagar.
 Entra: un gasto sin pagar.
-Sale: el gasto pagado; Gastos avisa (`expense.expense.paid`). Marcar otra vez uno ya pagado no cambia
+Sale: el gasto pagado; Gastos avisa (`expense.expense.paid`). Un gasto emparejado con un cargo del extracto del banco ya
+queda pagado solo (EXPENSE-F22). Marcar otra vez uno ya pagado no cambia
 nada. Para volver a dejarlo pendiente se corrige el gasto (EXPENSE-F08).
 Si falla: un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F08, EXPENSE-F12
@@ -578,8 +581,9 @@ Pasos:
 3. Si hay varios, gana el que lleva el nombre del proveedor en el concepto y, después, el de fecha más cercana. Los
    cargos se emparejan del más antiguo al más reciente.
 Entra: los cargos sin factura y los gastos.
-Sale: los cargos emparejados pasan a «Con factura»; Gastos avisa de cada uno (`expense.charge.updated`). Un gasto que se
-descarta suelta su cargo, que vuelve a buscar.
+Sale: los cargos emparejados pasan a «Con factura»; Gastos avisa de cada uno (`expense.charge.updated`). Su gasto pasa a
+«Pagada» si aún no lo estaba, porque el cargo dice que el dinero ya salió (`expense.expense.paid`), y en su revisión sale
+la fecha y el concepto del cargo. Un gasto que se descarta suelta su cargo, que vuelve a buscar.
 Si falla: nada se empareja dos veces; un cargo que no casa sigue «Sin factura». Un gasto rechazado con «No es esta»
 (EXPENSE-F25) no vuelve a ese cargo.
 Implicados: EXPENSE-F20, EXPENSE-F25
@@ -593,8 +597,8 @@ Pasos:
 2. El documento entra en Gastos como en EXPENSE-F01, «Leyendo», y el cargo pasa a «Con factura» con ese gasto.
 3. Revisa y confirma el gasto como siempre (EXPENSE-F04).
 Entra: un cargo sin factura y el documento, de hasta 25 MB.
-Sale: el gasto «Leyendo» unido al cargo; Gastos avisa (`expense.expense.uploaded` y `expense.charge.updated`). Si el
-documento ya estaba subido, se une ese gasto.
+Sale: el gasto «Leyendo» unido al cargo y «Pagada», como en EXPENSE-F22; Gastos avisa (`expense.expense.uploaded` y
+`expense.charge.updated`). Si el documento ya estaba subido, se une ese gasto.
 Si falla: lo mismo que EXPENSE-F01; si el documento es el de un gasto que ya va con otro cargo, «Esa factura ya va con
 otro cargo» y no se une.
 Implicados: EXPENSE-F01, EXPENSE-F04
@@ -608,7 +612,8 @@ Pasos:
    botón de no necesita factura: pasa a «No necesita factura».
 2. Para deshacerlo, en ese cargo pulsa el botón de necesita factura: vuelve a «Sin factura» y busca pareja.
 Entra: un cargo.
-Sale: el cargo marcado o desmarcado; Gastos avisa (`expense.charge.updated`).
+Sale: el cargo marcado o desmarcado; Gastos avisa (`expense.charge.updated`). Un cargo que no necesita factura no toca
+ningún gasto.
 Si falla: un cargo que ya no existe, «Este cargo ya no existe».
 Implicados: EXPENSE-F21, EXPENSE-F22
 
@@ -621,7 +626,9 @@ Pasos:
 2. El cargo suelta ese gasto, que no vuelve a proponerse para él, y busca otro (EXPENSE-F22); si no lo hay, queda «Sin
    factura».
 Entra: un cargo con factura.
-Sale: el cargo sin ese gasto; el gasto sigue en Gastos; Gastos avisa (`expense.charge.updated`).
+Sale: el cargo sin ese gasto; el gasto sigue en Gastos y vuelve a «Pendiente» si fue el emparejamiento quien lo marcó
+como pagado (uno que la persona ya había marcado se queda «Pagada»); Gastos avisa (`expense.charge.updated` y, si
+cambia el pago, `expense.expense.updated`).
 Si falla: un cargo que ya no existe, «Este cargo ya no existe».
 Implicados: EXPENSE-F22
 
@@ -633,8 +640,8 @@ Pasos:
 1. En **Extractos**, pulsa el botón de borrar de un extracto: sale «¿Borrar este extracto y sus cargos?».
 2. Pulsa «Borrar» («Cancelar» no borra nada).
 Entra: un extracto subido.
-Sale: el extracto y los cargos que trajo, borrados; sus gastos siguen en Gastos. Gastos avisa
-(`expense.statement.deleted`).
+Sale: el extracto y los cargos que trajo, borrados; sus gastos siguen en Gastos, y los que sus cargos habían marcado
+como pagados vuelven a «Pendiente». Gastos avisa (`expense.statement.deleted`).
 Si falla: un extracto que ya no existe, «Este extracto ya no existe».
 Implicados: EXPENSE-F20
 
@@ -837,8 +844,8 @@ cifras del negocio (Facturación).
   «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 
 - Extractos: `BankStatement` (el nombre y el tipo del fichero, cuántos cargos traía y de qué fechas), `BankCharge`
-  (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed` y el gasto con el que casa, uno a uno, que se
-  suelta solo al borrar el gasto) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
+  (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed`, el gasto con el que casa, uno a uno, que se
+  suelta solo al borrar el gasto, y `marked_paid`, si fue el emparejamiento quien marcó ese gasto como pagado) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
   leen en el navegador con `readTableFile` (`base/frontend/lib/table-file.ts`), que reconoce la fila de cabecera y las
   columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
   fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a
@@ -853,8 +860,8 @@ cifras del negocio (Facturación).
 - Asientos y plan contable, el detalle línea a línea de cada factura, pedidos de compra, aprobaciones,
   recibir gastos reenviando un correo, pagar al proveedor desde la app y otras monedas.
 - Del banco: la conexión directa con el banco, los ingresos del extracto y su comparación con las facturas
-  emitidas, la Norma 43 y el `.xls` antiguo, marcar el gasto como pagado al emparejarlo, las reglas para los
-  cargos que se repiten y varias cuentas por separado.
+  emitidas, la Norma 43 y el `.xls` antiguo, los pagos parciales, las reglas para los cargos que se repiten y varias
+  cuentas por separado.
 - No enlaza con Pagos: el gasto lleva su propio «pagada» o «pendiente».
 - No comprueba el NIF contra ninguna lista: se guarda como está en el documento.
 - No borra un gasto confirmado: se corrige.
