@@ -1,11 +1,15 @@
-// flow: BASE-F138 WHATSAPP_INBOX-F03 EMAIL_INBOX-F09
+// flow: BASE-F138 WHATSAPP_INBOX-F03 EMAIL_INBOX-F09 EMAIL_INBOX-F11
 // «Download» of the two inboxes' lists against the stack: the WhatsApp conversations and the emails of this run,
 // searched down to them, come down in Excel, PDF and CSV, the Excel with the table's headers in Spanish and their status
-// in words. The files are kept in `LIST_FILES` (`list-tools-helpers.ts`) to be opened by hand.
-import { expect, test } from '@playwright/test';
+// in words. Filtered by «Asignada a», the PDF of the email inbox says the option by its name in its heading, never its
+// code. The files are kept in `LIST_FILES` (`list-tools-helpers.ts`) to be opened by hand.
+import { expect, type Page, test } from '@playwright/test';
 
 import { allDelivered, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
+import { readPdf } from './invoice-helpers';
 import { listInEveryFormat, searchedList } from './list-files';
+import { downloadFrom } from './list-tools-helpers';
+import { shown } from './page-on-view';
 import { stamp } from './sale-helpers';
 import { cleanUp, e2ePhone, keepPhoto, pushChannel, receive, restorePhoto } from './whatsapp-helpers';
 
@@ -24,6 +28,15 @@ test.afterAll(() => {
   cleanUp();
   restorePhoto();
 });
+
+/** The email inbox filtered by «Asignada a» `option`, picked by its name in the filter's search. */
+async function assignedTo(page: Page, option: string): Promise<void> {
+  await shown(page).locator('[data-testid=email-inbox-filters-toggle]').click();
+  await page.locator('[data-testid=email-inbox-filter-assigned-search]:visible').click();
+  await page.locator('[data-testid=email-inbox-filter-assigned-option]:visible', { hasText: option }).click();
+  await page.locator('[data-testid=email-inbox-filters-apply]:visible').click();
+  await expect(page.locator('[data-testid=email-inbox-filters-apply]:visible')).toHaveCount(0);
+}
 
 test('WHATSAPP_INBOX-F03 — the conversations, searched, come down with their headers and status in Spanish', async ({ browser }) => {
   const contact = `Descarga ${RUN}`;
@@ -53,4 +66,11 @@ test('EMAIL_INBOX-F09 — the conversations, searched, come down with their head
   expect(rows).toHaveLength(1);
   expect(rows[0].slice(0, 5)).toEqual(['Lucía Descarga', subject, ACCOUNT, null, 'Abierta']);
   expect(rows[0][5]).toBeInstanceOf(Date);
+
+  // EMAIL_INBOX-F11: the PDF's heading names the filter as the list does, «Sin asignar», never «none».
+  await assignedTo(page, 'Sin asignar');
+  await expect(page.locator('[data-testid="email-inbox-row"]:visible')).toHaveCount(1);
+  const pdf = await readPdf(downloadFrom(page, 'email-inbox', 'pdf'));
+  expect(pdf.words).toContain('Asignada a: Sin asignar');
+  expect(pdf.words).not.toContain('Asignada a: none');
 });

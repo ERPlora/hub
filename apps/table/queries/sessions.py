@@ -21,7 +21,7 @@ from django.db.models import (
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import Sale
@@ -31,6 +31,7 @@ from .lookups import find_session
 from .paging import _page
 from apps.table.schemas.sessions import (
     ByOrderIn,
+    ByOrdersIn,
     LineOut,
     LineRefIn,
     SessionListIn,
@@ -271,6 +272,25 @@ def sessions_by_order(ctx: OperationContext, params: ByOrderIn) -> dict:
         sessions_now()
         .filter(order_id=params.order_id)
         .order_by("-opened_at", "-id")[:100]
+    )
+    return {"rows": session_rows(list(rows))}
+
+
+# Not an assistant tool: where many checks of Sales sit now, in one read, for what names a page of checks (Sales's
+# ``sale.order.names``).
+@operation(
+    "table.session.by_orders",
+    kind="query",
+    permission="table.view_session",
+    input=ByOrdersIn,
+    output=SessionsOut,
+    ai=INTERNAL,
+)
+def sessions_by_orders(ctx: OperationContext, params: ByOrdersIn) -> dict:
+    rows = (
+        sessions_now()
+        .filter(order_id__in=params.order_ids, status_now__in=LIVE_STATUSES)
+        .order_by("-opened_at", "-id")
     )
     return {"rows": session_rows(list(rows))}
 

@@ -50,6 +50,10 @@ class OrderRow(Schema):
     order_id: UUID = Field(description="The order's id.")
     customer_id: UUID = Field(description="The customer's id.")
     linked_at: datetime = Field(description="When the customer was put on the order.")
+    name: str | None = Field(
+        description="The order as Sales names it: its table, its title or its amount and hour while open, and the "
+        "number of its sale once charged. Empty when the reader may not read it in Sales or Sales no longer has it."
+    )
 
 
 OrderPage = Page[OrderRow]

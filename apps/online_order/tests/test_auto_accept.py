@@ -52,6 +52,17 @@ def test_the_first_order_of_a_table_opens_its_check_on_its_own_and_goes_to_the_k
     ]
 
 
+def test_its_rounds_reach_the_kitchen_with_no_waiter_and_no_internal_name(table_code, dishes):
+    # Nobody of the staff writes them, the round that opens the check nor the next one: the kitchen's card names no
+    # waiter, before the relay saves it (who added its lines) or after (who the round says sent it).
+    accept_automatically()
+    send(table_code, dish(dishes["croquettes"]))
+    send(table_code, dish(dishes["cola"]))
+    check = Check.objects.get()
+    assert [fired["waiter"] for fired in events("sale.order.fired")] == ["", ""]
+    assert sorted(check.lines.values_list("name", "created_by")) == [("Cola", ""), ("Croquettes", "")]
+
+
 def test_the_next_order_goes_into_the_check_the_first_one_opened(table_code, dishes):
     accept_automatically()
     send(table_code, dish(dishes["croquettes"]))

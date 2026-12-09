@@ -280,7 +280,7 @@ settings…"; error: "Could not load settings." with "Retry"; without permission
 by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ac80db76729d -->
+<!-- from WORKBOOK.md sha256:8ce67707c4fb -->
 
 | State | What the person sees |
 |---|---|
@@ -291,7 +291,7 @@ by its address, "No access" (BASE-F118).
 | No connection (Sell) | What is tapped and does not reach the server (an article, "Charge" with the order still to send, a change to the check) does nothing and says so: "Could not connect to the server. Check your connection and try again in a few seconds.". Once the connection is back, the check is as it was. |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
 | Speaking (Sell) | The microphone key, red, changes to the stop icon and is called "Stop"; "Listening…" shows underneath. A notice says what fails: no voice, "Nothing was heard. Try again closer to the microphone."; with the microphone denied, "Microphone access is blocked. Allow it in your browser to speak."; if the recognition fails, "The audio could not be transcribed. Try again."; offline, "No connection: talking to the assistant needs the internet.". In the installed app the key does not show. |
-| No permission | What they cannot do does not show; if it arrives through another door, "You do not have permission". What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
+| No permission | What they cannot do does not show: without the permission to charge, the foot of the check has no "Charge" and its lines are not marked to charge them apart, and the check is built, sent to the kitchen and parked for someone else to charge; if their role changes with **Sell** open, "Charge" goes at once. If it arrives through another door, the notice names the permission by what its switch in the role says, "You don't have permission to “Take payments”.", with no "Retry". What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:8bbcfe6718c8 -->
@@ -1728,7 +1728,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:dd1c41015256 -->
+<!-- from WORKBOOK.md sha256:e9491a1a8d25 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1756,7 +1756,8 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | A sale's refunds, with the state and the number of their corrective invoice | see sales | F31 | `sale.refund.list` |
 | The refund recorded with a key | see sales | F31 | `sale.refund.by_idempotency_key` |
 | The product of a new line as the write that adds it finds it, to check it before the assistant's card; words that are no product, or fit several, draw no card | build the check | F20 | `sale.order_line.check` |
-| The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26): only for the assistant's card; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
+| The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone): only for the assistant's card; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
+| The name of several checks at once, by their ids (up to 100), as `sale.record.get` names them, in the same queries for one as for a hundred and with a single question to Tables: with it Customers names the page of linked orders of a card (CUSTOMER-F19); a check Sales does not have is left out | see sales | F20 | `sale.order.names` |
 | The sale whose ticket carries a code, typed as the customer writes it, and whether the code has expired: with it Invoicing's public page opens the full invoice (INVOICE-F04); a code that opens nothing gives none | only the system | F29 | `sale.receipt_code.resolve` |
 | A refund by its id, with the sale it gives back, what it gave back and the number of its corrective invoice: with it Invoicing names the refund it rectifies (INVOICE-F09, INVOICE-F10); it locks nothing, and one that does not exist is not found | only the system | F31 | `sale.refund.get` |
 

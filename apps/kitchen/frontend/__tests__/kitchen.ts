@@ -71,6 +71,7 @@ export function ticket(id: string, fields: Partial<TicketOut> = {}): TicketOut {
     status: 'pending',
     round_no: 1,
     waiter: 'luis',
+    online: false,
     notes: '',
     order_id: 'order-1',
     received_at: ago(3),

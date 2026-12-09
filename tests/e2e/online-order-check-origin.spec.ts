@@ -1,8 +1,9 @@
 // Where a table's check comes from, end to end in a browser: the check an accepted order from the customer's phone
 // opens says «Online order» in its heading on the till, at each size, and its round reaches the kitchen to eat in; a
-// check seated at the till keeps its origin when the table's next order goes into it. The run's tables, zone and dish
-// are removed after it and its checks voided; their kitchen tickets stay, cancelled: Kitchen saves again the round of
-// a check closed within the last day whose ticket is missing, so deleting them would not last.
+// check seated at the till keeps its origin when the table's next order goes into it; the kitchen card of an order
+// accepted on its own says «Online order» and names no waiter. The run's tables, zone and dish are removed after it and
+// its checks voided; their kitchen tickets stay, cancelled: Kitchen saves again the round of a check closed within the
+// last day whose ticket is missing, so deleting them would not last.
 // flow: ONLINE_ORDER-F08
 
 import { expect, test } from '@playwright/test';
@@ -30,6 +31,10 @@ async function send(tableId: string) {
 
 const checkOf = (tableId: string) =>
   psql(`select order_id from table_tablesession where table_id = '${tableId}' and status = 'open'`);
+const autoAccept = async (on: boolean) => {
+  const saved = await api(started.owner, A, 'POST', '/online_order/settings', { auto_accept: on });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+};
 const kitchenTypesOf = (checkId: string) =>
   psql(`select string_agg(order_type, ',' order by round_no) from kitchen_ticket where order_id = '${checkId}'`);
 
@@ -82,4 +87,29 @@ test('ONLINE_ORDER-F08: a check seated at the till keeps its origin when the tab
   const heading = shown(page).locator('.pos-heading');
   await expect(heading.locator('[data-testid=pos-table-chip]')).toHaveText('Table 912');
   await expect(heading.locator('[data-testid=pos-online-chip]')).toHaveCount(0);
+});
+
+test('ONLINE_ORDER-F08: the kitchen card of an order accepted on its own says «Online order» and names no waiter', async () => {
+  const { page } = started;
+  await autoAccept(true);
+  try {
+    const terrace = await runTable(started, '913');
+    expect((await send(terrace)).status).toBe('accepted');
+    const checkId = checkOf(terrace);
+    relayPass();
+    const ticketId = psql(`select id from kitchen_ticket where order_id = '${checkId}'`);
+    expect(ticketId).not.toBe('');
+
+    await page.goto(`${A}/kitchen/display`);
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      const card = shown(page).locator(`[data-testid=kitchen-card-${ticketId}]`);
+      await expect(card.locator(`[data-testid=kitchen-card-${ticketId}-label]`)).toHaveText('Table 913');
+      await expect(card.locator(`[data-testid=kitchen-card-${ticketId}-online]`)).toHaveText('Online order');
+      await expect(card.locator(`[data-testid=kitchen-card-${ticketId}-waiter]`)).toHaveCount(0);
+      await capture(page, `ONLINE-ORDER-KITCHEN-CARD-${size.label}`);
+    }
+  } finally {
+    await autoAccept(false);
+  }
 });

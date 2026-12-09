@@ -46,6 +46,8 @@ interface PaymentFields {
 
 export interface PaymentRowOut extends PaymentFields {
   sale_id: string | null;
+  /** Its receipt: left to print or printed; none before it is charged. */
+  receipt: 'pending' | 'printed' | null;
 }
 
 export interface PaymentPage {

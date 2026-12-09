@@ -48,6 +48,7 @@ export interface TicketOut {
   status: TicketStatus;
   round_no: number;
   waiter: string;
+  online: boolean;
   notes: string;
   order_id: string | null;
   received_at: string;

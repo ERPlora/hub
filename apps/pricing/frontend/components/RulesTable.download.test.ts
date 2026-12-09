@@ -42,6 +42,6 @@ describe('RulesTable: the query of the list', () => {
     expect(column('Type')).toMatchObject({ key: 'rule_type', options: { percent: 'Percentage', tiered: 'Tiered' } });
     expect(column('Applies to')).toMatchObject({ key: 'applies_to', options: { category: 'A category' } });
     // Its yes or no: the status the screen paints is no field of the rule.
-    expect(column('Status')?.key).toBe('is_active');
+    expect(column('Status')).toMatchObject({ key: 'is_active', options: { true: 'Active', false: 'Inactive' } });
   });
 });

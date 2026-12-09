@@ -11,6 +11,7 @@ valuation of a charge (``pricing.value`` over tax's closing), shared by the prev
 
 from . import (
     business as business,
+    check_names as check_names,
     checkout as checkout,
     checkout_steps as checkout_steps,
     departments as departments,

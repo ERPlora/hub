@@ -209,6 +209,15 @@ def test_days_without_a_clock_out_stay_where_the_database_puts_them(person, cloc
     assert listed("-clock_out_at") == [forgotten, closed]
 
 
+def test_a_listed_day_says_its_worked_time_and_its_breaks_as_the_list_shows_them(person, clock):
+    clock(NOW)
+    ana, ctx = person()
+    day(ana, "2026-10-01T07:00", "2026-10-01T15:05", breaks=[("2026-10-01T11:00", "2026-10-01T11:30")])
+    day(ana, "2026-10-02T07:00", status="needs_review")
+    rows = run("attendance.record.list", {"sort": "clock_in_at"}, ctx).rows
+    assert [(r.worked_time, r.break_minutes) for r in rows] == [("7:35", 30), (None, 0)]
+
+
 def test_a_corrected_day_says_how_many_times(person, clock):
     clock(NOW)
     ana, ctx = person()
