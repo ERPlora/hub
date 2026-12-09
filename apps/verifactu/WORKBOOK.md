@@ -1211,7 +1211,7 @@ permiso `verifactu.configure`, ruta `/verifactu/config`, `refresh_on` `verifactu
 `(SPAIN,)` (`apps.py`; hub#682: un negocio de otro país no lo ve, ni su muro en producción; uno sin país cuenta como
 España por `base.business.country_or_market`, que también lee `queries.country.outside_spain`: una sola regla). **Paneles** (permiso
 `verifactu.view_record`, `refresh_on` = lo que `live.py` re-ejecuta): `pending` (kpi de
-`verifactu.stats.compliance_summary.pending_count`, de serie), `contingency` (stat de `contingency_summary`,
+`verifactu.stats.compliance_summary.not_in_aeat_count`, de serie), `contingency` (stat de `contingency_summary`,
 `queued_count` y `severity`), `by_status` (bar-list de `records_by_status`) y `events` (componente
 `RecentEventsPanel.vue`, que sigue `verifactu.stats.events_recent` con `limit` 8 y nombra el tipo con el catálogo de la
 app: gh:verifactu#139). Tests: `test_apps.py` (declaración, textos `en` + `es`, iconos, eventos),
