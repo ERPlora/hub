@@ -8,6 +8,7 @@ import pydantic
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, system_context
 from live.errors import AppInactive, Conflict, InvalidPayload
+from live.ninja import field_message
 from live.operations import UnknownOperation, get
 
 from base import operations as platform
@@ -32,8 +33,8 @@ def call_service(ctx: OperationContext, service_id: UUID | None, said: str | Non
     try:
         payload = op.input.model_validate(data)
     except pydantic.ValidationError as invalid:
-        fields = {"service": error["msg"] for error in invalid.errors()}
-        raise InvalidPayload(next(iter(fields.values())), code="invalid_field", fields=fields) from None
+        reason = field_message(invalid.errors()[0])
+        raise InvalidPayload(reason, code="invalid_field", fields={"service": reason}) from None
     try:
         return op(ctx, payload)
     except AppInactive:
