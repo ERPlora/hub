@@ -673,7 +673,7 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
 
 ### COMBO-F18 Share the menus page: its link and its QR code
-<!-- from WORKBOOK.md sha256:9dff2c5ead4d -->
+<!-- from WORKBOOK.md sha256:f71b568660b3 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Menu builder
@@ -686,7 +686,8 @@ Steps:
    tables) or "Download SVG" (so it keeps its quality at any size).
 4. Close the window with the X or by tapping outside it.
 In: nothing; the address is the same for every menu of the business.
-Out: the link copied or the QR's file, "menu-qr-<business>.png" or ".svg", in the browser's downloads or, in the
+Out: the link copied or the QR's file, "menu-qr-<business>.png" or ".svg" ("qr-menus-…" in Spanish), in the
+browser's downloads or, in the
 installed app, in its Downloads, which says where it saved it.
 If it fails: if the browser does not allow copying, under the link it says how to copy it by hand; if the QR does not
 come, "The file could not be downloaded.". A menu not published has no "Share and QR". The QR opens the menus page,

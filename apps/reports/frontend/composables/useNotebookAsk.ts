@@ -1,7 +1,7 @@
-// A request in the notebook is a turn of the shell's assistant, which answers it with a block (or says no data can),
-// offered the notebook's tools only while it runs. A new request it answers in words alone left no block: the notebook
-// says so, with the suggested questions and «Retry», which asks it again. A change it could not make is no such
-// failure: the block stays and the assistant says why.
+// A request in the notebook is a turn of the notebook's own assistant, which answers it with a block (or says no data
+// can), offered the notebook's tools only while it runs. A new request it answers in words alone left no block: the
+// notebook says so, with the suggested questions and «Retry», which asks it again. A change it could not make is no
+// such failure: the block stays and the assistant says why.
 import { computed, shallowRef } from 'vue';
 
 import type { BlockOut } from '../operations';

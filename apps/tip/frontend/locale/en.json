@@ -177,6 +177,11 @@
         },
         "empty": "No tips to pay.",
         "emptyMessage": "What the team is owed in tips adds up here: each one's own tips while there is no split, and what each approved day left them."
+      },
+      "file": {
+        "person": "tips-by-person",
+        "shift": "tips-by-shift",
+        "due": "tips-due"
       }
     },
     "declare": {

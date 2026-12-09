@@ -662,7 +662,8 @@ Pasos:
    puerta o en las mesas) o «Descargar SVG» (para que no pierda calidad a cualquier tamaño).
 4. Cierra la ventana con la X o tocando fuera.
 Entra: nada; la dirección es la misma para todos los menús del negocio.
-Sale: el enlace copiado o el archivo del QR, «menu-qr-<negocio>.png» o «.svg», en las descargas del navegador o, en la
+Sale: el enlace copiado o el archivo del QR, «qr-menus-<negocio>.png» o «.svg» («menu-qr-…» en inglés), en las
+descargas del navegador o, en la
 app instalada, en sus Descargas, que dice dónde lo ha guardado.
 Si falla: si el navegador no deja copiar, debajo del enlace se dice cómo copiarlo a mano; si el QR no llega, «No se ha
 podido descargar el archivo.». Un menú sin publicar no tiene «Compartir y QR». El QR abre la página de los menús, que

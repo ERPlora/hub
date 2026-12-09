@@ -365,7 +365,7 @@ class TestTheExport:
         recorded(way="badge", used=False, at=dt.datetime(2026, 10, 23, 18, 5, tzinfo=dt.UTC), asked="Ana", approver="Mario")
         client.force_login(adam)
         file = exported(client, "es")
-        assert (file["filename"], file["content_type"], file["rows"]) == ("approvals.csv", "text/csv", 2)
+        assert (file["filename"], file["content_type"], file["rows"]) == ("aprobaciones.csv", "text/csv", 2)
         assert lines(file) == [
             ["Cuándo", "Acción", "Autorizado por", "Quién", "Con", "Estado"],
             ["2026-10-24 11:30", "Change how the till asks who is there", "Adam", "Eva", "PIN", "Hecha"],

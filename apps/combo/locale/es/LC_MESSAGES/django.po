@@ -503,3 +503,8 @@ msgstr "Sin tipo de IVA para llevar"
 #, python-format
 msgid "Similar names there: %(names)s."
 msgstr "Nombres parecidos allí: %(names)s."
+
+#: queries/qr.py
+msgctxt "file name"
+msgid "menu-qr"
+msgstr "qr-menus"

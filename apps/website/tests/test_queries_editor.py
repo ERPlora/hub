@@ -6,6 +6,7 @@ import base64
 import pytest
 from django.core.cache import cache
 from django.test import RequestFactory
+from django.utils import translation
 from live.errors import NotFound, PermissionDenied
 
 from apps.website import reviews
@@ -126,6 +127,14 @@ def test_the_catalogs_qr_opens_the_page_right_at_its_catalog():
     svg = run("website.qr.get", {"format": "svg", "target": "catalog"}, ctx_for(request=request))
     assert (svg.url, svg.filename) == (catalog, f"website-catalog-qr-{A.key}.svg")
     assert svg_dark(base64.b64decode(svg.content_base64)) == expected_dark(catalog)
+
+
+def test_the_qr_s_files_are_named_in_the_language_of_whoever_downloads_them():
+    request = RequestFactory().get("/api/website/qr", HTTP_HOST=f"{HOST}:8000")
+    with translation.override("es"):
+        page = run("website.qr.get", {"format": "png"}, ctx_for(request=request))
+        catalog = run("website.qr.get", {"format": "svg", "target": "catalog"}, ctx_for(request=request))
+    assert (page.filename, catalog.filename) == (f"qr-web-{A.key}.png", f"qr-catalogo-{A.key}.svg")
 
 
 def test_the_editor_lists_the_categories_of_a_source_to_choose_from(services_catalog, products_catalog):
