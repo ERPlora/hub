@@ -11,13 +11,6 @@
     "retry": "Reintentar",
     "appInactive": "Esta app no está activa en este negocio",
     "noPermission": "No tienes permiso para ver los informes",
-    "source": {
-      "title": "¿Con qué datos?",
-      "label": "Datos",
-      "placeholder": "Elige una lista",
-      "submit": "Nuevo informe",
-      "failed": "No se ha podido crear el informe."
-    },
     "rename": {
       "title": "Renombrar informe",
       "label": "Nombre",
@@ -146,7 +139,7 @@
     "suggestions": {
       "salesMonth": "¿Cuánto vendí este mes?",
       "salesHours": "¿A qué horas vendo más?",
-      "saleLines": "¿Qué productos vendo más?",
+      "saleLines": "¿Qué productos se venden más y cuáles menos?",
       "products": "¿Qué productos son más caros?",
       "customers": "¿Cuántos clientes tengo?",
       "invoices": "¿Cuánto facturé este mes?",

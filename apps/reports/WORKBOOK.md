@@ -85,8 +85,9 @@ los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; 
 «1–5 dic 2026», o «Todo»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
 de nuevo todos los bloques, **Exportar como PDF** y **Exportar como Excel**.
 
-Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen las
-preguntas sugeridas de los datos que puedes ver; al tocar una, se pide.
+Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen hasta
+tres preguntas sugeridas: las de los datos de partida si vino de una lista y, si no, las de todos los datos que puedes
+ver; al tocar una, se pide.
 
 En una pantalla ancha, a un lado de los bloques, la **conversación** de este informe: lo que se pidió en este cuaderno y
 lo que contestó el asistente. Es solo de este informe: no sale en otro informe ni en el panel del asistente, y un
@@ -172,9 +173,10 @@ Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. Abre **Informes** y pulsa **Nuevo informe** (el «+»). Sale el cuaderno vacío, sin conversación, con las preguntas
-   sugeridas de los datos que puede ver: «¿Cuánto vendí este mes?», «¿Qué productos se venden más y cuáles menos?»,
-   «¿A qué horas vendo más?».
+1. Abre **Informes** y pulsa **Nuevo informe** (el «+»). Sale enseguida el cuaderno vacío, sin conversación, sin datos
+   de partida ni nada que elegir antes, con tres preguntas sugeridas de todos los datos que puede ver: «¿Cuánto vendí
+   este mes?», «¿Qué productos se venden más y cuáles menos?», «¿A qué horas vendo más?»; sin permiso para ver las
+   ventas, las de lo que sí ve.
 2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida.
 3. Mientras el asistente decide qué calcular, se ve su espera: tres puntos que parpadean donde va a salir el
    bloque, sin pasos. En cuanto empieza el cálculo, aparece el bloque nuevo con sus pasos: «Consultando tus

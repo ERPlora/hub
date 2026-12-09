@@ -694,7 +694,7 @@ give the Website's: it says the page's address when it publishes a menu and the 
 Involved: COMBO-F16, COMBO-F17
 
 ### COMBO-F19 Mark a choice as always on the menu
-<!-- from WORKBOOK.md sha256:f5d424ca0a9d -->
+<!-- from WORKBOOK.md sha256:f7f22f0bdb13 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -709,10 +709,10 @@ In: the choice.
 Out: the choice changed (notifies: choice changed).
 If it fails: the refusal shows inside its course, as for any choice; if it was removed meanwhile, from another device,
 the row disappears. The mark does not change what the till offers nor the menus page: a choice "Always on the menu"
-sells out and is removed like any other. It does not travel when the business is exported nor come back
-when a choice is recovered from a separate copy: it is put again with its pin. Without the right to manage
-the mark is seen, but not the pin, and the assistant does not offer it. Through the assistant, a choice said by its
-product that fits several or none draws no card, as when changing it.
+sells out and is removed like any other. It travels when the business is exported and comes back when it is
+loaded; when a choice is recovered from a separate copy it does not come back: it is put again with its pin. Without
+the right to manage the mark is seen, but not the pin, and the assistant does not offer it. Through the assistant, a
+choice said by its product that fits several or none draws no card, as when changing it.
 Involved: COMBO-F06, COMBO-F12, COMBO-F15
 
 ## Services: what goes in and what comes out

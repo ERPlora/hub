@@ -7,7 +7,7 @@ import { business } from '../../../../base/frontend/__tests__/business';
 import { widget } from '../../../../base/frontend/__tests__/home-fixtures';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 import { type Answers, flush, ionValue, mountReports } from '../__tests__/mount-reports';
-import { block, report } from '../__tests__/fixtures';
+import { block, report, SOURCES } from '../__tests__/fixtures';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
@@ -140,9 +140,20 @@ describe('NotebookPage', () => {
       sources: [{ key: 'sale_lines', label: 'Sale lines', params: {}, shown: [] }],
     });
     expect(m.wrapper.text()).toContain('Sale lines');
-    expect(m.find('notebook-suggestion-0').text()).toBe('Which products do I sell most?');
+    expect(m.find('notebook-suggestion-0').text()).toBe('Which products sell the most and which the least?');
     await m.setLocale('es');
-    expect(m.find('notebook-suggestion-0').text()).toBe('¿Qué productos vendo más?');
+    expect(m.find('notebook-suggestion-0').text()).toBe('¿Qué productos se venden más y cuáles menos?');
+    expect(m.sent().some((call) => call.path === '/api/reports/sources')).toBe(false);
+  });
+
+  it('opened from «New report», heads only its period and suggests questions of all the data the person can see', async () => {
+    const m = await setup({ ...report(), saved: false, title: '', blocks: [], sources: [] }, { '/api/reports/sources': [200, { sources: SOURCES }] });
+    expect(m.wrapper.findAll('.notebook__chips ion-chip').map((chip) => chip.text().trim())).toEqual(['This month']);
+    expect(m.wrapper.findAll('[data-testid^="notebook-suggestion-"]').map((chip) => chip.text())).toEqual([
+      'How much did I sell this month?',
+      'Which products sell the most and which the least?',
+      'At what times do I sell most?',
+    ]);
   });
 
   it("sends the composer text to the notebook's assistant, with one box to ask", async () => {

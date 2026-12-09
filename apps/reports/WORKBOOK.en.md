@@ -81,15 +81,16 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a6c5345fc0f4 -->
+<!-- from WORKBOOK.md sha256:cecad4747baa -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
 "Dec 1 – 5, 2026", or "All"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
 calculates all the blocks again, **Export as PDF** and **Export as Excel**.
 
-At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, the
-suggested questions for the data you can see come out above it; tapping one asks for it.
+At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, up to
+three suggested questions come out above it: those for the starting data if it came from a list and, if not, those for
+all the data you can see; tapping one asks for it.
 
 On a wide screen, beside the blocks, this report's **conversation**: what was asked in this notebook and what the
 assistant answered. It is this report's alone: it does not show in another report nor in the assistant's panel, and a
@@ -174,15 +175,16 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:c3cc984b2d44 -->
+<!-- from WORKBOOK.md sha256:b989a05df4cc -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Open **Reports** and press **New report** (the "+"). The empty notebook comes out, with no conversation, with the
-   suggested questions for the data they can see: "How much did I sell this month?", "Which products sell the most and
-   which the least?", "At what times do I sell the most?".
+1. Open **Reports** and press **New report** (the "+"). The empty notebook comes out at once, with no conversation, no
+   starting data and nothing to choose first, with three suggested questions for all the data they can see: "How much
+   did I sell this month?", "Which products sell the most and which the least?", "At what times do I sell most?";
+   without permission to see the sales, those for what they do see.
 2. Write in "What do you want to see?" what they want, in their own words or by voice, or tap a suggested one.
 3. While the assistant decides what to calculate, its wait shows: three blinking dots where the block will come
    out, with no steps. As soon as the calculation starts, the new block appears with its steps: "Looking up your

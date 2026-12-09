@@ -7,7 +7,7 @@
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { click, flush, MANAGER, mountSale, resultFrame, settle } from '../__tests__/mount-sale';
+import { click, errorFrame, flush, MANAGER, mountSale, resultFrame, settle } from '../__tests__/mount-sale';
 import CartLines from '../components/pos/CartLines.vue';
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import { line, memoryStorage, order, preview, product, settings } from '../components/pos/__tests__/fixtures';
@@ -111,6 +111,19 @@ describe('PosPage + the real checkout sheet', () => {
     await settle();
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
     expect(toastError).toHaveBeenCalledWith('That check was closed on another device: the screen starts a new one.');
+  });
+
+  it('while the sheet is open the cart does not say the check changed and nothing was charged: the sheet says how it ended', async () => {
+    const s = await setup();
+    await s.openCheck();
+    await s.chargeMarked(null);
+    // The charge closed the check, but its answer has not come (the network went with it): the check can no longer be valued.
+    for (const sub of s.client.stream.subscriptions('sale.checkout.preview')) s.net.lastStream().push(errorFrame(sub.id, 'sale.order_changed'));
+    await flush();
+    expect(s.find('pos-preview-error').exists()).toBe(false);
+    await click(s.find('sale-checkout-close').element);
+    await settle();
+    expect(s.find('pos-preview-error').text()).toContain('msg sale.order_changed');
   });
 
   it('a partial charge keeps the check with what is left and opens that sale’s document', async () => {

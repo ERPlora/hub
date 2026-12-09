@@ -683,8 +683,8 @@ Entra: la elección.
 Sale: la elección cambiada (avisa: elección cambiada).
 Si falla: el rechazo sale dentro de su plato, como el de cualquier elección; si se ha quitado mientras tanto, desde
 otro dispositivo, la fila desaparece. La marca no cambia lo que ofrece el TPV ni la página de los menús: una elección
-«Siempre en el menú» se agota y se quita como cualquier otra. No viaja al exportar el negocio ni vuelve al
-recuperar una elección desde una copia aparte: se pone otra vez con su chincheta. Sin permiso de gestión
+«Siempre en el menú» se agota y se quita como cualquier otra. Viaja al exportar el negocio y vuelve al cargarlo; al
+recuperar una elección desde una copia aparte no vuelve: se pone otra vez con su chincheta. Sin permiso de gestión
 se ve la marca, pero no la chincheta, y el asistente no lo ofrece. Por el asistente, una elección dicha por su producto
 que vale para varias o para ninguna no saca tarjeta, como al cambiarla.
 Implicados: COMBO-F06, COMBO-F12, COMBO-F15

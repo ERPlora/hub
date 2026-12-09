@@ -138,6 +138,7 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
         product=product,
         price_delta=data.price_delta,
         is_available=data.is_available,
+        always_on_menu=data.always_on_menu,
         sort_order=_next_order(group.options),
     )
     _saved(option.save, lambda: _product_free(group, product, field))

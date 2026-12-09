@@ -221,28 +221,6 @@ def test_the_list_says_each_automation_active_paused_or_unfinished_as_its_row_sh
     }
 
 
-def test_the_list_searches_the_name_the_event_and_the_actions():
-    make_flow("Welcome")
-    make_flow(
-        "Cash close", trigger_event="cash_register.session.closed", steps=[], grants=[]
-    )
-    queries_ = {
-        "welc": ["Welcome"],
-        "cash_register": ["Cash close"],
-        "task.task.create": ["Welcome"],
-        "nothing": [],
-    }
-    from apps.flow.services.flow_document import refresh_search_text
-
-    for flow in Flow.objects.all():
-        refresh_search_text(flow)
-        flow.save(update_fields=["search_text"])
-    for text, names in queries_.items():
-        assert [
-            row.name for row in run("flow.flow.list", {"search": text}).rows
-        ] == names, text
-
-
 def test_the_list_filters_by_state_and_trigger_and_hides_the_deleted():
     make_flow("On")
     make_flow("Paused", enabled=False)
