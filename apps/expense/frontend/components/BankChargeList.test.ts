@@ -27,7 +27,8 @@ async function setup(path = '/expense/bank', session = BANK_OWNER) {
   const mounted = await mountExpense(BankChargeList, { session, router, path });
   await mounted.live();
   const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
-  return { ...mounted, table, router };
+  const filters = () => (table().props() as Record<string, unknown>).filters;
+  return { ...mounted, table, filters, router };
 }
 
 describe('BankChargeList', () => {
@@ -91,7 +92,7 @@ describe('BankChargeList', () => {
     expect(s.params('expense.charge.list')).toEqual([
       { statement_id: 's9', search: 'pepe', sort: 'date', dir: 'desc', limit: 50, offset: 0 },
     ]);
-    expect(s.table().props('filters')).toEqual({ statement_id: 's9' });
+    expect(s.filters()).toEqual({ statement_id: 's9' });
   });
 
   it('keeps its filters and its search in the address, and a cleared state filter too', async () => {
@@ -108,7 +109,7 @@ describe('BankChargeList', () => {
 
     const reloaded = await setup(s.router.currentRoute.value.fullPath);
     expect(reloaded.params('expense.charge.list')).toEqual([{ search: 'amable', sort: 'date', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(reloaded.table().props('filters')).toEqual({});
+    expect(reloaded.filters()).toEqual({});
   });
 
   it('stays on the page the person moved to, and comes back to it on a reload', async () => {
