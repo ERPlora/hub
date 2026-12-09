@@ -80,7 +80,7 @@ def test_a_starved_pool_recovers_as_soon_as_it_lends_again():
 @pytest.mark.django_db
 def test_the_process_reads_its_control_pool_without_a_query(django_assert_num_queries):
     pool = control_pool.existing_pool(connections[DEFAULT_DB_ALIAS])
-    with django_assert_num_queries(0):
+    with django_assert_num_queries(0, connection=connections[DEFAULT_DB_ALIAS]):
         assert control_pool.starved(pool) is False
 
 
