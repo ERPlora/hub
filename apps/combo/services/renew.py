@@ -43,8 +43,8 @@ def _apply(ctx: OperationContext, change: renewal.CourseChange) -> None:
         "description": "Change the dishes of a menu to match a photo of today's menu (a blackboard, a sheet) the person "
         "attaches, not the menu's own picture: give each course written in the photo with its products. In those courses "
         "the choices always on the menu stay, the others the photo leaves out go and the new products enter. Courses not "
-        "in the photo do not change. A product refused as not in Inventory: search Inventory for a word of its name and "
-        "use the one found before asking.",
+        "in the photo do not change. When a product is refused as not in Inventory and the refusal names one like it, "
+        "send this whole change again with that name, the price too; with none like it, ask what it is called there.",
         "risk": "high",
         "check": "combo.combo.renew_check",
         "summary": renewal.summary,

@@ -4,6 +4,7 @@ the ones that stay. A dish the business does not have, a name that fits several 
 stops it before any card, so the person never confirms a change that cannot be made."""
 
 from dataclasses import dataclass
+from difflib import get_close_matches
 
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -21,10 +22,14 @@ from apps.combo.schemas.choices import MenuRenewIn
 from apps.combo.schemas.menus import ComboDetailOut
 from apps.inventory.models import Product
 from apps.inventory.queries.reads import find_product
+from base.text_search import plain_text
 
 DISHES_NOT_FOUND = _(
     "These dishes are not in Inventory: %(names)s. Create them first or say what they are called there."
 )
+SIMILAR_NAMES = _("Similar names there: %(names)s.")
+#: How alike two names are, from 0 to 1, for one to be a misreading of the other («Chuleta de lomo», «Cinta de lomo»).
+ALIKE = 0.7
 COMES_IN = _("Comes in: %(name)s")
 GOES_OUT = _("Goes out: %(name)s")
 STAYS = _("Stays: %(name)s")
@@ -52,6 +57,19 @@ def _products(said: list[str]) -> tuple[list[Product], list[str]]:
         if product not in found:
             found.append(product)
     return found, missing
+
+
+def _refusal(missing: list[str]) -> InvalidPayload:
+    """The dishes no product has, and the product on sale most like each one, so that a name read wrong in the photo is
+    put right, or asked about, without searching Inventory."""
+    on_sale = Product.objects.filter(is_deleted=False, is_active=True).order_by("name", "id")
+    names = {plain_text(name): name for name in on_sale.values_list("name", flat=True)}
+    matches = [get_close_matches(plain_text(dish), names, n=1, cutoff=ALIKE) for dish in missing]
+    similar = dict.fromkeys(names[match] for found in matches for match in found)
+    message = str(DISHES_NOT_FOUND) % {"names": ", ".join(dict.fromkeys(missing))}
+    if similar:
+        message = f"{message} {str(SIMILAR_NAMES) % {'names': ', '.join(similar)}}"
+    return InvalidPayload(message, code="combo.dishes_not_found", fields={"courses": message})
 
 
 def _change(group: ChoiceGroup, products: list[Product]) -> CourseChange:
@@ -84,8 +102,7 @@ def planned(data: MenuRenewIn, *, lock: bool = False) -> tuple[Combo, list[Cours
         missing += absent
         changes.append(_change(group, products))
     if missing:
-        message = str(DISHES_NOT_FOUND) % {"names": ", ".join(dict.fromkeys(missing))}
-        raise InvalidPayload(message, code="combo.dishes_not_found", fields={"courses": message})
+        raise _refusal(missing)
     return combo, changes
 
 

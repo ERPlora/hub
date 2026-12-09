@@ -710,8 +710,10 @@ Sale: el menú cambiado (avisa: elección nueva y elección quitada por cada una
 elecciones nuevas entran las últimas de su plato, en el orden de la foto y sin suplemento; las que se quedan conservan
 su sitio, su suplemento y si están agotadas.
 Si falla: no cambia nada y el asistente lo dice: un producto de la foto que no está en Inventario («Estos platos no
-están en Inventario: Lentejas, Merluza. Dalos de alta antes o di cómo se llaman allí.»), que el asistente ofrece dar de
-alta en Inventario como cuando el menú se monta por texto (COMBO-F06) y después vuelve a sacar la tarjeta; un nombre
+están en Inventario: Chuleta de lomo, Pisto. Dalos de alta antes o di cómo se llaman allí. Nombres parecidos allí: Cinta
+de lomo.»): si hay uno parecido, porque la letra de la pizarra se leyó mal, el asistente saca la tarjeta con él, y la
+persona lo ve antes de confirmar; si no, pregunta cómo se llama u ofrece darlo de alta en Inventario como cuando el menú
+se monta por texto (COMBO-F06), y después vuelve a sacar la tarjeta; un nombre
 que vale para varios productos, que pregunta cuál; un plato que el menú no tiene (Postres), que pregunta si se crea
 antes (COMBO-F05); y un plato que pasaría de 40 elecciones. Con varios menús, si la frase no dice cuál, pregunta cuál.
 Una foto que no se lee o sin ningún plato reconocible: lo dice y no saca tarjeta. Los platos que no salen en la foto
@@ -887,7 +889,9 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   `queries/renewal.py` calcula el cambio (`planned`: lo que entra, sale y se queda) para la comprobación previa
   (`combo.combo.renew_check`), para la tarjeta (`summary`, que con datos que la comprobación rechaza deja los del modelo,
   porque la tarjeta se dibuja antes de comprobar) y para la escritura (`services/renew.py`, que bloquea el menú y sus
-  platos). Pruebas: `tests/test_renew.py` y `tests/test_renewal.py`.
+  platos). El rechazo de un producto que no está en Inventario dice el más parecido de los que están a la venta (`_refusal`,
+  con `difflib`): sin él, el modelo lo buscaba con `base.assistant.find_tools`, el turno dejaba de ofrecerle
+  `combo.combo.renew` y seguía elección por elección. Pruebas: `tests/test_renew.py` y `tests/test_renewal.py`.
 - **Orden de la lista de menús** (`base.ordering.list_order`): la columna elegida,
   después el nombre y al final el `id`, todo en la dirección de la lista: la descendente es la ascendente leída al revés,
   empates incluidos. Lo fija `test_ties_read_backwards_in_a_descending_list`.

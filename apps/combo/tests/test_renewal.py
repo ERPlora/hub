@@ -100,3 +100,24 @@ def test_a_card_drawn_for_dishes_the_business_lacks_keeps_the_model_s_data_for_i
     fields = card({**PHOTO, "courses": [{"group": "Mains", "products": ["Squid"]}]})
 
     assert [field["name"] for field in fields] == ["combo", "courses"]
+
+
+def test_a_dish_misread_by_little_is_refused_with_the_names_inventory_has_like_it():
+    """«Chuleta» read where the blackboard says «Cinta»: the refusal says the product that is there, so the change is
+    sent again with its name, or the person is asked about it, without looking through Inventory."""
+    menu = make_combo("Menu of the day")
+    make_group(menu, "Mains")
+    make_product("Cinta de lomo con patatas")
+    make_product("1/4 Pollo a la brasa")
+    make_product("Gazpacho")
+    make_product("Chuleta de lomo con patata", is_active=False)
+
+    with pytest.raises(InvalidPayload) as caught:
+        run("combo.combo.renew_check", {"combo": "Menu of the day", "courses": [
+            {"group": "Mains", "products": ["CHULETA de lomo con patatas", "Cuarto de pollo a la brasa", "Squid"]},
+        ]})
+
+    assert caught.value.message == (
+        "These dishes are not in Inventory: CHULETA de lomo con patatas, Cuarto de pollo a la brasa, Squid. Create them "
+        "first or say what they are called there. Similar names there: Cinta de lomo con patatas, 1/4 Pollo a la brasa."
+    )

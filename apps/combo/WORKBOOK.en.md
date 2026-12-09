@@ -717,13 +717,13 @@ choice said by its product that fits several or none draws no card, as when chan
 Involved: COMBO-F06, COMBO-F12, COMBO-F15, COMBO-F20
 
 ### COMBO-F20 Change the dishes of the menu of the day with a photo
-<!-- from WORKBOOK.md sha256:4f0c4971b8da -->
+<!-- from WORKBOOK.md sha256:b1fbedf6cb52 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Assistant
 Steps:
-1. In the assistant, attach the photo of the blackboard or of the sheet with today's menu (BASE-F94) and ask "change
-   the dishes of the menu of the day for the ones in this photo".
+1. In the assistant, attach the photo of the blackboard or of the sheet with today's menu (BASE-F94) and say "here
+   is a picture of today's board, change the dishes of the menu to match it".
 2. The assistant reads in the photo the products of each course (Starters, Mains, Dessert…) and shows a single card:
    for each course in the photo, what comes in, what goes out and what stays, and the new price if the photo shows
    another. The choices marked "Always on the menu" (COMBO-F19) stay, even if they are not in the photo, and so do the
@@ -736,8 +736,10 @@ Out: the menu changed (notifies: choice new and choice removed for each one; men
 new choices go last in their course, in the photo's order and without supplement; the ones that stay keep their
 place, their supplement and whether they are sold out.
 If it fails: nothing changes and the assistant says so: a product of the photo that is not in Inventory ("These dishes
-are not in Inventory: Lentils, Hake. Create them first or say what they are called there."), which the assistant
-offers to create in Inventory as when the menu is built by text (COMBO-F06) and then shows the card again; a name
+are not in Inventory: Pork chop, Ratatouille. Create them first or say what they are called there. Similar names
+there: Pork loin."): if there is one like it, because the writing on the board was misread, the assistant shows the card
+with it, and the person sees it before confirming; if not, it asks what it is called or offers to create it in Inventory
+as when the menu is built by text (COMBO-F06), and then shows the card again; a name
 that fits several products, and it asks which; a course the menu does not have (Desserts), and it asks whether to
 create it first (COMBO-F05); and a course that would pass 40 choices. With several menus, if the sentence does not say
 which, it asks which. A photo that cannot be read or without any dish it recognises: it says so and shows no card.
