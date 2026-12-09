@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { saleRow as row } from '../__tests__/sale-row';
 import { EMPLOYEE, flush } from '../__tests__/mount-sale';
+import { RECEIPTS_HERE, withPrinting } from '../__tests__/main-till';
 import { fixedClockEachTest, PAGE, ROWS, setup } from '../__tests__/sales-page';
 import DocumentModal from '../components/document/DocumentModal.vue';
 import ReprintJob from '../components/document/ReprintJob.vue';
@@ -106,6 +107,15 @@ describe('SalesPage: the row actions (SALE-F29–F31)', () => {
     s.wrapper.findComponent(ReprintJob).vm.$emit('done');
     await flush();
     expect(s.wrapper.findComponent(ReprintJob).exists()).toBe(false);
+  });
+
+  it('on a device Printing leaves the bill and the receipt off, no row offers «Reprint» (PRINTING-F26)', async () => {
+    const s = await setup({ session: withPrinting() });
+    await s.show(PAGE);
+    expect(offeredRowActions(s.wrapper, 's1')).toContain('reprint');
+    await s.result(RECEIPTS_HERE, { allowed: false });
+    expect(offeredRowActions(s.wrapper, 's1')).not.toContain('reprint');
+    expect(offeredRowActions(s.wrapper, 's1')).toContain('document');
   });
 
   it('a sale whose fiscal documents wait says «Document pending» under its status, and only it offers «Issue now»', async () => {

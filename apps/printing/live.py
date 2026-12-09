@@ -23,3 +23,5 @@ live("printing.job.summary", on=[*PRINTERS, E.SETTINGS_UPDATED, *E.DEVICE_EVENTS
 live("printing.device.list", on=[*E.DEVICE_EVENTS, E.JOB_CLAIMED, E.PRINTER_UPDATED])
 # The Home's step and the bell's rows (base re-runs its own queries on the same events, from apps.py).
 live("printing.device.coverage", on=E.UNATTENDED_EVENTS)
+# Whether this device may print the bill and the receipt: the settings, its printers, or a device set up or retired.
+live("printing.device.can_print_receipts", on=[E.SETTINGS_UPDATED, E.PRINTER_UPDATED, *E.DEVICE_EVENTS])
