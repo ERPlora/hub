@@ -893,6 +893,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | Las comandas nuevas de las últimas 24 horas para el aviso del dispositivo, también las aún no guardadas | ver comandas | F05, F16 | `kitchen.ticket.notices` |
 | Las estaciones, con lo que tienen en curso | ver comandas | F01–F03 | `kitchen.station.list` |
 | Una estación por su id o su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F02, F03, F04 | `kitchen.station.get` |
+| La estación de los platos dicha en un solo texto (su id, su nombre o «none»): lo que lee la tarjeta del asistente al marcar o recuperar platos, «Sin estación» para los que no tienen (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.station.scope` |
 | Un plato de una comanda por su id, guardada o recién enviada: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.item.get` |
 | El enrutado de productos y categorías | ver comandas | F04 | `kitchen.routing.list` |
 | Los ajustes (los de fábrica si nunca se guardaron) | ver comandas | F26 | `kitchen.settings.get` |

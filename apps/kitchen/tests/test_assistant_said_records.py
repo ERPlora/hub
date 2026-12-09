@@ -157,3 +157,79 @@ def test_the_yes_deletes_no_station_when_another_fits_the_name_better_before_it(
     assert done["executed"] == []
     assert [(field["name"], field["value"]) for field in done["confirm"]["fields"]] == [("station", "Barra")]
     assert Station.objects.filter(pk__in=[first.pk, made[0].pk], is_deleted=False).count() == 2
+
+
+# ── The station the dishes of a ticket are marked in: its id, its name or «none» in one text ───────────────────────────
+
+#: The writes on a ticket's dishes, limited to the ones of a station said in one text (its id, its name, or «none» for
+#: the dishes with no station; KITCHEN-F11, KITCHEN-F12).
+IN_A_SCOPE = ("kitchen.item.bump", "kitchen.item.recall")
+
+
+def in_scope(said: str) -> dict:
+    return {"ticket": "ZZA-Barra a mano", "station": said}
+
+
+@pytest.mark.parametrize("write", IN_A_SCOPE)
+def test_the_station_of_the_dishes_said_by_words_is_shown_as_the_station_it_finds(write):
+    """«barra» beside a ticket «ZZA-Barra a mano»: «Station: ZZA-Barra y cafés», never «barra»."""
+    by_hand("ZZA-Barra a mano")
+    make_station("ZZA-Barra y cafés")
+    make_station("Plancha")
+    for language in ("es", "en"):
+        field = fields_of(write, in_scope("barra"), language, ctx_for(language=language))["station"]
+        assert (field["value"], field["label"]) == ("ZZA-Barra y cafés", words(language)["station"]), (write, language)
+
+
+@pytest.mark.parametrize("write", IN_A_SCOPE)
+def test_the_dishes_with_no_station_and_a_station_by_its_written_id_are_said_by_their_names(write):
+    """«none» is the dishes with no station, said as the board's filter says it; an id written in the text is the
+    station's name, never the id."""
+    by_hand("ZZA-Barra a mano")
+    station = make_station("ZZA-Barra y cafés")
+    said = {
+        language: (
+            fields_of(write, in_scope("none"), language, ctx_for(language=language))["station"]["value"],
+            fields_of(write, in_scope(str(station.id)), language, ctx_for(language=language))["station"]["value"],
+        )
+        for language in ("es", "en")
+    }
+    assert said == {"es": ("Sin estación", "ZZA-Barra y cafés"), "en": ("No station", "ZZA-Barra y cafés")}
+
+
+@pytest.mark.parametrize("write", IN_A_SCOPE)
+def test_without_a_station_the_card_comes_up_with_no_station(write):
+    """Every dish of the ticket, whatever its station: the card names the ticket alone."""
+    ticket = by_hand("ZZA-Barra a mano")
+    plan = turn_as(ctx_for(language="es"), call(write, {"ticket": "ZZA-Barra"}))
+    assert [(field["name"], field["value"]) for field in plan["confirm"]["fields"]] == [("ticket", heading(ticket))]
+
+
+@pytest.mark.parametrize("write", IN_A_SCOPE)
+def test_words_several_stations_of_the_dishes_fit_draw_no_card_and_the_model_hears_it(write):
+    by_hand("ZZA-Barra a mano")
+    make_station("ZZA-Barra y cafés")
+    make_station("ZZA-Barra de fuera")
+    plan = turn_as(ctx_for(language="es"), call(write, in_scope("barra")))
+    no_card_but_the_model_hears(plan, "kitchen.station_ambiguous")
+
+
+@pytest.mark.parametrize("write", IN_A_SCOPE)
+def test_words_no_station_of_the_dishes_fits_draw_no_card(write):
+    by_hand("ZZA-Barra a mano")
+    make_station("Plancha")
+    plan = turn_as(ctx_for(language="es"), call(write, in_scope("barra")))
+    no_card_but_the_model_hears(plan, "kitchen.station_not_found")
+
+
+def test_the_yes_marks_nothing_when_another_station_fits_the_words_better_before_it():
+    """«barra» showed «ZZA-Barra y cafés»; somebody creates «Barra» before the yes: no dish is marked, and the card it
+    shows now says «Barra»."""
+    ticket = by_hand("ZZA-Barra a mano")
+    make_station("ZZA-Barra y cafés")
+    done = yes_to_its_card(
+        ctx_for(language="es"), "kitchen.item.bump", in_scope("barra"), meanwhile=lambda: make_station("Barra")
+    )
+    assert done["executed"] == []
+    assert dict((field["name"], field["value"]) for field in done["confirm"]["fields"])["station"] == "Barra"
+    assert set(ticket.items.values_list("status", flat=True)) == {"pending"}

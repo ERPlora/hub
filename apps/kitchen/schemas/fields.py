@@ -42,6 +42,8 @@ A_STATION = names("kitchen.station.get", by="station_id")
 # («ZZA-Barra a mano · #0023» when «ZZA-Barra» was said), never only the words.
 A_TICKET_SAID = names("kitchen.ticket.get", by="ticket", name=("heading",))
 A_STATION_SAID = names("kitchen.station.get", by="station")
+#: The station the dishes are limited to, in one text (its id, its name or «none»), read as the write will find it.
+A_SCOPE_SAID = names("kitchen.station.scope", by="station")
 A_PRODUCT = names("inventory.product.get")
 A_CATEGORY = names("inventory.category.get")
 A_CHECK = names("sale.record.get", by="order_id")
@@ -199,5 +201,6 @@ StationScope = Annotated[
         max_length=120,
         description="Only one station: its id or its name («grill»), or «none» for the dishes with no "
         "station. Without it, every station (the pass).",
+        json_schema_extra=A_SCOPE_SAID,
     ),
 ]

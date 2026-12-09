@@ -118,7 +118,7 @@ def test_every_new_ticket_has_a_device_notice_that_opens_the_kitchen_display():
 
 #: The reads that are no assistant tool: what names a station and a dish on the assistant's card (hub#671); the
 #: model reads the stations from their list and the dishes with their ticket.
-INTERNAL_READS = {"kitchen.station.get", "kitchen.item.get"}
+INTERNAL_READS = {"kitchen.station.get", "kitchen.station.scope", "kitchen.item.get"}
 #: The writes whose card orders its data (``ai={"summary": …}``): a ticket by hand says its dishes after where it goes.
 SUMMARIZED = {"kitchen.ticket.create"}
 #: The tools that do what their name does not say (``ai={"does": …}``): recalling a ticket takes it off the pass.
@@ -126,10 +126,9 @@ DOES = {"kitchen.ticket.recall": ("withdraw",)}
 #: The writes that take a ticket or a station by its id or by the words said, and the read each one checks it with
 #: before its card (``ai={"check": …}``): a name several fit, or none, draws no card (hub#3355).
 CHECKED = {
+    **dict.fromkeys(("kitchen.item.bump", "kitchen.item.recall"), ("kitchen.ticket.get", "kitchen.station.scope")),
     **dict.fromkeys(
         (
-            "kitchen.item.bump",
-            "kitchen.item.recall",
             "kitchen.ticket.cancel",
             "kitchen.ticket.delete",
             "kitchen.ticket.ready",
@@ -161,7 +160,7 @@ def test_every_operation_is_a_tool_of_the_assistant():
     from live.operations import AI, INTERNAL, MIN_ASKS, registry
 
     operations = [op for name, op in registry.items() if name.startswith("kitchen.")]
-    assert len(operations) == 32
+    assert len(operations) == 33
     assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
     for op in operations:
         if op.name in INTERNAL_READS:
