@@ -114,7 +114,7 @@ def test_the_card_names_a_note_and_its_author():
 def test_the_card_names_the_order_a_customer_is_put_on_as_a_pedido_never_a_sort_order(named):
     """The card's «Pedidos enlazados» say «Pedido»; the model's verbose name «orden» is also the one of the lists'
     sort order, so the card said «Orden»."""
-    assert SCREENS["orders"]["order"].startswith("Pedido ")
+    assert SCREENS["orders"]["columns"]["order"] == "Pedido"
     link = get("customer.order.link")
     arguments = {"order_id": "x", "customer": "Ana"}
     assert labels(assistant.cards.card(link, arguments, "es")) == ["Pedido abierto", "Cliente"]

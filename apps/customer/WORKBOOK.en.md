@@ -113,13 +113,15 @@ CSV or an Excel) for whoever may manage cards, and **Download** (Excel, PDF or C
 row opens the card.
 
 #### Customer card
-<!-- from WORKBOOK.md sha256:0f1c6f95ca84 -->
+<!-- from WORKBOOK.md sha256:da757bd23a87 -->
 The name and the buttons the profile allows: **Edit**, **Delete**, **Merge with…** and **Erase personal
 data** (the employee sees **Merge with…**, which they do with a manager's PIN). Blocks: the details (Email, Phone, Tax ID, Company, Address, Stage, Source, Preferred channel,
 Purchases, Spent, Last purchase, Active, internal notes, birthday, anniversary and custom fields);
 "Groups" and "Tags" with checkboxes; "Marketing consent" with one line per channel and "Everything that
 was decided"; "Add note"; "Activity"; "Purchases", a table with the date, the amount and the status of each sale; "Linked orders", a
-table with each order and when it was linked; and at the
+table with each order as Sales names it (while open, its table, its title or its amount and the hour it was
+opened; once charged, its title and the number of its sale, the one to look it up by in Sales; "—" if whoever
+looks cannot see sales, never an identifier) and when it was linked; and at the
 end the blocks of other apps (today, the "Visit history" of Appointments). Whoever does not see the customers'
 contact details gets the card without "Email" or "Phone" and the consent without the address it was given for.
 
@@ -1093,7 +1095,7 @@ another one (another card with that email, an active group with that name), noth
 confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:3930d31aab9e -->
+<!-- from WORKBOOK.md sha256:f1304b35a14f -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
@@ -1111,7 +1113,7 @@ confirmation card is shown.
 | A card's consent in force, by purpose and channel (also for API keys) | view | F14, F15 | yes | `customer.consent.state` |
 | Everything that was decided about a card's consent | view | F14, F15 | yes | `customer.consent.history` |
 | Which customer an order has | view | F17, F19 | yes | `customer.order.customer` |
-| A card's orders (also for API keys) | view | F19 | yes | `customer.order.list` |
+| A card's orders (also for API keys), each with the name Sales gives it, read for the whole page in a single read (`sale.order.names`); empty if whoever looks cannot see sales | view | F19 | yes | `customer.order.list` |
 | A card's health data and its permission (on screen only) | view | F32 | yes | `customer.health.detail` |
 | A group by its id or by its name, also an inactive one: what the assistant's card reads to name it (BASE-F97) | view | F06, F27 | no | `customer.group.detail` |
 | A tag by its id or by its name, also an inactive one: what the assistant's card reads (BASE-F97) | view | F06, F28 | no | `customer.tag.detail` |
