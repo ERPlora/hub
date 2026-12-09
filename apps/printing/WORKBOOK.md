@@ -1184,8 +1184,9 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    no retirado).
    `failed` → `printing.job.fail` con el error, `device`, `attempt` y `delivery`; solo vale para la entrega en curso. El
    error es el código de la app (`printer_unreachable`, `io_error`, `bluetooth_permission_denied`,
-   `invalid_printer_address`, `unknown_document_type`, `invalid_payload`, `print_outcome_unknown`), que `deviceError`
-   de `frontend/lib/format.ts` convierte en la frase; cualquier otro texto se enseña tal cual. `delivery` es
+   `invalid_printer_address`, `unknown_document_type`, `invalid_payload`, `print_outcome_unknown`), que el
+   servidor dice en palabras (`device_error` de `queries/words.py`, en `detail` de cada trabajo y en `last_error_text` de
+   cada impresora); cualquier otro texto se enseña tal cual. `delivery` es
    `not_sent` (de fábrica: no llegó nada a la impresora, el trabajo vuelve a la cola hasta 5 entregas) o `unknown`
    (parte ya escrita: el trabajo queda `unknown`). La app rechaza `erplora_print`, `erplora_test_print` o
    `erplora_open_drawer` con el código `print_outcome_unknown` cuando escribió parte del trabajo y después falló la

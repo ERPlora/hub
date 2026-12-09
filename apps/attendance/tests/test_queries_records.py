@@ -1,8 +1,12 @@
 """Your working day today, the list of working days and one day with its breaks (attendance.record.current, .list
 and .detail): what each shows and to whom. An employee sees only their own days; whoever sees the team, everyone's."""
 
+import base64
 import datetime as dt
+import io
+import json
 
+import openpyxl
 import pytest
 from django.utils import translation
 from live.errors import NotFound, PermissionDenied
@@ -325,3 +329,18 @@ def test_a_day_says_in_words_where_it_was_clocked_from_as_its_marks_do(person, c
     with translation.override("es"):
         [first, *_] = run("attendance.record.list", month, ctx_for("hub_manager")).rows
     assert first.location == "Entrada dentro del radio del local · Salida fuera del radio del local"
+
+
+def test_the_downloaded_days_carry_their_location_column(person, clock):
+    """Downloading Records in Excel or PDF left the «Location» column out: it was no field of the rows."""
+    clock(NOW)
+    ana, _ = person()
+    day(ana, "2026-10-01T07:00", "2026-10-01T15:00", in_within_radius=True, out_within_radius=False)
+    columns = [{"key": "member_name", "label": "Person"}, {"key": "location", "label": "Location"}]
+    asked = {"operation": "attendance.record.list", "format": "xlsx", "title": "Records", "columns": json.dumps(columns)}
+    file = run("base.list.export", asked, ctx_for("hub_manager"))
+    sheet = openpyxl.load_workbook(io.BytesIO(base64.b64decode(file.content_base64))).active
+    assert list(sheet.values) == [
+        ("Person", "Location"),
+        ("Ana López", "Clocked in inside the radius · Clocked out outside the radius"),
+    ]

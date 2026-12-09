@@ -60,4 +60,4 @@ def test_a_rule_says_what_it_takes_off_and_when_it_applies():
 def test_an_amount_per_unit_is_in_the_businesss_currency():
     rule = make_rule("B", "fixed", amount=50)
     with translation.override("es"):
-        assert rule_value(rule, "PLN") == "0,50\xa0zł por unidad"
+        assert rule_value(rule, "PLN") == "0,50\xa0PLN por unidad"

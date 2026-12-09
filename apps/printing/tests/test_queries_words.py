@@ -6,7 +6,7 @@ import datetime as dt
 import pytest
 from django.utils import timezone, translation
 
-from apps.printing.models import PrintJob
+from apps.printing.models import Printer, PrintJob
 from apps.printing.queries.words import DEVICE_ERRORS, device_error
 from apps.printing.tests.conftest import HUB_DB, enqueue, printer, run
 
@@ -31,7 +31,7 @@ def test_a_printer_that_does_not_answer_is_one_sentence_and_any_other_text_stays
 @HUB_DB
 def test_a_printer_says_its_last_error_in_words():
     till = printer("Till")
-    type(till).objects.filter(pk=till.id).update(last_error="print_outcome_unknown")
+    Printer.objects.filter(pk=till.id).update(last_error="print_outcome_unknown")
     with translation.override("es"):
         [row] = run("printing.printer.list").rows
     assert (row.last_error, row.last_error_text) == (

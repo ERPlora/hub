@@ -1,5 +1,5 @@
-"""What a price list and a discount rule say in words, in the reader's language: their columns on screen and in the file
-their list downloads read the same text."""
+"""What a price list and a discount rule say in words, in the reader's language: their columns in the file their list
+downloads, and on screen but for an amount, which the browser writes."""
 
 import datetime as dt
 from decimal import Decimal

@@ -22,9 +22,10 @@ import { computed, ref } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
-import { useT } from '../composables/useT';
+import { useLocale, useT } from '../composables/useT';
+import { useBusinessMoney } from '../lib/format';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
-import { appliesToLabel } from '../lib/rules';
+import { appliesToLabel, ruleValueLabel } from '../lib/rules';
 import type { RuleType, Status } from '../operations/fields';
 import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
@@ -35,6 +36,8 @@ const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category',
 
 const session = useSession();
 const t = useT();
+const locale = useLocale();
+const money = useBusinessMoney();
 const canManage = computed(() => session.can('pricing.manage'));
 
 const table = useServerTable({ sort: 'name' });
@@ -73,7 +76,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => t(`pricing.rules.type.${row.rule_type}`),
     filter: { type: 'select', options: TYPES.map((value) => ({ value, label: t(`pricing.rules.type.${value}`) })) },
   },
-  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', priority: 1 },
+  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', priority: 1, format: (_, row) => ruleValueLabel(row, t, locale.value, money.value) },
   {
     key: 'applies_to',
     label: t('pricing.rules.columns.appliesTo'),

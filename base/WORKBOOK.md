@@ -3758,9 +3758,10 @@ Pasos:
   2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
-     («Pagada», no «paid»). Una columna que su permiso le esconde (el coste de un producto) no sale. En Personal, Roles
-     y el registro de eventos, que se buscan en la propia pantalla, el archivo lleva la misma búsqueda y los mismos
-     filtros, en el orden de la lista.
+     («Pagada», no «paid»), y una celda sin dato, con las que pone la pantalla en su lugar («Sin asignar», «Al bote»,
+     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una columna que su permiso le esconde (el coste de un
+     producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
+     lleva la misma búsqueda y los mismos filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
@@ -5936,6 +5937,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   existen. Lee todas las páginas con el contexto de quien descarga, dentro de su única transacción y en el orden de la
   propia lista, cada fila una vez, y deja fuera las columnas que no son campos de las filas o que la persona no ve.
   Topes: 50.000 filas en Excel y CSV y 2.000 en PDF (`base.list_too_long`).
+- El fichero escribe el campo de la fila, no lo que pinta la celda. Una columna que compone su texto de otros campos (la
+  ubicación de una jornada, la vigencia de una tarifa) lo lee de un campo que el servidor da en palabras (`exportKey`, o
+  la propia `key`), y una que pone palabras cuando no hay dato las da en `exportOptions` con `value: ''`. Lo exige en
+  toda tabla con su consulta de lista `base/frontend/datatable-download-cells.test.ts`; lo que se queda fuera a
+  propósito (la tarifa por hora de cada persona, que se lee aparte con su permiso) está allí con su motivo.
 - Los escritores son de `live` (`live.list_files`), los mismos para el Hub y el panel de erplora.com: el CSV con la
   marca BOM y sin celdas que una hoja ejecute como fórmula, el Excel con XlsxWriter y el PDF con `live.pdf`
   (WeasyPrint) y su plantilla `live/list_file.html` con su hoja `live/list_file.css`. Lo que el fichero dice en
