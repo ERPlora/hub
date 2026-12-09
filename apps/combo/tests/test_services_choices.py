@@ -66,6 +66,18 @@ def test_a_choice_is_a_product_named_as_said_and_goes_last():
     ]
 
 
+def test_a_choice_can_be_added_already_always_on_the_menu():
+    make_group(make_combo("Menu of the day"), "Mains")
+    make_product("Beef steak", sku="STK")
+
+    option = run(
+        "combo.option.create",
+        {"combo": "Menu of the day", "group": "mains", "product": "STK", "always_on_menu": True},
+    )
+
+    assert (option.always_on_menu, ChoiceOption.objects.get(id=option.id).always_on_menu) == (True, True)
+
+
 def test_the_same_product_twice_in_a_course_is_refused():
     course = make_group(make_combo())
     lentils = make_product("Lentils")
